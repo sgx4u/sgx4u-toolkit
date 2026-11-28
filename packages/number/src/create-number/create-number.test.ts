@@ -51,3 +51,44 @@ describe("createNumber", () => {
         expect(() => formatCurrency({ value: 1 })).toThrow(RangeError);
     });
 });
+
+describe("createNumber bound helpers", () => {
+    it("computes quartiles with the bound percentile method", () => {
+        const values = [1, 2, 3, 4];
+
+        expect(
+            createNumber({ percentileMethod: "linear" }).getQuartiles(values),
+        ).toEqual({
+            lower: 1.75,
+            median: 2.5,
+            upper: 3.25,
+        });
+        expect(createNumber({}).getQuartiles([])).toBeUndefined();
+    });
+
+    it("uses the bound currency for the currency symbol", () => {
+        const number = createNumber({ locale: "en-US", currency: "USD" });
+
+        expect(number.getCurrencySymbol({})).toBe("$");
+        expect(number.getCurrencySymbol({ currency: "EUR" })).toBe("€");
+    });
+
+    it("throws a RangeError for a currency symbol without any currency", () => {
+        expect(() => createNumber({}).getCurrencySymbol({})).toThrow(
+            RangeError,
+        );
+    });
+
+    it("keeps a numbering system bound on the instance", () => {
+        const number = createNumber({
+            locale: "en-US",
+            numberingSystem: "arab",
+        });
+
+        expect(number.formatNumber({ value: 123 })).toBe("١٢٣");
+    });
+
+    it("returns a frozen configuration-independent instance", () => {
+        expect(Object.isFrozen(createNumber({}))).toBe(true);
+    });
+});

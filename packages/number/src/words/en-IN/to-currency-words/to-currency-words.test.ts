@@ -21,3 +21,15 @@ describe("toCurrencyWords en-IN", () => {
         );
     });
 });
+
+describe("toCurrencyWords en-IN invalid style", () => {
+    it("returns undefined for an unknown style", () => {
+        expect(
+            toCurrencyWords({
+                value: 5,
+                currency: "INR",
+                style: "other" as "plain",
+            }),
+        ).toBeUndefined();
+    });
+});

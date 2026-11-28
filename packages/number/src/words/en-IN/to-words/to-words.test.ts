@@ -11,3 +11,11 @@ describe("toWords en-IN", () => {
         expect(toWords({ value: Number.NaN })).toBeUndefined();
     });
 });
+
+describe("toWords en-IN invalid kind", () => {
+    it("returns undefined for an unknown kind", () => {
+        expect(
+            toWords({ value: 5, kind: "other" as "cardinal" }),
+        ).toBeUndefined();
+    });
+});

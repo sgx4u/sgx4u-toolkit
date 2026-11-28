@@ -24,3 +24,22 @@ describe("formatBytes", () => {
         expect(formatBytes({ value: Number.NaN })).toBeUndefined();
     });
 });
+
+describe("formatBytes fraction digits", () => {
+    it("limits the fraction digits", () => {
+        expect(
+            formatBytes({
+                value: 1234567,
+                locale: "en-US",
+                maximumFractionDigits: 0,
+            }),
+        ).toBe("1 MB");
+        expect(
+            formatBytes({
+                value: 1234567,
+                locale: "en-US",
+                maximumFractionDigits: 3,
+            }),
+        ).toBe("1.235 MB");
+    });
+});
