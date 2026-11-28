@@ -27,6 +27,119 @@ describe("mergeDeep", () => {
         ).toEqual({ a: 3, nested: { b: 1, c: 2 } });
     });
 
+    it.each([
+        {
+            scenario: "a later primitive replacing an earlier object",
+            objects: [{ a: { b: 1 } }, { a: 5 }],
+            expected: { a: 5 },
+        },
+        {
+            scenario: "a later object replacing an earlier primitive",
+            objects: [{ a: 5 }, { a: { b: 1 } }],
+            expected: { a: { b: 1 } },
+        },
+        {
+            scenario: "a later array replacing an earlier object",
+            objects: [{ a: { b: 1 } }, { a: [1] }],
+            expected: { a: [1] },
+        },
+        {
+            scenario: "a later object replacing an earlier array",
+            objects: [{ a: [1] }, { a: { b: 1 } }],
+            expected: { a: { b: 1 } },
+        },
+        {
+            scenario: "a later null replacing an earlier object",
+            objects: [{ a: { b: 1 } }, { a: null }],
+            expected: { a: null },
+        },
+        {
+            scenario: "keys that exist only on one side",
+            objects: [{ a: 1 }, { b: 2 }],
+            expected: { a: 1, b: 2 },
+        },
+        {
+            scenario: "a single object",
+            objects: [{ a: { b: 1 } }],
+            expected: { a: { b: 1 } },
+        },
+        {
+            scenario: "primitives mixed between objects",
+            objects: [{ a: 1 }, 5, { b: 2 }],
+            expected: { a: 1, b: 2 },
+        },
+        {
+            scenario: "three levels of nesting",
+            objects: [{ a: { b: { c: 1, d: 1 } } }, { a: { b: { c: 2 } } }],
+            expected: { a: { b: { c: 2, d: 1 } } },
+        },
+    ])("merges $scenario", ({ objects, expected }) => {
+        expect(mergeDeep({ objects })).toEqual(expected);
+    });
+
+    it("replaces a Date and a Map by reference instead of merging their contents", () => {
+        const laterDate = new Date(2);
+        const laterMap = new Map([["k", 1]]);
+        const merged = mergeDeep({
+            objects: [
+                { when: new Date(1), table: new Map([["x", 0]]) },
+                { when: laterDate, table: laterMap },
+            ],
+        }) as { when: Date; table: Map<string, number> };
+
+        expect(merged.when.getTime()).toBe(2);
+        expect([...merged.table]).toEqual([["k", 1]]);
+    });
+
+    it("handles a cycle with each circular policy", () => {
+        const source: { name: string; self?: unknown } = { name: "box" };
+        source.self = source;
+
+        expect(() =>
+            mergeDeep({ objects: [{}, source], circular: "throw" }),
+        ).toThrow(RangeError);
+
+        const skipped = mergeDeep({
+            objects: [{}, source],
+            circular: "skip",
+        }) as { name: string; self?: unknown };
+
+        expect(skipped.name).toBe("box");
+        expect(skipped.self).toEqual({ name: "box", self: undefined });
+
+        const preserved = mergeDeep({
+            objects: [{}, source],
+            circular: "preserve",
+        }) as { name: string; self?: unknown };
+
+        expect(preserved.name).toBe("box");
+        expect(preserved.self).toBeDefined();
+    });
+
+    it("applies arrayMerge to nested arrays", () => {
+        const objects = [{ list: [1, 2] }, { list: [3] }];
+
+        expect(mergeDeep({ objects })).toEqual({ list: [3] });
+        expect(mergeDeep({ objects, arrayMerge: "concat" })).toEqual({
+            list: [1, 2, 3],
+        });
+        expect(mergeDeep({ objects, arrayMerge: "index" })).toEqual({
+            list: [3, 2],
+        });
+    });
+
+    it("rejects or skips a __proto__ key according to prototypeKeys", () => {
+        const payload: unknown = JSON.parse(
+            '{"__proto__":{"polluted":true},"a":1}',
+        );
+
+        expect(() =>
+            mergeDeep({ objects: [{}, payload], prototypeKeys: "throw" }),
+        ).toThrow();
+        expect(mergeDeep({ objects: [{}, payload] })).toEqual({ a: 1 });
+        expect(({} as { polluted?: boolean }).polluted).toBeUndefined();
+    });
+
     it("returns an empty object for an empty list or only primitives", () => {
         expect(mergeDeep({ objects: [] })).toEqual({});
         expect(mergeDeep({ objects: [1, "a", null] })).toEqual({});
