@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { encodeBase64URL } from "./encode-base64-url.js";
+import { decodeBase64URL } from "../decode-base64-url/decode-base64-url.js";
 describe("encodeBase64URL", () => {
     it("encodes a string", () => {
         expect(encodeBase64URL("hi")).toBeTypeOf("string");
@@ -75,5 +76,21 @@ describe("encodeBase64URL block sizes", () => {
         { value: "abc", expected: "YWJj", scenario: "three bytes" },
     ])("encodes $scenario without padding", ({ value, expected }) => {
         expect(encodeBase64URL(value)).toBe(expected);
+    });
+});
+
+describe("encodeBase64URL round trip and alphabet", () => {
+    it.each([
+        { value: "", scenario: "an empty string" },
+        { value: "a", scenario: "one character" },
+        { value: "hello", scenario: "a word" },
+        { value: "😀", scenario: "an emoji" },
+        { value: "münchen", scenario: "accented text" },
+    ])("decodes back to the original for $scenario", ({ value }) => {
+        expect(decodeBase64URL(encodeBase64URL(value))).toBe(value);
+    });
+
+    it("encodes control characters without padding", () => {
+        expect(encodeBase64URL("\u0000\u0001\u0002\u0003")).toBe("AAECAw");
     });
 });

@@ -30,3 +30,9 @@ describe("getLeastCommonMultipleBigInt scenarios", () => {
         expect(getLeastCommonMultipleBigInt({ values })).toBe(expected);
     });
 });
+
+describe("getLeastCommonMultipleBigInt with zero", () => {
+    it("returns zero when a value is zero", () => {
+        expect(getLeastCommonMultipleBigInt({ values: [0n, 4n] })).toBe(0n);
+    });
+});

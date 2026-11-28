@@ -159,3 +159,26 @@ describe("createNumber with no bound locale", () => {
         expect(createNumber({}).parsePercent({ value: "50%" })).toBe(0.5);
     });
 });
+
+describe("createNumber with invalid configuration", () => {
+    it.each([
+        {
+            scenario: "an unknown grouping mode",
+            configuration: { useGrouping: "sometimes" as "auto" },
+        },
+        {
+            scenario: "a negative absolute tolerance",
+            configuration: { absoluteTolerance: -1 },
+        },
+        {
+            scenario: "an unknown numbering system",
+            configuration: { numberingSystem: "nope" },
+        },
+        {
+            scenario: "an unknown percentile method",
+            configuration: { percentileMethod: "nope" as "linear" },
+        },
+    ])("throws a RangeError for $scenario", ({ configuration }) => {
+        expect(() => createNumber(configuration)).toThrow(RangeError);
+    });
+});

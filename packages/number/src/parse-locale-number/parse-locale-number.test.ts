@@ -141,3 +141,11 @@ describe("parseLocaleNumber trailing signs in a locale with its own minus", () =
         expect(parseLocaleNumber({ value: "5-", locale: "sv-SE" })).toBe(-5);
     });
 });
+
+describe("parseLocaleNumber with a percent sign", () => {
+    it("returns undefined for a percent value", () => {
+        expect(
+            parseLocaleNumber({ value: "25%", locale: "en-US" }),
+        ).toBeUndefined();
+    });
+});

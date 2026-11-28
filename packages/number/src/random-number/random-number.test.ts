@@ -155,3 +155,16 @@ describe("randomNumber random source and range edges", () => {
         ).toBe(1.6999999999999997e308);
     });
 });
+
+describe("randomNumber with an inclusive upper bound", () => {
+    it("returns the lower bound when the random source returns zero", () => {
+        expect(
+            randomNumber({
+                lower: 0,
+                upper: 1,
+                includeUpper: true,
+                random: () => 0,
+            }),
+        ).toBe(0);
+    });
+});

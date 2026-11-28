@@ -216,3 +216,11 @@ describe("getJaroWinklerSimilarity matches and transpositions", () => {
         );
     });
 });
+
+describe("getJaroWinklerSimilarity transposed letters", () => {
+    it("scores a transposition above 0.9 when the prefix matches", () => {
+        expect(
+            getJaroWinklerSimilarity({ first: "martha", second: "marhta" }),
+        ).toBeGreaterThan(0.9);
+    });
+});

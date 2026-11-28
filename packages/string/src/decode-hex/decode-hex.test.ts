@@ -93,3 +93,21 @@ describe("decodeHex shapes", () => {
         expect(decodeHex(value)).toBe(expected);
     });
 });
+
+describe("decodeHex malformed and valid text", () => {
+    it.each([
+        {
+            value: "zz",
+            expected: undefined,
+            scenario: "non-hexadecimal characters",
+        },
+        {
+            value: "abc",
+            expected: undefined,
+            scenario: "an odd number of digits",
+        },
+        { value: "41", expected: "A", scenario: "one encoded character" },
+    ])("returns $expected for $scenario", ({ value, expected }) => {
+        expect(decodeHex(value)).toBe(expected);
+    });
+});

@@ -141,3 +141,31 @@ describe("isHSLColor syntax", () => {
         expect(isHSLColor(value)).toBe(expected);
     });
 });
+
+describe("isHSLColor syntax forms", () => {
+    it.each([
+        {
+            input: "hsl(120, 50%, 40%)",
+            expected: true,
+            scenario: "comma separated channels",
+        },
+        {
+            input: "hsla(120, 50%, 40%, 0.5)",
+            expected: true,
+            scenario: "hsla with an alpha value",
+        },
+        {
+            input: "hsl(120 50% 40% / 0.2)",
+            expected: true,
+            scenario: "space separated channels with a slash alpha",
+        },
+        {
+            input: "hsl(nope)",
+            expected: false,
+            scenario: "non-numeric channels",
+        },
+        { input: 1, expected: false, scenario: "a number" },
+    ])("returns $expected for $scenario", ({ input, expected }) => {
+        expect(isHSLColor(input as never)).toBe(expected);
+    });
+});

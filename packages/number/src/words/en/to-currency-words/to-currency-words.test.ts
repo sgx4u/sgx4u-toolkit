@@ -145,3 +145,31 @@ describe("toCurrencyWords amounts and styles", () => {
         },
     );
 });
+
+describe("toCurrencyWords minor units, negatives and unknown currencies", () => {
+    it.each([
+        {
+            scenario: "a fractional dollar amount",
+            parameters: { value: 1.5, currency: "USD" },
+            expected: "cent",
+        },
+        {
+            scenario: "a negative euro amount",
+            parameters: { value: -2, currency: "EUR" },
+            expected: "minus",
+        },
+        {
+            scenario: "an unknown currency code",
+            parameters: { value: 1, currency: "XYZ" },
+            expected: "XYZ",
+        },
+    ])("includes $expected for $scenario", ({ parameters, expected }) => {
+        expect(toCurrencyWords(parameters)).toContain(expected);
+    });
+
+    it("returns undefined for a negative amount in cheque style", () => {
+        expect(
+            toCurrencyWords({ value: -1, currency: "USD", style: "cheque" }),
+        ).toBeUndefined();
+    });
+});

@@ -30,3 +30,11 @@ describe("randomGaussian default random source", () => {
         }
     });
 });
+
+describe("randomGaussian with invalid input", () => {
+    it("returns undefined when the mean is NaN", () => {
+        expect(
+            randomGaussian({ mean: Number.NaN, random: () => 0.5 }),
+        ).toBeUndefined();
+    });
+});

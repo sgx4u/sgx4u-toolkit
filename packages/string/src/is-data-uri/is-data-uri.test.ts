@@ -76,3 +76,31 @@ describe("isDataURI header rules", () => {
         expect(isDataURI(value)).toBe(expected);
     });
 });
+
+describe("isDataURI forms", () => {
+    it.each([
+        {
+            input: "data:text/plain,hi",
+            expected: true,
+            scenario: "plain text data",
+        },
+        {
+            input: "data:text/plain;base64,YQ==",
+            expected: true,
+            scenario: "base64 data",
+        },
+        {
+            input: "data:,",
+            expected: true,
+            scenario: "an empty media type and body",
+        },
+        {
+            input: "http://example.com",
+            expected: false,
+            scenario: "a web address",
+        },
+        { input: 1, expected: false, scenario: "a number" },
+    ])("returns $expected for $scenario", ({ input, expected }) => {
+        expect(isDataURI(input as never)).toBe(expected);
+    });
+});

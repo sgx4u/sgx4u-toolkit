@@ -82,3 +82,29 @@ describe("createTransliterate call forms", () => {
         },
     );
 });
+
+describe("createTransliterate configured defaults", () => {
+    const text = createTransliterate({ locale: "de", slugifySeparator: "_" });
+
+    it("uses the configured locale by default", () => {
+        expect(text.transliterate("Ü")).toBe("Ue");
+    });
+
+    it("lets a call override the configured locale", () => {
+        expect(text.transliterate({ value: "Ü", locale: "en" })).toBe("U");
+    });
+
+    it("returns undefined for a non-string value", () => {
+        expect(text.transliterate(1 as never)).toBeUndefined();
+    });
+
+    it("uses the configured separator when slugifying", () => {
+        expect(text.slugifyTransliterated("Über uns")).toBe("ueber_uns");
+    });
+
+    it("throws a RangeError for an unknown option", () => {
+        expect(() => createTransliterate({ nope: true } as never)).toThrow(
+            RangeError,
+        );
+    });
+});

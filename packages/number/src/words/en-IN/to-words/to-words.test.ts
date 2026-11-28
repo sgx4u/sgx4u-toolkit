@@ -56,3 +56,9 @@ describe("Indian toWords scales and limits", () => {
         expect(toWords({ value: 100_000, kind: "ordinal" })).toBe("one lakhth");
     });
 });
+
+describe("toWords with Indian grouping", () => {
+    it("uses crore for ten million", () => {
+        expect(toWords({ value: 1_00_00_000 })).toContain("crore");
+    });
+});

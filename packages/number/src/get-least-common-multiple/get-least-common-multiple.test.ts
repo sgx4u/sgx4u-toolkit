@@ -42,3 +42,9 @@ describe("getLeastCommonMultiple scenarios", () => {
         expect(getLeastCommonMultiple({ values })).toBe(expected);
     });
 });
+
+describe("getLeastCommonMultiple with zero", () => {
+    it("returns zero when a value is zero", () => {
+        expect(getLeastCommonMultiple({ values: [0, 4] })).toBe(0);
+    });
+});

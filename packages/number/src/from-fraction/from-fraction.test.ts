@@ -7,3 +7,9 @@ describe("fromFraction", () => {
         expect(fromFraction({ numerator: 1, denominator: 0 })).toBeUndefined();
     });
 });
+
+describe("fromFraction with a negative denominator", () => {
+    it("returns a negative value", () => {
+        expect(fromFraction({ numerator: 1, denominator: -2 })).toBe(-0.5);
+    });
+});

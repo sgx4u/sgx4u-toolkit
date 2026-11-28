@@ -135,3 +135,18 @@ describe("getSimilarity with a non-string side", () => {
         expect(getSimilarity({ first, second } as never)).toBeUndefined();
     });
 });
+
+describe("getSimilarity normalized Levenshtein edges", () => {
+    it.each([
+        { first: "", second: "", expected: 1, scenario: "two empty strings" },
+        { first: "a", second: "", expected: 0, scenario: "one empty string" },
+    ])("scores $expected for $scenario", ({ first, second, expected }) => {
+        expect(
+            getSimilarity({
+                first,
+                second,
+                algorithm: "normalized-levenshtein",
+            }),
+        ).toBe(expected);
+    });
+});

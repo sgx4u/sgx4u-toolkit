@@ -39,3 +39,45 @@ describe("getQuantile", () => {
         );
     });
 });
+
+describe("getQuantile methods and invalid values", () => {
+    const values = [1, 2, 3, 4, 5, 6, 7, 8];
+
+    it.each([
+        {
+            scenario: "the nearest method",
+            method: "nearest" as const,
+            probability: 0.5,
+        },
+        {
+            scenario: "the midpoint method",
+            method: "midpoint" as const,
+            probability: 0.5,
+        },
+        {
+            scenario: "the higher method",
+            method: "higher" as const,
+            probability: 0.25,
+        },
+        {
+            scenario: "the lower method",
+            method: "lower" as const,
+            probability: 0.25,
+        },
+        {
+            scenario: "the exclusive method",
+            method: "exclusive" as const,
+            probability: 0.5,
+        },
+    ])("returns a number for $scenario", ({ method, probability }) => {
+        expect(getQuantile({ values, probability, method })).toBeTypeOf(
+            "number",
+        );
+    });
+
+    it("returns undefined when a value is NaN", () => {
+        expect(
+            getQuantile({ values: [1, Number.NaN], probability: 0.5 }),
+        ).toBeUndefined();
+    });
+});

@@ -81,3 +81,9 @@ describe("unicode and invalid input", () => {
         ).toBe(true);
     });
 });
+
+describe("encodeHex single character", () => {
+    it("encodes one ASCII character as two digits", () => {
+        expect(encodeHex("A")).toBe("41");
+    });
+});

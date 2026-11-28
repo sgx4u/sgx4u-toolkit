@@ -139,3 +139,90 @@ describe("isURL options and hosts", () => {
         ).toThrow(TypeError);
     });
 });
+
+describe("isURL options", () => {
+    it.each([
+        {
+            input: "https://example.com/path?q=1#h",
+            expected: true,
+            scenario: "an https address with a path, query, and fragment",
+        },
+        {
+            input: "ftp://example.com",
+            expected: false,
+            scenario: "a protocol outside the default list",
+        },
+        {
+            input: { value: "example.com", requireProtocol: false },
+            expected: true,
+            scenario: "an address without a protocol when none is required",
+        },
+        {
+            input: {
+                value: "http://127.0.0.1",
+                allowIP: true,
+                requireTopLevelDomain: false,
+            },
+            expected: true,
+            scenario: "an IPv4 host when IPs are allowed",
+        },
+        {
+            input: {
+                value: "http://[::1]",
+                allowIP: true,
+                requireTopLevelDomain: false,
+            },
+            expected: true,
+            scenario: "an IPv6 host when IPs are allowed",
+        },
+        {
+            input: {
+                value: "http://localhost",
+                allowLocalhost: true,
+                requireTopLevelDomain: false,
+            },
+            expected: true,
+            scenario: "localhost when it is allowed",
+        },
+        {
+            input: {
+                value: "https://user:pass@example.com",
+                allowCredentials: true,
+            },
+            expected: true,
+            scenario: "credentials when they are allowed",
+        },
+        {
+            input: { value: "https://example.com.", protocols: ["HTTPS:"] },
+            expected: true,
+            scenario: "a trailing dot and an uppercase protocol with a colon",
+        },
+        {
+            input: "not a url",
+            expected: false,
+            scenario: "text that is not an address",
+        },
+    ])("returns $expected for $scenario", ({ input, expected }) => {
+        expect(isURL(input as never)).toBe(expected);
+    });
+
+    it.each([
+        {
+            protocols: "http",
+            errorClass: TypeError,
+            scenario: "protocols that are not a list",
+        },
+        {
+            protocols: [""],
+            errorClass: RangeError,
+            scenario: "an empty protocol name",
+        },
+    ])("throws for $scenario", ({ protocols, errorClass }) => {
+        expect(() =>
+            isURL({
+                value: "https://example.com",
+                protocols: protocols as never,
+            }),
+        ).toThrow(errorClass);
+    });
+});

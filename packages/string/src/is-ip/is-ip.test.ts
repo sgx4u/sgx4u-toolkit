@@ -45,3 +45,34 @@ describe("isIP version option", () => {
         );
     });
 });
+
+describe("isIP versions", () => {
+    it.each([
+        {
+            value: "127.0.0.1",
+            version: 4,
+            expected: true,
+            scenario: "an IPv4 address with version 4",
+        },
+        {
+            value: "::1",
+            version: 6,
+            expected: true,
+            scenario: "an IPv6 address with version 6",
+        },
+        {
+            value: "127.0.0.1",
+            version: "any",
+            expected: true,
+            scenario: "an IPv4 address with any version",
+        },
+        {
+            value: "::1",
+            version: "any",
+            expected: true,
+            scenario: "an IPv6 address with any version",
+        },
+    ])("returns $expected for $scenario", ({ value, version, expected }) => {
+        expect(isIP({ value, version: version as never })).toBe(expected);
+    });
+});

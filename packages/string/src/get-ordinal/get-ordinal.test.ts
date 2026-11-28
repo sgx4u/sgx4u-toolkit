@@ -54,3 +54,38 @@ describe("getOrdinal suffixes", () => {
         expect(getOrdinal({ count })).toBe(expected);
     });
 });
+
+describe("getOrdinal invalid options description", () => {
+    it.each([
+        { options: null, received: "null", scenario: "null" },
+        { options: undefined, received: "undefined", scenario: "undefined" },
+        { options: "a", received: '"a"', scenario: "a string" },
+        { options: 1, received: "1", scenario: "a number" },
+        { options: true, received: "true", scenario: "a boolean" },
+        { options: 1n, received: "1", scenario: "a bigint" },
+        { options: Symbol("s"), received: "Symbol(s)", scenario: "a symbol" },
+        {
+            options: () => undefined,
+            received: "a function",
+            scenario: "a function",
+        },
+        { options: [], received: "an array", scenario: "an array" },
+    ])("names $scenario in the error message", ({ options, received }) => {
+        expect(() => getOrdinal(options as never)).toThrow(
+            new TypeError(`count must be a number. Received ${received}.`),
+        );
+    });
+});
+
+describe("getOrdinal counts and locale", () => {
+    it.each([{ count: -1, expected: "-1st", scenario: "a negative count" }])(
+        "formats $scenario",
+        ({ count, expected }) => {
+            expect(getOrdinal({ count })).toBe(expected);
+        },
+    );
+
+    it("throws a RangeError for a fractional count", () => {
+        expect(() => getOrdinal({ count: 1.5 })).toThrow(RangeError);
+    });
+});

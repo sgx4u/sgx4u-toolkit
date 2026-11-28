@@ -99,3 +99,29 @@ describe("isVAT country option and checksums", () => {
         expect(() => isVAT({ value: "1", country: "XX" })).toThrow(RangeError);
     });
 });
+
+describe("isVAT forms", () => {
+    it.each([
+        {
+            input: "BE0000000097",
+            expected: true,
+            scenario: "a Belgian number with a country prefix",
+        },
+        {
+            input: "GBGD123",
+            expected: true,
+            scenario: "a British government department number",
+        },
+        {
+            input: { value: "DE 123456789", country: "DE" },
+            expected: true,
+            scenario: "a German number with a space and a country option",
+        },
+    ])("returns $expected for $scenario", ({ input, expected }) => {
+        expect(isVAT(input as never)).toBe(expected);
+    });
+
+    it("throws a RangeError for an empty country", () => {
+        expect(() => isVAT({ value: "1", country: "" })).toThrow(RangeError);
+    });
+});

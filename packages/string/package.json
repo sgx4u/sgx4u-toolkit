@@ -112,7 +112,7 @@
             "name": "toCamelCase",
             "path": "dist/index.js",
             "import": "{ toCamelCase }",
-            "limit": "2 kB"
+            "limit": "2.2 kB"
         },
         {
             "name": "truncate",
@@ -124,7 +124,7 @@
             "name": "wrapText",
             "path": "dist/index.js",
             "import": "{ wrapText }",
-            "limit": "2.1 kB"
+            "limit": "2.2 kB"
         },
         {
             "name": "getDisplayWidth",

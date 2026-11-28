@@ -152,3 +152,17 @@ describe("getHammingDistance differing positions", () => {
         ).toBeUndefined();
     });
 });
+
+describe("getHammingDistance lengths", () => {
+    it.each([
+        { first: "abc", second: "abc", expected: 0, scenario: "equal strings" },
+        {
+            first: "abc",
+            second: "ab",
+            expected: undefined,
+            scenario: "strings of different length",
+        },
+    ])("returns $expected for $scenario", ({ first, second, expected }) => {
+        expect(getHammingDistance({ first, second })).toBe(expected);
+    });
+});

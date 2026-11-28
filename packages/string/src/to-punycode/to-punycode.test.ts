@@ -87,3 +87,20 @@ describe("toPunycode encoding", () => {
         expect(toPunycode("xn--a")).toBeUndefined();
     });
 });
+
+describe("toPunycode domains", () => {
+    it.each([
+        {
+            value: "münchen.de",
+            expected: "xn--mnchen-3ya.de",
+            scenario: "a domain with an accented label",
+        },
+        {
+            value: "not a domain",
+            expected: undefined,
+            scenario: "text that is not a domain",
+        },
+    ])("returns $expected for $scenario", ({ value, expected }) => {
+        expect(toPunycode(value)).toBe(expected);
+    });
+});

@@ -48,3 +48,9 @@ describe("subtractPrecise in depth", () => {
         expect(subtractPrecise({ first, second })).toBeUndefined();
     });
 });
+
+describe("subtractPrecise decimal arithmetic", () => {
+    it("subtracts 0.1 from 0.3 to exactly 0.2", () => {
+        expect(subtractPrecise({ first: 0.3, second: 0.1 })).toBe(0.2);
+    });
+});

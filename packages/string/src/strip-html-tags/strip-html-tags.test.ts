@@ -147,3 +147,11 @@ describe("stripHTMLTags scanning rules", () => {
         },
     );
 });
+
+describe("stripHTMLTags allowed tags", () => {
+    it("keeps a tag listed in allowedTags", () => {
+        expect(stripHTMLTags({ value: "<b>hi</b>", allowedTags: ["b"] })).toBe(
+            "<b>hi</b>",
+        );
+    });
+});

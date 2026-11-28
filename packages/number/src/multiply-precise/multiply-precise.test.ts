@@ -50,3 +50,9 @@ describe("multiplyPrecise in depth", () => {
         expect(multiplyPrecise({ first, second })).toBeUndefined();
     });
 });
+
+describe("multiplyPrecise decimal arithmetic", () => {
+    it("multiplies 0.1 and 0.2 to exactly 0.02", () => {
+        expect(multiplyPrecise({ first: 0.1, second: 0.2 })).toBe(0.02);
+    });
+});

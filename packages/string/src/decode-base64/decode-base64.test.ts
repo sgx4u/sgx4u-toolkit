@@ -118,3 +118,9 @@ describe("decodeBase64 shapes", () => {
         expect(decodeBase64(value)).toBe(expected);
     });
 });
+
+describe("decodeBase64 invalid alphabet", () => {
+    it("returns undefined for characters outside the base64 alphabet", () => {
+        expect(decodeBase64("@@@@")).toBeUndefined();
+    });
+});

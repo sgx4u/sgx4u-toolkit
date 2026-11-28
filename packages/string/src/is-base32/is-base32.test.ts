@@ -89,3 +89,20 @@ describe("isBase32 padding", () => {
         expect(isBase32(value)).toBe(expected);
     });
 });
+
+describe("isBase32 alphabet", () => {
+    it.each([
+        {
+            input: "MFRGG",
+            expected: true,
+            scenario: "letters in the base32 alphabet",
+        },
+        {
+            input: "!!!!",
+            expected: false,
+            scenario: "characters outside the alphabet",
+        },
+    ])("returns $expected for $scenario", ({ input, expected }) => {
+        expect(isBase32(input as never)).toBe(expected);
+    });
+});

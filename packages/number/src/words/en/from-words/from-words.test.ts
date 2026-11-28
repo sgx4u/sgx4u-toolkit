@@ -88,3 +88,26 @@ describe("fromWords fractions, scales, and invalid text", () => {
         expect(fromWords({ value })).toBe(expected);
     });
 });
+
+describe("fromWords ordinals and conjunctions", () => {
+    it.each([
+        { scenario: "an ordinal tens word", value: "twentieth", expected: 20 },
+        {
+            scenario: "an ordinal hundred word",
+            value: "hundredth",
+            expected: 100,
+        },
+        {
+            scenario: "a number joined with and",
+            value: "one hundred and one",
+            expected: 101,
+        },
+        {
+            scenario: "thousands with hundreds",
+            value: "one thousand two hundred",
+            expected: 1200,
+        },
+    ])("parses $scenario", ({ value, expected }) => {
+        expect(fromWords({ value })).toBe(expected);
+    });
+});

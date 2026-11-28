@@ -128,3 +128,88 @@ describe("pluralize casing and locale", () => {
         expect(pluralize({ value: "cat", locale: ["en-GB"] })).toBe("cats");
     });
 });
+
+describe("pluralize endings and plural input", () => {
+    it.each([
+        { value: "box", expected: "boxes", scenario: "a noun ending in x" },
+        {
+            value: "church",
+            expected: "churches",
+            scenario: "a noun ending in ch",
+        },
+        { value: "day", expected: "days", scenario: "a vowel followed by y" },
+        {
+            value: "children",
+            expected: "children",
+            scenario: "an irregular plural already",
+        },
+        {
+            value: "people",
+            expected: "people",
+            scenario: "an irregular plural of person",
+        },
+        {
+            value: "men",
+            expected: "men",
+            scenario: "an irregular plural of man",
+        },
+        {
+            value: "women",
+            expected: "women",
+            scenario: "an irregular plural of woman",
+        },
+        {
+            value: "indexes",
+            expected: "indexes",
+            scenario: "a regular plural already",
+        },
+        {
+            value: "octopuses",
+            expected: "octopuses",
+            scenario: "an -us plural already",
+        },
+        {
+            value: "buses",
+            expected: "buses",
+            scenario: "an -es plural already",
+        },
+        {
+            value: "cities",
+            expected: "cities",
+            scenario: "an -ies plural already",
+        },
+        {
+            value: "mice",
+            expected: "mice",
+            scenario: "an irregular plural of mouse",
+        },
+        { value: "sheep", expected: "sheep", scenario: "an uncountable noun" },
+    ])("pluralizes $scenario", ({ value, expected }) => {
+        expect(pluralize(value)).toBe(expected);
+    });
+});
+
+describe("pluralize irregular nouns", () => {
+    it.each([
+        { scenario: "a noun ending in fe", value: "knife", expected: "knives" },
+        { scenario: "a noun ending in f", value: "wolf", expected: "wolves" },
+        { scenario: "a noun in is", value: "analysis", expected: "analyses" },
+        {
+            scenario: "a noun in ion from Greek",
+            value: "criterion",
+            expected: "criteria",
+        },
+        {
+            scenario: "a noun ending in o that takes es",
+            value: "potato",
+            expected: "potatoes",
+        },
+        {
+            scenario: "a noun with a doubled z",
+            value: "quiz",
+            expected: "quizzes",
+        },
+    ])("pluralizes $scenario", ({ value, expected }) => {
+        expect(pluralize({ value, count: 2 })).toBe(expected);
+    });
+});

@@ -122,3 +122,12 @@ describe("toFraction scenarios", () => {
         expect(toFraction({ value, maximumDenominator })).toBeUndefined();
     });
 });
+
+describe("toFraction with a negative value", () => {
+    it("keeps the sign on the numerator", () => {
+        expect(toFraction({ value: -0.5, maximumDenominator: 10 })).toEqual({
+            numerator: -1,
+            denominator: 2,
+        });
+    });
+});

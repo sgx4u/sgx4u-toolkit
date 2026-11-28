@@ -54,3 +54,9 @@ describe("parseCurrency without a currency code", () => {
         expect(parseCurrency({ value, locale: "en-US" })).toBe(expected);
     });
 });
+
+describe("parseCurrency with the Indian locale", () => {
+    it("parses a rupee amount with Indian grouping", () => {
+        expect(parseCurrency({ value: "₹1,000", locale: "en-IN" })).toBe(1000);
+    });
+});

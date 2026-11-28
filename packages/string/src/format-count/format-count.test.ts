@@ -91,3 +91,30 @@ describe("formatCount with a non-string noun", () => {
         expect(formatCount({ value: 5 as never, count: 2 })).toBeUndefined();
     });
 });
+
+describe("formatCount counts and locale", () => {
+    it.each([
+        { count: 1, expected: "1 cat", scenario: "one" },
+        { count: 2, expected: "2 cats", scenario: "more than one" },
+    ])("formats $scenario with the noun", ({ count, expected }) => {
+        expect(formatCount({ value: "cat", count, locale: "en" })).toBe(
+            expected,
+        );
+    });
+
+    it("throws a TypeError when the count is text", () => {
+        expect(() =>
+            formatCount({ value: "cat", count: "2" as never }),
+        ).toThrow(TypeError);
+    });
+
+    it("throws a RangeError for a non-English locale", () => {
+        expect(() =>
+            formatCount({ value: "cat", count: 2, locale: "fr" }),
+        ).toThrow(RangeError);
+    });
+
+    it("uses English when the locale is omitted", () => {
+        expect(formatCount({ value: "cat", count: 2 })).toBe("2 cats");
+    });
+});

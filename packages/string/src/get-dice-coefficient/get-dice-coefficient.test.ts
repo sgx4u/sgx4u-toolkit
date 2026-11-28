@@ -183,3 +183,15 @@ describe("getDiceCoefficient short and overlapping input", () => {
         expect(getDiceCoefficient({ first, second })).toBeCloseTo(expected);
     });
 });
+
+describe("getDiceCoefficient overlap", () => {
+    it("scores 0 when one string is empty", () => {
+        expect(getDiceCoefficient({ first: "", second: "a" })).toBe(0);
+    });
+
+    it("scores above 0 when strings share a bigram", () => {
+        expect(
+            getDiceCoefficient({ first: "night", second: "nacht" }),
+        ).toBeGreaterThan(0);
+    });
+});

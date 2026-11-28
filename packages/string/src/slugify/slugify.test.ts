@@ -106,3 +106,22 @@ describe("slugify maximum length", () => {
         );
     });
 });
+
+describe("slugify separator, case, and length", () => {
+    it("keeps case, uses the separator option, and cuts to the maximum length", () => {
+        expect(
+            slugify({
+                value: "Hello",
+                separator: "_",
+                lowerCase: false,
+                maximumLength: 3,
+            }),
+        ).toBe("Hel");
+    });
+
+    it("throws a RangeError for an empty separator", () => {
+        expect(() => slugify({ value: "a", separator: "" })).toThrow(
+            RangeError,
+        );
+    });
+});

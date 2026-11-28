@@ -174,3 +174,22 @@ describe("sumPrecise exact summation without a native implementation", () => {
         expect(sumPrecise([1, Number.POSITIVE_INFINITY])).toBeUndefined();
     });
 });
+
+describe("sumPrecise exact engine edge cases", () => {
+    it("falls back to exact summation and returns the sum of cancelling values", () => {
+        const math = Math as Math & {
+            sumPrecise?: (items: Iterable<number>) => number;
+        };
+        const original = math.sumPrecise;
+        delete math.sumPrecise;
+        try {
+            expect(sumPrecise([1e20, 0.1, -1e20])).toBe(0.1);
+            expect(sumPrecise([0.1, 0.2])).toBe(0.1 + 0.2);
+            expect(sumPrecise([1, -1])).toBe(0);
+            expect(Object.is(sumPrecise([-0]), -0)).toBe(true);
+            expect(sumPrecise([Number.NaN])).toBeUndefined();
+        } finally {
+            if (original !== undefined) math.sumPrecise = original;
+        }
+    });
+});

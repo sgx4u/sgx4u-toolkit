@@ -127,3 +127,39 @@ describe("isRGBColor syntax", () => {
         expect(isRGBColor(value)).toBe(expected);
     });
 });
+
+describe("isRGBColor syntax forms", () => {
+    it.each([
+        {
+            input: "rgb(1, 2, 3)",
+            expected: true,
+            scenario: "comma separated integers",
+        },
+        {
+            input: "rgba(1, 2, 3, 0.5)",
+            expected: true,
+            scenario: "rgba with an alpha value",
+        },
+        {
+            input: "rgb(1 2 3 / 50%)",
+            expected: true,
+            scenario: "space separated channels with a percentage alpha",
+        },
+        {
+            input: "rgb(100%, 0%, 0%)",
+            expected: true,
+            scenario: "percentage channels",
+        },
+        {
+            input: "rgb(1, 2%, 3)",
+            expected: false,
+            scenario: "mixed integer and percentage channels",
+        },
+        { input: "rgb()", expected: false, scenario: "no channels" },
+        { input: "rgb(1, 2)", expected: false, scenario: "two channels" },
+        { input: "hsl(1,2,3)", expected: false, scenario: "an hsl color" },
+        { input: 1, expected: false, scenario: "a number" },
+    ])("returns $expected for $scenario", ({ input, expected }) => {
+        expect(isRGBColor(input as never)).toBe(expected);
+    });
+});

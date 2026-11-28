@@ -171,3 +171,15 @@ describe("getExcerpt cutting rules", () => {
         },
     );
 });
+
+describe("getExcerpt word boundary", () => {
+    it("cuts at a word boundary and adds an ellipsis", () => {
+        expect(
+            getExcerpt({
+                value: "hello world",
+                maximumLength: 8,
+                breakOnWord: true,
+            }),
+        ).toBe("hello…");
+    });
+});

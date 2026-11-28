@@ -228,3 +228,17 @@ describe("getDamerauLevenshteinDistance transpositions and edits", () => {
         expect(getDamerauLevenshteinDistance({ first, second })).toBe(expected);
     });
 });
+
+describe("getDamerauLevenshteinDistance edits", () => {
+    it.each([
+        {
+            first: "ab",
+            second: "ba",
+            expected: 1,
+            scenario: "one adjacent transposition",
+        },
+        { first: "abc", second: "ab", expected: 1, scenario: "one deletion" },
+    ])("counts $expected edit for $scenario", ({ first, second, expected }) => {
+        expect(getDamerauLevenshteinDistance({ first, second })).toBe(expected);
+    });
+});

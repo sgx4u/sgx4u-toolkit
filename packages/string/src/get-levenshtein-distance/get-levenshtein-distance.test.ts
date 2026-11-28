@@ -212,3 +212,25 @@ describe("getLevenshteinDistance empty and mixed edits", () => {
         expect(getLevenshteinDistance({ first, second })).toBe(expected);
     });
 });
+
+describe("getLevenshteinDistance lengths", () => {
+    it.each([
+        {
+            first: "kitten",
+            second: "sitting",
+            expected: 3,
+            scenario: "substitutions and an insertion",
+        },
+        {
+            first: "",
+            second: "abc",
+            expected: 3,
+            scenario: "an empty first string",
+        },
+    ])(
+        "counts $expected edits for $scenario",
+        ({ first, second, expected }) => {
+            expect(getLevenshteinDistance({ first, second })).toBe(expected);
+        },
+    );
+});

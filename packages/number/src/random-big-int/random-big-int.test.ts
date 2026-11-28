@@ -81,3 +81,16 @@ describe("randomBigInt bounds", () => {
         );
     });
 });
+
+describe("randomBigInt with a wide inclusive range", () => {
+    it("returns a value inside a range wider than the random source precision", () => {
+        const value = randomBigInt({
+            lower: 0n,
+            upper: 1n << 40n,
+            includeUpper: true,
+            random: () => 0.25,
+        });
+        expect(value).toBeGreaterThanOrEqual(0n);
+        expect(value).toBeLessThanOrEqual(1n << 40n);
+    });
+});

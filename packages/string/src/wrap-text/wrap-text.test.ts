@@ -134,3 +134,32 @@ describe("wrapText long words after other text", () => {
         ).toBe("abc\nverylongword");
     });
 });
+
+describe("wrapText indent, long words, and invalid input", () => {
+    it("wraps after normalizing CRLF line breaks and keeps the indent", () => {
+        expect(
+            wrapText({
+                value: "hello world\r\nnext",
+                maximumWidth: 5,
+                indent: " ",
+                breakLongWords: true,
+            }),
+        ).toBe(" hell\n o\n worl\n d\n next");
+    });
+
+    it("keeps a word longer than the width on one line when breaking is off", () => {
+        expect(
+            wrapText({
+                value: "supercalifragilistic",
+                maximumWidth: 4,
+                breakLongWords: false,
+            }),
+        ).toBe("supercalifragilistic");
+    });
+
+    it("returns undefined for a non-string value", () => {
+        expect(
+            wrapText({ value: 1 as never, maximumWidth: 4 }),
+        ).toBeUndefined();
+    });
+});

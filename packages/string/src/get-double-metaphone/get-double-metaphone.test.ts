@@ -105,3 +105,206 @@ describe("getDoubleMetaphone letter rules", () => {
         expect(getDoubleMetaphone("h")).toBeUndefined();
     });
 });
+
+describe("getDoubleMetaphone words", () => {
+    it.each([
+        {
+            value: "Robert",
+            primary: "RBRT",
+            secondary: "RBRT",
+            scenario: "a plain name",
+        },
+        {
+            value: "Rupert",
+            primary: "RPRT",
+            secondary: "RPRT",
+            scenario: "a plain name with P",
+        },
+        {
+            value: "Ashcraft",
+            primary: "AXKR",
+            secondary: "AXKR",
+            scenario: "SH followed by a consonant cluster",
+        },
+        {
+            value: "Smith",
+            primary: "SM0",
+            secondary: "XMT",
+            scenario: "TH with a German alternate",
+        },
+        {
+            value: "Schmidt",
+            primary: "XMT",
+            secondary: "SMT",
+            scenario: "SCH with a German alternate",
+        },
+        {
+            value: "Knight",
+            primary: "NT",
+            secondary: "NT",
+            scenario: "GH before a consonant",
+        },
+        {
+            value: "Ghost",
+            primary: "KST",
+            secondary: "KST",
+            scenario: "an initial GH before a vowel",
+        },
+        {
+            value: "Write",
+            primary: "RT",
+            secondary: "RT",
+            scenario: "a silent initial W",
+        },
+        {
+            value: "Aerial",
+            primary: "ARL",
+            secondary: "ARL",
+            scenario: "an initial vowel",
+        },
+        {
+            value: "School",
+            primary: "XL",
+            secondary: "SL",
+            scenario: "SCH before a vowel pair",
+        },
+        {
+            value: "Cheese",
+            primary: "XS",
+            secondary: "XS",
+            scenario: "CH as X",
+        },
+        {
+            value: "Celt",
+            primary: "SLT",
+            secondary: "SLT",
+            scenario: "C before E",
+        },
+        {
+            value: "Dodge",
+            primary: "TJ",
+            secondary: "TJ",
+            scenario: "DG before E",
+        },
+        {
+            value: "Sign",
+            primary: "SN",
+            secondary: "XN",
+            scenario: "SIGN with an alternate",
+        },
+        { value: "Photo", primary: "FT", secondary: "FT", scenario: "PH as F" },
+        { value: "Shell", primary: "XL", secondary: "XL", scenario: "SH as X" },
+        {
+            value: "Thumb",
+            primary: "0M",
+            secondary: "TM",
+            scenario: "TH with a T alternate",
+        },
+        {
+            value: "Match",
+            primary: "MX",
+            secondary: "MX",
+            scenario: "TCH as X",
+        },
+        {
+            value: "Xavier",
+            primary: "SFR",
+            secondary: "SFR",
+            scenario: "an initial X",
+        },
+        {
+            value: "Zebra",
+            primary: "SBR",
+            secondary: "SBR",
+            scenario: "Z as S",
+        },
+        { value: "Queen", primary: "KN", secondary: "KN", scenario: "QU as K" },
+        { value: "Joke", primary: "JK", secondary: "JK", scenario: "J as J" },
+        {
+            value: "Lamb",
+            primary: "LM",
+            secondary: "LM",
+            scenario: "a silent final B",
+        },
+        { value: "Back", primary: "BK", secondary: "BK", scenario: "CK as K" },
+        {
+            value: "Ratio",
+            primary: "RX",
+            secondary: "RX",
+            scenario: "TIO as X",
+        },
+        {
+            value: "Ship",
+            primary: "XP",
+            secondary: "XP",
+            scenario: "SH before a vowel",
+        },
+        {
+            value: "This",
+            primary: "0S",
+            secondary: "TS",
+            scenario: "TH before a vowel",
+        },
+        {
+            value: "Edge",
+            primary: "AJ",
+            secondary: "AJ",
+            scenario: "DGE after a vowel",
+        },
+        {
+            value: "Comb",
+            primary: "KM",
+            secondary: "KM",
+            scenario: "a silent final B after M",
+        },
+        {
+            value: "Why",
+            primary: "W",
+            secondary: "W",
+            scenario: "an initial W before a vowel-like Y",
+        },
+        {
+            value: "Accent",
+            primary: "AKSN",
+            secondary: "AKSN",
+            scenario: "CC before E",
+        },
+        {
+            value: "Science",
+            primary: "SNS",
+            secondary: "XSNS",
+            scenario: "SC before I",
+        },
+        {
+            value: "Tchaikovsky",
+            primary: "XKFS",
+            secondary: "XKFS",
+            scenario: "TCH and a trailing SK",
+        },
+        {
+            value: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+            primary: "ABKT",
+            secondary: "ABKT",
+            scenario: "the whole alphabet",
+        },
+    ])("encodes $scenario", ({ value, primary, secondary }) => {
+        expect(getDoubleMetaphone(value)).toEqual({ primary, secondary });
+    });
+
+    it.each([
+        { value: "", scenario: "an empty string" },
+        { value: "123", scenario: "digits only" },
+    ])("returns undefined for $scenario", ({ value }) => {
+        expect(getDoubleMetaphone(value)).toBeUndefined();
+    });
+});
+
+describe("getDoubleMetaphone silent initial letters", () => {
+    it.each([
+        { scenario: "KN", value: "Knight", expected: "NT" },
+        { scenario: "GN", value: "Gnome", expected: "NM" },
+        { scenario: "PN", value: "Pneumonia", expected: "NMN" },
+    ])("skips the silent first letter of $scenario", ({ value, expected }) => {
+        expect(getDoubleMetaphone(value)?.primary).toBe(expected);
+    });
+});

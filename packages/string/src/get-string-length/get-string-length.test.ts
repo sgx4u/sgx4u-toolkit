@@ -96,3 +96,15 @@ describe("unicode and invalid input", () => {
         ).toThrow(RangeError);
     });
 });
+
+describe("getStringLength locale list", () => {
+    it("counts graphemes using a list of locales", () => {
+        expect(
+            getStringLength({
+                value: "ab",
+                unit: "grapheme",
+                locale: ["en", "fr"],
+            }),
+        ).toBe(2);
+    });
+});

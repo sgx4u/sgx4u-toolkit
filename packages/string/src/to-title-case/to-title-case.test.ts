@@ -102,3 +102,11 @@ describe("toTitleCase smallWords validation", () => {
         ).toThrow(TypeError);
     });
 });
+
+describe("toTitleCase Chicago style", () => {
+    it("keeps small words lowercase inside the title", () => {
+        expect(
+            toTitleCase({ value: "the lord of the rings", style: "chicago" }),
+        ).toBe("The Lord of the Rings");
+    });
+});

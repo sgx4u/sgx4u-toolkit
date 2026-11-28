@@ -128,3 +128,20 @@ describe("isFQDN option and label rules", () => {
         expect(isFQDN({ value, ...options })).toBe(expected);
     });
 });
+
+describe("isFQDN options", () => {
+    it.each([
+        {
+            input: "example.com",
+            expected: true,
+            scenario: "a domain with a top level domain",
+        },
+        {
+            input: { value: "localhost", requireTopLevelDomain: false },
+            expected: true,
+            scenario: "a single label when no top level domain is required",
+        },
+    ])("returns $expected for $scenario", ({ input, expected }) => {
+        expect(isFQDN(input as never)).toBe(expected);
+    });
+});

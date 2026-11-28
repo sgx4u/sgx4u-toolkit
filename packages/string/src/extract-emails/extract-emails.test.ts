@@ -84,3 +84,11 @@ describe("extractEmails trailing punctuation and spans", () => {
         expect(extractEmails(value)).toEqual(expected);
     });
 });
+
+describe("extractEmails several addresses", () => {
+    it("returns every address in order", () => {
+        expect(
+            extractEmails("mail ada@example.com and bob@example.org"),
+        ).toEqual(["ada@example.com", "bob@example.org"]);
+    });
+});

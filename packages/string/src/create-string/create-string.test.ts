@@ -128,3 +128,95 @@ describe("createString with defaults and non-object arguments", () => {
         expect(strings.capitalize(null as never)).toBeUndefined();
     });
 });
+
+describe("createString full configuration and invalid configuration", () => {
+    const fullConfiguration = {
+        locale: ["en-US"],
+        unit: "codePoint",
+        keepConsecutiveUppercase: true,
+        mergeAmbiguousCharacters: true,
+        titleCaseStyle: "apa",
+        smallWords: ["of"],
+        slugifySeparator: "_",
+        slugifyLowerCase: false,
+        truncationOmission: "...",
+        truncationLocation: "middle",
+        maskCharacter: "#",
+        unmaskedStartLength: 1,
+        unmaskedEndLength: 1,
+        collatorSensitivity: "base",
+        numericCollation: true,
+        normalizeForm: "NFD",
+        wordsPerMinute: 100,
+        templatePattern: "double-curly",
+    } as const;
+
+    it("accepts every option together and keeps consecutive uppercase", () => {
+        expect(
+            createString(fullConfiguration).toPascalCase("XMLHttpRequest"),
+        ).toBe("XMLHttpRequest");
+    });
+
+    it("lets a call override the configured slug separator", () => {
+        expect(
+            createString(fullConfiguration).slugify({
+                value: "Hello World",
+                separator: "-",
+            }),
+        ).toBe("Hello-World");
+    });
+
+    it("returns undefined when a bound function receives a non-string", () => {
+        expect(
+            createString(fullConfiguration).truncate({
+                value: 1 as never,
+                maximumLength: 4,
+            }),
+        ).toBeUndefined();
+    });
+
+    it.each([
+        {
+            config: { locale: "" },
+            errorClass: RangeError,
+            scenario: "an empty locale",
+        },
+        {
+            config: { locale: [] },
+            errorClass: RangeError,
+            scenario: "an empty locale list",
+        },
+        {
+            config: { locale: [""] },
+            errorClass: RangeError,
+            scenario: "a locale list with an empty entry",
+        },
+        {
+            config: { locale: 1 },
+            errorClass: TypeError,
+            scenario: "a locale that is a number",
+        },
+        {
+            config: { unit: "nope" },
+            errorClass: RangeError,
+            scenario: "an unknown unit",
+        },
+        {
+            config: { wordsPerMinute: 0 },
+            errorClass: RangeError,
+            scenario: "zero words per minute",
+        },
+        {
+            config: { wordsPerMinute: "fast" },
+            errorClass: RangeError,
+            scenario: "words per minute that is text",
+        },
+        {
+            config: null,
+            errorClass: TypeError,
+            scenario: "a configuration that is null",
+        },
+    ])("throws for $scenario", ({ config, errorClass }) => {
+        expect(() => createString(config as never)).toThrow(errorClass);
+    });
+});

@@ -47,3 +47,47 @@ describe("unicode and invalid input", () => {
         ).toThrow(TypeError);
     });
 });
+
+describe("includes case folding", () => {
+    it.each([
+        {
+            value: "A",
+            search: "a",
+            ignoreCase: true,
+            locale: ["tr-TR"] as string[] | undefined,
+            expected: true,
+            scenario: "ignoring case with a locale list",
+        },
+        {
+            value: "A",
+            search: "a",
+            ignoreCase: false,
+            locale: undefined,
+            expected: false,
+            scenario: "respecting case without a locale",
+        },
+        {
+            value: "I",
+            search: "ı",
+            ignoreCase: true,
+            locale: "tr-TR" as string | string[] | undefined,
+            expected: true,
+            scenario: "folding Turkish dotless i with a Turkish locale",
+        },
+        {
+            value: "I",
+            search: "ı",
+            ignoreCase: true,
+            locale: "en" as string | string[] | undefined,
+            expected: false,
+            scenario: "not folding Turkish dotless i with an English locale",
+        },
+    ])(
+        "finds $scenario as $expected",
+        ({ value, search, ignoreCase, locale, expected }) => {
+            expect(includes({ value, search, ignoreCase, locale })).toBe(
+                expected,
+            );
+        },
+    );
+});
