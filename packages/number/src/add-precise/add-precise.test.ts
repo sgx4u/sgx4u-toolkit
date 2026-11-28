@@ -82,3 +82,9 @@ describe("addPrecise in depth", () => {
         expect(addPrecise({ first, second })).toBeUndefined();
     });
 });
+
+describe("addPrecise decimal arithmetic", () => {
+    it("adds 0.1 and 0.2 to exactly 0.3", () => {
+        expect(addPrecise({ first: 0.1, second: 0.2 })).toBe(0.3);
+    });
+});

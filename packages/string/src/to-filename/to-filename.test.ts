@@ -128,3 +128,11 @@ describe("toFilename cut that leaves nothing", () => {
         expect(toFilename({ value: "..abc", maximumLength: 2 })).toBe("_");
     });
 });
+
+describe("toFilename reserved names", () => {
+    it("adds the replacement to a reserved device name", () => {
+        expect(toFilename({ value: "con.txt", replacement: "_" })).toBe(
+            "con_.txt",
+        );
+    });
+});

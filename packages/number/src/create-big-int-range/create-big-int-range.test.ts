@@ -47,3 +47,11 @@ describe("createBigIntRange validation and limits", () => {
         ]);
     });
 });
+
+describe("createBigIntRange with invalid bounds", () => {
+    it("throws a RangeError for a start above the end", () => {
+        expect(() => createBigIntRange({ start: 3n, end: 0n })).toThrow(
+            RangeError,
+        );
+    });
+});

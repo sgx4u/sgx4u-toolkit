@@ -147,3 +147,25 @@ describe("unicode and invalid input", () => {
         );
     });
 });
+
+describe("toCamelCase consecutive uppercase and ambiguous characters", () => {
+    it.each([
+        {
+            options: { value: "userID", keepConsecutiveUppercase: false },
+            expected: "userId",
+            scenario: "lowercasing a trailing acronym by default",
+        },
+        {
+            options: { value: "userID", keepConsecutiveUppercase: true },
+            expected: "userID",
+            scenario: "keeping a trailing acronym when asked",
+        },
+        {
+            options: { value: "V1.2", mergeAmbiguousCharacters: true },
+            expected: "v12",
+            scenario: "merging digits around a dot when asked",
+        },
+    ])("converts $scenario", ({ options, expected }) => {
+        expect(toCamelCase(options)).toBe(expected);
+    });
+});

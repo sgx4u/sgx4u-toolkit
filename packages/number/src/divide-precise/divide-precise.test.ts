@@ -57,3 +57,23 @@ describe("dividePrecise in depth", () => {
         expect(dividePrecise({ first, second })).toBeUndefined();
     });
 });
+
+describe("dividePrecise zero divisors", () => {
+    it.each([
+        { scenario: "one divided by two", first: 1, second: 2, expected: 0.5 },
+        {
+            scenario: "a positive zero divisor",
+            first: 1,
+            second: 0,
+            expected: undefined,
+        },
+        {
+            scenario: "a negative zero divisor",
+            first: 1,
+            second: -0,
+            expected: undefined,
+        },
+    ])("handles $scenario", ({ first, second, expected }) => {
+        expect(dividePrecise({ first, second })).toBe(expected);
+    });
+});

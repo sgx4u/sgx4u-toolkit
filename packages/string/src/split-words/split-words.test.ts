@@ -148,3 +148,20 @@ describe("splitWords character classes", () => {
         expect(splitWords(value)).toEqual(expected);
     });
 });
+
+describe("splitWords case boundaries", () => {
+    it.each([
+        {
+            input: "XMLHttpRequest",
+            expected: ["XML", "Http", "Request"],
+            scenario: "an acronym followed by a capitalized word",
+        },
+        {
+            input: "__typename",
+            expected: ["typename"],
+            scenario: "leading underscores",
+        },
+    ])("splits $scenario", ({ input, expected }) => {
+        expect(splitWords(input)).toEqual(expected);
+    });
+});

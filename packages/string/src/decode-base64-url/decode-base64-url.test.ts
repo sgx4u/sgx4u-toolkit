@@ -99,3 +99,9 @@ describe("decodeBase64URL shapes", () => {
         expect(decodeBase64URL(value)).toBe(expected);
     });
 });
+
+describe("decodeBase64URL unpadded input", () => {
+    it("decodes input without padding", () => {
+        expect(decodeBase64URL("YQ")).toBe("a");
+    });
+});

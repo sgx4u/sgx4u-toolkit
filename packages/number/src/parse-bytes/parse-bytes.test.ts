@@ -140,3 +140,22 @@ describe("parseBytes units and standards", () => {
         ).toThrow(RangeError);
     });
 });
+
+describe("parseBytes standards", () => {
+    it.each([
+        {
+            scenario: "a binary unit with the auto standard",
+            value: "2 MiB",
+            standard: "auto" as const,
+            expected: 2 * 1024 * 1024,
+        },
+        {
+            scenario: "a decimal unit read with the IEC standard",
+            value: "1 MB",
+            standard: "IEC" as const,
+            expected: 1024 * 1024,
+        },
+    ])("parses $scenario", ({ value, standard, expected }) => {
+        expect(parseBytes({ value, standard })).toBe(expected);
+    });
+});

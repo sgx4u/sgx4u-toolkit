@@ -166,7 +166,10 @@ function encodeLetter({
                 atFinalN: lettersEnd({ next, afterNext }),
             });
         case "H":
-            if (isVowel(previous) && !isVowel(next)) {
+            if (
+                (previous !== "" && "CGPST".includes(previous)) ||
+                (isVowel(previous) && !isVowel(next))
+            ) {
                 return { text: "", advance: 1 };
             }
 

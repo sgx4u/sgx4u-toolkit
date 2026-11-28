@@ -71,3 +71,12 @@ describe("createRange stopping rules", () => {
         expect(() => createRange(options)).toThrow(RangeError);
     });
 });
+
+describe("createRange with invalid bounds", () => {
+    it.each([
+        { scenario: "a start above the end", start: 3, end: 0 },
+        { scenario: "a NaN start", start: Number.NaN, end: 1 },
+    ])("throws a RangeError for $scenario", ({ start, end }) => {
+        expect(() => createRange({ start, end })).toThrow(RangeError);
+    });
+});

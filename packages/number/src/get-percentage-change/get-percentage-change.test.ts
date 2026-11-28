@@ -67,3 +67,9 @@ describe("getPercentageChange with overflowing arithmetic", () => {
         expect(getPercentageChange({ from, to })).toBeUndefined();
     });
 });
+
+describe("getPercentageChange for a decrease", () => {
+    it("returns a negative percentage when the value falls", () => {
+        expect(getPercentageChange({ from: 80, to: 40 })).toBe(-50);
+    });
+});

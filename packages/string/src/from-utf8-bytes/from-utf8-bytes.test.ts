@@ -20,3 +20,15 @@ describe("unicode and invalid input", () => {
         expect(fromUTF8Bytes(new Uint8Array([0xff]))).toBeUndefined();
     });
 });
+
+describe("fromUTF8Bytes invalid input", () => {
+    it.each([
+        {
+            bytes: new Uint8Array([0xff]),
+            scenario: "bytes that are not valid UTF-8",
+        },
+        { bytes: "nope", scenario: "a string instead of bytes" },
+    ])("returns undefined for $scenario", ({ bytes }) => {
+        expect(fromUTF8Bytes(bytes as never)).toBeUndefined();
+    });
+});

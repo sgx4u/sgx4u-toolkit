@@ -137,3 +137,41 @@ describe("isEmail display names, local parts, and domains", () => {
         expect(isEmail({ value, ...options })).toBe(expected);
     });
 });
+
+describe("isEmail options", () => {
+    it.each([
+        {
+            input: "ada@example.com",
+            expected: true,
+            scenario: "a plain address",
+        },
+        {
+            input: { value: "Ada <ada@example.com>", allowDisplayName: true },
+            expected: true,
+            scenario: "a display name when it is allowed",
+        },
+        {
+            input: { value: "ada@localhost", requireTopLevelDomain: false },
+            expected: true,
+            scenario: "a host without a top level domain when none is required",
+        },
+        {
+            input: {
+                value: "ada@[127.0.0.1]",
+                allowIPDomain: true,
+                requireTopLevelDomain: false,
+            },
+            expected: true,
+            scenario: "an IP literal domain when it is allowed",
+        },
+        {
+            input: { value: "adá@example.com", allowUTF8LocalPart: false },
+            expected: false,
+            scenario: "a non-ASCII local part when it is not allowed",
+        },
+        { input: "<>", expected: false, scenario: "empty angle brackets" },
+        { input: 1, expected: false, scenario: "a number" },
+    ])("returns $expected for $scenario", ({ input, expected }) => {
+        expect(isEmail(input as never)).toBe(expected);
+    });
+});

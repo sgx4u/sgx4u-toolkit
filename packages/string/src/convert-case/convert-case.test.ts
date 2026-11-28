@@ -183,3 +183,42 @@ describe("convertCase option reading", () => {
         );
     });
 });
+
+describe("convertCase every case name", () => {
+    it.each([
+        { caseName: "camel", expected: "fooBar" },
+        { caseName: "pascal", expected: "FooBar" },
+        { caseName: "snake", expected: "foo_bar" },
+        { caseName: "kebab", expected: "foo-bar" },
+        { caseName: "constant", expected: "FOO_BAR" },
+        { caseName: "dot", expected: "foo.bar" },
+        { caseName: "path", expected: "foo/bar" },
+        { caseName: "train", expected: "Foo-Bar" },
+        { caseName: "pascal-snake", expected: "Foo_Bar" },
+        { caseName: "sentence", expected: "Foo bar" },
+        { caseName: "title", expected: "Foo Bar" },
+        { caseName: "capital", expected: "Foo Bar" },
+        { caseName: "no-case", expected: "foo bar" },
+        { caseName: "lower", expected: "foo bar" },
+        { caseName: "upper", expected: "FOO BAR" },
+    ] as const)(
+        'converts "foo bar" to $expected for the $caseName case',
+        ({ caseName, expected }) => {
+            expect(convertCase({ value: "foo bar", case: caseName })).toBe(
+                expected,
+            );
+        },
+    );
+
+    it("returns undefined when the value is not a string", () => {
+        expect(
+            convertCase({ value: 1 as never, case: "camel" }),
+        ).toBeUndefined();
+    });
+
+    it("throws a RangeError for an unknown case name", () => {
+        expect(() =>
+            convertCase({ value: "a", case: "nope" as never }),
+        ).toThrow(RangeError);
+    });
+});

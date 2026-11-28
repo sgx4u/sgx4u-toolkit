@@ -104,3 +104,9 @@ describe("unicode and invalid input", () => {
         );
     });
 });
+
+describe("toSnakeCase digits", () => {
+    it("splits digits around a dot into separate words", () => {
+        expect(toSnakeCase("v1.2")).toBe("v_1_2");
+    });
+});

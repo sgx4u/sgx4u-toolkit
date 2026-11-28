@@ -88,3 +88,13 @@ describe("fromBase markers, signs, and invalid text", () => {
         },
     );
 });
+
+describe("fromBase prefixes and signs", () => {
+    it("returns undefined for a binary prefix in base 10", () => {
+        expect(fromBase({ value: "0b10", base: 10 })).toBeUndefined();
+    });
+
+    it("parses a negative hexadecimal value", () => {
+        expect(fromBase({ value: "-ff", base: 16 })).toBe(-255);
+    });
+});

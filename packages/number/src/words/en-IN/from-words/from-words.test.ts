@@ -10,3 +10,9 @@ describe("fromWords en-IN", () => {
         expect(fromWords({ value: "not a number" })).toBeUndefined();
     });
 });
+
+describe("fromWords with lakh", () => {
+    it("parses one lakh as one hundred thousand", () => {
+        expect(fromWords({ value: "one lakh" })).toBe(100000);
+    });
+});

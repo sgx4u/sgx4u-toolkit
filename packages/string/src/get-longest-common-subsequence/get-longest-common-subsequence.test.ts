@@ -213,3 +213,22 @@ describe("getLongestCommonSubsequence scoring paths", () => {
         expect(getLongestCommonSubsequence({ first, second })).toBe(expected);
     });
 });
+
+describe("getLongestCommonSubsequence results", () => {
+    it.each([
+        {
+            first: "",
+            second: "a",
+            expected: "",
+            scenario: "an empty first string",
+        },
+        {
+            first: "abc",
+            second: "ac",
+            expected: "ac",
+            scenario: "a subsequence that skips a letter",
+        },
+    ])('returns "$expected" for $scenario', ({ first, second, expected }) => {
+        expect(getLongestCommonSubsequence({ first, second })).toBe(expected);
+    });
+});

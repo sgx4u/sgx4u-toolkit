@@ -82,3 +82,13 @@ describe("escapeHTMLEntities levels", () => {
         );
     });
 });
+
+describe("escapeHTMLEntities named entities and invalid input", () => {
+    it("replaces a non-ASCII letter with a named entity", () => {
+        expect(escapeHTMLEntities("é")).toBe("&eacute;");
+    });
+
+    it("returns undefined for a number", () => {
+        expect(escapeHTMLEntities(1 as never)).toBeUndefined();
+    });
+});

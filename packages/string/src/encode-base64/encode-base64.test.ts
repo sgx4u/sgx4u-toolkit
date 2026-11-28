@@ -93,3 +93,15 @@ describe("encodeBase64 block sizes", () => {
         expect(encodeBase64(value)).toBe(expected);
     });
 });
+
+describe("encodeBase64 round trip", () => {
+    it.each([
+        { value: "", scenario: "an empty string" },
+        { value: "a", scenario: "one character" },
+        { value: "hello", scenario: "a word" },
+        { value: "😀", scenario: "an emoji" },
+        { value: "münchen", scenario: "accented text" },
+    ])("decodes back to the original for $scenario", ({ value }) => {
+        expect(decodeBase64(encodeBase64(value))).toBe(value);
+    });
+});

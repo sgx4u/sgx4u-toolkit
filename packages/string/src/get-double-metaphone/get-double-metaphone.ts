@@ -53,11 +53,16 @@ function asciiLetters(value: string): string[] {
     return letters;
 }
 
+/** Pairs whose first letter is silent at the start of a word. */
+const silentInitialPairs = ["GN", "KN", "PN"];
+
 /** @returns The two codes, still possibly empty. */
 function encodeDual(letters: readonly string[]): DoubleMetaphoneCodeType {
     let primary = "";
     let secondary = "";
-    let index = 0;
+    let index = silentInitialPairs.includes(`${letters[0]}${letters[1]}`)
+        ? 1
+        : 0;
     while (
         index < letters.length &&
         (primary.length < maximumCodeLength ||

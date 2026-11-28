@@ -33,3 +33,11 @@ describe("toCurrencyWords en-IN invalid style", () => {
         ).toBeUndefined();
     });
 });
+
+describe("toCurrencyWords for rupees", () => {
+    it("names paise in cheque style", () => {
+        expect(
+            toCurrencyWords({ value: 1.5, currency: "INR", style: "cheque" }),
+        ).toContain("Paise");
+    });
+});

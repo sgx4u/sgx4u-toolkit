@@ -32,3 +32,27 @@ describe("randomIntegerSecure rejection sampling", () => {
         }
     });
 });
+
+describe("randomIntegerSecure without a crypto implementation", () => {
+    it("throws an Error when globalThis.crypto is missing", () => {
+        const descriptor = Object.getOwnPropertyDescriptor(
+            globalThis,
+            "crypto",
+        );
+        Object.defineProperty(globalThis, "crypto", {
+            configurable: true,
+            value: undefined,
+        });
+        try {
+            expect(() => randomIntegerSecure({ lower: 0, upper: 1 })).toThrow(
+                Error,
+            );
+        } finally {
+            if (descriptor === undefined) {
+                delete (globalThis as { crypto?: unknown }).crypto;
+            } else {
+                Object.defineProperty(globalThis, "crypto", descriptor);
+            }
+        }
+    });
+});

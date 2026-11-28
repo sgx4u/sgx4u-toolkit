@@ -69,3 +69,68 @@ describe("unicode and invalid input", () => {
         ).toBe(true);
     });
 });
+
+describe("getSoundex words", () => {
+    it.each([
+        { value: "Robert", expected: "R163", scenario: "a classic name" },
+        {
+            value: "Rupert",
+            expected: "R163",
+            scenario: "a name that sounds like Robert",
+        },
+        {
+            value: "Ashcraft",
+            expected: "A261",
+            scenario: "a name where H separates equal codes",
+        },
+        {
+            value: "Smith",
+            expected: "S530",
+            scenario: "a short name padded with a zero",
+        },
+        {
+            value: "Schmidt",
+            expected: "S530",
+            scenario: "a name starting with a consonant cluster",
+        },
+        {
+            value: "Knight",
+            expected: "K523",
+            scenario: "a silent initial consonant",
+        },
+        {
+            value: "Aerial",
+            expected: "A640",
+            scenario: "a name starting with a vowel",
+        },
+        {
+            value: "Why",
+            expected: "W000",
+            scenario: "a word with no coded letters after the first",
+        },
+        {
+            value: "Tchaikovsky",
+            expected: "T221",
+            scenario: "a long name cut to four characters",
+        },
+        {
+            value: "Accent",
+            expected: "A253",
+            scenario: "adjacent letters with the same code",
+        },
+        {
+            value: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+            expected: "A123",
+            scenario: "the whole alphabet",
+        },
+    ])("encodes $scenario", ({ value, expected }) => {
+        expect(getSoundex(value)).toBe(expected);
+    });
+
+    it.each([
+        { value: "", scenario: "an empty string" },
+        { value: "123", scenario: "digits only" },
+    ])("returns undefined for $scenario", ({ value }) => {
+        expect(getSoundex(value)).toBeUndefined();
+    });
+});

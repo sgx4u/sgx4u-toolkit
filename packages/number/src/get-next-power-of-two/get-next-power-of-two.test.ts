@@ -52,3 +52,9 @@ describe("getNextPowerOfTwo near the edges", () => {
         expect(getNextPowerOfTwo(value)).toBe(expected);
     });
 });
+
+describe("getNextPowerOfTwo at the extreme", () => {
+    it("returns undefined when the next power of two is not representable", () => {
+        expect(getNextPowerOfTwo(Number.MAX_VALUE)).toBeUndefined();
+    });
+});

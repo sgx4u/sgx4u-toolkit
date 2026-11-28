@@ -133,3 +133,20 @@ describe("fromPunycode decoding", () => {
         expect(fromPunycode(value)).toBeUndefined();
     });
 });
+
+describe("fromPunycode domains", () => {
+    it.each([
+        {
+            value: "xn--mnchen-3ya.de",
+            expected: "münchen.de",
+            scenario: "an encoded label",
+        },
+        {
+            value: "xn--",
+            expected: undefined,
+            scenario: "an empty encoded label",
+        },
+    ])("returns $expected for $scenario", ({ value, expected }) => {
+        expect(fromPunycode(value)).toBe(expected);
+    });
+});

@@ -207,3 +207,32 @@ describe("unescapeHTMLEntities optional names at a level that lacks them", () =>
         );
     });
 });
+
+describe("unescapeHTMLEntities numeric and malformed references", () => {
+    it.each([
+        { value: "&#65;", expected: "A", scenario: "a decimal reference" },
+        { value: "&#x41;", expected: "A", scenario: "a hexadecimal reference" },
+        {
+            value: "&nbsp",
+            expected: "\u00A0",
+            scenario: "a named reference without a semicolon",
+        },
+        {
+            value: "&zzzz;",
+            expected: "&zzzz;",
+            scenario: "an unknown named reference",
+        },
+        {
+            value: "&#x110000;",
+            expected: "&#x110000;",
+            scenario: "a code point beyond the Unicode range",
+        },
+        {
+            value: "&#;",
+            expected: "&#;",
+            scenario: "a numeric reference with no digits",
+        },
+    ])("returns $expected for $scenario", ({ value, expected }) => {
+        expect(unescapeHTMLEntities(value)).toBe(expected);
+    });
+});

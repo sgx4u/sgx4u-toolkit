@@ -64,3 +64,15 @@ describe("fromRomanNumeral scenarios", () => {
         expect(fromRomanNumeral(value)).toBe(expected);
     });
 });
+
+describe("fromRomanNumeral with malformed numerals", () => {
+    it.each([
+        { scenario: "a symbol repeated four times", text: "IIII" },
+        {
+            scenario: "parentheses around an invalid subtraction",
+            text: "(IIX)",
+        },
+    ])("returns undefined for $scenario", ({ text }) => {
+        expect(fromRomanNumeral(text)).toBeUndefined();
+    });
+});

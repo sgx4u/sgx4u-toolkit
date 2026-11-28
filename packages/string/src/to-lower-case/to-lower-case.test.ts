@@ -100,3 +100,73 @@ describe("unicode and invalid input", () => {
         );
     });
 });
+
+describe("toLowerCase locale argument", () => {
+    it.each([
+        { locale: undefined, expected: "i", scenario: "no locale" },
+        { locale: "en-US", expected: "i", scenario: "an English locale" },
+        { locale: "tr-TR", expected: "ı", scenario: "a Turkish locale" },
+        {
+            locale: ["tr-TR", "en"],
+            expected: "ı",
+            scenario: "a list starting with a Turkish locale",
+        },
+        {
+            locale: ["en", "tr-TR"],
+            expected: "i",
+            scenario: "a list starting with an English locale",
+        },
+    ])("lowercases I using $scenario", ({ locale, expected }) => {
+        expect(toLowerCase({ value: "I", locale } as never)).toBe(expected);
+    });
+
+    it.each([
+        {
+            locale: "",
+            errorClass: RangeError,
+            message: 'locale must be a non-empty string. Received "".',
+            scenario: "an empty string",
+        },
+        {
+            locale: [],
+            errorClass: RangeError,
+            message:
+                "locale must contain at least one language tag. Received an empty array.",
+            scenario: "an empty list",
+        },
+        {
+            locale: [""],
+            errorClass: RangeError,
+            message: 'locale must not contain an empty string. Received "".',
+            scenario: "a list with an empty string",
+        },
+        {
+            locale: [1],
+            errorClass: TypeError,
+            message:
+                "locale must be a string or a list of strings. Received 1 in the list.",
+            scenario: "a list with a number",
+        },
+        {
+            locale: 1,
+            errorClass: TypeError,
+            message:
+                "locale must be a string or a list of strings. Received 1.",
+            scenario: "a number",
+        },
+        {
+            locale: {},
+            errorClass: TypeError,
+            message:
+                "locale must be a string or a list of strings. Received an object.",
+            scenario: "an object",
+        },
+    ])("throws for $scenario", ({ locale, errorClass, message }) => {
+        expect(() =>
+            toLowerCase({ value: "A", locale: locale as never }),
+        ).toThrow(errorClass);
+        expect(() =>
+            toLowerCase({ value: "A", locale: locale as never }),
+        ).toThrow(message);
+    });
+});

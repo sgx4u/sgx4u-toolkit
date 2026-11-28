@@ -7,7 +7,6 @@ import {
 import { readFiniteNumber, readInteger } from "./assertions.util.js";
 import { getNumberFormat } from "./intl-cache.util.js";
 import { readLocale, type LocaleArgumentType } from "./locale.util.js";
-import { splitIntoUnits } from "./units.util.js";
 
 const uncountableSet = new Set(uncountableWords);
 const pluralToSingular = new Map(
@@ -286,13 +285,4 @@ export function formatEnglishCount({
     const formatted = getNumberFormat(locale).format(count);
     const noun = count === 1 ? singularForm(word) : pluralForm(word);
     return `${formatted} ${noun}`;
-}
-
-/**
- * First grapheme, used by article tests that need a stable slice.
- *
- * @returns The first grapheme, or an empty string.
- */
-export function firstGrapheme(value: string): string {
-    return splitIntoUnits({ value, unit: "grapheme" })[0] ?? "";
 }

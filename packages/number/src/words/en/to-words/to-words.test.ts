@@ -121,3 +121,25 @@ describe("toWords bigints, fractions, and limits", () => {
         expect(toWords({ value: 1, kind: "fancy" as never })).toBeUndefined();
     });
 });
+
+describe("toWords ordinals, decimals and unknown kinds", () => {
+    it.each([
+        {
+            scenario: "an ordinal above one hundred",
+            parameters: { value: 101, kind: "ordinal" as const },
+            expected: "one hundred first",
+        },
+        {
+            scenario: "a decimal fraction",
+            parameters: { value: 1.25 },
+            expected: "one point two five",
+        },
+        {
+            scenario: "an unknown kind",
+            parameters: { value: 1, kind: "other" as "cardinal" },
+            expected: undefined,
+        },
+    ])("handles $scenario", ({ parameters, expected }) => {
+        expect(toWords(parameters)).toBe(expected);
+    });
+});

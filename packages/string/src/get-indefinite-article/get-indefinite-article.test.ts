@@ -91,3 +91,15 @@ describe("getIndefiniteArticle numbers and initialisms", () => {
         expect(getIndefiniteArticle(value)).toBe(expected);
     });
 });
+
+describe("getIndefiniteArticle locale", () => {
+    it("throws a RangeError for a non-English locale", () => {
+        expect(() =>
+            getIndefiniteArticle({ value: "apple", locale: "fr" }),
+        ).toThrow(RangeError);
+    });
+
+    it("uses English when the locale is omitted", () => {
+        expect(getIndefiniteArticle({ value: "apple" })).toBe("an");
+    });
+});

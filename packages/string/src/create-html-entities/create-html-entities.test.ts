@@ -20,3 +20,27 @@ describe("createHTMLEntities config validation", () => {
         expect(() => createHTMLEntities(config as never)).toThrow(TypeError);
     });
 });
+
+describe("createHTMLEntities configured level", () => {
+    const html = createHTMLEntities({ level: "html4" });
+
+    it("escapes using the configured level", () => {
+        expect(html.escapeHTMLEntities("<")).toBe("&lt;");
+    });
+
+    it("lets a call override the configured level", () => {
+        expect(html.escapeHTMLEntities({ value: "<", level: "xml" })).toBe(
+            "&lt;",
+        );
+    });
+
+    it("unescapes using the configured level", () => {
+        expect(html.unescapeHTMLEntities("&amp;")).toBe("&");
+    });
+
+    it("throws a RangeError for an unknown level", () => {
+        expect(() => createHTMLEntities({ level: "svg" as never })).toThrow(
+            RangeError,
+        );
+    });
+});

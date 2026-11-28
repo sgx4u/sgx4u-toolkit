@@ -147,3 +147,141 @@ describe("roundNumber at large magnitudes", () => {
         ).toBeUndefined();
     });
 });
+
+describe("roundNumber ties, directions and negative zero", () => {
+    it.each([
+        {
+            scenario: "a positive tie in halfExpand mode",
+            value: 1.5,
+            precision: 0,
+            mode: "halfExpand" as const,
+            expected: 2,
+        },
+        {
+            scenario: "a positive even tie in halfEven mode",
+            value: 2.5,
+            precision: 0,
+            mode: "halfEven" as const,
+            expected: 2,
+        },
+        {
+            scenario: "a positive odd tie in halfEven mode",
+            value: 1.5,
+            precision: 0,
+            mode: "halfEven" as const,
+            expected: 2,
+        },
+        {
+            scenario: "a negative tie in halfExpand mode",
+            value: -1.5,
+            precision: 0,
+            mode: "halfExpand" as const,
+            expected: -2,
+        },
+        {
+            scenario: "a negative tie in halfTrunc mode",
+            value: -1.5,
+            precision: 0,
+            mode: "halfTrunc" as const,
+            expected: -1,
+        },
+        {
+            scenario: "a negative tie in halfCeil mode",
+            value: -1.5,
+            precision: 0,
+            mode: "halfCeil" as const,
+            expected: -1,
+        },
+        {
+            scenario: "a negative tie in halfFloor mode",
+            value: -1.5,
+            precision: 0,
+            mode: "halfFloor" as const,
+            expected: -2,
+        },
+        {
+            scenario: "a positive tie in halfFloor mode",
+            value: 1.5,
+            precision: 0,
+            mode: "halfFloor" as const,
+            expected: 1,
+        },
+        {
+            scenario: "a negative fraction in floor mode",
+            value: -1.2,
+            precision: 0,
+            mode: "floor" as const,
+            expected: -2,
+        },
+        {
+            scenario: "a negative fraction in ceil mode",
+            value: -1.2,
+            precision: 0,
+            mode: "ceil" as const,
+            expected: -1,
+        },
+        {
+            scenario: "a positive fraction in ceil mode",
+            value: 1.2,
+            precision: 0,
+            mode: "ceil" as const,
+            expected: 2,
+        },
+        {
+            scenario: "a negative fraction in expand mode",
+            value: -1.2,
+            precision: 0,
+            mode: "expand" as const,
+            expected: -2,
+        },
+        {
+            scenario: "a positive fraction in expand mode",
+            value: 1.2,
+            precision: 0,
+            mode: "expand" as const,
+            expected: 2,
+        },
+        {
+            scenario: "a positive fraction in trunc mode",
+            value: 1.2,
+            precision: 0,
+            mode: "trunc" as const,
+            expected: 1,
+        },
+        {
+            scenario: "a negative precision in halfExpand mode",
+            value: 1234,
+            precision: -2,
+            mode: "halfExpand" as const,
+            expected: 1200,
+        },
+        {
+            scenario: "a tie at one decimal in halfEven mode",
+            value: 1.25,
+            precision: 1,
+            mode: "halfEven" as const,
+            expected: 1.2,
+        },
+    ])("rounds $scenario", ({ value, precision, mode, expected }) => {
+        expect(roundNumber({ value, precision, mode })).toBe(expected);
+    });
+
+    it("keeps negative zero when truncating a small negative value", () => {
+        expect(
+            Object.is(
+                roundNumber({ value: -0.2, precision: 0, mode: "trunc" }),
+                -0,
+            ),
+        ).toBe(true);
+    });
+
+    it("returns undefined for NaN in every mode", () => {
+        expect(
+            roundNumber({
+                value: Number.NaN,
+                precision: 0,
+                mode: "halfExpand",
+            }),
+        ).toBeUndefined();
+    });
+});

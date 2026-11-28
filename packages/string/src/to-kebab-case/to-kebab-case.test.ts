@@ -97,3 +97,22 @@ describe("unicode and invalid input", () => {
         );
     });
 });
+
+describe("toKebabCase invalid value", () => {
+    it("returns undefined for a number", () => {
+        expect(toKebabCase(1 as never)).toBeUndefined();
+    });
+});
+
+describe("toKebabCase acronyms and digits", () => {
+    it.each([
+        {
+            value: "XMLHttpRequest",
+            expected: "xml-http-request",
+            scenario: "an acronym followed by a word",
+        },
+        { value: "v1.2", expected: "v-1-2", scenario: "digits split by a dot" },
+    ])("converts $scenario", ({ value, expected }) => {
+        expect(toKebabCase(value)).toBe(expected);
+    });
+});

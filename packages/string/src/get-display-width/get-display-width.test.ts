@@ -125,3 +125,14 @@ describe("getDisplayWidth with ANSI escape codes", () => {
         expect(getDisplayWidth({ value, countAnsiEscapeCodes })).toBe(expected);
     });
 });
+
+describe("getDisplayWidth wide characters", () => {
+    it.each([
+        { value: "あ", expected: 2, scenario: "a full-width character" },
+        { value: "👨‍👩‍👧‍👦", expected: 2, scenario: "a family emoji sequence" },
+    ])("measures $scenario as $expected columns", ({ value, expected }) => {
+        expect(getDisplayWidth({ value, countAnsiEscapeCodes: false })).toBe(
+            expected,
+        );
+    });
+});

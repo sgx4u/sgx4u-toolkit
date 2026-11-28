@@ -89,3 +89,28 @@ describe("unicode and invalid input", () => {
         );
     });
 });
+
+describe("toPascalCase consecutive uppercase", () => {
+    it.each([
+        {
+            keepConsecutiveUppercase: false,
+            expected: "XmlHttpRequest",
+            scenario: "lowercasing the acronym by default",
+        },
+        {
+            keepConsecutiveUppercase: true,
+            expected: "XMLHttpRequest",
+            scenario: "keeping the acronym when asked",
+        },
+    ])(
+        "converts XMLHttpRequest $scenario",
+        ({ keepConsecutiveUppercase, expected }) => {
+            expect(
+                toPascalCase({
+                    value: "XMLHttpRequest",
+                    keepConsecutiveUppercase,
+                }),
+            ).toBe(expected);
+        },
+    );
+});

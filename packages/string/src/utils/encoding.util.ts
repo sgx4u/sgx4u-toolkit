@@ -155,12 +155,10 @@ export function encodeUtf8(value: string): Uint8Array {
 /**
  * Decodes UTF-8 bytes.
  *
- * @param bytes - Bytes that must be a `Uint8Array`. A `Buffer` is a `Uint8Array`.
- * @returns The text, or `undefined` when `bytes` is not a `Uint8Array` or is not valid UTF-8.
+ * @param bytes - Bytes to decode. A `Buffer` is a `Uint8Array`.
+ * @returns The text, or `undefined` when `bytes` is not valid UTF-8.
  */
 export function decodeUtf8(bytes: Uint8Array): string | undefined {
-    if (!(bytes instanceof Uint8Array)) return undefined;
-
     try {
         return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
     } catch {

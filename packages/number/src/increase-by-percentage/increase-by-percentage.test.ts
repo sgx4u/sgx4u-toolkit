@@ -56,3 +56,11 @@ describe("increaseByPercentage in depth", () => {
         expect(increaseByPercentage({ value, percent })).toBeUndefined();
     });
 });
+
+describe("increaseByPercentage with invalid input", () => {
+    it("returns undefined when the value is NaN", () => {
+        expect(
+            increaseByPercentage({ value: Number.NaN, percent: 10 }),
+        ).toBeUndefined();
+    });
+});
