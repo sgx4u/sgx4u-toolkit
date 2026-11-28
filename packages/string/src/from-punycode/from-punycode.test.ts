@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { fromPunycode } from "./from-punycode.js";
 describe("fromPunycode", () => {
     it("encodes a string", () => {
@@ -126,7 +126,20 @@ describe("fromPunycode decoding", () => {
     });
 
     it.each([
-        { value: "xn--a", scenario: "a label that is not valid punycode" },
+        { value: "xn--", scenario: "an empty encoded part" },
+        { value: "xn--z", scenario: "an encoded part that ends early" },
+        {
+            value: "xn--!",
+            scenario: "an encoded part with a character that is not a digit",
+        },
+        {
+            value: "xn--é-abc",
+            scenario: "a non-ASCII character before the delimiter",
+        },
+        {
+            value: "xn--99999a",
+            scenario: "a code point above the Unicode range",
+        },
         { value: "a..b", scenario: "an empty label" },
         { value: "", scenario: "an empty string" },
     ])("returns undefined for $scenario", ({ value }) => {
@@ -148,5 +161,24 @@ describe("fromPunycode domains", () => {
         },
     ])("returns $expected for $scenario", ({ value, expected }) => {
         expect(fromPunycode(value)).toBe(expected);
+    });
+});
+
+describe("fromPunycode when the platform URL parser rejects a label", () => {
+    afterEach(() => {
+        vi.unstubAllGlobals();
+    });
+
+    it("returns undefined instead of throwing", () => {
+        vi.stubGlobal(
+            "URL",
+            class {
+                constructor() {
+                    throw new TypeError("Invalid URL");
+                }
+            },
+        );
+
+        expect(fromPunycode("example.com")).toBeUndefined();
     });
 });

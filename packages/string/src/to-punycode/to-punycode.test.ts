@@ -83,8 +83,12 @@ describe("toPunycode encoding", () => {
         expect(toPunycode(value)).toBe(expected);
     });
 
-    it("returns undefined for a label whose punycode is not valid", () => {
-        expect(toPunycode("xn--a")).toBeUndefined();
+    it.each([
+        { value: "xn--z", scenario: "an encoded part that ends early" },
+        { value: "XN--", scenario: "an empty encoded part" },
+        { value: "ok.xn--!", scenario: "a second label with a bad digit" },
+    ])("returns undefined for $scenario", ({ value }) => {
+        expect(toPunycode(value)).toBeUndefined();
     });
 });
 

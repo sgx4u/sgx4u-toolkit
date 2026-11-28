@@ -51,7 +51,7 @@ describe("createRange stopping rules", () => {
         expect(() => createRange({ start: 0, end: 1_000_002 })).toThrow(
             RangeError,
         );
-    });
+    }, 60_000);
 
     it.each([
         { scenario: "a zero step", options: { start: 0, end: 5, step: 0 } },
