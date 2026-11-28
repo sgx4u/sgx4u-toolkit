@@ -11,7 +11,9 @@ import { getObservedDate } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function getObservedDate(params: GetObservedDateParamsType): CalendarDateType;
+function getObservedDate(
+    getObservedDateArguments: GetObservedDateArgumentsType,
+): CalendarDateType;
 ```
 
 ## Parameters

@@ -15,6 +15,7 @@ export function assertFiniteNumber({
     if (typeof value !== "number") {
         throw typeError({ argumentName, requirement: "a number", value });
     }
+
     if (!Number.isFinite(value)) {
         throw rangeError({
             argumentName,
@@ -22,6 +23,7 @@ export function assertFiniteNumber({
             value,
         });
     }
+
     return value;
 }
 
@@ -45,6 +47,7 @@ export function assertInteger({
             value: numberValue,
         });
     }
+
     return numberValue;
 }
 
@@ -74,5 +77,6 @@ export function assertIntegerInRange({
             value: integerValue,
         });
     }
+
     return integerValue;
 }

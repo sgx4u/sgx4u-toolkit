@@ -21,5 +21,6 @@ export function parseISODuration(value: string): DurationType | undefined {
             value,
         });
     }
+
     return parseISODurationText(value);
 }

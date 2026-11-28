@@ -8,11 +8,14 @@
  */
 export function formatIBAN(value: unknown): string | undefined {
     if (typeof value !== "string") return undefined;
+
     const compact = value.replace(/[^0-9A-Za-z]/gu, "").toUpperCase();
     if (compact.length === 0) return undefined;
+
     const groups: string[] = [];
     for (let index = 0; index < compact.length; index += 4) {
         groups.push(compact.slice(index, index + 4));
     }
+
     return groups.join(" ");
 }

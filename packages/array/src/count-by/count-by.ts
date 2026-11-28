@@ -1,7 +1,10 @@
 import type { IterateeType } from "../types/iteratee.type.js";
-import type { CountByParamsType } from "./count-by.type.js";
+import type { CountByArgumentsType } from "./count-by.type.js";
 import { assertIteratee, resolveIteratee } from "../utils/iteratee.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /**
  * Counts items by a string key, in first-seen key order.
@@ -18,15 +21,22 @@ import { readArray, readParams } from "../utils/params.util.js";
  * @throws {@link TypeError} When `by` is not a property key or a function.
  */
 export function countBy<Item>(
-    params: CountByParamsType<Item>,
+    countByArguments: CountByArgumentsType<Item>,
 ): Record<string, number> | undefined;
-export function countBy(params: unknown): Record<string, number> | undefined;
-export function countBy(params: unknown): Record<string, number> | undefined {
-    const resolved = readParams<CountByParamsType<unknown>>(params);
+export function countBy(
+    countByArguments: unknown,
+): Record<string, number> | undefined;
+export function countBy(
+    countByArguments: unknown,
+): Record<string, number> | undefined {
+    const resolved =
+        readArgumentRecord<CountByArgumentsType<unknown>>(countByArguments);
     if (resolved === undefined) return undefined;
+
     assertIteratee({ name: "by", value: resolved.by });
     const array = readArray<unknown>(resolved.array);
     if (array === undefined) return undefined;
+
     const read = resolveIteratee(resolved.by as IterateeType<unknown>);
     return countKeys({ array, read });
 }
@@ -49,10 +59,12 @@ function countKeys<Item>({
         const key = stringKey(read(item, index, array));
         counts.set(key, (counts.get(key) ?? 0) + 1);
     }
+
     const result: Record<string, number> = {};
     for (const [key, count] of counts) {
         result[key] = count;
     }
+
     return result;
 }
 
@@ -63,5 +75,6 @@ function countKeys<Item>({
  */
 function stringKey(key: unknown): string {
     if (typeof key === "symbol") return key.toString();
+
     return String(key);
 }

@@ -1,6 +1,6 @@
 import type { EqualsType } from "../types/equals.type.js";
 
-export type GetLastIndexOfParamsType<Item> = {
+export type GetLastIndexOfArgumentsType<Item> = {
     array: readonly Item[];
 
     /** Value to find. `NaN` matches `NaN` under the default equality. */

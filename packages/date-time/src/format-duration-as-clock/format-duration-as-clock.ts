@@ -1,6 +1,6 @@
 import { readDuration } from "../utils/duration.util.js";
 import { formatClockText } from "../utils/duration-text.util.js";
-import type { FormatDurationAsClockParamsType } from "./format-duration-as-clock.type.js";
+import type { FormatDurationAsClockArgumentsType } from "./format-duration-as-clock.type.js";
 
 /**
  * Formats a duration as `H:mm:ss` for a timer.
@@ -16,7 +16,7 @@ export function formatDurationAsClock({
     duration,
     alwaysShowHours = true,
     showMilliseconds = false,
-}: FormatDurationAsClockParamsType): string | undefined {
+}: FormatDurationAsClockArgumentsType): string | undefined {
     const value =
         typeof duration === "number"
             ? Number.isFinite(duration)
@@ -24,6 +24,7 @@ export function formatDurationAsClock({
                 : undefined
             : readDuration(duration);
     if (value === undefined) return undefined;
+
     return formatClockText({
         duration: value,
         alwaysShowHours,

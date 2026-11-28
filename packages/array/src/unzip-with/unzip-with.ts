@@ -1,7 +1,10 @@
-import type { UnzipWithParamsType } from "./unzip-with.type.js";
+import type { UnzipWithArgumentsType } from "./unzip-with.type.js";
 import { rowsToColumns } from "../utils/columns.util.js";
 import { assertFunction } from "../utils/iteratee.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /**
  * Turns rows into columns and combines each column.
@@ -13,18 +16,21 @@ import { readArray, readParams } from "../utils/params.util.js";
  * @throws {@link TypeError} When `combine` is not a function.
  */
 export function unzipWith<Result>(
-    params: UnzipWithParamsType<Result>,
+    unzipWithArguments: UnzipWithArgumentsType<Result>,
 ): Result[] | undefined;
 export function unzipWith(
-    params:
+    unzipWithArguments:
         null | undefined | string | number | boolean | bigint | symbol | object,
 ): undefined;
-export function unzipWith(params: unknown): unknown[] | undefined {
-    const resolved = readParams<UnzipWithParamsType<unknown>>(params);
+export function unzipWith(unzipWithArguments: unknown): unknown[] | undefined {
+    const resolved =
+        readArgumentRecord<UnzipWithArgumentsType<unknown>>(unzipWithArguments);
     if (resolved === undefined) return undefined;
+
     const combine = readCombine(resolved.combine);
     const array = readArray(resolved.array);
     if (array === undefined) return undefined;
+
     return rowsToColumns(array).map((column) => combine(...column));
 }
 

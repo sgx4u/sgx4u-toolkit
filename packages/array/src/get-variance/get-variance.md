@@ -14,7 +14,7 @@ import { getVariance } from "@sgx4u/array";
 
 ```ts
 function getVariance<Item>(
-    params: GetVarianceParamsType<Item>,
+    getVarianceArguments: GetVarianceArgumentsType<Item>,
 ): number | undefined;
 ```
 

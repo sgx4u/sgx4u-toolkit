@@ -5,13 +5,15 @@ Reports whether `array` contains every item of `of`. An empty `of` is contained 
 ## Import
 
 ```ts
-import { isSuperset, type IsSupersetParamsType } from "@sgx4u/array";
+import { isSuperset, type IsSupersetArgumentsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
-function isSuperset<Item>(params: IsSupersetParamsType<Item>): boolean;
+function isSuperset<Item>(
+    isSupersetArguments: IsSupersetArgumentsType<Item>,
+): boolean;
 ```
 
 ## Parameters

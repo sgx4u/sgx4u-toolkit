@@ -33,6 +33,7 @@ export function equalsNormalized(
         typeof resolved.record.second !== "string"
     )
         return false;
+
     return (
         resolved.record.first.normalize(resolved.options.form) ===
         resolved.record.second.normalize(resolved.options.form)

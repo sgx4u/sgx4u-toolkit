@@ -3,7 +3,7 @@ import type {
     TimeZoneOptionsType,
 } from "../types/options.type.js";
 
-export type GetFiscalYearIntervalParamsType = FiscalYearOptionsType &
+export type GetFiscalYearIntervalArgumentsType = FiscalYearOptionsType &
     TimeZoneOptionsType & {
         /** The fiscal year label, such as 2027 for an April-to-March year. */
         fiscalYear: number;

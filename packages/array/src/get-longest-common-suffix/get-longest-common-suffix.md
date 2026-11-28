@@ -12,7 +12,7 @@ import { getLongestCommonSuffix } from "@sgx4u/array";
 
 ```ts
 function getLongestCommonSuffix<Item>(
-    params: GetLongestCommonSuffixParamsType<Item>,
+    getLongestCommonSuffixArguments: GetLongestCommonSuffixArgumentsType<Item>,
 ): Item[] | undefined;
 ```
 

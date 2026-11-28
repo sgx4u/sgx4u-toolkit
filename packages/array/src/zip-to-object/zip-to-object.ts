@@ -1,7 +1,7 @@
-import type { ZipToObjectParamsType } from "./zip-to-object.type.js";
+import type { ZipToObjectArgumentsType } from "./zip-to-object.type.js";
 import { readItem } from "../utils/array.util.js";
 import { typeError } from "../utils/errors.util.js";
-import { readParams } from "../utils/params.util.js";
+import { readArgumentRecord } from "../utils/argument-record.util.js";
 
 /**
  * Builds a record from keys and values.
@@ -16,17 +16,19 @@ import { readParams } from "../utils/params.util.js";
  * @throws {@link TypeError} When `keys` is not an array, or when `values` is neither an array nor a function.
  */
 export function zipToObject(
-    params: ZipToObjectParamsType,
+    zipToObjectArguments: ZipToObjectArgumentsType,
 ): Record<string, unknown> | undefined;
 export function zipToObject(
-    params:
+    zipToObjectArguments:
         null | undefined | string | number | boolean | bigint | symbol | object,
 ): undefined;
 export function zipToObject(
-    params: unknown,
+    zipToObjectArguments: unknown,
 ): Record<string, unknown> | undefined {
-    const resolved = readParams<ZipToObjectParamsType>(params);
+    const resolved =
+        readArgumentRecord<ZipToObjectArgumentsType>(zipToObjectArguments);
     if (resolved === undefined) return undefined;
+
     const keys = readKeys(resolved.keys);
     const values = readValues(resolved.values);
     return assignRecord({ keys, values });
@@ -43,6 +45,7 @@ function readKeys(keys: unknown): readonly unknown[] {
             received: keys,
         });
     }
+
     return keys;
 }
 
@@ -53,8 +56,10 @@ function readValues(
     values: unknown,
 ): readonly unknown[] | ((key: unknown, index: number) => unknown) {
     if (Array.isArray(values)) return values;
-    if (typeof values === "function")
+    if (typeof values === "function") {
         return values as (key: unknown, index: number) => unknown;
+    }
+
     throw typeError({
         name: "values",
         requirement: "an array or a function",
@@ -78,6 +83,7 @@ function assignRecord({
         const property = String(key);
         record[property] = readValue({ values, key, index });
     }
+
     return record;
 }
 
@@ -95,5 +101,6 @@ function readValue({
 }): unknown {
     if (typeof values === "function") return values(key, index);
     if (index < values.length) return readItem({ array: values, index });
+
     return undefined;
 }

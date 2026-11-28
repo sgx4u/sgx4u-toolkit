@@ -14,7 +14,7 @@ import { sampleItems } from "@sgx4u/array";
 
 ```ts
 function sampleItems<Item>(
-    params: SampleItemsParamsType<Item>,
+    sampleItemsArguments: SampleItemsArgumentsType<Item>,
 ): Item[] | undefined;
 ```
 

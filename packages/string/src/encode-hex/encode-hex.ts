@@ -8,5 +8,6 @@ import { encodeHexString } from "../utils/encoding.util.js";
  */
 export function encodeHex(value: unknown): string | undefined {
     if (typeof value !== "string") return undefined;
+
     return encodeHexString(value);
 }

@@ -16,9 +16,11 @@ export function describeReceived(value: unknown): string {
     ) {
         return String(value);
     }
+
     if (typeof value === "symbol") return value.toString();
     if (typeof value === "function") return "a function";
     if (Array.isArray(value)) return "an array";
+
     return Object.prototype.toString.call(value);
 }
 
@@ -61,6 +63,7 @@ export function choiceList(choices: readonly string[]): string {
     const quoted = choices.map((choice) => `"${choice}"`);
     if (quoted.length <= 1) return quoted[0] ?? "";
     if (quoted.length === 2) return `${quoted[0]} or ${quoted[1]}`;
+
     const lastChoice = quoted[quoted.length - 1];
     return `${quoted.slice(0, -1).join(", ")}, or ${lastChoice}`;
 }

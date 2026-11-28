@@ -3,7 +3,7 @@ import { readDateInput } from "../utils/date-input.util.js";
 import { rangeError } from "../utils/error.util.js";
 import { resolveTimeZone } from "../utils/time-zone.util.js";
 import { assertTimeUnit } from "../utils/unit.util.js";
-import type { DifferenceInUnitParamsType } from "./difference-in-unit.type.js";
+import type { DifferenceInUnitArgumentsType } from "./difference-in-unit.type.js";
 
 /**
  * Counts whole units from `earlier` to `later`.
@@ -29,7 +29,7 @@ export function differenceInUnit({
     unit,
     timeZone,
     rounding = "truncate",
-}: DifferenceInUnitParamsType): number | undefined {
+}: DifferenceInUnitArgumentsType): number | undefined {
     if (
         rounding !== "truncate" &&
         rounding !== "floor" &&
@@ -42,11 +42,14 @@ export function differenceInUnit({
             value: rounding,
         });
     }
+
     const zone = resolveTimeZone({ timeZone });
     const laterInstant = readDateInput({ value: later, timeZone: zone });
     const earlierInstant = readDateInput({ value: earlier, timeZone: zone });
-    if (laterInstant === undefined || earlierInstant === undefined)
+    if (laterInstant === undefined || earlierInstant === undefined) {
         return undefined;
+    }
+
     return differenceInInstantUnit({
         laterEpoch: laterInstant.getTime(),
         earlierEpoch: earlierInstant.getTime(),

@@ -12,7 +12,7 @@ import { formatObjectPath } from "@sgx4u/object";
 
 ```ts
 function formatObjectPath(
-    params: FormatObjectPathParamsType,
+    formatObjectPathArguments: FormatObjectPathArgumentsType,
 ): string | undefined;
 ```
 

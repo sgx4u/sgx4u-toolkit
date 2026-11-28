@@ -7,7 +7,7 @@ Drops items whose `by` result was already seen. Comparison is SameValueZero on t
 ```ts
 import {
     getUniqueItemsBy,
-    type GetUniqueItemsByParamsType,
+    type GetUniqueItemsByArgumentsType,
 } from "@sgx4u/array";
 ```
 
@@ -15,7 +15,7 @@ import {
 
 ```ts
 function getUniqueItemsBy<Item>(
-    params: GetUniqueItemsByParamsType<Item>,
+    getUniqueItemsByArguments: GetUniqueItemsByArgumentsType<Item>,
 ): Item[] | undefined;
 ```
 

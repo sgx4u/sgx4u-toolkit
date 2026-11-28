@@ -1,18 +1,18 @@
 # `splitWhen`
 
-Splits an array at the first item that satisfies `predicate`. That item starts the right side. When no item matches, the right side is a new empty array and the left side is a dense copy. Both sides are new arrays. Holes become `undefined`. The input is not mutated. When the argument is a params object, `predicate` is checked before `array`.
+Splits an array at the first item that satisfies `predicate`. That item starts the right side. When no item matches, the right side is a new empty array and the left side is a dense copy. Both sides are new arrays. Holes become `undefined`. The input is not mutated. When the argument is an arguments object, `predicate` is checked before `array`.
 
 ## Import
 
 ```ts
-import { splitWhen, type SplitWhenParamsType } from "@sgx4u/array";
+import { splitWhen, type SplitWhenArgumentsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
 function splitWhen<Item>(
-    params: SplitWhenParamsType<Item>,
+    splitWhenArguments: SplitWhenArgumentsType<Item>,
 ): [Item[], Item[]] | undefined;
 ```
 

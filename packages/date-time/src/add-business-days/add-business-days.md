@@ -11,7 +11,9 @@ import { addBusinessDays } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function addBusinessDays(params: AddBusinessDaysParamsType): Date | undefined;
+function addBusinessDays(
+    addBusinessDaysArguments: AddBusinessDaysArgumentsType,
+): Date | undefined;
 ```
 
 ## Parameters

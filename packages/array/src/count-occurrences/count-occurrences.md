@@ -7,7 +7,7 @@ Counts items equal to `value`. The default comparison is SameValueZero, so `NaN`
 ```ts
 import {
     countOccurrences,
-    type CountOccurrencesParamsType,
+    type CountOccurrencesArgumentsType,
 } from "@sgx4u/array";
 ```
 
@@ -15,7 +15,7 @@ import {
 
 ```ts
 function countOccurrences<Item>(
-    params: CountOccurrencesParamsType<Item>,
+    countOccurrencesArguments: CountOccurrencesArgumentsType<Item>,
 ): number | undefined;
 ```
 

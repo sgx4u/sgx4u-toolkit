@@ -19,5 +19,6 @@ export function ensureArray<Item>(
 ): Item[] {
     if (value === null || value === undefined) return [];
     if (Array.isArray(value)) return copyArray(value as readonly Item[]);
+
     return [value as Item];
 }

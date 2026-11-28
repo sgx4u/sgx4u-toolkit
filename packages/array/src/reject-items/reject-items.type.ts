@@ -1,6 +1,6 @@
 import type { PredicateType } from "../types/iteratee.type.js";
 
-export type RejectItemsParamsType<Item> = {
+export type RejectItemsArgumentsType<Item> = {
     array: readonly Item[];
 
     /**

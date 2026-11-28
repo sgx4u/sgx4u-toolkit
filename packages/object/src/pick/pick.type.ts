@@ -1,4 +1,4 @@
-export type PickParamsType = {
+export type PickArgumentsType = {
     /** A plain object. Arrays, primitives, and `null` return `undefined`. */
     object: unknown;
 

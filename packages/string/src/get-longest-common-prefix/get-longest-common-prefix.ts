@@ -11,11 +11,14 @@ export function getLongestCommonPrefix(
     values: readonly string[],
 ): string | undefined {
     if (!Array.isArray(values) || values.length === 0) return undefined;
+
     const lists: string[][] = [];
     for (const value of values) {
         if (typeof value !== "string") return undefined;
+
         lists.push(splitIntoUnits({ value, unit: "grapheme" }));
     }
+
     const first = lists[0] ?? [];
     let count = first.length;
     for (const units of lists.slice(1)) {
@@ -29,5 +32,6 @@ export function getLongestCommonPrefix(
         }
         count = shared;
     }
+
     return first.slice(0, count).join("");
 }

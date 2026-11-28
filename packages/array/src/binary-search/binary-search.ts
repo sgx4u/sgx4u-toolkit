@@ -1,8 +1,11 @@
 import type { DirectionType } from "../types/sort.type.js";
 import type { IterateeType } from "../types/iteratee.type.js";
 import type { SortDefaultsType } from "../utils/sort.util.js";
-import type { BinarySearchParamsType } from "./binary-search.type.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import type { BinarySearchArgumentsType } from "./binary-search.type.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 import {
     compareSortKeys,
     searchComparison,
@@ -32,14 +35,20 @@ type SearchPlanType<Item> = {
  * @throws {@link RangeError} When `locale` is not a valid BCP 47 tag.
  */
 export function binarySearch<Item>(
-    params: BinarySearchParamsType<Item>,
+    binarySearchArguments: BinarySearchArgumentsType<Item>,
 ): number | undefined;
-export function binarySearch(params: unknown): number | undefined;
-export function binarySearch(params: unknown): number | undefined {
-    const plan = readSearch<unknown>(params);
+export function binarySearch(
+    binarySearchArguments: unknown,
+): number | undefined;
+export function binarySearch(
+    binarySearchArguments: unknown,
+): number | undefined {
+    const plan = readSearch<unknown>(binarySearchArguments);
     if (plan === undefined) return undefined;
+
     const index = bisectLeft(plan);
     if (index >= plan.array.length) return undefined;
+
     const item = plan.array[index] as unknown;
     const comparison = compareSortKeys({
         left: plan.read(item),
@@ -49,6 +58,7 @@ export function binarySearch(params: unknown): number | undefined {
         collator: plan.collator,
     });
     if (comparison === 0) return index;
+
     return undefined;
 }
 
@@ -59,9 +69,14 @@ export function binarySearch(params: unknown): number | undefined {
  * @throws {@link TypeError} When `by` or `numeric` has the wrong type.
  * @throws {@link RangeError} When `locale` is invalid.
  */
-function readSearch<Item>(params: unknown): SearchPlanType<Item> | undefined {
-    const resolved = readParams<BinarySearchParamsType<Item>>(params);
+function readSearch<Item>(
+    binarySearchArguments: unknown,
+): SearchPlanType<Item> | undefined {
+    const resolved = readArgumentRecord<BinarySearchArgumentsType<Item>>(
+        binarySearchArguments,
+    );
     if (resolved === undefined) return undefined;
+
     const search = searchComparison({
         defaults: sortDefaultsFrom(resolved),
         numeric: resolved.numeric === true,
@@ -69,6 +84,7 @@ function readSearch<Item>(params: unknown): SearchPlanType<Item> | undefined {
     const read = searchKeyReader(resolved.by as IterateeType<Item> | undefined);
     const array = readArray<Item>(resolved.array);
     if (array === undefined) return undefined;
+
     return {
         array,
         read,
@@ -90,9 +106,11 @@ function sortDefaultsFrom(source: {
     if (source.locale !== undefined) {
         defaults.locale = source.locale;
     }
+
     if (source.numeric !== undefined) {
         defaults.numeric = source.numeric;
     }
+
     return defaults;
 }
 
@@ -121,5 +139,6 @@ function bisectLeft<Item>(plan: SearchPlanType<Item>): number {
             high = middle;
         }
     }
+
     return low;
 }

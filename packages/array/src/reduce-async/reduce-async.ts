@@ -1,4 +1,4 @@
-import type { ReduceAsyncParamsType } from "./reduce-async.type.js";
+import type { ReduceAsyncArgumentsType } from "./reduce-async.type.js";
 import { typeError } from "../utils/errors.util.js";
 import { assertFunction } from "../utils/iteratee.util.js";
 
@@ -13,16 +13,17 @@ import { assertFunction } from "../utils/iteratee.util.js";
  * @throws {@link TypeError} When `array` is not an array, `reducer` is not a function, or `initialValue` is missing.
  */
 export async function reduceAsync<Item, Result>(
-    params: ReduceAsyncParamsType<Item, Result>,
+    reduceAsyncArguments: ReduceAsyncArgumentsType<Item, Result>,
 ): Promise<Result> {
-    if (params === undefined || params === null) {
+    if (reduceAsyncArguments === undefined || reduceAsyncArguments === null) {
         throw typeError({
             name: "array",
             requirement: "an array",
             received: undefined,
         });
     }
-    const received = params;
+
+    const received = reduceAsyncArguments;
     const array = received.array;
     if (!Array.isArray(array)) {
         throw typeError({
@@ -31,6 +32,7 @@ export async function reduceAsync<Item, Result>(
             received: array,
         });
     }
+
     assertFunction({ name: "reducer", value: received.reducer });
     if (received.initialValue === undefined) {
         throw typeError({
@@ -39,11 +41,13 @@ export async function reduceAsync<Item, Result>(
             received: undefined,
         });
     }
+
     const reducer = received.reducer;
     const signal = received.signal;
     if (signal?.aborted) {
         throw signal.reason;
     }
+
     let accumulator: Result = received.initialValue;
     for (let index = 0; index < array.length; index += 1) {
         if (signal?.aborted) {
@@ -56,5 +60,6 @@ export async function reduceAsync<Item, Result>(
             array,
         );
     }
+
     return accumulator;
 }

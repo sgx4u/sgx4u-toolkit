@@ -1,6 +1,6 @@
 import type { DurationType } from "../types/duration.type.js";
 
-export type AddDurationsParamsType = {
+export type AddDurationsArgumentsType = {
     first: DurationType;
     second: DurationType;
 };

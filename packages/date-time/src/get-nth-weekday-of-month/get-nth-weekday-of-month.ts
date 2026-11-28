@@ -11,7 +11,7 @@ import {
     resolveTimeZone,
 } from "../utils/time-zone.util.js";
 
-export type GetNthWeekdayOfMonthParamsType = {
+export type GetNthWeekdayOfMonthArgumentsType = {
     year: number;
     /** The month, from 1 through 12. */
     month: number;
@@ -46,7 +46,7 @@ export function getNthWeekdayOfMonth({
     weekday,
     occurrence,
     timeZone,
-}: GetNthWeekdayOfMonthParamsType): Date | undefined {
+}: GetNthWeekdayOfMonthArgumentsType): Date | undefined {
     const yearNumber = assertInteger({ value: year, argumentName: "year" });
     const monthNumber = assertIntegerInRange({
         value: month,
@@ -75,6 +75,7 @@ export function getNthWeekdayOfMonth({
             value: occurrenceNumber,
         });
     }
+
     const firstWeekday = ISOWeekdayNumber({
         year: yearNumber,
         month: monthNumber,
@@ -93,6 +94,7 @@ export function getNthWeekdayOfMonth({
             : lastIndex + occurrenceNumber + 1;
     const day = firstMatchingDay + indexFromStart * 7;
     if (indexFromStart < 0 || day > length) return undefined;
+
     const calendar = addGregorianDays({
         year: yearNumber,
         month: monthNumber,

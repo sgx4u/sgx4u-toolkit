@@ -1,12 +1,15 @@
-import type { SampleItemParamsType } from "./sample-item.type.js";
-import { readArray, readArrayParams } from "../utils/params.util.js";
+import type { SampleItemArgumentsType } from "./sample-item.type.js";
+import {
+    readArray,
+    readArrayArguments,
+} from "../utils/argument-record.util.js";
 import { randomIndexBelow, resolveRandom } from "../utils/random.util.js";
 
 /**
  * Returns one item chosen uniformly from the array.
  *
  * An empty array returns `undefined`. A value that is not an array, and a
- * params object whose `array` is not an array, also returns `undefined`.
+ * arguments object whose `array` is not an array, also returns `undefined`.
  * The input array is not mutated.
  *
  * Pass a bare array, or `{ array, random, seed }`. A finite `seed` selects
@@ -22,16 +25,19 @@ import { randomIndexBelow, resolveRandom } from "../utils/random.util.js";
  */
 export function sampleItem<Item>(array: readonly Item[]): Item | undefined;
 export function sampleItem<Item>(
-    params: SampleItemParamsType<Item>,
+    sampleItemArguments: SampleItemArgumentsType<Item>,
 ): Item | undefined;
 export function sampleItem(input: unknown): unknown;
 export function sampleItem(input: unknown): unknown {
-    const params = readArrayParams<SampleItemParamsType<unknown>>(input);
-    if (params === undefined) return undefined;
-    const array = readArray(params.array);
+    const sampleItemArguments =
+        readArrayArguments<SampleItemArgumentsType<unknown>>(input);
+    if (sampleItemArguments === undefined) return undefined;
+
+    const array = readArray(sampleItemArguments.array);
     if (array === undefined || array.length === 0) return undefined;
+
     const index = randomIndexBelow({
-        random: randomFrom(params),
+        random: randomFrom(sampleItemArguments),
         upperExclusive: array.length,
     });
     return array[index] as unknown;
@@ -40,16 +46,18 @@ export function sampleItem(input: unknown): unknown {
 /**
  * @returns A function that returns numbers in `[0, 1)`.
  */
-function randomFrom(params: {
+function randomFrom(sampleItemArguments: {
     random?: unknown;
     seed?: unknown;
 }): () => number {
     const options: { random?: unknown; seed?: unknown } = {};
-    if (params.random !== undefined) {
-        options.random = params.random;
+    if (sampleItemArguments.random !== undefined) {
+        options.random = sampleItemArguments.random;
     }
-    if (params.seed !== undefined) {
-        options.seed = params.seed;
+
+    if (sampleItemArguments.seed !== undefined) {
+        options.seed = sampleItemArguments.seed;
     }
+
     return resolveRandom(options);
 }

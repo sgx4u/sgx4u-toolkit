@@ -65,6 +65,7 @@ function isAcronym(word: string): boolean {
             uppercaseCount += 1;
         }
     }
+
     return uppercaseCount >= 2;
 }
 
@@ -87,11 +88,14 @@ function writeWord({
     preserveAcronym: boolean;
 }): string {
     const locales = localeForIntl(locale);
-    if (preserveAcronym && isAcronym(word))
+    if (preserveAcronym && isAcronym(word)) {
         return word.toLocaleUpperCase(locales);
+    }
+
     const lower = word.toLocaleLowerCase(locales);
     if (wordCase === "lower") return lower;
     if (wordCase === "upper") return lower.toLocaleUpperCase(locales);
+
     const graphemes = splitIntoUnits({
         value: lower,
         unit: "grapheme",
@@ -99,6 +103,7 @@ function writeWord({
     });
     const first = graphemes[0];
     if (first === undefined) return lower;
+
     return first.toLocaleUpperCase(locales) + graphemes.slice(1).join("");
 }
 
@@ -128,14 +133,17 @@ export function joinCaseWords({
     const pattern = casePatterns[caseName];
     const preserveAcronym =
         keepConsecutiveUppercase && pattern.preserveAcronym === true;
+
     return words
         .map((word, index) => {
             const wordCase =
                 index === 0 && pattern.firstWordCase !== undefined
                     ? pattern.firstWordCase
                     : pattern.wordCase;
-            if (index === 0 && wordCase === "lower")
+            if (index === 0 && wordCase === "lower") {
                 return word.toLocaleLowerCase(localeForIntl(locale));
+            }
+
             return writeWord({ word, wordCase, locale, preserveAcronym });
         })
         .join(pattern.separator);
@@ -165,6 +173,7 @@ export function joinSentenceCase({
     });
     const first = graphemes[0];
     if (first === undefined) return lower;
+
     return first.toLocaleUpperCase(locales) + graphemes.slice(1).join("");
 }
 
@@ -174,6 +183,7 @@ export function smallWordsForStyle(
 ): readonly string[] {
     if (style === "apa") return apaSmallWords;
     if (style === "chicago") return chicagoSmallWords;
+
     return [];
 }
 
@@ -204,11 +214,13 @@ export function joinTitleCase({
     const smallWordSet = new Set(
         list.map((word) => word.toLocaleLowerCase(locales)),
     );
+
     return words
         .map((word, index) => {
             const lower = word.toLocaleLowerCase(locales);
             const isEdge = index === 0 || index === words.length - 1;
             if (!isEdge && smallWordSet.has(lower)) return lower;
+
             return writeWord({
                 word,
                 wordCase: "capital",

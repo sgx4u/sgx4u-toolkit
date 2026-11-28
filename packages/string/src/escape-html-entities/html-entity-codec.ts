@@ -69,6 +69,7 @@ export function escapeHTMLText({
             escaped += `&${name};`;
             continue;
         }
+
         if (alwaysEscaped.has(character)) {
             const codePoint = character.codePointAt(0) ?? 0;
             escaped += `&#${codePoint};`;
@@ -76,6 +77,7 @@ export function escapeHTMLText({
         }
         escaped += character;
     }
+
     return escaped;
 }
 
@@ -102,6 +104,7 @@ export function escapeHTMLCall({
         }),
     });
     if (resolved === undefined) return undefined;
+
     return escapeHTMLText({
         value: resolved.value,
         level: resolved.options.level,
@@ -130,6 +133,7 @@ export function unescapeHTMLCall({
         }),
     });
     if (resolved === undefined) return undefined;
+
     return unescapeHTMLText({
         value: resolved.value,
         level: resolved.options.level,
@@ -160,6 +164,7 @@ export function unescapeHTMLText({
             index += 1;
             continue;
         }
+
         const reference = readReference({ value, index, level });
         if (reference === undefined) {
             decoded += "&";
@@ -169,6 +174,7 @@ export function unescapeHTMLText({
         decoded += reference.text;
         index = reference.nextIndex;
     }
+
     return decoded;
 }
 
@@ -186,6 +192,7 @@ function namesForLevel(
         return html4Names;
     }
     html5Names ??= buildReverseMap(Object.keys(html5NamedCharacters));
+
     return html5Names;
 }
 
@@ -205,11 +212,13 @@ function buildReverseMap(names: readonly string[]): Map<string, string> {
         if (characters === undefined || Array.from(characters).length !== 1) {
             continue;
         }
+
         const current = map.get(characters);
         if (current === undefined || preferName({ candidate: name, current })) {
             map.set(characters, name);
         }
     }
+
     return map;
 }
 
@@ -225,11 +234,14 @@ function preferName({
     candidate: string;
     current: string;
 }): boolean {
-    if (candidate.length !== current.length)
+    if (candidate.length !== current.length) {
         return candidate.length < current.length;
+    }
+
     const candidateLower = candidate === candidate.toLowerCase();
     const currentLower = current === current.toLowerCase();
     if (candidateLower !== currentLower) return candidateLower;
+
     return candidate < current;
 }
 
@@ -264,6 +276,7 @@ function readReference({
             nextIndex: index + 1 + numeric.consumed,
         };
     }
+
     return readNamedReference({ rest, index, level });
 }
 
@@ -285,15 +298,19 @@ function readNumericReference(rest: string): NumericReferenceType | undefined {
     if (hex !== null) {
         const codePoint = Number.parseInt(hex[1] ?? "", 16);
         if (!isUnicodeScalar(codePoint)) return undefined;
+
         return {
             text: String.fromCodePoint(codePoint),
             consumed: hex[0]?.length ?? 0,
         };
     }
+
     const decimal = /^#([0-9]+);?/u.exec(rest);
     if (decimal === null) return undefined;
+
     const codePoint = Number(decimal[1]);
     if (!isUnicodeScalar(codePoint)) return undefined;
+
     return {
         text: String.fromCodePoint(codePoint),
         consumed: decimal[0]?.length ?? 0,
@@ -331,17 +348,22 @@ function readNamedReference({
 }): DecodedReferenceType | undefined {
     const matched = /^([A-Za-z][A-Za-z0-9]*)/u.exec(rest);
     if (matched === null) return undefined;
+
     const raw = matched[1] ?? "";
     const semicolon = rest.charAt(raw.length) === ";";
     if (semicolon) {
         const text = replacementFor({ name: raw, level });
         if (text === undefined) return undefined;
+
         return { text, nextIndex: index + 1 + raw.length + 1 };
     }
+
     const name = longestOptionalName({ raw, level });
     if (name === undefined) return undefined;
+
     const text = replacementFor({ name, level });
     if (text === undefined) return undefined;
+
     return { text, nextIndex: index + 1 + name.length };
 }
 
@@ -368,6 +390,7 @@ function longestOptionalName({
             return prefix;
         }
     }
+
     return undefined;
 }
 
@@ -386,6 +409,7 @@ function replacementFor({
     level: HtmlEntityLevelType;
 }): string | undefined {
     if (!nameAllowed({ name, level })) return undefined;
+
     return html5NamedCharacters[name];
 }
 
@@ -410,10 +434,12 @@ function nameAllowed({
             name === "apos"
         );
     }
+
     if (level === "html4") {
         html4NameSet ??= new Set(html4EntityNames);
         return html4NameSet.has(name);
     }
+
     return Object.hasOwn(html5NamedCharacters, name);
 }
 

@@ -12,7 +12,7 @@ import { getProduct } from "@sgx4u/array";
 
 ```ts
 function getProduct<Item>(
-    params: GetProductParamsType<Item>,
+    getProductArguments: GetProductArgumentsType<Item>,
 ): number | undefined;
 ```
 

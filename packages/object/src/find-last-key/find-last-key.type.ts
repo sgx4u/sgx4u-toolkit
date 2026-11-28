@@ -1,4 +1,4 @@
-export type FindLastKeyParamsType = {
+export type FindLastKeyArgumentsType = {
     /**
      * The value to search.
      *

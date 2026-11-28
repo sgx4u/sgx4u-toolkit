@@ -1,7 +1,10 @@
 import type { IterateeType } from "../types/iteratee.type.js";
-import type { GroupByParamsType } from "./group-by.type.js";
+import type { GroupByArgumentsType } from "./group-by.type.js";
 import { assertIteratee, resolveIteratee } from "../utils/iteratee.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /**
  * Groups items by a key, keeping the first-seen group order.
@@ -19,24 +22,28 @@ import { readArray, readParams } from "../utils/params.util.js";
  * @throws {@link TypeError} When `by` is not a property key or a function.
  */
 export function groupBy<Item>(
-    params: GroupByParamsType<Item> & { asMap: true },
+    groupByArguments: GroupByArgumentsType<Item> & { asMap: true },
 ): Map<unknown, Item[]> | undefined;
 export function groupBy<Item>(
-    params: GroupByParamsType<Item>,
+    groupByArguments: GroupByArgumentsType<Item>,
 ): Record<string, Item[]> | undefined;
 export function groupBy(
-    params: unknown,
+    groupByArguments: unknown,
 ): Map<unknown, unknown[]> | Record<string, unknown[]> | undefined;
 export function groupBy(
-    params: unknown,
+    groupByArguments: unknown,
 ): Map<unknown, unknown[]> | Record<string, unknown[]> | undefined {
-    const resolved = readParams<GroupByParamsType<unknown>>(params);
+    const resolved =
+        readArgumentRecord<GroupByArgumentsType<unknown>>(groupByArguments);
     if (resolved === undefined) return undefined;
+
     assertIteratee({ name: "by", value: resolved.by });
     const array = readArray<unknown>(resolved.array);
     if (array === undefined) return undefined;
+
     const read = resolveIteratee(resolved.by as IterateeType<unknown>);
     if (resolved.asMap === true) return groupIntoMap({ array, read });
+
     return groupIntoRecord({ array, read });
 }
 
@@ -61,8 +68,10 @@ function groupIntoMap<Item>({
             groups.set(key, [item]);
             continue;
         }
+
         existing.push(item);
     }
+
     return groups;
 }
 
@@ -87,12 +96,15 @@ function groupIntoRecord<Item>({
             groups.set(key, [item]);
             continue;
         }
+
         existing.push(item);
     }
+
     const result: Record<string, Item[]> = {};
     for (const [key, items] of groups) {
         result[key] = items;
     }
+
     return result;
 }
 
@@ -103,5 +115,6 @@ function groupIntoRecord<Item>({
  */
 function stringKey(key: unknown): string {
     if (typeof key === "symbol") return key.toString();
+
     return String(key);
 }

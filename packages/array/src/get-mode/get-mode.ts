@@ -1,7 +1,10 @@
-import type { GetModeParamsType } from "./get-mode.type.js";
+import type { GetModeArgumentsType } from "./get-mode.type.js";
 import type { IterateeType } from "../types/iteratee.type.js";
 import { assertIteratee, resolveIteratee } from "../utils/iteratee.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /**
  * Returns every item whose frequency is maximal, in first-seen order.
@@ -10,38 +13,44 @@ import { readArray, readParams } from "../utils/params.util.js";
  * a mode. When `by` is set, frequency is of the key and each mode is the
  * first item of that key. Numbers are not required.
  *
- * An empty array returns `undefined`. A value that is not a params object,
+ * An empty array returns `undefined`. A value that is not an arguments object,
  * or whose `array` is not an array, returns `undefined`.
  *
  * @returns The modal items, or `undefined` when there is nothing to count.
  * @throws {@link TypeError} When `by` is set and is not an iteratee.
  */
 export function getMode<Item>(
-    params: GetModeParamsType<Item>,
+    getModeArguments: GetModeArgumentsType<Item>,
 ): Item[] | undefined;
 export function getMode(input: unknown): unknown[] | undefined;
 export function getMode(input: unknown): unknown[] | undefined {
-    const params = readParams<GetModeParamsType<unknown>>(input);
-    if (params === undefined) return undefined;
-    const array = readArray(params.array);
+    const getModeArguments =
+        readArgumentRecord<GetModeArgumentsType<unknown>>(input);
+    if (getModeArguments === undefined) return undefined;
+
+    const array = readArray(getModeArguments.array);
     if (array === undefined) return undefined;
-    if (params.by !== undefined) {
-        assertIteratee({ name: "by", value: params.by });
+    if (getModeArguments.by !== undefined) {
+        assertIteratee({ name: "by", value: getModeArguments.by });
     }
+
     if (array.length === 0) return undefined;
-    const groups = groupItems({ array, by: params.by });
+
+    const groups = groupItems({ array, by: getModeArguments.by });
     let highest = 0;
     for (const group of groups) {
         if (group.count > highest) {
             highest = group.count;
         }
     }
+
     const modes: unknown[] = [];
     for (const group of groups) {
         if (group.count === highest) {
             modes.push(group.item);
         }
     }
+
     return modes;
 }
 
@@ -73,8 +82,10 @@ function groupItems({
             groups.push({ item, count: 1 });
             continue;
         }
+
         const group = groups[existing] as FrequencyGroupType;
         group.count += 1;
     }
+
     return groups;
 }

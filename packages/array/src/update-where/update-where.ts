@@ -1,8 +1,11 @@
 import type { PredicateType } from "../types/iteratee.type.js";
-import type { UpdateWhereParamsType } from "./update-where.type.js";
+import type { UpdateWhereArgumentsType } from "./update-where.type.js";
 import { copyArray } from "../utils/array.util.js";
 import { assertFunction, assertPredicate } from "../utils/iteratee.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /**
  * Updates the first matching item, or every match, and returns a new array.
@@ -16,10 +19,14 @@ import { readArray, readParams } from "../utils/params.util.js";
  * @throws {@link TypeError} When `predicate` or `updater` is present and is not a function, or when a real array omits either one.
  */
 export function updateWhere<Item>(
-    params: UpdateWhereParamsType<Item>,
+    updateWhereArguments: UpdateWhereArgumentsType<Item>,
 ): Item[] | undefined {
-    const resolved = readParams<UpdateWhereParamsType<Item>>(params);
+    const resolved =
+        readArgumentRecord<UpdateWhereArgumentsType<Item>>(
+            updateWhereArguments,
+        );
     if (resolved === undefined) return undefined;
+
     const predicate = assertPredicate<Item>({
         name: "predicate",
         predicate: resolved.predicate,
@@ -27,6 +34,7 @@ export function updateWhere<Item>(
     const updater = assertUpdater<Item>(resolved.updater);
     const array = readArray<Item>(resolved.array);
     if (array === undefined) return undefined;
+
     return replaceMatches({
         array,
         predicate,
@@ -74,5 +82,6 @@ function replaceMatches<Item>({
             break;
         }
     }
+
     return copy;
 }

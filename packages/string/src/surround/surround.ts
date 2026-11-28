@@ -27,8 +27,11 @@ export function surround(options: SurroundOptionsType): string | undefined {
             }),
         }),
     });
-    if (resolved === undefined || typeof resolved.record.value !== "string")
+    if (resolved === undefined || typeof resolved.record.value !== "string") {
         return undefined;
+    }
+
     const suffix = resolved.options.suffix ?? resolved.options.prefix;
+
     return resolved.options.prefix + resolved.record.value + suffix;
 }

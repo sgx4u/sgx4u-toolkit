@@ -8,7 +8,9 @@ export function getQuartiles(
     const lower = getPercentile({ values, percentile: 25 });
     const median = getPercentile({ values, percentile: 50 });
     const upper = getPercentile({ values, percentile: 75 });
-    if (lower === undefined || median === undefined || upper === undefined)
+    if (lower === undefined || median === undefined || upper === undefined) {
         return undefined;
+    }
+
     return { lower, median, upper };
 }

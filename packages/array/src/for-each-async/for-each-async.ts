@@ -1,4 +1,4 @@
-import type { ForEachAsyncParamsType } from "./for-each-async.type.js";
+import type { ForEachAsyncArgumentsType } from "./for-each-async.type.js";
 import type { AsyncWorkOptionsType } from "../utils/async-pool.util.js";
 import { prepareAsyncWork, runInPool } from "../utils/async-pool.util.js";
 
@@ -14,25 +14,26 @@ import { prepareAsyncWork, runInPool } from "../utils/async-pool.util.js";
  * @throws {AggregateError} When `stopOnError` is false and at least one visitor fails.
  */
 export async function forEachAsync<Item>(
-    params: ForEachAsyncParamsType<Item>,
+    forEachAsyncArguments: ForEachAsyncArgumentsType<Item>,
 ): Promise<void> {
     const { items, work } = prepareAsyncWork<Item>({
-        array: params?.array,
+        array: forEachAsyncArguments?.array,
         workerName: "visitor",
-        worker: params?.visitor,
-        options: asyncOptions(params),
+        worker: forEachAsyncArguments?.visitor,
+        options: asyncOptions(forEachAsyncArguments),
     });
     if (work.signal?.aborted) {
         throw work.signal.reason;
     }
-    await runInPool({ items, work, worker: params.visitor });
+
+    await runInPool({ items, work, worker: forEachAsyncArguments.visitor });
 }
 
 /**
  * @returns Options with the omitted fields left absent.
  */
 function asyncOptions(
-    params:
+    forEachAsyncArguments:
         | {
               concurrency?: unknown;
               signal?: AbortSignal;
@@ -42,15 +43,19 @@ function asyncOptions(
         | undefined,
 ): AsyncWorkOptionsType {
     const options: AsyncWorkOptionsType = {};
-    if (params === null || params === undefined) return options;
-    if (params.concurrency !== undefined) {
-        options.concurrency = params.concurrency;
+    if (forEachAsyncArguments === null || forEachAsyncArguments === undefined)
+        return options;
+    if (forEachAsyncArguments.concurrency !== undefined) {
+        options.concurrency = forEachAsyncArguments.concurrency;
     }
-    if (params.signal !== undefined) {
-        options.signal = params.signal;
+
+    if (forEachAsyncArguments.signal !== undefined) {
+        options.signal = forEachAsyncArguments.signal;
     }
-    if (params.stopOnError !== undefined) {
-        options.stopOnError = params.stopOnError;
+
+    if (forEachAsyncArguments.stopOnError !== undefined) {
+        options.stopOnError = forEachAsyncArguments.stopOnError;
     }
+
     return options;
 }

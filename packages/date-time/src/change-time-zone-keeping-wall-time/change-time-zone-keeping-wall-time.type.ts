@@ -1,7 +1,7 @@
 import type { DateInputType } from "../types/date-input.type.js";
 import type { DisambiguationOptionsType } from "../types/options.type.js";
 
-export type ChangeTimeZoneKeepingWallTimeParamsType =
+export type ChangeTimeZoneKeepingWallTimeArgumentsType =
     DisambiguationOptionsType & {
         date: DateInputType;
         fromTimeZone: string;

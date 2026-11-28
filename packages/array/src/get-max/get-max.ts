@@ -1,7 +1,10 @@
-import type { GetMaxParamsType } from "./get-max.type.js";
+import type { GetMaxArgumentsType } from "./get-max.type.js";
 import { assertIteratee } from "../utils/iteratee.util.js";
 import { readFiniteNumbers } from "../utils/numbers.util.js";
-import { readArray, readArrayParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArrayArguments,
+} from "../utils/argument-record.util.js";
 
 /**
  * Returns the item that is strictly largest.
@@ -12,7 +15,7 @@ import { readArray, readArrayParams } from "../utils/params.util.js";
  * omitted, the items are compared with `>` and non-numbers do not throw.
  *
  * An empty array returns `undefined`. A value that is not an array, and a
- * params object whose `array` is not an array, returns `undefined`.
+ * arguments object whose `array` is not an array, returns `undefined`.
  *
  * @returns The maximum item, or `undefined` when there is nothing to compare.
  * @throws {@link TypeError} When `by` is set and is not an iteratee, or when `by` is set and an item's number is not finite.
@@ -22,24 +25,31 @@ import { readArray, readArrayParams } from "../utils/params.util.js";
  * getMax({ array: [{ n: 3 }, { n: 1 }], by: "n" })
  */
 export function getMax<Item>(array: readonly Item[]): Item | undefined;
-export function getMax<Item>(params: GetMaxParamsType<Item>): Item | undefined;
+export function getMax<Item>(
+    getMaxArguments: GetMaxArgumentsType<Item>,
+): Item | undefined;
 export function getMax(input: unknown): unknown;
 export function getMax(input: unknown): unknown {
-    const params = readArrayParams<GetMaxParamsType<unknown>>(input);
-    if (params === undefined) return undefined;
-    const array = readArray(params.array);
+    const getMaxArguments =
+        readArrayArguments<GetMaxArgumentsType<unknown>>(input);
+    if (getMaxArguments === undefined) return undefined;
+
+    const array = readArray(getMaxArguments.array);
     if (array === undefined || array.length === 0) return undefined;
-    if (params.by === undefined) return maximumItem(array);
-    assertIteratee({ name: "by", value: params.by });
-    const samples = readFiniteNumbers({ array, by: params.by });
+    if (getMaxArguments.by === undefined) return maximumItem(array);
+
+    assertIteratee({ name: "by", value: getMaxArguments.by });
+    const samples = readFiniteNumbers({ array, by: getMaxArguments.by });
     let champion = samples[0];
     if (champion === undefined) return undefined;
+
     for (let index = 1; index < samples.length; index += 1) {
         const candidate = samples[index];
         if (candidate !== undefined && candidate.value > champion.value) {
             champion = candidate;
         }
     }
+
     return champion.item;
 }
 
@@ -55,6 +65,7 @@ function maximumItem(array: readonly unknown[]): unknown {
             champion = candidate;
         }
     }
+
     return champion;
 }
 

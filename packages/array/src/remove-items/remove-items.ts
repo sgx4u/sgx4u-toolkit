@@ -1,10 +1,13 @@
 import type { EqualsType } from "../types/equals.type.js";
 import type { PredicateType } from "../types/iteratee.type.js";
-import type { RemoveItemsParamsType } from "./remove-items.type.js";
+import type { RemoveItemsArgumentsType } from "./remove-items.type.js";
 import { typeError } from "../utils/errors.util.js";
 import { resolveEquals } from "../utils/equality.util.js";
 import { assertPredicate } from "../utils/iteratee.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /**
  * Removes items that match a predicate or equal one of a list of values.
@@ -19,13 +22,17 @@ import { readArray, readParams } from "../utils/params.util.js";
  * @throws {@link TypeError} When neither matcher is available for a real array, when a present matcher has the wrong type, or when `equals` is present and is not a function.
  */
 export function removeItems<Item>(
-    params: RemoveItemsParamsType<Item>,
+    removeItemsArguments: RemoveItemsArgumentsType<Item>,
 ): Item[] | undefined {
-    const resolved = readParams<RemoveItemsParamsType<Item>>(params);
+    const resolved =
+        readArgumentRecord<RemoveItemsArgumentsType<Item>>(
+            removeItemsArguments,
+        );
     if (resolved === undefined) return undefined;
     if (resolved.predicate === undefined && resolved.values === undefined) {
         throw new TypeError("`removeItems` requires `predicate` or `values`.");
     }
+
     if (
         resolved.predicate !== undefined &&
         typeof resolved.predicate !== "function"
@@ -36,6 +43,7 @@ export function removeItems<Item>(
             received: resolved.predicate,
         });
     }
+
     if (resolved.values !== undefined && !Array.isArray(resolved.values)) {
         throw typeError({
             name: "values",
@@ -43,9 +51,11 @@ export function removeItems<Item>(
             received: resolved.values,
         });
     }
+
     const equals = resolveEquals(resolved.equals);
     const array = readArray<Item>(resolved.array);
     if (array === undefined) return undefined;
+
     const predicate =
         resolved.predicate === undefined
             ? undefined
@@ -85,7 +95,9 @@ function rejectMatches<Item>({
         if (matchesPredicate || matchesValue) {
             continue;
         }
+
         result.push(item);
     }
+
     return result;
 }

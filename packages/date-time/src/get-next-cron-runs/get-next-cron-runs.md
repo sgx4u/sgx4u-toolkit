@@ -11,7 +11,9 @@ import { getNextCronRuns } from "@sgx4u/date-time/cron";
 ## Signature
 
 ```ts
-function getNextCronRuns(params: GetNextCronRunsParamsType): Date[] | undefined;
+function getNextCronRuns(
+    getNextCronRunsArguments: GetNextCronRunsArgumentsType,
+): Date[] | undefined;
 ```
 
 ## Parameters

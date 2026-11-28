@@ -12,7 +12,7 @@ import { diffArraySequence } from "@sgx4u/array";
 
 ```ts
 function diffArraySequence<Item>(
-    params: DiffArraySequenceParamsType<Item>,
+    diffArraySequenceArguments: DiffArraySequenceArgumentsType<Item>,
 ): ArrayPatchType<Item>[] | undefined;
 ```
 

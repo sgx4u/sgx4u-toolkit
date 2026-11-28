@@ -5,13 +5,15 @@ Splits an array into consecutive groups of `size` items. The last group is short
 ## Import
 
 ```ts
-import { chunk, type ChunkParamsType } from "@sgx4u/array";
+import { chunk, type ChunkArgumentsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
-function chunk<Item>(params: ChunkParamsType<Item>): Item[][] | undefined;
+function chunk<Item>(
+    chunkArguments: ChunkArgumentsType<Item>,
+): Item[][] | undefined;
 ```
 
 ## Parameters

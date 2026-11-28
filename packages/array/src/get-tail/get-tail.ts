@@ -1,5 +1,5 @@
 import { readItem } from "../utils/array.util.js";
-import { readArray } from "../utils/params.util.js";
+import { readArray } from "../utils/argument-record.util.js";
 
 /**
  * Returns every item except the first.
@@ -17,6 +17,7 @@ export function getTail(array: unknown): unknown[] | undefined {
     const items = readArray(array);
     if (items === undefined) return undefined;
     if (items.length === 0) return [];
+
     return copyRange({ array: items, start: 1, end: items.length });
 }
 
@@ -41,5 +42,6 @@ function copyRange({
     for (let index = start; index < end; index += 1) {
         result.push(readItem({ array, index }));
     }
+
     return result;
 }

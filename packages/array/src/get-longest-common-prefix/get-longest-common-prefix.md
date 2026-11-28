@@ -12,7 +12,7 @@ import { getLongestCommonPrefix } from "@sgx4u/array";
 
 ```ts
 function getLongestCommonPrefix<Item>(
-    params: GetLongestCommonPrefixParamsType<Item>,
+    getLongestCommonPrefixArguments: GetLongestCommonPrefixArgumentsType<Item>,
 ): Item[] | undefined;
 ```
 

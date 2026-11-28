@@ -1,6 +1,6 @@
 import type { PredicateType } from "../types/iteratee.type.js";
 
-export type UpdateWhereParamsType<Item> = {
+export type UpdateWhereArgumentsType<Item> = {
     /** The array is not mutated. */
     array: readonly Item[];
 

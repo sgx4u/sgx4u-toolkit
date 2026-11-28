@@ -14,5 +14,6 @@ import { isArrayLikeValue } from "../utils/array.util.js";
  */
 export function getLength(value: unknown): number | undefined {
     if (!isArrayLikeValue(value)) return undefined;
+
     return value.length;
 }

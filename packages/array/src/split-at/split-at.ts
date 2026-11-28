@@ -1,7 +1,10 @@
-import type { SplitAtParamsType } from "./split-at.type.js";
+import type { SplitAtArgumentsType } from "./split-at.type.js";
 import { copyArray } from "../utils/array.util.js";
 import { assertFiniteNumber } from "../utils/number.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /**
  * Splits an array into the items before `index` and the items from
@@ -19,20 +22,25 @@ import { readArray, readParams } from "../utils/params.util.js";
  * @throws {@link RangeError} When `index` is `NaN` or an infinity.
  */
 export function splitAt<Item>(
-    params: SplitAtParamsType<Item>,
+    splitAtArguments: SplitAtArgumentsType<Item>,
 ): [Item[], Item[]] | undefined;
 export function splitAt(
-    params:
+    splitAtArguments:
         null | undefined | string | number | boolean | bigint | symbol | object,
 ): undefined;
-export function splitAt(params: unknown): [unknown[], unknown[]] | undefined {
-    const parsed = readParams<SplitAtParamsType<unknown>>(params);
+export function splitAt(
+    splitAtArguments: unknown,
+): [unknown[], unknown[]] | undefined {
+    const parsed =
+        readArgumentRecord<SplitAtArgumentsType<unknown>>(splitAtArguments);
     if (parsed === undefined) return undefined;
+
     const index = Math.trunc(
         assertFiniteNumber({ name: "index", value: parsed.index }),
     );
     const array = readArray(parsed.array);
     if (array === undefined) return undefined;
+
     const splitIndex = clampSplitIndex({ index, length: array.length });
     const copy = copyArray(array);
     return [copy.slice(0, splitIndex), copy.slice(splitIndex)];
@@ -56,5 +64,6 @@ function clampSplitIndex({
     const resolved = index < 0 ? length + index : index;
     if (resolved < 0) return 0;
     if (resolved > length) return length;
+
     return resolved;
 }

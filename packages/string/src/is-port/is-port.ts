@@ -6,7 +6,9 @@
  * returns `false`. The input is not changed.
  */
 export function isPort(value: unknown): boolean {
-    if (typeof value !== "string" || !/^(?:0|[1-9]\d{0,4})$/u.test(value))
+    if (typeof value !== "string" || !/^(?:0|[1-9]\d{0,4})$/u.test(value)) {
         return false;
+    }
+
     return Number(value) <= 65535;
 }

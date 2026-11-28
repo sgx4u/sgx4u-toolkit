@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { IndexByParamsType } from "./index-by.type.js";
+import type { IndexByArgumentsType } from "./index-by.type.js";
 import { indexBy } from "./index-by.js";
 
 type RowType = {
@@ -25,8 +25,11 @@ describe("indexBy", () => {
             { id: "b", name: "two" },
             { id: "a", name: "three" },
         ];
-        const params: IndexByParamsType<RowType> = { array: rows, by: "id" };
-        const result = indexBy(params);
+        const indexByArguments: IndexByArgumentsType<RowType> = {
+            array: rows,
+            by: "id",
+        };
+        const result = indexBy(indexByArguments);
         expect(result).toEqual({
             a: { id: "a", name: "three" },
             b: { id: "b", name: "two" },

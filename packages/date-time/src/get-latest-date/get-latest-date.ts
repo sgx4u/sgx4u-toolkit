@@ -1,5 +1,5 @@
 import { extremeDate } from "../utils/compare.util.js";
-import type { GetLatestDateParamsType } from "./get-latest-date.type.js";
+import type { GetLatestDateArgumentsType } from "./get-latest-date.type.js";
 
 /**
  * Returns the latest date in a list.
@@ -13,6 +13,6 @@ import type { GetLatestDateParamsType } from "./get-latest-date.type.js";
  */
 export function getLatestDate({
     dates,
-}: GetLatestDateParamsType): Date | undefined {
+}: GetLatestDateArgumentsType): Date | undefined {
     return extremeDate({ dates, direction: "latest" });
 }

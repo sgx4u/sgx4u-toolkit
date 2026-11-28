@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { GroupByKeysParamsType } from "./group-by-keys.type.js";
+import type { GroupByKeysArgumentsType } from "./group-by-keys.type.js";
 import { groupByKeys } from "./group-by-keys.js";
 
 type RowType = {
@@ -25,11 +25,11 @@ describe("groupByKeys", () => {
             { city: "Paris", kind: "b" },
             { city: "Lima", kind: "a" },
         ];
-        const params: GroupByKeysParamsType<RowType> = {
+        const groupByKeysArguments: GroupByKeysArgumentsType<RowType> = {
             array: rows,
             keys: ["city", "kind"],
         };
-        expect(groupByKeys(params)).toEqual({
+        expect(groupByKeys(groupByKeysArguments)).toEqual({
             Paris: {
                 a: [{ city: "Paris", kind: "a" }],
                 b: [{ city: "Paris", kind: "b" }],

@@ -7,7 +7,7 @@
 export type StringifyCircularType = "throw" | "skip" | "replace";
 
 /** Arguments for the options form of `stringifyJSON`. */
-export type StringifyJSONParamsType = {
+export type StringifyJSONArgumentsType = {
     value: unknown;
     /**
      * Indent, using the same rules as `JSON.stringify`.

@@ -12,7 +12,7 @@ import {
     resolvePathSegments,
 } from "../utils/path-text.util.js";
 import type { PathSegmentType } from "../types/path.type.js";
-import type { ParseObjectPathParamsType } from "./parse-object-path.type.js";
+import type { ParseObjectPathArgumentsType } from "./parse-object-path.type.js";
 
 const parseObjectPathFields: readonly string[] = [
     "path",
@@ -34,25 +34,28 @@ const parseObjectPathFields: readonly string[] = [
 export function parseObjectPath(path: string): PathSegmentType[] | undefined;
 /** @throws {RangeError} When `pathStyle` is unknown or `pathDelimiter` is empty. */
 export function parseObjectPath(
-    params: ParseObjectPathParamsType,
+    parseObjectPathArguments: ParseObjectPathArgumentsType,
 ): PathSegmentType[] | undefined;
 /**
- * @param pathOrParams - A path string or the options object.
+ * @param pathOrArguments - A path string or the options object.
  */
 export function parseObjectPath(
-    pathOrParams: unknown,
+    pathOrArguments: unknown,
 ): PathSegmentType[] | undefined {
-    if (typeof pathOrParams === "string")
+    if (typeof pathOrArguments === "string") {
         return parseDotPathText({
-            path: pathOrParams,
+            path: pathOrArguments,
             delimiter: defaultPathDelimiter,
         });
+    }
+
     const record = readParameterRecord({
-        value: pathOrParams,
+        value: pathOrArguments,
         requiredKey: "path",
         allowedKeys: parseObjectPathFields,
     });
     if (record === undefined) return undefined;
+
     const pathStyle = readChoice({
         value: record.pathStyle,
         name: "pathStyle",
@@ -64,6 +67,7 @@ export function parseObjectPath(
         fallback: defaultPathDelimiter,
     });
     if (typeof record.path !== "string") return undefined;
+
     return resolvePathSegments({
         path: record.path,
         pathStyle,

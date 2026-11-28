@@ -34,8 +34,10 @@ export function resolveDateInput({
                 `\`${argumentName}\` must be a valid date; received Invalid Date.`,
             );
         }
+
         return dateFromTimeValue({ timeValue, argumentName });
     }
+
     if (typeof value === "number") {
         if (!Number.isFinite(value)) {
             throw rangeError({
@@ -44,10 +46,14 @@ export function resolveDateInput({
                 value,
             });
         }
+
         return dateFromTimeValue({ timeValue: value, argumentName });
     }
-    if (typeof value === "string")
+
+    if (typeof value === "string") {
         return dateFromStrictString({ value, argumentName, timeZone });
+    }
+
     throw typeError({
         argumentName,
         requirement: "a Date, a millisecond timestamp, or a date string",
@@ -71,6 +77,7 @@ export function resolveNow({
     timeZone?: string | undefined;
 }): Date {
     if (now === undefined) return new Date(Date.now());
+
     return resolveDateInput({ value: now, argumentName: "now", timeZone });
 }
 
@@ -93,8 +100,10 @@ export function readDateInput({
 }): Date | undefined {
     if (isDateValue(value)) return storedDate(readTimeValue(value));
     if (typeof value === "number") return storedDate(value);
-    if (typeof value === "string")
+    if (typeof value === "string") {
         return dateFromStrictStringOrUndefined({ value, timeZone });
+    }
+
     return undefined;
 }
 
@@ -111,13 +120,17 @@ export function isRealDate(value: unknown): boolean {
     } catch {
         return false;
     }
+
     if (typeof value === "number") {
         return (
             Number.isFinite(value) && Number.isFinite(new Date(value).getTime())
         );
     }
-    if (typeof value === "string")
+
+    if (typeof value === "string") {
         return parseStrictDateString(value) !== undefined;
+    }
+
     return false;
 }
 
@@ -136,10 +149,13 @@ function readTimeValue(date: Date): number {
  */
 /** @returns A new `Date`, or `undefined` when the instant cannot be stored. */
 function storedDate(timeValue: number): Date | undefined {
-    if (!Number.isFinite(timeValue) || Math.abs(timeValue) > maximumTimeValue)
+    if (!Number.isFinite(timeValue) || Math.abs(timeValue) > maximumTimeValue) {
         return undefined;
+    }
+
     const date = new Date(timeValue);
     if (!Number.isFinite(date.getTime())) return undefined;
+
     return date;
 }
 
@@ -166,8 +182,10 @@ function dateFromStrictStringOrUndefined({
             second: parsed.second,
             millisecond: parsed.millisecond,
         });
+
         return storedDate(epochMilliseconds - parsed.offsetMinutes * 60_000);
     }
+
     const zone = resolveTimeZone({ timeZone });
     return new Date(
         instantFromWallTime({
@@ -200,6 +218,7 @@ function dateFromTimeValue({
             value: timeValue,
         });
     }
+
     const date = new Date(timeValue);
     if (!Number.isFinite(date.getTime())) {
         throw rangeError({
@@ -208,6 +227,7 @@ function dateFromTimeValue({
             value: timeValue,
         });
     }
+
     return date;
 }
 
@@ -228,6 +248,7 @@ function dateFromStrictString({
     if (parsed === undefined) {
         throw rangeError({ argumentName, requirement: "a valid date", value });
     }
+
     if (parsed.offsetMinutes !== undefined) {
         const UTCEpoch = UTCEpochMilliseconds({
             year: parsed.year,
@@ -238,11 +259,13 @@ function dateFromStrictString({
             second: parsed.second,
             millisecond: parsed.millisecond,
         });
+
         return dateFromTimeValue({
             timeValue: UTCEpoch - parsed.offsetMinutes * 60_000,
             argumentName,
         });
     }
+
     const zone = resolveTimeZone({ timeZone });
     return new Date(
         instantFromWallTime({

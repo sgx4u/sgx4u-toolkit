@@ -5,13 +5,15 @@ Reports whether two arrays share no item. Empty arrays are disjoint. `[NaN]` and
 ## Import
 
 ```ts
-import { isDisjoint, type IsDisjointParamsType } from "@sgx4u/array";
+import { isDisjoint, type IsDisjointArgumentsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
-function isDisjoint<Item>(params: IsDisjointParamsType<Item>): boolean;
+function isDisjoint<Item>(
+    isDisjointArguments: IsDisjointArgumentsType<Item>,
+): boolean;
 ```
 
 ## Parameters

@@ -9,5 +9,5 @@ export type { ObjectHashType } from "./create-object-hash/create-object-hash.typ
 export { hashObject } from "./hash-object/hash-object.js";
 export type {
     HashAlgorithmType,
-    HashObjectParamsType,
+    HashObjectArgumentsType,
 } from "./hash-object/hash-object.type.js";

@@ -1,4 +1,4 @@
-export type SwapItemsParamsType<Item> = {
+export type SwapItemsArgumentsType<Item> = {
     /** The array is not mutated. */
     array: readonly Item[];
 

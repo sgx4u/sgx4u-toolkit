@@ -70,9 +70,12 @@ export function cloneShallowValue<T>(value: T): T {
     ) {
         return value;
     }
+
     if (Array.isArray(value)) return value.slice() as T;
+
     const leaf = cloneLeaf(value);
     if (leaf !== undefined) return leaf as T;
+
     const target = createDictionary(value);
     for (const key of Object.keys(value)) {
         writeOwnProperty({
@@ -82,6 +85,7 @@ export function cloneShallowValue<T>(value: T): T {
             prototypeKeys: "keep",
         });
     }
+
     return target as T;
 }
 
@@ -134,26 +138,34 @@ function cloneNode({
         if (frame.key !== undefined) {
             details.key = frame.key;
         }
+
         if (frame.parent !== undefined) {
             details.parent = frame.parent;
         }
+
         const custom = options.customizer(details);
         if (custom !== options.continueSentinel) return custom;
     }
+
     if (!isObjectLikeValue(value)) return value;
     if (isWeakMapValue(value) || isWeakSetValue(value)) return value;
-    if (frame.ancestors.has(value))
+    if (frame.ancestors.has(value)) {
         return cyclingValue({ value, circular: options.circular, frame });
+    }
+
     if (frame.clones.has(value)) return frame.clones.get(value);
+
     const leaf = cloneLeaf(value);
     if (leaf !== undefined) {
         frame.clones.set(value, leaf);
         return leaf;
     }
+
     if (Array.isArray(value)) return cloneArray({ value, options, frame });
     if (isMapValue(value)) return cloneMap({ value, options, frame });
     if (isSetValue(value)) return cloneSet({ value, options, frame });
     if (isErrorValue(value)) return cloneError({ value, options, frame });
+
     return cloneRecord({ value, options, frame });
 }
 
@@ -170,26 +182,33 @@ function cloneLeaf(value: object): unknown {
         cloned.lastIndex = value.lastIndex;
         return cloned;
     }
+
     if (isArrayBufferValue(value)) return value.slice(0);
     if (isDataViewValue(value)) {
         const copy = new ArrayBuffer(value.byteLength);
         new Uint8Array(copy).set(
             new Uint8Array(value.buffer, value.byteOffset, value.byteLength),
         );
+
         return new DataView(copy);
     }
+
     if (isTypedArrayValue(value)) {
         const constructor = value.constructor;
         if (typeof constructor === "function") {
             const TypedArray = constructor as new (
                 entries: ArrayBufferView,
             ) => Exclude<ArrayBufferView, DataView>;
+
             return new TypedArray(value);
         }
+
         return value;
     }
+
     if (isURLValue(value)) return new URL(value.href);
     if (isURLSearchParamsValue(value)) return new URLSearchParams(value);
+
     return undefined;
 }
 
@@ -216,8 +235,10 @@ function cyclingValue({
             "`circular` blocked a cycle. The value points at an ancestor.",
         );
     }
+
     if (circular === "replace") return circularMarker;
     if (circular === "skip") return undefined;
+
     return frame.clones.get(value);
 }
 
@@ -243,6 +264,7 @@ function cloneChild({
         typeof key === "string" || typeof key === "number"
             ? [...frame.path, key]
             : frame.path;
+
     return cloneNode({
         value: child,
         options,
@@ -285,6 +307,7 @@ function cloneArray({
             frame,
         });
     }
+
     frame.ancestors.delete(value);
     return cloned;
 }
@@ -324,6 +347,7 @@ function cloneMap({
             }),
         );
     }
+
     frame.ancestors.delete(value);
     return cloned;
 }
@@ -358,6 +382,7 @@ function cloneSet({
         );
         index += 1;
     }
+
     frame.ancestors.delete(value);
     return cloned;
 }
@@ -377,6 +402,7 @@ function cloneError({
     if (typeof value.stack === "string") {
         cloned.stack = value.stack;
     }
+
     frame.clones.set(value, cloned);
     frame.ancestors.add(value);
     if (Object.hasOwn(value, "cause")) {
@@ -388,6 +414,7 @@ function cloneError({
             frame,
         });
     }
+
     for (const key of Object.keys(value)) {
         writeOwnProperty({
             target: cloned,
@@ -402,6 +429,7 @@ function cloneError({
             prototypeKeys: options.prototypeKeys,
         });
     }
+
     frame.ancestors.delete(value);
     return cloned;
 }
@@ -440,6 +468,7 @@ function cloneRecord({
             prototypeKeys: options.prototypeKeys,
         });
     }
+
     frame.ancestors.delete(value);
     return target;
 }
@@ -456,9 +485,13 @@ function recordTarget({
     value: object;
     prototypes: PrototypePolicyType;
 }): object {
-    if (Object.getPrototypeOf(value) === null)
+    if (Object.getPrototypeOf(value) === null) {
         return Object.create(null) as object;
-    if (prototypes === "keep" && !isPlainObjectValue(value))
+    }
+
+    if (prototypes === "keep" && !isPlainObjectValue(value)) {
         return Object.create(Object.getPrototypeOf(value)) as object;
+    }
+
     return {};
 }

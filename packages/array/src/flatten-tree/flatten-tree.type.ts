@@ -1,4 +1,4 @@
-export type FlattenTreeParamsType<Item> = {
+export type FlattenTreeArgumentsType<Item> = {
     /** Roots of the forest. They are not mutated. */
     array: readonly Item[];
 

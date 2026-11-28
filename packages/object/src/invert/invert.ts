@@ -1,7 +1,7 @@
 import { duplicateValuePolicies } from "../constants/object-options.constants.js";
 import type { DuplicateValuesType } from "./invert.type.js";
 import type { InvertResultType } from "./invert.type.js";
-import type { InvertParamsType } from "./invert.type.js";
+import type { InvertArgumentsType } from "./invert.type.js";
 import {
     describeReceived,
     readChoice,
@@ -33,21 +33,27 @@ const invertFields = ["object", "duplicateValues"] as const;
  * @throws {RangeError} When `duplicateValues` is unknown, or when it is `"throw"` and a key repeats.
  */
 export function invert(
-    params: InvertParamsType & { duplicateValues: "array" },
+    invertArguments: InvertArgumentsType & { duplicateValues: "array" },
 ): Record<string, string[]> | undefined;
 export function invert(
-    params: InvertParamsType & { duplicateValues?: "last" | "first" | "throw" },
+    invertArguments: InvertArgumentsType & {
+        duplicateValues?: "last" | "first" | "throw";
+    },
 ): Record<string, string> | undefined;
-export function invert(params: InvertParamsType): InvertResultType | undefined;
+export function invert(
+    invertArguments: InvertArgumentsType,
+): InvertResultType | undefined;
 /**
  * @param object - A plain object inverted with the `"last"` policy.
  */
 export function invert(object: object): Record<string, string> | undefined;
 /**
- * @param objectOrParams - A plain object or the options object.
+ * @param objectOrArguments - A plain object or the options object.
  */
-export function invert(objectOrParams: unknown): InvertResultType | undefined {
-    const resolved = resolveInvert(objectOrParams);
+export function invert(
+    objectOrArguments: unknown,
+): InvertResultType | undefined {
+    const resolved = resolveInvert(objectOrArguments);
     const policy = readChoice({
         value: resolved.duplicateValues,
         name: "duplicateValues",
@@ -55,6 +61,7 @@ export function invert(objectOrParams: unknown): InvertResultType | undefined {
         fallback: "last",
     });
     if (!isPlainObjectValue(resolved.object)) return undefined;
+
     return invertPlain({ source: resolved.object, policy });
 }
 
@@ -66,9 +73,9 @@ export function invert(objectOrParams: unknown): InvertResultType | undefined {
  *
  * @returns The object and the raw policy. The object may still be a non-object.
  */
-function resolveInvert(objectOrParams: unknown): InvertParamsType {
+function resolveInvert(objectOrArguments: unknown): InvertArgumentsType {
     const record = readParameterRecord({
-        value: objectOrParams,
+        value: objectOrArguments,
         requiredKey: "object",
         allowedKeys: invertFields,
     });
@@ -83,7 +90,8 @@ function resolveInvert(objectOrParams: unknown): InvertParamsType {
                   }),
         };
     }
-    return { object: objectOrParams };
+
+    return { object: objectOrArguments };
 }
 
 /**
@@ -105,20 +113,24 @@ function invertPlain({
         if (isDangerousKey(inverted)) {
             continue;
         }
+
         if (policy === "array") {
             appendGroup({ result, key: inverted, originalKey: key });
             continue;
         }
+
         if (Object.hasOwn(result, inverted)) {
             if (policy === "first") {
                 continue;
             }
+
             if (policy === "throw") {
                 throw new RangeError(
                     `\`duplicateValues\` is "throw" and ${describeReceived(inverted)} is already used.`,
                 );
             }
         }
+
         writeOwnProperty({
             target: result,
             key: inverted,
@@ -126,6 +138,7 @@ function invertPlain({
             prototypeKeys: "skip",
         });
     }
+
     return result as InvertResultType;
 }
 
@@ -142,6 +155,7 @@ function invertKey(value: unknown): PropertyKey {
     ) {
         return value;
     }
+
     return String(value);
 }
 
@@ -164,6 +178,7 @@ function appendGroup({
         existing.push(originalKey);
         return;
     }
+
     writeOwnProperty({
         target: result,
         key,

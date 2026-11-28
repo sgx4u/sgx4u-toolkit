@@ -12,7 +12,7 @@ import { getOffsetItems } from "@sgx4u/array";
 
 ```ts
 function getOffsetItems<Item>(
-    params: GetOffsetItemsParamsType<Item>,
+    getOffsetItemsArguments: GetOffsetItemsArgumentsType<Item>,
 ): Item[] | undefined;
 ```
 

@@ -14,7 +14,7 @@ import { resolveTimeZone } from "../utils/time-zone.util.js";
 
 const maximumPieceCount = 100_000;
 
-export type SplitIntervalParamsType = TimeZoneOptionsType & {
+export type SplitIntervalArgumentsType = TimeZoneOptionsType & {
     /** The inclusive start of the half-open interval to split. */
     start: DateInputType;
     /** The exclusive end of the half-open interval to split. */
@@ -39,7 +39,7 @@ export function splitInterval({
     end,
     step: stepInput,
     timeZone,
-}: SplitIntervalParamsType): IntervalType[] | undefined {
+}: SplitIntervalArgumentsType): IntervalType[] | undefined {
     const checked = readInterval({ value: { start, end } });
     const duration = readDuration(stepInput);
     if (duration === undefined) return undefined;
@@ -50,6 +50,7 @@ export function splitInterval({
             value: stepInput,
         });
     }
+
     const zone = resolveTimeZone({ timeZone });
     const pieces: IntervalType[] = [];
     let cursor = checked.start.getTime();
@@ -61,6 +62,7 @@ export function splitInterval({
             timeZone: zone,
         });
         if (nextDate === undefined) return undefined;
+
         const next = nextDate.getTime();
         if (next <= cursor) {
             throw rangeError({
@@ -69,6 +71,7 @@ export function splitInterval({
                 value: stepInput,
             });
         }
+
         pieces.push({
             start: new Date(cursor),
             end: new Date(Math.min(next, intervalEnd)),
@@ -85,6 +88,7 @@ export function splitInterval({
         }
         cursor = next;
     }
+
     return pieces;
 }
 
@@ -97,5 +101,6 @@ function isPositiveStep(duration: DurationType): boolean {
             (duration.days ?? 0) > 0
         );
     }
+
     return clockMilliseconds(duration) > 0;
 }

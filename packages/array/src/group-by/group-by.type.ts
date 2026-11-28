@@ -1,6 +1,6 @@
 import type { IterateeType } from "../types/iteratee.type.js";
 
-export type GroupByParamsType<Item> = {
+export type GroupByArgumentsType<Item> = {
     array: readonly Item[];
     /** Property key or function that chooses the group. */
     by: IterateeType<Item>;

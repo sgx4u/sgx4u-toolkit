@@ -12,7 +12,7 @@ import { zipWith } from "@sgx4u/array";
 
 ```ts
 function zipWith<Result>(
-    params: ZipWithParamsType<Result>,
+    zipWithArguments: ZipWithArgumentsType<Result>,
 ): Result[] | undefined;
 ```
 

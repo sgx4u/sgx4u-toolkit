@@ -16,6 +16,7 @@ export function trimStart(options: TrimOptionsType): string | undefined;
 export function trimStart(valueOrOptions: unknown): string | undefined {
     const resolved = readTrimCall(valueOrOptions);
     if (resolved === undefined) return undefined;
+
     return trimUnits({
         value: resolved.value,
         characters: resolved.characters,

@@ -22,7 +22,9 @@ export function parseDurationText(value: string): DurationType | undefined {
             value,
         });
     }
+
     const duration = parseDurationWords(value);
     if (duration === undefined || !isDurationValue(duration)) return undefined;
+
     return duration;
 }

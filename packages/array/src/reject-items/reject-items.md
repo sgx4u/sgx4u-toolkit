@@ -1,18 +1,18 @@
 # `rejectItems`
 
-Returns the items for which `predicate` is false. An item is kept when `predicate` returns a falsy result. An empty array, and an array whose every item matches, return a new empty array. The result is a new dense array. The input is not mutated. When the argument is a params object, `predicate` is checked before `array`.
+Returns the items for which `predicate` is false. An item is kept when `predicate` returns a falsy result. An empty array, and an array whose every item matches, return a new empty array. The result is a new dense array. The input is not mutated. When the argument is an arguments object, `predicate` is checked before `array`.
 
 ## Import
 
 ```ts
-import { rejectItems, type RejectItemsParamsType } from "@sgx4u/array";
+import { rejectItems, type RejectItemsArgumentsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
 function rejectItems<Item>(
-    params: RejectItemsParamsType<Item>,
+    rejectItemsArguments: RejectItemsArgumentsType<Item>,
 ): Item[] | undefined;
 ```
 

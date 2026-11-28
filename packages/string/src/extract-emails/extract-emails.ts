@@ -11,6 +11,7 @@ import { isEmail } from "../is-email/is-email.js";
  */
 export function extractEmails(value: unknown): string[] | undefined {
     if (typeof value !== "string") return undefined;
+
     const results: string[] = [];
     let index = 0;
     while (index < value.length) {
@@ -18,14 +19,17 @@ export function extractEmails(value: unknown): string[] | undefined {
         if (atIndex === -1) {
             break;
         }
+
         let start = atIndex;
         while (start > 0 && isAddressCharacter(value[start - 1] ?? "")) {
             start -= 1;
         }
+
         let end = atIndex + 1;
         while (end < value.length && isAddressCharacter(value[end] ?? "")) {
             end += 1;
         }
+
         if (start < atIndex && end > atIndex + 1) {
             const candidate = trimTrailingPunctuation({
                 candidate: value.slice(start, end),
@@ -37,6 +41,7 @@ export function extractEmails(value: unknown): string[] | undefined {
         }
         index = Math.max(end, atIndex + 1);
     }
+
     return results;
 }
 
@@ -77,11 +82,15 @@ function trimTrailingPunctuation({
                 current = current.slice(0, -1);
                 continue;
             }
+
             return current;
         }
+
         const last = current[current.length - 1] ?? "";
         if (!/[.,;:!?)]/u.test(last)) return undefined;
+
         current = current.slice(0, -1);
     }
+
     return undefined;
 }

@@ -7,7 +7,7 @@ import type { MergeVisitType } from "../utils/merge.util.js";
 
 export type { MergeVisitType } from "../utils/merge.util.js";
 
-export type MergeDeepParamsType = {
+export type MergeDeepArgumentsType = {
     /**
      * Values merged from left to right.
      *

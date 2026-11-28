@@ -25,8 +25,10 @@ export function includes(options: IncludesOptionsType): boolean {
             locale: readLocale(record.locale),
         }),
     });
-    if (resolved === undefined || typeof resolved.record.value !== "string")
+    if (resolved === undefined || typeof resolved.record.value !== "string") {
         return false;
+    }
+
     return foldSearchText({
         value: resolved.record.value,
         ignoreCase: resolved.options.ignoreCase,

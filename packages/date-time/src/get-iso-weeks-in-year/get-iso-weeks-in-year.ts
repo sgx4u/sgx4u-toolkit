@@ -9,5 +9,6 @@ import { ISOWeeksInYear } from "../utils/week.util.js";
  */
 export function getISOWeeksInYear(year: number): 52 | 53 | undefined {
     if (typeof year !== "number" || !Number.isInteger(year)) return undefined;
+
     return ISOWeeksInYear(year);
 }

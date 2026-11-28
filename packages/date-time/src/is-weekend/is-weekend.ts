@@ -1,7 +1,7 @@
 import { assertWorkingDays } from "../utils/business-config.util.js";
 import { readDateInput } from "../utils/date-input.util.js";
 import { readDateParts, resolveTimeZone } from "../utils/time-zone.util.js";
-import type { IsWeekendParamsType } from "./is-weekend.type.js";
+import type { IsWeekendArgumentsType } from "./is-weekend.type.js";
 
 const defaultWorkingDays = [1, 2, 3, 4, 5] as const;
 
@@ -20,7 +20,7 @@ export function isWeekend({
     date,
     workingDays,
     timeZone,
-}: IsWeekendParamsType): boolean {
+}: IsWeekendArgumentsType): boolean {
     const zone = resolveTimeZone({ timeZone });
     const open =
         workingDays === undefined
@@ -28,6 +28,7 @@ export function isWeekend({
             : assertWorkingDays(workingDays);
     const instant = readDateInput({ value: date, timeZone: zone });
     if (instant === undefined) return false;
+
     const parts = readDateParts({
         epochMilliseconds: instant.getTime(),
         timeZone: zone,

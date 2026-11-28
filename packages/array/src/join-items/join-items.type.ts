@@ -1,4 +1,4 @@
-export type JoinItemsParamsType<Item> = {
+export type JoinItemsArgumentsType<Item> = {
     /** The array is not mutated. */
     array: readonly Item[];
 

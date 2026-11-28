@@ -7,7 +7,7 @@ Returns the first occurrence of each value that appears more than once, in the o
 ```ts
 import {
     findDuplicateItems,
-    type FindDuplicateItemsParamsType,
+    type FindDuplicateItemsArgumentsType,
 } from "@sgx4u/array";
 ```
 
@@ -15,7 +15,7 @@ import {
 
 ```ts
 function findDuplicateItems<Item>(
-    params: FindDuplicateItemsParamsType<Item>,
+    findDuplicateItemsArguments: FindDuplicateItemsArgumentsType<Item>,
 ): Item[] | undefined;
 ```
 

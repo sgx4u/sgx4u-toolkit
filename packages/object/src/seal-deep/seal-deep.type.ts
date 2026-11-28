@@ -7,7 +7,7 @@ import type { CircularPolicyType } from "../types/object-config.type.js";
  * string keys stay inside `value` and `circular`. `{ value: something }`
  * with no `circular` key is sealed as data.
  */
-export type SealDeepParamsType = {
+export type SealDeepArgumentsType = {
     /** The value to seal when `circular` is also an own key. */
     value: unknown;
 

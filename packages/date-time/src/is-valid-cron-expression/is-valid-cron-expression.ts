@@ -1,9 +1,9 @@
 import { parseCronExpression } from "../parse-cron-expression/parse-cron-expression.js";
-import type { ParseCronExpressionParamsType } from "../parse-cron-expression/parse-cron-expression.type.js";
+import type { ParseCronExpressionArgumentsType } from "../parse-cron-expression/parse-cron-expression.type.js";
 import { typeError } from "../utils/error.util.js";
 
-export type IsValidCronExpressionParamsType = Omit<
-    ParseCronExpressionParamsType,
+export type IsValidCronExpressionArgumentsType = Omit<
+    ParseCronExpressionArgumentsType,
     "expression"
 > & {
     expression: string;
@@ -20,7 +20,7 @@ export type IsValidCronExpressionParamsType = Omit<
 export function isValidCronExpression({
     expression,
     seconds,
-}: IsValidCronExpressionParamsType): boolean {
+}: IsValidCronExpressionArgumentsType): boolean {
     if (typeof expression !== "string") {
         throw typeError({
             argumentName: "expression",
@@ -28,6 +28,7 @@ export function isValidCronExpression({
             value: expression,
         });
     }
+
     return (
         parseCronExpression({
             expression,

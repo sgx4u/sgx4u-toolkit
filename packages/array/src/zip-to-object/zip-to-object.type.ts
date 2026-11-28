@@ -1,4 +1,4 @@
-export type ZipToObjectParamsType = {
+export type ZipToObjectArgumentsType = {
     /** Keys. Each key is stringified with `String`. */
     keys: readonly unknown[];
 

@@ -1,6 +1,6 @@
 import type { ZipModeType } from "../zip/zip.type.js";
 
-export type ZipWithParamsType<Result> = {
+export type ZipWithArgumentsType<Result> = {
     /** Arrays to combine by index. Every slot must be an array. */
     arrays: readonly (readonly unknown[])[];
 

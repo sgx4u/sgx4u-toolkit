@@ -1,7 +1,10 @@
-import type { FlattenParamsType } from "./flatten.type.js";
+import type { FlattenArgumentsType } from "./flatten.type.js";
 import { copyArray, readItem } from "../utils/array.util.js";
 import { assertNonNegativeInteger } from "../utils/number.util.js";
-import { readArray, readArrayParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArrayArguments,
+} from "../utils/argument-record.util.js";
 
 /**
  * Flattens nested arrays by `depth` levels and returns a new array.
@@ -17,19 +20,23 @@ import { readArray, readArrayParams } from "../utils/params.util.js";
  * @throws {@link RangeError} When `depth` is negative, fractional, or not finite.
  */
 export function flatten(array: readonly unknown[]): unknown[];
-export function flatten(params: FlattenParamsType): unknown[] | undefined;
+export function flatten(
+    flattenArguments: FlattenArgumentsType,
+): unknown[] | undefined;
 export function flatten(
     input:
         null | undefined | string | number | boolean | bigint | symbol | object,
 ): undefined;
 export function flatten(input: unknown): unknown[] | undefined {
-    const resolved = readArrayParams<FlattenParamsType>(input);
+    const resolved = readArrayArguments<FlattenArgumentsType>(input);
     if (resolved === undefined) return undefined;
     if (resolved.depth !== undefined) {
         assertNonNegativeInteger({ name: "depth", value: resolved.depth });
     }
+
     const array = readArray(resolved.array);
     if (array === undefined) return undefined;
+
     const depth = resolved.depth === undefined ? 1 : resolved.depth;
     return flattenToDepth({ array, depth });
 }
@@ -47,6 +54,7 @@ function flattenToDepth({
     depth: number;
 }): unknown[] {
     if (depth === 0) return copyArray(array);
+
     const result: unknown[] = [];
     const stack: Array<{
         source: readonly unknown[];
@@ -59,6 +67,7 @@ function flattenToDepth({
             stack.pop();
             continue;
         }
+
         const item = readItem({ array: current.source, index: current.index });
         current.index += 1;
         if (Array.isArray(item) && current.remaining > 0) {
@@ -69,7 +78,9 @@ function flattenToDepth({
             });
             continue;
         }
+
         result.push(item);
     }
+
     return result;
 }

@@ -3,7 +3,7 @@ import { assertIntegerInRange } from "../utils/assert.util.js";
 import { readDateInput, resolveNow } from "../utils/date-input.util.js";
 import { upcomingCronRuns } from "../utils/cron.util.js";
 import { resolveTimeZone } from "../utils/time-zone.util.js";
-import type { GetNextCronRunsParamsType } from "./get-next-cron-runs.type.js";
+import type { GetNextCronRunsArgumentsType } from "./get-next-cron-runs.type.js";
 
 /**
  * Returns the next times a cron schedule fires.
@@ -27,12 +27,13 @@ export function getNextCronRuns({
     now,
     endDate,
     timeZone,
-}: GetNextCronRunsParamsType): Date[] | undefined {
+}: GetNextCronRunsArgumentsType): Date[] | undefined {
     const parsed =
         typeof schedule === "string"
             ? parseCronExpression({ expression: schedule })
             : schedule;
     if (parsed === undefined) return [];
+
     const count = assertIntegerInRange({
         value: requestedCount ?? 1,
         argumentName: "count",
@@ -45,6 +46,7 @@ export function getNextCronRuns({
             ? resolveNow({ now: undefined, timeZone: zone }).getTime()
             : readDateInput({ value: now, timeZone: zone })?.getTime();
     if (start === undefined) return undefined;
+
     const end =
         endDate === undefined
             ? undefined

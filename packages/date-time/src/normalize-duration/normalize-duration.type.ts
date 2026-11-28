@@ -19,6 +19,6 @@ export type NormalizeDurationOptionsType = TimeZoneOptionsType & {
     relativeTo?: DateInputType;
 };
 
-export type NormalizeDurationParamsType = NormalizeDurationOptionsType & {
+export type NormalizeDurationArgumentsType = NormalizeDurationOptionsType & {
     duration: DurationType;
 };

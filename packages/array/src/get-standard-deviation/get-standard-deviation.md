@@ -12,7 +12,7 @@ import { getStandardDeviation } from "@sgx4u/array";
 
 ```ts
 function getStandardDeviation<Item>(
-    params: GetStandardDeviationParamsType<Item>,
+    getStandardDeviationArguments: GetStandardDeviationArgumentsType<Item>,
 ): number | undefined;
 ```
 

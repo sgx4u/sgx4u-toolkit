@@ -9,7 +9,7 @@ import {
 import { readOwnProperty } from "../utils/dangerous-key.util.js";
 import { formatJSONPointerText } from "../utils/path-text.util.js";
 import { isPlainObjectValue } from "../utils/value-kind.util.js";
-import type { CreateJSONPatchParamsType } from "./create-json-patch.type.js";
+import type { CreateJSONPatchArgumentsType } from "./create-json-patch.type.js";
 
 /**
  * Builds an RFC 6902 patch that turns `first` into `second`.
@@ -26,24 +26,42 @@ import type { CreateJSONPatchParamsType } from "./create-json-patch.type.js";
  * of the inserted values.
  *
  * @returns Operations that turn `first` into `second`.
- * @throws {TypeError} When `params` is not a plain object.
+ * @throws {TypeError} When `createJsonPatchArguments` is not a plain object.
  */
 export function createJSONPatch(
-    params: CreateJSONPatchParamsType,
+    createJsonPatchArguments: CreateJSONPatchArgumentsType,
 ): JSONPatchOperationType[] {
-    if (!isPlainObjectValue(params)) {
+    if (!isPlainObjectValue(createJsonPatchArguments)) {
         throw new TypeError(
-            `\`params\` must be a plain object; received ${describeReceived(params)}.`,
+            `\`createJsonPatchArguments\` must be a plain object; received ${describeReceived(createJsonPatchArguments)}.`,
         );
     }
-    if (jsonDataAreEqual({ first: params.first, second: params.second }))
+
+    if (
+        jsonDataAreEqual({
+            first: createJsonPatchArguments.first,
+            second: createJsonPatchArguments.second,
+        })
+    ) {
         return [];
-    if (containsCycle(params.first) || containsCycle(params.second))
-        return [replaceOperation({ segments: [], value: params.second })];
+    }
+
+    if (
+        containsCycle(createJsonPatchArguments.first) ||
+        containsCycle(createJsonPatchArguments.second)
+    ) {
+        return [
+            replaceOperation({
+                segments: [],
+                value: createJsonPatchArguments.second,
+            }),
+        ];
+    }
+
     const operations: JSONPatchOperationType[] = [];
     diffNode({
-        first: params.first,
-        second: params.second,
+        first: createJsonPatchArguments.first,
+        second: createJsonPatchArguments.second,
         segments: [],
         operations,
     });
@@ -67,10 +85,12 @@ function diffNode({
         diffArray({ first, second, segments, operations });
         return;
     }
+
     if (isPlainObjectValue(first) && isPlainObjectValue(second)) {
         diffObject({ first, second, segments, operations });
         return;
     }
+
     operations.push(replaceOperation({ segments, value: second }));
 }
 
@@ -101,9 +121,11 @@ function diffArray({
             operations,
         });
     }
+
     for (let index = first.length - 1; index >= second.length; index -= 1) {
         operations.push(removeOperation([...segments, index]));
     }
+
     for (let index = first.length; index < second.length; index += 1) {
         operations.push(
             addOperation({
@@ -136,6 +158,7 @@ function diffObject({
             operations.push(removeOperation([...segments, key]));
             continue;
         }
+
         diffNode({
             first: readOwnProperty({ value: first, key }),
             second: readOwnProperty({ value: second, key }),
@@ -143,10 +166,12 @@ function diffObject({
             operations,
         });
     }
+
     for (const key of Object.keys(second)) {
         if (Object.hasOwn(first, key)) {
             continue;
         }
+
         operations.push(
             addOperation({
                 segments: [...segments, key],

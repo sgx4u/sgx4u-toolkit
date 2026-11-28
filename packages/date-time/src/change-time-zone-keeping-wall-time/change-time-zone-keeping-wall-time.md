@@ -12,7 +12,7 @@ import { changeTimeZoneKeepingWallTime } from "@sgx4u/date-time";
 
 ```ts
 function changeTimeZoneKeepingWallTime(
-    params: ChangeTimeZoneKeepingWallTimeParamsType,
+    changeTimeZoneKeepingWallTimeArguments: ChangeTimeZoneKeepingWallTimeArgumentsType,
 ): Date | undefined;
 ```
 

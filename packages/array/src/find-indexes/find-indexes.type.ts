@@ -1,6 +1,6 @@
 import type { PredicateType } from "../types/iteratee.type.js";
 
-export type FindIndexesParamsType<Item> = {
+export type FindIndexesArgumentsType<Item> = {
     array: readonly Item[];
 
     /**

@@ -34,7 +34,7 @@ export type WalkObjectVisitType = {
 /** A function called for each visited value. */
 export type WalkObjectVisitorType = (visit: WalkObjectVisitType) => void;
 
-export type WalkObjectParamsType = {
+export type WalkObjectArgumentsType = {
     /** The value to walk. A primitive is visited once. */
     object: unknown;
     /** Called for each visited value. */

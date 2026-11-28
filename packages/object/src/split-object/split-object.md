@@ -12,7 +12,7 @@ import { splitObject } from "@sgx4u/object";
 
 ```ts
 function splitObject(
-    params: SplitObjectParamsType,
+    splitObjectArguments: SplitObjectArgumentsType,
 ): SplitObjectResultType | undefined;
 ```
 

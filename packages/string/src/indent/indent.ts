@@ -28,9 +28,12 @@ export function indent(options: IndentOptionsType): string | undefined {
                 }) ?? " ",
         }),
     });
-    if (resolved === undefined || typeof resolved.record.value !== "string")
+    if (resolved === undefined || typeof resolved.record.value !== "string") {
         return undefined;
+    }
+
     const prefix = resolved.options.character.repeat(resolved.options.count);
+
     return resolved.record.value
         .split("\n")
         .map((line) => (line.length === 0 ? line : prefix + line))

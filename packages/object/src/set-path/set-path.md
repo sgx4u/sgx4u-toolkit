@@ -13,7 +13,7 @@ import { setPath } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function setPath(params: SetPathParamsType): unknown;
+function setPath(setPathArguments: SetPathArgumentsType): unknown;
 ```
 
 ## Options

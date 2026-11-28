@@ -14,7 +14,7 @@ import { createRange } from "@sgx4u/array";
 
 ```ts
 function createRange(end: number): number[];
-function createRange(params: CreateRangeParamsType): number[];
+function createRange(createRangeArguments: CreateRangeArgumentsType): number[];
 ```
 
 ## Parameters

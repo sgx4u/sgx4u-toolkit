@@ -33,7 +33,9 @@ export function toTemporalInstant(
             "`Temporal` is not available on the global object; received undefined.",
         );
     }
+
     const resolved = readDateInput({ value: date });
     if (resolved === undefined) return undefined;
+
     return temporal.Instant.fromEpochMilliseconds(resolved.getTime());
 }

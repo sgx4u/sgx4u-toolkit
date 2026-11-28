@@ -12,7 +12,7 @@ import { getNextAnniversary } from "@sgx4u/date-time";
 
 ```ts
 function getNextAnniversary(
-    params: GetNextAnniversaryParamsType,
+    getNextAnniversaryArguments: GetNextAnniversaryArgumentsType,
 ): Date | undefined;
 ```
 

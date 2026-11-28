@@ -42,12 +42,15 @@ export function isObjectLikeValue(value: unknown): value is object {
  * not plain, because its prototype is not the end of the chain.
  */
 export function isPlainObjectValue(value: unknown): value is PlainObjectType {
-    if (!isObjectLikeValue(value) || valueTag(value) !== "[object Object]")
+    if (!isObjectLikeValue(value) || valueTag(value) !== "[object Object]") {
         return false;
+    }
+
     const prototype: object | null = Object.getPrototypeOf(value);
     if (prototype === null) return true;
     if (Object.getPrototypeOf(prototype) !== null) return false;
     if (!Object.hasOwn(prototype, "constructor")) return false;
+
     const constructor: unknown = (prototype as { constructor?: unknown })
         .constructor;
     return typeof constructor === "function" && constructor.name === "Object";

@@ -1,7 +1,7 @@
 import type { EqualsType } from "../types/equals.type.js";
 import type { IterateeType } from "../types/iteratee.type.js";
 
-export type GetUnionParamsType<Item> = {
+export type GetUnionArgumentsType<Item> = {
     /** Arrays to combine, from left to right. */
     arrays: readonly (readonly Item[])[];
     /**

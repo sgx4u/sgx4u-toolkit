@@ -1,6 +1,6 @@
 import type { IterateeType } from "../types/iteratee.type.js";
 
-export type MergeSortedParamsType<Item> = {
+export type MergeSortedArgumentsType<Item> = {
     /**
      * The first sorted array. On a tie, its item is taken first.
      */

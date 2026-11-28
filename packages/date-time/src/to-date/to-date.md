@@ -11,7 +11,7 @@ import { toDate } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function toDate(params: ToDateParamsType): Date | undefined;
+function toDate(toDateArguments: ToDateArgumentsType): Date | undefined;
 ```
 
 ## Parameters

@@ -1,4 +1,4 @@
-export type HasAtLeastParamsType = {
+export type HasAtLeastArgumentsType = {
     /**
      * Value whose length is compared with `count`.
      *

@@ -5,14 +5,14 @@ Splits an array into the items before `index` and the items from `index` onward.
 ## Import
 
 ```ts
-import { splitAt, type SplitAtParamsType } from "@sgx4u/array";
+import { splitAt, type SplitAtArgumentsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
 function splitAt<Item>(
-    params: SplitAtParamsType<Item>,
+    splitAtArguments: SplitAtArgumentsType<Item>,
 ): [Item[], Item[]] | undefined;
 ```
 

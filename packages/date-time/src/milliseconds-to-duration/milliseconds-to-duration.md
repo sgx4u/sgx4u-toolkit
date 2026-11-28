@@ -12,7 +12,7 @@ import { millisecondsToDuration } from "@sgx4u/date-time";
 
 ```ts
 function millisecondsToDuration(
-    params: MillisecondsToDurationParamsType,
+    millisecondsToDurationArguments: MillisecondsToDurationArgumentsType,
 ): DurationType | undefined;
 ```
 

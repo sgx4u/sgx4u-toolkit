@@ -14,7 +14,7 @@ import { getExtent } from "@sgx4u/array";
 
 ```ts
 function getExtent<Item>(
-    params: GetExtentParamsType<Item>,
+    getExtentArguments: GetExtentArgumentsType<Item>,
 ): ExtentType<Item> | undefined;
 ```
 

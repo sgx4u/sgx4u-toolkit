@@ -25,7 +25,7 @@ import {
     isObjectLikeValue,
     isPlainObjectValue,
 } from "../utils/value-kind.util.js";
-import type { ApplyJSONPatchParamsType } from "./apply-json-patch.type.js";
+import type { ApplyJSONPatchArgumentsType } from "./apply-json-patch.type.js";
 
 type EditSuccessType = {
     ok: true;
@@ -60,29 +60,33 @@ type EditResultType = EditSuccessType | EditFailureType;
  * `undefined` means the patch failed. A successful result of `undefined` is
  * not distinguished from failure.
  *
- * @throws {TypeError} When `params` is not a plain object.
+ * @throws {TypeError} When `applyJsonPatchArguments` is not a plain object.
  * @throws {RangeError} When the patch is malformed, `strict` is not a boolean, or `prototypeKeys` is unknown.
  * @throws {RangeError} When `prototypeKeys` is `"throw"` and a segment is dangerous.
  */
-export function applyJSONPatch(params: ApplyJSONPatchParamsType): unknown {
-    if (!isPlainObjectValue(params)) {
+export function applyJSONPatch(
+    applyJsonPatchArguments: ApplyJSONPatchArgumentsType,
+): unknown {
+    if (!isPlainObjectValue(applyJsonPatchArguments)) {
         throw new TypeError(
-            `\`params\` must be a plain object; received ${describeReceived(params)}.`,
+            `\`applyJsonPatchArguments\` must be a plain object; received ${describeReceived(applyJsonPatchArguments)}.`,
         );
     }
-    const issue = jsonPatchIssue(params.patch);
+
+    const issue = jsonPatchIssue(applyJsonPatchArguments.patch);
     if (issue !== undefined) {
         throw new RangeError(issue);
     }
-    const strict = readStrict(params.strict);
+
+    const strict = readStrict(applyJsonPatchArguments.strict);
     const prototypeKeys = readChoice({
-        value: params.prototypeKeys,
+        value: applyJsonPatchArguments.prototypeKeys,
         name: "prototypeKeys",
         allowed: prototypeKeyValues,
         fallback: "skip",
     });
-    const patch = readJSONPatchOperations(params.patch);
-    let current = params.object;
+    const patch = readJSONPatchOperations(applyJsonPatchArguments.patch);
+    let current = applyJsonPatchArguments.object;
     for (const operation of patch) {
         const step = applyOperation({
             current,
@@ -91,8 +95,10 @@ export function applyJSONPatch(params: ApplyJSONPatchParamsType): unknown {
             prototypeKeys,
         });
         if (!step.ok) return undefined;
+
         current = step.value;
     }
+
     return current;
 }
 
@@ -185,6 +191,7 @@ function allowMissing({
     strict: boolean;
 }): EditResultType {
     if (result.ok || strict) return result;
+
     return succeeded(current);
 }
 
@@ -209,6 +216,7 @@ function applyAdd({
     prototypeKeys: PrototypeKeysType;
 }): EditResultType {
     if (segments.length === 0) return succeeded(cloneJSONData(value));
+
     return descend({
         current: root,
         segments,
@@ -242,6 +250,7 @@ function applyRemove({
     prototypeKeys: PrototypeKeysType;
 }): EditResultType {
     if (segments.length === 0) return failed();
+
     return descend({
         current: root,
         segments,
@@ -278,6 +287,7 @@ function applyReplace({
     prototypeKeys: PrototypeKeysType;
 }): EditResultType {
     if (segments.length === 0) return succeeded(cloneJSONData(value));
+
     return descend({
         current: root,
         segments,
@@ -324,10 +334,13 @@ function applyMove({
     ) {
         return failed();
     }
+
     const source = readPointer({ root, segments: from, prototypeKeys });
     if (!source.ok) return strict ? failed() : succeeded(root);
+
     const removed = applyRemove({ root, segments: from, prototypeKeys });
     if (!removed.ok) return strict ? failed() : succeeded(root);
+
     const added = applyAdd({
         root: removed.value,
         segments: path,
@@ -335,6 +348,7 @@ function applyMove({
         prototypeKeys,
     });
     if (!added.ok) return strict ? failed() : succeeded(root);
+
     return added;
 }
 
@@ -362,8 +376,10 @@ function applyCopy({
     const from = pointerSegments(operation.from);
     const path = pointerSegments(operation.path);
     if (from === undefined || path === undefined) return failed();
+
     const source = readPointer({ root, segments: from, prototypeKeys });
     if (!source.ok) return strict ? failed() : succeeded(root);
+
     const added = applyAdd({
         root,
         segments: path,
@@ -371,6 +387,7 @@ function applyCopy({
         prototypeKeys,
     });
     if (!added.ok) return strict ? failed() : succeeded(root);
+
     return added;
 }
 
@@ -394,8 +411,10 @@ function applyTest({
     prototypeKeys: PrototypeKeysType;
 }): EditResultType {
     const found = readPointer({ root, segments, prototypeKeys });
-    if (!found.ok || !jsonDataAreEqual({ first: found.value, second: value }))
+    if (!found.ok || !jsonDataAreEqual({ first: found.value, second: value })) {
         return failed();
+    }
+
     return succeeded(root);
 }
 
@@ -444,11 +463,15 @@ function descendAt({
 }): EditResultType {
     const segment = segments[index];
     if (segment === undefined) return failed();
-    if (guardSegment({ segment, prototypeKeys }) === "skip")
+    if (guardSegment({ segment, prototypeKeys }) === "skip") {
         return succeeded(current);
+    }
+
     if (index === segments.length - 1) return leaf(current, segment);
+
     const child = readChild({ container: current, segment });
     if (!child.ok) return failed();
+
     const nested = descendAt({
         current: child.value,
         segments,
@@ -458,6 +481,7 @@ function descendAt({
     });
     if (!nested.ok) return nested;
     if (nested.value === child.value) return succeeded(current);
+
     return assignChild({
         container: current,
         segment,
@@ -484,12 +508,16 @@ function readPointer({
 }): EditResultType {
     let current = root;
     for (const segment of segments) {
-        if (guardSegment({ segment, prototypeKeys }) === "skip")
+        if (guardSegment({ segment, prototypeKeys }) === "skip") {
             return failed();
+        }
+
         const child = readChild({ container: current, segment });
         if (!child.ok) return failed();
+
         current = child.value;
     }
+
     return succeeded(current);
 }
 
@@ -512,7 +540,9 @@ function guardSegment({
             `\`prototypeKeys\` blocked the dangerous key "${String(segment)}".`,
         );
     }
+
     if (prototypeKeys === "skip") return "skip";
+
     return "write";
 }
 
@@ -530,12 +560,17 @@ function readChild({
 }): EditResultType {
     if (Array.isArray(container)) {
         const index = arrayIndexFromSegment(segment);
-        if (index === undefined || !Object.hasOwn(container, index))
+        if (index === undefined || !Object.hasOwn(container, index)) {
             return failed();
+        }
+
         return succeeded(container[index]);
     }
-    if (!isObjectLikeValue(container) || !Object.hasOwn(container, segment))
+
+    if (!isObjectLikeValue(container) || !Object.hasOwn(container, segment)) {
         return failed();
+    }
+
     return succeeded(readOwnProperty({ value: container, key: segment }));
 }
 
@@ -554,6 +589,7 @@ function assignChild({
         copy[segment as number] = childValue;
         return succeeded(copy);
     }
+
     const copy = copyEnumerableProperties({
         source: container as object,
         prototypeKeys: "keep",
@@ -591,10 +627,13 @@ function editChild({
     value: unknown;
     prototypeKeys: PrototypeKeysType;
 }): EditResultType {
-    if (Array.isArray(container))
+    if (Array.isArray(container)) {
         return editArray({ container, segment, mode, value });
+    }
+
     if (!isObjectLikeValue(container)) return failed();
     if (mode !== "add" && !Object.hasOwn(container, segment)) return failed();
+
     const copy = copyEnumerableProperties({
         source: container,
         prototypeKeys: "keep",
@@ -603,6 +642,7 @@ function editChild({
         Reflect.deleteProperty(copy, segment);
         return succeeded(copy);
     }
+
     writeOwnProperty({
         target: copy,
         key: segment,
@@ -635,6 +675,7 @@ function editArray({
         copy.push(cloneJSONData(value));
         return succeeded(copy);
     }
+
     const index = arrayIndexFromSegment(segment);
     const missing =
         index === undefined ||
@@ -642,6 +683,7 @@ function editArray({
             ? index > container.length
             : !Object.hasOwn(container, index));
     if (missing || index === undefined) return failed();
+
     const copy = container.slice();
     if (mode === "remove") {
         copy.splice(index, 1);
@@ -650,6 +692,7 @@ function editArray({
     } else {
         copy[index] = cloneJSONData(value);
     }
+
     return succeeded(copy);
 }
 
@@ -666,9 +709,11 @@ function isProperPrefix({
     path: readonly PathSegmentType[];
 }): boolean {
     if (prefix.length >= path.length) return false;
+
     for (let index = 0; index < prefix.length; index += 1) {
         if (prefix[index] !== path[index]) return false;
     }
+
     return true;
 }
 
@@ -681,6 +726,7 @@ function pointerSegments(
     pointer: string | undefined,
 ): PathSegmentType[] | undefined {
     if (pointer === undefined) return undefined;
+
     return parseJSONPointerText(pointer);
 }
 
@@ -692,6 +738,7 @@ function pointerSegments(
 function readStrict(value: unknown): boolean {
     if (value === undefined) return true;
     if (typeof value === "boolean") return value;
+
     throw new RangeError(
         `\`strict\` must be a boolean; received ${describeReceived(value)}.`,
     );

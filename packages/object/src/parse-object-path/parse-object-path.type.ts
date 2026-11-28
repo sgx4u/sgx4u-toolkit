@@ -1,7 +1,7 @@
 import type { PathStyleType } from "../types/path.type.js";
 
 /** Arguments for the options form of `parseObjectPath`. */
-export type ParseObjectPathParamsType = {
+export type ParseObjectPathArgumentsType = {
     /** Path text. A non-string returns `undefined`. */
     path: string;
 

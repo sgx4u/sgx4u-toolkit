@@ -18,7 +18,9 @@ export function damp(parameters: {
     ) {
         return undefined;
     }
+
     if (smoothing === 0) return target;
+
     const blend = 1 - Math.exp(-deltaTime / smoothing);
     return current + (target - current) * blend;
 }

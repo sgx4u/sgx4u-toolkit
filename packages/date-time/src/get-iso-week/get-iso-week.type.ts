@@ -1,6 +1,6 @@
 import type { DateInputType } from "../types/date-input.type.js";
 import type { TimeZoneOptionsType } from "../types/options.type.js";
 
-export type GetISOWeekParamsType = TimeZoneOptionsType & {
+export type GetISOWeekArgumentsType = TimeZoneOptionsType & {
     date: DateInputType;
 };

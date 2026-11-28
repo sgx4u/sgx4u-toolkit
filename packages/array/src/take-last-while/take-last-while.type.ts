@@ -1,6 +1,6 @@
 import type { PredicateType } from "../types/iteratee.type.js";
 
-export type TakeLastWhileParamsType<Item> = {
+export type TakeLastWhileArgumentsType<Item> = {
     array: readonly Item[];
 
     /**

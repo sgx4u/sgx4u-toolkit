@@ -9,8 +9,10 @@ import { passesLuhn } from "../utils/checksum.util.js";
  */
 export function isLuhn(value: unknown): boolean {
     if (typeof value !== "string") return false;
+
     const digits = digitsIgnoringSeparators(value);
     if (digits === undefined) return false;
+
     return passesLuhn(digits);
 }
 
@@ -21,6 +23,7 @@ export function isLuhn(value: unknown): boolean {
  */
 function digitsIgnoringSeparators(value: string): string | undefined {
     if (!/^[0-9 -]*$/u.test(value)) return undefined;
+
     const digits = value.replace(/[ -]/gu, "");
     return digits.length === 0 ? undefined : digits;
 }

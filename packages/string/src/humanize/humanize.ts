@@ -11,10 +11,12 @@ import { splitIntoWords } from "../utils/words.util.js";
  */
 export function humanize(value: unknown): string | undefined {
     if (typeof value !== "string") return undefined;
+
     const phrase = splitIntoWords({ value }).join(" ");
     const graphemes = splitIntoUnits({ value: phrase, unit: "grapheme" });
     const first = graphemes[0];
     if (first === undefined) return "";
+
     return (
         first.toLocaleUpperCase() +
         graphemes.slice(1).join("").toLocaleLowerCase()

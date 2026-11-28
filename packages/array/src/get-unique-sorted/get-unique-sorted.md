@@ -7,14 +7,17 @@ Comparison is SameValueZero on the key, or on the item when `by` is omitted. `Na
 ## Import
 
 ```ts
-import { getUniqueSorted, type GetUniqueSortedParamsType } from "@sgx4u/array";
+import {
+    getUniqueSorted,
+    type GetUniqueSortedArgumentsType,
+} from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
 function getUniqueSorted<Item>(
-    params: GetUniqueSortedParamsType<Item>,
+    getUniqueSortedArguments: GetUniqueSortedArgumentsType<Item>,
 ): Item[] | undefined;
 ```
 

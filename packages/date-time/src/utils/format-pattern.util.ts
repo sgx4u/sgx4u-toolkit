@@ -82,6 +82,7 @@ export function readPattern(pattern: string): PatternPieceType[] {
             `\`pattern\` must be a string; received ${typeof pattern}.`,
         );
     }
+
     const pieces: PatternPieceType[] = [];
     let index = 0;
     while (index < pattern.length) {
@@ -92,21 +93,25 @@ export function readPattern(pattern: string): PatternPieceType[] {
             index = literal.nextIndex;
             continue;
         }
+
         if (isAsciiLetter(character)) {
             let end = index + 1;
             while (end < pattern.length && pattern[end] === character) {
                 end += 1;
             }
+
             const token = pattern.slice(index, end);
             if (!supportedTokens.has(token)) {
                 throw new RangeError(
                     `\`pattern\` must use a supported token; received ${JSON.stringify(token)}.`,
                 );
             }
+
             pieces.push({ kind: "field", token });
             index = end;
             continue;
         }
+
         let end = index + 1;
         while (
             end < pattern.length &&
@@ -115,9 +120,11 @@ export function readPattern(pattern: string): PatternPieceType[] {
         ) {
             end += 1;
         }
+
         pieces.push({ kind: "literal", text: pattern.slice(index, end) });
         index = end;
     }
+
     return pieces;
 }
 
@@ -157,6 +164,7 @@ export function formatWithPattern({
                       instant,
                   });
     }
+
     return text;
 }
 
@@ -173,11 +181,13 @@ function readLiteral({ pattern, index }: { pattern: string; index: number }): {
                 cursor += 2;
                 continue;
             }
+
             return { text, nextIndex: cursor + 1 };
         }
         text += pattern[cursor] ?? "";
         cursor += 1;
     }
+
     return { text, nextIndex: cursor };
 }
 
@@ -233,6 +243,7 @@ function formatToken({
                 month: parts.month,
                 day: parts.day,
             }).weekYear;
+
             return token === "Y"
                 ? String(weekYear)
                 : pad({ value: weekYear, width: 4 });
@@ -482,13 +493,16 @@ function offsetToken({
     useZulu: boolean;
 }): string {
     if (offsetMinutes === 0 && useZulu) return "Z";
+
     const sign = offsetMinutes < 0 ? "-" : "+";
     const absolute = Math.abs(Math.round(offsetMinutes));
     const hours = Math.floor(absolute / 60);
     const minutes = absolute % 60;
     if (width === 1) return `${sign}${String(hours).padStart(2, "0")}`;
-    if (width === 2)
+    if (width === 2) {
         return `${sign}${String(hours).padStart(2, "0")}${String(minutes).padStart(2, "0")}`;
+    }
+
     return `${sign}${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
 }
 
@@ -527,5 +541,6 @@ function intlPart({
     const part = formatter
         .formatToParts(instant)
         .find((item) => item.type === partType);
+
     return part?.value ?? "";
 }

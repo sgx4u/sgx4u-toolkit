@@ -28,12 +28,15 @@ export function repeatPad({
     if (padString.length === 0) {
         throw new RangeError('padString must not be empty. Received "".');
     }
+
     if (count === 0) return "";
+
     const padUnits = splitIntoUnits({ value: padString, unit });
     const produced: string[] = [];
     while (produced.length < count) {
         produced.push(...padUnits);
     }
+
     return produced.slice(0, count).join("");
 }
 
@@ -58,11 +61,16 @@ export function padToLength({
 }): string {
     const length = splitIntoUnits({ value, unit }).length;
     if (length >= maximumLength) return value;
+
     const deficit = maximumLength - length;
-    if (align === "end")
+    if (align === "end") {
         return value + repeatPad({ padString, count: deficit, unit });
-    if (align === "start")
+    }
+
+    if (align === "start") {
         return repeatPad({ padString, count: deficit, unit }) + value;
+    }
+
     const startCount = Math.floor(deficit / 2);
     const padding = splitIntoUnits({
         value: repeatPad({ padString, count: deficit, unit }),
@@ -122,8 +130,10 @@ export function readPadCall({
             unit: readUnit({ value: record.unit }),
         }),
     });
-    if (resolved === undefined || typeof resolved.record.value !== "string")
+    if (resolved === undefined || typeof resolved.record.value !== "string") {
         return undefined;
+    }
+
     return { value: resolved.record.value, ...resolved.options };
 }
 
@@ -147,8 +157,10 @@ export function truncateUnits({
     location: TruncationLocationType;
 }): string {
     if (units.length <= maximumLength) return units.join("");
-    if (omission.length >= maximumLength)
+    if (omission.length >= maximumLength) {
         return omission.slice(0, maximumLength).join("");
+    }
+
     const contentLength = maximumLength - omission.length;
     if (location === "start") {
         return (
@@ -156,6 +168,7 @@ export function truncateUnits({
             units.slice(units.length - contentLength).join("")
         );
     }
+
     if (location === "middle") {
         const headLength = Math.ceil(contentLength / 2);
         const tailLength = contentLength - headLength;
@@ -165,6 +178,7 @@ export function truncateUnits({
             units.slice(units.length - tailLength).join("")
         );
     }
+
     return units.slice(0, contentLength).join("") + omission.join("");
 }
 
@@ -184,6 +198,7 @@ export function trimToSeparator({
         const index = text.lastIndexOf(separator);
         return index === -1 ? text : text.slice(0, index);
     }
+
     const flags = separator.flags.includes("g")
         ? separator.flags
         : `${separator.flags}g`;
@@ -192,6 +207,7 @@ export function trimToSeparator({
     for (const match of text.matchAll(expression)) {
         lastIndex = match.index;
     }
+
     return lastIndex === -1 ? text : text.slice(0, lastIndex);
 }
 
@@ -221,8 +237,10 @@ function graphemesThatFit({
         ) {
             break;
         }
+
         fitting.push(grapheme);
     }
+
     return fitting;
 }
 
@@ -252,6 +270,7 @@ export function truncateByWidth({
             budget: maximumWidth,
         }).join("");
     }
+
     const budget = maximumWidth - omissionWidth;
     const graphemes = splitIntoUnits({ value, unit: "grapheme" });
     if (location === "start") {
@@ -261,8 +280,10 @@ export function truncateByWidth({
         })
             .reverse()
             .join("");
+
         return omission + tail;
     }
+
     if (location === "middle") {
         const headBudget = Math.ceil(budget / 2);
         const head = graphemesThatFit({ graphemes, budget: headBudget });
@@ -278,8 +299,10 @@ export function truncateByWidth({
         })
             .reverse()
             .join("");
+
         return head.join("") + omission + tail;
     }
+
     return graphemesThatFit({ graphemes, budget }).join("") + omission;
 }
 

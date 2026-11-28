@@ -1,7 +1,7 @@
 import type { JSONPatchOperationType } from "../types/json-patch.type.js";
 import type { PrototypeKeysType } from "../types/object-config.type.js";
 
-export type ApplyJSONPatchParamsType = {
+export type ApplyJSONPatchArgumentsType = {
     /** The document to copy and edit. It is not mutated. */
     object: unknown;
 

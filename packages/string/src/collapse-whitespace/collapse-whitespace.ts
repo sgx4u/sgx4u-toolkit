@@ -14,6 +14,7 @@ const whitespaceRunExpression = /\p{White_Space}+/gu;
  */
 export function collapseWhitespace(value: unknown): string | undefined {
     if (typeof value !== "string") return undefined;
+
     return value
         .replace(edgeWhitespaceExpression, "")
         .replace(whitespaceRunExpression, " ");

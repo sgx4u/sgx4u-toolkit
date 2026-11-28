@@ -1,6 +1,6 @@
 import type { DirectionType, SortKeyType } from "../types/sort.type.js";
 
-export type IsSortedParamsType<Item> = {
+export type IsSortedArgumentsType<Item> = {
     /** An empty array and a one-item array are sorted. */
     array: readonly Item[];
     /**

@@ -16,6 +16,7 @@ let numberFormatCache: Map<string, Intl.NumberFormat> | undefined;
 function localeKey(locale: LocaleArgumentType | undefined): string {
     if (locale === undefined) return "*";
     if (typeof locale === "string") return locale;
+
     return locale.join("\u0000");
 }
 
@@ -39,6 +40,7 @@ export function getSegmenter({
     const cache = (segmenterCache ??= new Map());
     const cached = cache.get(key);
     if (cached !== undefined) return cached;
+
     const created = new Intl.Segmenter(localeForIntl(locale), { granularity });
     cache.set(key, created);
     return created;
@@ -64,6 +66,7 @@ export function getCollator({
     const cache = (collatorCache ??= new Map());
     const cached = cache.get(key);
     if (cached !== undefined) return cached;
+
     const created = new Intl.Collator(localeForIntl(locale), {
         sensitivity,
         numeric,
@@ -89,6 +92,7 @@ export function getPluralRules({
     const cache = (pluralRulesCache ??= new Map());
     const cached = cache.get(key);
     if (cached !== undefined) return cached;
+
     const created = new Intl.PluralRules(localeForIntl(locale), { type });
     cache.set(key, created);
     return created;
@@ -114,6 +118,7 @@ export function getListFormat({
     const cache = (listFormatCache ??= new Map());
     const cached = cache.get(key);
     if (cached !== undefined) return cached;
+
     const created = new Intl.ListFormat(localeForIntl(locale), { type, style });
     cache.set(key, created);
     return created;
@@ -131,6 +136,7 @@ export function getNumberFormat(
     const cache = (numberFormatCache ??= new Map());
     const cached = cache.get(key);
     if (cached !== undefined) return cached;
+
     const created = new Intl.NumberFormat(localeForIntl(locale));
     cache.set(key, created);
     return created;

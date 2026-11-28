@@ -24,6 +24,7 @@ export function countWords(valueOrOptions: unknown): number | undefined {
         }),
     });
     if (resolved === undefined) return undefined;
+
     const locale = resolved.options.locale;
     return splitIntoWords({
         value: resolved.value,

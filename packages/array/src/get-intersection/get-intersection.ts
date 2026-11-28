@@ -1,6 +1,6 @@
 import type { EqualsType } from "../types/equals.type.js";
 import type { IterateeType } from "../types/iteratee.type.js";
-import type { GetIntersectionParamsType } from "./get-intersection.type.js";
+import type { GetIntersectionArgumentsType } from "./get-intersection.type.js";
 import {
     createMembership,
     membershipFrom,
@@ -8,7 +8,10 @@ import {
     uniqueInOrder,
 } from "../utils/equality.util.js";
 import { assertIteratee, resolveIteratee } from "../utils/iteratee.util.js";
-import { readArrayList, readParams } from "../utils/params.util.js";
+import {
+    readArrayList,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /** One way to decide that two items are the same. */
 type ItemComparisonType<Item> =
@@ -29,20 +32,29 @@ type ItemComparisonType<Item> =
  * @throws {@link TypeError} When `by` is present and is not an iteratee, or when `by` is omitted and `equals` is not a function.
  */
 export function getIntersection<Item>(
-    params: GetIntersectionParamsType<Item>,
+    getIntersectionArguments: GetIntersectionArgumentsType<Item>,
 ): Item[] | undefined;
-export function getIntersection(params: unknown): unknown[] | undefined;
-export function getIntersection(params: unknown): unknown[] | undefined {
-    const resolved = readParams<GetIntersectionParamsType<unknown>>(params);
+export function getIntersection(
+    getIntersectionArguments: unknown,
+): unknown[] | undefined;
+export function getIntersection(
+    getIntersectionArguments: unknown,
+): unknown[] | undefined {
+    const resolved = readArgumentRecord<GetIntersectionArgumentsType<unknown>>(
+        getIntersectionArguments,
+    );
     if (resolved === undefined) return undefined;
+
     const comparison = readComparison<unknown>({
         by: resolved.by,
         equals: resolved.equals,
     });
     const arrays = readArrayList<unknown>(resolved.arrays);
     if (arrays === undefined) return undefined;
-    if (comparison.kind === "key")
+    if (comparison.kind === "key") {
         return intersectionByKey({ arrays, read: comparison.read });
+    }
+
     return intersectionByEquals({ arrays, equals: comparison.equals });
 }
 
@@ -63,6 +75,7 @@ function readComparison<Item>({
         assertIteratee({ name: "by", value: by });
         return { kind: "key", read: resolveIteratee(by as IterateeType<Item>) };
     }
+
     return {
         kind: "equals",
         equals: resolveEquals(equals as EqualsType<Item> | undefined),
@@ -81,6 +94,7 @@ function intersectionByKey<Item>({
 }): Item[] {
     const first = arrays[0] as readonly Item[] | undefined;
     if (first === undefined) return [];
+
     const later = keySets({ arrays, read });
     const seen = new Set<unknown>();
     const result: Item[] = [];
@@ -90,12 +104,15 @@ function intersectionByKey<Item>({
         if (seen.has(key)) {
             continue;
         }
+
         if (!later.every((keys) => keys.has(key))) {
             continue;
         }
+
         seen.add(key);
         result.push(item);
     }
+
     return result;
 }
 
@@ -114,8 +131,10 @@ function keySets<Item>({
         for (let index = 0; index < array.length; index += 1) {
             keys.add(read(array[index] as Item, index, array));
         }
+
         sets.push(keys);
     }
+
     return sets;
 }
 
@@ -131,8 +150,10 @@ function intersectionByEquals<Item>({
 }): Item[] {
     const first = arrays[0] as readonly Item[] | undefined;
     if (first === undefined) return [];
-    if (arrays.length === 1)
+    if (arrays.length === 1) {
         return uniqueInOrder({ array: first, equals, keep: "first" });
+    }
+
     const memberships = [];
     for (let arrayIndex = 1; arrayIndex < arrays.length; arrayIndex += 1) {
         memberships.push(
@@ -142,6 +163,7 @@ function intersectionByEquals<Item>({
             }),
         );
     }
+
     const kept = createMembership(equals);
     const result: Item[] = [];
     for (let index = 0; index < first.length; index += 1) {
@@ -149,11 +171,14 @@ function intersectionByEquals<Item>({
         if (kept.has(item)) {
             continue;
         }
+
         if (!memberships.every((membership) => membership.has(item))) {
             continue;
         }
+
         kept.add(item);
         result.push(item);
     }
+
     return result;
 }

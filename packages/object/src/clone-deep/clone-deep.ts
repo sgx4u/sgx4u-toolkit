@@ -33,11 +33,13 @@ export function cloneDeep(value: unknown): unknown {
         requiredKey: "value",
         allowedKeys: cloneDeepFields,
     });
-    if (record !== undefined)
+    if (record !== undefined) {
         return cloneDeepValue({
             value: record.value,
             options: readCloneOptions(record),
         });
+    }
+
     return cloneDeepValue({
         value,
         options: {
@@ -54,23 +56,23 @@ export function cloneDeep(value: unknown): unknown {
  * @throws {RangeError} When a policy is not one of the known values.
  */
 function readCloneOptions(
-    params: Record<string, unknown>,
+    cloneDeepArguments: Record<string, unknown>,
 ): CloneDeepOptionsType {
     return {
         circular: readChoice({
-            value: params.circular,
+            value: cloneDeepArguments.circular,
             name: "circular",
             allowed: circularValues,
             fallback: "preserve",
         }),
         prototypeKeys: readChoice({
-            value: params.prototypeKeys,
+            value: cloneDeepArguments.prototypeKeys,
             name: "prototypeKeys",
             allowed: prototypeKeyValues,
             fallback: "skip",
         }),
         prototypes: readChoice({
-            value: params.prototypes,
+            value: cloneDeepArguments.prototypes,
             name: "prototypes",
             allowed: prototypePolicyValues,
             fallback: "strip",

@@ -64,8 +64,10 @@ export function findIndex({
             locale: readLocale(record.locale),
         }),
     });
-    if (resolved === undefined || typeof resolved.record.value !== "string")
+    if (resolved === undefined || typeof resolved.record.value !== "string") {
         return undefined;
+    }
+
     const units = splitIntoUnits({
         value: resolved.record.value,
         unit: resolved.options.unit,
@@ -86,6 +88,7 @@ export function findIndex({
                   length: units.length,
               });
     if (searchUnits.length === 0) return fromIndex;
+
     const lastStart = units.length - searchUnits.length;
     if (!last) {
         for (let index = fromIndex; index <= lastStart; index += 1) {
@@ -101,8 +104,10 @@ export function findIndex({
                 return index;
             }
         }
+
         return -1;
     }
+
     const upper = Math.min(fromIndex, lastStart);
     let found = -1;
     for (let index = 0; index <= upper; index += 1) {
@@ -118,6 +123,7 @@ export function findIndex({
             found = index;
         }
     }
+
     return found;
 }
 
@@ -135,6 +141,7 @@ function clampSearchIndex({
 }): number {
     if (index < 0) return 0;
     if (index > length) return length;
+
     return index;
 }
 
@@ -163,6 +170,7 @@ function windowMatches({
     const candidate = units.slice(index, index + searchUnits.length).join("");
     const search = searchUnits.join("");
     if (!ignoreCase) return candidate === search;
+
     return (
         getCollator({ locale, sensitivity: "accent", numeric: false }).compare(
             candidate,

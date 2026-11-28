@@ -20,10 +20,12 @@ export function toSignificantDigits(parameters: {
             `digits must be a positive integer. Received ${String(digits)}.`,
         );
     }
+
     if (!Number.isFinite(value)) return undefined;
     if (value === 0) return value;
     // A double has no further decimal digits past this point.
     if (digits > 17) return value;
+
     const absolute = Math.abs(value);
     const power = Math.floor(Math.log10(absolute));
     let exponent = Number.isFinite(power) ? power : 0;
@@ -36,12 +38,14 @@ export function toSignificantDigits(parameters: {
         magnitude *= 10;
         exponent -= 1;
     }
+
     const rounded = roundNumber({
         value: value < 0 ? -magnitude : magnitude,
         precision: digits - 1,
         mode,
     });
     if (rounded === undefined) return undefined;
+
     const result = rounded * 10 ** exponent;
     return Number.isFinite(result) ? result : undefined;
 }

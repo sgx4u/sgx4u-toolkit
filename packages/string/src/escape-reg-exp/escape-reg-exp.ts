@@ -33,8 +33,10 @@ const controlEscapes: Readonly<Record<number, string>> = {
  */
 export function escapeRegExp(value: unknown): string | undefined {
     if (typeof value !== "string") return undefined;
+
     const native = readNativeRegExpEscape();
     if (native !== undefined) return native(value);
+
     return escapeRegExpFallback(value);
 }
 
@@ -62,6 +64,7 @@ export function escapeRegExpFallback(value: string): string {
             isLeading: escaped.length === 0,
         });
     }
+
     return escaped;
 }
 
@@ -71,6 +74,7 @@ export function escapeRegExpFallback(value: string): string {
 function readNativeRegExpEscape(): ((text: string) => string) | undefined {
     const candidate: unknown = Reflect.get(RegExp, "escape");
     if (typeof candidate !== "function") return undefined;
+
     return (text: string): string => {
         const escaped: unknown = Reflect.apply(candidate, RegExp, [text]);
         return typeof escaped === "string"
@@ -93,13 +97,18 @@ function escapeCodePoint({
     codePoint: number;
     isLeading: boolean;
 }): string {
-    if (isLeading && (isDecimalDigit(codePoint) || isASCIILetter(codePoint)))
+    if (isLeading && (isDecimalDigit(codePoint) || isASCIILetter(codePoint))) {
         return formatHexadecimalEscape({ codePoint, width: 2 });
+    }
+
     if (syntaxCharacters.has(codePoint)) return `\\${character}`;
+
     const controlEscape = controlEscapes[codePoint];
     if (controlEscape !== undefined) return controlEscape;
-    if (needsHexadecimalEscape(codePoint))
+    if (needsHexadecimalEscape(codePoint)) {
         return encodeForRegExpEscape({ character, codePoint });
+    }
+
     return character;
 }
 
@@ -127,8 +136,10 @@ function needsHexadecimalEscape(codePoint: number): boolean {
 
 /** White space and line terminators that are not already control escapes. */
 function isPatternWhiteSpace(codePoint: number): boolean {
-    if (codePoint === 0xfeff || codePoint === 0x2028 || codePoint === 0x2029)
+    if (codePoint === 0xfeff || codePoint === 0x2028 || codePoint === 0x2029) {
         return true;
+    }
+
     return /^\p{Zs}$/u.test(String.fromCodePoint(codePoint));
 }
 
@@ -145,8 +156,10 @@ function encodeForRegExpEscape({
     character: string;
     codePoint: number;
 }): string {
-    if (codePoint <= 0xff)
+    if (codePoint <= 0xff) {
         return formatHexadecimalEscape({ codePoint, width: 2 });
+    }
+
     let encoded = "";
     for (let index = 0; index < character.length; index += 1) {
         encoded += formatHexadecimalEscape({
@@ -154,6 +167,7 @@ function encodeForRegExpEscape({
             width: 4,
         });
     }
+
     return encoded;
 }
 

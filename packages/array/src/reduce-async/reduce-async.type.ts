@@ -1,4 +1,4 @@
-export type ReduceAsyncParamsType<Item, Result> = {
+export type ReduceAsyncArgumentsType<Item, Result> = {
     /** The array is not mutated. */
     array: readonly Item[];
     /**

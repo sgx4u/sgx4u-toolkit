@@ -20,6 +20,7 @@ export function parseRFC2822Date(value: string): Date | undefined {
             value,
         });
     }
+
     const instant = parseRFC2822Text(value);
     return instant === undefined ? undefined : new Date(instant);
 }

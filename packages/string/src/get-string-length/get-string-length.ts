@@ -29,6 +29,7 @@ export function getStringLength(
         }),
     });
     if (resolved === undefined) return undefined;
+
     return splitIntoUnits({
         value: resolved.value,
         unit: resolved.options.unit,

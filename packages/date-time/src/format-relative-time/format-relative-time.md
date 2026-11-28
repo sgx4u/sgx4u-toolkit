@@ -12,7 +12,7 @@ import { formatRelativeTime } from "@sgx4u/date-time";
 
 ```ts
 function formatRelativeTime(
-    params: FormatRelativeTimeParamsType,
+    formatRelativeTimeArguments: FormatRelativeTimeArgumentsType,
 ): string | undefined;
 ```
 

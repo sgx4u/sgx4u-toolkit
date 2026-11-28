@@ -1,7 +1,10 @@
-import type { FlattenTreeParamsType } from "./flatten-tree.type.js";
+import type { FlattenTreeArgumentsType } from "./flatten-tree.type.js";
 import { readItem } from "../utils/array.util.js";
 import { assertFunction } from "../utils/iteratee.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /**
  * Walks a forest in depth-first pre-order and returns the nodes.
@@ -17,20 +20,27 @@ import { readArray, readParams } from "../utils/params.util.js";
  * @throws {@link TypeError} When `getChildren` is present and is not a function.
  */
 export function flattenTree<Item>(
-    params: FlattenTreeParamsType<Item>,
+    flattenTreeArguments: FlattenTreeArgumentsType<Item>,
 ): Item[] | undefined;
 export function flattenTree(
-    params:
+    flattenTreeArguments:
         null | undefined | string | number | boolean | bigint | symbol | object,
 ): undefined;
-export function flattenTree(params: unknown): unknown[] | undefined {
-    const resolved = readParams<FlattenTreeParamsType<unknown>>(params);
+export function flattenTree(
+    flattenTreeArguments: unknown,
+): unknown[] | undefined {
+    const resolved =
+        readArgumentRecord<FlattenTreeArgumentsType<unknown>>(
+            flattenTreeArguments,
+        );
     if (resolved === undefined) return undefined;
     if (resolved.getChildren !== undefined) {
         assertFunction({ name: "getChildren", value: resolved.getChildren });
     }
+
     const array = readArray(resolved.array);
     if (array === undefined) return undefined;
+
     const childrenKey =
         resolved.childrenKey === undefined ? "children" : resolved.childrenKey;
     const getChildren =
@@ -67,6 +77,7 @@ function walkForest({
             result,
         });
     }
+
     return result;
 }
 
@@ -93,10 +104,12 @@ function visitNode({
 }): void {
     const tracked = isObjectNode(node);
     if (tracked && path.has(node)) return;
+
     result.push(node);
     if (tracked) {
         path.add(node);
     }
+
     const children = readChildren({ node, childrenKey, getChildren });
     if (children !== undefined) {
         for (let index = 0; index < children.length; index += 1) {
@@ -109,6 +122,7 @@ function visitNode({
             });
         }
     }
+
     if (tracked) {
         path.delete(node);
     }
@@ -139,7 +153,9 @@ function readChildren({
         const children = getChildren(node);
         return Array.isArray(children) ? children : undefined;
     }
+
     if (!isObjectNode(node)) return undefined;
+
     const children = (node as Record<string, unknown>)[childrenKey];
     return Array.isArray(children) ? children : undefined;
 }

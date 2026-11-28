@@ -5,7 +5,7 @@ import {
     writeOwnProperty,
 } from "../utils/dangerous-key.util.js";
 import { isPlainObjectValue } from "../utils/value-kind.util.js";
-import type { OmitByParamsType } from "./omit-by.type.js";
+import type { OmitByArgumentsType } from "./omit-by.type.js";
 
 /**
  * Copies a plain object without the keys selected by `predicate`.
@@ -22,16 +22,18 @@ import type { OmitByParamsType } from "./omit-by.type.js";
  * `TypeError` before that check.
  */
 export function omitBy(
-    params: OmitByParamsType,
+    omitByArguments: OmitByArgumentsType,
 ): Record<string, unknown> | undefined {
-    assertFunction({ value: params.predicate, name: "predicate" });
-    if (!isPlainObjectValue(params.object)) return undefined;
+    assertFunction({ value: omitByArguments.predicate, name: "predicate" });
+    if (!isPlainObjectValue(omitByArguments.object)) return undefined;
+
     const dropped = keysToDrop({
-        source: params.object,
-        predicate: params.predicate,
+        source: omitByArguments.object,
+        predicate: omitByArguments.predicate,
     });
-    if (dropped.size === 0) return params.object;
-    return copyRemainingKeys({ source: params.object, dropped });
+    if (dropped.size === 0) return omitByArguments.object;
+
+    return copyRemainingKeys({ source: omitByArguments.object, dropped });
 }
 
 /** Lists enumerable string keys the predicate wants removed. */
@@ -40,7 +42,7 @@ function keysToDrop({
     predicate,
 }: {
     source: Record<string, unknown>;
-    predicate: OmitByParamsType["predicate"];
+    predicate: OmitByArgumentsType["predicate"];
 }): Set<string> {
     const dropped: Set<string> = new Set();
     for (const key of Object.keys(source)) {
@@ -48,6 +50,7 @@ function keysToDrop({
             dropped.add(key);
         }
     }
+
     return dropped;
 }
 
@@ -64,6 +67,7 @@ function copyRemainingKeys({
         if (dropped.has(key)) {
             continue;
         }
+
         writeOwnProperty({
             target: result,
             key,
@@ -71,5 +75,6 @@ function copyRemainingKeys({
             prototypeKeys: "keep",
         });
     }
+
     return result;
 }

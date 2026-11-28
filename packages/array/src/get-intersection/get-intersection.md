@@ -5,14 +5,17 @@ Keeps items from the first array that appear in every later array. The result is
 ## Import
 
 ```ts
-import { getIntersection, type GetIntersectionParamsType } from "@sgx4u/array";
+import {
+    getIntersection,
+    type GetIntersectionArgumentsType,
+} from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
 function getIntersection<Item>(
-    params: GetIntersectionParamsType<Item>,
+    getIntersectionArguments: GetIntersectionArgumentsType<Item>,
 ): Item[] | undefined;
 ```
 

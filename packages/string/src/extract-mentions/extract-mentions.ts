@@ -9,6 +9,7 @@
  */
 export function extractMentions(value: unknown): string[] | undefined {
     if (typeof value !== "string") return undefined;
+
     const results: string[] = [];
     const expression = /(?:^|[^\p{L}\p{N}_.+-])@([\p{L}\p{N}_]+)/gu;
     for (const match of value.matchAll(expression)) {
@@ -17,5 +18,6 @@ export function extractMentions(value: unknown): string[] | undefined {
             results.push(`@${name}`);
         }
     }
+
     return results;
 }

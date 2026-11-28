@@ -20,6 +20,7 @@ export function getLongestCommonSubstring(
     ) {
         return undefined;
     }
+
     const firstUnits = splitIntoUnits({
         value: resolved.record.first,
         unit: "grapheme",
@@ -41,6 +42,7 @@ export function getLongestCommonSubstring(
             bestLength = length;
         }
     }
+
     return firstUnits.slice(bestStart, bestStart + bestLength).join("");
 }
 
@@ -57,6 +59,7 @@ function containsUnits({
     candidate: readonly string[];
 }): boolean {
     if (candidate.length === 0) return true;
+
     const lastStart = units.length - candidate.length;
     for (let index = 0; index <= lastStart; index += 1) {
         let matches = true;
@@ -66,7 +69,9 @@ function containsUnits({
                 break;
             }
         }
+
         if (matches) return true;
     }
+
     return false;
 }

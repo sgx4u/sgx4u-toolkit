@@ -1,7 +1,10 @@
-import type { GetLastIndexOfParamsType } from "./get-last-index-of.type.js";
+import type { GetLastIndexOfArgumentsType } from "./get-last-index-of.type.js";
 import { readItem } from "../utils/array.util.js";
 import { resolveEquals } from "../utils/equality.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /**
  * Returns the last index of `value`, searching backward.
@@ -18,28 +21,36 @@ import { readArray, readParams } from "../utils/params.util.js";
  * @throws {@link TypeError} When `equals` is present and is not a function.
  */
 export function getLastIndexOf<Item>(
-    params: GetLastIndexOfParamsType<Item>,
+    getLastIndexOfArguments: GetLastIndexOfArgumentsType<Item>,
 ): number | undefined;
 export function getLastIndexOf(
-    params:
+    getLastIndexOfArguments:
         null | undefined | string | number | boolean | bigint | symbol | object,
 ): undefined;
-export function getLastIndexOf(params: unknown): number | undefined {
-    const parsed = readParams<GetLastIndexOfParamsType<unknown>>(params);
+export function getLastIndexOf(
+    getLastIndexOfArguments: unknown,
+): number | undefined {
+    const parsed = readArgumentRecord<GetLastIndexOfArgumentsType<unknown>>(
+        getLastIndexOfArguments,
+    );
     if (parsed === undefined) return undefined;
+
     const equals = resolveEquals(parsed.equals);
     const array = readArray(parsed.array);
     if (array === undefined) return undefined;
+
     const fromIndex = resolveBackwardStart({
         fromIndex: parsed.fromIndex,
         length: array.length,
     });
     if (fromIndex === undefined) return undefined;
+
     for (let index = fromIndex; index >= 0; index -= 1) {
         if (equals({ left: readItem({ array, index }), right: parsed.value })) {
             return index;
         }
     }
+
     return undefined;
 }
 
@@ -60,14 +71,18 @@ function resolveBackwardStart({
     length: number;
 }): number | undefined {
     if (fromIndex === undefined) return length === 0 ? undefined : length - 1;
-    if (typeof fromIndex !== "number" || !Number.isInteger(fromIndex))
+    if (typeof fromIndex !== "number" || !Number.isInteger(fromIndex)) {
         return undefined;
+    }
+
     let start = fromIndex;
     if (start >= length) {
         start = length - 1;
     } else if (start < 0) {
         start = length + start;
     }
+
     if (start < 0) return undefined;
+
     return start;
 }

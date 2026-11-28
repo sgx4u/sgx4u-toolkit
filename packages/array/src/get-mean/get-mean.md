@@ -11,7 +11,9 @@ import { getMean } from "@sgx4u/array";
 ## Signature
 
 ```ts
-function getMean<Item>(params: GetMeanParamsType<Item>): number | undefined;
+function getMean<Item>(
+    getMeanArguments: GetMeanArgumentsType<Item>,
+): number | undefined;
 ```
 
 ## Parameters

@@ -7,14 +7,14 @@ Integer-like keys are enumerated in numeric order by JavaScript. Every other str
 ## Import
 
 ```ts
-import { countBy, type CountByParamsType } from "@sgx4u/array";
+import { countBy, type CountByArgumentsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
 function countBy<Item>(
-    params: CountByParamsType<Item>,
+    countByArguments: CountByArgumentsType<Item>,
 ): Record<string, number> | undefined;
 ```
 

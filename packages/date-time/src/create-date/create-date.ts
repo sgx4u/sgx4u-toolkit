@@ -6,7 +6,7 @@ import {
     resolveDisambiguation,
     resolveTimeZone,
 } from "../utils/time-zone.util.js";
-import type { CreateDateParamsType } from "./create-date.type.js";
+import type { CreateDateArgumentsType } from "./create-date.type.js";
 
 /**
  * Builds the instant for wall-clock fields in a time zone.
@@ -36,7 +36,7 @@ export function createDate({
     millisecond,
     timeZone,
     disambiguation,
-}: CreateDateParamsType): Date | undefined {
+}: CreateDateArgumentsType): Date | undefined {
     const completed = readValidatedParts({
         year,
         month,
@@ -64,8 +64,10 @@ export function createDate({
 function readValidatedParts(
     parts: DatePartsInputType,
 ): Required<DatePartsInputType> | undefined {
-    if (parts === null || typeof parts !== "object" || Array.isArray(parts))
+    if (parts === null || typeof parts !== "object" || Array.isArray(parts)) {
         return undefined;
+    }
+
     if (!Object.hasOwn(parts, "year")) return undefined;
     if (
         typeof parts.year !== "number" ||
@@ -119,6 +121,7 @@ function readValidatedParts(
     const millisecond = parts.millisecond ?? 0;
 
     if (!isRealGregorianDay({ year, month, day })) return undefined;
+
     return completeDateParts({
         year,
         month,
@@ -151,5 +154,6 @@ function readIntegerInRange({
     ) {
         return false;
     }
+
     return value >= minimum && value <= maximum;
 }

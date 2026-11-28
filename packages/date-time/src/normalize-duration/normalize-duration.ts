@@ -8,7 +8,7 @@ import { durationFieldNames, readDuration } from "../utils/duration.util.js";
 import { rangeError } from "../utils/error.util.js";
 import { resolveTimeZone } from "../utils/time-zone.util.js";
 import { isTimeUnit } from "../utils/unit.util.js";
-import type { NormalizeDurationParamsType } from "./normalize-duration.type.js";
+import type { NormalizeDurationArgumentsType } from "./normalize-duration.type.js";
 
 const carryInto: Readonly<
     Record<string, { unit: keyof DurationType; size: number }>
@@ -49,7 +49,7 @@ export function normalizeDuration({
     largestUnit: largestUnitInput = "day",
     relativeTo,
     timeZone,
-}: NormalizeDurationParamsType): DurationType | undefined {
+}: NormalizeDurationArgumentsType): DurationType | undefined {
     const checked = readDuration(duration);
     if (checked === undefined) return undefined;
     if (!isTimeUnit(largestUnitInput)) {
@@ -59,10 +59,12 @@ export function normalizeDuration({
             value: largestUnitInput,
         });
     }
+
     if (relativeTo !== undefined) {
         const zone = resolveTimeZone({ timeZone });
         const start = readDateInput({ value: relativeTo, timeZone: zone });
         if (start === undefined) return undefined;
+
         const end = addDurationToInstant({
             epochMilliseconds: start.getTime(),
             duration: checked,
@@ -78,10 +80,12 @@ export function normalizeDuration({
             smallestUnit: "millisecond",
         });
     }
+
     const balanced: Record<string, number> = {};
     for (const fieldName of durationFieldNames) {
         balanced[fieldName] = checked[fieldName] ?? 0;
     }
+
     const largestRank = rank[largestUnitInput] ?? 4;
     const steps = ["milliseconds", "seconds", "minutes", "hours"] as const;
     for (const fieldName of steps) {
@@ -89,6 +93,7 @@ export function normalizeDuration({
         if (carry === undefined) {
             continue;
         }
+
         const targetRank =
             rank[
                 carry.unit === "days" ? "day" : carry.unit.replace(/s$/, "")
@@ -96,11 +101,13 @@ export function normalizeDuration({
         if (targetRank < largestRank) {
             continue;
         }
+
         const value = balanced[fieldName] ?? 0;
         const whole = Math.trunc(value / carry.size);
         balanced[fieldName] = value - whole * carry.size;
         balanced[carry.unit] = (balanced[carry.unit] ?? 0) + whole;
     }
+
     const result: DurationType = {};
     for (const fieldName of durationFieldNames) {
         const value = balanced[fieldName] ?? 0;
@@ -108,5 +115,6 @@ export function normalizeDuration({
             result[fieldName] = value;
         }
     }
+
     return result;
 }

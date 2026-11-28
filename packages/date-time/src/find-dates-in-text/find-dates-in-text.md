@@ -11,7 +11,9 @@ import { findDatesInText } from "@sgx4u/date-time/natural-language";
 ## Signature
 
 ```ts
-function findDatesInText(params: FindDatesInTextParamsType): FoundDateType[];
+function findDatesInText(
+    findDatesInTextArguments: FindDatesInTextArgumentsType,
+): FoundDateType[];
 ```
 
 ## Parameters

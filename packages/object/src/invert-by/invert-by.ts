@@ -1,6 +1,6 @@
 import type {
     InvertByIterateeType,
-    InvertByParamsType,
+    InvertByArgumentsType,
 } from "./invert-by.type.js";
 import { assertFunction } from "../utils/describe-received.util.js";
 import {
@@ -27,19 +27,20 @@ const invertByFields = ["object", "iteratee"] as const;
  * @throws {TypeError} When `iteratee` is present and is not a function.
  */
 export function invertBy(
-    params: InvertByParamsType,
+    invertByArguments: InvertByArgumentsType,
 ): Record<string, string[]> | undefined {
     if (
         !readParameterRecord({
-            value: params,
+            value: invertByArguments,
             requiredKey: "object",
             allowedKeys: invertByFields,
         })
     )
         return undefined;
-    const iteratee = readIteratee(params);
-    if (!isPlainObjectValue(params.object)) return undefined;
-    return groupKeys({ source: params.object, iteratee });
+    const iteratee = readIteratee(invertByArguments);
+    if (!isPlainObjectValue(invertByArguments.object)) return undefined;
+
+    return groupKeys({ source: invertByArguments.object, iteratee });
 }
 
 /**
@@ -49,11 +50,12 @@ export function invertBy(
  * @throws {TypeError} When `iteratee` is present and is not a function.
  */
 function readIteratee(
-    params: Record<string, unknown>,
+    invertByArguments: Record<string, unknown>,
 ): InvertByIterateeType | undefined {
-    if (!Object.hasOwn(params, "iteratee")) return undefined;
-    assertFunction({ value: params.iteratee, name: "iteratee" });
-    return params.iteratee as InvertByIterateeType;
+    if (!Object.hasOwn(invertByArguments, "iteratee")) return undefined;
+
+    assertFunction({ value: invertByArguments.iteratee, name: "iteratee" });
+    return invertByArguments.iteratee as InvertByIterateeType;
 }
 
 /**
@@ -78,8 +80,10 @@ function groupKeys({
         if (isDangerousKey(group)) {
             continue;
         }
+
         appendKey({ result, group, key });
     }
+
     return result as Record<string, string[]>;
 }
 
@@ -102,6 +106,7 @@ function appendKey({
         existing.push(key);
         return;
     }
+
     writeOwnProperty({
         target: result,
         key: group,

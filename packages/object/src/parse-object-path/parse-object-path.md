@@ -15,7 +15,7 @@ import { parseObjectPath } from "@sgx4u/object";
 ```ts
 function parseObjectPath(path: string): PathSegmentType[] | undefined;
 function parseObjectPath(
-    params: ParseObjectPathParamsType,
+    parseObjectPathArguments: ParseObjectPathArgumentsType,
 ): PathSegmentType[] | undefined;
 ```
 

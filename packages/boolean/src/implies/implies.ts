@@ -17,11 +17,13 @@ export function implies(input: ImpliesInputType): boolean | undefined {
             `implies requires an object. Received ${describeReceived(input)}.`,
         );
     }
+
     if (
         typeof input.antecedent !== "boolean" ||
         typeof input.consequent !== "boolean"
     ) {
         return undefined;
     }
+
     return !input.antecedent || input.consequent;
 }

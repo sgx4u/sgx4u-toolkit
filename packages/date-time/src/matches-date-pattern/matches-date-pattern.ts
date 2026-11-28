@@ -2,7 +2,7 @@ import type { LocaleOptionsType } from "../types/options.type.js";
 import { typeError } from "../utils/error.util.js";
 import { parseDateWithPattern } from "../parse-date-with-pattern/parse-date-with-pattern.js";
 
-export type MatchesDatePatternParamsType = LocaleOptionsType & {
+export type MatchesDatePatternArgumentsType = LocaleOptionsType & {
     value: string;
     /** The CLDR-style pattern. */
     pattern: string;
@@ -20,7 +20,7 @@ export function matchesDatePattern({
     value,
     pattern,
     locale,
-}: MatchesDatePatternParamsType): boolean {
+}: MatchesDatePatternArgumentsType): boolean {
     if (typeof value !== "string") {
         throw typeError({
             argumentName: "value",
@@ -28,6 +28,7 @@ export function matchesDatePattern({
             value,
         });
     }
+
     if (typeof pattern !== "string") {
         throw typeError({
             argumentName: "pattern",
@@ -35,6 +36,7 @@ export function matchesDatePattern({
             value: pattern,
         });
     }
+
     return (
         parseDateWithPattern({
             value,

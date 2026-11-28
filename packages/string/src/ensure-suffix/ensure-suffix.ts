@@ -19,9 +19,12 @@ export function ensureSuffix(
             affix: readRequiredString({ name: "suffix", value: record.suffix }),
         }),
     });
-    if (resolved === undefined || typeof resolved.record.value !== "string")
+    if (resolved === undefined || typeof resolved.record.value !== "string") {
         return undefined;
+    }
+
     const value = resolved.record.value;
     const affix = resolved.options.affix;
+
     return value.endsWith(affix) ? value : value + affix;
 }

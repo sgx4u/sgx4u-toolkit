@@ -1,4 +1,4 @@
-export type GetItemsAtParamsType<Item> = {
+export type GetItemsAtArgumentsType<Item> = {
     array: readonly Item[];
 
     /**

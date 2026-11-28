@@ -1,7 +1,10 @@
-import type { GetLongestCommonSubsequenceParamsType } from "./get-longest-common-subsequence.type.js";
+import type { GetLongestCommonSubsequenceArgumentsType } from "./get-longest-common-subsequence.type.js";
 import type { EqualsType } from "../types/equals.type.js";
 import { resolveEquals } from "../utils/equality.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 import { longestCommonSubsequence } from "../utils/sequence.util.js";
 
 /**
@@ -15,7 +18,7 @@ import { longestCommonSubsequence } from "../utils/sequence.util.js";
  * @throws {@link TypeError} When `equals` is present and is not a function.
  */
 export function getLongestCommonSubsequence<Item>(
-    params: GetLongestCommonSubsequenceParamsType<Item>,
+    getLongestCommonSubsequenceArguments: GetLongestCommonSubsequenceArgumentsType<Item>,
 ): Item[] | undefined;
 export function getLongestCommonSubsequence(
     input: unknown,
@@ -23,15 +26,22 @@ export function getLongestCommonSubsequence(
 export function getLongestCommonSubsequence(
     input: unknown,
 ): unknown[] | undefined {
-    const params =
-        readParams<GetLongestCommonSubsequenceParamsType<unknown>>(input);
-    if (params === undefined) return undefined;
-    const first = readArray(params.first);
-    const second = readArray(params.second);
+    const getLongestCommonSubsequenceArguments =
+        readArgumentRecord<GetLongestCommonSubsequenceArgumentsType<unknown>>(
+            input,
+        );
+    if (getLongestCommonSubsequenceArguments === undefined) return undefined;
+
+    const first = readArray(getLongestCommonSubsequenceArguments.first);
+    const second = readArray(getLongestCommonSubsequenceArguments.second);
     if (first === undefined || second === undefined) return undefined;
+
     return longestCommonSubsequence({
         first,
         second,
-        equals: resolveEquals(params.equals as EqualsType<unknown> | undefined),
+        equals: resolveEquals(
+            getLongestCommonSubsequenceArguments.equals as
+                EqualsType<unknown> | undefined,
+        ),
     });
 }

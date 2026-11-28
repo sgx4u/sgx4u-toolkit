@@ -9,6 +9,7 @@
  */
 export function extractHashtags(value: unknown): string[] | undefined {
     if (typeof value !== "string") return undefined;
+
     const results: string[] = [];
     for (const match of value.matchAll(/(?<!#)#([\p{L}\p{N}]+)/gu)) {
         const name = match[1];
@@ -16,5 +17,6 @@ export function extractHashtags(value: unknown): string[] | undefined {
             results.push(`#${name}`);
         }
     }
+
     return results;
 }

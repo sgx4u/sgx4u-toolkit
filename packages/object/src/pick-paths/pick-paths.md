@@ -13,7 +13,7 @@ import { pickPaths } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function pickPaths(params: PickPathsParamsType): unknown;
+function pickPaths(pickPathsArguments: PickPathsArgumentsType): unknown;
 ```
 
 ## Options

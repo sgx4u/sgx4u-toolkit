@@ -22,6 +22,7 @@ export function swapCase(valueOrOptions: unknown): string | undefined {
         }),
     });
     if (resolved === undefined) return undefined;
+
     const locales = localeForIntl(resolved.options.locale);
     let swapped = "";
     for (const character of resolved.value) {
@@ -35,5 +36,6 @@ export function swapCase(valueOrOptions: unknown): string | undefined {
             swapped += character;
         }
     }
+
     return swapped;
 }

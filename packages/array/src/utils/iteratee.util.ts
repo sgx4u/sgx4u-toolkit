@@ -70,8 +70,10 @@ export function resolveIteratee<Item, Result>(
     by: IterateeType<Item, Result>,
 ): (item: Item, index: number, array: readonly Item[]) => Result {
     if (typeof by === "function") return by;
+
     return (item: Item): Result => {
         if (item === null || item === undefined) return undefined as Result;
+
         return (item as Record<PropertyKey, Result>)[by] as Result;
     };
 }

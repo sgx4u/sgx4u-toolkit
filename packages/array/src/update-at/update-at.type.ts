@@ -1,4 +1,4 @@
-export type UpdateAtParamsType<Item> = {
+export type UpdateAtArgumentsType<Item> = {
     /** The array is not mutated. */
     array: readonly Item[];
 

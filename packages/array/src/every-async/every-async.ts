@@ -1,4 +1,4 @@
-import type { EveryAsyncParamsType } from "./every-async.type.js";
+import type { EveryAsyncArgumentsType } from "./every-async.type.js";
 import type { AsyncWorkOptionsType } from "../utils/async-pool.util.js";
 import { prepareAsyncWork, runInPool } from "../utils/async-pool.util.js";
 
@@ -15,22 +15,29 @@ import { prepareAsyncWork, runInPool } from "../utils/async-pool.util.js";
  * @throws {AggregateError} When `stopOnError` is false and at least one predicate fails.
  */
 export async function everyAsync<Item>(
-    params: EveryAsyncParamsType<Item>,
+    everyAsyncArguments: EveryAsyncArgumentsType<Item>,
 ): Promise<boolean> {
     const { items, work } = prepareAsyncWork<Item>({
-        array: params?.array,
+        array: everyAsyncArguments?.array,
         workerName: "predicate",
-        worker: params?.predicate,
-        options: asyncOptions(params),
+        worker: everyAsyncArguments?.predicate,
+        options: asyncOptions(everyAsyncArguments),
     });
     if (work.signal?.aborted) {
         throw work.signal.reason;
     }
-    const outcomes = await runInPool({ items, work, worker: params.predicate });
+
+    const outcomes = await runInPool({
+        items,
+        work,
+        worker: everyAsyncArguments.predicate,
+    });
     for (const outcome of outcomes) {
-        if (outcome?.status !== "fulfilled" || outcome.value !== true)
+        if (outcome?.status !== "fulfilled" || outcome.value !== true) {
             return false;
+        }
     }
+
     return true;
 }
 
@@ -38,7 +45,7 @@ export async function everyAsync<Item>(
  * @returns Options with the omitted fields left absent.
  */
 function asyncOptions(
-    params:
+    everyAsyncArguments:
         | {
               concurrency?: unknown;
               signal?: AbortSignal;
@@ -48,15 +55,19 @@ function asyncOptions(
         | undefined,
 ): AsyncWorkOptionsType {
     const options: AsyncWorkOptionsType = {};
-    if (params === null || params === undefined) return options;
-    if (params.concurrency !== undefined) {
-        options.concurrency = params.concurrency;
+    if (everyAsyncArguments === null || everyAsyncArguments === undefined)
+        return options;
+    if (everyAsyncArguments.concurrency !== undefined) {
+        options.concurrency = everyAsyncArguments.concurrency;
     }
-    if (params.signal !== undefined) {
-        options.signal = params.signal;
+
+    if (everyAsyncArguments.signal !== undefined) {
+        options.signal = everyAsyncArguments.signal;
     }
-    if (params.stopOnError !== undefined) {
-        options.stopOnError = params.stopOnError;
+
+    if (everyAsyncArguments.stopOnError !== undefined) {
+        options.stopOnError = everyAsyncArguments.stopOnError;
     }
+
     return options;
 }

@@ -1,4 +1,4 @@
-export type IntersperseParamsType<Item, Separator> = {
+export type IntersperseArgumentsType<Item, Separator> = {
     /** The array is not mutated. */
     array: readonly Item[];
 

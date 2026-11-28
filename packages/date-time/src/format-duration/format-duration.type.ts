@@ -11,6 +11,6 @@ export type FormatDurationOptionsType = LocaleOptionsType & {
     style?: "long" | "short" | "narrow" | "digital";
 };
 
-export type FormatDurationParamsType = FormatDurationOptionsType & {
+export type FormatDurationArgumentsType = FormatDurationOptionsType & {
     duration: DurationType;
 };

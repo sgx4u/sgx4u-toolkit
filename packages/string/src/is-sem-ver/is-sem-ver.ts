@@ -36,11 +36,14 @@ export function isSemVer(valueOrOptions: unknown): boolean {
         }),
     });
     if (resolved === undefined) return false;
+
     const expression = resolved.options.allowPrefixV
         ? prefixedExpression
         : semverExpression;
-    if (!resolved.options.allowPrefixV)
+    if (!resolved.options.allowPrefixV) {
         return semverExpression.test(resolved.value);
+    }
+
     return (
         semverExpression.test(resolved.value) || expression.test(resolved.value)
     );

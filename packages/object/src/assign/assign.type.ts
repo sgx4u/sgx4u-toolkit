@@ -1,4 +1,4 @@
-export type AssignParamsType = {
+export type AssignArgumentsType = {
     /**
      * Sources copied from left to right.
      *

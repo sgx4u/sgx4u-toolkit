@@ -12,7 +12,7 @@ import { listDatesInInterval } from "@sgx4u/date-time";
 
 ```ts
 function listDatesInInterval(
-    params: ListDatesInIntervalParamsType,
+    listDatesInIntervalArguments: ListDatesInIntervalArgumentsType,
 ): Date[] | undefined;
 ```
 

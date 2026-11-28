@@ -1,7 +1,7 @@
 /**
  * Arguments for the options form of `getObjectKeys`, `getObjectValues`, and `getObjectEntries`.
  */
-export type ObjectKeyListParamsType = {
+export type ObjectKeyListArgumentsType = {
     /** The value whose keys are listed. A non-object returns `undefined`. */
     object: unknown;
     /**

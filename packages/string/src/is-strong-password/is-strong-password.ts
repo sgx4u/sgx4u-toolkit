@@ -39,6 +39,7 @@ export function isStrongPassword(valueOrOptions: unknown): boolean {
         readOptions: readPasswordOptions,
     });
     if (resolved === undefined) return false;
+
     return meetsPasswordPolicy({
         value: resolved.value,
         options: resolved.options,
@@ -102,7 +103,9 @@ function meetsPasswordPolicy({
     if (options.requireLowercase && !/\p{Ll}/u.test(value)) return false;
     if (options.requireUppercase && !/\p{Lu}/u.test(value)) return false;
     if (options.requireNumber && !/\p{Nd}/u.test(value)) return false;
-    if (options.requireSymbol && !/[^\p{L}\p{N}\p{Z}\s]/u.test(value))
+    if (options.requireSymbol && !/[^\p{L}\p{N}\p{Z}\s]/u.test(value)) {
         return false;
+    }
+
     return true;
 }

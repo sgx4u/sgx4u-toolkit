@@ -41,6 +41,7 @@ export function maskString(valueOrOptions: unknown): string | undefined {
         readOptions: readMaskStringOptions,
     });
     if (resolved === undefined) return undefined;
+
     return maskUnits({ value: resolved.value, settings: resolved.options });
 }
 
@@ -80,6 +81,7 @@ function readMaskGrapheme(value: unknown): string {
             `maskCharacter must not be empty. Received ${describeReceived(maskCharacter)}.`,
         );
     }
+
     return splitIntoUnits({ value: maskCharacter, unit: "grapheme" })[0] ?? "*";
 }
 
@@ -93,8 +95,10 @@ function maskUnits({
 }): string {
     const units = splitIntoUnits({ value, unit: settings.unit });
     const length = units.length;
-    if (settings.unmaskedStartLength + settings.unmaskedEndLength >= length)
+    if (settings.unmaskedStartLength + settings.unmaskedEndLength >= length) {
         return value;
+    }
+
     let masked = "";
     for (let index = 0; index < length; index += 1) {
         const visible =
@@ -102,5 +106,6 @@ function maskUnits({
             index >= length - settings.unmaskedEndLength;
         masked += visible ? (units[index] ?? "") : settings.mask;
     }
+
     return masked;
 }

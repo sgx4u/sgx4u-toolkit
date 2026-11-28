@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { stringifyJSON } from "./stringify-json.js";
-import type { StringifyJSONParamsType } from "./stringify-json.type.js";
+import type { StringifyJSONArgumentsType } from "./stringify-json.type.js";
 
 const samples: unknown[] = [
     null,
@@ -99,11 +99,11 @@ describe("stringifyJSON", () => {
     });
 
     it("throws when circular is not a supported policy", () => {
-        const params = {
+        const stringifyJsonArguments = {
             circular: "preserve",
             value: 1,
-        } as unknown as StringifyJSONParamsType;
-        expect(() => stringifyJSON(params)).toThrow(RangeError);
+        } as unknown as StringifyJSONArgumentsType;
+        expect(() => stringifyJSON(stringifyJsonArguments)).toThrow(RangeError);
     });
 
     it("throws TypeError for a nested bigint", () => {

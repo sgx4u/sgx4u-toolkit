@@ -1,6 +1,6 @@
 import type { EqualsType } from "../types/equals.type.js";
 
-export type WithoutValuesParamsType<Item> = {
+export type WithoutValuesArgumentsType<Item> = {
     /** Duplicates that are not excluded are kept. */
     array: readonly Item[];
     /** Every matching item is removed. */

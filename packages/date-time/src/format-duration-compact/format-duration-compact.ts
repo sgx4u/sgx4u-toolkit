@@ -1,7 +1,7 @@
 import { readDuration } from "../utils/duration.util.js";
 import { rangeError } from "../utils/error.util.js";
 import { formatCompactText } from "../utils/duration-text.util.js";
-import type { FormatDurationCompactParamsType } from "./format-duration-compact.type.js";
+import type { FormatDurationCompactArgumentsType } from "./format-duration-compact.type.js";
 
 /**
  * Formats a duration with compact unit symbols such as `1h 30m`.
@@ -17,13 +17,14 @@ export function formatDurationCompact({
     duration,
     maximumUnitCount = 2,
     separator = " ",
-}: FormatDurationCompactParamsType): string | undefined {
+}: FormatDurationCompactArgumentsType): string | undefined {
     if (
         typeof maximumUnitCount !== "number" ||
         !Number.isInteger(maximumUnitCount)
     ) {
         return undefined;
     }
+
     if (maximumUnitCount < 1) {
         throw rangeError({
             argumentName: "maximumUnitCount",
@@ -31,6 +32,7 @@ export function formatDurationCompact({
             value: maximumUnitCount,
         });
     }
+
     const value =
         typeof duration === "number"
             ? Number.isFinite(duration)
@@ -38,5 +40,6 @@ export function formatDurationCompact({
                 : undefined
             : readDuration(duration);
     if (value === undefined) return undefined;
+
     return formatCompactText({ duration: value, maximumUnitCount, separator });
 }

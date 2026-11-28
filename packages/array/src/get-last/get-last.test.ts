@@ -1,17 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { getLast } from "./get-last.js";
-import type { GetLastParamsType } from "./get-last.type.js";
+import type { GetLastArgumentsType } from "./get-last.type.js";
 
 function* oneNumber(): Generator<number> {
     yield 1;
 }
 
 describe("getLast", () => {
-    it("returns the last item of a bare array or a params object", () => {
-        const params: GetLastParamsType<number> = { array: [1, 2, 3] };
+    it("returns the last item of a bare array or an arguments object", () => {
+        const getLastArguments: GetLastArgumentsType<number> = {
+            array: [1, 2, 3],
+        };
         expect(getLast([1, 2, 3])).toBe(3);
         expect(getLast([1])).toBe(1);
-        expect(getLast(params)).toBe(3);
+        expect(getLast(getLastArguments)).toBe(3);
         expect(getLast({ array: [1, 0], defaultValue: 5 })).toBe(0);
     });
 

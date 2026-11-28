@@ -8,9 +8,11 @@
  */
 export function isISBN(value: unknown): boolean {
     if (typeof value !== "string") return false;
+
     const compact = value.replace(/[ -]/gu, "");
     if (/^[0-9]{9}[0-9Xx]$/u.test(compact)) return passesIsbn10(compact);
     if (/^97[89][0-9]{10}$/u.test(compact)) return passesGtin(compact);
+
     return false;
 }
 
@@ -29,6 +31,7 @@ function passesIsbn10(digits: string): boolean {
                 : Number(character);
         sum += number * (10 - index);
     }
+
     return sum % 11 === 0;
 }
 
@@ -48,5 +51,6 @@ function passesGtin(digits: string): boolean {
         const weight = distanceFromCheck % 2 === 1 ? 3 : 1;
         sum += Number(digits[index]) * weight;
     }
+
     return (sum + Number(digits[checkIndex])) % 10 === 0;
 }

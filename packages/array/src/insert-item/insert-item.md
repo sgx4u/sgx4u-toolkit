@@ -12,7 +12,7 @@ import { insertItem } from "@sgx4u/array";
 
 ```ts
 function insertItem<Item>(
-    params: InsertItemParamsType<Item>,
+    insertItemArguments: InsertItemArgumentsType<Item>,
 ): Item[] | undefined;
 ```
 

@@ -3,7 +3,7 @@ import {
     resolveBusinessCalendar,
 } from "../utils/business.util.js";
 import { readDateInput } from "../utils/date-input.util.js";
-import type { AddBusinessDaysParamsType } from "./add-business-days.type.js";
+import type { AddBusinessDaysArgumentsType } from "./add-business-days.type.js";
 
 /**
  * Moves a date by a number of business days, keeping the time of day.
@@ -28,9 +28,10 @@ export function addBusinessDays({
     businessHours,
     holidays,
     timeZone,
-}: AddBusinessDaysParamsType): Date | undefined {
-    if (typeof amount !== "number" || !Number.isInteger(amount))
+}: AddBusinessDaysArgumentsType): Date | undefined {
+    if (typeof amount !== "number" || !Number.isInteger(amount)) {
         return undefined;
+    }
 
     const resolved = resolveBusinessCalendar({
         workingDays,

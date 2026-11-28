@@ -6,7 +6,7 @@ import {
 import { readChoiceOrSkip } from "../utils/describe-received.util.js";
 import { readPathSegments } from "../utils/path-edit.util.js";
 import { resolvePathSegments } from "../utils/path-text.util.js";
-import type { HasPathParamsType } from "./has-path.type.js";
+import type { HasPathArgumentsType } from "./has-path.type.js";
 
 /**
  * Reports whether `path` can be read from `object`.
@@ -20,36 +20,38 @@ import type { HasPathParamsType } from "./has-path.type.js";
  * `inherited`, or an empty `pathDelimiter`, returns `false`. `"throw"` does
  * not raise; it is read as `"skip"`. The input is not mutated.
  */
-export function hasPath(params: HasPathParamsType): boolean {
+export function hasPath(hasPathArguments: HasPathArgumentsType): boolean {
     const pathStyle = readChoiceOrSkip({
-        value: params.pathStyle,
+        value: hasPathArguments.pathStyle,
         allowed: pathStyleValues,
         fallback: "dot",
     });
     const prototypeKeys = readChoiceOrSkip({
-        value: params.prototypeKeys,
+        value: hasPathArguments.prototypeKeys,
         allowed: prototypeKeyValues,
         fallback: "skip",
     });
-    const pathDelimiter = readDelimiterOrSkip(params.pathDelimiter);
+    const pathDelimiter = readDelimiterOrSkip(hasPathArguments.pathDelimiter);
     if (
         pathStyle === undefined ||
         prototypeKeys === undefined ||
         pathDelimiter === undefined ||
-        !isInheritedFlag(params.inherited)
+        !isInheritedFlag(hasPathArguments.inherited)
     ) {
         return false;
     }
+
     const segments = resolvePathSegments({
-        path: params.path,
+        path: hasPathArguments.path,
         pathStyle,
         pathDelimiter,
     });
     if (segments === undefined) return false;
+
     return readPathSegments({
-        root: params.object,
+        root: hasPathArguments.object,
         segments,
-        inherited: params.inherited === true,
+        inherited: hasPathArguments.inherited === true,
         prototypeKeys,
     }).found;
 }
@@ -62,6 +64,7 @@ export function hasPath(params: HasPathParamsType): boolean {
 function readDelimiterOrSkip(value: unknown): string | undefined {
     if (value === undefined) return defaultPathDelimiter;
     if (typeof value === "string" && value.length > 0) return value;
+
     return undefined;
 }
 

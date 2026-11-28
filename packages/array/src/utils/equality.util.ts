@@ -38,6 +38,7 @@ export function resolveEquals<Item>(
             received: equals,
         });
     }
+
     return equals;
 }
 
@@ -71,6 +72,7 @@ export function createMembership<Item>(
             },
         };
     }
+
     const items: Item[] = [];
     return {
         has: (item: Item) =>
@@ -99,6 +101,7 @@ export function membershipFrom<Item>({
     for (let index = 0; index < array.length; index += 1) {
         membership.add(array[index] as Item);
     }
+
     return membership;
 }
 
@@ -121,6 +124,7 @@ export function uniqueInOrder<Item>({
     keep: "first" | "last";
 }): Item[] {
     if (equals === sameValueZero) return uniqueSameValueZero({ array, keep });
+
     return uniqueWithEquals({ array, equals, keep });
 }
 
@@ -142,21 +146,26 @@ function uniqueSameValueZero<Item>({
             if (seen.has(item)) {
                 continue;
             }
+
             seen.add(item);
             result.push(item);
         }
+
         return result;
     }
+
     const lastIndex = new Map<Item, number>();
     for (let index = 0; index < array.length; index += 1) {
         lastIndex.set(array[index] as Item, index);
     }
+
     const result: Item[] = [];
     for (let index = 0; index < array.length; index += 1) {
         if (lastIndex.get(array[index] as Item) === index) {
             result.push(array[index] as Item);
         }
     }
+
     return result;
 }
 
@@ -180,17 +189,21 @@ function uniqueWithEquals<Item>({
                 break;
             }
         }
+
         if (groupIndex === -1) {
             kept.push(item);
             indexes.push(index);
             continue;
         }
+
         if (keep === "last") {
             kept[groupIndex] = item;
             indexes[groupIndex] = index;
         }
     }
+
     if (keep === "first") return kept;
+
     const ordered = indexes.map((index, groupIndex) => ({
         index,
         item: kept[groupIndex] as Item,

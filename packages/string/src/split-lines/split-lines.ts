@@ -28,6 +28,7 @@ export function splitLines(valueOrOptions: unknown): string[] | undefined {
         }),
     });
     if (resolved === undefined) return undefined;
+
     const lines = resolved.value.split(/\r\n|\n|\r/u);
     return resolved.options.omitEmpty
         ? lines.filter((line) => line.length > 0)

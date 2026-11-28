@@ -12,7 +12,7 @@ import { getIntervalDuration } from "@sgx4u/date-time";
 
 ```ts
 function getIntervalDuration(
-    params: GetIntervalDurationParamsType,
+    getIntervalDurationArguments: GetIntervalDurationArgumentsType,
 ): DurationType | undefined;
 ```
 

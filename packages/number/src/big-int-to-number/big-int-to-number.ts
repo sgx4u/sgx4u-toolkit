@@ -6,5 +6,6 @@ export function bigIntToNumber(value: bigint): number | undefined {
     ) {
         return undefined;
     }
+
     return Number(value);
 }

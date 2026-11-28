@@ -1,6 +1,6 @@
 import { readDateInput } from "../utils/date-input.util.js";
 import { rangeError } from "../utils/error.util.js";
-import type { SortDatesParamsType } from "./sort-dates.type.js";
+import type { SortDatesArgumentsType } from "./sort-dates.type.js";
 
 /**
  * Returns a new array of dates in time order.
@@ -16,7 +16,7 @@ import type { SortDatesParamsType } from "./sort-dates.type.js";
 export function sortDates({
     dates,
     order = "ascending",
-}: SortDatesParamsType): Date[] | undefined {
+}: SortDatesArgumentsType): Date[] | undefined {
     if (!Array.isArray(dates)) return undefined;
     if (order !== "ascending" && order !== "descending") {
         throw rangeError({
@@ -25,17 +25,21 @@ export function sortDates({
             value: order,
         });
     }
+
     const direction = order === "ascending" ? 1 : -1;
     const resolved: { date: Date; index: number }[] = [];
     for (const [index, value] of dates.entries()) {
         const date = readDateInput({ value });
         if (date === undefined) return undefined;
+
         resolved.push({ date, index });
     }
+
     return resolved
         .sort((left, right) => {
             const difference = left.date.getTime() - right.date.getTime();
             if (difference === 0) return left.index - right.index;
+
             return difference * direction;
         })
         .map((entry) => new Date(entry.date.getTime()));

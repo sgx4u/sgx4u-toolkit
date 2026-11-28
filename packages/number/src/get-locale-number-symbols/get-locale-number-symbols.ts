@@ -12,6 +12,7 @@ export function getLocaleNumberSymbols(parameters: {
     if (parameters.locale !== undefined) {
         assertLocale({ locale: parameters.locale });
     }
+
     const symbols = readLocaleSymbols(parameters.locale);
     return {
         decimal: symbols.decimal,

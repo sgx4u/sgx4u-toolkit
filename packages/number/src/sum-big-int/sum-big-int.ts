@@ -6,5 +6,6 @@ export function sumBigInt(values: readonly bigint[]): bigint {
     for (const value of values) {
         total += value;
     }
+
     return total;
 }

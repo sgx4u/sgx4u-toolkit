@@ -5,7 +5,7 @@ import {
     readDateParts,
     resolveDisambiguation,
 } from "../utils/time-zone.util.js";
-import type { ChangeTimeZoneKeepingWallTimeParamsType } from "./change-time-zone-keeping-wall-time.type.js";
+import type { ChangeTimeZoneKeepingWallTimeArgumentsType } from "./change-time-zone-keeping-wall-time.type.js";
 
 /**
  * Keeps the clock reading and moves it into another time zone.
@@ -26,7 +26,7 @@ export function changeTimeZoneKeepingWallTime({
     fromTimeZone,
     toTimeZone,
     disambiguation,
-}: ChangeTimeZoneKeepingWallTimeParamsType): Date | undefined {
+}: ChangeTimeZoneKeepingWallTimeArgumentsType): Date | undefined {
     const source = assertTimeZoneName({
         timeZone: fromTimeZone,
         argumentName: "fromTimeZone",

@@ -1,4 +1,4 @@
-export type SplitObjectParamsType = {
+export type SplitObjectArgumentsType = {
     /** A plain object. Arrays, primitives, and `null` return `undefined`. */
     object: unknown;
 

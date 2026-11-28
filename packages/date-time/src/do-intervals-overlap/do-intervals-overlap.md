@@ -12,7 +12,7 @@ import { doIntervalsOverlap } from "@sgx4u/date-time";
 
 ```ts
 function doIntervalsOverlap(
-    params: DoIntervalsOverlapParamsType,
+    doIntervalsOverlapArguments: DoIntervalsOverlapArgumentsType,
 ): boolean | undefined;
 ```
 

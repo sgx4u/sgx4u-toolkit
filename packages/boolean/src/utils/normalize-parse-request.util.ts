@@ -52,13 +52,14 @@ export function normalizeParseRequest(
     const record = valueOrInput as Record<string, unknown>;
     const options: RawParseOptionsType = {};
     const providedKeys = new Set<ParseOptionKeyType>();
+
     for (const key of parseOptionKeys) {
-        if (!Object.hasOwn(record, key)) {
-            continue;
-        }
+        if (!Object.hasOwn(record, key)) continue;
+
         providedKeys.add(key);
         options[key] = record[key];
     }
+
     return {
         value: record.value,
         options,

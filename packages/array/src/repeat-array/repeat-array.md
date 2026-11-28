@@ -14,7 +14,7 @@ import { repeatArray } from "@sgx4u/array";
 
 ```ts
 function repeatArray<Item>(
-    params: RepeatArrayParamsType<Item>,
+    repeatArrayArguments: RepeatArrayArgumentsType<Item>,
 ): Item[] | undefined;
 ```
 

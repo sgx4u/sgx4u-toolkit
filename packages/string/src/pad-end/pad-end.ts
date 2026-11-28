@@ -12,6 +12,7 @@ import type { PadEndOptionsType } from "./pad-end.type.js";
 export function padEnd(options: PadEndOptionsType): string | undefined {
     const resolved = readPadCall({ options, alignFallback: undefined });
     if (resolved === undefined) return undefined;
+
     return padToLength({
         value: resolved.value,
         maximumLength: resolved.maximumLength,

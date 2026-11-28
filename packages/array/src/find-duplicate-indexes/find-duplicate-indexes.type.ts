@@ -1,7 +1,7 @@
 import type { EqualsType } from "../types/equals.type.js";
 import type { IterateeType } from "../types/iteratee.type.js";
 
-export type FindDuplicateIndexesParamsType<Item> = {
+export type FindDuplicateIndexesArgumentsType<Item> = {
     /** Items to scan from left to right. */
     array: readonly Item[];
     /**

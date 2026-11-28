@@ -14,8 +14,10 @@
  */
 export function isHSLColor(value: unknown): boolean {
     if (typeof value !== "string") return false;
+
     const parts = readColorFunction({ value, names: ["hsl", "hsla"] });
     if (parts === undefined) return false;
+
     const [hue, saturation, lightness] = parts.channels;
     if (
         hue === undefined ||
@@ -24,6 +26,7 @@ export function isHSLColor(value: unknown): boolean {
     ) {
         return false;
     }
+
     return (
         isHue(hue) &&
         isPercentage(saturation) &&
@@ -55,12 +58,15 @@ function readColorFunction({
 }): ColorFunctionPartsType | undefined {
     const match = /^([A-Za-z]+)\((.*)\)$/u.exec(value.trim());
     if (match === null) return undefined;
+
     const name = (match[1] ?? "").toLowerCase();
     if (!names.includes(name)) return undefined;
+
     const body = (match[2] ?? "").trim();
     if (body.length === 0) return undefined;
     if (body.includes(",")) {
         if (body.includes("/")) return undefined;
+
         const pieces = body.split(",").map((piece) => piece.trim());
         if (
             (pieces.length !== 3 && pieces.length !== 4) ||
@@ -68,21 +74,26 @@ function readColorFunction({
         ) {
             return undefined;
         }
+
         return {
             channels: [pieces[0] ?? "", pieces[1] ?? "", pieces[2] ?? ""],
             alpha: pieces[3],
         };
     }
+
     const slashPieces = body.split("/");
     if (slashPieces.length > 2) return undefined;
+
     const channels = (slashPieces[0] ?? "")
         .trim()
         .split(/\s+/u)
         .filter((channel) => channel.length > 0);
     if (channels.length !== 3) return undefined;
     if (slashPieces.length === 1) return { channels, alpha: undefined };
+
     const alpha = (slashPieces[1] ?? "").trim();
     if (alpha.length === 0 || /\s/u.test(alpha)) return undefined;
+
     return { channels, alpha };
 }
 
@@ -94,6 +105,7 @@ function isHue(hue: string): boolean {
 /** Whether `text` is a percentage from 0% through 100%. */
 function isPercentage(text: string): boolean {
     if (!text.endsWith("%")) return false;
+
     const amount = readDecimal(text.slice(0, -1));
     return amount !== undefined && amount >= 0 && amount <= 100;
 }
@@ -104,6 +116,7 @@ function isAlphaComponent(alpha: string): boolean {
         const amount = readDecimal(alpha.slice(0, -1));
         return amount !== undefined && amount >= 0 && amount <= 100;
     }
+
     const amount = readDecimal(alpha);
     return amount !== undefined && amount >= 0 && amount <= 1;
 }
@@ -116,6 +129,7 @@ function isAlphaComponent(alpha: string): boolean {
  */
 function readDecimal(text: string): number | undefined {
     if (!/^[+-]?\d+(?:\.\d+)?$/u.test(text)) return undefined;
+
     const amount = Number(text);
     return Number.isFinite(amount) ? amount : undefined;
 }

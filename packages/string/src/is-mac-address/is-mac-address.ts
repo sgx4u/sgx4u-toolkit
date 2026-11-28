@@ -47,6 +47,7 @@ export function isMACAddress(valueOrOptions: unknown): boolean {
         }),
     });
     if (resolved === undefined) return false;
+
     return matchesMACAddress({
         value: resolved.value,
         format: resolved.options.format,
@@ -69,5 +70,6 @@ function matchesMACAddress({
             formatExpression.bare.test(value)
         );
     }
+
     return formatExpression[format].test(value);
 }

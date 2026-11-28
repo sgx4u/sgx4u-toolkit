@@ -81,6 +81,7 @@ export function nextClosing({
         timeZone,
     });
     if (current !== undefined) return current.end;
+
     return nextSegment({ epochMilliseconds, schedule, timeZone })?.end;
 }
 
@@ -118,6 +119,7 @@ function segmentContaining({
             return segment;
         }
     }
+
     return undefined;
 }
 
@@ -147,10 +149,12 @@ function nextSegment({
             if (segment.start < epochMilliseconds) {
                 continue;
             }
+
             if (earliest === undefined || segment.start < earliest.start) {
                 earliest = segment;
             }
         }
+
         if (
             earliest !== undefined &&
             earliest.start < day + MILLISECONDS_PER_DAY * 2
@@ -164,6 +168,7 @@ function nextSegment({
             overflow: "constrain",
         });
     }
+
     return earliest;
 }
 
@@ -184,6 +189,7 @@ function segmentsStartingOn({
 }): OpenSegmentType[] {
     const parts = readDateParts({ epochMilliseconds: dayStart, timeZone });
     if (isClosure({ date: parts, closures: schedule.closures })) return [];
+
     const ranges = schedule.hours[parts.weekday] ?? [];
     const nextDay = addDurationToInstant({
         epochMilliseconds: dayStart,
@@ -224,6 +230,7 @@ function segmentsStartingOn({
             }
         }
     }
+
     return mergeSegments(segments);
 }
 
@@ -256,11 +263,13 @@ function readRange(range: TimeRangeType): {
             value: range,
         });
     }
+
     return { start, end };
 }
 
 function boundText(bound: TimeRangeType["start"]): string {
     if (typeof bound === "string") return bound;
+
     return `${String(bound.hour).padStart(2, "0")}:${String(bound.minute).padStart(2, "0")}:${String(bound.second).padStart(2, "0")}.${String(bound.millisecond).padStart(3, "0")}`;
 }
 
@@ -303,7 +312,9 @@ function mergeSegments(
             last.end = Math.max(last.end, segment.end);
             continue;
         }
+
         merged.push({ ...segment });
     }
+
     return merged;
 }

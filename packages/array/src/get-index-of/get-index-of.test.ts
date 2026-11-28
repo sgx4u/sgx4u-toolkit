@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getIndexOf } from "./get-index-of.js";
-import type { GetIndexOfParamsType } from "./get-index-of.type.js";
+import type { GetIndexOfArgumentsType } from "./get-index-of.type.js";
 
 function* oneNumber(): Generator<number> {
     yield 1;
@@ -8,11 +8,11 @@ function* oneNumber(): Generator<number> {
 
 describe("getIndexOf", () => {
     it("returns the first matching index", () => {
-        const params: GetIndexOfParamsType<number> = {
+        const getIndexOfArguments: GetIndexOfArgumentsType<number> = {
             array: [1, 2, 1],
             value: 1,
         };
-        expect(getIndexOf(params)).toBe(0);
+        expect(getIndexOf(getIndexOfArguments)).toBe(0);
         expect(getIndexOf({ array: [1, 2, 1], value: 2 })).toBe(1);
         expect(getIndexOf({ array: [1], value: 1 })).toBe(0);
         expect(getIndexOf({ array: [], value: 1 })).toBeUndefined();

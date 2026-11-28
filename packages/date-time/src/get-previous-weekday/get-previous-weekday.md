@@ -11,7 +11,9 @@ import { getPreviousWeekday } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function getPreviousWeekday(params: GetNextWeekdayParamsType): Date | undefined;
+function getPreviousWeekday(
+    getPreviousWeekdayArguments: GetNextWeekdayArgumentsType,
+): Date | undefined;
 ```
 
 ## Parameters

@@ -3,7 +3,7 @@ import type {
     TimeZoneOptionsType,
 } from "../types/options.type.js";
 
-export type FindDatesInTextParamsType = NowOptionsType &
+export type FindDatesInTextArgumentsType = NowOptionsType &
     TimeZoneOptionsType & {
         text: string;
         /**

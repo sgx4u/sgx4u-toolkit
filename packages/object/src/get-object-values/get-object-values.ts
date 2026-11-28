@@ -1,5 +1,5 @@
 import { keysOf, resolveKeyList } from "../utils/object-keys.util.js";
-import type { ObjectKeyListParamsType } from "../get-object-keys/get-object-keys.type.js";
+import type { ObjectKeyListArgumentsType } from "../get-object-keys/get-object-keys.type.js";
 
 /**
  * Lists the values of an object's selected keys.
@@ -12,22 +12,24 @@ import type { ObjectKeyListParamsType } from "../get-object-keys/get-object-keys
  */
 export function getObjectValues(object: unknown): unknown[] | undefined;
 export function getObjectValues(
-    params: ObjectKeyListParamsType,
+    getObjectValuesArguments: ObjectKeyListArgumentsType,
 ): unknown[] | undefined;
 /**
- * @param objectOrParams - An object or the options object.
+ * @param objectOrArguments - An object or the options object.
  */
 export function getObjectValues(
-    objectOrParams: unknown,
+    objectOrArguments: unknown,
 ): unknown[] | undefined {
-    const resolved = resolveKeyList(objectOrParams);
+    const resolved = resolveKeyList(objectOrArguments);
     if (resolved === undefined) return undefined;
+
     const keys = keysOf({
         value: resolved.object,
         includeSymbols: resolved.includeSymbols === true,
         includeNonEnumerable: resolved.includeNonEnumerable === true,
     });
     if (keys === undefined || !isRecord(resolved.object)) return undefined;
+
     const source = resolved.object;
     return keys.map((key) => source[key]);
 }

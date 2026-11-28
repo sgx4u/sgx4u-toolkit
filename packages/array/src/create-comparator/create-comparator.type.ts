@@ -1,6 +1,6 @@
 import type { DirectionType, SortKeyType } from "../types/sort.type.js";
 
-export type CreateComparatorParamsType<Item> = {
+export type CreateComparatorArgumentsType<Item> = {
     /** Sort keys, applied from left to right. */
     keys: readonly SortKeyType<Item>[];
     /**

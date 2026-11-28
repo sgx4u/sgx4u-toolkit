@@ -17,6 +17,7 @@ export function foldSearchText({
     locale: LocaleArgumentType | undefined;
 }): string {
     if (!ignoreCase) return value;
+
     return value.toLocaleLowerCase(localeForIntl(locale));
 }
 
@@ -38,6 +39,7 @@ export function unitIndexToCodeUnit({
     locale?: LocaleArgumentType | undefined;
 }): number {
     if (unit === "codeUnit") return Math.min(Math.max(index, 0), value.length);
+
     const units = splitIntoUnits({ value, unit, locale });
     const clamped = Math.min(Math.max(index, 0), units.length);
     return units.slice(0, clamped).join("").length;

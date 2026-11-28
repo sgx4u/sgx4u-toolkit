@@ -14,7 +14,7 @@ import { diffArrays } from "@sgx4u/array";
 
 ```ts
 function diffArrays<Item>(
-    params: DiffArraysParamsType<Item>,
+    diffArraysArguments: DiffArraysArgumentsType<Item>,
 ): ArrayMultisetDiffType<Item> | undefined;
 ```
 

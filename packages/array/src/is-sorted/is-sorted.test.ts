@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { IsSortedParamsType } from "./is-sorted.type.js";
+import type { IsSortedArgumentsType } from "./is-sorted.type.js";
 import { isSorted } from "./is-sorted.js";
 
 function* generate(): Generator<number, void, unknown> {
@@ -8,11 +8,11 @@ function* generate(): Generator<number, void, unknown> {
 
 describe("isSorted", () => {
     it("is true when each item is less than or equal to the next", () => {
-        const params: IsSortedParamsType<number> = {
+        const isSortedArguments: IsSortedArgumentsType<number> = {
             array: [1, 2, 2, 3],
             locale: "en-US",
         };
-        expect(isSorted(params)).toBe(true);
+        expect(isSorted(isSortedArguments)).toBe(true);
         expect(isSorted({ array: [1, 3, 2], locale: "en-US" })).toBe(false);
         expect(
             isSorted({

@@ -12,7 +12,7 @@ import { formatDateWithStyle } from "@sgx4u/date-time";
 
 ```ts
 function formatDateWithStyle(
-    params: FormatDateWithStyleParamsType,
+    formatDateWithStyleArguments: FormatDateWithStyleArgumentsType,
 ): string | undefined;
 ```
 

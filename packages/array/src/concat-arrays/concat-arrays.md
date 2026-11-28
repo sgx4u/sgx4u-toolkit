@@ -14,7 +14,7 @@ import { concatArrays } from "@sgx4u/array";
 
 ```ts
 function concatArrays<Item>(
-    params: ConcatArraysParamsType<Item>,
+    concatArraysArguments: ConcatArraysArgumentsType<Item>,
 ): Item[] | undefined;
 ```
 

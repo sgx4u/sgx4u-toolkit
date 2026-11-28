@@ -1,6 +1,6 @@
 import { assertLocale } from "../utils/locale.util.js";
 import { rangeError } from "../utils/error.util.js";
-import type { GetLocaleDatePatternParamsType } from "./get-locale-date-pattern.type.js";
+import type { GetLocaleDatePatternArgumentsType } from "./get-locale-date-pattern.type.js";
 
 /**
  * Returns the locale's numeric date pattern, such as `dd/MM/yyyy`.
@@ -17,7 +17,7 @@ import type { GetLocaleDatePatternParamsType } from "./get-locale-date-pattern.t
 export function getLocaleDatePattern({
     locale,
     style = "short",
-}: GetLocaleDatePatternParamsType = {}): string {
+}: GetLocaleDatePatternArgumentsType = {}): string {
     assertLocale(locale);
     if (style !== "short" && style !== "medium") {
         throw rangeError({
@@ -26,6 +26,7 @@ export function getLocaleDatePattern({
             value: style,
         });
     }
+
     const parts = new Intl.DateTimeFormat(locale, {
         timeZone: "UTC",
         year: "numeric",
@@ -44,5 +45,6 @@ export function getLocaleDatePattern({
             pattern += part.value;
         }
     }
+
     return pattern;
 }

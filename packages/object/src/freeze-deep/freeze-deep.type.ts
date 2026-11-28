@@ -7,7 +7,7 @@ import type { CircularPolicyType } from "../types/object-config.type.js";
  * string keys are `value` and, optionally, nothing else besides `circular`.
  * `{ value: something }` with no `circular` key is frozen as data.
  */
-export type FreezeDeepParamsType = {
+export type FreezeDeepArgumentsType = {
     /** The value to freeze when `circular` is also an own key. */
     value: unknown;
 

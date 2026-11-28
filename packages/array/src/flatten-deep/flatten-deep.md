@@ -2,7 +2,7 @@
 
 Opens nested arrays until none remain and returns a new array. The input is not mutated.
 
-Only arrays are opened. A `Set`, a string, a typed array, or another iterable stays as one item. Pass the array itself, not a params object.
+Only arrays are opened. A `Set`, a string, a typed array, or another iterable stays as one item. Pass the array itself, not an arguments object.
 
 ## Import
 

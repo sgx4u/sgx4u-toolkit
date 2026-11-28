@@ -11,7 +11,9 @@ import { getISOWeekYear } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function getISOWeekYear(params: GetISOWeekYearParamsType): number | undefined;
+function getISOWeekYear(
+    getIsoWeekYearArguments: GetISOWeekYearArgumentsType,
+): number | undefined;
 ```
 
 ## Parameters

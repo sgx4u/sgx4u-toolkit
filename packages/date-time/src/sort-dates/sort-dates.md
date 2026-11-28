@@ -11,7 +11,9 @@ import { sortDates } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function sortDates(params: SortDatesParamsType): Date[] | undefined;
+function sortDates(
+    sortDatesArguments: SortDatesArgumentsType,
+): Date[] | undefined;
 ```
 
 ## Parameters

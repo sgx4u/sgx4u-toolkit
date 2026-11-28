@@ -1,6 +1,9 @@
-import type { ConcatArraysParamsType } from "./concat-arrays.type.js";
+import type { ConcatArraysArgumentsType } from "./concat-arrays.type.js";
 import { readItem } from "../utils/array.util.js";
-import { readArrayList, readParams } from "../utils/params.util.js";
+import {
+    readArrayList,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /**
  * Concatenates arrays and returns a new array.
@@ -10,17 +13,23 @@ import { readArrayList, readParams } from "../utils/params.util.js";
  * returns `[]`. The inputs are not mutated. Holes become `undefined`.
  */
 export function concatArrays<Item>(
-    params: ConcatArraysParamsType<Item>,
+    concatArraysArguments: ConcatArraysArgumentsType<Item>,
 ): Item[] | undefined;
 export function concatArrays(
-    params:
+    concatArraysArguments:
         null | undefined | string | number | boolean | bigint | symbol | object,
 ): undefined;
-export function concatArrays(params: unknown): unknown[] | undefined {
-    const resolved = readParams<ConcatArraysParamsType<unknown>>(params);
+export function concatArrays(
+    concatArraysArguments: unknown,
+): unknown[] | undefined {
+    const resolved = readArgumentRecord<ConcatArraysArgumentsType<unknown>>(
+        concatArraysArguments,
+    );
     if (resolved === undefined) return undefined;
+
     const arrays = readArrayList<unknown>(resolved.arrays);
     if (arrays === undefined) return undefined;
+
     return concatenate({ arrays, skipEmpty: resolved.skipEmpty === true });
 }
 
@@ -42,9 +51,11 @@ function concatenate({
         if (skipEmpty && array.length === 0) {
             continue;
         }
+
         for (let index = 0; index < array.length; index += 1) {
             result.push(readItem({ array, index }));
         }
     }
+
     return result;
 }

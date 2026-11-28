@@ -1,5 +1,5 @@
 import { stepToWeekday } from "../get-next-weekday/get-next-weekday.js";
-import type { GetNextWeekdayParamsType } from "../get-next-weekday/get-next-weekday.type.js";
+import type { GetNextWeekdayArgumentsType } from "../get-next-weekday/get-next-weekday.type.js";
 
 /**
  * Returns the start of the previous day that falls on `weekday`.
@@ -14,7 +14,10 @@ import type { GetNextWeekdayParamsType } from "../get-next-weekday/get-next-week
  * })?.toISOString(); // "2026-11-23T00:00:00.000Z"
  */
 export function getPreviousWeekday(
-    params: GetNextWeekdayParamsType,
+    getPreviousWeekdayArguments: GetNextWeekdayArgumentsType,
 ): Date | undefined {
-    return stepToWeekday({ params, direction: -1 });
+    return stepToWeekday({
+        weekdayArguments: getPreviousWeekdayArguments,
+        direction: -1,
+    });
 }

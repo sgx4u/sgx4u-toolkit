@@ -1,6 +1,6 @@
 import type { ObjectKeysType } from "../types/deep.type.js";
 import { keysOf, resolveKeyList } from "../utils/object-keys.util.js";
-import type { ObjectKeyListParamsType } from "./get-object-keys.type.js";
+import type { ObjectKeyListArgumentsType } from "./get-object-keys.type.js";
 
 /**
  * Lists the keys of an object.
@@ -15,20 +15,21 @@ import type { ObjectKeyListParamsType } from "./get-object-keys.type.js";
  */
 export function getObjectKeys<T extends object>(object: T): ObjectKeysType<T>;
 export function getObjectKeys(
-    params: ObjectKeyListParamsType,
+    getObjectKeysArguments: ObjectKeyListArgumentsType,
 ): PropertyKey[] | undefined;
 /**
  * @param object - A value that is not known to be an object.
  */
 export function getObjectKeys(object: unknown): string[] | undefined;
 /**
- * @param objectOrParams - An object or the options object.
+ * @param objectOrArguments - An object or the options object.
  */
 export function getObjectKeys(
-    objectOrParams: unknown,
+    objectOrArguments: unknown,
 ): PropertyKey[] | undefined {
-    const resolved = resolveKeyList(objectOrParams);
+    const resolved = resolveKeyList(objectOrArguments);
     if (resolved === undefined) return undefined;
+
     const includeSymbols = resolved.includeSymbols === true;
     const includeNonEnumerable = resolved.includeNonEnumerable === true;
     return keysOf({

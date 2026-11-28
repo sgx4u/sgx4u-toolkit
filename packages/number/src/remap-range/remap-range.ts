@@ -26,15 +26,19 @@ export function remapRange(parameters: {
     ) {
         return undefined;
     }
+
     if (fromStart === fromEnd) return value === fromStart ? toStart : undefined;
+
     let source = value;
     if (shouldClamp) {
         const lower = Math.min(fromStart, fromEnd);
         const upper = Math.max(fromStart, fromEnd);
         const clamped = clamp({ value, lower, upper });
         if (clamped === undefined) return undefined;
+
         source = clamped;
     }
+
     const ratio = (source - fromStart) / (fromEnd - fromStart);
     return toStart + ratio * (toEnd - toStart);
 }

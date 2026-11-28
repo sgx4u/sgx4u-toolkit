@@ -5,13 +5,15 @@ Reports whether every item of `array` appears in `of`. An empty array is a subse
 ## Import
 
 ```ts
-import { isSubset, type IsSubsetParamsType } from "@sgx4u/array";
+import { isSubset, type IsSubsetArgumentsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
-function isSubset<Item>(params: IsSubsetParamsType<Item>): boolean;
+function isSubset<Item>(
+    isSubsetArguments: IsSubsetArgumentsType<Item>,
+): boolean;
 ```
 
 ## Parameters

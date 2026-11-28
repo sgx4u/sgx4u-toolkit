@@ -5,14 +5,14 @@ Places each item in the first predicate that returns true. The result has one ar
 ## Import
 
 ```ts
-import { partitionBy, type PartitionByParamsType } from "@sgx4u/array";
+import { partitionBy, type PartitionByArgumentsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
 function partitionBy<Item>(
-    params: PartitionByParamsType<Item>,
+    partitionByArguments: PartitionByArgumentsType<Item>,
 ): Item[][] | undefined;
 ```
 

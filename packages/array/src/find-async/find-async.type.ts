@@ -1,4 +1,4 @@
-export type FindAsyncParamsType<Item> = {
+export type FindAsyncArgumentsType<Item> = {
     /** The array is not mutated. */
     array: readonly Item[];
     /**

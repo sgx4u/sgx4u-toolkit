@@ -22,6 +22,7 @@ export function areAlmostEqual(parameters: {
         relativeTolerance = defaultRelativeTolerance,
     } = parameters;
     if (!Number.isFinite(first) || !Number.isFinite(second)) return false;
+
     const difference = Math.abs(first - second);
     const limit = Math.max(
         absoluteTolerance,

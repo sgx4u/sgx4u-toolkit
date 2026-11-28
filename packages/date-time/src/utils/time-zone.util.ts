@@ -50,6 +50,7 @@ const probeHourOffsets: readonly number[] = [
 export function isAcceptedTimeZone(timeZone: unknown): boolean {
     if (typeof timeZone !== "string" || timeZone.length === 0) return false;
     if (parseFixedOffsetMinutes(timeZone) !== undefined) return true;
+
     try {
         formatterFor(timeZone);
         return true;
@@ -77,6 +78,7 @@ export function resolveTimeZone({
     argumentName?: string | undefined;
 }): string {
     if (timeZone === undefined) return readSystemTimeZone();
+
     return assertTimeZoneName({ timeZone, argumentName });
 }
 
@@ -164,6 +166,7 @@ export function instantFromWallTime({
             if (otherOffset === offsetAtDesired) {
                 continue;
             }
+
             const otherInstant = desiredEpochMilliseconds - otherOffset;
             if (
                 otherInstant !== firstInstant &&
@@ -172,6 +175,7 @@ export function instantFromWallTime({
                 matches.push(otherInstant);
             }
         }
+
         return chooseInstant({
             matches,
             candidates: matches,
@@ -194,6 +198,7 @@ export function instantFromWallTime({
             matches.push(instant);
         }
     }
+
     return chooseInstant({
         matches,
         candidates,
@@ -242,11 +247,13 @@ export function assertTimeZoneName({
             value: timeZone,
         });
     }
+
     if (!isAcceptedTimeZone(timeZone)) {
         throw new RangeError(
             `\`${argumentName}\` must be an IANA time zone or ±HH:mm offset; received ${JSON.stringify(timeZone)}.`,
         );
     }
+
     return timeZone;
 }
 
@@ -266,6 +273,7 @@ export function resolveDisambiguation(
             value,
         });
     }
+
     if (
         value !== "compatible" &&
         value !== "earlier" &&
@@ -278,6 +286,7 @@ export function resolveDisambiguation(
             value,
         });
     }
+
     return value;
 }
 
@@ -294,10 +303,12 @@ export function readSystemTimeZone(): string {
 export function parseFixedOffsetMinutes(timeZone: string): number | undefined {
     const groups = fixedOffsetExpression.exec(timeZone)?.groups;
     if (groups === undefined) return undefined;
+
     const hours = Number(groups.hours);
     const minuteText = groups.colonMinutes ?? groups.basicMinutes;
     const minutes = minuteText === undefined ? 0 : Number(minuteText);
     if (hours > 23 || minutes > 59) return undefined;
+
     const magnitude = hours * 60 + minutes;
     return groups.sign === "-" ? -magnitude : magnitude;
 }
@@ -314,8 +325,10 @@ function offsetMillisecondsAt({
     timeZone: string;
 }): number {
     const fixedOffsetMinutes = parseFixedOffsetMinutes(timeZone);
-    if (fixedOffsetMinutes !== undefined)
+    if (fixedOffsetMinutes !== undefined) {
         return fixedOffsetMinutes * millisecondsPerMinute;
+    }
+
     const wallClock = readWallClock({ epochMilliseconds, timeZone });
     const wallAsUTC = UTCEpochMilliseconds({
         year: wallClock.year,
@@ -326,6 +339,7 @@ function offsetMillisecondsAt({
         second: wallClock.second,
         millisecond: wallClock.millisecond,
     });
+
     return wallAsUTC - epochMilliseconds;
 }
 
@@ -343,6 +357,7 @@ function readWallClock({
             epochMilliseconds + fixedOffsetMinutes * millisecondsPerMinute,
         );
     }
+
     return readIntlWallClock({ epochMilliseconds, timeZone });
 }
 
@@ -365,11 +380,13 @@ function readIntlWallClock({
             partValues.set(part.type, part.value);
         }
     }
+
     let year = Number(partValues.get("year"));
     const era = partValues.get("era");
     if (era === "BC" || era === "BCE") {
         year = 1 - year;
     }
+
     let month = Number(partValues.get("month"));
     let day = Number(partValues.get("day"));
     let hour = Number(partValues.get("hour"));
@@ -380,6 +397,7 @@ function readIntlWallClock({
         month = nextDay.month;
         day = nextDay.day;
     }
+
     return {
         year,
         month,
@@ -433,6 +451,7 @@ function nearbyOffsets({
             offsets.push(offset);
         }
     }
+
     return offsets;
 }
 
@@ -458,27 +477,36 @@ function chooseInstant({
 }): number {
     const orderedMatches = uniqueSorted(matches);
     const onlyMatch = orderedMatches[0];
-    if (orderedMatches.length === 1 && onlyMatch !== undefined)
+    if (orderedMatches.length === 1 && onlyMatch !== undefined) {
         return onlyMatch;
+    }
+
     if (orderedMatches.length > 1) {
         if (disambiguation === "reject") {
             throw ambiguousTimeError({ timeZone, parts, status: "repeated" });
         }
+
         const laterMatch = orderedMatches[orderedMatches.length - 1];
-        if (disambiguation === "later" && laterMatch !== undefined)
+        if (disambiguation === "later" && laterMatch !== undefined) {
             return laterMatch;
+        }
+
         if (onlyMatch !== undefined) return onlyMatch;
     }
+
     const orderedCandidates = uniqueSorted(candidates);
     const earlier = orderedCandidates[0];
     const later = orderedCandidates[orderedCandidates.length - 1];
     if (earlier === undefined || later === undefined || earlier === later) {
         throw ambiguousTimeError({ timeZone, parts, status: "skipped" });
     }
+
     if (disambiguation === "reject") {
         throw ambiguousTimeError({ timeZone, parts, status: "skipped" });
     }
+
     if (disambiguation === "earlier") return earlier;
+
     return later;
 }
 
@@ -494,6 +522,7 @@ function uniqueSorted(values: readonly number[]): number[] {
             unique.push(value);
         }
     }
+
     return unique;
 }
 
@@ -520,6 +549,7 @@ function ambiguousTimeError({
 function formatterFor(timeZone: string): Intl.DateTimeFormat {
     const cached = dateTimeFormatCache.get(timeZone);
     if (cached !== undefined) return cached;
+
     try {
         const formatter = new Intl.DateTimeFormat("en-US", {
             timeZone,
@@ -534,6 +564,7 @@ function formatterFor(timeZone: string): Intl.DateTimeFormat {
             era: "short",
         });
         dateTimeFormatCache.set(timeZone, formatter);
+
         return formatter;
     } catch {
         throw new RangeError(
@@ -560,6 +591,7 @@ export function resolveWeekStartsOn(
             value: weekStartsOn,
         });
     }
+
     if (
         !Number.isInteger(weekStartsOn) ||
         weekStartsOn < 1 ||
@@ -571,5 +603,6 @@ export function resolveWeekStartsOn(
             value: weekStartsOn,
         });
     }
+
     return weekStartsOn;
 }

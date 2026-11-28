@@ -1,6 +1,6 @@
 import type { IntervalType } from "../types/interval.type.js";
 import { readDateInput } from "../utils/date-input.util.js";
-import type { CreateIntervalParamsType } from "./create-interval.type.js";
+import type { CreateIntervalArgumentsType } from "./create-interval.type.js";
 
 /**
  * Builds a half-open interval.
@@ -17,11 +17,12 @@ import type { CreateIntervalParamsType } from "./create-interval.type.js";
 export function createInterval({
     start,
     end,
-}: CreateIntervalParamsType): IntervalType | undefined {
+}: CreateIntervalArgumentsType): IntervalType | undefined {
     const startDate = readDateInput({ value: start });
     const endDate = readDateInput({ value: end });
 
     if (startDate === undefined || endDate === undefined) return undefined;
     if (endDate.getTime() < startDate.getTime()) return undefined;
+
     return { start: startDate, end: endDate };
 }

@@ -9,6 +9,7 @@ const soundexMap = "01230120022455012623010202";
 export function soundexCode(value: string): string | undefined {
     const letters = value.toUpperCase().replace(/[^A-Z]/gu, "");
     if (letters.length === 0) return undefined;
+
     let code = letters[0] ?? "";
     let previous = soundexDigit(letters[0] ?? "");
     for (const letter of letters.slice(1)) {
@@ -16,13 +17,16 @@ export function soundexCode(value: string): string | undefined {
         if (digit !== "0" && digit !== previous) {
             code += digit;
         }
+
         if (digit !== "0") {
             previous = digit;
         }
+
         if (code.length === 4) {
             break;
         }
     }
+
     return code.padEnd(4, "0");
 }
 
@@ -48,16 +52,19 @@ function collapseRepeatedLetters(word: string): string {
         collapsed += character;
         previous = character;
     }
+
     return collapsed;
 }
 
 export function metaphoneCode(value: string): string | undefined {
     let word = value.toUpperCase().replace(/[^A-Z]/gu, "");
     if (word.length === 0) return undefined;
+
     word = collapseRepeatedLetters(word);
     if (/^(KN|GN|PN|AE|WR)/u.test(word)) {
         word = word.slice(1);
     }
+
     let code = "";
     for (let index = 0; index < word.length; index += 1) {
         const letter = word[index] ?? "";
@@ -69,6 +76,7 @@ export function metaphoneCode(value: string): string | undefined {
             }
             continue;
         }
+
         if (letter === "B") {
             if (!(index === word.length - 1 && word[index - 1] === "M")) {
                 code += "B";
@@ -100,6 +108,7 @@ export function metaphoneCode(value: string): string | undefined {
             ) {
                 continue;
             }
+
             if (next === "N" && index >= word.length - 2) {
                 continue;
             }
@@ -111,6 +120,7 @@ export function metaphoneCode(value: string): string | undefined {
             ) {
                 continue;
             }
+
             if ("AEIOU".includes(next)) {
                 code += "H";
             }
@@ -157,6 +167,7 @@ export function metaphoneCode(value: string): string | undefined {
             code += letter;
         }
     }
+
     return code;
 }
 
@@ -173,6 +184,7 @@ export function doubleMetaphoneCode(
 ): { primary: string; secondary: string } | undefined {
     const word = value.toUpperCase().replace(/[^A-Z]/gu, "");
     if (word.length === 0) return undefined;
+
     let primary = "";
     let secondary = "";
     const push = ({
@@ -194,6 +206,7 @@ export function doubleMetaphoneCode(
             }
             continue;
         }
+
         if (letter === "S" && word.startsWith("SCH", index)) {
             push({ main: "X", alternate: "S" });
             index += 2;
@@ -228,6 +241,7 @@ export function doubleMetaphoneCode(
             push({ main: "KS" });
         }
     }
+
     return {
         primary: primary.slice(0, 4),
         secondary: (secondary || primary).slice(0, 4),

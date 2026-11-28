@@ -13,5 +13,6 @@ import { countBooleanValues } from "../utils/count-boolean-values.util.js";
 export function nand(values: readonly unknown[]): boolean | undefined {
     const counts = countBooleanValues({ values, functionName: "nand" });
     if (counts === undefined) return undefined;
+
     return counts.falseCount > 0;
 }

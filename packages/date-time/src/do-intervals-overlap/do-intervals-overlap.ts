@@ -1,5 +1,5 @@
 import { intervalsOverlap, isIntervalValue } from "../utils/interval.util.js";
-import type { DoIntervalsOverlapParamsType } from "./do-intervals-overlap.type.js";
+import type { DoIntervalsOverlapArgumentsType } from "./do-intervals-overlap.type.js";
 
 /**
  * Reports whether two half-open intervals overlap.
@@ -17,7 +17,8 @@ export function doIntervalsOverlap({
     first,
     second,
     countTouchingAsOverlap = false,
-}: DoIntervalsOverlapParamsType): boolean | undefined {
+}: DoIntervalsOverlapArgumentsType): boolean | undefined {
     if (!isIntervalValue(first) || !isIntervalValue(second)) return undefined;
+
     return intervalsOverlap({ first, second, countTouchingAsOverlap });
 }

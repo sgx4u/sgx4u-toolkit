@@ -14,20 +14,20 @@ import { hashObject } from "@sgx4u/object/hash";
 
 ```ts
 function hashObject(
-    params: HashObjectParamsType & { algorithm: "sha256" },
+    hashObjectArguments: HashObjectArgumentsType & { algorithm: "sha256" },
 ): Promise<string | undefined>;
 
 function hashObject(
-    params: HashObjectParamsType & { algorithm?: "fnv1a64" },
+    hashObjectArguments: HashObjectArgumentsType & { algorithm?: "fnv1a64" },
 ): string | undefined;
 
 function hashObject(
-    params: HashObjectParamsType,
+    hashObjectArguments: HashObjectArgumentsType,
 ): string | undefined | Promise<string | undefined>;
 ```
 
 ```ts
-interface HashObjectParamsType {
+interface HashObjectArgumentsType {
     value: unknown;
     algorithm?: "fnv1a64" | "sha256"; // default "fnv1a64"
 }
@@ -66,4 +66,4 @@ await hashObject({ value: null, algorithm: "sha256" });
 | `algorithm: "md5"`                                      | throws `RangeError`      |
 | `algorithm: 1`                                          | `undefined`              |
 | SubtleCrypto is missing and the algorithm is `"sha256"` | a promise of `undefined` |
-| `params` is not a plain object                          | throws `TypeError`       |
+| `hashObjectArguments` is not a plain object             | throws `TypeError`       |

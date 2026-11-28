@@ -12,5 +12,6 @@ import { splitIntoUnits } from "../utils/units.util.js";
  */
 export function splitGraphemes(value: unknown): string[] | undefined {
     if (typeof value !== "string") return undefined;
+
     return splitIntoUnits({ value, unit: "grapheme" });
 }

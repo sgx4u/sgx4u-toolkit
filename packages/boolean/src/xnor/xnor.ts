@@ -15,5 +15,6 @@ import { countBooleanValues } from "../utils/count-boolean-values.util.js";
 export function xnor(values: readonly unknown[]): boolean | undefined {
     const counts = countBooleanValues({ values, functionName: "xnor" });
     if (counts === undefined) return undefined;
+
     return counts.trueCount % 2 === 0;
 }

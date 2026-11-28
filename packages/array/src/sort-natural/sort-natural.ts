@@ -1,8 +1,8 @@
 import type { SortKeyType } from "../types/sort.type.js";
-import type { SortByParamsType } from "../sort-by/sort-by.type.js";
-import type { SortNaturalParamsType } from "./sort-natural.type.js";
+import type { SortByArgumentsType } from "../sort-by/sort-by.type.js";
+import type { SortNaturalArgumentsType } from "./sort-natural.type.js";
 import { sortBy } from "../sort-by/sort-by.js";
-import { readParams } from "../utils/params.util.js";
+import { readArgumentRecord } from "../utils/argument-record.util.js";
 
 /**
  * Sorts a copy with numeric natural order.
@@ -19,17 +19,25 @@ import { readParams } from "../utils/params.util.js";
  * @throws {@link RangeError} When `direction`, `nulls`, or `locale` is not an allowed value.
  */
 export function sortNatural<Item>(
-    params: SortNaturalParamsType<Item>,
+    sortNaturalArguments: SortNaturalArgumentsType<Item>,
 ): Item[] | undefined;
-export function sortNatural(params: unknown): unknown[] | undefined;
-export function sortNatural(params: unknown): unknown[] | undefined {
-    const resolved = readParams<SortNaturalParamsType<unknown>>(params);
+export function sortNatural(
+    sortNaturalArguments: unknown,
+): unknown[] | undefined;
+export function sortNatural(
+    sortNaturalArguments: unknown,
+): unknown[] | undefined {
+    const resolved =
+        readArgumentRecord<SortNaturalArgumentsType<unknown>>(
+            sortNaturalArguments,
+        );
     if (resolved === undefined) return undefined;
+
     const by =
         resolved.by === undefined
             ? (item: unknown) => item
             : (resolved.by as SortKeyType<unknown>);
-    const forwarded: SortByParamsType<unknown> = {
+    const forwarded: SortByArgumentsType<unknown> = {
         array: resolved.array as readonly unknown[],
         keys: [by],
         numeric: true,
@@ -37,11 +45,14 @@ export function sortNatural(params: unknown): unknown[] | undefined {
     if (resolved.direction !== undefined) {
         forwarded.direction = resolved.direction;
     }
+
     if (resolved.locale !== undefined) {
         forwarded.locale = resolved.locale;
     }
+
     if (resolved.nulls !== undefined) {
         forwarded.nulls = resolved.nulls;
     }
+
     return sortBy(forwarded);
 }

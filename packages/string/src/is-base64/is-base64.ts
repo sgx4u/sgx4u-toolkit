@@ -43,6 +43,7 @@ export function isBase64(valueOrOptions: unknown): boolean {
         }),
     });
     if (resolved === undefined) return false;
+
     return matchesBase64Text({
         value: resolved.value,
         urlSafe: resolved.options.urlSafe,
@@ -66,16 +67,21 @@ export function matchesBase64Text({
     padding: Base64PaddingType;
 }): boolean {
     if (value.length === 0) return true;
+
     const alphabet = urlSafe ? "[A-Za-z0-9_-]" : "[A-Za-z0-9+/]";
     if (!new RegExp(`^${alphabet}*={0,2}$`, "u").test(value)) return false;
+
     const paddingIndex = value.indexOf("=");
     if (paddingIndex === -1) {
         if (value.length % 4 === 1) return false;
+
         return padding === "optional" || value.length % 4 === 0;
     }
+
     const paddingLength = value.length - paddingIndex;
     if (value.slice(paddingIndex) !== "=".repeat(paddingLength)) return false;
     if (value.length % 4 !== 0 || paddingLength > 2) return false;
+
     const remainder = paddingIndex % 4;
     const expectedPadding = remainder === 0 ? 0 : 4 - remainder;
     return paddingLength === expectedPadding;

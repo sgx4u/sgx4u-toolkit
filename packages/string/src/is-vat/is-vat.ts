@@ -37,6 +37,7 @@ export function isVAT(valueOrOptions: unknown): boolean {
         }),
     });
     if (resolved === undefined) return false;
+
     return matchesVat({
         value: resolved.value,
         country: resolved.options.country,
@@ -53,12 +54,14 @@ export function isVAT(valueOrOptions: unknown): boolean {
 function readVatCountry(value: unknown): string | undefined {
     const country = readOptionalString({ name: "country", value });
     if (country === undefined) return undefined;
+
     const code = country.toUpperCase();
     if (!rulesByCode.has(code)) {
         throw new RangeError(
             `country must be a known VAT country. Received ${JSON.stringify(code)}.`,
         );
     }
+
     return code;
 }
 
@@ -78,6 +81,7 @@ function matchesVat({
     const split = splitVat({ normalized, country });
     if (split === undefined) return false;
     if (!split.rule.body.test(split.body)) return false;
+
     return passesVatChecksum({ kind: split.rule.checksum, body: split.body });
 }
 
@@ -106,14 +110,17 @@ function splitVat({
     if (country !== undefined) {
         const rule = rulesByCode.get(country);
         if (rule === undefined) return undefined;
+
         const body = normalized.startsWith(country)
             ? normalized.slice(country.length)
             : normalized;
         return { rule, body };
     }
+
     const code = normalized.slice(0, 2);
     const rule = rulesByCode.get(code);
     if (rule === undefined) return undefined;
+
     return { rule, body: normalized.slice(2) };
 }
 
@@ -133,9 +140,12 @@ function passesVatChecksum({
     body: string;
 }): boolean {
     if (kind === "be") return passesBelgium(body);
-    if (kind === "gb")
+    if (kind === "gb") {
         return body.length === 9 ? passesUnitedKingdom(body) : true;
+    }
+
     if (kind === "nl") return passesNetherlands(body);
+
     return true;
 }
 
@@ -149,6 +159,7 @@ function passesVatChecksum({
 function passesBelgium(body: string): boolean {
     const digits = body.length === 9 ? `0${body}` : body;
     if (!/^[01]\d{9}$/u.test(digits)) return false;
+
     const expected = 97 - (Number(digits.slice(0, 8)) % 97);
     return Number(digits.slice(8)) === expected;
 }
@@ -167,6 +178,7 @@ function passesUnitedKingdom(digits: string): boolean {
     for (let index = 0; index < weights.length; index += 1) {
         total += Number(digits.charAt(index)) * (weights[index] ?? 0);
     }
+
     const remainder = total % 97;
     const expected = remainder === 0 ? 0 : 97 - remainder;
     return Number(digits.slice(7, 9)) === expected;
@@ -186,7 +198,9 @@ function passesNetherlands(body: string): boolean {
     for (let index = 0; index < weights.length; index += 1) {
         total += Number(body.charAt(index)) * (weights[index] ?? 0);
     }
+
     const remainder = total % 11;
     if (remainder > 9) return false;
+
     return remainder === Number(body.charAt(8));
 }

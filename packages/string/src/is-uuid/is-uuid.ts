@@ -41,6 +41,7 @@ export function isUUID(valueOrOptions: unknown): boolean {
         readOptions: readUUIDOptions,
     });
     if (resolved === undefined) return false;
+
     return matchesUUID({ value: resolved.value, options: resolved.options });
 }
 
@@ -81,11 +82,13 @@ function readUUIDVersion(value: unknown): UUIDVersionType {
     ) {
         return value as UUIDVersionType;
     }
+
     if (typeof value === "number" || typeof value === "string") {
         throw new RangeError(
             `version must be 1 through 8, "any", "nil", or "max". Received ${describeReceived(value)}.`,
         );
     }
+
     throw new TypeError(
         `version must be a number or a string. Received ${describeReceived(value)}.`,
     );
@@ -105,17 +108,20 @@ function matchesUUID({
 }): boolean {
     const identifier = stripUUIDPrefix({ value, allowURN: options.allowURN });
     if (identifier === undefined) return false;
+
     const normalized = identifier.toLowerCase();
     if (!uuidExpression.test(normalized)) return false;
     if (options.version === "nil") return normalized === nilUuid;
     if (options.version === "max") return normalized === maxUuid;
     if (options.version === "any") {
         if (normalized === nilUuid || normalized === maxUuid) return true;
+
         return (
             hasVersion({ identifier: normalized, version: undefined }) &&
             hasVariant(normalized)
         );
     }
+
     return (
         hasVersion({ identifier: normalized, version: options.version }) &&
         hasVariant(normalized)
@@ -137,8 +143,10 @@ function stripUUIDPrefix({
 }): string | undefined {
     if (value.toLowerCase().startsWith(urnPrefix)) {
         if (!allowURN) return undefined;
+
         return value.slice(urnPrefix.length);
     }
+
     return value;
 }
 
@@ -156,6 +164,7 @@ function hasVersion({
 }): boolean {
     const nibble = identifier.charAt(14);
     if (version === undefined) return nibble >= "1" && nibble <= "8";
+
     return nibble === String(version);
 }
 

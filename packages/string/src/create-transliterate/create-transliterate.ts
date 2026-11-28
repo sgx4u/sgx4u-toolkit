@@ -70,6 +70,7 @@ export function createTransliterate(
             `config must be an object. Received ${describeReceived(config)}.`,
         );
     }
+
     for (const key of Object.keys(config)) {
         if (!stringConfigKeys.has(key)) {
             throw new RangeError(
@@ -77,6 +78,7 @@ export function createTransliterate(
             );
         }
     }
+
     const bound: BoundSlugType = {
         locale: readLocale(config.locale),
         separator:
@@ -117,16 +119,21 @@ function transliterateBound({
     valueOrOptions: unknown;
     boundLocale: LocaleArgumentType | undefined;
 }): string | undefined {
-    if (typeof valueOrOptions === "string")
+    if (typeof valueOrOptions === "string") {
         return transliterate(
             withLocale({ value: valueOrOptions, locale: boundLocale }),
         );
-    if (!isOptionsRecord(valueOrOptions))
+    }
+
+    if (!isOptionsRecord(valueOrOptions)) {
         return transliterate(valueOrOptions as string);
+    }
+
     const locale = Object.hasOwn(valueOrOptions, "locale")
         ? readLocale(valueOrOptions.locale)
         : boundLocale;
     if (typeof valueOrOptions.value !== "string") return undefined;
+
     return transliterate(withLocale({ value: valueOrOptions.value, locale }));
 }
 
@@ -143,12 +150,16 @@ function slugifyBound({
     valueOrOptions: unknown;
     bound: BoundSlugType;
 }): string | undefined {
-    if (typeof valueOrOptions === "string")
+    if (typeof valueOrOptions === "string") {
         return slugifyTransliterated(
             slugOptions({ value: valueOrOptions, bound }),
         );
-    if (!isOptionsRecord(valueOrOptions))
+    }
+
+    if (!isOptionsRecord(valueOrOptions)) {
         return slugifyTransliterated(valueOrOptions as string);
+    }
+
     const locale = Object.hasOwn(valueOrOptions, "locale")
         ? readLocale(valueOrOptions.locale)
         : bound.locale;
@@ -166,6 +177,7 @@ function slugifyBound({
           })
         : bound.lowerCase;
     if (typeof valueOrOptions.value !== "string") return undefined;
+
     return slugifyTransliterated(
         slugOptions({
             value: valueOrOptions.value,
@@ -187,6 +199,7 @@ function withLocale({
     locale: LocaleArgumentType | undefined;
 }): TransliterateOptionsType {
     if (locale === undefined) return { value };
+
     return { value, locale };
 }
 
@@ -210,5 +223,6 @@ function slugOptions({
     if (bound.locale !== undefined) {
         options.locale = bound.locale;
     }
+
     return options;
 }

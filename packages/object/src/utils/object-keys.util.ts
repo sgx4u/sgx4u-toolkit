@@ -1,4 +1,4 @@
-import type { ObjectKeyListParamsType } from "../get-object-keys/get-object-keys.type.js";
+import type { ObjectKeyListArgumentsType } from "../get-object-keys/get-object-keys.type.js";
 import { readParameterRecord } from "./parameter-record.util.js";
 import { isObjectLikeValue } from "./value-kind.util.js";
 
@@ -14,10 +14,10 @@ const keyListFields = [
  * @returns The object and the two flags, or `undefined` when the options form is incomplete.
  */
 export function resolveKeyList(
-    objectOrParams: unknown,
-): ObjectKeyListParamsType | undefined {
+    objectOrArguments: unknown,
+): ObjectKeyListArgumentsType | undefined {
     const record = readParameterRecord({
-        value: objectOrParams,
+        value: objectOrArguments,
         requiredKey: "object",
         allowedKeys: keyListFields,
     });
@@ -32,6 +32,7 @@ export function resolveKeyList(
             object: record.object,
         };
     }
+
     if (record !== undefined) {
         return {
             includeNonEnumerable: false,
@@ -39,10 +40,11 @@ export function resolveKeyList(
             object: record.object,
         };
     }
+
     return {
         includeNonEnumerable: false,
         includeSymbols: false,
-        object: objectOrParams,
+        object: objectOrArguments,
     };
 }
 
@@ -65,12 +67,14 @@ export function listObjectKeys({
         ? Object.getOwnPropertyNames(object)
         : Object.keys(object);
     if (!includeSymbols) return keys;
+
     for (const symbol of Object.getOwnPropertySymbols(object)) {
         const descriptor = Object.getOwnPropertyDescriptor(object, symbol);
         if (includeNonEnumerable || descriptor?.enumerable === true) {
             keys.push(symbol);
         }
     }
+
     return keys;
 }
 
@@ -89,6 +93,7 @@ export function keysOf({
     includeNonEnumerable: boolean;
 }): PropertyKey[] | undefined {
     if (!isObjectLikeValue(value)) return undefined;
+
     return listObjectKeys({
         object: value,
         includeSymbols,

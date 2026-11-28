@@ -1,6 +1,6 @@
 import type { PathSegmentType } from "../types/path.type.js";
 
-export type FindValueParamsType = {
+export type FindValueArgumentsType = {
     object: unknown;
     /**
      * Returns true when this node is the match.

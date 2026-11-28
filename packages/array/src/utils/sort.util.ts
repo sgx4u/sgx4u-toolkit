@@ -84,6 +84,7 @@ export function assertSortDefaults(
             received: defaults.numeric,
         });
     }
+
     assertLocale(defaults.locale);
     return defaults;
 }
@@ -106,20 +107,27 @@ function compareOrdered({
     if (typeof left === "number" && typeof right === "number") {
         if (left < right) return -1;
         if (left > right) return 1;
+
         return 0;
     }
+
     if (typeof left === "bigint" && typeof right === "bigint") {
         if (left < right) return -1;
         if (left > right) return 1;
+
         return 0;
     }
+
     if (typeof left === "boolean" && typeof right === "boolean") {
         if (left === right) return 0;
+
         return left ? 1 : -1;
     }
+
     const result = collator.compare(String(left), String(right));
     if (result < 0) return -1;
     if (result > 0) return 1;
+
     return 0;
 }
 
@@ -150,10 +158,13 @@ export function compareSortKeys({
     if (leftUnordered || rightUnordered) {
         if (leftUnordered && rightUnordered) return 0;
         if (leftUnordered) return nulls === "first" ? -1 : 1;
+
         return nulls === "first" ? 1 : -1;
     }
+
     const comparison = compareOrdered({ left, right, collator });
     if (direction === "ascending" || comparison === 0) return comparison;
+
     return comparison === -1 ? 1 : -1;
 }
 
@@ -181,6 +192,7 @@ export function normalizeSortKeys<Item>({
             received: keys,
         });
     }
+
     return keys.map((key) => normalizeOneKey({ key, defaults }));
 }
 
@@ -203,6 +215,7 @@ function normalizeOneKey<Item>({
             }),
         };
     }
+
     if (key === null || typeof key !== "object") {
         throw typeError({
             name: "keys",
@@ -210,6 +223,7 @@ function normalizeOneKey<Item>({
             received: key,
         });
     }
+
     const keyObject = key as {
         by?: unknown;
         direction?: unknown;
@@ -244,6 +258,7 @@ function normalizeOneKey<Item>({
             received: keyObject.numeric,
         });
     }
+
     const locale = resolveKeyLocale({
         keyLocale: keyObject.locale,
         defaultLocale: defaults.locale,
@@ -286,7 +301,9 @@ function isBareIteratee<Item>(
     ) {
         return true;
     }
+
     if (typeof key === "number") return true;
+
     return false;
 }
 
@@ -308,6 +325,7 @@ function resolveKeyLocale({
     ) {
         return keyLocale as readonly string[];
     }
+
     throw typeError({
         name: "locale",
         requirement: "a BCP 47 language tag or a list of tags",
@@ -338,6 +356,7 @@ export function comparatorForKeys<Item>(
             });
             if (comparison !== 0) return comparison;
         }
+
         return 0;
     };
 }
@@ -352,6 +371,7 @@ export function searchKeyReader<Item>(
     by: IterateeType<Item> | undefined,
 ): (item: Item) => unknown {
     if (by === undefined) return (item: Item) => item;
+
     assertIteratee({ name: "by", value: by });
     const read = resolveIteratee(by);
     return (item: Item) => read(item, 0, [item]);
@@ -384,6 +404,7 @@ export function comparePreparedItems<Item>({
         });
         if (comparison !== 0) return comparison;
     }
+
     return 0;
 }
 

@@ -13,11 +13,13 @@ import { applyJSONPatch } from "@sgx4u/object/json-patch";
 ## Signature
 
 ```ts
-function applyJSONPatch(params: ApplyJSONPatchParamsType): unknown;
+function applyJSONPatch(
+    applyJsonPatchArguments: ApplyJSONPatchArgumentsType,
+): unknown;
 ```
 
 ```ts
-interface ApplyJSONPatchParamsType {
+interface ApplyJSONPatchArgumentsType {
     object: unknown;
     patch: readonly JSONPatchOperationType[];
     strict?: boolean; // default true
@@ -77,4 +79,4 @@ applyJSONPatch({
 | `"move"` from `/a` to `/a/b`                                       | `false`  | `undefined`                         |
 | `"add"` with path `/__proto__/polluted`                            | either   | does not set `({}).polluted`        |
 | empty `patch`                                                      | either   | the same `object` reference         |
-| `params` is not a plain object                                     | either   | throws `TypeError`                  |
+| `applyJsonPatchArguments` is not a plain object                    | either   | throws `TypeError`                  |

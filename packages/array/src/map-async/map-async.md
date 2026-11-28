@@ -14,7 +14,7 @@ import { mapAsync } from "@sgx4u/array/async";
 
 ```ts
 function mapAsync<Item, Result>(
-    params: MapAsyncParamsType<Item, Result>,
+    mapAsyncArguments: MapAsyncArgumentsType<Item, Result>,
 ): Promise<Result[]>;
 ```
 

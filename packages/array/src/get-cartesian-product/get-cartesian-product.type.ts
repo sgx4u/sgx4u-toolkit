@@ -1,4 +1,4 @@
-export type GetCartesianProductParamsType<Item> = {
+export type GetCartesianProductArgumentsType<Item> = {
     /**
      * Arrays to combine.
      *

@@ -1,7 +1,7 @@
 import { rangeError } from "../utils/error.util.js";
 import type { MonthNameOptionsType } from "./get-month-names.type.js";
 
-export type GetMonthNamesParamsType = MonthNameOptionsType;
+export type GetMonthNamesArgumentsType = MonthNameOptionsType;
 
 /**
  * Returns the 12 month names, January first.
@@ -13,8 +13,10 @@ export type GetMonthNamesParamsType = MonthNameOptionsType;
  * @example
  * getMonthNames({ locale: "en-US" })[0]; // "January"
  */
-export function getMonthNames(params: GetMonthNamesParamsType = {}): string[] {
-    const width = params.width ?? "long";
+export function getMonthNames(
+    getMonthNamesArguments: GetMonthNamesArgumentsType = {},
+): string[] {
+    const width = getMonthNamesArguments.width ?? "long";
     if (width !== "long" && width !== "short" && width !== "narrow") {
         throw rangeError({
             argumentName: "width",
@@ -22,15 +24,17 @@ export function getMonthNames(params: GetMonthNamesParamsType = {}): string[] {
             value: width,
         });
     }
+
     const names: string[] = [];
     for (let month = 0; month < 12; month += 1) {
         const date = new Date(Date.UTC(2000, month, 15));
         names.push(
-            new Intl.DateTimeFormat(params.locale, {
+            new Intl.DateTimeFormat(getMonthNamesArguments.locale, {
                 month: width,
                 timeZone: "UTC",
             }).format(date),
         );
     }
+
     return names;
 }

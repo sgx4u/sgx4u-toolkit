@@ -13,7 +13,9 @@ import { everyAsync } from "@sgx4u/array/async";
 ## Signature
 
 ```ts
-function everyAsync<Item>(params: EveryAsyncParamsType<Item>): Promise<boolean>;
+function everyAsync<Item>(
+    everyAsyncArguments: EveryAsyncArgumentsType<Item>,
+): Promise<boolean>;
 ```
 
 ## Parameters

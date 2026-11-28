@@ -7,7 +7,7 @@ import {
     readDateParts,
     resolveTimeZone,
 } from "../utils/time-zone.util.js";
-import type { GetNextWeekdayParamsType } from "./get-next-weekday.type.js";
+import type { GetNextWeekdayArgumentsType } from "./get-next-weekday.type.js";
 
 /**
  * Returns the start of the next day that falls on `weekday`.
@@ -22,9 +22,12 @@ import type { GetNextWeekdayParamsType } from "./get-next-weekday.type.js";
  * })?.toISOString(); // "2026-11-30T00:00:00.000Z"
  */
 export function getNextWeekday(
-    params: GetNextWeekdayParamsType,
+    getNextWeekdayArguments: GetNextWeekdayArgumentsType,
 ): Date | undefined {
-    return stepToWeekday({ params, direction: 1 });
+    return stepToWeekday({
+        weekdayArguments: getNextWeekdayArguments,
+        direction: 1,
+    });
 }
 
 /**
@@ -32,21 +35,27 @@ export function getNextWeekday(
  * @returns The start of the chosen day, or `undefined` when `date` is not usable.
  */
 export function stepToWeekday({
-    params,
+    weekdayArguments,
     direction,
 }: {
-    params: GetNextWeekdayParamsType;
+    weekdayArguments: GetNextWeekdayArgumentsType;
     direction: 1 | -1;
 }): Date | undefined {
     const checkedWeekday = assertIntegerInRange({
-        value: params.weekday,
+        value: weekdayArguments.weekday,
         argumentName: "weekday",
         minimum: 1,
         maximum: 7,
     }) as WeekdayType;
-    const timeZone = resolveTimeZone({ timeZone: params.timeZone });
-    const instant = readDateInput({ value: params.date, timeZone });
+    const timeZone = resolveTimeZone({
+        timeZone: weekdayArguments.timeZone,
+    });
+    const instant = readDateInput({
+        value: weekdayArguments.date,
+        timeZone,
+    });
     if (instant === undefined) return undefined;
+
     const parts = readDateParts({
         epochMilliseconds: instant.getTime(),
         timeZone,
@@ -55,9 +64,10 @@ export function stepToWeekday({
         direction === 1
             ? (checkedWeekday - parts.weekday + 7) % 7
             : (parts.weekday - checkedWeekday + 7) % 7;
-    if (distance === 0 && params.includeCurrentDay !== true) {
+    if (distance === 0 && weekdayArguments.includeCurrentDay !== true) {
         distance = 7;
     }
+
     const target = addGregorianDays({
         year: parts.year,
         month: parts.month,

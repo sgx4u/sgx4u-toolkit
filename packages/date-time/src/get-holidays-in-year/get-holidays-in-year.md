@@ -12,7 +12,7 @@ import { getHolidaysInYear } from "@sgx4u/date-time";
 
 ```ts
 function getHolidaysInYear(
-    params: GetHolidaysInYearParamsType,
+    getHolidaysInYearArguments: GetHolidaysInYearArgumentsType,
 ): HolidayType[] | undefined;
 ```
 

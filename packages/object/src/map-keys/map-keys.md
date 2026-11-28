@@ -5,14 +5,14 @@ Copies a plain object and replaces each key with `mapper(key, value, object)`. `
 ## Import
 
 ```ts
-import { mapKeys, type MapKeysParamsType } from "@sgx4u/object";
+import { mapKeys, type MapKeysArgumentsType } from "@sgx4u/object";
 ```
 
 ## Signature
 
 ```ts
 function mapKeys(
-    params: MapKeysParamsType,
+    mapKeysArguments: MapKeysArgumentsType,
 ): Record<string, unknown> | undefined;
 ```
 

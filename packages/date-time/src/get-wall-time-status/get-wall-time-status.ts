@@ -7,7 +7,7 @@ import {
     instantFromWallTime,
 } from "../utils/time-zone.util.js";
 
-export type GetWallTimeStatusParamsType = {
+export type GetWallTimeStatusArgumentsType = {
     /**
      * The wall-clock fields. Omitted fields default to their minimum.
      */
@@ -29,7 +29,7 @@ export type GetWallTimeStatusParamsType = {
 export function getWallTimeStatus({
     parts,
     timeZone,
-}: GetWallTimeStatusParamsType): WallTimeStatusType {
+}: GetWallTimeStatusArgumentsType): WallTimeStatusType {
     const zone = assertTimeZoneName({ timeZone, argumentName: "timeZone" });
     const complete = completeDateParts(parts);
     try {
@@ -38,13 +38,16 @@ export function getWallTimeStatus({
             timeZone: zone,
             disambiguation: "reject",
         });
+
         return "valid";
     } catch (error) {
         if (!(error instanceof RangeError)) {
             throw error;
         }
+
         if (error.message.includes("repeated")) return "repeated";
         if (error.message.includes("skipped")) return "skipped";
+
         throw rangeError({
             argumentName: "parts",
             requirement: "a real wall time",

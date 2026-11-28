@@ -12,7 +12,7 @@ import { differenceInBusinessDays } from "@sgx4u/date-time";
 
 ```ts
 function differenceInBusinessDays(
-    params: DifferenceInBusinessDaysParamsType,
+    differenceInBusinessDaysArguments: DifferenceInBusinessDaysArgumentsType,
 ): number | undefined;
 ```
 

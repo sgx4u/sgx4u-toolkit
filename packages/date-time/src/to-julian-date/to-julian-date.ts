@@ -14,5 +14,6 @@ import { readDateInput } from "../utils/date-input.util.js";
 export function toJulianDate(date: DateInputType): number | undefined {
     const resolved = readDateInput({ value: date });
     if (resolved === undefined) return undefined;
+
     return resolved.getTime() / MILLISECONDS_PER_DAY + 2_440_587.5;
 }

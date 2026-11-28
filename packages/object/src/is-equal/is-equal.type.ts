@@ -1,4 +1,4 @@
-export type IsEqualParamsType = {
+export type IsEqualArgumentsType = {
     first: unknown;
     second: unknown;
 

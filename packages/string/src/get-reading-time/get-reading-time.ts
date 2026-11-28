@@ -41,10 +41,12 @@ export function getReadingTime(
                     `wordsPerMinute must be greater than 0. Received ${describeReceived(wordsPerMinute)}.`,
                 );
             }
+
             return { wordsPerMinute };
         },
     });
     if (resolved === undefined) return undefined;
+
     const words = splitIntoWords({ value: resolved.value }).length;
     return {
         words,

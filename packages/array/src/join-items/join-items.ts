@@ -1,7 +1,10 @@
-import type { JoinItemsParamsType } from "./join-items.type.js";
+import type { JoinItemsArgumentsType } from "./join-items.type.js";
 import { readItem } from "../utils/array.util.js";
 import { typeError } from "../utils/errors.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /**
  * Joins formatted items into one string.
@@ -19,14 +22,15 @@ import { readArray, readParams } from "../utils/params.util.js";
  * joinItems({ array: ["A", "B", "C"], lastSeparator: ", and " });
  */
 export function joinItems<Item>(
-    params: JoinItemsParamsType<Item>,
+    joinItemsArguments: JoinItemsArgumentsType<Item>,
 ): string | undefined;
 export function joinItems(
-    params:
+    joinItemsArguments:
         null | undefined | string | number | boolean | bigint | symbol | object,
 ): undefined;
-export function joinItems(params: unknown): string | undefined {
-    const resolved = readParams<JoinItemsParamsType<unknown>>(params);
+export function joinItems(joinItemsArguments: unknown): string | undefined {
+    const resolved =
+        readArgumentRecord<JoinItemsArgumentsType<unknown>>(joinItemsArguments);
     if (resolved === undefined) return undefined;
     if (
         resolved.format !== undefined &&
@@ -38,8 +42,10 @@ export function joinItems(params: unknown): string | undefined {
             received: resolved.format,
         });
     }
+
     const array = readArray(resolved.array);
     if (array === undefined) return undefined;
+
     const format =
         resolved.format === undefined
             ? (item: unknown) => String(item)
@@ -66,13 +72,16 @@ function joinFormatted({
     lastSeparator: string;
 }): string {
     if (array.length === 0) return "";
+
     const parts: string[] = [];
     for (let index = 0; index < array.length; index += 1) {
         if (index > 0) {
             parts.push(index === array.length - 1 ? lastSeparator : separator);
         }
+
         parts.push(textFrom(format(readItem({ array, index }), index)));
     }
+
     return parts.join("");
 }
 

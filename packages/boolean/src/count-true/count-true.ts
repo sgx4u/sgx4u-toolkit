@@ -13,5 +13,6 @@ import { countBooleanValues } from "../utils/count-boolean-values.util.js";
 export function countTrue(values: readonly unknown[]): number | undefined {
     const counts = countBooleanValues({ values, functionName: "countTrue" });
     if (counts === undefined) return undefined;
+
     return counts.trueCount;
 }

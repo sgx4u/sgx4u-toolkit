@@ -4,7 +4,7 @@ import { resolveDateInput } from "../utils/date-input.util.js";
 import { nextClosing } from "../utils/opening-hours.util.js";
 import { resolveTimeZone } from "../utils/time-zone.util.js";
 
-export type GetNextClosingTimeParamsType = {
+export type GetNextClosingTimeArgumentsType = {
     date: DateInputType;
     /** Weekly hours and optional closures. */
     schedule: WeeklyScheduleType;
@@ -30,7 +30,7 @@ export function getNextClosingTime({
     date,
     schedule,
     timeZone,
-}: GetNextClosingTimeParamsType): Date | undefined {
+}: GetNextClosingTimeArgumentsType): Date | undefined {
     const zone = resolveTimeZone({ timeZone });
     const closing = nextClosing({
         epochMilliseconds: resolveDateInput({
@@ -41,5 +41,6 @@ export function getNextClosingTime({
         schedule,
         timeZone: zone,
     });
+
     return closing === undefined ? undefined : new Date(closing);
 }

@@ -6,7 +6,7 @@ import { isNegativeDuration, readDuration } from "../utils/duration.util.js";
 import { rangeError } from "../utils/error.util.js";
 import { resolveTimeZone } from "../utils/time-zone.util.js";
 
-export type IsWithinNextParamsType = {
+export type IsWithinNextArgumentsType = {
     date: DateInputType;
     /** It must not be negative. */
     duration: DurationType;
@@ -36,7 +36,7 @@ export function isWithinNext({
     duration,
     now,
     timeZone,
-}: IsWithinNextParamsType): boolean {
+}: IsWithinNextArgumentsType): boolean {
     const checked = readDuration(duration);
     if (checked === undefined) return false;
     if (isNegativeDuration(checked)) {
@@ -46,20 +46,24 @@ export function isWithinNext({
             value: duration,
         });
     }
+
     const zone = resolveTimeZone({ timeZone });
     const instant = readDateInput({ value: date, timeZone: zone });
     if (instant === undefined) return false;
+
     const current =
         now === undefined
             ? resolveNow({ now: undefined, timeZone: zone })
             : readDateInput({ value: now, timeZone: zone });
     if (current === undefined) return false;
+
     const later = addDuration({
         date: current,
         duration: checked,
         timeZone: zone,
     });
     if (later === undefined) return false;
+
     const instantTime = instant.getTime();
     const nowTime = current.getTime();
     return instantTime >= nowTime && instantTime <= later.getTime();

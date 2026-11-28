@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { rejectItems } from "./reject-items.js";
-import type { RejectItemsParamsType } from "./reject-items.type.js";
+import type { RejectItemsArgumentsType } from "./reject-items.type.js";
 
 function* oneNumber(): Generator<number> {
     yield 1;
@@ -9,11 +9,11 @@ function* oneNumber(): Generator<number> {
 describe("rejectItems", () => {
     it("keeps items for which the predicate is false", () => {
         const input = Object.freeze([1, 2, 3, 4]);
-        const params: RejectItemsParamsType<number> = {
+        const rejectItemsArguments: RejectItemsArgumentsType<number> = {
             array: input,
             predicate: (item) => item % 2 === 0,
         };
-        const result = rejectItems(params);
+        const result = rejectItems(rejectItemsArguments);
 
         expect(result).toEqual([1, 3]);
         expect(result).not.toBe(input);

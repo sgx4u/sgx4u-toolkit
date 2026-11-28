@@ -7,5 +7,6 @@ export function getStandardDeviation(parameters: {
 }): number | undefined {
     const variance = getVariance(parameters);
     if (variance === undefined) return undefined;
+
     return Math.sqrt(variance);
 }

@@ -29,29 +29,36 @@ export function forEachChild({
     ) {
         return;
     }
+
     if (isMapValue(value)) {
         for (const [key, entry] of value) {
             visit(key, key as PropertyKey);
             visit(entry, key as PropertyKey);
         }
+
         return;
     }
+
     if (isSetValue(value)) {
         let index = 0;
         for (const entry of value) {
             visit(entry, index);
             index += 1;
         }
+
         return;
     }
+
     if (Array.isArray(value)) {
         for (let index = 0; index < value.length; index += 1) {
             if (Object.hasOwn(value, index)) {
                 visit(value[index], index);
             }
         }
+
         return;
     }
+
     const keys = Object.keys(value);
     if (
         isErrorValue(value) &&
@@ -60,6 +67,7 @@ export function forEachChild({
     ) {
         visit((value as { cause?: unknown }).cause, "cause");
     }
+
     for (const key of keys) {
         visit((value as Record<string, unknown>)[key], key);
     }

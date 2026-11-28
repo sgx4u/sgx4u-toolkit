@@ -22,12 +22,15 @@ export function isAlphanumeric(valueOrOptions: unknown): boolean {
         }),
     });
     if (resolved === undefined || resolved.value.length === 0) return false;
+
     const pattern = letterGraphemePattern({
         locale: resolved.options.locale,
         allowDigits: true,
     });
-    if (resolved.options.locale === "ascii")
+    if (resolved.options.locale === "ascii") {
         return pattern.test(resolved.value);
+    }
+
     return splitIntoUnits({ value: resolved.value, unit: "grapheme" }).every(
         (grapheme) => pattern.test(grapheme),
     );
@@ -45,5 +48,6 @@ function readLetterLocale(value: unknown): string | undefined {
     if (locale === "") {
         throw new RangeError('locale must be a non-empty string. Received "".');
     }
+
     return locale;
 }

@@ -25,6 +25,7 @@ export function uncapitalize(valueOrOptions: unknown): string | undefined {
         }),
     });
     if (resolved === undefined) return undefined;
+
     const graphemes = splitIntoUnits({
         value: resolved.value,
         unit: "grapheme",
@@ -32,6 +33,7 @@ export function uncapitalize(valueOrOptions: unknown): string | undefined {
     });
     const first = graphemes[0];
     if (first === undefined) return resolved.value;
+
     return (
         first.toLocaleLowerCase(localeForIntl(resolved.options.locale)) +
         graphemes.slice(1).join("")

@@ -13,7 +13,9 @@ import { applyPathUpdates } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function applyPathUpdates(params: ApplyPathUpdatesParamsType): unknown;
+function applyPathUpdates(
+    applyPathUpdatesArguments: ApplyPathUpdatesArgumentsType,
+): unknown;
 ```
 
 ## Options

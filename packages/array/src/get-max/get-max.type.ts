@@ -3,7 +3,7 @@ import type { IterateeType } from "../types/iteratee.type.js";
 /**
  * A bare array is also accepted. It is treated as `{ array }`.
  */
-export type GetMaxParamsType<Item> = {
+export type GetMaxArgumentsType<Item> = {
     /** The array is not mutated. */
     array: readonly Item[];
     /**

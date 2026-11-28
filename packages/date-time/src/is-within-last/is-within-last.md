@@ -11,7 +11,9 @@ import { isWithinLast } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function isWithinLast(params: IsWithinLastParamsType): boolean;
+function isWithinLast(
+    isWithinLastArguments: IsWithinLastArgumentsType,
+): boolean;
 ```
 
 ## Parameters

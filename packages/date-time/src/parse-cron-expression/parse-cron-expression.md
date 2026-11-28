@@ -12,7 +12,7 @@ import { parseCronExpression } from "@sgx4u/date-time/cron";
 
 ```ts
 function parseCronExpression(
-    params: ParseCronExpressionParamsType,
+    parseCronExpressionArguments: ParseCronExpressionArgumentsType,
 ): CronScheduleType | undefined;
 ```
 

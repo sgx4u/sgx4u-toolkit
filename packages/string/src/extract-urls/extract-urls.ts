@@ -15,6 +15,7 @@ import { isURL } from "../is-url/is-url.js";
  */
 export function extractURLs(value: unknown): string[] | undefined {
     if (typeof value !== "string") return undefined;
+
     const results: string[] = [];
     for (const match of value.matchAll(/https?:\/\/[^\s<>]+/giu)) {
         const candidate = trimTrailingPunctuation({
@@ -25,6 +26,7 @@ export function extractURLs(value: unknown): string[] | undefined {
             results.push(candidate);
         }
     }
+
     return results;
 }
 
@@ -48,11 +50,15 @@ function trimTrailingPunctuation({
                 current = current.slice(0, -1);
                 continue;
             }
+
             return current;
         }
+
         const last = current[current.length - 1] ?? "";
         if (!/[.,;:!?)]/u.test(last)) return undefined;
+
         current = current.slice(0, -1);
     }
+
     return undefined;
 }

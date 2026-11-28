@@ -14,7 +14,7 @@ import { interleave } from "@sgx4u/array";
 
 ```ts
 function interleave<Item>(
-    params: InterleaveParamsType<Item>,
+    interleaveArguments: InterleaveArgumentsType<Item>,
 ): Item[] | undefined;
 ```
 

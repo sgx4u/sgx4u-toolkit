@@ -20,8 +20,10 @@ function readFloatComponents(value: number): FloatComponentsType {
     const sign: 1 | -1 = bits >> 63n === 0n ? 1 : -1;
     const storedExponent = Number((bits >> 52n) & 0x7ffn);
     const fraction = bits & 0xfffffffffffffn;
-    if (storedExponent === 0)
+    if (storedExponent === 0) {
         return { sign, significand: fraction, exponent: -1074 };
+    }
+
     return {
         sign,
         significand: fraction | (1n << 52n),
@@ -46,6 +48,7 @@ function numberFromScaledInteger({
     exponent: number;
 }): number {
     if (magnitude === 0n) return sign === -1 ? -0 : 0;
+
     const bitLength = magnitude.toString(2).length;
     const highestBit = exponent + bitLength - 1;
     if (highestBit > 1023) {
@@ -53,8 +56,10 @@ function numberFromScaledInteger({
             ? Number.NEGATIVE_INFINITY
             : Number.POSITIVE_INFINITY;
     }
-    if (highestBit < -1022)
+
+    if (highestBit < -1022) {
         return subnormalFromScaledInteger({ sign, magnitude, exponent });
+    }
     const droppedBitCount = bitLength - 53;
     let significand = magnitude;
     let finalExponent = highestBit;
@@ -75,11 +80,13 @@ function numberFromScaledInteger({
     } else if (droppedBitCount < 0) {
         significand <<= BigInt(-droppedBitCount);
     }
+
     if (finalExponent > 1023) {
         return sign === -1
             ? Number.NEGATIVE_INFINITY
             : Number.POSITIVE_INFINITY;
     }
+
     const fraction = significand & ((1n << 52n) - 1n);
     const storedExponent = BigInt(finalExponent + 1023);
     const signBit = sign === -1 ? 1n << 63n : 0n;
@@ -112,15 +119,20 @@ function subnormalFromScaledInteger({
             integer += 1n;
         }
     }
+
     if (integer === 0n) return sign === -1 ? -0 : 0;
-    if (integer >= 1n << 52n)
+
+    if (integer >= 1n << 52n) {
         return numberFromScaledInteger({
             sign,
             magnitude: integer,
             exponent: -1074,
         });
+    }
+
     const signBit = sign === -1 ? 1n << 63n : 0n;
     binaryView.setBigUint64(0, signBit | integer);
+
     return binaryView.getFloat64(0);
 }
 
@@ -130,12 +142,14 @@ function subnormalFromScaledInteger({
  * Non-numbers, non-integers, and values below 1 are not powers of two.
  */
 export function isPowerOfTwoValue(value: unknown): boolean {
-    if (typeof value !== "number" || !Number.isFinite(value) || value < 1)
+    if (typeof value !== "number" || !Number.isFinite(value) || value < 1) {
         return false;
+    }
     binaryView.setFloat64(0, value);
     const bits = binaryView.getBigUint64(0);
     const storedExponent = Number((bits >> 52n) & 0x7ffn);
     const fraction = bits & 0xfffffffffffffn;
+
     return storedExponent !== 0 && storedExponent !== 0x7ff && fraction === 0n;
 }
 
@@ -147,22 +161,27 @@ export function isPowerOfTwoValue(value: unknown): boolean {
  */
 export function nextPowerOfTwoValue(value: number): number | undefined {
     if (!Number.isFinite(value) || value <= 0) return undefined;
+
     const exponent = Math.ceil(Math.log2(value));
     let power = 2 ** exponent;
     if (!Number.isFinite(power)) return undefined;
     if (power < value) {
         power *= 2;
     }
+
     while (power / 2 >= value && Number.isFinite(power / 2)) {
         power /= 2;
     }
+
     if (!Number.isFinite(power) || power < value) return undefined;
+
     return power;
 }
 
 /** Next smaller double, or `-Number.MIN_VALUE` when `value` is zero. */
 export function nextDownValue(value: number): number {
     if (value === 0) return -Number.MIN_VALUE;
+
     binaryView.setFloat64(0, value);
     let bits = binaryView.getBigUint64(0);
     bits = value > 0 ? bits - 1n : bits + 1n;

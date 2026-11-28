@@ -9,7 +9,7 @@ A function `by` is called with the item, index `0`, and a one-element array.
 ```ts
 import {
     getSortedLastInsertIndex,
-    type GetSortedLastInsertIndexParamsType,
+    type GetSortedLastInsertIndexArgumentsType,
 } from "@sgx4u/array";
 ```
 
@@ -17,7 +17,7 @@ import {
 
 ```ts
 function getSortedLastInsertIndex<Item>(
-    params: GetSortedLastInsertIndexParamsType<Item>,
+    getSortedLastInsertIndexArguments: GetSortedLastInsertIndexArgumentsType<Item>,
 ): number | undefined;
 ```
 

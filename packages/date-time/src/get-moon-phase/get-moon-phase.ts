@@ -35,12 +35,14 @@ const phaseNames: readonly MoonPhaseNameType[] = [
 export function getMoonPhase(date: DateInputType): MoonPhaseType | undefined {
     const instant = readDateInput({ value: date });
     if (instant === undefined) return undefined;
+
     const elapsedDays =
         (instant.getTime() - knownNewMoon) / MILLISECONDS_PER_DAY;
     let fraction = (elapsedDays / synodicMonthDays) % 1;
     if (fraction < 0) {
         fraction += 1;
     }
+
     const shifted = (fraction + 1 / 16) % 1;
     const index = Math.floor(shifted * 8);
     return { fraction, name: phaseNames[index] ?? "new-moon" };

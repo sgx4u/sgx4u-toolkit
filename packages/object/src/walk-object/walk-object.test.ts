@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { walkObject } from "./walk-object.js";
 import type {
-    WalkObjectParamsType,
+    WalkObjectArgumentsType,
     WalkObjectVisitType,
 } from "./walk-object.type.js";
 
@@ -13,10 +13,10 @@ type SeenType = {
 
 function visitAll(
     object: unknown,
-    options: Partial<Omit<WalkObjectParamsType, "object" | "visitor">> = {},
+    options: Partial<Omit<WalkObjectArgumentsType, "object" | "visitor">> = {},
 ): SeenType[] {
     const seen: SeenType[] = [];
-    const params: WalkObjectParamsType = {
+    const walkObjectArguments: WalkObjectArgumentsType = {
         object,
         visitor: (visit: WalkObjectVisitType) => {
             const entry: SeenType = {
@@ -30,15 +30,15 @@ function visitAll(
         },
     };
     if (options.includeArrays !== undefined) {
-        params.includeArrays = options.includeArrays;
+        walkObjectArguments.includeArrays = options.includeArrays;
     }
     if (options.leafOnly !== undefined) {
-        params.leafOnly = options.leafOnly;
+        walkObjectArguments.leafOnly = options.leafOnly;
     }
     if (options.maxDepth !== undefined) {
-        params.maxDepth = options.maxDepth;
+        walkObjectArguments.maxDepth = options.maxDepth;
     }
-    walkObject(params);
+    walkObject(walkObjectArguments);
     return seen;
 }
 
@@ -171,10 +171,10 @@ describe("walkObject", () => {
     });
 
     it("throws when visitor is not a function", () => {
-        const params = {
+        const walkObjectArguments = {
             object: {},
             visitor: 1,
-        } as unknown as WalkObjectParamsType;
-        expect(() => walkObject(params)).toThrow(TypeError);
+        } as unknown as WalkObjectArgumentsType;
+        expect(() => walkObject(walkObjectArguments)).toThrow(TypeError);
     });
 });

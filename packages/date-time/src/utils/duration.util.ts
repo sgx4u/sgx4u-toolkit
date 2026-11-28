@@ -41,22 +41,29 @@ const calendarFieldNames: ReadonlySet<DurationFieldNameType> = new Set([
  * smallest non-zero field, and only when that field is a clock unit.
  */
 export function isDurationValue(value: unknown): value is DurationType {
-    if (value === null || typeof value !== "object" || Array.isArray(value))
+    if (value === null || typeof value !== "object" || Array.isArray(value)) {
         return false;
+    }
+
     const record = value as Record<string, unknown>;
     let sign = 0;
     let smallestNonZeroRank = -1;
     let smallestNonZeroField: DurationFieldNameType | undefined;
     for (const key of Object.keys(record)) {
         if (!isDurationFieldName(key)) return false;
+
         const fieldValue = record[key];
-        if (typeof fieldValue !== "number" || !Number.isFinite(fieldValue))
+        if (typeof fieldValue !== "number" || !Number.isFinite(fieldValue)) {
             return false;
+        }
+
         if (fieldValue === 0) {
             continue;
         }
+
         const fieldSign = Math.sign(fieldValue);
         if (sign !== 0 && fieldSign !== sign) return false;
+
         sign = fieldSign;
         const rank = durationFieldRank[key];
         if (rank >= smallestNonZeroRank) {
@@ -64,12 +71,15 @@ export function isDurationValue(value: unknown): value is DurationType {
             smallestNonZeroField = key;
         }
     }
+
     if (smallestNonZeroField === undefined) return true;
+
     for (const fieldName of durationFieldNames) {
         const fieldValue = record[fieldName];
         if (typeof fieldValue !== "number" || Number.isInteger(fieldValue)) {
             continue;
         }
+
         if (
             fieldName !== smallestNonZeroField ||
             calendarFieldNames.has(fieldName)
@@ -77,6 +87,7 @@ export function isDurationValue(value: unknown): value is DurationType {
             return false;
         }
     }
+
     return true;
 }
 
@@ -116,12 +127,14 @@ export function assertDuration({
                 value,
             });
         }
+
         throw rangeError({
             argumentName,
             requirement: "a duration whose fields share one sign",
             value,
         });
     }
+
     return value;
 }
 
@@ -154,12 +167,14 @@ export function negatedDuration(duration: DurationType): DurationType {
         if (fieldValue === undefined) {
             continue;
         }
+
         if (fieldValue === 0) {
             negated[fieldName] = 0;
             continue;
         }
         negated[fieldName] = -fieldValue;
     }
+
     return negated;
 }
 
@@ -183,6 +198,7 @@ export function isNegativeDuration(duration: DurationType): boolean {
         const fieldValue = duration[fieldName];
         if (fieldValue !== undefined && fieldValue < 0) return true;
     }
+
     return false;
 }
 

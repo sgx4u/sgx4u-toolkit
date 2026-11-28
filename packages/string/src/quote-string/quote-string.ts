@@ -34,6 +34,7 @@ export function quoteString(valueOrOptions: unknown): string | undefined {
         }),
     });
     if (resolved === undefined) return undefined;
+
     const quote = quotes[resolved.options.style];
     const body = resolved.value
         .replace(/\\/gu, "\\\\")

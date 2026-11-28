@@ -11,7 +11,7 @@ import type {
  * caller passes one. `DefaultValue` is the type of `defaultValue` when it is
  * passed, and `undefined` when it is omitted.
  */
-export type GetPathParamsType<
+export type GetPathArgumentsType<
     ObjectType = unknown,
     Path extends ObjectPathType = ObjectPathType,
     DefaultValue = undefined,

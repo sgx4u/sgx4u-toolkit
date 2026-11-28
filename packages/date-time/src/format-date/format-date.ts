@@ -2,7 +2,7 @@ import { readDateInput } from "../utils/date-input.util.js";
 import { typeError } from "../utils/error.util.js";
 import { formatWithPattern } from "../utils/format-pattern.util.js";
 import { readDateParts, resolveTimeZone } from "../utils/time-zone.util.js";
-import type { FormatDateParamsType } from "./format-date.type.js";
+import type { FormatDateArgumentsType } from "./format-date.type.js";
 
 /**
  * Formats a date with Unicode CLDR field tokens.
@@ -27,7 +27,7 @@ export function formatDate({
     pattern,
     timeZone,
     locale,
-}: FormatDateParamsType): string | undefined {
+}: FormatDateArgumentsType): string | undefined {
     if (typeof pattern !== "string") {
         throw typeError({
             argumentName: "pattern",
@@ -35,9 +35,11 @@ export function formatDate({
             value: pattern,
         });
     }
+
     const zone = resolveTimeZone({ timeZone });
     const resolved = readDateInput({ value: date, timeZone: zone });
     if (resolved === undefined) return undefined;
+
     const instant = resolved.getTime();
     return formatWithPattern({
         parts: readDateParts({ epochMilliseconds: instant, timeZone: zone }),

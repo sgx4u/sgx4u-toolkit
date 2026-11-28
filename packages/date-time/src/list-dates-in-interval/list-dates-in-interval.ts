@@ -9,7 +9,7 @@ import {
     resolveWeekStartsOn,
 } from "../utils/time-zone.util.js";
 import { assertTimeUnit } from "../utils/unit.util.js";
-import type { ListDatesInIntervalParamsType } from "./list-dates-in-interval.type.js";
+import type { ListDatesInIntervalArgumentsType } from "./list-dates-in-interval.type.js";
 
 const maximumResultCount = 100_000;
 
@@ -43,10 +43,11 @@ export function listDatesInInterval({
     timeZone,
     weekStartsOn,
     alignToUnit,
-}: ListDatesInIntervalParamsType): Date[] | undefined {
+}: ListDatesInIntervalArgumentsType): Date[] | undefined {
     const checked = readInterval({ value: { start, end } });
     const step = readDuration(stepInput ?? { days: 1 });
     if (step === undefined) return undefined;
+
     const zone = resolveTimeZone({ timeZone });
     const weekStart = resolveWeekStartsOn(weekStartsOn);
     let cursor = checked.start.getTime();
@@ -62,6 +63,7 @@ export function listDatesInInterval({
             weekStartsOn: weekStart,
         });
     }
+
     const intervalEnd = checked.end.getTime();
     const dates: Date[] = [];
     while (cursor < intervalEnd) {
@@ -76,12 +78,14 @@ export function listDatesInInterval({
                 },
             });
         }
+
         const nextDate = addDuration({
             date: new Date(cursor),
             duration: step,
             timeZone: zone,
         });
         if (nextDate === undefined) return undefined;
+
         const next = nextDate.getTime();
         if (next <= cursor) {
             throw rangeError({
@@ -92,6 +96,7 @@ export function listDatesInInterval({
         }
         cursor = next;
     }
+
     return dates;
 }
 
@@ -117,6 +122,7 @@ function firstUnitStartAtOrAfter({
         weekStartsOn,
     });
     if (aligned >= epochMilliseconds) return aligned;
+
     const nextDate = addDuration({
         date: new Date(aligned),
         duration: oneUnit[unit],

@@ -9,6 +9,7 @@
  */
 export function unwrapText(value: unknown): string | undefined {
     if (typeof value !== "string") return undefined;
+
     const normalized = value
         .replace(/\r\n/gu, "\n")
         .replace(/\r/gu, "\n")

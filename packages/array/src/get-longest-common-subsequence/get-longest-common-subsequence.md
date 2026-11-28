@@ -12,7 +12,7 @@ import { getLongestCommonSubsequence } from "@sgx4u/array";
 
 ```ts
 function getLongestCommonSubsequence<Item>(
-    params: GetLongestCommonSubsequenceParamsType<Item>,
+    getLongestCommonSubsequenceArguments: GetLongestCommonSubsequenceArgumentsType<Item>,
 ): Item[] | undefined;
 ```
 

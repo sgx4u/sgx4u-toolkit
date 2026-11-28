@@ -11,7 +11,9 @@ import { isTimeOfDayInRange } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function isTimeOfDayInRange(params: IsTimeOfDayInRangeParamsType): boolean;
+function isTimeOfDayInRange(
+    isTimeOfDayInRangeArguments: IsTimeOfDayInRangeArgumentsType,
+): boolean;
 ```
 
 ## Parameters

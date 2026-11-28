@@ -56,6 +56,7 @@ export function createHTMLEntities(
             `config must be an object. Received ${describeReceived(config)}.`,
         );
     }
+
     for (const key of Object.keys(config)) {
         if (key !== "level" && !stringConfigKeys.has(key)) {
             throw new RangeError(
@@ -63,6 +64,7 @@ export function createHTMLEntities(
             );
         }
     }
+
     const level = readHtmlEntityLevel({
         value: config.level,
         fallback: "html5",

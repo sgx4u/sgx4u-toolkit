@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { findIndexes } from "./find-indexes.js";
-import type { FindIndexesParamsType } from "./find-indexes.type.js";
+import type { FindIndexesArgumentsType } from "./find-indexes.type.js";
 
 function* oneNumber(): Generator<number> {
     yield 1;
@@ -8,13 +8,13 @@ function* oneNumber(): Generator<number> {
 
 describe("findIndexes", () => {
     it("returns every matching index in order", () => {
-        const params: FindIndexesParamsType<number> = {
+        const findIndexesArguments: FindIndexesArgumentsType<number> = {
             array: [1, 2, 1],
             predicate: (item) => item === 1,
         };
-        const result = findIndexes(params);
+        const result = findIndexes(findIndexesArguments);
         expect(result).toEqual([0, 2]);
-        expect(result).not.toBe(params.array);
+        expect(result).not.toBe(findIndexesArguments.array);
         expect(findIndexes({ array: [1], predicate: () => true })).toEqual([0]);
         expect(findIndexes({ array: [], predicate: () => true })).toEqual([]);
         expect(findIndexes({ array: [1, 2], predicate: () => false })).toEqual(

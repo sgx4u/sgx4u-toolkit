@@ -18,7 +18,7 @@ function getPath<
     const Path extends ObjectPathType,
     const DefaultValue = undefined,
 >(
-    params: GetPathParamsType<ObjectType, Path, DefaultValue>,
+    getPathArguments: GetPathArgumentsType<ObjectType, Path, DefaultValue>,
 ): GetPathResultType<ObjectType, Path, DefaultValue>;
 ```
 

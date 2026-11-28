@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { splitWhen } from "./split-when.js";
-import type { SplitWhenParamsType } from "./split-when.type.js";
+import type { SplitWhenArgumentsType } from "./split-when.type.js";
 
 function* oneNumber(): Generator<number> {
     yield 1;
@@ -9,11 +9,11 @@ function* oneNumber(): Generator<number> {
 describe("splitWhen", () => {
     it("splits at the first match", () => {
         const input = Object.freeze([1, 2, 3, 4]);
-        const params: SplitWhenParamsType<number> = {
+        const splitWhenArguments: SplitWhenArgumentsType<number> = {
             array: input,
             predicate: (item) => item > 2,
         };
-        const result = splitWhen(params);
+        const result = splitWhen(splitWhenArguments);
 
         expect(result).toEqual([
             [1, 2],

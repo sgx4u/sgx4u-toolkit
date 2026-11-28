@@ -5,7 +5,7 @@ import {
     isObjectLikeValue,
     isPlainObjectValue,
 } from "../utils/value-kind.util.js";
-import type { FindValueParamsType } from "./find-value.type.js";
+import type { FindValueArgumentsType } from "./find-value.type.js";
 
 type FoundValueType = {
     value: unknown;
@@ -21,16 +21,17 @@ type FoundValueType = {
  * @returns The matching value, or `undefined` when nothing matches.
  * @throws {TypeError} When `predicate` is not a function.
  */
-export function findValue(params: FindValueParamsType): unknown {
-    assertFunction({ value: params.predicate, name: "predicate" });
+export function findValue(findValueArguments: FindValueArgumentsType): unknown {
+    assertFunction({ value: findValueArguments.predicate, name: "predicate" });
     const found = searchValue({
-        value: params.object,
+        value: findValueArguments.object,
         path: [],
-        root: params.object,
-        predicate: params.predicate,
+        root: findValueArguments.object,
+        predicate: findValueArguments.predicate,
         ancestors: new Set(),
     });
     if (found === undefined) return undefined;
+
     return found.value;
 }
 
@@ -49,13 +50,14 @@ function searchValue({
     value: unknown;
     path: readonly PathSegmentType[];
     root: unknown;
-    predicate: FindValueParamsType["predicate"];
+    predicate: FindValueArgumentsType["predicate"];
     ancestors: Set<object>;
 }): FoundValueType | undefined {
     if (isObjectLikeValue(value) && ancestors.has(value)) return undefined;
     if (predicate(value, path, root)) return { value };
     if (!isObjectLikeValue(value)) return undefined;
     if (!Array.isArray(value) && !isPlainObjectValue(value)) return undefined;
+
     ancestors.add(value);
     const found = searchValueChildren({
         value,
@@ -84,7 +86,7 @@ function searchValueChildren({
     value: object;
     path: readonly PathSegmentType[];
     root: unknown;
-    predicate: FindValueParamsType["predicate"];
+    predicate: FindValueArgumentsType["predicate"];
     ancestors: Set<object>;
 }): FoundValueType | undefined {
     if (Array.isArray(value)) {
@@ -92,6 +94,7 @@ function searchValueChildren({
             if (!Object.hasOwn(value, index)) {
                 continue;
             }
+
             const found = searchValue({
                 value: value[index],
                 path: [...path, index],
@@ -101,8 +104,10 @@ function searchValueChildren({
             });
             if (found !== undefined) return found;
         }
+
         return undefined;
     }
+
     for (const key of Object.keys(value)) {
         const found = searchValue({
             value: readOwnProperty({ value, key }),
@@ -113,5 +118,6 @@ function searchValueChildren({
         });
         if (found !== undefined) return found;
     }
+
     return undefined;
 }

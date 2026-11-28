@@ -12,7 +12,7 @@ import { compareDurations } from "@sgx4u/date-time";
 
 ```ts
 function compareDurations(
-    params: CompareDurationsParamsType,
+    compareDurationsArguments: CompareDurationsArgumentsType,
 ): -1 | 0 | 1 | undefined;
 ```
 

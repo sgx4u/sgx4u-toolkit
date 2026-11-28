@@ -12,7 +12,7 @@ import { replaceItem } from "@sgx4u/array";
 
 ```ts
 function replaceItem<Item>(
-    params: ReplaceItemParamsType<Item>,
+    replaceItemArguments: ReplaceItemArgumentsType<Item>,
 ): Item[] | undefined;
 ```
 

@@ -12,5 +12,6 @@ import { removeCommonIndent } from "../dedent/dedent.js";
  */
 export function stripIndent(value: unknown): string | undefined {
     if (typeof value !== "string") return undefined;
+
     return removeCommonIndent({ text: value, keepUnindentedFirstLine: true });
 }

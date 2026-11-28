@@ -30,5 +30,6 @@ export function isNormalized(valueOrOptions: unknown): boolean {
         }),
     });
     if (resolved === undefined) return false;
+
     return resolved.value === resolved.value.normalize(resolved.options.form);
 }

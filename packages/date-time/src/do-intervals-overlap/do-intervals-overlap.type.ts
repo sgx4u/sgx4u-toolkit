@@ -10,7 +10,7 @@ export type DoIntervalsOverlapOptionsType = {
     countTouchingAsOverlap?: boolean;
 };
 
-export type DoIntervalsOverlapParamsType = DoIntervalsOverlapOptionsType & {
+export type DoIntervalsOverlapArgumentsType = DoIntervalsOverlapOptionsType & {
     first: IntervalType;
     second: IntervalType;
 };

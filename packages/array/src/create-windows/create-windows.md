@@ -5,14 +5,14 @@ Copies windows that start at `0`, `step`, `2 * step`, and so on. `step` defaults
 ## Import
 
 ```ts
-import { createWindows, type CreateWindowsParamsType } from "@sgx4u/array";
+import { createWindows, type CreateWindowsArgumentsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
 function createWindows<Item>(
-    params: CreateWindowsParamsType<Item>,
+    createWindowsArguments: CreateWindowsArgumentsType<Item>,
 ): Item[][] | undefined;
 ```
 

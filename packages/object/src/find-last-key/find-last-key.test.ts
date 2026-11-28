@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { findLastKey } from "./find-last-key.js";
-import type { FindLastKeyParamsType } from "./find-last-key.type.js";
+import type { FindLastKeyArgumentsType } from "./find-last-key.type.js";
 
 describe("findLastKey", () => {
     it("returns the last matching key", () => {
@@ -43,10 +43,10 @@ describe("findLastKey", () => {
     });
 
     it("throws when predicate is not a function", () => {
-        const params = {
+        const findLastKeyArguments = {
             object: {},
             predicate: null,
-        } as unknown as FindLastKeyParamsType;
-        expect(() => findLastKey(params)).toThrow(TypeError);
+        } as unknown as FindLastKeyArgumentsType;
+        expect(() => findLastKey(findLastKeyArguments)).toThrow(TypeError);
     });
 });

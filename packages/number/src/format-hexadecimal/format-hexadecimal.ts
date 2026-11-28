@@ -16,6 +16,7 @@ export function formatHexadecimal(parameters: {
         minimumDigits: parameters.minimumDigits ?? 1,
     });
     if (digits === undefined || parameters.uppercase !== true) return digits;
+
     const negative = digits.startsWith("-");
     const body = negative ? digits.slice(1) : digits;
     const prefix = body.startsWith("0x") ? "0x" : "";

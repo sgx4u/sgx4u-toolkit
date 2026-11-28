@@ -3,7 +3,7 @@ import type { IterateeType } from "../types/iteratee.type.js";
 /**
  * A bare array is also accepted. It is treated as `{ array }`.
  */
-export type GetMinParamsType<Item> = {
+export type GetMinArgumentsType<Item> = {
     /** The array is not mutated. */
     array: readonly Item[];
     /**

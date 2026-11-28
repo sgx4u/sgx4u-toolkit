@@ -1,6 +1,6 @@
 import type { PredicateType } from "../types/iteratee.type.js";
 
-export type SplitWhenParamsType<Item> = {
+export type SplitWhenArgumentsType<Item> = {
     array: readonly Item[];
 
     /**

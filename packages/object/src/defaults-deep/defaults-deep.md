@@ -13,7 +13,9 @@ import { defaultsDeep } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function defaultsDeep(params: DefaultsDeepParamsType): object | undefined;
+function defaultsDeep(
+    defaultsDeepArguments: DefaultsDeepArgumentsType,
+): object | undefined;
 ```
 
 ## Options

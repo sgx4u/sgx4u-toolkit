@@ -13,5 +13,6 @@ export function getRemainder(parameters: {
     ) {
         return undefined;
     }
+
     return dividend % divisor;
 }

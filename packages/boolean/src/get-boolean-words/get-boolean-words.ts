@@ -31,9 +31,11 @@ export function getBooleanWords(
     input?: GetBooleanWordsInputType,
 ): BooleanWordsType {
     assertWordInput(input);
+
     const locale = readWordLocale(input?.locale);
     const category = readCategory(input?.category);
     const words = wordsForLocale(locale);
+
     if (category === "truthy") return { truthy: words.truthy, falsy: [] };
     if (category === "falsy") return { truthy: [], falsy: words.falsy };
     return words;
@@ -62,6 +64,7 @@ function readWordLocale(locale: unknown): string {
             `locale must be a string. Received ${describeReceived(locale)}.`,
         );
     }
+
     return locale;
 }
 
@@ -71,8 +74,10 @@ function readWordLocale(locale: unknown): string {
  */
 function readCategory(category: unknown): BooleanWordCategoryType {
     if (category === undefined) return "all";
-    if (category === "truthy" || category === "falsy" || category === "all")
+    if (category === "truthy" || category === "falsy" || category === "all") {
         return category;
+    }
+
     throw new TypeError(
         `category must be one of ${booleanWordCategories
             .map((name) => JSON.stringify(name))

@@ -12,7 +12,7 @@ import { padArrayStart } from "@sgx4u/array";
 
 ```ts
 function padArrayStart<Item>(
-    params: PadArrayStartParamsType<Item>,
+    padArrayStartArguments: PadArrayStartArgumentsType<Item>,
 ): Item[] | undefined;
 ```
 

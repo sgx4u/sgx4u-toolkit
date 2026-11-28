@@ -12,7 +12,7 @@ import { formatRelativeCalendarDay } from "@sgx4u/date-time";
 
 ```ts
 function formatRelativeCalendarDay(
-    params: FormatRelativeCalendarDayParamsType,
+    formatRelativeCalendarDayArguments: FormatRelativeCalendarDayArgumentsType,
 ): string | undefined;
 ```
 

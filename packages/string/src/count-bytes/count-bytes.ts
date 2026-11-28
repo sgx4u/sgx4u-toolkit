@@ -9,5 +9,6 @@
  */
 export function countBytes(value: unknown): number | undefined {
     if (typeof value !== "string") return undefined;
+
     return new TextEncoder().encode(value).length;
 }

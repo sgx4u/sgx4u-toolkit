@@ -1,6 +1,6 @@
 import type { IterateeType } from "../types/iteratee.type.js";
 
-export type GetMeanParamsType<Item> = {
+export type GetMeanArgumentsType<Item> = {
     /** The array is not mutated. */
     array: readonly Item[];
     /**

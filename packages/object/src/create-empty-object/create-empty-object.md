@@ -12,7 +12,9 @@ import { createEmptyObject } from "@sgx4u/object";
 
 ```ts
 function createEmptyObject(): object;
-function createEmptyObject(params: { prototype: object | null }): object;
+function createEmptyObject(createEmptyObjectArguments: {
+    prototype: object | null;
+}): object;
 ```
 
 ## Behavior

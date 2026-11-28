@@ -1,7 +1,7 @@
 import { describeReceived } from "../utils/describe-received.util.js";
 import { isPlainObjectValue } from "../utils/value-kind.util.js";
 import { canonicalizeJSON } from "../canonicalize-json/canonicalize-json.js";
-import type { HashObjectParamsType } from "./hash-object.type.js";
+import type { HashObjectArgumentsType } from "./hash-object.type.js";
 
 const fnvOffsetBasis = 0xcbf29ce484222325n;
 const fnvPrime = 0x100000001b3n;
@@ -34,35 +34,41 @@ type HashObjectInputType = {
  * a promise of `undefined` for SHA-256. An unknown algorithm string throws
  * `RangeError`. Any other algorithm value returns `undefined`.
  *
- * @throws {TypeError} When `params` is not a plain object.
+ * @throws {TypeError} When `hashObjectArguments` is not a plain object.
  */
 export function hashObject(
-    params: HashObjectParamsType & { algorithm: "sha256" },
+    hashObjectArguments: HashObjectArgumentsType & { algorithm: "sha256" },
 ): Promise<string | undefined>;
 export function hashObject(
-    params: HashObjectParamsType & { algorithm?: "fnv1a64" },
+    hashObjectArguments: HashObjectArgumentsType & { algorithm?: "fnv1a64" },
 ): string | undefined;
 export function hashObject(
-    params: HashObjectParamsType,
+    hashObjectArguments: HashObjectArgumentsType,
 ): string | undefined | Promise<string | undefined>;
 export function hashObject(
-    params: HashObjectInputType,
+    hashObjectArguments: HashObjectInputType,
 ): string | undefined | Promise<string | undefined> {
-    if (!isPlainObjectValue(params)) {
+    if (!isPlainObjectValue(hashObjectArguments)) {
         throw new TypeError(
-            `\`params\` must be a plain object; received ${describeReceived(params)}.`,
+            `\`hashObjectArguments\` must be a plain object; received ${describeReceived(hashObjectArguments)}.`,
         );
     }
-    const algorithm = params.algorithm;
-    if (algorithm === undefined || algorithm === "fnv1a64")
-        return fnv1a64Hex(canonicalizeJSON(params.value));
-    if (algorithm === "sha256")
-        return sha256Hex(canonicalizeJSON(params.value));
+
+    const algorithm = hashObjectArguments.algorithm;
+    if (algorithm === undefined || algorithm === "fnv1a64") {
+        return fnv1a64Hex(canonicalizeJSON(hashObjectArguments.value));
+    }
+
+    if (algorithm === "sha256") {
+        return sha256Hex(canonicalizeJSON(hashObjectArguments.value));
+    }
+
     if (typeof algorithm === "string") {
         throw new RangeError(
             `\`algorithm\` must be "fnv1a64" or "sha256"; received ${describeReceived(algorithm)}.`,
         );
     }
+
     return undefined;
 }
 
@@ -74,11 +80,13 @@ export function hashObject(
  */
 function fnv1a64Hex(canonical: string | undefined): string | undefined {
     if (canonical === undefined) return undefined;
+
     let hash = fnvOffsetBasis;
     for (const byte of utf8Bytes(canonical)) {
         hash ^= BigInt(byte);
         hash = (hash * fnvPrime) & fnvMask;
     }
+
     return hash.toString(16).padStart(16, "0");
 }
 
@@ -92,15 +100,18 @@ async function sha256Hex(
     canonical: string | undefined,
 ): Promise<string | undefined> {
     if (canonical === undefined) return undefined;
+
     const subtle = readSubtleDigest();
     if (subtle === undefined) {
         return undefined;
     }
+
     const digest = await subtle.digest("SHA-256", utf8Bytes(canonical));
     let hex = "";
     for (const byte of new Uint8Array(digest)) {
         hex += byte.toString(16).padStart(2, "0");
     }
+
     return hex;
 }
 
@@ -114,8 +125,10 @@ function readSubtleDigest(): DigestSubtleType | undefined {
         globalThis as { crypto?: { subtle?: DigestSubtleType } }
     ).crypto;
     const subtle = cryptoObject?.subtle;
-    if (subtle === undefined || typeof subtle.digest !== "function")
+    if (subtle === undefined || typeof subtle.digest !== "function") {
         return undefined;
+    }
+
     return subtle;
 }
 
@@ -131,5 +144,6 @@ function utf8Bytes(text: string): Uint8Array {
             TextEncoder: new () => { encode(input: string): Uint8Array };
         }
     ).TextEncoder;
+
     return new Encoder().encode(text);
 }

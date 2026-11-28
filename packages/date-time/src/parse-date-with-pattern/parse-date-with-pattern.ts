@@ -8,7 +8,7 @@ import {
     resolveTimeZone,
 } from "../utils/time-zone.util.js";
 import { assertLocale } from "../utils/locale.util.js";
-import type { ParseDateWithPatternParamsType } from "./parse-date-with-pattern.type.js";
+import type { ParseDateWithPatternArgumentsType } from "./parse-date-with-pattern.type.js";
 
 /**
  * Parses text written with the same tokens as `formatDate`.
@@ -31,7 +31,7 @@ export function parseDateWithPattern({
     locale,
     referenceDate,
     disambiguation,
-}: ParseDateWithPatternParamsType): Date | undefined {
+}: ParseDateWithPatternArgumentsType): Date | undefined {
     if (typeof value !== "string") {
         throw typeError({
             argumentName: "value",
@@ -39,6 +39,7 @@ export function parseDateWithPattern({
             value,
         });
     }
+
     if (typeof pattern !== "string") {
         throw typeError({
             argumentName: "pattern",
@@ -46,15 +47,18 @@ export function parseDateWithPattern({
             value: pattern,
         });
     }
+
     if (locale !== undefined) {
         assertLocale(locale);
     }
+
     const zone = resolveTimeZone({ timeZone });
     const referenceInstant =
         referenceDate === undefined
             ? resolveNow({ now: undefined })
             : readDateInput({ value: referenceDate, timeZone: zone });
     if (referenceInstant === undefined) return undefined;
+
     const reference = readDateParts({
         epochMilliseconds: referenceInstant.getTime(),
         timeZone: zone,
@@ -67,6 +71,7 @@ export function parseDateWithPattern({
         locale,
     });
     if (fields === undefined) return undefined;
+
     try {
         return new Date(
             instantFromWallTime({

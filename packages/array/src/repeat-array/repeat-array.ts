@@ -1,12 +1,15 @@
-import type { RepeatArrayParamsType } from "./repeat-array.type.js";
+import type { RepeatArrayArgumentsType } from "./repeat-array.type.js";
 import { readItem } from "../utils/array.util.js";
 import { assertNonNegativeInteger } from "../utils/number.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /**
  * Concatenates `count` shallow copies of an array.
  *
- * `count` is checked when the argument is a params object, before `array`
+ * `count` is checked when the argument is an arguments object, before `array`
  * is read. A non-array `array` returns `undefined`. A non-object argument
  * returns `undefined`. `count` of `0` returns `[]`. `count` of `1` returns
  * a shallow copy, not the same array. The input is not mutated.
@@ -15,21 +18,28 @@ import { readArray, readParams } from "../utils/params.util.js";
  * @throws {@link RangeError} When `count` is negative, fractional, or not finite.
  */
 export function repeatArray<Item>(
-    params: RepeatArrayParamsType<Item>,
+    repeatArrayArguments: RepeatArrayArgumentsType<Item>,
 ): Item[] | undefined;
 export function repeatArray(
-    params:
+    repeatArrayArguments:
         null | undefined | string | number | boolean | bigint | symbol | object,
 ): undefined;
-export function repeatArray(params: unknown): unknown[] | undefined {
-    const resolved = readParams<RepeatArrayParamsType<unknown>>(params);
+export function repeatArray(
+    repeatArrayArguments: unknown,
+): unknown[] | undefined {
+    const resolved =
+        readArgumentRecord<RepeatArrayArgumentsType<unknown>>(
+            repeatArrayArguments,
+        );
     if (resolved === undefined) return undefined;
+
     const count = assertNonNegativeInteger({
         name: "count",
         value: resolved.count,
     });
     const array = readArray(resolved.array);
     if (array === undefined) return undefined;
+
     return repeatCopies({ array, count });
 }
 
@@ -49,5 +59,6 @@ function repeatCopies({
             result.push(readItem({ array, index }));
         }
     }
+
     return result;
 }

@@ -42,6 +42,7 @@ export function slugifyTransliterated(
         readOptions: readSlugOptions,
     });
     if (resolved === undefined) return undefined;
+
     return slugifyText({
         value: resolved.value,
         locale: resolved.options.locale,
@@ -62,6 +63,7 @@ function readSlugOptions(record: Record<string, unknown>): SlugOptionsType {
         name: "separator",
         value: record.separator,
     });
+
     return {
         locale: readLocale(record.locale),
         separator: separator ?? "-",
@@ -102,14 +104,17 @@ function slugifyText({
             current += character;
             continue;
         }
+
         if (current.length > 0) {
             runs.push(current);
             current = "";
         }
     }
+
     if (current.length > 0) {
         runs.push(current);
     }
+
     return runs.join(separator);
 }
 
@@ -131,5 +136,6 @@ function lowercase({
 }): string {
     if (locale === undefined) return value.toLocaleLowerCase("en");
     if (typeof locale === "string") return value.toLocaleLowerCase(locale);
+
     return value.toLocaleLowerCase([...locale]);
 }

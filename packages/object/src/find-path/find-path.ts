@@ -17,7 +17,7 @@ import {
     isObjectLikeValue,
     isPlainObjectValue,
 } from "../utils/value-kind.util.js";
-import type { FindPathParamsType } from "./find-path.type.js";
+import type { FindPathArgumentsType } from "./find-path.type.js";
 
 /**
  * Returns the formatted path of the first depth-first match.
@@ -30,23 +30,26 @@ import type { FindPathParamsType } from "./find-path.type.js";
  * @throws {TypeError} When `predicate` is not a function.
  * @throws {RangeError} When `pathStyle` or `pathDelimiter` is invalid.
  */
-export function findPath(params: FindPathParamsType): string | undefined {
-    assertFunction({ value: params.predicate, name: "predicate" });
+export function findPath(
+    findPathArguments: FindPathArgumentsType,
+): string | undefined {
+    assertFunction({ value: findPathArguments.predicate, name: "predicate" });
     const pathStyle = readChoice({
-        value: params.pathStyle,
+        value: findPathArguments.pathStyle,
         name: "pathStyle",
         allowed: pathStyleValues,
         fallback: "dot",
     });
     const pathDelimiter = readPathDelimiter({
-        value: params.pathDelimiter,
+        value: findPathArguments.pathDelimiter,
         fallback: defaultPathDelimiter,
     });
+
     return searchPath({
-        value: params.object,
+        value: findPathArguments.object,
         path: [],
-        root: params.object,
-        predicate: params.predicate,
+        root: findPathArguments.object,
+        predicate: findPathArguments.predicate,
         pathStyle,
         pathDelimiter,
         ancestors: new Set(),
@@ -70,16 +73,19 @@ function searchPath({
     value: unknown;
     path: readonly PathSegmentType[];
     root: unknown;
-    predicate: FindPathParamsType["predicate"];
+    predicate: FindPathArgumentsType["predicate"];
     pathStyle: PathStyleType;
     pathDelimiter: string;
     ancestors: Set<object>;
 }): string | undefined {
     if (isObjectLikeValue(value) && ancestors.has(value)) return undefined;
-    if (predicate(value, path, root))
+    if (predicate(value, path, root)) {
         return formatSearchPath({ path, pathStyle, pathDelimiter });
+    }
+
     if (!isObjectLikeValue(value)) return undefined;
     if (!Array.isArray(value) && !isPlainObjectValue(value)) return undefined;
+
     ancestors.add(value);
     const found = searchChildren({
         value,
@@ -112,7 +118,7 @@ function searchChildren({
     value: object;
     path: readonly PathSegmentType[];
     root: unknown;
-    predicate: FindPathParamsType["predicate"];
+    predicate: FindPathArgumentsType["predicate"];
     pathStyle: PathStyleType;
     pathDelimiter: string;
     ancestors: Set<object>;
@@ -122,6 +128,7 @@ function searchChildren({
             if (!Object.hasOwn(value, index)) {
                 continue;
             }
+
             const found = searchPath({
                 value: value[index],
                 path: [...path, index],
@@ -133,8 +140,10 @@ function searchChildren({
             });
             if (found !== undefined) return found;
         }
+
         return undefined;
     }
+
     for (const key of Object.keys(value)) {
         const found = searchPath({
             value: readOwnProperty({ value, key }),
@@ -147,6 +156,7 @@ function searchChildren({
         });
         if (found !== undefined) return found;
     }
+
     return undefined;
 }
 
@@ -166,5 +176,6 @@ function formatSearchPath({
     pathDelimiter: string;
 }): string | undefined {
     if (pathStyle === "json-pointer") return formatJSONPointerText(path);
+
     return formatDotPathText({ segments: path, delimiter: pathDelimiter });
 }

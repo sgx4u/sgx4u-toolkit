@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import type { ApplyPathUpdatesParamsType } from "./apply-path-updates.type.js";
+import type { ApplyPathUpdatesArgumentsType } from "./apply-path-updates.type.js";
 import { applyPathUpdates } from "./apply-path-updates.js";
 
 function sparseTriple(): number[] {
@@ -58,7 +58,7 @@ describe("applyPathUpdates", () => {
                 updates: [
                     { path: "a..b", value: 1 },
                     { value: 1 },
-                ] as unknown as ApplyPathUpdatesParamsType["updates"],
+                ] as unknown as ApplyPathUpdatesArgumentsType["updates"],
             }),
         ).toBe(object);
     });
@@ -81,14 +81,14 @@ describe("applyPathUpdates", () => {
             applyPathUpdates({
                 object: {},
                 updates:
-                    new Map() as unknown as ApplyPathUpdatesParamsType["updates"],
+                    new Map() as unknown as ApplyPathUpdatesArgumentsType["updates"],
             }),
         ).toBeUndefined();
         expect(
             applyPathUpdates({
                 object: {},
                 updates:
-                    null as unknown as ApplyPathUpdatesParamsType["updates"],
+                    null as unknown as ApplyPathUpdatesArgumentsType["updates"],
             }),
         ).toBeUndefined();
     });
@@ -110,7 +110,7 @@ describe("applyPathUpdates", () => {
                 object: {},
                 updates: {},
                 prototypeKeys: "bad",
-            } as unknown as ApplyPathUpdatesParamsType),
+            } as unknown as ApplyPathUpdatesArgumentsType),
         ).toThrow(
             '`prototypeKeys` must be "skip", "throw", or "keep"; received "bad".',
         );

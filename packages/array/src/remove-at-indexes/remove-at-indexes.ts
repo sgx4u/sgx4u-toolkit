@@ -1,7 +1,10 @@
-import type { RemoveAtIndexesParamsType } from "./remove-at-indexes.type.js";
+import type { RemoveAtIndexesArgumentsType } from "./remove-at-indexes.type.js";
 import { resolveIndex } from "../utils/array.util.js";
 import { typeError } from "../utils/errors.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /**
  * Removes every listed index and returns a new array.
@@ -18,9 +21,11 @@ import { readArray, readParams } from "../utils/params.util.js";
  * removeAtIndexes({ array: [1, 2, 3, 4], indexes: [0, -1] });
  */
 export function removeAtIndexes<Item>(
-    params: RemoveAtIndexesParamsType<Item>,
+    removeAtIndexesArguments: RemoveAtIndexesArgumentsType<Item>,
 ): Item[] | undefined {
-    const resolved = readParams<RemoveAtIndexesParamsType<Item>>(params);
+    const resolved = readArgumentRecord<RemoveAtIndexesArgumentsType<Item>>(
+        removeAtIndexesArguments,
+    );
     if (resolved === undefined) return undefined;
     if (!Array.isArray(resolved.indexes)) {
         throw typeError({
@@ -29,8 +34,10 @@ export function removeAtIndexes<Item>(
             received: resolved.indexes,
         });
     }
+
     const array = readArray<Item>(resolved.array);
     if (array === undefined) return undefined;
+
     return withoutIndexes({ array, indexes: resolved.indexes });
 }
 
@@ -51,18 +58,23 @@ function withoutIndexes<Item>({
         if (typeof index !== "number") {
             continue;
         }
+
         const resolvedIndex = resolveIndex({ index, length: array.length });
         if (resolvedIndex === undefined) {
             continue;
         }
+
         removed.add(resolvedIndex);
     }
+
     const result: Item[] = [];
     for (let index = 0; index < array.length; index += 1) {
         if (removed.has(index)) {
             continue;
         }
+
         result.push(array[index] as Item);
     }
+
     return result;
 }

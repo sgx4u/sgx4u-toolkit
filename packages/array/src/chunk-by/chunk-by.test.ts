@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ChunkByParamsType } from "./chunk-by.type.js";
+import type { ChunkByArgumentsType } from "./chunk-by.type.js";
 import { chunkBy } from "./chunk-by.js";
 
 function* generate(): Generator<number, void, unknown> {
@@ -15,11 +15,11 @@ function sparse(): number[] {
 
 describe("chunkBy", () => {
     it("starts a new group when the key changes", () => {
-        const params: ChunkByParamsType<number> = {
+        const chunkByArguments: ChunkByArgumentsType<number> = {
             array: [1, 1, 2, 2, 1],
             by: (item) => item,
         };
-        expect(chunkBy(params)).toEqual([[1, 1], [2, 2], [1]]);
+        expect(chunkBy(chunkByArguments)).toEqual([[1, 1], [2, 2], [1]]);
     });
 
     it("groups a property and treats NaN and -0 as equal", () => {

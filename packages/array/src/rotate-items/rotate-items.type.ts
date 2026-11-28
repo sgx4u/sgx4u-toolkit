@@ -1,4 +1,4 @@
-export type RotateItemsParamsType<Item> = {
+export type RotateItemsArgumentsType<Item> = {
     /** The array is not mutated. */
     array: readonly Item[];
 

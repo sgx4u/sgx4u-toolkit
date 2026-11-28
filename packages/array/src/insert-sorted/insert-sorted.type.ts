@@ -1,6 +1,6 @@
 import type { IterateeType } from "../types/iteratee.type.js";
 
-export type InsertSortedParamsType<Item> = {
+export type InsertSortedArgumentsType<Item> = {
     /**
      * A sorted array. The insertion assumes ascending order and `nulls: "last"`.
      */

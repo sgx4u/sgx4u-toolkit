@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseObjectPath } from "../parse-object-path/parse-object-path.js";
-import type { FormatObjectPathParamsType } from "./format-object-path.type.js";
+import type { FormatObjectPathArgumentsType } from "./format-object-path.type.js";
 import { formatObjectPath } from "./format-object-path.js";
 
 describe("formatObjectPath", () => {
@@ -45,7 +45,7 @@ describe("formatObjectPath", () => {
         expect(
             formatObjectPath({
                 segments:
-                    "a" as unknown as FormatObjectPathParamsType["segments"],
+                    "a" as unknown as FormatObjectPathArgumentsType["segments"],
             }),
         ).toBeUndefined();
         expect(
@@ -60,7 +60,7 @@ describe("formatObjectPath", () => {
             formatObjectPath({
                 segments: ["a"],
                 pathStyle: "bad",
-            } as unknown as FormatObjectPathParamsType),
+            } as unknown as FormatObjectPathArgumentsType),
         ).toThrow(
             '`pathStyle` must be "dot" or "json-pointer"; received "bad".',
         );

@@ -14,10 +14,12 @@ import { getMin } from "@sgx4u/array";
 
 ```ts
 function getMin<Item>(array: readonly Item[]): Item | undefined;
-function getMin<Item>(params: GetMinParamsType<Item>): Item | undefined;
+function getMin<Item>(
+    getMinArguments: GetMinArgumentsType<Item>,
+): Item | undefined;
 ```
 
-`GetMinParamsType` is `{ array, by? }`. A bare array is the same as `{ array }`.
+`GetMinArgumentsType` is `{ array, by? }`. A bare array is the same as `{ array }`.
 
 ## Parameters
 

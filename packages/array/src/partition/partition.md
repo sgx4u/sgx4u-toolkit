@@ -5,14 +5,14 @@ Splits an array into items that match a predicate and items that do not. Both bu
 ## Import
 
 ```ts
-import { partition, type PartitionParamsType } from "@sgx4u/array";
+import { partition, type PartitionArgumentsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
 function partition<Item>(
-    params: PartitionParamsType<Item>,
+    partitionArguments: PartitionArgumentsType<Item>,
 ): [Item[], Item[]] | undefined;
 ```
 

@@ -1,7 +1,10 @@
-import type { ExtentType, GetExtentParamsType } from "./get-extent.type.js";
+import type { ExtentType, GetExtentArgumentsType } from "./get-extent.type.js";
 import { assertIteratee } from "../utils/iteratee.util.js";
 import { readFiniteNumbers } from "../utils/numbers.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /**
  * Returns the first minimum item and the first maximum item.
@@ -11,26 +14,30 @@ import { readArray, readParams } from "../utils/params.util.js";
  * omitted, the items are compared with `<` and `>` and non-numbers do not
  * throw.
  *
- * An empty array returns `undefined`. A value that is not a params object,
+ * An empty array returns `undefined`. A value that is not an arguments object,
  * or whose `array` is not an array, returns `undefined`.
  *
  * @returns `{ min, max }`, or `undefined` when there is nothing to compare.
  * @throws {@link TypeError} When `by` is set and is not an iteratee, or when `by` is set and an item's number is not finite.
  */
 export function getExtent<Item>(
-    params: GetExtentParamsType<Item>,
+    getExtentArguments: GetExtentArgumentsType<Item>,
 ): ExtentType<Item> | undefined;
 export function getExtent(input: unknown): ExtentType<unknown> | undefined;
 export function getExtent(input: unknown): ExtentType<unknown> | undefined {
-    const params = readParams<GetExtentParamsType<unknown>>(input);
-    if (params === undefined) return undefined;
-    const array = readArray(params.array);
+    const getExtentArguments =
+        readArgumentRecord<GetExtentArgumentsType<unknown>>(input);
+    if (getExtentArguments === undefined) return undefined;
+
+    const array = readArray(getExtentArguments.array);
     if (array === undefined || array.length === 0) return undefined;
-    if (params.by === undefined) return extentOfItems(array);
-    assertIteratee({ name: "by", value: params.by });
-    const samples = readFiniteNumbers({ array, by: params.by });
+    if (getExtentArguments.by === undefined) return extentOfItems(array);
+
+    assertIteratee({ name: "by", value: getExtentArguments.by });
+    const samples = readFiniteNumbers({ array, by: getExtentArguments.by });
     const first = samples[0];
     if (first === undefined) return undefined;
+
     let minimum = first;
     let maximum = first;
     for (let index = 1; index < samples.length; index += 1) {
@@ -38,13 +45,16 @@ export function getExtent(input: unknown): ExtentType<unknown> | undefined {
         if (candidate === undefined) {
             continue;
         }
+
         if (candidate.value < minimum.value) {
             minimum = candidate;
         }
+
         if (candidate.value > maximum.value) {
             maximum = candidate;
         }
     }
+
     return { min: minimum.item, max: maximum.item };
 }
 
@@ -59,10 +69,12 @@ function extentOfItems(array: readonly unknown[]): ExtentType<unknown> {
         if (isLess({ candidate, champion: minimum })) {
             minimum = candidate;
         }
+
         if (isGreater({ candidate, champion: maximum })) {
             maximum = candidate;
         }
     }
+
     return { min: minimum, max: maximum };
 }
 

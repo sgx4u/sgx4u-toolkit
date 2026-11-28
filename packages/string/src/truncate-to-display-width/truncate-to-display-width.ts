@@ -44,8 +44,10 @@ export function truncateToDisplayWidth(
             }),
         }),
     });
-    if (resolved === undefined || typeof resolved.record.value !== "string")
+    if (resolved === undefined || typeof resolved.record.value !== "string") {
         return undefined;
+    }
+
     return truncateByWidth({
         value: resolved.record.value,
         maximumWidth: resolved.options.maximumWidth,

@@ -24,10 +24,12 @@
  */
 export function getMetaphone(value: unknown): string | undefined {
     if (typeof value !== "string") return undefined;
+
     const prepared = dropLeadingPair(
         dropAdjacentDuplicates(asciiLetters(value)),
     );
     if (prepared.length === 0) return undefined;
+
     const code = encodeMetaphone(prepared);
     return code.length === 0 ? undefined : code;
 }
@@ -40,6 +42,7 @@ function asciiLetters(value: string): string[] {
             letters.push(character);
         }
     }
+
     return letters;
 }
 
@@ -56,8 +59,10 @@ function dropAdjacentDuplicates(letters: readonly string[]): string[] {
         if (letter === previous && letter !== "C") {
             continue;
         }
+
         kept.push(letter);
     }
+
     return kept;
 }
 
@@ -80,6 +85,7 @@ function dropLeadingPair(letters: readonly string[]): string[] {
     ) {
         return letters.slice(1);
     }
+
     return [...letters];
 }
 
@@ -102,6 +108,7 @@ function encodeMetaphone(letters: readonly string[]): string {
         code += step.text;
         index += step.advance;
     }
+
     return code;
 }
 
@@ -147,8 +154,10 @@ function encodeLetter({
         case "C":
             return encodeC({ next, previous, pair });
         case "D":
-            if (pair === "GE" || pair === "GY" || pair === "GI")
+            if (pair === "GE" || pair === "GY" || pair === "GI") {
                 return { text: "J", advance: 2 };
+            }
+
             return { text: "T", advance: 1 };
         case "G":
             return encodeG({
@@ -158,8 +167,10 @@ function encodeLetter({
                 atFinalN: lettersEnd({ next, afterNext }),
             });
         case "H":
-            if (isVowel(previous) && !isVowel(next))
+            if (isVowel(previous) && !isVowel(next)) {
                 return { text: "", advance: 1 };
+            }
+
             return { text: "H", advance: 1 };
         case "P":
             return next === "H"
@@ -168,8 +179,10 @@ function encodeLetter({
         case "Q":
             return { text: "K", advance: 1 };
         case "S":
-            if (next === "H" || pair === "IO" || pair === "IA")
+            if (next === "H" || pair === "IO" || pair === "IA") {
                 return { text: "X", advance: next === "H" ? 2 : 1 };
+            }
+
             return { text: "S", advance: 1 };
         case "T":
             return encodeT({ next, afterNext, pair });
@@ -205,10 +218,14 @@ function encodeC({
 }): EncodedLetterType {
     if (next === "K") return { text: "K", advance: 2 };
     if (previous === "S" && next === "H") return { text: "K", advance: 2 };
-    if (next === "H" || pair === "IA")
+    if (next === "H" || pair === "IA") {
         return { text: "X", advance: next === "H" ? 2 : 1 };
-    if (next === "I" || next === "E" || next === "Y")
+    }
+
+    if (next === "I" || next === "E" || next === "Y") {
         return { text: "S", advance: 1 };
+    }
+
     return { text: "K", advance: 1 };
 }
 
@@ -227,9 +244,12 @@ function encodeG({
     previous: string;
     atFinalN: boolean;
 }): EncodedLetterType {
-    if (next === "H" && afterNext.length > 0 && !isVowel(afterNext))
+    if (next === "H" && afterNext.length > 0 && !isVowel(afterNext)) {
         return { text: "", advance: 1 };
+    }
+
     if (next === "N" && atFinalN) return { text: "", advance: 1 };
+
     const soft =
         (next === "I" || next === "E" || next === "Y") && previous !== "G";
     return { text: soft ? "J" : "K", advance: 1 };
@@ -251,6 +271,7 @@ function encodeT({
     if (next === "C" && afterNext === "H") return { text: "", advance: 1 };
     if (pair === "IA" || pair === "IO") return { text: "X", advance: 1 };
     if (next === "H") return { text: "0", advance: 2 };
+
     return { text: "T", advance: 1 };
 }
 
@@ -267,6 +288,7 @@ function encodeW({
 }): EncodedLetterType {
     if (isStart && next === "H") return { text: "W", advance: 2 };
     if (!isVowel(next)) return { text: "", advance: 1 };
+
     return { text: "W", advance: 1 };
 }
 

@@ -12,12 +12,12 @@ import { createJSONMergePatch } from "@sgx4u/object/json-patch";
 
 ```ts
 function createJSONMergePatch(
-    params: CreateJSONMergePatchParamsType,
+    createJsonMergePatchArguments: CreateJSONMergePatchArgumentsType,
 ): JSONValueType | undefined;
 ```
 
 ```ts
-interface CreateJSONMergePatchParamsType {
+interface CreateJSONMergePatchArgumentsType {
     first: unknown;
     second: unknown;
 }
@@ -63,11 +63,11 @@ createJSONMergePatch({ first: 1, second: undefined }); // undefined
 
 ## Edge cases
 
-| `first`                        | `second`                 | Result             |
-| ------------------------------ | ------------------------ | ------------------ |
-| `{ a: 1, b: 1 }`               | `{ b: 1, a: 1 }`         | `{}`               |
-| `{ a: 1 }`                     | `[1]`                    | `[1]`              |
-| `1`                            | `2`                      | `2`                |
-| `{ a: 1 }`                     | `{ a: undefined }`       | `undefined`        |
-| `{ a: { b: 1 } }`              | `{ a: { b: function } }` | `undefined`        |
-| `params` is not a plain object |                          | throws `TypeError` |
+| `first`                                               | `second`                 | Result             |
+| ----------------------------------------------------- | ------------------------ | ------------------ |
+| `{ a: 1, b: 1 }`                                      | `{ b: 1, a: 1 }`         | `{}`               |
+| `{ a: 1 }`                                            | `[1]`                    | `[1]`              |
+| `1`                                                   | `2`                      | `2`                |
+| `{ a: 1 }`                                            | `{ a: undefined }`       | `undefined`        |
+| `{ a: { b: 1 } }`                                     | `{ a: { b: function } }` | `undefined`        |
+| `createJsonMergePatchArguments` is not a plain object |                          | throws `TypeError` |

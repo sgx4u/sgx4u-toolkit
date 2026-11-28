@@ -43,6 +43,7 @@ export function stripHTMLTags(valueOrOptions: unknown): string | undefined {
         readOptions: readStripHTMLTagsOptions,
     });
     if (resolved === undefined) return undefined;
+
     return scanTags({
         value: resolved.value,
         allowedTags: resolved.options.allowedTags,
@@ -67,6 +68,7 @@ function readAllowedTags(value: unknown): ReadonlySet<string> {
             `allowedTags must be an array. Received ${describeReceived(value)}.`,
         );
     }
+
     const names = new Set<string>();
     for (const entry of value) {
         if (typeof entry !== "string") {
@@ -74,8 +76,10 @@ function readAllowedTags(value: unknown): ReadonlySet<string> {
                 `allowedTags must contain strings. Received ${describeReceived(entry)}.`,
             );
         }
+
         names.add(entry.toLocaleLowerCase("en"));
     }
+
     return names;
 }
 
@@ -102,6 +106,7 @@ function scanTags({
             index = end + 3;
             continue;
         }
+
         if (value[index] === "<") {
             const tag = readTag({ value, start: index });
             if (tag !== undefined) {
@@ -115,6 +120,7 @@ function scanTags({
         result += value[index] ?? "";
         index += 1;
     }
+
     return result;
 }
 
@@ -130,12 +136,15 @@ function readTag({
     if (value[index] === "/") {
         index += 1;
     }
+
     const nameStart = index;
     if (!isASCIILetter(value[index] ?? "")) return undefined;
+
     index += 1;
     while (index < value.length && isTagNameCharacter(value[index] ?? "")) {
         index += 1;
     }
+
     const name = value.slice(nameStart, index).toLocaleLowerCase("en");
     let quote = "";
     while (index < value.length) {
@@ -147,11 +156,13 @@ function readTag({
             index += 1;
             continue;
         }
+
         if (character === '"' || character === "'") {
             quote = character;
             index += 1;
             continue;
         }
+
         if (character === ">") {
             return {
                 name,
@@ -161,6 +172,7 @@ function readTag({
         }
         index += 1;
     }
+
     return undefined;
 }
 

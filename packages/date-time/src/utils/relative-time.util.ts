@@ -43,19 +43,28 @@ export function chooseRelativeTime({
             unit,
         };
     }
+
     const elapsed = laterEpoch - earlierEpoch;
     const absolute = Math.abs(elapsed);
-    if (absolute < 45_000)
+    if (absolute < 45_000) {
         return { value: roundHalfAway(elapsed / 1_000), unit: "second" };
-    if (absolute < 45 * 60_000)
+    }
+
+    if (absolute < 45 * 60_000) {
         return { value: roundHalfAway(elapsed / 60_000), unit: "minute" };
-    if (absolute < 22 * 3_600_000)
+    }
+
+    if (absolute < 22 * 3_600_000) {
         return { value: roundHalfAway(elapsed / 3_600_000), unit: "hour" };
-    if (absolute < 26 * MILLISECONDS_PER_DAY)
+    }
+
+    if (absolute < 26 * MILLISECONDS_PER_DAY) {
         return {
             value: roundHalfAway(elapsed / MILLISECONDS_PER_DAY),
             unit: "day",
         };
+    }
+
     const months = differenceInInstantUnit({
         laterEpoch,
         earlierEpoch,
@@ -64,6 +73,7 @@ export function chooseRelativeTime({
         rounding: "round",
     });
     if (Math.abs(months) < 11) return { value: months, unit: "month" };
+
     return {
         value: differenceInInstantUnit({
             laterEpoch,

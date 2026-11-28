@@ -7,14 +7,14 @@ A function `by` is called once per item, with the item, its original index, and 
 ## Import
 
 ```ts
-import { sortNatural, type SortNaturalParamsType } from "@sgx4u/array";
+import { sortNatural, type SortNaturalArgumentsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
 function sortNatural<Item>(
-    params: SortNaturalParamsType<Item>,
+    sortNaturalArguments: SortNaturalArgumentsType<Item>,
 ): Item[] | undefined;
 ```
 

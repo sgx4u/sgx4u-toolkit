@@ -9,5 +9,6 @@
  */
 export function stripBOM(value: unknown): string | undefined {
     if (typeof value !== "string") return undefined;
+
     return value.startsWith("\uFEFF") ? value.slice(1) : value;
 }

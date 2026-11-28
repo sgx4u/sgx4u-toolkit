@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { dropLast } from "./drop-last.js";
-import type { DropLastParamsType } from "./drop-last.type.js";
+import type { DropLastArgumentsType } from "./drop-last.type.js";
 
 function* oneNumber(): Generator<number> {
     yield 1;
@@ -9,8 +9,11 @@ function* oneNumber(): Generator<number> {
 describe("dropLast", () => {
     it("drops the last count items", () => {
         const input = Object.freeze([1, 2, 3, 4]);
-        const params: DropLastParamsType<number> = { array: input, count: 1 };
-        const result = dropLast(params);
+        const dropLastArguments: DropLastArgumentsType<number> = {
+            array: input,
+            count: 1,
+        };
+        const result = dropLast(dropLastArguments);
 
         expect(result).toEqual([1, 2, 3]);
         expect(result).not.toBe(input);

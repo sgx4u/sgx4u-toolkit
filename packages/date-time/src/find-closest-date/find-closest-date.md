@@ -11,7 +11,9 @@ import { findClosestDate } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function findClosestDate(params: FindClosestDateParamsType): Date | undefined;
+function findClosestDate(
+    findClosestDateArguments: FindClosestDateArgumentsType,
+): Date | undefined;
 ```
 
 ## Parameters

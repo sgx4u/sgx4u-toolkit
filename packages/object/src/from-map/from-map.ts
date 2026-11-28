@@ -11,12 +11,15 @@ import { isMapValue } from "../utils/value-kind.util.js";
  */
 export function fromMap(map: unknown): Record<string, unknown> | undefined {
     if (!isMapValue(map)) return undefined;
+
     const result: Record<string, unknown> = {};
     for (const [key, value] of map) {
         if (typeof key !== "string" && typeof key !== "symbol") {
             continue;
         }
+
         writeOwnProperty({ target: result, key, value, prototypeKeys: "skip" });
     }
+
     return result;
 }

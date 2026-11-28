@@ -10,5 +10,6 @@ import { decodeHexString } from "../utils/encoding.util.js";
  */
 export function decodeHex(value: unknown): string | undefined {
     if (typeof value !== "string") return undefined;
+
     return decodeHexString(value);
 }

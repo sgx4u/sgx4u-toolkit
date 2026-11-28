@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { findValue } from "./find-value.js";
-import type { FindValueParamsType } from "./find-value.type.js";
+import type { FindValueArgumentsType } from "./find-value.type.js";
 
 describe("findValue", () => {
     it("returns the first matching value", () => {
@@ -54,10 +54,10 @@ describe("findValue", () => {
     });
 
     it("throws when predicate is not a function", () => {
-        const params = {
+        const findValueArguments = {
             object: {},
             predicate: false,
-        } as unknown as FindValueParamsType;
-        expect(() => findValue(params)).toThrow(TypeError);
+        } as unknown as FindValueArgumentsType;
+        expect(() => findValue(findValueArguments)).toThrow(TypeError);
     });
 });

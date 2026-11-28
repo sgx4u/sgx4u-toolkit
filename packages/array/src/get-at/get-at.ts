@@ -1,6 +1,9 @@
-import type { GetAtParamsType } from "./get-at.type.js";
+import type { GetAtArgumentsType } from "./get-at.type.js";
 import { readItem, resolveIndex } from "../utils/array.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /**
  * Returns the item at `index`.
@@ -15,17 +18,23 @@ import { readArray, readParams } from "../utils/params.util.js";
  * @example
  * getAt({ array: [1, 2, 3], index: -1 });
  */
-export function getAt<Item>(params: GetAtParamsType<Item>): Item | undefined;
+export function getAt<Item>(
+    getAtArguments: GetAtArgumentsType<Item>,
+): Item | undefined;
 export function getAt(
-    params:
+    getAtArguments:
         null | undefined | string | number | boolean | bigint | symbol | object,
 ): undefined;
-export function getAt(params: unknown): unknown {
-    const parsed = readParams<GetAtParamsType<unknown>>(params);
+export function getAt(getAtArguments: unknown): unknown {
+    const parsed =
+        readArgumentRecord<GetAtArgumentsType<unknown>>(getAtArguments);
     if (parsed === undefined) return undefined;
+
     const array = readArray(parsed.array);
     if (array === undefined) return undefined;
+
     const index = resolveIndex({ index: parsed.index, length: array.length });
     if (index === undefined) return undefined;
+
     return readItem({ array, index });
 }

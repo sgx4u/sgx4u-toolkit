@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { cloneContinue, cloneDeepWith } from "./clone-deep-with.js";
-import type { CloneDeepWithParamsType } from "./clone-deep-with.type.js";
+import type { CloneDeepWithArgumentsType } from "./clone-deep-with.type.js";
 
 describe("cloneDeepWith", () => {
     it("continues the default clone when the customizer returns cloneContinue", () => {
@@ -41,12 +41,12 @@ describe("cloneDeepWith", () => {
         expect(() =>
             cloneDeepWith({
                 customizer:
-                    "no" as unknown as CloneDeepWithParamsType["customizer"],
+                    "no" as unknown as CloneDeepWithArgumentsType["customizer"],
                 value: {},
             }),
         ).toThrow(TypeError);
         expect(() =>
-            cloneDeepWith(null as unknown as CloneDeepWithParamsType),
+            cloneDeepWith(null as unknown as CloneDeepWithArgumentsType),
         ).toThrow(TypeError);
     });
 
@@ -59,7 +59,7 @@ describe("cloneDeepWith", () => {
                 circular: "nope",
                 customizer: () => cloneContinue,
                 value: {},
-            } as unknown as CloneDeepWithParamsType),
+            } as unknown as CloneDeepWithArgumentsType),
         ).toThrow(RangeError);
         expect(() =>
             cloneDeepWith({

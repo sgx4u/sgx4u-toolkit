@@ -1,8 +1,11 @@
-import type { PaginateParamsType } from "./paginate.type.js";
+import type { PaginateArgumentsType } from "./paginate.type.js";
 import type { PageResultType } from "../types/page.type.js";
 import { rangeError } from "../utils/errors.util.js";
 import { assertInteger, assertPositiveInteger } from "../utils/number.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /**
  * Returns one page of items plus the metadata for a pager.
@@ -13,7 +16,7 @@ import { readArray, readParams } from "../utils/params.util.js";
  * `offset` is `(page - 1) * pageSize`. `hasPreviousPage` is
  * `page > 1 && totalCount > 0`. `hasNextPage` is `page < pageCount`.
  *
- * A value that is not a params object, or whose `array` is not an array,
+ * A value that is not an arguments object, or whose `array` is not an array,
  * returns `undefined`. The items are a dense slice: a sparse hole becomes
  * `undefined`.
  *
@@ -21,18 +24,21 @@ import { readArray, readParams } from "../utils/params.util.js";
  * @throws {@link RangeError} When `page` is not a finite integer greater than or equal to 1, or when `pageSize` is not a positive integer.
  */
 export function paginate<Item>(
-    params: PaginateParamsType<Item>,
+    paginateArguments: PaginateArgumentsType<Item>,
 ): PageResultType<Item> | undefined;
 export function paginate(input: unknown): PageResultType<unknown> | undefined;
 export function paginate(input: unknown): PageResultType<unknown> | undefined {
-    const params = readParams<PaginateParamsType<unknown>>(input);
-    if (params === undefined) return undefined;
-    const array = readArray(params.array);
+    const paginateArguments =
+        readArgumentRecord<PaginateArgumentsType<unknown>>(input);
+    if (paginateArguments === undefined) return undefined;
+
+    const array = readArray(paginateArguments.array);
     if (array === undefined) return undefined;
-    const page = readPage(params.page);
+
+    const page = readPage(paginateArguments.page);
     const pageSize = assertPositiveInteger({
         name: "pageSize",
-        value: params.pageSize,
+        value: paginateArguments.pageSize,
     });
     return pageOf({ array, page, pageSize });
 }
@@ -46,6 +52,7 @@ function readPage(page: unknown): number {
             received: integer,
         });
     }
+
     return integer;
 }
 
@@ -65,6 +72,7 @@ function pageOf({
     const totalCount = array.length;
     const pageCount = totalCount === 0 ? 0 : Math.ceil(totalCount / pageSize);
     const offset = (page - 1) * pageSize;
+
     return {
         items: denseSlice({ array, start: offset, end: offset + pageSize }),
         page,
@@ -95,7 +103,9 @@ function denseSlice({
         if (index < 0) {
             continue;
         }
+
         items.push(array[index] as unknown);
     }
+
     return items;
 }

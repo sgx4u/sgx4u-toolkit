@@ -11,7 +11,7 @@ import { findValue } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function findValue(params: FindValueParamsType): unknown;
+function findValue(findValueArguments: FindValueArgumentsType): unknown;
 ```
 
 `predicate` is called as `predicate(value, path, object)`, with the same path and root as `findPath`.

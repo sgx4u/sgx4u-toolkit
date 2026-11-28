@@ -3,7 +3,7 @@ import type {
     PrototypeKeysType,
 } from "../types/object-config.type.js";
 
-export type DefaultsDeepParamsType = {
+export type DefaultsDeepArgumentsType = {
     /**
      * Source of truth.
      *

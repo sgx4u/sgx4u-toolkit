@@ -69,6 +69,7 @@ const ISOExpression =
 export function parseDurationWords(value: string): DurationType | undefined {
     const trimmed = value.trim();
     if (trimmed.length === 0) return undefined;
+
     const clock = clockExpression.exec(trimmed);
     if (clock?.groups !== undefined) {
         const sign = clock.groups.negative === undefined ? 1 : -1;
@@ -78,14 +79,17 @@ export function parseDurationWords(value: string): DurationType | undefined {
         }
         duration.minutes = sign * Number(clock.groups.minutes);
         duration.seconds = sign * Number(clock.groups.seconds);
+
         return duration;
     }
+
     let sign = 1;
     let body = trimmed;
     if (body.startsWith("-")) {
         sign = -1;
         body = body.slice(1).trim();
     }
+
     return durationFromWords({ body, sign });
 }
 
@@ -114,18 +118,24 @@ function durationFromWords({
         if (index >= body.length) {
             break;
         }
+
         const number = readDurationNumber({ text: body, start: index });
         if (number === undefined) return undefined;
+
         index = skipSpaces({ text: body, start: number.end });
         const unitEnd = readLetters({ text: body, start: index });
         if (unitEnd === index) return undefined;
+
         const field = unitAliases[body.slice(index, unitEnd).toLowerCase()];
         if (field === undefined) return undefined;
+
         duration[field] = (duration[field] ?? 0) + sign * number.value;
         index = unitEnd;
         foundPiece = true;
     }
+
     if (!foundPiece) return undefined;
+
     return duration;
 }
 
@@ -141,13 +151,16 @@ function readDurationNumber({
         index += 1;
         const fractionEnd = readDigits({ text, start: index });
         if (fractionEnd === index) return undefined;
+
         return {
             value: Number(text.slice(start, fractionEnd)),
             end: fractionEnd,
         };
     }
+
     const wholeEnd = readDigits({ text, start: index });
     if (wholeEnd === index) return undefined;
+
     index = wholeEnd;
     if (text[index] === ".") {
         const fractionEnd = readDigits({ text, start: index + 1 });
@@ -155,6 +168,7 @@ function readDurationNumber({
             index = fractionEnd;
         }
     }
+
     return { value: Number(text.slice(start, index)), end: index };
 }
 
@@ -164,6 +178,7 @@ function readDigits({ text, start }: { text: string; start: number }): number {
     while (index < text.length && isAsciiDigit(text[index] ?? "")) {
         index += 1;
     }
+
     return index;
 }
 
@@ -172,6 +187,7 @@ function readLetters({ text, start }: { text: string; start: number }): number {
     while (index < text.length && isAsciiLetter(text[index] ?? "")) {
         index += 1;
     }
+
     return index;
 }
 
@@ -180,6 +196,7 @@ function skipSpaces({ text, start }: { text: string; start: number }): number {
     while (index < text.length && isDurationSpace(text[index] ?? "")) {
         index += 1;
     }
+
     return index;
 }
 
@@ -208,10 +225,13 @@ function isDurationSpace(character: string): boolean {
  * @returns The duration, or `undefined` when the text does not match.
  */
 export function parseISODurationText(value: string): DurationType | undefined {
-    if (value === "P" || value === "PT" || value === "-P" || value === "-PT")
+    if (value === "P" || value === "PT" || value === "-P" || value === "-PT") {
         return undefined;
+    }
+
     const groups = ISOExpression.exec(value)?.groups;
     if (groups === undefined) return undefined;
+
     const sign = groups.negative === undefined ? 1 : -1;
     const fields: Array<[DurationFieldNameType, string | undefined]> = [
         ["years", groups.years],
@@ -224,17 +244,21 @@ export function parseISODurationText(value: string): DurationType | undefined {
     ];
     const present = fields.filter((entry) => entry[1] !== undefined);
     if (present.length === 0) return undefined;
+
     const fractionalIndex = present.findIndex((entry) =>
         entry[1]?.includes("."),
     );
-    if (fractionalIndex !== -1 && fractionalIndex !== present.length - 1)
+    if (fractionalIndex !== -1 && fractionalIndex !== present.length - 1) {
         return undefined;
+    }
+
     const duration: DurationType = {};
     for (const [fieldName, text] of present) {
         if (text !== undefined) {
             duration[fieldName] = sign * Number(text);
         }
     }
+
     return duration;
 }
 
@@ -262,6 +286,7 @@ export function formatISODurationText(duration: DurationType): string {
         milliseconds === 0 ? seconds : seconds + milliseconds / 1_000;
     const time = `${numberPart({ value: hours, suffix: "H" })}${numberPart({ value: minutes, suffix: "M" })}${numberPart({ value: secondsWithMilliseconds, suffix: "S" })}`;
     if (date.length === 0 && time.length === 0) return "PT0S";
+
     return `${sign}P${date}${time.length === 0 ? "" : `T${time}`}`;
 }
 
@@ -298,6 +323,7 @@ export function formatClockText({
     const fraction = showMilliseconds
         ? `.${String(remainder).padStart(3, "0")}`
         : "";
+
     return `${sign}${body}${fraction}`;
 }
 
@@ -321,12 +347,15 @@ export function formatCompactText({
         if (fieldValue === undefined || fieldValue === 0) {
             continue;
         }
+
         parts.push(`${String(fieldValue)}${compactSymbols[fieldName]}`);
         if (parts.length === maximumUnitCount) {
             break;
         }
     }
+
     if (parts.length === 0) return "0s";
+
     return parts.join(separator);
 }
 
@@ -346,6 +375,7 @@ function numberPart({
     suffix: string;
 }): string {
     if (value === 0) return "";
+
     return `${String(value)}${suffix}`;
 }
 
@@ -379,17 +409,22 @@ function millisecondsToRoughDuration(milliseconds: number): DurationType {
     if (days !== 0) {
         duration.days = sign * days;
     }
+
     if (hours !== 0) {
         duration.hours = sign * hours;
     }
+
     if (minutes !== 0) {
         duration.minutes = sign * minutes;
     }
+
     if (seconds !== 0) {
         duration.seconds = sign * seconds;
     }
+
     if (remaining !== 0) {
         duration.milliseconds = sign * remaining;
     }
+
     return duration;
 }

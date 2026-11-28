@@ -26,6 +26,7 @@ export function isIP(valueOrOptions: unknown): boolean {
         }),
     });
     if (resolved === undefined) return false;
+
     return matchesIP({
         value: resolved.value,
         version: resolved.options.version,
@@ -46,6 +47,7 @@ function readIPVersion(value: unknown): IPVersionType {
             `version must be 4, 6, or "any". Received ${describeReceived(value)}.`,
         );
     }
+
     throw new TypeError(
         `version must be a number or a string. Received ${describeReceived(value)}.`,
     );
@@ -61,5 +63,6 @@ function matchesIP({
 }): boolean {
     if (version === 4) return matchesIPv4(value);
     if (version === 6) return matchesIPv6(value);
+
     return matchesIPv4(value) || matchesIPv6(value);
 }

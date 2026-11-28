@@ -1,7 +1,10 @@
-import type { TakeLastWhileParamsType } from "./take-last-while.type.js";
+import type { TakeLastWhileArgumentsType } from "./take-last-while.type.js";
 import { readItem } from "../utils/array.util.js";
 import { assertPredicate } from "../utils/iteratee.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /**
  * Returns the trailing run of items that satisfy `predicate`.
@@ -10,27 +13,33 @@ import { readArray, readParams } from "../utils/params.util.js";
  * that suffix in its original order. `[1, 2, 3, 4]` while `item > 2`
  * returns `[3, 4]`. An empty array, and an array whose last item fails,
  * return a new empty array. The input is not mutated. When the argument
- * is a params object, `predicate` is checked before `array`. A non-object
+ * is an arguments object, `predicate` is checked before `array`. A non-object
  * argument returns `undefined`. A non-array `array` returns `undefined`.
  *
  * @throws {@link TypeError} When `predicate` is not a function.
  */
 export function takeLastWhile<Item>(
-    params: TakeLastWhileParamsType<Item>,
+    takeLastWhileArguments: TakeLastWhileArgumentsType<Item>,
 ): Item[] | undefined;
 export function takeLastWhile(
-    params:
+    takeLastWhileArguments:
         null | undefined | string | number | boolean | bigint | symbol | object,
 ): undefined;
-export function takeLastWhile(params: unknown): unknown[] | undefined {
-    const parsed = readParams<TakeLastWhileParamsType<unknown>>(params);
+export function takeLastWhile(
+    takeLastWhileArguments: unknown,
+): unknown[] | undefined {
+    const parsed = readArgumentRecord<TakeLastWhileArgumentsType<unknown>>(
+        takeLastWhileArguments,
+    );
     if (parsed === undefined) return undefined;
+
     const predicate = assertPredicate({
         name: "predicate",
         predicate: parsed.predicate,
     });
     const array = readArray(parsed.array);
     if (array === undefined) return undefined;
+
     let start = array.length;
     while (start > 0) {
         const index = start - 1;
@@ -39,6 +48,7 @@ export function takeLastWhile(params: unknown): unknown[] | undefined {
         }
         start = index;
     }
+
     return copyRange({ array, start, end: array.length });
 }
 
@@ -61,5 +71,6 @@ function copyRange({
     for (let index = start; index < end; index += 1) {
         result.push(readItem({ array, index }));
     }
+
     return result;
 }

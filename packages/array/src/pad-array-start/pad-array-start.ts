@@ -1,7 +1,10 @@
-import type { PadArrayStartParamsType } from "./pad-array-start.type.js";
+import type { PadArrayStartArgumentsType } from "./pad-array-start.type.js";
 import { copyArray } from "../utils/array.util.js";
 import { assertNonNegativeInteger } from "../utils/number.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /**
  * Pads the start of a copy until it reaches `length`.
@@ -15,16 +18,20 @@ import { readArray, readParams } from "../utils/params.util.js";
  * @throws {@link RangeError} When `length` is not a finite integer greater than or equal to 0.
  */
 export function padArrayStart<Item>(
-    params: PadArrayStartParamsType<Item>,
+    padArrayStartArguments: PadArrayStartArgumentsType<Item>,
 ): Item[] | undefined {
-    const resolved = readParams<PadArrayStartParamsType<Item>>(params);
+    const resolved = readArgumentRecord<PadArrayStartArgumentsType<Item>>(
+        padArrayStartArguments,
+    );
     if (resolved === undefined) return undefined;
+
     const length = assertNonNegativeInteger({
         name: "length",
         value: resolved.length,
     });
     const array = readArray<Item>(resolved.array);
     if (array === undefined) return undefined;
+
     return padStart({ array, length, value: resolved.value });
 }
 
@@ -43,6 +50,7 @@ function padStart<Item>({
     value: Item;
 }): Item[] {
     if (array.length >= length) return copyArray(array);
+
     const padding = new Array<Item>(length - array.length).fill(value);
     return padding.concat(copyArray(array));
 }

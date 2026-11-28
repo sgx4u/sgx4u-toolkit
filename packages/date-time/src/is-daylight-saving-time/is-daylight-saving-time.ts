@@ -7,7 +7,7 @@ import {
     resolveTimeZone,
 } from "../utils/time-zone.util.js";
 
-export type IsDaylightSavingTimeParamsType = {
+export type IsDaylightSavingTimeArgumentsType = {
     date: DateInputType;
     /** Zone used for the offset comparison. */
     timeZone?: string;
@@ -29,10 +29,11 @@ export type IsDaylightSavingTimeParamsType = {
 export function isDaylightSavingTime({
     date,
     timeZone,
-}: IsDaylightSavingTimeParamsType): boolean {
+}: IsDaylightSavingTimeArgumentsType): boolean {
     const zone = resolveTimeZone({ timeZone });
     const instant = readDateInput({ value: date, timeZone: zone });
     if (instant === undefined) return false;
+
     const year = readDateParts({
         epochMilliseconds: instant.getTime(),
         timeZone: zone,
@@ -77,6 +78,7 @@ export function isDaylightSavingTime({
     ) {
         return false;
     }
+
     const standard = Math.min(januaryOffset, julyOffset);
     return currentOffset > standard;
 }

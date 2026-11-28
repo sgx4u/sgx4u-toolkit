@@ -6,5 +6,6 @@ import { parsePlainNumber } from "../utils/parse-text.util.js";
 export function parseInteger(value: unknown): number | undefined {
     const parsed = parsePlainNumber(value);
     if (parsed === undefined || !Number.isInteger(parsed)) return undefined;
+
     return parsed;
 }

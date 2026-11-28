@@ -8,7 +8,7 @@ export type ArrayMultisetDiffType<Item> = {
     removed: Item[];
 };
 
-export type DiffArraysParamsType<Item> = {
+export type DiffArraysArgumentsType<Item> = {
     /** The previous array. It is not mutated. */
     first: readonly Item[];
     /** The next array. It is not mutated. */

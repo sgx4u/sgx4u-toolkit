@@ -22,5 +22,6 @@ export function sealDeep(value: unknown): unknown {
         circular: resolved.circular,
         lock: Object.seal,
     });
+
     return resolved.target;
 }

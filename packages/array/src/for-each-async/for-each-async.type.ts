@@ -1,4 +1,4 @@
-export type ForEachAsyncParamsType<Item> = {
+export type ForEachAsyncArgumentsType<Item> = {
     /** The array is not mutated. */
     array: readonly Item[];
     /**

@@ -30,6 +30,7 @@ export function readFiscalSettings(
             value: options,
         });
     }
+
     if (options.fiscalYearStartMonth === undefined) {
         throw typeError({
             argumentName: "fiscalYearStartMonth",
@@ -37,6 +38,7 @@ export function readFiscalSettings(
             value: undefined,
         });
     }
+
     const label = options.fiscalYearLabel ?? "end-year";
     if (label !== "start-year" && label !== "end-year") {
         throw rangeError({
@@ -45,6 +47,7 @@ export function readFiscalSettings(
             value: label,
         });
     }
+
     return {
         startMonth: assertIntegerInRange({
             value: options.fiscalYearStartMonth,
@@ -70,9 +73,12 @@ export function fiscalYearOf({
     settings: FiscalSettingsType;
 }): number {
     if (settings.startMonth === 1) return date.year;
+
     const started = date.month >= settings.startMonth;
-    if (settings.label === "end-year")
+    if (settings.label === "end-year") {
         return started ? date.year + 1 : date.year;
+    }
+
     return started ? date.year : date.year - 1;
 }
 
@@ -106,5 +112,6 @@ export function fiscalStartCalendarYear({
 }): number {
     if (settings.startMonth === 1) return fiscalYear;
     if (settings.label === "end-year") return fiscalYear - 1;
+
     return fiscalYear;
 }

@@ -11,5 +11,6 @@ export function listTimeZones(): string[] {
         supportedValuesOf?: (key: "timeZone") => string[];
     };
     if (typeof intl.supportedValuesOf !== "function") return [];
+
     return intl.supportedValuesOf("timeZone");
 }

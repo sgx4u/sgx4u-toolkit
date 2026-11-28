@@ -13,5 +13,6 @@ import { stripAnsiEscapes } from "../utils/ansi.util.js";
  */
 export function stripANSI(value: unknown): string | undefined {
     if (typeof value !== "string") return undefined;
+
     return stripAnsiEscapes(value);
 }

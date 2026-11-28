@@ -15,5 +15,6 @@ export function isMultipleOf(parameters: {
     ) {
         return false;
     }
+
     return value % divisor === 0;
 }

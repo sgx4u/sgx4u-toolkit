@@ -1,12 +1,15 @@
 import type { EqualsType } from "../types/equals.type.js";
 import type {
-    ToggleItemParamsType,
+    ToggleItemArgumentsType,
     TogglePlacementType,
 } from "./toggle-item.type.js";
 import { copyArray } from "../utils/array.util.js";
 import { assertChoice } from "../utils/errors.util.js";
 import { resolveEquals } from "../utils/equality.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 const placements = ["start", "end"] as const;
 
@@ -22,10 +25,12 @@ const placements = ["start", "end"] as const;
  * @throws {@link TypeError} When `equals` is present and is not a function.
  */
 export function toggleItem<Item>(
-    params: ToggleItemParamsType<Item>,
+    toggleItemArguments: ToggleItemArgumentsType<Item>,
 ): Item[] | undefined {
-    const resolved = readParams<ToggleItemParamsType<Item>>(params);
+    const resolved =
+        readArgumentRecord<ToggleItemArgumentsType<Item>>(toggleItemArguments);
     if (resolved === undefined) return undefined;
+
     assertChoice({
         name: "placement",
         value: resolved.placement,
@@ -34,8 +39,10 @@ export function toggleItem<Item>(
     if (resolved.equals !== undefined) {
         resolveEquals(resolved.equals);
     }
+
     const array = readArray<Item>(resolved.array);
     if (array === undefined) return undefined;
+
     const placement: TogglePlacementType =
         resolved.placement === "start" ? "start" : "end";
     return toggle({
@@ -70,10 +77,14 @@ function toggle<Item>({
             break;
         }
     }
-    if (found)
+
+    if (found) {
         return copy.filter(
             (candidate) => !equals({ left: candidate, right: item }),
         );
+    }
+
     if (placement === "start") return [item, ...copy];
+
     return [...copy, item];
 }

@@ -8,6 +8,7 @@
  */
 export function isISSN(value: unknown): boolean {
     if (typeof value !== "string") return false;
+
     const compact = value.replace(/ /gu, "");
     const digits = compact.includes("-")
         ? hyphenatedDigits(compact)
@@ -15,6 +16,7 @@ export function isISSN(value: unknown): boolean {
           ? compact
           : undefined;
     if (digits === undefined) return false;
+
     return passesIssn(digits);
 }
 
@@ -26,6 +28,7 @@ export function isISSN(value: unknown): boolean {
  */
 function hyphenatedDigits(value: string): string | undefined {
     if (!/^[0-9]{4}-[0-9]{3}[0-9Xx]$/u.test(value)) return undefined;
+
     return value.slice(0, 4) + value.slice(5);
 }
 
@@ -44,5 +47,6 @@ function passesIssn(digits: string): boolean {
                 : Number(character);
         sum += number * (8 - index);
     }
+
     return sum % 11 === 0;
 }

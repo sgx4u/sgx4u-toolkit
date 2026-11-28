@@ -12,7 +12,7 @@ import { transformObject } from "@sgx4u/object";
 
 ```ts
 function transformObject<A>(
-    params: TransformObjectParamsType<A>,
+    transformObjectArguments: TransformObjectArgumentsType<A>,
 ): A | undefined;
 ```
 

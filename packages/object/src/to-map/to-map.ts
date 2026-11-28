@@ -9,9 +9,11 @@ import { isObjectLikeValue } from "../utils/value-kind.util.js";
  */
 export function toMap(object: unknown): Map<string, unknown> | undefined {
     if (!isObjectLikeValue(object)) return undefined;
+
     const map = new Map<string, unknown>();
     for (const key of Object.keys(object)) {
         map.set(key, readOwnProperty({ value: object, key }));
     }
+
     return map;
 }

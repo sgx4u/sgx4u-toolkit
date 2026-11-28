@@ -15,7 +15,7 @@ import { omitPaths } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function omitPaths(params: OmitPathsParamsType): unknown;
+function omitPaths(omitPathsArguments: OmitPathsArgumentsType): unknown;
 ```
 
 ## Options

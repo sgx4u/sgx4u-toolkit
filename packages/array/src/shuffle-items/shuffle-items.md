@@ -12,10 +12,12 @@ import { shuffleItems } from "@sgx4u/array";
 
 ```ts
 function shuffleItems<Item>(array: readonly Item[]): Item[];
-function shuffleItems<Item>(params: ShuffleItemsParamsType<Item>): Item[];
+function shuffleItems<Item>(
+    shuffleItemsArguments: ShuffleItemsArgumentsType<Item>,
+): Item[];
 ```
 
-`ShuffleItemsParamsType` is `{ array, random?, seed? }`. A bare array is the same as `{ array }`.
+`ShuffleItemsArgumentsType` is `{ array, random?, seed? }`. A bare array is the same as `{ array }`.
 
 ## Parameters
 

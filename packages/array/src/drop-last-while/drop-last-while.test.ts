@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { dropLastWhile } from "./drop-last-while.js";
-import type { DropLastWhileParamsType } from "./drop-last-while.type.js";
+import type { DropLastWhileArgumentsType } from "./drop-last-while.type.js";
 
 function* oneNumber(): Generator<number> {
     yield 1;
@@ -9,11 +9,11 @@ function* oneNumber(): Generator<number> {
 describe("dropLastWhile", () => {
     it("drops the trailing run", () => {
         const input = Object.freeze([1, 2, 3, 4]);
-        const params: DropLastWhileParamsType<number> = {
+        const dropLastWhileArguments: DropLastWhileArgumentsType<number> = {
             array: input,
             predicate: (item) => item > 2,
         };
-        const result = dropLastWhile(params);
+        const result = dropLastWhile(dropLastWhileArguments);
 
         expect(result).toEqual([1, 2]);
         expect(result).not.toBe(input);

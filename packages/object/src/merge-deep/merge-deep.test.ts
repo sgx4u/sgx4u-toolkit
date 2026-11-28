@@ -8,7 +8,7 @@ import {
 } from "fast-check";
 import { afterEach, describe, expect, it } from "vitest";
 import { mergeDeep } from "./merge-deep.js";
-import type { MergeDeepParamsType } from "./merge-deep.type.js";
+import type { MergeDeepArgumentsType } from "./merge-deep.type.js";
 
 afterEach(() => {
     Reflect.deleteProperty(Object.prototype, "polluted");
@@ -37,7 +37,7 @@ describe("mergeDeep", () => {
             mergeDeep({ objects: {} as unknown as readonly unknown[] }),
         ).toBeUndefined();
         expect(
-            mergeDeep(null as unknown as MergeDeepParamsType),
+            mergeDeep(null as unknown as MergeDeepArgumentsType),
         ).toBeUndefined();
     });
 
@@ -104,7 +104,7 @@ describe("mergeDeep", () => {
             mergeDeep({
                 customizer: null,
                 objects: [{}],
-            } as unknown as MergeDeepParamsType),
+            } as unknown as MergeDeepArgumentsType),
         ).toThrow(TypeError);
     });
 
@@ -113,19 +113,19 @@ describe("mergeDeep", () => {
             mergeDeep({
                 arrayMerge: "nope",
                 objects: [{}],
-            } as unknown as MergeDeepParamsType),
+            } as unknown as MergeDeepArgumentsType),
         ).toThrow(RangeError);
         expect(() =>
             mergeDeep({
                 objects: [{}],
                 prototypeKeys: "nope",
-            } as unknown as MergeDeepParamsType),
+            } as unknown as MergeDeepArgumentsType),
         ).toThrow(RangeError);
         expect(() =>
             mergeDeep({
                 circular: "nope",
                 objects: [{}],
-            } as unknown as MergeDeepParamsType),
+            } as unknown as MergeDeepArgumentsType),
         ).toThrow(RangeError);
     });
 

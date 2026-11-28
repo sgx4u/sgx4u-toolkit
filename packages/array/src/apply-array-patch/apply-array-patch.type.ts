@@ -1,6 +1,6 @@
 import type { ArrayPatchType } from "../types/patch.type.js";
 
-export type ApplyArrayPatchParamsType<Item> = {
+export type ApplyArrayPatchArgumentsType<Item> = {
     /** The array the patch is applied to. It is not mutated. */
     array: readonly Item[];
     /**

@@ -35,10 +35,13 @@ export function readFiniteNumbers<Item>({
                     received: item,
                 });
             }
+
             samples.push({ item, value: item });
         }
+
         return samples;
     }
+
     assertIteratee({ name: "by", value: by });
     const read = resolveIteratee(by);
     for (let index = 0; index < array.length; index += 1) {
@@ -51,7 +54,9 @@ export function readFiniteNumbers<Item>({
                 received: value,
             });
         }
+
         samples.push({ item, value });
     }
+
     return samples;
 }

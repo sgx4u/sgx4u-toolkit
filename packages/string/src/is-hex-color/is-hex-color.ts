@@ -40,6 +40,7 @@ export function isHexColor(valueOrOptions: unknown): boolean {
         }),
     });
     if (resolved === undefined) return false;
+
     return matchesHexColor({
         value: resolved.value,
         options: resolved.options,
@@ -60,10 +61,12 @@ function matchesHexColor({
 }): boolean {
     const digits = value.startsWith("#") ? value.slice(1) : value;
     if (!/^[0-9A-Fa-f]+$/u.test(digits)) return false;
+
     const short = digits.length === 3 || digits.length === 4;
     const alpha = digits.length === 4 || digits.length === 8;
     if (short && !options.allowShort) return false;
     if (alpha && !options.allowAlpha) return false;
+
     return (
         digits.length === 3 ||
         digits.length === 4 ||

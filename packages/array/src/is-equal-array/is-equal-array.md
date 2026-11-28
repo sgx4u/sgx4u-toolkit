@@ -5,13 +5,15 @@ Reports whether two arrays have the same length and the same items in the same o
 ## Import
 
 ```ts
-import { isEqualArray, type IsEqualArrayParamsType } from "@sgx4u/array";
+import { isEqualArray, type IsEqualArrayArgumentsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
-function isEqualArray<Item>(params: IsEqualArrayParamsType<Item>): boolean;
+function isEqualArray<Item>(
+    isEqualArrayArguments: IsEqualArrayArgumentsType<Item>,
+): boolean;
 ```
 
 ## Parameters

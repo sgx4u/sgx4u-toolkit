@@ -34,10 +34,13 @@ export function getSimilarity(
         readOptions: readSimilarityOptions,
     });
     if (resolved === undefined) return undefined;
+
     const first = resolved.record.first;
     const second = resolved.record.second;
-    if (typeof first !== "string" || typeof second !== "string")
+    if (typeof first !== "string" || typeof second !== "string") {
         return undefined;
+    }
+
     return scoreUnits({
         left: splitIntoUnits({ value: first, unit: "grapheme" }),
         right: splitIntoUnits({ value: second, unit: "grapheme" }),
@@ -70,7 +73,9 @@ function scoreUnits({
     algorithm: SimilarityAlgorithmType;
 }): number {
     if (algorithm === "dice") return diceCoefficient({ left, right });
-    if (algorithm === "normalized-levenshtein")
+    if (algorithm === "normalized-levenshtein") {
         return normalizedLevenshteinSimilarity({ left, right });
+    }
+
     return jaroWinklerSimilarity({ left, right });
 }

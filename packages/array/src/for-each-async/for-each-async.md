@@ -14,7 +14,7 @@ import { forEachAsync } from "@sgx4u/array/async";
 
 ```ts
 function forEachAsync<Item>(
-    params: ForEachAsyncParamsType<Item>,
+    forEachAsyncArguments: ForEachAsyncArgumentsType<Item>,
 ): Promise<void>;
 ```
 

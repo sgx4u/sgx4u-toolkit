@@ -1,7 +1,7 @@
 import { writeOwnProperty } from "../utils/dangerous-key.util.js";
 import { isObjectLikeValue } from "../utils/value-kind.util.js";
 import type {
-    ZipObjectParamsType,
+    ZipObjectArgumentsType,
     ZippedObjectType,
 } from "./zip-object.type.js";
 
@@ -15,17 +15,25 @@ import type {
  * @returns The new object, or `undefined` when `keys` is not an array.
  */
 export function zipObject(
-    params: ZipObjectParamsType,
+    zipObjectArguments: ZipObjectArgumentsType,
 ): ZippedObjectType | undefined {
-    if (!isObjectLikeValue(params) || !Array.isArray(params.keys))
+    if (
+        !isObjectLikeValue(zipObjectArguments) ||
+        !Array.isArray(zipObjectArguments.keys)
+    ) {
         return undefined;
-    const values = Array.isArray(params.values) ? params.values : undefined;
+    }
+
+    const values = Array.isArray(zipObjectArguments.values)
+        ? zipObjectArguments.values
+        : undefined;
     const result: ZippedObjectType = {};
-    for (let index = 0; index < params.keys.length; index += 1) {
-        const key = propertyKey(params.keys[index]);
+    for (let index = 0; index < zipObjectArguments.keys.length; index += 1) {
+        const key = propertyKey(zipObjectArguments.keys[index]);
         if (key === undefined) {
             continue;
         }
+
         writeOwnProperty({
             target: result,
             key,
@@ -33,6 +41,7 @@ export function zipObject(
             prototypeKeys: "skip",
         });
     }
+
     return result;
 }
 
@@ -49,6 +58,7 @@ function propertyKey(value: unknown): PropertyKey | undefined {
     ) {
         return value;
     }
+
     return undefined;
 }
 
@@ -67,5 +77,6 @@ function valueAt({
     index: number;
 }): unknown {
     if (values === undefined || !Object.hasOwn(values, index)) return undefined;
+
     return values[index];
 }

@@ -1,4 +1,4 @@
-export type CreateTimesParamsType<Item> = {
+export type CreateTimesArgumentsType<Item> = {
     /**
      * How many values to build.
      *

@@ -88,31 +88,42 @@ export function valuesAreShallowEqual({
     if (sameValueZero({ first, second })) return true;
     if (!isObjectLikeValue(first) || !isObjectLikeValue(second)) return false;
     if (valueTag(first) !== valueTag(second)) return false;
-    if (isDateValue(first) && isDateValue(second))
+    if (isDateValue(first) && isDateValue(second)) {
         return sameValueZero({
             first: first.getTime(),
             second: second.getTime(),
         });
-    if (isRegExpValue(first) && isRegExpValue(second))
+    }
+
+    if (isRegExpValue(first) && isRegExpValue(second)) {
         return first.source === second.source && first.flags === second.flags;
-    if (isArrayBufferValue(first) && isArrayBufferValue(second))
+    }
+
+    if (isArrayBufferValue(first) && isArrayBufferValue(second)) {
         return bytesEqual({
             first: new Uint8Array(first),
             second: new Uint8Array(second),
         });
-    if (isTypedArrayValue(first) && isTypedArrayValue(second))
+    }
+
+    if (isTypedArrayValue(first) && isTypedArrayValue(second)) {
         return bytesEqual({
             first: viewBytes(first),
             second: viewBytes(second),
         });
-    if (isMapValue(first) && isMapValue(second))
+    }
+
+    if (isMapValue(first) && isMapValue(second)) {
         return shallowEntriesEqual({ first: [...first], second: [...second] });
+    }
+
     if (isSetValue(first) && isSetValue(second)) {
         return shallowEntriesEqual({
             first: [...first].map((entry) => [entry, true]),
             second: [...second].map((entry) => [entry, true]),
         });
     }
+
     return keysMatch({
         first,
         second,
@@ -209,46 +220,67 @@ function equalNodeWith({
     if (key !== undefined) {
         details.key = key;
     }
+
     const compared = comparator(details);
     if (compared !== undefined) return compared;
     if (sameValueZero({ first, second })) return true;
     if (!isObjectLikeValue(first) || !isObjectLikeValue(second)) return false;
     if (valueTag(first) !== valueTag(second)) return false;
     if (pairAlreadySeen({ seen, first, second })) return true;
-    if (isDateValue(first) && isDateValue(second))
+    if (isDateValue(first) && isDateValue(second)) {
         return sameValueZero({
             first: first.getTime(),
             second: second.getTime(),
         });
-    if (isRegExpValue(first) && isRegExpValue(second))
+    }
+
+    if (isRegExpValue(first) && isRegExpValue(second)) {
         return first.source === second.source && first.flags === second.flags;
-    if (isURLValue(first) && isURLValue(second))
+    }
+
+    if (isURLValue(first) && isURLValue(second)) {
         return first.href === second.href;
-    if (isURLSearchParamsValue(first) && isURLSearchParamsValue(second))
+    }
+
+    if (isURLSearchParamsValue(first) && isURLSearchParamsValue(second)) {
         return first.toString() === second.toString();
+    }
+
     if (isWeakMapValue(first) || isWeakSetValue(first)) return false;
-    if (isArrayBufferValue(first) && isArrayBufferValue(second))
+    if (isArrayBufferValue(first) && isArrayBufferValue(second)) {
         return bytesEqual({
             first: new Uint8Array(first),
             second: new Uint8Array(second),
         });
-    if (isDataViewValue(first) && isDataViewValue(second))
+    }
+
+    if (isDataViewValue(first) && isDataViewValue(second)) {
         return bytesEqual({
             first: viewBytes(first),
             second: viewBytes(second),
         });
-    if (isTypedArrayValue(first) && isTypedArrayValue(second))
+    }
+
+    if (isTypedArrayValue(first) && isTypedArrayValue(second)) {
         return bytesEqual({
             first: viewBytes(first),
             second: viewBytes(second),
         });
-    if (isMapValue(first) && isMapValue(second))
+    }
+
+    if (isMapValue(first) && isMapValue(second)) {
         return mapsEqual({ first, second, options, seen, path });
-    if (isSetValue(first) && isSetValue(second))
+    }
+
+    if (isSetValue(first) && isSetValue(second)) {
         return setsEqual({ first, second, options, seen, path });
+    }
+
     if (isErrorValue(first) && isErrorValue(second)) {
-        if (first.name !== second.name || first.message !== second.message)
+        if (first.name !== second.name || first.message !== second.message) {
             return false;
+        }
+
         if (
             !equalNodeWith({
                 first: (first as { cause?: unknown }).cause,
@@ -263,6 +295,7 @@ function equalNodeWith({
             return false;
         }
     }
+
     if (
         Array.isArray(first) &&
         Array.isArray(second) &&
@@ -270,6 +303,7 @@ function equalNodeWith({
     ) {
         return false;
     }
+
     return keysMatch({
         first,
         second,
@@ -305,7 +339,9 @@ function pairAlreadySeen({
         partners = new WeakMap();
         seen.set(first, partners);
     }
+
     if (partners.has(second)) return true;
+
     partners.set(second, true);
     return false;
 }
@@ -325,13 +361,16 @@ function keysMatch({
     const firstKeys = selectedKeys({ value: first, options });
     const secondKeys = selectedKeys({ value: second, options });
     if (firstKeys.length !== secondKeys.length) return false;
+
     const secondKeySet = new Set(secondKeys);
     for (const key of firstKeys) {
         if (!secondKeySet.has(key)) return false;
+
         const left = (first as Record<PropertyKey, unknown>)[key];
         const right = (second as Record<PropertyKey, unknown>)[key];
         if (!valuesMatch(left, right, key)) return false;
     }
+
     return true;
 }
 
@@ -351,12 +390,14 @@ function selectedKeys({
         ? Object.getOwnPropertyNames(value)
         : Object.keys(value);
     if (!options.includeSymbols) return keys;
+
     for (const symbol of Object.getOwnPropertySymbols(value)) {
         const descriptor = Object.getOwnPropertyDescriptor(value, symbol);
         if (options.includeNonEnumerable || descriptor?.enumerable === true) {
             keys.push(symbol);
         }
     }
+
     return keys;
 }
 
@@ -379,6 +420,7 @@ function mapsEqual({
     path: PathSegmentType[];
 }): boolean {
     if (first.size !== second.size) return false;
+
     const unused = [...second.entries()];
     for (const [key, value] of first) {
         const matchIndex = unused.findIndex(
@@ -399,8 +441,10 @@ function mapsEqual({
                 }),
         );
         if (matchIndex < 0) return false;
+
         unused.splice(matchIndex, 1);
     }
+
     return true;
 }
 
@@ -423,14 +467,17 @@ function setsEqual({
     path: PathSegmentType[];
 }): boolean {
     if (first.size !== second.size) return false;
+
     const unused = [...second];
     for (const value of first) {
         const matchIndex = unused.findIndex((other) =>
             equalNode({ first: value, second: other, options, seen, path }),
         );
         if (matchIndex < 0) return false;
+
         unused.splice(matchIndex, 1);
     }
+
     return true;
 }
 
@@ -443,6 +490,7 @@ function shallowEntriesEqual({
     second: readonly (readonly [unknown, unknown])[];
 }): boolean {
     if (first.length !== second.length) return false;
+
     const unused = [...second];
     for (const [key, value] of first) {
         const matchIndex = unused.findIndex(
@@ -451,8 +499,10 @@ function shallowEntriesEqual({
                 sameValueZero({ first: value, second: otherValue }),
         );
         if (matchIndex < 0) return false;
+
         unused.splice(matchIndex, 1);
     }
+
     return true;
 }
 
@@ -469,9 +519,11 @@ function bytesEqual({
     second: ArrayLike<number>;
 }): boolean {
     if (first.length !== second.length) return false;
+
     for (let index = 0; index < first.length; index += 1) {
         if (first[index] !== second[index]) return false;
     }
+
     return true;
 }
 

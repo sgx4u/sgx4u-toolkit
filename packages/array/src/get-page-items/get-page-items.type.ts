@@ -1,4 +1,4 @@
-export type GetPageItemsParamsType<Item> = {
+export type GetPageItemsArgumentsType<Item> = {
     /** The array is not mutated. */
     array: readonly Item[];
     /** 1-based page number. */

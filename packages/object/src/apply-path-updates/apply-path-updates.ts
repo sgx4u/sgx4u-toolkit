@@ -16,7 +16,7 @@ import {
 } from "../utils/value-kind.util.js";
 import type { PrototypeKeysType } from "../types/object-config.type.js";
 import type { ObjectPathType, PathStyleType } from "../types/path.type.js";
-import type { ApplyPathUpdatesParamsType } from "./apply-path-updates.type.js";
+import type { ApplyPathUpdatesArgumentsType } from "./apply-path-updates.type.js";
 
 /** One normalized write. */
 type NormalizedUpdateType = {
@@ -41,28 +41,35 @@ type NormalizedUpdateType = {
  * @returns The edited object, or `undefined` when the input is not valid.
  * @throws {RangeError} When `pathStyle` or `prototypeKeys` is unknown, `pathDelimiter` is empty, or a dangerous key is rejected.
  */
-export function applyPathUpdates(params: ApplyPathUpdatesParamsType): unknown {
+export function applyPathUpdates(
+    applyPathUpdatesArguments: ApplyPathUpdatesArgumentsType,
+): unknown {
     const pathStyle = readChoice({
-        value: params.pathStyle,
+        value: applyPathUpdatesArguments.pathStyle,
         name: "pathStyle",
         allowed: pathStyleValues,
         fallback: "dot",
     });
     const prototypeKeys = readChoice({
-        value: params.prototypeKeys,
+        value: applyPathUpdatesArguments.prototypeKeys,
         name: "prototypeKeys",
         allowed: prototypeKeyValues,
         fallback: "skip",
     });
     const pathDelimiter = readPathDelimiter({
-        value: params.pathDelimiter,
+        value: applyPathUpdatesArguments.pathDelimiter,
         fallback: defaultPathDelimiter,
     });
-    const updates = readUpdates(params.updates);
-    if (!isObjectLikeValue(params.object) || updates === undefined)
+    const updates = readUpdates(applyPathUpdatesArguments.updates);
+    if (
+        !isObjectLikeValue(applyPathUpdatesArguments.object) ||
+        updates === undefined
+    ) {
         return undefined;
+    }
+
     return applyUpdates({
-        object: params.object,
+        object: applyPathUpdatesArguments.object,
         updates,
         pathStyle,
         pathDelimiter,
@@ -106,6 +113,7 @@ function applyUpdates({
             prototypeKeys,
         }).result;
     }
+
     return current;
 }
 
@@ -119,6 +127,7 @@ function readUpdates(
 ): readonly NormalizedUpdateType[] | undefined {
     if (Array.isArray(updates)) return readUpdateList(updates);
     if (isPlainObjectValue(updates)) return readUpdateRecord(updates);
+
     return undefined;
 }
 
@@ -135,6 +144,7 @@ function readUpdateList(updates: readonly unknown[]): NormalizedUpdateType[] {
             normalized.push(parsed);
         }
     }
+
     return normalized;
 }
 
@@ -153,6 +163,7 @@ function readUpdateRecord(
             value: readOwnProperty({ value: updates, key }),
         });
     }
+
     return normalized;
 }
 
@@ -162,10 +173,13 @@ function readUpdateRecord(
  * @returns The entry, or `undefined` when it has no usable path.
  */
 function readUpdateEntry(update: unknown): NormalizedUpdateType | undefined {
-    if (!isObjectLikeValue(update) || !Object.hasOwn(update, "path"))
+    if (!isObjectLikeValue(update) || !Object.hasOwn(update, "path")) {
         return undefined;
+    }
+
     const path = readOwnProperty({ value: update, key: "path" });
     if (!isObjectPath(path)) return undefined;
+
     const value = Object.hasOwn(update, "value")
         ? readOwnProperty({ value: update, key: "value" })
         : undefined;
@@ -180,9 +194,12 @@ function readUpdateEntry(update: unknown): NormalizedUpdateType | undefined {
 function isObjectPath(value: unknown): value is ObjectPathType {
     if (typeof value === "string" || typeof value === "number") return true;
     if (!Array.isArray(value)) return false;
+
     for (const segment of value) {
-        if (typeof segment !== "string" && typeof segment !== "number")
+        if (typeof segment !== "string" && typeof segment !== "number") {
             return false;
+        }
     }
+
     return true;
 }

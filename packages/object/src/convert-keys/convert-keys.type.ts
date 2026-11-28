@@ -1,7 +1,7 @@
 import type { KeyCaseType } from "../types/object-config.type.js";
 import type { ObjectPathType, PathStyleType } from "../types/path.type.js";
 
-export type ConvertKeysParamsType = {
+export type ConvertKeysArgumentsType = {
     /**
      * The dictionary whose keys are converted.
      *

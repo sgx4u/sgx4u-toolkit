@@ -1,6 +1,6 @@
 import type { IterateeType } from "../types/iteratee.type.js";
 
-export type GetProductParamsType<Item> = {
+export type GetProductArgumentsType<Item> = {
     /** The array is not mutated. */
     array: readonly Item[];
     /**

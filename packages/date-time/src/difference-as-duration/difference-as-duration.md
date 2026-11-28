@@ -12,7 +12,7 @@ import { differenceAsDuration } from "@sgx4u/date-time";
 
 ```ts
 function differenceAsDuration(
-    params: DifferenceAsDurationParamsType,
+    differenceAsDurationArguments: DifferenceAsDurationArgumentsType,
 ): DurationType | undefined;
 ```
 

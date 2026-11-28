@@ -49,8 +49,10 @@ export function truncate(options: TruncateOptionsType): string | undefined {
             separator: readSeparator(record.separator),
         }),
     });
-    if (resolved === undefined || typeof resolved.record.value !== "string")
+    if (resolved === undefined || typeof resolved.record.value !== "string") {
         return undefined;
+    }
+
     const value = resolved.record.value;
     const units = splitIntoUnits({ value, unit: resolved.options.unit });
     const omission = splitIntoUnits({
@@ -68,8 +70,10 @@ export function truncate(options: TruncateOptionsType): string | undefined {
             text: units.slice(0, contentLength).join(""),
             separator: resolved.options.separator,
         });
+
         return trimmed + omission.join("");
     }
+
     return truncateUnits({
         units,
         maximumLength: resolved.options.maximumLength,
@@ -87,6 +91,7 @@ export function truncate(options: TruncateOptionsType): string | undefined {
 function readSeparator(value: unknown): string | RegExp | undefined {
     if (value === undefined) return undefined;
     if (typeof value === "string" || value instanceof RegExp) return value;
+
     throw new TypeError(
         `separator must be a string or a RegExp. Received ${describeReceived(value)}.`,
     );

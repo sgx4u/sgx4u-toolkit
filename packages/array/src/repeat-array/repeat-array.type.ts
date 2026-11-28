@@ -1,4 +1,4 @@
-export type RepeatArrayParamsType<Item> = {
+export type RepeatArrayArgumentsType<Item> = {
     /** The array is not mutated. */
     array: readonly Item[];
 

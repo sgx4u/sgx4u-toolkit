@@ -7,7 +7,7 @@ import type {
 /** Where a February 29 anniversary falls in a common year. */
 export type LeapDayBirthdayType = "february-28" | "march-1";
 
-export type GetAgeParamsType = NowOptionsType &
+export type GetAgeArgumentsType = NowOptionsType &
     TimeZoneOptionsType & {
         birthDate: DateInputType;
         /**
@@ -19,4 +19,4 @@ export type GetAgeParamsType = NowOptionsType &
     };
 
 /** Options for an age or anniversary without the birth date field. */
-export type AgeOptionsType = Omit<GetAgeParamsType, "birthDate">;
+export type AgeOptionsType = Omit<GetAgeArgumentsType, "birthDate">;

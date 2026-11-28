@@ -1,6 +1,9 @@
-import type { MoveItemParamsType } from "./move-item.type.js";
+import type { MoveItemArgumentsType } from "./move-item.type.js";
 import { copyArray, resolveIndex } from "../utils/array.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /**
  * Moves the item at `from` so that it occupies `to` in the result.
@@ -13,18 +16,22 @@ import { readArray, readParams } from "../utils/params.util.js";
  * @returns The new array, or `undefined` when `array` is not an array or either index is out of range.
  */
 export function moveItem<Item>(
-    params: MoveItemParamsType<Item>,
+    moveItemArguments: MoveItemArgumentsType<Item>,
 ): Item[] | undefined {
-    const resolved = readParams<MoveItemParamsType<Item>>(params);
+    const resolved =
+        readArgumentRecord<MoveItemArgumentsType<Item>>(moveItemArguments);
     if (resolved === undefined) return undefined;
+
     const array = readArray<Item>(resolved.array);
     if (array === undefined) return undefined;
+
     const fromIndex = resolveIndex({
         index: resolved.from,
         length: array.length,
     });
     const toIndex = resolveIndex({ index: resolved.to, length: array.length });
     if (fromIndex === undefined || toIndex === undefined) return undefined;
+
     const copy = copyArray(array);
     const removed = copy.splice(fromIndex, 1);
     const moved = removed[0] as Item;

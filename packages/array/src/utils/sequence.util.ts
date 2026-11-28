@@ -22,6 +22,7 @@ function suffixLengths<Item>({
     for (let row = 0; row < rowCount; row += 1) {
         table.push(new Array<number>(columnCount).fill(0));
     }
+
     for (let row = first.length - 1; row >= 0; row -= 1) {
         for (let column = second.length - 1; column >= 0; column -= 1) {
             const currentRow = table[row] as number[];
@@ -41,6 +42,7 @@ function suffixLengths<Item>({
             }
         }
     }
+
     return table;
 }
 
@@ -75,6 +77,7 @@ export function longestCommonSubsequence<Item>({
             column += 1;
             continue;
         }
+
         const skipSecond = (table[row] as number[])[column + 1] ?? 0;
         const skipFirst = (table[row + 1] as number[])[column] ?? 0;
         if (skipSecond >= skipFirst) {
@@ -83,6 +86,7 @@ export function longestCommonSubsequence<Item>({
             row += 1;
         }
     }
+
     return result;
 }
 
@@ -117,6 +121,7 @@ export function sequencePatch<Item>({
             column += 1;
             continue;
         }
+
         const skipSecond = (table[row] as number[])[column + 1] ?? 0;
         const skipFirst = (table[row + 1] as number[])[column] ?? 0;
         if (skipSecond >= skipFirst) {
@@ -127,14 +132,17 @@ export function sequencePatch<Item>({
             row += 1;
         }
     }
+
     while (row < first.length) {
         operations.push({ type: "remove", item: first[row] as Item });
         row += 1;
     }
+
     while (column < second.length) {
         operations.push({ type: "insert", item: second[column] as Item });
         column += 1;
     }
+
     return coalesceOperations(operations);
 }
 
@@ -149,6 +157,7 @@ function coalesceOperations<Item>(
             previous.items.push(operation.item);
             continue;
         }
+
         if (operation.type === "keep") {
             runs.push({ type: "keep", items: [operation.item] });
         } else if (operation.type === "insert") {
@@ -157,6 +166,7 @@ function coalesceOperations<Item>(
             runs.push({ type: "remove", items: [operation.item] });
         }
     }
+
     return runs;
 }
 
@@ -177,8 +187,10 @@ export function commonPrefix<Item>({
         if (!equals({ left, right: second[index] as Item })) {
             break;
         }
+
         result.push(left);
     }
+
     return result;
 }
 
@@ -200,10 +212,12 @@ export function commonSuffix<Item>({
         if (!equals({ left, right: second[secondIndex] as Item })) {
             break;
         }
+
         reversed.push(left);
         firstIndex -= 1;
         secondIndex -= 1;
     }
+
     reversed.reverse();
     return reversed;
 }

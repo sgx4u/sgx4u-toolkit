@@ -11,7 +11,9 @@ import { formatISODate } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function formatISODate(params: FormatISODateParamsType): string | undefined;
+function formatISODate(
+    formatIsoDateArguments: FormatISODateArgumentsType,
+): string | undefined;
 ```
 
 ## Parameters

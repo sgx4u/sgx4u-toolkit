@@ -1,18 +1,18 @@
 # `findIndexes`
 
-Returns every index whose item satisfies `predicate`, in order. An empty array, and an array with no match, return a new empty array. A hole is passed to `predicate` as `undefined`. The array is not mutated. When the argument is a params object, `predicate` is checked before `array`.
+Returns every index whose item satisfies `predicate`, in order. An empty array, and an array with no match, return a new empty array. A hole is passed to `predicate` as `undefined`. The array is not mutated. When the argument is an arguments object, `predicate` is checked before `array`.
 
 ## Import
 
 ```ts
-import { findIndexes, type FindIndexesParamsType } from "@sgx4u/array";
+import { findIndexes, type FindIndexesArgumentsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
 function findIndexes<Item>(
-    params: FindIndexesParamsType<Item>,
+    findIndexesArguments: FindIndexesArgumentsType<Item>,
 ): number[] | undefined;
 ```
 

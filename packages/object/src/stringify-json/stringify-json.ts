@@ -5,7 +5,7 @@ import { readParameterRecord } from "../utils/parameter-record.util.js";
 import { isObjectLikeValue, valueTag } from "../utils/value-kind.util.js";
 import type {
     StringifyCircularType,
-    StringifyJSONParamsType,
+    StringifyJSONArgumentsType,
 } from "./stringify-json.type.js";
 
 const stringifyFields = ["value", "space", "stable", "circular"] as const;
@@ -44,15 +44,16 @@ type ResolvedStringifyType = {
  * @throws {TypeError} When a nested bigint is serialized.
  */
 export function stringifyJSON(
-    params: StringifyJSONParamsType,
+    stringifyJsonArguments: StringifyJSONArgumentsType,
 ): string | undefined;
 export function stringifyJSON(value: unknown): string | undefined;
 /**
- * @param valueOrParams - A value or the options object.
+ * @param valueOrArguments - A value or the options object.
  */
-export function stringifyJSON(valueOrParams: unknown): string | undefined {
-    const resolved = resolveStringify(valueOrParams);
+export function stringifyJSON(valueOrArguments: unknown): string | undefined {
+    const resolved = resolveStringify(valueOrArguments);
     if (isOmittedRoot(resolved.value)) return undefined;
+
     const writer: JsonWriteType = {
         circular: readChoice({
             value: resolved.circular,
@@ -74,9 +75,9 @@ export function stringifyJSON(valueOrParams: unknown): string | undefined {
 }
 
 /** Reads a bare value or the options object. */
-function resolveStringify(valueOrParams: unknown): ResolvedStringifyType {
+function resolveStringify(valueOrArguments: unknown): ResolvedStringifyType {
     const record = readParameterRecord({
-        value: valueOrParams,
+        value: valueOrArguments,
         requiredKey: "value",
         allowedKeys: stringifyFields,
     });
@@ -88,11 +89,12 @@ function resolveStringify(valueOrParams: unknown): ResolvedStringifyType {
             value: record.value,
         };
     }
+
     return {
         circular: undefined,
         space: undefined,
         stable: false,
-        value: valueOrParams,
+        value: valueOrArguments,
     };
 }
 
@@ -119,11 +121,15 @@ function isOmittedRoot(value: unknown): boolean {
 function resolveGap(space: unknown): string {
     if (typeof space === "number") {
         if (!Number.isFinite(space)) return space > 0 ? " ".repeat(10) : "";
+
         const count = Math.trunc(space);
         if (count <= 0) return "";
+
         return " ".repeat(Math.min(count, 10));
     }
+
     if (typeof space === "string") return space.slice(0, 10);
+
     return "";
 }
 
@@ -157,7 +163,7 @@ function encode({
         const toJSON = readToJSON(value);
         if (toJSON !== undefined) {
             const next = toJSON.call(value, key);
-            if (next !== value)
+            if (next !== value) {
                 return encode({
                     value: next,
                     key,
@@ -166,6 +172,8 @@ function encode({
                     ignoreToJSON: false,
                     writer,
                 });
+            }
+
             return encode({
                 value,
                 key,
@@ -176,7 +184,9 @@ function encode({
             });
         }
     }
+
     if (value === null) return "null";
+
     const valueType = typeof value;
     if (
         valueType === "string" ||
@@ -185,9 +195,11 @@ function encode({
     ) {
         return JSON.stringify(value);
     }
+
     if (valueType === "bigint") {
         throw new TypeError("Do not know how to serialize a BigInt");
     }
+
     if (
         valueType === "undefined" ||
         valueType === "function" ||
@@ -195,9 +207,11 @@ function encode({
     ) {
         return undefined;
     }
+
     if (!isObjectLikeValue(value)) return undefined;
+
     const unboxed = unboxedPrimitive(value);
-    if (unboxed !== undefined)
+    if (unboxed !== undefined) {
         return encode({
             value: unboxed,
             key,
@@ -206,11 +220,16 @@ function encode({
             ignoreToJSON: true,
             writer,
         });
+    }
+
     if (ancestors.has(value)) return circularText(writer.circular);
+
     ancestors.add(value);
     try {
-        if (Array.isArray(value))
+        if (Array.isArray(value)) {
             return encodeArray({ value, indent, ancestors, writer });
+        }
+
         return encodeObject({ value, indent, ancestors, writer });
     } finally {
         ancestors.delete(value);
@@ -253,8 +272,10 @@ function encodeArray({
             writer.gap.length === 0 ? rendered : `${childIndent}${rendered}`,
         );
     }
+
     if (parts.length === 0) return "[]";
     if (writer.gap.length === 0) return `[${parts.join(",")}]`;
+
     return `[\n${parts.join(",\n")}\n${indent}]`;
 }
 
@@ -279,6 +300,7 @@ function encodeObject({
     if (writer.stable) {
         keys.sort();
     }
+
     const childIndent = writer.gap.length === 0 ? "" : indent + writer.gap;
     const parts: string[] = [];
     for (const key of keys) {
@@ -293,13 +315,16 @@ function encodeObject({
         if (encoded === undefined) {
             continue;
         }
+
         const rendered = `${JSON.stringify(key)}:${writer.gap.length === 0 ? "" : " "}${encoded}`;
         parts.push(
             writer.gap.length === 0 ? rendered : `${childIndent}${rendered}`,
         );
     }
+
     if (parts.length === 0) return "{}";
     if (writer.gap.length === 0) return `{${parts.join(",")}}`;
+
     return `{\n${parts.join(",\n")}\n${indent}}`;
 }
 
@@ -314,7 +339,9 @@ function circularText(circular: StringifyCircularType): string | undefined {
             "`circular` blocked a cycle. The value points at an ancestor.",
         );
     }
+
     if (circular === "replace") return JSON.stringify(circularMarker);
+
     return undefined;
 }
 
@@ -326,10 +353,13 @@ function circularText(circular: StringifyCircularType): string | undefined {
 function readToJSON(
     value: object,
 ): ((this: object, key: string) => unknown) | undefined {
-    if (!Object.hasOwn(value, "toJSON") && !("toJSON" in value))
+    if (!Object.hasOwn(value, "toJSON") && !("toJSON" in value)) {
         return undefined;
+    }
+
     const candidate = (value as { toJSON?: unknown }).toJSON;
     if (typeof candidate !== "function") return undefined;
+
     return candidate as (this: object, key: string) => unknown;
 }
 
@@ -348,5 +378,6 @@ function unboxedPrimitive(
         const primitive = (value as { valueOf(): unknown }).valueOf();
         return primitive === true;
     }
+
     return undefined;
 }

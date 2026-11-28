@@ -1,5 +1,5 @@
 import { getCombinations } from "../get-combinations/get-combinations.js";
-import { readArray } from "../utils/params.util.js";
+import { readArray } from "../utils/argument-record.util.js";
 
 /**
  * Returns every subset, from the empty subset through the full array.
@@ -15,13 +15,16 @@ export function getPowerSet(input: unknown): unknown[][] | undefined;
 export function getPowerSet(input: unknown): unknown[][] | undefined {
     const array = readArray(input);
     if (array === undefined) return undefined;
+
     const subsets: unknown[][] = [];
     for (let size = 0; size <= array.length; size += 1) {
         const combinations = getCombinations({ array, size });
         if (combinations === undefined) return undefined;
+
         for (const combination of combinations) {
             subsets.push(combination);
         }
     }
+
     return subsets;
 }

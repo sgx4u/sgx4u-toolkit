@@ -1,6 +1,9 @@
-import type { InsertItemParamsType } from "./insert-item.type.js";
+import type { InsertItemArgumentsType } from "./insert-item.type.js";
 import { copyArray, resolveInsertIndex } from "../utils/array.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /**
  * Inserts one item at an index and returns a new array.
@@ -13,17 +16,21 @@ import { readArray, readParams } from "../utils/params.util.js";
  * @returns The new array, or `undefined` when `array` is not an array or the index is out of range.
  */
 export function insertItem<Item>(
-    params: InsertItemParamsType<Item>,
+    insertItemArguments: InsertItemArgumentsType<Item>,
 ): Item[] | undefined {
-    const resolved = readParams<InsertItemParamsType<Item>>(params);
+    const resolved =
+        readArgumentRecord<InsertItemArgumentsType<Item>>(insertItemArguments);
     if (resolved === undefined) return undefined;
+
     const array = readArray<Item>(resolved.array);
     if (array === undefined) return undefined;
+
     const index = resolveInsertIndex({
         index: resolved.index,
         length: array.length,
     });
     if (index === undefined) return undefined;
+
     const copy = copyArray(array);
     copy.splice(index, 0, resolved.item);
     return copy;

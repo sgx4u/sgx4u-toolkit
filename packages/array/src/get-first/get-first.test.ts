@@ -1,17 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { getFirst } from "./get-first.js";
-import type { GetFirstParamsType } from "./get-first.type.js";
+import type { GetFirstArgumentsType } from "./get-first.type.js";
 
 function* oneNumber(): Generator<number> {
     yield 1;
 }
 
 describe("getFirst", () => {
-    it("returns the first item of a bare array or a params object", () => {
-        const params: GetFirstParamsType<number> = { array: [1, 2, 3] };
+    it("returns the first item of a bare array or an arguments object", () => {
+        const getFirstArguments: GetFirstArgumentsType<number> = {
+            array: [1, 2, 3],
+        };
         expect(getFirst([1, 2, 3])).toBe(1);
         expect(getFirst([1])).toBe(1);
-        expect(getFirst(params)).toBe(1);
+        expect(getFirst(getFirstArguments)).toBe(1);
         expect(getFirst({ array: [0], defaultValue: 1 })).toBe(0);
     });
 

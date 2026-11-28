@@ -3,7 +3,7 @@ import { rangeError } from "../utils/error.util.js";
 import { chooseRelativeTime } from "../utils/relative-time.util.js";
 import { resolveTimeZone } from "../utils/time-zone.util.js";
 import { isTimeUnit } from "../utils/unit.util.js";
-import type { FormatRelativeTimeParamsType } from "./format-relative-time.type.js";
+import type { FormatRelativeTimeArgumentsType } from "./format-relative-time.type.js";
 
 /**
  * Formats a date as relative time, such as `3 days ago` or `in 2 hours`.
@@ -26,7 +26,7 @@ export function formatRelativeTime({
     style = "long",
     numeric = "auto",
     locale,
-}: FormatRelativeTimeParamsType): string | undefined {
+}: FormatRelativeTimeArgumentsType): string | undefined {
     if (style !== "long" && style !== "short" && style !== "narrow") {
         throw rangeError({
             argumentName: "style",
@@ -34,6 +34,7 @@ export function formatRelativeTime({
             value: style,
         });
     }
+
     if (numeric !== "always" && numeric !== "auto") {
         throw rangeError({
             argumentName: "numeric",
@@ -41,6 +42,7 @@ export function formatRelativeTime({
             value: numeric,
         });
     }
+
     if (unit !== "auto" && !isTimeUnit(unit)) {
         throw rangeError({
             argumentName: "unit",
@@ -48,14 +50,17 @@ export function formatRelativeTime({
             value: unit,
         });
     }
+
     const zone = resolveTimeZone({ timeZone: undefined });
     const instant = readDateInput({ value: date, timeZone: zone });
     if (instant === undefined) return undefined;
+
     const reference =
         now === undefined
             ? resolveNow({ now: undefined })
             : readDateInput({ value: now, timeZone: zone });
     if (reference === undefined) return undefined;
+
     const parts = chooseRelativeTime({
         laterEpoch: instant.getTime(),
         earlierEpoch: reference.getTime(),
@@ -69,6 +74,7 @@ export function formatRelativeTime({
             unitDisplay: style,
         }).format(parts.value);
     }
+
     return new Intl.RelativeTimeFormat(locale, {
         style,
         numeric,

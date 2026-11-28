@@ -1,7 +1,7 @@
 import type { EqualsType } from "../types/equals.type.js";
 import type { PredicateType } from "../types/iteratee.type.js";
 
-export type RemoveItemsParamsType<Item> = {
+export type RemoveItemsArgumentsType<Item> = {
     /** The array is not mutated. */
     array: readonly Item[];
 

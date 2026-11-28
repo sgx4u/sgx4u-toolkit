@@ -12,7 +12,7 @@ import { roundDuration } from "@sgx4u/date-time";
 
 ```ts
 function roundDuration(
-    params: RoundDurationParamsType,
+    roundDurationArguments: RoundDurationArgumentsType,
 ): DurationType | undefined;
 ```
 

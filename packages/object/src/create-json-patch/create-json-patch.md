@@ -14,12 +14,12 @@ import { createJSONPatch } from "@sgx4u/object/json-patch";
 
 ```ts
 function createJSONPatch(
-    params: CreateJSONPatchParamsType,
+    createJsonPatchArguments: CreateJSONPatchArgumentsType,
 ): JSONPatchOperationType[];
 ```
 
 ```ts
-interface CreateJSONPatchParamsType {
+interface CreateJSONPatchArgumentsType {
     first: unknown;
     second: unknown;
 }
@@ -50,11 +50,11 @@ createJSONPatch({ first: { a: 1 }, second: [1] });
 
 ## Edge cases
 
-| Input                                  | Result                         |
-| -------------------------------------- | ------------------------------ |
-| equal objects with different key order | `[]`                           |
-| `["a", "b"]` to `["b"]`                | replace `/0`, then remove `/1` |
-| a key `a/b`                            | the pointer token is `a~1b`    |
-| two equal cycles                       | `[]`                           |
-| two unequal cycles                     | one `"replace"` at `""`        |
-| `params` is not a plain object         | throws `TypeError`             |
+| Input                                            | Result                         |
+| ------------------------------------------------ | ------------------------------ |
+| equal objects with different key order           | `[]`                           |
+| `["a", "b"]` to `["b"]`                          | replace `/0`, then remove `/1` |
+| a key `a/b`                                      | the pointer token is `a~1b`    |
+| two equal cycles                                 | `[]`                           |
+| two unequal cycles                               | one `"replace"` at `""`        |
+| `createJsonPatchArguments` is not a plain object | throws `TypeError`             |

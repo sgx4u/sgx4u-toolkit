@@ -4,7 +4,7 @@ import type { EqualsType } from "../types/equals.type.js";
 export type UniqueKeepType = "first" | "last";
 
 /** A bare array is also accepted and means `{ array, keep: "first" }`. */
-export type GetUniqueItemsParamsType<Item> = {
+export type GetUniqueItemsArgumentsType<Item> = {
     /** Items to scan from left to right. */
     array: readonly Item[];
     /**

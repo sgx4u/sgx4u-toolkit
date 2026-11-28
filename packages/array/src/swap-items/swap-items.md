@@ -11,7 +11,9 @@ import { swapItems } from "@sgx4u/array";
 ## Signature
 
 ```ts
-function swapItems<Item>(params: SwapItemsParamsType<Item>): Item[] | undefined;
+function swapItems<Item>(
+    swapItemsArguments: SwapItemsArgumentsType<Item>,
+): Item[] | undefined;
 ```
 
 ## Parameters

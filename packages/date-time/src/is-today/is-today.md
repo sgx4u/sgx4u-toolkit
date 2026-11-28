@@ -11,7 +11,7 @@ import { isToday } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function isToday(params: IsTodayParamsType): boolean;
+function isToday(isTodayArguments: IsTodayArgumentsType): boolean;
 ```
 
 ## Parameters

@@ -1,5 +1,5 @@
 import { isObjectLikeValue } from "../utils/value-kind.util.js";
-import type { HasOwnKeyParamsType } from "./has-own-key.type.js";
+import type { HasOwnKeyArgumentsType } from "./has-own-key.type.js";
 
 /**
  * Reports whether `object` has `key` as an own property.
@@ -7,7 +7,8 @@ import type { HasOwnKeyParamsType } from "./has-own-key.type.js";
  * Uses `Object.hasOwn`. `null`, primitives, and functions return `false`
  * instead of throwing.
  */
-export function hasOwnKey(params: HasOwnKeyParamsType): boolean {
-    if (!isObjectLikeValue(params.object)) return false;
-    return Object.hasOwn(params.object, params.key);
+export function hasOwnKey(hasOwnKeyArguments: HasOwnKeyArgumentsType): boolean {
+    if (!isObjectLikeValue(hasOwnKeyArguments.object)) return false;
+
+    return Object.hasOwn(hasOwnKeyArguments.object, hasOwnKeyArguments.key);
 }

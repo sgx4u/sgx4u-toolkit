@@ -5,7 +5,7 @@ import {
 } from "../utils/dangerous-key.util.js";
 import { isPlainObjectValue } from "../utils/value-kind.util.js";
 import type {
-    SplitObjectParamsType,
+    SplitObjectArgumentsType,
     SplitObjectResultType,
 } from "./split-object.type.js";
 
@@ -24,22 +24,28 @@ import type {
  * @returns The two objects, or `undefined` when the input is not valid.
  */
 export function splitObject(
-    params: SplitObjectParamsType,
+    splitObjectArguments: SplitObjectArgumentsType,
 ): SplitObjectResultType | undefined {
-    if (!isPlainObjectValue(params.object) || !Array.isArray(params.keys))
+    if (
+        !isPlainObjectValue(splitObjectArguments.object) ||
+        !Array.isArray(splitObjectArguments.keys)
+    ) {
         return undefined;
-    const selected = namesFromKeys(params.keys);
-    const picked = createDictionary(params.object);
-    const omitted = createDictionary(params.object);
-    for (const key of Object.keys(params.object)) {
+    }
+
+    const selected = namesFromKeys(splitObjectArguments.keys);
+    const picked = createDictionary(splitObjectArguments.object);
+    const omitted = createDictionary(splitObjectArguments.object);
+    for (const key of Object.keys(splitObjectArguments.object)) {
         const target = selected.has(key) ? picked : omitted;
         writeOwnProperty({
             target,
             key,
-            value: readOwnProperty({ value: params.object, key }),
+            value: readOwnProperty({ value: splitObjectArguments.object, key }),
             prototypeKeys: "keep",
         });
     }
+
     return { picked, omitted };
 }
 
@@ -56,9 +62,11 @@ function namesFromKeys(keys: readonly unknown[]): Set<string> {
             names.add(key);
             continue;
         }
+
         if (typeof key === "number") {
             names.add(String(key));
         }
     }
+
     return names;
 }

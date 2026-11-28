@@ -1,5 +1,5 @@
 /** A bare array is also accepted and uses a depth of `1`. */
-export type FlattenParamsType<Item = unknown> = {
+export type FlattenArgumentsType<Item = unknown> = {
     /** The array is not mutated. */
     array: readonly Item[];
 

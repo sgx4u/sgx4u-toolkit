@@ -20,7 +20,7 @@ A value that is not an array returns `undefined`.
 
 ### `array`
 
-- **Meaning:** The source array. Pass the array itself, not a params object.
+- **Meaning:** The source array. Pass the array itself, not an arguments object.
 
 ## Examples
 

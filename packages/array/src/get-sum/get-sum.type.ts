@@ -1,6 +1,6 @@
 import type { IterateeType } from "../types/iteratee.type.js";
 
-export type GetSumParamsType<Item> = {
+export type GetSumArgumentsType<Item> = {
     /** The array is not mutated. */
     array: readonly Item[];
     /**

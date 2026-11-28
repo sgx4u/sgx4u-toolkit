@@ -48,6 +48,7 @@ export function slugify(valueOrOptions: unknown): string | undefined {
         readOptions: readSlugifyOptions,
     });
     if (resolved === undefined) return undefined;
+
     return buildSlug({ value: resolved.value, settings: resolved.options });
 }
 
@@ -67,6 +68,7 @@ function readSlugifyOptions(
             `separator must not be empty. Received ${describeReceived(separator)}.`,
         );
     }
+
     return {
         separator,
         lowerCase: readBoolean({
@@ -81,6 +83,7 @@ function readSlugifyOptions(
 /** @returns The cap, or `undefined` when it was omitted. */
 function readOptionalMaximumLength(value: unknown): number | undefined {
     if (value === undefined) return undefined;
+
     return readInteger({
         name: "maximumLength",
         value,
@@ -111,6 +114,7 @@ function buildSlug({
             separator: settings.separator,
         });
     }
+
     return slug;
 }
 
@@ -141,6 +145,7 @@ function joinLetterRuns({
         }
         pendingSeparator = true;
     }
+
     return slug;
 }
 
@@ -157,6 +162,7 @@ function sliceGraphemes({
 }): string {
     const graphemes = splitIntoUnits({ value, unit: "grapheme" });
     if (graphemes.length <= maximumLength) return value;
+
     return graphemes.slice(0, maximumLength).join("");
 }
 
@@ -175,5 +181,6 @@ function trimTrailingSeparator({
     while (separator.length > 0 && trimmed.endsWith(separator)) {
         trimmed = trimmed.slice(0, -separator.length);
     }
+
     return trimmed;
 }

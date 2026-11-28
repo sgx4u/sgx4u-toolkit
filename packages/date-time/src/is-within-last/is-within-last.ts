@@ -10,7 +10,7 @@ import {
 import { rangeError } from "../utils/error.util.js";
 import { resolveTimeZone } from "../utils/time-zone.util.js";
 
-export type IsWithinLastParamsType = {
+export type IsWithinLastArgumentsType = {
     date: DateInputType;
     /** It must not be negative. */
     duration: DurationType;
@@ -40,7 +40,7 @@ export function isWithinLast({
     duration,
     now,
     timeZone,
-}: IsWithinLastParamsType): boolean {
+}: IsWithinLastArgumentsType): boolean {
     const checked = readDuration(duration);
     if (checked === undefined) return false;
     if (isNegativeDuration(checked)) {
@@ -50,20 +50,24 @@ export function isWithinLast({
             value: duration,
         });
     }
+
     const zone = resolveTimeZone({ timeZone });
     const instant = readDateInput({ value: date, timeZone: zone });
     if (instant === undefined) return false;
+
     const current =
         now === undefined
             ? resolveNow({ now: undefined, timeZone: zone })
             : readDateInput({ value: now, timeZone: zone });
     if (current === undefined) return false;
+
     const earlier = addDuration({
         date: current,
         duration: negatedDuration(checked),
         timeZone: zone,
     });
     if (earlier === undefined) return false;
+
     const instantTime = instant.getTime();
     const nowTime = current.getTime();
     return instantTime >= earlier.getTime() && instantTime <= nowTime;

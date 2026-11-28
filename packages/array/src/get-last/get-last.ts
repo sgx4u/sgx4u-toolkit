@@ -1,6 +1,9 @@
-import type { GetLastParamsType } from "./get-last.type.js";
+import type { GetLastArgumentsType } from "./get-last.type.js";
 import { readItem } from "../utils/array.util.js";
-import { readArray, readArrayParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArrayArguments,
+} from "../utils/argument-record.util.js";
 
 /**
  * Returns the last item of an array.
@@ -17,7 +20,7 @@ export function getLast<Item>(array: readonly Item[]): Item | undefined;
  * @returns The last item, or `defaultValue` when `array` is empty.
  */
 export function getLast<Item, DefaultValue>(
-    params: GetLastParamsType<Item, DefaultValue> & {
+    getLastArguments: GetLastArgumentsType<Item, DefaultValue> & {
         defaultValue: DefaultValue;
     },
 ): Item | DefaultValue;
@@ -25,20 +28,25 @@ export function getLast<Item, DefaultValue>(
  * @returns The last item, or `undefined` when `array` is empty.
  */
 export function getLast<Item>(
-    params: GetLastParamsType<Item>,
+    getLastArguments: GetLastArgumentsType<Item>,
 ): Item | undefined;
 export function getLast(
     input:
         null | undefined | string | number | boolean | bigint | symbol | object,
 ): undefined;
 export function getLast(input: unknown): unknown {
-    const params = readArrayParams<GetLastParamsType<unknown>>(input);
-    if (params === undefined) return undefined;
-    const array = readArray(params.array);
+    const getLastArguments =
+        readArrayArguments<GetLastArgumentsType<unknown>>(input);
+    if (getLastArguments === undefined) return undefined;
+
+    const array = readArray(getLastArguments.array);
     if (array === undefined) return undefined;
     if (array.length === 0) {
-        if ("defaultValue" in params) return params.defaultValue;
+        if ("defaultValue" in getLastArguments)
+            return getLastArguments.defaultValue;
+
         return undefined;
     }
+
     return readItem({ array, index: array.length - 1 });
 }

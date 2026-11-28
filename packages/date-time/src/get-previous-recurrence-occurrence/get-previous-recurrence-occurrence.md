@@ -12,7 +12,7 @@ import { getPreviousRecurrenceOccurrence } from "@sgx4u/date-time/recurrence";
 
 ```ts
 function getPreviousRecurrenceOccurrence(
-    params: GetNextRecurrenceOccurrenceParamsType,
+    getPreviousRecurrenceOccurrenceArguments: GetNextRecurrenceOccurrenceArgumentsType,
 ): Date | undefined;
 ```
 

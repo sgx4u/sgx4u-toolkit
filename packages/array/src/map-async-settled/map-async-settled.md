@@ -14,7 +14,7 @@ import { mapAsyncSettled } from "@sgx4u/array/async";
 
 ```ts
 function mapAsyncSettled<Item, Result>(
-    params: MapAsyncSettledParamsType<Item, Result>,
+    mapAsyncSettledArguments: MapAsyncSettledArgumentsType<Item, Result>,
 ): Promise<PromiseSettledResult<Result>[]>;
 ```
 

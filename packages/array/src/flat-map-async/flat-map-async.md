@@ -14,7 +14,7 @@ import { flatMapAsync } from "@sgx4u/array/async";
 
 ```ts
 function flatMapAsync<Item, Result>(
-    params: FlatMapAsyncParamsType<Item, Result>,
+    flatMapAsyncArguments: FlatMapAsyncArgumentsType<Item, Result>,
 ): Promise<Result[]>;
 ```
 

@@ -11,7 +11,9 @@ import { setAt } from "@sgx4u/array";
 ## Signature
 
 ```ts
-function setAt<Item>(params: SetAtParamsType<Item>): Item[] | undefined;
+function setAt<Item>(
+    setAtArguments: SetAtArgumentsType<Item>,
+): Item[] | undefined;
 ```
 
 ## Parameters

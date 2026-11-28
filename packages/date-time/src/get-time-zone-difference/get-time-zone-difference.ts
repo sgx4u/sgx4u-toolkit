@@ -1,7 +1,7 @@
 import { getUTCOffset } from "../get-utc-offset/get-utc-offset.js";
 import { readDateInput, resolveNow } from "../utils/date-input.util.js";
 import { assertTimeZoneName } from "../utils/time-zone.util.js";
-import type { GetTimeZoneDifferenceParamsType } from "./get-time-zone-difference.type.js";
+import type { GetTimeZoneDifferenceArgumentsType } from "./get-time-zone-difference.type.js";
 
 /**
  * Returns how many minutes the first zone is ahead of the second.
@@ -19,7 +19,7 @@ export function getTimeZoneDifference({
     firstTimeZone,
     secondTimeZone,
     at,
-}: GetTimeZoneDifferenceParamsType): number | undefined {
+}: GetTimeZoneDifferenceArgumentsType): number | undefined {
     const first = assertTimeZoneName({
         timeZone: firstTimeZone,
         argumentName: "firstTimeZone",
@@ -33,9 +33,12 @@ export function getTimeZoneDifference({
             ? resolveNow({ now: undefined })
             : readDateInput({ value: at });
     if (instant === undefined) return undefined;
+
     const firstOffset = getUTCOffset({ date: instant, timeZone: first });
     const secondOffset = getUTCOffset({ date: instant, timeZone: second });
-    if (firstOffset === undefined || secondOffset === undefined)
+    if (firstOffset === undefined || secondOffset === undefined) {
         return undefined;
+    }
+
     return firstOffset - secondOffset;
 }

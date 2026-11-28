@@ -13,13 +13,17 @@ import { matchesIPv6 } from "../is-ipv6/is-ipv6.js";
  */
 export function isIPRange(value: unknown): boolean {
     if (typeof value !== "string") return false;
+
     const slashIndex = value.indexOf("/");
     if (slashIndex <= 0 || slashIndex !== value.lastIndexOf("/")) return false;
+
     const address = value.slice(0, slashIndex);
     const prefixText = value.slice(slashIndex + 1);
     if (!/^(?:0|[1-9]\d{0,2})$/u.test(prefixText)) return false;
+
     const prefix = Number(prefixText);
     if (matchesIPv4(address)) return prefix <= 32;
     if (matchesIPv6(address)) return prefix <= 128;
+
     return false;
 }

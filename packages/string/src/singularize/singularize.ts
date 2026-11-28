@@ -27,6 +27,7 @@ export function singularize(valueOrOptions: unknown): string | undefined {
         readOptions: readSingularizeOptions,
     });
     if (resolved === undefined) return undefined;
+
     return singularForm(resolved.value);
 }
 

@@ -11,5 +11,6 @@ import { readDateInput } from "../utils/date-input.util.js";
 export function toUnixSeconds(date: DateInputType): number | undefined {
     const resolved = readDateInput({ value: date });
     if (resolved === undefined) return undefined;
+
     return Math.floor(resolved.getTime() / 1000);
 }

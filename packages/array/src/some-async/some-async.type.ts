@@ -1,4 +1,4 @@
-export type SomeAsyncParamsType<Item> = {
+export type SomeAsyncArgumentsType<Item> = {
     /** The array is not mutated. */
     array: readonly Item[];
     /**

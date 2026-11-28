@@ -10,7 +10,7 @@ import { readPathSegments } from "../utils/path-edit.util.js";
 import { resolvePathSegments } from "../utils/path-text.util.js";
 import { isObjectLikeValue } from "../utils/value-kind.util.js";
 import type { ObjectPathType } from "../types/path.type.js";
-import type { GetPathsParamsType } from "./get-paths.type.js";
+import type { GetPathsArgumentsType } from "./get-paths.type.js";
 
 /**
  * Reads one value for each path, in order.
@@ -25,31 +25,39 @@ import type { GetPathsParamsType } from "./get-paths.type.js";
  *
  * @throws {RangeError} When `pathStyle` is unknown or `pathDelimiter` is empty.
  */
-export function getPaths(params: GetPathsParamsType): unknown[] | undefined {
-    if (!isObjectLikeValue(params.object) || !Array.isArray(params.paths))
+export function getPaths(
+    getPathsArguments: GetPathsArgumentsType,
+): unknown[] | undefined {
+    if (
+        !isObjectLikeValue(getPathsArguments.object) ||
+        !Array.isArray(getPathsArguments.paths)
+    ) {
         return undefined;
+    }
+
     const pathStyle = readChoice({
-        value: params.pathStyle,
+        value: getPathsArguments.pathStyle,
         name: "pathStyle",
         allowed: pathStyleValues,
         fallback: "dot",
     });
     const pathDelimiter = readPathDelimiter({
-        value: params.pathDelimiter,
+        value: getPathsArguments.pathDelimiter,
         fallback: defaultPathDelimiter,
     });
     const results: unknown[] = [];
-    for (const path of params.paths) {
+    for (const path of getPathsArguments.paths) {
         results.push(
             readOnePath({
-                object: params.object,
+                object: getPathsArguments.object,
                 path,
                 pathStyle,
                 pathDelimiter,
-                defaultValue: params.defaultValue,
+                defaultValue: getPathsArguments.defaultValue,
             }),
         );
     }
+
     return results;
 }
 
@@ -73,6 +81,7 @@ function readOnePath({
 }): unknown {
     const segments = resolvePathSegments({ path, pathStyle, pathDelimiter });
     if (segments === undefined) return defaultValue;
+
     const lookup = readPathSegments({
         root: object,
         segments,
@@ -80,5 +89,6 @@ function readOnePath({
         prototypeKeys: "skip",
     });
     if (!lookup.found) return defaultValue;
+
     return lookup.value;
 }

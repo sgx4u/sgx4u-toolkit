@@ -3,7 +3,7 @@ import type { IntervalType } from "../types/interval.type.js";
 import { readDateInput } from "../utils/date-input.util.js";
 import { isIntervalValue } from "../utils/interval.util.js";
 
-export type IsWithinIntervalParamsType = {
+export type IsWithinIntervalArgumentsType = {
     date: DateInputType;
     /** The half-open interval. */
     interval: IntervalType;
@@ -26,10 +26,12 @@ export type IsWithinIntervalParamsType = {
 export function isWithinInterval({
     date,
     interval,
-}: IsWithinIntervalParamsType): boolean {
+}: IsWithinIntervalArgumentsType): boolean {
     if (!isIntervalValue(interval)) return false;
+
     const instant = readDateInput({ value: date });
     if (instant === undefined) return false;
+
     const instantTime = instant.getTime();
     return (
         instantTime >= interval.start.getTime() &&

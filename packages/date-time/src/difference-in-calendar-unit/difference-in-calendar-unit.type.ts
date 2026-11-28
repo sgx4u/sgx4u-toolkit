@@ -5,7 +5,7 @@ import type {
 } from "../types/options.type.js";
 import type { CalendarUnitType } from "../types/time.type.js";
 
-export type DifferenceInCalendarUnitParamsType = TimeZoneOptionsType &
+export type DifferenceInCalendarUnitArgumentsType = TimeZoneOptionsType &
     WeekOptionsType & {
         later: DateInputType;
         earlier: DateInputType;

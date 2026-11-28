@@ -15,7 +15,7 @@ export type DifferenceInUnitOptionsType = TimeZoneOptionsType & {
     rounding?: RoundingModeType;
 };
 
-export type DifferenceInUnitParamsType = DifferenceInUnitOptionsType & {
+export type DifferenceInUnitArgumentsType = DifferenceInUnitOptionsType & {
     later: DateInputType;
     earlier: DateInputType;
     unit: TimeUnitType;

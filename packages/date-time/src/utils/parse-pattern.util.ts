@@ -50,13 +50,16 @@ export function parseNumericPattern({
     for (const piece of pieces) {
         if (piece.kind === "literal") {
             if (!value.startsWith(piece.text, index)) return undefined;
+
             index += piece.text.length;
             continue;
         }
+
         const read =
             readNumericToken({ token: piece.token, value, index }) ??
             readNameToken({ token: piece.token, value, index, locale });
         if (read === undefined) return undefined;
+
         Object.assign(found, read.fields);
         if (
             read.fields.year !== undefined ||
@@ -67,7 +70,9 @@ export function parseNumericPattern({
         }
         index = read.nextIndex;
     }
+
     if (index !== value.length) return undefined;
+
     const useZeroTime = dateFieldPresent && sawDate;
     const year = found.year ?? reference.year;
     const month = found.month ?? reference.month;
@@ -77,6 +82,7 @@ export function parseNumericPattern({
         const hour12 = found.hour % 12;
         hour = found.afternoon ? hour12 + 12 : hour12;
     }
+
     const minute = found.minute ?? (useZeroTime ? 0 : reference.minute);
     const second = found.second ?? (useZeroTime ? 0 : reference.second);
     const millisecond =
@@ -92,12 +98,14 @@ export function parseNumericPattern({
     ) {
         return undefined;
     }
+
     if (
         found.weekday !== undefined &&
         found.weekday !== ISOWeekdayNumber({ year, month, day })
     ) {
         return undefined;
     }
+
     const resolvedYear = found.beforeCommonEra && year > 0 ? 1 - year : year;
     return {
         year: resolvedYear,
@@ -128,6 +136,7 @@ function readNumericToken({
             ? readDigits({ value, index, minimum: 1, maximum: 4 })
             : readDigits({ value, index, minimum: width, maximum: width });
     if (digits === undefined) return undefined;
+
     const number = Number(digits.text);
     const fields: ParsedFieldsType = {};
     if (
@@ -176,6 +185,7 @@ function readNumericToken({
     } else {
         return undefined;
     }
+
     return { fields, nextIndex: digits.nextIndex };
 }
 
@@ -185,8 +195,10 @@ function readNumericToken({
 function paddedWidth(token: string): number | undefined {
     if (token === "yyyy" || token === "YYYY") return 4;
     if (token === "SSS" || token === "DDD") return 3;
-    if (token.length >= 2 && token !== "Y" && token !== "y")
+    if (token.length >= 2 && token !== "Y" && token !== "y") {
         return token.length === 2 ? 2 : undefined;
+    }
+
     return undefined;
 }
 
@@ -210,7 +222,9 @@ function readDigits({
     ) {
         end += 1;
     }
+
     if (end - index < minimum) return undefined;
+
     return { text: value.slice(index, end), nextIndex: end };
 }
 
@@ -242,6 +256,7 @@ function readNameToken({
         )
         .sort((first, second) => second.text.length - first.text.length)[0];
     if (match === undefined) return undefined;
+
     return { fields: match.fields, nextIndex: index + match.text.length };
 }
 
@@ -272,6 +287,7 @@ function nameLabels({
                 : token.length >= 4
                   ? "long"
                   : "short";
+
         return numberedLabels({
             count: 12,
             textAt: (month) =>
@@ -284,6 +300,7 @@ function nameLabels({
             fieldsAt: (month) => ({ month }),
         });
     }
+
     if (
         token === "E" ||
         token === "EEE" ||
@@ -304,6 +321,7 @@ function nameLabels({
             fieldsAt: (weekday) => ({ weekday }),
         });
     }
+
     if (token === "G" || token === "GGGG") {
         const style = token === "G" ? "short" : "long";
         const common = formatPart({
@@ -318,11 +336,13 @@ function nameLabels({
             options: { era: style },
             type: "era",
         });
+
         return [
             { text: common, fields: {} },
             { text: before, fields: { beforeCommonEra: true } },
         ].filter((label) => label.text.length > 0);
     }
+
     if (token === "a") {
         const morning = formatPart({
             epochMilliseconds: Date.UTC(2000, 0, 1, 9),
@@ -336,11 +356,13 @@ function nameLabels({
             options: { hour: "numeric", hourCycle: "h12" },
             type: "dayPeriod",
         });
+
         return [
             { text: morning, fields: { afternoon: false } },
             { text: evening, fields: { afternoon: true } },
         ];
     }
+
     return [];
 }
 
@@ -358,6 +380,7 @@ function numberedLabels({
     for (let number = 1; number <= count; number += 1) {
         labels.push({ text: textAt(number), fields: fieldsAt(number) });
     }
+
     return labels;
 }
 

@@ -58,8 +58,10 @@ export function letterGraphemePattern({
     locale: string | undefined;
     allowDigits: boolean;
 }): RegExp {
-    if (locale === "ascii")
+    if (locale === "ascii") {
         return allowDigits ? /^[A-Za-z0-9]+$/u : /^[A-Za-z]+$/u;
+    }
+
     const language = locale?.toLowerCase().split("-")[0];
     let letters = "\\p{L}";
     if (language !== undefined && scriptByLanguage[language] !== undefined) {
@@ -68,6 +70,7 @@ export function letterGraphemePattern({
     } else if (language !== undefined && latinLanguages.has(language)) {
         letters = "(?:(?=\\p{L})\\p{Script=Latin})";
     }
+
     const digitClass = allowDigits ? "|\\p{Nd}" : "";
     const lookahead = allowDigits ? "(?=.*(?:\\p{L}|\\p{Nd}))" : "(?=.*\\p{L})";
     return new RegExp(`^${lookahead}(?:${letters}${digitClass}|\\p{M})+$`, "u");

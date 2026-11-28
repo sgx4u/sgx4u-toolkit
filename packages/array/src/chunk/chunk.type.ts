@@ -1,4 +1,4 @@
-export type ChunkParamsType<Item> = {
+export type ChunkArgumentsType<Item> = {
     /** Items to split into consecutive groups. */
     array: readonly Item[];
     /**

@@ -1,14 +1,17 @@
-import type { GetPageItemsParamsType } from "./get-page-items.type.js";
+import type { GetPageItemsArgumentsType } from "./get-page-items.type.js";
 import { rangeError } from "../utils/errors.util.js";
 import { assertInteger, assertPositiveInteger } from "../utils/number.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /**
  * Returns the items on one page and nothing else.
  *
  * `page` is 1-based. A page past the end returns `[]`, not `undefined`, when
  * the array is valid. The slice is dense: a sparse hole becomes `undefined`.
- * A value that is not a params object, or whose `array` is not an array,
+ * A value that is not an arguments object, or whose `array` is not an array,
  * returns `undefined`.
  *
  * @returns A new array of items, `[]` when the page is past the end, or `undefined` when `array` is not an array.
@@ -16,15 +19,21 @@ import { readArray, readParams } from "../utils/params.util.js";
  * @throws {@link RangeError} When `page` is not a finite integer greater than or equal to 1, or when `pageSize` is not a positive integer.
  */
 export function getPageItems<Item>(
-    params: GetPageItemsParamsType<Item>,
+    getPageItemsArguments: GetPageItemsArgumentsType<Item>,
 ): Item[] | undefined;
 export function getPageItems(input: unknown): unknown[] | undefined;
 export function getPageItems(input: unknown): unknown[] | undefined {
-    const params = readParams<GetPageItemsParamsType<unknown>>(input);
-    if (params === undefined) return undefined;
-    const array = readArray(params.array);
+    const getPageItemsArguments =
+        readArgumentRecord<GetPageItemsArgumentsType<unknown>>(input);
+    if (getPageItemsArguments === undefined) return undefined;
+
+    const array = readArray(getPageItemsArguments.array);
     if (array === undefined) return undefined;
-    const page = assertInteger({ name: "page", value: params.page });
+
+    const page = assertInteger({
+        name: "page",
+        value: getPageItemsArguments.page,
+    });
     if (page < 1) {
         throw rangeError({
             name: "page",
@@ -32,9 +41,10 @@ export function getPageItems(input: unknown): unknown[] | undefined {
             received: page,
         });
     }
+
     const pageSize = assertPositiveInteger({
         name: "pageSize",
-        value: params.pageSize,
+        value: getPageItemsArguments.pageSize,
     });
     const offset = (page - 1) * pageSize;
     return denseSlice({ array, start: offset, end: offset + pageSize });
@@ -58,7 +68,9 @@ function denseSlice({
         if (index < 0) {
             continue;
         }
+
         items.push(array[index] as unknown);
     }
+
     return items;
 }

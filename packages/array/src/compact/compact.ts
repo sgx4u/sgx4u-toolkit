@@ -1,6 +1,6 @@
 import type { FalsyType } from "./compact.type.js";
 import { readItem } from "../utils/array.util.js";
-import { readArray } from "../utils/params.util.js";
+import { readArray } from "../utils/argument-record.util.js";
 
 /**
  * Returns a new array without the usual empty values.
@@ -23,6 +23,7 @@ export function compact(
 ): Array<Exclude<unknown, FalsyType>> | undefined {
     const items = readArray(array);
     if (items === undefined) return undefined;
+
     const result: Array<Exclude<unknown, FalsyType>> = [];
     for (let index = 0; index < items.length; index += 1) {
         const item = readItem({ array: items, index });
@@ -30,6 +31,7 @@ export function compact(
             result.push(item as Exclude<unknown, FalsyType>);
         }
     }
+
     return result;
 }
 

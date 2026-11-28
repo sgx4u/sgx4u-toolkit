@@ -26,10 +26,13 @@ export function includesAny(options: IncludesAnyOptionsType): boolean {
             locale: readLocale(record.locale),
         }),
     });
-    if (resolved === undefined || typeof resolved.record.value !== "string")
+    if (resolved === undefined || typeof resolved.record.value !== "string") {
         return false;
+    }
+
     const value = resolved.record.value;
     const locale = resolved.options.locale;
+
     return resolved.options.searches.some((search) =>
         includes({
             value,
@@ -51,6 +54,7 @@ function readSearches(value: unknown): readonly string[] {
             `searches must be an array of strings. Received ${describeReceived(value)}.`,
         );
     }
+
     const searches: string[] = [];
     for (const search of value) {
         if (typeof search !== "string") {
@@ -58,7 +62,9 @@ function readSearches(value: unknown): readonly string[] {
                 `searches must be an array of strings. Received ${describeReceived(search)}.`,
             );
         }
+
         searches.push(search);
     }
+
     return searches;
 }

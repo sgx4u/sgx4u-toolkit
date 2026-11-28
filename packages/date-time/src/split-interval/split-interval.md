@@ -12,7 +12,7 @@ import { splitInterval } from "@sgx4u/date-time";
 
 ```ts
 function splitInterval(
-    params: SplitIntervalParamsType,
+    splitIntervalArguments: SplitIntervalArgumentsType,
 ): IntervalType[] | undefined;
 ```
 

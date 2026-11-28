@@ -1,7 +1,10 @@
-import type { GetLongestCommonPrefixParamsType } from "./get-longest-common-prefix.type.js";
+import type { GetLongestCommonPrefixArgumentsType } from "./get-longest-common-prefix.type.js";
 import type { EqualsType } from "../types/equals.type.js";
 import { resolveEquals } from "../utils/equality.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 import { commonPrefix } from "../utils/sequence.util.js";
 
 /**
@@ -14,18 +17,24 @@ import { commonPrefix } from "../utils/sequence.util.js";
  * @throws {@link TypeError} When `equals` is present and is not a function.
  */
 export function getLongestCommonPrefix<Item>(
-    params: GetLongestCommonPrefixParamsType<Item>,
+    getLongestCommonPrefixArguments: GetLongestCommonPrefixArgumentsType<Item>,
 ): Item[] | undefined;
 export function getLongestCommonPrefix(input: unknown): unknown[] | undefined;
 export function getLongestCommonPrefix(input: unknown): unknown[] | undefined {
-    const params = readParams<GetLongestCommonPrefixParamsType<unknown>>(input);
-    if (params === undefined) return undefined;
-    const first = readArray(params.first);
-    const second = readArray(params.second);
+    const getLongestCommonPrefixArguments =
+        readArgumentRecord<GetLongestCommonPrefixArgumentsType<unknown>>(input);
+    if (getLongestCommonPrefixArguments === undefined) return undefined;
+
+    const first = readArray(getLongestCommonPrefixArguments.first);
+    const second = readArray(getLongestCommonPrefixArguments.second);
     if (first === undefined || second === undefined) return undefined;
+
     return commonPrefix({
         first,
         second,
-        equals: resolveEquals(params.equals as EqualsType<unknown> | undefined),
+        equals: resolveEquals(
+            getLongestCommonPrefixArguments.equals as
+                EqualsType<unknown> | undefined,
+        ),
     });
 }

@@ -1,7 +1,7 @@
 import type { DirectionType } from "../types/sort.type.js";
 import type { IterateeType } from "../types/iteratee.type.js";
 
-export type SortNaturalParamsType<Item> = {
+export type SortNaturalArgumentsType<Item> = {
     /** The array is not mutated. */
     array: readonly Item[];
     /**

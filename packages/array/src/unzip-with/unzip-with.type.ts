@@ -1,4 +1,4 @@
-export type UnzipWithParamsType<Result> = {
+export type UnzipWithArgumentsType<Result> = {
     /**
      * Rows to turn into columns.
      *

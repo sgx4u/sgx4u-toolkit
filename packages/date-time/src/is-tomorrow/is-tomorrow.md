@@ -11,7 +11,7 @@ import { isTomorrow } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function isTomorrow(params: IsTomorrowParamsType): boolean;
+function isTomorrow(isTomorrowArguments: IsTomorrowArgumentsType): boolean;
 ```
 
 ## Parameters

@@ -8,5 +8,6 @@ import { encodeUtf8 } from "../utils/encoding.util.js";
  */
 export function toUTF8Bytes(value: unknown): Uint8Array | undefined {
     if (typeof value !== "string") return undefined;
+
     return encodeUtf8(value);
 }

@@ -1,4 +1,4 @@
-export type DiffObjectsParamsType = {
+export type DiffObjectsArgumentsType = {
     /** The starting value. */
     first: unknown;
     /** The value to compare against `first`. */

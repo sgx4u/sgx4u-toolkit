@@ -13,7 +13,9 @@ import { someAsync } from "@sgx4u/array/async";
 ## Signature
 
 ```ts
-function someAsync<Item>(params: SomeAsyncParamsType<Item>): Promise<boolean>;
+function someAsync<Item>(
+    someAsyncArguments: SomeAsyncArgumentsType<Item>,
+): Promise<boolean>;
 ```
 
 ## Parameters

@@ -11,7 +11,9 @@ import { roundToUnit } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function roundToUnit(params: RoundToUnitParamsType): Date | undefined;
+function roundToUnit(
+    roundToUnitArguments: RoundToUnitArgumentsType,
+): Date | undefined;
 ```
 
 ## Parameters

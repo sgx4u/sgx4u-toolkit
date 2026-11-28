@@ -1,4 +1,4 @@
-export type MapAsyncParamsType<Item, Result> = {
+export type MapAsyncArgumentsType<Item, Result> = {
     /** The array is not mutated. */
     array: readonly Item[];
     /**

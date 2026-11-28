@@ -28,6 +28,7 @@ export function escapeCSV(valueOrOptions: unknown): string | undefined {
         readOptions: readEscapeCSVOptions,
     });
     if (resolved === undefined) return undefined;
+
     return quoteField({
         value: resolved.value,
         delimiter: resolved.options.delimiter,
@@ -49,6 +50,7 @@ function readEscapeCSVOptions(record: Record<string, unknown>): {
             `delimiter must not be empty. Received ${describeReceived(delimiter)}.`,
         );
     }
+
     return { delimiter };
 }
 
@@ -69,5 +71,6 @@ function quoteField({
     ) {
         return `"${doubled}"`;
     }
+
     return doubled;
 }

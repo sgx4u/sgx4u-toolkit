@@ -19,5 +19,6 @@ export function fromTemporal(value: TemporalInstantLikeType): Date | undefined {
     ) {
         return undefined;
     }
+
     return new Date(value.epochMilliseconds);
 }

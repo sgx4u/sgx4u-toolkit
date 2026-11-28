@@ -12,10 +12,10 @@ import { isHoliday } from "@sgx4u/date-time";
 
 ```ts
 function isHoliday(
-    params: IsHolidayParamsType & { includeName: true },
+    isHolidayArguments: IsHolidayArgumentsType & { includeName: true },
 ): HolidayCheckType;
 function isHoliday(
-    params: IsHolidayParamsType & { includeName?: false },
+    isHolidayArguments: IsHolidayArgumentsType & { includeName?: false },
 ): boolean;
 ```
 

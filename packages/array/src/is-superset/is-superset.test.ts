@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { IsSupersetParamsType } from "./is-superset.type.js";
+import type { IsSupersetArgumentsType } from "./is-superset.type.js";
 import { isSuperset } from "./is-superset.js";
 
 function* generate(): Generator<number, void, unknown> {
@@ -8,11 +8,11 @@ function* generate(): Generator<number, void, unknown> {
 
 describe("isSuperset", () => {
     it("is true when array contains every item of of", () => {
-        const params: IsSupersetParamsType<number> = {
+        const isSupersetArguments: IsSupersetArgumentsType<number> = {
             array: [1, 2, 2],
             of: [2, 1],
         };
-        expect(isSuperset(params)).toBe(true);
+        expect(isSuperset(isSupersetArguments)).toBe(true);
         expect(isSuperset({ array: [1], of: [1, 2] })).toBe(false);
     });
 

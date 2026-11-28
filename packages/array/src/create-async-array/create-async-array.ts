@@ -71,6 +71,7 @@ export function createAsyncArray(
             concurrency: resolved.concurrency,
         }),
     };
+
     return Object.freeze(toolkit);
 }
 
@@ -83,6 +84,7 @@ function bindConcurrency<FunctionType extends (input: never) => unknown>({
     concurrency: number | undefined;
 }): FunctionType {
     if (concurrency === undefined) return implementation;
+
     const call = implementation as unknown as (value: unknown) => unknown;
     return ((input: unknown) => {
         if (
@@ -90,14 +92,16 @@ function bindConcurrency<FunctionType extends (input: never) => unknown>({
             typeof input === "object" &&
             !Array.isArray(input)
         ) {
-            const params: Record<string, unknown> = {
+            const callArguments: Record<string, unknown> = {
                 ...(input as Record<string, unknown>),
             };
-            if (params.concurrency === undefined) {
-                params.concurrency = concurrency;
+            if (callArguments.concurrency === undefined) {
+                callArguments.concurrency = concurrency;
             }
-            return call(params);
+
+            return call(callArguments);
         }
+
         return call(input);
     }) as unknown as FunctionType;
 }

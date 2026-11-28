@@ -1,4 +1,4 @@
-import type { FlatMapAsyncParamsType } from "./flat-map-async.type.js";
+import type { FlatMapAsyncArgumentsType } from "./flat-map-async.type.js";
 import type { AsyncWorkOptionsType } from "../utils/async-pool.util.js";
 import {
     fulfilledValues,
@@ -20,18 +20,23 @@ import {
  * @throws {AggregateError} When `stopOnError` is false and at least one mapper fails.
  */
 export async function flatMapAsync<Item, Result>(
-    params: FlatMapAsyncParamsType<Item, Result>,
+    flatMapAsyncArguments: FlatMapAsyncArgumentsType<Item, Result>,
 ): Promise<Result[]> {
     const { items, work } = prepareAsyncWork<Item>({
-        array: params?.array,
+        array: flatMapAsyncArguments?.array,
         workerName: "mapper",
-        worker: params?.mapper,
-        options: asyncOptions(params),
+        worker: flatMapAsyncArguments?.mapper,
+        options: asyncOptions(flatMapAsyncArguments),
     });
     if (work.signal?.aborted) {
         throw work.signal.reason;
     }
-    const outcomes = await runInPool({ items, work, worker: params.mapper });
+
+    const outcomes = await runInPool({
+        items,
+        work,
+        worker: flatMapAsyncArguments.mapper,
+    });
     return flattenOne(fulfilledValues(outcomes));
 }
 
@@ -46,8 +51,10 @@ function flattenOne<Result>(
             }
             continue;
         }
+
         flattened.push(value as Result);
     }
+
     return flattened;
 }
 
@@ -55,7 +62,7 @@ function flattenOne<Result>(
  * @returns Options with the omitted fields left absent.
  */
 function asyncOptions(
-    params:
+    flatMapAsyncArguments:
         | {
               concurrency?: unknown;
               signal?: AbortSignal;
@@ -65,15 +72,19 @@ function asyncOptions(
         | undefined,
 ): AsyncWorkOptionsType {
     const options: AsyncWorkOptionsType = {};
-    if (params === null || params === undefined) return options;
-    if (params.concurrency !== undefined) {
-        options.concurrency = params.concurrency;
+    if (flatMapAsyncArguments === null || flatMapAsyncArguments === undefined)
+        return options;
+    if (flatMapAsyncArguments.concurrency !== undefined) {
+        options.concurrency = flatMapAsyncArguments.concurrency;
     }
-    if (params.signal !== undefined) {
-        options.signal = params.signal;
+
+    if (flatMapAsyncArguments.signal !== undefined) {
+        options.signal = flatMapAsyncArguments.signal;
     }
-    if (params.stopOnError !== undefined) {
-        options.stopOnError = params.stopOnError;
+
+    if (flatMapAsyncArguments.stopOnError !== undefined) {
+        options.stopOnError = flatMapAsyncArguments.stopOnError;
     }
+
     return options;
 }

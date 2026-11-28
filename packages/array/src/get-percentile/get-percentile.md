@@ -14,7 +14,7 @@ import { getPercentile } from "@sgx4u/array";
 
 ```ts
 function getPercentile<Item>(
-    params: GetPercentileParamsType<Item>,
+    getPercentileArguments: GetPercentileArgumentsType<Item>,
 ): number | undefined;
 ```
 

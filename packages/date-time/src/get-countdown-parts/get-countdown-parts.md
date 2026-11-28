@@ -12,7 +12,7 @@ import { getCountdownParts } from "@sgx4u/date-time";
 
 ```ts
 function getCountdownParts(
-    params: GetCountdownPartsParamsType,
+    getCountdownPartsArguments: GetCountdownPartsArgumentsType,
 ): CountdownPartsType | undefined;
 ```
 

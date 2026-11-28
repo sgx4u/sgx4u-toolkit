@@ -1,4 +1,4 @@
-import type { MapAsyncSettledParamsType } from "./map-async-settled.type.js";
+import type { MapAsyncSettledArgumentsType } from "./map-async-settled.type.js";
 import type { AsyncWorkOptionsType } from "../utils/async-pool.util.js";
 import { prepareAsyncWork, runInPool } from "../utils/async-pool.util.js";
 
@@ -24,25 +24,31 @@ import { prepareAsyncWork, runInPool } from "../utils/async-pool.util.js";
  * })
  */
 export async function mapAsyncSettled<Item, Result>(
-    params: MapAsyncSettledParamsType<Item, Result>,
+    mapAsyncSettledArguments: MapAsyncSettledArgumentsType<Item, Result>,
 ): Promise<PromiseSettledResult<Result>[]> {
     const { items, work } = prepareAsyncWork<Item>({
-        array: params?.array,
+        array: mapAsyncSettledArguments?.array,
         workerName: "mapper",
-        worker: params?.mapper,
-        options: asyncOptions(params),
+        worker: mapAsyncSettledArguments?.mapper,
+        options: asyncOptions(mapAsyncSettledArguments),
     });
     if (work.signal?.aborted) {
         throw work.signal.reason;
     }
-    return runInPool({ items, work, worker: params.mapper, settle: true });
+
+    return runInPool({
+        items,
+        work,
+        worker: mapAsyncSettledArguments.mapper,
+        settle: true,
+    });
 }
 
 /**
  * @returns Options with the omitted fields left absent.
  */
 function asyncOptions(
-    params:
+    mapAsyncSettledArguments:
         | {
               concurrency?: unknown;
               signal?: AbortSignal;
@@ -52,15 +58,22 @@ function asyncOptions(
         | undefined,
 ): AsyncWorkOptionsType {
     const options: AsyncWorkOptionsType = {};
-    if (params === null || params === undefined) return options;
-    if (params.concurrency !== undefined) {
-        options.concurrency = params.concurrency;
+    if (
+        mapAsyncSettledArguments === null ||
+        mapAsyncSettledArguments === undefined
+    )
+        return options;
+    if (mapAsyncSettledArguments.concurrency !== undefined) {
+        options.concurrency = mapAsyncSettledArguments.concurrency;
     }
-    if (params.signal !== undefined) {
-        options.signal = params.signal;
+
+    if (mapAsyncSettledArguments.signal !== undefined) {
+        options.signal = mapAsyncSettledArguments.signal;
     }
-    if (params.stopOnError !== undefined) {
-        options.stopOnError = params.stopOnError;
+
+    if (mapAsyncSettledArguments.stopOnError !== undefined) {
+        options.stopOnError = mapAsyncSettledArguments.stopOnError;
     }
+
     return options;
 }

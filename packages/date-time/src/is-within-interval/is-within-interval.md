@@ -11,7 +11,9 @@ import { isWithinInterval } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function isWithinInterval(params: IsWithinIntervalParamsType): boolean;
+function isWithinInterval(
+    isWithinIntervalArguments: IsWithinIntervalArgumentsType,
+): boolean;
 ```
 
 ## Parameters

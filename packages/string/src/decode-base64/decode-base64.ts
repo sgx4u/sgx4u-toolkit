@@ -9,7 +9,9 @@ import { decodeBase64Bytes, decodeUtf8 } from "../utils/encoding.util.js";
  */
 export function decodeBase64(value: unknown): string | undefined {
     if (typeof value !== "string") return undefined;
+
     const bytes = decodeBase64Bytes({ value, urlSafe: false });
     if (bytes === undefined) return undefined;
+
     return decodeUtf8(bytes);
 }

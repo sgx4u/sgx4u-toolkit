@@ -12,7 +12,7 @@ import { padArrayEnd } from "@sgx4u/array";
 
 ```ts
 function padArrayEnd<Item>(
-    params: PadArrayEndParamsType<Item>,
+    padArrayEndArguments: PadArrayEndArgumentsType<Item>,
 ): Item[] | undefined;
 ```
 

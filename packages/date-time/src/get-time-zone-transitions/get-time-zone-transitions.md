@@ -12,7 +12,7 @@ import { getTimeZoneTransitions } from "@sgx4u/date-time";
 
 ```ts
 function getTimeZoneTransitions(
-    params: GetTimeZoneTransitionsParamsType,
+    getTimeZoneTransitionsArguments: GetTimeZoneTransitionsArgumentsType,
 ): TimeZoneTransitionType[];
 ```
 

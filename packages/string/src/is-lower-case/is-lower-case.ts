@@ -9,5 +9,6 @@
 export function isLowerCase(value: unknown): boolean {
     if (typeof value !== "string" || value.length === 0) return false;
     if (value !== value.toLocaleLowerCase()) return false;
+
     return /\p{Ll}|\p{Lu}|\p{Lt}/u.test(value);
 }

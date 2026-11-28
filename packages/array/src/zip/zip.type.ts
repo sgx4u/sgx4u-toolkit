@@ -1,7 +1,7 @@
 /** How {@link zip} chooses the number of tuples. */
 export type ZipModeType = "longest" | "shortest" | "strict";
 
-export type ZipParamsType<Item> = {
+export type ZipArgumentsType<Item> = {
     /** Arrays to combine by index. Every slot must be an array. */
     arrays: readonly (readonly Item[])[];
 

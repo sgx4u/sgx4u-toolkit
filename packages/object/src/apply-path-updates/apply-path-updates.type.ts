@@ -10,7 +10,7 @@ export type PathUpdateType = {
     value: unknown;
 };
 
-export type ApplyPathUpdatesParamsType = {
+export type ApplyPathUpdatesArgumentsType = {
     /**
      * The object to copy.
      *

@@ -1,12 +1,15 @@
 import type {
-    GetPercentileParamsType,
+    GetPercentileArgumentsType,
     PercentileMethodType,
 } from "./get-percentile.type.js";
 import { assertChoice, rangeError } from "../utils/errors.util.js";
 import { assertIteratee } from "../utils/iteratee.util.js";
 import { assertFiniteNumber } from "../utils/number.util.js";
 import { readFiniteNumbers } from "../utils/numbers.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /** Methods `getPercentile` accepts. */
 const percentileMethods = ["linear", "nearest"] as const;
@@ -19,7 +22,7 @@ const percentileMethods = ["linear", "nearest"] as const;
  * floor and ceiling. `"nearest"` uses `Math.round`. One item returns that
  * number for every percentile.
  *
- * An empty array returns `undefined`. A value that is not a params object,
+ * An empty array returns `undefined`. A value that is not an arguments object,
  * or whose `array` is not an array, returns `undefined`.
  *
  * @returns The percentile, or `undefined` when there is nothing to rank.
@@ -27,17 +30,20 @@ const percentileMethods = ["linear", "nearest"] as const;
  * @throws {@link RangeError} When `percentile` is not finite or is outside 0 through 100, or when `method` is not `"linear"` or `"nearest"`.
  */
 export function getPercentile<Item>(
-    params: GetPercentileParamsType<Item>,
+    getPercentileArguments: GetPercentileArgumentsType<Item>,
 ): number | undefined;
 export function getPercentile(input: unknown): number | undefined;
 export function getPercentile(input: unknown): number | undefined {
-    const params = readParams<GetPercentileParamsType<unknown>>(input);
-    if (params === undefined) return undefined;
-    const array = readArray(params.array);
+    const getPercentileArguments =
+        readArgumentRecord<GetPercentileArgumentsType<unknown>>(input);
+    if (getPercentileArguments === undefined) return undefined;
+
+    const array = readArray(getPercentileArguments.array);
     if (array === undefined) return undefined;
+
     const percentile = assertFiniteNumber({
         name: "percentile",
-        value: params.percentile,
+        value: getPercentileArguments.percentile,
     });
     if (percentile < 0 || percentile > 100) {
         throw rangeError({
@@ -46,20 +52,24 @@ export function getPercentile(input: unknown): number | undefined {
             received: percentile,
         });
     }
+
     assertChoice({
         name: "method",
-        value: params.method,
+        value: getPercentileArguments.method,
         choices: percentileMethods,
     });
-    if (params.by !== undefined) {
-        assertIteratee({ name: "by", value: params.by });
+    if (getPercentileArguments.by !== undefined) {
+        assertIteratee({ name: "by", value: getPercentileArguments.by });
     }
-    const samples = readFiniteNumbers({ array, by: params.by });
+
+    const samples = readFiniteNumbers({ array, by: getPercentileArguments.by });
     if (samples.length === 0) return undefined;
+
     const sorted = samples
         .map((sample) => sample.value)
         .sort((left, right) => left - right);
-    const method: PercentileMethodType = params.method ?? "linear";
+    const method: PercentileMethodType =
+        getPercentileArguments.method ?? "linear";
     return percentileAt({ sorted, percentile, method });
 }
 
@@ -78,11 +88,13 @@ function percentileAt({
 }): number {
     const rank = (percentile / 100) * (sorted.length - 1);
     if (method === "nearest") return sorted[Math.round(rank)] as number;
+
     const lowerIndex = Math.floor(rank);
     const upperIndex = Math.ceil(rank);
     const lower = sorted[lowerIndex] as number;
     const upper = sorted[upperIndex] as number;
     if (lowerIndex === upperIndex) return lower;
+
     const fraction = rank - lowerIndex;
     return lower * (1 - fraction) + upper * fraction;
 }

@@ -62,8 +62,10 @@ export function readPathSegments({
 }): PathLookupType {
     let current = root;
     for (const segment of segments) {
-        if (!isObjectLikeValue(current))
+        if (!isObjectLikeValue(current)) {
             return { found: false, value: undefined };
+        }
+
         const step = readSegment({
             current,
             segment,
@@ -71,8 +73,10 @@ export function readPathSegments({
             prototypeKeys,
         });
         if (!step.found) return { found: false, value: undefined };
+
         current = step.value;
     }
+
     return { found: true, value: current };
 }
 
@@ -128,6 +132,7 @@ export function unsetPathSegments({
     prototypeKeys: PrototypeKeysType;
 }): PathEditType {
     if (segments.length === 0) return { result: root, changed: false };
+
     return writeSegments({
         current: root,
         segments,
@@ -156,26 +161,35 @@ function readSegment({
     inherited: boolean;
     prototypeKeys: PrototypeKeysType;
 }): PathLookupType {
-    if (isDangerousKey(segment) && prototypeKeys !== "keep")
+    if (isDangerousKey(segment) && prototypeKeys !== "keep") {
         return { found: false, value: undefined };
+    }
+
     const numericIndex = arrayIndexFromSegment(segment);
     if (Array.isArray(current) && numericIndex !== undefined) {
-        if (!Object.hasOwn(current, numericIndex))
+        if (!Object.hasOwn(current, numericIndex)) {
             return { found: false, value: undefined };
+        }
+
         return { found: true, value: current[numericIndex] };
     }
+
     if (isDangerousKey(segment)) {
-        if (!Object.hasOwn(current, segment))
+        if (!Object.hasOwn(current, segment)) {
             return { found: false, value: undefined };
+        }
+
         return {
             found: true,
             value: readOwnProperty({ value: current, key: segment }),
         };
     }
+
     const present = inherited
         ? segment in current
         : Object.hasOwn(current, segment);
     if (!present) return { found: false, value: undefined };
+
     return {
         found: true,
         value: (current as Record<PropertyKey, unknown>)[segment],
@@ -204,8 +218,10 @@ function writeSegments({
     prototypeKeys: PrototypeKeysType;
     mode: "set" | "unset";
 }): PathEditType {
-    if (index >= segments.length)
+    if (index >= segments.length) {
         return { result: value, changed: !Object.is(current, value) };
+    }
+
     const segment = segments[index];
     if (segment === undefined) return { result: current, changed: false };
     if (isDangerousKey(segment)) {
@@ -214,9 +230,12 @@ function writeSegments({
                 `\`prototypeKeys\` blocked the dangerous key "${String(segment)}".`,
             );
         }
-        if (prototypeKeys === "skip")
+
+        if (prototypeKeys === "skip") {
             return { result: current, changed: false };
+        }
     }
+
     const isLast = index === segments.length - 1;
     const numericIndex = arrayIndexFromSegment(segment);
     if (Array.isArray(current) && numericIndex !== undefined) {
@@ -231,6 +250,7 @@ function writeSegments({
             isLast,
         });
     }
+
     if (isPropertyRecord(current)) {
         return writeObjectKey({
             current,
@@ -243,7 +263,9 @@ function writeSegments({
             isLast,
         });
     }
+
     if (mode === "unset") return { result: current, changed: false };
+
     const created = numericIndex !== undefined ? [] : {};
     return writeSegments({
         current: created,
@@ -284,12 +306,16 @@ function writeArrayIndex({
     isLast: boolean;
 }): PathEditType {
     if (mode === "unset" && isLast) {
-        if (numericIndex >= current.length)
+        if (numericIndex >= current.length) {
             return { result: current, changed: false };
+        }
+
         const copy = current.slice();
         copy.splice(numericIndex, 1);
+
         return { result: copy, changed: true };
     }
+
     const hasIndex = Object.hasOwn(current, numericIndex);
     const childCurrent = hasIndex ? current[numericIndex] : undefined;
     const child = isLast
@@ -306,6 +332,7 @@ function writeArrayIndex({
               mode,
           });
     if (!child.changed) return { result: current, changed: false };
+
     const copy = current.slice();
     copy[numericIndex] = child.result;
     return { result: copy, changed: true };
@@ -343,10 +370,12 @@ function writeObjectKey({
     const hasKey = Object.hasOwn(current, key);
     if (mode === "unset" && isLast) {
         if (!hasKey) return { result: current, changed: false };
+
         const copy = copyPropertyRecord({ value: current, prototypeKeys });
         delete (copy as Record<PropertyKey, unknown>)[key];
         return { result: copy, changed: true };
     }
+
     const childCurrent = hasKey
         ? (current as Record<PropertyKey, unknown>)[key]
         : undefined;
@@ -373,8 +402,10 @@ function writeObjectKey({
             prototypeKeys,
         });
         if (written === "skipped") return { result: current, changed: false };
+
         return { result: copy, changed: true };
     }
+
     const copy = copyPropertyRecord({ value: current, prototypeKeys });
     const written = writeOwnProperty({
         target: copy,
@@ -383,6 +414,7 @@ function writeObjectKey({
         prototypeKeys,
     });
     if (written === "skipped") return { result: current, changed: false };
+
     return { result: copy, changed: true };
 }
 
@@ -419,5 +451,6 @@ function copyPropertyRecord({
     prototypeKeys: PrototypeKeysType;
 }): object {
     if (Array.isArray(value)) return value.slice();
+
     return copyEnumerableProperties({ source: value, prototypeKeys });
 }

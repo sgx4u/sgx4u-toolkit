@@ -18,10 +18,13 @@ export function getJaroWinklerSimilarity(
         readOptions: readEmptyOptions,
     });
     if (resolved === undefined) return undefined;
+
     const first = resolved.record.first;
     const second = resolved.record.second;
-    if (typeof first !== "string" || typeof second !== "string")
+    if (typeof first !== "string" || typeof second !== "string") {
         return undefined;
+    }
+
     return jaroWinklerSimilarity({
         left: splitIntoUnits({ value: first, unit: "grapheme" }),
         right: splitIntoUnits({ value: second, unit: "grapheme" }),

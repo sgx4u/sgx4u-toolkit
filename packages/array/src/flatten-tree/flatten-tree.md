@@ -14,7 +14,7 @@ import { flattenTree } from "@sgx4u/array";
 
 ```ts
 function flattenTree<Item>(
-    params: FlattenTreeParamsType<Item>,
+    flattenTreeArguments: FlattenTreeArgumentsType<Item>,
 ): Item[] | undefined;
 ```
 

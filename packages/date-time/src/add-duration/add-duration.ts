@@ -6,7 +6,7 @@ import {
     resolveDisambiguation,
     resolveTimeZone,
 } from "../utils/time-zone.util.js";
-import type { AddDurationParamsType } from "./add-duration.type.js";
+import type { AddDurationArgumentsType } from "./add-duration.type.js";
 
 /**
  * Adds a duration to a date.
@@ -27,7 +27,7 @@ export function addDuration({
     timeZone,
     disambiguation,
     overflow = "constrain",
-}: AddDurationParamsType): Date | undefined {
+}: AddDurationArgumentsType): Date | undefined {
     const checked = readDuration(duration);
     if (checked === undefined) return undefined;
 

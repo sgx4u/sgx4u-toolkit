@@ -12,7 +12,7 @@ import { sanitizeObject } from "@sgx4u/object";
 
 ```ts
 function sanitizeObject(object: unknown): object | undefined;
-function sanitizeObject(params: {
+function sanitizeObject(sanitizeObjectArguments: {
     object: unknown;
     deep?: boolean;
 }): object | undefined;

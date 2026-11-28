@@ -6,7 +6,7 @@ import {
     resolveBusinessCalendar,
 } from "../utils/business.util.js";
 
-export type IsBusinessDayParamsType = BusinessCalendarType & {
+export type IsBusinessDayArgumentsType = BusinessCalendarType & {
     date: DateInputType;
 };
 
@@ -27,7 +27,7 @@ export function isBusinessDay({
     businessHours,
     holidays,
     timeZone,
-}: IsBusinessDayParamsType): boolean {
+}: IsBusinessDayArgumentsType): boolean {
     const resolved = resolveBusinessCalendar({
         workingDays,
         businessHours,
@@ -36,6 +36,7 @@ export function isBusinessDay({
     });
     const instant = readDateInput({ value: date, timeZone: resolved.timeZone });
     if (instant === undefined) return false;
+
     return isBusinessInstant({
         epochMilliseconds: instant.getTime(),
         calendar: resolved,

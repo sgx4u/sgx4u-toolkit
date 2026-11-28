@@ -26,9 +26,12 @@ export function roundToIncrement(parameters: {
     ) {
         return undefined;
     }
+
     const scaled = divideDecimal({ first: value, second: increment });
     if (scaled === undefined) return undefined;
+
     const rounded = roundNumber({ value: scaled, mode });
     if (rounded === undefined) return undefined;
+
     return multiplyDecimal({ first: rounded, second: increment });
 }

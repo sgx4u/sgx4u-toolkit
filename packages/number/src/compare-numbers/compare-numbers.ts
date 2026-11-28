@@ -6,10 +6,12 @@ export function compareNumbers(parameters: {
     second: number;
 }): -1 | 0 | 1 | undefined {
     const { first, second } = parameters;
-    if (typeof first !== "number" || typeof second !== "number")
+    if (typeof first !== "number" || typeof second !== "number") {
         return undefined;
+    }
     if (Number.isNaN(first) || Number.isNaN(second)) return undefined;
     if (first < second) return -1;
     if (first > second) return 1;
+
     return 0;
 }

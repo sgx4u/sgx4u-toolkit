@@ -23,7 +23,7 @@ export type FormatTimeZoneNameOptionsType = LocaleOptionsType & {
     at?: DateInputType;
 };
 
-export type FormatTimeZoneNameParamsType = FormatTimeZoneNameOptionsType & {
+export type FormatTimeZoneNameArgumentsType = FormatTimeZoneNameOptionsType & {
     /** An IANA name or a fixed offset. */
     timeZone: string;
 };

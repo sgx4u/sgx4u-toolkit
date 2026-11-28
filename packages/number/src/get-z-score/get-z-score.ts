@@ -12,6 +12,7 @@ export function getZScore(parameters: {
     sample?: boolean;
 }): number | undefined {
     if (!Number.isFinite(parameters.value)) return undefined;
+
     let center = parameters.mean;
     let deviation = parameters.standardDeviation;
     if (parameters.values !== undefined) {
@@ -21,6 +22,7 @@ export function getZScore(parameters: {
             sample: parameters.sample ?? true,
         });
     }
+
     if (
         center === undefined ||
         deviation === undefined ||
@@ -30,5 +32,6 @@ export function getZScore(parameters: {
     ) {
         return undefined;
     }
+
     return (parameters.value - center) / deviation;
 }

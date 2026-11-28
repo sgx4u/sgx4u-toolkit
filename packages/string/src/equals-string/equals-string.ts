@@ -34,6 +34,7 @@ export function equalsString(options: EqualsStringOptionsType): boolean {
     ) {
         return false;
     }
+
     return (
         getCollator({
             locale: resolved.options.locale,

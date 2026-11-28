@@ -41,6 +41,7 @@ export function getExcerpt(valueOrOptions: unknown): string | undefined {
         readOptions: readExcerptOptions,
     });
     if (resolved === undefined) return undefined;
+
     return excerptText({ value: resolved.value, options: resolved.options });
 }
 
@@ -58,6 +59,7 @@ function readExcerptOptions(
         name: "omission",
         value: record.omission,
     });
+
     return {
         maximumLength: readInteger({
             name: "maximumLength",
@@ -89,13 +91,16 @@ function excerptText({
 }): string {
     const units = splitIntoUnits({ value, unit: "grapheme" });
     if (units.length <= options.maximumLength) return value;
+
     const omissionUnits = splitIntoUnits({
         value: options.omission,
         unit: "grapheme",
     });
     const budget = options.maximumLength - omissionUnits.length;
-    if (budget <= 0)
+    if (budget <= 0) {
         return omissionUnits.slice(0, options.maximumLength).join("");
+    }
+
     let cut = units.slice(0, budget).join("");
     const next = units[budget] ?? "";
     const endsInsideWord =
@@ -108,5 +113,6 @@ function excerptText({
     } else if (options.breakOnWord) {
         cut = cut.replace(/\s+$/u, "");
     }
+
     return cut + options.omission;
 }

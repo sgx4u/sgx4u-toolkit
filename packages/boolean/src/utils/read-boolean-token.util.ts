@@ -18,9 +18,11 @@ export function readBooleanToken({
     settings: ResolvedParseSettingsType;
 }): boolean | undefined {
     if (typeof value === "boolean") return value;
-    if (typeof value === "number" && (value === 0 || value === 1))
+    if (typeof value === "number" && (value === 0 || value === 1)) {
         return value === 1;
+    }
     if (typeof value === "string") return readStringToken({ value, settings });
+
     return undefined;
 }
 
@@ -42,16 +44,19 @@ function readStringToken({
     const englishForm = settings.caseSensitive
         ? comparable
         : comparable.toLowerCase();
+
     if (settings.truthy.has(englishForm)) return true;
     if (settings.falsy.has(englishForm)) return false;
 
     const localizedForm = localizedFold({ comparable, settings });
+
     if (settings.localeTruthy.has(localizedForm)) return true;
     if (settings.localeFalsy.has(localizedForm)) return false;
     if (settings.customTruthy.has(localizedForm)) return true;
     if (settings.customFalsy.has(localizedForm)) return false;
 
     if (settings.lenient) return matchesLenientYesOrNo(englishForm);
+
     return undefined;
 }
 
@@ -68,7 +73,9 @@ function localizedFold({
     settings: ResolvedParseSettingsType;
 }): string {
     if (settings.caseSensitive) return comparable;
-    if (settings.locale !== undefined)
+    if (settings.locale !== undefined) {
         return localeLowerCase({ text: comparable, locale: settings.locale });
+    }
+
     return comparable.toLowerCase();
 }

@@ -11,7 +11,9 @@ import { createDate } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function createDate(params: CreateDateParamsType): Date | undefined;
+function createDate(
+    createDateArguments: CreateDateArgumentsType,
+): Date | undefined;
 ```
 
 ## Parameters

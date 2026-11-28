@@ -3,7 +3,7 @@ import type { TimeZoneOptionsType } from "../types/options.type.js";
 import { readDateInput } from "../utils/date-input.util.js";
 import { resolveTimeZone } from "../utils/time-zone.util.js";
 
-export type ToDateParamsType = TimeZoneOptionsType & {
+export type ToDateArgumentsType = TimeZoneOptionsType & {
     /** A `Date`, a millisecond timestamp, or a strict date string. */
     date: DateInputType;
 };
@@ -22,9 +22,13 @@ export type ToDateParamsType = TimeZoneOptionsType & {
  * @example
  * toDate({ date: "2026-11-26", timeZone: "Asia/Kolkata" })?.toISOString(); // "2026-11-25T18:30:00.000Z"
  */
-export function toDate({ date, timeZone }: ToDateParamsType): Date | undefined {
+export function toDate({
+    date,
+    timeZone,
+}: ToDateArgumentsType): Date | undefined {
     const zone = resolveTimeZone({ timeZone });
     const resolved = readDateInput({ value: date, timeZone: zone });
     if (resolved === undefined) return undefined;
+
     return new Date(resolved.getTime());
 }

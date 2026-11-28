@@ -12,7 +12,7 @@ import { getDaysInMonth } from "@sgx4u/date-time";
 
 ```ts
 function getDaysInMonth(
-    params: GetDaysInMonthParamsType,
+    getDaysInMonthArguments: GetDaysInMonthArgumentsType,
 ): 28 | 29 | 30 | 31 | undefined;
 ```
 

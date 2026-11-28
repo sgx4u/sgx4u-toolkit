@@ -34,6 +34,7 @@ export function getNgrams(valueOrOptions: unknown): string[] | undefined {
         readOptions: readNgramOptions,
     });
     if (resolved === undefined) return undefined;
+
     return buildNgrams({ value: resolved.value, settings: resolved.options });
 }
 
@@ -66,9 +67,11 @@ function buildNgrams({
 }): string[] {
     const units = splitIntoUnits({ value, unit: settings.unit });
     if (settings.size > units.length) return [];
+
     const groups: string[] = [];
     for (let index = 0; index <= units.length - settings.size; index += 1) {
         groups.push(units.slice(index, index + settings.size).join(""));
     }
+
     return groups;
 }

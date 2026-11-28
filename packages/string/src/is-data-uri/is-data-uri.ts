@@ -19,12 +19,15 @@ const parameterExpression =
  */
 export function isDataURI(value: unknown): boolean {
     if (typeof value !== "string" || !/^data:/iu.test(value)) return false;
+
     const rest = value.slice(5);
     const commaIndex = rest.indexOf(",");
     if (commaIndex < 0) return false;
+
     const header = rest.slice(0, commaIndex);
     const payload = rest.slice(commaIndex + 1);
     if (header.length === 0) return true;
+
     return headerIsValid({ header, payload });
 }
 
@@ -47,18 +50,24 @@ function headerIsValid({
     let start = 0;
     if (mediaType.length > 0) {
         if (!isMimeType(mediaType)) return false;
+
         start = 1;
     }
+
     let base64 = false;
     for (let index = start; index < pieces.length; index += 1) {
         const piece = pieces[index] ?? "";
         if (piece.toLowerCase() === "base64") {
             if (index !== pieces.length - 1) return false;
+
             base64 = true;
             continue;
         }
+
         if (!parameterExpression.test(piece)) return false;
     }
+
     if (base64) return isBase64(payload);
+
     return true;
 }

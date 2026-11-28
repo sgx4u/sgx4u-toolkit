@@ -14,5 +14,6 @@ import { stripDiacritics } from "../utils/diacritics.util.js";
  */
 export function removeDiacritics(value: unknown): string | undefined {
     if (typeof value !== "string") return undefined;
+
     return stripDiacritics(value);
 }

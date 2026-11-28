@@ -1,4 +1,4 @@
-import type { FilterAsyncParamsType } from "./filter-async.type.js";
+import type { FilterAsyncArgumentsType } from "./filter-async.type.js";
 import type { AsyncWorkOptionsType } from "../utils/async-pool.util.js";
 import { prepareAsyncWork, runInPool } from "../utils/async-pool.util.js";
 
@@ -14,18 +14,23 @@ import { prepareAsyncWork, runInPool } from "../utils/async-pool.util.js";
  * @throws {AggregateError} When `stopOnError` is false and at least one predicate fails.
  */
 export async function filterAsync<Item>(
-    params: FilterAsyncParamsType<Item>,
+    filterAsyncArguments: FilterAsyncArgumentsType<Item>,
 ): Promise<Item[]> {
     const { items, work } = prepareAsyncWork<Item>({
-        array: params?.array,
+        array: filterAsyncArguments?.array,
         workerName: "predicate",
-        worker: params?.predicate,
-        options: asyncOptions(params),
+        worker: filterAsyncArguments?.predicate,
+        options: asyncOptions(filterAsyncArguments),
     });
     if (work.signal?.aborted) {
         throw work.signal.reason;
     }
-    const outcomes = await runInPool({ items, work, worker: params.predicate });
+
+    const outcomes = await runInPool({
+        items,
+        work,
+        worker: filterAsyncArguments.predicate,
+    });
     const kept: Item[] = [];
     for (let index = 0; index < items.length; index += 1) {
         const outcome = outcomes[index];
@@ -33,6 +38,7 @@ export async function filterAsync<Item>(
             kept.push(items[index] as Item);
         }
     }
+
     return kept;
 }
 
@@ -40,7 +46,7 @@ export async function filterAsync<Item>(
  * @returns Options with the omitted fields left absent.
  */
 function asyncOptions(
-    params:
+    filterAsyncArguments:
         | {
               concurrency?: unknown;
               signal?: AbortSignal;
@@ -50,15 +56,19 @@ function asyncOptions(
         | undefined,
 ): AsyncWorkOptionsType {
     const options: AsyncWorkOptionsType = {};
-    if (params === null || params === undefined) return options;
-    if (params.concurrency !== undefined) {
-        options.concurrency = params.concurrency;
+    if (filterAsyncArguments === null || filterAsyncArguments === undefined)
+        return options;
+    if (filterAsyncArguments.concurrency !== undefined) {
+        options.concurrency = filterAsyncArguments.concurrency;
     }
-    if (params.signal !== undefined) {
-        options.signal = params.signal;
+
+    if (filterAsyncArguments.signal !== undefined) {
+        options.signal = filterAsyncArguments.signal;
     }
-    if (params.stopOnError !== undefined) {
-        options.stopOnError = params.stopOnError;
+
+    if (filterAsyncArguments.stopOnError !== undefined) {
+        options.stopOnError = filterAsyncArguments.stopOnError;
     }
+
     return options;
 }

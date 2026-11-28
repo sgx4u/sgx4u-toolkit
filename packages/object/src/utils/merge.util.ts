@@ -64,6 +64,7 @@ export function mergeDeepValues({
         if (!isObjectLikeValue(item)) {
             continue;
         }
+
         if (!started) {
             result = cloneShallowValue(item);
             started = true;
@@ -77,7 +78,9 @@ export function mergeDeepValues({
             seen: new WeakMap(),
         });
     }
+
     if (!started || !isObjectLikeValue(result)) return {};
+
     return result;
 }
 
@@ -103,11 +106,13 @@ export function defaultsDeepValues({
         if (!isObjectLikeValue(source)) {
             continue;
         }
+
         const filled = fillPair({ target: result, source, options, path: [] });
         if (isObjectLikeValue(filled)) {
             result = filled;
         }
     }
+
     return result;
 }
 
@@ -130,8 +135,10 @@ function mergePair({
     path: PathSegmentType[];
     seen: WeakMap<object, unknown>;
 }): unknown {
-    if (Array.isArray(target) && Array.isArray(source))
+    if (Array.isArray(target) && Array.isArray(source)) {
         return mergeArrays({ target, source, options, path, seen });
+    }
+
     if (!isPlainObjectValue(target) || !isPlainObjectValue(source)) {
         return cloneDeepValue({
             value: source,
@@ -142,15 +149,19 @@ function mergePair({
             },
         });
     }
+
     if (seen.has(source)) {
         if (options.circular === "throw") {
             throw new RangeError(
                 "`circular` blocked a cycle while merging. The source points at an ancestor.",
             );
         }
+
         if (options.circular === "skip") return target;
+
         return seen.get(source);
     }
+
     const merged = createDictionary(target);
     seen.set(source, merged);
     const keys = new Set([...Object.keys(target), ...Object.keys(source)]);
@@ -158,6 +169,7 @@ function mergePair({
         if (isDangerousKey(key) && options.prototypeKeys === "skip") {
             continue;
         }
+
         const hasTarget = Object.hasOwn(target, key);
         const hasSource = Object.hasOwn(source, key);
         if (!hasSource) {
@@ -169,6 +181,7 @@ function mergePair({
             });
             continue;
         }
+
         const sourceValue = source[key];
         const targetValue = hasTarget ? target[key] : undefined;
         const nextPath = [...path, key];
@@ -189,6 +202,7 @@ function mergePair({
                 continue;
             }
         }
+
         const child = hasTarget
             ? mergePair({
                   target: targetValue,
@@ -212,6 +226,7 @@ function mergePair({
             prototypeKeys: options.prototypeKeys,
         });
     }
+
     return merged;
 }
 
@@ -246,8 +261,10 @@ function mergeArrays({
                 prototypes: "strip",
             },
         });
+
         return Array.isArray(replaced) ? replaced : [];
     }
+
     if (options.arrayMerge === "concat") {
         const appended = cloneDeepValue({
             value: source,
@@ -257,8 +274,10 @@ function mergeArrays({
                 prototypes: "strip",
             },
         });
+
         return target.concat(Array.isArray(appended) ? appended : []);
     }
+
     const length = Math.max(target.length, source.length);
     const merged: unknown[] = [];
     for (let index = 0; index < length; index += 1) {
@@ -270,6 +289,7 @@ function mergeArrays({
             }
             continue;
         }
+
         if (!hasTarget) {
             merged[index] = cloneDeepValue({
                 value: source[index],
@@ -289,6 +309,7 @@ function mergeArrays({
             seen,
         });
     }
+
     return merged;
 }
 
@@ -308,10 +329,14 @@ function fillPair({
     options: DefaultsOptionsType;
     path: PathSegmentType[];
 }): unknown {
-    if (Array.isArray(target) && Array.isArray(source))
+    if (Array.isArray(target) && Array.isArray(source)) {
         return fillArrays({ target, source, options, path });
-    if (!isPlainObjectValue(target) || !isPlainObjectValue(source))
+    }
+
+    if (!isPlainObjectValue(target) || !isPlainObjectValue(source)) {
         return target === undefined ? cloneShallowValue(source) : target;
+    }
+
     const filled = createDictionary(target);
     for (const key of Object.keys(target)) {
         writeOwnProperty({
@@ -321,10 +346,12 @@ function fillPair({
             prototypeKeys: options.prototypeKeys,
         });
     }
+
     for (const key of Object.keys(source)) {
         if (isDangerousKey(key) && options.prototypeKeys === "skip") {
             continue;
         }
+
         const hasTarget = Object.hasOwn(target, key);
         const targetValue = hasTarget ? target[key] : undefined;
         if (!hasTarget || targetValue === undefined) {
@@ -343,6 +370,7 @@ function fillPair({
             });
             continue;
         }
+
         if (
             isPlainObjectValue(targetValue) &&
             isPlainObjectValue(source[key])
@@ -360,6 +388,7 @@ function fillPair({
             });
             continue;
         }
+
         if (Array.isArray(targetValue) && Array.isArray(source[key])) {
             writeOwnProperty({
                 target: filled,
@@ -374,6 +403,7 @@ function fillPair({
             });
         }
     }
+
     return filled;
 }
 
@@ -407,8 +437,10 @@ function fillArrays({
                 prototypes: "strip",
             },
         });
+
         return target.concat(Array.isArray(appended) ? appended : []);
     }
+
     const length = Math.max(target.length, source.length);
     const filled: unknown[] = [];
     for (let index = 0; index < length; index += 1) {
@@ -429,6 +461,7 @@ function fillArrays({
                 });
                 continue;
             }
+
             if (Array.isArray(targetValue) && Array.isArray(sourceValue)) {
                 filled[index] = fillArrays({
                     target: targetValue,
@@ -439,10 +472,12 @@ function fillArrays({
                 continue;
             }
         }
+
         if (hasTarget && targetValue !== undefined) {
             filled[index] = targetValue;
             continue;
         }
+
         if (hasSource) {
             filled[index] = cloneDeepValue({
                 value: source[index],
@@ -454,5 +489,6 @@ function fillArrays({
             });
         }
     }
+
     return filled;
 }

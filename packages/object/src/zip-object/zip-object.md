@@ -11,7 +11,9 @@ import { zipObject } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function zipObject(params: ZipObjectParamsType): ZippedObjectType | undefined;
+function zipObject(
+    zipObjectArguments: ZipObjectArgumentsType,
+): ZippedObjectType | undefined;
 ```
 
 ## Options

@@ -12,7 +12,7 @@ import { getFrequencies } from "@sgx4u/array";
 
 ```ts
 function getFrequencies<Item>(
-    params: GetFrequenciesParamsType<Item>,
+    getFrequenciesArguments: GetFrequenciesArgumentsType<Item>,
 ): FrequencyEntryType<Item>[] | undefined;
 ```
 

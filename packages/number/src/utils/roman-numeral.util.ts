@@ -31,9 +31,11 @@ export function romanFromInteger({
     style: "standard" | "extended";
 }): string | undefined {
     if (!Number.isInteger(value) || value < 1) return undefined;
+
     const limit = style === "extended" ? 3_999_999 : 3999;
     if (value > limit) return undefined;
     if (value < 4000) return standardRoman(value);
+
     const thousands = Math.floor(value / 1000);
     const remainder = value % 1000;
     const high = standardRoman(thousands);
@@ -48,17 +50,21 @@ export function romanFromInteger({
 export function integerFromRoman(value: string): number | undefined {
     const text = value.trim();
     if (text.length === 0) return undefined;
+
     const upper = text.toUpperCase();
     const extended = /^\(([IVXLCDM]+)\)([IVXLCDM]*)$/.exec(upper);
     if (extended !== null) {
         const highText = extended[1];
         const lowText = extended[2] ?? "";
         if (highText === undefined) return undefined;
+
         const high = standardValue(highText);
         const low = lowText.length === 0 ? 0 : standardValue(lowText);
         if (high === undefined || low === undefined) return undefined;
+
         return high * 1000 + low;
     }
+
     return standardValue(upper);
 }
 
@@ -71,11 +77,13 @@ function standardRoman(value: number): string {
             remaining -= entry.value;
         }
     }
+
     return text;
 }
 
 function standardValue(text: string): number | undefined {
     if (!standardRomanPattern.test(text) || text.length === 0) return undefined;
+
     let total = 0;
     let index = 0;
     while (index < text.length) {
@@ -86,11 +94,14 @@ function standardValue(text: string): number | undefined {
             index += 2;
             continue;
         }
+
         const one = text[index];
         const oneEntry = romanValues.find((entry) => entry.symbol === one);
         if (oneEntry === undefined) return undefined;
+
         total += oneEntry.value;
         index += 1;
     }
+
     return total;
 }

@@ -3,7 +3,7 @@ import { forEachChild } from "../utils/child.util.js";
 import { assertFunction } from "../utils/describe-received.util.js";
 import { isObjectLikeValue } from "../utils/value-kind.util.js";
 import type {
-    WalkObjectParamsType,
+    WalkObjectArgumentsType,
     WalkObjectVisitType,
     WalkObjectVisitorType,
 } from "./walk-object.type.js";
@@ -30,24 +30,24 @@ type WalkFrameType = {
  *
  * @throws {TypeError} When `visitor` is not a function.
  */
-export function walkObject(params: WalkObjectParamsType): void {
-    assertFunction({ value: params.visitor, name: "visitor" });
+export function walkObject(walkObjectArguments: WalkObjectArgumentsType): void {
+    assertFunction({ value: walkObjectArguments.visitor, name: "visitor" });
     const maxDepth =
-        typeof params.maxDepth === "number"
-            ? params.maxDepth
+        typeof walkObjectArguments.maxDepth === "number"
+            ? walkObjectArguments.maxDepth
             : Number.POSITIVE_INFINITY;
     visitNode({
-        value: params.object,
+        value: walkObjectArguments.object,
         path: [],
         depth: 0,
         parent: undefined,
         key: undefined,
         frame: {
             ancestors: new Set(),
-            includeArrays: params.includeArrays !== false,
-            leafOnly: params.leafOnly === true,
+            includeArrays: walkObjectArguments.includeArrays !== false,
+            leafOnly: walkObjectArguments.leafOnly === true,
             maxDepth,
-            visitor: params.visitor,
+            visitor: walkObjectArguments.visitor,
         },
     });
 }
@@ -76,6 +76,7 @@ function visitNode({
 }): void {
     if (depth > frame.maxDepth) return;
     if (isObjectLikeValue(value) && frame.ancestors.has(value)) return;
+
     const children = listChildren({
         value,
         includeArrays: frame.includeArrays,
@@ -92,13 +93,17 @@ function visitNode({
         if (key !== undefined) {
             visit.key = key;
         }
+
         if (parent !== undefined) {
             visit.parent = parent;
         }
+
         frame.visitor(visit);
     }
+
     if (skipped || children.length === 0 || depth >= frame.maxDepth) return;
     if (!isObjectLikeValue(value)) return;
+
     frame.ancestors.add(value);
     for (const child of children) {
         visitNode({
@@ -110,6 +115,7 @@ function visitNode({
             frame,
         });
     }
+
     frame.ancestors.delete(value);
 }
 
@@ -127,6 +133,7 @@ function listChildren({
 }): WalkChildType[] {
     if (!isObjectLikeValue(value)) return [];
     if (!includeArrays && Array.isArray(value)) return [];
+
     const children: WalkChildType[] = [];
     forEachChild({
         value,
@@ -151,7 +158,9 @@ function childPath({
     path: readonly PathSegmentType[];
     key: PropertyKey;
 }): PathSegmentType[] {
-    if (typeof key === "string" || typeof key === "number")
+    if (typeof key === "string" || typeof key === "number") {
         return [...path, key];
+    }
+
     return [...path];
 }

@@ -25,14 +25,18 @@ export function replaceAllOccurrences(
             }),
         }),
     });
-    if (resolved === undefined || typeof resolved.record.value !== "string")
+    if (resolved === undefined || typeof resolved.record.value !== "string") {
         return undefined;
+    }
+
     const pattern = resolved.options.pattern;
     const value = resolved.record.value;
     if (typeof pattern === "string") {
         if (pattern.length === 0) return value;
+
         return value.split(pattern).join(resolved.options.replacement);
     }
+
     const flags = pattern.flags.includes("g")
         ? pattern.flags
         : `${pattern.flags}g`;
@@ -49,6 +53,7 @@ export function replaceAllOccurrences(
  */
 function readPattern(value: unknown): string | RegExp {
     if (typeof value === "string" || value instanceof RegExp) return value;
+
     throw new TypeError(
         `pattern must be a string or a RegExp. Received ${describeReceived(value)}.`,
     );

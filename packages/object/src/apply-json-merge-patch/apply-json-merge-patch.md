@@ -11,11 +11,13 @@ import { applyJSONMergePatch } from "@sgx4u/object/json-patch";
 ## Signature
 
 ```ts
-function applyJSONMergePatch(params: ApplyJSONMergePatchParamsType): unknown;
+function applyJSONMergePatch(
+    applyJsonMergePatchArguments: ApplyJSONMergePatchArgumentsType,
+): unknown;
 ```
 
 ```ts
-interface ApplyJSONMergePatchParamsType {
+interface ApplyJSONMergePatchArgumentsType {
     object: unknown;
     patch: unknown;
     prototypeKeys?: "skip" | "throw" | "keep"; // default "skip"
@@ -61,4 +63,4 @@ applyJSONMergePatch({ object: [1], patch: { a: 1 } }); // { a: 1 }
 | an array                                              | a clone of the array                            |
 | `{ __proto__: { polluted: true } }` from `JSON.parse` | the key is skipped; `({}).polluted` stays unset |
 | `prototypeKeys: "throw"` and a dangerous key          | throws `RangeError`; the input is unchanged     |
-| `params` is not a plain object                        | throws `TypeError`                              |
+| `applyJsonMergePatchArguments` is not a plain object  | throws `TypeError`                              |

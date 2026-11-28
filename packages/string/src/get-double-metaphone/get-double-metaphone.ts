@@ -30,15 +30,23 @@ export function getDoubleMetaphone(
     value: unknown,
 ): DoubleMetaphoneCodeType | undefined {
     if (typeof value !== "string") return undefined;
+
     const letters = asciiLetters(value);
     if (letters.length === 0) return undefined;
+
     const code = encodeDual(letters);
-    if (code.primary.length === 0 && code.secondary.length === 0)
+    if (code.primary.length === 0 && code.secondary.length === 0) {
         return undefined;
-    if (code.secondary.length === 0)
+    }
+
+    if (code.secondary.length === 0) {
         return { primary: code.primary, secondary: code.primary };
-    if (code.primary.length === 0)
+    }
+
+    if (code.primary.length === 0) {
         return { primary: code.secondary, secondary: code.secondary };
+    }
+
     return code;
 }
 
@@ -50,6 +58,7 @@ function asciiLetters(value: string): string[] {
             letters.push(character);
         }
     }
+
     return letters;
 }
 
@@ -81,6 +90,7 @@ function encodeDual(letters: readonly string[]): DoubleMetaphoneCodeType {
         secondary = appendSymbol({ code: secondary, symbol: step.secondary });
         index += step.advance;
     }
+
     return { primary, secondary };
 }
 
@@ -109,6 +119,7 @@ function encodeDualLetter({
             advance: 1,
         };
     }
+
     const pair = `${next}${afterNext}`;
     switch (letter) {
         case "B":
@@ -118,8 +129,10 @@ function encodeDualLetter({
         case "C":
             return encodeDualC({ next, pair });
         case "D":
-            if (pair === "GE" || pair === "GY" || pair === "GI")
+            if (pair === "GE" || pair === "GY" || pair === "GI") {
                 return both({ symbol: "J", advance: 2 });
+            }
+
             return both({ symbol: "T", advance: 1 });
         case "F":
             return both({ symbol: "F", advance: 1 });
@@ -186,11 +199,15 @@ function encodeDualC({
     next: string;
     pair: string;
 }): DualStepType {
-    if (next === "K" || next === "H")
+    if (next === "K" || next === "H") {
         return both({ symbol: next === "H" ? "X" : "K", advance: 2 });
+    }
+
     if (pair === "IA") return both({ symbol: "X", advance: 1 });
-    if (next === "I" || next === "E" || next === "Y")
+    if (next === "I" || next === "E" || next === "Y") {
         return both({ symbol: "S", advance: 1 });
+    }
+
     return both({ symbol: "K", advance: 1 });
 }
 
@@ -202,12 +219,18 @@ function encodeDualG({
     next: string;
     afterNext: string;
 }): DualStepType {
-    if (next === "H" && afterNext.length > 0 && !isVowel(afterNext))
+    if (next === "H" && afterNext.length > 0 && !isVowel(afterNext)) {
         return { primary: "", secondary: "", advance: 1 };
-    if (next === "N" && afterNext.length === 0)
+    }
+
+    if (next === "N" && afterNext.length === 0) {
         return { primary: "", secondary: "", advance: 1 };
-    if (next === "I" || next === "E" || next === "Y")
+    }
+
+    if (next === "I" || next === "E" || next === "Y") {
         return both({ symbol: "J", advance: 1 });
+    }
+
     return both({ symbol: "K", advance: 1 });
 }
 
@@ -226,11 +249,16 @@ function encodeDualS({
     pair: string;
     isStart: boolean;
 }): DualStepType {
-    if (next === "C" && afterNext === "H")
+    if (next === "C" && afterNext === "H") {
         return { primary: "X", secondary: "S", advance: 3 };
-    if (next === "H" || pair === "IO" || pair === "IA")
+    }
+
+    if (next === "H" || pair === "IO" || pair === "IA") {
         return both({ symbol: "X", advance: next === "H" ? 2 : 1 });
+    }
+
     if (isStart) return { primary: "S", secondary: "X", advance: 1 };
+
     return both({ symbol: "S", advance: 1 });
 }
 
@@ -244,11 +272,16 @@ function encodeDualT({
     afterNext: string;
     pair: string;
 }): DualStepType {
-    if (next === "C" && afterNext === "H")
+    if (next === "C" && afterNext === "H") {
         return { primary: "", secondary: "", advance: 1 };
-    if (pair === "IA" || pair === "IO")
+    }
+
+    if (pair === "IA" || pair === "IO") {
         return both({ symbol: "X", advance: 1 });
+    }
+
     if (next === "H") return { primary: "0", secondary: "T", advance: 2 };
+
     return both({ symbol: "T", advance: 1 });
 }
 
@@ -265,6 +298,7 @@ function encodeDualW({
 }): DualStepType {
     if (isStart && next === "H") return both({ symbol: "W", advance: 2 });
     if (isVowel(next)) return both({ symbol: "W", advance: 1 });
+
     return { primary: "", secondary: "", advance: 1 };
 }
 
@@ -282,6 +316,7 @@ function appendSymbol({
 }): string {
     if (symbol.length === 0 || code.length >= maximumCodeLength) return code;
     if (code.endsWith(symbol)) return code;
+
     return `${code}${symbol}`.slice(0, maximumCodeLength);
 }
 

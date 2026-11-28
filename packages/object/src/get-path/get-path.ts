@@ -10,7 +10,10 @@ import {
     readPathDelimiter,
 } from "../utils/describe-received.util.js";
 import type { ObjectPathType } from "../types/path.type.js";
-import type { GetPathParamsType, GetPathResultType } from "./get-path.type.js";
+import type {
+    GetPathArgumentsType,
+    GetPathResultType,
+} from "./get-path.type.js";
 
 /**
  * Reads the value at `path`.
@@ -30,48 +33,50 @@ export function getPath<
     const Path extends ObjectPathType,
     const DefaultValue = undefined,
 >(
-    params: GetPathParamsType<ObjectType, Path, DefaultValue>,
+    getPathArguments: GetPathArgumentsType<ObjectType, Path, DefaultValue>,
 ): GetPathResultType<ObjectType, Path, DefaultValue> {
     const pathStyle = readChoice({
-        value: params.pathStyle,
+        value: getPathArguments.pathStyle,
         name: "pathStyle",
         allowed: pathStyleValues,
         fallback: "dot",
     });
     const prototypeKeys = readChoice({
-        value: params.prototypeKeys,
+        value: getPathArguments.prototypeKeys,
         name: "prototypeKeys",
         allowed: prototypeKeyValues,
         fallback: "skip",
     });
     const pathDelimiter = readPathDelimiter({
-        value: params.pathDelimiter,
+        value: getPathArguments.pathDelimiter,
         fallback: defaultPathDelimiter,
     });
     const segments = resolvePathSegments({
-        path: params.path,
+        path: getPathArguments.path,
         pathStyle,
         pathDelimiter,
     });
     if (segments === undefined) {
-        return params.defaultValue as GetPathResultType<
+        return getPathArguments.defaultValue as GetPathResultType<
             ObjectType,
             Path,
             DefaultValue
         >;
     }
+
     const lookup = readPathSegments({
-        root: params.object,
+        root: getPathArguments.object,
         segments,
         inherited: false,
         prototypeKeys,
     });
     if (!lookup.found) {
-        return params.defaultValue as GetPathResultType<
+        return getPathArguments.defaultValue as GetPathResultType<
             ObjectType,
             Path,
             DefaultValue
         >;
     }
+
     return lookup.value as GetPathResultType<ObjectType, Path, DefaultValue>;
 }

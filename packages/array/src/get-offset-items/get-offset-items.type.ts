@@ -1,4 +1,4 @@
-export type GetOffsetItemsParamsType<Item> = {
+export type GetOffsetItemsArgumentsType<Item> = {
     /** The array is not mutated. */
     array: readonly Item[];
     /**

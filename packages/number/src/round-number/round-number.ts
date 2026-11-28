@@ -20,5 +20,6 @@ export function roundNumber(parameters: {
     const mode = parameters.mode ?? defaultRoundingMode;
     assertPrecision({ precision, argumentName: "precision" });
     assertRoundingMode({ mode, argumentName: "mode" });
+
     return roundDecimal({ value: parameters.value, precision, mode });
 }

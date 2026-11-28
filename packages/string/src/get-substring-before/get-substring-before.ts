@@ -30,11 +30,14 @@ export function getSubstringBefore(
             }),
         }),
     });
-    if (resolved === undefined || typeof resolved.record.value !== "string")
+    if (resolved === undefined || typeof resolved.record.value !== "string") {
         return undefined;
+    }
+
     const value = resolved.record.value;
     const separator = resolved.options.separator;
     const index = value.indexOf(separator);
     const missing = resolved.options.missing === "whole" ? value : "";
+
     return index === -1 ? missing : value.slice(0, index);
 }

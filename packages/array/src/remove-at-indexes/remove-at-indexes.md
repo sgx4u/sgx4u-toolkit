@@ -12,7 +12,7 @@ import { removeAtIndexes } from "@sgx4u/array";
 
 ```ts
 function removeAtIndexes<Item>(
-    params: RemoveAtIndexesParamsType<Item>,
+    removeAtIndexesArguments: RemoveAtIndexesArgumentsType<Item>,
 ): Item[] | undefined;
 ```
 

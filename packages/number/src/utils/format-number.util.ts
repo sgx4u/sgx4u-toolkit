@@ -36,6 +36,7 @@ export function formatFiniteNumber({
     request?: FormatRequestType | undefined;
 }): string | undefined {
     if (!Number.isFinite(value)) return undefined;
+
     return formatterFor(request).format(value);
 }
 
@@ -48,6 +49,7 @@ export function formatFiniteParts({
     request?: FormatRequestType | undefined;
 }): Intl.NumberFormatPart[] | undefined {
     if (!Number.isFinite(value)) return undefined;
+
     return formatterFor(request).formatToParts(value);
 }
 
@@ -65,9 +67,11 @@ export function formatFiniteRange({
     request?: FormatRequestType | undefined;
 }): string | undefined {
     if (!Number.isFinite(start) || !Number.isFinite(end)) return undefined;
+
     const formatter = formatterFor(request);
-    if (typeof formatter.formatRange === "function")
+    if (typeof formatter.formatRange === "function") {
         return formatter.formatRange(start, end);
+    }
     return `${formatter.format(start)}\u2013${formatter.format(end)}`;
 }
 
@@ -84,6 +88,7 @@ export function currencySymbolText({
     if (locale !== undefined) {
         assertLocale({ locale });
     }
+
     assertCurrency({ currency, locale });
     const part = getNumberFormatter({
         locale,
@@ -115,6 +120,7 @@ export function formatOrdinalText({
     if (locale !== undefined) {
         assertLocale({ locale });
     }
+
     const integer = Math.trunc(value);
     const formatted = formatFiniteNumber({
         value: integer,
@@ -125,6 +131,7 @@ export function formatOrdinalText({
         },
     });
     if (formatted === undefined) return undefined;
+
     const language = languageOf(locale);
     if (language === "en") {
         const category = getPluralRules({ locale, type: "ordinal" }).select(
@@ -138,15 +145,20 @@ export function formatOrdinalText({
                   : category === "few"
                     ? "rd"
                     : "th";
+
         return `${formatted}${suffix}`;
     }
+
     if (language === "fr") {
         const category = getPluralRules({ locale, type: "ordinal" }).select(
             Math.abs(integer),
         );
+
         return category === "one" ? `${formatted}er` : `${formatted}e`;
     }
+
     if (language === "de") return `${formatted}.`;
+
     return formatted;
 }
 
@@ -154,27 +166,34 @@ function formatterFor(request: FormatRequestType): Intl.NumberFormat {
     if (request.locale !== undefined) {
         assertLocale({ locale: request.locale });
     }
+
     if (request.numberingSystem !== undefined) {
         assertNumberingSystem({ numberingSystem: request.numberingSystem });
     }
+
     if (request.roundingMode !== undefined) {
         assertRoundingMode({
             mode: request.roundingMode,
             argumentName: "roundingMode",
         });
     }
+
     if (request.style === "currency") {
         if (request.currency === undefined) {
             throw new RangeError("currency is required. Received no currency.");
         }
+
         assertCurrency({ currency: request.currency, locale: request.locale });
     }
+
     if (request.style === "unit") {
         if (request.unit === undefined) {
             throw new RangeError("unit is required. Received no unit.");
         }
+
         assertUnit({ unit: request.unit, locale: request.locale });
     }
+
     return getNumberFormatter({
         locale: request.locale,
         options: intlOptions(request),
@@ -186,53 +205,70 @@ function intlOptions(request: FormatRequestType): Intl.NumberFormatOptions {
     if (request.style !== undefined) {
         options.style = request.style;
     }
+
     if (request.currency !== undefined) {
         options.currency = request.currency;
     }
+
     if (request.currencyDisplay !== undefined) {
         options.currencyDisplay = request.currencyDisplay;
     }
+
     if (request.currencySign !== undefined) {
         options.currencySign = request.currencySign;
     }
+
     if (request.unit !== undefined) {
         options.unit = request.unit;
     }
+
     if (request.unitDisplay !== undefined) {
         options.unitDisplay = request.unitDisplay;
     }
+
     if (request.minimumFractionDigits !== undefined) {
         options.minimumFractionDigits = request.minimumFractionDigits;
     }
+
     if (request.maximumFractionDigits !== undefined) {
         options.maximumFractionDigits = request.maximumFractionDigits;
     }
+
     if (request.minimumSignificantDigits !== undefined) {
         options.minimumSignificantDigits = request.minimumSignificantDigits;
     }
+
     if (request.maximumSignificantDigits !== undefined) {
         options.maximumSignificantDigits = request.maximumSignificantDigits;
     }
+
     if (request.useGrouping !== undefined) {
         options.useGrouping = request.useGrouping;
     }
+
     if (request.numberingSystem !== undefined) {
         options.numberingSystem = request.numberingSystem;
     }
+
     if (request.roundingMode !== undefined) {
         options.roundingMode = request.roundingMode;
     }
+
     if (request.signDisplay !== undefined) {
         options.signDisplay = request.signDisplay;
     }
+
     if (request.trailingZeroDisplay !== undefined) {
         options.trailingZeroDisplay = request.trailingZeroDisplay;
     }
+
     if (request.notation !== undefined) {
         options.notation = request.notation;
     }
+
     if (request.compactDisplay !== undefined) {
         options.compactDisplay = request.compactDisplay;
     }
+
     return options;
 }

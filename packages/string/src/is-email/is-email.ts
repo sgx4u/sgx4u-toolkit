@@ -55,6 +55,7 @@ export function isEmail(valueOrOptions: unknown): boolean {
         readOptions: readEmailOptions,
     });
     if (resolved === undefined) return false;
+
     return matchesEmail({ value: resolved.value, options: resolved.options });
 }
 
@@ -104,13 +105,17 @@ function matchesEmail({
     options: EmailCheckOptionsType;
 }): boolean {
     if (value.length === 0) return false;
+
     let address = value;
     if (value.includes("<") || value.includes(">")) {
         if (!options.allowDisplayName) return false;
+
         const peeled = addressInsideDisplayName(value);
         if (peeled === undefined) return false;
+
         address = peeled;
     }
+
     return matchesBareAddress({ address, options });
 }
 
@@ -122,12 +127,15 @@ function matchesEmail({
  */
 function addressInsideDisplayName(value: string): string | undefined {
     if (!value.endsWith(">")) return undefined;
+
     const openIndex = value.lastIndexOf("<");
     if (openIndex <= 0) return undefined;
+
     const displayName = value.slice(0, openIndex).trim();
     const address = value.slice(openIndex + 1, -1).trim();
     if (displayName.length === 0 || address.length === 0) return undefined;
     if (/[\r\n<>]/u.test(displayName)) return undefined;
+
     return address;
 }
 
@@ -151,15 +159,19 @@ function matchesBareAddress({
     ) {
         return false;
     }
+
     const atIndex = address.indexOf("@");
     if (atIndex <= 0 || atIndex !== address.lastIndexOf("@")) return false;
+
     const localPart = address.slice(0, atIndex);
     const domain = address.slice(atIndex + 1);
     if (localPart.length > maximumLocalLength) return false;
+
     const localExpression = options.allowUTF8LocalPart
         ? unicodeLocalExpression
         : asciiLocalExpression;
     if (!localExpression.test(localPart)) return false;
+
     return matchesEmailDomain({
         domain,
         requireTopLevelDomain: options.requireTopLevelDomain,
@@ -184,9 +196,11 @@ function matchesEmailDomain({
 }): boolean {
     if (domain.startsWith("[") && domain.endsWith("]")) {
         if (!allowIPDomain) return false;
+
         const literal = domain.slice(1, -1);
         return matchesIPv4(literal) || matchesIPv6(literal);
     }
+
     if (
         domain.length === 0 ||
         domain.length > 253 ||
@@ -196,16 +210,21 @@ function matchesEmailDomain({
     ) {
         return false;
     }
+
     const labels = domain.split(".");
     if (requireTopLevelDomain && labels.length < 2) return false;
+
     for (let index = 0; index < labels.length; index += 1) {
         const label = labels[index] ?? "";
         const isLast = index === labels.length - 1;
         if (isLast && requireTopLevelDomain) {
             if (!topLevelExpression.test(label)) return false;
+
             continue;
         }
+
         if (!domainLabelExpression.test(label)) return false;
     }
+
     return true;
 }

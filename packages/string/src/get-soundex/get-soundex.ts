@@ -31,9 +31,11 @@ const soundexDigits: Readonly<Record<string, string>> = {
  */
 export function getSoundex(value: unknown): string | undefined {
     if (typeof value !== "string") return undefined;
+
     const letters = asciiLetters(value);
     const first = letters[0];
     if (first === undefined) return undefined;
+
     let code = first;
     let previousDigit = soundexDigits[first] ?? "";
     for (let index = 1; index < letters.length && code.length < 4; index += 1) {
@@ -45,11 +47,13 @@ export function getSoundex(value: unknown): string | undefined {
             }
             continue;
         }
+
         if (digit !== previousDigit) {
             code += digit;
         }
         previousDigit = digit;
     }
+
     return `${code}000`.slice(0, 4);
 }
 
@@ -61,6 +65,7 @@ function asciiLetters(value: string): string[] {
             letters.push(character);
         }
     }
+
     return letters;
 }
 

@@ -9,7 +9,7 @@ import { readParameterRecord } from "../utils/parameter-record.util.js";
 import { isPlainObjectValue } from "../utils/value-kind.util.js";
 import type {
     JSONReviverType,
-    ParseJSONParamsType,
+    ParseJSONArgumentsType,
 } from "./parse-json.type.js";
 
 const parseFields = ["text", "reviver"] as const;
@@ -29,18 +29,20 @@ type ParsedArgumentsType = {
  */
 export function parseJSON(text: string): unknown;
 /** @throws {TypeError} When `reviver` is present and is not a function. */
-export function parseJSON(params: ParseJSONParamsType): unknown;
+export function parseJSON(parseJsonArguments: ParseJSONArgumentsType): unknown;
 /**
  * @param text - A value that is not JSON text. Non-strings return `undefined`.
  */
 export function parseJSON(text: unknown): unknown;
 /**
- * @param textOrParams - JSON text or the options object.
+ * @param textOrArguments - JSON text or the options object.
  */
-export function parseJSON(textOrParams: unknown): unknown {
-    const resolved = resolveParse(textOrParams);
-    if (resolved === undefined || typeof resolved.text !== "string")
+export function parseJSON(textOrArguments: unknown): unknown {
+    const resolved = resolveParse(textOrArguments);
+    if (resolved === undefined || typeof resolved.text !== "string") {
         return undefined;
+    }
+
     try {
         const parsed: unknown = JSON.parse(
             resolved.text,
@@ -56,12 +58,14 @@ export function parseJSON(textOrParams: unknown): unknown {
                     value,
                 });
                 if (isDangerousKey(key)) return undefined;
+
                 return revived;
             },
         );
         return dropDangerous({ value: parsed, copies: new WeakMap() });
     } catch (error) {
         if (error instanceof SyntaxError) return undefined;
+
         throw error;
     }
 }
@@ -72,15 +76,20 @@ export function parseJSON(textOrParams: unknown): unknown {
  * @returns The text and reviver, or `undefined` when the argument is neither.
  * @throws {TypeError} When `reviver` is present and is not a function.
  */
-function resolveParse(textOrParams: unknown): ParsedArgumentsType | undefined {
-    if (typeof textOrParams === "string")
-        return { reviver: undefined, text: textOrParams };
+function resolveParse(
+    textOrArguments: unknown,
+): ParsedArgumentsType | undefined {
+    if (typeof textOrArguments === "string") {
+        return { reviver: undefined, text: textOrArguments };
+    }
+
     const record = readParameterRecord({
-        value: textOrParams,
+        value: textOrArguments,
         requiredKey: "text",
         allowedKeys: parseFields,
     });
     if (record === undefined) return undefined;
+
     return {
         reviver: readReviver(record.reviver),
         text: record.text,
@@ -97,6 +106,7 @@ function resolveParse(textOrParams: unknown): ParsedArgumentsType | undefined {
  */
 function readReviver(reviver: unknown): JSONReviverType | undefined {
     if (reviver === undefined) return undefined;
+
     assertFunction({ value: reviver, name: "reviver" });
     return reviver as JSONReviverType;
 }
@@ -118,6 +128,7 @@ function callReviver({
     value: unknown;
 }): unknown {
     if (reviver === undefined) return value;
+
     return reviver.call(holder, key, value);
 }
 
@@ -138,8 +149,10 @@ function dropDangerous({
 }): unknown {
     if (Array.isArray(value)) return dropDangerousArray({ value, copies });
     if (!isPlainObjectValue(value)) return value;
+
     const existing = copies.get(value);
     if (existing !== undefined) return existing;
+
     const copy = createDictionary(value);
     copies.set(value, copy);
     let changed = false;
@@ -148,6 +161,7 @@ function dropDangerous({
             changed = true;
             continue;
         }
+
         const current = readOwnProperty({ value, key });
         const next = dropDangerous({ value: current, copies });
         writeOwnProperty({
@@ -160,10 +174,12 @@ function dropDangerous({
             changed = true;
         }
     }
+
     if (!changed) {
         copies.set(value, value);
         return value;
     }
+
     return copy;
 }
 
@@ -182,6 +198,7 @@ function dropDangerousArray({
 }): unknown {
     const existing = copies.get(value);
     if (existing !== undefined) return existing;
+
     const copy: unknown[] = [];
     copies.set(value, copy);
     let changed = false;
@@ -189,6 +206,7 @@ function dropDangerousArray({
         if (!Object.hasOwn(value, index)) {
             continue;
         }
+
         const current = value[index];
         const next = dropDangerous({ value: current, copies });
         copy[index] = next;
@@ -196,9 +214,11 @@ function dropDangerousArray({
             changed = true;
         }
     }
+
     if (!changed) {
         copies.set(value, value);
         return value;
     }
+
     return copy;
 }

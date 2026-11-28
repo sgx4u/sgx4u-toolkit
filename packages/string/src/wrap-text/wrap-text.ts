@@ -42,8 +42,10 @@ export function wrapText(options: WrapTextOptionsType): string | undefined {
                 "",
         }),
     });
-    if (resolved === undefined || typeof resolved.record.value !== "string")
+    if (resolved === undefined || typeof resolved.record.value !== "string") {
         return undefined;
+    }
+
     const width = resolved.options.maximumWidth;
     const indentWidth = measureDisplayWidth({
         value: resolved.options.indent,
@@ -57,6 +59,7 @@ export function wrapText(options: WrapTextOptionsType): string | undefined {
             if (word.length === 0) {
                 continue;
             }
+
             const candidate = current + word;
             if (
                 measureDisplayWidth({
@@ -76,6 +79,7 @@ export function wrapText(options: WrapTextOptionsType): string | undefined {
                     if (current.trim().length > 0) {
                         lines.push(current.trimEnd());
                     }
+
                     let piece = "";
                     for (const grapheme of splitIntoUnits({
                         value: word,
@@ -104,8 +108,10 @@ export function wrapText(options: WrapTextOptionsType): string | undefined {
                 current = word.trimStart();
             }
         }
+
         lines.push(current.trimEnd());
     }
+
     return lines
         .map((line) => resolved.options.indent + line)
         .join(resolved.options.newline);

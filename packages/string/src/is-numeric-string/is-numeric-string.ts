@@ -30,6 +30,7 @@ export function isNumericString(valueOrOptions: unknown): boolean {
         }),
     });
     if (resolved === undefined || resolved.value.length === 0) return false;
+
     const sign = resolved.options.allowSign ? "[+-]?" : "";
     const fraction = resolved.options.allowDecimal ? "(?:\\.\\d+)?" : "";
     return new RegExp(`^${sign}\\d+${fraction}$`, "u").test(resolved.value);

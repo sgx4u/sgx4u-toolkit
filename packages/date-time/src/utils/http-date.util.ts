@@ -48,6 +48,7 @@ export function formatHTTPDateText(epochMilliseconds: number): string {
     const weekday =
         shortWeekdays[new Date(epochMilliseconds).getUTCDay()] ?? "Thu";
     const month = shortMonths[parts.month - 1] ?? "Jan";
+
     return `${weekday}, ${pad(parts.day)} ${month} ${padYear(parts.year)} ${pad(parts.hour)}:${pad(parts.minute)}:${pad(parts.second)} GMT`;
 }
 
@@ -68,8 +69,10 @@ export function parseHTTPDateText({
     now: number;
 }): number | undefined {
     const fixdate = fixdateExpression.exec(value)?.groups;
-    if (fixdate !== undefined)
+    if (fixdate !== undefined) {
         return buildHTTPInstant({ groups: fixdate, yearLength: 4 });
+    }
+
     const rfc850 = rfc850Expression.exec(value)?.groups;
     if (rfc850 !== undefined) {
         const year = expandTwoDigitYear({ year: Number(rfc850.year), now });
@@ -78,12 +81,15 @@ export function parseHTTPDateText({
             yearLength: 4,
         });
     }
+
     const asctime = asctimeExpression.exec(value)?.groups;
-    if (asctime !== undefined)
+    if (asctime !== undefined) {
         return buildHTTPInstant({
             groups: { ...asctime, day: asctime.day?.trim() },
             yearLength: 4,
         });
+    }
+
     return undefined;
 }
 
@@ -115,6 +121,7 @@ function buildHTTPInstant({
     ) {
         return undefined;
     }
+
     const instant = UTCEpochMilliseconds({
         year,
         monthIndex: month - 1,
@@ -125,13 +132,17 @@ function buildHTTPInstant({
         millisecond: 0,
     });
     const parts = readUTCParts(instant);
-    if (parts.year !== year || parts.month !== month || parts.day !== day)
+    if (parts.year !== year || parts.month !== month || parts.day !== day) {
         return undefined;
+    }
+
     const weekday = new Date(instant).getUTCDay();
     const shortName = shortWeekdays[weekday];
     const longName = longWeekdays[weekday];
-    if (groups.weekday !== shortName && groups.weekday !== longName)
+    if (groups.weekday !== shortName && groups.weekday !== longName) {
         return undefined;
+    }
+
     return instant;
 }
 
@@ -147,9 +158,11 @@ function expandTwoDigitYear({
     now: number;
 }): number {
     if (year >= 50) return 1900 + year;
+
     const candidate = 2000 + year;
     const currentYear = readUTCParts(now).year;
     if (candidate - currentYear > 50) return 1900 + year;
+
     return candidate;
 }
 

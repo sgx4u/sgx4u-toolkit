@@ -14,7 +14,7 @@ import { defaults } from "@sgx4u/object";
 
 ```ts
 function defaults(
-    params: DefaultsParamsType,
+    defaultsArguments: DefaultsArgumentsType,
 ): Record<string, unknown> | undefined;
 ```
 

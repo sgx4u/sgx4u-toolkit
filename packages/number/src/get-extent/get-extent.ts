@@ -11,5 +11,6 @@ export function getExtent(
     const minimum = getMinimum(values);
     const maximum = getMaximum(values);
     if (minimum === undefined || maximum === undefined) return undefined;
+
     return { minimum, maximum };
 }

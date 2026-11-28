@@ -8,7 +8,7 @@ export type ExtentType<Item> = {
     max: Item;
 };
 
-export type GetExtentParamsType<Item> = {
+export type GetExtentArgumentsType<Item> = {
     /** The array is not mutated. */
     array: readonly Item[];
     /**

@@ -1,7 +1,7 @@
 import type { EqualsType } from "../types/equals.type.js";
 import type { IterateeType } from "../types/iteratee.type.js";
 
-export type IsUniqueParamsType<Item> = {
+export type IsUniqueArgumentsType<Item> = {
     /** Items to scan for a repeated value. */
     array: readonly Item[];
     /**

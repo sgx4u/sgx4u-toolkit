@@ -12,7 +12,7 @@ import { getRelativeTimeParts } from "@sgx4u/date-time";
 
 ```ts
 function getRelativeTimeParts(
-    params: GetRelativeTimePartsParamsType,
+    getRelativeTimePartsArguments: GetRelativeTimePartsArgumentsType,
 ): RelativeTimePartsType | undefined;
 ```
 

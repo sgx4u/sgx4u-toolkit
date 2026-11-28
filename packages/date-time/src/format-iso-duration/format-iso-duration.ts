@@ -14,5 +14,6 @@ import { formatISODurationText } from "../utils/duration-text.util.js";
 export function formatISODuration(duration: DurationType): string | undefined {
     const checked = readDuration(duration);
     if (checked === undefined) return undefined;
+
     return formatISODurationText(checked);
 }

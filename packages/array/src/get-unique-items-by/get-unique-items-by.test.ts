@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { GetUniqueItemsByParamsType } from "./get-unique-items-by.type.js";
+import type { GetUniqueItemsByArgumentsType } from "./get-unique-items-by.type.js";
 import { getUniqueItemsBy } from "./get-unique-items-by.js";
 
 type RowType = {
@@ -25,11 +25,12 @@ describe("getUniqueItemsBy", () => {
             { id: 2, name: "b" },
             { id: 1, name: "c" },
         ];
-        const params: GetUniqueItemsByParamsType<RowType> = {
-            array: rows,
-            by: "id",
-        };
-        const result = getUniqueItemsBy(params);
+        const getUniqueItemsByArguments: GetUniqueItemsByArgumentsType<RowType> =
+            {
+                array: rows,
+                by: "id",
+            };
+        const result = getUniqueItemsBy(getUniqueItemsByArguments);
         expect(result).toEqual([
             { id: 1, name: "a" },
             { id: 2, name: "b" },

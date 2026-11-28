@@ -14,7 +14,7 @@ export type MonthCalendarOptionsType = TimeZoneOptionsType &
         fixedWeekCount?: boolean;
     };
 
-export type CreateMonthCalendarGridParamsType = MonthCalendarOptionsType & {
+export type CreateMonthCalendarGridArgumentsType = MonthCalendarOptionsType & {
     year: number;
     /** The month, from 1 through 12. */
     month: number;

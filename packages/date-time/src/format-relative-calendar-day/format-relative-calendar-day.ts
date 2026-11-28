@@ -2,7 +2,7 @@ import { calendarBoundariesBetween } from "../utils/arithmetic.util.js";
 import { readDateInput, resolveNow } from "../utils/date-input.util.js";
 import { rangeError } from "../utils/error.util.js";
 import { resolveTimeZone } from "../utils/time-zone.util.js";
-import type { FormatRelativeCalendarDayParamsType } from "./format-relative-calendar-day.type.js";
+import type { FormatRelativeCalendarDayArgumentsType } from "./format-relative-calendar-day.type.js";
 
 /**
  * Formats a date as a nearby day plus a time, then as a full date.
@@ -28,7 +28,7 @@ export function formatRelativeCalendarDay({
     timeZone,
     locale,
     timeStyle = "short",
-}: FormatRelativeCalendarDayParamsType): string | undefined {
+}: FormatRelativeCalendarDayArgumentsType): string | undefined {
     if (timeStyle !== "short" && timeStyle !== "medium") {
         throw rangeError({
             argumentName: "timeStyle",
@@ -36,14 +36,17 @@ export function formatRelativeCalendarDay({
             value: timeStyle,
         });
     }
+
     const zone = resolveTimeZone({ timeZone });
     const instant = readDateInput({ value: date, timeZone: zone });
     if (instant === undefined) return undefined;
+
     const reference =
         now === undefined
             ? resolveNow({ now: undefined, timeZone: zone })
             : readDateInput({ value: now, timeZone: zone });
     if (reference === undefined) return undefined;
+
     const dayDifference = calendarBoundariesBetween({
         laterEpoch: instant.getTime(),
         earlierEpoch: reference.getTime(),
@@ -59,15 +62,19 @@ export function formatRelativeCalendarDay({
         const dayWord = new Intl.RelativeTimeFormat(locale, {
             numeric: "auto",
         }).format(dayDifference, "day");
+
         return `${capitalize(dayWord)} at ${time}`;
     }
+
     if (dayDifference >= -6 && dayDifference <= 6) {
         const weekday = new Intl.DateTimeFormat(locale, {
             timeZone: zone,
             weekday: "long",
         }).format(instant);
+
         return `${weekday} at ${time}`;
     }
+
     return new Intl.DateTimeFormat(locale, {
         timeZone: zone,
         dateStyle: "medium",

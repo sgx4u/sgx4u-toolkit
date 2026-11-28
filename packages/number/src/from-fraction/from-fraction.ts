@@ -14,6 +14,7 @@ export function fromFraction(parameters: {
     ) {
         return undefined;
     }
+
     return divideDecimal({
         first: parameters.numerator,
         second: parameters.denominator,

@@ -1,5 +1,5 @@
 /** @typeParam A - The accumulator type. */
-export type TransformObjectParamsType<A> = {
+export type TransformObjectArgumentsType<A> = {
     /**
      * The value to reduce.
      *

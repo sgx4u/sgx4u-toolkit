@@ -13,7 +13,9 @@ import { getMode } from "@sgx4u/array";
 ## Signature
 
 ```ts
-function getMode<Item>(params: GetModeParamsType<Item>): Item[] | undefined;
+function getMode<Item>(
+    getModeArguments: GetModeArgumentsType<Item>,
+): Item[] | undefined;
 ```
 
 ## Parameters

@@ -13,7 +13,9 @@ import { getMedian } from "@sgx4u/array";
 ## Signature
 
 ```ts
-function getMedian<Item>(params: GetMedianParamsType<Item>): number | undefined;
+function getMedian<Item>(
+    getMedianArguments: GetMedianArgumentsType<Item>,
+): number | undefined;
 ```
 
 ## Parameters

@@ -2,7 +2,7 @@ import { readDateInput, resolveNow } from "../utils/date-input.util.js";
 import { typeError } from "../utils/error.util.js";
 import { parseEnglishDate } from "../utils/natural-language.util.js";
 import { resolveTimeZone } from "../utils/time-zone.util.js";
-import type { ParseNaturalDateParamsType } from "./parse-natural-date.type.js";
+import type { ParseNaturalDateArgumentsType } from "./parse-natural-date.type.js";
 
 /**
  * Parses an English date phrase.
@@ -23,7 +23,7 @@ export function parseNaturalDate({
     timeZone,
     now: nowInput,
     preferFuture = true,
-}: ParseNaturalDateParamsType): Date | undefined {
+}: ParseNaturalDateArgumentsType): Date | undefined {
     if (typeof text !== "string") {
         throw typeError({
             argumentName: "text",
@@ -31,11 +31,13 @@ export function parseNaturalDate({
             value: text,
         });
     }
+
     const zone = resolveTimeZone({ timeZone });
     const now =
         nowInput === undefined
             ? resolveNow({ now: undefined }).getTime()
             : readDateInput({ value: nowInput, timeZone: zone })?.getTime();
     if (now === undefined) return undefined;
+
     return parseEnglishDate({ text, now, timeZone: zone, preferFuture });
 }

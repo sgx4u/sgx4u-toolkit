@@ -8,7 +8,7 @@ import type { IterateeType } from "../types/iteratee.type.js";
  */
 export type PercentileMethodType = "linear" | "nearest";
 
-export type GetPercentileParamsType<Item> = {
+export type GetPercentileArgumentsType<Item> = {
     /** The array is not mutated. */
     array: readonly Item[];
     /** Percentile from 0 through 100, inclusive. */

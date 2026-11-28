@@ -1,5 +1,5 @@
 import { readDateInput } from "../utils/date-input.util.js";
-import type { FindClosestDateIndexParamsType } from "./find-closest-date-index.type.js";
+import type { FindClosestDateIndexArgumentsType } from "./find-closest-date-index.type.js";
 
 /**
  * Returns the index of the candidate nearest to a target.
@@ -17,11 +17,13 @@ import type { FindClosestDateIndexParamsType } from "./find-closest-date-index.t
 export function findClosestDateIndex({
     target,
     candidates,
-}: FindClosestDateIndexParamsType): number | undefined {
+}: FindClosestDateIndexArgumentsType): number | undefined {
     if (!Array.isArray(candidates)) return undefined;
     if (candidates.length === 0) return -1;
+
     const targetInstant = readDateInput({ value: target });
     if (targetInstant === undefined) return undefined;
+
     const targetTime = targetInstant.getTime();
     let matchIndex: number | undefined;
     let bestDistance = Number.POSITIVE_INFINITY;
@@ -29,6 +31,7 @@ export function findClosestDateIndex({
     for (const [index, value] of candidates.entries()) {
         const date = readDateInput({ value });
         if (date === undefined) return undefined;
+
         const dateTime = date.getTime();
         const distance = Math.abs(dateTime - targetTime);
         const isCloser = distance < bestDistance;
@@ -42,5 +45,6 @@ export function findClosestDateIndex({
             bestTime = dateTime;
         }
     }
+
     return matchIndex;
 }

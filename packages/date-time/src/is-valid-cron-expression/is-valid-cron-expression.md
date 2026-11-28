@@ -12,7 +12,7 @@ import { isValidCronExpression } from "@sgx4u/date-time/cron";
 
 ```ts
 function isValidCronExpression(
-    params: IsValidCronExpressionParamsType,
+    isValidCronExpressionArguments: IsValidCronExpressionArgumentsType,
 ): boolean;
 ```
 

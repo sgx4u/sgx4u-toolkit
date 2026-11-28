@@ -11,7 +11,9 @@ import { formatTimeOfDay } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function formatTimeOfDay(params: FormatTimeOfDayParamsType): string | undefined;
+function formatTimeOfDay(
+    formatTimeOfDayArguments: FormatTimeOfDayArgumentsType,
+): string | undefined;
 ```
 
 ## Parameters

@@ -1,5 +1,5 @@
-import type { HasAtLeastParamsType } from "./has-at-least.type.js";
-import { readParams } from "../utils/params.util.js";
+import type { HasAtLeastArgumentsType } from "./has-at-least.type.js";
+import { readArgumentRecord } from "../utils/argument-record.util.js";
 
 /**
  * Reports whether an array has at least `count` items.
@@ -8,19 +8,24 @@ import { readParams } from "../utils/params.util.js";
  * A non-array `array`, a `count` that is not a finite number, and a
  * non-object argument all return `false`. This function does not throw.
  */
-export function hasAtLeast(params: HasAtLeastParamsType): boolean;
+export function hasAtLeast(
+    hasAtLeastArguments: HasAtLeastArgumentsType,
+): boolean;
 /**
- * @returns `false` when `params` is not an object.
+ * @returns `false` when `hasAtLeastArguments` is not an object.
  */
 export function hasAtLeast(
-    params:
+    hasAtLeastArguments:
         null | undefined | string | number | boolean | bigint | symbol | object,
 ): false;
-export function hasAtLeast(params: unknown): boolean {
-    const parsed = readParams<HasAtLeastParamsType>(params);
+export function hasAtLeast(hasAtLeastArguments: unknown): boolean {
+    const parsed =
+        readArgumentRecord<HasAtLeastArgumentsType>(hasAtLeastArguments);
     if (parsed === undefined) return false;
     if (!Array.isArray(parsed.array)) return false;
-    if (typeof parsed.count !== "number" || !Number.isFinite(parsed.count))
+    if (typeof parsed.count !== "number" || !Number.isFinite(parsed.count)) {
         return false;
+    }
+
     return parsed.array.length >= parsed.count;
 }

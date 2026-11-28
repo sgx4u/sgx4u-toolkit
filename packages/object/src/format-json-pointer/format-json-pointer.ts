@@ -14,17 +14,21 @@ import { formatJSONPointerText } from "../utils/path-text.util.js";
  */
 export function formatJSONPointer(segments: unknown): string | undefined {
     if (!Array.isArray(segments)) return undefined;
+
     const parsed: PathSegmentType[] = [];
     for (const segment of segments) {
         if (typeof segment === "string") {
             parsed.push(segment);
             continue;
         }
+
         if (typeof segment === "number") {
             parsed.push(segment);
             continue;
         }
+
         return undefined;
     }
+
     return formatJSONPointerText(parsed);
 }

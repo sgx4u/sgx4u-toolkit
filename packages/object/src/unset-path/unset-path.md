@@ -13,7 +13,7 @@ import { unsetPath } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function unsetPath(params: UnsetPathParamsType): unknown;
+function unsetPath(unsetPathArguments: UnsetPathArgumentsType): unknown;
 ```
 
 ## Options

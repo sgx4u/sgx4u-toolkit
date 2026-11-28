@@ -1,5 +1,5 @@
 import { extremeDate } from "../utils/compare.util.js";
-import type { GetEarliestDateParamsType } from "./get-earliest-date.type.js";
+import type { GetEarliestDateArgumentsType } from "./get-earliest-date.type.js";
 
 /**
  * Returns the earliest date in a list.
@@ -13,6 +13,6 @@ import type { GetEarliestDateParamsType } from "./get-earliest-date.type.js";
  */
 export function getEarliestDate({
     dates,
-}: GetEarliestDateParamsType): Date | undefined {
+}: GetEarliestDateArgumentsType): Date | undefined {
     return extremeDate({ dates, direction: "earliest" });
 }

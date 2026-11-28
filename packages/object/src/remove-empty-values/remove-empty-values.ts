@@ -10,7 +10,7 @@ import {
 } from "../utils/dangerous-key.util.js";
 import { readParameterRecord } from "../utils/parameter-record.util.js";
 import { isPlainObjectValue } from "../utils/value-kind.util.js";
-import type { RemoveEmptyValuesParamsType } from "./remove-empty-values.type.js";
+import type { RemoveEmptyValuesArgumentsType } from "./remove-empty-values.type.js";
 
 const removeEmptyFields = ["object", "emptyValues", "deep"] as const;
 
@@ -33,21 +33,26 @@ type RemoveStateType = {
  * @throws {RangeError} When `emptyValues` is not an array of known names.
  */
 export function removeEmptyValues(
-    params: RemoveEmptyValuesParamsType,
+    removeEmptyValuesArguments: RemoveEmptyValuesArgumentsType,
 ): unknown {
     if (
         !readParameterRecord({
-            value: params,
+            value: removeEmptyValuesArguments,
             requiredKey: "object",
             allowedKeys: removeEmptyFields,
         })
     )
         return undefined;
-    const state = resolveRemoveState(params);
-    if (!isPlainObjectValue(params.object) && !Array.isArray(params.object))
+    const state = resolveRemoveState(removeEmptyValuesArguments);
+    if (
+        !isPlainObjectValue(removeEmptyValuesArguments.object) &&
+        !Array.isArray(removeEmptyValuesArguments.object)
+    ) {
         return undefined;
+    }
+
     return cleanContainer({
-        source: params.object,
+        source: removeEmptyValuesArguments.object,
         state,
         clones: new WeakMap(),
     });
@@ -58,10 +63,12 @@ export function removeEmptyValues(
  *
  * @throws {RangeError} When `emptyValues` is not an array of known names.
  */
-function resolveRemoveState(params: Record<string, unknown>): RemoveStateType {
+function resolveRemoveState(
+    removeEmptyValuesArguments: Record<string, unknown>,
+): RemoveStateType {
     return {
-        deep: params.deep !== false,
-        kinds: new Set(readEmptyValues(params.emptyValues)),
+        deep: removeEmptyValuesArguments.deep !== false,
+        kinds: new Set(readEmptyValues(removeEmptyValuesArguments.emptyValues)),
     };
 }
 
@@ -78,10 +85,12 @@ function readEmptyValues(value: unknown): readonly EmptyValueType[] {
             `\`emptyValues\` must be an array of ${formatAllowedList(emptyValueNames)}; received ${describeReceived(value)}.`,
         );
     }
+
     const selected: EmptyValueType[] = [];
     for (const item of value) {
         selected.push(readEmptyValue(item));
     }
+
     return selected;
 }
 
@@ -92,6 +101,7 @@ function readEmptyValues(value: unknown): readonly EmptyValueType[] {
  */
 function readEmptyValue(value: unknown): EmptyValueType {
     if (typeof value === "string" && isEmptyValueName(value)) return value;
+
     throw new RangeError(
         `\`emptyValues\` must list ${formatAllowedList(emptyValueNames)}; received ${describeReceived(value)}.`,
     );
@@ -123,6 +133,7 @@ function cleanContainer({
     const cached = clones.get(source);
     if (cached !== undefined) return cached;
     if (Array.isArray(source)) return cleanArray({ source, state, clones });
+
     return cleanObject({ source, state, clones });
 }
 
@@ -150,6 +161,7 @@ function cleanArray({
             copy.push(cleaned);
         }
     }
+
     return copy;
 }
 
@@ -171,11 +183,13 @@ function cleanObject({
     const result = createDictionary(source);
     clones.set(source, result);
     if (!isPlainObjectValue(source)) return result;
+
     for (const key of Object.keys(source)) {
         const cleaned = cleanChild({ value: source[key], state, clones });
         if (isEmptyItem({ value: cleaned, kinds: state.kinds })) {
             continue;
         }
+
         writeOwnProperty({
             target: result,
             key,
@@ -183,6 +197,7 @@ function cleanObject({
             prototypeKeys: "skip",
         });
     }
+
     return result;
 }
 
@@ -201,8 +216,10 @@ function cleanChild({
     clones: WeakMap<object, object>;
 }): unknown {
     if (!state.deep) return value;
-    if (isPlainObjectValue(value) || Array.isArray(value))
+    if (isPlainObjectValue(value) || Array.isArray(value)) {
         return cleanContainer({ source: value, state, clones });
+    }
+
     return value;
 }
 
@@ -222,10 +239,14 @@ function isEmptyItem({
     if (kinds.has("undefined") && value === undefined) return true;
     if (kinds.has("null") && value === null) return true;
     if (kinds.has("emptyString") && value === "") return true;
-    if (kinds.has("nan") && typeof value === "number" && Number.isNaN(value))
+    if (kinds.has("nan") && typeof value === "number" && Number.isNaN(value)) {
         return true;
-    if (kinds.has("emptyArray") && Array.isArray(value) && value.length === 0)
+    }
+
+    if (kinds.has("emptyArray") && Array.isArray(value) && value.length === 0) {
         return true;
+    }
+
     return (
         kinds.has("emptyObject") &&
         isPlainObjectValue(value) &&

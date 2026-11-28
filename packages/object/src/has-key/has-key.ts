@@ -1,5 +1,5 @@
 import { isObjectLikeValue } from "../utils/value-kind.util.js";
-import type { HasKeyParamsType } from "./has-key.type.js";
+import type { HasKeyArgumentsType } from "./has-key.type.js";
 
 /**
  * Reports whether `object` has `key`.
@@ -8,8 +8,10 @@ import type { HasKeyParamsType } from "./has-key.type.js";
  * checked with `in` only when `inherited` is true. `null` returns `false`
  * instead of throwing.
  */
-export function hasKey(params: HasKeyParamsType): boolean {
-    if (!isObjectLikeValue(params.object)) return false;
-    if (params.inherited === true) return params.key in params.object;
-    return Object.hasOwn(params.object, params.key);
+export function hasKey(hasKeyArguments: HasKeyArgumentsType): boolean {
+    if (!isObjectLikeValue(hasKeyArguments.object)) return false;
+    if (hasKeyArguments.inherited === true)
+        return hasKeyArguments.key in hasKeyArguments.object;
+
+    return Object.hasOwn(hasKeyArguments.object, hasKeyArguments.key);
 }

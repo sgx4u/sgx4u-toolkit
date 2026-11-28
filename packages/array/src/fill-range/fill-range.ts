@@ -1,7 +1,10 @@
-import type { FillRangeParamsType } from "./fill-range.type.js";
+import type { FillRangeArgumentsType } from "./fill-range.type.js";
 import { copyArray } from "../utils/array.util.js";
 import { assertFiniteNumber } from "../utils/number.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /**
  * Fills a range of a copy, using the index rules of `Array#fill`.
@@ -16,14 +19,17 @@ import { readArray, readParams } from "../utils/params.util.js";
  * @throws {@link RangeError} When a present bound is `NaN` or an infinity.
  */
 export function fillRange<Item>(
-    params: FillRangeParamsType<Item>,
+    fillRangeArguments: FillRangeArgumentsType<Item>,
 ): Item[] | undefined {
-    const resolved = readParams<FillRangeParamsType<Item>>(params);
+    const resolved =
+        readArgumentRecord<FillRangeArgumentsType<Item>>(fillRangeArguments);
     if (resolved === undefined) return undefined;
+
     const start = readBound({ name: "start", bound: resolved.start });
     const end = readBound({ name: "end", bound: resolved.end });
     const array = readArray<Item>(resolved.array);
     if (array === undefined) return undefined;
+
     return fillCopy({ array, value: resolved.value, start, end });
 }
 
@@ -43,6 +49,7 @@ function readBound({
     bound: unknown;
 }): number | undefined {
     if (bound === undefined) return undefined;
+
     return assertFiniteNumber({ name, value: bound });
 }
 
@@ -68,14 +75,17 @@ function fillCopy<Item>({
         copy.fill(value, start, end);
         return copy;
     }
+
     if (start !== undefined) {
         copy.fill(value, start);
         return copy;
     }
+
     if (end !== undefined) {
         copy.fill(value, 0, end);
         return copy;
     }
+
     copy.fill(value);
     return copy;
 }

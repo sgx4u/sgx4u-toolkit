@@ -3,9 +3,9 @@ import { readDateInput, resolveNow } from "../utils/date-input.util.js";
 import { typeError } from "../utils/error.util.js";
 import { parseEnglishRange } from "../utils/natural-language.util.js";
 import { resolveTimeZone } from "../utils/time-zone.util.js";
-import type { ParseNaturalDateParamsType } from "../parse-natural-date/parse-natural-date.type.js";
+import type { ParseNaturalDateArgumentsType } from "../parse-natural-date/parse-natural-date.type.js";
 
-export type ParseNaturalDateRangeParamsType = ParseNaturalDateParamsType;
+export type ParseNaturalDateRangeArgumentsType = ParseNaturalDateArgumentsType;
 
 /**
  * Parses an English date range.
@@ -25,7 +25,7 @@ export function parseNaturalDateRange({
     timeZone,
     now: nowInput,
     preferFuture = true,
-}: ParseNaturalDateRangeParamsType): IntervalType | undefined {
+}: ParseNaturalDateRangeArgumentsType): IntervalType | undefined {
     if (typeof text !== "string") {
         throw typeError({
             argumentName: "text",
@@ -33,12 +33,14 @@ export function parseNaturalDateRange({
             value: text,
         });
     }
+
     const zone = resolveTimeZone({ timeZone });
     const now =
         nowInput === undefined
             ? resolveNow({ now: undefined }).getTime()
             : readDateInput({ value: nowInput, timeZone: zone })?.getTime();
     if (now === undefined) return undefined;
+
     const parsed = parseEnglishRange({
         text,
         now,
@@ -46,5 +48,6 @@ export function parseNaturalDateRange({
         preferFuture,
     });
     if (parsed?.end === undefined) return undefined;
+
     return { start: parsed.date, end: parsed.end };
 }

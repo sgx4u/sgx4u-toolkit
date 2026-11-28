@@ -7,13 +7,15 @@ Record keys are `String(key)`, so distinct objects share `"[object Object]"`. A 
 ## Import
 
 ```ts
-import { groupByKeys, type GroupByKeysParamsType } from "@sgx4u/array";
+import { groupByKeys, type GroupByKeysArgumentsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
-function groupByKeys<Item>(params: GroupByKeysParamsType<Item>): unknown;
+function groupByKeys<Item>(
+    groupByKeysArguments: GroupByKeysArgumentsType<Item>,
+): unknown;
 ```
 
 ## Parameters

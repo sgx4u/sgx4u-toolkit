@@ -1,6 +1,6 @@
 import type { LocaleOptionsType } from "../types/options.type.js";
 
-export type GetLocaleDatePatternParamsType = LocaleOptionsType & {
+export type GetLocaleDatePatternArgumentsType = LocaleOptionsType & {
     /**
      * The `Intl` date style used to discover the pattern.
      *

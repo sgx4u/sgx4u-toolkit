@@ -1,6 +1,6 @@
 import type { PathSegmentType } from "../types/path.type.js";
 
-export type IsMatchParamsType = {
+export type IsMatchArgumentsType = {
     object: unknown;
 
     /**

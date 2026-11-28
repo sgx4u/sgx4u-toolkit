@@ -1,6 +1,6 @@
 import type { EqualsType } from "../types/equals.type.js";
 
-export type IsPermutationOfParamsType<Item> = {
+export type IsPermutationOfArgumentsType<Item> = {
     /** Items to compare, in any order. */
     array: readonly Item[];
     /**

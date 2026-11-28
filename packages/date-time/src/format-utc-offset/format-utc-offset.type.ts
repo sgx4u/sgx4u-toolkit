@@ -14,7 +14,7 @@ export type FormatUTCOffsetOptionsType = {
     useZForZero?: boolean;
 };
 
-export type FormatUTCOffsetParamsType = FormatUTCOffsetOptionsType & {
+export type FormatUTCOffsetArgumentsType = FormatUTCOffsetOptionsType & {
     /**
      * Minutes east of UTC. A fraction is kept in the minutes.
      */

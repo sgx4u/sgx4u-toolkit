@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { defaults } from "./defaults.js";
-import type { DefaultsParamsType } from "./defaults.type.js";
+import type { DefaultsArgumentsType } from "./defaults.type.js";
 
 afterEach(() => {
     Reflect.deleteProperty(Object.prototype, "polluted");
@@ -51,7 +51,9 @@ describe("defaults", () => {
         expect(defaults({ defaults: { a: 1 }, object: 1 })).toBeUndefined();
         expect(defaults({ defaults: null, object: {} })).toBeUndefined();
         expect(defaults({ defaults: "no", object: {} })).toBeUndefined();
-        expect(defaults(null as unknown as DefaultsParamsType)).toBeUndefined();
+        expect(
+            defaults(null as unknown as DefaultsArgumentsType),
+        ).toBeUndefined();
     });
 
     it("skips non-objects inside a defaults list", () => {

@@ -10,7 +10,7 @@ import {
 import { readPathSegments, setPathSegments } from "../utils/path-edit.util.js";
 import { resolvePathSegments } from "../utils/path-text.util.js";
 import { isObjectLikeValue } from "../utils/value-kind.util.js";
-import type { PickPathsParamsType } from "./pick-paths.type.js";
+import type { PickPathsArgumentsType } from "./pick-paths.type.js";
 
 /**
  * Rebuilds an object that contains only the given paths.
@@ -29,23 +29,28 @@ import type { PickPathsParamsType } from "./pick-paths.type.js";
  * @returns The projection, or `undefined` when `object` is not object-like or `paths` is not an array.
  * @throws {RangeError} When `pathStyle` is unknown or `pathDelimiter` is empty.
  */
-export function pickPaths(params: PickPathsParamsType): unknown {
-    if (!isObjectLikeValue(params.object) || !Array.isArray(params.paths))
+export function pickPaths(pickPathsArguments: PickPathsArgumentsType): unknown {
+    if (
+        !isObjectLikeValue(pickPathsArguments.object) ||
+        !Array.isArray(pickPathsArguments.paths)
+    ) {
         return undefined;
+    }
+
     const pathStyle = readChoice({
-        value: params.pathStyle,
+        value: pickPathsArguments.pathStyle,
         name: "pathStyle",
         allowed: pathStyleValues,
         fallback: "dot",
     });
     const pathDelimiter = readPathDelimiter({
-        value: params.pathDelimiter,
+        value: pickPathsArguments.pathDelimiter,
         fallback: defaultPathDelimiter,
     });
-    let result: unknown = Array.isArray(params.object)
+    let result: unknown = Array.isArray(pickPathsArguments.object)
         ? []
-        : createDictionary(params.object);
-    for (const path of params.paths) {
+        : createDictionary(pickPathsArguments.object);
+    for (const path of pickPathsArguments.paths) {
         const segments = resolvePathSegments({
             path,
             pathStyle,
@@ -54,8 +59,9 @@ export function pickPaths(params: PickPathsParamsType): unknown {
         if (segments === undefined || segments.length === 0) {
             continue;
         }
+
         const lookup = readPathSegments({
-            root: params.object,
+            root: pickPathsArguments.object,
             segments,
             inherited: false,
             prototypeKeys: "skip",
@@ -70,5 +76,6 @@ export function pickPaths(params: PickPathsParamsType): unknown {
             prototypeKeys: "skip",
         }).result;
     }
+
     return result;
 }

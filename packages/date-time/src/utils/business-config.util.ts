@@ -24,6 +24,7 @@ export function assertWorkingDays(
             value: workingDays,
         });
     }
+
     for (const [index, day] of workingDays.entries()) {
         assertIntegerInRange({
             value: day,
@@ -32,6 +33,7 @@ export function assertWorkingDays(
             maximum: 7,
         });
     }
+
     return workingDays;
 }
 
@@ -53,6 +55,7 @@ export function assertBusinessHours(
             value: businessHours,
         });
     }
+
     for (const range of businessHours) {
         if (
             readBound(range?.start) === undefined ||
@@ -65,6 +68,7 @@ export function assertBusinessHours(
             });
         }
     }
+
     return businessHours;
 }
 
@@ -76,6 +80,7 @@ function readBound(
 ): TimeOfDayType | undefined {
     if (typeof bound === "string") return parseTimeOfDay(bound);
     if (bound === undefined) return undefined;
+
     return parseTimeOfDay(formatBound(bound));
 }
 

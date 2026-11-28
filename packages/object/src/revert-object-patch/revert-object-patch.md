@@ -11,7 +11,9 @@ import { revertObjectPatch } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function revertObjectPatch(params: RevertObjectPatchParamsType): unknown;
+function revertObjectPatch(
+    revertObjectPatchArguments: RevertObjectPatchArgumentsType,
+): unknown;
 ```
 
 ## Behavior

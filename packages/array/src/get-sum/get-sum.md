@@ -11,7 +11,9 @@ import { getSum } from "@sgx4u/array";
 ## Signature
 
 ```ts
-function getSum<Item>(params: GetSumParamsType<Item>): number | undefined;
+function getSum<Item>(
+    getSumArguments: GetSumArgumentsType<Item>,
+): number | undefined;
 ```
 
 ## Parameters

@@ -1,7 +1,7 @@
 import type { IterateeType } from "../types/iteratee.type.js";
 
 /** Provide exactly one of `binCount` and `binWidth`. */
-export type BinItemsParamsType<Item> = {
+export type BinItemsArgumentsType<Item> = {
     /** The array is not mutated. */
     array: readonly Item[];
     /**

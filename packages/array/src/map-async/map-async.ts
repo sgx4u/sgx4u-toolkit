@@ -1,4 +1,4 @@
-import type { MapAsyncParamsType } from "./map-async.type.js";
+import type { MapAsyncArgumentsType } from "./map-async.type.js";
 import type { AsyncWorkOptionsType } from "../utils/async-pool.util.js";
 import {
     fulfilledValues,
@@ -19,18 +19,23 @@ import {
  * @throws {AggregateError} When `stopOnError` is false and at least one mapper fails.
  */
 export async function mapAsync<Item, Result>(
-    params: MapAsyncParamsType<Item, Result>,
+    mapAsyncArguments: MapAsyncArgumentsType<Item, Result>,
 ): Promise<Result[]> {
     const { items, work } = prepareAsyncWork<Item>({
-        array: params?.array,
+        array: mapAsyncArguments?.array,
         workerName: "mapper",
-        worker: params?.mapper,
-        options: asyncOptions(params),
+        worker: mapAsyncArguments?.mapper,
+        options: asyncOptions(mapAsyncArguments),
     });
     if (work.signal?.aborted) {
         throw work.signal.reason;
     }
-    const outcomes = await runInPool({ items, work, worker: params.mapper });
+
+    const outcomes = await runInPool({
+        items,
+        work,
+        worker: mapAsyncArguments.mapper,
+    });
     return fulfilledValues(outcomes);
 }
 
@@ -38,7 +43,7 @@ export async function mapAsync<Item, Result>(
  * @returns Options with the omitted fields left absent.
  */
 function asyncOptions(
-    params:
+    mapAsyncArguments:
         | {
               concurrency?: unknown;
               signal?: AbortSignal;
@@ -48,15 +53,19 @@ function asyncOptions(
         | undefined,
 ): AsyncWorkOptionsType {
     const options: AsyncWorkOptionsType = {};
-    if (params === null || params === undefined) return options;
-    if (params.concurrency !== undefined) {
-        options.concurrency = params.concurrency;
+    if (mapAsyncArguments === null || mapAsyncArguments === undefined)
+        return options;
+    if (mapAsyncArguments.concurrency !== undefined) {
+        options.concurrency = mapAsyncArguments.concurrency;
     }
-    if (params.signal !== undefined) {
-        options.signal = params.signal;
+
+    if (mapAsyncArguments.signal !== undefined) {
+        options.signal = mapAsyncArguments.signal;
     }
-    if (params.stopOnError !== undefined) {
-        options.stopOnError = params.stopOnError;
+
+    if (mapAsyncArguments.stopOnError !== undefined) {
+        options.stopOnError = mapAsyncArguments.stopOnError;
     }
+
     return options;
 }

@@ -24,12 +24,15 @@ export function takeLast(options: TakeLastOptionsType): string | undefined {
             unit: readUnit({ value: record.unit }),
         }),
     });
-    if (resolved === undefined || typeof resolved.record.value !== "string")
+    if (resolved === undefined || typeof resolved.record.value !== "string") {
         return undefined;
+    }
+
     const units = splitIntoUnits({
         value: resolved.record.value,
         unit: resolved.options.unit,
     });
     const count = resolved.options.count;
+
     return units.slice(Math.max(0, units.length - count)).join("");
 }

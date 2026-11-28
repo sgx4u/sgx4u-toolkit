@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { sealDeep } from "./seal-deep.js";
-import type { SealDeepParamsType } from "./seal-deep.type.js";
+import type { SealDeepArgumentsType } from "./seal-deep.type.js";
 
 describe("sealDeep", () => {
     it("seals nested objects and leaves values writable", () => {
@@ -55,7 +55,7 @@ describe("sealDeep", () => {
             sealDeep({
                 circular: "nope",
                 value: inner,
-            } as unknown as SealDeepParamsType),
+            } as unknown as SealDeepArgumentsType),
         ).toThrow(RangeError);
         expect(Object.isSealed(inner)).toBe(false);
     });

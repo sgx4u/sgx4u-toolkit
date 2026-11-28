@@ -4,7 +4,7 @@ import { typeError } from "../utils/error.util.js";
 import { holidaysInYear } from "../utils/holiday.util.js";
 import { readDateParts, resolveTimeZone } from "../utils/time-zone.util.js";
 import type { CalendarDateType } from "../types/time.type.js";
-import type { GetHolidayParamsType } from "./get-holiday.type.js";
+import type { GetHolidayArgumentsType } from "./get-holiday.type.js";
 
 /**
  * Returns the holiday that falls on a date, if any.
@@ -23,7 +23,7 @@ export function getHoliday({
     rules,
     timeZone,
     matchObservedDate = true,
-}: GetHolidayParamsType): HolidayType | undefined {
+}: GetHolidayArgumentsType): HolidayType | undefined {
     if (!Array.isArray(rules)) {
         throw typeError({
             argumentName: "rules",
@@ -31,6 +31,7 @@ export function getHoliday({
             value: rules,
         });
     }
+
     const zone = resolveTimeZone({ timeZone });
     const parts = readDateParts({
         epochMilliseconds: resolveDateInput({

@@ -1,5 +1,5 @@
 import type { DateInputType } from "../types/date-input.type.js";
 
-export type GetEarliestDateParamsType = {
+export type GetEarliestDateArgumentsType = {
     dates: readonly DateInputType[];
 };

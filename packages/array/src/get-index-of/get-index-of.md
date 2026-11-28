@@ -5,14 +5,14 @@ Returns the first index of `value`, searching forward from `fromIndex`. Comparis
 ## Import
 
 ```ts
-import { getIndexOf, type GetIndexOfParamsType } from "@sgx4u/array";
+import { getIndexOf, type GetIndexOfArgumentsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
 function getIndexOf<Item>(
-    params: GetIndexOfParamsType<Item>,
+    getIndexOfArguments: GetIndexOfArgumentsType<Item>,
 ): number | undefined;
 ```
 

@@ -1,4 +1,4 @@
-export type CycleItemsParamsType<Item> = {
+export type CycleItemsArgumentsType<Item> = {
     /**
      * It is not mutated. An empty array yields no items.
      */

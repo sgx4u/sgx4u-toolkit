@@ -23,6 +23,7 @@ export function getOrdinal(options: GetOrdinalOptionsType): string {
             `count must be a number. Received ${describeReceived(options)}.`,
         );
     }
+
     const count = readOrdinalCount(options.count);
     readEnglishLocale(options.locale);
     return englishOrdinal(count);

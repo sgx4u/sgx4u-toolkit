@@ -11,7 +11,9 @@ import { getEarliestDate } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function getEarliestDate(params: GetEarliestDateParamsType): Date | undefined;
+function getEarliestDate(
+    getEarliestDateArguments: GetEarliestDateArgumentsType,
+): Date | undefined;
 ```
 
 ## Parameters

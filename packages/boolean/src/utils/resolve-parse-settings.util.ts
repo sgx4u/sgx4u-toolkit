@@ -94,78 +94,79 @@ export function resolveParseSettings(
     const truthySeen = new Set<string>();
     const falsySeen = new Set<string>();
 
+    const addWords = ({
+        side,
+        tokens,
+        fold,
+        bucket,
+    }: {
+        side: "truthy" | "falsy";
+        tokens: readonly string[];
+        fold: (token: string) => string;
+        bucket: Set<string>;
+    }): void => {
+        for (const token of tokens) {
+            addWord({
+                side,
+                word: fold(token),
+                bucket,
+                truthySeen,
+                falsySeen,
+            });
+        }
+    };
+    const foldEnglishToken = (token: string): string =>
+        foldEnglish({ token, caseSensitive });
+    const foldLocalizedToken = (token: string): string =>
+        foldLocalized({ token, caseSensitive, trim, locale });
+
     if (wordListMode === "extend") {
-        for (const token of defaultTruthyTokens) {
-            addWord({
+        addWords({
+            side: "truthy",
+            tokens: defaultTruthyTokens,
+            fold: foldEnglishToken,
+            bucket: truthy,
+        });
+        addWords({
+            side: "falsy",
+            tokens: defaultFalsyTokens,
+            fold: foldEnglishToken,
+            bucket: falsy,
+        });
+
+        const localeEntry =
+            locale === undefined
+                ? undefined
+                : localeWordsByLanguage[languageSubtag(locale)];
+
+        if (localeEntry !== undefined) {
+            addWords({
                 side: "truthy",
-                word: foldEnglish({ token, caseSensitive }),
-                bucket: truthy,
-                truthySeen,
-                falsySeen,
+                tokens: localeEntry.truthy,
+                fold: foldLocalizedToken,
+                bucket: localeTruthy,
             });
-        }
-        for (const token of defaultFalsyTokens) {
-            addWord({
+            addWords({
                 side: "falsy",
-                word: foldEnglish({ token, caseSensitive }),
-                bucket: falsy,
-                truthySeen,
-                falsySeen,
+                tokens: localeEntry.falsy,
+                fold: foldLocalizedToken,
+                bucket: localeFalsy,
             });
-        }
-        if (locale !== undefined) {
-            const entry = localeWordsByLanguage[languageSubtag(locale)];
-            if (entry !== undefined) {
-                for (const token of entry.truthy) {
-                    addWord({
-                        side: "truthy",
-                        word: foldLocalized({
-                            token,
-                            caseSensitive,
-                            trim,
-                            locale,
-                        }),
-                        bucket: localeTruthy,
-                        truthySeen,
-                        falsySeen,
-                    });
-                }
-                for (const token of entry.falsy) {
-                    addWord({
-                        side: "falsy",
-                        word: foldLocalized({
-                            token,
-                            caseSensitive,
-                            trim,
-                            locale,
-                        }),
-                        bucket: localeFalsy,
-                        truthySeen,
-                        falsySeen,
-                    });
-                }
-            }
         }
     }
 
-    for (const token of customTruthyWords) {
-        addWord({
-            side: "truthy",
-            word: foldLocalized({ token, caseSensitive, trim, locale }),
-            bucket: customTruthy,
-            truthySeen,
-            falsySeen,
-        });
-    }
-    for (const token of customFalsyWords) {
-        addWord({
-            side: "falsy",
-            word: foldLocalized({ token, caseSensitive, trim, locale }),
-            bucket: customFalsy,
-            truthySeen,
-            falsySeen,
-        });
-    }
+    addWords({
+        side: "truthy",
+        tokens: customTruthyWords,
+        fold: foldLocalizedToken,
+        bucket: customTruthy,
+    });
+    addWords({
+        side: "falsy",
+        tokens: customFalsyWords,
+        fold: foldLocalizedToken,
+        bucket: customFalsy,
+    });
 
     return {
         caseSensitive,
@@ -203,14 +204,18 @@ function addWord({
     falsySeen: Set<string>;
 }): void {
     if (word.length === 0) return;
+
     const sameSide = side === "truthy" ? truthySeen : falsySeen;
     const otherSide = side === "truthy" ? falsySeen : truthySeen;
+
     if (sameSide.has(word)) return;
+
     if (otherSide.has(word)) {
         throw new RangeError(
             `truthyWords and falsyWords overlap on ${JSON.stringify(word)}.`,
         );
     }
+
     sameSide.add(word);
     bucket.add(word);
 }
@@ -243,8 +248,10 @@ function foldLocalized({
     locale: string | undefined;
 }): string {
     const trimmed = trim ? token.trim() : token;
+
     if (caseSensitive) return trimmed;
     if (locale !== undefined) return localeLowerCase({ text: trimmed, locale });
+
     return trimmed.toLowerCase();
 }
 
@@ -259,6 +266,7 @@ function readLocale(locale: unknown): string | undefined {
             `locale must be a string. Received ${describeReceived(locale)}.`,
         );
     }
+
     return locale;
 }
 
@@ -267,9 +275,11 @@ function readLocale(locale: unknown): string | undefined {
  * @throws {TypeError} When the mode is not `"extend"` or `"replace"`.
  */
 function readWordListMode(wordListMode: unknown): WordListModeType {
-    if (wordListMode === undefined || wordListMode === "extend")
+    if (wordListMode === undefined || wordListMode === "extend") {
         return "extend";
+    }
     if (wordListMode === "replace") return "replace";
+
     throw new TypeError(
         `wordListMode must be "extend" or "replace". Received ${describeReceived(wordListMode)}.`,
     );
@@ -289,13 +299,7 @@ function readBooleanOption({
     name: string;
     defaultValue?: boolean | undefined;
 }): boolean {
-    if (value === undefined) return defaultValue;
-    if (typeof value !== "boolean") {
-        throw new TypeError(
-            `${name} must be a boolean. Received ${describeReceived(value)}.`,
-        );
-    }
-    return value;
+    return readOptionalBoolean({ value, name }) ?? defaultValue;
 }
 
 /**
@@ -316,6 +320,7 @@ function readOptionalBoolean({
             `${name} must be a boolean. Received ${describeReceived(value)}.`,
         );
     }
+
     return value;
 }
 
@@ -337,13 +342,16 @@ function readStringArray({
             `${name} must be an array of strings. Received ${describeReceived(value)}.`,
         );
     }
+
     for (let index = 0; index < value.length; index += 1) {
         const entry = value[index];
+
         if (typeof entry !== "string") {
             throw new TypeError(
                 `${name}[${index}] must be a string. Received ${describeReceived(entry)}.`,
             );
         }
     }
+
     return value;
 }

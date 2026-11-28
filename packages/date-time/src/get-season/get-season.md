@@ -11,7 +11,9 @@ import { getSeason } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function getSeason(params: GetSeasonParamsType): SeasonType | undefined;
+function getSeason(
+    getSeasonArguments: GetSeasonArgumentsType,
+): SeasonType | undefined;
 ```
 
 ## Parameters

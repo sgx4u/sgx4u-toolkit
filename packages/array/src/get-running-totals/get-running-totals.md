@@ -12,7 +12,7 @@ import { getRunningTotals } from "@sgx4u/array";
 
 ```ts
 function getRunningTotals<Item>(
-    params: GetRunningTotalsParamsType<Item>,
+    getRunningTotalsArguments: GetRunningTotalsArgumentsType<Item>,
 ): number[] | undefined;
 ```
 

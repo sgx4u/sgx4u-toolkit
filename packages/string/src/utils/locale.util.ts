@@ -21,14 +21,17 @@ export function readLocale(value: unknown): LocaleArgumentType | undefined {
                 'locale must be a non-empty string. Received "".',
             );
         }
+
         return value;
     }
+
     if (Array.isArray(value)) {
         if (value.length === 0) {
             throw new RangeError(
                 "locale must contain at least one language tag. Received an empty array.",
             );
         }
+
         const locales: string[] = [];
         for (const entry of value) {
             if (typeof entry !== "string") {
@@ -36,15 +39,19 @@ export function readLocale(value: unknown): LocaleArgumentType | undefined {
                     `locale must be a string or a list of strings. Received ${describeReceived(entry)} in the list.`,
                 );
             }
+
             if (entry.length === 0) {
                 throw new RangeError(
                     'locale must not contain an empty string. Received "".',
                 );
             }
+
             locales.push(entry);
         }
+
         return locales;
     }
+
     throw new TypeError(
         `locale must be a string or a list of strings. Received ${describeReceived(value)}.`,
     );
@@ -59,5 +66,6 @@ export function localeForIntl(
     locale: LocaleArgumentType | undefined,
 ): Intl.LocalesArgument | undefined {
     if (locale === undefined || typeof locale === "string") return locale;
+
     return [...locale];
 }

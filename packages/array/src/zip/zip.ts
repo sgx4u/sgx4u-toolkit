@@ -1,7 +1,10 @@
-import type { ZipModeType, ZipParamsType } from "./zip.type.js";
+import type { ZipModeType, ZipArgumentsType } from "./zip.type.js";
 import { readItem } from "../utils/array.util.js";
 import { assertChoice } from "../utils/errors.util.js";
-import { readArrayList, readParams } from "../utils/params.util.js";
+import {
+    readArrayList,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 const zipModes = ["longest", "shortest", "strict"] as const;
 
@@ -17,18 +20,21 @@ const zipModes = ["longest", "shortest", "strict"] as const;
  * @throws {@link RangeError} When `mode` is not `"longest"`, `"shortest"`, or `"strict"`, or when `mode` is `"strict"` and the lengths differ.
  */
 export function zip<Item>(
-    params: ZipParamsType<Item>,
+    zipArguments: ZipArgumentsType<Item>,
 ): (Item | undefined)[][] | undefined;
 export function zip(
-    params:
+    zipArguments:
         null | undefined | string | number | boolean | bigint | symbol | object,
 ): undefined;
-export function zip(params: unknown): unknown[][] | undefined {
-    const resolved = readParams<ZipParamsType<unknown>>(params);
+export function zip(zipArguments: unknown): unknown[][] | undefined {
+    const resolved =
+        readArgumentRecord<ZipArgumentsType<unknown>>(zipArguments);
     if (resolved === undefined) return undefined;
+
     assertChoice({ name: "mode", value: resolved.mode, choices: zipModes });
     const arrays = readArrayList<unknown>(resolved.arrays);
     if (arrays === undefined) return undefined;
+
     const mode: ZipModeType =
         resolved.mode === undefined ? "longest" : resolved.mode;
     const width = tupleCount({ arrays, mode });
@@ -48,24 +54,29 @@ function tupleCount({
     mode: ZipModeType;
 }): number {
     if (arrays.length === 0) return 0;
+
     const lengths: number[] = [];
     for (const array of arrays) {
         lengths.push(array.length);
     }
+
     if (mode === "strict" && lengths.some((length) => length !== lengths[0])) {
         throw new RangeError(
             `\`arrays\` must have the same length when \`mode\` is "strict"; received ${lengths}.`,
         );
     }
+
     let width = lengths[0] ?? 0;
     for (const length of lengths) {
         if (mode === "shortest" && length < width) {
             width = length;
         }
+
         if (mode !== "shortest" && length > width) {
             width = length;
         }
     }
+
     return width;
 }
 
@@ -93,7 +104,9 @@ function zipRows({
                     : fillValue,
             );
         }
+
         rows.push(row);
     }
+
     return rows;
 }

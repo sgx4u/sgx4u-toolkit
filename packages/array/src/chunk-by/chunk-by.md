@@ -5,13 +5,15 @@ Splits an array where the `by` result changes. Consecutive items whose keys matc
 ## Import
 
 ```ts
-import { chunkBy, type ChunkByParamsType } from "@sgx4u/array";
+import { chunkBy, type ChunkByArgumentsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
-function chunkBy<Item>(params: ChunkByParamsType<Item>): Item[][] | undefined;
+function chunkBy<Item>(
+    chunkByArguments: ChunkByArgumentsType<Item>,
+): Item[][] | undefined;
 ```
 
 ## Parameters

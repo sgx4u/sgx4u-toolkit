@@ -12,7 +12,7 @@ import { getFiscalQuarter } from "@sgx4u/date-time";
 
 ```ts
 function getFiscalQuarter(
-    params: GetFiscalQuarterParamsType,
+    getFiscalQuarterArguments: GetFiscalQuarterArgumentsType,
 ): 1 | 2 | 3 | 4 | undefined;
 ```
 

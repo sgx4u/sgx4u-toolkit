@@ -11,7 +11,7 @@ import { isRealGregorianDay } from "../utils/gregorian.util.js";
 import { typeError } from "../utils/error.util.js";
 import { assertLocale } from "../utils/locale.util.js";
 
-export type ParseLocaleDateParamsType = TimeZoneOptionsType &
+export type ParseLocaleDateArgumentsType = TimeZoneOptionsType &
     LocaleOptionsType & {
         value: string;
     };
@@ -33,7 +33,7 @@ export function parseLocaleDate({
     value,
     timeZone,
     locale,
-}: ParseLocaleDateParamsType): Date | undefined {
+}: ParseLocaleDateArgumentsType): Date | undefined {
     if (typeof value !== "string") {
         throw typeError({
             argumentName: "value",
@@ -41,9 +41,11 @@ export function parseLocaleDate({
             value,
         });
     }
+
     if (locale !== undefined) {
         assertLocale(locale);
     }
+
     const pattern = getLocaleDatePattern({
         style: "short",
         ...(locale !== undefined ? { locale } : {}),
@@ -59,6 +61,7 @@ export function parseLocaleDate({
     ) {
         return undefined;
     }
+
     return new Date(
         instantFromWallTime({
             parts: { ...fields, hour: 0, minute: 0, second: 0, millisecond: 0 },
@@ -84,6 +87,7 @@ function readNumericDate({
         .split(/[/.\s-]+/)
         .filter((token) => token.length > 0);
     if (numbers.length !== tokens.length) return undefined;
+
     const fields = { year: 0, month: 0, day: 0 };
     for (let index = 0; index < tokens.length; index += 1) {
         const token = tokens[index];
@@ -97,6 +101,8 @@ function readNumericDate({
             fields.day = number;
         }
     }
+
     if (fields.year < 1000 || fields.year > 9999) return undefined;
+
     return fields;
 }

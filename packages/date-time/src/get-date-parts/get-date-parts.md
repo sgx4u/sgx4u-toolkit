@@ -12,7 +12,7 @@ import { getDateParts } from "@sgx4u/date-time";
 
 ```ts
 function getDateParts(
-    params: GetDatePartsParamsType,
+    getDatePartsArguments: GetDatePartsArgumentsType,
 ): DatePartsType | undefined;
 ```
 

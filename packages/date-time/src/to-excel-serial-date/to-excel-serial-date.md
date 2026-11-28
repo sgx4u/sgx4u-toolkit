@@ -12,7 +12,7 @@ import { toExcelSerialDate } from "@sgx4u/date-time";
 
 ```ts
 function toExcelSerialDate(
-    params: ToExcelSerialDateParamsType,
+    toExcelSerialDateArguments: ToExcelSerialDateArgumentsType,
 ): number | undefined;
 ```
 

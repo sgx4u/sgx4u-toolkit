@@ -15,6 +15,7 @@ export function getQuotientAndRemainder(parameters: {
     ) {
         return undefined;
     }
+
     return {
         quotient: Math.trunc(dividend / divisor),
         remainder: dividend % divisor,

@@ -13,7 +13,9 @@ import { moveItem } from "@sgx4u/array";
 ## Signature
 
 ```ts
-function moveItem<Item>(params: MoveItemParamsType<Item>): Item[] | undefined;
+function moveItem<Item>(
+    moveItemArguments: MoveItemArgumentsType<Item>,
+): Item[] | undefined;
 ```
 
 ## Parameters

@@ -14,7 +14,7 @@ import { filterAsync } from "@sgx4u/array/async";
 
 ```ts
 function filterAsync<Item>(
-    params: FilterAsyncParamsType<Item>,
+    filterAsyncArguments: FilterAsyncArgumentsType<Item>,
 ): Promise<Item[]>;
 ```
 

@@ -13,7 +13,7 @@ import { isEqual } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function isEqual(params: IsEqualParamsType): boolean;
+function isEqual(isEqualArguments: IsEqualArgumentsType): boolean;
 ```
 
 ## Options

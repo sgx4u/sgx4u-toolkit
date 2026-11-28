@@ -11,7 +11,7 @@ export type JSONReviverType = (
 ) => unknown;
 
 /** Arguments for the options form of `parseJSON`. */
-export type ParseJSONParamsType = {
+export type ParseJSONArgumentsType = {
     /** JSON text. A non-string returns `undefined`. */
     text: string;
     /**

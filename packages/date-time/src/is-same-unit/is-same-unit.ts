@@ -8,7 +8,7 @@ import {
 } from "../utils/time-zone.util.js";
 import { assertTimeUnit } from "../utils/unit.util.js";
 
-export type IsSameUnitParamsType = {
+export type IsSameUnitArgumentsType = {
     first: DateInputType;
     second: DateInputType;
     unit: TimeUnitType;
@@ -38,13 +38,14 @@ export function isSameUnit({
     unit,
     timeZone,
     weekStartsOn,
-}: IsSameUnitParamsType): boolean {
+}: IsSameUnitArgumentsType): boolean {
     const zone = resolveTimeZone({ timeZone });
     const checkedWeekStartsOn = resolveWeekStartsOn(weekStartsOn);
     const checkedUnit = assertTimeUnit({ value: unit });
     const firstInstant = readDateInput({ value: first, timeZone: zone });
     const secondInstant = readDateInput({ value: second, timeZone: zone });
     if (firstInstant === undefined || secondInstant === undefined) return false;
+
     const firstStart = startOfInstant({
         epochMilliseconds: firstInstant.getTime(),
         unit: checkedUnit,

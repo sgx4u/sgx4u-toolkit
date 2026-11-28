@@ -1,7 +1,7 @@
 import type { DateInputType } from "../types/date-input.type.js";
 import type { RecurrenceRuleType } from "../types/recurrence.type.js";
 
-export type ListRecurrenceOccurrencesParamsType = {
+export type ListRecurrenceOccurrencesArgumentsType = {
     rule: RecurrenceRuleType;
     /** The inclusive start of the half-open search window. */
     start: DateInputType;

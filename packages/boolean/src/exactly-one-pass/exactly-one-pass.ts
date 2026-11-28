@@ -16,15 +16,17 @@ export function exactlyOnePass<Value>(
     predicates: readonly PredicateType<Value>[],
 ): PredicateType<Value> {
     assertPredicates({ predicates, functionName: "exactlyOnePass" });
+
     return (value: Value): boolean => {
         let matches = 0;
+
         for (const predicate of predicates) {
-            if (!predicate(value)) {
-                continue;
-            }
+            if (!predicate(value)) continue;
+
             matches += 1;
             if (matches > 1) return false;
         }
+
         return matches === 1;
     };
 }

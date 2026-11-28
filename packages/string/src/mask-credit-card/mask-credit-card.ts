@@ -40,6 +40,7 @@ export function maskCreditCard(valueOrOptions: unknown): string | undefined {
         readOptions: readMaskCreditCardOptions,
     });
     if (resolved === undefined) return undefined;
+
     return maskDigits({ value: resolved.value, settings: resolved.options });
 }
 
@@ -71,6 +72,7 @@ function readMaskGrapheme(value: unknown): string {
             `maskCharacter must not be empty. Received ${describeReceived(maskCharacter)}.`,
         );
     }
+
     return splitIntoUnits({ value: maskCharacter, unit: "grapheme" })[0] ?? "*";
 }
 
@@ -89,7 +91,9 @@ function maskDigits({
             digitIndexes.push(index);
         }
     }
+
     if (digitIndexes.length === 0) return undefined;
+
     const visibleDigits = new Set(
         digitIndexes.slice(
             Math.max(0, digitIndexes.length - settings.unmaskedEndLength),
@@ -104,5 +108,6 @@ function maskDigits({
         }
         masked += grapheme;
     }
+
     return masked;
 }

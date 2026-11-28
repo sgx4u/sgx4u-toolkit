@@ -1,6 +1,6 @@
 import type { IterateeType } from "../types/iteratee.type.js";
 
-export type ChunkByParamsType<Item> = {
+export type ChunkByArgumentsType<Item> = {
     /** Items to split where the key changes. */
     array: readonly Item[];
     /**

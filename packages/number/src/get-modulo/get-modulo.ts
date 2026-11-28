@@ -16,6 +16,7 @@ export function getModulo(parameters: {
     ) {
         return undefined;
     }
+
     const remainder = dividend % divisor;
     return remainder < 0 ? remainder + Math.abs(divisor) : remainder;
 }

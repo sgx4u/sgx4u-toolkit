@@ -7,7 +7,7 @@ import { transitionsBetween } from "../utils/transition.util.js";
 
 const searchWindow = 2 * 365.25 * MILLISECONDS_PER_DAY;
 
-export type GetNextTimeZoneTransitionParamsType = {
+export type GetNextTimeZoneTransitionArgumentsType = {
     /** A transition at this exact instant is not returned. */
     date: DateInputType;
     /** An IANA name or a fixed offset. */
@@ -28,12 +28,13 @@ export type GetNextTimeZoneTransitionParamsType = {
 export function getNextTimeZoneTransition({
     date,
     timeZone,
-}: GetNextTimeZoneTransitionParamsType): TimeZoneTransitionType | undefined {
+}: GetNextTimeZoneTransitionArgumentsType): TimeZoneTransitionType | undefined {
     const zone = assertTimeZoneName({ timeZone, argumentName: "timeZone" });
     const start = resolveDateInput({
         value: date,
         argumentName: "date",
     }).getTime();
+
     return transitionsBetween({
         start: start + 1,
         end: start + searchWindow,

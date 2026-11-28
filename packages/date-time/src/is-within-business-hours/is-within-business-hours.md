@@ -12,7 +12,7 @@ import { isWithinBusinessHours } from "@sgx4u/date-time";
 
 ```ts
 function isWithinBusinessHours(
-    params: IsWithinBusinessHoursParamsType,
+    isWithinBusinessHoursArguments: IsWithinBusinessHoursArgumentsType,
 ): boolean;
 ```
 

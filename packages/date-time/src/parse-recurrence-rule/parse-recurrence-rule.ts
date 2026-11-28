@@ -24,5 +24,6 @@ export function parseRecurrenceRule(
             value,
         });
     }
+
     return parseRecurrenceText(value);
 }

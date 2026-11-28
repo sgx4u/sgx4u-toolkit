@@ -1,6 +1,6 @@
 import type { ObjectPathType, PathStyleType } from "../types/path.type.js";
 
-export type OmitPathsParamsType = {
+export type OmitPathsArgumentsType = {
     /**
      * The value to copy.
      *

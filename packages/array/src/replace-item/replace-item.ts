@@ -1,8 +1,11 @@
 import type { EqualsType } from "../types/equals.type.js";
-import type { ReplaceItemParamsType } from "./replace-item.type.js";
+import type { ReplaceItemArgumentsType } from "./replace-item.type.js";
 import { copyArray } from "../utils/array.util.js";
 import { resolveEquals } from "../utils/equality.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /**
  * Replaces the first match, or every match, and returns a new array.
@@ -16,15 +19,20 @@ import { readArray, readParams } from "../utils/params.util.js";
  * @throws {@link TypeError} When `equals` is present and is not a function.
  */
 export function replaceItem<Item>(
-    params: ReplaceItemParamsType<Item>,
+    replaceItemArguments: ReplaceItemArgumentsType<Item>,
 ): Item[] | undefined {
-    const resolved = readParams<ReplaceItemParamsType<Item>>(params);
+    const resolved =
+        readArgumentRecord<ReplaceItemArgumentsType<Item>>(
+            replaceItemArguments,
+        );
     if (resolved === undefined) return undefined;
     if (resolved.equals !== undefined) {
         resolveEquals(resolved.equals);
     }
+
     const array = readArray<Item>(resolved.array);
     if (array === undefined) return undefined;
+
     return replaceMatches({
         array,
         item: resolved.item,
@@ -62,5 +70,6 @@ function replaceMatches<Item>({
             break;
         }
     }
+
     return copy;
 }

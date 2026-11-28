@@ -4,7 +4,7 @@ import {
     writeOwnProperty,
 } from "../utils/dangerous-key.util.js";
 import { isPlainObjectValue } from "../utils/value-kind.util.js";
-import type { PickParamsType } from "./pick.type.js";
+import type { PickArgumentsType } from "./pick.type.js";
 
 /**
  * Copies the named own keys onto a new object.
@@ -22,22 +22,29 @@ import type { PickParamsType } from "./pick.type.js";
  * @returns The new object, or `undefined` when `object` is not a plain object or `keys` is not an array.
  */
 export function pick(
-    params: PickParamsType,
+    pickArguments: PickArgumentsType,
 ): Record<string, unknown> | undefined {
-    if (!isPlainObjectValue(params.object) || !Array.isArray(params.keys))
+    if (
+        !isPlainObjectValue(pickArguments.object) ||
+        !Array.isArray(pickArguments.keys)
+    ) {
         return undefined;
-    const result = createDictionary(params.object);
-    for (const key of params.keys) {
-        if (!isPropertyKey(key) || !Object.hasOwn(params.object, key)) {
+    }
+
+    const result = createDictionary(pickArguments.object);
+    for (const key of pickArguments.keys) {
+        if (!isPropertyKey(key) || !Object.hasOwn(pickArguments.object, key)) {
             continue;
         }
+
         writeOwnProperty({
             target: result,
             key,
-            value: readOwnProperty({ value: params.object, key }),
+            value: readOwnProperty({ value: pickArguments.object, key }),
             prototypeKeys: "keep",
         });
     }
+
     return result;
 }
 

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import type { HasPathParamsType } from "./has-path.type.js";
+import type { HasPathArgumentsType } from "./has-path.type.js";
 import { hasPath } from "./has-path.js";
 
 function sparseTriple(): number[] {
@@ -66,11 +66,11 @@ describe("hasPath", () => {
                 path: "a",
                 inherited: "yes",
             },
-        ] as unknown as HasPathParamsType[];
+        ] as unknown as HasPathArgumentsType[];
 
-        for (const params of cases) {
-            expect(() => hasPath(params)).not.toThrow();
-            expect(hasPath(params)).toBe(false);
+        for (const hasPathArguments of cases) {
+            expect(() => hasPath(hasPathArguments)).not.toThrow();
+            expect(hasPath(hasPathArguments)).toBe(false);
         }
     });
 

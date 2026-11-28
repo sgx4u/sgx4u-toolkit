@@ -1,7 +1,7 @@
 import type { IntervalType } from "../types/interval.type.js";
 import { rangeError } from "../utils/error.util.js";
 import { isIntervalValue } from "../utils/interval.util.js";
-import type { DivideIntervalParamsType } from "./divide-interval.type.js";
+import type { DivideIntervalArgumentsType } from "./divide-interval.type.js";
 
 /**
  * Splits an interval into equal parts.
@@ -20,10 +20,12 @@ import type { DivideIntervalParamsType } from "./divide-interval.type.js";
 export function divideInterval({
     interval,
     partCount,
-}: DivideIntervalParamsType): IntervalType[] | undefined {
+}: DivideIntervalArgumentsType): IntervalType[] | undefined {
     if (!isIntervalValue(interval)) return undefined;
-    if (typeof partCount !== "number" || !Number.isInteger(partCount))
+    if (typeof partCount !== "number" || !Number.isInteger(partCount)) {
         return undefined;
+    }
+
     if (partCount < 1) {
         throw rangeError({
             argumentName: "partCount",
@@ -31,6 +33,7 @@ export function divideInterval({
             value: partCount,
         });
     }
+
     const start = interval.start.getTime();
     const length = interval.end.getTime() - start;
     const base = Math.floor(length / partCount);
@@ -43,5 +46,6 @@ export function divideInterval({
         parts.push({ start: new Date(cursor), end: new Date(next) });
         cursor = next;
     }
+
     return parts;
 }

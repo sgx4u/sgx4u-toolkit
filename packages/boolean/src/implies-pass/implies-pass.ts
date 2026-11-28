@@ -24,18 +24,22 @@ export function impliesPass<Value>(
             `impliesPass requires an object. Received ${describeReceived(input)}.`,
         );
     }
+
     if (typeof input.antecedent !== "function") {
         throw new TypeError(
             `antecedent must be a function. Received ${describeReceived(input.antecedent)}.`,
         );
     }
+
     if (typeof input.consequent !== "function") {
         throw new TypeError(
             `consequent must be a function. Received ${describeReceived(input.consequent)}.`,
         );
     }
+
     const antecedent = input.antecedent;
     const consequent = input.consequent;
+
     return (value: Value): boolean => {
         if (!antecedent(value)) return true;
         return consequent(value);

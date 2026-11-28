@@ -11,7 +11,9 @@ import { getWeekOfMonth } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function getWeekOfMonth(params: GetWeekOfMonthParamsType): number | undefined;
+function getWeekOfMonth(
+    getWeekOfMonthArguments: GetWeekOfMonthArgumentsType,
+): number | undefined;
 ```
 
 ## Parameters

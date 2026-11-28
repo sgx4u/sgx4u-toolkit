@@ -11,7 +11,9 @@ import { matchesDatePattern } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function matchesDatePattern(params: MatchesDatePatternParamsType): boolean;
+function matchesDatePattern(
+    matchesDatePatternArguments: MatchesDatePatternArgumentsType,
+): boolean;
 ```
 
 ## Parameters

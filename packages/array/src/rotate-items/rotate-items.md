@@ -14,7 +14,7 @@ import { rotateItems } from "@sgx4u/array";
 
 ```ts
 function rotateItems<Item>(
-    params: RotateItemsParamsType<Item>,
+    rotateItemsArguments: RotateItemsArgumentsType<Item>,
 ): Item[] | undefined;
 ```
 

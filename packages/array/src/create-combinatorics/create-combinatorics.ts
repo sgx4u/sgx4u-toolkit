@@ -41,5 +41,6 @@ export function createCombinatorics(
         getPermutations,
         getPowerSet,
     };
+
     return Object.freeze(toolkit);
 }

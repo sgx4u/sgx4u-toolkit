@@ -2,7 +2,7 @@ import { parseCronExpression } from "../parse-cron-expression/parse-cron-express
 import { readDateInput } from "../utils/date-input.util.js";
 import { cronMatches } from "../utils/cron.util.js";
 import { resolveTimeZone } from "../utils/time-zone.util.js";
-import type { DoesCronMatchParamsType } from "./does-cron-match.type.js";
+import type { DoesCronMatchArgumentsType } from "./does-cron-match.type.js";
 
 /**
  * Reports whether a schedule fires at a date.
@@ -22,15 +22,17 @@ export function doesCronMatch({
     schedule,
     date,
     timeZone,
-}: DoesCronMatchParamsType): boolean {
+}: DoesCronMatchArgumentsType): boolean {
     const parsed =
         typeof schedule === "string"
             ? parseCronExpression({ expression: schedule })
             : schedule;
     if (parsed === undefined) return false;
+
     const zone = resolveTimeZone({ timeZone });
     const instant = readDateInput({ value: date, timeZone: zone });
     if (instant === undefined) return false;
+
     return cronMatches({
         schedule: parsed,
         epochMilliseconds: instant.getTime(),

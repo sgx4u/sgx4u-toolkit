@@ -65,18 +65,22 @@ export function weekOfDate({
             weekStartsOn,
             minimumDaysInFirstWeek,
         });
+
         return {
             week: weekNumber({ weekOne: previousStart, weekStart }),
             weekYear: year - 1,
         };
     }
+
     const nextYearStart = startOfWeekOne({
         year: year + 1,
         weekStartsOn,
         minimumDaysInFirstWeek,
     });
-    if (compareCalendar({ left: weekStart, right: nextYearStart }) >= 0)
+    if (compareCalendar({ left: weekStart, right: nextYearStart }) >= 0) {
         return { week: 1, weekYear: year + 1 };
+    }
+
     return {
         week: weekNumber({ weekOne: thisYearStart, weekStart }),
         weekYear: year,
@@ -143,6 +147,7 @@ export function dayOfYear({
         second: 0,
         millisecond: 0,
     });
+
     return Math.round((current - start) / MILLISECONDS_PER_DAY) + 1;
 }
 
@@ -161,6 +166,7 @@ export function localeWeekInfo(locale?: string): LocaleWeekInfoType {
     } catch {
         // The runtime locale can be missing week data. The ISO defaults apply.
     }
+
     return {
         firstDay: 1,
         weekendDays: [6, 7],
@@ -204,13 +210,15 @@ function startOfWeekOne({
     const januaryWeekday = ISOWeekdayNumber({ year, month: 1, day: 1 });
     const daysBefore = (januaryWeekday - weekStartsOn + 7) % 7;
     const daysInYear = 7 - daysBefore;
-    if (daysInYear >= minimumDaysInFirstWeek)
+    if (daysInYear >= minimumDaysInFirstWeek) {
         return addGregorianDays({
             year,
             month: 1,
             day: 1,
             dayCount: -daysBefore,
         });
+    }
+
     return addGregorianDays({ year, month: 1, day: 1, dayCount: daysInYear });
 }
 
@@ -240,6 +248,7 @@ function weekNumber({
         second: 0,
         millisecond: 0,
     });
+
     return Math.round((current - origin) / (7 * MILLISECONDS_PER_DAY)) + 1;
 }
 
@@ -253,6 +262,7 @@ function compareCalendar({
 }): number {
     if (left.year !== right.year) return left.year - right.year;
     if (left.month !== right.month) return left.month - right.month;
+
     return left.day - right.day;
 }
 
@@ -277,8 +287,10 @@ function readWeekInfo(intlLocale: Intl.Locale): LocaleWeekInfoType | undefined {
         typeof localeWithWeek.getWeekInfo === "function"
             ? localeWithWeek.getWeekInfo()
             : localeWithWeek.weekInfo;
-    if (info?.firstDay === undefined || !Array.isArray(info.weekend))
+    if (info?.firstDay === undefined || !Array.isArray(info.weekend)) {
         return undefined;
+    }
+
     const firstDay = normalizeWeekday(info.firstDay);
     const weekendDays = info.weekend.map((day) => normalizeWeekday(day));
     const minimum = info.minimalDays ?? info.minimumDays ?? 4;
@@ -288,6 +300,7 @@ function readWeekInfo(intlLocale: Intl.Locale): LocaleWeekInfoType | undefined {
     ) {
         return undefined;
     }
+
     return {
         firstDay,
         weekendDays: weekendDays.filter(
@@ -304,5 +317,6 @@ function readWeekInfo(intlLocale: Intl.Locale): LocaleWeekInfoType | undefined {
 function normalizeWeekday(day: number): WeekdayType | undefined {
     if (day === 0) return 7;
     if (day >= 1 && day <= 7) return day as WeekdayType;
+
     return undefined;
 }

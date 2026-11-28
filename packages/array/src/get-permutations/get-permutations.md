@@ -14,7 +14,7 @@ import { getPermutations } from "@sgx4u/array/combinatorics";
 
 ```ts
 function getPermutations<Item>(
-    params: GetPermutationsParamsType<Item>,
+    getPermutationsArguments: GetPermutationsArgumentsType<Item>,
 ): Item[][] | undefined;
 ```
 

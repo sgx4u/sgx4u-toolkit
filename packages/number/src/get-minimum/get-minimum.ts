@@ -3,8 +3,10 @@
  */
 export function getMinimum(values: readonly number[]): number | undefined {
     if (values.length === 0) return undefined;
+
     let minimum = values[0];
     if (minimum === undefined || !Number.isFinite(minimum)) return undefined;
+
     for (const value of values) {
         if (!Number.isFinite(value)) return undefined;
         if (
@@ -14,5 +16,6 @@ export function getMinimum(values: readonly number[]): number | undefined {
             minimum = value;
         }
     }
+
     return minimum;
 }

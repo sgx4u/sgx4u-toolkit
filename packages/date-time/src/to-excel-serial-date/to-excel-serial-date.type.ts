@@ -11,6 +11,6 @@ export type ExcelDateOptionsType = TimeZoneOptionsType & {
     dateSystem?: 1900 | 1904;
 };
 
-export type ToExcelSerialDateParamsType = ExcelDateOptionsType & {
+export type ToExcelSerialDateArgumentsType = ExcelDateOptionsType & {
     date: DateInputType;
 };

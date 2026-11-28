@@ -12,7 +12,7 @@ import { createHolidayPredicate } from "@sgx4u/date-time";
 
 ```ts
 function createHolidayPredicate(
-    params: CreateHolidayPredicateParamsType,
+    createHolidayPredicateArguments: CreateHolidayPredicateArgumentsType,
 ): (date: Date) => boolean;
 ```
 

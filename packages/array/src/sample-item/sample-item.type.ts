@@ -1,7 +1,7 @@
 /**
  * A bare array is also accepted. It is treated as `{ array }`.
  */
-export type SampleItemParamsType<Item> = {
+export type SampleItemArgumentsType<Item> = {
     /** The array is not mutated. */
     array: readonly Item[];
     /**

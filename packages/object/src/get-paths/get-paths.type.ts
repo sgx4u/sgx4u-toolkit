@@ -1,6 +1,6 @@
 import type { ObjectPathType, PathStyleType } from "../types/path.type.js";
 
-export type GetPathsParamsType = {
+export type GetPathsArgumentsType = {
     /**
      * The value to read.
      *

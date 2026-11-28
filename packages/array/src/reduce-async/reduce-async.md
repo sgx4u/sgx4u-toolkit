@@ -14,7 +14,7 @@ import { reduceAsync } from "@sgx4u/array/async";
 
 ```ts
 function reduceAsync<Item, Result>(
-    params: ReduceAsyncParamsType<Item, Result>,
+    reduceAsyncArguments: ReduceAsyncArgumentsType<Item, Result>,
 ): Promise<Result>;
 ```
 

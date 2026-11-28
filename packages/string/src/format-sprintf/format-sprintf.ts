@@ -37,12 +37,15 @@ export function formatSprintf(
             `values must be an array. Received ${describeReceived(options)}.`,
         );
     }
+
     if (!Array.isArray(options.values)) {
         throw new TypeError(
             `values must be an array. Received ${describeReceived(options.values)}.`,
         );
     }
+
     if (typeof options.template !== "string") return undefined;
+
     return formatTemplate({
         template: options.template,
         values: options.values,
@@ -69,21 +72,25 @@ function formatTemplate({
             index += 1;
             continue;
         }
+
         const parsed = readSpecifier({ template, start: index });
         if (parsed === undefined) {
             throw new RangeError(
                 `template has an unknown specifier ${JSON.stringify(template.slice(index))}.`,
             );
         }
+
         if (parsed.kind === "percent") {
             result += "%";
             index = parsed.end;
             continue;
         }
+
         const argumentIndex = parsed.argumentIndex ?? nextArgument;
         if (parsed.argumentIndex === undefined) {
             nextArgument += 1;
         }
+
         if (argumentIndex < 0 || argumentIndex >= values.length) {
             throw new RangeError(
                 `template is missing an argument for ${JSON.stringify(template.slice(index, parsed.end))}.`,
@@ -95,6 +102,7 @@ function formatTemplate({
         });
         index = parsed.end;
     }
+
     return result;
 }
 
@@ -108,20 +116,26 @@ function readSpecifier({
 }): ParsedSpecifierType | undefined {
     let index = start + 1;
     if (template[index] === "%") return { kind: "percent", end: index + 1 };
+
     let argumentIndex: number | undefined;
     if (isDigit(template[index] ?? "")) {
         const numberStart = index;
         while (isDigit(template[index] ?? "")) {
             index += 1;
         }
+
         if (template[index] !== "$") return undefined;
+
         const number = Number(template.slice(numberStart, index));
         if (!Number.isSafeInteger(number) || number < 1) return undefined;
+
         argumentIndex = number - 1;
         index += 1;
     }
+
     const specifier = template[index] ?? "";
     if (!valueSpecifiers.has(specifier)) return undefined;
+
     return {
         kind: "value",
         specifier,
@@ -148,9 +162,12 @@ function formatArgument({
     argument: unknown;
 }): string {
     if (specifier === "s") return String(argument);
-    if (specifier === "d" || specifier === "i")
+    if (specifier === "d" || specifier === "i") {
         return String(Math.trunc(Number(argument)));
+    }
+
     if (specifier === "f") return String(Number(argument));
+
     const json = JSON.stringify(argument);
     return json === undefined ? "undefined" : json;
 }

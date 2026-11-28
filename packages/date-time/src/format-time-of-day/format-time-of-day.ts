@@ -1,5 +1,5 @@
 import { rangeError } from "../utils/error.util.js";
-import type { FormatTimeOfDayParamsType } from "./format-time-of-day.type.js";
+import type { FormatTimeOfDayArgumentsType } from "./format-time-of-day.type.js";
 
 /**
  * Formats a time of day in a locale.
@@ -18,7 +18,7 @@ export function formatTimeOfDay({
     locale,
     precision = "minute",
     hourCycle,
-}: FormatTimeOfDayParamsType): string | undefined {
+}: FormatTimeOfDayArgumentsType): string | undefined {
     if (
         typeof time !== "object" ||
         time === null ||
@@ -29,6 +29,7 @@ export function formatTimeOfDay({
     ) {
         return undefined;
     }
+
     if (
         precision !== "minute" &&
         precision !== "second" &&
@@ -40,6 +41,7 @@ export function formatTimeOfDay({
             value: precision,
         });
     }
+
     if (hourCycle !== undefined && hourCycle !== "h12" && hourCycle !== "h23") {
         throw rangeError({
             argumentName: "hourCycle",
@@ -47,6 +49,7 @@ export function formatTimeOfDay({
             value: hourCycle,
         });
     }
+
     const instant = new Date(
         Date.UTC(
             2020,

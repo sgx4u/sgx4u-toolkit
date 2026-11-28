@@ -12,6 +12,7 @@ import type { PadStartOptionsType } from "./pad-start.type.js";
 export function padStart(options: PadStartOptionsType): string | undefined {
     const resolved = readPadCall({ options, alignFallback: undefined });
     if (resolved === undefined) return undefined;
+
     return padToLength({
         value: resolved.value,
         maximumLength: resolved.maximumLength,

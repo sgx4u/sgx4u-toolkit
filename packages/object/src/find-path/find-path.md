@@ -11,7 +11,7 @@ import { findPath } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function findPath(params: FindPathParamsType): string | undefined;
+function findPath(findPathArguments: FindPathArgumentsType): string | undefined;
 ```
 
 `predicate` is called as `predicate(value, path, object)`. `path` is the segment list from the root. `object` is the original value. The return value is formatted with `pathStyle`.

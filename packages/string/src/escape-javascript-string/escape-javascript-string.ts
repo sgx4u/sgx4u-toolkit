@@ -23,6 +23,7 @@ export function escapeJavaScriptString(value: unknown): string | undefined {
             "'": "\\'",
             "`": "\\`",
         };
+
         return (
             named[character] ??
             `\\u${character.charCodeAt(0).toString(16).padStart(4, "0")}`

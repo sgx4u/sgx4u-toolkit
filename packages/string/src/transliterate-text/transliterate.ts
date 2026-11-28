@@ -37,6 +37,7 @@ export function transliterate(valueOrOptions: unknown): string | undefined {
         }),
     });
     if (resolved === undefined) return undefined;
+
     return transliterateText({
         value: resolved.value,
         locale: resolved.options.locale,
@@ -60,6 +61,7 @@ export function transliterateText({
     for (const character of value) {
         mapped += mapCharacter({ character, german });
     }
+
     return mapped;
 }
 
@@ -70,6 +72,7 @@ export function transliterateText({
  */
 function usesGerman(locale: LocaleArgumentType | undefined): boolean {
     if (locale === undefined) return false;
+
     const tags = typeof locale === "string" ? [locale] : locale;
     for (const tag of tags) {
         try {
@@ -79,6 +82,7 @@ function usesGerman(locale: LocaleArgumentType | undefined): boolean {
             if (lower === "de" || lower.startsWith("de-")) return true;
         }
     }
+
     return false;
 }
 
@@ -102,10 +106,13 @@ function mapCharacter({
         const special = germanTransliteration[character];
         if (special !== undefined) return special;
     }
+
     const direct = transliterationByCharacter[character];
     if (direct !== undefined) return direct;
+
     const decomposed = character.normalize("NFD");
     if (decomposed === character) return character;
+
     let mapped = "";
     for (const piece of decomposed) {
         if (/\p{M}/u.test(piece)) {
@@ -113,5 +120,6 @@ function mapCharacter({
         }
         mapped += transliterationByCharacter[piece] ?? piece;
     }
+
     return mapped;
 }

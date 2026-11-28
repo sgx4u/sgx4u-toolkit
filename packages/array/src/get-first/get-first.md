@@ -5,7 +5,7 @@ Returns the first item of an array. Pass a bare array, or `{ array, defaultValue
 ## Import
 
 ```ts
-import { getFirst, type GetFirstParamsType } from "@sgx4u/array";
+import { getFirst, type GetFirstArgumentsType } from "@sgx4u/array";
 ```
 
 ## Signature
@@ -13,7 +13,7 @@ import { getFirst, type GetFirstParamsType } from "@sgx4u/array";
 ```ts
 function getFirst<Item>(array: readonly Item[]): Item | undefined;
 function getFirst<Item, DefaultValue>(
-    params: GetFirstParamsType<Item, DefaultValue> & {
+    getFirstArguments: GetFirstArgumentsType<Item, DefaultValue> & {
         defaultValue: DefaultValue;
     },
 ): Item | DefaultValue;

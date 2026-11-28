@@ -11,7 +11,9 @@ import { isBusinessDay } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function isBusinessDay(params: IsBusinessDayParamsType): boolean;
+function isBusinessDay(
+    isBusinessDayArguments: IsBusinessDayArgumentsType,
+): boolean;
 ```
 
 ## Parameters

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import type { PickByParamsType } from "./pick-by.type.js";
+import type { PickByArgumentsType } from "./pick-by.type.js";
 import { pickBy } from "./pick-by.js";
 
 function sparseTriple(): number[] {
@@ -87,7 +87,7 @@ describe("pickBy", () => {
             pickBy({
                 object: null,
                 predicate: "no",
-            } as unknown as PickByParamsType),
+            } as unknown as PickByArgumentsType),
         ).toThrow('`predicate` must be a function; received "no".');
     });
 

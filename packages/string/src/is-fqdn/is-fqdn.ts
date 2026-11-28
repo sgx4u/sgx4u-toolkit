@@ -36,6 +36,7 @@ export function isFQDN(valueOrOptions: unknown): boolean {
         readOptions: readFQDNOptions,
     });
     if (resolved === undefined) return false;
+
     return matchesFQDN({ value: resolved.value, options: resolved.options });
 }
 
@@ -81,11 +82,14 @@ function matchesFQDN({
 }): boolean {
     if (value.length === 0 || value.length > 253) return false;
     if (/[\s/\\?#@:[\]]/u.test(value)) return false;
+
     let hostname = value;
     if (hostname.startsWith("*.")) {
         if (!options.allowWildcard) return false;
+
         hostname = hostname.slice(2);
     }
+
     if (hostname.includes("*")) return false;
     if (
         hostname.length === 0 ||
@@ -95,26 +99,33 @@ function matchesFQDN({
     ) {
         return false;
     }
+
     const labels = hostname.split(".");
     if (options.requireTopLevelDomain && labels.length < 2) return false;
+
     const labelExpression = options.allowUnderscore
         ? underscoreLabelExpression
         : ordinaryLabelExpression;
     for (let index = 0; index < labels.length; index += 1) {
         const label = labels[index] ?? "";
         if (label.length > 63) return false;
+
         const isLast = index === labels.length - 1;
         if (isLast && options.requireTopLevelDomain) {
             if (!isTopLevelLabel(label)) return false;
+
             continue;
         }
+
         if (!labelExpression.test(label)) return false;
     }
+
     return true;
 }
 
 /** Whether `label` can be a top-level domain. */
 function isTopLevelLabel(label: string): boolean {
     if (/^\p{L}{2,63}$/u.test(label)) return true;
+
     return /^xn--[\p{L}0-9-]{2,59}$/iu.test(label);
 }

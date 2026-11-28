@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { freezeDeep } from "./freeze-deep.js";
-import type { FreezeDeepParamsType } from "./freeze-deep.type.js";
+import type { FreezeDeepArgumentsType } from "./freeze-deep.type.js";
 
 describe("freezeDeep", () => {
     it("returns primitives and functions as-is", () => {
@@ -99,7 +99,7 @@ describe("freezeDeep", () => {
             freezeDeep({
                 circular: "nope",
                 value: inner,
-            } as unknown as FreezeDeepParamsType),
+            } as unknown as FreezeDeepArgumentsType),
         ).toThrow(RangeError);
         expect(Object.isFrozen(inner)).toBe(false);
     });

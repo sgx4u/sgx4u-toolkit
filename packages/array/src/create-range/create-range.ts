@@ -1,4 +1,4 @@
-import type { CreateRangeParamsType } from "./create-range.type.js";
+import type { CreateRangeArgumentsType } from "./create-range.type.js";
 import { rangeError, typeError } from "../utils/errors.util.js";
 import { assertFiniteNumber } from "../utils/number.util.js";
 
@@ -21,15 +21,19 @@ export function createRange(end: number): number[];
  * @throws {@link TypeError} When a bound is not a number.
  * @throws {@link RangeError} When a bound is not finite, when `step` is `0`, or when the range would be longer than one million values.
  */
-export function createRange(params: CreateRangeParamsType): number[];
+export function createRange(
+    createRangeArguments: CreateRangeArgumentsType,
+): number[];
 export function createRange(input: unknown): number[] {
-    if (typeof input === "number")
+    if (typeof input === "number") {
         return buildRange({
             start: 0,
             end: assertFiniteNumber({ name: "end", value: input }),
             step: 1,
             inclusive: false,
         });
+    }
+
     if (input === null || typeof input !== "object" || Array.isArray(input)) {
         throw typeError({
             name: "end",
@@ -37,16 +41,26 @@ export function createRange(input: unknown): number[] {
             received: input,
         });
     }
-    const params = input as CreateRangeParamsType;
+
+    const createRangeArguments = input as CreateRangeArgumentsType;
     const start =
-        params.start === undefined
+        createRangeArguments.start === undefined
             ? 0
-            : assertFiniteNumber({ name: "start", value: params.start });
-    const end = assertFiniteNumber({ name: "end", value: params.end });
+            : assertFiniteNumber({
+                  name: "start",
+                  value: createRangeArguments.start,
+              });
+    const end = assertFiniteNumber({
+        name: "end",
+        value: createRangeArguments.end,
+    });
     const step =
-        params.step === undefined
+        createRangeArguments.step === undefined
             ? 1
-            : assertFiniteNumber({ name: "step", value: params.step });
+            : assertFiniteNumber({
+                  name: "step",
+                  value: createRangeArguments.step,
+              });
     if (step === 0) {
         throw rangeError({
             name: "step",
@@ -54,11 +68,12 @@ export function createRange(input: unknown): number[] {
             received: step,
         });
     }
+
     return buildRange({
         start,
         end,
         step,
-        inclusive: params.inclusive === true,
+        inclusive: createRangeArguments.inclusive === true,
     });
 }
 
@@ -80,15 +95,18 @@ function buildRange({
     inclusive: boolean;
 }): number[] {
     if (start === end) return inclusive ? [start] : [];
+
     const steps = (end - start) / step;
     if (steps < 0) return [];
     if (!Number.isFinite(steps)) {
         throw finiteRangeError(end);
     }
+
     const upperBound = Math.floor(steps) + 1;
     if (!Number.isFinite(upperBound) || upperBound > maximumRangeLength + 1) {
         throw finiteRangeError(end);
     }
+
     const stepsAreNearInteger = isNear({
         left: steps,
         right: Math.round(steps),
@@ -101,6 +119,7 @@ function buildRange({
             values.push(value);
             continue;
         }
+
         if (
             inclusive &&
             (isNear({ left: value, right: end }) ||
@@ -110,9 +129,11 @@ function buildRange({
         }
         break;
     }
+
     if (values.length > maximumRangeLength) {
         throw finiteRangeError(end);
     }
+
     return values;
 }
 
@@ -129,6 +150,7 @@ function isStrictlyBefore({
     step: number;
 }): boolean {
     if (step > 0) return value < end;
+
     return value > end;
 }
 

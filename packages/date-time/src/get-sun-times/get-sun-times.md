@@ -11,7 +11,9 @@ import { getSunTimes } from "@sgx4u/date-time/astronomy";
 ## Signature
 
 ```ts
-function getSunTimes(params: GetSunTimesParamsType): SunTimesType | undefined;
+function getSunTimes(
+    getSunTimesArguments: GetSunTimesArgumentsType,
+): SunTimesType | undefined;
 ```
 
 ## Parameters

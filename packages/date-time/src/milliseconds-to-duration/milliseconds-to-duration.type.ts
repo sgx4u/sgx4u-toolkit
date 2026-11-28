@@ -12,7 +12,7 @@ export type MillisecondsToDurationOptionsType = {
     smallestUnit?: ClockUnitType;
 };
 
-export type MillisecondsToDurationParamsType =
+export type MillisecondsToDurationArgumentsType =
     MillisecondsToDurationOptionsType & {
         /** The signed length in milliseconds. */
         milliseconds: number;

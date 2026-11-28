@@ -8,7 +8,7 @@ import {
 } from "../utils/time-zone.util.js";
 import { weekOfMonth } from "../utils/week.util.js";
 
-export type GetWeekOfMonthParamsType = {
+export type GetWeekOfMonthArgumentsType = {
     date: DateInputType;
     /** Zone used to read the calendar day. */
     timeZone?: string;
@@ -30,10 +30,11 @@ export function getWeekOfMonth({
     date,
     timeZone,
     weekStartsOn,
-}: GetWeekOfMonthParamsType): number | undefined {
+}: GetWeekOfMonthArgumentsType): number | undefined {
     const zone = resolveTimeZone({ timeZone });
     const instant = readDateInput({ value: date, timeZone: zone });
     if (instant === undefined) return undefined;
+
     const parts = readDateParts({
         epochMilliseconds: instant.getTime(),
         timeZone: zone,

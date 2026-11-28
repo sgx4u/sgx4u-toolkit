@@ -4,7 +4,7 @@ import { durationBetweenInstants } from "../utils/arithmetic.util.js";
 import { readInterval } from "../utils/interval.util.js";
 import { resolveTimeZone } from "../utils/time-zone.util.js";
 import { assertTimeUnit } from "../utils/unit.util.js";
-import type { GetIntervalDurationParamsType } from "./get-interval-duration.type.js";
+import type { GetIntervalDurationArgumentsType } from "./get-interval-duration.type.js";
 
 /**
  * Returns the length of an interval as a duration.
@@ -21,9 +21,10 @@ export function getIntervalDuration({
     interval,
     timeZone,
     largestUnit = "day",
-}: GetIntervalDurationParamsType): DurationType | undefined {
+}: GetIntervalDurationArgumentsType): DurationType | undefined {
     const checked = checkedInterval(interval);
     if (checked === undefined) return undefined;
+
     const largest = assertTimeUnit({
         value: largestUnit,
         argumentName: "largestUnit",

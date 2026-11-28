@@ -48,6 +48,7 @@ export function resolveArrayConfig(
             received: config,
         });
     }
+
     const equals = readEquals(config.equals);
     const locale = readLocale(config.locale);
     const numeric = readBoolean({ name: "numeric", value: config.numeric });
@@ -79,24 +80,31 @@ export function resolveArrayConfig(
     if (equals !== undefined) {
         resolved.equals = equals;
     }
+
     if (locale !== undefined) {
         resolved.locale = locale;
     }
+
     if (numeric !== undefined) {
         resolved.numeric = numeric;
     }
+
     if (config.sensitivity !== undefined) {
         resolved.sensitivity = config.sensitivity;
     }
+
     if (config.nulls !== undefined) {
         resolved.nulls = config.nulls;
     }
+
     if (random !== undefined) {
         resolved.random = random;
     }
+
     if (concurrency !== undefined) {
         resolved.concurrency = concurrency;
     }
+
     return Object.freeze(resolved);
 }
 
@@ -112,6 +120,7 @@ function readEquals(equals: unknown): EqualsType<unknown> | undefined {
             received: equals,
         });
     }
+
     return equals as EqualsType<unknown>;
 }
 
@@ -120,8 +129,10 @@ function readEquals(equals: unknown): EqualsType<unknown> | undefined {
  */
 function readLocale(locale: unknown): string | readonly string[] | undefined {
     if (locale === undefined) return undefined;
+
     assertLocale(locale as string | readonly string[]);
     if (typeof locale === "string") return locale;
+
     return Object.freeze([...(locale as readonly string[])]);
 }
 
@@ -139,6 +150,7 @@ function readBoolean({
     if (typeof value !== "boolean") {
         throw typeError({ name, requirement: "a boolean", received: value });
     }
+
     return value;
 }
 
@@ -154,28 +166,29 @@ function readRandom(random: unknown): (() => number) | undefined {
             received: random,
         });
     }
+
     return random as () => number;
 }
 
 /**
- * Copies config fields onto a params object when the call omitted them.
+ * Copies config fields onto a callArguments object when the call omitted them.
  *
  * A call property that is present, including an explicit `undefined`, is
  * left alone. The implementation then treats `undefined` as the built-in
  * default rather than the instance default.
  */
 export function assignConfigDefaults({
-    params,
+    callArguments,
     config,
     fields,
 }: {
-    params: Record<string, unknown>;
+    callArguments: Record<string, unknown>;
     config: ResolvedArrayConfigType;
     fields: readonly (keyof ResolvedArrayConfigType)[];
 }): void {
     for (const field of fields) {
-        if (params[field] === undefined && config[field] !== undefined) {
-            params[field] = config[field];
+        if (callArguments[field] === undefined && config[field] !== undefined) {
+            callArguments[field] = config[field];
         }
     }
 }

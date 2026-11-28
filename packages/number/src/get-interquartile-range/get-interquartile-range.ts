@@ -5,5 +5,6 @@ export function getInterquartileRange(
 ): number | undefined {
     const quartiles = getQuartiles(values);
     if (quartiles === undefined) return undefined;
+
     return quartiles.upper - quartiles.lower;
 }

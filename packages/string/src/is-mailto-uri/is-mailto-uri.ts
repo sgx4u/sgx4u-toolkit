@@ -10,16 +10,19 @@ import { isEmail } from "../is-email/is-email.js";
  */
 export function isMailtoURI(value: unknown): boolean {
     if (typeof value !== "string" || !/^mailto:/iu.test(value)) return false;
+
     const rest = value.slice(7);
     const stop = rest.search(/[?#]/u);
     const path = stop === -1 ? rest : rest.slice(0, stop);
     if (path.length === 0) return false;
+
     let decoded: string;
     try {
         decoded = decodeURIComponent(path);
     } catch {
         return false;
     }
+
     const addresses = decoded.split(",");
     return (
         addresses.length > 0 &&

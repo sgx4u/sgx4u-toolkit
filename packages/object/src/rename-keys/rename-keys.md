@@ -5,14 +5,14 @@ Copies a plain object and renames the keys listed in `mapping`. Other keys stay.
 ## Import
 
 ```ts
-import { renameKeys, type RenameKeysParamsType } from "@sgx4u/object";
+import { renameKeys, type RenameKeysArgumentsType } from "@sgx4u/object";
 ```
 
 ## Signature
 
 ```ts
 function renameKeys(
-    params: RenameKeysParamsType,
+    renameKeysArguments: RenameKeysArgumentsType,
 ): Record<string, unknown> | undefined;
 ```
 

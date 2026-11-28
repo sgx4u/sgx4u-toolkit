@@ -3,7 +3,7 @@ import type { EqualsType } from "../types/equals.type.js";
 /** Where {@link toggleItem} inserts an item that is not already present. */
 export type TogglePlacementType = "start" | "end";
 
-export type ToggleItemParamsType<Item> = {
+export type ToggleItemArgumentsType<Item> = {
     /** The array is not mutated. */
     array: readonly Item[];
 

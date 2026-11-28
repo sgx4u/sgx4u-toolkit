@@ -23,7 +23,9 @@ export function readParameterRecord({
     if (!isPlainObjectValue(value)) return undefined;
     if (!Object.hasOwn(value, requiredKey)) return undefined;
     if (Object.getOwnPropertySymbols(value).length > 0) return undefined;
-    if (!Object.keys(value).every((key) => allowedKeys.includes(key)))
+    if (!Object.keys(value).every((key) => allowedKeys.includes(key))) {
         return undefined;
+    }
+
     return value as Record<string, unknown>;
 }

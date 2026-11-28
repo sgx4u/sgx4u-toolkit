@@ -14,7 +14,9 @@ export function applyPercentage(parameters: {
     ) {
         return undefined;
     }
+
     const ratio = divideDecimal({ first: parameters.percent, second: 100 });
     if (ratio === undefined) return undefined;
+
     return multiplyDecimal({ first: parameters.value, second: ratio });
 }

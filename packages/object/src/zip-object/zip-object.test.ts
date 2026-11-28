@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { zipObject } from "./zip-object.js";
-import type { ZipObjectParamsType } from "./zip-object.type.js";
+import type { ZipObjectArgumentsType } from "./zip-object.type.js";
 
 afterEach(() => {
     Reflect.deleteProperty(Object.prototype, "polluted");
@@ -39,7 +39,7 @@ describe("zipObject", () => {
             zipObject({ keys: "ab" as unknown as readonly unknown[] }),
         ).toBeUndefined();
         expect(
-            zipObject(null as unknown as ZipObjectParamsType),
+            zipObject(null as unknown as ZipObjectArgumentsType),
         ).toBeUndefined();
     });
 

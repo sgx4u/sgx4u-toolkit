@@ -5,7 +5,7 @@ import {
     resolveTimeZone,
     resolveWeekStartsOn,
 } from "../utils/time-zone.util.js";
-import type { DifferenceInCalendarUnitParamsType } from "./difference-in-calendar-unit.type.js";
+import type { DifferenceInCalendarUnitArgumentsType } from "./difference-in-calendar-unit.type.js";
 
 const calendarUnitNames = ["year", "quarter", "month", "week", "day"] as const;
 
@@ -31,7 +31,7 @@ export function differenceInCalendarUnit({
     unit,
     timeZone,
     weekStartsOn,
-}: DifferenceInCalendarUnitParamsType): number | undefined {
+}: DifferenceInCalendarUnitArgumentsType): number | undefined {
     if (typeof unit !== "string") {
         throw typeError({
             argumentName: "unit",
@@ -39,6 +39,7 @@ export function differenceInCalendarUnit({
             value: unit,
         });
     }
+
     if (!(calendarUnitNames as readonly string[]).includes(unit)) {
         throw rangeError({
             argumentName: "unit",
@@ -51,8 +52,9 @@ export function differenceInCalendarUnit({
     const laterInstant = readDateInput({ value: later, timeZone: zone });
     const earlierInstant = readDateInput({ value: earlier, timeZone: zone });
 
-    if (laterInstant === undefined || earlierInstant === undefined)
+    if (laterInstant === undefined || earlierInstant === undefined) {
         return undefined;
+    }
 
     return calendarBoundariesBetween({
         laterEpoch: laterInstant.getTime(),

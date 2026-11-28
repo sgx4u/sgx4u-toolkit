@@ -22,5 +22,6 @@ export function preventExtensionsDeep(value: unknown): unknown {
         circular: resolved.circular,
         lock: Object.preventExtensions,
     });
+
     return resolved.target;
 }

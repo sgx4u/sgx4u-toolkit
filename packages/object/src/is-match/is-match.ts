@@ -6,7 +6,7 @@ import {
     isObjectLikeValue,
     isPlainObjectValue,
 } from "../utils/value-kind.util.js";
-import type { IsMatchParamsType, MatchVisitType } from "./is-match.type.js";
+import type { IsMatchArgumentsType, MatchVisitType } from "./is-match.type.js";
 
 const structuralEquality: EqualOptionsType = {
     includeNonEnumerable: false,
@@ -24,11 +24,12 @@ const structuralEquality: EqualOptionsType = {
  *
  * @returns `true` when `object` satisfies `specification`. A non-object argument returns `false`.
  */
-export function isMatch(params: IsMatchParamsType): boolean {
-    if (!isObjectLikeValue(params)) return false;
+export function isMatch(isMatchArguments: IsMatchArgumentsType): boolean {
+    if (!isObjectLikeValue(isMatchArguments)) return false;
+
     return matchesSpecification({
-        object: params.object,
-        specification: params.specification,
+        object: isMatchArguments.object,
+        specification: isMatchArguments.specification,
         comparator: undefined,
     });
 }
@@ -87,8 +88,9 @@ function matchNode({
         );
         if (compared !== undefined) return compared;
     }
+
     if (specification === null) return object === null;
-    if (Array.isArray(specification))
+    if (Array.isArray(specification)) {
         return matchArray({
             object,
             specification,
@@ -96,7 +98,9 @@ function matchNode({
             path,
             specStack,
         });
-    if (isPlainObjectValue(specification))
+    }
+
+    if (isPlainObjectValue(specification)) {
         return matchRecord({
             object,
             specification,
@@ -104,6 +108,8 @@ function matchNode({
             path,
             specStack,
         });
+    }
+
     return valuesAreEqual({
         first: object,
         second: specification,
@@ -127,6 +133,7 @@ function visitDetails({
     if (key !== undefined) {
         details.key = key;
     }
+
     return details;
 }
 
@@ -150,14 +157,17 @@ function matchArray({
     specStack: Set<object>;
 }): boolean {
     if (specStack.has(specification)) return true;
-    if (!Array.isArray(object) || object.length < specification.length)
+    if (!Array.isArray(object) || object.length < specification.length) {
         return false;
+    }
+
     specStack.add(specification);
     let matched = true;
     for (let index = 0; index < specification.length; index += 1) {
         if (!Object.hasOwn(specification, index)) {
             continue;
         }
+
         const childMatches = matchNode({
             object: object[index],
             specification: specification[index],
@@ -171,6 +181,7 @@ function matchArray({
             break;
         }
     }
+
     specStack.delete(specification);
     return matched;
 }
@@ -194,8 +205,10 @@ function matchRecord({
     specStack: Set<object>;
 }): boolean {
     if (specStack.has(specification)) return true;
+
     const keys = Object.keys(specification);
     if (!isObjectLikeValue(object)) return keys.length === 0;
+
     specStack.add(specification);
     let matched = true;
     for (const key of keys) {
@@ -215,6 +228,7 @@ function matchRecord({
             break;
         }
     }
+
     specStack.delete(specification);
     return matched;
 }

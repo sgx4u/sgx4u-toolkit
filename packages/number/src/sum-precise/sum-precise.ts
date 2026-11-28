@@ -8,12 +8,15 @@ import { sumExact } from "../utils/exact-sum.util.js";
  */
 export function sumPrecise(values: readonly number[]): number | undefined {
     if (values.length === 0) return 0;
+
     for (const value of values) {
         if (!Number.isFinite(value)) return undefined;
     }
+
     const math = Math as Math & {
         sumPrecise?: (items: Iterable<number>) => number;
     };
     if (typeof math.sumPrecise === "function") return math.sumPrecise(values);
+
     return sumExact(values);
 }

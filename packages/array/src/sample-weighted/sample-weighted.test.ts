@@ -126,13 +126,15 @@ describe("sampleWeighted", () => {
     });
 
     it("repeats the same draw for the same seed", () => {
-        const params = {
+        const sampleWeightedArguments = {
             array: ["a", "b", "c"],
             weight: (item: string) => (item === "c" ? 5 : 1),
             count: 2,
             seed: 4,
         };
-        expect(sampleWeighted(params)).toEqual(sampleWeighted(params));
+        expect(sampleWeighted(sampleWeightedArguments)).toEqual(
+            sampleWeighted(sampleWeightedArguments),
+        );
     });
 
     it("throws when weight or count is the wrong type", () => {

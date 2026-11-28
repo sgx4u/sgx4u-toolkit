@@ -4,7 +4,7 @@ import {
     writeOwnProperty,
 } from "../utils/dangerous-key.util.js";
 import { isPlainObjectValue } from "../utils/value-kind.util.js";
-import type { OmitParamsType } from "./omit.type.js";
+import type { OmitArgumentsType } from "./omit.type.js";
 
 /**
  * Copies a plain object without the named keys.
@@ -21,16 +21,26 @@ import type { OmitParamsType } from "./omit.type.js";
  * Arrays, primitives, `null`, and other non-plain values return `undefined`.
  */
 export function omit(
-    params: OmitParamsType,
+    omitArguments: OmitArgumentsType,
 ): Record<string, unknown> | undefined {
-    if (!isPlainObjectValue(params.object) || !Array.isArray(params.keys))
+    if (
+        !isPlainObjectValue(omitArguments.object) ||
+        !Array.isArray(omitArguments.keys)
+    ) {
         return undefined;
-    const excluded = namesFromKeys(params.keys);
-    for (const key of Object.keys(params.object)) {
-        if (excluded.has(key))
-            return copyRemainingKeys({ source: params.object, excluded });
     }
-    return params.object;
+
+    const excluded = namesFromKeys(omitArguments.keys);
+    for (const key of Object.keys(omitArguments.object)) {
+        if (excluded.has(key)) {
+            return copyRemainingKeys({
+                source: omitArguments.object,
+                excluded,
+            });
+        }
+    }
+
+    return omitArguments.object;
 }
 
 /** Copies enumerable string keys that are not excluded. */
@@ -46,6 +56,7 @@ function copyRemainingKeys({
         if (excluded.has(key)) {
             continue;
         }
+
         writeOwnProperty({
             target: result,
             key,
@@ -53,6 +64,7 @@ function copyRemainingKeys({
             prototypeKeys: "keep",
         });
     }
+
     return result;
 }
 
@@ -69,9 +81,11 @@ function namesFromKeys(keys: readonly unknown[]): Set<string> {
             names.add(key);
             continue;
         }
+
         if (typeof key === "number") {
             names.add(String(key));
         }
     }
+
     return names;
 }

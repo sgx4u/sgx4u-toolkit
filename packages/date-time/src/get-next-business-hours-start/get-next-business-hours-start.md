@@ -12,7 +12,7 @@ import { getNextBusinessHoursStart } from "@sgx4u/date-time";
 
 ```ts
 function getNextBusinessHoursStart(
-    params: GetNextBusinessHoursStartParamsType,
+    getNextBusinessHoursStartArguments: GetNextBusinessHoursStartArgumentsType,
 ): Date | undefined;
 ```
 

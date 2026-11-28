@@ -2,7 +2,7 @@ import type { CountdownPartsType } from "../types/relative-time.type.js";
 import { MILLISECONDS_PER_DAY } from "../constants/time.constant.js";
 import { readDateInput } from "../utils/date-input.util.js";
 import { rangeError } from "../utils/error.util.js";
-import type { GetCountdownPartsParamsType } from "./get-countdown-parts.type.js";
+import type { GetCountdownPartsArgumentsType } from "./get-countdown-parts.type.js";
 
 const unitMilliseconds = {
     day: MILLISECONDS_PER_DAY,
@@ -29,7 +29,7 @@ export function getCountdownParts({
     target,
     now,
     largestUnit = "day",
-}: GetCountdownPartsParamsType): CountdownPartsType | undefined {
+}: GetCountdownPartsArgumentsType): CountdownPartsType | undefined {
     if (
         largestUnit !== "day" &&
         largestUnit !== "hour" &&
@@ -42,10 +42,13 @@ export function getCountdownParts({
             value: largestUnit,
         });
     }
+
     const targetInstant = readDateInput({ value: target });
     const reference = readNow(now);
-    if (targetInstant === undefined || reference === undefined)
+    if (targetInstant === undefined || reference === undefined) {
         return undefined;
+    }
+
     const totalMilliseconds = targetInstant.getTime() - reference.getTime();
     if (totalMilliseconds <= 0) {
         return {
@@ -58,6 +61,7 @@ export function getCountdownParts({
             isComplete: true,
         };
     }
+
     let remaining = totalMilliseconds;
     const parts = {
         days: 0,
@@ -83,5 +87,6 @@ export function getCountdownParts({
 
 function readNow(now: unknown): Date | undefined {
     if (now === undefined) return new Date(Date.now());
+
     return readDateInput({ value: now });
 }

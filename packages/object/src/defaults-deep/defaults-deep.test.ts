@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { defaultsDeep } from "./defaults-deep.js";
-import type { DefaultsDeepParamsType } from "./defaults-deep.type.js";
+import type { DefaultsDeepArgumentsType } from "./defaults-deep.type.js";
 
 afterEach(() => {
     Reflect.deleteProperty(Object.prototype, "polluted");
@@ -71,7 +71,7 @@ describe("defaultsDeep", () => {
         ).toBeUndefined();
         expect(defaultsDeep({ defaults: 1, object: {} })).toBeUndefined();
         expect(
-            defaultsDeep(null as unknown as DefaultsDeepParamsType),
+            defaultsDeep(null as unknown as DefaultsDeepArgumentsType),
         ).toBeUndefined();
     });
 
@@ -81,7 +81,7 @@ describe("defaultsDeep", () => {
                 arrayMerge: "nope",
                 defaults: {},
                 object: {},
-            } as unknown as DefaultsDeepParamsType),
+            } as unknown as DefaultsDeepArgumentsType),
         ).toThrow(RangeError);
     });
 

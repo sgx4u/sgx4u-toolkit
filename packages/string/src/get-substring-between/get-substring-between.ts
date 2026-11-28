@@ -28,15 +28,21 @@ export function getSubstringBetween(
             }),
         }),
     });
-    if (resolved === undefined || typeof resolved.record.value !== "string")
+    if (resolved === undefined || typeof resolved.record.value !== "string") {
         return undefined;
+    }
+
     const value = resolved.record.value;
     const startIndex = value.indexOf(resolved.options.start);
-    if (startIndex === -1)
+    if (startIndex === -1) {
         return resolved.options.missing === "whole" ? value : "";
+    }
+
     const from = startIndex + resolved.options.start.length;
     const endIndex = value.indexOf(resolved.options.end, from);
-    if (endIndex === -1)
+    if (endIndex === -1) {
         return resolved.options.missing === "whole" ? value : "";
+    }
+
     return value.slice(from, endIndex);
 }

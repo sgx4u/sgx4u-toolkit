@@ -11,7 +11,9 @@ import { getUTCOffset } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function getUTCOffset(params: GetUTCOffsetParamsType): number | undefined;
+function getUTCOffset(
+    getUtcOffsetArguments: GetUTCOffsetArgumentsType,
+): number | undefined;
 ```
 
 ## Parameters
