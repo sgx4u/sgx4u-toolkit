@@ -3,7 +3,7 @@ import { MILLISECONDS_PER_DAY } from "../constants/time.constant.js";
 import { rangeError } from "../utils/error.util.js";
 import type { MillisecondsToDurationArgumentsType } from "./milliseconds-to-duration.type.js";
 
-const unitSizes: Readonly<Record<string, number>> = {
+const unitSizes: Readonly<Record<(typeof order)[number], number>> = {
     week: 7 * MILLISECONDS_PER_DAY,
     day: MILLISECONDS_PER_DAY,
     hour: 3_600_000,
@@ -12,14 +12,15 @@ const unitSizes: Readonly<Record<string, number>> = {
     millisecond: 1,
 };
 
-const fieldNames: Readonly<Record<string, keyof DurationType>> = {
-    week: "weeks",
-    day: "days",
-    hour: "hours",
-    minute: "minutes",
-    second: "seconds",
-    millisecond: "milliseconds",
-};
+const fieldNames: Readonly<Record<(typeof order)[number], keyof DurationType>> =
+    {
+        week: "weeks",
+        day: "days",
+        hour: "hours",
+        minute: "minutes",
+        second: "seconds",
+        millisecond: "milliseconds",
+    };
 
 const order = [
     "week",
@@ -77,16 +78,9 @@ export function millisecondsToDuration({
     let remaining = Math.abs(milliseconds);
     const duration: DurationType = {};
     for (let index = largestIndex; index <= smallestIndex; index += 1) {
-        const unit = order[index];
-        if (unit === undefined) {
-            continue;
-        }
-
-        const size = unitSizes[unit] ?? 1;
+        const unit = order[index] as (typeof order)[number];
+        const size = unitSizes[unit];
         const field = fieldNames[unit];
-        if (field === undefined) {
-            continue;
-        }
 
         if (index === smallestIndex) {
             const amount = (sign * remaining) / size;

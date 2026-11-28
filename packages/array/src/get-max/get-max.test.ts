@@ -21,3 +21,11 @@ describe("getMax", () => {
         expect(getMax(["b", "a", "c"])).toBe("c");
     });
 });
+
+describe("getMax by iteratee with a later larger value", () => {
+    it("returns the item with the largest read number", () => {
+        expect(
+            getMax({ array: [{ n: 1 }, { n: 5 }, { n: 3 }], by: "n" }),
+        ).toEqual({ n: 5 });
+    });
+});

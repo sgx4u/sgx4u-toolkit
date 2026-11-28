@@ -289,3 +289,28 @@ function expectCleanPrototype(): void {
     expect(carrier.polluted).toBeFalsy();
     expect(Object.hasOwn(Object.prototype, "polluted")).toBe(false);
 }
+
+describe("cloneDeep unusual values", () => {
+    it("returns a typed array as-is when its constructor is not a function", () => {
+        const source = new Uint8Array([1, 2]);
+        Object.defineProperty(source, "constructor", { value: undefined });
+        expect(cloneDeep(source)).toBe(source);
+    });
+
+    it("copies an error whose stack is not a string and keeps the new error stack", () => {
+        const source = new Error("boom");
+        Object.defineProperty(source, "stack", { value: undefined });
+        const cloned = cloneDeep(source) as Error;
+        expect(cloned).toBeInstanceOf(Error);
+        expect(cloned.message).toBe("boom");
+        expect(typeof cloned.stack).toBe("string");
+    });
+
+    it("clones a value stored under a symbol Map key", () => {
+        const key = Symbol("key");
+        const source = new Map([[key, { a: 1 }]]);
+        const cloned = cloneDeep(source) as Map<symbol, { a: number }>;
+        expect(cloned.get(key)).toEqual({ a: 1 });
+        expect(cloned.get(key)).not.toBe(source.get(key));
+    });
+});

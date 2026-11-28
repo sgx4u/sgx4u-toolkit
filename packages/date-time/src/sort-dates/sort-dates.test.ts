@@ -16,3 +16,33 @@ describe("sortDates", () => {
         );
     });
 });
+
+describe("sortDates invalid input and ties", () => {
+    it("returns undefined when dates is not an array", () => {
+        expect(sortDates({ dates: "nope" as never })).toBeUndefined();
+    });
+
+    it("throws a RangeError for an unknown order", () => {
+        expect(() =>
+            sortDates({ dates: [], order: "sideways" as never }),
+        ).toThrow(RangeError);
+    });
+
+    it("returns undefined when an entry is not a date", () => {
+        expect(
+            sortDates({ dates: ["2026-01-01T00:00:00Z", "nope"] }),
+        ).toBeUndefined();
+    });
+
+    it("keeps equal dates in their original order for both directions", () => {
+        const dates = [new Date(5), new Date(1), new Date(5)];
+        expect(sortDates({ dates })?.map((date) => date.getTime())).toEqual([
+            1, 5, 5,
+        ]);
+        expect(
+            sortDates({ dates, order: "descending" })?.map((date) =>
+                date.getTime(),
+            ),
+        ).toEqual([5, 5, 1]);
+    });
+});

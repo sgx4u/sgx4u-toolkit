@@ -62,3 +62,22 @@ describe("unicode and invalid input", () => {
         ).toThrow(RangeError);
     });
 });
+
+describe("endsWith position clamping", () => {
+    it.each([
+        { position: 100, expected: true, scenario: "position past the end" },
+        { position: -5, expected: false, scenario: "negative position" },
+    ])("handles a $scenario", ({ position, expected }) => {
+        expect(endsWith({ value: "abc", search: "c", position })).toBe(
+            expected,
+        );
+    });
+});
+
+describe("endsWith position range", () => {
+    it("throws a RangeError for a position beyond the safe integer range", () => {
+        expect(() =>
+            endsWith({ value: "abc", search: "c", position: 2 ** 60 }),
+        ).toThrow(RangeError);
+    });
+});

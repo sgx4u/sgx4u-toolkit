@@ -55,3 +55,13 @@ describe("getLongestCommonSubsequence with a custom equals", () => {
         ).toEqual(["c"]);
     });
 });
+
+describe("getLongestCommonSubsequence with a missing arguments object", () => {
+    it.each([
+        { scenario: "null", input: null },
+        { scenario: "undefined", input: undefined },
+        { scenario: "a number", input: 5 },
+    ])("returns undefined for $scenario", ({ input }) => {
+        expect(getLongestCommonSubsequence(input as never)).toBeUndefined();
+    });
+});

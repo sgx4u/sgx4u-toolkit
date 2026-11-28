@@ -35,17 +35,8 @@ export function getDoubleMetaphone(
     if (letters.length === 0) return undefined;
 
     const code = encodeDual(letters);
-    if (code.primary.length === 0 && code.secondary.length === 0) {
-        return undefined;
-    }
-
-    if (code.secondary.length === 0) {
-        return { primary: code.primary, secondary: code.primary };
-    }
-
-    if (code.primary.length === 0) {
-        return { primary: code.secondary, secondary: code.secondary };
-    }
+    // Every step fills both codes or neither, so one empty code means both are empty.
+    if (code.primary.length === 0) return undefined;
 
     return code;
 }
@@ -72,7 +63,7 @@ function encodeDual(letters: readonly string[]): DoubleMetaphoneCodeType {
         (primary.length < maximumCodeLength ||
             secondary.length < maximumCodeLength)
     ) {
-        const letter = letters[index] ?? "";
+        const letter = letters[index] as string;
         const next = letters[index + 1] ?? "";
         const afterNext = letters[index + 2] ?? "";
         const silentFinalB =
@@ -170,10 +161,9 @@ function encodeDualLetter({
             return isStart
                 ? both({ symbol: "S", advance: 1 })
                 : both({ symbol: "KS", advance: 1 });
-        case "Z":
-            return both({ symbol: "S", advance: 1 });
         default:
-            return { primary: "", secondary: "", advance: 1 };
+            // Only `Z` is left once every other letter has its own case.
+            return both({ symbol: "S", advance: 1 });
     }
 }
 

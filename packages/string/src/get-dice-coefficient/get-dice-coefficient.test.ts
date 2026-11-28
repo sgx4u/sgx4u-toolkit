@@ -145,3 +145,41 @@ describe("unicode and invalid input", () => {
         ).toThrow(RangeError);
     });
 });
+
+describe("getDiceCoefficient short and overlapping input", () => {
+    it.each([
+        { first: "", second: "", expected: 1, scenario: "two empty strings" },
+        {
+            first: "a",
+            second: "a",
+            expected: 1,
+            scenario: "two equal single characters",
+        },
+        {
+            first: "a",
+            second: "b",
+            expected: 0,
+            scenario: "two different single characters",
+        },
+        {
+            first: "",
+            second: "a",
+            expected: 0,
+            scenario: "an empty string and a single character",
+        },
+        {
+            first: "ab",
+            second: "a",
+            expected: 0,
+            scenario: "a pair and a single character",
+        },
+        {
+            first: "night",
+            second: "nacht",
+            expected: 0.25,
+            scenario: "words that share one bigram",
+        },
+    ])("scores $scenario as $expected", ({ first, second, expected }) => {
+        expect(getDiceCoefficient({ first, second })).toBeCloseTo(expected);
+    });
+});

@@ -96,3 +96,11 @@ describe("unicode and invalid input", () => {
         );
     });
 });
+
+describe("toCapitalCase with a locale", () => {
+    it("uses the locale when converting", () => {
+        expect(toCapitalCase({ value: "hello world", locale: "en" })).toBe(
+            "Hello World",
+        );
+    });
+});

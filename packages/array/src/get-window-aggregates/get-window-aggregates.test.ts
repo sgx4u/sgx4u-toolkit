@@ -110,3 +110,36 @@ describe("getWindowAggregates", () => {
         ).toThrow(TypeError);
     });
 });
+
+describe("getWindowAggregates with a missing arguments object", () => {
+    it.each([
+        { scenario: "null", input: null },
+        { scenario: "undefined", input: undefined },
+        { scenario: "a number", input: 5 },
+    ])("returns undefined for $scenario", ({ input }) => {
+        expect(getWindowAggregates(input as never)).toBeUndefined();
+    });
+});
+
+describe("getWindowAggregates option validation", () => {
+    it("throws a type error when partial is not a boolean", () => {
+        expect(() =>
+            getWindowAggregates({
+                array: [1, 2],
+                size: 1,
+                aggregate: "sum",
+                partial: "yes" as never,
+            }),
+        ).toThrow(TypeError);
+    });
+
+    it("throws a range error when aggregate is not a supported name", () => {
+        expect(() =>
+            getWindowAggregates({
+                array: [1, 2],
+                size: 1,
+                aggregate: "median" as never,
+            }),
+        ).toThrow(RangeError);
+    });
+});

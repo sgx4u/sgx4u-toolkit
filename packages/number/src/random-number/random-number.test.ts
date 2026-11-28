@@ -85,3 +85,73 @@ describe("randomNumber sources", () => {
         ).toBeLessThanOrEqual(1);
     });
 });
+
+describe("randomNumber random source and range edges", () => {
+    it.each([
+        { scenario: "one", sample: 1 },
+        { scenario: "a negative number", sample: -0.1 },
+        { scenario: "NaN", sample: Number.NaN },
+        { scenario: "above one", sample: 1.5 },
+        { scenario: "a string", sample: "0.5" as never },
+    ])(
+        "throws a RangeError when the random source returns $scenario",
+        ({ sample }) => {
+            expect(() =>
+                randomNumber({ lower: 0, upper: 1, random: () => sample }),
+            ).toThrow(RangeError);
+        },
+    );
+
+    it.each([
+        {
+            scenario: "a positive upper bound that rounding reaches",
+            lower: 0.3,
+            upper: 0.7,
+            expected: 0.6999999999999998,
+        },
+        {
+            scenario: "an upper bound of zero that rounding reaches",
+            lower: -5e-324,
+            upper: 0,
+            expected: -5e-324,
+        },
+        {
+            scenario: "a negative upper bound that rounding reaches",
+            lower: -1.0000000000000002,
+            upper: -1,
+            expected: -1.0000000000000002,
+        },
+    ])(
+        "stays below an excluded upper bound for $scenario",
+        ({ lower, upper, expected }) => {
+            expect(
+                randomNumber({
+                    lower,
+                    upper,
+                    random: () => 0.9999999999999999,
+                }),
+            ).toBe(expected);
+        },
+    );
+
+    it("clamps to the upper bound when the span overflows and the upper bound is included", () => {
+        expect(
+            randomNumber({
+                lower: -1.7e308,
+                upper: 1.7e308,
+                includeUpper: true,
+                random: () => 0.5,
+            }),
+        ).toBe(1.7e308);
+    });
+
+    it("stays just below the upper bound when the span overflows and the upper bound is excluded", () => {
+        expect(
+            randomNumber({
+                lower: -1.7e308,
+                upper: 1.7e308,
+                random: () => 0.5,
+            }),
+        ).toBe(1.6999999999999997e308);
+    });
+});

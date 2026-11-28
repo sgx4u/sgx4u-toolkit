@@ -1,5 +1,5 @@
 import type { TimeZoneTransitionType } from "../types/time-zone.type.js";
-import { getUTCOffset } from "../get-utc-offset/get-utc-offset.js";
+import { readDateParts } from "./time-zone.util.js";
 
 const stepMilliseconds = 6 * 3_600_000;
 const millisecondsPerMinute = 60_000;
@@ -79,7 +79,7 @@ function offsetMilliseconds({
     timeZone: string;
 }): number {
     return Math.round(
-        (getUTCOffset({ date: new Date(epochMilliseconds), timeZone }) ?? 0) *
+        readDateParts({ epochMilliseconds, timeZone }).offsetMinutes *
             millisecondsPerMinute,
     );
 }

@@ -95,12 +95,7 @@ export function getSunTimes({
         millisecond: 0,
     });
     const result: SunTimesType = {
-        solarNoon:
-            refinedEvent({ noonUTC, location, side: 0 }) ??
-            dateFromMinutes({
-                noonUTC,
-                minutesFromUTCMidnight: 720 - 4 * location.longitude,
-            }),
+        solarNoon: refinedEvent({ noonUTC, location, side: 0 }) as Date,
     };
     const sunrise = refinedEvent({
         noonUTC,

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { getMillisecondsUntilNextUnit } from "../index.js";
 
 describe("getMillisecondsUntilNextUnit", () => {
@@ -105,5 +105,22 @@ describe("getMillisecondsUntilNextUnit", () => {
         expect(
             getMillisecondsUntilNextUnit({ unit: "hour", now: "nope" }),
         ).toBeUndefined();
+    });
+});
+
+describe("getMillisecondsUntilNextUnit system clock", () => {
+    it("measures from the system clock when now is omitted", () => {
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date("2026-01-01T00:00:00.500Z"));
+        try {
+            expect(
+                getMillisecondsUntilNextUnit({
+                    unit: "second",
+                    timeZone: "UTC",
+                }),
+            ).toBe(500);
+        } finally {
+            vi.useRealTimers();
+        }
     });
 });

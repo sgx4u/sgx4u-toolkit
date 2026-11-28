@@ -23,12 +23,7 @@ export function findLastKey(
     if (!isPlainObjectValue(findLastKeyArguments.object)) return undefined;
 
     const keys = Object.keys(findLastKeyArguments.object);
-    for (let index = keys.length - 1; index >= 0; index -= 1) {
-        const key = keys[index];
-        if (key === undefined) {
-            continue;
-        }
-
+    for (const key of keys.reverse()) {
         if (
             findLastKeyArguments.predicate(
                 readOwnProperty({ value: findLastKeyArguments.object, key }),

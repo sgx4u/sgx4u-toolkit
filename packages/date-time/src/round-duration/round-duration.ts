@@ -71,14 +71,11 @@ export function roundDuration({
     if (unit === "month") return { months: count };
     if (unit === "quarter") return { months: count * 3 };
 
-    return (
-        millisecondsToDuration({
-            milliseconds: rounded,
-            largestUnit: unit === "week" ? "week" : unit,
-            smallestUnit:
-                unit === "week" || unit === "day" ? "millisecond" : unit,
-        }) ?? {}
-    );
+    return millisecondsToDuration({
+        milliseconds: rounded,
+        largestUnit: unit,
+        smallestUnit: unit === "week" || unit === "day" ? "millisecond" : unit,
+    }) as DurationType;
 }
 
 /**
@@ -117,15 +114,7 @@ function lengthOfOneUnit({
         ...(roundDurationArguments.timeZone !== undefined
             ? { timeZone: roundDurationArguments.timeZone }
             : {}),
-    });
-    if (unitLength === undefined) {
-        throw rangeError({
-            argumentName: "smallestUnit",
-            requirement:
-                "a clock unit, or pass `relativeTo` for a calendar unit",
-            value: unit,
-        });
-    }
+    }) as number;
 
     return Math.abs(unitLength);
 }

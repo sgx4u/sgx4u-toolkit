@@ -142,3 +142,64 @@ describe("applyPathUpdates", () => {
         expect(({} as { polluted?: unknown }).polluted).toBeUndefined();
     });
 });
+
+describe("applyPathUpdates update entries", () => {
+    it.each([
+        { scenario: "a number", entry: 1 },
+        { scenario: "null", entry: null },
+        { scenario: "an object without a path", entry: { value: 9 } },
+        {
+            scenario: "an object with an object path",
+            entry: { path: {}, value: 9 },
+        },
+        {
+            scenario: "an object with null as the path",
+            entry: { path: null, value: 9 },
+        },
+        {
+            scenario: "an array path that holds a boolean",
+            entry: { path: ["a", true], value: 9 },
+        },
+    ])("skips an entry that is $scenario", ({ entry }) => {
+        const object = { a: 1 };
+        expect(
+            applyPathUpdates({
+                object,
+                updates: [entry] as never,
+            }),
+        ).toBe(object);
+    });
+
+    it("applies an array path of strings and numbers and a number path", () => {
+        expect(
+            applyPathUpdates({
+                object: { a: [0, 0] },
+                updates: [
+                    { path: ["a", 1], value: 5 },
+                    { path: 0, value: "root" },
+                ],
+            }),
+        ).toEqual({ a: [0, 5], 0: "root" });
+    });
+
+    it("treats an entry without a value as undefined", () => {
+        expect(
+            applyPathUpdates({
+                object: { a: 1 },
+                updates: [{ path: "a" }] as never,
+            }),
+        ).toEqual({ a: undefined });
+    });
+
+    it("skips a string path that cannot be parsed and applies the next entry", () => {
+        expect(
+            applyPathUpdates({
+                object: { a: 1 },
+                updates: [
+                    { path: "a..b", value: 9 },
+                    { path: "a", value: 2 },
+                ],
+            }),
+        ).toEqual({ a: 2 });
+    });
+});

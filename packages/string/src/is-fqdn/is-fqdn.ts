@@ -107,9 +107,7 @@ function matchesFQDN({
         ? underscoreLabelExpression
         : ordinaryLabelExpression;
     for (let index = 0; index < labels.length; index += 1) {
-        const label = labels[index] ?? "";
-        if (label.length > 63) return false;
-
+        const label = labels[index] as string;
         const isLast = index === labels.length - 1;
         if (isLast && options.requireTopLevelDomain) {
             if (!isTopLevelLabel(label)) return false;

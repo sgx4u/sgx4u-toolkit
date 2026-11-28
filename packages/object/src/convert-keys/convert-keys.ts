@@ -212,7 +212,12 @@ function convertContainer({
         return convertArray({ source, state, path, clones });
     }
 
-    return convertPlain({ source, state, path, clones });
+    return convertPlain({
+        source: source as Record<string, unknown>,
+        state,
+        path,
+        clones,
+    });
 }
 
 /**
@@ -262,15 +267,13 @@ function convertPlain({
     path,
     clones,
 }: {
-    source: object;
+    source: Record<string, unknown>;
     state: ConvertStateType;
     path: readonly PathSegmentType[];
     clones: WeakMap<object, object>;
 }): Record<string, unknown> {
     const result = createDictionary(source);
     clones.set(source, result);
-    if (!isPlainObjectValue(source)) return result;
-
     for (const key of Object.keys(source)) {
         const stored = convertChild({
             value: source[key],
@@ -470,11 +473,7 @@ function splitCaseWords(text: string): string[] {
     const words: string[] = [];
     let current = "";
     for (let index = 0; index < text.length; index += 1) {
-        const character = text[index];
-        if (character === undefined) {
-            break;
-        }
-
+        const character = text.charAt(index);
         if (isCaseSeparator(character)) {
             pushWord({ words, word: current });
             current = "";
@@ -571,11 +570,7 @@ function joinWords({
     }
 
     let joined = "";
-    for (let index = 0; index < words.length; index += 1) {
-        const word = words[index];
-        if (word === undefined) {
-            continue;
-        }
+    for (const [index, word] of words.entries()) {
         joined += formatWord({
             word,
             index,
@@ -610,10 +605,7 @@ function formatWord({
     const capitalize = keyCase === "pascalCase" || index > 0;
     if (!capitalize) return lower;
 
-    const first = lower[0];
-    if (first === undefined) return lower;
-
-    return first.toUpperCase() + lower.slice(1);
+    return lower.charAt(0).toUpperCase() + lower.slice(1);
 }
 
 /**

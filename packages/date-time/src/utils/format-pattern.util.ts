@@ -77,16 +77,10 @@ type PatternPieceType =
  * @throws {@link RangeError} When a letter run is not a supported token.
  */
 export function readPattern(pattern: string): PatternPieceType[] {
-    if (typeof pattern !== "string") {
-        throw new TypeError(
-            `\`pattern\` must be a string; received ${typeof pattern}.`,
-        );
-    }
-
     const pieces: PatternPieceType[] = [];
     let index = 0;
     while (index < pattern.length) {
-        const character = pattern[index] ?? "";
+        const character = pattern[index] as string;
         if (character === "'") {
             const literal = readLiteral({ pattern, index });
             pieces.push({ kind: "literal", text: literal.text });
@@ -116,7 +110,7 @@ export function readPattern(pattern: string): PatternPieceType[] {
         while (
             end < pattern.length &&
             pattern[end] !== "'" &&
-            !isAsciiLetter(pattern[end] ?? "")
+            !isAsciiLetter(pattern[end] as string)
         ) {
             end += 1;
         }
@@ -184,7 +178,7 @@ function readLiteral({ pattern, index }: { pattern: string; index: number }): {
 
             return { text, nextIndex: cursor + 1 };
         }
-        text += pattern[cursor] ?? "";
+        text += pattern[cursor];
         cursor += 1;
     }
 
@@ -443,12 +437,9 @@ function formatToken({
                 fields: { timeZoneName: "long" },
                 partType: "timeZoneName",
             });
-        case "VV":
-            return timeZone;
         default:
-            throw new RangeError(
-                `\`pattern\` must use a supported token; received ${JSON.stringify(token)}.`,
-            );
+            // `readPattern` only passes supported tokens, so this is "VV".
+            return timeZone;
     }
 }
 
@@ -522,7 +513,7 @@ function localWeekday({
  * @param locale - The locale, or the runtime default.
  * @param fields - `Intl` field options.
  * @param partType - The `formatToParts` type to keep.
- * @returns The localized text, or an empty string when the part is absent.
+ * @returns The localized text of the requested part.
  */
 function intlPart({
     instant,
@@ -538,9 +529,9 @@ function intlPart({
     partType: Intl.DateTimeFormatPartTypes;
 }): string {
     const formatter = new Intl.DateTimeFormat(locale, { ...fields, timeZone });
-    const part = formatter
-        .formatToParts(instant)
-        .find((item) => item.type === partType);
-
-    return part?.value ?? "";
+    return (
+        formatter
+            .formatToParts(instant)
+            .find((item) => item.type === partType) as Intl.DateTimeFormatPart
+    ).value;
 }

@@ -1,14 +1,4 @@
 /**
- * Whether `value` is an array from this realm or another.
- *
- * `Array.isArray` accepts arrays from other realms. Typed arrays, strings,
- * and array-like objects are not arrays.
- */
-export function isRealArray(value: unknown): value is readonly unknown[] {
-    return Array.isArray(value);
-}
-
-/**
  * Copies `array` into a new dense array.
  *
  * Holes become `undefined` elements. The input is not mutated.

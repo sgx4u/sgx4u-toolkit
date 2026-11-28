@@ -104,3 +104,13 @@ describe("paginate", () => {
         ).toThrow(RangeError);
     });
 });
+
+describe("paginate with a missing arguments object", () => {
+    it.each([
+        { scenario: "null", input: null },
+        { scenario: "undefined", input: undefined },
+        { scenario: "a number", input: 5 },
+    ])("returns undefined for $scenario", ({ input }) => {
+        expect(paginate(input as never)).toBeUndefined();
+    });
+});

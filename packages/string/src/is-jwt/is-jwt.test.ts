@@ -28,3 +28,9 @@ describe("unicode and invalid input", () => {
         expect(typeof isJWT("你好")).toBe("boolean");
     });
 });
+
+describe("isJWT characters", () => {
+    it("rejects a part with a character outside base64url", () => {
+        expect(isJWT("aaa.bbb.cc!")).toBe(false);
+    });
+});

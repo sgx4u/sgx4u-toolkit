@@ -45,3 +45,42 @@ describe("unicode and invalid input", () => {
         ).toBe(true);
     });
 });
+
+describe("extractEmails trailing punctuation and spans", () => {
+    it.each([
+        {
+            value: "mail a@b.com.",
+            expected: ["a@b.com"],
+            scenario: "a sentence period",
+        },
+        {
+            value: "a@b.com.. ok",
+            expected: ["a@b.com"],
+            scenario: "several trailing periods",
+        },
+        {
+            value: "a@b.com!",
+            expected: ["a@b.com"],
+            scenario: "an exclamation mark",
+        },
+        {
+            value: "x@y. then",
+            expected: [],
+            scenario: "punctuation after an invalid domain",
+        },
+        {
+            value: "a@. b",
+            expected: [],
+            scenario: "a domain that is only punctuation",
+        },
+        { value: "@a.com", expected: [], scenario: "no local part" },
+        { value: "a@ b", expected: [], scenario: "no domain" },
+        {
+            value: "<a@b.com> (c@d.org)",
+            expected: ["a@b.com", "c@d.org"],
+            scenario: "wrapper characters",
+        },
+    ])("handles $scenario", ({ value, expected }) => {
+        expect(extractEmails(value)).toEqual(expected);
+    });
+});

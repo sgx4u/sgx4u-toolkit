@@ -39,7 +39,7 @@ export function getSoundex(value: unknown): string | undefined {
     let code = first;
     let previousDigit = soundexDigits[first] ?? "";
     for (let index = 1; index < letters.length && code.length < 4; index += 1) {
-        const letter = letters[index] ?? "";
+        const letter = letters[index] as string;
         const digit = soundexDigits[letter] ?? "";
         if (digit.length === 0) {
             if (isVowelSeparator(letter)) {

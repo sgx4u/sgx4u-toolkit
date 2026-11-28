@@ -61,24 +61,9 @@ export function resolveDateInput({
     });
 }
 
-/**
- * The instant a function should treat as now.
- *
- * @param now - The caller's override, or `undefined` to read `Date.now()`.
- * @param timeZone - Zone for a date-only override.
- * @throws {@link TypeError} When `now` has the wrong type.
- * @throws {@link RangeError} When `now` is not a real date.
- */
-export function resolveNow({
-    now,
-    timeZone,
-}: {
-    now: unknown;
-    timeZone?: string | undefined;
-}): Date {
-    if (now === undefined) return new Date(Date.now());
-
-    return resolveDateInput({ value: now, argumentName: "now", timeZone });
+/** @returns The current instant, read from `Date.now()` on each call. */
+export function resolveNow(): Date {
+    return new Date(Date.now());
 }
 
 /**
@@ -153,10 +138,7 @@ function storedDate(timeValue: number): Date | undefined {
         return undefined;
     }
 
-    const date = new Date(timeValue);
-    if (!Number.isFinite(date.getTime())) return undefined;
-
-    return date;
+    return new Date(timeValue);
 }
 
 /**
@@ -219,16 +201,7 @@ function dateFromTimeValue({
         });
     }
 
-    const date = new Date(timeValue);
-    if (!Number.isFinite(date.getTime())) {
-        throw rangeError({
-            argumentName,
-            requirement: "a valid date",
-            value: timeValue,
-        });
-    }
-
-    return date;
+    return new Date(timeValue);
 }
 
 /**

@@ -209,12 +209,7 @@ function applyProperties({
     properties: Record<string, ObjectDiffType>;
 }): Record<string, unknown> {
     const copy = copyPlain(object);
-    for (const key of Object.keys(properties)) {
-        const diff = properties[key];
-        if (diff === undefined) {
-            continue;
-        }
-
+    for (const [key, diff] of Object.entries(properties)) {
         applyProperty({ target: copy, key, diff });
     }
 

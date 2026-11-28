@@ -11,3 +11,15 @@ describe("isSameInstant", () => {
         ).toBe(false);
     });
 });
+
+describe("isSameInstant unusable dates", () => {
+    it.each([
+        { scenario: "first", first: "nope", second: "2026-01-01T00:00:00Z" },
+        { scenario: "second", first: "2026-01-01T00:00:00Z", second: "nope" },
+    ])(
+        "returns false when the $scenario is not a date",
+        ({ first, second }) => {
+            expect(isSameInstant({ first, second })).toBe(false);
+        },
+    );
+});

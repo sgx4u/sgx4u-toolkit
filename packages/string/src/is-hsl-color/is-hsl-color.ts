@@ -19,14 +19,6 @@ export function isHSLColor(value: unknown): boolean {
     if (parts === undefined) return false;
 
     const [hue, saturation, lightness] = parts.channels;
-    if (
-        hue === undefined ||
-        saturation === undefined ||
-        lightness === undefined
-    ) {
-        return false;
-    }
-
     return (
         isHue(hue) &&
         isPercentage(saturation) &&
@@ -38,7 +30,7 @@ export function isHSLColor(value: unknown): boolean {
 /** The pieces inside a CSS color function. */
 type ColorFunctionPartsType = {
     /** Hue, saturation, and lightness text. */
-    channels: readonly string[];
+    channels: readonly [string, string, string];
     /** The alpha text, when the function included one. */
     alpha: string | undefined;
 };
@@ -59,10 +51,10 @@ function readColorFunction({
     const match = /^([A-Za-z]+)\((.*)\)$/u.exec(value.trim());
     if (match === null) return undefined;
 
-    const name = (match[1] ?? "").toLowerCase();
+    const name = (match[1] as string).toLowerCase();
     if (!names.includes(name)) return undefined;
 
-    const body = (match[2] ?? "").trim();
+    const body = (match[2] as string).trim();
     if (body.length === 0) return undefined;
     if (body.includes(",")) {
         if (body.includes("/")) return undefined;
@@ -76,7 +68,11 @@ function readColorFunction({
         }
 
         return {
-            channels: [pieces[0] ?? "", pieces[1] ?? "", pieces[2] ?? ""],
+            channels: [
+                pieces[0] as string,
+                pieces[1] as string,
+                pieces[2] as string,
+            ],
             alpha: pieces[3],
         };
     }
@@ -84,17 +80,25 @@ function readColorFunction({
     const slashPieces = body.split("/");
     if (slashPieces.length > 2) return undefined;
 
-    const channels = (slashPieces[0] ?? "")
+    const channels = (slashPieces[0] as string)
         .trim()
         .split(/\s+/u)
         .filter((channel) => channel.length > 0);
     if (channels.length !== 3) return undefined;
-    if (slashPieces.length === 1) return { channels, alpha: undefined };
 
-    const alpha = (slashPieces[1] ?? "").trim();
+    const threeChannels: ColorFunctionPartsType["channels"] = [
+        channels[0] as string,
+        channels[1] as string,
+        channels[2] as string,
+    ];
+    if (slashPieces.length === 1) {
+        return { channels: threeChannels, alpha: undefined };
+    }
+
+    const alpha = (slashPieces[1] as string).trim();
     if (alpha.length === 0 || /\s/u.test(alpha)) return undefined;
 
-    return { channels, alpha };
+    return { channels: threeChannels, alpha };
 }
 
 /** Whether `hue` is a number with an optional angle unit. */

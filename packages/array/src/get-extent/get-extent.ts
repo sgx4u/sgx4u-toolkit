@@ -1,6 +1,9 @@
 import type { ExtentType, GetExtentArgumentsType } from "./get-extent.type.js";
 import { assertIteratee } from "../utils/iteratee.util.js";
-import { readFiniteNumbers } from "../utils/numbers.util.js";
+import {
+    readFiniteNumbers,
+    type NumericSampleType,
+} from "../utils/numbers.util.js";
 import {
     readArray,
     readArgumentRecord,
@@ -35,17 +38,12 @@ export function getExtent(input: unknown): ExtentType<unknown> | undefined {
 
     assertIteratee({ name: "by", value: getExtentArguments.by });
     const samples = readFiniteNumbers({ array, by: getExtentArguments.by });
-    const first = samples[0];
-    if (first === undefined) return undefined;
+    const first = samples[0] as NumericSampleType<unknown>;
 
     let minimum = first;
     let maximum = first;
     for (let index = 1; index < samples.length; index += 1) {
-        const candidate = samples[index];
-        if (candidate === undefined) {
-            continue;
-        }
-
+        const candidate = samples[index] as NumericSampleType<unknown>;
         if (candidate.value < minimum.value) {
             minimum = candidate;
         }

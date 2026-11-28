@@ -13,7 +13,7 @@ export function escapeMarkdown(value: unknown): string | undefined {
 
     let escaped = "";
     for (const character of value) {
-        const codePoint = character.codePointAt(0) ?? 0;
+        const codePoint = character.codePointAt(0) as number;
         if (isMarkdownPunctuation(codePoint)) {
             escaped += `\\${character}`;
             continue;

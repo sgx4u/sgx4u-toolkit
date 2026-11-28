@@ -60,11 +60,6 @@ import {
 } from "./utils/inflection.util.js";
 import { localeForIntl, readLocale } from "./utils/locale.util.js";
 import { foldSearchText, unitIndexToCodeUnit } from "./utils/search.util.js";
-import {
-    metaphoneCode,
-    doubleMetaphoneCode,
-    soundexCode,
-} from "./utils/phonetics.util.js";
 
 /**
  * Builds a Luhn number from a body that does not yet include the check digit.
@@ -151,9 +146,6 @@ describe("edge cases", () => {
             expect(pair === undefined || typeof pair.primary === "string").toBe(
                 true,
             );
-            soundexCode(word);
-            metaphoneCode(word);
-            doubleMetaphoneCode(word);
         }
         expect(getSoundex("Robert")).toBe("R163");
     });

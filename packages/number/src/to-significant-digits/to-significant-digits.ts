@@ -27,8 +27,7 @@ export function toSignificantDigits(parameters: {
     if (digits > 17) return value;
 
     const absolute = Math.abs(value);
-    const power = Math.floor(Math.log10(absolute));
-    let exponent = Number.isFinite(power) ? power : 0;
+    let exponent = Math.floor(Math.log10(absolute));
     let magnitude = absolute / 10 ** exponent;
     if (!Number.isFinite(magnitude) || magnitude === 0) return value;
     if (magnitude >= 10) {
@@ -44,8 +43,8 @@ export function toSignificantDigits(parameters: {
         precision: digits - 1,
         mode,
     });
-    if (rounded === undefined) return undefined;
 
-    const result = rounded * 10 ** exponent;
+    // A finite magnitude always rounds to a finite number.
+    const result = Number(rounded) * 10 ** exponent;
     return Number.isFinite(result) ? result : undefined;
 }

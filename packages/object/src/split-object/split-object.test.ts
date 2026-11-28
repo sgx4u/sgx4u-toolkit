@@ -106,3 +106,27 @@ describe("splitObject", () => {
         expect(({} as { polluted?: unknown }).polluted).toBeUndefined();
     });
 });
+
+describe("splitObject key kinds", () => {
+    it.each([
+        {
+            scenario: "a number key",
+            key: 1,
+            expected: { picked: { 1: 2 }, omitted: { a: 1 } },
+        },
+        {
+            scenario: "a symbol key",
+            key: Symbol("a"),
+            expected: { picked: {}, omitted: { 1: 2, a: 1 } },
+        },
+        {
+            scenario: "a boolean key",
+            key: true,
+            expected: { picked: {}, omitted: { 1: 2, a: 1 } },
+        },
+    ])("handles $scenario in keys", ({ key, expected }) => {
+        expect(
+            splitObject({ object: { a: 1, 1: 2 }, keys: [key] as never }),
+        ).toEqual(expected);
+    });
+});

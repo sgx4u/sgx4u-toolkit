@@ -59,10 +59,10 @@ export function getCollator({
     numeric,
 }: {
     locale: LocaleArgumentType | undefined;
-    sensitivity: Intl.CollatorOptions["sensitivity"];
+    sensitivity: NonNullable<Intl.CollatorOptions["sensitivity"]>;
     numeric: boolean;
 }): Intl.Collator {
-    const key = `${localeKey(locale)}\u0000${sensitivity ?? ""}\u0000${numeric ? "1" : "0"}`;
+    const key = `${localeKey(locale)}\u0000${sensitivity}\u0000${numeric ? "1" : "0"}`;
     const cache = (collatorCache ??= new Map());
     const cached = cache.get(key);
     if (cached !== undefined) return cached;

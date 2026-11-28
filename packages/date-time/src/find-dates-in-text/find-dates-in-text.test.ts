@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { findDatesInText } from "../natural-language.js";
 
 const now = "2026-11-26T12:00:00Z";
@@ -79,6 +79,41 @@ describe("findDatesInText", () => {
         );
         expect(
             findDatesInText({ text: "tomorrow", now: "nope", timeZone: "UTC" }),
+        ).toEqual([]);
+    });
+});
+
+describe("findDatesInText current time and invalid now", () => {
+    it("uses the system clock when now is omitted", () => {
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date("2026-11-26T10:00:00Z"));
+        try {
+            expect(
+                findDatesInText({
+                    text: "tomorrow",
+                    timeZone: "UTC",
+                })[0]?.start.toISOString(),
+            ).toBe("2026-11-27T00:00:00.000Z");
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it("returns no matches when now is not a date", () => {
+        expect(
+            findDatesInText({ text: "tomorrow", now: "nope", timeZone: "UTC" }),
+        ).toEqual([]);
+    });
+});
+
+describe("findDatesInText phrases that match the scan but are not dates", () => {
+    it("skips a day number past the month", () => {
+        expect(
+            findDatesInText({
+                text: "party on 32 november",
+                now: "2026-11-26T12:00:00Z",
+                timeZone: "UTC",
+            }),
         ).toEqual([]);
     });
 });

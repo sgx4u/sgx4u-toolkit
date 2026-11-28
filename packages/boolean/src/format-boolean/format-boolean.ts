@@ -103,10 +103,7 @@ function applyCapitalization({
         return localeUpperCase({ text: word, locale });
     }
 
-    const characters = Array.from(word);
-    const firstCharacter = characters[0];
-    if (firstCharacter === undefined) return word;
-
-    characters[0] = localeUpperCase({ text: firstCharacter, locale });
-    return characters.join("");
+    return word.replace(/^./su, (firstCharacter) =>
+        localeUpperCase({ text: firstCharacter, locale }),
+    );
 }

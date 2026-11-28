@@ -4,8 +4,6 @@
 export function getMinimumBigInt(
     values: readonly bigint[],
 ): bigint | undefined {
-    if (values.length === 0) return undefined;
-
     let minimum = values[0];
     if (minimum === undefined) return undefined;
 

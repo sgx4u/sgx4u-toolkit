@@ -43,7 +43,7 @@ export function getNextCronRuns({
     const zone = resolveTimeZone({ timeZone });
     const start =
         now === undefined
-            ? resolveNow({ now: undefined, timeZone: zone }).getTime()
+            ? resolveNow().getTime()
             : readDateInput({ value: now, timeZone: zone })?.getTime();
     if (start === undefined) return undefined;
 

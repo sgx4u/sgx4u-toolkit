@@ -20,3 +20,11 @@ describe("getNextWeekday", () => {
         ).toBe("2026-11-26T00:00:00.000Z");
     });
 });
+
+describe("getNextWeekday invalid date", () => {
+    it("returns undefined when the date is not usable", () => {
+        expect(
+            getNextWeekday({ date: "nope", weekday: 1, timeZone: "UTC" }),
+        ).toBeUndefined();
+    });
+});

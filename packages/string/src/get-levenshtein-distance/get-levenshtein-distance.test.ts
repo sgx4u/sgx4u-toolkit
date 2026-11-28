@@ -187,3 +187,28 @@ describe("unicode and invalid input", () => {
         ).toThrow(RangeError);
     });
 });
+
+describe("getLevenshteinDistance empty and mixed edits", () => {
+    it.each([
+        {
+            first: "",
+            second: "abc",
+            expected: 3,
+            scenario: "an empty first string",
+        },
+        {
+            first: "abc",
+            second: "",
+            expected: 3,
+            scenario: "an empty second string",
+        },
+        {
+            first: "kitten",
+            second: "sitting",
+            expected: 3,
+            scenario: "a substitution and two insertions",
+        },
+    ])("measures $scenario", ({ first, second, expected }) => {
+        expect(getLevenshteinDistance({ first, second })).toBe(expected);
+    });
+});

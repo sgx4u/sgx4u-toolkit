@@ -83,3 +83,21 @@ describe("unicode and invalid input", () => {
         ).toThrow(RangeError);
     });
 });
+
+describe("maskString mask character", () => {
+    it("throws a RangeError for an empty mask character", () => {
+        expect(() =>
+            maskString({ value: "secret", maskCharacter: "" }),
+        ).toThrow(RangeError);
+    });
+
+    it("uses the given mask character", () => {
+        expect(
+            maskString({
+                value: "secret",
+                maskCharacter: "#",
+                unmaskedStartLength: 1,
+            }),
+        ).toBe("s#####");
+    });
+});

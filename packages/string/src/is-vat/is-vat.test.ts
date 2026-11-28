@@ -45,3 +45,57 @@ describe("unicode and invalid input", () => {
         expect(typeof isVAT("你好")).toBe("boolean");
     });
 });
+
+describe("isVAT country option and checksums", () => {
+    it.each([
+        {
+            value: "BE428759497",
+            options: {},
+            expected: true,
+            scenario: "a Belgian number with nine digits",
+        },
+        {
+            value: "0428759497",
+            options: { country: "be" },
+            expected: true,
+            scenario:
+                "a number with no country prefix when the country is given",
+        },
+        {
+            value: "BE0428759497",
+            options: { country: "BE" },
+            expected: true,
+            scenario: "a number with the matching country prefix",
+        },
+        {
+            value: "XX123456789",
+            options: {},
+            expected: false,
+            scenario: "an unknown country prefix",
+        },
+        {
+            value: "GB000000000",
+            options: {},
+            expected: true,
+            scenario: "a UK number whose weighted sum divides by 97",
+        },
+        {
+            value: "NL100000060B01",
+            options: {},
+            expected: false,
+            scenario: "a Dutch number whose remainder is above 9",
+        },
+        {
+            value: "NL100000083B01",
+            options: {},
+            expected: true,
+            scenario: "a Dutch number with a matching check digit",
+        },
+    ])("returns $expected for $scenario", ({ value, options, expected }) => {
+        expect(isVAT({ value, ...options })).toBe(expected);
+    });
+
+    it("throws a RangeError for an unknown country option", () => {
+        expect(() => isVAT({ value: "1", country: "XX" })).toThrow(RangeError);
+    });
+});

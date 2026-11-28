@@ -177,3 +177,51 @@ describe("unicode and invalid input", () => {
         ).toBe(true);
     });
 });
+
+describe("formatSprintf argument and template handling", () => {
+    it("throws a TypeError when values is not an array", () => {
+        expect(() =>
+            formatSprintf({ template: "%s", values: "a" as never }),
+        ).toThrow(TypeError);
+    });
+
+    it("returns undefined when the template is not a string", () => {
+        expect(
+            formatSprintf({ template: 5 as never, values: [] }),
+        ).toBeUndefined();
+    });
+
+    it.each([
+        { template: "100%", scenario: "a percent sign at the end" },
+        { template: "%1", scenario: "a number with no dollar sign at the end" },
+        { template: "%1x", scenario: "a number followed by another character" },
+        { template: "%0$s", scenario: "argument number zero" },
+        {
+            template: "%99999999999999999999$s",
+            scenario: "an unsafe argument number",
+        },
+        { template: "%x", scenario: "an unknown conversion letter" },
+    ])("throws a RangeError for $scenario", ({ template }) => {
+        expect(() => formatSprintf({ template, values: ["a"] })).toThrow(
+            RangeError,
+        );
+    });
+
+    it("throws a RangeError when a numbered argument is missing", () => {
+        expect(() =>
+            formatSprintf({ template: "%2$s", values: ["a"] }),
+        ).toThrow(RangeError);
+    });
+
+    it("writes the word undefined for a value JSON cannot encode", () => {
+        expect(formatSprintf({ template: "%j", values: [undefined] })).toBe(
+            "undefined",
+        );
+    });
+
+    it("keeps plain text around specifiers", () => {
+        expect(formatSprintf({ template: "a %s b %%", values: ["x"] })).toBe(
+            "a x b %",
+        );
+    });
+});

@@ -55,7 +55,7 @@ export function parseDateWithPattern({
     const zone = resolveTimeZone({ timeZone });
     const referenceInstant =
         referenceDate === undefined
-            ? resolveNow({ now: undefined })
+            ? resolveNow()
             : readDateInput({ value: referenceDate, timeZone: zone });
     if (referenceInstant === undefined) return undefined;
 
@@ -75,15 +75,7 @@ export function parseDateWithPattern({
     try {
         return new Date(
             instantFromWallTime({
-                parts: {
-                    year: fields.year ?? reference.year,
-                    month: fields.month ?? 1,
-                    day: fields.day ?? 1,
-                    hour: fields.hour ?? 0,
-                    minute: fields.minute ?? 0,
-                    second: fields.second ?? 0,
-                    millisecond: fields.millisecond ?? 0,
-                },
+                parts: fields,
                 timeZone: zone,
                 disambiguation: resolveDisambiguation(disambiguation),
             }),

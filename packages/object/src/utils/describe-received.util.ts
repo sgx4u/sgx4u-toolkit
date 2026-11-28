@@ -25,12 +25,11 @@ export function describeReceived(value: unknown): string {
 /**
  * Formats allowed string values the way option errors list them.
  *
- * @param allowed - Legal values, already in display order.
+ * @param allowed - Legal values, already in display order. Every option list has at least two.
  * @returns A phrase such as `"dot" or "json-pointer"`.
  */
 export function formatAllowedList(allowed: readonly string[]): string {
     const quoted = allowed.map((value) => `"${value}"`);
-    if (quoted.length <= 1) return quoted[0] ?? "";
     if (quoted.length === 2) return `${quoted[0]} or ${quoted[1]}`;
 
     const leading = quoted.slice(0, -1).join(", ");

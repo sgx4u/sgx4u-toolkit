@@ -1,6 +1,8 @@
 import type { TimeUnitType } from "../types/time.type.js";
-import { addDuration } from "../add-duration/add-duration.js";
-import { startOfInstant } from "../utils/arithmetic.util.js";
+import {
+    addDurationToInstant,
+    startOfInstant,
+} from "../utils/arithmetic.util.js";
 import { readDuration } from "../utils/duration.util.js";
 import { rangeError } from "../utils/error.util.js";
 import { readInterval } from "../utils/interval.util.js";
@@ -79,14 +81,15 @@ export function listDatesInInterval({
             });
         }
 
-        const nextDate = addDuration({
-            date: new Date(cursor),
-            duration: step,
-            timeZone: zone,
-        });
-        if (nextDate === undefined) return undefined;
-
-        const next = nextDate.getTime();
+        const next = Math.trunc(
+            addDurationToInstant({
+                epochMilliseconds: cursor,
+                duration: step,
+                timeZone: zone,
+                disambiguation: "compatible",
+                overflow: "constrain",
+            }),
+        );
         if (next <= cursor) {
             throw rangeError({
                 argumentName: "step",
@@ -123,10 +126,13 @@ function firstUnitStartAtOrAfter({
     });
     if (aligned >= epochMilliseconds) return aligned;
 
-    const nextDate = addDuration({
-        date: new Date(aligned),
-        duration: oneUnit[unit],
-        timeZone,
-    });
-    return nextDate?.getTime() ?? epochMilliseconds;
+    return Math.trunc(
+        addDurationToInstant({
+            epochMilliseconds: aligned,
+            duration: oneUnit[unit],
+            timeZone,
+            disambiguation: "compatible",
+            overflow: "constrain",
+        }),
+    );
 }

@@ -93,3 +93,11 @@ describe("fillRange", () => {
         expect(1 in array).toBe(false);
     });
 });
+
+describe("fillRange with only end", () => {
+    it("fills from the start up to end", () => {
+        expect(fillRange({ array: [1, 2, 3, 4], value: 9, end: 2 })).toEqual([
+            9, 9, 3, 4,
+        ]);
+    });
+});

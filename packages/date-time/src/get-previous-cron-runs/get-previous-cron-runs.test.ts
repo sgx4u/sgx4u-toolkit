@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { getPreviousCronRuns } from "../cron.js";
+import { describe, expect, it, vi } from "vitest";
+import { getPreviousCronRuns, parseCronExpression } from "../cron.js";
 import { getLocalTimeZone } from "../index.js";
 
 describe("getPreviousCronRuns", () => {
@@ -138,5 +138,74 @@ describe("getPreviousCronRuns", () => {
                 timeZone: "America/New_York",
             }) ?? [])[0]?.toISOString(),
         ).toBe("2024-03-09T07:00:00.000Z");
+    });
+});
+
+describe("getPreviousCronRuns system clock, invalid now, and invalid schedule", () => {
+    it("starts from the system clock when now is omitted", () => {
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date("2026-06-15T10:00:00Z"));
+        try {
+            expect(
+                getPreviousCronRuns({
+                    schedule: "0 9 * * *",
+                    count: 1,
+                    timeZone: "UTC",
+                })?.[0]?.toISOString(),
+            ).toBe("2026-06-15T09:00:00.000Z");
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it("returns undefined when now is not a date", () => {
+        expect(
+            getPreviousCronRuns({
+                schedule: "0 9 * * *",
+                now: "nope",
+                timeZone: "UTC",
+            }),
+        ).toBeUndefined();
+    });
+
+    it("returns no runs when the schedule text cannot be parsed", () => {
+        expect(
+            getPreviousCronRuns({
+                schedule: "not a cron",
+                now: "2026-06-15T10:00:00Z",
+                timeZone: "UTC",
+            }),
+        ).toEqual([]);
+    });
+});
+
+describe("getPreviousCronRuns parsed schedule", () => {
+    it("accepts a schedule that was already parsed", () => {
+        const schedule = parseCronExpression({ expression: "0 9 * * *" });
+        expect(
+            getPreviousCronRuns({
+                schedule: schedule!,
+                count: 1,
+                now: "2026-06-15T10:00:00Z",
+                timeZone: "UTC",
+            })?.[0]?.toISOString(),
+        ).toBe("2026-06-15T09:00:00.000Z");
+    });
+});
+
+describe("getPreviousCronRuns with both a day of the month and a weekday", () => {
+    it("runs on either the first of the month or a Monday", () => {
+        expect(
+            getPreviousCronRuns({
+                schedule: "0 0 1 * MON",
+                now: "2026-11-10T12:00:00Z",
+                count: 3,
+                timeZone: "UTC",
+            })?.map((date) => date.toISOString()),
+        ).toEqual([
+            "2026-11-09T00:00:00.000Z",
+            "2026-11-02T00:00:00.000Z",
+            "2026-11-01T00:00:00.000Z",
+        ]);
     });
 });

@@ -24,7 +24,6 @@ export function getObjectEntries(
     objectOrArguments: unknown,
 ): Array<[PropertyKey, unknown]> | undefined {
     const resolved = resolveKeyList(objectOrArguments);
-    if (resolved === undefined) return undefined;
 
     const keys = keysOf({
         value: resolved.object,

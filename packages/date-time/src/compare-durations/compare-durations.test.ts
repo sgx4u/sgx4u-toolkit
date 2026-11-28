@@ -95,3 +95,16 @@ describe("compareDurations", () => {
         ).toBeUndefined();
     });
 });
+
+describe("compareDurations relativeTo validation", () => {
+    it("returns undefined when relativeTo is not a date", () => {
+        expect(
+            compareDurations({
+                first: { months: 1 },
+                second: { days: 30 },
+                relativeTo: "nope",
+                timeZone: "UTC",
+            }),
+        ).toBeUndefined();
+    });
+});

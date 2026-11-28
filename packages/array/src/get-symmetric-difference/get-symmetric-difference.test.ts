@@ -145,3 +145,14 @@ describe("getSymmetricDifference with a custom equals", () => {
         ).toEqual(["a", "b", "A", "c"]);
     });
 });
+
+describe("getSymmetricDifference with repeats inside one array", () => {
+    it("counts an item repeated within one array once under a custom equals", () => {
+        expect(
+            getSymmetricDifference({
+                arrays: [["a", "A", "b"], ["B"]],
+                equals: caseInsensitiveEquals,
+            }),
+        ).toEqual(["a"]);
+    });
+});

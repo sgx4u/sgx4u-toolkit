@@ -137,7 +137,7 @@ function buildFilename({
 function isReservedOrControl(character: string): boolean {
     if (reservedCharacters.has(character)) return true;
 
-    const codePoint = character.codePointAt(0) ?? 0;
+    const codePoint = character.codePointAt(0) as number;
     return (
         (codePoint >= 0 && codePoint <= 0x1f) ||
         (codePoint >= 0x7f && codePoint <= 0x9f)
@@ -246,12 +246,12 @@ function limitFilenameLength({
     );
     if (shortened.length === 0) return "_";
 
-    const dotIndex = shortened.indexOf(".");
-    const stem = dotIndex === -1 ? shortened : shortened.slice(0, dotIndex);
-    if (!isReservedDeviceStem(stem)) return shortened;
+    // A name that already had a reserved stem was suffixed before the cut, so
+    // only a cut that lands exactly on a reserved name needs fixing here.
+    if (!isReservedDeviceStem(shortened)) return shortened;
 
-    const extension = dotIndex === -1 ? "" : shortened.slice(dotIndex);
-    const stemGraphemes = splitIntoUnits({ value: stem, unit: "grapheme" });
-    const head = stemGraphemes.slice(0, -1).join("");
-    return `${head}_${extension}`;
+    const head = splitIntoUnits({ value: shortened, unit: "grapheme" })
+        .slice(0, -1)
+        .join("");
+    return `${head}_`;
 }

@@ -79,3 +79,20 @@ describe("formatDateRange", () => {
         ).toBeUndefined();
     });
 });
+
+describe("formatDateRange time style and extra options", () => {
+    it("formats a time-only range without a default date style", () => {
+        expect(
+            formatDateRange({
+                start: "2026-11-26T09:00:00Z",
+                end: "2026-11-26T10:30:00Z",
+                locale: "en-US",
+                timeZone: "UTC",
+                timeStyle: "short",
+                calendar: "gregory",
+                numberingSystem: "latn",
+                hourCycle: "h23",
+            }),
+        ).toMatch(/09:00.*10:30/);
+    });
+});

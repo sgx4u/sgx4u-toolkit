@@ -173,3 +173,49 @@ describe("splitInterval", () => {
         ).toThrow(RangeError);
     });
 });
+
+describe("splitInterval step validation", () => {
+    const interval = { start: new Date(0), end: new Date(10) };
+
+    it.each([
+        { scenario: "days", step: { days: -1 } },
+        { scenario: "years", step: { years: -1 } },
+    ])("throws when a calendar step in $scenario is negative", ({ step }) => {
+        expect(() =>
+            splitInterval({ ...interval, step, timeZone: "UTC" }),
+        ).toThrow(RangeError);
+    });
+
+    it("throws when a positive step is too small to move time forward", () => {
+        expect(() =>
+            splitInterval({
+                ...interval,
+                step: { milliseconds: 0.4 },
+                timeZone: "UTC",
+            }),
+        ).toThrow(RangeError);
+    });
+
+    it("returns undefined when the step is not a duration", () => {
+        expect(
+            splitInterval({
+                ...interval,
+                step: "nope" as never,
+                timeZone: "UTC",
+            }),
+        ).toBeUndefined();
+    });
+});
+
+describe("splitInterval day steps", () => {
+    it("splits by whole days", () => {
+        expect(
+            splitInterval({
+                start: new Date("2026-01-01T00:00:00Z"),
+                end: new Date("2026-01-03T00:00:00Z"),
+                step: { days: 1 },
+                timeZone: "UTC",
+            })?.map((piece) => piece.start.toISOString()),
+        ).toEqual(["2026-01-01T00:00:00.000Z", "2026-01-02T00:00:00.000Z"]);
+    });
+});

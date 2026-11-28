@@ -168,3 +168,45 @@ describe("parseISODateTime", () => {
         ).toThrow(RangeError);
     });
 });
+
+describe("parseISODateTime rejected wall times", () => {
+    it("returns undefined for a skipped wall time when disambiguation rejects it", () => {
+        expect(
+            parseISODateTime({
+                value: "2024-03-10T02:30:00",
+                defaultTimeZone: "America/New_York",
+                disambiguation: "reject",
+            }),
+        ).toBeUndefined();
+    });
+});
+
+describe("parseISODateTime offsets, optional seconds, and zone names", () => {
+    it.each([
+        {
+            scenario: "a negative offset",
+            value: "2026-01-01T10:30:00-05:00",
+            expected: "2026-01-01T15:30:00.000Z",
+        },
+        {
+            scenario: "no seconds",
+            value: "2026-01-01T10:30+05:30",
+            expected: "2026-01-01T05:00:00.000Z",
+        },
+    ])("reads $scenario", ({ value, expected }) => {
+        expect(parseISODateTime({ value })?.toISOString()).toBe(expected);
+    });
+
+    it.each([
+        {
+            scenario: "an offset with an unknown zone name",
+            value: "2026-01-01T10:30:00+05:30[Not/AZone]",
+        },
+        {
+            scenario: "an unknown zone name alone",
+            value: "2026-01-01T10:30:00[Not/AZone]",
+        },
+    ])("returns undefined for $scenario", ({ value }) => {
+        expect(parseISODateTime({ value })).toBeUndefined();
+    });
+});

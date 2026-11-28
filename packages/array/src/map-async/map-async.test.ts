@@ -260,3 +260,58 @@ describe("mapAsync options and failures", () => {
         ]);
     });
 });
+
+describe("mapAsync without an arguments object", () => {
+    it.each([
+        { scenario: "null", input: null },
+        { scenario: "undefined", input: undefined },
+    ])("rejects with a type error for $scenario", async ({ input }) => {
+        await expect(mapAsync(input as never)).rejects.toThrow(TypeError);
+    });
+});
+
+describe("mapAsync failure reporting when stopOnError is false", () => {
+    it.each([
+        {
+            scenario: "one failure",
+            failingItems: [1],
+            message: "1 async operation failed.",
+        },
+        {
+            scenario: "two failures",
+            failingItems: [1, 2],
+            message: "2 async operations failed.",
+        },
+    ])(
+        "rejects with an AggregateError for $scenario",
+        async ({ failingItems, message }) => {
+            const rejection = await mapAsync({
+                array: [0, 1, 2],
+                stopOnError: false,
+                mapper: async (item: number) => {
+                    if (failingItems.includes(item))
+                        throw new Error(`bad ${item}`);
+                    return item;
+                },
+            }).catch((error: unknown) => error);
+
+            expect(rejection).toBeInstanceOf(AggregateError);
+            expect((rejection as AggregateError).message).toBe(message);
+            expect((rejection as AggregateError).errors).toHaveLength(
+                failingItems.length,
+            );
+        },
+    );
+});
+
+describe("mapAsync when stopOnError is false and nothing fails", () => {
+    it("resolves with every mapped value", async () => {
+        await expect(
+            mapAsync({
+                array: [1, 2],
+                stopOnError: false,
+                mapper: async (item: number) => item * 2,
+            }),
+        ).resolves.toEqual([2, 4]);
+    });
+});

@@ -75,3 +75,32 @@ describe("sampleItems", () => {
         expect(sample).toContain(undefined);
     });
 });
+
+describe("sampleItems with a random source", () => {
+    it("uses the supplied random function", () => {
+        expect(
+            sampleItems({ array: [1, 2, 3], count: 1, random: () => 0 }),
+        ).toEqual([1]);
+        expect(
+            sampleItems({ array: [1, 2, 3], count: 1, random: () => 0.99 }),
+        ).toEqual([3]);
+    });
+});
+
+describe("sampleItems with a seed that maps to state zero", () => {
+    it("still produces a repeatable permutation for seed 0", () => {
+        const first = sampleItems({
+            array: [1, 2, 3, 4, 5],
+            count: 5,
+            seed: 0,
+        });
+        const second = sampleItems({
+            array: [1, 2, 3, 4, 5],
+            count: 5,
+            seed: 0,
+        });
+        expect(first).toEqual(second);
+        expect([...(first ?? [])].sort()).toEqual([1, 2, 3, 4, 5]);
+        expect(first).not.toEqual([1, 2, 3, 4, 5]);
+    });
+});

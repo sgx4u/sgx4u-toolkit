@@ -74,3 +74,20 @@ describe("formatDateWithStyle", () => {
         ).toBeUndefined();
     });
 });
+
+describe("formatDateWithStyle calendar, numbering system, and hour cycle", () => {
+    it("passes the extra options to Intl", () => {
+        expect(
+            formatDateWithStyle({
+                date: "2026-11-26T15:05:00Z",
+                locale: "en-US",
+                timeZone: "UTC",
+                dateStyle: "short",
+                timeStyle: "short",
+                calendar: "gregory",
+                numberingSystem: "latn",
+                hourCycle: "h23",
+            }),
+        ).toBe("11/26/26, 15:05");
+    });
+});

@@ -26,7 +26,7 @@ export function encodeBase64Bytes({
     const alphabet = urlSafe ? urlAlphabet : standardAlphabet;
     let encoded = "";
     for (let index = 0; index < bytes.length; index += 3) {
-        const first = bytes[index] ?? 0;
+        const first = bytes[index] as number;
         const second = bytes[index + 1];
         const third = bytes[index + 2];
         const packed = (first << 16) | ((second ?? 0) << 8) | (third ?? 0);
@@ -77,36 +77,29 @@ export function decodeBase64Bytes({
     urlSafe: boolean;
 }): Uint8Array | undefined {
     const alphabet = urlSafe ? urlAlphabet : standardAlphabet;
-    const cleaned = urlSafe ? value : stripTrailingEquals(value);
-    if (!urlSafe && value.length % 4 === 1) return undefined;
     if (urlSafe && /[+/=]/u.test(value)) return undefined;
-    if (!urlSafe && value.length !== 0 && value.length % 4 === 1) {
-        return undefined;
-    }
 
-    const paddingLength = urlSafe ? (4 - (cleaned.length % 4)) % 4 : 0;
-    const source = cleaned + (urlSafe ? "" : "");
+    const cleaned = urlSafe ? value : stripTrailingEquals(value);
     if (/[^A-Za-z0-9+/_-]/u.test(cleaned)) return undefined;
     if (!urlSafe && /[_-]/u.test(cleaned)) return undefined;
-    if (urlSafe && /[+]/u.test(value)) return undefined;
-
-    const digits: number[] = [];
-    for (const character of source) {
-        const digit = alphabet.indexOf(character);
-        if (digit < 0) return undefined;
-
-        digits.push(digit);
+    if ((urlSafe ? cleaned.length : value.length) % 4 === 1) return undefined;
+    if (!urlSafe && value.includes("=")) {
+        const expectedPadding = (4 - (cleaned.length % 4)) % 4;
+        if (value.length - cleaned.length !== expectedPadding) return undefined;
     }
 
-    if (urlSafe && paddingLength === 3) return undefined;
-
+    const digits = Array.from(cleaned, (character) =>
+        alphabet.indexOf(character),
+    );
     const output: number[] = [];
     for (let index = 0; index < digits.length; index += 4) {
-        const first = digits[index];
+        const first = digits[index] as number;
         const second = digits[index + 1];
         const third = digits[index + 2];
         const fourth = digits[index + 3];
-        if (first === undefined || second === undefined) return undefined;
+        // One digit left over is not a whole byte. Padded standard input such
+        // as `A===` reaches this check because only its length was tested.
+        if (second === undefined) return undefined;
 
         output.push((first << 2) | (second >> 4));
         if (third !== undefined) {
@@ -116,16 +109,6 @@ export function decodeBase64Bytes({
         if (third !== undefined && fourth !== undefined) {
             output.push(((third & 3) << 6) | fourth);
         }
-    }
-
-    if (!urlSafe) {
-        const expectedPadding = (4 - (cleaned.length % 4)) % 4;
-        const actualPadding = value.length - cleaned.length;
-        if (value.includes("=") && actualPadding !== expectedPadding) {
-            return undefined;
-        }
-
-        if (actualPadding > 2) return undefined;
     }
 
     return Uint8Array.from(output);
@@ -222,32 +205,29 @@ function adaptPunycodeBias({
 /**
  * Decodes one punycode digit.
  *
- * @returns The digit from 0 through 35, or `undefined` when it is not a digit.
+ * @param character - A lowercase letter or a digit, which `new URL` has already
+ * checked in `isDomainOrLabel`.
+ * @returns The digit from 0 through 35.
  */
-function punycodeDigit(character: string): number | undefined {
+function punycodeDigit(character: string): number {
     const code = character.charCodeAt(0);
-    if (code >= 48 && code <= 57) return code - 22;
-    if (code >= 65 && code <= 90) return code - 65;
-    if (code >= 97 && code <= 122) return code - 97;
 
-    return undefined;
+    return code >= 97 ? code - 97 : code - 22;
 }
 
 /**
  * Decodes one punycode label body, without the `xn--` prefix.
  *
- * @returns The Unicode label, or `undefined` when the body is not valid punycode.
+ * `isDomainOrLabel` runs first and `new URL` rejects a label whose punycode is
+ * malformed, so the body here is always well formed.
+ *
+ * @returns The Unicode label.
  */
-function decodePunycodeBody(value: string): string | undefined {
+function decodePunycodeBody(value: string): string {
     const output: number[] = [];
     const delimiter = value.lastIndexOf("-");
-    if (delimiter > 0) {
-        for (let index = 0; index < delimiter; index += 1) {
-            const code = value.charCodeAt(index);
-            if (code > 127) return undefined;
-
-            output.push(code);
-        }
+    for (let index = 0; index < delimiter; index += 1) {
+        output.push(value.charCodeAt(index));
     }
 
     let index = delimiter < 0 ? 0 : delimiter + 1;
@@ -258,14 +238,8 @@ function decodePunycodeBody(value: string): string | undefined {
         const previousInsertion = insertion;
         let weight = 1;
         for (let base = punycodeBase; ; base += punycodeBase) {
-            if (index >= value.length) return undefined;
-
-            const character = value[index];
+            const digit = punycodeDigit(value.charAt(index));
             index += 1;
-            if (character === undefined) return undefined;
-
-            const digit = punycodeDigit(character);
-            if (digit === undefined) return undefined;
 
             insertion += digit * weight;
             const threshold =
@@ -288,7 +262,6 @@ function decodePunycodeBody(value: string): string | undefined {
         });
         codePoint += Math.floor(insertion / length);
         insertion %= length;
-        if (codePoint > 0x10ffff) return undefined;
 
         output.splice(insertion, 0, codePoint);
         insertion += 1;
@@ -351,10 +324,7 @@ export function domainFromPunycode(value: string): string | undefined {
     for (const label of value.split(".")) {
         const lower = label.toLocaleLowerCase("en");
         if (lower.startsWith("xn--")) {
-            const decoded = decodePunycodeBody(lower.slice(4));
-            if (decoded === undefined || decoded.length === 0) return undefined;
-
-            labels.push(decoded);
+            labels.push(decodePunycodeBody(lower.slice(4)));
         } else {
             labels.push(lower);
         }

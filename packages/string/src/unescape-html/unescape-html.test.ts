@@ -89,3 +89,16 @@ describe("unicode and invalid input", () => {
         ).toBe(true);
     });
 });
+
+describe("unescapeHTML numeric references", () => {
+    it.each([
+        { value: "&#12a;", scenario: "a decimal reference with a letter" },
+        {
+            value: "&#xZZ;",
+            scenario: "a hexadecimal reference with a non-hex digit",
+        },
+        { value: "&#x;", scenario: "a hexadecimal reference with no digits" },
+    ])("keeps $scenario as text", ({ value }) => {
+        expect(unescapeHTML(value)).toBe(value);
+    });
+});

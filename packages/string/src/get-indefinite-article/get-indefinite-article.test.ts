@@ -40,3 +40,54 @@ describe("unicode and invalid input", () => {
         ).toThrow(TypeError);
     });
 });
+
+describe("getIndefiniteArticle numbers and initialisms", () => {
+    it.each([
+        {
+            value: "5",
+            expected: "a",
+            scenario: "a digit read as a consonant sound",
+        },
+        {
+            value: "8000",
+            expected: "an",
+            scenario: "a number starting with eight",
+        },
+        { value: "11", expected: "an", scenario: "eleven" },
+        { value: "18", expected: "an", scenario: "eighteen" },
+        {
+            value: "123",
+            expected: "a",
+            scenario: "a number that starts with a one",
+        },
+        {
+            value: "FBI",
+            expected: "an",
+            scenario:
+                "an initialism whose first letter name starts with a vowel sound",
+        },
+        {
+            value: "CIA",
+            expected: "a",
+            scenario:
+                "an initialism whose first letter name starts with a consonant sound",
+        },
+        {
+            value: "X-ray",
+            expected: "a",
+            scenario: "a hyphenated word with a single capital",
+        },
+        {
+            value: "umbrella",
+            expected: "an",
+            scenario: "a word that starts with a vowel",
+        },
+        {
+            value: "cat",
+            expected: "a",
+            scenario: "a word that starts with a consonant",
+        },
+    ])("returns $expected for $scenario", ({ value, expected }) => {
+        expect(getIndefiniteArticle(value)).toBe(expected);
+    });
+});

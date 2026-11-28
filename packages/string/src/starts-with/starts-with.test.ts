@@ -65,3 +65,14 @@ describe("unicode and invalid input", () => {
         ).toThrow(RangeError);
     });
 });
+
+describe("startsWith position clamping", () => {
+    it("treats a position past the end as the end", () => {
+        expect(startsWith({ value: "abc", search: "", position: 100 })).toBe(
+            true,
+        );
+        expect(startsWith({ value: "abc", search: "c", position: 100 })).toBe(
+            false,
+        );
+    });
+});

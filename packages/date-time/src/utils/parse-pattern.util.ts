@@ -42,7 +42,7 @@ export function parseNumericPattern({
     reference: DatePartsType;
     dateFieldPresent: boolean;
     locale?: string | readonly string[] | undefined;
-}): DatePartsInputType | undefined {
+}): Required<DatePartsInputType> | undefined {
     const pieces = readPattern(pattern);
     const found: ParsedFieldsType = {};
     let index = 0;
@@ -218,7 +218,7 @@ function readDigits({
     while (
         end < value.length &&
         end - index < maximum &&
-        isDigit(value[end] ?? "")
+        isDigit(value[end] as string)
     ) {
         end += 1;
     }
@@ -331,7 +331,8 @@ function nameLabels({
             type: "era",
         });
         const before = formatPart({
-            epochMilliseconds: Date.UTC(0, 0, 1),
+            // `Date.UTC` reads years 0 through 99 as 1900 through 1999.
+            epochMilliseconds: Date.UTC(-100, 0, 1),
             locale,
             options: { era: style },
             type: "era",
@@ -340,7 +341,7 @@ function nameLabels({
         return [
             { text: common, fields: {} },
             { text: before, fields: { beforeCommonEra: true } },
-        ].filter((label) => label.text.length > 0);
+        ];
     }
 
     if (token === "a") {
@@ -398,6 +399,6 @@ function formatPart({
     return (
         new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" })
             .formatToParts(new Date(epochMilliseconds))
-            .find((part) => part.type === type)?.value ?? ""
-    );
+            .find((part) => part.type === type) as Intl.DateTimeFormatPart
+    ).value;
 }

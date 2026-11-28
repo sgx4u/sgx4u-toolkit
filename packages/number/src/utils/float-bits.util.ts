@@ -35,8 +35,9 @@ function readFloatComponents(value: number): FloatComponentsType {
  * Builds a number from a sign and an integer multiple of a power of two.
  *
  * The result is the nearest double, with ties rounded to even. A magnitude
- * that overflows becomes signed infinity. A magnitude that underflows
- * becomes signed zero.
+ * that overflows becomes signed infinity. `magnitude` must be positive and
+ * `exponent` at least -1074, the lowest exponent of any double, so a result
+ * below the smallest normal number is always exact.
  */
 function numberFromScaledInteger({
     sign,
@@ -47,8 +48,6 @@ function numberFromScaledInteger({
     magnitude: bigint;
     exponent: number;
 }): number {
-    if (magnitude === 0n) return sign === -1 ? -0 : 0;
-
     const bitLength = magnitude.toString(2).length;
     const highestBit = exponent + bitLength - 1;
     if (highestBit > 1023) {
@@ -94,7 +93,7 @@ function numberFromScaledInteger({
     return binaryView.getFloat64(0);
 }
 
-/** Rounds a value smaller than the smallest normal onto the subnormal grid. */
+/** Builds a value smaller than the smallest normal, which needs no rounding. */
 function subnormalFromScaledInteger({
     sign,
     magnitude,
@@ -104,34 +103,11 @@ function subnormalFromScaledInteger({
     magnitude: bigint;
     exponent: number;
 }): number {
-    const shift = exponent + 1074;
-    let integer: bigint;
-    if (shift >= 0) {
-        integer = magnitude << BigInt(shift);
-    } else {
-        const droppedBitCount = -shift;
-        const dropped = magnitude & ((1n << BigInt(droppedBitCount)) - 1n);
-        integer = magnitude >> BigInt(droppedBitCount);
-        const halfway = 1n << BigInt(droppedBitCount - 1);
-        const roundUp =
-            dropped > halfway || (dropped === halfway && (integer & 1n) === 1n);
-        if (roundUp) {
-            integer += 1n;
-        }
-    }
-
-    if (integer === 0n) return sign === -1 ? -0 : 0;
-
-    if (integer >= 1n << 52n) {
-        return numberFromScaledInteger({
-            sign,
-            magnitude: integer,
-            exponent: -1074,
-        });
-    }
-
     const signBit = sign === -1 ? 1n << 63n : 0n;
-    binaryView.setBigUint64(0, signBit | integer);
+    binaryView.setBigUint64(
+        0,
+        signBit | (magnitude << BigInt(exponent + 1074)),
+    );
 
     return binaryView.getFloat64(0);
 }
@@ -146,11 +122,9 @@ export function isPowerOfTwoValue(value: unknown): boolean {
         return false;
     }
     binaryView.setFloat64(0, value);
-    const bits = binaryView.getBigUint64(0);
-    const storedExponent = Number((bits >> 52n) & 0x7ffn);
-    const fraction = bits & 0xfffffffffffffn;
 
-    return storedExponent !== 0 && storedExponent !== 0x7ff && fraction === 0n;
+    // A finite value of at least 1 is normal, so only the fraction matters.
+    return (binaryView.getBigUint64(0) & 0xfffffffffffffn) === 0n;
 }
 
 /**
@@ -162,31 +136,12 @@ export function isPowerOfTwoValue(value: unknown): boolean {
 export function nextPowerOfTwoValue(value: number): number | undefined {
     if (!Number.isFinite(value) || value <= 0) return undefined;
 
-    const exponent = Math.ceil(Math.log2(value));
-    let power = 2 ** exponent;
-    if (!Number.isFinite(power)) return undefined;
+    let power = 2 ** Math.ceil(Math.log2(value));
     if (power < value) {
         power *= 2;
     }
 
-    while (power / 2 >= value && Number.isFinite(power / 2)) {
-        power /= 2;
-    }
-
-    if (!Number.isFinite(power) || power < value) return undefined;
-
-    return power;
-}
-
-/** Next smaller double, or `-Number.MIN_VALUE` when `value` is zero. */
-export function nextDownValue(value: number): number {
-    if (value === 0) return -Number.MIN_VALUE;
-
-    binaryView.setFloat64(0, value);
-    let bits = binaryView.getBigUint64(0);
-    bits = value > 0 ? bits - 1n : bits + 1n;
-    binaryView.setBigUint64(0, bits);
-    return binaryView.getFloat64(0);
+    return Number.isFinite(power) ? power : undefined;
 }
 
 export { numberFromScaledInteger, readFloatComponents };

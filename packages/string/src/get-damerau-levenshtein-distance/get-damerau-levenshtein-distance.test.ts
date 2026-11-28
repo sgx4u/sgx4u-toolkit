@@ -190,3 +190,41 @@ describe("unicode and invalid input", () => {
         ).toThrow(RangeError);
     });
 });
+
+describe("getDamerauLevenshteinDistance transpositions and edits", () => {
+    it.each([
+        { first: "ab", second: "ba", expected: 1, scenario: "a swapped pair" },
+        {
+            first: "abcd",
+            second: "acbd",
+            expected: 1,
+            scenario: "a swapped pair inside a word",
+        },
+        {
+            first: "kitten",
+            second: "sitting",
+            expected: 3,
+            scenario: "a substitution and two insertions",
+        },
+        {
+            first: "",
+            second: "abc",
+            expected: 3,
+            scenario: "an empty first string",
+        },
+        {
+            first: "abc",
+            second: "",
+            expected: 3,
+            scenario: "an empty second string",
+        },
+        {
+            first: "same",
+            second: "same",
+            expected: 0,
+            scenario: "equal strings",
+        },
+    ])("measures $scenario", ({ first, second, expected }) => {
+        expect(getDamerauLevenshteinDistance({ first, second })).toBe(expected);
+    });
+});

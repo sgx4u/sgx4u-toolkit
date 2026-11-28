@@ -24,3 +24,54 @@ describe("normalizeDuration", () => {
         ).toEqual({ months: 2, weeks: 1, days: 2 });
     });
 });
+
+describe("normalizeDuration unusable input and largest unit limits", () => {
+    it("returns undefined when the duration is not usable", () => {
+        expect(
+            normalizeDuration({ duration: "nope" as never }),
+        ).toBeUndefined();
+    });
+
+    it("throws a RangeError for an unknown largest unit", () => {
+        expect(() =>
+            normalizeDuration({
+                duration: { minutes: 90 },
+                largestUnit: "decade" as never,
+            }),
+        ).toThrow(RangeError);
+    });
+
+    it("returns undefined when relativeTo is not a date", () => {
+        expect(
+            normalizeDuration({
+                duration: { months: 1 },
+                relativeTo: "nope",
+                timeZone: "UTC",
+            }),
+        ).toBeUndefined();
+    });
+
+    it("does not carry hours into days when the largest unit is hours", () => {
+        expect(
+            normalizeDuration({
+                duration: { hours: 30, minutes: 90 },
+                largestUnit: "hour",
+            }),
+        ).toEqual({
+            hours: 31,
+            minutes: 30,
+        });
+    });
+
+    it("carries milliseconds all the way up to days by default", () => {
+        expect(
+            normalizeDuration({ duration: { milliseconds: 90_061_001 } }),
+        ).toEqual({
+            days: 1,
+            hours: 1,
+            minutes: 1,
+            seconds: 1,
+            milliseconds: 1,
+        });
+    });
+});

@@ -58,3 +58,22 @@ describe("intervals", () => {
         expect(original[0]).toBe(second);
     });
 });
+
+describe("mergeIntervals non-array input", () => {
+    it("returns undefined when intervals is not an array", () => {
+        expect(mergeIntervals({ intervals: "nope" as never })).toBeUndefined();
+    });
+});
+
+describe("mergeIntervals touching intervals", () => {
+    it("keeps touching intervals apart when mergeTouching is false", () => {
+        const merged = mergeIntervals({
+            intervals: [
+                { start: new Date(0), end: new Date(5) },
+                { start: new Date(5), end: new Date(10) },
+            ],
+            mergeTouching: false,
+        });
+        expect(merged).toHaveLength(2);
+    });
+});

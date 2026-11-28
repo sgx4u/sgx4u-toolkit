@@ -249,3 +249,42 @@ describe("unicode and invalid input", () => {
         ).toThrow(RangeError);
     });
 });
+
+describe("truncate with a separator", () => {
+    it.each([
+        {
+            separator: " ",
+            expected: "hello...",
+            scenario: "a string separator that is found",
+        },
+        {
+            separator: ",",
+            expected: "hello bi...",
+            scenario: "a string separator that is missing",
+        },
+        {
+            separator: /\s/,
+            expected: "hello...",
+            scenario: "a regular expression without the global flag",
+        },
+        {
+            separator: /\s/g,
+            expected: "hello...",
+            scenario: "a regular expression with the global flag",
+        },
+        {
+            separator: /,/,
+            expected: "hello bi...",
+            scenario: "a regular expression that never matches",
+        },
+    ])("cuts at the last match for $scenario", ({ separator, expected }) => {
+        expect(
+            truncate({
+                value: "hello big world",
+                maximumLength: 11,
+                omission: "...",
+                separator,
+            }),
+        ).toBe(expected);
+    });
+});

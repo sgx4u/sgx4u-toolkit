@@ -60,3 +60,33 @@ describe("listCircularPaths", () => {
         expect(listCircularPaths(box)).toEqual(["left", "right"]);
     });
 });
+
+describe("listCircularPaths unusual map keys", () => {
+    it.each([
+        {
+            scenario: "a symbol key",
+            key: Symbol("loop"),
+            expected: ["Symbol(loop)"],
+        },
+        {
+            scenario: "an infinite number key",
+            key: Number.POSITIVE_INFINITY,
+            expected: ["value"],
+        },
+        { scenario: "NaN as the key", key: Number.NaN, expected: ["value"] },
+        { scenario: "a boolean key", key: true, expected: ["value"] },
+        { scenario: "a finite number key", key: 3, expected: ["[3]"] },
+    ])("names the edge for $scenario", ({ key, expected }) => {
+        const map = new Map<unknown, unknown>();
+        map.set(key, map);
+        expect(listCircularPaths(map)).toEqual(expected);
+    });
+
+    it("formats the same edge as a JSON pointer", () => {
+        const map = new Map<unknown, unknown>();
+        map.set("loop", map);
+        expect(
+            listCircularPaths({ value: map, pathStyle: "json-pointer" }),
+        ).toEqual(["/loop"]);
+    });
+});

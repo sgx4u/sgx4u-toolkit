@@ -219,3 +219,12 @@ describe("validation", () => {
         );
     });
 });
+
+describe("stored falsy words", () => {
+    it("keeps falsy words given at creation without truthy words", () => {
+        const booleans = createBoolean({ falsyWords: ["nope"] });
+        expect(booleans.parseBoolean("nope")).toBe(false);
+        expect(booleans.parseBoolean("no")).toBe(false);
+        expect(booleans.parseBoolean("yes")).toBe(true);
+    });
+});

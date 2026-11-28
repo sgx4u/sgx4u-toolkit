@@ -33,3 +33,24 @@ describe("unicode and invalid input", () => {
         expect(typeof getOrdinal({ count: 3 })).toBe("string");
     });
 });
+
+describe("getOrdinal suffixes", () => {
+    it.each([
+        { count: 1, expected: "1st" },
+        { count: 2, expected: "2nd" },
+        { count: 3, expected: "3rd" },
+        { count: 4, expected: "4th" },
+        { count: 11, expected: "11th" },
+        { count: 12, expected: "12th" },
+        { count: 13, expected: "13th" },
+        { count: 21, expected: "21st" },
+        { count: 22, expected: "22nd" },
+        { count: 23, expected: "23rd" },
+        { count: 103, expected: "103rd" },
+        { count: 111, expected: "111th" },
+        { count: -3, expected: "-3rd" },
+        { count: 0, expected: "0th" },
+    ])("writes $count as $expected", ({ count, expected }) => {
+        expect(getOrdinal({ count })).toBe(expected);
+    });
+});

@@ -49,12 +49,9 @@ export function getWallTimeStatus({
 
         return "valid";
     } catch (error) {
-        if (!(error instanceof RangeError)) {
-            throw error;
-        }
-
-        if (error.message.includes("repeated")) return "repeated";
-        if (error.message.includes("skipped")) return "skipped";
+        const { message } = error as RangeError;
+        if (message.includes("repeated")) return "repeated";
+        if (message.includes("skipped")) return "skipped";
 
         throw rangeError({
             argumentName: "parts",

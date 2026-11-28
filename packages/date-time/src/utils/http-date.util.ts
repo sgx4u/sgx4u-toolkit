@@ -45,9 +45,10 @@ const asctimeExpression =
 /** Formats an instant as an IMF-fixdate in GMT. */
 export function formatHTTPDateText(epochMilliseconds: number): string {
     const parts = readUTCParts(epochMilliseconds);
-    const weekday =
-        shortWeekdays[new Date(epochMilliseconds).getUTCDay()] ?? "Thu";
-    const month = shortMonths[parts.month - 1] ?? "Jan";
+    const weekday = shortWeekdays[
+        new Date(epochMilliseconds).getUTCDay()
+    ] as string;
+    const month = shortMonths[parts.month - 1] as string;
 
     return `${weekday}, ${pad(parts.day)} ${month} ${padYear(parts.year)} ${pad(parts.hour)}:${pad(parts.minute)}:${pad(parts.second)} GMT`;
 }

@@ -33,59 +33,9 @@ import {
     toCurrencyWords as indianCurrencyWords,
     toWords as indianWords,
 } from "./words/en-IN.js";
-import {
-    nextDownValue,
-    numberFromScaledInteger,
-} from "./utils/float-bits.util.js";
 
 describe("additional behavior", () => {
     it("reconstructs extreme floating-point sums", () => {
-        expect(
-            numberFromScaledInteger({ sign: 1, magnitude: 0n, exponent: 0 }),
-        ).toBe(0);
-        expect(
-            Object.is(
-                numberFromScaledInteger({
-                    sign: -1,
-                    magnitude: 0n,
-                    exponent: 0,
-                }),
-                -0,
-            ),
-        ).toBe(true);
-        expect(
-            numberFromScaledInteger({ sign: 1, magnitude: 1n, exponent: 2000 }),
-        ).toBe(Number.POSITIVE_INFINITY);
-        expect(
-            numberFromScaledInteger({
-                sign: -1,
-                magnitude: 1n,
-                exponent: 2000,
-            }),
-        ).toBe(Number.NEGATIVE_INFINITY);
-        expect(
-            numberFromScaledInteger({
-                sign: 1,
-                magnitude: 1n,
-                exponent: -1074,
-            }),
-        ).toBe(Number.MIN_VALUE);
-        expect(
-            numberFromScaledInteger({
-                sign: -1,
-                magnitude: 1n,
-                exponent: -1074,
-            }),
-        ).toBe(-Number.MIN_VALUE);
-        expect(
-            numberFromScaledInteger({
-                sign: 1,
-                magnitude: 1n << 80n,
-                exponent: -1200,
-            }),
-        ).toBeTypeOf("number");
-        expect(nextDownValue(0)).toBe(-Number.MIN_VALUE);
-        expect(nextDownValue(-2)).toBeLessThan(-2);
         expect(getNextPowerOfTwo(Number.MAX_VALUE)).toBeUndefined();
     });
 

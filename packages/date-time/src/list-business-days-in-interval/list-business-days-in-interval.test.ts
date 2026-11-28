@@ -169,3 +169,16 @@ describe("listBusinessDaysInInterval", () => {
         ).toThrow(RangeError);
     });
 });
+
+describe("listBusinessDaysInInterval size limit", () => {
+    it("throws when the result would exceed one hundred thousand business days", () => {
+        expect(() =>
+            listBusinessDaysInInterval({
+                start: new Date("1700-01-01T00:00:00Z"),
+                end: new Date("2000-01-01T00:00:00Z"),
+                workingDays: [1, 2, 3, 4, 5, 6, 7],
+                timeZone: "UTC",
+            }),
+        ).toThrow(RangeError);
+    }, 30_000);
+});

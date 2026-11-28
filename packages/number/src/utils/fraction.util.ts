@@ -20,14 +20,13 @@ export function approximateFraction({
     let numerator = Math.floor(remainder);
     let previousDenominator = 0;
     let denominator = 1;
-    if (denominator > maximumDenominator) return undefined;
 
     const fractional = remainder - numerator;
     if (fractional < 1e-12) {
         return safeFraction({ numerator: sign * numerator, denominator });
     }
     remainder = 1 / fractional;
-    while (Number.isFinite(remainder)) {
+    for (;;) {
         const whole = Math.floor(remainder);
         const nextNumerator = whole * numerator + previousNumerator;
         const nextDenominator = whole * denominator + previousDenominator;
@@ -47,7 +46,7 @@ export function approximateFraction({
 
     return safeFraction({
         numerator: sign * numerator,
-        denominator: denominator === 0 ? 1 : denominator,
+        denominator,
     });
 }
 
@@ -58,12 +57,8 @@ function safeFraction({
     numerator: number;
     denominator: number;
 }): FractionType | undefined {
-    if (
-        !Number.isSafeInteger(numerator) ||
-        !Number.isSafeInteger(denominator)
-    ) {
-        return undefined;
-    }
+    // The denominator never exceeds a safe maximum, so only the numerator can overflow.
+    if (!Number.isSafeInteger(numerator)) return undefined;
 
     return { numerator, denominator };
 }

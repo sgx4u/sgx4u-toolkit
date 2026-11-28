@@ -1,4 +1,5 @@
 const digitAlphabet = "0123456789abcdefghijklmnopqrstuvwxyz";
+const markerBases: Readonly<Record<string, number>> = { b: 2, o: 8, x: 16 };
 
 /**
  * Integer digits of `value` in `base`. A bigint keeps every digit.
@@ -39,10 +40,7 @@ export function digitsFromInteger({
     let remaining = integer;
     while (remaining > 0n) {
         const index = Number(remaining % baseInteger);
-        const digit = digitAlphabet[index];
-        if (digit === undefined) return undefined;
-
-        digits = digit + digits;
+        digits = digitAlphabet.charAt(index) + digits;
         remaining /= baseInteger;
     }
 
@@ -70,11 +68,10 @@ export function integerFromDigits({
     const match = /^([+-])?(?:0([box]))?([0-9a-z]+)$/i.exec(trimmed);
     if (match === null) return undefined;
 
-    const sign = match[1] === "-" ? -1n : 1n;
-    const marker = match[2]?.toLowerCase();
-    const digits = match[3];
-    if (digits === undefined) return undefined;
-    if (marker !== undefined && markerBase(marker) !== base) return undefined;
+    const [, signText, markerText, digits = ""] = match;
+    const sign = signText === "-" ? -1n : 1n;
+    const marker = markerText?.toLowerCase();
+    if (marker !== undefined && markerBases[marker] !== base) return undefined;
 
     let integer = 0n;
     const baseInteger = BigInt(base);
@@ -109,12 +106,4 @@ function basePrefix(base: number): string {
     if (base === 16) return "0x";
 
     return "";
-}
-
-function markerBase(marker: string): number | undefined {
-    if (marker === "b") return 2;
-    if (marker === "o") return 8;
-    if (marker === "x") return 16;
-
-    return undefined;
 }

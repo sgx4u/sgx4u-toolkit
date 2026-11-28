@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getNextBusinessHoursStart } from "../index.js";
+import { getNextBusinessHoursStart, isWithinBusinessHours } from "../index.js";
 
 describe("getNextBusinessHoursStart", () => {
     it("returns the instant when it is open and otherwise the next 09:00", () => {
@@ -133,4 +133,87 @@ describe("getNextBusinessHoursStart calendar rules", () => {
             })?.toISOString(),
         ).toBe("2026-12-01T09:00:00.000Z");
     });
+});
+
+describe("getNextBusinessHoursStart overnight ranges over a weekend", () => {
+    it("returns Monday evening, not Monday midnight, when Sunday is closed", () => {
+        const businessHours = [{ start: "22:00", end: "06:00" }];
+        expect(
+            getNextBusinessHoursStart({
+                date: "2026-11-28T12:00:00Z",
+                businessHours,
+                timeZone: "UTC",
+            })?.toISOString(),
+        ).toBe("2026-11-30T22:00:00.000Z");
+        expect(
+            isWithinBusinessHours({
+                date: "2026-11-30T00:00:00Z",
+                businessHours,
+                timeZone: "UTC",
+            }),
+        ).toBe(false);
+    });
+
+    it("opens at midnight after a business evening when the range ends after midnight", () => {
+        expect(
+            getNextBusinessHoursStart({
+                date: "2026-11-26T12:00:00Z",
+                businessHours: [{ start: "22:00", end: "06:00" }],
+                timeZone: "UTC",
+            })?.toISOString(),
+        ).toBe("2026-11-26T22:00:00.000Z");
+    });
+
+    it("does not open at midnight when the range ends exactly at midnight", () => {
+        expect(
+            getNextBusinessHoursStart({
+                date: "2026-11-24T00:00:00Z",
+                businessHours: [{ start: "22:00", end: "00:00" }],
+                timeZone: "UTC",
+            })?.toISOString(),
+        ).toBe("2026-11-24T22:00:00.000Z");
+    });
+});
+
+describe("getNextBusinessHoursStart with several ranges", () => {
+    it.each([
+        {
+            scenario: "ranges listed in time order",
+            businessHours: [
+                { start: "09:00", end: "12:00" },
+                { start: "13:00", end: "17:00" },
+            ],
+            date: "2026-11-26T06:00:00Z",
+            expected: "2026-11-26T09:00:00.000Z",
+        },
+        {
+            scenario: "ranges listed out of time order",
+            businessHours: [
+                { start: "13:00", end: "17:00" },
+                { start: "09:00", end: "12:00" },
+            ],
+            date: "2026-11-26T06:00:00Z",
+            expected: "2026-11-26T09:00:00.000Z",
+        },
+        {
+            scenario: "a date between the ranges",
+            businessHours: [
+                { start: "09:00", end: "12:00" },
+                { start: "13:00", end: "17:00" },
+            ],
+            date: "2026-11-26T12:30:00Z",
+            expected: "2026-11-26T13:00:00.000Z",
+        },
+    ])(
+        "picks the earliest opening for $scenario",
+        ({ businessHours, date, expected }) => {
+            expect(
+                getNextBusinessHoursStart({
+                    date,
+                    businessHours,
+                    timeZone: "UTC",
+                })?.toISOString(),
+            ).toBe(expected);
+        },
+    );
 });

@@ -120,3 +120,11 @@ describe("groupBy", () => {
         ).toThrow(TypeError);
     });
 });
+
+describe("groupBy with a symbol key", () => {
+    it("uses the symbol's own text as the record key", () => {
+        expect(groupBy({ array: [1, 2], by: () => Symbol("tag") })).toEqual({
+            "Symbol(tag)": [1, 2],
+        });
+    });
+});

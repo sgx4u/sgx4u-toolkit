@@ -13,17 +13,7 @@ export function getLocaleHourCycle(
     locale?: string,
 ): "h11" | "h12" | "h23" | "h24" {
     assertLocale(locale);
-    const hourCycle = new Intl.DateTimeFormat(locale, {
+    return new Intl.DateTimeFormat(locale, {
         hour: "numeric",
-    }).resolvedOptions().hourCycle;
-    if (
-        hourCycle === "h11" ||
-        hourCycle === "h12" ||
-        hourCycle === "h23" ||
-        hourCycle === "h24"
-    ) {
-        return hourCycle;
-    }
-
-    return "h23";
+    }).resolvedOptions().hourCycle as "h11" | "h12" | "h23" | "h24";
 }

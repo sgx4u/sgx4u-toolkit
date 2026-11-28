@@ -32,11 +32,8 @@ function classifyGrapheme(grapheme: string): GraphemeClassType {
     if (digitExpression.test(grapheme)) return "digit";
     if (!letterExpression.test(grapheme)) return "other";
 
-    const hasUpper = upperExpression.test(grapheme);
-    const hasLower = lowerExpression.test(grapheme);
-    if (hasUpper && !hasLower) return "upper";
-    if (hasLower && !hasUpper) return "lower";
-    if (hasUpper) return "upper";
+    if (upperExpression.test(grapheme)) return "upper";
+    if (lowerExpression.test(grapheme)) return "lower";
 
     return "otherLetter";
 }
@@ -60,7 +57,8 @@ function isAlphanumericClass(
 /**
  * Whether two alphanumeric classes merge when `mergeAmbiguousCharacters` is set.
  *
- * A digit followed by an uppercase letter stays a boundary so a camel-case
+ * At least one side must be a digit, so two plain words around a separator
+ * stay two words. A digit followed by an uppercase letter stays a boundary so a camel-case
  * word such as `Beta` is not swallowed by the digits before it.
  *
  * @param previous - Class before a separator or at a run edge.
@@ -75,7 +73,8 @@ function mergesAmbiguous({
 }): boolean {
     const previousIsDigit = previous === "digit";
     const nextIsDigit = next === "digit";
-    if (previousIsDigit === nextIsDigit) return true;
+    if (!previousIsDigit && !nextIsDigit) return false;
+    if (previousIsDigit && nextIsDigit) return true;
     if (previousIsDigit && next === "upper") return false;
 
     return true;
@@ -163,8 +162,8 @@ export function splitIntoWords({
     }
 
     for (let index = 0; index < graphemes.length; index += 1) {
-        const grapheme = graphemes[index] ?? "";
-        const graphemeClass = classes[index] ?? "other";
+        const grapheme = graphemes[index] as string;
+        const graphemeClass = classes[index] as GraphemeClassType;
         if (graphemeClass === "separator") {
             if (!mergeAmbiguousCharacters) {
                 flushWord();

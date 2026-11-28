@@ -30,7 +30,6 @@ export function getObjectKeys(
     objectOrArguments: unknown,
 ): PropertyKey[] | undefined {
     const resolved = resolveKeyList(objectOrArguments);
-    if (resolved === undefined) return undefined;
 
     const includeSymbols = resolved.includeSymbols === true;
     const includeNonEnumerable = resolved.includeNonEnumerable === true;

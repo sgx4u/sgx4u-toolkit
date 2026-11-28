@@ -106,3 +106,45 @@ describe("createComparator", () => {
         ).toThrow(RangeError);
     });
 });
+
+describe("createComparator numeric option", () => {
+    it("orders digit runs by value when numeric is true", () => {
+        const comparator = createComparator<string>({
+            keys: [(item) => item],
+            locale: "en-US",
+            numeric: true,
+        });
+        expect(comparator("a2", "a10")).toBe(-1);
+        const textComparator = createComparator<string>({
+            keys: [(item) => item],
+            locale: "en-US",
+            numeric: false,
+        });
+        expect(textComparator("a2", "a10")).toBe(1);
+    });
+});
+
+describe("createComparator across value kinds and key shapes", () => {
+    it.each([
+        { scenario: "bigint ascending", left: 1n, right: 2n, expected: -1 },
+        { scenario: "bigint descending", left: 2n, right: 1n, expected: 1 },
+        { scenario: "bigint tie", left: 1n, right: 1n, expected: 0 },
+    ])("compares $scenario", ({ left, right, expected }) => {
+        const comparator = createComparator<bigint>({ keys: [(item) => item] });
+        expect(comparator(left, right)).toBe(expected);
+    });
+
+    it("reads a numeric index as a key", () => {
+        const comparator = createComparator<number[]>({ keys: [0] });
+        expect(comparator([2], [1])).toBe(1);
+        expect(comparator([1], [2])).toBe(-1);
+    });
+
+    it("throws a type error when a key's numeric option is not a boolean", () => {
+        expect(() =>
+            createComparator({
+                keys: [{ by: "name", numeric: "yes" as never }],
+            }),
+        ).toThrow(TypeError);
+    });
+});

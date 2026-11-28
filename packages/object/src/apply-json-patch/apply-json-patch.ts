@@ -122,7 +122,7 @@ function applyOperation({
     strict: boolean;
     prototypeKeys: PrototypeKeysType;
 }): EditResultType {
-    const segments = parseJSONPointerText(operation.path) ?? [];
+    const segments = pointerSegments(operation.path);
     switch (operation.op) {
         case "add":
             return allowMissing({
@@ -327,13 +327,7 @@ function applyMove({
 }): EditResultType {
     const from = pointerSegments(operation.from);
     const path = pointerSegments(operation.path);
-    if (
-        from === undefined ||
-        path === undefined ||
-        isProperPrefix({ prefix: from, path })
-    ) {
-        return failed();
-    }
+    if (isProperPrefix({ prefix: from, path })) return failed();
 
     const source = readPointer({ root, segments: from, prototypeKeys });
     if (!source.ok) return strict ? failed() : succeeded(root);
@@ -375,7 +369,6 @@ function applyCopy({
 }): EditResultType {
     const from = pointerSegments(operation.from);
     const path = pointerSegments(operation.path);
-    if (from === undefined || path === undefined) return failed();
 
     const source = readPointer({ root, segments: from, prototypeKeys });
     if (!source.ok) return strict ? failed() : succeeded(root);
@@ -461,8 +454,7 @@ function descendAt({
     prototypeKeys: PrototypeKeysType;
     leaf: (container: unknown, segment: PathSegmentType) => EditResultType;
 }): EditResultType {
-    const segment = segments[index];
-    if (segment === undefined) return failed();
+    const segment = segments[index] as PathSegmentType;
     if (guardSegment({ segment, prototypeKeys }) === "skip") {
         return succeeded(current);
     }
@@ -718,16 +710,15 @@ function isProperPrefix({
 }
 
 /**
- * Parses a pointer that was already validated, or returns `undefined`.
+ * Parses a pointer that `jsonPatchIssue` already accepted.
  *
- * @returns The segments, or `undefined` when the text is missing or illegal.
+ * Every `path` is a valid pointer, and so is the `from` of `"move"` and
+ * `"copy"`, so the parse always succeeds for the callers here.
+ *
+ * @returns The segments.
  */
-function pointerSegments(
-    pointer: string | undefined,
-): PathSegmentType[] | undefined {
-    if (pointer === undefined) return undefined;
-
-    return parseJSONPointerText(pointer);
+function pointerSegments(pointer: string | undefined): PathSegmentType[] {
+    return parseJSONPointerText(pointer as string) as PathSegmentType[];
 }
 
 /**

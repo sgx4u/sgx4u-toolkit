@@ -14,3 +14,32 @@ describe("findClosestDate", () => {
         ).toBeUndefined();
     });
 });
+
+describe("findClosestDate unusable instants", () => {
+    const brokenClockDate = {
+        [Symbol.toStringTag]: "Date",
+        getTime(): number {
+            throw new Error("broken clock");
+        },
+    };
+
+    it.each([
+        { scenario: "a NaN timestamp", target: Number.NaN },
+        {
+            scenario: "a timestamp past the largest date",
+            target: 8_640_000_000_000_001,
+        },
+        { scenario: "an invalid Date", target: new Date(Number.NaN) },
+        {
+            scenario: "a date whose clock cannot be read",
+            target: brokenClockDate,
+        },
+    ])("throws a RangeError when the target is $scenario", ({ target }) => {
+        expect(() =>
+            findClosestDate({
+                target: target as never,
+                candidates: [new Date(0)],
+            }),
+        ).toThrow(RangeError);
+    });
+});

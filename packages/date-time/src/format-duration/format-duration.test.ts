@@ -65,3 +65,68 @@ describe("formatDuration", () => {
         ).toBeUndefined();
     });
 });
+describe("formatDuration with Intl.DurationFormat available", () => {
+    function installDurationFormat(
+        DurationFormat: new (
+            locale?: string,
+            formatOptions?: { style?: string },
+        ) => { format: (value: unknown) => string },
+    ): () => void {
+        Object.defineProperty(Intl, "DurationFormat", {
+            value: DurationFormat,
+            configurable: true,
+            writable: true,
+        });
+        return () => {
+            Reflect.deleteProperty(Intl, "DurationFormat");
+        };
+    }
+
+    it("uses the runtime formatter when it works", () => {
+        const restore = installDurationFormat(
+            class {
+                format(): string {
+                    return "runtime text";
+                }
+            },
+        );
+        try {
+            expect(
+                formatDuration({ duration: { hours: 1 }, locale: "en" }),
+            ).toBe("runtime text");
+        } finally {
+            restore();
+        }
+    });
+
+    it.each([
+        {
+            scenario: "digital style",
+            style: "digital" as const,
+            expected: "01:00:00",
+        },
+        { scenario: "long style", style: "long" as const, expected: "1 hour" },
+    ])(
+        "falls back when the runtime formatter throws for $scenario",
+        ({ style, expected }) => {
+            const restore = installDurationFormat(
+                class {
+                    format(): string {
+                        throw new RangeError("unsupported");
+                    }
+                },
+            );
+            try {
+                expect(
+                    formatDuration({
+                        duration: { hours: 1 },
+                        style,
+                        locale: "en",
+                    }),
+                ).toBe(expected);
+            } finally {
+                restore();
+            }
+        },
+    );
+});

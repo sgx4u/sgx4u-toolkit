@@ -59,3 +59,21 @@ describe("getExtent", () => {
         });
     });
 });
+
+describe("getExtent with a missing arguments object", () => {
+    it.each([
+        { scenario: "null", input: null },
+        { scenario: "undefined", input: undefined },
+        { scenario: "a number", input: 5 },
+    ])("returns undefined for $scenario", ({ input }) => {
+        expect(getExtent(input as never)).toBeUndefined();
+    });
+});
+
+describe("getExtent by iteratee across several items", () => {
+    it("finds a later minimum and a later maximum", () => {
+        expect(
+            getExtent({ array: [{ n: 3 }, { n: 1 }, { n: 9 }], by: "n" }),
+        ).toEqual({ min: { n: 1 }, max: { n: 9 } });
+    });
+});

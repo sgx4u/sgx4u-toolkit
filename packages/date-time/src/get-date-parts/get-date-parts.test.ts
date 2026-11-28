@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { getDateParts } from "../index.js";
 
 describe("getDateParts", () => {
@@ -75,5 +75,32 @@ describe("getDateParts", () => {
         expect(
             getDateParts({ date: true as unknown as string }),
         ).toBeUndefined();
+    });
+});
+
+describe("getDateParts when the runtime reports hour 24", () => {
+    it("moves the clock to midnight of the next day", () => {
+        const spy = vi
+            .spyOn(Intl.DateTimeFormat.prototype, "formatToParts")
+            .mockReturnValue([
+                { type: "year", value: "2026" },
+                { type: "literal", value: "-" },
+                { type: "month", value: "12" },
+                { type: "day", value: "31" },
+                { type: "hour", value: "24" },
+                { type: "minute", value: "00" },
+                { type: "second", value: "00" },
+                { type: "fractionalSecond", value: "000" },
+            ] as Intl.DateTimeFormatPart[]);
+        try {
+            expect(
+                getDateParts({
+                    date: "2026-12-31T12:00:00Z",
+                    timeZone: "Asia/Tokyo",
+                }),
+            ).toMatchObject({ year: 2027, month: 1, day: 1, hour: 0 });
+        } finally {
+            spy.mockRestore();
+        }
     });
 });

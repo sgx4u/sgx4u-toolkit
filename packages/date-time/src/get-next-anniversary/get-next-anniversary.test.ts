@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { getNextAnniversary } from "../index.js";
 
 describe("getNextAnniversary", () => {
@@ -107,5 +107,32 @@ describe("getNextAnniversary", () => {
                 leapDayBirthdayInCommonYears: "april" as never,
             }),
         ).toThrow('"march-1" or "february-28"');
+    });
+});
+
+describe("getNextAnniversary system clock and invalid now", () => {
+    it("uses the system clock when now is omitted", () => {
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date("2026-06-15T12:00:00Z"));
+        try {
+            expect(
+                getNextAnniversary({
+                    date: "2000-06-20",
+                    timeZone: "UTC",
+                })?.toISOString(),
+            ).toBe("2026-06-20T00:00:00.000Z");
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it("returns undefined when now is not a date", () => {
+        expect(
+            getNextAnniversary({
+                date: "2000-06-20",
+                now: "nope",
+                timeZone: "UTC",
+            }),
+        ).toBeUndefined();
     });
 });

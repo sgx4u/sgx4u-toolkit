@@ -16,8 +16,6 @@ function readAnsiEscape({
     value: string;
     index: number;
 }): number | undefined {
-    if (value[index] !== escapeCharacter) return undefined;
-
     const next = value[index + 1];
     if (next === undefined) return undefined;
     if (next === "[") return readControlSequence({ value, index: index + 2 });

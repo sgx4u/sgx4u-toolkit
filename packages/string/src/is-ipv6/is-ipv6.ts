@@ -30,14 +30,14 @@ export function matchesIPv6(value: string): boolean {
     const sides = compressionCount === 1 ? value.split("::") : [value];
     let groupCount = 0;
     for (let sideIndex = 0; sideIndex < sides.length; sideIndex += 1) {
-        const side = sides[sideIndex] ?? "";
+        const side = sides[sideIndex] as string;
         if (side.length === 0) {
             continue;
         }
 
         const parts = side.split(":");
         for (let partIndex = 0; partIndex < parts.length; partIndex += 1) {
-            const part = parts[partIndex] ?? "";
+            const part = parts[partIndex] as string;
             const isLast =
                 sideIndex === sides.length - 1 &&
                 partIndex === parts.length - 1;

@@ -163,3 +163,14 @@ describe("mapAsyncSettled options and failures", () => {
         ]);
     });
 });
+
+describe("mapAsyncSettled without an arguments object", () => {
+    it.each([
+        { scenario: "null", input: null },
+        { scenario: "undefined", input: undefined },
+    ])("rejects with a type error for $scenario", async ({ input }) => {
+        await expect(mapAsyncSettled(input as never)).rejects.toThrow(
+            TypeError,
+        );
+    });
+});

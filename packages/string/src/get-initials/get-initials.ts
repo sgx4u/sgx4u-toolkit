@@ -37,7 +37,7 @@ export function getInitials(valueOrOptions: unknown): string | undefined {
                 value: word,
                 unit: "grapheme",
                 locale: resolved.options.locale,
-            })[0] ?? "",
+            })[0] as string,
     );
     return initials
         .slice(0, resolved.options.maximumLength)

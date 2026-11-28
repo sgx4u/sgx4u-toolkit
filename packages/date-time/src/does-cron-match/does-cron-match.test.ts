@@ -124,3 +124,150 @@ describe("doesCronMatch", () => {
         ).toBe(false);
     });
 });
+
+describe("doesCronMatch seconds and special day fields", () => {
+    it("does not match when the second differs", () => {
+        expect(
+            doesCronMatch({
+                schedule: "0 9 * * *",
+                date: "2026-11-26T09:00:30Z",
+                timeZone: "UTC",
+            }),
+        ).toBe(false);
+    });
+
+    it.each([
+        {
+            scenario: "the last weekday when the month ends on a Saturday",
+            schedule: "0 0 LW * *",
+            date: "2026-01-30T00:00:00Z",
+            expected: true,
+        },
+        {
+            scenario:
+                "the last day itself when it is a Saturday and the rule is LW",
+            schedule: "0 0 LW * *",
+            date: "2026-01-31T00:00:00Z",
+            expected: false,
+        },
+        {
+            scenario: "the last weekday when the month ends on a Sunday",
+            schedule: "0 0 LW * *",
+            date: "2026-05-29T00:00:00Z",
+            expected: true,
+        },
+        {
+            scenario: "the last weekday when the month ends on a Monday",
+            schedule: "0 0 LW * *",
+            date: "2026-11-30T00:00:00Z",
+            expected: true,
+        },
+        {
+            scenario: "the last weekday in a year before 100",
+            schedule: "0 0 LW * *",
+            date: "0050-01-31T00:00:00Z",
+            expected: true,
+        },
+        {
+            scenario: "three days before the end of the month",
+            schedule: "0 0 L-3 * *",
+            date: "2026-11-27T00:00:00Z",
+            expected: true,
+        },
+        {
+            scenario:
+                "the weekday nearest a Saturday in the middle of the month",
+            schedule: "0 0 15W * *",
+            date: "2026-08-14T00:00:00Z",
+            expected: true,
+        },
+        {
+            scenario: "the weekday nearest a Saturday that is the first",
+            schedule: "0 0 1W * *",
+            date: "2026-08-03T00:00:00Z",
+            expected: true,
+        },
+        {
+            scenario: "the weekday nearest a Sunday in the middle of the month",
+            schedule: "0 0 15W * *",
+            date: "2026-11-16T00:00:00Z",
+            expected: true,
+        },
+        {
+            scenario: "the Sunday itself when the rule is the nearest weekday",
+            schedule: "0 0 15W * *",
+            date: "2026-11-15T00:00:00Z",
+            expected: false,
+        },
+        {
+            scenario: "the weekday nearest a Sunday that is the last day",
+            schedule: "0 0 31W * *",
+            date: "2026-05-29T00:00:00Z",
+            expected: true,
+        },
+        {
+            scenario: "the day itself when it is already a weekday",
+            schedule: "0 0 15W * *",
+            date: "2026-10-15T00:00:00Z",
+            expected: true,
+        },
+        {
+            scenario: "the second Friday",
+            schedule: "0 0 * * 5#2",
+            date: "2026-11-13T00:00:00Z",
+            expected: true,
+        },
+        {
+            scenario: "the third Friday as not the second",
+            schedule: "0 0 * * 5#2",
+            date: "2026-11-20T00:00:00Z",
+            expected: false,
+        },
+        {
+            scenario: "the second Sunday written as seven",
+            schedule: "0 0 * * 7#2",
+            date: "2026-11-08T00:00:00Z",
+            expected: true,
+        },
+        {
+            scenario: "the last Friday",
+            schedule: "0 0 * * 5L",
+            date: "2026-11-27T00:00:00Z",
+            expected: true,
+        },
+        {
+            scenario: "a Friday that is not the last",
+            schedule: "0 0 * * 5L",
+            date: "2026-11-20T00:00:00Z",
+            expected: false,
+        },
+        {
+            scenario: "the last Sunday written as seven",
+            schedule: "0 0 * * 7L",
+            date: "2026-11-29T00:00:00Z",
+            expected: true,
+        },
+        {
+            scenario: "the first of the month when day and weekday both apply",
+            schedule: "0 0 1 * MON",
+            date: "2026-11-01T00:00:00Z",
+            expected: true,
+        },
+        {
+            scenario: "a Monday when day and weekday both apply",
+            schedule: "0 0 1 * MON",
+            date: "2026-11-02T00:00:00Z",
+            expected: true,
+        },
+        {
+            scenario: "a Tuesday that is neither",
+            schedule: "0 0 1 * MON",
+            date: "2026-11-03T00:00:00Z",
+            expected: false,
+        },
+    ])("matches $scenario", ({ schedule, date, expected }) => {
+        expect(doesCronMatch({ schedule, date, timeZone: "UTC" })).toBe(
+            expected,
+        );
+    });
+});

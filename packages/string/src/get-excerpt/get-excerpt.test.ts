@@ -111,3 +111,63 @@ describe("unicode and invalid input", () => {
         ).toBe(true);
     });
 });
+
+describe("getExcerpt cutting rules", () => {
+    it.each([
+        {
+            value: "hello world foo",
+            maximumLength: 8,
+            breakOnWord: true,
+            omission: "\u2026",
+            expected: "hello\u2026",
+            scenario: "a cut inside a word backs up to the previous word",
+        },
+        {
+            value: "hello world foo bar",
+            maximumLength: 12,
+            breakOnWord: true,
+            omission: "\u2026",
+            expected: "hello world\u2026",
+            scenario: "a cut that lands on a word boundary",
+        },
+        {
+            value: "hello world",
+            maximumLength: 7,
+            breakOnWord: true,
+            omission: "\u2026",
+            expected: "hello\u2026",
+            scenario: "a cut that ends in white space",
+        },
+        {
+            value: "hello world",
+            maximumLength: 8,
+            breakOnWord: false,
+            omission: "\u2026",
+            expected: "hello w\u2026",
+            scenario: "a cut inside a word when word breaking is off",
+        },
+        {
+            value: "abcdefghij",
+            maximumLength: 5,
+            breakOnWord: true,
+            omission: "\u2026",
+            expected: "abcd\u2026",
+            scenario: "a cut inside a single long word",
+        },
+        {
+            value: "hello world",
+            maximumLength: 2,
+            breakOnWord: true,
+            omission: "....",
+            expected: "..",
+            scenario: "an omission longer than the maximum length",
+        },
+    ])(
+        "returns $expected for $scenario",
+        ({ value, maximumLength, breakOnWord, omission, expected }) => {
+            expect(
+                getExcerpt({ value, maximumLength, breakOnWord, omission }),
+            ).toBe(expected);
+        },
+    );
+});

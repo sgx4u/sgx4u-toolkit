@@ -21,3 +21,17 @@ describe("isSameUnit", () => {
         ).toBe(true);
     });
 });
+
+describe("isSameUnit unusable dates", () => {
+    it.each([
+        { scenario: "first", first: "nope", second: "2026-01-01T00:00:00Z" },
+        { scenario: "second", first: "2026-01-01T00:00:00Z", second: "nope" },
+    ])(
+        "returns false when the $scenario is not a date",
+        ({ first, second }) => {
+            expect(
+                isSameUnit({ first, second, unit: "day", timeZone: "UTC" }),
+            ).toBe(false);
+        },
+    );
+});

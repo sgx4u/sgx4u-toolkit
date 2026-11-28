@@ -98,3 +98,11 @@ describe("unicode and invalid input", () => {
         );
     });
 });
+
+describe("slugify maximum length", () => {
+    it("keeps a slug that is shorter than the maximum length", () => {
+        expect(slugify({ value: "Hello World", maximumLength: 50 })).toBe(
+            "hello-world",
+        );
+    });
+});

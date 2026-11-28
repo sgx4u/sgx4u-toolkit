@@ -113,8 +113,7 @@ export function randomRealBetween({
 
     const result = lower + sample * (upper - lower);
     if (!includeUpper && result >= upper) {
-        const belowUpper = nextLower(upper);
-        return belowUpper >= lower ? belowUpper : lower;
+        return nextLower(upper);
     }
 
     if (includeUpper && result > upper) return upper;
@@ -197,14 +196,15 @@ export function createUniqueIntegerSource({
     let bag = shuffleRange({ lower, span, random });
     let index = 0;
     return () => {
-        const value = bag[index];
+        // The index always points inside the bag.
+        const value = Number(bag[index]);
         index += 1;
         if (index >= bag.length) {
             bag = shuffleRange({ lower, span, random });
             index = 0;
         }
 
-        return value ?? lower;
+        return value;
     };
 }
 
@@ -264,10 +264,9 @@ function randomBelow(span: number): number {
 function random53(cryptoSource: CryptoSourceType): number {
     const bytes = new Uint32Array(2);
     cryptoSource.getRandomValues(bytes);
-    const high = (bytes[0] ?? 0) & 0x1f_ffff;
-    const low = bytes[1] ?? 0;
+    const [high = 0, low = 0] = bytes;
 
-    return high * 0x1_0000_0000 + low;
+    return (high & 0x1f_ffff) * 0x1_0000_0000 + low;
 }
 
 function randomBigIntBelow({
@@ -339,12 +338,9 @@ function shuffleRange({
     );
     for (let index = values.length - 1; index > 0; index -= 1) {
         const swapIndex = Math.floor(readUnitSample(random) * (index + 1));
-        const current = values[index];
-        const swapped = values[swapIndex];
-        if (current !== undefined && swapped !== undefined) {
-            values[index] = swapped;
-            values[swapIndex] = current;
-        }
+        const current = Number(values[index]);
+        values[index] = Number(values[swapIndex]);
+        values[swapIndex] = current;
     }
 
     return values;

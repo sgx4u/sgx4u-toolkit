@@ -37,6 +37,17 @@ export function formatFiniteNumber({
 }): string | undefined {
     if (!Number.isFinite(value)) return undefined;
 
+    return formatNumberText({ value, request });
+}
+
+/** Formats a number that is already known to be finite. */
+export function formatNumberText({
+    value,
+    request = {},
+}: {
+    value: number;
+    request?: FormatRequestType | undefined;
+}): string {
     return formatterFor(request).format(value);
 }
 
@@ -122,7 +133,7 @@ export function formatOrdinalText({
     }
 
     const integer = Math.trunc(value);
-    const formatted = formatFiniteNumber({
+    const formatted = formatNumberText({
         value: integer,
         request: {
             maximumFractionDigits: 0,
@@ -130,8 +141,6 @@ export function formatOrdinalText({
             ...(locale === undefined ? {} : { locale }),
         },
     });
-    if (formatted === undefined) return undefined;
-
     const language = languageOf(locale);
     if (language === "en") {
         const category = getPluralRules({ locale, type: "ordinal" }).select(

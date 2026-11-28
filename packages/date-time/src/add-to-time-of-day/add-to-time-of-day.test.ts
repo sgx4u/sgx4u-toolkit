@@ -60,3 +60,14 @@ describe("addToTimeOfDay", () => {
         ).toBeUndefined();
     });
 });
+
+describe("addToTimeOfDay invalid duration", () => {
+    it("returns undefined when the duration is not usable", () => {
+        expect(
+            addToTimeOfDay({
+                time: { hour: 9, minute: 0, second: 0, millisecond: 0 },
+                duration: "nope" as never,
+            }),
+        ).toBeUndefined();
+    });
+});

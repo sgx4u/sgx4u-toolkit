@@ -41,3 +41,31 @@ describe("getPercentile", () => {
         ).toThrow(RangeError);
     });
 });
+
+describe("getPercentile with a missing arguments object", () => {
+    it.each([
+        { scenario: "null", input: null },
+        { scenario: "undefined", input: undefined },
+        { scenario: "a number", input: 5 },
+    ])("returns undefined for $scenario", ({ input }) => {
+        expect(getPercentile(input as never)).toBeUndefined();
+    });
+});
+
+describe("getPercentile by iteratee", () => {
+    it("reads each number through by", () => {
+        expect(
+            getPercentile({
+                array: [{ n: 10 }, { n: 20 }, { n: 30 }],
+                by: "n",
+                percentile: 50,
+            }),
+        ).toBe(20);
+    });
+
+    it("throws a type error when by is not an iteratee", () => {
+        expect(() =>
+            getPercentile({ array: [1], by: 5 as never, percentile: 50 }),
+        ).toThrow(TypeError);
+    });
+});

@@ -92,3 +92,11 @@ describe("isMatch", () => {
         expect(isMatch(null as unknown as IsMatchArgumentsType)).toBe(false);
     });
 });
+
+describe("isMatch cyclic specification", () => {
+    it("treats a specification array that contains itself as matched on the repeat", () => {
+        const specification: unknown[] = [];
+        specification[0] = specification;
+        expect(isMatch({ object: [[[]]], specification })).toBe(true);
+    });
+});

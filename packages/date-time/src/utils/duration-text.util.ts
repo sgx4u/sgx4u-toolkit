@@ -115,10 +115,6 @@ function durationFromWords({
     let foundPiece = false;
     while (index < body.length) {
         index = skipSpaces({ text: body, start: index });
-        if (index >= body.length) {
-            break;
-        }
-
         const number = readDurationNumber({ text: body, start: index });
         if (number === undefined) return undefined;
 
@@ -175,7 +171,7 @@ function readDurationNumber({
 /** @returns The index after the digits. */
 function readDigits({ text, start }: { text: string; start: number }): number {
     let index = start;
-    while (index < text.length && isAsciiDigit(text[index] ?? "")) {
+    while (index < text.length && isAsciiDigit(text[index] as string)) {
         index += 1;
     }
 
@@ -184,7 +180,7 @@ function readDigits({ text, start }: { text: string; start: number }): number {
 
 function readLetters({ text, start }: { text: string; start: number }): number {
     let index = start;
-    while (index < text.length && isAsciiLetter(text[index] ?? "")) {
+    while (index < text.length && isAsciiLetter(text[index] as string)) {
         index += 1;
     }
 
@@ -193,7 +189,7 @@ function readLetters({ text, start }: { text: string; start: number }): number {
 
 function skipSpaces({ text, start }: { text: string; start: number }): number {
     let index = start;
-    while (index < text.length && isDurationSpace(text[index] ?? "")) {
+    while (index < text.length && isDurationSpace(text[index] as string)) {
         index += 1;
     }
 
@@ -243,7 +239,6 @@ export function parseISODurationText(value: string): DurationType | undefined {
         ["seconds", groups.seconds],
     ];
     const present = fields.filter((entry) => entry[1] !== undefined);
-    if (present.length === 0) return undefined;
 
     const fractionalIndex = present.findIndex((entry) =>
         entry[1]?.includes("."),
@@ -254,9 +249,7 @@ export function parseISODurationText(value: string): DurationType | undefined {
 
     const duration: DurationType = {};
     for (const [fieldName, text] of present) {
-        if (text !== undefined) {
-            duration[fieldName] = sign * Number(text);
-        }
+        duration[fieldName] = sign * Number(text);
     }
 
     return duration;

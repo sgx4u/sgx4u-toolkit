@@ -42,3 +42,19 @@ describe("seasons, offsets, and duration sums", () => {
         ).toThrow(RangeError);
     });
 });
+
+describe("getSeason invalid method and date", () => {
+    it("throws a RangeError for an unknown method", () => {
+        expect(() =>
+            getSeason({
+                date: "2026-06-15T00:00:00Z",
+                method: "solar" as never,
+                timeZone: "UTC",
+            }),
+        ).toThrow(RangeError);
+    });
+
+    it("returns undefined when the date is not usable", () => {
+        expect(getSeason({ date: "nope", timeZone: "UTC" })).toBeUndefined();
+    });
+});

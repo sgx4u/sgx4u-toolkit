@@ -177,3 +177,39 @@ describe("unicode and invalid input", () => {
         ).toThrow(RangeError);
     });
 });
+
+describe("getLongestCommonSubsequence with a non-string side", () => {
+    it.each([
+        { first: 5, second: "a", scenario: "a non-string first" },
+        { first: "a", second: 5, scenario: "a non-string second" },
+    ])("returns undefined for $scenario", ({ first, second }) => {
+        expect(
+            getLongestCommonSubsequence({ first, second } as never),
+        ).toBeUndefined();
+    });
+});
+
+describe("getLongestCommonSubsequence scoring paths", () => {
+    it.each([
+        {
+            first: "a",
+            second: "xa",
+            expected: "a",
+            scenario: "a match found by skipping the second string",
+        },
+        {
+            first: "xa",
+            second: "a",
+            expected: "a",
+            scenario: "a match found by skipping the first string",
+        },
+        {
+            first: "AGGTAB",
+            second: "GXTXAYB",
+            expected: "GTAB",
+            scenario: "a longer mixed case",
+        },
+    ])("finds $expected for $scenario", ({ first, second, expected }) => {
+        expect(getLongestCommonSubsequence({ first, second })).toBe(expected);
+    });
+});

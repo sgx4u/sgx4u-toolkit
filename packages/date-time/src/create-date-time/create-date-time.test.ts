@@ -252,3 +252,105 @@ describe("createDateTime", () => {
         ).toThrow(TypeError);
     });
 });
+
+describe("createDateTime locale defaults", () => {
+    it("uses the configured locale unless a call passes its own", () => {
+        const dateTime = createDateTime({ locale: "en-US" });
+        expect(dateTime.getLocaleHourCycle()).toBe("h12");
+        expect(dateTime.getLocaleHourCycle("de-DE")).toBe("h23");
+        expect(dateTime.getLocaleWeekInfo().firstDay).toBe(7);
+        expect(dateTime.getLocaleWeekInfo("de-DE").firstDay).toBe(1);
+    });
+});
+
+describe("createDateTime config handling", () => {
+    it("works with no config", () => {
+        expect(
+            createDateTime().isWeekend({
+                date: "2026-11-28T12:00:00Z",
+                timeZone: "UTC",
+            }),
+        ).toBe(true);
+    });
+
+    it("skips call arguments that are undefined", () => {
+        expect(
+            createDateTime({ timeZone: "UTC" }).formatISODate({
+                date: "2026-11-25T22:00:00Z",
+                timeZone: undefined,
+            } as never),
+        ).toBe("2026-11-25");
+    });
+
+    it.each([
+        {
+            scenario: "a date string",
+            holiday: "2026-12-25",
+            checked: "2026-12-25T10:00:00Z",
+        },
+        {
+            scenario: "a Date",
+            holiday: new Date("2026-12-26T00:00:00Z"),
+            checked: "2026-12-26T10:00:00Z",
+        },
+        {
+            scenario: "a timestamp",
+            holiday: Date.UTC(2026, 11, 27),
+            checked: "2026-12-27T10:00:00Z",
+        },
+        {
+            scenario: "an object with a name",
+            holiday: { date: "2026-12-28", name: "Boxing Day observed" },
+            checked: "2026-12-28T10:00:00Z",
+        },
+        {
+            scenario: "an object without a name",
+            holiday: { date: "2026-12-29" },
+            checked: "2026-12-29T10:00:00Z",
+        },
+    ])("accepts a holiday given as $scenario", ({ holiday, checked }) => {
+        expect(
+            createDateTime({
+                holidays: [holiday as never],
+                timeZone: "UTC",
+            }).isHoliday(checked),
+        ).toBe(true);
+    });
+
+    it.each([
+        {
+            scenario: "holidays that are not an array",
+            holidays: "nope",
+            error: TypeError,
+        },
+        {
+            scenario: "an entry that is null",
+            holidays: [null],
+            error: TypeError,
+        },
+        {
+            scenario: "an entry without a date",
+            holidays: [{ name: "No date" }],
+            error: TypeError,
+        },
+        {
+            scenario: "an entry whose date has the wrong type",
+            holidays: [{ date: {} }],
+            error: TypeError,
+        },
+        {
+            scenario: "an entry whose name is not text",
+            holidays: [{ date: "2026-12-25", name: 5 }],
+            error: TypeError,
+        },
+        {
+            scenario: "an entry that is not a real date",
+            holidays: ["2026-02-30"],
+            error: RangeError,
+        },
+    ])("throws for $scenario", ({ holidays, error }) => {
+        expect(() => createDateTime({ holidays: holidays as never })).toThrow(
+            error,
+        );
+    });
+});

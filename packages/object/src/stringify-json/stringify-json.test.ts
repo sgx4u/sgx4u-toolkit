@@ -124,3 +124,59 @@ describe("stringifyJSON", () => {
         expect(stringifyJSON(value)).toBe(JSON.stringify(value));
     });
 });
+
+function sparseArray(): unknown[] {
+    const value: unknown[] = [1];
+    value[2] = 3;
+    return value;
+}
+
+describe("stringifyJSON indent and toJSON edges", () => {
+    it.each([
+        {
+            scenario: "Infinity",
+            space: Number.POSITIVE_INFINITY,
+            expected: JSON.stringify({ a: 1 }, undefined, 10),
+        },
+        {
+            scenario: "negative Infinity",
+            space: Number.NEGATIVE_INFINITY,
+            expected: '{"a":1}',
+        },
+        { scenario: "NaN", space: Number.NaN, expected: '{"a":1}' },
+    ])(
+        "treats a space of $scenario like JSON.stringify",
+        ({ space, expected }) => {
+            expect(stringifyJSON({ value: { a: 1 }, space })).toBe(expected);
+            expect(stringifyJSON({ value: { a: 1 }, space })).toBe(
+                JSON.stringify({ a: 1 }, undefined, space),
+            );
+        },
+    );
+
+    it("serializes an object whose toJSON returns itself without calling toJSON again", () => {
+        const value = {
+            a: 1,
+            toJSON(this: unknown) {
+                return this;
+            },
+        };
+        expect(stringifyJSON(value)).toBe('{"a":1}');
+        expect(stringifyJSON(value)).toBe(JSON.stringify(value));
+    });
+
+    it("serializes an own toJSON that is not a function as data", () => {
+        expect(stringifyJSON({ toJSON: 1 })).toBe('{"toJSON":1}');
+    });
+
+    it.each([
+        { scenario: "an empty object", value: {} },
+        {
+            scenario: "an object whose values are all omitted",
+            value: { a: undefined, b: () => 1 },
+        },
+        { scenario: "a sparse array", value: sparseArray() },
+    ])("matches JSON.stringify for $scenario", ({ value }) => {
+        expect(stringifyJSON(value)).toBe(JSON.stringify(value));
+    });
+});

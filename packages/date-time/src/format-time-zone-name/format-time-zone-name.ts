@@ -42,7 +42,7 @@ export function formatTimeZoneName({
 
     const instant =
         at === undefined
-            ? resolveNow({ now: undefined })
+            ? resolveNow()
             : readDateInput({ value: at, timeZone: zone });
     if (instant === undefined) return undefined;
 
@@ -51,6 +51,8 @@ export function formatTimeZoneName({
         timeZoneName: style,
     })
         .formatToParts(instant)
-        .find((item) => item.type === "timeZoneName");
-    return part?.value ?? zone;
+        .find(
+            (item) => item.type === "timeZoneName",
+        ) as Intl.DateTimeFormatPart;
+    return part.value;
 }

@@ -29,3 +29,15 @@ describe("unicode and invalid input", () => {
         expect(typeof isIBAN("你好")).toBe("boolean");
     });
 });
+
+describe("isIBAN country and length", () => {
+    it.each([
+        { value: "XX82WEST12345698765432", scenario: "an unknown country" },
+        {
+            value: "GB82WEST1234569876543",
+            scenario: "a length that does not match the country",
+        },
+    ])("rejects $scenario", ({ value }) => {
+        expect(isIBAN(value)).toBe(false);
+    });
+});

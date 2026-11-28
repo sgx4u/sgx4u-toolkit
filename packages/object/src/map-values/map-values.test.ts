@@ -90,3 +90,31 @@ describe("mapValues", () => {
         expect(mapValues({ object: [], mapper })).toBeUndefined();
     });
 });
+
+describe("mapValues argument edges", () => {
+    it.each([
+        { scenario: "a primitive", argument: 1 },
+        {
+            scenario: "an options object without object",
+            argument: { mapper: (): number => 1 },
+        },
+        {
+            scenario: "an options object with an unknown key",
+            argument: { object: {}, mapper: (): number => 1, extra: true },
+        },
+    ])("returns undefined for $scenario", ({ argument }) => {
+        expect(mapValues(argument as never)).toBeUndefined();
+    });
+});
+
+describe("mapValues options object with a symbol key", () => {
+    it("is not read as an options object", () => {
+        expect(
+            mapValues({
+                object: { a: 1 },
+                mapper: (value: unknown) => value,
+                [Symbol("extra")]: true,
+            } as never),
+        ).toBeUndefined();
+    });
+});

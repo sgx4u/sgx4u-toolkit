@@ -131,3 +131,17 @@ describe("zipWith", () => {
         expect(1 in sparse).toBe(false);
     });
 });
+
+describe("zipWith with a longer later array", () => {
+    it("fills the shorter first array up to a later longer one", () => {
+        expect(
+            zipWith({
+                arrays: [[1], [2, 3]],
+                combine: (left, right) => [left, right],
+            }),
+        ).toEqual([
+            [1, 2],
+            [undefined, 3],
+        ]);
+    });
+});

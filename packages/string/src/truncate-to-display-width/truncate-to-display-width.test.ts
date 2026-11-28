@@ -195,3 +195,30 @@ describe("unicode and invalid input", () => {
         ).toThrow(RangeError);
     });
 });
+
+describe("truncateToDisplayWidth locations", () => {
+    it.each([
+        { location: "end", expected: "hello w\u2026" },
+        { location: "start", expected: "\u2026o world" },
+        { location: "middle", expected: "hell\u2026rld" },
+    ])("cuts at the $location", ({ location, expected }) => {
+        expect(
+            truncateToDisplayWidth({
+                value: "hello world",
+                maximumWidth: 8,
+                omission: "\u2026",
+                location: location as "end",
+            }),
+        ).toBe(expected);
+    });
+
+    it("keeps only the omission that fits when it is wider than the limit", () => {
+        expect(
+            truncateToDisplayWidth({
+                value: "hello world",
+                maximumWidth: 2,
+                omission: "\u2026\u2026\u2026",
+            }),
+        ).toBe("\u2026\u2026");
+    });
+});

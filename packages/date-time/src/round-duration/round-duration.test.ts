@@ -54,3 +54,97 @@ describe("duration rounding and interval stepping", () => {
         ).toThrow(RangeError);
     });
 });
+
+describe("roundDuration unusable input and unit shapes", () => {
+    it("returns undefined when the duration is not usable", () => {
+        expect(
+            roundDuration({ duration: "nope" as never, smallestUnit: "hour" }),
+        ).toBeUndefined();
+    });
+
+    it("throws a RangeError for an unknown mode", () => {
+        expect(() =>
+            roundDuration({
+                duration: { minutes: 90 },
+                smallestUnit: "hour",
+                mode: "sideways" as never,
+            }),
+        ).toThrow(RangeError);
+    });
+
+    it("returns undefined when relativeTo is not a date", () => {
+        expect(
+            roundDuration({
+                duration: { days: 1 },
+                smallestUnit: "month",
+                relativeTo: "nope",
+                timeZone: "UTC",
+            }),
+        ).toBeUndefined();
+    });
+
+    it("throws a RangeError for a calendar unit without relativeTo", () => {
+        expect(() =>
+            roundDuration({ duration: { days: 1 }, smallestUnit: "month" }),
+        ).toThrow(RangeError);
+    });
+
+    it.each([
+        {
+            scenario: "weeks",
+            duration: { days: 10 },
+            smallestUnit: "week" as const,
+            expected: { weeks: 1 },
+        },
+        {
+            scenario: "days",
+            duration: { hours: 40 },
+            smallestUnit: "day" as const,
+            expected: { days: 2 },
+        },
+        {
+            scenario: "minutes",
+            duration: { seconds: 100 },
+            smallestUnit: "minute" as const,
+            expected: { minutes: 2 },
+        },
+    ])("rounds to $scenario", ({ duration, smallestUnit, expected }) => {
+        expect(roundDuration({ duration, smallestUnit })).toEqual(expected);
+    });
+
+    it("rounds to years and quarters from a start date", () => {
+        const relativeTo = "2026-01-01T00:00:00Z";
+        expect(
+            roundDuration({
+                duration: { months: 7 },
+                smallestUnit: "year",
+                relativeTo,
+                timeZone: "UTC",
+            }),
+        ).toEqual({
+            years: 1,
+        });
+        expect(
+            roundDuration({
+                duration: { months: 7 },
+                smallestUnit: "quarter",
+                relativeTo,
+                timeZone: "UTC",
+            }),
+        ).toEqual({
+            months: 6,
+        });
+    });
+});
+
+describe("roundDuration relativeTo without a time zone", () => {
+    it("measures a calendar unit from the instant in the system zone", () => {
+        expect(
+            roundDuration({
+                duration: { months: 7 },
+                smallestUnit: "year",
+                relativeTo: "2026-06-15T12:00:00Z",
+            }),
+        ).toEqual({ years: 1 });
+    });
+});

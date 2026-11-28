@@ -56,7 +56,7 @@ export function parseRFC2822Text(value: string): number | undefined {
         shortMonths.findIndex(
             (name) => name.toLowerCase() === groups.month?.toLowerCase(),
         ) + 1;
-    const yearText = groups.year ?? "";
+    const yearText = groups.year as string;
     const year =
         yearText.length === 2 ? expandYear(Number(yearText)) : Number(yearText);
     const day = Number(groups.day);
@@ -111,7 +111,7 @@ export function formatRFC2822Text({
     second: number;
     offsetMinutes: number;
 }): string {
-    const monthName = shortMonths[month - 1] ?? "Jan";
+    const monthName = shortMonths[month - 1] as string;
     const sign = offsetMinutes < 0 ? "-" : "+";
     const absolute = Math.abs(Math.round(offsetMinutes));
     const offset = `${sign}${String(Math.floor(absolute / 60)).padStart(2, "0")}${String(absolute % 60).padStart(2, "0")}`;
@@ -132,10 +132,7 @@ function readOffset(
         return groups.sign === "-" ? -magnitude : magnitude;
     }
 
-    const zone = groups.zone?.toUpperCase();
-    if (zone === undefined) return undefined;
-
-    return obsoleteOffsets[zone];
+    return obsoleteOffsets[(groups.zone as string).toUpperCase()];
 }
 
 /**

@@ -18,8 +18,7 @@ export function getPowerSet(input: unknown): unknown[][] | undefined {
 
     const subsets: unknown[][] = [];
     for (let size = 0; size <= array.length; size += 1) {
-        const combinations = getCombinations({ array, size });
-        if (combinations === undefined) return undefined;
+        const combinations = getCombinations({ array, size }) as unknown[][];
 
         for (const combination of combinations) {
             subsets.push(combination);

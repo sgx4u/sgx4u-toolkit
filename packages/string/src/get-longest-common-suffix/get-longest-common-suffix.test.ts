@@ -82,3 +82,12 @@ describe("unicode and invalid input", () => {
         ).toBe(true);
     });
 });
+
+describe("getLongestCommonSuffix with invalid values", () => {
+    it.each([
+        { values: [], scenario: "an empty list" },
+        { values: ["abc", 5], scenario: "a non-string entry" },
+    ])("returns undefined for $scenario", ({ values }) => {
+        expect(getLongestCommonSuffix(values as never)).toBeUndefined();
+    });
+});

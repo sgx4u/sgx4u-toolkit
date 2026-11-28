@@ -11,14 +11,6 @@ export function getPercentageChange(parameters: {
     from: number;
     to: number;
 }): number | undefined {
-    if (
-        !Number.isFinite(parameters.from) ||
-        !Number.isFinite(parameters.to) ||
-        parameters.from === 0
-    ) {
-        return undefined;
-    }
-
     const difference = subtractDecimal({
         first: parameters.to,
         second: parameters.from,

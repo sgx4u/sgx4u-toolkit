@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { getDateParts, isYesterday } from "../index.js";
 
 describe("isYesterday", () => {
@@ -177,5 +177,22 @@ describe("isYesterday", () => {
                 timeZone: "Mars/Base",
             }),
         ).toThrow(RangeError);
+    });
+});
+
+describe("isYesterday system clock", () => {
+    it("compares with the system clock when now is omitted", () => {
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date("2026-06-15T12:00:00Z"));
+        try {
+            expect(
+                isYesterday({ date: "2026-06-14T08:00:00Z", timeZone: "UTC" }),
+            ).toBe(true);
+            expect(
+                isYesterday({ date: "2026-06-15T08:00:00Z", timeZone: "UTC" }),
+            ).toBe(false);
+        } finally {
+            vi.useRealTimers();
+        }
     });
 });

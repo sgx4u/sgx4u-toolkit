@@ -32,3 +32,80 @@ describe("parseTimeOfDay", () => {
         expect(() => parseTimeOfDay(9 as unknown as string)).toThrow(TypeError);
     });
 });
+
+describe("parseTimeOfDay range checks and twelve-hour clock", () => {
+    it.each([
+        { scenario: "sixty minutes", value: "10:60" },
+        { scenario: "sixty seconds", value: "10:30:60" },
+        { scenario: "hour zero with a period", value: "0:30 am" },
+        { scenario: "hour thirteen with a period", value: "13:00 pm" },
+        { scenario: "hour twenty-four on the clock", value: "24:00" },
+    ])("returns undefined for $scenario", ({ value }) => {
+        expect(parseTimeOfDay(value)).toBeUndefined();
+    });
+
+    it.each([
+        { scenario: "morning hour", value: "9:05 am", hour: 9 },
+        { scenario: "twelve in the morning", value: "12:05 am", hour: 0 },
+        { scenario: "afternoon hour", value: "3:05 pm", hour: 15 },
+        { scenario: "twelve in the afternoon", value: "12:05 pm", hour: 12 },
+    ])("reads the $scenario", ({ value, hour }) => {
+        expect(parseTimeOfDay(value)).toEqual({
+            hour,
+            minute: 5,
+            second: 0,
+            millisecond: 0,
+        });
+    });
+});
+
+describe("parseTimeOfDay error message for the received value", () => {
+    const dateWithBrokenClock = {
+        [Symbol.toStringTag]: "Date",
+        getTime(): number {
+            throw new Error("broken clock");
+        },
+    };
+
+    it.each([
+        { scenario: "a number", value: 5, received: "5" },
+        { scenario: "NaN", value: Number.NaN, received: "NaN" },
+        {
+            scenario: "positive infinity",
+            value: Number.POSITIVE_INFINITY,
+            received: "Infinity",
+        },
+        {
+            scenario: "negative infinity",
+            value: Number.NEGATIVE_INFINITY,
+            received: "-Infinity",
+        },
+        { scenario: "a bigint", value: 10n, received: "10n" },
+        { scenario: "a boolean", value: true, received: "true" },
+        { scenario: "null", value: null, received: "null" },
+        { scenario: "undefined", value: undefined, received: "undefined" },
+        {
+            scenario: "a symbol",
+            value: Symbol("label"),
+            received: "Symbol(label)",
+        },
+        { scenario: "a function", value: () => 1, received: "a function" },
+        { scenario: "a valid date", value: new Date(0), received: "a Date" },
+        {
+            scenario: "an invalid date",
+            value: new Date(Number.NaN),
+            received: "Invalid Date",
+        },
+        {
+            scenario: "a date whose clock cannot be read",
+            value: dateWithBrokenClock,
+            received: "Invalid Date",
+        },
+        { scenario: "a plain object", value: {}, received: "[object Object]" },
+        { scenario: "an array", value: [], received: "[object Array]" },
+    ])("names $scenario in the message", ({ value, received }) => {
+        expect(() => parseTimeOfDay(value as never)).toThrow(
+            `\`value\` must be a string; received ${received}.`,
+        );
+    });
+});

@@ -29,3 +29,11 @@ describe("unicode and invalid input", () => {
         expect(typeof escapeCSV("你好")).toBe("string");
     });
 });
+
+describe("escapeCSV delimiter validation", () => {
+    it("throws a RangeError for an empty delimiter", () => {
+        expect(() => escapeCSV({ value: "a", delimiter: "" })).toThrow(
+            RangeError,
+        );
+    });
+});

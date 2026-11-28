@@ -29,8 +29,6 @@ export function repeatPad({
         throw new RangeError('padString must not be empty. Received "".');
     }
 
-    if (count === 0) return "";
-
     const padUnits = splitIntoUnits({ value: padString, unit });
     const produced: string[] = [];
     while (produced.length < count) {

@@ -74,3 +74,34 @@ describe("unicode and invalid input", () => {
         ).toBe(true);
     });
 });
+
+describe("getDoubleMetaphone letter rules", () => {
+    it.each([
+        { value: "b", primary: "B", scenario: "a lone B" },
+        { value: "f", primary: "F", scenario: "F" },
+        { value: "Tax", primary: "TKS", scenario: "X inside a word" },
+        { value: "Ax", primary: "AKS", scenario: "X after a vowel" },
+        { value: "Xa", primary: "S", scenario: "a leading X" },
+        { value: "Zoo", primary: "S", scenario: "Z" },
+        { value: "Cia", primary: "X", scenario: "C before IA" },
+        { value: "Gem", primary: "JM", scenario: "G before E" },
+        { value: "Asia", primary: "AX", scenario: "S before IA inside a word" },
+        { value: "Sian", primary: "XN", scenario: "S before IA at the start" },
+        {
+            value: "Wa",
+            primary: "W",
+            scenario: "W before a vowel at the start",
+        },
+        {
+            value: "Awe",
+            primary: "AW",
+            scenario: "W before a vowel inside a word",
+        },
+    ])("encodes $scenario", ({ value, primary }) => {
+        expect(getDoubleMetaphone(value)?.primary).toBe(primary);
+    });
+
+    it("returns undefined when every letter is silent", () => {
+        expect(getDoubleMetaphone("h")).toBeUndefined();
+    });
+});

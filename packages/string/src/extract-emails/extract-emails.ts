@@ -21,12 +21,12 @@ export function extractEmails(value: unknown): string[] | undefined {
         }
 
         let start = atIndex;
-        while (start > 0 && isAddressCharacter(value[start - 1] ?? "")) {
+        while (start > 0 && isAddressCharacter(value.charAt(start - 1))) {
             start -= 1;
         }
 
         let end = atIndex + 1;
-        while (end < value.length && isAddressCharacter(value[end] ?? "")) {
+        while (end < value.length && isAddressCharacter(value.charAt(end))) {
             end += 1;
         }
 
@@ -75,22 +75,13 @@ function trimTrailingPunctuation({
     accept: (value: string) => boolean;
 }): string | undefined {
     let current = candidate;
-    while (current.length > 0) {
-        if (accept(current)) {
-            const last = current[current.length - 1] ?? "";
-            if (/[.,;:!?)]/u.test(last) && accept(current.slice(0, -1))) {
-                current = current.slice(0, -1);
-                continue;
-            }
-
-            return current;
+    while (!accept(current)) {
+        if (!/[.,;:!?)]/u.test(current.charAt(current.length - 1))) {
+            return undefined;
         }
-
-        const last = current[current.length - 1] ?? "";
-        if (!/[.,;:!?)]/u.test(last)) return undefined;
 
         current = current.slice(0, -1);
     }
 
-    return undefined;
+    return current;
 }

@@ -103,3 +103,30 @@ describe("findPath", () => {
         ).toThrow(RangeError);
     });
 });
+
+describe("findPath traversal edges", () => {
+    it("does not enter a cycle again and reports no match", () => {
+        const object: Record<string, unknown> = { id: 1 };
+        object.self = object;
+        expect(
+            findPath({ object, predicate: (value) => value === 2 }),
+        ).toBeUndefined();
+    });
+
+    it("skips holes in sparse arrays", () => {
+        const sparse: unknown[] = [];
+        sparse[2] = "found";
+        expect(
+            findPath({
+                object: sparse,
+                predicate: (value) => value === "found",
+            }),
+        ).toBe("[2]");
+    });
+
+    it("returns undefined when an array has no match", () => {
+        expect(
+            findPath({ object: [1, 2], predicate: (value) => value === 3 }),
+        ).toBeUndefined();
+    });
+});

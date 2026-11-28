@@ -1,6 +1,5 @@
 import type { DatePartsInputType } from "../types/time.type.js";
 import { isRealGregorianDay } from "./gregorian.util.js";
-import { completeDateParts } from "./time-zone.util.js";
 
 /** @returns Every field, checked and filled in, or `undefined` when invalid. */
 export function readValidatedParts(
@@ -64,15 +63,7 @@ export function readValidatedParts(
 
     if (!isRealGregorianDay({ year, month, day })) return undefined;
 
-    return completeDateParts({
-        year,
-        month,
-        day,
-        hour,
-        minute,
-        second,
-        millisecond,
-    });
+    return { year, month, day, hour, minute, second, millisecond };
 }
 
 /**

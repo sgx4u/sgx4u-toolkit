@@ -68,3 +68,34 @@ describe("unicode and invalid input", () => {
         ).toBe(true);
     });
 });
+
+describe("decodeBase64URL shapes", () => {
+    it.each([
+        { value: "YQ", expected: "a", scenario: "one byte without padding" },
+        { value: "YWI", expected: "ab", scenario: "two bytes without padding" },
+        { value: "YWJj", expected: "abc", scenario: "a full block" },
+        { value: "YQ==", expected: undefined, scenario: "padding characters" },
+        {
+            value: "a+b/",
+            expected: undefined,
+            scenario: "standard alphabet characters",
+        },
+        {
+            value: "abcde",
+            expected: undefined,
+            scenario: "a length that leaves one digit",
+        },
+        {
+            value: "YQ!!",
+            expected: undefined,
+            scenario: "characters outside the alphabet",
+        },
+        {
+            value: "_w",
+            expected: undefined,
+            scenario: "bytes that are not valid UTF-8",
+        },
+    ])("decodes $scenario", ({ value, expected }) => {
+        expect(decodeBase64URL(value)).toBe(expected);
+    });
+});

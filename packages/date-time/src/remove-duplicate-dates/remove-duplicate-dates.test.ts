@@ -20,3 +20,17 @@ describe("removeDuplicateDates", () => {
         expect(dates)?.toHaveLength(3);
     });
 });
+
+describe("removeDuplicateDates unusable input", () => {
+    it("returns undefined when dates is not an array", () => {
+        expect(
+            removeDuplicateDates({ dates: "nope" as never }),
+        ).toBeUndefined();
+    });
+
+    it("returns undefined when an entry is not a date", () => {
+        expect(
+            removeDuplicateDates({ dates: ["2026-01-01T00:00:00Z", "nope"] }),
+        ).toBeUndefined();
+    });
+});

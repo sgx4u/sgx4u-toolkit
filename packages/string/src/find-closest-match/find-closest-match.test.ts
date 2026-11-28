@@ -193,3 +193,30 @@ describe("unicode and invalid input", () => {
         ).toBe(true);
     });
 });
+
+describe("findClosestMatch candidate handling", () => {
+    it("throws a TypeError when candidates is not an array", () => {
+        expect(() =>
+            findClosestMatch({ value: "a", candidates: "abc" as never }),
+        ).toThrow(TypeError);
+    });
+
+    it("skips candidates that are not strings", () => {
+        expect(
+            findClosestMatch({
+                value: "apple",
+                candidates: [1, null, "apple"] as never,
+            })?.value,
+        ).toBe("apple");
+    });
+
+    it("skips candidates scoring below the minimum", () => {
+        expect(
+            findClosestMatch({
+                value: "apple",
+                candidates: ["zzzzz"],
+                minimumScore: 0.9,
+            }),
+        ).toBeUndefined();
+    });
+});

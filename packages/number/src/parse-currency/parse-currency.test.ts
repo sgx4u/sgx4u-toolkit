@@ -34,3 +34,23 @@ describe("parseCurrency", () => {
         );
     });
 });
+
+describe("parseCurrency without a currency code", () => {
+    it.each([
+        { scenario: "a leading symbol", value: "$1,234.50", expected: 1234.5 },
+        { scenario: "a trailing symbol", value: "5 \u20ac", expected: 5 },
+        { scenario: "a negative number", value: "-5", expected: -5 },
+        { scenario: "a positive sign", value: "+5", expected: 5 },
+        { scenario: "a leading decimal point", value: ".5", expected: 0.5 },
+        { scenario: "a leading separator", value: ",5", expected: 5 },
+        { scenario: "a plain number", value: "1,234", expected: 1234 },
+        {
+            scenario: "a symbol after a minus sign",
+            value: "-$5",
+            expected: undefined,
+        },
+        { scenario: "only a symbol", value: "$", expected: undefined },
+    ])("parses $scenario", ({ value, expected }) => {
+        expect(parseCurrency({ value, locale: "en-US" })).toBe(expected);
+    });
+});

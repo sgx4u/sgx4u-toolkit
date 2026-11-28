@@ -90,3 +90,19 @@ describe("omit", () => {
         expect(({} as { polluted?: unknown }).polluted).toBeUndefined();
     });
 });
+
+describe("omit key kinds", () => {
+    it.each([
+        { scenario: "a number key", key: 1, expected: { a: 1 } },
+        {
+            scenario: "a symbol key",
+            key: Symbol("a"),
+            expected: { 1: 2, a: 1 },
+        },
+        { scenario: "a boolean key", key: true, expected: { 1: 2, a: 1 } },
+    ])("handles $scenario in keys", ({ key, expected }) => {
+        expect(omit({ object: { a: 1, 1: 2 }, keys: [key] as never })).toEqual(
+            expected,
+        );
+    });
+});

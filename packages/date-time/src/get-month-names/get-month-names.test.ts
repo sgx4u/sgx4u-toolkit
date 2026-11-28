@@ -24,3 +24,11 @@ describe("locale display", () => {
         expect(getLocaleHourCycle("en-US")).toBe("h12");
     });
 });
+
+describe("getMonthNames invalid width", () => {
+    it("throws a RangeError for an unknown width", () => {
+        expect(() =>
+            getMonthNames({ locale: "en-US", width: "wide" as never }),
+        ).toThrow(RangeError);
+    });
+});

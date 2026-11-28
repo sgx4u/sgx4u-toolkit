@@ -2,7 +2,7 @@ import type { DurationType } from "../types/duration.type.js";
 import type { DateInputType } from "../types/date-input.type.js";
 import type { IntervalType } from "../types/interval.type.js";
 import type { TimeZoneOptionsType } from "../types/options.type.js";
-import { addDuration } from "../add-duration/add-duration.js";
+import { addDurationToInstant } from "../utils/arithmetic.util.js";
 import {
     clockMilliseconds,
     hasCalendarUnits,
@@ -56,14 +56,15 @@ export function splitInterval({
     let cursor = checked.start.getTime();
     const intervalEnd = checked.end.getTime();
     while (cursor < intervalEnd) {
-        const nextDate = addDuration({
-            date: new Date(cursor),
-            duration,
-            timeZone: zone,
-        });
-        if (nextDate === undefined) return undefined;
-
-        const next = nextDate.getTime();
+        const next = Math.trunc(
+            addDurationToInstant({
+                epochMilliseconds: cursor,
+                duration,
+                timeZone: zone,
+                disambiguation: "compatible",
+                overflow: "constrain",
+            }),
+        );
         if (next <= cursor) {
             throw rangeError({
                 argumentName: "step",

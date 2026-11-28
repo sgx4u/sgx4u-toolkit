@@ -117,3 +117,11 @@ describe("groupByKeys", () => {
         expect(() => groupByKeys({ array: [1] } as never)).toThrow(TypeError);
     });
 });
+
+describe("groupByKeys with a symbol key", () => {
+    it("uses the symbol's own text as the record key", () => {
+        expect(
+            groupByKeys({ array: [1, 2], keys: [() => Symbol("tag")] }),
+        ).toEqual({ "Symbol(tag)": [1, 2] });
+    });
+});

@@ -37,9 +37,7 @@ export function getRelativeTimeParts({
     if (instant === undefined) return undefined;
 
     const reference =
-        now === undefined
-            ? resolveNow({ now: undefined })
-            : readDateInput({ value: now });
+        now === undefined ? resolveNow() : readDateInput({ value: now });
     if (reference === undefined) return undefined;
 
     return chooseRelativeTime({

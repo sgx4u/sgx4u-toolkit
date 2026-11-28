@@ -28,3 +28,13 @@ describe("unicode and invalid input", () => {
         expect(typeof isIPRange("你好")).toBe("boolean");
     });
 });
+
+describe("isIPRange prefix and address", () => {
+    it.each([
+        { value: "1.2.3.4/abc", scenario: "a prefix that is not a number" },
+        { value: "1.2.3.4/01", scenario: "a prefix with a leading zero" },
+        { value: "nope/24", scenario: "an address that is not an IP" },
+    ])("returns false for $scenario", ({ value }) => {
+        expect(isIPRange(value)).toBe(false);
+    });
+});

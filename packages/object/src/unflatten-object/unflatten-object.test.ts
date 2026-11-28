@@ -193,3 +193,53 @@ describe("unflattenObject", () => {
         expect(unflattenObject({ object: [] })).toBeUndefined();
     });
 });
+
+describe("unflattenObject argument and delimiter validation", () => {
+    it.each([
+        { scenario: "a primitive", argument: 1 },
+        {
+            scenario: "an options object without object",
+            argument: { delimiter: "." },
+        },
+        {
+            scenario: "an options object with an unknown key",
+            argument: { object: {}, extra: true },
+        },
+    ])("returns undefined for $scenario", ({ argument }) => {
+        expect(unflattenObject(argument as never)).toBeUndefined();
+    });
+
+    it.each([
+        { scenario: "an empty string", delimiter: "" },
+        { scenario: "a number", delimiter: 1 },
+        { scenario: "null", delimiter: null },
+    ])(
+        "throws a RangeError for $scenario as the delimiter",
+        ({ delimiter }) => {
+            expect(() =>
+                unflattenObject({
+                    object: { "a.b": 1 },
+                    delimiter: delimiter as never,
+                }),
+            ).toThrow(RangeError);
+        },
+    );
+
+    it("splits on a custom delimiter", () => {
+        expect(
+            unflattenObject({ object: { "a/b": 1 }, delimiter: "/" }),
+        ).toEqual({
+            a: { b: 1 },
+        });
+    });
+
+    it("builds an array with holes when arrays is always", () => {
+        const result = unflattenObject({
+            object: { "0": "a", "2": "c" },
+            arrays: "always",
+        }) as unknown[];
+        expect(result.length).toBe(3);
+        expect(1 in result).toBe(false);
+        expect(result[2]).toBe("c");
+    });
+});

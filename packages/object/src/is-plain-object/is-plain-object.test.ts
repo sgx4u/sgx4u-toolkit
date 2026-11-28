@@ -28,3 +28,15 @@ describe("isPlainObject", () => {
         expect(isPlainObject(undefined)).toBe(false);
     });
 });
+
+describe("isPlainObject prototype chains", () => {
+    it("rejects an object whose prototype has a null prototype but no constructor", () => {
+        expect(isPlainObject(Object.create(Object.create(null)))).toBe(false);
+    });
+
+    it("rejects an object whose prototype constructor is not named Object", () => {
+        const prototype = Object.create(null);
+        prototype.constructor = function Custom() {};
+        expect(isPlainObject(Object.create(prototype))).toBe(false);
+    });
+});

@@ -53,3 +53,35 @@ describe("duration text", () => {
         ).toBe("1 hour, 30 minutes");
     });
 });
+
+describe("parseDurationText clock text, blanks, and stray characters", () => {
+    it.each([
+        {
+            scenario: "a negative clock",
+            value: "-1:30:15",
+            expected: { hours: -1, minutes: -30, seconds: -15 },
+        },
+        {
+            scenario: "a clock without hours",
+            value: "05:30",
+            expected: { minutes: 5, seconds: 30 },
+        },
+        { scenario: "a trailing space", value: "1h ", expected: { hours: 1 } },
+        {
+            scenario: "uppercase units",
+            value: "1H 30M",
+            expected: { hours: 1, minutes: 30 },
+        },
+    ])("reads $scenario", ({ value, expected }) => {
+        expect(parseDurationText(value)).toEqual(expected);
+    });
+
+    it.each([
+        { scenario: "an empty string", value: "" },
+        { scenario: "only spaces", value: "   " },
+        { scenario: "only a minus sign", value: "-" },
+        { scenario: "a stray character after the unit", value: "1h_" },
+    ])("returns undefined for $scenario", ({ value }) => {
+        expect(parseDurationText(value)).toBeUndefined();
+    });
+});

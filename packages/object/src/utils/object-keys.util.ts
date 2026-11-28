@@ -11,11 +11,11 @@ const keyListFields = [
 /**
  * Resolves either a bare object or the options form.
  *
- * @returns The object and the two flags, or `undefined` when the options form is incomplete.
+ * @returns The object and the two flags.
  */
 export function resolveKeyList(
     objectOrArguments: unknown,
-): ObjectKeyListArgumentsType | undefined {
+): ObjectKeyListArgumentsType {
     const record = readParameterRecord({
         value: objectOrArguments,
         requiredKey: "object",

@@ -101,3 +101,29 @@ describe("createRange", () => {
         expect(createRange(3)).toHaveLength(3);
     });
 });
+
+describe("createRange limits and rounding", () => {
+    it("throws when the distance between the bounds overflows to Infinity", () => {
+        expect(() => createRange({ start: -1e308, end: 1e308 })).toThrow(
+            RangeError,
+        );
+    });
+
+    it("throws when including the end would exceed one million values", () => {
+        expect(() => createRange({ end: 1_000_000, inclusive: true })).toThrow(
+            "`end` must produce a finite range; received 1000000.",
+        );
+        expect(createRange({ end: 1_000_000 })).toHaveLength(1_000_000);
+    });
+
+    it("includes the end when float rounding lands just past it", () => {
+        const values = createRange({
+            start: -1255495108.6895225,
+            end: 0.442904221489961,
+            step: 8214.11819172518,
+            inclusive: true,
+        });
+        expect(values).toHaveLength(152847);
+        expect(values[152846]).toBeCloseTo(0.442904221489961, 4);
+    });
+});

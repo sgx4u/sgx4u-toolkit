@@ -65,3 +65,40 @@ describe("applyPercentage in depth", () => {
         expect(applyPercentage({ value, percent })).toBeUndefined();
     });
 });
+
+describe("applyPercentage with extreme and invalid input", () => {
+    it.each([
+        {
+            scenario: "a value so large its decimal form has trailing zeros",
+            value: 1e21,
+            percent: 200,
+            expected: 2e21,
+        },
+        {
+            scenario: "a product that overflows a double",
+            value: 1e308,
+            percent: 1e10,
+            expected: undefined,
+        },
+        {
+            scenario: "a NaN percent",
+            value: 100,
+            percent: Number.NaN,
+            expected: undefined,
+        },
+        {
+            scenario: "an infinite percent",
+            value: 100,
+            percent: Number.POSITIVE_INFINITY,
+            expected: undefined,
+        },
+        {
+            scenario: "an infinite value",
+            value: Number.NEGATIVE_INFINITY,
+            percent: 10,
+            expected: undefined,
+        },
+    ])("handles $scenario", ({ value, percent, expected }) => {
+        expect(applyPercentage({ value, percent })).toBe(expected);
+    });
+});

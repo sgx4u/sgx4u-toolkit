@@ -28,3 +28,12 @@ describe("unicode and invalid input", () => {
         expect(typeof isISBN("你好")).toBe("boolean");
     });
 });
+
+describe("isISBN check digit X", () => {
+    it.each([
+        { value: "080442957X", scenario: "an uppercase X" },
+        { value: "080442957x", scenario: "a lowercase x" },
+    ])("accepts an ISBN-10 ending in $scenario", ({ value }) => {
+        expect(isISBN(value)).toBe(true);
+    });
+});

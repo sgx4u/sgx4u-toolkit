@@ -15,25 +15,19 @@ export function interpolateAlongValues(parameters: {
     const segments = values.length - 1;
     const scaled = amount * segments;
     if (amount <= 0) {
-        const first = values[0];
-        const second = values[1];
-        if (first === undefined || second === undefined) return undefined;
+        const [first = 0, second = 0] = values;
 
         return first + (second - first) * scaled;
     }
 
     if (amount >= 1) {
-        const penultimate = values[segments - 1];
-        const last = values[segments];
-        if (penultimate === undefined || last === undefined) return undefined;
+        const [penultimate = 0, last = 0] = values.slice(segments - 1);
 
         return penultimate + (last - penultimate) * (scaled - (segments - 1));
     }
 
     const index = Math.floor(scaled);
-    const left = values[index];
-    const right = values[index + 1];
-    if (left === undefined || right === undefined) return undefined;
+    const [left = 0, right = 0] = values.slice(index, index + 2);
 
     return left + (right - left) * (scaled - index);
 }

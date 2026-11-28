@@ -128,3 +128,22 @@ describe("roundNumber in depth", () => {
         expect(roundNumber({ value: 1.5, precision: -308 })).toBe(0);
     });
 });
+
+describe("roundNumber at large magnitudes", () => {
+    it("rounds a huge value to a negative precision", () => {
+        expect(roundNumber({ value: 1.6e300, precision: -300 })).toBe(2e300);
+        expect(
+            roundNumber({ value: 1.6e300, precision: -300, mode: "trunc" }),
+        ).toBe(1e300);
+    });
+
+    it("returns undefined when rounding up overflows a double", () => {
+        expect(
+            roundNumber({
+                value: Number.MAX_VALUE,
+                precision: -300,
+                mode: "ceil",
+            }),
+        ).toBeUndefined();
+    });
+});

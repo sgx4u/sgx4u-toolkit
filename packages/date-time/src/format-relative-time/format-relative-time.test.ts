@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
     formatRelativeCalendarDay,
     formatRelativeTime,
@@ -157,5 +157,23 @@ describe("formatRelativeTime", () => {
         expect(() =>
             formatRelativeTime({ date: now, now, ...options } as never),
         ).toThrow(RangeError);
+    });
+});
+
+describe("formatRelativeTime current time", () => {
+    it("uses the system clock when now is omitted", () => {
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date("2026-11-26T10:00:00Z"));
+        try {
+            expect(
+                formatRelativeTime({
+                    date: "2026-11-26T12:00:00Z",
+                    unit: "hour",
+                    locale: "en",
+                }),
+            ).toBe("in 2 hours");
+        } finally {
+            vi.useRealTimers();
+        }
     });
 });

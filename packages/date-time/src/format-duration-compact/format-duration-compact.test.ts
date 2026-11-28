@@ -59,3 +59,55 @@ describe("formatDurationCompact", () => {
         ).toBeUndefined();
     });
 });
+
+describe("formatDurationCompact invalid input", () => {
+    it.each([
+        {
+            scenario: "a string maximumUnitCount",
+            duration: { hours: 1 },
+            maximumUnitCount: "2" as never,
+        },
+        {
+            scenario: "a fractional maximumUnitCount",
+            duration: { hours: 1 },
+            maximumUnitCount: 1.5,
+        },
+        {
+            scenario: "a NaN millisecond count",
+            duration: Number.NaN,
+            maximumUnitCount: 2,
+        },
+        {
+            scenario: "an unusable duration object",
+            duration: "nope" as never,
+            maximumUnitCount: 2,
+        },
+    ])("returns undefined for $scenario", ({ duration, maximumUnitCount }) => {
+        expect(
+            formatDurationCompact({ duration, maximumUnitCount }),
+        ).toBeUndefined();
+    });
+
+    it("formats a plain millisecond count", () => {
+        expect(formatDurationCompact({ duration: 90_000 })).toBe("1m 30s");
+    });
+});
+
+describe("formatDurationCompact plain millisecond counts", () => {
+    it.each([
+        {
+            scenario: "positive",
+            duration: 90_061_001,
+            expected: "1d 1h 1m 1s 1ms",
+        },
+        {
+            scenario: "negative",
+            duration: -90_061_001,
+            expected: "-1d -1h -1m -1s -1ms",
+        },
+    ])("splits a $scenario count into every unit", ({ duration, expected }) => {
+        expect(formatDurationCompact({ duration, maximumUnitCount: 6 })).toBe(
+            expected,
+        );
+    });
+});

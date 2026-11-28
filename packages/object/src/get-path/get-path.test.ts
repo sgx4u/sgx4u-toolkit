@@ -131,3 +131,41 @@ describe("getPath", () => {
         expect(({} as { polluted?: unknown }).polluted).toBeUndefined();
     });
 });
+
+describe("getPath dangerous keys and non-index numbers", () => {
+    it.each(["__proto__", "constructor", "prototype"])(
+        "reports a missing path for an inherited %s key when prototypeKeys is keep",
+        (key) => {
+            expect(
+                getPath({
+                    object: {},
+                    path: [key],
+                    prototypeKeys: "keep",
+                    defaultValue: "missing",
+                }),
+            ).toBe("missing");
+        },
+    );
+
+    it("reads an own __proto__ data property when prototypeKeys is keep", () => {
+        const object: Record<string, unknown> = {};
+        Object.defineProperty(object, "__proto__", {
+            value: "own",
+            enumerable: true,
+            configurable: true,
+            writable: true,
+        });
+        expect(
+            getPath({ object, path: ["__proto__"], prototypeKeys: "keep" }),
+        ).toBe("own");
+    });
+
+    it.each([
+        { scenario: "a negative number", segment: -1 },
+        { scenario: "a fractional number", segment: 1.5 },
+    ])("does not read an array element for $scenario", ({ segment }) => {
+        expect(
+            getPath({ object: [1, 2], path: [segment], defaultValue: "none" }),
+        ).toBe("none");
+    });
+});

@@ -1,7 +1,6 @@
 import { isRealGregorianDay } from "./gregorian.util.js";
 import { UTCEpochMilliseconds } from "./gregorian.util.js";
 import { instantFromWallTime, readDateParts } from "./time-zone.util.js";
-import { parseFixedOffsetMinutes } from "./time-zone.util.js";
 
 /** A lenient ISO date-time, including an optional RFC 9557 zone suffix. */
 export type LenientISODateTimeType = {
@@ -209,19 +208,15 @@ export function instantFromLenientISO({
 
     const zone = parsed.timeZoneName ?? defaultTimeZone;
     if (zone === undefined) return undefined;
-    if (parseFixedOffsetMinutes(zone) === undefined) {
-        try {
-            return instantFromWallTime({
-                parts: wall,
-                timeZone: zone,
-                disambiguation,
-            });
-        } catch {
-            return undefined;
-        }
+    try {
+        return instantFromWallTime({
+            parts: wall,
+            timeZone: zone,
+            disambiguation,
+        });
+    } catch {
+        return undefined;
     }
-
-    return instantFromWallTime({ parts: wall, timeZone: zone, disambiguation });
 }
 
 /**

@@ -35,3 +35,44 @@ describe("unicode and invalid input", () => {
         expect(typeof isStrongPassword("你好")).toBe("boolean");
     });
 });
+
+describe("isStrongPassword requirements", () => {
+    it.each([
+        {
+            value: "ABCDEFG1!",
+            expected: false,
+            scenario: "no lowercase letter",
+        },
+        {
+            value: "abcdefg1!",
+            expected: false,
+            scenario: "no uppercase letter",
+        },
+        { value: "Abcdefgh!", expected: false, scenario: "no number" },
+        { value: "Abcdefg1h", expected: false, scenario: "no symbol" },
+        {
+            value: "Abcdef1!",
+            expected: true,
+            scenario: "every requirement met at the minimum length",
+        },
+        {
+            value: "Abcde1!",
+            expected: false,
+            scenario: "one character below the minimum length",
+        },
+    ])("returns $expected for $scenario", ({ value, expected }) => {
+        expect(isStrongPassword(value)).toBe(expected);
+    });
+
+    it.each([
+        { options: { requireLowercase: false }, value: "ABCDEFG1!" },
+        { options: { requireUppercase: false }, value: "abcdefg1!" },
+        { options: { requireNumber: false }, value: "Abcdefgh!" },
+        { options: { requireSymbol: false }, value: "Abcdefg1h" },
+    ])(
+        "skips a requirement that is turned off: $options",
+        ({ options, value }) => {
+            expect(isStrongPassword({ value, ...options })).toBe(true);
+        },
+    );
+});

@@ -92,3 +92,70 @@ describe("createNumber bound helpers", () => {
         expect(Object.isFrozen(createNumber({}))).toBe(true);
     });
 });
+
+describe("createNumber bound defaults", () => {
+    it("uses the default locale for the currency symbol when none is bound", () => {
+        expect(
+            createNumber({ currency: "EUR" }).getCurrencySymbol({} as never),
+        ).toBe("€");
+    });
+
+    it.each([
+        {
+            scenario: "an explicit IEC standard",
+            config: { byteStandard: "IEC" as const },
+            expected: 1024,
+        },
+        {
+            scenario: "an explicit SI standard",
+            config: { byteStandard: "SI" as const },
+            expected: 1000,
+        },
+        { scenario: "no standard", config: {}, expected: 1024 },
+    ])("parses a kilobyte with $scenario bound", ({ config, expected }) => {
+        expect(createNumber(config).parseBytes({ value: "1 KB" })).toBe(
+            expected,
+        );
+    });
+
+    it("lets a per-call standard override the bound standard", () => {
+        expect(
+            createNumber({ byteStandard: "IEC" }).parseBytes({
+                value: "1 KB",
+                standard: "SI",
+            }),
+        ).toBe(1000);
+    });
+
+    it("ignores per-call properties that are undefined", () => {
+        const number = createNumber({ roundingMode: "floor" });
+        expect(
+            number.roundNumber({ value: 1.9, mode: undefined as never }),
+        ).toBe(1);
+    });
+
+    it("accepts every documented useGrouping setting and a function for random", () => {
+        for (const useGrouping of [
+            true,
+            false,
+            "always",
+            "min2",
+            "auto",
+        ] as const) {
+            expect(() => createNumber({ useGrouping })).not.toThrow();
+        }
+        expect(() => createNumber({ random: () => 0.5 })).not.toThrow();
+        expect(
+            createNumber({ random: () => 0 }).randomInteger({
+                lower: 1,
+                upper: 3,
+            }),
+        ).toBe(1);
+    });
+});
+
+describe("createNumber with no bound locale", () => {
+    it("skips bound defaults that are undefined", () => {
+        expect(createNumber({}).parsePercent({ value: "50%" })).toBe(0.5);
+    });
+});

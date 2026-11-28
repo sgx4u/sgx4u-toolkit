@@ -43,7 +43,7 @@ export function getMillisecondsUntilNextUnit({
     const zone = resolveTimeZone({ timeZone });
     const reference =
         now === undefined
-            ? resolveNow({ now: undefined, timeZone: zone })
+            ? resolveNow()
             : readDateInput({ value: now, timeZone: zone });
     if (reference === undefined) return undefined;
 

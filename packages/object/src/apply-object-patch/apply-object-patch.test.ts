@@ -126,3 +126,206 @@ describe("applyObjectPatch", () => {
         ).toBeUndefined();
     });
 });
+
+describe("applyObjectPatch validation and nested diffs", () => {
+    it("accepts one diff object used under two keys", () => {
+        const shared = { kind: "changed", from: 1, to: 2 } as const;
+        expect(
+            applyObjectPatch({
+                object: { a: 1, b: 1 },
+                patch: { kind: "object", properties: { a: shared, b: shared } },
+            }),
+        ).toEqual({ a: 2, b: 2 });
+    });
+
+    it("rejects a patch that contains itself", () => {
+        const properties: Record<string, unknown> = {};
+        const patch = { kind: "object", properties };
+        properties.self = patch;
+        expect(
+            applyObjectPatch({ object: {}, patch: patch as never }),
+        ).toBeUndefined();
+    });
+
+    it.each([
+        {
+            scenario: "properties that are null",
+            patch: { kind: "object", properties: null },
+        },
+        {
+            scenario: "properties that are an array",
+            patch: { kind: "object", properties: [] },
+        },
+        {
+            scenario: "items that are not an array",
+            patch: { kind: "array", items: {} },
+        },
+        {
+            scenario: "an item that is a number",
+            patch: { kind: "array", items: [1] },
+        },
+        {
+            scenario: "an item with a negative index",
+            patch: {
+                kind: "array",
+                items: [{ index: -1, diff: { kind: "unchanged" } }],
+            },
+        },
+        {
+            scenario: "an item with a fractional index",
+            patch: {
+                kind: "array",
+                items: [{ index: 0.5, diff: { kind: "unchanged" } }],
+            },
+        },
+        {
+            scenario: "an item with a string index",
+            patch: {
+                kind: "array",
+                items: [{ index: "0", diff: { kind: "unchanged" } }],
+            },
+        },
+        {
+            scenario: "an item whose diff is invalid",
+            patch: {
+                kind: "array",
+                items: [{ index: 0, diff: { kind: "nope" } }],
+            },
+        },
+        { scenario: "an unknown kind", patch: { kind: "nope" } },
+        { scenario: "an added diff without a value", patch: { kind: "added" } },
+        {
+            scenario: "a changed diff without to",
+            patch: { kind: "changed", from: 1 },
+        },
+        { scenario: "a primitive", patch: 1 },
+    ])("returns undefined for a patch with $scenario", ({ patch }) => {
+        expect(
+            applyObjectPatch({ object: {}, patch: patch as never }),
+        ).toBeUndefined();
+    });
+
+    it("ignores an unchanged property diff", () => {
+        expect(
+            applyObjectPatch({
+                object: { a: 1 },
+                patch: {
+                    kind: "object",
+                    properties: { a: { kind: "unchanged" } },
+                },
+            }),
+        ).toEqual({ a: 1 });
+    });
+
+    it("applies a nested object diff to a missing key as if the value were empty", () => {
+        expect(
+            applyObjectPatch({
+                object: {},
+                patch: {
+                    kind: "object",
+                    properties: {
+                        child: {
+                            kind: "object",
+                            properties: { id: { kind: "added", value: 1 } },
+                        },
+                    },
+                },
+            }),
+        ).toEqual({ child: { id: 1 } });
+    });
+
+    it("applies an object diff to a non-plain value as if it were empty", () => {
+        expect(
+            applyObjectPatch({
+                object: 5,
+                patch: {
+                    kind: "object",
+                    properties: { id: { kind: "added", value: 1 } },
+                },
+            }),
+        ).toEqual({ id: 1 });
+    });
+
+    it("applies an array diff to a non-array value as if it were empty", () => {
+        expect(
+            applyObjectPatch({
+                object: "text",
+                patch: {
+                    kind: "array",
+                    items: [{ index: 0, diff: { kind: "added", value: 1 } }],
+                },
+            }),
+        ).toEqual([1]);
+    });
+
+    it("keeps nothing for an unchanged item past the end of the array", () => {
+        expect(
+            applyObjectPatch({
+                object: [1],
+                patch: {
+                    kind: "array",
+                    items: [{ index: 2, diff: { kind: "unchanged" } }],
+                },
+            }),
+        ).toEqual([1]);
+    });
+
+    it("applies a nested diff inside an array item", () => {
+        const patch = diffObjects({
+            first: [{ a: 1 }, { b: 2 }],
+            second: [{ a: 2 }, { b: 2 }],
+        });
+        expect(
+            applyObjectPatch({ object: [{ a: 1 }, { b: 2 }], patch }),
+        ).toEqual([{ a: 2 }, { b: 2 }]);
+    });
+
+    it("applies a nested diff to a missing array item as if it were empty", () => {
+        expect(
+            applyObjectPatch({
+                object: [],
+                patch: {
+                    kind: "array",
+                    items: [
+                        {
+                            index: 0,
+                            diff: {
+                                kind: "object",
+                                properties: { id: { kind: "added", value: 1 } },
+                            },
+                        },
+                    ],
+                },
+            }),
+        ).toEqual([{ id: 1 }]);
+    });
+
+    it("keeps enumerable symbol values and drops hidden and accessor symbols", () => {
+        const visible = Symbol("visible");
+        const hidden = Symbol("hidden");
+        const accessor = Symbol("accessor");
+        const object: Record<PropertyKey, unknown> = {
+            a: 1,
+            [visible]: "kept",
+        };
+        Object.defineProperty(object, hidden, {
+            value: "hidden",
+            enumerable: false,
+        });
+        Object.defineProperty(object, accessor, {
+            get: () => "x",
+            enumerable: true,
+        });
+        const result = applyObjectPatch({
+            object,
+            patch: {
+                kind: "object",
+                properties: { a: { kind: "changed", from: 1, to: 2 } },
+            },
+        }) as Record<PropertyKey, unknown>;
+        expect(result.a).toBe(2);
+        expect(result[visible]).toBe("kept");
+        expect(Object.hasOwn(result, hidden)).toBe(false);
+        expect(Object.hasOwn(result, accessor)).toBe(false);
+    });
+});

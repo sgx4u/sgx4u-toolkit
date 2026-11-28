@@ -19,7 +19,7 @@ export function getLongestCommonSuffix(
         lists.push(splitIntoUnits({ value, unit: "grapheme" }));
     }
 
-    const first = lists[0] ?? [];
+    const first = lists[0] as string[];
     let count = first.length;
     for (const units of lists.slice(1)) {
         let shared = 0;

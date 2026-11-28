@@ -147,3 +147,36 @@ describe("ISO interchange", () => {
         );
     });
 });
+
+describe("formatISODate invalid date", () => {
+    it("returns undefined when the date is not usable", () => {
+        expect(
+            formatISODate({ date: "nope", timeZone: "UTC" }),
+        ).toBeUndefined();
+    });
+});
+
+describe("formatISODate date whose clock cannot be read", () => {
+    it("returns undefined instead of throwing", () => {
+        const brokenClockDate = {
+            [Symbol.toStringTag]: "Date",
+            getTime(): number {
+                throw new Error("broken clock");
+            },
+        };
+        expect(
+            formatISODate({ date: brokenClockDate as never, timeZone: "UTC" }),
+        ).toBeUndefined();
+    });
+});
+
+describe("formatISODate years before year zero", () => {
+    it("writes a negative year with a minus sign and four digits", () => {
+        expect(
+            formatISODate({
+                date: new Date(Date.UTC(-5, 0, 1)),
+                timeZone: "UTC",
+            }),
+        ).toBe("-0005-01-01");
+    });
+});

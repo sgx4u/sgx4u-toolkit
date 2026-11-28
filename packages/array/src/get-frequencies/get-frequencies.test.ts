@@ -38,3 +38,13 @@ describe("getFrequencies", () => {
         ]);
     });
 });
+
+describe("getFrequencies with a missing arguments object", () => {
+    it.each([
+        { scenario: "null", input: null },
+        { scenario: "undefined", input: undefined },
+        { scenario: "a number", input: 5 },
+    ])("returns undefined for $scenario", ({ input }) => {
+        expect(getFrequencies(input as never)).toBeUndefined();
+    });
+});

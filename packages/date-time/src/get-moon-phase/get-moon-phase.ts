@@ -45,5 +45,5 @@ export function getMoonPhase(date: DateInputType): MoonPhaseType | undefined {
 
     const shifted = (fraction + 1 / 16) % 1;
     const index = Math.floor(shifted * 8);
-    return { fraction, name: phaseNames[index] ?? "new-moon" };
+    return { fraction, name: phaseNames[index] as MoonPhaseNameType };
 }

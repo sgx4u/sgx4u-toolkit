@@ -29,3 +29,34 @@ describe("unicode and invalid input", () => {
         expect(typeof isSemVer("你好")).toBe("boolean");
     });
 });
+
+describe("isSemVer prefix option", () => {
+    it.each([
+        {
+            value: "v1.2.3",
+            options: { allowPrefixV: true },
+            expected: true,
+            scenario: "a prefixed version when allowed",
+        },
+        {
+            value: "1.2.3",
+            options: { allowPrefixV: true },
+            expected: true,
+            scenario: "a plain version when prefixes are allowed",
+        },
+        {
+            value: "v1.2.3",
+            options: {},
+            expected: false,
+            scenario: "a prefixed version when not allowed",
+        },
+        {
+            value: "x1.2.3",
+            options: { allowPrefixV: true },
+            expected: false,
+            scenario: "another prefix",
+        },
+    ])("returns $expected for $scenario", ({ value, options, expected }) => {
+        expect(isSemVer({ value, ...options })).toBe(expected);
+    });
+});

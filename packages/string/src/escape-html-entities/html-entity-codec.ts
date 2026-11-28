@@ -71,7 +71,7 @@ export function escapeHTMLText({
         }
 
         if (alwaysEscaped.has(character)) {
-            const codePoint = character.codePointAt(0) ?? 0;
+            const codePoint = character.codePointAt(0) as number;
             escaped += `&#${codePoint};`;
             continue;
         }
@@ -296,12 +296,12 @@ type NumericReferenceType = {
 function readNumericReference(rest: string): NumericReferenceType | undefined {
     const hex = /^#x([0-9A-Fa-f]+);?/iu.exec(rest);
     if (hex !== null) {
-        const codePoint = Number.parseInt(hex[1] ?? "", 16);
+        const codePoint = Number.parseInt(hex[1] as string, 16);
         if (!isUnicodeScalar(codePoint)) return undefined;
 
         return {
             text: String.fromCodePoint(codePoint),
-            consumed: hex[0]?.length ?? 0,
+            consumed: hex[0].length,
         };
     }
 
@@ -313,7 +313,7 @@ function readNumericReference(rest: string): NumericReferenceType | undefined {
 
     return {
         text: String.fromCodePoint(codePoint),
-        consumed: decimal[0]?.length ?? 0,
+        consumed: decimal[0].length,
     };
 }
 
@@ -349,7 +349,7 @@ function readNamedReference({
     const matched = /^([A-Za-z][A-Za-z0-9]*)/u.exec(rest);
     if (matched === null) return undefined;
 
-    const raw = matched[1] ?? "";
+    const raw = matched[1] as string;
     const semicolon = rest.charAt(raw.length) === ";";
     if (semicolon) {
         const text = replacementFor({ name: raw, level });
@@ -358,37 +358,32 @@ function readNamedReference({
         return { text, nextIndex: index + 1 + raw.length + 1 };
     }
 
-    const name = longestOptionalName({ raw, level });
-    if (name === undefined) return undefined;
+    const optional = longestOptionalReference({ raw, level });
+    if (optional === undefined) return undefined;
 
-    const text = replacementFor({ name, level });
-    if (text === undefined) return undefined;
-
-    return { text, nextIndex: index + 1 + name.length };
+    return { text: optional.text, nextIndex: index + 1 + optional.name.length };
 }
 
 /**
  * The longest prefix of `raw` that may omit its semicolon.
  *
  * @param level - Which names are recognized.
- * @returns The prefix, or `undefined` when none is allowed.
+ * @returns The prefix and its replacement, or `undefined` when none is allowed.
  */
-function longestOptionalName({
+function longestOptionalReference({
     raw,
     level,
 }: {
     raw: string;
     level: HtmlEntityLevelType;
-}): string | undefined {
+}): { name: string; text: string } | undefined {
     const optional = optionalSemicolonNames();
     for (let length = raw.length; length > 0; length -= 1) {
         const prefix = raw.slice(0, length);
-        if (
-            optional.has(prefix) &&
-            replacementFor({ name: prefix, level }) !== undefined
-        ) {
-            return prefix;
-        }
+        if (!optional.has(prefix)) continue;
+
+        const text = replacementFor({ name: prefix, level });
+        if (text !== undefined) return { name: prefix, text };
     }
 
     return undefined;

@@ -22,3 +22,28 @@ describe("locale patterns and ranges", () => {
         ).toThrow(RangeError);
     });
 });
+
+describe("getLocaleDatePattern styles and era parts", () => {
+    it.each([
+        { scenario: "short", style: "short" as const },
+        { scenario: "medium", style: "medium" as const },
+    ])("returns the numeric pattern for the $scenario style", ({ style }) => {
+        expect(getLocaleDatePattern({ locale: "en-US", style })).toBe(
+            "MM/dd/yyyy",
+        );
+    });
+
+    it("skips parts that are not a day, month, year, or separator", () => {
+        expect(getLocaleDatePattern({ locale: "ja-JP-u-ca-japanese" })).toBe(
+            "yyyy/MM/dd",
+        );
+    });
+});
+
+describe("getLocaleDatePattern invalid style", () => {
+    it("throws a RangeError for an unknown style", () => {
+        expect(() =>
+            getLocaleDatePattern({ locale: "en-US", style: "long" as never }),
+        ).toThrow(RangeError);
+    });
+});

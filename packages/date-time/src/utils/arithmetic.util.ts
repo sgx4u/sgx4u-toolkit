@@ -9,6 +9,7 @@ import type {
     OverflowType,
 } from "../types/options.type.js";
 import type {
+    CalendarUnitType,
     DatePartsInputType,
     TimeUnitType,
     WeekdayType,
@@ -308,8 +309,7 @@ export function differenceInInstantUnit({
         amount: whole + 1,
         timeZone,
     });
-    const span = next - cursor;
-    const fraction = span === 0 ? 0 : (forwardLater - cursor) / span;
+    const fraction = (forwardLater - cursor) / (next - cursor);
     const rounded = applyRounding({ value: whole + fraction, rounding });
     return sign * rounded;
 }
@@ -372,15 +372,6 @@ export function durationBetweenInstants({
                     overflow: "constrain",
                 });
             }
-            continue;
-        }
-
-        if (
-            unit !== "hour" &&
-            unit !== "minute" &&
-            unit !== "second" &&
-            unit !== "millisecond"
-        ) {
             continue;
         }
 
@@ -600,20 +591,17 @@ function roundClockInstant({
     const step = unitMilliseconds * increment;
     const rounded = roundToStep({ value: position, step, mode });
     const parent = parentUnit(unit);
-    const parentStart =
-        parent === undefined
-            ? epochMilliseconds - parts.millisecond
-            : startOfInstant({
-                  epochMilliseconds,
-                  unit: parent,
-                  timeZone,
-                  weekStartsOn: 1,
-              });
+    const parentStart = startOfInstant({
+        epochMilliseconds,
+        unit: parent,
+        timeZone,
+        weekStartsOn: 1,
+    });
     const parentLength = CLOCK_UNIT_DIVISOR[unit] * unitMilliseconds;
     if (rounded >= parentLength) {
         return nextUnitStart({
             startEpoch: parentStart,
-            unit: parent ?? "second",
+            unit: parent,
             timeZone,
         });
     }
@@ -652,11 +640,11 @@ function clockPosition({
 
 /**
  * @param unit - A clock unit.
- * @returns The unit that contains it, or `undefined` for milliseconds.
+ * @returns The unit that contains it.
  */
 function parentUnit(
     unit: "hour" | "minute" | "second" | "millisecond",
-): TimeUnitType | undefined {
+): TimeUnitType {
     if (unit === "hour") return "day";
     if (unit === "minute") return "hour";
     if (unit === "second") return "minute";
@@ -679,7 +667,7 @@ function roundCalendarInstant({
     mode,
 }: {
     epochMilliseconds: number;
-    unit: TimeUnitType;
+    unit: CalendarUnitType;
     timeZone: string;
     weekStartsOn: WeekdayType;
     increment: number;
@@ -734,7 +722,7 @@ function calendarGridOrigin({
     weekStartsOn,
 }: {
     epochMilliseconds: number;
-    unit: TimeUnitType;
+    unit: CalendarUnitType;
     timeZone: string;
     weekStartsOn: WeekdayType;
 }): number {
@@ -785,11 +773,9 @@ function largestFittingUnits({
 }: {
     earlierEpoch: number;
     laterEpoch: number;
-    unit: TimeUnitType;
+    unit: CalendarUnitType;
     timeZone: string;
 }): number {
-    if (laterEpoch < earlierEpoch) return 0;
-
     let high = 1;
     while (
         addWholeUnits({
@@ -836,15 +822,11 @@ function addWholeUnits({
     timeZone,
 }: {
     epochMilliseconds: number;
-    unit: TimeUnitType;
+    unit: CalendarUnitType;
     amount: number;
     timeZone: string;
 }): number {
     if (amount === 0) return epochMilliseconds;
-    if (!isCalendarUnit(unit)) {
-        return epochMilliseconds + amount * MILLISECONDS_PER_CLOCK_UNIT[unit];
-    }
-
     if (unit === "week") {
         return addDurationToInstant({
             epochMilliseconds,
@@ -907,10 +889,7 @@ function wallInstantContaining({
         timeZone,
         disambiguation: "later",
     });
-    if (later <= epochMilliseconds) return later;
-    if (earlier <= epochMilliseconds) return earlier;
-
-    return later;
+    return later <= epochMilliseconds ? later : earlier;
 }
 
 /** @param month - A month from 1 through 12. */
@@ -1012,12 +991,7 @@ function applyRounding({
     const sign = Math.sign(value);
     const absolute = Math.abs(value);
     const whole = Math.trunc(absolute);
-    const fraction = absolute - whole;
-    if (fraction > 0.5 || (fraction === 0.5 && sign !== 0)) {
-        return sign * (whole + 1);
-    }
-
-    if (fraction < 0.5) return sign * whole;
+    if (absolute - whole < 0.5) return sign * whole;
 
     return sign * (whole + 1);
 }

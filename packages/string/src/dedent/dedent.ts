@@ -56,7 +56,7 @@ function removeCommonIndent({
     const measured = lines.map((line, index) => ({
         line,
         index,
-        indent: /^[ \t]*/u.exec(line)?.[0] ?? "",
+        indent: (/^[ \t]*/u.exec(line) as RegExpExecArray)[0],
         blank: line.trim().length === 0,
     }));
     const candidates = measured.filter((entry) => {
@@ -89,7 +89,7 @@ function removeCommonIndent({
                 return line;
             }
 
-            return line.startsWith(common) ? line.slice(common.length) : line;
+            return line.slice(common.length);
         })
         .join("\n");
 }

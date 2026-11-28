@@ -7,20 +7,14 @@
 export function greatestCommonDivisorOf(
     values: readonly number[],
 ): number | undefined {
-    if (values.length < 2) return undefined;
+    const absolutes = readAbsoluteSafeIntegers(values);
+    if (absolutes === undefined) return undefined;
 
-    let result: bigint | undefined;
-    for (const value of values) {
-        if (!Number.isSafeInteger(value)) return undefined;
-
-        const absolute = BigInt(Math.abs(value));
-        result =
-            result === undefined
-                ? absolute
-                : greatestCommonDivisorPair({ left: result, right: absolute });
-    }
-
-    return result === undefined ? undefined : Number(result);
+    return Number(
+        absolutes.reduce((left, right) =>
+            greatestCommonDivisorPair({ left, right }),
+        ),
+    );
 }
 
 /**
@@ -32,22 +26,16 @@ export function greatestCommonDivisorOf(
 export function leastCommonMultipleOf(
     values: readonly number[],
 ): number | undefined {
-    if (values.length < 2) return undefined;
+    const absolutes = readAbsoluteSafeIntegers(values);
+    if (absolutes === undefined) return undefined;
 
-    let result: bigint | undefined;
-    for (const value of values) {
-        if (!Number.isSafeInteger(value)) return undefined;
-
-        const absolute = BigInt(Math.abs(value));
-        if (result === undefined) {
-            result = absolute;
-            continue;
-        }
+    let result = 1n;
+    for (const absolute of absolutes) {
         result = leastCommonMultiplePair({ left: result, right: absolute });
         if (result > BigInt(Number.MAX_SAFE_INTEGER)) return undefined;
     }
 
-    return result === undefined ? undefined : Number(result);
+    return Number(result);
 }
 
 /** Non-negative greatest common divisor of two or more bigints. */
@@ -56,21 +44,9 @@ export function greatestCommonDivisorOfBigInt(
 ): bigint | undefined {
     if (values.length < 2) return undefined;
 
-    let result = values[0];
-    if (result === undefined) return undefined;
-
-    result = result < 0n ? -result : result;
-    for (let index = 1; index < values.length; index += 1) {
-        const value = values[index];
-        if (value === undefined) return undefined;
-
-        result = greatestCommonDivisorPair({
-            left: result,
-            right: value < 0n ? -value : value,
-        });
-    }
-
-    return result;
+    return values
+        .map(absoluteBigInt)
+        .reduce((left, right) => greatestCommonDivisorPair({ left, right }));
 }
 
 /** Non-negative least common multiple of two or more bigints. */
@@ -79,21 +55,29 @@ export function leastCommonMultipleOfBigInt(
 ): bigint | undefined {
     if (values.length < 2) return undefined;
 
-    let result = values[0];
-    if (result === undefined) return undefined;
+    return values
+        .map(absoluteBigInt)
+        .reduce((left, right) => leastCommonMultiplePair({ left, right }));
+}
 
-    result = result < 0n ? -result : result;
-    for (let index = 1; index < values.length; index += 1) {
-        const value = values[index];
-        if (value === undefined) return undefined;
+function absoluteBigInt(value: bigint): bigint {
+    return value < 0n ? -value : value;
+}
 
-        result = leastCommonMultiplePair({
-            left: result,
-            right: value < 0n ? -value : value,
-        });
+/** The absolute values as bigints, or `undefined` for fewer than two or any unsafe value. */
+function readAbsoluteSafeIntegers(
+    values: readonly number[],
+): bigint[] | undefined {
+    if (values.length < 2) return undefined;
+
+    const absolutes: bigint[] = [];
+    for (const value of values) {
+        if (!Number.isSafeInteger(value)) return undefined;
+
+        absolutes.push(BigInt(Math.abs(value)));
     }
 
-    return result;
+    return absolutes;
 }
 
 function greatestCommonDivisorPair({

@@ -131,3 +131,24 @@ describe("getWallTimeStatus validation", () => {
         expect(repeated(2, 0)).toBe("valid");
     });
 });
+
+describe("getWallTimeStatus out-of-range year", () => {
+    it("throws a RangeError for a year no instant can represent", () => {
+        expect(() =>
+            getWallTimeStatus({ parts: { year: 300_000 }, timeZone: "UTC" }),
+        ).toThrow(RangeError);
+    });
+});
+
+describe("getWallTimeStatus unusable parts", () => {
+    it.each([
+        { scenario: "null", parts: null },
+        { scenario: "an array", parts: [] },
+        { scenario: "a string", parts: "2026-01-01" },
+        { scenario: "an object without a year", parts: { month: 1 } },
+    ])("throws a RangeError when parts is $scenario", ({ parts }) => {
+        expect(() =>
+            getWallTimeStatus({ parts: parts as never, timeZone: "UTC" }),
+        ).toThrow(RangeError);
+    });
+});

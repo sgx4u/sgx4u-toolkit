@@ -78,7 +78,7 @@ export function trimUnits({
     if (trimAtStart) {
         while (
             start < end &&
-            isTrimGrapheme({ grapheme: graphemes[start] ?? "", characters })
+            isTrimGrapheme({ grapheme: graphemes[start] as string, characters })
         ) {
             start += 1;
         }
@@ -87,7 +87,10 @@ export function trimUnits({
     if (trimAtEnd) {
         while (
             end > start &&
-            isTrimGrapheme({ grapheme: graphemes[end - 1] ?? "", characters })
+            isTrimGrapheme({
+                grapheme: graphemes[end - 1] as string,
+                characters,
+            })
         ) {
             end -= 1;
         }

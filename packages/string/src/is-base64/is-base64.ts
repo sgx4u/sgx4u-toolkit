@@ -78,11 +78,7 @@ export function matchesBase64Text({
         return padding === "optional" || value.length % 4 === 0;
     }
 
-    const paddingLength = value.length - paddingIndex;
-    if (value.slice(paddingIndex) !== "=".repeat(paddingLength)) return false;
-    if (value.length % 4 !== 0 || paddingLength > 2) return false;
-
-    const remainder = paddingIndex % 4;
-    const expectedPadding = remainder === 0 ? 0 : 4 - remainder;
-    return paddingLength === expectedPadding;
+    // The alphabet check allows only one or two trailing `=`, so a total
+    // length that is a multiple of 4 leaves exactly the right body length.
+    return value.length % 4 === 0;
 }

@@ -98,3 +98,13 @@ describe("diffArraysByKey with a custom equals", () => {
         ).toHaveLength(1);
     });
 });
+
+describe("diffArraysByKey with a missing arguments object", () => {
+    it.each([
+        { scenario: "null", input: null },
+        { scenario: "undefined", input: undefined },
+        { scenario: "a number", input: 5 },
+    ])("returns undefined for $scenario", ({ input }) => {
+        expect(diffArraysByKey(input as never)).toBeUndefined();
+    });
+});

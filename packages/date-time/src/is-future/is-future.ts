@@ -18,9 +18,7 @@ export function isFuture({ date, now }: IsFutureArgumentsType): boolean {
     if (instant === undefined) return false;
 
     const reference =
-        now === undefined
-            ? resolveNow({ now: undefined })
-            : readDateInput({ value: now });
+        now === undefined ? resolveNow() : readDateInput({ value: now });
     if (reference === undefined) return false;
 
     return instant.getTime() > reference.getTime();

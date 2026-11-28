@@ -56,3 +56,25 @@ describe("unicode and invalid input", () => {
         ).toThrow(TypeError);
     });
 });
+
+describe("includesAll option checks", () => {
+    it.each([
+        { searches: "a", scenario: "searches is a string" },
+        { searches: ["a", 5], scenario: "searches holds a non-string" },
+    ])("throws a TypeError when $scenario", ({ searches }) => {
+        expect(() =>
+            includesAll({ value: "abc", searches: searches as never }),
+        ).toThrow(TypeError);
+    });
+
+    it("accepts a locale", () => {
+        expect(
+            includesAll({
+                value: "ABC",
+                searches: ["abc"],
+                ignoreCase: true,
+                locale: "en",
+            }),
+        ).toBe(true);
+    });
+});

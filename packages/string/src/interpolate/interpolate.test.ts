@@ -174,3 +174,28 @@ describe("unicode and invalid input", () => {
         ).toBe(true);
     });
 });
+
+describe("interpolate template edge cases", () => {
+    it("returns undefined when the template is not a string", () => {
+        expect(
+            interpolate({ template: 5 as never, values: {} }),
+        ).toBeUndefined();
+    });
+
+    it.each([
+        { template: "a {", expected: "a {", scenario: "an opener at the end" },
+        { template: "a {}", expected: "a {}", scenario: "an empty key" },
+        {
+            template: "a {name",
+            expected: "a {name",
+            scenario: "a key with no closer",
+        },
+        {
+            template: "a {na me}",
+            expected: "a {na me}",
+            scenario: "a key with a space",
+        },
+    ])("keeps $scenario as text", ({ template, expected }) => {
+        expect(interpolate({ template, values: { name: "x" } })).toBe(expected);
+    });
+});

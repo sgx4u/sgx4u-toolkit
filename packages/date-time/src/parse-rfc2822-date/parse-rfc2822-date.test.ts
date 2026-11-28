@@ -75,3 +75,11 @@ describe("parseRFC2822Date", () => {
         );
     });
 });
+
+describe("parseRFC2822Date negative offsets", () => {
+    it("applies a negative numeric offset", () => {
+        expect(
+            parseRFC2822Date("Thu, 26 Nov 2026 03:30:00 -0500")?.toISOString(),
+        ).toBe("2026-11-26T08:30:00.000Z");
+    });
+});

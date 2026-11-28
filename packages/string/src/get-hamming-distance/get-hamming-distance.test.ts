@@ -127,3 +127,28 @@ describe("unicode and invalid input", () => {
         ).toThrow(RangeError);
     });
 });
+
+describe("getHammingDistance differing positions", () => {
+    it.each([
+        {
+            first: "ab",
+            second: "ac",
+            expected: 1,
+            scenario: "one different position",
+        },
+        {
+            first: "karolin",
+            second: "kathrin",
+            expected: 3,
+            scenario: "three different positions",
+        },
+    ])("counts $scenario", ({ first, second, expected }) => {
+        expect(getHammingDistance({ first, second })).toBe(expected);
+    });
+
+    it("returns undefined when the lengths differ", () => {
+        expect(
+            getHammingDistance({ first: "ab", second: "abc" }),
+        ).toBeUndefined();
+    });
+});

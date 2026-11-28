@@ -38,15 +38,11 @@ export function parseISODateTime({
     if (parsed === undefined) return undefined;
 
     const resolvedDisambiguation = resolveDisambiguation(disambiguation);
-    try {
-        const instant = instantFromLenientISO({
-            parsed,
-            defaultTimeZone,
-            disambiguation: resolvedDisambiguation,
-        });
+    const instant = instantFromLenientISO({
+        parsed,
+        defaultTimeZone,
+        disambiguation: resolvedDisambiguation,
+    });
 
-        return instant === undefined ? undefined : new Date(instant);
-    } catch {
-        return undefined;
-    }
+    return instant === undefined ? undefined : new Date(instant);
 }

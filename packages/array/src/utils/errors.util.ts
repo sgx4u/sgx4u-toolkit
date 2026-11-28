@@ -61,7 +61,6 @@ export function typeError({
 /** Joins quoted option names for an error message. */
 export function choiceList(choices: readonly string[]): string {
     const quoted = choices.map((choice) => `"${choice}"`);
-    if (quoted.length <= 1) return quoted[0] ?? "";
     if (quoted.length === 2) return `${quoted[0]} or ${quoted[1]}`;
 
     const lastChoice = quoted[quoted.length - 1];

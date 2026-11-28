@@ -40,3 +40,18 @@ describe("getNthWeekdayOfMonth", () => {
         ).toThrow(RangeError);
     });
 });
+
+describe("getNthWeekdayOfMonth non-finite numbers", () => {
+    it.each([
+        {
+            scenario: "an infinite year",
+            year: Number.POSITIVE_INFINITY,
+            occurrence: 1,
+        },
+        { scenario: "a NaN occurrence", year: 2026, occurrence: Number.NaN },
+    ])("throws a RangeError for $scenario", ({ year, occurrence }) => {
+        expect(() =>
+            getNthWeekdayOfMonth({ year, month: 11, weekday: 4, occurrence }),
+        ).toThrow(RangeError);
+    });
+});

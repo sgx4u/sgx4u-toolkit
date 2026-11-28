@@ -1,5 +1,5 @@
-import { addDuration } from "../add-duration/add-duration.js";
 import { MILLISECONDS_PER_DAY } from "../constants/time.constant.js";
+import { addDurationToInstant } from "../utils/arithmetic.util.js";
 import { readDateInput } from "../utils/date-input.util.js";
 import { readDuration } from "../utils/duration.util.js";
 import { rangeError } from "../utils/error.util.js";
@@ -40,14 +40,17 @@ export function durationToMilliseconds({
         const start = readDateInput({ value: relativeTo, timeZone: zone });
         if (start === undefined) return undefined;
 
-        const end = addDuration({
-            date: start,
-            duration: checked,
-            timeZone: zone,
-        });
-        if (end === undefined) return undefined;
-
-        return end.getTime() - start.getTime();
+        return (
+            Math.trunc(
+                addDurationToInstant({
+                    epochMilliseconds: start.getTime(),
+                    duration: checked,
+                    timeZone: zone,
+                    disambiguation: "compatible",
+                    overflow: "constrain",
+                }),
+            ) - start.getTime()
+        );
     }
 
     return (

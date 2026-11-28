@@ -80,7 +80,12 @@ function mapEntryContainer({
         return mapEntryArray({ source, mapper, deep, clones });
     }
 
-    return mapEntryObject({ source, mapper, deep, clones });
+    return mapEntryObject({
+        source: source as Record<string, unknown>,
+        mapper,
+        deep,
+        clones,
+    });
 }
 
 /**
@@ -131,14 +136,13 @@ function mapEntryObject({
     deep,
     clones,
 }: {
-    source: object;
+    source: Record<string, unknown>;
     mapper: EntryMapperType;
     deep: boolean;
     clones: WeakMap<object, object>;
 }): Record<string, unknown> {
     const result = createDictionary(source);
     clones.set(source, result);
-    if (!isPlainObjectValue(source)) return result;
 
     for (const key of Object.keys(source)) {
         const prepared = mapEntryChild({

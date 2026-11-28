@@ -16,22 +16,15 @@ function matchesBase32(value: string): boolean {
     if (!/^[A-Za-z2-7]*={0,6}$/u.test(value)) return false;
 
     const paddingIndex = value.indexOf("=");
-    if (paddingIndex === -1) {
-        const remainder = value.length % 8;
-        return (
-            remainder === 0 ||
-            remainder === 2 ||
-            remainder === 4 ||
-            remainder === 5 ||
-            remainder === 7
-        );
-    }
+    if (paddingIndex !== -1 && value.length % 8 !== 0) return false;
 
-    const paddingLength = value.length - paddingIndex;
-    if (value.slice(paddingIndex) !== "=".repeat(paddingLength)) return false;
-    if (value.length % 8 !== 0 || paddingLength > 6) return false;
-
-    const remainder = paddingIndex % 8;
-    const expectedPadding = remainder === 0 ? 0 : 8 - remainder;
-    return paddingLength === expectedPadding;
+    // Only 2, 4, 5, or 7 body characters are left over in a final block.
+    const remainder = (paddingIndex === -1 ? value.length : paddingIndex) % 8;
+    return (
+        remainder === 0 ||
+        remainder === 2 ||
+        remainder === 4 ||
+        remainder === 5 ||
+        remainder === 7
+    );
 }

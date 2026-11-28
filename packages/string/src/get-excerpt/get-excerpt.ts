@@ -102,7 +102,7 @@ function excerptText({
     }
 
     let cut = units.slice(0, budget).join("");
-    const next = units[budget] ?? "";
+    const next = units[budget] as string;
     const endsInsideWord =
         next.length > 0 && !/\s/u.test(next) && !/\s/u.test(cut.slice(-1));
     if (options.breakOnWord && endsInsideWord) {

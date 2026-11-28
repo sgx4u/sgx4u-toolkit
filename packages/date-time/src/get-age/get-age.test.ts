@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
     createMonthCalendarGrid,
     differenceAsDuration,
@@ -239,5 +239,40 @@ describe("ages, now, and calendars", () => {
                 fixedWeekCount: true,
             })?.weeks,
         )?.toHaveLength(6);
+    });
+});
+
+describe("getAge system clock and unusable input", () => {
+    it("uses the system clock when now is omitted", () => {
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date("2026-06-15T12:00:00Z"));
+        try {
+            expect(getAge({ birthDate: "2000-01-01", timeZone: "UTC" })).toBe(
+                26,
+            );
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it("subtracts a year when the birthday has not happened yet", () => {
+        expect(
+            getAge({
+                birthDate: "2000-12-31",
+                now: "2026-06-15T12:00:00Z",
+                timeZone: "UTC",
+            }),
+        ).toBe(25);
+    });
+
+    it.each([
+        {
+            scenario: "the birth date is not a date",
+            birthDate: "nope",
+            now: "2026-06-15T12:00:00Z",
+        },
+        { scenario: "now is not a date", birthDate: "2000-01-01", now: "nope" },
+    ])("returns undefined when $scenario", ({ birthDate, now }) => {
+        expect(getAge({ birthDate, now, timeZone: "UTC" })).toBeUndefined();
     });
 });

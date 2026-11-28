@@ -57,7 +57,7 @@ export function escapeRegExp(value: unknown): string | undefined {
 export function escapeRegExpFallback(value: string): string {
     let escaped = "";
     for (const character of value) {
-        const codePoint = character.codePointAt(0) ?? 0;
+        const codePoint = character.codePointAt(0) as number;
         escaped += escapeCodePoint({
             character,
             codePoint,

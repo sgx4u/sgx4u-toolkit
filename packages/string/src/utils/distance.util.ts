@@ -22,16 +22,16 @@ export function levenshteinDistance({
         const leftUnit = left[leftIndex];
         for (let rightIndex = 0; rightIndex < right.length; rightIndex += 1) {
             const substitution =
-                (previous[rightIndex] ?? 0) +
+                (previous[rightIndex] as number) +
                 (leftUnit === right[rightIndex] ? 0 : 1);
-            const deletion = (current[rightIndex] ?? 0) + 1;
-            const insertion = (previous[rightIndex + 1] ?? 0) + 1;
+            const deletion = (current[rightIndex] as number) + 1;
+            const insertion = (previous[rightIndex + 1] as number) + 1;
             current.push(Math.min(substitution, deletion, insertion));
         }
         previous = current;
     }
 
-    return previous[right.length] ?? 0;
+    return previous[right.length] as number;
 }
 
 /** Damerau-Levenshtein distance, including adjacent transpositions. */
@@ -44,35 +44,27 @@ export function damerauLevenshteinDistance({
 }): number {
     const leftLength = left.length;
     const rightLength = right.length;
-    const distances: number[][] = Array.from({ length: leftLength + 1 }, () =>
-        Array.from({ length: rightLength + 1 }, () => 0),
+    const distances: number[][] = Array.from(
+        { length: leftLength + 1 },
+        (_, leftIndex) => {
+            const row = Array.from({ length: rightLength + 1 }, () => 0);
+            row[0] = leftIndex;
+            return row;
+        },
     );
-    for (let index = 0; index <= leftLength; index += 1) {
-        const row = distances[index];
-        if (row !== undefined) {
-            row[0] = index;
-        }
-    }
-
-    const firstRow = distances[0];
-    if (firstRow !== undefined) {
-        for (let index = 0; index <= rightLength; index += 1) {
-            firstRow[index] = index;
-        }
+    const firstRow = distances[0] as number[];
+    for (let index = 0; index <= rightLength; index += 1) {
+        firstRow[index] = index;
     }
 
     for (let leftIndex = 1; leftIndex <= leftLength; leftIndex += 1) {
         for (let rightIndex = 1; rightIndex <= rightLength; rightIndex += 1) {
             const cost = left[leftIndex - 1] === right[rightIndex - 1] ? 0 : 1;
-            const row = distances[leftIndex];
-            const previousRow = distances[leftIndex - 1];
-            if (row === undefined || previousRow === undefined) {
-                continue;
-            }
-
-            const deletion = (previousRow[rightIndex] ?? 0) + 1;
-            const insertion = (row[rightIndex - 1] ?? 0) + 1;
-            const substitution = (previousRow[rightIndex - 1] ?? 0) + cost;
+            const row = distances[leftIndex] as number[];
+            const previousRow = distances[leftIndex - 1] as number[];
+            const deletion = (previousRow[rightIndex] as number) + 1;
+            const insertion = (row[rightIndex - 1] as number) + 1;
+            const substitution = (previousRow[rightIndex - 1] as number) + cost;
             let best = Math.min(deletion, insertion, substitution);
             if (
                 leftIndex > 1 &&
@@ -80,17 +72,17 @@ export function damerauLevenshteinDistance({
                 left[leftIndex - 1] === right[rightIndex - 2] &&
                 left[leftIndex - 2] === right[rightIndex - 1]
             ) {
-                const transposeRow = distances[leftIndex - 2];
+                const transposeRow = distances[leftIndex - 2] as number[];
                 best = Math.min(
                     best,
-                    (transposeRow?.[rightIndex - 2] ?? 0) + 1,
+                    (transposeRow[rightIndex - 2] as number) + 1,
                 );
             }
             row[rightIndex] = best;
         }
     }
 
-    return distances[leftLength]?.[rightLength] ?? 0;
+    return (distances[leftLength] as number[])[rightLength] as number;
 }
 
 /**
@@ -176,8 +168,6 @@ export function diceCoefficient({
         overlap += Math.min(count, rightBigrams.get(bigram) ?? 0);
     }
 
-    if (leftTotal + rightTotal === 0) return 0;
-
     return (2 * overlap) / (leftTotal + rightTotal);
 }
 
@@ -204,18 +194,14 @@ export function longestCommonSubsequence({
             rightIndex >= 0;
             rightIndex -= 1
         ) {
-            const row = scores[leftIndex];
-            const nextRow = scores[leftIndex + 1];
-            if (row === undefined || nextRow === undefined) {
-                continue;
-            }
-
+            const row = scores[leftIndex] as number[];
+            const nextRow = scores[leftIndex + 1] as number[];
             if (left[leftIndex] === right[rightIndex]) {
-                row[rightIndex] = (nextRow[rightIndex + 1] ?? 0) + 1;
+                row[rightIndex] = (nextRow[rightIndex + 1] as number) + 1;
             } else {
                 row[rightIndex] = Math.max(
-                    nextRow[rightIndex] ?? 0,
-                    row[rightIndex + 1] ?? 0,
+                    nextRow[rightIndex] as number,
+                    row[rightIndex + 1] as number,
                 );
             }
         }
@@ -226,15 +212,12 @@ export function longestCommonSubsequence({
     let rightIndex = 0;
     while (leftIndex < left.length && rightIndex < right.length) {
         if (left[leftIndex] === right[rightIndex]) {
-            const unit = left[leftIndex];
-            if (unit !== undefined) {
-                units.push(unit);
-            }
+            units.push(left[leftIndex] as string);
             leftIndex += 1;
             rightIndex += 1;
         } else if (
-            (scores[leftIndex + 1]?.[rightIndex] ?? 0) >=
-            (scores[leftIndex]?.[rightIndex + 1] ?? 0)
+            ((scores[leftIndex + 1] as number[])[rightIndex] as number) >=
+            ((scores[leftIndex] as number[])[rightIndex + 1] as number)
         ) {
             leftIndex += 1;
         } else {
@@ -271,7 +254,6 @@ function jaroSimilarity({
     left: readonly string[];
     right: readonly string[];
 }): number {
-    if (left.length === 0 && right.length === 0) return 1;
     if (left.length === 0 || right.length === 0) return 0;
 
     const matchDistance = Math.max(
@@ -330,7 +312,7 @@ function jaroSimilarity({
 function bigramCounts(units: readonly string[]): Map<string, number> {
     const counts = new Map<string, number>();
     for (let index = 0; index < units.length - 1; index += 1) {
-        const bigram = `${units[index] ?? ""}\u0000${units[index + 1] ?? ""}`;
+        const bigram = `${units[index] as string}\u0000${units[index + 1] as string}`;
         counts.set(bigram, (counts.get(bigram) ?? 0) + 1);
     }
 

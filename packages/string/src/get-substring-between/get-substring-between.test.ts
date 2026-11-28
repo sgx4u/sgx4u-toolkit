@@ -203,3 +203,38 @@ describe("unicode and invalid input", () => {
         ).toBe(true);
     });
 });
+
+describe("getSubstringBetween missing markers", () => {
+    it.each([
+        {
+            value: "a [b",
+            missing: "empty",
+            expected: "",
+            scenario: "an end marker that is missing",
+        },
+        {
+            value: "a [b",
+            missing: "whole",
+            expected: "a [b",
+            scenario: "an end marker that is missing with whole",
+        },
+        {
+            value: "a b]",
+            missing: "whole",
+            expected: "a b]",
+            scenario: "a start marker that is missing with whole",
+        },
+    ])(
+        "returns the right text for $scenario",
+        ({ value, missing, expected }) => {
+            expect(
+                getSubstringBetween({
+                    value,
+                    start: "[",
+                    end: "]",
+                    missing: missing as "empty",
+                }),
+            ).toBe(expected);
+        },
+    );
+});

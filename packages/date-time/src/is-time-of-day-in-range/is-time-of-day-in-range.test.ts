@@ -38,3 +38,24 @@ describe("times of day", () => {
         ).toEqual({ hour: 3, minute: 30, second: 0, millisecond: 0 });
     });
 });
+
+describe("isTimeOfDayInRange inclusive end and unreadable bounds", () => {
+    const nineAm = { hour: 9, minute: 0, second: 0, millisecond: 0 };
+
+    it("includes the end time only when includeEnd is true", () => {
+        const range = { start: "08:00", end: "09:00" };
+        expect(isTimeOfDayInRange({ time: nineAm, range })).toBe(false);
+        expect(
+            isTimeOfDayInRange({ time: nineAm, range, includeEnd: true }),
+        ).toBe(true);
+    });
+
+    it.each([
+        { scenario: "start", range: { start: "nope", end: "09:00" } },
+        { scenario: "end", range: { start: "08:00", end: "nope" } },
+    ])("throws a TypeError for an unreadable $scenario", ({ range }) => {
+        expect(() => isTimeOfDayInRange({ time: nineAm, range })).toThrow(
+            TypeError,
+        );
+    });
+});

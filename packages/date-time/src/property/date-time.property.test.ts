@@ -35,6 +35,16 @@ const clockDuration = fc.record({
     milliseconds: fc.integer({ min: 0, max: 999 }),
 });
 
+/** A clock duration with no milliseconds and at least one second of length. */
+const positiveWholeSecondDuration = clockDuration.map((duration) => ({
+    ...duration,
+    milliseconds: 0,
+    seconds:
+        duration.hours + duration.minutes + duration.seconds === 0
+            ? 1
+            : duration.seconds,
+}));
+
 describe("property tests", () => {
     it("round-trips a clock duration through add and subtract", () => {
         fc.assert(
@@ -98,12 +108,7 @@ describe("property tests", () => {
 
     it("round-trips an ISO duration and a full numeric date pattern", () => {
         fc.assert(
-            fc.property(clockDuration, (duration) => {
-                fc.pre(
-                    duration.milliseconds === 0 &&
-                        duration.hours + duration.minutes + duration.seconds >
-                            0,
-                );
+            fc.property(positiveWholeSecondDuration, (duration) => {
                 const positive = {
                     hours: Math.abs(duration.hours),
                     minutes: Math.abs(duration.minutes),

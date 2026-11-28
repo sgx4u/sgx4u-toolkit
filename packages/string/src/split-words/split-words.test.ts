@@ -69,3 +69,82 @@ describe("unicode and invalid input", () => {
         );
     });
 });
+
+describe("splitWords with a locale", () => {
+    it("splits using the locale", () => {
+        expect(splitWords({ value: "foo bar", locale: "en" })).toEqual([
+            "foo",
+            "bar",
+        ]);
+    });
+});
+
+describe("splitWords with mergeAmbiguousCharacters", () => {
+    it.each([
+        { value: "V1.2", expected: ["V12"], scenario: "digits around a dot" },
+        {
+            value: "V1..2",
+            expected: ["V12"],
+            scenario: "digits around two dots",
+        },
+        { value: "a.1", expected: ["a1"], scenario: "a letter before a digit" },
+        {
+            value: "1.a",
+            expected: ["1a"],
+            scenario: "a digit before a lowercase letter",
+        },
+        {
+            value: "1-A",
+            expected: ["1", "A"],
+            scenario: "a digit before an uppercase letter",
+        },
+        {
+            value: "foo-bar",
+            expected: ["foo", "bar"],
+            scenario: "two words around a hyphen",
+        },
+        {
+            value: "foo bar",
+            expected: ["foo", "bar"],
+            scenario: "two words around a space",
+        },
+        {
+            value: "a.-b",
+            expected: ["a", "b"],
+            scenario: "two words around two separators",
+        },
+        { value: "-a", expected: ["a"], scenario: "a leading separator" },
+        { value: "a-", expected: ["a"], scenario: "a trailing separator" },
+    ])("splits $scenario", ({ value, expected }) => {
+        expect(splitWords({ value, mergeAmbiguousCharacters: true })).toEqual(
+            expected,
+        );
+    });
+});
+
+describe("splitWords character classes", () => {
+    it.each([
+        {
+            value: "a+b",
+            expected: ["a", "+", "b"],
+            scenario: "a symbol between letters",
+        },
+        {
+            value: "\u65e5\u672ca",
+            expected: ["\u65e5\u672c", "a"],
+            scenario: "a caseless letter before a lowercase letter",
+        },
+        {
+            value: "a\u65e5\u672c",
+            expected: ["a", "\u65e5\u672c"],
+            scenario: "a lowercase letter before a caseless letter",
+        },
+        {
+            value: "\u01c5a",
+            expected: ["\u01c5a"],
+            scenario: "a titlecase letter followed by a lowercase letter",
+        },
+    ])("splits $scenario", ({ value, expected }) => {
+        expect(splitWords(value)).toEqual(expected);
+    });
+});

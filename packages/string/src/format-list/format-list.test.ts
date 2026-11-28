@@ -81,3 +81,9 @@ describe("unicode and invalid input", () => {
         ).toThrow(TypeError);
     });
 });
+
+describe("formatList with values that are not an array", () => {
+    it("throws a TypeError", () => {
+        expect(() => formatList({ values: "a" as never })).toThrow(TypeError);
+    });
+});

@@ -57,3 +57,12 @@ describe("parseISODuration", () => {
         );
     });
 });
+
+describe("parseISODuration designators without any field", () => {
+    it.each([
+        { scenario: "only the period marker", value: "P" },
+        { scenario: "only the period and time markers", value: "PT" },
+    ])("returns undefined for $scenario", ({ value }) => {
+        expect(parseISODuration(value)).toBeUndefined();
+    });
+});

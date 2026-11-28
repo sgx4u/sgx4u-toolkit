@@ -58,8 +58,6 @@ function containsUnits({
     units: readonly string[];
     candidate: readonly string[];
 }): boolean {
-    if (candidate.length === 0) return true;
-
     const lastStart = units.length - candidate.length;
     for (let index = 0; index <= lastStart; index += 1) {
         let matches = true;

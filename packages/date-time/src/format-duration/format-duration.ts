@@ -1,9 +1,13 @@
-import { durationFieldNames, readDuration } from "../utils/duration.util.js";
+import {
+    durationFieldNames,
+    readDuration,
+    type DurationFieldNameType,
+} from "../utils/duration.util.js";
 import { rangeError } from "../utils/error.util.js";
 import { formatClockText } from "../utils/duration-text.util.js";
 import type { FormatDurationArgumentsType } from "./format-duration.type.js";
 
-const singularUnit: Readonly<Record<string, string>> = {
+const singularUnit: Readonly<Record<DurationFieldNameType, string>> = {
     years: "year",
     months: "month",
     weeks: "week",
@@ -84,7 +88,7 @@ export function formatDuration({
             continue;
         }
 
-        const unit = singularUnit[fieldName] ?? "second";
+        const unit = singularUnit[fieldName];
         parts.push(
             new Intl.NumberFormat(locale, {
                 style: "unit",

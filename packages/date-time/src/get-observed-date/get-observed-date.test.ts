@@ -101,3 +101,17 @@ describe("getObservedDate", () => {
         ).toEqual({ year: 2026, month: 7, day: 2 });
     });
 });
+
+describe("getObservedDate next-monday policy", () => {
+    it.each([
+        { scenario: "Sunday", day: 29 },
+        { scenario: "Saturday", day: 28 },
+    ])("moves a $scenario holiday to Monday", ({ day }) => {
+        expect(
+            getObservedDate({
+                date: { year: 2026, month: 11, day },
+                policy: "next-monday",
+            }),
+        ).toEqual({ year: 2026, month: 11, day: 30 });
+    });
+});

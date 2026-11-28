@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { parseNaturalDateRange } from "../natural-language.js";
 
 const now = { now: "2026-11-26T12:00:00Z", timeZone: "UTC" };
@@ -124,5 +124,32 @@ describe("parseNaturalDateRange", () => {
                 ...{ timeZone: "Mars/Base" },
             }),
         ).toThrow(RangeError);
+    });
+});
+
+describe("parseNaturalDateRange system clock and invalid now", () => {
+    it("uses the system clock when now is omitted", () => {
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date("2026-11-26T12:00:00Z"));
+        try {
+            expect(
+                parseNaturalDateRange({
+                    text: "next week",
+                    timeZone: "UTC",
+                })?.start.toISOString(),
+            ).toBe("2026-11-30T00:00:00.000Z");
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it("returns undefined when now is not a date", () => {
+        expect(
+            parseNaturalDateRange({
+                text: "next week",
+                now: "nope",
+                timeZone: "UTC",
+            }),
+        ).toBeUndefined();
     });
 });

@@ -1,9 +1,8 @@
 import type { IntervalType } from "../types/interval.type.js";
 import type { TimeOfDayType, TimeRangeType } from "../types/time.type.js";
-import { addDuration } from "../add-duration/add-duration.js";
-import { compareTimesOfDay } from "../compare-times-of-day/compare-times-of-day.js";
 import { doIntervalsOverlap } from "../do-intervals-overlap/do-intervals-overlap.js";
 import { parseTimeOfDay } from "../parse-time-of-day/parse-time-of-day.js";
+import { addDurationToInstant } from "../utils/arithmetic.util.js";
 import { readDuration } from "../utils/duration.util.js";
 import { rangeError } from "../utils/error.util.js";
 import { isIntervalValue, mergeIntervalList } from "../utils/interval.util.js";
@@ -56,14 +55,15 @@ export function findAvailableSlots({
     let cursor = within.start.getTime();
     const end = within.end.getTime();
     while (cursor < end) {
-        const slotEnd = addDuration({
-            date: new Date(cursor),
-            duration: checkedSlotDuration,
-            timeZone: zone,
-        });
-        if (slotEnd === undefined) return undefined;
-
-        const slotEndTime = slotEnd.getTime();
+        const slotEndTime = Math.trunc(
+            addDurationToInstant({
+                epochMilliseconds: cursor,
+                duration: checkedSlotDuration,
+                timeZone: zone,
+                disambiguation: "compatible",
+                overflow: "constrain",
+            }),
+        );
         if (slotEndTime <= cursor) {
             throw rangeError({
                 argumentName: "slotDuration",
@@ -92,19 +92,20 @@ export function findAvailableSlots({
             }
         }
 
-        const nextDate = addDuration({
-            date: new Date(cursor),
-            duration: checkedStep,
-            timeZone: zone,
-        });
-        if (nextDate === undefined) return undefined;
-
-        const next = nextDate.getTime();
+        const next = Math.trunc(
+            addDurationToInstant({
+                epochMilliseconds: cursor,
+                duration: checkedStep,
+                timeZone: zone,
+                disambiguation: "compatible",
+                overflow: "constrain",
+            }),
+        );
         if (next <= cursor) {
             throw rangeError({
                 argumentName: "step",
                 requirement: "a duration that moves time forward",
-                value: step ?? slotDuration,
+                value: step,
             });
         }
         cursor = next;
@@ -150,62 +151,32 @@ function fitsWindow({
     const endParts = readDateParts({ epochMilliseconds: end, timeZone });
     const startTime = clock(startParts);
     const endTime = clock(endParts);
+    const windowStart = clock(window.start);
+    const windowEnd = clock(window.end);
     const sameDay =
         startParts.year === endParts.year &&
         startParts.month === endParts.month &&
         startParts.day === endParts.day;
-    const daytime =
-        compareTimesOfDay({
-            first: window.end,
-            second: window.start,
-        }) === 1;
-    if (daytime) {
-        return (
-            sameDay &&
-            (compareTimesOfDay({
-                first: startTime,
-                second: window.start,
-            }) ?? -1) >= 0 &&
-            (compareTimesOfDay({
-                first: endTime,
-                second: window.end,
-            }) ?? 1) <= 0
-        );
+    if (windowEnd > windowStart) {
+        return sameDay && startTime >= windowStart && endTime <= windowEnd;
     }
 
-    const startsInside =
-        (compareTimesOfDay({
-            first: startTime,
-            second: window.start,
-        }) ?? -1) >= 0 ||
-        (compareTimesOfDay({
-            first: startTime,
-            second: window.end,
-        }) ?? 1) < 0;
-    const endsInside =
-        (compareTimesOfDay({
-            first: endTime,
-            second: window.start,
-        }) ?? -1) >= 0 ||
-        (compareTimesOfDay({
-            first: endTime,
-            second: window.end,
-        }) ?? 1) <= 0;
+    const startsInside = startTime >= windowStart || startTime < windowEnd;
+    const endsInside = endTime >= windowStart || endTime <= windowEnd;
     return startsInside && endsInside;
 }
 
+/** @returns Milliseconds since midnight for a clock reading. */
 function clock(parts: {
     hour: number;
     minute: number;
     second: number;
     millisecond: number;
-}): TimeOfDayType {
-    return {
-        hour: parts.hour,
-        minute: parts.minute,
-        second: parts.second,
-        millisecond: parts.millisecond,
-    };
+}): number {
+    return (
+        ((parts.hour * 60 + parts.minute) * 60 + parts.second) * 1_000 +
+        parts.millisecond
+    );
 }
 
 function readWindow(

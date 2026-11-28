@@ -21,7 +21,7 @@ export function getNextRecurrenceOccurrence({
     const timeZone = rule.timeZone ?? "UTC";
     const reference =
         now === undefined
-            ? resolveNow({ now: undefined }).getTime()
+            ? resolveNow().getTime()
             : resolveDateInput({
                   value: now,
                   argumentName: "now",

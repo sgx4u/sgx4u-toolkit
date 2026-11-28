@@ -42,3 +42,13 @@ describe("toArray", () => {
         expect(toArray(new DataView(new ArrayBuffer(8)))).toBeUndefined();
     });
 });
+
+describe("toArray with primitives that are not iterable", () => {
+    it.each([
+        { scenario: "a number", value: 5 },
+        { scenario: "a boolean", value: true },
+        { scenario: "a bigint", value: 5n },
+    ])("returns undefined for $scenario", ({ value }) => {
+        expect(toArray(value)).toBeUndefined();
+    });
+});

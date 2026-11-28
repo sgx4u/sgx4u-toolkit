@@ -107,3 +107,24 @@ describe("unicode and invalid input", () => {
         );
     });
 });
+
+describe("pluralize casing and locale", () => {
+    it.each([
+        { value: "CAT", expected: "CATS", scenario: "all capitals" },
+        { value: "Cat", expected: "Cats", scenario: "a leading capital" },
+        { value: "", expected: "", scenario: "an empty string" },
+    ])("keeps the casing of $scenario", ({ value, expected }) => {
+        expect(pluralize(value)).toBe(expected);
+    });
+
+    it.each([
+        { locale: "fr", scenario: "a French locale string" },
+        { locale: ["fr", "en"], scenario: "a list that starts with French" },
+    ])("throws a RangeError for $scenario", ({ locale }) => {
+        expect(() => pluralize({ value: "cat", locale })).toThrow(RangeError);
+    });
+
+    it("accepts an English regional locale in a list", () => {
+        expect(pluralize({ value: "cat", locale: ["en-GB"] })).toBe("cats");
+    });
+});

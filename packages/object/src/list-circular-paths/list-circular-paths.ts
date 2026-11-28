@@ -134,10 +134,7 @@ function collectCycles({
                     pathStyle,
                     pathDelimiter,
                 });
-                if (text !== undefined) {
-                    paths.push(text);
-                }
-
+                paths.push(text);
                 return;
             }
 
@@ -167,7 +164,7 @@ function segmentFor(key: PropertyKey): PathSegmentType {
  * Formats one cycle path.
  *
  * @param pathStyle - `"dot"` or `"json-pointer"`.
- * @returns The path text, or `undefined` when it cannot be formatted.
+ * @returns The path text. Segments here are strings and finite numbers, which always format.
  */
 function formatCycle({
     path,
@@ -177,8 +174,13 @@ function formatCycle({
     path: readonly PathSegmentType[];
     pathStyle: PathStyleType;
     pathDelimiter: string;
-}): string | undefined {
-    if (pathStyle === "json-pointer") return formatJSONPointerText(path);
+}): string {
+    if (pathStyle === "json-pointer") {
+        return formatJSONPointerText(path) as string;
+    }
 
-    return formatDotPathText({ segments: path, delimiter: pathDelimiter });
+    return formatDotPathText({
+        segments: path,
+        delimiter: pathDelimiter,
+    }) as string;
 }

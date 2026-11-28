@@ -78,3 +78,14 @@ describe("joinItems", () => {
         expect(1 in array).toBe(false);
     });
 });
+
+describe("joinItems with a formatter that returns a non-string", () => {
+    it("converts the formatted value to text", () => {
+        expect(
+            joinItems({
+                array: [1, 2],
+                format: ((item: number) => item * 10) as never,
+            }),
+        ).toBe("10, 20");
+    });
+});

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { MILLISECONDS_PER_DAY } from "../constants/time.constant.js";
 import { getCountdownParts } from "../index.js";
 
@@ -103,5 +103,19 @@ describe("getCountdownParts", () => {
         expect(
             getCountdownParts({ target: null as never, now: 0 }),
         ).toBeUndefined();
+    });
+});
+
+describe("getCountdownParts system clock", () => {
+    it("counts from the system clock when now is omitted", () => {
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date("2026-01-01T00:00:00Z"));
+        try {
+            expect(
+                getCountdownParts({ target: "2026-01-02T00:00:00Z" }),
+            ).toMatchObject({ days: 1, totalMilliseconds: 86_400_000 });
+        } finally {
+            vi.useRealTimers();
+        }
     });
 });

@@ -29,3 +29,58 @@ describe("unicode and invalid input", () => {
         expect(typeof isHexColor("你好")).toBe("boolean");
     });
 });
+
+describe("isHexColor option rules", () => {
+    it.each([
+        {
+            value: "#abc",
+            options: { allowShort: false },
+            expected: false,
+            scenario: "a short color when short is off",
+        },
+        {
+            value: "#abcd",
+            options: { allowShort: false },
+            expected: false,
+            scenario: "a short alpha color when short is off",
+        },
+        {
+            value: "#aabbccdd",
+            options: { allowAlpha: false },
+            expected: false,
+            scenario: "an alpha color when alpha is off",
+        },
+        {
+            value: "#abcd",
+            options: { allowAlpha: false },
+            expected: false,
+            scenario: "a short alpha color when alpha is off",
+        },
+        {
+            value: "#aabbcc",
+            options: { allowShort: false, allowAlpha: false },
+            expected: true,
+            scenario: "a plain long color with both off",
+        },
+        {
+            value: "#abcde",
+            options: {},
+            expected: false,
+            scenario: "five digits",
+        },
+        {
+            value: "#aabbccd",
+            options: {},
+            expected: false,
+            scenario: "seven digits",
+        },
+        {
+            value: "#aabbccdd",
+            options: {},
+            expected: true,
+            scenario: "eight digits",
+        },
+    ])("returns $expected for $scenario", ({ value, options, expected }) => {
+        expect(isHexColor({ value, ...options })).toBe(expected);
+    });
+});

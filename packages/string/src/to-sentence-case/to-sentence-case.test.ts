@@ -77,3 +77,11 @@ describe("unicode and invalid input", () => {
         ).toThrow(TypeError);
     });
 });
+
+describe("toSentenceCase with a locale", () => {
+    it("uses the locale when converting", () => {
+        expect(toSentenceCase({ value: "hello world", locale: "en" })).toBe(
+            "Hello world",
+        );
+    });
+});

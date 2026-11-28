@@ -160,3 +160,25 @@ describe("sampleWeighted", () => {
         expect(sample).toContain(undefined);
     });
 });
+
+describe("sampleWeighted edge cases", () => {
+    it("throws a type error when replacement is not a boolean", () => {
+        expect(() =>
+            sampleWeighted({
+                array: [1],
+                weight: () => 1,
+                replacement: "yes" as never,
+            }),
+        ).toThrow(TypeError);
+    });
+
+    it("falls back to the last positive weight when rounding leaves the target at the total", () => {
+        expect(
+            sampleWeighted({
+                array: ["a", "b"],
+                weight: (item) => (item === "a" ? Number.MIN_VALUE : 0),
+                random: () => 1 - 2 ** -53,
+            }),
+        ).toEqual(["a"]);
+    });
+});

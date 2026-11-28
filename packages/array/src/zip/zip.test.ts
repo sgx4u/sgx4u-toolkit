@@ -111,3 +111,12 @@ describe("zip", () => {
         expect(1 in sparse).toBe(false);
     });
 });
+
+describe("zip with a longer later array", () => {
+    it("fills the shorter first array up to a later longer one", () => {
+        expect(zip({ arrays: [[1], [2, 3]] })).toEqual([
+            [1, 2],
+            [undefined, 3],
+        ]);
+    });
+});

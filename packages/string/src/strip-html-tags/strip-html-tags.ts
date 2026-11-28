@@ -117,7 +117,7 @@ function scanTags({
                 continue;
             }
         }
-        result += value[index] ?? "";
+        result += value.charAt(index);
         index += 1;
     }
 
@@ -138,17 +138,17 @@ function readTag({
     }
 
     const nameStart = index;
-    if (!isASCIILetter(value[index] ?? "")) return undefined;
+    if (!isASCIILetter(value.charAt(index))) return undefined;
 
     index += 1;
-    while (index < value.length && isTagNameCharacter(value[index] ?? "")) {
+    while (index < value.length && isTagNameCharacter(value.charAt(index))) {
         index += 1;
     }
 
     const name = value.slice(nameStart, index).toLocaleLowerCase("en");
     let quote = "";
     while (index < value.length) {
-        const character = value[index] ?? "";
+        const character = value.charAt(index);
         if (quote.length > 0) {
             if (character === quote) {
                 quote = "";

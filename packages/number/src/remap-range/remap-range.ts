@@ -1,5 +1,3 @@
-import { clamp } from "../clamp/clamp.js";
-
 /**
  * Maps `value` linearly from `[fromStart, fromEnd]` onto `[toStart, toEnd]`. `amount` is not involved; the source position is the ratio. Set `clamp` to clamp the input to the source range first.
  */
@@ -33,10 +31,7 @@ export function remapRange(parameters: {
     if (shouldClamp) {
         const lower = Math.min(fromStart, fromEnd);
         const upper = Math.max(fromStart, fromEnd);
-        const clamped = clamp({ value, lower, upper });
-        if (clamped === undefined) return undefined;
-
-        source = clamped;
+        source = Math.min(Math.max(value, lower), upper);
     }
 
     const ratio = (source - fromStart) / (fromEnd - fromStart);

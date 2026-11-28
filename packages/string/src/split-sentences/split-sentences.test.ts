@@ -51,3 +51,12 @@ describe("unicode and invalid input", () => {
         ).toThrow(TypeError);
     });
 });
+
+describe("splitSentences blank input", () => {
+    it.each([
+        { value: "", scenario: "an empty string" },
+        { value: "   ", scenario: "only white space" },
+    ])("returns no sentences for $scenario", ({ value }) => {
+        expect(splitSentences(value)).toEqual([]);
+    });
+});

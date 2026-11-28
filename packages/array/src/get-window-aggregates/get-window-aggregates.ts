@@ -3,7 +3,7 @@ import type {
     WindowAggregateNameType,
 } from "./get-window-aggregates.type.js";
 import type { WindowAggregateType } from "../types/aggregate.type.js";
-import { assertChoice, rangeError, typeError } from "../utils/errors.util.js";
+import { assertChoice, typeError } from "../utils/errors.util.js";
 import { assertPositiveInteger } from "../utils/number.util.js";
 import { readFiniteNumbers } from "../utils/numbers.util.js";
 import {
@@ -95,20 +95,7 @@ function readAggregate(
         value: aggregate,
         choices: windowAggregateNames,
     });
-    if (
-        aggregate !== "sum" &&
-        aggregate !== "mean" &&
-        aggregate !== "min" &&
-        aggregate !== "max"
-    ) {
-        throw rangeError({
-            name: "aggregate",
-            requirement: '"sum", "mean", "min", "max", or a function',
-            received: aggregate,
-        });
-    }
-
-    return aggregate;
+    return aggregate as WindowAggregateNameType;
 }
 
 /**
@@ -132,10 +119,6 @@ function slide({
     for (let start = 0; start < array.length; start += step) {
         const end = Math.min(start + size, array.length);
         if (end - start < size && !partial) {
-            break;
-        }
-
-        if (end === start) {
             break;
         }
 

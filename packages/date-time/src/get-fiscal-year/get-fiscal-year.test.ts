@@ -88,3 +88,23 @@ describe("getFiscalYear", () => {
         expect(getFiscalYear({ date: "nope", ...april })).toBeUndefined();
     });
 });
+
+describe("getFiscalYear options and start-year labels", () => {
+    it.each([
+        { scenario: "undefined", options: undefined },
+        { scenario: "null", options: null },
+    ])("throws a TypeError when the options are $scenario", ({ options }) => {
+        expect(() => getFiscalYear(options as never)).toThrow(TypeError);
+    });
+
+    it("labels a date before the start month with the previous start year", () => {
+        expect(
+            getFiscalYear({
+                date: "2026-03-15T00:00:00Z",
+                fiscalYearStartMonth: 4,
+                fiscalYearLabel: "start-year",
+                timeZone: "UTC",
+            }),
+        ).toBe(2025);
+    });
+});

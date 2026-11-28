@@ -1,5 +1,5 @@
 import type { ByteStandardType } from "../types/byte-standard.type.js";
-import { formatFiniteNumber } from "./format-number.util.js";
+import { formatNumberText } from "./format-number.util.js";
 import { getNumberFormatter } from "./intl-locale.util.js";
 
 const siNames = [
@@ -75,20 +75,22 @@ export function formatByteSize(parameters: {
     }
 
     const signedScaled = value < 0 ? -scaled : scaled;
-    const unitName = bits
-        ? siBitNames[index]
+    const unitNames: readonly string[] = bits
+        ? siBitNames
         : standard === "IEC"
-          ? iecNames[index]
-          : siNames[index];
-    const symbol = bits
+          ? iecNames
+          : siNames;
+    const symbols: readonly string[] = bits
         ? standard === "IEC"
-            ? iecBitSymbols[index]
-            : siBitSymbols[index]
+            ? iecBitSymbols
+            : siBitSymbols
         : standard === "IEC"
-          ? iecSymbols[index]
-          : siSymbols[index];
+          ? iecSymbols
+          : siSymbols;
+    const [unitName = ""] = unitNames.slice(index);
+    const [symbol = ""] = symbols.slice(index);
     const useInternationalUnit = !(bits && standard === "IEC");
-    if (useInternationalUnit && unitName !== undefined) {
+    if (useInternationalUnit) {
         const localized = tryUnitFormat({
             value: signedScaled,
             unit: unitName,
@@ -101,7 +103,7 @@ export function formatByteSize(parameters: {
         if (localized !== undefined) return localized;
     }
 
-    const numberText = formatFiniteNumber({
+    const numberText = formatNumberText({
         value: Math.abs(signedScaled),
         request: {
             maximumFractionDigits: maximumFractionDigits ?? 2,
@@ -109,8 +111,6 @@ export function formatByteSize(parameters: {
             ...(locale === undefined ? {} : { locale }),
         },
     });
-    if (numberText === undefined || symbol === undefined) return undefined;
-
     const sign = value < 0 ? "-" : signed && value > 0 ? "+" : "";
     return `${sign}${numberText} ${symbol}`;
 }

@@ -163,3 +163,12 @@ describe("flatMapAsync options and failures", () => {
         ]);
     });
 });
+
+describe("flatMapAsync without an arguments object", () => {
+    it.each([
+        { scenario: "null", input: null },
+        { scenario: "undefined", input: undefined },
+    ])("rejects with a type error for $scenario", async ({ input }) => {
+        await expect(flatMapAsync(input as never)).rejects.toThrow(TypeError);
+    });
+});

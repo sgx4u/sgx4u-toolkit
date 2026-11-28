@@ -31,3 +31,100 @@ describe("unicode and invalid input", () => {
         expect(typeof isFQDN("你好")).toBe("boolean");
     });
 });
+
+describe("isFQDN option and label rules", () => {
+    it.each([
+        {
+            value: "*.example.com",
+            options: {},
+            expected: false,
+            scenario: "a wildcard that is not allowed",
+        },
+        {
+            value: "*.example.com",
+            options: { allowWildcard: true },
+            expected: true,
+            scenario: "an allowed wildcard",
+        },
+        {
+            value: "*.",
+            options: { allowWildcard: true },
+            expected: false,
+            scenario: "a wildcard with nothing after it",
+        },
+        {
+            value: "a*.example.com",
+            options: {},
+            expected: false,
+            scenario: "a star inside a label",
+        },
+        {
+            value: ".example.com",
+            options: {},
+            expected: false,
+            scenario: "a leading dot",
+        },
+        {
+            value: "example.com.",
+            options: {},
+            expected: false,
+            scenario: "a trailing dot",
+        },
+        {
+            value: "a..example.com",
+            options: {},
+            expected: false,
+            scenario: "an empty label",
+        },
+        {
+            value: "a_b.example.com",
+            options: {},
+            expected: false,
+            scenario: "an underscore that is not allowed",
+        },
+        {
+            value: "a_b.example.com",
+            options: { allowUnderscore: true },
+            expected: true,
+            scenario: "an allowed underscore",
+        },
+        {
+            value: "localhost",
+            options: { requireTopLevelDomain: false },
+            expected: true,
+            scenario: "a single label when no top level domain is required",
+        },
+        {
+            value: "example.xn--p1ai",
+            options: {},
+            expected: true,
+            scenario: "a punycode top level domain",
+        },
+        {
+            value: "example.c0m",
+            options: {},
+            expected: false,
+            scenario: "a top level domain with a digit",
+        },
+        {
+            value: "example.a",
+            options: {},
+            expected: false,
+            scenario: "a one letter top level domain",
+        },
+        {
+            value: `${"a".repeat(64)}.example.com`,
+            options: {},
+            expected: false,
+            scenario: "a label longer than 63 characters",
+        },
+        {
+            value: `${"a".repeat(63)}.example.com`,
+            options: {},
+            expected: true,
+            scenario: "a label of exactly 63 characters",
+        },
+    ])("returns $expected for $scenario", ({ value, options, expected }) => {
+        expect(isFQDN({ value, ...options })).toBe(expected);
+    });
+});

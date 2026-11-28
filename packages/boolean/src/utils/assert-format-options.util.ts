@@ -94,10 +94,6 @@ function isBooleanCapitalization(
 
 function quotedList(values: readonly string[]): string {
     const quoted = values.map((value) => JSON.stringify(value));
-    if (quoted.length < 2) return quoted.join("");
 
-    const leading = quoted.slice(0, -1);
-    const last = quoted[quoted.length - 1];
-
-    return `${leading.join(", ")}, or ${last ?? ""}`;
+    return `${quoted.slice(0, -1).join(", ")}, or ${quoted.slice(-1).join("")}`;
 }
