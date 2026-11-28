@@ -14,3 +14,90 @@ describe("wrapNumber", () => {
         );
     });
 });
+
+describe("wrapNumber in depth", () => {
+    it.each([
+        {
+            scenario: "a value on the lower bound",
+            value: 0,
+            lower: 0,
+            upper: 360,
+            expected: 0,
+        },
+        {
+            scenario: "a value on the upper bound, which wraps to the lower",
+            value: 360,
+            lower: 0,
+            upper: 360,
+            expected: 0,
+        },
+        {
+            scenario: "several turns above",
+            value: 725,
+            lower: 0,
+            upper: 360,
+            expected: 5,
+        },
+        {
+            scenario: "several turns below",
+            value: -725,
+            lower: 0,
+            upper: 360,
+            expected: 355,
+        },
+        {
+            scenario: "a range that does not start at zero",
+            value: 7,
+            lower: 5,
+            upper: 10,
+            expected: 7,
+        },
+        {
+            scenario: "a negative range",
+            value: -1,
+            lower: -5,
+            upper: -2,
+            expected: -4,
+        },
+        {
+            scenario: "a fractional width",
+            value: 1.25,
+            lower: 0,
+            upper: 1,
+            expected: 0.25,
+        },
+        {
+            scenario: "a cyclic index",
+            value: -1,
+            lower: 0,
+            upper: 5,
+            expected: 4,
+        },
+    ])("wraps $scenario", ({ value, lower, upper, expected }) => {
+        expect(wrapNumber({ value, lower, upper })).toBe(expected);
+    });
+
+    it("returns a value that is always in [lower, upper)", () => {
+        for (let value = -30; value <= 30; value += 1) {
+            const wrapped = wrapNumber({ value, lower: 3, upper: 8 });
+
+            expect(wrapped).toBeGreaterThanOrEqual(3);
+            expect(wrapped).toBeLessThan(8);
+        }
+    });
+
+    it.each([
+        { scenario: "lower above upper", lower: 5, upper: 1 },
+        { scenario: "a NaN bound", lower: Number.NaN, upper: 1 },
+    ])("throws a RangeError for $scenario", ({ lower, upper }) => {
+        expect(() => wrapNumber({ value: 1, lower, upper })).toThrow(
+            RangeError,
+        );
+    });
+
+    it("returns undefined for an infinite value", () => {
+        expect(
+            wrapNumber({ value: Number.POSITIVE_INFINITY, lower: 0, upper: 1 }),
+        ).toBeUndefined();
+    });
+});

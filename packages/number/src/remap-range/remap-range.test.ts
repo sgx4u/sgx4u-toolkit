@@ -51,3 +51,105 @@ describe("remapRange", () => {
         ).toBeUndefined();
     });
 });
+
+describe("remapRange in depth", () => {
+    it.each([
+        {
+            scenario: "a reversed source range",
+            value: 2,
+            fromStart: 10,
+            fromEnd: 0,
+            toStart: 0,
+            toEnd: 100,
+            expected: 80,
+        },
+        {
+            scenario: "a reversed target range",
+            value: 2.5,
+            fromStart: 0,
+            fromEnd: 10,
+            toStart: 100,
+            toEnd: 0,
+            expected: 75,
+        },
+        {
+            scenario: "negative ranges",
+            value: -5,
+            fromStart: -10,
+            fromEnd: 0,
+            toStart: 0,
+            toEnd: 10,
+            expected: 5,
+        },
+        {
+            scenario: "a value outside the source range, extrapolated",
+            value: 20,
+            fromStart: 0,
+            fromEnd: 10,
+            toStart: 0,
+            toEnd: 100,
+            expected: 200,
+        },
+        {
+            scenario: "the source start",
+            value: 0,
+            fromStart: 0,
+            fromEnd: 10,
+            toStart: 5,
+            toEnd: 15,
+            expected: 5,
+        },
+        {
+            scenario: "the source end",
+            value: 10,
+            fromStart: 0,
+            fromEnd: 10,
+            toStart: 5,
+            toEnd: 15,
+            expected: 15,
+        },
+    ])("maps $scenario", ({ expected, ...parameters }) => {
+        expect(remapRange(parameters)).toBeCloseTo(expected, 12);
+    });
+
+    it.each([
+        { scenario: "above a reversed range", value: 50, expected: 0 },
+        { scenario: "below a reversed range", value: -50, expected: 100 },
+    ])("clamps a value $scenario", ({ value, expected }) => {
+        expect(
+            remapRange({
+                value,
+                fromStart: 10,
+                fromEnd: 0,
+                toStart: 0,
+                toEnd: 100,
+                clamp: true,
+            }),
+        ).toBeCloseTo(expected, 12);
+    });
+
+    it.each([
+        {
+            scenario: "a NaN value",
+            value: Number.NaN,
+            fromStart: 0,
+            fromEnd: 1,
+        },
+        {
+            scenario: "an infinite bound",
+            value: 1,
+            fromStart: 0,
+            fromEnd: Number.POSITIVE_INFINITY,
+        },
+        {
+            scenario: "a zero-length source with a different value",
+            value: 3,
+            fromStart: 2,
+            fromEnd: 2,
+        },
+    ])("returns undefined for $scenario", ({ value, fromStart, fromEnd }) => {
+        expect(
+            remapRange({ value, fromStart, fromEnd, toStart: 0, toEnd: 1 }),
+        ).toBeUndefined();
+    });
+});

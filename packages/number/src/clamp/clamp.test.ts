@@ -50,3 +50,84 @@ describe("clamp", () => {
         );
     });
 });
+
+describe("clamp in depth", () => {
+    it.each([
+        {
+            scenario: "a value below the range",
+            value: -5,
+            lower: 0,
+            upper: 10,
+            expected: 0,
+        },
+        {
+            scenario: "a value above the range",
+            value: 15,
+            lower: 0,
+            upper: 10,
+            expected: 10,
+        },
+        {
+            scenario: "a value on the lower bound",
+            value: 0,
+            lower: 0,
+            upper: 10,
+            expected: 0,
+        },
+        {
+            scenario: "a value on the upper bound",
+            value: 10,
+            lower: 0,
+            upper: 10,
+            expected: 10,
+        },
+        {
+            scenario: "a value inside the range",
+            value: 5.5,
+            lower: 0,
+            upper: 10,
+            expected: 5.5,
+        },
+        {
+            scenario: "equal bounds",
+            value: 99,
+            lower: 4,
+            upper: 4,
+            expected: 4,
+        },
+        {
+            scenario: "a negative range",
+            value: -50,
+            lower: -20,
+            upper: -10,
+            expected: -20,
+        },
+        {
+            scenario: "the largest safe integer",
+            value: Number.MAX_SAFE_INTEGER,
+            lower: 0,
+            upper: 100,
+            expected: 100,
+        },
+    ])("clamps $scenario", ({ value, lower, upper, expected }) => {
+        expect(clamp({ value, lower, upper })).toBe(expected);
+    });
+
+    it.each([
+        {
+            scenario: "Infinity",
+            value: Number.POSITIVE_INFINITY,
+            lower: 0,
+            upper: 1,
+        },
+        {
+            scenario: "an infinite bound",
+            value: 1,
+            lower: 0,
+            upper: Number.POSITIVE_INFINITY,
+        },
+        { scenario: "a NaN bound", value: 1, lower: Number.NaN, upper: 2 },
+    ])("returns undefined for $scenario", ({ value, lower, upper }) => {
+        expect(clamp({ value, lower, upper })).toBeUndefined();
+    });
+});
