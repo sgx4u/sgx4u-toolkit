@@ -1,8 +1,11 @@
 import type { IterateeType } from "../types/iteratee.type.js";
-import type { IndexByParamsType } from "./index-by.type.js";
+import type { IndexByArgumentsType } from "./index-by.type.js";
 import { assertChoice, describeReceived } from "../utils/errors.util.js";
 import { assertIteratee, resolveIteratee } from "../utils/iteratee.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 const conflictNames = ["first", "last", "throw"] as const;
 
@@ -20,12 +23,18 @@ const conflictNames = ["first", "last", "throw"] as const;
  * @throws {@link RangeError} When `onConflict` is not `"first"`, `"last"`, or `"throw"`, or when it is `"throw"` and a key is repeated.
  */
 export function indexBy<Item>(
-    params: IndexByParamsType<Item>,
+    indexByArguments: IndexByArgumentsType<Item>,
 ): Record<string, Item> | undefined;
-export function indexBy(params: unknown): Record<string, unknown> | undefined;
-export function indexBy(params: unknown): Record<string, unknown> | undefined {
-    const resolved = readParams<IndexByParamsType<unknown>>(params);
+export function indexBy(
+    indexByArguments: unknown,
+): Record<string, unknown> | undefined;
+export function indexBy(
+    indexByArguments: unknown,
+): Record<string, unknown> | undefined {
+    const resolved =
+        readArgumentRecord<IndexByArgumentsType<unknown>>(indexByArguments);
     if (resolved === undefined) return undefined;
+
     assertIteratee({ name: "by", value: resolved.by });
     assertChoice({
         name: "onConflict",
@@ -35,6 +44,7 @@ export function indexBy(params: unknown): Record<string, unknown> | undefined {
     const onConflict = resolved.onConflict ?? "last";
     const array = readArray<unknown>(resolved.array);
     if (array === undefined) return undefined;
+
     const read = resolveIteratee(resolved.by as IterateeType<unknown>);
     return indexItems({ array, read, onConflict });
 }
@@ -64,6 +74,7 @@ function indexItems<Item>({
                     `\`by\` produced a duplicate key ${describeReceived(String(key))} while \`onConflict\` is "throw".`,
                 );
             }
+
             if (onConflict === "first") {
                 continue;
             }
@@ -72,6 +83,7 @@ function indexItems<Item>({
         }
         result[key] = item;
     }
+
     return result;
 }
 
@@ -82,5 +94,6 @@ function indexItems<Item>({
  */
 function stringKey(key: unknown): string {
     if (typeof key === "symbol") return key.toString();
+
     return String(key);
 }

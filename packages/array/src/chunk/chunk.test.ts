@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ChunkParamsType } from "./chunk.type.js";
+import type { ChunkArgumentsType } from "./chunk.type.js";
 import { chunk } from "./chunk.js";
 
 function* generate(): Generator<number, void, unknown> {
@@ -15,13 +15,13 @@ function sparse(): number[] {
 
 describe("chunk", () => {
     it("splits consecutive groups and keeps a short tail", () => {
-        const params: ChunkParamsType<number> = {
+        const chunkArguments: ChunkArgumentsType<number> = {
             array: [1, 2, 3, 4, 5],
             size: 2,
         };
-        const result = chunk(params);
+        const result = chunk(chunkArguments);
         expect(result).toEqual([[1, 2], [3, 4], [5]]);
-        expect(result).not.toBe(params.array);
+        expect(result).not.toBe(chunkArguments.array);
     });
 
     it("returns one group when size is at least the length", () => {

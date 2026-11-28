@@ -9,7 +9,7 @@ export type SortOrderType = "ascending" | "descending";
  */
 export type KeyCompareType = (left: string, right: string) => number;
 
-export type SortKeysParamsType = {
+export type SortKeysArgumentsType = {
     /**
      * The plain object or array to copy.
      *

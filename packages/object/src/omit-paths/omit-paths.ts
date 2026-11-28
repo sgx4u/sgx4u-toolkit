@@ -26,7 +26,7 @@ import {
     isWeakSetValue,
 } from "../utils/value-kind.util.js";
 import type { PathSegmentType } from "../types/path.type.js";
-import type { OmitPathsParamsType } from "./omit-paths.type.js";
+import type { OmitPathsArgumentsType } from "./omit-paths.type.js";
 
 /**
  * A removal at one node.
@@ -60,21 +60,26 @@ type PathRemovalType = {
  *
  * @throws {RangeError} When `pathStyle` is unknown or `pathDelimiter` is empty.
  */
-export function omitPaths(params: OmitPathsParamsType): unknown {
-    if (!isObjectLikeValue(params.object) || !Array.isArray(params.paths))
+export function omitPaths(omitPathsArguments: OmitPathsArgumentsType): unknown {
+    if (
+        !isObjectLikeValue(omitPathsArguments.object) ||
+        !Array.isArray(omitPathsArguments.paths)
+    ) {
         return undefined;
+    }
+
     const pathStyle = readChoice({
-        value: params.pathStyle,
+        value: omitPathsArguments.pathStyle,
         name: "pathStyle",
         allowed: pathStyleValues,
         fallback: "dot",
     });
     const pathDelimiter = readPathDelimiter({
-        value: params.pathDelimiter,
+        value: omitPathsArguments.pathDelimiter,
         fallback: defaultPathDelimiter,
     });
     const parsed: PathSegmentType[][] = [];
-    for (const path of params.paths) {
+    for (const path of omitPathsArguments.paths) {
         const segments = resolvePathSegments({
             path,
             pathStyle,
@@ -83,9 +88,12 @@ export function omitPaths(params: OmitPathsParamsType): unknown {
         if (segments === undefined || segments.length === 0) {
             continue;
         }
+
         parsed.push(segments);
     }
-    return removePaths({ value: params.object, paths: parsed }).result;
+
+    return removePaths({ value: omitPathsArguments.object, paths: parsed })
+        .result;
 }
 
 /**
@@ -104,10 +112,13 @@ function removePaths({
     value: unknown;
     paths: readonly (readonly PathSegmentType[])[];
 }): PathRemovalType {
-    if (paths.length === 0)
+    if (paths.length === 0) {
         return { result: value, changed: false, drop: false };
+    }
+
     if (Array.isArray(value)) return removeFromArray({ value, paths });
     if (isPropertyContainer(value)) return removeFromRecord({ value, paths });
+
     return { result: value, changed: false, drop: false };
 }
 
@@ -136,32 +147,39 @@ function removeFromArray({
         if (nested === undefined || index >= copy.length) {
             continue;
         }
+
         if (removesWholeValue(nested)) {
             copy.splice(index, 1);
             changed = true;
             continue;
         }
+
         if (!Object.hasOwn(copy, index)) {
             continue;
         }
+
         const child = removePaths({ value: copy[index], paths: nested });
         if (child.drop) {
             copy.splice(index, 1);
             changed = true;
             continue;
         }
+
         if (child.changed) {
             copy[index] = child.result;
             changed = true;
         }
     }
+
     const extrasChanged = applyArrayExtras({
         source: value,
         target: copy,
         keys: grouped.keys,
     });
-    if (!changed && !extrasChanged)
+    if (!changed && !extrasChanged) {
         return { result: value, changed: false, drop: false };
+    }
+
     return { result: copy, changed: true, drop: false };
 }
 
@@ -193,15 +211,18 @@ function removeFromRecord({
             });
             continue;
         }
+
         if (removesWholeValue(nested)) {
             changed = true;
             continue;
         }
+
         const child = removePaths({ value: current, paths: nested });
         if (child.drop) {
             changed = true;
             continue;
         }
+
         if (child.changed) {
             changed = true;
             writeOwnProperty({
@@ -212,6 +233,7 @@ function removeFromRecord({
             });
             continue;
         }
+
         writeOwnProperty({
             target,
             key,
@@ -219,7 +241,9 @@ function removeFromRecord({
             prototypeKeys: "keep",
         });
     }
+
     if (!changed) return { result: value, changed: false, drop: false };
+
     return {
         result: target,
         changed: true,
@@ -256,14 +280,17 @@ function groupArrayPaths(paths: readonly (readonly PathSegmentType[])[]): {
         if (head === undefined) {
             continue;
         }
+
         const rest = path.slice(1);
         const index = arrayIndexFromSegment(head);
         if (index !== undefined) {
             pushGrouped({ grouped: indexes, key: index, rest });
             continue;
         }
+
         pushGrouped({ grouped: keys, key: String(head), rest });
     }
+
     return { indexes, keys };
 }
 
@@ -279,6 +306,7 @@ function indexesDescending(
     for (const index of indexes.keys()) {
         values.push(index);
     }
+
     values.sort((left, right) => compareIndexDescending({ left, right }));
     return values;
 }
@@ -294,6 +322,7 @@ function removesWholeValue(
     for (const rest of rests) {
         if (rest.length === 0) return true;
     }
+
     return false;
 }
 
@@ -320,6 +349,7 @@ function applyArrayExtras({
         if (isArrayIndexKey({ key, length: source.length })) {
             continue;
         }
+
         const current = readOwnProperty({ value: source, key });
         const nested = keys.get(key);
         if (nested === undefined) {
@@ -331,15 +361,18 @@ function applyArrayExtras({
             });
             continue;
         }
+
         if (removesWholeValue(nested)) {
             changed = true;
             continue;
         }
+
         const child = removePaths({ value: current, paths: nested });
         if (child.drop) {
             changed = true;
             continue;
         }
+
         if (child.changed) {
             changed = true;
             writeOwnProperty({
@@ -350,6 +383,7 @@ function applyArrayExtras({
             });
             continue;
         }
+
         writeOwnProperty({
             target,
             key,
@@ -357,6 +391,7 @@ function applyArrayExtras({
             prototypeKeys: "keep",
         });
     }
+
     return changed;
 }
 
@@ -370,8 +405,10 @@ function groupRecordPaths(
         if (head === undefined) {
             continue;
         }
+
         pushGrouped({ grouped, key: String(head), rest: path.slice(1) });
     }
+
     return grouped;
 }
 
@@ -407,6 +444,7 @@ function pushGrouped<Key>({
         grouped.set(key, [rest]);
         return;
     }
+
     existing.push(rest);
 }
 

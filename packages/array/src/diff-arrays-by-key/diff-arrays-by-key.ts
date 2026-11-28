@@ -1,10 +1,13 @@
-import type { DiffArraysByKeyParamsType } from "./diff-arrays-by-key.type.js";
+import type { DiffArraysByKeyArgumentsType } from "./diff-arrays-by-key.type.js";
 import type { KeyedArrayDiffType } from "../types/patch.type.js";
 import type { EqualsType } from "../types/equals.type.js";
 import type { IterateeType } from "../types/iteratee.type.js";
 import { resolveEquals } from "../utils/equality.util.js";
 import { assertIteratee, resolveIteratee } from "../utils/iteratee.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /**
  * Compares two arrays by key.
@@ -27,7 +30,7 @@ import { readArray, readParams } from "../utils/params.util.js";
  * @throws {@link TypeError} When `key` is not an iteratee, or when `equals` is present and is not a function.
  */
 export function diffArraysByKey<Item>(
-    params: DiffArraysByKeyParamsType<Item>,
+    diffArraysByKeyArguments: DiffArraysByKeyArgumentsType<Item>,
 ): KeyedArrayDiffType<Item> | undefined;
 export function diffArraysByKey(
     input: unknown,
@@ -35,17 +38,20 @@ export function diffArraysByKey(
 export function diffArraysByKey(
     input: unknown,
 ): KeyedArrayDiffType<unknown> | undefined {
-    const params = readParams<DiffArraysByKeyParamsType<unknown>>(input);
-    if (params === undefined) return undefined;
-    const first = readArray(params.first);
-    const second = readArray(params.second);
+    const diffArraysByKeyArguments =
+        readArgumentRecord<DiffArraysByKeyArgumentsType<unknown>>(input);
+    if (diffArraysByKeyArguments === undefined) return undefined;
+
+    const first = readArray(diffArraysByKeyArguments.first);
+    const second = readArray(diffArraysByKeyArguments.second);
     if (first === undefined || second === undefined) return undefined;
-    assertIteratee({ name: "key", value: params.key });
+
+    assertIteratee({ name: "key", value: diffArraysByKeyArguments.key });
     return diffByKey({
         first,
         second,
-        key: params.key,
-        equals: resolveEquals(params.equals),
+        key: diffArraysByKeyArguments.key,
+        equals: resolveEquals(diffArraysByKeyArguments.equals),
     });
 }
 
@@ -83,15 +89,18 @@ function diffByKey({
             added.push(entry.item);
             continue;
         }
+
         const previous = firstPrimary.get(entry.key);
         if (previous === undefined) {
             added.push(entry.item);
             continue;
         }
+
         if (!equals({ left: previous.item, right: entry.item })) {
             updated.push({ previous: previous.item, next: entry.item });
             continue;
         }
+
         if (previous.index !== entry.index) {
             moved.push({
                 item: entry.item,
@@ -100,14 +109,17 @@ function diffByKey({
             });
             continue;
         }
+
         unchanged.push(entry.item);
     }
+
     const removed: unknown[] = [];
     for (const entry of firstEntries) {
         if (entry.duplicate || !secondPrimary.has(entry.key)) {
             removed.push(entry.item);
         }
     }
+
     return { added, removed, updated, moved, unchanged };
 }
 
@@ -131,8 +143,10 @@ function readEntries({
         if (!duplicate) {
             seenKeys.set(itemKey, true);
         }
+
         entries.push({ item, key: itemKey, index, duplicate });
     }
+
     return entries;
 }
 
@@ -145,5 +159,6 @@ function primaryMap(
             primary.set(entry.key, entry);
         }
     }
+
     return primary;
 }

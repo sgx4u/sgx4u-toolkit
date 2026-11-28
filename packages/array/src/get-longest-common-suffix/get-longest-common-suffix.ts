@@ -1,7 +1,10 @@
-import type { GetLongestCommonSuffixParamsType } from "./get-longest-common-suffix.type.js";
+import type { GetLongestCommonSuffixArgumentsType } from "./get-longest-common-suffix.type.js";
 import type { EqualsType } from "../types/equals.type.js";
 import { resolveEquals } from "../utils/equality.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 import { commonSuffix } from "../utils/sequence.util.js";
 
 /**
@@ -14,18 +17,24 @@ import { commonSuffix } from "../utils/sequence.util.js";
  * @throws {@link TypeError} When `equals` is present and is not a function.
  */
 export function getLongestCommonSuffix<Item>(
-    params: GetLongestCommonSuffixParamsType<Item>,
+    getLongestCommonSuffixArguments: GetLongestCommonSuffixArgumentsType<Item>,
 ): Item[] | undefined;
 export function getLongestCommonSuffix(input: unknown): unknown[] | undefined;
 export function getLongestCommonSuffix(input: unknown): unknown[] | undefined {
-    const params = readParams<GetLongestCommonSuffixParamsType<unknown>>(input);
-    if (params === undefined) return undefined;
-    const first = readArray(params.first);
-    const second = readArray(params.second);
+    const getLongestCommonSuffixArguments =
+        readArgumentRecord<GetLongestCommonSuffixArgumentsType<unknown>>(input);
+    if (getLongestCommonSuffixArguments === undefined) return undefined;
+
+    const first = readArray(getLongestCommonSuffixArguments.first);
+    const second = readArray(getLongestCommonSuffixArguments.second);
     if (first === undefined || second === undefined) return undefined;
+
     return commonSuffix({
         first,
         second,
-        equals: resolveEquals(params.equals as EqualsType<unknown> | undefined),
+        equals: resolveEquals(
+            getLongestCommonSuffixArguments.equals as
+                EqualsType<unknown> | undefined,
+        ),
     });
 }

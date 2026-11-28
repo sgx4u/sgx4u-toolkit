@@ -1,7 +1,7 @@
 import type { CronScheduleType } from "../types/cron.type.js";
 import { rangeError, typeError } from "../utils/error.util.js";
 import { parseCronText } from "../utils/cron.util.js";
-import type { ParseCronExpressionParamsType } from "./parse-cron-expression.type.js";
+import type { ParseCronExpressionArgumentsType } from "./parse-cron-expression.type.js";
 
 /**
  * Parses a cron expression.
@@ -21,7 +21,7 @@ import type { ParseCronExpressionParamsType } from "./parse-cron-expression.type
 export function parseCronExpression({
     expression,
     seconds = "optional",
-}: ParseCronExpressionParamsType): CronScheduleType | undefined {
+}: ParseCronExpressionArgumentsType): CronScheduleType | undefined {
     if (typeof expression !== "string") {
         throw typeError({
             argumentName: "expression",
@@ -29,6 +29,7 @@ export function parseCronExpression({
             value: expression,
         });
     }
+
     if (
         seconds !== "optional" &&
         seconds !== "required" &&
@@ -40,5 +41,6 @@ export function parseCronExpression({
             value: seconds,
         });
     }
+
     return parseCronText({ expression, seconds });
 }

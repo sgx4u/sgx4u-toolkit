@@ -1,5 +1,5 @@
 /** Arguments for the options form of `createEmptyObject`. */
-export type CreateEmptyObjectParamsType = {
+export type CreateEmptyObjectArgumentsType = {
     /**
      * The prototype of the new object.
      *

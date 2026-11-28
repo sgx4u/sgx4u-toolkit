@@ -1,7 +1,7 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { getUniqueItems } from "../get-unique-items/get-unique-items.js";
-import type { GetUnionParamsType } from "./get-union.type.js";
+import type { GetUnionArgumentsType } from "./get-union.type.js";
 import { getUnion } from "./get-union.js";
 
 function* generate(): Generator<number[], void, unknown> {
@@ -10,16 +10,16 @@ function* generate(): Generator<number[], void, unknown> {
 
 describe("getUnion", () => {
     it("keeps the first-seen item across every array", () => {
-        const params: GetUnionParamsType<number> = {
+        const getUnionArguments: GetUnionArgumentsType<number> = {
             arrays: [
                 [1, 2],
                 [2, 3],
                 [3, 4],
             ],
         };
-        const result = getUnion(params);
+        const result = getUnion(getUnionArguments);
         expect(result).toEqual([1, 2, 3, 4]);
-        expect(result).not.toBe(params.arrays[0]);
+        expect(result).not.toBe(getUnionArguments.arrays[0]);
     });
 
     it("returns an empty array for an empty list and unique items for one array", () => {

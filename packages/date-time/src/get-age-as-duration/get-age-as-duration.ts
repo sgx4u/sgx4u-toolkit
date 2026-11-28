@@ -10,7 +10,7 @@ import {
     UTCEpochMilliseconds,
 } from "../utils/gregorian.util.js";
 import { readDateParts, resolveTimeZone } from "../utils/time-zone.util.js";
-import type { GetAgeParamsType } from "../get-age/get-age.type.js";
+import type { GetAgeArgumentsType } from "../get-age/get-age.type.js";
 import { readLeapDayPolicy } from "../get-age/get-age.js";
 
 /**
@@ -30,12 +30,13 @@ export function getAgeAsDuration({
     now,
     timeZone,
     leapDayBirthdayInCommonYears,
-}: GetAgeParamsType): DurationType | undefined {
+}: GetAgeArgumentsType): DurationType | undefined {
     const zone = resolveTimeZone({ timeZone });
     const birth = readDateInput({ value: birthDate, timeZone: zone });
     const reference = readNow({ now, timeZone: zone });
     if (birth === undefined || reference === undefined) return undefined;
     if (birth.getTime() > reference.getTime()) return undefined;
+
     const policy = readLeapDayPolicy(leapDayBirthdayInCommonYears);
     const birthParts = readDateParts({
         epochMilliseconds: birth.getTime(),
@@ -59,6 +60,7 @@ export function getAgeAsDuration({
     if (compareCalendarDates({ left: today, right: anniversary }) < 0) {
         years -= 1;
     }
+
     const afterYears = anniversaryDate({
         birth: birthParts,
         year: birthParts.year + years,
@@ -80,6 +82,7 @@ export function getAgeAsDuration({
         cursor = next;
         months += 1;
     }
+
     const dayStart = dateNumber(cursor);
     const todayNumber = dateNumber(today);
     const days = Math.round((todayNumber - dayStart) / MILLISECONDS_PER_DAY);
@@ -87,12 +90,15 @@ export function getAgeAsDuration({
     if (years !== 0) {
         duration.years = years;
     }
+
     if (months !== 0) {
         duration.months = months;
     }
+
     if (days !== 0) {
         duration.days = days;
     }
+
     return duration;
 }
 
@@ -122,5 +128,6 @@ function readNow({
     timeZone: string;
 }): Date | undefined {
     if (now === undefined) return new Date(Date.now());
+
     return readDateInput({ value: now, timeZone });
 }

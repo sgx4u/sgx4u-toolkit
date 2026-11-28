@@ -4,7 +4,7 @@ import { rangeError } from "../utils/error.util.js";
 import { chooseRelativeTime } from "../utils/relative-time.util.js";
 import { resolveTimeZone } from "../utils/time-zone.util.js";
 import { isTimeUnit } from "../utils/unit.util.js";
-import type { GetRelativeTimePartsParamsType } from "./get-relative-time-parts.type.js";
+import type { GetRelativeTimePartsArgumentsType } from "./get-relative-time-parts.type.js";
 
 /**
  * Returns the signed relative-time value and the unit that was chosen.
@@ -23,7 +23,7 @@ export function getRelativeTimeParts({
     date,
     unit = "auto",
     now,
-}: GetRelativeTimePartsParamsType): RelativeTimePartsType | undefined {
+}: GetRelativeTimePartsArgumentsType): RelativeTimePartsType | undefined {
     if (unit !== "auto" && !isTimeUnit(unit)) {
         throw rangeError({
             argumentName: "unit",
@@ -31,14 +31,17 @@ export function getRelativeTimeParts({
             value: unit,
         });
     }
+
     const timeZone = resolveTimeZone({ timeZone: undefined });
     const instant = readDateInput({ value: date });
     if (instant === undefined) return undefined;
+
     const reference =
         now === undefined
             ? resolveNow({ now: undefined })
             : readDateInput({ value: now });
     if (reference === undefined) return undefined;
+
     return chooseRelativeTime({
         laterEpoch: instant.getTime(),
         earlierEpoch: reference.getTime(),

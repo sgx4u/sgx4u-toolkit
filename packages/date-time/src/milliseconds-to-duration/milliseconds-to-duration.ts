@@ -1,7 +1,7 @@
 import type { DurationType } from "../types/duration.type.js";
 import { MILLISECONDS_PER_DAY } from "../constants/time.constant.js";
 import { rangeError } from "../utils/error.util.js";
-import type { MillisecondsToDurationParamsType } from "./milliseconds-to-duration.type.js";
+import type { MillisecondsToDurationArgumentsType } from "./milliseconds-to-duration.type.js";
 
 const unitSizes: Readonly<Record<string, number>> = {
     week: 7 * MILLISECONDS_PER_DAY,
@@ -42,9 +42,11 @@ export function millisecondsToDuration({
     milliseconds,
     largestUnit: largest = "day",
     smallestUnit: smallest = "millisecond",
-}: MillisecondsToDurationParamsType): DurationType | undefined {
-    if (typeof milliseconds !== "number" || !Number.isFinite(milliseconds))
+}: MillisecondsToDurationArgumentsType): DurationType | undefined {
+    if (typeof milliseconds !== "number" || !Number.isFinite(milliseconds)) {
         return undefined;
+    }
+
     const largestIndex = order.indexOf(largest);
     const smallestIndex = order.indexOf(smallest);
     if (largestIndex < 0) {
@@ -54,6 +56,7 @@ export function millisecondsToDuration({
             value: largest,
         });
     }
+
     if (smallestIndex < 0) {
         throw rangeError({
             argumentName: "smallestUnit",
@@ -61,6 +64,7 @@ export function millisecondsToDuration({
             value: smallest,
         });
     }
+
     if (smallestIndex < largestIndex) {
         throw rangeError({
             argumentName: "smallestUnit",
@@ -68,6 +72,7 @@ export function millisecondsToDuration({
             value: smallest,
         });
     }
+
     const sign = milliseconds < 0 ? -1 : 1;
     let remaining = Math.abs(milliseconds);
     const duration: DurationType = {};
@@ -76,11 +81,13 @@ export function millisecondsToDuration({
         if (unit === undefined) {
             continue;
         }
+
         const size = unitSizes[unit] ?? 1;
         const field = fieldNames[unit];
         if (field === undefined) {
             continue;
         }
+
         if (index === smallestIndex) {
             const amount = (sign * remaining) / size;
             if (amount !== 0) {
@@ -88,11 +95,13 @@ export function millisecondsToDuration({
             }
             break;
         }
+
         const count = Math.floor(remaining / size);
         remaining -= count * size;
         if (count !== 0) {
             duration[field] = sign * count;
         }
     }
+
     return duration;
 }

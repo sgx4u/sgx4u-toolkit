@@ -36,8 +36,10 @@ export function formatCount(
             `count must be a number. Received ${describeReceived(options)}.`,
         );
     }
+
     const settings = readFormatCountOptions(options);
     if (typeof options.value !== "string") return undefined;
+
     return formatEnglishCount({
         word: options.value,
         count: settings.count,

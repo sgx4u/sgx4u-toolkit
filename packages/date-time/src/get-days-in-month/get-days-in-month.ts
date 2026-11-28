@@ -1,5 +1,5 @@
 import { daysInGregorianMonth } from "../utils/gregorian.util.js";
-import type { GetDaysInMonthParamsType } from "./get-days-in-month.type.js";
+import type { GetDaysInMonthArgumentsType } from "./get-days-in-month.type.js";
 
 /**
  * Returns the number of days in a Gregorian month.
@@ -14,9 +14,10 @@ import type { GetDaysInMonthParamsType } from "./get-days-in-month.type.js";
 export function getDaysInMonth({
     year,
     month,
-}: GetDaysInMonthParamsType): 28 | 29 | 30 | 31 | undefined {
+}: GetDaysInMonthArgumentsType): 28 | 29 | 30 | 31 | undefined {
     if (typeof year !== "number" || !Number.isInteger(year)) return undefined;
     if (typeof month !== "number" || !Number.isInteger(month)) return undefined;
     if (month < 1 || month > 12) return undefined;
+
     return daysInGregorianMonth({ year, month }) as 28 | 29 | 30 | 31;
 }

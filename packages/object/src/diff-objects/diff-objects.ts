@@ -5,7 +5,7 @@ import {
 } from "../utils/dangerous-key.util.js";
 import { valuesAreEqual } from "../utils/equal.util.js";
 import { isPlainObjectValue } from "../utils/value-kind.util.js";
-import type { DiffObjectsParamsType } from "./diff-objects.type.js";
+import type { DiffObjectsArgumentsType } from "./diff-objects.type.js";
 
 type DiffFrameType = {
     first: object;
@@ -23,11 +23,13 @@ type DiffFrameType = {
  *
  * @returns The diff. It is never `undefined`.
  */
-export function diffObjects(params: DiffObjectsParamsType): ObjectDiffType {
-    const includeSymbols = params.includeSymbols === true;
+export function diffObjects(
+    diffObjectsArguments: DiffObjectsArgumentsType,
+): ObjectDiffType {
+    const includeSymbols = diffObjectsArguments.includeSymbols === true;
     return diffNode({
-        first: params.first,
-        second: params.second,
+        first: diffObjectsArguments.first,
+        second: diffObjectsArguments.second,
         includeSymbols,
         stack: [],
     });
@@ -62,10 +64,15 @@ function diffNode({
     ) {
         return { kind: "unchanged" };
     }
-    if (Array.isArray(first) && Array.isArray(second))
+
+    if (Array.isArray(first) && Array.isArray(second)) {
         return diffArrays({ first, second, includeSymbols, stack });
-    if (isPlainObjectValue(first) && isPlainObjectValue(second))
+    }
+
+    if (isPlainObjectValue(first) && isPlainObjectValue(second)) {
         return diffRecords({ first, second, includeSymbols, stack });
+    }
+
     return { kind: "changed", from: first, to: second };
 }
 
@@ -85,8 +92,10 @@ function diffArrays({
     includeSymbols: boolean;
     stack: DiffFrameType[];
 }): ObjectDiffType {
-    if (includeSymbols && symbolsDiffer({ first, second }))
+    if (includeSymbols && symbolsDiffer({ first, second })) {
         return { kind: "changed", from: first, to: second };
+    }
+
     stack.push({ first, second });
     const items: Array<{ index: number; diff: ObjectDiffType }> = [];
     const shared = Math.min(first.length, second.length);
@@ -101,6 +110,7 @@ function diffArrays({
             items.push({ diff, index });
         }
     }
+
     if (second.length > first.length) {
         for (let index = shared; index < second.length; index += 1) {
             items.push({
@@ -116,8 +126,10 @@ function diffArrays({
             });
         }
     }
+
     stack.pop();
     if (items.length === 0) return { kind: "changed", from: first, to: second };
+
     return { kind: "array", items };
 }
 
@@ -137,8 +149,10 @@ function diffRecords({
     includeSymbols: boolean;
     stack: DiffFrameType[];
 }): ObjectDiffType {
-    if (includeSymbols && symbolsDiffer({ first, second }))
+    if (includeSymbols && symbolsDiffer({ first, second })) {
         return { kind: "changed", from: first, to: second };
+    }
+
     stack.push({ first, second });
     const properties = Object.create(null) as Record<string, ObjectDiffType>;
     for (const key of unionKeys({ first, second })) {
@@ -152,9 +166,12 @@ function diffRecords({
             });
         }
     }
+
     stack.pop();
-    if (Object.keys(properties).length === 0)
+    if (Object.keys(properties).length === 0) {
         return { kind: "changed", from: first, to: second };
+    }
+
     return { kind: "object", properties };
 }
 
@@ -174,16 +191,20 @@ function diffKey({
 }): ObjectDiffType {
     const inFirst = Object.hasOwn(first, key);
     const inSecond = Object.hasOwn(second, key);
-    if (inFirst && !inSecond)
+    if (inFirst && !inSecond) {
         return {
             kind: "removed",
             value: readOwnProperty({ value: first, key }),
         };
-    if (!inFirst && inSecond)
+    }
+
+    if (!inFirst && inSecond) {
         return {
             kind: "added",
             value: readOwnProperty({ value: second, key }),
         };
+    }
+
     return diffNode({
         first: readOwnProperty({ value: first, key }),
         second: readOwnProperty({ value: second, key }),
@@ -211,6 +232,7 @@ function unionKeys({
             keys.push(key);
         }
     }
+
     return keys;
 }
 
@@ -225,6 +247,7 @@ function symbolsDiffer({
     const left = enumerableSymbols(first);
     const right = enumerableSymbols(second);
     if (left.length !== right.length) return true;
+
     const rightSet = new Set(right);
     for (const symbol of left) {
         if (!rightSet.has(symbol)) return true;
@@ -241,6 +264,7 @@ function symbolsDiffer({
             return true;
         }
     }
+
     return false;
 }
 
@@ -257,6 +281,7 @@ function enumerableSymbols(value: object): symbol[] {
             symbols.push(symbol);
         }
     }
+
     return symbols;
 }
 
@@ -272,6 +297,7 @@ function isOnStack({
 }): boolean {
     if (typeof first !== "object" || first === null) return false;
     if (typeof second !== "object" || second === null) return false;
+
     return stack.some(
         (frame) => frame.first === first && frame.second === second,
     );

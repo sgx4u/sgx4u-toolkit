@@ -1,4 +1,4 @@
-export type DefaultsParamsType = {
+export type DefaultsArgumentsType = {
     /**
      * Source of truth.
      *

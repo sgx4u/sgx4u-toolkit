@@ -43,6 +43,7 @@ export function prepareAsyncWork<Item>({
             received: array,
         });
     }
+
     assertFunction({ name: workerName, value: worker });
     const concurrency =
         assertConcurrency({
@@ -59,6 +60,7 @@ export function prepareAsyncWork<Item>({
             received: options.stopOnError,
         });
     }
+
     return {
         items: array as readonly Item[],
         work: {
@@ -104,6 +106,7 @@ export async function runInPool<Item, Result>({
     if (work.signal?.aborted) {
         throw work.signal.reason;
     }
+
     const outcomes: WorkerOutcomeType<Result>[] = new Array(items.length);
     if (items.length === 0) return outcomes;
 
@@ -115,6 +118,7 @@ export async function runInPool<Item, Result>({
     return new Promise<WorkerOutcomeType<Result>[]>((resolve, reject) => {
         const onAbort = (): void => {
             if (stopped) return;
+
             stopped = true;
             reject(work.signal?.reason);
         };
@@ -122,12 +126,14 @@ export async function runInPool<Item, Result>({
 
         const finish = (): void => {
             if (stopped) return;
+
             stopped = true;
             work.signal?.removeEventListener("abort", onAbort);
             if (settle) {
                 resolve(outcomes);
                 return;
             }
+
             if (!work.stopOnError) {
                 const reasons: unknown[] = [];
                 for (const outcome of outcomes) {
@@ -135,6 +141,7 @@ export async function runInPool<Item, Result>({
                         reasons.push(outcome.reason);
                     }
                 }
+
                 if (reasons.length > 0) {
                     reject(
                         new AggregateError(
@@ -142,9 +149,11 @@ export async function runInPool<Item, Result>({
                             `${reasons.length} async ${reasons.length === 1 ? "operation" : "operations"} failed.`,
                         ),
                     );
+
                     return;
                 }
             }
+
             resolve(outcomes);
         };
 
@@ -153,8 +162,10 @@ export async function runInPool<Item, Result>({
                 if (work.signal?.aborted) {
                     onAbort();
                 }
+
                 return;
             }
+
             while (inFlight < work.concurrency && nextIndex < items.length) {
                 const index = nextIndex;
                 nextIndex += 1;
@@ -185,6 +196,7 @@ export async function runInPool<Item, Result>({
                             finish();
                             return;
                         }
+
                         launch();
                     });
             }
@@ -210,5 +222,6 @@ export function fulfilledValues<Result>(
             values.push(outcome.value);
         }
     }
+
     return values;
 }

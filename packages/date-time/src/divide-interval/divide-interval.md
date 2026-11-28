@@ -12,7 +12,7 @@ import { divideInterval } from "@sgx4u/date-time";
 
 ```ts
 function divideInterval(
-    params: DivideIntervalParamsType,
+    divideIntervalArguments: DivideIntervalArgumentsType,
 ): IntervalType[] | undefined;
 ```
 

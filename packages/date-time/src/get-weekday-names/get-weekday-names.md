@@ -11,7 +11,9 @@ import { getWeekdayNames } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function getWeekdayNames(params: GetWeekdayNamesParamsType = {}): string[];
+function getWeekdayNames(
+    getWeekdayNamesArguments: GetWeekdayNamesArgumentsType = {},
+): string[];
 ```
 
 ## Parameters

@@ -1,4 +1,4 @@
-import type { SampleWeightedParamsType } from "./sample-weighted.type.js";
+import type { SampleWeightedArgumentsType } from "./sample-weighted.type.js";
 import type { IterateeType } from "../types/iteratee.type.js";
 import {
     describeReceived,
@@ -7,7 +7,10 @@ import {
 } from "../utils/errors.util.js";
 import { assertIteratee, resolveIteratee } from "../utils/iteratee.util.js";
 import { assertNonNegativeInteger } from "../utils/number.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 import { resolveRandom } from "../utils/random.util.js";
 
 /**
@@ -22,7 +25,7 @@ import { resolveRandom } from "../utils/random.util.js";
  * drawn again. `count` may not exceed the number of items with a positive
  * weight. With replacement, weights stay and the same item can repeat.
  *
- * The input array is not mutated. A value that is not a params object, or
+ * The input array is not mutated. A value that is not an arguments object, or
  * whose `array` is not an array, returns `undefined`.
  *
  * @returns A new array of `count` items, or `undefined` when there is no positive weight or `array` is not an array.
@@ -30,33 +33,44 @@ import { resolveRandom } from "../utils/random.util.js";
  * @throws {@link RangeError} When a weight is not a finite number greater than or equal to 0, when `count` is not a finite integer greater than or equal to 0, when `count` exceeds the number of positively weighted items and `replacement` is false, when `seed` is not finite, or when `random` returns a number outside `[0, 1)`.
  */
 export function sampleWeighted<Item>(
-    params: SampleWeightedParamsType<Item>,
+    sampleWeightedArguments: SampleWeightedArgumentsType<Item>,
 ): Item[] | undefined;
 export function sampleWeighted(input: unknown): unknown[] | undefined;
 export function sampleWeighted(input: unknown): unknown[] | undefined {
-    const params = readParams<SampleWeightedParamsType<unknown>>(input);
-    if (params === undefined) return undefined;
-    const array = readArray(params.array);
+    const sampleWeightedArguments =
+        readArgumentRecord<SampleWeightedArgumentsType<unknown>>(input);
+    if (sampleWeightedArguments === undefined) return undefined;
+
+    const array = readArray(sampleWeightedArguments.array);
     if (array === undefined) return undefined;
-    assertIteratee({ name: "weight", value: params.weight });
+
+    assertIteratee({ name: "weight", value: sampleWeightedArguments.weight });
     const count =
-        params.count === undefined
+        sampleWeightedArguments.count === undefined
             ? 1
-            : assertNonNegativeInteger({ name: "count", value: params.count });
+            : assertNonNegativeInteger({
+                  name: "count",
+                  value: sampleWeightedArguments.count,
+              });
     if (
-        params.replacement !== undefined &&
-        typeof params.replacement !== "boolean"
+        sampleWeightedArguments.replacement !== undefined &&
+        typeof sampleWeightedArguments.replacement !== "boolean"
     ) {
         throw typeError({
             name: "replacement",
             requirement: "a boolean",
-            received: params.replacement,
+            received: sampleWeightedArguments.replacement,
         });
     }
-    const replacement = params.replacement === true;
-    const random = randomFrom(params);
-    const weights = readWeights({ array, weight: params.weight });
+
+    const replacement = sampleWeightedArguments.replacement === true;
+    const random = randomFrom(sampleWeightedArguments);
+    const weights = readWeights({
+        array,
+        weight: sampleWeightedArguments.weight,
+    });
     if (count === 0) return [];
+
     const positiveCount = countPositive(weights);
     if (positiveCount === 0) return undefined;
     if (!replacement && count > positiveCount) {
@@ -66,6 +80,7 @@ export function sampleWeighted(input: unknown): unknown[] | undefined {
             received: count,
         });
     }
+
     return drawWeighted({ array, weights, count, replacement, random });
 }
 
@@ -89,8 +104,10 @@ function readWeights<Item>({
                 `\`weight\` must return a finite number greater than or equal to 0; received ${describeReceived(value)}.`,
             );
         }
+
         weights.push(value);
     }
+
     return weights;
 }
 
@@ -104,6 +121,7 @@ function countPositive(weights: readonly number[]): number {
             positiveCount += 1;
         }
     }
+
     return positiveCount;
 }
 
@@ -133,6 +151,7 @@ function drawWeighted<Item>({
             weights[index] = 0;
         }
     }
+
     return result;
 }
 
@@ -153,6 +172,7 @@ function pickWeightedIndex({
     for (const weight of weights) {
         total += weight;
     }
+
     const target = random() * total;
     let cumulative = 0;
     let lastPositive = 0;
@@ -165,22 +185,25 @@ function pickWeightedIndex({
         cumulative += weight;
         if (cumulative > target) return index;
     }
+
     return lastPositive;
 }
 
 /**
  * @returns A function that returns numbers in `[0, 1)`.
  */
-function randomFrom(params: {
+function randomFrom(sampleWeightedArguments: {
     random?: unknown;
     seed?: unknown;
 }): () => number {
     const options: { random?: unknown; seed?: unknown } = {};
-    if (params.random !== undefined) {
-        options.random = params.random;
+    if (sampleWeightedArguments.random !== undefined) {
+        options.random = sampleWeightedArguments.random;
     }
-    if (params.seed !== undefined) {
-        options.seed = params.seed;
+
+    if (sampleWeightedArguments.seed !== undefined) {
+        options.seed = sampleWeightedArguments.seed;
     }
+
     return resolveRandom(options);
 }

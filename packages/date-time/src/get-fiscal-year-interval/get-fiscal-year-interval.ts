@@ -7,7 +7,7 @@ import {
     instantFromWallTime,
     resolveTimeZone,
 } from "../utils/time-zone.util.js";
-import type { GetFiscalYearIntervalParamsType } from "./get-fiscal-year-interval.type.js";
+import type { GetFiscalYearIntervalArgumentsType } from "./get-fiscal-year-interval.type.js";
 
 /**
  * Returns the half-open interval of a fiscal year.
@@ -21,18 +21,21 @@ import type { GetFiscalYearIntervalParamsType } from "./get-fiscal-year-interval
  * getFiscalYearInterval({ fiscalYear: 2027, fiscalYearStartMonth: 4, timeZone: "UTC" })?.start.toISOString(); // "2026-04-01T00:00:00.000Z"
  */
 export function getFiscalYearInterval(
-    params: GetFiscalYearIntervalParamsType,
+    getFiscalYearIntervalArguments: GetFiscalYearIntervalArgumentsType,
 ): IntervalType | undefined {
-    const settings = readFiscalSettings(params);
+    const settings = readFiscalSettings(getFiscalYearIntervalArguments);
     if (
-        typeof params.fiscalYear !== "number" ||
-        !Number.isInteger(params.fiscalYear)
+        typeof getFiscalYearIntervalArguments.fiscalYear !== "number" ||
+        !Number.isInteger(getFiscalYearIntervalArguments.fiscalYear)
     ) {
         return undefined;
     }
-    const timeZone = resolveTimeZone({ timeZone: params.timeZone });
+
+    const timeZone = resolveTimeZone({
+        timeZone: getFiscalYearIntervalArguments.timeZone,
+    });
     const startYear = fiscalStartCalendarYear({
-        fiscalYear: params.fiscalYear,
+        fiscalYear: getFiscalYearIntervalArguments.fiscalYear,
         settings,
     });
     const start = instantFromWallTime({

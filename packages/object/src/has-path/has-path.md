@@ -13,7 +13,7 @@ import { hasPath } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function hasPath(params: HasPathParamsType): boolean;
+function hasPath(hasPathArguments: HasPathArgumentsType): boolean;
 ```
 
 ## Options

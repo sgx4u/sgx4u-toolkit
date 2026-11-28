@@ -23,7 +23,7 @@ A non-array argument returns `undefined`.
 ### `array`
 
 - **Type:** `readonly unknown[]`
-- **Meaning:** Rows. Each row should be an array. Pass the array itself, not a params object.
+- **Meaning:** Rows. Each row should be an array. Pass the array itself, not an arguments object.
 
 ## Examples
 

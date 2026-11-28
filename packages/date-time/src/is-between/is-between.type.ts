@@ -1,6 +1,6 @@
 import type { DateInputType } from "../types/date-input.type.js";
 
-export type IsBetweenParamsType = {
+export type IsBetweenArgumentsType = {
     date: DateInputType;
     start: DateInputType;
     end: DateInputType;

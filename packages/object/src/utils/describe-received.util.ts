@@ -18,6 +18,7 @@ export function describeReceived(value: unknown): string {
     ) {
         return String(value);
     }
+
     return Object.prototype.toString.call(value);
 }
 
@@ -31,6 +32,7 @@ export function formatAllowedList(allowed: readonly string[]): string {
     const quoted = allowed.map((value) => `"${value}"`);
     if (quoted.length <= 1) return quoted[0] ?? "";
     if (quoted.length === 2) return `${quoted[0]} or ${quoted[1]}`;
+
     const leading = quoted.slice(0, -1).join(", ");
     return `${leading}, or ${quoted[quoted.length - 1]}`;
 }
@@ -53,6 +55,7 @@ export function assertFunction({
             `\`${name}\` must be a function; received ${describeReceived(value)}.`,
         );
     }
+
     return value as (...args: never[]) => unknown;
 }
 
@@ -77,9 +80,11 @@ export function readChoice<T extends string>({
     fallback: T;
 }): T {
     if (value === undefined) return fallback;
+
     const choice =
         typeof value === "string" ? findChoice({ allowed, value }) : undefined;
     if (choice !== undefined) return choice;
+
     throw new RangeError(
         `\`${name}\` must be ${formatAllowedList(allowed)}; received ${describeReceived(value)}.`,
     );
@@ -104,6 +109,7 @@ export function readChoiceOrSkip<T extends string>({
     fallback: T;
 }): T | undefined {
     if (value === undefined) return fallback;
+
     return typeof value === "string"
         ? findChoice({ allowed, value })
         : undefined;
@@ -125,6 +131,7 @@ export function readPathDelimiter({
 }): string {
     if (value === undefined) return fallback;
     if (typeof value === "string" && value.length > 0) return value;
+
     throw new RangeError(
         `\`pathDelimiter\` must be a non-empty string; received ${describeReceived(value)}.`,
     );

@@ -19,9 +19,12 @@ export function removePrefix(
             affix: readRequiredString({ name: "prefix", value: record.prefix }),
         }),
     });
-    if (resolved === undefined || typeof resolved.record.value !== "string")
+    if (resolved === undefined || typeof resolved.record.value !== "string") {
         return undefined;
+    }
+
     const value = resolved.record.value;
     const affix = resolved.options.affix;
+
     return value.startsWith(affix) ? value.slice(affix.length) : value;
 }

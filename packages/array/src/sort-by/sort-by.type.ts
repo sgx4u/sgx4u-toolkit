@@ -1,6 +1,6 @@
 import type { DirectionType, SortKeyType } from "../types/sort.type.js";
 
-export type SortByParamsType<Item> = {
+export type SortByArgumentsType<Item> = {
     /** The array is not mutated. */
     array: readonly Item[];
     /**

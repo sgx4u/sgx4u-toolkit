@@ -24,6 +24,7 @@ export function assertPositiveInteger({
             received: value,
         });
     }
+
     if (!Number.isInteger(value) || value < 1) {
         throw rangeError({
             name,
@@ -31,6 +32,7 @@ export function assertPositiveInteger({
             received: value,
         });
     }
+
     return value;
 }
 
@@ -54,6 +56,7 @@ export function assertNonNegativeInteger({
             received: value,
         });
     }
+
     if (!Number.isInteger(value) || value < 0) {
         throw rangeError({
             name,
@@ -61,6 +64,7 @@ export function assertNonNegativeInteger({
             received: value,
         });
     }
+
     return value;
 }
 
@@ -84,6 +88,7 @@ export function assertInteger({
             received: value,
         });
     }
+
     if (!Number.isInteger(value)) {
         throw rangeError({
             name,
@@ -91,6 +96,7 @@ export function assertInteger({
             received: value,
         });
     }
+
     return value;
 }
 
@@ -114,6 +120,7 @@ export function assertFiniteNumber({
             received: value,
         });
     }
+
     if (!Number.isFinite(value)) {
         throw rangeError({
             name,
@@ -121,6 +128,7 @@ export function assertFiniteNumber({
             received: value,
         });
     }
+
     return value;
 }
 
@@ -149,6 +157,7 @@ export function assertConcurrency({
             received: value,
         });
     }
+
     if (value === Number.POSITIVE_INFINITY) return value;
     if (!Number.isInteger(value) || value < 1) {
         throw rangeError({
@@ -157,5 +166,6 @@ export function assertConcurrency({
             received: value,
         });
     }
+
     return value;
 }

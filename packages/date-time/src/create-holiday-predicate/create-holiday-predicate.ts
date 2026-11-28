@@ -3,7 +3,7 @@ import type { CalendarDateType } from "../types/time.type.js";
 import { holidaysInYear } from "../utils/holiday.util.js";
 import { readDateParts, resolveTimeZone } from "../utils/time-zone.util.js";
 import { typeError } from "../utils/error.util.js";
-import type { CreateHolidayPredicateParamsType } from "./create-holiday-predicate.type.js";
+import type { CreateHolidayPredicateArgumentsType } from "./create-holiday-predicate.type.js";
 
 /**
  * Builds a holiday predicate that caches each year the first time it is asked.
@@ -24,7 +24,7 @@ export function createHolidayPredicate({
     rules,
     timeZone,
     matchObservedDate,
-}: CreateHolidayPredicateParamsType): (date: Date) => boolean {
+}: CreateHolidayPredicateArgumentsType): (date: Date) => boolean {
     if (!Array.isArray(rules)) {
         throw typeError({
             argumentName: "rules",

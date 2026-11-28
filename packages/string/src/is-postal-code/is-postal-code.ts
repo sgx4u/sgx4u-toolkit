@@ -29,12 +29,14 @@ export function isPostalCode(valueOrOptions: unknown): boolean {
         }),
     });
     if (resolved === undefined) return false;
+
     const pattern = postalCodePatternByCountry[resolved.options.country];
     if (pattern === undefined) {
         throw new RangeError(
             `country must be a known postal-code country. Received ${JSON.stringify(resolved.options.country)}.`,
         );
     }
+
     return pattern.test(resolved.value);
 }
 
@@ -48,11 +50,13 @@ function readCountry(value: unknown): string {
     if (value === undefined) {
         throw new RangeError("country is required. Received undefined.");
     }
+
     const country = readRequiredString({ name: "country", value });
     if (country.length === 0) {
         throw new RangeError(
             'country must be a non-empty string. Received "".',
         );
     }
+
     return country.toUpperCase();
 }

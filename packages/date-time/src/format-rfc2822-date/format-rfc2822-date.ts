@@ -1,7 +1,7 @@
 import { readDateInput } from "../utils/date-input.util.js";
 import { formatRFC2822Text } from "../utils/rfc2822.util.js";
 import { readDateParts, resolveTimeZone } from "../utils/time-zone.util.js";
-import type { FormatRFC2822DateParamsType } from "./format-rfc2822-date.type.js";
+import type { FormatRFC2822DateArgumentsType } from "./format-rfc2822-date.type.js";
 
 const shortWeekdays = [
     "Mon",
@@ -27,10 +27,11 @@ const shortWeekdays = [
 export function formatRFC2822Date({
     date,
     timeZone,
-}: FormatRFC2822DateParamsType): string | undefined {
+}: FormatRFC2822DateArgumentsType): string | undefined {
     const zone = resolveTimeZone({ timeZone });
     const resolved = readDateInput({ value: date, timeZone: zone });
     if (resolved === undefined) return undefined;
+
     const parts = readDateParts({
         epochMilliseconds: resolved.getTime(),
         timeZone: zone,

@@ -16,7 +16,7 @@ import { binItems } from "@sgx4u/array";
 
 ```ts
 function binItems<Item>(
-    params: BinItemsParamsType<Item>,
+    binItemsArguments: BinItemsArgumentsType<Item>,
 ): HistogramBinType<Item>[] | undefined;
 ```
 

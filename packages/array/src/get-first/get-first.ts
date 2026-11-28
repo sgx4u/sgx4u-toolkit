@@ -1,6 +1,9 @@
-import type { GetFirstParamsType } from "./get-first.type.js";
+import type { GetFirstArgumentsType } from "./get-first.type.js";
 import { readItem } from "../utils/array.util.js";
-import { readArray, readArrayParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArrayArguments,
+} from "../utils/argument-record.util.js";
 
 /**
  * Returns the first item of an array.
@@ -17,7 +20,7 @@ export function getFirst<Item>(array: readonly Item[]): Item | undefined;
  * @returns The first item, or `defaultValue` when `array` is empty.
  */
 export function getFirst<Item, DefaultValue>(
-    params: GetFirstParamsType<Item, DefaultValue> & {
+    getFirstArguments: GetFirstArgumentsType<Item, DefaultValue> & {
         defaultValue: DefaultValue;
     },
 ): Item | DefaultValue;
@@ -25,20 +28,25 @@ export function getFirst<Item, DefaultValue>(
  * @returns The first item, or `undefined` when `array` is empty.
  */
 export function getFirst<Item>(
-    params: GetFirstParamsType<Item>,
+    getFirstArguments: GetFirstArgumentsType<Item>,
 ): Item | undefined;
 export function getFirst(
     input:
         null | undefined | string | number | boolean | bigint | symbol | object,
 ): undefined;
 export function getFirst(input: unknown): unknown {
-    const params = readArrayParams<GetFirstParamsType<unknown>>(input);
-    if (params === undefined) return undefined;
-    const array = readArray(params.array);
+    const getFirstArguments =
+        readArrayArguments<GetFirstArgumentsType<unknown>>(input);
+    if (getFirstArguments === undefined) return undefined;
+
+    const array = readArray(getFirstArguments.array);
     if (array === undefined) return undefined;
     if (array.length === 0) {
-        if ("defaultValue" in params) return params.defaultValue;
+        if ("defaultValue" in getFirstArguments)
+            return getFirstArguments.defaultValue;
+
         return undefined;
     }
+
     return readItem({ array, index: 0 });
 }

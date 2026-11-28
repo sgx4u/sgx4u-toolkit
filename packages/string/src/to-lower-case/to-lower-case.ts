@@ -25,6 +25,7 @@ export function toLowerCase(valueOrOptions: unknown): string | undefined {
         }),
     });
     if (resolved === undefined) return undefined;
+
     return resolved.value.toLocaleLowerCase(
         localeForIntl(resolved.options.locale),
     );

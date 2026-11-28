@@ -1,6 +1,9 @@
-import type { ChunkParamsType } from "./chunk.type.js";
+import type { ChunkArgumentsType } from "./chunk.type.js";
 import { assertPositiveInteger } from "../utils/number.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /**
  * Splits an array into consecutive groups of `size` items.
@@ -14,15 +17,18 @@ import { readArray, readParams } from "../utils/params.util.js";
  * @throws {@link RangeError} When `size` is not a positive finite integer.
  */
 export function chunk<Item>(
-    params: ChunkParamsType<Item>,
+    chunkArguments: ChunkArgumentsType<Item>,
 ): Item[][] | undefined;
-export function chunk(params: unknown): unknown[][] | undefined;
-export function chunk(params: unknown): unknown[][] | undefined {
-    const resolved = readParams<ChunkParamsType<unknown>>(params);
+export function chunk(chunkArguments: unknown): unknown[][] | undefined;
+export function chunk(chunkArguments: unknown): unknown[][] | undefined {
+    const resolved =
+        readArgumentRecord<ChunkArgumentsType<unknown>>(chunkArguments);
     if (resolved === undefined) return undefined;
+
     const size = assertPositiveInteger({ name: "size", value: resolved.size });
     const array = readArray<unknown>(resolved.array);
     if (array === undefined) return undefined;
+
     return splitChunks({ array, size });
 }
 
@@ -45,7 +51,9 @@ function splitChunks<Item>({
         for (let itemIndex = index; itemIndex < end; itemIndex += 1) {
             group.push(array[itemIndex] as Item);
         }
+
         chunks.push(group);
     }
+
     return chunks;
 }

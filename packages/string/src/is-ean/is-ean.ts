@@ -10,8 +10,10 @@
  */
 export function isEAN(value: unknown): boolean {
     if (typeof value !== "string" || !/^[0-9 -]+$/u.test(value)) return false;
+
     const digits = value.replace(/[ -]/gu, "");
     if (digits.length !== 8 && digits.length !== 13) return false;
+
     return passesGtin(digits);
 }
 
@@ -28,5 +30,6 @@ function passesGtin(digits: string): boolean {
         const weight = distanceFromCheck % 2 === 1 ? 3 : 1;
         sum += Number(digits[index]) * weight;
     }
+
     return (sum + Number(digits[checkIndex])) % 10 === 0;
 }

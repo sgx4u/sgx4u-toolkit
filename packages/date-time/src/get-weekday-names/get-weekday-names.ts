@@ -2,7 +2,7 @@ import { rangeError } from "../utils/error.util.js";
 import { resolveWeekStartsOn } from "../utils/time-zone.util.js";
 import type { WeekdayNameOptionsType } from "./get-weekday-names.type.js";
 
-export type GetWeekdayNamesParamsType = WeekdayNameOptionsType;
+export type GetWeekdayNamesArgumentsType = WeekdayNameOptionsType;
 
 /**
  * Returns the 7 weekday names, starting on `startsOn`.
@@ -15,9 +15,9 @@ export type GetWeekdayNamesParamsType = WeekdayNameOptionsType;
  * getWeekdayNames({ locale: "en-US" })[0]; // "Monday"
  */
 export function getWeekdayNames(
-    params: GetWeekdayNamesParamsType = {},
+    getWeekdayNamesArguments: GetWeekdayNamesArgumentsType = {},
 ): string[] {
-    const width = params.width ?? "long";
+    const width = getWeekdayNamesArguments.width ?? "long";
     if (width !== "long" && width !== "short" && width !== "narrow") {
         throw rangeError({
             argumentName: "width",
@@ -25,17 +25,19 @@ export function getWeekdayNames(
             value: width,
         });
     }
-    const startsOn = resolveWeekStartsOn(params.startsOn);
+
+    const startsOn = resolveWeekStartsOn(getWeekdayNamesArguments.startsOn);
     const names: string[] = [];
     for (let offset = 0; offset < 7; offset += 1) {
         const day = 3 + ((startsOn - 1 + offset) % 7);
         const date = new Date(Date.UTC(2000, 0, day));
         names.push(
-            new Intl.DateTimeFormat(params.locale, {
+            new Intl.DateTimeFormat(getWeekdayNamesArguments.locale, {
                 weekday: width,
                 timeZone: "UTC",
             }).format(date),
         );
     }
+
     return names;
 }

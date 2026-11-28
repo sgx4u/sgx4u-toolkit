@@ -15,5 +15,6 @@ export function isInRangeBigInt(parameters: {
     } = parameters;
     const afterStart = includeStart ? value >= start : value > start;
     const beforeEnd = includeEnd ? value <= end : value < end;
+
     return afterStart && beforeEnd;
 }

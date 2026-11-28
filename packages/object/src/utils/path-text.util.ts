@@ -13,8 +13,10 @@ import type {
  */
 export function canonicalInteger(text: string): number | undefined {
     if (!/^(0|[1-9]\d*)$/.test(text)) return undefined;
+
     const value = Number(text);
     if (!Number.isSafeInteger(value)) return undefined;
+
     return value;
 }
 
@@ -28,8 +30,10 @@ export function arrayIndexFromSegment(
 ): number | undefined {
     if (typeof segment === "number") {
         if (Number.isSafeInteger(segment) && segment >= 0) return segment;
+
         return undefined;
     }
+
     return canonicalInteger(segment);
 }
 
@@ -50,6 +54,7 @@ export function parseDotPathText({
     delimiter: string;
 }): PathSegmentType[] | undefined {
     if (path.length === 0) return [];
+
     const segments: PathSegmentType[] = [];
     let buffer = "";
     for (let index = 0; index < path.length; index += 1) {
@@ -57,31 +62,38 @@ export function parseDotPathText({
         if (character === undefined) {
             break;
         }
+
         if (character === "\\") {
             const escaped = path[index + 1];
             if (escaped === undefined) return undefined;
+
             buffer += escaped;
             index += 1;
             continue;
         }
+
         if (character === "[") {
             if (buffer.length > 0) {
                 segments.push(normalizeSegment(buffer));
                 buffer = "";
             }
+
             const bracket = readBracket({ path, openingIndex: index });
             if (bracket === undefined) return undefined;
+
             segments.push(bracket.segment);
             index = bracket.nextIndex;
             continue;
         }
+
         if (character === "]") return undefined;
         if (path.startsWith(delimiter, index)) {
             if (buffer.length === 0) {
                 // `a[0].b` has an empty buffer after the bracket. A leading
                 // delimiter, or a delimiter that does not follow `]`, is empty.
-                if (segments.length === 0 || path[index - 1] !== "]")
+                if (segments.length === 0 || path[index - 1] !== "]") {
                     return undefined;
+                }
             } else {
                 segments.push(normalizeSegment(buffer));
                 buffer = "";
@@ -91,10 +103,13 @@ export function parseDotPathText({
         }
         buffer += character;
     }
+
     if (buffer.length === 0) {
         if (segments.length > 0 && path.endsWith("]")) return segments;
+
         return undefined;
     }
+
     segments.push(normalizeSegment(buffer));
     return segments;
 }
@@ -113,19 +128,23 @@ export function parseJSONPointerText(
 ): PathSegmentType[] | undefined {
     if (pointer.length === 0) return [];
     if (!pointer.startsWith("/")) return undefined;
+
     const tokens = pointer.split("/");
     const segments: PathSegmentType[] = [];
     for (let index = 1; index < tokens.length; index += 1) {
         const token = tokens[index];
         if (token === undefined) return undefined;
+
         const decoded = decodePointerToken(token);
         if (decoded === undefined) return undefined;
         if (decoded === "-") {
             segments.push(decoded);
             continue;
         }
+
         segments.push(normalizeSegment(decoded));
     }
+
     return segments;
 }
 
@@ -147,16 +166,20 @@ export function formatDotPathText({
     for (const segment of segments) {
         if (typeof segment === "number") {
             if (!Number.isFinite(segment)) return undefined;
+
             result += `[${segment}]`;
             continue;
         }
+
         if (typeof segment !== "string") return undefined;
+
         const escaped = escapeDotSegment({ segment, delimiter });
         if (result.length > 0) {
             result += delimiter;
         }
         result += escaped;
     }
+
     return result;
 }
 
@@ -175,6 +198,7 @@ export function formatJSONPointerText(
         } else if (typeof segment !== "string") return undefined;
         result += `/${escapePointerToken(String(segment))}`;
     }
+
     return result;
 }
 
@@ -197,8 +221,10 @@ export function resolvePathSegments({
     if (typeof path === "number") return [path];
     if (typeof path === "string") {
         if (pathStyle === "json-pointer") return parseJSONPointerText(path);
+
         return parseDotPathText({ path, delimiter: pathDelimiter });
     }
+
     if (Array.isArray(path)) {
         const segments: PathSegmentType[] = [];
         for (const segment of path) {
@@ -206,14 +232,18 @@ export function resolvePathSegments({
                 segments.push(segment);
                 continue;
             }
+
             if (typeof segment === "number" && Number.isFinite(segment)) {
                 segments.push(segment);
                 continue;
             }
+
             return undefined;
         }
+
         return segments;
     }
+
     return undefined;
 }
 
@@ -245,14 +275,18 @@ function readBracket({
         if (character === "\\") {
             const escaped = path[index + 1];
             if (escaped === undefined) return undefined;
+
             buffer += escaped;
             index += 1;
             continue;
         }
-        if (character === "]")
+
+        if (character === "]") {
             return { segment: normalizeSegment(buffer), nextIndex: index };
+        }
         buffer += character;
     }
+
     return undefined;
 }
 
@@ -268,23 +302,28 @@ function decodePointerToken(token: string): string | undefined {
         if (character === undefined) {
             break;
         }
+
         if (character !== "~") {
             result += character;
             continue;
         }
+
         const escaped = token[index + 1];
         if (escaped === "0") {
             result += "~";
             index += 1;
             continue;
         }
+
         if (escaped === "1") {
             result += "/";
             index += 1;
             continue;
         }
+
         return undefined;
     }
+
     return result;
 }
 
@@ -316,10 +355,12 @@ function escapeDotSegment({
             index += delimiter.length;
             continue;
         }
+
         const character = segment[index];
         if (character === undefined) {
             break;
         }
+
         if (character === "\\" || character === "[" || character === "]") {
             result += `\\${character}`;
             index += 1;
@@ -328,5 +369,6 @@ function escapeDotSegment({
         result += character;
         index += 1;
     }
+
     return result;
 }

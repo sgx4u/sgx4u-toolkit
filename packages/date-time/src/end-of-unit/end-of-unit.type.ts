@@ -5,7 +5,7 @@ import type {
 } from "../types/options.type.js";
 import type { TimeUnitType } from "../types/time.type.js";
 
-export type EndOfUnitParamsType = TimeZoneOptionsType &
+export type EndOfUnitArgumentsType = TimeZoneOptionsType &
     WeekOptionsType & {
         date: DateInputType;
         /** A time unit, or `"decade"`. */

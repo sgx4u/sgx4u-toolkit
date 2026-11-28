@@ -31,6 +31,7 @@ function hasCycle({
 }): boolean {
     if (!isObjectLikeValue(value)) return false;
     if (ancestors.has(value)) return true;
+
     ancestors.add(value);
     let found = false;
     forEachChild({

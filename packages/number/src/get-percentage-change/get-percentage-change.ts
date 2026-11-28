@@ -18,12 +18,15 @@ export function getPercentageChange(parameters: {
     ) {
         return undefined;
     }
+
     const difference = subtractDecimal({
         first: parameters.to,
         second: parameters.from,
     });
     if (difference === undefined) return undefined;
+
     const scaled = multiplyDecimal({ first: difference, second: 100 });
     if (scaled === undefined) return undefined;
+
     return divideDecimal({ first: scaled, second: parameters.from });
 }

@@ -14,7 +14,7 @@ import { zipToObject } from "@sgx4u/array";
 
 ```ts
 function zipToObject(
-    params: ZipToObjectParamsType,
+    zipToObjectArguments: ZipToObjectArgumentsType,
 ): Record<string, unknown> | undefined;
 ```
 

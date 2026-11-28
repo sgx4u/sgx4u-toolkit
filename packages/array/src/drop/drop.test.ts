@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { drop } from "./drop.js";
-import type { DropParamsType } from "./drop.type.js";
+import type { DropArgumentsType } from "./drop.type.js";
 
 function* oneNumber(): Generator<number> {
     yield 1;
@@ -9,8 +9,11 @@ function* oneNumber(): Generator<number> {
 describe("drop", () => {
     it("drops the first count items", () => {
         const input = Object.freeze([1, 2, 3, 4]);
-        const params: DropParamsType<number> = { array: input, count: 1 };
-        const result = drop(params);
+        const dropArguments: DropArgumentsType<number> = {
+            array: input,
+            count: 1,
+        };
+        const result = drop(dropArguments);
 
         expect(result).toEqual([2, 3, 4]);
         expect(result).not.toBe(input);

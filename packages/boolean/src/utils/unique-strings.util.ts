@@ -4,14 +4,5 @@
  * The first spelling wins. The input array is left unchanged.
  */
 export function uniqueStrings(words: readonly string[]): string[] {
-    const seen = new Set<string>();
-    const unique: string[] = [];
-    for (const word of words) {
-        if (seen.has(word)) {
-            continue;
-        }
-        seen.add(word);
-        unique.push(word);
-    }
-    return unique;
+    return [...new Set(words)];
 }

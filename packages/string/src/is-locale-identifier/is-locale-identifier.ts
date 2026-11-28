@@ -8,6 +8,7 @@
  */
 export function isLocaleIdentifier(value: unknown): boolean {
     if (typeof value !== "string" || value.length === 0) return false;
+
     try {
         const canonical = Intl.getCanonicalLocales(value);
         return canonical.length > 0;

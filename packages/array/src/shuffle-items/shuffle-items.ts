@@ -1,6 +1,9 @@
-import type { ShuffleItemsParamsType } from "./shuffle-items.type.js";
+import type { ShuffleItemsArgumentsType } from "./shuffle-items.type.js";
 import { copyArray } from "../utils/array.util.js";
-import { readArray, readArrayParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArrayArguments,
+} from "../utils/argument-record.util.js";
 import { randomIndexBelow, resolveRandom } from "../utils/random.util.js";
 
 /**
@@ -8,7 +11,7 @@ import { randomIndexBelow, resolveRandom } from "../utils/random.util.js";
  *
  * The shuffle is Fisher–Yates on a copy. The input array is not mutated.
  * An empty array returns an empty array. A value that is not an array, and
- * a params object whose `array` is not an array, returns `undefined`.
+ * an arguments object whose `array` is not an array, returns `undefined`.
  *
  * Pass a bare array, or `{ array, random, seed }`. A finite `seed` selects
  * the deterministic generator and ignores `random`.
@@ -22,15 +25,18 @@ import { randomIndexBelow, resolveRandom } from "../utils/random.util.js";
  */
 export function shuffleItems<Item>(array: readonly Item[]): Item[];
 export function shuffleItems<Item>(
-    params: ShuffleItemsParamsType<Item>,
+    shuffleItemsArguments: ShuffleItemsArgumentsType<Item>,
 ): Item[];
 export function shuffleItems(input: unknown): unknown[] | undefined;
 export function shuffleItems(input: unknown): unknown[] | undefined {
-    const params = readArrayParams<ShuffleItemsParamsType<unknown>>(input);
-    if (params === undefined) return undefined;
-    const array = readArray(params.array);
+    const shuffleItemsArguments =
+        readArrayArguments<ShuffleItemsArgumentsType<unknown>>(input);
+    if (shuffleItemsArguments === undefined) return undefined;
+
+    const array = readArray(shuffleItemsArguments.array);
     if (array === undefined) return undefined;
-    return shuffleCopy({ array, random: randomFrom(params) });
+
+    return shuffleCopy({ array, random: randomFrom(shuffleItemsArguments) });
 }
 
 /**
@@ -57,22 +63,25 @@ function shuffleCopy<Item>({
         result[index] = result[swapIndex] as Item;
         result[swapIndex] = current;
     }
+
     return result;
 }
 
 /**
  * @returns A function that returns numbers in `[0, 1)`.
  */
-function randomFrom(params: {
+function randomFrom(shuffleItemsArguments: {
     random?: unknown;
     seed?: unknown;
 }): () => number {
     const options: { random?: unknown; seed?: unknown } = {};
-    if (params.random !== undefined) {
-        options.random = params.random;
+    if (shuffleItemsArguments.random !== undefined) {
+        options.random = shuffleItemsArguments.random;
     }
-    if (params.seed !== undefined) {
-        options.seed = params.seed;
+
+    if (shuffleItemsArguments.seed !== undefined) {
+        options.seed = shuffleItemsArguments.seed;
     }
+
     return resolveRandom(options);
 }

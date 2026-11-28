@@ -16,10 +16,12 @@ export function allPass<Value>(
     predicates: readonly PredicateType<Value>[],
 ): PredicateType<Value> {
     assertPredicates({ predicates, functionName: "allPass" });
+
     return (value: Value): boolean => {
         for (const predicate of predicates) {
             if (!predicate(value)) return false;
         }
+
         return true;
     };
 }

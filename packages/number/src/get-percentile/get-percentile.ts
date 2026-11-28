@@ -19,6 +19,7 @@ export function getPercentile(parameters: {
     const method = parameters.method ?? defaultQuantileMethod;
     assertPercentile(parameters.percentile);
     assertQuantileMethod({ method });
+
     return quantileOf({
         values: parameters.values,
         probability: parameters.percentile / 100,

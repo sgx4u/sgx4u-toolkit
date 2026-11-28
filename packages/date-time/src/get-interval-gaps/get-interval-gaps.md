@@ -12,7 +12,7 @@ import { getIntervalGaps } from "@sgx4u/date-time";
 
 ```ts
 function getIntervalGaps(
-    params: GetIntervalGapsParamsType,
+    getIntervalGapsArguments: GetIntervalGapsArgumentsType,
 ): IntervalType[] | undefined;
 ```
 

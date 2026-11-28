@@ -11,8 +11,10 @@ import { createTimes } from "@sgx4u/array";
 ## Signature
 
 ```ts
-function createTimes(params: { count: number }): number[];
-function createTimes<Item>(params: CreateTimesParamsType<Item>): Item[];
+function createTimes(createTimesArguments: { count: number }): number[];
+function createTimes<Item>(
+    createTimesArguments: CreateTimesArgumentsType<Item>,
+): Item[];
 ```
 
 ## Parameters

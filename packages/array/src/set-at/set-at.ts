@@ -1,6 +1,9 @@
-import type { SetAtParamsType } from "./set-at.type.js";
+import type { SetAtArgumentsType } from "./set-at.type.js";
 import { copyArray, resolveIndex } from "../utils/array.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /**
  * Replaces the item at an index, like `Array#with`, and returns a new array.
@@ -13,12 +16,18 @@ import { readArray, readParams } from "../utils/params.util.js";
  * @example
  * setAt({ array: [1, 2, 3], index: -1, value: 9 });
  */
-export function setAt<Item>(params: SetAtParamsType<Item>): Item[] | undefined {
-    const resolved = readParams<SetAtParamsType<Item>>(params);
+export function setAt<Item>(
+    setAtArguments: SetAtArgumentsType<Item>,
+): Item[] | undefined {
+    const resolved =
+        readArgumentRecord<SetAtArgumentsType<Item>>(setAtArguments);
     if (resolved === undefined) return undefined;
+
     const array = readArray<Item>(resolved.array);
     if (array === undefined) return undefined;
+
     const index = resolveIndex({ index: resolved.index, length: array.length });
     if (index === undefined) return undefined;
+
     return copyArray(array).with(index, resolved.value);
 }

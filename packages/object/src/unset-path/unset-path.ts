@@ -10,7 +10,7 @@ import {
 import { unsetPathSegments } from "../utils/path-edit.util.js";
 import { resolvePathSegments } from "../utils/path-text.util.js";
 import { isObjectLikeValue } from "../utils/value-kind.util.js";
-import type { UnsetPathParamsType } from "./unset-path.type.js";
+import type { UnsetPathArgumentsType } from "./unset-path.type.js";
 
 /**
  * Returns a copy of `object` with `path` removed.
@@ -31,30 +31,35 @@ import type { UnsetPathParamsType } from "./unset-path.type.js";
  * @returns The edited object, the same object when the path is already absent, or `undefined` when the input cannot be edited.
  * @throws {RangeError} When `pathStyle` or `prototypeKeys` is unknown, `pathDelimiter` is empty, or a dangerous key is rejected.
  */
-export function unsetPath(params: UnsetPathParamsType): unknown {
+export function unsetPath(unsetPathArguments: UnsetPathArgumentsType): unknown {
     const pathStyle = readChoice({
-        value: params.pathStyle,
+        value: unsetPathArguments.pathStyle,
         name: "pathStyle",
         allowed: pathStyleValues,
         fallback: "dot",
     });
     const prototypeKeys = readChoice({
-        value: params.prototypeKeys,
+        value: unsetPathArguments.prototypeKeys,
         name: "prototypeKeys",
         allowed: prototypeKeyValues,
         fallback: "skip",
     });
     const pathDelimiter = readPathDelimiter({
-        value: params.pathDelimiter,
+        value: unsetPathArguments.pathDelimiter,
         fallback: defaultPathDelimiter,
     });
-    if (!isObjectLikeValue(params.object)) return undefined;
+    if (!isObjectLikeValue(unsetPathArguments.object)) return undefined;
+
     const segments = resolvePathSegments({
-        path: params.path,
+        path: unsetPathArguments.path,
         pathStyle,
         pathDelimiter,
     });
     if (segments === undefined) return undefined;
-    return unsetPathSegments({ root: params.object, segments, prototypeKeys })
-        .result;
+
+    return unsetPathSegments({
+        root: unsetPathArguments.object,
+        segments,
+        prototypeKeys,
+    }).result;
 }

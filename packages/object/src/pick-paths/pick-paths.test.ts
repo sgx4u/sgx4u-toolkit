@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import type { PickPathsParamsType } from "./pick-paths.type.js";
+import type { PickPathsArgumentsType } from "./pick-paths.type.js";
 import { pickPaths } from "./pick-paths.js";
 
 function sparseTriple(): number[] {
@@ -65,7 +65,7 @@ describe("pickPaths", () => {
         expect(
             pickPaths({
                 object: { a: 1 },
-                paths: "a" as unknown as PickPathsParamsType["paths"],
+                paths: "a" as unknown as PickPathsArgumentsType["paths"],
             }),
         ).toBeUndefined();
     });
@@ -76,7 +76,7 @@ describe("pickPaths", () => {
                 object: { a: 1 },
                 paths: ["a"],
                 pathStyle: "bad",
-            } as unknown as PickPathsParamsType),
+            } as unknown as PickPathsArgumentsType),
         ).toThrow(
             '`pathStyle` must be "dot" or "json-pointer"; received "bad".',
         );

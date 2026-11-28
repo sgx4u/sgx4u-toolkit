@@ -1,5 +1,5 @@
 import { readDateInput } from "../utils/date-input.util.js";
-import type { ClampDateParamsType } from "./clamp-date.type.js";
+import type { ClampDateArgumentsType } from "./clamp-date.type.js";
 
 /**
  * Limits a date to an inclusive range.
@@ -17,7 +17,7 @@ export function clampDate({
     date,
     start,
     end,
-}: ClampDateParamsType): Date | undefined {
+}: ClampDateArgumentsType): Date | undefined {
     const instant = readDateInput({ value: date });
     const startDate = readDateInput({ value: start });
     const endDate = readDateInput({ value: end });
@@ -37,5 +37,6 @@ export function clampDate({
 
     if (instant.getTime() < startDate.getTime()) return startDate;
     if (instant.getTime() > endDate.getTime()) return endDate;
+
     return instant;
 }

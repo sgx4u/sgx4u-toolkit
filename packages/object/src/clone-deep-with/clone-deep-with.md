@@ -13,7 +13,9 @@ import { cloneContinue, cloneDeepWith } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function cloneDeepWith(params: CloneDeepWithParamsType): unknown;
+function cloneDeepWith(
+    cloneDeepWithArguments: CloneDeepWithArgumentsType,
+): unknown;
 
 const cloneContinue: unique symbol;
 ```

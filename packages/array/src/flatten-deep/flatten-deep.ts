@@ -7,7 +7,7 @@ import { readItem } from "../utils/array.util.js";
  * iterable stays as one item. The input is not mutated. A non-array
  * returns `undefined`.
  *
- * @param array - The source array. Pass the array itself, not a params object.
+ * @param array - The source array. Pass the array itself, not an arguments object.
  */
 export function flattenDeep(array: readonly unknown[]): unknown[];
 export function flattenDeep(
@@ -16,6 +16,7 @@ export function flattenDeep(
 ): undefined;
 export function flattenDeep(array: unknown): unknown[] | undefined {
     if (!Array.isArray(array)) return undefined;
+
     return flattenUntilDone(array);
 }
 
@@ -35,13 +36,16 @@ function flattenUntilDone(array: readonly unknown[]): unknown[] {
             stack.pop();
             continue;
         }
+
         const item = readItem({ array: current.source, index: current.index });
         current.index += 1;
         if (Array.isArray(item)) {
             stack.push({ source: item, index: 0 });
             continue;
         }
+
         result.push(item);
     }
+
     return result;
 }

@@ -12,7 +12,7 @@ import { createMonthCalendarGrid } from "@sgx4u/date-time";
 
 ```ts
 function createMonthCalendarGrid(
-    params: CreateMonthCalendarGridParamsType,
+    createMonthCalendarGridArguments: CreateMonthCalendarGridArgumentsType,
 ): MonthCalendarGridType | undefined;
 ```
 

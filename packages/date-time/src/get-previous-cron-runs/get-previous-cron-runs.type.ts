@@ -5,7 +5,7 @@ import type {
     TimeZoneOptionsType,
 } from "../types/options.type.js";
 
-export type GetPreviousCronRunsParamsType = NowOptionsType &
+export type GetPreviousCronRunsArgumentsType = NowOptionsType &
     TimeZoneOptionsType & {
         /** A cron expression or a parsed schedule. */
         schedule: string | CronScheduleType;

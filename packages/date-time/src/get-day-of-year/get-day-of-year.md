@@ -11,7 +11,9 @@ import { getDayOfYear } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function getDayOfYear(params: GetDayOfYearParamsType): number | undefined;
+function getDayOfYear(
+    getDayOfYearArguments: GetDayOfYearArgumentsType,
+): number | undefined;
 ```
 
 ## Parameters

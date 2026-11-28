@@ -66,6 +66,7 @@ export function freezeDateTimeConfig(
     if (source.timeZone !== undefined) {
         frozen.timeZone = assertTimeZoneName({ timeZone: source.timeZone });
     }
+
     if (source.locale !== undefined) {
         assertLocale(source.locale);
         frozen.locale = Object.freeze(
@@ -74,9 +75,11 @@ export function freezeDateTimeConfig(
                 : [...source.locale],
         );
     }
+
     if (source.weekStartsOn !== undefined) {
         frozen.weekStartsOn = resolveWeekStartsOn(source.weekStartsOn);
     }
+
     if (source.minimumDaysInFirstWeek !== undefined) {
         frozen.minimumDaysInFirstWeek = assertIntegerInRange({
             value: source.minimumDaysInFirstWeek,
@@ -85,11 +88,13 @@ export function freezeDateTimeConfig(
             maximum: 7,
         });
     }
+
     if (source.workingDays !== undefined) {
         frozen.workingDays = Object.freeze([
             ...assertWorkingDays(source.workingDays),
         ]);
     }
+
     if (source.businessHours !== undefined) {
         frozen.businessHours = Object.freeze(
             assertBusinessHours(source.businessHours).map((range) => ({
@@ -97,9 +102,11 @@ export function freezeDateTimeConfig(
             })),
         );
     }
+
     if (source.disambiguation !== undefined) {
         frozen.disambiguation = resolveDisambiguation(source.disambiguation);
     }
+
     if (source.now !== undefined) {
         if (typeof source.now !== "function") {
             throw typeError({
@@ -110,6 +117,7 @@ export function freezeDateTimeConfig(
         }
         frozen.now = source.now;
     }
+
     if (source.holidays !== undefined) {
         frozen.holidays = Object.freeze(
             assertHolidays({
@@ -118,6 +126,7 @@ export function freezeDateTimeConfig(
             }),
         );
     }
+
     if (source.numeric !== undefined) {
         frozen.numeric = assertEnum({
             value: source.numeric,
@@ -125,6 +134,7 @@ export function freezeDateTimeConfig(
             allowed: ["always", "auto"] as const,
         });
     }
+
     if (source.overflow !== undefined) {
         frozen.overflow = assertEnum({
             value: source.overflow,
@@ -132,6 +142,7 @@ export function freezeDateTimeConfig(
             allowed: ["constrain", "reject"] as const,
         });
     }
+
     if (source.formatPattern !== undefined) {
         if (typeof source.formatPattern !== "string") {
             throw typeError({
@@ -142,6 +153,7 @@ export function freezeDateTimeConfig(
         }
         frozen.formatPattern = source.formatPattern;
     }
+
     if (source.fiscalYearStartMonth !== undefined) {
         frozen.fiscalYearStartMonth = assertIntegerInRange({
             value: source.fiscalYearStartMonth,
@@ -150,6 +162,7 @@ export function freezeDateTimeConfig(
             maximum: 12,
         });
     }
+
     if (source.fiscalYearLabel !== undefined) {
         frozen.fiscalYearLabel = assertEnum({
             value: source.fiscalYearLabel,
@@ -157,6 +170,7 @@ export function freezeDateTimeConfig(
             allowed: ["start-year", "end-year"] as const,
         });
     }
+
     if (source.relativeTimeStyle !== undefined) {
         frozen.relativeTimeStyle = assertEnum({
             value: source.relativeTimeStyle,
@@ -175,15 +189,15 @@ export function freezeDateTimeConfig(
  * `now` from the config is read during this call. `formatPattern` and
  * `relativeTimeStyle` are applied only when `pattern` or `style` is requested.
  */
-export function applyDateTimeConfig<Params extends object>({
+export function applyDateTimeConfig<CallArguments extends object>({
     config,
-    params,
+    callArguments,
     extras,
 }: {
     config: FrozenDateTimeConfigType;
-    params: Params;
+    callArguments: CallArguments;
     extras?: { pattern?: boolean; style?: boolean } | undefined;
-}): Params {
+}): CallArguments {
     const merged: Record<string, unknown> = {};
 
     copyDefined({ target: merged, key: "timeZone", value: config.timeZone });
@@ -245,6 +259,7 @@ export function applyDateTimeConfig<Params extends object>({
             value: config.formatPattern,
         });
     }
+
     if (extras?.style === true) {
         copyDefined({
             target: merged,
@@ -253,18 +268,18 @@ export function applyDateTimeConfig<Params extends object>({
         });
     }
 
-    const paramsRecord = params as Record<string, unknown>;
-    for (const key of Object.keys(paramsRecord)) {
-        if (paramsRecord[key] !== undefined) {
-            merged[key] = paramsRecord[key];
+    const callArgumentRecord = callArguments as Record<string, unknown>;
+    for (const key of Object.keys(callArgumentRecord)) {
+        if (callArgumentRecord[key] !== undefined) {
+            merged[key] = callArgumentRecord[key];
         }
     }
 
-    if (paramsRecord.now === undefined && config.now !== undefined) {
+    if (callArgumentRecord.now === undefined && config.now !== undefined) {
         merged.now = config.now();
     }
 
-    return merged as Params;
+    return merged as CallArguments;
 }
 
 /** @param value - The config value. `undefined` is skipped. */
@@ -336,6 +351,7 @@ function normalizeHoliday({
     ) {
         return { date: holiday };
     }
+
     if (
         holiday === null ||
         typeof holiday !== "object" ||
@@ -360,6 +376,7 @@ function normalizeHoliday({
             value: date,
         });
     }
+
     if (holiday.name !== undefined && typeof holiday.name !== "string") {
         throw typeError({
             argumentName: `${argumentName}.name`,
@@ -367,6 +384,7 @@ function normalizeHoliday({
             value: holiday.name,
         });
     }
+
     if (holiday.name === undefined) return { date };
 
     return { date, name: holiday.name };
@@ -392,5 +410,6 @@ function assertEnum<Value extends string>({
             value,
         });
     }
+
     return value as Value;
 }

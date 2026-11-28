@@ -1,10 +1,13 @@
 import type {
     ArrayMultisetDiffType,
-    DiffArraysParamsType,
+    DiffArraysArgumentsType,
 } from "./diff-arrays.type.js";
 import type { EqualsType } from "../types/equals.type.js";
 import { resolveEquals } from "../utils/equality.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /**
  * Returns the multiset difference of two arrays.
@@ -20,7 +23,7 @@ import { readArray, readParams } from "../utils/params.util.js";
  * @throws {@link TypeError} When `equals` is present and is not a function.
  */
 export function diffArrays<Item>(
-    params: DiffArraysParamsType<Item>,
+    diffArraysArguments: DiffArraysArgumentsType<Item>,
 ): ArrayMultisetDiffType<Item> | undefined;
 export function diffArrays(
     input: unknown,
@@ -28,15 +31,18 @@ export function diffArrays(
 export function diffArrays(
     input: unknown,
 ): ArrayMultisetDiffType<unknown> | undefined {
-    const params = readParams<DiffArraysParamsType<unknown>>(input);
-    if (params === undefined) return undefined;
-    const first = readArray(params.first);
-    const second = readArray(params.second);
+    const diffArraysArguments =
+        readArgumentRecord<DiffArraysArgumentsType<unknown>>(input);
+    if (diffArraysArguments === undefined) return undefined;
+
+    const first = readArray(diffArraysArguments.first);
+    const second = readArray(diffArraysArguments.second);
     if (first === undefined || second === undefined) return undefined;
+
     return multisetDiff({
         first,
         second,
-        equals: resolveEquals(params.equals),
+        equals: resolveEquals(diffArraysArguments.equals),
     });
 }
 
@@ -68,12 +74,14 @@ function multisetDiff({
         }
         matched[matchIndex] = true;
     }
+
     const added: unknown[] = [];
     for (let secondIndex = 0; secondIndex < second.length; secondIndex += 1) {
         if (!matched[secondIndex]) {
             added.push(second[secondIndex] as unknown);
         }
     }
+
     return { added, removed };
 }
 
@@ -96,8 +104,11 @@ function unmatchedIndex({
         if (matched[index]) {
             continue;
         }
-        if (equals({ left: array[index] as unknown, right: item }))
+
+        if (equals({ left: array[index] as unknown, right: item })) {
             return index;
+        }
     }
+
     return undefined;
 }

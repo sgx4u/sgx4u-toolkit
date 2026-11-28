@@ -15,5 +15,6 @@ export function toRomanNumeral(parameters: {
             `style must be "standard" or "extended". Received ${JSON.stringify(style)}.`,
         );
     }
+
     return romanFromInteger({ value: parameters.value, style });
 }

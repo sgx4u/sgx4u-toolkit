@@ -10,7 +10,7 @@ import {
     formatDotPathText,
     formatJSONPointerText,
 } from "../utils/path-text.util.js";
-import type { FormatObjectPathParamsType } from "./format-object-path.type.js";
+import type { FormatObjectPathArgumentsType } from "./format-object-path.type.js";
 
 /**
  * Formats segments as a dot path or a JSON Pointer.
@@ -27,23 +27,26 @@ import type { FormatObjectPathParamsType } from "./format-object-path.type.js";
  * @throws {RangeError} When `pathStyle` is unknown or `pathDelimiter` is empty.
  */
 export function formatObjectPath(
-    params: FormatObjectPathParamsType,
+    formatObjectPathArguments: FormatObjectPathArgumentsType,
 ): string | undefined {
-    if (!Array.isArray(params.segments)) return undefined;
+    if (!Array.isArray(formatObjectPathArguments.segments)) return undefined;
+
     const pathStyle = readChoice({
-        value: params.pathStyle,
+        value: formatObjectPathArguments.pathStyle,
         name: "pathStyle",
         allowed: pathStyleValues,
         fallback: "dot",
     });
     const pathDelimiter = readPathDelimiter({
-        value: params.pathDelimiter,
+        value: formatObjectPathArguments.pathDelimiter,
         fallback: defaultPathDelimiter,
     });
-    if (pathStyle === "json-pointer")
-        return formatJSONPointerText(params.segments);
+    if (pathStyle === "json-pointer") {
+        return formatJSONPointerText(formatObjectPathArguments.segments);
+    }
+
     return formatDotPathText({
-        segments: params.segments,
+        segments: formatObjectPathArguments.segments,
         delimiter: pathDelimiter,
     });
 }

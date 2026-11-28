@@ -4,7 +4,7 @@ import { readDateInput } from "../utils/date-input.util.js";
 import { scheduleIsOpen } from "../utils/opening-hours.util.js";
 import { resolveTimeZone } from "../utils/time-zone.util.js";
 
-export type IsOpenAtParamsType = {
+export type IsOpenAtArgumentsType = {
     date: DateInputType;
     /** Weekly hours and optional closures. */
     schedule: WeeklyScheduleType;
@@ -30,10 +30,11 @@ export function isOpenAt({
     date,
     schedule,
     timeZone,
-}: IsOpenAtParamsType): boolean {
+}: IsOpenAtArgumentsType): boolean {
     const zone = resolveTimeZone({ timeZone });
     const instant = readDateInput({ value: date, timeZone: zone });
     if (instant === undefined) return false;
+
     return scheduleIsOpen({
         epochMilliseconds: instant.getTime(),
         schedule,

@@ -1,4 +1,4 @@
-export type FlatMapAsyncParamsType<Item, Result> = {
+export type FlatMapAsyncArgumentsType<Item, Result> = {
     /** The array is not mutated. */
     array: readonly Item[];
     /**

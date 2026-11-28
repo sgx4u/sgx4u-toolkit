@@ -18,6 +18,7 @@ export function interpolateAngle(parameters: {
             `unit must be "radians" or "degrees". Received ${JSON.stringify(unit)}.`,
         );
     }
+
     if (
         !Number.isFinite(start) ||
         !Number.isFinite(end) ||
@@ -25,13 +26,16 @@ export function interpolateAngle(parameters: {
     ) {
         return undefined;
     }
+
     const turn = unit === "degrees" ? 360 : Math.PI * 2;
     let difference = (end - start) % turn;
     if (difference > turn / 2) {
         difference -= turn;
     }
+
     if (difference < -turn / 2) {
         difference += turn;
     }
+
     return start + difference * amount;
 }

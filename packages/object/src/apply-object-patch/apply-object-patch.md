@@ -11,7 +11,9 @@ import { applyObjectPatch } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function applyObjectPatch(params: ApplyObjectPatchParamsType): unknown;
+function applyObjectPatch(
+    applyObjectPatchArguments: ApplyObjectPatchArgumentsType,
+): unknown;
 ```
 
 ## Behavior

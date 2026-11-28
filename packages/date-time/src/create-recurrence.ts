@@ -1,10 +1,10 @@
 import { describeRecurrenceRule } from "./describe-recurrence-rule/describe-recurrence-rule.js";
 import { formatRecurrenceRule } from "./format-recurrence-rule/format-recurrence-rule.js";
-import type { GetNextRecurrenceOccurrenceParamsType } from "./get-next-recurrence-occurrence/get-next-recurrence-occurrence.type.js";
+import type { GetNextRecurrenceOccurrenceArgumentsType } from "./get-next-recurrence-occurrence/get-next-recurrence-occurrence.type.js";
 import { getNextRecurrenceOccurrence } from "./get-next-recurrence-occurrence/get-next-recurrence-occurrence.js";
 import { getPreviousRecurrenceOccurrence } from "./get-previous-recurrence-occurrence/get-previous-recurrence-occurrence.js";
 import { isValidRecurrenceRule } from "./is-valid-recurrence-rule/is-valid-recurrence-rule.js";
-import type { ListRecurrenceOccurrencesParamsType } from "./list-recurrence-occurrences/list-recurrence-occurrences.type.js";
+import type { ListRecurrenceOccurrencesArgumentsType } from "./list-recurrence-occurrences/list-recurrence-occurrences.type.js";
 import { listRecurrenceOccurrences } from "./list-recurrence-occurrences/list-recurrence-occurrences.js";
 import { parseRecurrenceRule } from "./parse-recurrence-rule/parse-recurrence-rule.js";
 import type {
@@ -23,13 +23,22 @@ export type RecurrenceInstanceType<Config extends DateTimeConfigType> = {
     isValidRecurrenceRule: typeof isValidRecurrenceRule;
     parseRecurrenceRule: typeof parseRecurrenceRule;
     getNextRecurrenceOccurrence(
-        params: WithConfigType<GetNextRecurrenceOccurrenceParamsType, Config>,
+        getNextRecurrenceOccurrenceArguments: WithConfigType<
+            GetNextRecurrenceOccurrenceArgumentsType,
+            Config
+        >,
     ): ReturnType<typeof getNextRecurrenceOccurrence>;
     getPreviousRecurrenceOccurrence(
-        params: WithConfigType<GetNextRecurrenceOccurrenceParamsType, Config>,
+        getNextRecurrenceOccurrenceArguments: WithConfigType<
+            GetNextRecurrenceOccurrenceArgumentsType,
+            Config
+        >,
     ): ReturnType<typeof getPreviousRecurrenceOccurrence>;
     listRecurrenceOccurrences(
-        params: WithConfigType<ListRecurrenceOccurrencesParamsType, Config>,
+        listRecurrenceOccurrencesArguments: WithConfigType<
+            ListRecurrenceOccurrencesArgumentsType,
+            Config
+        >,
     ): ReturnType<typeof listRecurrenceOccurrences>;
 };
 
@@ -51,28 +60,30 @@ export function createRecurrence<
         formatRecurrenceRule,
         isValidRecurrenceRule,
         parseRecurrenceRule,
-        getNextRecurrenceOccurrence(params) {
+        getNextRecurrenceOccurrence(getNextRecurrenceOccurrenceArguments) {
             return getNextRecurrenceOccurrence(
                 applyDateTimeConfig({
                     config: frozen,
-                    params,
-                }) as GetNextRecurrenceOccurrenceParamsType,
+                    callArguments: getNextRecurrenceOccurrenceArguments,
+                }) as GetNextRecurrenceOccurrenceArgumentsType,
             );
         },
-        getPreviousRecurrenceOccurrence(params) {
+        getPreviousRecurrenceOccurrence(
+            getPreviousRecurrenceOccurrenceArguments,
+        ) {
             return getPreviousRecurrenceOccurrence(
                 applyDateTimeConfig({
                     config: frozen,
-                    params,
-                }) as GetNextRecurrenceOccurrenceParamsType,
+                    callArguments: getPreviousRecurrenceOccurrenceArguments,
+                }) as GetNextRecurrenceOccurrenceArgumentsType,
             );
         },
-        listRecurrenceOccurrences(params) {
+        listRecurrenceOccurrences(listRecurrenceOccurrencesArguments) {
             return listRecurrenceOccurrences(
                 applyDateTimeConfig({
                     config: frozen,
-                    params,
-                }) as ListRecurrenceOccurrencesParamsType,
+                    callArguments: listRecurrenceOccurrencesArguments,
+                }) as ListRecurrenceOccurrencesArgumentsType,
             );
         },
     };

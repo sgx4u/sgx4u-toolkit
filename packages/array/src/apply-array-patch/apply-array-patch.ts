@@ -1,7 +1,10 @@
-import type { ApplyArrayPatchParamsType } from "./apply-array-patch.type.js";
+import type { ApplyArrayPatchArgumentsType } from "./apply-array-patch.type.js";
 import { typeError } from "../utils/errors.util.js";
 import { sameValueZero } from "../utils/equality.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /**
  * Applies a sequence patch and returns the next array.
@@ -13,22 +16,25 @@ import { readArray, readParams } from "../utils/params.util.js";
  * Source items left over after the patch also return `undefined`.
  *
  * The patch must be an array of runs whose `type` is `"keep"`, `"insert"`,
- * or `"remove"` and whose `items` is an array. A value that is not a params
+ * or `"remove"` and whose `items` is an array. A value that is not an arguments
  * object, or whose `array` is not an array, returns `undefined`. Neither
  * input is mutated. Success returns a new array.
  *
  * @throws {@link TypeError} When `patch` is not an array, a run's `type` is not `"keep"`, `"insert"`, or `"remove"`, or a run's `items` is not an array.
  */
 export function applyArrayPatch<Item>(
-    params: ApplyArrayPatchParamsType<Item>,
+    applyArrayPatchArguments: ApplyArrayPatchArgumentsType<Item>,
 ): Item[] | undefined;
 export function applyArrayPatch(input: unknown): unknown[] | undefined;
 export function applyArrayPatch(input: unknown): unknown[] | undefined {
-    const params = readParams<ApplyArrayPatchParamsType<unknown>>(input);
-    if (params === undefined) return undefined;
-    const array = readArray(params.array);
+    const applyArrayPatchArguments =
+        readArgumentRecord<ApplyArrayPatchArgumentsType<unknown>>(input);
+    if (applyArrayPatchArguments === undefined) return undefined;
+
+    const array = readArray(applyArrayPatchArguments.array);
     if (array === undefined) return undefined;
-    const runs = readPatch(params.patch);
+
+    const runs = readPatch(applyArrayPatchArguments.patch);
     return applyRuns({ array, runs });
 }
 
@@ -48,6 +54,7 @@ function readPatch(patch: unknown): PatchRunType[] {
             received: patch,
         });
     }
+
     const runs: PatchRunType[] = [];
     for (let index = 0; index < patch.length; index += 1) {
         const run = patch[index];
@@ -59,6 +66,7 @@ function readPatch(patch: unknown): PatchRunType[] {
                 received: run,
             });
         }
+
         const type = (run as { type?: unknown }).type;
         const items = (run as { items?: unknown }).items;
         if (type !== "keep" && type !== "insert" && type !== "remove") {
@@ -69,6 +77,7 @@ function readPatch(patch: unknown): PatchRunType[] {
                 received: type,
             });
         }
+
         if (!Array.isArray(items)) {
             throw typeError({
                 name: "patch",
@@ -76,8 +85,10 @@ function readPatch(patch: unknown): PatchRunType[] {
                 received: items,
             });
         }
+
         runs.push({ type, items });
     }
+
     return runs;
 }
 
@@ -101,17 +112,23 @@ function applyRuns({
             }
             continue;
         }
+
         for (let index = 0; index < run.items.length; index += 1) {
             if (cursor >= array.length) return undefined;
+
             const sourceItem = array[cursor] as unknown;
-            if (!sameValueZero({ left: sourceItem, right: run.items[index] }))
+            if (!sameValueZero({ left: sourceItem, right: run.items[index] })) {
                 return undefined;
+            }
+
             if (run.type === "keep") {
                 result.push(sourceItem);
             }
             cursor += 1;
         }
     }
+
     if (cursor !== array.length) return undefined;
+
     return result;
 }

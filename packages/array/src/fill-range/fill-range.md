@@ -11,7 +11,9 @@ import { fillRange } from "@sgx4u/array";
 ## Signature
 
 ```ts
-function fillRange<Item>(params: FillRangeParamsType<Item>): Item[] | undefined;
+function fillRange<Item>(
+    fillRangeArguments: FillRangeArgumentsType<Item>,
+): Item[] | undefined;
 ```
 
 ## Parameters

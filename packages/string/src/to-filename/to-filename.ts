@@ -82,6 +82,7 @@ export function toFilename(valueOrOptions: unknown): string | undefined {
         readOptions: readToFilenameOptions,
     });
     if (resolved === undefined) return undefined;
+
     return buildFilename({ value: resolved.value, settings: resolved.options });
 }
 
@@ -97,6 +98,7 @@ function readToFilenameOptions(
             name: "replacement",
             value: record.replacement,
         }) ?? "-";
+
     return {
         replacement: sanitizeReplacement(requested),
         maximumLength: readInteger({
@@ -124,6 +126,7 @@ function buildFilename({
         cleaned = "_";
     }
     cleaned = suffixReservedDeviceName(cleaned);
+
     return limitFilenameLength({
         value: cleaned,
         maximumLength: settings.maximumLength,
@@ -133,6 +136,7 @@ function buildFilename({
 /** @returns `true` for a Windows reserved character or a control character. */
 function isReservedOrControl(character: string): boolean {
     if (reservedCharacters.has(character)) return true;
+
     const codePoint = character.codePointAt(0) ?? 0;
     return (
         (codePoint >= 0 && codePoint <= 0x1f) ||
@@ -148,6 +152,7 @@ function sanitizeReplacement(replacement: string): string {
             sanitized += character;
         }
     }
+
     return sanitized;
 }
 
@@ -174,15 +179,18 @@ function replaceReservedRuns({
             pendingReplacement = true;
             continue;
         }
+
         if (pendingReplacement) {
             result += replacement;
             pendingReplacement = false;
         }
         result += character;
     }
+
     if (pendingReplacement) {
         result += replacement;
     }
+
     return result;
 }
 
@@ -196,6 +204,7 @@ function trimTrailingDotsAndSpaces(value: string): string {
         }
         end -= 1;
     }
+
     return value.slice(0, end);
 }
 
@@ -204,6 +213,7 @@ function suffixReservedDeviceName(value: string): string {
     const dotIndex = value.indexOf(".");
     const stem = dotIndex === -1 ? value : value.slice(0, dotIndex);
     if (!isReservedDeviceStem(stem)) return value;
+
     const extension = dotIndex === -1 ? "" : value.slice(dotIndex);
     return `${stem}_${extension}`;
 }
@@ -230,13 +240,16 @@ function limitFilenameLength({
 }): string {
     const graphemes = splitIntoUnits({ value, unit: "grapheme" });
     if (graphemes.length <= maximumLength) return value;
+
     const shortened = trimTrailingDotsAndSpaces(
         graphemes.slice(0, maximumLength).join(""),
     );
     if (shortened.length === 0) return "_";
+
     const dotIndex = shortened.indexOf(".");
     const stem = dotIndex === -1 ? shortened : shortened.slice(0, dotIndex);
     if (!isReservedDeviceStem(stem)) return shortened;
+
     const extension = dotIndex === -1 ? "" : shortened.slice(dotIndex);
     const stemGraphemes = splitIntoUnits({ value: stem, unit: "grapheme" });
     const head = stemGraphemes.slice(0, -1).join("");

@@ -1,4 +1,4 @@
-export type FillRangeParamsType<Item> = {
+export type FillRangeArgumentsType<Item> = {
     /** The array is not mutated. */
     array: readonly Item[];
 

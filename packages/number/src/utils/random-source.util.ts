@@ -16,6 +16,7 @@ export function readUnitSample(random: RandomSourceType): number {
             `random must return a number in [0, 1). Received ${String(sample)}.`,
         );
     }
+
     return sample;
 }
 
@@ -41,18 +42,21 @@ export function randomIntegerBetween({
             `lower and upper must be integers. Received lower ${String(lower)}, upper ${String(upper)}.`,
         );
     }
+
     const maximum = includeUpper ? upper : upper - 1;
     if (lower > maximum) {
         throw new RangeError(
             `lower must not be greater than upper. Received lower ${String(lower)}, upper ${String(upper)}.`,
         );
     }
+
     const span = maximum - lower + 1;
     if (!Number.isSafeInteger(span)) {
         throw new RangeError(
             `the integer span must be a safe integer. Received span ${String(span)}.`,
         );
     }
+
     return lower + Math.floor(readUnitSample(random) * span);
 }
 
@@ -78,19 +82,24 @@ export function randomRealBetween({
             `lower must be a finite number less than or equal to upper. Received lower ${String(lower)}, upper ${String(upper)}.`,
         );
     }
+
     if (!includeUpper && lower === upper) {
         throw new RangeError(
             `lower must be less than upper when includeUpper is false. Received ${String(lower)}.`,
         );
     }
+
     const sample = readUnitSample(random);
     if (lower === upper) return lower;
+
     const result = lower + sample * (upper - lower);
     if (!includeUpper && result >= upper) {
         const belowUpper = nextLower(upper);
         return belowUpper >= lower ? belowUpper : lower;
     }
+
     if (includeUpper && result > upper) return upper;
+
     return result;
 }
 
@@ -111,18 +120,21 @@ export function randomIntegerSecureBetween({
             `lower and upper must be integers. Received lower ${String(lower)}, upper ${String(upper)}.`,
         );
     }
+
     const maximum = includeUpper ? upper : upper - 1;
     if (lower > maximum) {
         throw new RangeError(
             `lower must not be greater than upper. Received lower ${String(lower)}, upper ${String(upper)}.`,
         );
     }
+
     const span = maximum - lower + 1;
     if (!Number.isSafeInteger(span)) {
         throw new RangeError(
             `the integer span must be a safe integer. Received span ${String(span)}.`,
         );
     }
+
     return lower + randomBelow(span);
 }
 
@@ -173,12 +185,14 @@ export function createUniqueIntegerSource({
             `lower and upper must be integers with lower not greater than the included end. Received lower ${String(lower)}, upper ${String(upper)}.`,
         );
     }
+
     const span = maximum - lower + 1;
     if (!Number.isSafeInteger(span) || span > maximumSequenceLength) {
         throw new RangeError(
             `the integer span must be from 1 to ${String(maximumSequenceLength)}. Received span ${String(span)}.`,
         );
     }
+
     let bag = shuffleRange({ lower, span, random });
     let index = 0;
     return () => {
@@ -188,6 +202,7 @@ export function createUniqueIntegerSource({
             bag = shuffleRange({ lower, span, random });
             index = 0;
         }
+
         return value ?? lower;
     };
 }
@@ -203,6 +218,7 @@ export function createMulberry32(seed: number | string): RandomSourceType {
         let mixed = state;
         mixed = Math.imul(mixed ^ (mixed >>> 15), mixed | 1);
         mixed ^= mixed + Math.imul(mixed ^ (mixed >>> 7), mixed | 61);
+
         return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
     };
 }
@@ -227,6 +243,7 @@ export function randomBigIntBetween({
             `lower must not be greater than upper. Received lower ${lower.toString()}n, upper ${upper.toString()}n.`,
         );
     }
+
     const span = maximum - lower + 1n;
     return lower + randomBigIntBelow({ span, random });
 }
@@ -239,6 +256,7 @@ function randomBelow(span: number): number {
     while (sample >= limit) {
         sample = random53(cryptoSource);
     }
+
     return sample % span;
 }
 
@@ -247,6 +265,7 @@ function random53(cryptoSource: CryptoSourceType): number {
     cryptoSource.getRandomValues(bytes);
     const high = (bytes[0] ?? 0) & 0x1f_ffff;
     const low = bytes[1] ?? 0;
+
     return high * 0x1_0000_0000 + low;
 }
 
@@ -258,6 +277,7 @@ function randomBigIntBelow({
     random: RandomSourceType;
 }): bigint {
     if (span <= 1n) return 0n;
+
     const bitLength = span.toString(2).length;
     const chunks = Math.ceil(bitLength / 32);
     const space = 1n << BigInt(chunks * 32);
@@ -272,6 +292,7 @@ function randomBigIntBelow({
             sample = (sample << 32n) | (piece & 0xffff_ffffn);
         }
     }
+
     return sample % span;
 }
 
@@ -287,11 +308,13 @@ function readCrypto(): CryptoSourceType {
     ) {
         throw new Error("crypto.getRandomValues is not available.");
     }
+
     return candidate;
 }
 
 function nextLower(value: number): number {
     if (value === 0) return -Number.MIN_VALUE;
+
     const view = new DataView(new ArrayBuffer(8));
     view.setFloat64(0, value);
     let bits = view.getBigUint64(0);
@@ -322,6 +345,7 @@ function shuffleRange({
             values[swapIndex] = current;
         }
     }
+
     return values;
 }
 
@@ -332,14 +356,17 @@ function hashSeed(seed: number | string): number {
                 `seed must be a finite number or a string. Received ${String(seed)}.`,
             );
         }
+
         const view = new DataView(new ArrayBuffer(8));
         view.setFloat64(0, seed);
         return (view.getUint32(0) ^ view.getUint32(4)) >>> 0;
     }
+
     let hash = 2_166_136_261;
     for (let index = 0; index < seed.length; index += 1) {
         hash ^= seed.charCodeAt(index);
         hash = Math.imul(hash, 1_677_761_9);
     }
+
     return hash >>> 0;
 }

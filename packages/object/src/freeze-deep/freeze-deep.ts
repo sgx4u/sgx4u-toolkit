@@ -26,6 +26,7 @@ export function freezeDeep(value: unknown): unknown {
         circular: resolved.circular,
         lock: Object.freeze,
     });
+
     return resolved.target;
 }
 
@@ -57,6 +58,7 @@ export function resolveLockArgument(input: unknown): {
             target: record.value,
         };
     }
+
     return { circular: "preserve", target: input };
 }
 
@@ -81,6 +83,7 @@ export function lockObjectGraph({
     if (circular === "throw") {
         assertAcyclic({ value, ancestors: new Set() });
     }
+
     lockNode({ value, seen: new Set(), lock });
 }
 
@@ -102,6 +105,7 @@ function assertAcyclic({
             "`circular` blocked a cycle. The value points at an ancestor.",
         );
     }
+
     ancestors.add(value);
     forEachChild({
         value,
@@ -127,6 +131,7 @@ function lockNode({
     lock: (target: object) => object;
 }): void {
     if (!isObjectLikeValue(value) || seen.has(value)) return;
+
     seen.add(value);
     lock(value);
     forEachChild({

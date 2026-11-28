@@ -42,11 +42,13 @@ export function splitWords(valueOrOptions: unknown): string[] | undefined {
         }),
     });
     if (resolved === undefined) return undefined;
+
     const wordOptions: WordSplitOptionsType = {
         mergeAmbiguousCharacters: resolved.options.mergeAmbiguousCharacters,
     };
     if (resolved.options.locale !== undefined) {
         wordOptions.locale = resolved.options.locale;
     }
+
     return splitIntoWords({ value: resolved.value, options: wordOptions });
 }

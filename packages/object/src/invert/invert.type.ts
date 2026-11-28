@@ -16,7 +16,7 @@ export type InvertGroupsType = Record<string, string[]>;
 export type InvertResultType = InvertMapType | InvertGroupsType;
 
 /** Arguments for the options form of `invert`. */
-export type InvertParamsType = {
+export type InvertArgumentsType = {
     /**
      * The dictionary to invert.
      *

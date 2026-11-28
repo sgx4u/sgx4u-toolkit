@@ -1,4 +1,4 @@
-export type RemoveAtParamsType<Item> = {
+export type RemoveAtArgumentsType<Item> = {
     /** The array is not mutated. */
     array: readonly Item[];
 

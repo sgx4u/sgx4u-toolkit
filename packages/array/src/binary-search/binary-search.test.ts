@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { BinarySearchParamsType } from "./binary-search.type.js";
+import type { BinarySearchArgumentsType } from "./binary-search.type.js";
 import { binarySearch } from "./binary-search.js";
 
 function* generate(): Generator<number, void, unknown> {
@@ -8,12 +8,12 @@ function* generate(): Generator<number, void, unknown> {
 
 describe("binarySearch", () => {
     it("returns the leftmost match and undefined when the value is absent", () => {
-        const params: BinarySearchParamsType<number> = {
+        const binarySearchArguments: BinarySearchArgumentsType<number> = {
             array: [1, 2, 2, 3],
             value: 2,
             locale: "en-US",
         };
-        expect(binarySearch(params)).toBe(1);
+        expect(binarySearch(binarySearchArguments)).toBe(1);
         expect(
             binarySearch({ array: [1, 2, 3], value: 4, locale: "en-US" }),
         ).toBeUndefined();

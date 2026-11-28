@@ -3,8 +3,11 @@ import type {
     PreparedSortKeyType,
     SortDefaultsType,
 } from "../utils/sort.util.js";
-import type { IsSortedParamsType } from "./is-sorted.type.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import type { IsSortedArgumentsType } from "./is-sorted.type.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 import {
     assertSortDefaults,
     comparePreparedItems,
@@ -21,16 +24,22 @@ import {
  * function does not throw for those mistakes. When `keys` is omitted, the
  * items themselves are compared with the call-level direction.
  */
-export function isSorted<Item>(params: IsSortedParamsType<Item>): boolean;
-export function isSorted(params: unknown): boolean;
-export function isSorted(params: unknown): boolean {
-    const resolved = readParams<IsSortedParamsType<unknown>>(params);
+export function isSorted<Item>(
+    isSortedArguments: IsSortedArgumentsType<Item>,
+): boolean;
+export function isSorted(isSortedArguments: unknown): boolean;
+export function isSorted(isSortedArguments: unknown): boolean {
+    const resolved =
+        readArgumentRecord<IsSortedArgumentsType<unknown>>(isSortedArguments);
     if (resolved === undefined) return false;
+
     const array = readArray<unknown>(resolved.array);
     if (array === undefined) return false;
     if (array.length <= 1) return true;
+
     const keys = readKeys(resolved);
     if (keys === undefined) return false;
+
     for (let index = 1; index < array.length; index += 1) {
         const comparison = comparePreparedItems({
             left: array[index - 1] as unknown,
@@ -42,6 +51,7 @@ export function isSorted(params: unknown): boolean {
         });
         if (comparison > 0) return false;
     }
+
     return true;
 }
 
@@ -50,41 +60,51 @@ export function isSorted(params: unknown): boolean {
  *
  */
 function readKeys(
-    params: IsSortedParamsType<unknown>,
+    isSortedArguments: IsSortedArgumentsType<unknown>,
 ): PreparedSortKeyType<unknown>[] | undefined {
     try {
-        const defaults = assertSortDefaults(sortDefaultsFrom(params));
+        const defaults = assertSortDefaults(
+            sortDefaultsFrom(isSortedArguments),
+        );
         const source =
-            params.keys === undefined
+            isSortedArguments.keys === undefined
                 ? [((item: unknown) => item) as SortKeyType<unknown>]
-                : params.keys;
+                : isSortedArguments.keys;
+
         return normalizeSortKeys({ keys: source, defaults });
     } catch (error) {
-        if (error instanceof RangeError || error instanceof TypeError)
+        if (error instanceof RangeError || error instanceof TypeError) {
             return undefined;
+        }
+
         throw error;
     }
 }
 
 /** Copies defined sort options into a defaults object. */
 function sortDefaultsFrom(
-    source: IsSortedParamsType<unknown>,
+    source: IsSortedArgumentsType<unknown>,
 ): SortDefaultsType {
     const defaults: SortDefaultsType = {};
     if (source.direction !== undefined) {
         defaults.direction = source.direction;
     }
+
     if (source.locale !== undefined) {
         defaults.locale = source.locale;
     }
+
     if (source.numeric !== undefined) {
         defaults.numeric = source.numeric;
     }
+
     if (source.sensitivity !== undefined) {
         defaults.sensitivity = source.sensitivity;
     }
+
     if (source.nulls !== undefined) {
         defaults.nulls = source.nulls;
     }
+
     return defaults;
 }

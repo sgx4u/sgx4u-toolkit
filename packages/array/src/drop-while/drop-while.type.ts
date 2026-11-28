@@ -1,6 +1,6 @@
 import type { PredicateType } from "../types/iteratee.type.js";
 
-export type DropWhileParamsType<Item> = {
+export type DropWhileArgumentsType<Item> = {
     array: readonly Item[];
 
     /**

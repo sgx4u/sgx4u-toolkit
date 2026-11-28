@@ -34,6 +34,7 @@ export type GregorianPartsType = {
 export function isGregorianLeapYear(year: number): boolean {
     if (year % 400 === 0) return true;
     if (year % 100 === 0) return false;
+
     return year % 4 === 0;
 }
 
@@ -49,6 +50,7 @@ export function daysInGregorianMonth({
     month: number;
 }): number {
     if (month === 2 && isGregorianLeapYear(year)) return 29;
+
     return daysInCommonMonth[month] ?? 0;
 }
 
@@ -67,6 +69,7 @@ export function isRealGregorianDay({
     day: number;
 }): boolean {
     if (month < 1 || month > 12 || day < 1) return false;
+
     return day <= daysInGregorianMonth({ year, month });
 }
 
@@ -106,6 +109,7 @@ export function UTCEpochMilliseconds({
         date.setUTCFullYear(year, monthIndex, day);
         date.setUTCHours(hour, minute, second, millisecond);
     }
+
     return date.getTime();
 }
 
@@ -153,6 +157,7 @@ export function ISOWeekdayNumber({
     });
     const javascriptWeekday = new Date(epochMilliseconds).getUTCDay();
     if (javascriptWeekday === 0) return 7;
+
     return javascriptWeekday as WeekdayType;
 }
 
@@ -185,6 +190,7 @@ export function addGregorianDays({
         }) +
         dayCount * MILLISECONDS_PER_DAY;
     const parts = readUTCParts(epochMilliseconds);
+
     return { year: parts.year, month: parts.month, day: parts.day };
 }
 
@@ -225,7 +231,9 @@ export function addGregorianMonths({
                 `\`duration\` lands on day ${String(day)} of ${String(nextYear)}-${String(nextMonth).padStart(2, "0")}, which is not a real day.`,
             );
         }
+
         return { year: nextYear, month: nextMonth, day: maximumDay };
     }
+
     return { year: nextYear, month: nextMonth, day };
 }

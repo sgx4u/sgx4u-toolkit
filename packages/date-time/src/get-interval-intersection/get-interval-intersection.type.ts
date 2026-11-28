@@ -1,6 +1,6 @@
 import type { IntervalType } from "../types/interval.type.js";
 
-export type GetIntervalIntersectionParamsType = {
+export type GetIntervalIntersectionArgumentsType = {
     first: IntervalType;
     second: IntervalType;
 };

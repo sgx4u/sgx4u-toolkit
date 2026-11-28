@@ -13,7 +13,9 @@ import { updateAt } from "@sgx4u/array";
 ## Signature
 
 ```ts
-function updateAt<Item>(params: UpdateAtParamsType<Item>): Item[] | undefined;
+function updateAt<Item>(
+    updateAtArguments: UpdateAtArgumentsType<Item>,
+): Item[] | undefined;
 ```
 
 ## Parameters

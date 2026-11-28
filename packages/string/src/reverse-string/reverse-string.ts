@@ -25,6 +25,7 @@ export function reverseString(valueOrOptions: unknown): string | undefined {
         }),
     });
     if (resolved === undefined) return undefined;
+
     return splitIntoUnits({
         value: resolved.value,
         unit: resolved.options.unit,

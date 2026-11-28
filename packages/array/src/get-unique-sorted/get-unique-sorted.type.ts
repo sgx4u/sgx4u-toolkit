@@ -1,6 +1,6 @@
 import type { IterateeType } from "../types/iteratee.type.js";
 
-export type GetUniqueSortedParamsType<Item> = {
+export type GetUniqueSortedArgumentsType<Item> = {
     /** An array that is already sorted by the same key. */
     array: readonly Item[];
     /**

@@ -11,7 +11,9 @@ import { isWithinNext } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function isWithinNext(params: IsWithinNextParamsType): boolean;
+function isWithinNext(
+    isWithinNextArguments: IsWithinNextArgumentsType,
+): boolean;
 ```
 
 ## Parameters

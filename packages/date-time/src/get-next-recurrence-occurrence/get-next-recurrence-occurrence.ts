@@ -1,6 +1,6 @@
 import { resolveDateInput, resolveNow } from "../utils/date-input.util.js";
 import { adjacentOccurrence } from "../utils/recurrence.util.js";
-import type { GetNextRecurrenceOccurrenceParamsType } from "./get-next-recurrence-occurrence.type.js";
+import type { GetNextRecurrenceOccurrenceArgumentsType } from "./get-next-recurrence-occurrence.type.js";
 
 /**
  * Returns the next occurrence of a rule.
@@ -17,7 +17,7 @@ export function getNextRecurrenceOccurrence({
     rule,
     now,
     includeNow = false,
-}: GetNextRecurrenceOccurrenceParamsType): Date | undefined {
+}: GetNextRecurrenceOccurrenceArgumentsType): Date | undefined {
     const timeZone = rule.timeZone ?? "UTC";
     const reference =
         now === undefined
@@ -27,6 +27,7 @@ export function getNextRecurrenceOccurrence({
                   argumentName: "now",
                   timeZone,
               }).getTime();
+
     return adjacentOccurrence({
         rule,
         now: reference,

@@ -5,13 +5,13 @@ Reports whether an array contains at least `count` items. The comparison is `arr
 ## Import
 
 ```ts
-import { hasAtLeast, type HasAtLeastParamsType } from "@sgx4u/array";
+import { hasAtLeast, type HasAtLeastArgumentsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
-function hasAtLeast(params: HasAtLeastParamsType): boolean;
+function hasAtLeast(hasAtLeastArguments: HasAtLeastArgumentsType): boolean;
 ```
 
 ## Parameters

@@ -12,7 +12,7 @@ import { getTimeOfDay } from "@sgx4u/date-time";
 
 ```ts
 function getTimeOfDay(
-    params: GetTimeOfDayParamsType,
+    getTimeOfDayArguments: GetTimeOfDayArgumentsType,
 ): TimeOfDayType | undefined;
 ```
 

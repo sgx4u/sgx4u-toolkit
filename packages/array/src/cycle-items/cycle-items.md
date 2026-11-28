@@ -14,7 +14,7 @@ import { cycleItems } from "@sgx4u/array";
 
 ```ts
 function cycleItems<Item>(
-    params: CycleItemsParamsType<Item>,
+    cycleItemsArguments: CycleItemsArgumentsType<Item>,
 ): Item[] | undefined;
 ```
 

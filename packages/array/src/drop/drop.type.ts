@@ -1,4 +1,4 @@
-export type DropParamsType<Item> = {
+export type DropArgumentsType<Item> = {
     array: readonly Item[];
 
     /**

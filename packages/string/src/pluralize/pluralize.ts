@@ -43,6 +43,7 @@ export function pluralize(valueOrOptions: unknown): string | undefined {
     if (resolved === undefined) return undefined;
     if (resolved.value.length === 0) return "";
     if (resolved.options.count === 1) return singularForm(resolved.value);
+
     return pluralForm(resolved.value);
 }
 

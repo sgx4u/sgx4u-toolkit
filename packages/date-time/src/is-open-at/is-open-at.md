@@ -11,7 +11,7 @@ import { isOpenAt } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function isOpenAt(params: IsOpenAtParamsType): boolean;
+function isOpenAt(isOpenAtArguments: IsOpenAtArgumentsType): boolean;
 ```
 
 ## Parameters

@@ -1,6 +1,6 @@
 import type { EqualsType } from "../types/equals.type.js";
 
-export type IsSupersetParamsType<Item> = {
+export type IsSupersetArgumentsType<Item> = {
     /** The candidate superset. */
     array: readonly Item[];
     /** Items that must all appear in `array`. */

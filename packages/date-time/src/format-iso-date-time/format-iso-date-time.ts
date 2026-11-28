@@ -6,7 +6,7 @@ import {
     readDateParts,
     resolveTimeZone,
 } from "../utils/time-zone.util.js";
-import type { FormatISODateTimeParamsType } from "./format-iso-date-time.type.js";
+import type { FormatISODateTimeArgumentsType } from "./format-iso-date-time.type.js";
 
 /**
  * Formats an instant as an ISO date-time with a numeric offset.
@@ -29,7 +29,7 @@ export function formatISODateTime({
     timeZone,
     precision = "millisecond",
     includeTimeZoneName,
-}: FormatISODateTimeParamsType): string | undefined {
+}: FormatISODateTimeArgumentsType): string | undefined {
     if (
         precision !== "minute" &&
         precision !== "second" &&
@@ -41,9 +41,11 @@ export function formatISODateTime({
             value: precision,
         });
     }
+
     const zone = resolveTimeZone({ timeZone });
     const resolved = readDateInput({ value: date, timeZone: zone });
     if (resolved === undefined) return undefined;
+
     const parts = readDateParts({
         epochMilliseconds: resolved.getTime(),
         timeZone: zone,
@@ -52,6 +54,7 @@ export function formatISODateTime({
     if (precision !== "minute") {
         text += `:${pad(parts.second)}`;
     }
+
     if (precision === "millisecond") {
         text += `.${String(parts.millisecond).padStart(3, "0")}`;
     }
@@ -65,6 +68,7 @@ export function formatISODateTime({
     ) {
         text += `[${zone}]`;
     }
+
     return text;
 }
 

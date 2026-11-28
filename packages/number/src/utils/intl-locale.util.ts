@@ -98,6 +98,7 @@ export function getNumberFormatter({
     const key = `${localeKey(locale)}|${stableOptionKey(options)}`;
     const cached = formatterCache.get(key);
     if (cached !== undefined) return cached;
+
     const formatter = new Intl.NumberFormat(localeArgument(locale), options);
     formatterCache.set(key, formatter);
     return formatter;
@@ -114,6 +115,7 @@ export function getPluralRules({
     const key = `${localeKey(locale)}|${type}`;
     const cached = pluralCache.get(key);
     if (cached !== undefined) return cached;
+
     const rules = new Intl.PluralRules(localeArgument(locale), { type });
     pluralCache.set(key, rules);
     return rules;
@@ -127,6 +129,7 @@ export function readLocaleSymbols(
     const cached = symbolCache.get(key);
     const digits = readDigits(locale);
     if (cached !== undefined) return { ...cached, digits };
+
     const grouped = getNumberFormatter({
         locale,
         options: { useGrouping: true },
@@ -186,6 +189,7 @@ export function languageOf(locale?: string | readonly string[]): string {
         locale,
         options: {},
     }).resolvedOptions().locale;
+
     return new Intl.Locale(resolved).language;
 }
 
@@ -195,11 +199,13 @@ export function localeArgument(
 ): string | string[] | undefined {
     if (locale === undefined) return undefined;
     if (typeof locale === "string") return locale;
+
     return [...locale];
 }
 
 function localeKey(locale: string | readonly string[] | undefined): string {
     if (locale === undefined) return "";
+
     return typeof locale === "string" ? locale : locale.join("\u0000");
 }
 
@@ -232,5 +238,6 @@ function readDigits(
             .find((part) => part.type === "integer");
         digits.push(integer?.value ?? String(index));
     }
+
     return digits;
 }

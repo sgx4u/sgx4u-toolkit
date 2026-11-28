@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { transformObject } from "./transform-object.js";
-import type { TransformObjectParamsType } from "./transform-object.type.js";
+import type { TransformObjectArgumentsType } from "./transform-object.type.js";
 
 describe("transformObject", () => {
     it("reduces own enumerable string keys in insertion order", () => {
@@ -53,11 +53,13 @@ describe("transformObject", () => {
     });
 
     it("throws when transformer is not a function", () => {
-        const params = {
+        const transformObjectArguments = {
             initial: 0,
             object: {},
             transformer: "no",
-        } as unknown as TransformObjectParamsType<number>;
-        expect(() => transformObject(params)).toThrow(TypeError);
+        } as unknown as TransformObjectArgumentsType<number>;
+        expect(() => transformObject(transformObjectArguments)).toThrow(
+            TypeError,
+        );
     });
 });

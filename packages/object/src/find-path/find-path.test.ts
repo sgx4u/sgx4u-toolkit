@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { findPath } from "./find-path.js";
-import type { FindPathParamsType } from "./find-path.type.js";
+import type { FindPathArgumentsType } from "./find-path.type.js";
 
 describe("findPath", () => {
     it("returns the first depth-first dot path", () => {
@@ -89,11 +89,11 @@ describe("findPath", () => {
     });
 
     it("throws when predicate or pathStyle is invalid", () => {
-        const params = {
+        const findPathArguments = {
             object: {},
             predicate: 1,
-        } as unknown as FindPathParamsType;
-        expect(() => findPath(params)).toThrow(TypeError);
+        } as unknown as FindPathArgumentsType;
+        expect(() => findPath(findPathArguments)).toThrow(TypeError);
         expect(() =>
             findPath({
                 object: {},

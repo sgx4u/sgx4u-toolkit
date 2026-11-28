@@ -11,7 +11,9 @@ import { formatDuration } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function formatDuration(params: FormatDurationParamsType): string | undefined;
+function formatDuration(
+    formatDurationArguments: FormatDurationArgumentsType,
+): string | undefined;
 ```
 
 ## Parameters

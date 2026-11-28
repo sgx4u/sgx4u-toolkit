@@ -11,7 +11,7 @@ import { isWeekend } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function isWeekend(params: IsWeekendParamsType): boolean;
+function isWeekend(isWeekendArguments: IsWeekendArgumentsType): boolean;
 ```
 
 ## Parameters

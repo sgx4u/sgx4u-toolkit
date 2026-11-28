@@ -1,4 +1,4 @@
-import type { CreateTimesParamsType } from "./create-times.type.js";
+import type { CreateTimesArgumentsType } from "./create-times.type.js";
 import { typeError } from "../utils/errors.util.js";
 import { assertFunction } from "../utils/iteratee.util.js";
 import { assertNonNegativeInteger } from "../utils/number.util.js";
@@ -12,21 +12,24 @@ import { assertNonNegativeInteger } from "../utils/number.util.js";
  * @throws {@link TypeError} When `count` is not a number, when the argument is not an object, or when `mapper` is present and is not a function.
  * @throws {@link RangeError} When `count` is negative, fractional, or not finite.
  */
-export function createTimes(params: { count: number }): number[];
-export function createTimes<Item>(params: CreateTimesParamsType<Item>): Item[];
-export function createTimes(params: unknown): unknown[] {
+export function createTimes(createTimesArguments: { count: number }): number[];
+export function createTimes<Item>(
+    createTimesArguments: CreateTimesArgumentsType<Item>,
+): Item[];
+export function createTimes(createTimesArguments: unknown): unknown[] {
     if (
-        params === null ||
-        typeof params !== "object" ||
-        Array.isArray(params)
+        createTimesArguments === null ||
+        typeof createTimesArguments !== "object" ||
+        Array.isArray(createTimesArguments)
     ) {
         throw typeError({
             name: "count",
             requirement: "a finite integer greater than or equal to 0",
-            received: params,
+            received: createTimesArguments,
         });
     }
-    const resolved = params as CreateTimesParamsType<unknown>;
+
+    const resolved = createTimesArguments as CreateTimesArgumentsType<unknown>;
     const count = assertNonNegativeInteger({
         name: "count",
         value: resolved.count,
@@ -34,10 +37,12 @@ export function createTimes(params: unknown): unknown[] {
     if (resolved.mapper !== undefined) {
         assertFunction({ name: "mapper", value: resolved.mapper });
     }
+
     const mapper = resolved.mapper;
     const result: unknown[] = [];
     for (let index = 0; index < count; index += 1) {
         result.push(mapper === undefined ? index : mapper(index));
     }
+
     return result;
 }

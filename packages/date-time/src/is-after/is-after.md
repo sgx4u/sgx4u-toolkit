@@ -11,7 +11,7 @@ import { isAfter } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function isAfter(params: IsAfterParamsType): boolean;
+function isAfter(isAfterArguments: IsAfterArgumentsType): boolean;
 ```
 
 ## Parameters

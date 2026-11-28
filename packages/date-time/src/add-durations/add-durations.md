@@ -11,7 +11,9 @@ import { addDurations } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function addDurations(params: AddDurationsParamsType): DurationType | undefined;
+function addDurations(
+    addDurationsArguments: AddDurationsArgumentsType,
+): DurationType | undefined;
 ```
 
 ## Parameters

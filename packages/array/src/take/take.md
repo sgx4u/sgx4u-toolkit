@@ -1,17 +1,17 @@
 # `take`
 
-Returns the first `count` items, or fewer when the array is shorter. `count` of `0` returns a new empty array. The result is a new dense array, so a hole becomes `undefined`. The input is not mutated. When the argument is a params object, `count` is checked before `array`.
+Returns the first `count` items, or fewer when the array is shorter. `count` of `0` returns a new empty array. The result is a new dense array, so a hole becomes `undefined`. The input is not mutated. When the argument is an arguments object, `count` is checked before `array`.
 
 ## Import
 
 ```ts
-import { take, type TakeParamsType } from "@sgx4u/array";
+import { take, type TakeArgumentsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
-function take<Item>(params: TakeParamsType<Item>): Item[] | undefined;
+function take<Item>(takeArguments: TakeArgumentsType<Item>): Item[] | undefined;
 ```
 
 ## Parameters

@@ -2,7 +2,7 @@ import type { DateInputType } from "../types/date-input.type.js";
 import { readDateInput } from "../utils/date-input.util.js";
 import { readDateParts, resolveTimeZone } from "../utils/time-zone.util.js";
 
-export type GetQuarterParamsType = {
+export type GetQuarterArgumentsType = {
     date: DateInputType;
     /** Zone used to read the calendar month. */
     timeZone?: string;
@@ -21,10 +21,11 @@ export type GetQuarterParamsType = {
 export function getQuarter({
     date,
     timeZone,
-}: GetQuarterParamsType): 1 | 2 | 3 | 4 | undefined {
+}: GetQuarterArgumentsType): 1 | 2 | 3 | 4 | undefined {
     const zone = resolveTimeZone({ timeZone });
     const instant = readDateInput({ value: date, timeZone: zone });
     if (instant === undefined) return undefined;
+
     const parts = readDateParts({
         epochMilliseconds: instant.getTime(),
         timeZone: zone,

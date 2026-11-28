@@ -1,7 +1,7 @@
 /** Tradition option without the year field. */
-export type EasterOptionsType = Pick<GetEasterSundayParamsType, "tradition">;
+export type EasterOptionsType = Pick<GetEasterSundayArgumentsType, "tradition">;
 
-export type GetEasterSundayParamsType = {
+export type GetEasterSundayArgumentsType = {
     year: number;
     /**
      * Western Easter uses the Gregorian computus. Orthodox Easter uses the

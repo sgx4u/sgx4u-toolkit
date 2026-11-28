@@ -12,7 +12,7 @@ import { formatTimeZoneName } from "@sgx4u/date-time";
 
 ```ts
 function formatTimeZoneName(
-    params: FormatTimeZoneNameParamsType,
+    formatTimeZoneNameArguments: FormatTimeZoneNameArgumentsType,
 ): string | undefined;
 ```
 

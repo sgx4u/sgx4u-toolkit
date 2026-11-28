@@ -1,7 +1,10 @@
 import type { EqualsType } from "../types/equals.type.js";
-import type { IsEqualArrayParamsType } from "./is-equal-array.type.js";
+import type { IsEqualArrayArgumentsType } from "./is-equal-array.type.js";
 import { sameValueZero } from "../utils/equality.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /**
  * Reports whether two arrays have the same length and the same items in order.
@@ -14,18 +17,24 @@ import { readArray, readParams } from "../utils/params.util.js";
  * isEqualArray({ first: [1, Number.NaN], second: [1, Number.NaN] })
  */
 export function isEqualArray<Item>(
-    params: IsEqualArrayParamsType<Item>,
+    isEqualArrayArguments: IsEqualArrayArgumentsType<Item>,
 ): boolean;
-export function isEqualArray(params: unknown): boolean;
-export function isEqualArray(params: unknown): boolean {
-    const resolved = readParams<IsEqualArrayParamsType<unknown>>(params);
+export function isEqualArray(isEqualArrayArguments: unknown): boolean;
+export function isEqualArray(isEqualArrayArguments: unknown): boolean {
+    const resolved = readArgumentRecord<IsEqualArrayArgumentsType<unknown>>(
+        isEqualArrayArguments,
+    );
     if (resolved === undefined) return false;
+
     const equals = readEquals<unknown>(resolved.equals);
     const first = readArray<unknown>(resolved.first);
     const second = readArray<unknown>(resolved.second);
-    if (equals === undefined || first === undefined || second === undefined)
+    if (equals === undefined || first === undefined || second === undefined) {
         return false;
+    }
+
     if (first.length !== second.length) return false;
+
     for (let index = 0; index < first.length; index += 1) {
         if (
             !equals({
@@ -35,6 +44,7 @@ export function isEqualArray(params: unknown): boolean {
         )
             return false;
     }
+
     return true;
 }
 
@@ -46,5 +56,6 @@ export function isEqualArray(params: unknown): boolean {
 function readEquals<Item>(equals: unknown): EqualsType<Item> | undefined {
     if (equals === undefined) return sameValueZero;
     if (typeof equals !== "function") return undefined;
+
     return equals as EqualsType<Item>;
 }

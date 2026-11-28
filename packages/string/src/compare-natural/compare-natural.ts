@@ -20,5 +20,6 @@ export function compareNatural(
     ) {
         return undefined;
     }
+
     return compareStrings({ ...options, numeric: true });
 }

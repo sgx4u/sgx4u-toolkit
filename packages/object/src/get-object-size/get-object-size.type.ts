@@ -1,5 +1,5 @@
 /** Arguments for the options form of `getObjectSize`. */
-export type GetObjectSizeParamsType = {
+export type GetObjectSizeArgumentsType = {
     /** The value to measure. A non-object returns `undefined`. */
     object: unknown;
     /**

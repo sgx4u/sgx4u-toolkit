@@ -12,7 +12,7 @@ import { getMillisecondsUntilNextUnit } from "@sgx4u/date-time";
 
 ```ts
 function getMillisecondsUntilNextUnit(
-    params: GetMillisecondsUntilNextUnitParamsType,
+    getMillisecondsUntilNextUnitArguments: GetMillisecondsUntilNextUnitArgumentsType,
 ): number | undefined;
 ```
 

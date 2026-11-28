@@ -11,7 +11,9 @@ import { isDaylightSavingTime } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function isDaylightSavingTime(params: IsDaylightSavingTimeParamsType): boolean;
+function isDaylightSavingTime(
+    isDaylightSavingTimeArguments: IsDaylightSavingTimeArgumentsType,
+): boolean;
 ```
 
 ## Parameters

@@ -4,13 +4,13 @@
  * The root entry does not re-export this module.
  */
 export { applyJSONMergePatch } from "./apply-json-merge-patch/apply-json-merge-patch.js";
-export type { ApplyJSONMergePatchParamsType } from "./apply-json-merge-patch/apply-json-merge-patch.type.js";
+export type { ApplyJSONMergePatchArgumentsType } from "./apply-json-merge-patch/apply-json-merge-patch.type.js";
 export { applyJSONPatch } from "./apply-json-patch/apply-json-patch.js";
-export type { ApplyJSONPatchParamsType } from "./apply-json-patch/apply-json-patch.type.js";
+export type { ApplyJSONPatchArgumentsType } from "./apply-json-patch/apply-json-patch.type.js";
 export { createJSONMergePatch } from "./create-json-merge-patch/create-json-merge-patch.js";
-export type { CreateJSONMergePatchParamsType } from "./create-json-merge-patch/create-json-merge-patch.type.js";
+export type { CreateJSONMergePatchArgumentsType } from "./create-json-merge-patch/create-json-merge-patch.type.js";
 export { createJSONPatch } from "./create-json-patch/create-json-patch.js";
-export type { CreateJSONPatchParamsType } from "./create-json-patch/create-json-patch.type.js";
+export type { CreateJSONPatchArgumentsType } from "./create-json-patch/create-json-patch.type.js";
 export { createObjectJSONPatch } from "./create-object-json-patch/create-object-json-patch.js";
 export type { ObjectJSONPatchType } from "./create-object-json-patch/create-object-json-patch.type.js";
 export { formatJSONPointer } from "./format-json-pointer/format-json-pointer.js";

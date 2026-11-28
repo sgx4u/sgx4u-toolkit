@@ -12,7 +12,7 @@ import { addToTimeOfDay } from "@sgx4u/date-time";
 
 ```ts
 function addToTimeOfDay(
-    params: AddToTimeOfDayParamsType,
+    addToTimeOfDayArguments: AddToTimeOfDayArgumentsType,
 ): { time: TimeOfDayType; dayOffset: number } | undefined;
 ```
 

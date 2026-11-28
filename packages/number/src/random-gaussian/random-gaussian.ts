@@ -21,6 +21,7 @@ export function randomGaussian(parameters: {
     ) {
         return undefined;
     }
+
     const first = Math.max(readUnitSample(random), Number.MIN_VALUE);
     const second = readUnitSample(random);
     const magnitude = Math.sqrt(-2 * Math.log(first)) * standardDeviation;

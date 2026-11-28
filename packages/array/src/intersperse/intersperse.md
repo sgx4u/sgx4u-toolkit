@@ -12,7 +12,7 @@ import { intersperse } from "@sgx4u/array";
 
 ```ts
 function intersperse<Item, Separator = Item>(
-    params: IntersperseParamsType<Item, Separator>,
+    intersperseArguments: IntersperseArgumentsType<Item, Separator>,
 ): (Item | Separator)[] | undefined;
 ```
 

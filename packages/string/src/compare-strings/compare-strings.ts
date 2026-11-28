@@ -44,5 +44,6 @@ export function compareStrings(
         sensitivity: resolved.options.sensitivity,
         numeric: resolved.options.numeric,
     }).compare(resolved.record.first, resolved.record.second);
+
     return compared < 0 ? -1 : compared > 0 ? 1 : 0;
 }

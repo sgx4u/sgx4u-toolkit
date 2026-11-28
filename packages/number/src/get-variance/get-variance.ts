@@ -11,10 +11,13 @@ export function getVariance(parameters: {
     const sample = parameters.sample ?? true;
     const values = parameters.values;
     if (values.length === 0 || (sample && values.length < 2)) return undefined;
+
     const average = mean(values);
     if (average === undefined) return undefined;
+
     const squares = values.map((value) => (value - average) ** 2);
     const total = sumPrecise(squares);
     if (total === undefined) return undefined;
+
     return total / (sample ? values.length - 1 : values.length);
 }

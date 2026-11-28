@@ -1,4 +1,4 @@
-export type IsShallowEqualParamsType = {
+export type IsShallowEqualArgumentsType = {
     first: unknown;
     second: unknown;
 

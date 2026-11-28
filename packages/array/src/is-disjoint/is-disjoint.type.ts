@@ -1,6 +1,6 @@
 import type { EqualsType } from "../types/equals.type.js";
 
-export type IsDisjointParamsType<Item> = {
+export type IsDisjointArgumentsType<Item> = {
     first: readonly Item[];
     second: readonly Item[];
     /**

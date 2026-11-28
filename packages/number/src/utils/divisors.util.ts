@@ -8,15 +8,18 @@ export function greatestCommonDivisorOf(
     values: readonly number[],
 ): number | undefined {
     if (values.length < 2) return undefined;
+
     let result: bigint | undefined;
     for (const value of values) {
         if (!Number.isSafeInteger(value)) return undefined;
+
         const absolute = BigInt(Math.abs(value));
         result =
             result === undefined
                 ? absolute
                 : greatestCommonDivisorPair({ left: result, right: absolute });
     }
+
     return result === undefined ? undefined : Number(result);
 }
 
@@ -30,9 +33,11 @@ export function leastCommonMultipleOf(
     values: readonly number[],
 ): number | undefined {
     if (values.length < 2) return undefined;
+
     let result: bigint | undefined;
     for (const value of values) {
         if (!Number.isSafeInteger(value)) return undefined;
+
         const absolute = BigInt(Math.abs(value));
         if (result === undefined) {
             result = absolute;
@@ -41,6 +46,7 @@ export function leastCommonMultipleOf(
         result = leastCommonMultiplePair({ left: result, right: absolute });
         if (result > BigInt(Number.MAX_SAFE_INTEGER)) return undefined;
     }
+
     return result === undefined ? undefined : Number(result);
 }
 
@@ -49,17 +55,21 @@ export function greatestCommonDivisorOfBigInt(
     values: readonly bigint[],
 ): bigint | undefined {
     if (values.length < 2) return undefined;
+
     let result = values[0];
     if (result === undefined) return undefined;
+
     result = result < 0n ? -result : result;
     for (let index = 1; index < values.length; index += 1) {
         const value = values[index];
         if (value === undefined) return undefined;
+
         result = greatestCommonDivisorPair({
             left: result,
             right: value < 0n ? -value : value,
         });
     }
+
     return result;
 }
 
@@ -68,17 +78,21 @@ export function leastCommonMultipleOfBigInt(
     values: readonly bigint[],
 ): bigint | undefined {
     if (values.length < 2) return undefined;
+
     let result = values[0];
     if (result === undefined) return undefined;
+
     result = result < 0n ? -result : result;
     for (let index = 1; index < values.length; index += 1) {
         const value = values[index];
         if (value === undefined) return undefined;
+
         result = leastCommonMultiplePair({
             left: result,
             right: value < 0n ? -value : value,
         });
     }
+
     return result;
 }
 
@@ -96,6 +110,7 @@ function greatestCommonDivisorPair({
         a = b;
         b = next;
     }
+
     return a;
 }
 
@@ -107,5 +122,6 @@ function leastCommonMultiplePair({
     right: bigint;
 }): bigint {
     if (left === 0n || right === 0n) return 0n;
+
     return (left / greatestCommonDivisorPair({ left, right })) * right;
 }

@@ -2,7 +2,7 @@ import type { HolidayRuleType } from "../types/holiday.type.js";
 import type { DateInputType } from "../types/date-input.type.js";
 import type { TimeZoneOptionsType } from "../types/options.type.js";
 
-export type GetHolidayParamsType = TimeZoneOptionsType & {
+export type GetHolidayArgumentsType = TimeZoneOptionsType & {
     date: DateInputType;
     rules: readonly HolidayRuleType[];
     /**

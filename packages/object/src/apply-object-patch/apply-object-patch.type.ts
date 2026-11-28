@@ -1,4 +1,4 @@
-export type ApplyObjectPatchParamsType = {
+export type ApplyObjectPatchArgumentsType = {
     /** The value the patch is applied to. It is not mutated. */
     object: unknown;
     /**

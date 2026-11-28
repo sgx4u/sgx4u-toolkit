@@ -1,7 +1,7 @@
 import { readDateInput } from "../utils/date-input.util.js";
 import { rangeError } from "../utils/error.util.js";
 import { resolveTimeZone } from "../utils/time-zone.util.js";
-import type { FormatDateRangeParamsType } from "./format-date-range.type.js";
+import type { FormatDateRangeArgumentsType } from "./format-date-range.type.js";
 
 /**
  * Formats two dates as a range, collapsing shared parts.
@@ -28,7 +28,7 @@ export function formatDateRange({
     calendar,
     numberingSystem,
     hourCycle,
-}: FormatDateRangeParamsType): string | undefined {
+}: FormatDateRangeArgumentsType): string | undefined {
     const zone = resolveTimeZone({ timeZone });
     const startDate = readDateInput({ value: start, timeZone: zone });
     const endDate = readDateInput({ value: end, timeZone: zone });
@@ -40,24 +40,30 @@ export function formatDateRange({
             value: start,
         });
     }
+
     const formatOptions: Intl.DateTimeFormatOptions = { timeZone: zone };
     if (timeStyle !== undefined) {
         formatOptions.timeStyle = timeStyle;
     }
+
     if (dateStyle !== undefined) {
         formatOptions.dateStyle = dateStyle;
     } else if (timeStyle === undefined) {
         formatOptions.dateStyle = "medium";
     }
+
     if (calendar !== undefined) {
         formatOptions.calendar = calendar;
     }
+
     if (numberingSystem !== undefined) {
         formatOptions.numberingSystem = numberingSystem;
     }
+
     if (hourCycle !== undefined) {
         formatOptions.hourCycle = hourCycle;
     }
+
     return new Intl.DateTimeFormat(locale, formatOptions).formatRange(
         startDate,
         endDate,

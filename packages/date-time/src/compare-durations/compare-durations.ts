@@ -6,7 +6,7 @@ import { readDateInput } from "../utils/date-input.util.js";
 import { readDuration } from "../utils/duration.util.js";
 import { rangeError } from "../utils/error.util.js";
 import { resolveTimeZone } from "../utils/time-zone.util.js";
-import type { CompareDurationsParamsType } from "./compare-durations.type.js";
+import type { CompareDurationsArgumentsType } from "./compare-durations.type.js";
 
 /**
  * Compares two durations by their length.
@@ -27,7 +27,7 @@ export function compareDurations({
     second,
     relativeTo,
     timeZone,
-}: CompareDurationsParamsType): -1 | 0 | 1 | undefined {
+}: CompareDurationsArgumentsType): -1 | 0 | 1 | undefined {
     const left = durationMilliseconds({
         duration: first,
         relativeTo,
@@ -42,6 +42,7 @@ export function compareDurations({
 
     if (left < right) return -1;
     if (left > right) return 1;
+
     return 0;
 }
 

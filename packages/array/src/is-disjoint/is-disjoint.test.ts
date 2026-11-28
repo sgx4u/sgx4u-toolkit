@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { IsDisjointParamsType } from "./is-disjoint.type.js";
+import type { IsDisjointArgumentsType } from "./is-disjoint.type.js";
 import { isDisjoint } from "./is-disjoint.js";
 
 function* generate(): Generator<number, void, unknown> {
@@ -8,11 +8,11 @@ function* generate(): Generator<number, void, unknown> {
 
 describe("isDisjoint", () => {
     it("is true when the arrays share no item", () => {
-        const params: IsDisjointParamsType<number> = {
+        const isDisjointArguments: IsDisjointArgumentsType<number> = {
             first: [1, 2],
             second: [3, 4],
         };
-        expect(isDisjoint(params)).toBe(true);
+        expect(isDisjoint(isDisjointArguments)).toBe(true);
         expect(isDisjoint({ first: [1, 2], second: [2, 3] })).toBe(false);
     });
 

@@ -1,6 +1,9 @@
-import type { GetPermutationsParamsType } from "./get-permutations.type.js";
+import type { GetPermutationsArgumentsType } from "./get-permutations.type.js";
 import { assertNonNegativeInteger } from "../utils/number.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /**
  * Returns ordered permutations in lexicographic index order.
@@ -11,25 +14,31 @@ import { readArray, readParams } from "../utils/params.util.js";
  * mutated.
  *
  * `size` defaults to the full length. `size` of `0` returns `[[]]`. A size
- * greater than the length returns `[]`. A value that is not a params object,
+ * greater than the length returns `[]`. A value that is not an arguments object,
  * or whose `array` is not an array, returns `undefined`.
  *
  * @throws {@link TypeError} When `size` is present and is not a number.
  * @throws {@link RangeError} When `size` is present and is not a finite integer greater than or equal to 0.
  */
 export function getPermutations<Item>(
-    params: GetPermutationsParamsType<Item>,
+    getPermutationsArguments: GetPermutationsArgumentsType<Item>,
 ): Item[][] | undefined;
 export function getPermutations(input: unknown): unknown[][] | undefined;
 export function getPermutations(input: unknown): unknown[][] | undefined {
-    const params = readParams<GetPermutationsParamsType<unknown>>(input);
-    if (params === undefined) return undefined;
-    const array = readArray(params.array);
+    const getPermutationsArguments =
+        readArgumentRecord<GetPermutationsArgumentsType<unknown>>(input);
+    if (getPermutationsArguments === undefined) return undefined;
+
+    const array = readArray(getPermutationsArguments.array);
     if (array === undefined) return undefined;
+
     const size =
-        params.size === undefined
+        getPermutationsArguments.size === undefined
             ? array.length
-            : assertNonNegativeInteger({ name: "size", value: params.size });
+            : assertNonNegativeInteger({
+                  name: "size",
+                  value: getPermutationsArguments.size,
+              });
     return permutationsOf({ array, size });
 }
 
@@ -45,6 +54,7 @@ function permutationsOf({
 }): unknown[][] {
     if (size === 0) return [[]];
     if (size > array.length) return [];
+
     const result: unknown[][] = [];
     const used: boolean[] = new Array<boolean>(array.length).fill(false);
     walkPermutations({ array, size, used, chosen: [], result });
@@ -72,6 +82,7 @@ function walkPermutations({
         result.push(chosen.slice());
         return;
     }
+
     for (let index = 0; index < array.length; index += 1) {
         if (used[index] === true) {
             continue;

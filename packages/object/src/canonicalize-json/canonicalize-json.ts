@@ -37,8 +37,10 @@ function writeValue({
     if (typeof value === "string") return JSON.stringify(value);
     if (typeof value === "number") {
         if (!Number.isFinite(value)) return undefined;
+
         return JSON.stringify(value);
     }
+
     if (typeof value !== "object") return undefined;
     if (
         ancestors.has(value) ||
@@ -46,6 +48,7 @@ function writeValue({
     ) {
         return undefined;
     }
+
     ancestors.add(value);
     const text = Array.isArray(value)
         ? writeArray({ value, ancestors })
@@ -73,10 +76,13 @@ function writeArray({
     const parts: string[] = [];
     for (let index = 0; index < value.length; index += 1) {
         if (!Object.hasOwn(value, index)) return undefined;
+
         const part = writeValue({ value: value[index], ancestors });
         if (part === undefined) return undefined;
+
         parts.push(part);
     }
+
     return `[${parts.join(",")}]`;
 }
 
@@ -99,7 +105,9 @@ function writeObject({
             ancestors,
         });
         if (part === undefined) return undefined;
+
         parts.push(`${JSON.stringify(key)}:${part}`);
     }
+
     return `{${parts.join(",")}}`;
 }

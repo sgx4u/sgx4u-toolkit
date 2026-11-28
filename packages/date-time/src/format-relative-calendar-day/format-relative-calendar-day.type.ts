@@ -13,7 +13,7 @@ export type FormatRelativeCalendarDayOptionsType = NowOptionsType &
         timeStyle?: "short" | "medium";
     };
 
-export type FormatRelativeCalendarDayParamsType =
+export type FormatRelativeCalendarDayArgumentsType =
     FormatRelativeCalendarDayOptionsType & {
         date: DateInputType;
     };

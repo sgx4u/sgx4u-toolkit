@@ -6,7 +6,7 @@ import {
 import { readDateInput } from "../utils/date-input.util.js";
 import { rangeError } from "../utils/error.util.js";
 import { readDateParts, resolveTimeZone } from "../utils/time-zone.util.js";
-import type { GetAgeParamsType } from "./get-age.type.js";
+import type { GetAgeArgumentsType } from "./get-age.type.js";
 
 /**
  * Returns the number of completed years since a birth date.
@@ -24,12 +24,13 @@ export function getAge({
     now,
     timeZone,
     leapDayBirthdayInCommonYears,
-}: GetAgeParamsType): number | undefined {
+}: GetAgeArgumentsType): number | undefined {
     const zone = resolveTimeZone({ timeZone });
     const birth = readDateInput({ value: birthDate, timeZone: zone });
     const reference = readNow({ now, timeZone: zone });
     if (birth === undefined || reference === undefined) return undefined;
     if (birth.getTime() > reference.getTime()) return undefined;
+
     const policy = readLeapDayPolicy(leapDayBirthdayInCommonYears);
     const birthParts = readDateParts({
         epochMilliseconds: birth.getTime(),
@@ -57,6 +58,7 @@ export function getAge({
     ) {
         years -= 1;
     }
+
     return years;
 }
 
@@ -75,6 +77,7 @@ export function readLeapDayPolicy(
             value,
         });
     }
+
     return value;
 }
 
@@ -87,5 +90,6 @@ function readNow({
     timeZone: string;
 }): Date | undefined {
     if (now === undefined) return new Date(Date.now());
+
     return readDateInput({ value: now, timeZone });
 }

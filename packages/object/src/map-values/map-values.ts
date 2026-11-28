@@ -1,5 +1,5 @@
 import type {
-    MapValuesParamsType,
+    MapValuesArgumentsType,
     ValueMapperType,
 } from "./map-values.type.js";
 import { assertFunction } from "../utils/describe-received.util.js";
@@ -24,22 +24,23 @@ const mapValueFields = ["object", "mapper", "deep"] as const;
  * @throws {TypeError} When `mapper` is not a function.
  */
 export function mapValues(
-    params: MapValuesParamsType,
+    mapValuesArguments: MapValuesArgumentsType,
 ): Record<string, unknown> | undefined {
     if (
         !readParameterRecord({
-            value: params,
+            value: mapValuesArguments,
             requiredKey: "object",
             allowedKeys: mapValueFields,
         })
     )
         return undefined;
-    assertFunction({ value: params.mapper, name: "mapper" });
-    if (!isPlainObjectValue(params.object)) return undefined;
+    assertFunction({ value: mapValuesArguments.mapper, name: "mapper" });
+    if (!isPlainObjectValue(mapValuesArguments.object)) return undefined;
+
     return mapValueContainer({
-        source: params.object,
-        mapper: params.mapper as ValueMapperType,
-        deep: params.deep === true,
+        source: mapValuesArguments.object,
+        mapper: mapValuesArguments.mapper as ValueMapperType,
+        deep: mapValuesArguments.deep === true,
         clones: new WeakMap(),
     }) as Record<string, unknown>;
 }
@@ -62,8 +63,10 @@ function mapValueContainer({
 }): object {
     const cached = clones.get(source);
     if (cached !== undefined) return cached;
-    if (Array.isArray(source))
+    if (Array.isArray(source)) {
         return mapValueArray({ source, mapper, deep, clones });
+    }
+
     return mapValueObject({ source, mapper, deep, clones });
 }
 
@@ -100,6 +103,7 @@ function mapValueArray({
             clones,
         });
     }
+
     return copy;
 }
 
@@ -123,6 +127,7 @@ function mapValueObject({
     const result = createDictionary(source);
     clones.set(source, result);
     if (!isPlainObjectValue(source)) return result;
+
     for (const key of Object.keys(source)) {
         const prepared = mapValueChild({
             value: source[key],
@@ -137,6 +142,7 @@ function mapValueObject({
             prototypeKeys: "skip",
         });
     }
+
     return result;
 }
 
@@ -158,7 +164,9 @@ function mapValueChild({
     clones: WeakMap<object, object>;
 }): unknown {
     if (!deep) return value;
-    if (isPlainObjectValue(value) || Array.isArray(value))
+    if (isPlainObjectValue(value) || Array.isArray(value)) {
         return mapValueContainer({ source: value, mapper, deep, clones });
+    }
+
     return value;
 }

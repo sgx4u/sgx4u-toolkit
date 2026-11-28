@@ -15,7 +15,7 @@ import { readParameterRecord } from "../utils/parameter-record.util.js";
 import { isPlainObjectValue } from "../utils/value-kind.util.js";
 import type {
     FlattenArraysType,
-    FlattenObjectParamsType,
+    FlattenObjectArgumentsType,
 } from "./flatten-object.type.js";
 
 const flattenFields = [
@@ -54,27 +54,33 @@ type FlattenStateType = {
  * @throws {RangeError} When `delimiter`, `maxDepth`, `arrays`, `prefix`, or `circular` is invalid, or when a cycle is rejected.
  */
 export function flattenObject(
-    params: FlattenObjectParamsType,
+    flattenObjectArguments: FlattenObjectArgumentsType,
 ): Record<string, unknown> | undefined {
     if (
         !readParameterRecord({
-            value: params,
+            value: flattenObjectArguments,
             requiredKey: "object",
             allowedKeys: flattenFields,
         })
     )
         return undefined;
-    const state = resolveFlattenState(params);
-    const prefix = readPrefix(params.prefix);
-    if (!isPlainObjectValue(params.object) && !Array.isArray(params.object))
+    const state = resolveFlattenState(flattenObjectArguments);
+    const prefix = readPrefix(flattenObjectArguments.prefix);
+    if (
+        !isPlainObjectValue(flattenObjectArguments.object) &&
+        !Array.isArray(flattenObjectArguments.object)
+    ) {
         return undefined;
+    }
+
     walkFlat({
-        value: params.object,
+        value: flattenObjectArguments.object,
         prefix,
         depth: 0,
         ancestors: new Set(),
         state,
     });
+
     return state.result;
 }
 
@@ -85,23 +91,23 @@ export function flattenObject(
  * @throws {RangeError} When `delimiter`, `maxDepth`, `arrays`, or `circular` is invalid.
  */
 function resolveFlattenState(
-    params: Record<string, unknown>,
+    flattenObjectArguments: Record<string, unknown>,
 ): FlattenStateType {
     return {
         arrays: readChoice({
-            value: params.arrays,
+            value: flattenObjectArguments.arrays,
             name: "arrays",
             allowed: flattenArrayValues,
             fallback: "index",
         }),
         circular: readChoice({
-            value: params.circular,
+            value: flattenObjectArguments.circular,
             name: "circular",
             allowed: circularValues,
             fallback: "skip",
         }),
-        delimiter: readDelimiter(params.delimiter),
-        maxDepth: readMaxDepth(params.maxDepth),
+        delimiter: readDelimiter(flattenObjectArguments.delimiter),
+        maxDepth: readMaxDepth(flattenObjectArguments.maxDepth),
         result: {},
     };
 }
@@ -115,6 +121,7 @@ function resolveFlattenState(
 function readDelimiter(value: unknown): string {
     if (value === undefined) return defaultPathDelimiter;
     if (typeof value === "string" && value.length > 0) return value;
+
     throw new RangeError(
         `\`delimiter\` must be a non-empty string; received ${describeReceived(value)}.`,
     );
@@ -135,6 +142,7 @@ function readMaxDepth(value: unknown): number {
     ) {
         return value;
     }
+
     throw new RangeError(
         `\`maxDepth\` must be a non-negative number; received ${describeReceived(value)}.`,
     );
@@ -149,6 +157,7 @@ function readMaxDepth(value: unknown): number {
 function readPrefix(value: unknown): string {
     if (value === undefined) return "";
     if (typeof value === "string") return value;
+
     throw new RangeError(
         `\`prefix\` must be a string; received ${describeReceived(value)}.`,
     );
@@ -179,23 +188,29 @@ function walkFlat({
                 '`circular` is "throw" and a nested value points at an ancestor.',
             );
         }
+
         return;
     }
+
     const expandable = readExpandable({ value, arrays: state.arrays });
     if (expandable === undefined) {
         assignFlat({ result: state.result, key: prefix, value });
         return;
     }
+
     const entries = childEntries(expandable);
     if (entries.length === 0) {
         if (prefix.length === 0) return;
+
         assignFlat({ result: state.result, key: prefix, value });
         return;
     }
+
     if (depth + 1 > state.maxDepth) {
         assignFlat({ result: state.result, key: prefix, value });
         return;
     }
+
     ancestors.add(expandable);
     for (const [key, child] of entries) {
         const nextPrefix =
@@ -208,6 +223,7 @@ function walkFlat({
             state,
         });
     }
+
     ancestors.delete(expandable);
 }
 
@@ -239,6 +255,7 @@ function readExpandable({
     arrays: FlattenArraysType;
 }): object | undefined {
     if (Array.isArray(value)) return arrays === "index" ? value : undefined;
+
     return isPlainObjectValue(value) ? value : undefined;
 }
 
@@ -254,15 +271,19 @@ function childEntries(value: object): readonly (readonly [string, unknown])[] {
             if (!Object.hasOwn(value, index)) {
                 continue;
             }
+
             entries.push([String(index), value[index]]);
         }
+
         return entries;
     }
+
     const source = value as Record<string, unknown>;
     const entries: (readonly [string, unknown])[] = [];
     for (const key of Object.keys(source)) {
         entries.push([key, source[key]]);
     }
+
     return entries;
 }
 
@@ -281,5 +302,6 @@ function assignFlat({
     value: unknown;
 }): void {
     if (isDangerousKey(key)) return;
+
     writeOwnProperty({ target: result, key, value, prototypeKeys: "skip" });
 }

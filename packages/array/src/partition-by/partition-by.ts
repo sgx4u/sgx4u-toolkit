@@ -1,8 +1,11 @@
 import type { PredicateType } from "../types/iteratee.type.js";
-import type { PartitionByParamsType } from "./partition-by.type.js";
+import type { PartitionByArgumentsType } from "./partition-by.type.js";
 import { typeError } from "../utils/errors.util.js";
 import { assertPredicate } from "../utils/iteratee.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /**
  * Places each item in the first matching predicate bucket.
@@ -16,15 +19,24 @@ import { readArray, readParams } from "../utils/params.util.js";
  * @throws {@link TypeError} When `predicates` is not an array, or any entry is not a function.
  */
 export function partitionBy<Item>(
-    params: PartitionByParamsType<Item>,
+    partitionByArguments: PartitionByArgumentsType<Item>,
 ): Item[][] | undefined;
-export function partitionBy(params: unknown): unknown[][] | undefined;
-export function partitionBy(params: unknown): unknown[][] | undefined {
-    const resolved = readParams<PartitionByParamsType<unknown>>(params);
+export function partitionBy(
+    partitionByArguments: unknown,
+): unknown[][] | undefined;
+export function partitionBy(
+    partitionByArguments: unknown,
+): unknown[][] | undefined {
+    const resolved =
+        readArgumentRecord<PartitionByArgumentsType<unknown>>(
+            partitionByArguments,
+        );
     if (resolved === undefined) return undefined;
+
     const predicates = readPredicates(resolved.predicates);
     const array = readArray<unknown>(resolved.array);
     if (array === undefined) return undefined;
+
     return placeItems({ array, predicates });
 }
 
@@ -43,6 +55,7 @@ function readPredicates<Item>(
             received: predicates,
         });
     }
+
     const checked: PredicateType<Item>[] = [];
     for (let index = 0; index < predicates.length; index += 1) {
         checked.push(
@@ -52,6 +65,7 @@ function readPredicates<Item>(
             }),
         );
     }
+
     return checked;
 }
 
@@ -71,6 +85,7 @@ function placeItems<Item>({
     for (let index = 0; index < predicates.length; index += 1) {
         buckets.push([]);
     }
+
     const remainder: Item[] = [];
     for (let index = 0; index < array.length; index += 1) {
         const item = array[index] as Item;
@@ -88,10 +103,12 @@ function placeItems<Item>({
                 break;
             }
         }
+
         if (!placed) {
             remainder.push(item);
         }
     }
+
     buckets.push(remainder);
     return buckets;
 }

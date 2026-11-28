@@ -1,17 +1,17 @@
 # `drop`
 
-Returns the items after skipping the first `count` items. Skipping more items than the array holds returns a new empty array. `count` of `0` returns a copy of every item. The result is a new dense array. The input is not mutated. When the argument is a params object, `count` is checked before `array`.
+Returns the items after skipping the first `count` items. Skipping more items than the array holds returns a new empty array. `count` of `0` returns a copy of every item. The result is a new dense array. The input is not mutated. When the argument is an arguments object, `count` is checked before `array`.
 
 ## Import
 
 ```ts
-import { drop, type DropParamsType } from "@sgx4u/array";
+import { drop, type DropArgumentsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
-function drop<Item>(params: DropParamsType<Item>): Item[] | undefined;
+function drop<Item>(dropArguments: DropArgumentsType<Item>): Item[] | undefined;
 ```
 
 ## Parameters

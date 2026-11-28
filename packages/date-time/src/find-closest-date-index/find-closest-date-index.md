@@ -12,7 +12,7 @@ import { findClosestDateIndex } from "@sgx4u/date-time";
 
 ```ts
 function findClosestDateIndex(
-    params: FindClosestDateIndexParamsType,
+    findClosestDateIndexArguments: FindClosestDateIndexArgumentsType,
 ): number | undefined;
 ```
 

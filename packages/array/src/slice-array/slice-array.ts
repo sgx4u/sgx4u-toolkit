@@ -1,7 +1,10 @@
-import type { SliceArrayParamsType } from "./slice-array.type.js";
+import type { SliceArrayArgumentsType } from "./slice-array.type.js";
 import { copyArray } from "../utils/array.util.js";
 import { assertFiniteNumber } from "../utils/number.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /**
  * Returns a dense copy of an array slice.
@@ -19,19 +22,26 @@ import { readArray, readParams } from "../utils/params.util.js";
  * @throws {@link RangeError} When `start` or `end` is `NaN` or an infinity.
  */
 export function sliceArray<Item>(
-    params: SliceArrayParamsType<Item>,
+    sliceArrayArguments: SliceArrayArgumentsType<Item>,
 ): Item[] | undefined;
 export function sliceArray(
-    params:
+    sliceArrayArguments:
         null | undefined | string | number | boolean | bigint | symbol | object,
 ): undefined;
-export function sliceArray(params: unknown): unknown[] | undefined {
-    const parsed = readParams<SliceArrayParamsType<unknown>>(params);
+export function sliceArray(
+    sliceArrayArguments: unknown,
+): unknown[] | undefined {
+    const parsed =
+        readArgumentRecord<SliceArrayArgumentsType<unknown>>(
+            sliceArrayArguments,
+        );
     if (parsed === undefined) return undefined;
+
     const start = readSliceBound({ name: "start", value: parsed.start });
     const end = readSliceBound({ name: "end", value: parsed.end });
     const array = readArray(parsed.array);
     if (array === undefined) return undefined;
+
     return copyArray(array).slice(start ?? 0, end ?? array.length);
 }
 
@@ -50,5 +60,6 @@ function readSliceBound({
     value: unknown;
 }): number | undefined {
     if (value === undefined) return undefined;
+
     return Math.trunc(assertFiniteNumber({ name, value }));
 }

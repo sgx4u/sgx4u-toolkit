@@ -12,7 +12,7 @@ import { formatISODateTime } from "@sgx4u/date-time";
 
 ```ts
 function formatISODateTime(
-    params: FormatISODateTimeParamsType,
+    formatIsoDateTimeArguments: FormatISODateTimeArgumentsType,
 ): string | undefined;
 ```
 

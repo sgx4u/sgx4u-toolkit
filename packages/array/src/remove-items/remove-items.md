@@ -12,7 +12,7 @@ import { removeItems } from "@sgx4u/array";
 
 ```ts
 function removeItems<Item>(
-    params: RemoveItemsParamsType<Item>,
+    removeItemsArguments: RemoveItemsArgumentsType<Item>,
 ): Item[] | undefined;
 ```
 

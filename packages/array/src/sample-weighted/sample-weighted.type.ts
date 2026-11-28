@@ -1,6 +1,6 @@
 import type { IterateeType } from "../types/iteratee.type.js";
 
-export type SampleWeightedParamsType<Item> = {
+export type SampleWeightedArgumentsType<Item> = {
     /** The array is not mutated. */
     array: readonly Item[];
     /**

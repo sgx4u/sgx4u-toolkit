@@ -65,6 +65,7 @@ export function formatByteSize(parameters: {
     const { value, locale, standard, bits, signed, maximumFractionDigits } =
         parameters;
     if (!Number.isFinite(value)) return undefined;
+
     const base = standard === "IEC" ? 1024 : 1000;
     let scaled = Math.abs(value);
     let index = 0;
@@ -72,6 +73,7 @@ export function formatByteSize(parameters: {
         scaled /= base;
         index += 1;
     }
+
     const signedScaled = value < 0 ? -scaled : scaled;
     const unitName = bits
         ? siBitNames[index]
@@ -98,6 +100,7 @@ export function formatByteSize(parameters: {
         });
         if (localized !== undefined) return localized;
     }
+
     const numberText = formatFiniteNumber({
         value: Math.abs(signedScaled),
         request: {
@@ -107,6 +110,7 @@ export function formatByteSize(parameters: {
         },
     });
     if (numberText === undefined || symbol === undefined) return undefined;
+
     const sign = value < 0 ? "-" : signed && value > 0 ? "+" : "";
     return `${sign}${numberText} ${symbol}`;
 }
@@ -129,6 +133,7 @@ function tryUnitFormat(parameters: {
                 signDisplay: parameters.signed ? "exceptZero" : "auto",
             },
         });
+
         return formatter.format(parameters.value);
     } catch {
         return undefined;

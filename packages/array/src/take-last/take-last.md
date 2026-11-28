@@ -1,17 +1,19 @@
 # `takeLast`
 
-Returns the last `count` items, in their original order, or fewer when the array is shorter. `count` of `0` returns a new empty array. The result is a new dense array. The input is not mutated. When the argument is a params object, `count` is checked before `array`.
+Returns the last `count` items, in their original order, or fewer when the array is shorter. `count` of `0` returns a new empty array. The result is a new dense array. The input is not mutated. When the argument is an arguments object, `count` is checked before `array`.
 
 ## Import
 
 ```ts
-import { takeLast, type TakeLastParamsType } from "@sgx4u/array";
+import { takeLast, type TakeLastArgumentsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
-function takeLast<Item>(params: TakeLastParamsType<Item>): Item[] | undefined;
+function takeLast<Item>(
+    takeLastArguments: TakeLastArgumentsType<Item>,
+): Item[] | undefined;
 ```
 
 ## Parameters

@@ -12,7 +12,7 @@ import { toggleItem } from "@sgx4u/array";
 
 ```ts
 function toggleItem<Item>(
-    params: ToggleItemParamsType<Item>,
+    toggleItemArguments: ToggleItemArgumentsType<Item>,
 ): Item[] | undefined;
 ```
 

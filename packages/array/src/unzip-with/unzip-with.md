@@ -14,7 +14,7 @@ import { unzipWith } from "@sgx4u/array";
 
 ```ts
 function unzipWith<Result>(
-    params: UnzipWithParamsType<Result>,
+    unzipWithArguments: UnzipWithArgumentsType<Result>,
 ): Result[] | undefined;
 ```
 

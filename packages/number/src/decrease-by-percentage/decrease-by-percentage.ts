@@ -7,5 +7,6 @@ export function decreaseByPercentage(parameters: {
 }): number | undefined {
     const delta = applyPercentage(parameters);
     if (delta === undefined) return undefined;
+
     return subtractDecimal({ first: parameters.value, second: delta });
 }

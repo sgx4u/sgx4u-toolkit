@@ -9,9 +9,11 @@ export function approximateFraction({
     maximumDenominator: number;
 }): FractionType | undefined {
     if (!Number.isFinite(value)) return undefined;
-    if (!Number.isInteger(maximumDenominator) || maximumDenominator < 1)
+    if (!Number.isInteger(maximumDenominator) || maximumDenominator < 1) {
         return undefined;
+    }
     if (!Number.isSafeInteger(maximumDenominator)) return undefined;
+
     const sign = value < 0 ? -1 : 1;
     let remainder = Math.abs(value);
     let previousNumerator = 1;
@@ -19,9 +21,11 @@ export function approximateFraction({
     let previousDenominator = 0;
     let denominator = 1;
     if (denominator > maximumDenominator) return undefined;
+
     const fractional = remainder - numerator;
-    if (fractional < 1e-12)
+    if (fractional < 1e-12) {
         return safeFraction({ numerator: sign * numerator, denominator });
+    }
     remainder = 1 / fractional;
     while (Number.isFinite(remainder)) {
         const whole = Math.floor(remainder);
@@ -40,6 +44,7 @@ export function approximateFraction({
         }
         remainder = 1 / nextFractional;
     }
+
     return safeFraction({
         numerator: sign * numerator,
         denominator: denominator === 0 ? 1 : denominator,
@@ -59,5 +64,6 @@ function safeFraction({
     ) {
         return undefined;
     }
+
     return { numerator, denominator };
 }

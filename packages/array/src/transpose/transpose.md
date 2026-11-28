@@ -2,7 +2,7 @@
 
 Turns rows into columns and returns a new matrix. The input is not mutated.
 
-The result has one column per cell of the longest row. A shorter row is padded with `undefined`. A slot that is not an array counts as an empty row. Pass the matrix itself, not a params object.
+The result has one column per cell of the longest row. A shorter row is padded with `undefined`. A slot that is not an array counts as an empty row. Pass the matrix itself, not an arguments object.
 
 ## Import
 

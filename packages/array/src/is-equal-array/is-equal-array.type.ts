@@ -1,6 +1,6 @@
 import type { EqualsType } from "../types/equals.type.js";
 
-export type IsEqualArrayParamsType<Item> = {
+export type IsEqualArrayArgumentsType<Item> = {
     first: readonly Item[];
     second: readonly Item[];
     /**

@@ -7,14 +7,14 @@ The array is assumed sorted ascending, with nullish keys and `NaN` last. `NaN` m
 ## Import
 
 ```ts
-import { binarySearch, type BinarySearchParamsType } from "@sgx4u/array";
+import { binarySearch, type BinarySearchArgumentsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
 function binarySearch<Item>(
-    params: BinarySearchParamsType<Item>,
+    binarySearchArguments: BinarySearchArgumentsType<Item>,
 ): number | undefined;
 ```
 

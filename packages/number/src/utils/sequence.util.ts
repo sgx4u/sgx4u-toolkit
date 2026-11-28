@@ -27,20 +27,25 @@ export function createNumericSequence({
             `start, end, and step must be finite numbers. Received start ${String(start)}, end ${String(end)}, step ${String(step)}.`,
         );
     }
+
     if (step === 0) {
         throw new RangeError(`step must not be 0. Received ${String(step)}.`);
     }
+
     if (start < end && step < 0) {
         throw new RangeError(
             `step must be positive when start is less than end. Received step ${String(step)}.`,
         );
     }
+
     if (start > end && step > 0) {
         throw new RangeError(
             `step must be negative when start is greater than end. Received step ${String(step)}.`,
         );
     }
+
     if (start === end) return includeEnd ? [start] : [];
+
     const values: number[] = [];
     let current = start;
     while (values.length <= maximumSequenceLength) {
@@ -48,25 +53,30 @@ export function createNumericSequence({
         if (pastEnd) {
             break;
         }
+
         const onEnd = current === end;
         if (onEnd && !includeEnd) {
             break;
         }
+
         values.push(current);
         if (onEnd) {
             break;
         }
+
         const next = addDecimal({ first: current, second: step });
         if (next === undefined || Object.is(next, current)) {
             break;
         }
         current = next;
     }
+
     if (values.length > maximumSequenceLength) {
         throw new RangeError(
             `the range length must be at most ${String(maximumSequenceLength)}.`,
         );
     }
+
     return values;
 }
 
@@ -86,16 +96,19 @@ export function createBigIntSequence({
     if (step === 0n) {
         throw new RangeError("step must not be 0n. Received 0n.");
     }
+
     if (start < end && step < 0n) {
         throw new RangeError(
             `step must be positive when start is less than end. Received step ${step.toString()}n.`,
         );
     }
+
     if (start > end && step > 0n) {
         throw new RangeError(
             `step must be negative when start is greater than end. Received step ${step.toString()}n.`,
         );
     }
+
     const values: bigint[] = [];
     for (
         let current = start;
@@ -109,5 +122,6 @@ export function createBigIntSequence({
             );
         }
     }
+
     return values;
 }

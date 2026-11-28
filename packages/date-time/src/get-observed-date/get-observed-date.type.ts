@@ -2,7 +2,7 @@ import type { ObservancePolicyType } from "../types/holiday.type.js";
 import type { CalendarDateType } from "../types/time.type.js";
 import type { WeekdayType } from "../types/time.type.js";
 
-export type GetObservedDateParamsType = {
+export type GetObservedDateArgumentsType = {
     date: CalendarDateType;
     /** How a weekend holiday moves. */
     policy: ObservancePolicyType;

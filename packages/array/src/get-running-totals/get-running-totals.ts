@@ -1,36 +1,47 @@
-import type { GetRunningTotalsParamsType } from "./get-running-totals.type.js";
+import type { GetRunningTotalsArgumentsType } from "./get-running-totals.type.js";
 import { assertIteratee } from "../utils/iteratee.util.js";
 import { readFiniteNumbers } from "../utils/numbers.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /**
  * Returns the inclusive prefix sums of the numbers in the array.
  *
  * An empty array returns `undefined`, not an empty array. A value that is
- * not a params object, or whose `array` is not an array, returns `undefined`.
+ * not an arguments object, or whose `array` is not an array, returns `undefined`.
  *
  * @returns A new array of prefix sums, or `undefined` when there is nothing to add.
  * @throws {@link TypeError} When `by` is set and is not an iteratee, or when an item or `by` result is not a finite number.
  */
 export function getRunningTotals<Item>(
-    params: GetRunningTotalsParamsType<Item>,
+    getRunningTotalsArguments: GetRunningTotalsArgumentsType<Item>,
 ): number[] | undefined;
 export function getRunningTotals(input: unknown): number[] | undefined;
 export function getRunningTotals(input: unknown): number[] | undefined {
-    const params = readParams<GetRunningTotalsParamsType<unknown>>(input);
-    if (params === undefined) return undefined;
-    const array = readArray(params.array);
+    const getRunningTotalsArguments =
+        readArgumentRecord<GetRunningTotalsArgumentsType<unknown>>(input);
+    if (getRunningTotalsArguments === undefined) return undefined;
+
+    const array = readArray(getRunningTotalsArguments.array);
     if (array === undefined) return undefined;
-    if (params.by !== undefined) {
-        assertIteratee({ name: "by", value: params.by });
+    if (getRunningTotalsArguments.by !== undefined) {
+        assertIteratee({ name: "by", value: getRunningTotalsArguments.by });
     }
-    const samples = readFiniteNumbers({ array, by: params.by });
+
+    const samples = readFiniteNumbers({
+        array,
+        by: getRunningTotalsArguments.by,
+    });
     if (samples.length === 0) return undefined;
+
     const totals: number[] = [];
     let total = 0;
     for (const sample of samples) {
         total += sample.value;
         totals.push(total);
     }
+
     return totals;
 }

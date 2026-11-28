@@ -1,6 +1,6 @@
 import { valuesAreEqual } from "../utils/equal.util.js";
 import { isObjectLikeValue } from "../utils/value-kind.util.js";
-import type { IsEqualParamsType } from "./is-equal.type.js";
+import type { IsEqualArgumentsType } from "./is-equal.type.js";
 
 /**
  * Reports whether two values have the same structure.
@@ -11,14 +11,16 @@ import type { IsEqualParamsType } from "./is-equal.type.js";
  *
  * @returns `true` when the values match. A non-object argument returns `false`.
  */
-export function isEqual(params: IsEqualParamsType): boolean {
-    if (!isObjectLikeValue(params)) return false;
+export function isEqual(isEqualArguments: IsEqualArgumentsType): boolean {
+    if (!isObjectLikeValue(isEqualArguments)) return false;
+
     return valuesAreEqual({
-        first: params.first,
-        second: params.second,
+        first: isEqualArguments.first,
+        second: isEqualArguments.second,
         options: {
-            includeNonEnumerable: params.includeNonEnumerable === true,
-            includeSymbols: params.includeSymbols === true,
+            includeNonEnumerable:
+                isEqualArguments.includeNonEnumerable === true,
+            includeSymbols: isEqualArguments.includeSymbols === true,
         },
     });
 }

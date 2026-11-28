@@ -12,7 +12,7 @@ export type FormatDurationCompactOptionsType = {
     separator?: string;
 };
 
-export type FormatDurationCompactParamsType =
+export type FormatDurationCompactArgumentsType =
     FormatDurationCompactOptionsType & {
         /** A duration or a millisecond count. */
         duration: DurationType | number;

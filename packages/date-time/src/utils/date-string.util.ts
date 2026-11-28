@@ -49,6 +49,7 @@ export function parseStrictDateString(
 ): StrictDateStringType | undefined {
     const calendarDate = parseCalendarDate(value);
     if (calendarDate !== undefined) return calendarDate;
+
     return parseDateTime(value);
 }
 
@@ -56,12 +57,16 @@ export function parseStrictDateString(
 function parseCalendarDate(value: string): StrictDateStringType | undefined {
     const groups = calendarDateExpression.exec(value)?.groups;
     if (groups === undefined) return undefined;
+
     const year = readGroup({ groups, name: "year" });
     const month = readGroup({ groups, name: "month" });
     const day = readGroup({ groups, name: "day" });
-    if (year === undefined || month === undefined || day === undefined)
+    if (year === undefined || month === undefined || day === undefined) {
         return undefined;
+    }
+
     if (!isRealGregorianDay({ year, month, day })) return undefined;
+
     return {
         year,
         month,
@@ -79,6 +84,7 @@ function parseCalendarDate(value: string): StrictDateStringType | undefined {
 function parseDateTime(value: string): StrictDateStringType | undefined {
     const groups = dateTimeExpression.exec(value)?.groups;
     if (groups === undefined) return undefined;
+
     const year = readGroup({ groups, name: "year" });
     const month = readGroup({ groups, name: "month" });
     const day = readGroup({ groups, name: "day" });
@@ -93,6 +99,7 @@ function parseDateTime(value: string): StrictDateStringType | undefined {
     ) {
         return undefined;
     }
+
     const second = readOptionalGroup({ groups, name: "second" });
     if (
         !isRealGregorianDay({ year, month, day }) ||
@@ -102,8 +109,10 @@ function parseDateTime(value: string): StrictDateStringType | undefined {
     ) {
         return undefined;
     }
+
     const offsetMinutes = readOffsetMinutes(groups);
     if (offsetMinutes === undefined) return undefined;
+
     return {
         year,
         month,
@@ -126,6 +135,7 @@ function readGroup({
 }): number | undefined {
     const text = groups[name];
     if (text === undefined) return undefined;
+
     return Number(text);
 }
 
@@ -146,6 +156,7 @@ function readOptionalGroup({
  */
 function fractionToMilliseconds(fraction: string | undefined): number {
     if (fraction === undefined) return 0;
+
     return Number(fraction.padEnd(3, "0"));
 }
 
@@ -157,6 +168,7 @@ function readOffsetMinutes(
     groups: Record<string, string | undefined>,
 ): number | undefined {
     if (groups.offsetSign === undefined) return 0;
+
     const sign = groups.offsetSign === "-" ? -1 : 1;
     const basic = groups.offsetBasic;
     const hourText =
@@ -164,8 +176,10 @@ function readOffsetMinutes(
     const minuteText =
         basic === undefined ? groups.offsetMinute : basic.slice(2);
     if (hourText === undefined || minuteText === undefined) return undefined;
+
     const hours = Number(hourText);
     const minutes = Number(minuteText);
     if (hours > 23 || minutes > 59) return undefined;
+
     return sign * (hours * 60 + minutes);
 }

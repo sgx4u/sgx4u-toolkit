@@ -4,7 +4,7 @@ import {
     writeOwnProperty,
 } from "../utils/dangerous-key.util.js";
 import { isPlainObjectValue } from "../utils/value-kind.util.js";
-import type { EvolveParamsType } from "./evolve.type.js";
+import type { EvolveArgumentsType } from "./evolve.type.js";
 
 /**
  * Returns a copy of `object` with `transformations` applied by key.
@@ -17,13 +17,15 @@ import type { EvolveParamsType } from "./evolve.type.js";
  * @returns The evolved object, or `undefined` when `object` is not plain.
  */
 export function evolve(
-    params: EvolveParamsType,
+    evolveArguments: EvolveArgumentsType,
 ): Record<string, unknown> | undefined {
-    if (!isPlainObjectValue(params.object)) return undefined;
-    if (!isPlainObjectValue(params.transformations)) return params.object;
+    if (!isPlainObjectValue(evolveArguments.object)) return undefined;
+    if (!isPlainObjectValue(evolveArguments.transformations))
+        return evolveArguments.object;
+
     return evolvePlain({
-        object: params.object,
-        transformations: params.transformations,
+        object: evolveArguments.object,
+        transformations: evolveArguments.transformations,
     });
 }
 
@@ -54,6 +56,7 @@ function evolvePlain({
         if (!Object.is(next.value, current)) {
             changed = true;
         }
+
         writeOwnProperty({
             target: result,
             key,
@@ -61,7 +64,9 @@ function evolvePlain({
             prototypeKeys: "keep",
         });
     }
+
     if (!changed) return object;
+
     copyEnumerableSymbols({ source: object, target: result });
     return result;
 }
@@ -85,10 +90,13 @@ function evolveProperty({
         const apply = rule as (value: unknown) => unknown;
         return { value: apply(current) };
     }
-    if (isPlainObjectValue(rule) && isPlainObjectValue(current))
+
+    if (isPlainObjectValue(rule) && isPlainObjectValue(current)) {
         return {
             value: evolvePlain({ object: current, transformations: rule }),
         };
+    }
+
     return { value: current };
 }
 

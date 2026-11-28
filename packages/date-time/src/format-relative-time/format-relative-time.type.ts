@@ -5,7 +5,7 @@ import type {
 } from "../types/options.type.js";
 import type { TimeUnitType } from "../types/time.type.js";
 
-export type FormatRelativeTimeParamsType = NowOptionsType &
+export type FormatRelativeTimeArgumentsType = NowOptionsType &
     LocaleOptionsType & {
         date: DateInputType;
         /**

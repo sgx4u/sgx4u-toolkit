@@ -11,7 +11,9 @@ import { getAgeAsDuration } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function getAgeAsDuration(params: GetAgeParamsType): DurationType | undefined;
+function getAgeAsDuration(
+    getAgeAsDurationArguments: GetAgeArgumentsType,
+): DurationType | undefined;
 ```
 
 ## Parameters

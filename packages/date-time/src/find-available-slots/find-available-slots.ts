@@ -8,7 +8,7 @@ import { readDuration } from "../utils/duration.util.js";
 import { rangeError } from "../utils/error.util.js";
 import { isIntervalValue, mergeIntervalList } from "../utils/interval.util.js";
 import { readDateParts, resolveTimeZone } from "../utils/time-zone.util.js";
-import type { FindAvailableSlotsParamsType } from "./find-available-slots.type.js";
+import type { FindAvailableSlotsArgumentsType } from "./find-available-slots.type.js";
 
 const maximumSlotCount = 100_000;
 
@@ -36,17 +36,21 @@ export function findAvailableSlots({
     step,
     dailyWindow,
     timeZone,
-}: FindAvailableSlotsParamsType): IntervalType[] | undefined {
+}: FindAvailableSlotsArgumentsType): IntervalType[] | undefined {
     if (!Array.isArray(busy)) return undefined;
     if (!isIntervalValue(within)) return undefined;
+
     const checkedSlotDuration = readDuration(slotDuration);
     if (checkedSlotDuration === undefined) return undefined;
+
     const checkedStep = readDuration(step ?? slotDuration);
     if (checkedStep === undefined) return undefined;
+
     const zone = resolveTimeZone({ timeZone });
     const window =
         dailyWindow === undefined ? undefined : readWindow(dailyWindow);
     if (dailyWindow !== undefined && window === undefined) return undefined;
+
     const merged = mergeIntervalList({ intervals: busy, mergeTouching: true });
     const slots: IntervalType[] = [];
     let cursor = within.start.getTime();
@@ -58,6 +62,7 @@ export function findAvailableSlots({
             timeZone: zone,
         });
         if (slotEnd === undefined) return undefined;
+
         const slotEndTime = slotEnd.getTime();
         if (slotEndTime <= cursor) {
             throw rangeError({
@@ -66,6 +71,7 @@ export function findAvailableSlots({
                 value: slotDuration,
             });
         }
+
         if (
             slotEndTime <= end &&
             isFree({ start: cursor, end: slotEndTime, busy: merged }) &&
@@ -85,12 +91,14 @@ export function findAvailableSlots({
                 });
             }
         }
+
         const nextDate = addDuration({
             date: new Date(cursor),
             duration: checkedStep,
             timeZone: zone,
         });
         if (nextDate === undefined) return undefined;
+
         const next = nextDate.getTime();
         if (next <= cursor) {
             throw rangeError({
@@ -101,6 +109,7 @@ export function findAvailableSlots({
         }
         cursor = next;
     }
+
     return slots;
 }
 
@@ -136,6 +145,7 @@ function fitsWindow({
     timeZone: string;
 }): boolean {
     if (window === undefined) return true;
+
     const startParts = readDateParts({ epochMilliseconds: start, timeZone });
     const endParts = readDateParts({ epochMilliseconds: end, timeZone });
     const startTime = clock(startParts);
@@ -162,6 +172,7 @@ function fitsWindow({
             }) ?? 1) <= 0
         );
     }
+
     const startsInside =
         (compareTimesOfDay({
             first: startTime,
@@ -209,6 +220,7 @@ function readWindow(
         typeof range.end === "string" ? range.end : formatBound(range.end),
     );
     if (start === undefined || end === undefined) return undefined;
+
     return { start, end };
 }
 

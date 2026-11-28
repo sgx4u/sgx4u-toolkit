@@ -3,7 +3,7 @@ import {
     writeOwnProperty,
 } from "../utils/dangerous-key.util.js";
 import { isObjectLikeValue } from "../utils/value-kind.util.js";
-import type { AssignParamsType } from "./assign.type.js";
+import type { AssignArgumentsType } from "./assign.type.js";
 
 /**
  * Copies enumerable string keys into a new object.
@@ -16,17 +16,24 @@ import type { AssignParamsType } from "./assign.type.js";
  * @returns The merged object, or `undefined` when `objects` is not an array.
  */
 export function assign(
-    params: AssignParamsType,
+    assignArguments: AssignArgumentsType,
 ): Record<string, unknown> | undefined {
-    if (!isObjectLikeValue(params) || !Array.isArray(params.objects))
+    if (
+        !isObjectLikeValue(assignArguments) ||
+        !Array.isArray(assignArguments.objects)
+    ) {
         return undefined;
+    }
+
     const result: Record<string, unknown> = {};
-    for (const item of params.objects) {
+    for (const item of assignArguments.objects) {
         if (!isObjectLikeValue(item)) {
             continue;
         }
+
         copyEnumerableKeys({ target: result, source: item });
     }
+
     return result;
 }
 

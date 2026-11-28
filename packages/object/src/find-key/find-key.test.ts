@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { findKey } from "./find-key.js";
-import type { FindKeyParamsType } from "./find-key.type.js";
+import type { FindKeyArgumentsType } from "./find-key.type.js";
 
 describe("findKey", () => {
     it("returns the first matching key in insertion order", () => {
@@ -61,10 +61,10 @@ describe("findKey", () => {
     });
 
     it("throws when predicate is not a function", () => {
-        const params = {
+        const findKeyArguments = {
             object: {},
             predicate: "no",
-        } as unknown as FindKeyParamsType;
-        expect(() => findKey(params)).toThrow(TypeError);
+        } as unknown as FindKeyArgumentsType;
+        expect(() => findKey(findKeyArguments)).toThrow(TypeError);
     });
 });

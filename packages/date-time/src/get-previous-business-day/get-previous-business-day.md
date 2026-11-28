@@ -12,7 +12,7 @@ import { getPreviousBusinessDay } from "@sgx4u/date-time";
 
 ```ts
 function getPreviousBusinessDay(
-    params: GetPreviousBusinessDayParamsType,
+    getPreviousBusinessDayArguments: GetPreviousBusinessDayArgumentsType,
 ): Date | undefined;
 ```
 

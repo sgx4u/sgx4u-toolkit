@@ -17,12 +17,16 @@ function readAnsiEscape({
     index: number;
 }): number | undefined {
     if (value[index] !== escapeCharacter) return undefined;
+
     const next = value[index + 1];
     if (next === undefined) return undefined;
     if (next === "[") return readControlSequence({ value, index: index + 2 });
-    if (next === "]")
+    if (next === "]") {
         return readOperatingSystemCommand({ value, index: index + 2 });
+    }
+
     if (isFeCharacter(next)) return index + 2;
+
     return undefined;
 }
 
@@ -44,11 +48,14 @@ function readControlSequence({
     while (cursor < value.length) {
         const code = value.charCodeAt(cursor);
         if (code >= 0x40 && code <= 0x7e) return cursor + 1;
+
         const isParameter = code >= 0x30 && code <= 0x3f;
         const isIntermediate = code >= 0x20 && code <= 0x2f;
         if (!isParameter && !isIntermediate) return undefined;
+
         cursor += 1;
     }
+
     return undefined;
 }
 
@@ -68,6 +75,7 @@ function readOperatingSystemCommand({
         }
         cursor += 1;
     }
+
     return undefined;
 }
 
@@ -89,10 +97,12 @@ export function stripAnsiEscapes(value: string): string {
             result += value.slice(cursor);
             break;
         }
+
         const end = readAnsiEscape({ value, index: escapeIndex });
         result += value.slice(cursor, escapeIndex);
         cursor = end ?? escapeIndex + 1;
     }
+
     return result;
 }
 
@@ -117,25 +127,30 @@ export function splitAnsiParts(value: string): AnsiPartType[] {
         if (escapeIndex === -1) {
             break;
         }
+
         const end = readAnsiEscape({ value, index: escapeIndex });
         if (end === undefined) {
             cursor = escapeIndex + 1;
             continue;
         }
+
         if (escapeIndex > cursor) {
             parts.push({
                 text: value.slice(cursor, escapeIndex),
                 isEscape: false,
             });
         }
+
         parts.push({
             text: value.slice(escapeIndex, end),
             isEscape: true,
         });
         cursor = end;
     }
+
     if (cursor < value.length) {
         parts.push({ text: value.slice(cursor), isEscape: false });
     }
+
     return parts;
 }

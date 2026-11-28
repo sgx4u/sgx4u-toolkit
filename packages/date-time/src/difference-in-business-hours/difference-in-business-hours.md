@@ -12,7 +12,7 @@ import { differenceInBusinessHours } from "@sgx4u/date-time";
 
 ```ts
 function differenceInBusinessHours(
-    params: DifferenceInBusinessHoursParamsType,
+    differenceInBusinessHoursArguments: DifferenceInBusinessHoursArgumentsType,
 ): number | undefined;
 ```
 

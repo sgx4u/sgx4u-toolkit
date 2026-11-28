@@ -12,7 +12,7 @@ import { getFiscalYearInterval } from "@sgx4u/date-time";
 
 ```ts
 function getFiscalYearInterval(
-    params: GetFiscalYearIntervalParamsType,
+    getFiscalYearIntervalArguments: GetFiscalYearIntervalArgumentsType,
 ): IntervalType | undefined;
 ```
 

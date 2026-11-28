@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { assign } from "./assign.js";
-import type { AssignParamsType } from "./assign.type.js";
+import type { AssignArgumentsType } from "./assign.type.js";
 
 afterEach(() => {
     Reflect.deleteProperty(Object.prototype, "polluted");
@@ -38,7 +38,7 @@ describe("assign", () => {
         expect(
             assign({ objects: { a: 1 } as unknown as readonly unknown[] }),
         ).toBeUndefined();
-        expect(assign(null as unknown as AssignParamsType)).toBeUndefined();
+        expect(assign(null as unknown as AssignArgumentsType)).toBeUndefined();
     });
 
     it("does not mutate inputs and shares nested values", () => {

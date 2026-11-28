@@ -1,6 +1,6 @@
 import type { EqualsType } from "../types/equals.type.js";
 
-export type CountOccurrencesParamsType<Item> = {
+export type CountOccurrencesArgumentsType<Item> = {
     array: readonly Item[];
     /**
      * The value to count. `undefined` counts holes and missing elements.

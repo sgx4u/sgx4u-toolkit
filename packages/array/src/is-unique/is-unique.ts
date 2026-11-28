@@ -1,9 +1,12 @@
 import type { EqualsType } from "../types/equals.type.js";
 import type { IterateeType } from "../types/iteratee.type.js";
-import type { IsUniqueParamsType } from "./is-unique.type.js";
+import type { IsUniqueArgumentsType } from "./is-unique.type.js";
 import { sameValueZero } from "../utils/equality.util.js";
 import { isIterateeValue, resolveIteratee } from "../utils/iteratee.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /** One way to decide that two items are the same. */
 type ItemComparisonType<Item> =
@@ -21,21 +24,28 @@ type ItemComparisonType<Item> =
  * non-empty array with an invalid `by`, or with an invalid `equals` when
  * `by` is omitted, returns `false`.
  */
-export function isUnique<Item>(params: IsUniqueParamsType<Item>): boolean;
-export function isUnique(params: unknown): boolean;
-export function isUnique(params: unknown): boolean {
-    const resolved = readParams<IsUniqueParamsType<unknown>>(params);
+export function isUnique<Item>(
+    isUniqueArguments: IsUniqueArgumentsType<Item>,
+): boolean;
+export function isUnique(isUniqueArguments: unknown): boolean;
+export function isUnique(isUniqueArguments: unknown): boolean {
+    const resolved =
+        readArgumentRecord<IsUniqueArgumentsType<unknown>>(isUniqueArguments);
     if (resolved === undefined) return false;
+
     const array = readArray<unknown>(resolved.array);
     if (array === undefined) return false;
     if (array.length === 0) return true;
+
     const comparison = readComparison<unknown>({
         by: resolved.by,
         equals: resolved.equals,
     });
     if (comparison === undefined) return false;
-    if (comparison.kind === "key")
+    if (comparison.kind === "key") {
         return !hasRepeatedKey({ array, read: comparison.read });
+    }
+
     return !hasRepeatedItem({ array, equals: comparison.equals });
 }
 
@@ -54,9 +64,12 @@ function readComparison<Item>({
 }): ItemComparisonType<Item> | undefined {
     if (by !== undefined) {
         if (!isIterateeValue(by)) return undefined;
+
         return { kind: "key", read: resolveIteratee(by as IterateeType<Item>) };
     }
+
     if (equals !== undefined && typeof equals !== "function") return undefined;
+
     const resolved =
         equals === undefined ? sameValueZero : (equals as EqualsType<Item>);
     return { kind: "equals", equals: resolved };
@@ -76,8 +89,10 @@ function hasRepeatedKey<Item>({
     for (let index = 0; index < array.length; index += 1) {
         const key = read(array[index] as Item, index, array);
         if (seen.has(key)) return true;
+
         seen.add(key);
     }
+
     return false;
 }
 
@@ -91,14 +106,21 @@ function hasRepeatedItem<Item>({
     array: readonly Item[];
     equals: EqualsType<Item>;
 }): boolean {
-    if (equals === sameValueZero)
+    if (equals === sameValueZero) {
         return hasRepeatedKey({ array, read: (item) => item });
+    }
+
     const seen: Item[] = [];
     for (let index = 0; index < array.length; index += 1) {
         const item = array[index] as Item;
-        if (seen.some((candidate) => equals({ left: candidate, right: item })))
+        if (
+            seen.some((candidate) => equals({ left: candidate, right: item }))
+        ) {
             return true;
+        }
+
         seen.push(item);
     }
+
     return false;
 }

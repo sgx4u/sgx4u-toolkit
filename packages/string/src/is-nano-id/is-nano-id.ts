@@ -33,6 +33,7 @@ export function isNanoID(valueOrOptions: unknown): boolean {
         readOptions: readNanoIDOptions,
     });
     if (resolved === undefined) return false;
+
     return matchesNanoID({
         value: resolved.value,
         length: resolved.options.length,
@@ -82,6 +83,7 @@ function matchesNanoID({
 }): boolean {
     const characters = Array.from(value);
     if (characters.length !== length || alphabet.length === 0) return false;
+
     const allowed = new Set(Array.from(alphabet));
     return characters.every((character) => allowed.has(character));
 }

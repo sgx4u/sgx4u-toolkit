@@ -12,7 +12,7 @@ import { normalizeDuration } from "@sgx4u/date-time";
 
 ```ts
 function normalizeDuration(
-    params: NormalizeDurationParamsType,
+    normalizeDurationArguments: NormalizeDurationArgumentsType,
 ): DurationType | undefined;
 ```
 

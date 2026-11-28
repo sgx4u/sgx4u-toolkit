@@ -6,7 +6,7 @@ import {
     resolveWeekStartsOn,
 } from "../utils/time-zone.util.js";
 import { weekOfDate } from "../utils/week.util.js";
-import type { GetWeekOfYearParamsType } from "./get-week-of-year.type.js";
+import type { GetWeekOfYearArgumentsType } from "./get-week-of-year.type.js";
 
 /**
  * Returns a locale-style week number.
@@ -30,7 +30,7 @@ export function getWeekOfYear({
     timeZone,
     weekStartsOn,
     minimumDaysInFirstWeek,
-}: GetWeekOfYearParamsType): number | undefined {
+}: GetWeekOfYearArgumentsType): number | undefined {
     const minimumDays = assertIntegerInRange({
         value: minimumDaysInFirstWeek ?? 1,
         argumentName: "minimumDaysInFirstWeek",
@@ -40,6 +40,7 @@ export function getWeekOfYear({
     const zone = resolveTimeZone({ timeZone });
     const instant = readDateInput({ value: date, timeZone: zone });
     if (instant === undefined) return undefined;
+
     const parts = readDateParts({
         epochMilliseconds: instant.getTime(),
         timeZone: zone,

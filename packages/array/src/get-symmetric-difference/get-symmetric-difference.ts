@@ -1,9 +1,12 @@
 import type { EqualsType } from "../types/equals.type.js";
 import type { IterateeType } from "../types/iteratee.type.js";
-import type { GetSymmetricDifferenceParamsType } from "./get-symmetric-difference.type.js";
+import type { GetSymmetricDifferenceArgumentsType } from "./get-symmetric-difference.type.js";
 import { resolveEquals, sameValueZero } from "../utils/equality.util.js";
 import { assertIteratee, resolveIteratee } from "../utils/iteratee.util.js";
-import { readArrayList, readParams } from "../utils/params.util.js";
+import {
+    readArrayList,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /** One way to decide that two items are the same. */
 type ItemComparisonType<Item> =
@@ -32,19 +35,26 @@ type PresenceType<Item> = {
  * @throws {@link TypeError} When `by` is present and is not an iteratee, or when `by` is omitted and `equals` is not a function.
  */
 export function getSymmetricDifference<Item>(
-    params: GetSymmetricDifferenceParamsType<Item>,
+    getSymmetricDifferenceArguments: GetSymmetricDifferenceArgumentsType<Item>,
 ): Item[] | undefined;
-export function getSymmetricDifference(params: unknown): unknown[] | undefined;
-export function getSymmetricDifference(params: unknown): unknown[] | undefined {
-    const resolved =
-        readParams<GetSymmetricDifferenceParamsType<unknown>>(params);
+export function getSymmetricDifference(
+    getSymmetricDifferenceArguments: unknown,
+): unknown[] | undefined;
+export function getSymmetricDifference(
+    getSymmetricDifferenceArguments: unknown,
+): unknown[] | undefined {
+    const resolved = readArgumentRecord<
+        GetSymmetricDifferenceArgumentsType<unknown>
+    >(getSymmetricDifferenceArguments);
     if (resolved === undefined) return undefined;
+
     const comparison = readComparison<unknown>({
         by: resolved.by,
         equals: resolved.equals,
     });
     const arrays = readArrayList<unknown>(resolved.arrays);
     if (arrays === undefined) return undefined;
+
     const presences =
         comparison.kind === "key"
             ? presencesByKey({ arrays, read: comparison.read })
@@ -55,6 +65,7 @@ export function getSymmetricDifference(params: unknown): unknown[] | undefined {
             result.push(presence.item);
         }
     }
+
     return result;
 }
 
@@ -75,6 +86,7 @@ function readComparison<Item>({
         assertIteratee({ name: "by", value: by });
         return { kind: "key", read: resolveIteratee(by as IterateeType<Item>) };
     }
+
     return {
         kind: "equals",
         equals: resolveEquals(equals as EqualsType<Item> | undefined),
@@ -102,6 +114,7 @@ function presencesByKey<Item>({
             if (seenHere.has(key)) {
                 continue;
             }
+
             seenHere.add(key);
             const groupIndex = indexes.get(key);
             if (groupIndex === undefined) {
@@ -109,10 +122,12 @@ function presencesByKey<Item>({
                 presences.push({ item, count: 1 });
                 continue;
             }
+
             const presence = presences[groupIndex] as PresenceType<Item>;
             presence.count += 1;
         }
     }
+
     return presences;
 }
 
@@ -126,8 +141,10 @@ function presencesByEquals<Item>({
     arrays: readonly (readonly Item[])[];
     equals: EqualsType<Item>;
 }): PresenceType<Item>[] {
-    if (equals === sameValueZero)
+    if (equals === sameValueZero) {
         return presencesByKey({ arrays, read: (item) => item });
+    }
+
     const presences: PresenceType<Item>[] = [];
     for (let arrayIndex = 0; arrayIndex < arrays.length; arrayIndex += 1) {
         const array = arrays[arrayIndex] as readonly Item[];
@@ -141,6 +158,7 @@ function presencesByEquals<Item>({
             ) {
                 continue;
             }
+
             seenHere.push(item);
             const presence = presences.find((candidate) =>
                 equals({ left: candidate.item, right: item }),
@@ -152,5 +170,6 @@ function presencesByEquals<Item>({
             presence.count += 1;
         }
     }
+
     return presences;
 }

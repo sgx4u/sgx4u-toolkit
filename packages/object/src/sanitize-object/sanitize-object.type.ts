@@ -1,5 +1,5 @@
 /** Arguments for the options form of `sanitizeObject`. */
-export type SanitizeObjectParamsType = {
+export type SanitizeObjectArgumentsType = {
     /**
      * The value to copy.
      *

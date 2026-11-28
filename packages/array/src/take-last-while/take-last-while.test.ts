@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { takeLastWhile } from "./take-last-while.js";
-import type { TakeLastWhileParamsType } from "./take-last-while.type.js";
+import type { TakeLastWhileArgumentsType } from "./take-last-while.type.js";
 
 function* oneNumber(): Generator<number> {
     yield 1;
@@ -9,11 +9,11 @@ function* oneNumber(): Generator<number> {
 describe("takeLastWhile", () => {
     it("returns the trailing run in original order", () => {
         const input = Object.freeze([1, 2, 3, 4]);
-        const params: TakeLastWhileParamsType<number> = {
+        const takeLastWhileArguments: TakeLastWhileArgumentsType<number> = {
             array: input,
             predicate: (item) => item > 2,
         };
-        const result = takeLastWhile(params);
+        const result = takeLastWhile(takeLastWhileArguments);
 
         expect(result).toEqual([3, 4]);
         expect(result).not.toBe(input);

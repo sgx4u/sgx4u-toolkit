@@ -3,7 +3,7 @@ import { durationBetweenInstants } from "../utils/arithmetic.util.js";
 import { readDateInput } from "../utils/date-input.util.js";
 import { resolveTimeZone } from "../utils/time-zone.util.js";
 import { assertTimeUnit } from "../utils/unit.util.js";
-import type { DifferenceAsDurationParamsType } from "./difference-as-duration.type.js";
+import type { DifferenceAsDurationArgumentsType } from "./difference-as-duration.type.js";
 
 /**
  * Breaks the distance from `earlier` to `later` into a duration.
@@ -28,13 +28,14 @@ export function differenceAsDuration({
     timeZone,
     largestUnit = "year",
     smallestUnit = "millisecond",
-}: DifferenceAsDurationParamsType): DurationType | undefined {
+}: DifferenceAsDurationArgumentsType): DurationType | undefined {
     const zone = resolveTimeZone({ timeZone });
     const laterInstant = readDateInput({ value: later, timeZone: zone });
     const earlierInstant = readDateInput({ value: earlier, timeZone: zone });
 
-    if (laterInstant === undefined || earlierInstant === undefined)
+    if (laterInstant === undefined || earlierInstant === undefined) {
         return undefined;
+    }
 
     return durationBetweenInstants({
         laterEpoch: laterInstant.getTime(),

@@ -19,6 +19,7 @@ export function parseHTTPDate(value: string): Date | undefined {
             value,
         });
     }
+
     const instant = parseHTTPDateText({ value, now: Date.now() });
     return instant === undefined ? undefined : new Date(instant);
 }

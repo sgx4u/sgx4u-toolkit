@@ -34,5 +34,6 @@ export function normalizeUnicode(valueOrOptions: unknown): string | undefined {
         }),
     });
     if (resolved === undefined) return undefined;
+
     return resolved.value.normalize(resolved.options.form);
 }

@@ -1,4 +1,4 @@
-export type EveryAsyncParamsType<Item> = {
+export type EveryAsyncArgumentsType<Item> = {
     /** The array is not mutated. */
     array: readonly Item[];
     /**

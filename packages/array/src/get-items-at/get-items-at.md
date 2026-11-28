@@ -1,18 +1,18 @@
 # `getItemsAt`
 
-Returns the items at `indexes`, in that order. A negative index counts from the end. An out-of-range index and a non-integer are skipped. Duplicates are kept. A hole is returned as `undefined` and is not skipped. The result is a new array. Neither array is mutated. When the argument is a params object, `indexes` is checked before `array`.
+Returns the items at `indexes`, in that order. A negative index counts from the end. An out-of-range index and a non-integer are skipped. Duplicates are kept. A hole is returned as `undefined` and is not skipped. The result is a new array. Neither array is mutated. When the argument is an arguments object, `indexes` is checked before `array`.
 
 ## Import
 
 ```ts
-import { getItemsAt, type GetItemsAtParamsType } from "@sgx4u/array";
+import { getItemsAt, type GetItemsAtArgumentsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
 function getItemsAt<Item>(
-    params: GetItemsAtParamsType<Item>,
+    getItemsAtArguments: GetItemsAtArgumentsType<Item>,
 ): Item[] | undefined;
 ```
 

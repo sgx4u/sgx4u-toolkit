@@ -14,7 +14,8 @@ export type DifferenceAsDurationOptionsType = TimeZoneOptionsType & {
     smallestUnit?: TimeUnitType;
 };
 
-export type DifferenceAsDurationParamsType = DifferenceAsDurationOptionsType & {
-    later: DateInputType;
-    earlier: DateInputType;
-};
+export type DifferenceAsDurationArgumentsType =
+    DifferenceAsDurationOptionsType & {
+        later: DateInputType;
+        earlier: DateInputType;
+    };

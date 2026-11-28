@@ -12,7 +12,7 @@ import { parseNaturalDateRange } from "@sgx4u/date-time/natural-language";
 
 ```ts
 function parseNaturalDateRange(
-    params: ParseNaturalDateRangeParamsType,
+    parseNaturalDateRangeArguments: ParseNaturalDateRangeArgumentsType,
 ): IntervalType | undefined;
 ```
 

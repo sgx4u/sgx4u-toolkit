@@ -12,7 +12,7 @@ import { formatDurationAsClock } from "@sgx4u/date-time";
 
 ```ts
 function formatDurationAsClock(
-    params: FormatDurationAsClockParamsType,
+    formatDurationAsClockArguments: FormatDurationAsClockArgumentsType,
 ): string | undefined;
 ```
 

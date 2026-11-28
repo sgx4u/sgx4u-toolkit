@@ -11,7 +11,9 @@ import { pickBy } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function pickBy(params: PickByParamsType): Record<string, unknown> | undefined;
+function pickBy(
+    pickByArguments: PickByArgumentsType,
+): Record<string, unknown> | undefined;
 ```
 
 ## Options

@@ -1,4 +1,4 @@
-export type InterleaveParamsType<Item> = {
+export type InterleaveArgumentsType<Item> = {
     /**
      * Arrays to read in round-robin order.
      *

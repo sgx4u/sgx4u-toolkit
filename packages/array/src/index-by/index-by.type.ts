@@ -3,7 +3,7 @@ import type { IterateeType } from "../types/iteratee.type.js";
 /** Which item to keep when `by` returns a key that is already present. */
 export type IndexByConflictType = "first" | "last" | "throw";
 
-export type IndexByParamsType<Item> = {
+export type IndexByArgumentsType<Item> = {
     array: readonly Item[];
     /**
      * Property key or function. The record key is `String` of its result.

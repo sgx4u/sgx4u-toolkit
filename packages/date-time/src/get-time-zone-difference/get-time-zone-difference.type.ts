@@ -1,6 +1,6 @@
 import type { DateInputType } from "../types/date-input.type.js";
 
-export type GetTimeZoneDifferenceParamsType = {
+export type GetTimeZoneDifferenceArgumentsType = {
     firstTimeZone: string;
     secondTimeZone: string;
     /**

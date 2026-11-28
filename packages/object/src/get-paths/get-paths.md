@@ -13,7 +13,9 @@ import { getPaths } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function getPaths(params: GetPathsParamsType): unknown[] | undefined;
+function getPaths(
+    getPathsArguments: GetPathsArgumentsType,
+): unknown[] | undefined;
 ```
 
 ## Options

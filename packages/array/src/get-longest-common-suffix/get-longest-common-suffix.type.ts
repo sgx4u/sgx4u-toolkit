@@ -1,6 +1,6 @@
 import type { EqualsType } from "../types/equals.type.js";
 
-export type GetLongestCommonSuffixParamsType<Item> = {
+export type GetLongestCommonSuffixArgumentsType<Item> = {
     /** The first sequence. Result items come from here. It is not mutated. */
     first: readonly Item[];
     /** The second sequence. It is not mutated. */

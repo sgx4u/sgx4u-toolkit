@@ -26,6 +26,7 @@ export function isPlural(valueOrOptions: unknown): boolean {
         readOptions: readIsPluralOptions,
     });
     if (resolved === undefined || resolved.value.length === 0) return false;
+
     const plural = pluralForm(resolved.value);
     return (
         resolved.value.toLocaleLowerCase("en") ===

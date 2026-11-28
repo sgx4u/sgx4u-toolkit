@@ -58,8 +58,10 @@ export function convertCase(
         options,
         readOptions: readConvertCaseOptions,
     });
-    if (resolved === undefined || typeof resolved.record.value !== "string")
+    if (resolved === undefined || typeof resolved.record.value !== "string") {
         return undefined;
+    }
+
     return dispatchCase({
         value: resolved.record.value,
         options: resolved.options,
@@ -117,6 +119,7 @@ function readCaseName(value: unknown): CaseNameType {
             `case must be a string. Received ${describeReceived(value)}.`,
         );
     }
+
     return readEnum({
         name: "case",
         value,
@@ -138,6 +141,7 @@ function readSmallWords(value: unknown): readonly string[] | undefined {
             `smallWords must be an array of strings. Received ${describeReceived(value)}.`,
         );
     }
+
     const words: string[] = [];
     for (const entry of value) {
         if (typeof entry !== "string") {
@@ -145,8 +149,10 @@ function readSmallWords(value: unknown): readonly string[] | undefined {
                 `smallWords must be an array of strings. Received ${describeReceived(entry)}.`,
             );
         }
+
         words.push(entry);
     }
+
     return words;
 }
 
@@ -172,12 +178,15 @@ function programmingCaseOptions({
     if (locale !== undefined) {
         options.locale = locale;
     }
+
     if (keepConsecutiveUppercase) {
         options.keepConsecutiveUppercase = true;
     }
+
     if (mergeAmbiguousCharacters) {
         options.mergeAmbiguousCharacters = true;
     }
+
     return options;
 }
 
@@ -194,6 +203,7 @@ function localeOptions({
     locale: LocaleArgumentType | undefined;
 }): { value: string; locale?: LocaleArgumentType } {
     if (locale === undefined) return { value };
+
     return { value, locale };
 }
 
@@ -218,9 +228,11 @@ function titleOptions({
     if (locale !== undefined) {
         options.locale = locale;
     }
+
     if (smallWords !== undefined) {
         options.smallWords = smallWords;
     }
+
     return options;
 }
 
@@ -254,8 +266,10 @@ function dispatchCase({
     if (options.caseName === "dot") return toDotCase(programming);
     if (options.caseName === "path") return toPathCase(programming);
     if (options.caseName === "train") return toTrainCase(programming);
-    if (options.caseName === "pascal-snake")
+    if (options.caseName === "pascal-snake") {
         return toPascalSnakeCase(programming);
+    }
+
     if (options.caseName === "sentence") return toSentenceCase(withLocale);
     if (options.caseName === "title") {
         return toTitleCase(
@@ -267,8 +281,10 @@ function dispatchCase({
             }),
         );
     }
+
     if (options.caseName === "capital") return toCapitalCase(withLocale);
     if (options.caseName === "no-case") return toNoCase(withLocale);
     if (options.caseName === "lower") return toLowerCase(withLocale);
+
     return toUpperCase(withLocale);
 }

@@ -24,8 +24,10 @@ export function parseTimeOfDay(value: string): TimeOfDayType | undefined {
             value,
         });
     }
+
     const groups = timeExpression.exec(value.trim())?.groups;
     if (groups === undefined) return undefined;
+
     let hour = Number(groups.hour);
     const minute = Number(groups.minute);
     const second = groups.second === undefined ? 0 : Number(groups.second);
@@ -34,6 +36,7 @@ export function parseTimeOfDay(value: string): TimeOfDayType | undefined {
             ? 0
             : Number(groups.fraction.padEnd(3, "0"));
     if (minute > 59 || second > 59) return undefined;
+
     const period = groups.period?.toLowerCase().replaceAll(".", "");
     if (period === "am" || period === "pm") {
         if (hour < 1 || hour > 12) return undefined;

@@ -1,5 +1,5 @@
 import { rangeError } from "../utils/error.util.js";
-import type { FormatUTCOffsetParamsType } from "./format-utc-offset.type.js";
+import type { FormatUTCOffsetArgumentsType } from "./format-utc-offset.type.js";
 
 /**
  * Formats a UTC offset in minutes.
@@ -16,9 +16,11 @@ export function formatUTCOffset({
     offsetMinutes,
     style = "extended",
     useZForZero,
-}: FormatUTCOffsetParamsType): string | undefined {
-    if (typeof offsetMinutes !== "number" || !Number.isFinite(offsetMinutes))
+}: FormatUTCOffsetArgumentsType): string | undefined {
+    if (typeof offsetMinutes !== "number" || !Number.isFinite(offsetMinutes)) {
         return undefined;
+    }
+
     if (style !== "extended" && style !== "basic" && style !== "short") {
         throw rangeError({
             argumentName: "style",
@@ -26,7 +28,9 @@ export function formatUTCOffset({
             value: style,
         });
     }
+
     if (offsetMinutes === 0 && useZForZero === true) return "Z";
+
     const sign = offsetMinutes < 0 ? "-" : "+";
     const absolute = Math.abs(offsetMinutes);
     const wholeHours = Math.floor(absolute / 60);
@@ -34,10 +38,13 @@ export function formatUTCOffset({
     const roundedMinutes = Math.round(minutePart);
     if (style === "short") {
         if (roundedMinutes === 0) return `${sign}${String(wholeHours)}`;
+
         return `${sign}${String(wholeHours)}:${String(roundedMinutes).padStart(2, "0")}`;
     }
+
     const hourText = String(wholeHours).padStart(2, "0");
     const minuteText = String(roundedMinutes).padStart(2, "0");
     if (style === "basic") return `${sign}${hourText}${minuteText}`;
+
     return `${sign}${hourText}:${minuteText}`;
 }

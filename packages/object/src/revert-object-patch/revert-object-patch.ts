@@ -4,7 +4,7 @@ import {
 } from "../apply-object-patch/apply-object-patch.js";
 import type { ObjectDiffType } from "../types/object-diff.type.js";
 import { writeOwnProperty } from "../utils/dangerous-key.util.js";
-import type { RevertObjectPatchParamsType } from "./revert-object-patch.type.js";
+import type { RevertObjectPatchArgumentsType } from "./revert-object-patch.type.js";
 
 /**
  * Undoes a structural diff without mutating `object`.
@@ -16,12 +16,13 @@ import type { RevertObjectPatchParamsType } from "./revert-object-patch.type.js"
  * @returns The restored value, or `undefined` when the patch is invalid or the inverse removes the root.
  */
 export function revertObjectPatch(
-    params: RevertObjectPatchParamsType,
+    revertObjectPatchArguments: RevertObjectPatchArgumentsType,
 ): unknown {
-    if (!isObjectDiff(params.patch)) return undefined;
+    if (!isObjectDiff(revertObjectPatchArguments.patch)) return undefined;
+
     return applyDiff({
-        object: params.object,
-        patch: invertDiff(params.patch),
+        object: revertObjectPatchArguments.object,
+        patch: invertDiff(revertObjectPatchArguments.patch),
     });
 }
 
@@ -60,6 +61,7 @@ function invertProperties(
         if (diff === undefined) {
             continue;
         }
+
         writeOwnProperty({
             target: inverted,
             key,
@@ -67,6 +69,7 @@ function invertProperties(
             prototypeKeys: "keep",
         });
     }
+
     return inverted;
 }
 
@@ -78,5 +81,6 @@ function invertItems(
     for (const item of items) {
         inverted.push({ diff: invertDiff(item.diff), index: item.index });
     }
+
     return inverted;
 }

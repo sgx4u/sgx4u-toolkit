@@ -1,4 +1,4 @@
-export type InsertItemParamsType<Item> = {
+export type InsertItemArgumentsType<Item> = {
     /** The array is not mutated. */
     array: readonly Item[];
 

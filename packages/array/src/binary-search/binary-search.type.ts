@@ -1,6 +1,6 @@
 import type { IterateeType } from "../types/iteratee.type.js";
 
-export type BinarySearchParamsType<Item> = {
+export type BinarySearchArgumentsType<Item> = {
     /**
      * A sorted array. The search assumes ascending order and `nulls: "last"`.
      */

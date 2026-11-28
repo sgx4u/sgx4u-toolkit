@@ -1,12 +1,15 @@
 import type {
-    GetWindowAggregatesParamsType,
+    GetWindowAggregatesArgumentsType,
     WindowAggregateNameType,
 } from "./get-window-aggregates.type.js";
 import type { WindowAggregateType } from "../types/aggregate.type.js";
 import { assertChoice, rangeError, typeError } from "../utils/errors.util.js";
 import { assertPositiveInteger } from "../utils/number.util.js";
 import { readFiniteNumbers } from "../utils/numbers.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /** Names `getWindowAggregates` accepts besides a function. */
 const windowAggregateNames = ["sum", "mean", "min", "max"] as const;
@@ -20,7 +23,7 @@ const windowAggregateNames = ["sum", "mean", "min", "max"] as const;
  *
  * An empty array returns `undefined`. A non-empty array that cannot fit a
  * window (`partial: false` and `length < size`) returns an empty array.
- * A value that is not a params object, or whose `array` is not an array,
+ * A value that is not an arguments object, or whose `array` is not an array,
  * returns `undefined`.
  *
  * @returns The windows, `[]` when none fit, or `undefined` when `array` is missing or empty.
@@ -28,7 +31,10 @@ const windowAggregateNames = ["sum", "mean", "min", "max"] as const;
  * @throws {@link RangeError} When `size` or `step` is not a positive integer, or when `aggregate` is not `"sum"`, `"mean"`, `"min"`, `"max"`, or a function.
  */
 export function getWindowAggregates<Item, Result>(
-    params: GetWindowAggregatesParamsType<Item, Result>,
+    getWindowAggregatesArguments: GetWindowAggregatesArgumentsType<
+        Item,
+        Result
+    >,
 ): WindowAggregateType<Item, Result>[] | undefined;
 export function getWindowAggregates(
     input: unknown,
@@ -36,26 +42,41 @@ export function getWindowAggregates(
 export function getWindowAggregates(
     input: unknown,
 ): WindowAggregateType<unknown, unknown>[] | undefined {
-    const params =
-        readParams<GetWindowAggregatesParamsType<unknown, unknown>>(input);
-    if (params === undefined) return undefined;
-    const array = readArray(params.array);
+    const getWindowAggregatesArguments =
+        readArgumentRecord<GetWindowAggregatesArgumentsType<unknown, unknown>>(
+            input,
+        );
+    if (getWindowAggregatesArguments === undefined) return undefined;
+
+    const array = readArray(getWindowAggregatesArguments.array);
     if (array === undefined) return undefined;
-    const size = assertPositiveInteger({ name: "size", value: params.size });
+
+    const size = assertPositiveInteger({
+        name: "size",
+        value: getWindowAggregatesArguments.size,
+    });
     const step =
-        params.step === undefined
+        getWindowAggregatesArguments.step === undefined
             ? 1
-            : assertPositiveInteger({ name: "step", value: params.step });
-    const aggregate = readAggregate(params.aggregate);
-    if (params.partial !== undefined && typeof params.partial !== "boolean") {
+            : assertPositiveInteger({
+                  name: "step",
+                  value: getWindowAggregatesArguments.step,
+              });
+    const aggregate = readAggregate(getWindowAggregatesArguments.aggregate);
+    if (
+        getWindowAggregatesArguments.partial !== undefined &&
+        typeof getWindowAggregatesArguments.partial !== "boolean"
+    ) {
         throw typeError({
             name: "partial",
             requirement: "a boolean",
-            received: params.partial,
+            received: getWindowAggregatesArguments.partial,
         });
     }
-    const partial = params.partial !== false;
+
+    const partial = getWindowAggregatesArguments.partial !== false;
     if (array.length === 0) return undefined;
+
     return slide({ array, size, step, partial, aggregate });
 }
 
@@ -65,8 +86,10 @@ export function getWindowAggregates(
 function readAggregate(
     aggregate: unknown,
 ): WindowAggregateNameType | ((items: unknown[]) => unknown) {
-    if (typeof aggregate === "function")
+    if (typeof aggregate === "function") {
         return aggregate as (items: unknown[]) => unknown;
+    }
+
     assertChoice({
         name: "aggregate",
         value: aggregate,
@@ -84,6 +107,7 @@ function readAggregate(
             received: aggregate,
         });
     }
+
     return aggregate;
 }
 
@@ -110,13 +134,16 @@ function slide({
         if (end - start < size && !partial) {
             break;
         }
+
         if (end === start) {
             break;
         }
+
         const items: unknown[] = [];
         for (let index = start; index < end; index += 1) {
             items.push(array[index]);
         }
+
         windows.push({
             start,
             end,
@@ -124,6 +151,7 @@ function slide({
             value: aggregateWindow({ aggregate, items }),
         });
     }
+
     return windows;
 }
 
@@ -138,12 +166,14 @@ function aggregateWindow({
     items: unknown[];
 }): unknown {
     if (typeof aggregate === "function") return aggregate(items);
+
     const values = readFiniteNumbers({ array: items, by: undefined }).map(
         (sample) => sample.value,
     );
     if (aggregate === "sum") return sumValues(values);
     if (aggregate === "mean") return sumValues(values) / values.length;
     if (aggregate === "min") return extreme({ values, direction: "min" });
+
     return extreme({ values, direction: "max" });
 }
 
@@ -155,6 +185,7 @@ function sumValues(values: readonly number[]): number {
     for (const value of values) {
         total += value;
     }
+
     return total;
 }
 
@@ -176,5 +207,6 @@ function extreme({
             champion = candidate;
         }
     }
+
     return champion;
 }

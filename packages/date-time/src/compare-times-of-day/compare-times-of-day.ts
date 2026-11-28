@@ -1,5 +1,5 @@
 import type { TimeOfDayType } from "../types/time.type.js";
-import type { CompareTimesOfDayParamsType } from "./compare-times-of-day.type.js";
+import type { CompareTimesOfDayArgumentsType } from "./compare-times-of-day.type.js";
 
 /**
  * Compares two times of day.
@@ -14,13 +14,14 @@ import type { CompareTimesOfDayParamsType } from "./compare-times-of-day.type.js
 export function compareTimesOfDay({
     first,
     second,
-}: CompareTimesOfDayParamsType): -1 | 0 | 1 | undefined {
+}: CompareTimesOfDayArgumentsType): -1 | 0 | 1 | undefined {
     const firstValue = readTimeValue(first);
     const secondValue = readTimeValue(second);
     if (firstValue === undefined || secondValue === undefined) return undefined;
 
     if (firstValue < secondValue) return -1;
     if (firstValue > secondValue) return 1;
+
     return 0;
 }
 

@@ -1,9 +1,9 @@
 import { findDatesInText } from "./find-dates-in-text/find-dates-in-text.js";
-import type { FindDatesInTextParamsType } from "./find-dates-in-text/find-dates-in-text.type.js";
+import type { FindDatesInTextArgumentsType } from "./find-dates-in-text/find-dates-in-text.type.js";
 import { parseNaturalDate } from "./parse-natural-date/parse-natural-date.js";
-import type { ParseNaturalDateParamsType } from "./parse-natural-date/parse-natural-date.type.js";
+import type { ParseNaturalDateArgumentsType } from "./parse-natural-date/parse-natural-date.type.js";
 import { parseNaturalDateRange } from "./parse-natural-date-range/parse-natural-date-range.js";
-import type { ParseNaturalDateRangeParamsType } from "./parse-natural-date-range/parse-natural-date-range.js";
+import type { ParseNaturalDateRangeArgumentsType } from "./parse-natural-date-range/parse-natural-date-range.js";
 import type {
     DateTimeConfigType,
     WithConfigType,
@@ -16,13 +16,22 @@ import {
 /** English date functions with one config's defaults already applied. */
 export type NaturalLanguageInstanceType<Config extends DateTimeConfigType> = {
     findDatesInText(
-        params: WithConfigType<FindDatesInTextParamsType, Config>,
+        findDatesInTextArguments: WithConfigType<
+            FindDatesInTextArgumentsType,
+            Config
+        >,
     ): ReturnType<typeof findDatesInText>;
     parseNaturalDate(
-        params: WithConfigType<ParseNaturalDateParamsType, Config>,
+        parseNaturalDateArguments: WithConfigType<
+            ParseNaturalDateArgumentsType,
+            Config
+        >,
     ): ReturnType<typeof parseNaturalDate>;
     parseNaturalDateRange(
-        params: WithConfigType<ParseNaturalDateRangeParamsType, Config>,
+        parseNaturalDateRangeArguments: WithConfigType<
+            ParseNaturalDateRangeArgumentsType,
+            Config
+        >,
     ): ReturnType<typeof parseNaturalDateRange>;
 };
 
@@ -41,28 +50,28 @@ export function createNaturalLanguage<
 >(config?: Config): NaturalLanguageInstanceType<Config> {
     const frozen = freezeDateTimeConfig(config);
     return {
-        findDatesInText(params) {
+        findDatesInText(findDatesInTextArguments) {
             return findDatesInText(
                 applyDateTimeConfig({
                     config: frozen,
-                    params,
-                }) as FindDatesInTextParamsType,
+                    callArguments: findDatesInTextArguments,
+                }) as FindDatesInTextArgumentsType,
             );
         },
-        parseNaturalDate(params) {
+        parseNaturalDate(parseNaturalDateArguments) {
             return parseNaturalDate(
                 applyDateTimeConfig({
                     config: frozen,
-                    params,
-                }) as ParseNaturalDateParamsType,
+                    callArguments: parseNaturalDateArguments,
+                }) as ParseNaturalDateArgumentsType,
             );
         },
-        parseNaturalDateRange(params) {
+        parseNaturalDateRange(parseNaturalDateRangeArguments) {
             return parseNaturalDateRange(
                 applyDateTimeConfig({
                     config: frozen,
-                    params,
-                }) as ParseNaturalDateRangeParamsType,
+                    callArguments: parseNaturalDateRangeArguments,
+                }) as ParseNaturalDateRangeArgumentsType,
             );
         },
     };

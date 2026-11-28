@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { PartitionByParamsType } from "./partition-by.type.js";
+import type { PartitionByArgumentsType } from "./partition-by.type.js";
 import { partitionBy } from "./partition-by.js";
 
 function* generate(): Generator<number, void, unknown> {
@@ -15,13 +15,13 @@ function sparse(): number[] {
 
 describe("partitionBy", () => {
     it("places each item in the first matching bucket", () => {
-        const params: PartitionByParamsType<number> = {
+        const partitionByArguments: PartitionByArgumentsType<number> = {
             array: [1, 2, 3, 4],
             predicates: [(item) => item % 2 === 0, (item) => item > 2],
         };
-        const result = partitionBy(params);
+        const result = partitionBy(partitionByArguments);
         expect(result).toEqual([[2, 4], [3], [1]]);
-        expect(result).not.toBe(params.array);
+        expect(result).not.toBe(partitionByArguments.array);
     });
 
     it("returns one remainder bucket when predicates is empty", () => {

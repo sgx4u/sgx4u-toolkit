@@ -1,4 +1,4 @@
-export type GetBestItemParamsType<Item> = {
+export type GetBestItemArgumentsType<Item> = {
     /** The array is not mutated. */
     array: readonly Item[];
     /**

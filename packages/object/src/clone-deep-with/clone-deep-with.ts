@@ -6,7 +6,7 @@ import { cloneDeepValue } from "../utils/clone.util.js";
 import type { CloneVisitType } from "../utils/clone.util.js";
 import { assertFunction, readChoice } from "../utils/describe-received.util.js";
 import { isObjectLikeValue } from "../utils/value-kind.util.js";
-import type { CloneDeepWithParamsType } from "./clone-deep-with.type.js";
+import type { CloneDeepWithArgumentsType } from "./clone-deep-with.type.js";
 
 /**
  * Deep-copies `value`, asking `customizer` at every node.
@@ -19,8 +19,12 @@ import type { CloneDeepWithParamsType } from "./clone-deep-with.type.js";
  * @throws {TypeError} When `customizer` is not a function.
  * @throws {RangeError} When `circular` or `prototypes` is unknown, or when `circular` is `"throw"` and `cloneDeepValue` finds a cycle.
  */
-export function cloneDeepWith(params: CloneDeepWithParamsType): unknown {
-    const record = isObjectLikeValue(params) ? params : undefined;
+export function cloneDeepWith(
+    cloneDeepWithArguments: CloneDeepWithArgumentsType,
+): unknown {
+    const record = isObjectLikeValue(cloneDeepWithArguments)
+        ? cloneDeepWithArguments
+        : undefined;
     const customizer = readCustomizer(record?.customizer);
     return cloneDeepValue({
         value: record?.value,

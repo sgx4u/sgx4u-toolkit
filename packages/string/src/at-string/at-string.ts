@@ -24,8 +24,10 @@ export function atString(options: AtStringOptionsType): string | undefined {
             unit: readUnit({ value: record.unit }),
         }),
     });
-    if (resolved === undefined || typeof resolved.record.value !== "string")
+    if (resolved === undefined || typeof resolved.record.value !== "string") {
         return undefined;
+    }
+
     const units = splitIntoUnits({
         value: resolved.record.value,
         unit: resolved.options.unit,
@@ -34,5 +36,6 @@ export function atString(options: AtStringOptionsType): string | undefined {
         resolved.options.index < 0
             ? units.length + resolved.options.index
             : resolved.options.index;
+
     return units[index];
 }

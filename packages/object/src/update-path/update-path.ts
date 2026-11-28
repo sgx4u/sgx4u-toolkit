@@ -11,7 +11,7 @@ import {
 import { readPathSegments, setPathSegments } from "../utils/path-edit.util.js";
 import { resolvePathSegments } from "../utils/path-text.util.js";
 import { isObjectLikeValue } from "../utils/value-kind.util.js";
-import type { UpdatePathParamsType } from "./update-path.type.js";
+import type { UpdatePathArgumentsType } from "./update-path.type.js";
 
 /**
  * Returns a copy of `object` with the value at `path` replaced.
@@ -30,42 +30,46 @@ import type { UpdatePathParamsType } from "./update-path.type.js";
  * @returns The edited object, or `undefined` when the input cannot be edited.
  * @throws {RangeError} When `pathStyle` or `prototypeKeys` is unknown, `pathDelimiter` is empty, or a dangerous key is rejected.
  */
-export function updatePath(params: UpdatePathParamsType): unknown {
-    assertFunction({ value: params.updater, name: "updater" });
+export function updatePath(
+    updatePathArguments: UpdatePathArgumentsType,
+): unknown {
+    assertFunction({ value: updatePathArguments.updater, name: "updater" });
     const pathStyle = readChoice({
-        value: params.pathStyle,
+        value: updatePathArguments.pathStyle,
         name: "pathStyle",
         allowed: pathStyleValues,
         fallback: "dot",
     });
     const prototypeKeys = readChoice({
-        value: params.prototypeKeys,
+        value: updatePathArguments.prototypeKeys,
         name: "prototypeKeys",
         allowed: prototypeKeyValues,
         fallback: "skip",
     });
     const pathDelimiter = readPathDelimiter({
-        value: params.pathDelimiter,
+        value: updatePathArguments.pathDelimiter,
         fallback: defaultPathDelimiter,
     });
-    if (!isObjectLikeValue(params.object)) return undefined;
+    if (!isObjectLikeValue(updatePathArguments.object)) return undefined;
+
     const segments = resolvePathSegments({
-        path: params.path,
+        path: updatePathArguments.path,
         pathStyle,
         pathDelimiter,
     });
     if (segments === undefined) return undefined;
+
     const lookup = readPathSegments({
-        root: params.object,
+        root: updatePathArguments.object,
         segments,
         inherited: false,
         prototypeKeys,
     });
     const current = lookup.found ? lookup.value : undefined;
     return setPathSegments({
-        root: params.object,
+        root: updatePathArguments.object,
         segments,
-        value: params.updater(current),
+        value: updatePathArguments.updater(current),
         prototypeKeys,
     }).result;
 }

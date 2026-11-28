@@ -1,6 +1,6 @@
 import type { IntervalType } from "../types/interval.type.js";
 import { mergeIntervalList } from "../utils/interval.util.js";
-import type { MergeIntervalsParamsType } from "./merge-intervals.type.js";
+import type { MergeIntervalsArgumentsType } from "./merge-intervals.type.js";
 
 /**
  * Returns the sorted union of intervals, with overlaps joined.
@@ -21,7 +21,8 @@ import type { MergeIntervalsParamsType } from "./merge-intervals.type.js";
 export function mergeIntervals({
     intervals,
     mergeTouching = true,
-}: MergeIntervalsParamsType): IntervalType[] | undefined {
+}: MergeIntervalsArgumentsType): IntervalType[] | undefined {
     if (!Array.isArray(intervals)) return undefined;
+
     return mergeIntervalList({ intervals, mergeTouching });
 }

@@ -10,6 +10,7 @@
  */
 export function escapeMarkdown(value: unknown): string | undefined {
     if (typeof value !== "string") return undefined;
+
     let escaped = "";
     for (const character of value) {
         const codePoint = character.codePointAt(0) ?? 0;
@@ -19,6 +20,7 @@ export function escapeMarkdown(value: unknown): string | undefined {
         }
         escaped += character;
     }
+
     return escaped;
 }
 

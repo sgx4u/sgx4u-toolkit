@@ -23,7 +23,7 @@ import {
     resolvePathSegments,
 } from "../utils/path-text.util.js";
 import { isPlainObjectValue, isRegExpValue } from "../utils/value-kind.util.js";
-import type { ConvertKeysParamsType } from "./convert-keys.type.js";
+import type { ConvertKeysArgumentsType } from "./convert-keys.type.js";
 
 const convertFields = [
     "object",
@@ -61,20 +61,21 @@ type ConvertStateType = {
  * @throws {TypeError} When `exclude` or `stopPaths` is not an array, or an `exclude` entry is not a string or regular expression.
  */
 export function convertKeys(
-    params: ConvertKeysParamsType,
+    convertKeysArguments: ConvertKeysArgumentsType,
 ): Record<string, unknown> | undefined {
     if (
         !readParameterRecord({
-            value: params,
+            value: convertKeysArguments,
             requiredKey: "object",
             allowedKeys: convertFields,
         })
     )
         return undefined;
-    const state = resolveConvertState(params);
-    if (!isPlainObjectValue(params.object)) return undefined;
+    const state = resolveConvertState(convertKeysArguments);
+    if (!isPlainObjectValue(convertKeysArguments.object)) return undefined;
+
     return convertContainer({
-        source: params.object,
+        source: convertKeysArguments.object,
         state,
         path: [],
         clones: new WeakMap(),
@@ -88,26 +89,30 @@ export function convertKeys(
  * @throws {TypeError} When `exclude` or `stopPaths` is not an array.
  */
 function resolveConvertState(
-    params: Record<string, unknown>,
+    convertKeysArguments: Record<string, unknown>,
 ): ConvertStateType {
     const pathStyle = readChoice({
-        value: params.pathStyle,
+        value: convertKeysArguments.pathStyle,
         name: "pathStyle",
         allowed: pathStyleValues,
         fallback: "dot",
     });
+
     return {
-        deep: params.deep !== false,
-        exclude: readExclude(params.exclude),
+        deep: convertKeysArguments.deep !== false,
+        exclude: readExclude(convertKeysArguments.exclude),
         keyCase: readChoice({
-            value: params.case,
+            value: convertKeysArguments.case,
             name: "case",
             allowed: keyCaseValues,
             fallback: "camelCase",
         }),
         preserveConsecutiveUppercase:
-            params.preserveConsecutiveUppercase === true,
-        stopPaths: readStopPaths({ value: params.stopPaths, pathStyle }),
+            convertKeysArguments.preserveConsecutiveUppercase === true,
+        stopPaths: readStopPaths({
+            value: convertKeysArguments.stopPaths,
+            pathStyle,
+        }),
     };
 }
 
@@ -124,6 +129,7 @@ function readExclude(value: unknown): readonly (string | RegExp)[] {
             `\`exclude\` must be an array of strings and regular expressions; received ${describeReceived(value)}.`,
         );
     }
+
     const patterns: (string | RegExp)[] = [];
     for (const pattern of value) {
         if (typeof pattern !== "string" && !isRegExpValue(pattern)) {
@@ -131,8 +137,10 @@ function readExclude(value: unknown): readonly (string | RegExp)[] {
                 `\`exclude\` must list strings and regular expressions; received ${describeReceived(pattern)}.`,
             );
         }
+
         patterns.push(pattern);
     }
+
     return patterns;
 }
 
@@ -156,6 +164,7 @@ function readStopPaths({
             `\`stopPaths\` must be an array of paths; received ${describeReceived(value)}.`,
         );
     }
+
     const identities = new Set<string>();
     for (const path of value) {
         const segments = resolvePathSegments({
@@ -168,8 +177,10 @@ function readStopPaths({
                 `\`stopPaths\` must be dot paths or JSON pointers; received ${describeReceived(path)}.`,
             );
         }
+
         identities.add(pathIdentity(segments));
     }
+
     return identities;
 }
 
@@ -194,10 +205,13 @@ function convertContainer({
     clones: WeakMap<object, object>;
 }): object {
     if (isStopped({ state, path })) return source;
+
     const cached = clones.get(source);
     if (cached !== undefined) return cached;
-    if (Array.isArray(source))
+    if (Array.isArray(source)) {
         return convertArray({ source, state, path, clones });
+    }
+
     return convertPlain({ source, state, path, clones });
 }
 
@@ -232,6 +246,7 @@ function convertArray({
             clones,
         });
     }
+
     return copy;
 }
 
@@ -255,6 +270,7 @@ function convertPlain({
     const result = createDictionary(source);
     clones.set(source, result);
     if (!isPlainObjectValue(source)) return result;
+
     for (const key of Object.keys(source)) {
         const stored = convertChild({
             value: source[key],
@@ -269,6 +285,7 @@ function convertPlain({
             prototypeKeys: "skip",
         });
     }
+
     return result;
 }
 
@@ -290,8 +307,10 @@ function convertChild({
     clones: WeakMap<object, object>;
 }): unknown {
     if (!state.deep || isStopped({ state, path })) return value;
-    if (isPlainObjectValue(value) || Array.isArray(value))
+    if (isPlainObjectValue(value) || Array.isArray(value)) {
         return convertContainer({ source: value, state, path, clones });
+    }
+
     return value;
 }
 
@@ -323,6 +342,7 @@ function pathIdentity(segments: readonly PathSegmentType[]): string {
     for (const segment of segments) {
         identity += `${typeof segment}:${String(segment)}\0`;
     }
+
     return identity;
 }
 
@@ -348,6 +368,7 @@ function convertedKey({
     state: ConvertStateType;
 }): string {
     if (isExcluded({ key, exclude: state.exclude })) return key;
+
     return convertCase({
         key,
         keyCase: state.keyCase,
@@ -371,11 +392,14 @@ function isExcluded({
     for (const pattern of exclude) {
         if (typeof pattern === "string") {
             if (pattern === key) return true;
+
             continue;
         }
+
         const flags = pattern.flags.replaceAll("g", "");
         if (new RegExp(pattern.source, flags).test(key)) return true;
     }
+
     return false;
 }
 
@@ -394,9 +418,12 @@ function convertCase({
     preserveConsecutiveUppercase: boolean;
 }): string {
     const { prefix, rest } = splitPrefix(key);
-    if (keyCase === "upper" || keyCase === "lower")
+    if (keyCase === "upper" || keyCase === "lower") {
         return prefix + applyCase({ text: rest, keyCase });
+    }
+
     const words = splitCaseWords(rest);
+
     return prefix + joinWords({ words, keyCase, preserveConsecutiveUppercase });
 }
 
@@ -410,6 +437,7 @@ function splitPrefix(key: string): { prefix: string; rest: string } {
         }
         index += 1;
     }
+
     return { prefix: key.slice(0, index), rest: key.slice(index) };
 }
 
@@ -446,11 +474,13 @@ function splitCaseWords(text: string): string[] {
         if (character === undefined) {
             break;
         }
+
         if (isCaseSeparator(character)) {
             pushWord({ words, word: current });
             current = "";
             continue;
         }
+
         const previous = current[current.length - 1];
         if (
             previous !== undefined &&
@@ -462,6 +492,7 @@ function splitCaseWords(text: string): string[] {
         }
         current += character;
     }
+
     pushWord({ words, word: current });
     return words;
 }
@@ -491,8 +522,10 @@ function startsNewCaseWord({
     ) {
         return true;
     }
+
     if (!isAsciiUpper(character)) return false;
     if (isAsciiLower(previous)) return true;
+
     return isAsciiUpper(previous) && next !== undefined && isAsciiLower(next);
 }
 
@@ -536,6 +569,7 @@ function joinWords({
             )
             .join(separator);
     }
+
     let joined = "";
     for (let index = 0; index < words.length; index += 1) {
         const word = words[index];
@@ -549,6 +583,7 @@ function joinWords({
             preserveConsecutiveUppercase,
         });
     }
+
     return joined;
 }
 
@@ -570,11 +605,14 @@ function formatWord({
     preserveConsecutiveUppercase: boolean;
 }): string {
     if (preserveConsecutiveUppercase && isUpperRun(word)) return word;
+
     const lower = word.toLowerCase();
     const capitalize = keyCase === "pascalCase" || index > 0;
     if (!capitalize) return lower;
+
     const first = lower[0];
     if (first === undefined) return lower;
+
     return first.toUpperCase() + lower.slice(1);
 }
 
@@ -585,9 +623,11 @@ function formatWord({
  */
 function isUpperRun(word: string): boolean {
     if (word.length < 2) return false;
+
     for (const character of word) {
         if (!isAsciiUpper(character)) return false;
     }
+
     return true;
 }
 

@@ -13,7 +13,7 @@ import { updatePath } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function updatePath(params: UpdatePathParamsType): unknown;
+function updatePath(updatePathArguments: UpdatePathArgumentsType): unknown;
 ```
 
 ## Options

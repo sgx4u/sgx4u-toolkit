@@ -21,10 +21,13 @@ export function getDiceCoefficient(
         readOptions: readDistanceOptions,
     });
     if (resolved === undefined) return undefined;
+
     const first = resolved.record.first;
     const second = resolved.record.second;
-    if (typeof first !== "string" || typeof second !== "string")
+    if (typeof first !== "string" || typeof second !== "string") {
         return undefined;
+    }
+
     return diceCoefficient({
         left: splitIntoUnits({ value: first, unit: resolved.options.unit }),
         right: splitIntoUnits({ value: second, unit: resolved.options.unit }),

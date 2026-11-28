@@ -10,6 +10,7 @@ export function toWords(parameters: {
 }): string | undefined {
     const kind = parameters.kind ?? "cardinal";
     if (kind !== "cardinal" && kind !== "ordinal") return undefined;
+
     return spellCardinal({
         value: parameters.value,
         language: englishWords,

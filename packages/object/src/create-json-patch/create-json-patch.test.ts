@@ -130,7 +130,7 @@ describe("createJSONPatch", () => {
         ).toBe(true);
     });
 
-    it("throws when params is not a plain object", () => {
+    it("throws when createJsonPatchArguments is not a plain object", () => {
         expect(() => createJSONPatch(null as never)).toThrow(TypeError);
         expect(() => createJSONPatch([] as never)).toThrow(TypeError);
     });

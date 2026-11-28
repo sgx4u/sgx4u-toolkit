@@ -11,7 +11,9 @@ import { subtractDuration } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function subtractDuration(params: SubtractDurationParamsType): Date | undefined;
+function subtractDuration(
+    subtractDurationArguments: SubtractDurationArgumentsType,
+): Date | undefined;
 ```
 
 ## Parameters

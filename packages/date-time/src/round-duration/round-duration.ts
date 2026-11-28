@@ -6,7 +6,7 @@ import { millisecondsToDuration } from "../milliseconds-to-duration/milliseconds
 import { readDuration } from "../utils/duration.util.js";
 import { rangeError } from "../utils/error.util.js";
 import { assertTimeUnit } from "../utils/unit.util.js";
-import type { RoundDurationParamsType } from "./round-duration.type.js";
+import type { RoundDurationArgumentsType } from "./round-duration.type.js";
 
 const unitMilliseconds: Readonly<Record<string, number>> = {
     week: 7 * MILLISECONDS_PER_DAY,
@@ -34,9 +34,10 @@ export function roundDuration({
     mode = "nearest",
     timeZone,
     relativeTo,
-}: RoundDurationParamsType): DurationType | undefined {
+}: RoundDurationArgumentsType): DurationType | undefined {
     const checked = readDuration(duration);
     if (checked === undefined) return undefined;
+
     const unit = assertTimeUnit({
         value: smallestUnitInput,
         argumentName: "smallestUnit",
@@ -48,15 +49,17 @@ export function roundDuration({
             value: mode,
         });
     }
+
     const length = durationToMilliseconds({
         duration: checked,
         ...(timeZone !== undefined ? { timeZone } : {}),
         ...(relativeTo !== undefined ? { relativeTo } : {}),
     });
     if (length === undefined) return undefined;
+
     const size = lengthOfOneUnit({
         unit,
-        params: {
+        roundDurationArguments: {
             ...(timeZone !== undefined ? { timeZone } : {}),
             ...(relativeTo !== undefined ? { relativeTo } : {}),
         },
@@ -67,6 +70,7 @@ export function roundDuration({
     if (unit === "year") return { years: count };
     if (unit === "month") return { months: count };
     if (unit === "quarter") return { months: count * 3 };
+
     return (
         millisecondsToDuration({
             milliseconds: rounded,
@@ -82,14 +86,17 @@ export function roundDuration({
  */
 function lengthOfOneUnit({
     unit,
-    params,
+    roundDurationArguments,
 }: {
     unit: TimeUnitType;
-    params: Pick<RoundDurationParamsType, "relativeTo" | "timeZone">;
+    roundDurationArguments: Pick<
+        RoundDurationArgumentsType,
+        "relativeTo" | "timeZone"
+    >;
 }): number {
     const fixed = unitMilliseconds[unit];
     if (fixed !== undefined) return fixed;
-    if (params.relativeTo === undefined) {
+    if (roundDurationArguments.relativeTo === undefined) {
         throw rangeError({
             argumentName: "smallestUnit",
             requirement:
@@ -97,6 +104,7 @@ function lengthOfOneUnit({
             value: unit,
         });
     }
+
     const sample: DurationType =
         unit === "year"
             ? { years: 1 }
@@ -105,8 +113,10 @@ function lengthOfOneUnit({
               : { months: 1 };
     const unitLength = durationToMilliseconds({
         duration: sample,
-        relativeTo: params.relativeTo,
-        ...(params.timeZone !== undefined ? { timeZone: params.timeZone } : {}),
+        relativeTo: roundDurationArguments.relativeTo,
+        ...(roundDurationArguments.timeZone !== undefined
+            ? { timeZone: roundDurationArguments.timeZone }
+            : {}),
     });
     if (unitLength === undefined) {
         throw rangeError({
@@ -116,6 +126,7 @@ function lengthOfOneUnit({
             value: unit,
         });
     }
+
     return Math.abs(unitLength);
 }
 
@@ -142,5 +153,6 @@ function roundToSize({
             : mode === "up"
               ? Math.ceil(quotient)
               : Math.round(quotient);
+
     return sign * whole * size;
 }

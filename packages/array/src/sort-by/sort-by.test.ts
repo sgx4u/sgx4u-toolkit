@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { SortByParamsType } from "./sort-by.type.js";
+import type { SortByArgumentsType } from "./sort-by.type.js";
 import { sortBy } from "./sort-by.js";
 
 type RowType = {
@@ -20,7 +20,7 @@ describe("sortBy", () => {
             { group: "b", score: 3, order: 3 },
             { group: "a", score: 1, order: 4 },
         ];
-        const params: SortByParamsType<RowType> = {
+        const sortByArguments: SortByArgumentsType<RowType> = {
             array: rows,
             keys: [
                 { by: "group", direction: "ascending" },
@@ -28,7 +28,7 @@ describe("sortBy", () => {
             ],
             locale: "en-US",
         };
-        const result = sortBy(params);
+        const result = sortBy(sortByArguments);
         expect(result?.map((row) => row.order)).toEqual([2, 4, 3, 1]);
         expect(result).not.toBe(rows);
     });

@@ -15,12 +15,16 @@ import { mod97 } from "../utils/checksum.util.js";
  */
 export function isIBAN(value: unknown): boolean {
     if (typeof value !== "string") return false;
+
     const compact = value.replace(/ /gu, "").toUpperCase();
     if (!/^[A-Z]{2}\d{2}[A-Z0-9]+$/u.test(compact)) return false;
+
     const country = compact.slice(0, 2);
     const expectedLength = ibanLengthByCountry[country];
-    if (expectedLength === undefined || compact.length !== expectedLength)
+    if (expectedLength === undefined || compact.length !== expectedLength) {
         return false;
+    }
+
     const rearranged = compact.slice(4) + compact.slice(0, 4);
     return mod97(rearranged) === 1;
 }

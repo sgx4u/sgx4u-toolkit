@@ -1,4 +1,4 @@
-export type SetAtParamsType<Item> = {
+export type SetAtArgumentsType<Item> = {
     /** The array is not mutated. */
     array: readonly Item[];
 

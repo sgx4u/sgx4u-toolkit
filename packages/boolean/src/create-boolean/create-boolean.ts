@@ -44,6 +44,7 @@ import { readBooleanToken } from "../utils/read-boolean-token.util.js";
 import {
     resolveParseSettings,
     type RawParseOptionsType,
+    type ResolvedParseSettingsType,
 } from "../utils/resolve-parse-settings.util.js";
 import type { BooleanInstanceType } from "./create-boolean.type.js";
 
@@ -119,9 +120,24 @@ export function createBoolean<
         trim: boundTrim,
         lenient: boundLenient,
     };
-    if (boundFallback !== undefined) {
-        boundOptions.fallback = boundFallback;
-    }
+    if (boundFallback !== undefined) boundOptions.fallback = boundFallback;
+
+    const parseWithBoundOptions = (
+        valueOrInput: unknown,
+    ): {
+        parsed: boolean | undefined;
+        settings: ResolvedParseSettingsType;
+    } => {
+        const request = normalizeParseRequest(valueOrInput);
+        const settings = resolveParseSettings(
+            mergeParseOptions({ request, boundOptions }),
+        );
+
+        return {
+            parsed: readBooleanToken({ value: request.value, settings }),
+            settings,
+        };
+    };
 
     // The instance signatures depend on `Config`. The functions below return
     // the runtime values those signatures describe.
@@ -130,23 +146,14 @@ export function createBoolean<
         isTruthy,
         isFalsy,
         isParseableBoolean(valueOrInput: unknown): boolean {
-            const request = normalizeParseRequest(valueOrInput);
-            const settings = resolveParseSettings(
-                mergeParseOptions({ request, boundOptions }),
-            );
-            return (
-                readBooleanToken({ value: request.value, settings }) !==
-                undefined
-            );
+            const { parsed } = parseWithBoundOptions(valueOrInput);
+
+            return parsed !== undefined;
         },
         parseBoolean(valueOrInput: unknown): boolean | undefined {
-            const request = normalizeParseRequest(valueOrInput);
-            const settings = resolveParseSettings(
-                mergeParseOptions({ request, boundOptions }),
-            );
-            const parsed = readBooleanToken({ value: request.value, settings });
-            if (parsed !== undefined) return parsed;
-            return settings.fallback;
+            const { parsed, settings } = parseWithBoundOptions(valueOrInput);
+
+            return parsed ?? settings.fallback;
         },
         getBooleanWords(input?: GetBooleanWordsInputType) {
             if (
@@ -157,6 +164,7 @@ export function createBoolean<
             ) {
                 return getBooleanWordsRoot(input);
             }
+
             if (input?.locale !== undefined) return getBooleanWordsRoot(input);
             return getBooleanWordsRoot({
                 ...input,
@@ -172,6 +180,7 @@ export function createBoolean<
             ) {
                 return formatBooleanRoot(input);
             }
+
             return formatBooleanRoot({
                 value: input.value,
                 style: pickFormatOption({
@@ -229,13 +238,12 @@ function mergeParseOptions({
     boundOptions: RawParseOptionsType;
 }): RawParseOptionsType {
     const merged: RawParseOptionsType = { ...boundOptions };
+
     for (const key of request.providedKeys) {
         const value = request.options[key];
-        if (value === undefined) {
-            continue;
-        }
-        merged[key] = value;
+        if (value !== undefined) merged[key] = value;
     }
+
     return merged;
 }
 
@@ -255,7 +263,9 @@ function pickFormatOption<Value>({
     boundValue: Value;
 }): Value {
     if (!Object.hasOwn(input, key)) return boundValue;
+
     const value = input[key];
     if (value === undefined) return boundValue;
+
     return value as Value;
 }

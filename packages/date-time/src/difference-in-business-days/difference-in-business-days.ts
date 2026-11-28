@@ -3,7 +3,7 @@ import {
     resolveBusinessCalendar,
 } from "../utils/business.util.js";
 import { readDateInput } from "../utils/date-input.util.js";
-import type { DifferenceInBusinessDaysParamsType } from "./difference-in-business-days.type.js";
+import type { DifferenceInBusinessDaysArgumentsType } from "./difference-in-business-days.type.js";
 
 /**
  * Counts business days in `[earlier, later)` by calendar day.
@@ -27,7 +27,7 @@ export function differenceInBusinessDays({
     businessHours,
     holidays,
     timeZone,
-}: DifferenceInBusinessDaysParamsType): number | undefined {
+}: DifferenceInBusinessDaysArgumentsType): number | undefined {
     const resolved = resolveBusinessCalendar({
         workingDays,
         businessHours,
@@ -43,8 +43,9 @@ export function differenceInBusinessDays({
         timeZone: resolved.timeZone,
     });
 
-    if (laterInstant === undefined || earlierInstant === undefined)
+    if (laterInstant === undefined || earlierInstant === undefined) {
         return undefined;
+    }
 
     return businessDaysBetween({
         laterEpoch: laterInstant.getTime(),

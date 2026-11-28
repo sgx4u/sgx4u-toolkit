@@ -14,7 +14,7 @@ import { getCartesianProduct } from "@sgx4u/array/combinatorics";
 
 ```ts
 function getCartesianProduct<Item>(
-    params: GetCartesianProductParamsType<Item>,
+    getCartesianProductArguments: GetCartesianProductArgumentsType<Item>,
 ): Item[][] | undefined;
 ```
 

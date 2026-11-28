@@ -1,7 +1,7 @@
 import type { HolidayType } from "../types/holiday.type.js";
 import { typeError } from "../utils/error.util.js";
 import { holidaysInYear } from "../utils/holiday.util.js";
-import type { GetHolidaysInYearParamsType } from "./get-holidays-in-year.type.js";
+import type { GetHolidaysInYearArgumentsType } from "./get-holidays-in-year.type.js";
 
 /**
  * Expands holiday rules for one Gregorian year.
@@ -18,7 +18,7 @@ import type { GetHolidaysInYearParamsType } from "./get-holidays-in-year.type.js
 export function getHolidaysInYear({
     year,
     rules,
-}: GetHolidaysInYearParamsType): HolidayType[] | undefined {
+}: GetHolidaysInYearArgumentsType): HolidayType[] | undefined {
     if (typeof year !== "number" || !Number.isInteger(year)) return undefined;
     if (!Array.isArray(rules)) {
         throw typeError({
@@ -27,5 +27,6 @@ export function getHolidaysInYear({
             value: rules,
         });
     }
+
     return holidaysInYear({ year, rules });
 }

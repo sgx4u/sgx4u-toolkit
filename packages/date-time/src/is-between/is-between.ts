@@ -1,5 +1,5 @@
 import { readDateInput } from "../utils/date-input.util.js";
-import type { IsBetweenParamsType } from "./is-between.type.js";
+import type { IsBetweenArgumentsType } from "./is-between.type.js";
 
 /**
  * Reports whether `date` lies between `start` and `end`.
@@ -16,7 +16,7 @@ export function isBetween({
     end,
     includeStart = true,
     includeEnd = true,
-}: IsBetweenParamsType): boolean {
+}: IsBetweenArgumentsType): boolean {
     const instant = readDateInput({ value: date });
     const startInstant = readDateInput({ value: start });
     const endInstant = readDateInput({ value: end });
@@ -27,6 +27,7 @@ export function isBetween({
     ) {
         return false;
     }
+
     const instantTime = instant.getTime();
     const startTime = startInstant.getTime();
     const endTime = endInstant.getTime();

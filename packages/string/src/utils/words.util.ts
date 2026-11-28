@@ -31,11 +31,13 @@ function classifyGrapheme(grapheme: string): GraphemeClassType {
     if (separatorExpression.test(grapheme)) return "separator";
     if (digitExpression.test(grapheme)) return "digit";
     if (!letterExpression.test(grapheme)) return "other";
+
     const hasUpper = upperExpression.test(grapheme);
     const hasLower = lowerExpression.test(grapheme);
     if (hasUpper && !hasLower) return "upper";
     if (hasLower && !hasUpper) return "lower";
     if (hasUpper) return "upper";
+
     return "otherLetter";
 }
 
@@ -75,6 +77,7 @@ function mergesAmbiguous({
     const nextIsDigit = next === "digit";
     if (previousIsDigit === nextIsDigit) return true;
     if (previousIsDigit && next === "upper") return false;
+
     return true;
 }
 
@@ -100,15 +103,19 @@ function shouldStartWord({
     mergeAmbiguousCharacters: boolean;
 }): boolean {
     if (previous === "lower" && next === "upper") return true;
-    if (previous === "upper" && next === "upper")
+    if (previous === "upper" && next === "upper") {
         return classes[index + 1] === "lower";
+    }
+
     if (previous === "otherLetter" && next !== "otherLetter") return true;
     if (next === "otherLetter" && previous !== "otherLetter") return true;
+
     const crossesDigit =
         (previous === "digit" && next !== "digit") ||
         (next === "digit" && previous !== "digit");
     if (!crossesDigit) return false;
     if (!mergeAmbiguousCharacters) return true;
+
     return !mergesAmbiguous({ previous, next });
 }
 
@@ -134,6 +141,7 @@ export function splitIntoWords({
     options?: WordSplitOptionsType | undefined;
 }): string[] {
     if (value.length === 0) return [];
+
     const graphemes = splitIntoUnits({
         value,
         unit: "grapheme",
@@ -162,6 +170,7 @@ export function splitIntoWords({
                 flushWord();
                 continue;
             }
+
             let previousClass: GraphemeClassType | undefined;
             for (let cursor = index - 1; cursor >= 0; cursor -= 1) {
                 const candidate = classes[cursor];
@@ -170,6 +179,7 @@ export function splitIntoWords({
                     break;
                 }
             }
+
             let nextClass: GraphemeClassType | undefined;
             for (let cursor = index + 1; cursor < classes.length; cursor += 1) {
                 const candidate = classes[cursor];
@@ -178,6 +188,7 @@ export function splitIntoWords({
                     break;
                 }
             }
+
             if (
                 currentClass !== undefined &&
                 isAlphanumericClass(previousClass) &&
@@ -186,14 +197,17 @@ export function splitIntoWords({
             ) {
                 continue;
             }
+
             flushWord();
             continue;
         }
+
         if (graphemeClass === "other") {
             flushWord();
             words.push(grapheme);
             continue;
         }
+
         if (
             currentClass !== undefined &&
             shouldStartWord({
@@ -209,6 +223,7 @@ export function splitIntoWords({
         current += grapheme;
         currentClass = graphemeClass;
     }
+
     flushWord();
     return words;
 }

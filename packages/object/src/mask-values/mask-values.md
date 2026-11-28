@@ -11,7 +11,7 @@ import { maskValues } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function maskValues(params: MaskValuesParamsType): unknown;
+function maskValues(maskValuesArguments: MaskValuesArgumentsType): unknown;
 ```
 
 ## Behavior

@@ -12,7 +12,7 @@ import { sampleWeighted } from "@sgx4u/array";
 
 ```ts
 function sampleWeighted<Item>(
-    params: SampleWeightedParamsType<Item>,
+    sampleWeightedArguments: SampleWeightedArgumentsType<Item>,
 ): Item[] | undefined;
 ```
 

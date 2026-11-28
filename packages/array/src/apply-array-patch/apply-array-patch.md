@@ -14,7 +14,7 @@ import { applyArrayPatch } from "@sgx4u/array";
 
 ```ts
 function applyArrayPatch<Item>(
-    params: ApplyArrayPatchParamsType<Item>,
+    applyArrayPatchArguments: ApplyArrayPatchArgumentsType<Item>,
 ): Item[] | undefined;
 ```
 

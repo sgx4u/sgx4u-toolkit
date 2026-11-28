@@ -1,18 +1,18 @@
 # `takeLastWhile`
 
-Returns the trailing run of items that satisfy `predicate`, in their original order. The scan walks from the end to find the cut, then copies that suffix. `[1, 2, 3, 4]` while `item > 2` returns `[3, 4]`. An empty array, and an array whose last item fails, return a new empty array. The input is not mutated. When the argument is a params object, `predicate` is checked before `array`.
+Returns the trailing run of items that satisfy `predicate`, in their original order. The scan walks from the end to find the cut, then copies that suffix. `[1, 2, 3, 4]` while `item > 2` returns `[3, 4]`. An empty array, and an array whose last item fails, return a new empty array. The input is not mutated. When the argument is an arguments object, `predicate` is checked before `array`.
 
 ## Import
 
 ```ts
-import { takeLastWhile, type TakeLastWhileParamsType } from "@sgx4u/array";
+import { takeLastWhile, type TakeLastWhileArgumentsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
 function takeLastWhile<Item>(
-    params: TakeLastWhileParamsType<Item>,
+    takeLastWhileArguments: TakeLastWhileArgumentsType<Item>,
 ): Item[] | undefined;
 ```
 

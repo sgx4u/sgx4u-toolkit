@@ -13,6 +13,7 @@ import type { PadOptionsType } from "./pad.type.js";
 export function pad(options: PadOptionsType): string | undefined {
     const resolved = readPadCall({ options, alignFallback: "center" });
     if (resolved === undefined) return undefined;
+
     return padToLength({
         value: resolved.value,
         maximumLength: resolved.maximumLength,

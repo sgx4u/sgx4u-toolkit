@@ -68,7 +68,7 @@ describe("hashObject", () => {
         expect(hashObject({ value: 1, algorithm: 1 as never })).toBeUndefined();
     });
 
-    it("throws when params is not a plain object", () => {
+    it("throws when hashObjectArguments is not a plain object", () => {
         expect(() => hashObject(undefined as never)).toThrow(TypeError);
     });
 });

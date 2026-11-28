@@ -11,7 +11,7 @@ import { isSameUnit } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function isSameUnit(params: IsSameUnitParamsType): boolean;
+function isSameUnit(isSameUnitArguments: IsSameUnitArgumentsType): boolean;
 ```
 
 ## Parameters

@@ -2,7 +2,7 @@ import type { DateInputType } from "../types/date-input.type.js";
 import type { TimeZoneOptionsType } from "../types/options.type.js";
 import type { TimeUnitType } from "../types/time.type.js";
 
-export type RoundToUnitParamsType = TimeZoneOptionsType & {
+export type RoundToUnitArgumentsType = TimeZoneOptionsType & {
     date: DateInputType;
     unit: TimeUnitType | "decade";
     /**

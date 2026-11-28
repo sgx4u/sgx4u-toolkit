@@ -14,7 +14,7 @@ import { findAsync } from "@sgx4u/array/async";
 
 ```ts
 function findAsync<Item>(
-    params: FindAsyncParamsType<Item>,
+    findAsyncArguments: FindAsyncArgumentsType<Item>,
 ): Promise<Item | undefined>;
 ```
 

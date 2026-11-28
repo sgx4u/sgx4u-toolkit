@@ -1,6 +1,6 @@
 import type { IntervalType } from "../types/interval.type.js";
 import { intersectionOf, readInterval } from "../utils/interval.util.js";
-import type { GetIntervalIntersectionParamsType } from "./get-interval-intersection.type.js";
+import type { GetIntervalIntersectionArgumentsType } from "./get-interval-intersection.type.js";
 
 /**
  * Returns the shared part of two intervals.
@@ -17,7 +17,7 @@ import type { GetIntervalIntersectionParamsType } from "./get-interval-intersect
 export function getIntervalIntersection({
     first,
     second,
-}: GetIntervalIntersectionParamsType): IntervalType | undefined {
+}: GetIntervalIntersectionArgumentsType): IntervalType | undefined {
     return intersectionOf({
         first: readInterval({ value: first, argumentName: "first" }),
         second: readInterval({ value: second, argumentName: "second" }),

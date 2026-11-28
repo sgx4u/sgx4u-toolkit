@@ -12,7 +12,7 @@ import { createInterval } from "@sgx4u/date-time";
 
 ```ts
 function createInterval(
-    params: CreateIntervalParamsType,
+    createIntervalArguments: CreateIntervalArgumentsType,
 ): IntervalType | undefined;
 ```
 

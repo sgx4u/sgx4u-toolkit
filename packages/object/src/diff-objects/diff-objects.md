@@ -11,7 +11,9 @@ import { diffObjects } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function diffObjects(params: DiffObjectsParamsType): ObjectDiffType;
+function diffObjects(
+    diffObjectsArguments: DiffObjectsArgumentsType,
+): ObjectDiffType;
 ```
 
 ## Behavior

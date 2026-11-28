@@ -11,8 +11,10 @@ export function receivedText(value: unknown): string {
         if (Number.isNaN(value)) return "NaN";
         if (value === Number.POSITIVE_INFINITY) return "Infinity";
         if (value === Number.NEGATIVE_INFINITY) return "-Infinity";
+
         return String(value);
     }
+
     if (typeof value === "bigint") return `${String(value)}n`;
     if (typeof value === "boolean") return String(value);
     if (value === null) return "null";
@@ -25,8 +27,10 @@ export function receivedText(value: unknown): string {
         } catch {
             return "Invalid Date";
         }
+
         return "a Date";
     }
+
     return Object.prototype.toString.call(value);
 }
 

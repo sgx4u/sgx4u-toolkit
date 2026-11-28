@@ -1,17 +1,19 @@
 # `dropLast`
 
-Returns the items before the last `count` items. Skipping more items than the array holds returns a new empty array. `count` of `0` returns a copy of every item. The result is a new dense array. The input is not mutated. When the argument is a params object, `count` is checked before `array`.
+Returns the items before the last `count` items. Skipping more items than the array holds returns a new empty array. `count` of `0` returns a copy of every item. The result is a new dense array. The input is not mutated. When the argument is an arguments object, `count` is checked before `array`.
 
 ## Import
 
 ```ts
-import { dropLast, type DropLastParamsType } from "@sgx4u/array";
+import { dropLast, type DropLastArgumentsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
-function dropLast<Item>(params: DropLastParamsType<Item>): Item[] | undefined;
+function dropLast<Item>(
+    dropLastArguments: DropLastArgumentsType<Item>,
+): Item[] | undefined;
 ```
 
 ## Parameters

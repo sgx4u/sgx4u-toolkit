@@ -50,6 +50,7 @@ export function assertLocale(
         createCollator({ locale, numeric: false, sensitivity: "variant" });
         return;
     }
+
     if (
         !Array.isArray(locale) ||
         locale.some((tag) => typeof tag !== "string")
@@ -60,5 +61,6 @@ export function assertLocale(
             received: locale,
         });
     }
+
     createCollator({ locale, numeric: false, sensitivity: "variant" });
 }

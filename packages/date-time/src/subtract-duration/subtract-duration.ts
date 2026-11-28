@@ -20,7 +20,7 @@ export type SubtractDurationOptionsType = TimeZoneOptionsType &
         overflow?: OverflowType;
     };
 
-export type SubtractDurationParamsType = SubtractDurationOptionsType & {
+export type SubtractDurationArgumentsType = SubtractDurationOptionsType & {
     date: DateInputType;
     duration: DurationType;
 };
@@ -42,7 +42,7 @@ export function subtractDuration({
     timeZone,
     disambiguation,
     overflow = "constrain",
-}: SubtractDurationParamsType): Date | undefined {
+}: SubtractDurationArgumentsType): Date | undefined {
     const checked = readDuration(duration);
     if (checked === undefined) return undefined;
     if (overflow !== "constrain" && overflow !== "reject") {
@@ -52,6 +52,7 @@ export function subtractDuration({
             value: overflow,
         });
     }
+
     return addDuration({
         date,
         duration: negatedDuration(checked),

@@ -37,5 +37,6 @@ export function stripDiacritics(value: string): string {
     for (const character of value) {
         mapped += latinLetterMap[character] ?? character;
     }
+
     return mapped.normalize("NFD").replace(/\p{M}+/gu, "");
 }

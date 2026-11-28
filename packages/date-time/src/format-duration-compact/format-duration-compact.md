@@ -12,7 +12,7 @@ import { formatDurationCompact } from "@sgx4u/date-time";
 
 ```ts
 function formatDurationCompact(
-    params: FormatDurationCompactParamsType,
+    formatDurationCompactArguments: FormatDurationCompactArgumentsType,
 ): string | undefined;
 ```
 

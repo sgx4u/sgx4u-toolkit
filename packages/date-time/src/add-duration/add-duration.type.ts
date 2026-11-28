@@ -17,7 +17,7 @@ export type AddDurationOptionsType = TimeZoneOptionsType &
         overflow?: OverflowType;
     };
 
-export type AddDurationParamsType = AddDurationOptionsType & {
+export type AddDurationArgumentsType = AddDurationOptionsType & {
     date: DateInputType;
     /** Every field must share one sign. */
     duration: DurationType;

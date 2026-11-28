@@ -9,18 +9,18 @@ JavaScript enumerates integer-like record keys in numeric order. Every other str
 ## Import
 
 ```ts
-import { groupBy, type GroupByParamsType } from "@sgx4u/array";
+import { groupBy, type GroupByArgumentsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
 function groupBy<Item>(
-    params: GroupByParamsType<Item> & { asMap: true },
+    groupByArguments: GroupByArgumentsType<Item> & { asMap: true },
 ): Map<unknown, Item[]> | undefined;
 
 function groupBy<Item>(
-    params: GroupByParamsType<Item>,
+    groupByArguments: GroupByArgumentsType<Item>,
 ): Record<string, Item[]> | undefined;
 ```
 

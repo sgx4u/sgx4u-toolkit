@@ -3,7 +3,7 @@ import type { TimeOfDayType } from "../types/time.type.js";
 import { readDateInput } from "../utils/date-input.util.js";
 import { readDateParts, resolveTimeZone } from "../utils/time-zone.util.js";
 
-export type GetTimeOfDayParamsType = {
+export type GetTimeOfDayArgumentsType = {
     date: DateInputType;
     /** Zone used to read wall-clock fields. */
     timeZone?: string;
@@ -23,10 +23,11 @@ export type GetTimeOfDayParamsType = {
 export function getTimeOfDay({
     date,
     timeZone,
-}: GetTimeOfDayParamsType): TimeOfDayType | undefined {
+}: GetTimeOfDayArgumentsType): TimeOfDayType | undefined {
     const zone = resolveTimeZone({ timeZone });
     const instant = readDateInput({ value: date, timeZone: zone });
     if (instant === undefined) return undefined;
+
     const parts = readDateParts({
         epochMilliseconds: instant.getTime(),
         timeZone: zone,

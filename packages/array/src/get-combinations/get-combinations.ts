@@ -1,6 +1,9 @@
-import type { GetCombinationsParamsType } from "./get-combinations.type.js";
+import type { GetCombinationsArgumentsType } from "./get-combinations.type.js";
 import { assertNonNegativeInteger } from "../utils/number.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /**
  * Returns combinations in lexicographic index order.
@@ -11,22 +14,28 @@ import { readArray, readParams } from "../utils/params.util.js";
  * large; it builds every combination.
  *
  * `size` of `0` returns `[[]]`. A size greater than the length returns `[]`.
- * A value that is not a params object, or whose `array` is not an array,
+ * A value that is not an arguments object, or whose `array` is not an array,
  * returns `undefined`.
  *
  * @throws {@link TypeError} When `size` is not a number.
  * @throws {@link RangeError} When `size` is not a finite integer greater than or equal to 0.
  */
 export function getCombinations<Item>(
-    params: GetCombinationsParamsType<Item>,
+    getCombinationsArguments: GetCombinationsArgumentsType<Item>,
 ): Item[][] | undefined;
 export function getCombinations(input: unknown): unknown[][] | undefined;
 export function getCombinations(input: unknown): unknown[][] | undefined {
-    const params = readParams<GetCombinationsParamsType<unknown>>(input);
-    if (params === undefined) return undefined;
-    const array = readArray(params.array);
+    const getCombinationsArguments =
+        readArgumentRecord<GetCombinationsArgumentsType<unknown>>(input);
+    if (getCombinationsArguments === undefined) return undefined;
+
+    const array = readArray(getCombinationsArguments.array);
     if (array === undefined) return undefined;
-    const size = assertNonNegativeInteger({ name: "size", value: params.size });
+
+    const size = assertNonNegativeInteger({
+        name: "size",
+        value: getCombinationsArguments.size,
+    });
     return combinationsOf({ array, size });
 }
 
@@ -43,6 +52,7 @@ function combinationsOf({
 }): unknown[][] {
     if (size === 0) return [[]];
     if (size > array.length) return [];
+
     const result: unknown[][] = [];
     walkCombinations({ array, size, start: 0, chosen: [], result });
     return result;
@@ -68,6 +78,7 @@ function walkCombinations({
         result.push(chosen.slice());
         return;
     }
+
     for (let index = start; index < array.length; index += 1) {
         chosen.push(array[index] as unknown);
         walkCombinations({ array, size, start: index + 1, chosen, result });

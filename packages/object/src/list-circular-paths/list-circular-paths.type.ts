@@ -1,7 +1,7 @@
 import type { PathStyleType } from "../types/path.type.js";
 
 /** Arguments for the options form of `listCircularPaths`. */
-export type ListCircularPathsParamsType = {
+export type ListCircularPathsArgumentsType = {
     /** The value to inspect. Primitives yield an empty array. */
     value: unknown;
     /**

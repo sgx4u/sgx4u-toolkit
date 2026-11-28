@@ -15,5 +15,6 @@ import { countBooleanValues } from "../utils/count-boolean-values.util.js";
 export function areEqual(values: readonly unknown[]): boolean | undefined {
     const counts = countBooleanValues({ values, functionName: "areEqual" });
     if (counts === undefined) return undefined;
+
     return counts.trueCount === 0 || counts.falseCount === 0;
 }

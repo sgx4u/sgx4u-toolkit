@@ -1,7 +1,7 @@
 import type { DateInputType } from "../types/date-input.type.js";
 import { readDateInput } from "../utils/date-input.util.js";
 
-export type IsSameInstantParamsType = {
+export type IsSameInstantArgumentsType = {
     first: DateInputType;
     second: DateInputType;
 };
@@ -16,9 +16,10 @@ export type IsSameInstantParamsType = {
 export function isSameInstant({
     first,
     second,
-}: IsSameInstantParamsType): boolean {
+}: IsSameInstantArgumentsType): boolean {
     const firstInstant = readDateInput({ value: first });
     const secondInstant = readDateInput({ value: second });
     if (firstInstant === undefined || secondInstant === undefined) return false;
+
     return firstInstant.getTime() === secondInstant.getTime();
 }

@@ -5,7 +5,7 @@ import { isDateValue } from "../utils/date-value.util.js";
 import { typeError } from "../utils/error.util.js";
 import { readDateParts, resolveTimeZone } from "../utils/time-zone.util.js";
 
-export type IsHolidayParamsType = {
+export type IsHolidayArgumentsType = {
     date: DateInputType;
     /**
      * Holidays to match. A bare date has no name. Omit it for none.
@@ -48,36 +48,46 @@ export type HolidayCheckType = {
  * isHoliday({ date: "2026-01-26", holidays: [{ date: "2026-01-26", name: "Republic Day" }], timeZone: "Asia/Kolkata" }); // true
  */
 export function isHoliday(
-    params: IsHolidayParamsType & { includeName: true },
+    isHolidayArguments: IsHolidayArgumentsType & { includeName: true },
 ): HolidayCheckType;
 export function isHoliday(
-    params: IsHolidayParamsType & { includeName?: false },
+    isHolidayArguments: IsHolidayArgumentsType & { includeName?: false },
 ): boolean;
 export function isHoliday(
-    params: IsHolidayParamsType,
+    isHolidayArguments: IsHolidayArgumentsType,
 ): boolean | HolidayCheckType {
-    const zone = resolveTimeZone({ timeZone: params.timeZone });
-    if (params.holidays !== undefined && !Array.isArray(params.holidays)) {
+    const zone = resolveTimeZone({ timeZone: isHolidayArguments.timeZone });
+    if (
+        isHolidayArguments.holidays !== undefined &&
+        !Array.isArray(isHolidayArguments.holidays)
+    ) {
         throw typeError({
             argumentName: "holidays",
             requirement: "an array of { date, name? }",
-            value: params.holidays,
+            value: isHolidayArguments.holidays,
         });
     }
-    const resolved = readDateInput({ value: params.date, timeZone: zone });
+
+    const resolved = readDateInput({
+        value: isHolidayArguments.date,
+        timeZone: zone,
+    });
     const match =
         resolved === undefined
             ? undefined
             : findHoliday({
-                  holidays: params.holidays ?? [],
+                  holidays: isHolidayArguments.holidays ?? [],
                   date: resolved,
                   timeZone: zone,
               });
-    if (params.includeName === true) {
-        if (match?.name === undefined)
+    if (isHolidayArguments.includeName === true) {
+        if (match?.name === undefined) {
             return { isHoliday: match !== undefined };
+        }
+
         return { isHoliday: true, name: match.name };
     }
+
     return match !== undefined;
 }
 
@@ -100,6 +110,7 @@ function findHoliday({
         if (holidayDate === undefined) {
             continue;
         }
+
         const holidayParts = readDateParts({
             epochMilliseconds: holidayDate.getTime(),
             timeZone,
@@ -112,6 +123,7 @@ function findHoliday({
             return entry;
         }
     }
+
     return undefined;
 }
 
@@ -125,5 +137,6 @@ function holidayEntry(
     ) {
         return { date: holiday };
     }
+
     return holiday;
 }

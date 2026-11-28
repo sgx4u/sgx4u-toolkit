@@ -26,6 +26,7 @@ export function isSingular(valueOrOptions: unknown): boolean {
         readOptions: readIsSingularOptions,
     });
     if (resolved === undefined || resolved.value.length === 0) return false;
+
     const singular = singularForm(resolved.value);
     return (
         resolved.value.toLocaleLowerCase("en") ===

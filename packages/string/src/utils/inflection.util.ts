@@ -71,6 +71,7 @@ export function readEnglishLocale(value: unknown): LocaleArgumentType {
     const locale = value === undefined ? "en" : readLocale(value);
     const resolved = locale ?? "en";
     assertEnglishLocale(resolved);
+
     return resolved;
 }
 
@@ -88,6 +89,7 @@ function matchCase({
     ) {
         return replacement.toLocaleUpperCase("en");
     }
+
     const first = original.codePointAt(0);
     if (
         first !== undefined &&
@@ -97,8 +99,10 @@ function matchCase({
         const graphemes = [...replacement];
         const head = graphemes[0];
         if (head === undefined) return replacement;
+
         return head.toLocaleUpperCase("en") + graphemes.slice(1).join("");
     }
+
     return replacement;
 }
 
@@ -109,8 +113,10 @@ function matchCase({
  */
 function toSingularLower(word: string): string {
     const lower = word.toLocaleLowerCase("en");
-    if (uncountableSet.has(lower) || singularsEndingInS.has(lower))
+    if (uncountableSet.has(lower) || singularsEndingInS.has(lower)) {
         return lower;
+    }
+
     const irregular = pluralToSingular.get(lower);
     if (irregular !== undefined) return irregular;
     if (Object.hasOwn(irregularPlurals, lower)) return lower;
@@ -122,26 +128,34 @@ function toSingularLower(word: string): string {
         const candidate = `${lower.slice(0, -3)}y`;
         if (toPluralLower(candidate) === lower) return candidate;
     }
+
     if (lower.endsWith("es") && lower.length > 3) {
         const stem = lower.slice(0, -2);
-        if (sibilantExpression.test(stem) && toPluralLower(stem) === lower)
+        if (sibilantExpression.test(stem) && toPluralLower(stem) === lower) {
             return stem;
+        }
     }
+
     if (lower.endsWith("s") && !lower.endsWith("ss") && lower.length > 3) {
         const stem = lower.slice(0, -1);
         if (stem.length >= 3 && toPluralLower(stem) === lower) return stem;
     }
+
     return lower;
 }
 
 /** Lowercase plural form of a singular word. */
 function toPluralLower(singular: string): string {
     if (uncountableSet.has(singular)) return singular;
+
     const irregular = irregularPlurals[singular];
     if (irregular !== undefined) return irregular;
-    if (consonantYExpression.test(singular))
+    if (consonantYExpression.test(singular)) {
         return `${singular.slice(0, -1)}ies`;
+    }
+
     if (sibilantExpression.test(singular)) return `${singular}es`;
+
     return `${singular}s`;
 }
 
@@ -193,6 +207,7 @@ export function englishOrdinal(count: number): string {
             suffix = "rd";
         }
     }
+
     return `${count}${suffix}`;
 }
 
@@ -218,8 +233,10 @@ export function englishArticle(word: string): string {
         const head = /^(11|18|8|\d+)/u.exec(trimmed)?.[1] ?? "";
         if (spoken[head] !== undefined) return spoken[head];
         if (head.startsWith("8")) return "an";
+
         return "a";
     }
+
     const initials = trimmed.split(/[\s-]+/u)[0] ?? trimmed;
     if (
         initials.length > 1 &&
@@ -228,6 +245,7 @@ export function englishArticle(word: string): string {
     ) {
         return "AEFHILMNORSX".includes(initials[0] ?? "") ? "an" : "a";
     }
+
     return /^[aeiou]/u.test(lower) ? "an" : "a";
 }
 

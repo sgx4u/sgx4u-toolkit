@@ -2,7 +2,7 @@ import type { DateInputType } from "../types/date-input.type.js";
 import { readDateInput } from "../utils/date-input.util.js";
 import { assertTimeZoneName, readDateParts } from "../utils/time-zone.util.js";
 
-export type GetUTCOffsetParamsType = {
+export type GetUTCOffsetArgumentsType = {
     date: DateInputType;
     /** An IANA name or a fixed offset. */
     timeZone: string;
@@ -22,9 +22,10 @@ export type GetUTCOffsetParamsType = {
 export function getUTCOffset({
     date,
     timeZone,
-}: GetUTCOffsetParamsType): number | undefined {
+}: GetUTCOffsetArgumentsType): number | undefined {
     const instant = readDateInput({ value: date, timeZone });
     if (instant === undefined) return undefined;
+
     const zone = assertTimeZoneName({ timeZone, argumentName: "timeZone" });
     return readDateParts({
         epochMilliseconds: instant.getTime(),

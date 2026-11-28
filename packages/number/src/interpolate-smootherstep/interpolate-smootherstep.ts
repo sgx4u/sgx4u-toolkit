@@ -14,6 +14,7 @@ export function interpolateSmootherstep(parameters: {
     ) {
         return undefined;
     }
+
     const clamped = Math.min(1, Math.max(0, amount));
     const curved =
         clamped * clamped * clamped * (clamped * (clamped * 6 - 15) + 10);

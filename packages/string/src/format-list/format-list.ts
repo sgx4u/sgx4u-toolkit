@@ -40,6 +40,7 @@ export function formatList(options: FormatListOptionsType): string | undefined {
             `values must be an array of strings. Received ${describeReceived(resolved.record.values)}.`,
         );
     }
+
     const values: string[] = [];
     for (const entry of resolved.record.values) {
         if (typeof entry !== "string") {
@@ -47,9 +48,12 @@ export function formatList(options: FormatListOptionsType): string | undefined {
                 `values must be an array of strings. Received ${describeReceived(entry)}.`,
             );
         }
+
         values.push(entry);
     }
+
     if (values.length === 0) return "";
+
     return getListFormat({
         locale: resolved.options.locale,
         type: resolved.options.type,

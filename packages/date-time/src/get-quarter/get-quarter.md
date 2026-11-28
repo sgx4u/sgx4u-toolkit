@@ -11,7 +11,9 @@ import { getQuarter } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function getQuarter(params: GetQuarterParamsType): 1 | 2 | 3 | 4 | undefined;
+function getQuarter(
+    getQuarterArguments: GetQuarterArgumentsType,
+): 1 | 2 | 3 | 4 | undefined;
 ```
 
 ## Parameters

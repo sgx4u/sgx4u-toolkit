@@ -1,7 +1,7 @@
 import type { SortDefaultsType } from "../utils/sort.util.js";
-import type { CreateComparatorParamsType } from "./create-comparator.type.js";
+import type { CreateComparatorArgumentsType } from "./create-comparator.type.js";
 import { typeError } from "../utils/errors.util.js";
-import { readParams } from "../utils/params.util.js";
+import { readArgumentRecord } from "../utils/argument-record.util.js";
 import {
     assertSortDefaults,
     comparatorForKeys,
@@ -17,20 +17,23 @@ import {
  * pairwise comparator has no source array. Invalid keys throw.
  *
  * @returns A comparator. `0` means the keys tied.
- * @throws {@link TypeError} When `params` is not an object, `keys` is not an array, a key is not an iteratee, `numeric` is not a boolean, or `locale` has the wrong type.
+ * @throws {@link TypeError} When `createComparatorArguments` is not an object, `keys` is not an array, a key is not an iteratee, `numeric` is not a boolean, or `locale` has the wrong type.
  * @throws {@link RangeError} When `direction`, `sensitivity`, `nulls`, or `locale` is not an allowed value.
  */
 export function createComparator<Item>(
-    params: CreateComparatorParamsType<Item>,
+    createComparatorArguments: CreateComparatorArgumentsType<Item>,
 ): (left: Item, right: Item) => -1 | 0 | 1 {
-    const resolved = readParams<CreateComparatorParamsType<Item>>(params);
+    const resolved = readArgumentRecord<CreateComparatorArgumentsType<Item>>(
+        createComparatorArguments,
+    );
     if (resolved === undefined) {
         throw typeError({
             name: "keys",
             requirement: "an array",
-            received: params,
+            received: createComparatorArguments,
         });
     }
+
     const defaults = assertSortDefaults(sortDefaultsFrom(resolved));
     const keys = normalizeSortKeys({ keys: resolved.keys, defaults });
     return comparatorForKeys(keys);
@@ -38,27 +41,32 @@ export function createComparator<Item>(
 
 /** Copies defined sort options into a defaults object. */
 function sortDefaultsFrom(source: {
-    direction?: CreateComparatorParamsType<unknown>["direction"];
+    direction?: CreateComparatorArgumentsType<unknown>["direction"];
     locale?: string | readonly string[];
     numeric?: boolean;
-    sensitivity?: CreateComparatorParamsType<unknown>["sensitivity"];
+    sensitivity?: CreateComparatorArgumentsType<unknown>["sensitivity"];
     nulls?: "first" | "last";
 }): SortDefaultsType {
     const defaults: SortDefaultsType = {};
     if (source.direction !== undefined) {
         defaults.direction = source.direction;
     }
+
     if (source.locale !== undefined) {
         defaults.locale = source.locale;
     }
+
     if (source.numeric !== undefined) {
         defaults.numeric = source.numeric;
     }
+
     if (source.sensitivity !== undefined) {
         defaults.sensitivity = source.sensitivity;
     }
+
     if (source.nulls !== undefined) {
         defaults.nulls = source.nulls;
     }
+
     return defaults;
 }

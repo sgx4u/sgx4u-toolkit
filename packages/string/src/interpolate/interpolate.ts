@@ -36,8 +36,10 @@ export function interpolate(
     options: InterpolateOptionsType,
 ): string | undefined {
     if (!isOptionsRecord(options)) return undefined;
+
     const settings = readInterpolateOptions(options);
     if (typeof options.template !== "string") return undefined;
+
     return fillTemplate({ template: options.template, settings });
 }
 
@@ -69,6 +71,7 @@ function readValues(value: unknown): Record<string, unknown> {
             `values must be an object. Received ${describeReceived(value)}.`,
         );
     }
+
     return value as Record<string, unknown>;
 }
 
@@ -97,6 +100,7 @@ function fillTemplate({
             index = start + opener.length;
             continue;
         }
+
         const key = template.slice(start + opener.length, keyEnd);
         if (Object.hasOwn(settings.values, key)) {
             result += String(settings.values[key]);
@@ -105,6 +109,7 @@ function fillTemplate({
         }
         index = keyEnd + closer.length;
     }
+
     return result;
 }
 
@@ -120,7 +125,9 @@ function readKeyEnd({
     while (index < template.length && isKeyCharacter(template[index] ?? "")) {
         index += 1;
     }
+
     if (index === start) return undefined;
+
     return index;
 }
 

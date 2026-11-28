@@ -16,7 +16,7 @@ export type EntryMapperType = (
     object: Readonly<Record<string, unknown>>,
 ) => readonly [PropertyKey, unknown] | MapSkipType;
 
-export type MapEntriesParamsType = {
+export type MapEntriesArgumentsType = {
     /**
      * The dictionary whose entries are replaced.
      *

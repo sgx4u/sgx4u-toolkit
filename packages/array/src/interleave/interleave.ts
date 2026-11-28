@@ -1,6 +1,9 @@
-import type { InterleaveParamsType } from "./interleave.type.js";
+import type { InterleaveArgumentsType } from "./interleave.type.js";
 import { readItem } from "../utils/array.util.js";
-import { readArrayList, readParams } from "../utils/params.util.js";
+import {
+    readArrayList,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /**
  * Reads arrays in round-robin order and returns a new array.
@@ -10,17 +13,24 @@ import { readArrayList, readParams } from "../utils/params.util.js";
  * not an array returns `undefined`. The inputs are not mutated.
  */
 export function interleave<Item>(
-    params: InterleaveParamsType<Item>,
+    interleaveArguments: InterleaveArgumentsType<Item>,
 ): Item[] | undefined;
 export function interleave(
-    params:
+    interleaveArguments:
         null | undefined | string | number | boolean | bigint | symbol | object,
 ): undefined;
-export function interleave(params: unknown): unknown[] | undefined {
-    const resolved = readParams<InterleaveParamsType<unknown>>(params);
+export function interleave(
+    interleaveArguments: unknown,
+): unknown[] | undefined {
+    const resolved =
+        readArgumentRecord<InterleaveArgumentsType<unknown>>(
+            interleaveArguments,
+        );
     if (resolved === undefined) return undefined;
+
     const arrays = readArrayList<unknown>(resolved.arrays);
     if (arrays === undefined) return undefined;
+
     return roundRobin(arrays);
 }
 
@@ -32,6 +42,7 @@ function roundRobin(arrays: readonly (readonly unknown[])[]): unknown[] {
             longest = array.length;
         }
     }
+
     const result: unknown[] = [];
     for (let index = 0; index < longest; index += 1) {
         for (const array of arrays) {
@@ -40,5 +51,6 @@ function roundRobin(arrays: readonly (readonly unknown[])[]): unknown[] {
             }
         }
     }
+
     return result;
 }

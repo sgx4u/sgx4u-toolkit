@@ -1,6 +1,6 @@
 import type { DateInputType } from "../types/date-input.type.js";
 
-export type FindClosestDateIndexParamsType = {
+export type FindClosestDateIndexArgumentsType = {
     target: DateInputType;
     candidates: readonly DateInputType[];
 };

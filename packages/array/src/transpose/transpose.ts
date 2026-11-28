@@ -8,7 +8,7 @@ import { rowsToColumns } from "../utils/columns.util.js";
  * empty matrix returns `[]`. The input is not mutated. A non-array
  * returns `undefined`.
  *
- * @param matrix - Rows to transpose. Pass the matrix itself, not a params object.
+ * @param matrix - Rows to transpose. Pass the matrix itself, not an arguments object.
  */
 export function transpose(matrix: readonly unknown[]): unknown[][];
 export function transpose(
@@ -17,5 +17,6 @@ export function transpose(
 ): undefined;
 export function transpose(matrix: unknown): unknown[][] | undefined {
     if (!Array.isArray(matrix)) return undefined;
+
     return rowsToColumns(matrix);
 }

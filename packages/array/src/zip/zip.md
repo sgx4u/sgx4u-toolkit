@@ -14,7 +14,7 @@ import { zip } from "@sgx4u/array";
 
 ```ts
 function zip<Item>(
-    params: ZipParamsType<Item>,
+    zipArguments: ZipArgumentsType<Item>,
 ): (Item | undefined)[][] | undefined;
 ```
 

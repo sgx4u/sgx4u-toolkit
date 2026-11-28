@@ -1,17 +1,19 @@
 # `dropWhile`
 
-Drops the leading run of items that satisfy `predicate`. The first item that does not satisfy it starts the result. An empty array, and an array whose every item matches, return a new empty array. The result is a new dense array. The input is not mutated. When the argument is a params object, `predicate` is checked before `array`.
+Drops the leading run of items that satisfy `predicate`. The first item that does not satisfy it starts the result. An empty array, and an array whose every item matches, return a new empty array. The result is a new dense array. The input is not mutated. When the argument is an arguments object, `predicate` is checked before `array`.
 
 ## Import
 
 ```ts
-import { dropWhile, type DropWhileParamsType } from "@sgx4u/array";
+import { dropWhile, type DropWhileArgumentsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
-function dropWhile<Item>(params: DropWhileParamsType<Item>): Item[] | undefined;
+function dropWhile<Item>(
+    dropWhileArguments: DropWhileArgumentsType<Item>,
+): Item[] | undefined;
 ```
 
 ## Parameters

@@ -12,7 +12,7 @@ import { compareTimesOfDay } from "@sgx4u/date-time";
 
 ```ts
 function compareTimesOfDay(
-    params: CompareTimesOfDayParamsType,
+    compareTimesOfDayArguments: CompareTimesOfDayArgumentsType,
 ): -1 | 0 | 1 | undefined;
 ```
 

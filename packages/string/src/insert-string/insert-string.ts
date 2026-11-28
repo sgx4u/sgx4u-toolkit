@@ -31,8 +31,10 @@ export function insertString(
             unit: readUnit({ value: record.unit }),
         }),
     });
-    if (resolved === undefined || typeof resolved.record.value !== "string")
+    if (resolved === undefined || typeof resolved.record.value !== "string") {
         return undefined;
+    }
+
     const units = splitIntoUnits({
         value: resolved.record.value,
         unit: resolved.options.unit,
@@ -41,6 +43,7 @@ export function insertString(
         index: resolved.options.index,
         length: units.length,
     });
+
     return (
         units.slice(0, index).join("") +
         resolved.options.insertion +

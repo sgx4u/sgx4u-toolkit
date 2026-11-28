@@ -9,6 +9,7 @@ import { parseJSON } from "../parse-json/parse-json.js";
  */
 export function isValidJSON(text: unknown): boolean {
     if (typeof text !== "string") return false;
+
     try {
         return parseJSON(text) !== undefined;
     } catch {

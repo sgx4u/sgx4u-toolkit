@@ -5,6 +5,7 @@
  */
 export function passesLuhn(digits: string): boolean {
     if (!/^\d+$/u.test(digits)) return false;
+
     let sum = 0;
     let alternate = false;
     for (let index = digits.length - 1; index >= 0; index -= 1) {
@@ -18,6 +19,7 @@ export function passesLuhn(digits: string): boolean {
         sum += digit;
         alternate = !alternate;
     }
+
     return sum % 10 === 0;
 }
 
@@ -41,5 +43,6 @@ export function mod97(value: string): number {
             remainder = (remainder * 10 + Number(digit)) % 97;
         }
     }
+
     return remainder;
 }

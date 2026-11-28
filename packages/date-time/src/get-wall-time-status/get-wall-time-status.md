@@ -12,7 +12,7 @@ import { getWallTimeStatus } from "@sgx4u/date-time";
 
 ```ts
 function getWallTimeStatus(
-    params: GetWallTimeStatusParamsType,
+    getWallTimeStatusArguments: GetWallTimeStatusArgumentsType,
 ): WallTimeStatusType;
 ```
 

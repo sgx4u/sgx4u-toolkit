@@ -4,7 +4,7 @@ import type {
     TimeZoneOptionsType,
 } from "../types/options.type.js";
 
-export type FormatDateParamsType = TimeZoneOptionsType &
+export type FormatDateArgumentsType = TimeZoneOptionsType &
     LocaleOptionsType & {
         date: DateInputType;
         /** A pattern such as `yyyy-MM-dd HH:mm`. */

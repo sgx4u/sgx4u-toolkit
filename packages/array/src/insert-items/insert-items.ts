@@ -1,7 +1,10 @@
-import type { InsertItemsParamsType } from "./insert-items.type.js";
+import type { InsertItemsArgumentsType } from "./insert-items.type.js";
 import { copyArray, resolveInsertIndex } from "../utils/array.util.js";
 import { typeError } from "../utils/errors.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /**
  * Inserts several items at an index and returns a new array.
@@ -14,9 +17,12 @@ import { readArray, readParams } from "../utils/params.util.js";
  * @throws {@link TypeError} When `items` is present and is not an array, or when `array` is an array and `items` is missing.
  */
 export function insertItems<Item>(
-    params: InsertItemsParamsType<Item>,
+    insertItemsArguments: InsertItemsArgumentsType<Item>,
 ): Item[] | undefined {
-    const resolved = readParams<InsertItemsParamsType<Item>>(params);
+    const resolved =
+        readArgumentRecord<InsertItemsArgumentsType<Item>>(
+            insertItemsArguments,
+        );
     if (resolved === undefined) return undefined;
     if (!Array.isArray(resolved.items)) {
         throw typeError({
@@ -25,13 +31,16 @@ export function insertItems<Item>(
             received: resolved.items,
         });
     }
+
     const array = readArray<Item>(resolved.array);
     if (array === undefined) return undefined;
+
     const index = resolveInsertIndex({
         index: resolved.index,
         length: array.length,
     });
     if (index === undefined) return undefined;
+
     const copy = copyArray(array);
     copy.splice(index, 0, ...copyArray(resolved.items));
     return copy;

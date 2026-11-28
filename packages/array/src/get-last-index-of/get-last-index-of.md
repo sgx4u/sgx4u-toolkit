@@ -5,14 +5,14 @@ Returns the last index of `value`, searching backward. Comparison is SameValueZe
 ## Import
 
 ```ts
-import { getLastIndexOf, type GetLastIndexOfParamsType } from "@sgx4u/array";
+import { getLastIndexOf, type GetLastIndexOfArgumentsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
 function getLastIndexOf<Item>(
-    params: GetLastIndexOfParamsType<Item>,
+    getLastIndexOfArguments: GetLastIndexOfArgumentsType<Item>,
 ): number | undefined;
 ```
 

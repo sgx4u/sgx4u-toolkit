@@ -5,14 +5,14 @@ Copies `array` without the items that appear in `values`. Duplicates that are no
 ## Import
 
 ```ts
-import { withoutValues, type WithoutValuesParamsType } from "@sgx4u/array";
+import { withoutValues, type WithoutValuesArgumentsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
 function withoutValues<Item>(
-    params: WithoutValuesParamsType<Item>,
+    withoutValuesArguments: WithoutValuesArgumentsType<Item>,
 ): Item[] | undefined;
 ```
 

@@ -11,6 +11,6 @@ export type FormatTimeOfDayOptionsType = LocaleOptionsType & {
     hourCycle?: "h12" | "h23";
 };
 
-export type FormatTimeOfDayParamsType = FormatTimeOfDayOptionsType & {
+export type FormatTimeOfDayArgumentsType = FormatTimeOfDayOptionsType & {
     time: TimeOfDayType;
 };

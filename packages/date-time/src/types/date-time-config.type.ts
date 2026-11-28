@@ -122,8 +122,16 @@ export type RequiredConfigKeysType<Config> = {
  * A field stays required when this config does not provide it. Fields the
  * config always treats as optional stay optional.
  */
-export type WithConfigType<Params, Config extends DateTimeConfigType> = Omit<
-    Params,
-    RequiredConfigKeysType<Config> & keyof Params
+export type WithConfigType<
+    ArgumentRecord,
+    Config extends DateTimeConfigType,
+> = Omit<
+    ArgumentRecord,
+    RequiredConfigKeysType<Config> & keyof ArgumentRecord
 > &
-    Partial<Pick<Params, RequiredConfigKeysType<Config> & keyof Params>>;
+    Partial<
+        Pick<
+            ArgumentRecord,
+            RequiredConfigKeysType<Config> & keyof ArgumentRecord
+        >
+    >;

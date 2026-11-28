@@ -5,13 +5,15 @@ Reports whether every item is distinct. An empty array is unique, even when `by`
 ## Import
 
 ```ts
-import { isUnique, type IsUniqueParamsType } from "@sgx4u/array";
+import { isUnique, type IsUniqueArgumentsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
-function isUnique<Item>(params: IsUniqueParamsType<Item>): boolean;
+function isUnique<Item>(
+    isUniqueArguments: IsUniqueArgumentsType<Item>,
+): boolean;
 ```
 
 ## Parameters

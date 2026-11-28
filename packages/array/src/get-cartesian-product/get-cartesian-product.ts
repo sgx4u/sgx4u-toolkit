@@ -1,5 +1,8 @@
-import type { GetCartesianProductParamsType } from "./get-cartesian-product.type.js";
-import { readArrayList, readParams } from "../utils/params.util.js";
+import type { GetCartesianProductArgumentsType } from "./get-cartesian-product.type.js";
+import {
+    readArrayList,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /**
  * Returns every tuple from the cartesian product of the arrays.
@@ -10,22 +13,27 @@ import { readArrayList, readParams } from "../utils/params.util.js";
  * The inputs are not mutated.
  */
 export function getCartesianProduct<Item>(
-    params: GetCartesianProductParamsType<Item>,
+    getCartesianProductArguments: GetCartesianProductArgumentsType<Item>,
 ): Item[][] | undefined;
 export function getCartesianProduct(input: unknown): unknown[][] | undefined;
 export function getCartesianProduct(input: unknown): unknown[][] | undefined {
-    const params = readParams<GetCartesianProductParamsType<unknown>>(input);
-    if (params === undefined) return undefined;
-    const arrays = readArrayList(params.arrays);
+    const getCartesianProductArguments =
+        readArgumentRecord<GetCartesianProductArgumentsType<unknown>>(input);
+    if (getCartesianProductArguments === undefined) return undefined;
+
+    const arrays = readArrayList(getCartesianProductArguments.arrays);
     if (arrays === undefined) return undefined;
+
     return cartesian(arrays);
 }
 
 function cartesian(arrays: readonly (readonly unknown[])[]): unknown[][] {
     if (arrays.length === 0) return [];
+
     for (const array of arrays) {
         if (array.length === 0) return [];
     }
+
     let tuples: unknown[][] = [[]];
     for (const array of arrays) {
         const next: unknown[][] = [];
@@ -38,5 +46,6 @@ function cartesian(arrays: readonly (readonly unknown[])[]): unknown[][] {
         }
         tuples = next;
     }
+
     return tuples;
 }

@@ -30,6 +30,7 @@ export function isCUID2(valueOrOptions: unknown): boolean {
         }),
     });
     if (resolved === undefined) return false;
+
     const { value, options } = resolved;
     return value.length === options.length && /^[a-z][a-z0-9]*$/u.test(value);
 }

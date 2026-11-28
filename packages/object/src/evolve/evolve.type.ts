@@ -2,7 +2,7 @@
 export type EvolveRuleType =
     ((value: unknown) => unknown) | { readonly [key: string]: EvolveRuleType };
 
-export type EvolveParamsType = {
+export type EvolveArgumentsType = {
     /**
      * The value to evolve.
      *

@@ -1,7 +1,10 @@
 import type { EqualsType } from "../types/equals.type.js";
-import type { CountOccurrencesParamsType } from "./count-occurrences.type.js";
+import type { CountOccurrencesArgumentsType } from "./count-occurrences.type.js";
 import { resolveEquals } from "../utils/equality.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /**
  * Counts items equal to `value`.
@@ -14,17 +17,25 @@ import { readArray, readParams } from "../utils/params.util.js";
  * @throws {@link TypeError} When `equals` is present and is not a function.
  */
 export function countOccurrences<Item>(
-    params: CountOccurrencesParamsType<Item>,
+    countOccurrencesArguments: CountOccurrencesArgumentsType<Item>,
 ): number | undefined;
-export function countOccurrences(params: unknown): number | undefined;
-export function countOccurrences(params: unknown): number | undefined {
-    const resolved = readParams<CountOccurrencesParamsType<unknown>>(params);
+export function countOccurrences(
+    countOccurrencesArguments: unknown,
+): number | undefined;
+export function countOccurrences(
+    countOccurrencesArguments: unknown,
+): number | undefined {
+    const resolved = readArgumentRecord<CountOccurrencesArgumentsType<unknown>>(
+        countOccurrencesArguments,
+    );
     if (resolved === undefined) return undefined;
+
     const equals = resolveEquals(
         resolved.equals as EqualsType<unknown> | undefined,
     );
     const array = readArray<unknown>(resolved.array);
     if (array === undefined) return undefined;
+
     return countMatches({ array, value: resolved.value, equals });
 }
 
@@ -44,5 +55,6 @@ function countMatches<Item>({
             count += 1;
         }
     }
+
     return count;
 }

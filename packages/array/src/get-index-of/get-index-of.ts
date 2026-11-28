@@ -1,7 +1,10 @@
-import type { GetIndexOfParamsType } from "./get-index-of.type.js";
+import type { GetIndexOfArgumentsType } from "./get-index-of.type.js";
 import { readItem } from "../utils/array.util.js";
 import { resolveEquals } from "../utils/equality.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /**
  * Returns the first index of `value`, searching forward.
@@ -17,28 +20,35 @@ import { readArray, readParams } from "../utils/params.util.js";
  * @throws {@link TypeError} When `equals` is present and is not a function.
  */
 export function getIndexOf<Item>(
-    params: GetIndexOfParamsType<Item>,
+    getIndexOfArguments: GetIndexOfArgumentsType<Item>,
 ): number | undefined;
 export function getIndexOf(
-    params:
+    getIndexOfArguments:
         null | undefined | string | number | boolean | bigint | symbol | object,
 ): undefined;
-export function getIndexOf(params: unknown): number | undefined {
-    const parsed = readParams<GetIndexOfParamsType<unknown>>(params);
+export function getIndexOf(getIndexOfArguments: unknown): number | undefined {
+    const parsed =
+        readArgumentRecord<GetIndexOfArgumentsType<unknown>>(
+            getIndexOfArguments,
+        );
     if (parsed === undefined) return undefined;
+
     const equals = resolveEquals(parsed.equals);
     const array = readArray(parsed.array);
     if (array === undefined) return undefined;
+
     const fromIndex = resolveForwardStart({
         fromIndex: parsed.fromIndex,
         length: array.length,
     });
     if (fromIndex === undefined) return undefined;
+
     for (let index = fromIndex; index < array.length; index += 1) {
         if (equals({ left: readItem({ array, index }), right: parsed.value })) {
             return index;
         }
     }
+
     return undefined;
 }
 
@@ -56,8 +66,11 @@ function resolveForwardStart({
     length: number;
 }): number | undefined {
     if (fromIndex === undefined) return 0;
-    if (typeof fromIndex !== "number" || !Number.isInteger(fromIndex))
+    if (typeof fromIndex !== "number" || !Number.isInteger(fromIndex)) {
         return undefined;
+    }
+
     if (fromIndex < 0) return Math.max(length + fromIndex, 0);
+
     return fromIndex;
 }

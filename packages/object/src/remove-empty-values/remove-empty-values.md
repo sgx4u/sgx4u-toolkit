@@ -7,14 +7,16 @@ Copies a plain object or array and drops values selected by `emptyValues`. The d
 ```ts
 import {
     removeEmptyValues,
-    type RemoveEmptyValuesParamsType,
+    type RemoveEmptyValuesArgumentsType,
 } from "@sgx4u/object";
 ```
 
 ## Signature
 
 ```ts
-function removeEmptyValues(params: RemoveEmptyValuesParamsType): unknown;
+function removeEmptyValues(
+    removeEmptyValuesArguments: RemoveEmptyValuesArgumentsType,
+): unknown;
 ```
 
 | Name            | Dropped value                                                    |

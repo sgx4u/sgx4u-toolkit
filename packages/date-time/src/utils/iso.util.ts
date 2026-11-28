@@ -38,10 +38,12 @@ export function parseCalendarText(
 ): { year: number; month: number; day: number } | undefined {
     const groups = calendarExpression.exec(value)?.groups;
     if (groups === undefined) return undefined;
+
     const year = Number(groups.year);
     const month = Number(groups.month);
     const day = Number(groups.day);
     if (!isRealGregorianDay({ year, month, day })) return undefined;
+
     return { year, month, day };
 }
 
@@ -59,6 +61,7 @@ export function parseLenientISODateTime(
 ): LenientISODateTimeType | undefined {
     const groups = lenientDateTimeExpression.exec(value)?.groups;
     if (groups === undefined) return undefined;
+
     const year = Number(groups.year);
     const month = Number(groups.month);
     const day = Number(groups.day);
@@ -73,6 +76,7 @@ export function parseLenientISODateTime(
     ) {
         return undefined;
     }
+
     const parsed: LenientISODateTimeType = {
         year,
         month,
@@ -93,13 +97,16 @@ export function parseLenientISODateTime(
             basic === undefined ? groups.offsetMinute : basic.slice(2),
         );
         if (offsetHour > 23 || offsetMinute > 59) return undefined;
+
         const magnitude = offsetHour * 60 + offsetMinute;
         parsed.offsetMinutes =
             groups.offsetSign === "-" ? -magnitude : magnitude;
     }
+
     if (groups.zone !== undefined) {
         parsed.timeZoneName = groups.zone;
     }
+
     return parsed;
 }
 
@@ -135,6 +142,7 @@ export function formatOffsetText({
     useZuluForZero: boolean;
 }): string {
     if (offsetMinutes === 0 && useZuluForZero) return "Z";
+
     const sign = offsetMinutes < 0 ? "-" : "+";
     const absolute = Math.abs(Math.round(offsetMinutes));
     const hours = Math.floor(absolute / 60);
@@ -188,14 +196,17 @@ export function instantFromLenientISO({
                     epochMilliseconds: instant,
                     timeZone: parsed.timeZoneName,
                 }).offsetMinutes;
-                if (Math.abs(zoneOffset - parsed.offsetMinutes) > 0.001)
+                if (Math.abs(zoneOffset - parsed.offsetMinutes) > 0.001) {
                     return undefined;
+                }
             } catch {
                 return undefined;
             }
         }
+
         return instant;
     }
+
     const zone = parsed.timeZoneName ?? defaultTimeZone;
     if (zone === undefined) return undefined;
     if (parseFixedOffsetMinutes(zone) === undefined) {
@@ -209,6 +220,7 @@ export function instantFromLenientISO({
             return undefined;
         }
     }
+
     return instantFromWallTime({ parts: wall, timeZone: zone, disambiguation });
 }
 
@@ -218,6 +230,7 @@ export function instantFromLenientISO({
  */
 function truncateFraction(fraction: string | undefined): number {
     if (fraction === undefined) return 0;
+
     return Number(fraction.slice(0, 3).padEnd(3, "0"));
 }
 

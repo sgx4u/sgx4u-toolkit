@@ -4,7 +4,7 @@ import { rangeError } from "../utils/error.util.js";
 import { resolveTimeZone } from "../utils/time-zone.util.js";
 import { assertBoundaryUnit } from "../utils/unit.util.js";
 import type { TimeUnitType } from "../types/time.type.js";
-import type { RoundToUnitParamsType } from "./round-to-unit.type.js";
+import type { RoundToUnitArgumentsType } from "./round-to-unit.type.js";
 
 /**
  * Rounds a date to a unit increment.
@@ -24,7 +24,7 @@ export function roundToUnit({
     timeZone,
     increment = 1,
     mode = "nearest",
-}: RoundToUnitParamsType): Date | undefined {
+}: RoundToUnitArgumentsType): Date | undefined {
     if (mode !== "nearest" && mode !== "down" && mode !== "up") {
         throw rangeError({
             argumentName: "mode",
@@ -32,9 +32,11 @@ export function roundToUnit({
             value: mode,
         });
     }
+
     const zone = resolveTimeZone({ timeZone });
     const resolved = readDateInput({ value: date, timeZone: zone });
     if (resolved === undefined) return undefined;
+
     const boundaryUnit = assertBoundaryUnit({ value: unit });
     return new Date(
         roundInstant({

@@ -12,7 +12,7 @@ import { formatRFC2822Date } from "@sgx4u/date-time";
 
 ```ts
 function formatRFC2822Date(
-    params: FormatRFC2822DateParamsType,
+    formatRfc2822DateArguments: FormatRFC2822DateArgumentsType,
 ): string | undefined;
 ```
 

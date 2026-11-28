@@ -17,7 +17,9 @@ export function getPercentage(parameters: {
     ) {
         return undefined;
     }
+
     const scaled = multiplyDecimal({ first: parameters.part, second: 100 });
     if (scaled === undefined) return undefined;
+
     return divideDecimal({ first: scaled, second: parameters.whole });
 }

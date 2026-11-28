@@ -1,6 +1,9 @@
-import type { IntersperseParamsType } from "./intersperse.type.js";
+import type { IntersperseArgumentsType } from "./intersperse.type.js";
 import { copyArray } from "../utils/array.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /**
  * Inserts a separator between items and returns a new array.
@@ -11,13 +14,18 @@ import { readArray, readParams } from "../utils/params.util.js";
  * @returns The new array, or `undefined` when `array` is not an array.
  */
 export function intersperse<Item, Separator = Item>(
-    params: IntersperseParamsType<Item, Separator>,
+    intersperseArguments: IntersperseArgumentsType<Item, Separator>,
 ): (Item | Separator)[] | undefined {
-    const resolved = readParams<IntersperseParamsType<Item, Separator>>(params);
+    const resolved =
+        readArgumentRecord<IntersperseArgumentsType<Item, Separator>>(
+            intersperseArguments,
+        );
     if (resolved === undefined) return undefined;
+
     const array = readArray<Item>(resolved.array);
     if (array === undefined) return undefined;
     if (array.length <= 1) return copyArray(array);
+
     return withSeparators({ array, separator: resolved.separator });
 }
 
@@ -38,7 +46,9 @@ function withSeparators<Item, Separator>({
         if (index > 0) {
             result.push(separator);
         }
+
         result.push(array[index] as Item);
     }
+
     return result;
 }

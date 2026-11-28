@@ -11,7 +11,9 @@ import { getFiscalYear } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function getFiscalYear(params: GetFiscalYearParamsType): number | undefined;
+function getFiscalYear(
+    getFiscalYearArguments: GetFiscalYearArgumentsType,
+): number | undefined;
 ```
 
 ## Parameters

@@ -16,7 +16,7 @@ import { paginate } from "@sgx4u/array";
 
 ```ts
 function paginate<Item>(
-    params: PaginateParamsType<Item>,
+    paginateArguments: PaginateArgumentsType<Item>,
 ): PageResultType<Item> | undefined;
 ```
 

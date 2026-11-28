@@ -30,8 +30,10 @@ export function getDisplayWidth(
             }),
         }),
     });
-    if (resolved === undefined || typeof resolved.record.value !== "string")
+    if (resolved === undefined || typeof resolved.record.value !== "string") {
         return undefined;
+    }
+
     return measureDisplayWidth({
         value: resolved.record.value,
         countAnsiEscapeCodes: resolved.options.countAnsiEscapeCodes,

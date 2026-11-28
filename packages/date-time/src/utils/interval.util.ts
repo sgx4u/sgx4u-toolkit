@@ -20,6 +20,7 @@ export function readInterval({
     if (value === null || typeof value !== "object") {
         throw typeError({ argumentName, requirement: "an interval", value });
     }
+
     const record = value as { start?: unknown; end?: unknown };
     const start = resolveDateInput({
         value: record.start,
@@ -36,6 +37,7 @@ export function readInterval({
             value,
         });
     }
+
     return { start, end };
 }
 
@@ -46,6 +48,7 @@ export function readInterval({
  */
 export function isIntervalValue(value: unknown): value is IntervalType {
     if (value === null || typeof value !== "object") return false;
+
     const record = value as { start?: unknown; end?: unknown };
     try {
         const start = resolveDateInput({
@@ -56,6 +59,7 @@ export function isIntervalValue(value: unknown): value is IntervalType {
             value: record.end,
             argumentName: "end",
         });
+
         return end.getTime() >= start.getTime();
     } catch {
         return false;
@@ -90,6 +94,7 @@ export function mergeIntervalList({
             merged.push(interval);
             continue;
         }
+
         const overlaps = mergeTouching
             ? interval.start.getTime() <= last.end.getTime()
             : interval.start.getTime() < last.end.getTime();
@@ -99,8 +104,10 @@ export function mergeIntervalList({
             }
             continue;
         }
+
         merged.push(interval);
     }
+
     return merged;
 }
 
@@ -119,6 +126,7 @@ export function intersectionOf({
     const start = Math.max(first.start.getTime(), second.start.getTime());
     const end = Math.min(first.end.getTime(), second.end.getTime());
     if (end <= start) return undefined;
+
     return { start: new Date(start), end: new Date(end) };
 }
 
@@ -138,6 +146,7 @@ export function intervalsOverlap({
             second.start.getTime() <= first.end.getTime()
         );
     }
+
     return (
         first.start.getTime() < second.end.getTime() &&
         second.start.getTime() < first.end.getTime()
@@ -166,13 +175,16 @@ export function subtractIntervalList({
         if (cutEnd <= cursor) {
             continue;
         }
+
         if (cutStart > cursor) {
             pieces.push({ start: new Date(cursor), end: new Date(cutStart) });
         }
         cursor = Math.max(cursor, cutEnd);
     }
+
     if (cursor < end) {
         pieces.push({ start: new Date(cursor), end: new Date(end) });
     }
+
     return pieces;
 }

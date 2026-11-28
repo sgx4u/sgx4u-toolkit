@@ -12,10 +12,12 @@ import { sampleItem } from "@sgx4u/array";
 
 ```ts
 function sampleItem<Item>(array: readonly Item[]): Item | undefined;
-function sampleItem<Item>(params: SampleItemParamsType<Item>): Item | undefined;
+function sampleItem<Item>(
+    sampleItemArguments: SampleItemArgumentsType<Item>,
+): Item | undefined;
 ```
 
-`SampleItemParamsType` is `{ array, random?, seed? }`. A bare array is the same as `{ array }`.
+`SampleItemArgumentsType` is `{ array, random?, seed? }`. A bare array is the same as `{ array }`.
 
 ## Parameters
 

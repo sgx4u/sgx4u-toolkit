@@ -5,14 +5,14 @@ Copies the leaf values of a plain object or array into one record. Keys are join
 ## Import
 
 ```ts
-import { flattenObject, type FlattenObjectParamsType } from "@sgx4u/object";
+import { flattenObject, type FlattenObjectArgumentsType } from "@sgx4u/object";
 ```
 
 ## Signature
 
 ```ts
 function flattenObject(
-    params: FlattenObjectParamsType,
+    flattenObjectArguments: FlattenObjectArgumentsType,
 ): Record<string, unknown> | undefined;
 ```
 

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import type { UpdatePathParamsType } from "./update-path.type.js";
+import type { UpdatePathArgumentsType } from "./update-path.type.js";
 import { updatePath } from "./update-path.js";
 
 function sparseTriple(): number[] {
@@ -81,7 +81,7 @@ describe("updatePath", () => {
                 object: { a: 1 },
                 path: "a",
                 updater: "no",
-            } as unknown as UpdatePathParamsType),
+            } as unknown as UpdatePathArgumentsType),
         ).toThrow('`updater` must be a function; received "no".');
     });
 

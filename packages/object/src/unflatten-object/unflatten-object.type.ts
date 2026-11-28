@@ -9,7 +9,7 @@ import type { PrototypeKeysType } from "../types/object-config.type.js";
  */
 export type UnflattenArraysType = "auto" | "never" | "always";
 
-export type UnflattenObjectParamsType = {
+export type UnflattenObjectArgumentsType = {
     /**
      * A flat record whose keys are paths.
      *

@@ -1,7 +1,10 @@
-import type { RotateItemsParamsType } from "./rotate-items.type.js";
+import type { RotateItemsArgumentsType } from "./rotate-items.type.js";
 import { copyArray } from "../utils/array.util.js";
 import { assertInteger } from "../utils/number.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /**
  * Rotates items by `count` and returns a new array.
@@ -18,13 +21,18 @@ import { readArray, readParams } from "../utils/params.util.js";
  * @throws {@link RangeError} When `count` is not a finite integer.
  */
 export function rotateItems<Item>(
-    params: RotateItemsParamsType<Item>,
+    rotateItemsArguments: RotateItemsArgumentsType<Item>,
 ): Item[] | undefined {
-    const resolved = readParams<RotateItemsParamsType<Item>>(params);
+    const resolved =
+        readArgumentRecord<RotateItemsArgumentsType<Item>>(
+            rotateItemsArguments,
+        );
     if (resolved === undefined) return undefined;
+
     const count = assertInteger({ name: "count", value: resolved.count });
     const array = readArray<Item>(resolved.array);
     if (array === undefined) return undefined;
+
     return rotateBy({ array, count });
 }
 
@@ -41,8 +49,10 @@ function rotateBy<Item>({
     count: number;
 }): Item[] {
     if (array.length === 0) return [];
+
     const normalized = ((count % array.length) + array.length) % array.length;
     if (normalized === 0) return copyArray(array);
+
     const copy = copyArray(array);
     const tail = copy.slice(copy.length - normalized);
     const head = copy.slice(0, copy.length - normalized);

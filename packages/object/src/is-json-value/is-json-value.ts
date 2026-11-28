@@ -30,6 +30,7 @@ function isJSONNode({
     if (typeof value === "number") return Number.isFinite(value);
     if (typeof value !== "object") return false;
     if (ancestors.has(value)) return false;
+
     ancestors.add(value);
     const valid = isJSONContainer({ value, ancestors });
     ancestors.delete(value);
@@ -53,12 +54,16 @@ function isJSONContainer({
             if (!Object.hasOwn(value, index)) return false;
             if (!isJSONNode({ value: value[index], ancestors })) return false;
         }
+
         return true;
     }
+
     if (!isPlainObjectValue(value)) return false;
     if (Object.getOwnPropertySymbols(value).length > 0) return false;
+
     for (const key of Object.keys(value)) {
         if (!isJSONNode({ value: value[key], ancestors })) return false;
     }
+
     return true;
 }

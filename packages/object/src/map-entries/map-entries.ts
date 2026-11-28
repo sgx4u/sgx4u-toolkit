@@ -1,6 +1,6 @@
 import type {
     EntryMapperType,
-    MapEntriesParamsType,
+    MapEntriesArgumentsType,
 } from "./map-entries.type.js";
 import {
     assertFunction,
@@ -37,22 +37,23 @@ export const mapSkip: unique symbol = Symbol("mapSkip");
  * @throws {TypeError} When `mapper` is not a function, or when it returns neither a pair nor `mapSkip`.
  */
 export function mapEntries(
-    params: MapEntriesParamsType,
+    mapEntriesArguments: MapEntriesArgumentsType,
 ): Record<string, unknown> | undefined {
     if (
         !readParameterRecord({
-            value: params,
+            value: mapEntriesArguments,
             requiredKey: "object",
             allowedKeys: mapEntryFields,
         })
     )
         return undefined;
-    assertFunction({ value: params.mapper, name: "mapper" });
-    if (!isPlainObjectValue(params.object)) return undefined;
+    assertFunction({ value: mapEntriesArguments.mapper, name: "mapper" });
+    if (!isPlainObjectValue(mapEntriesArguments.object)) return undefined;
+
     return mapEntryContainer({
-        source: params.object,
-        mapper: params.mapper as EntryMapperType,
-        deep: params.deep === true,
+        source: mapEntriesArguments.object,
+        mapper: mapEntriesArguments.mapper as EntryMapperType,
+        deep: mapEntriesArguments.deep === true,
         clones: new WeakMap(),
     }) as Record<string, unknown>;
 }
@@ -75,8 +76,10 @@ function mapEntryContainer({
 }): object {
     const cached = clones.get(source);
     if (cached !== undefined) return cached;
-    if (Array.isArray(source))
+    if (Array.isArray(source)) {
         return mapEntryArray({ source, mapper, deep, clones });
+    }
+
     return mapEntryObject({ source, mapper, deep, clones });
 }
 
@@ -111,6 +114,7 @@ function mapEntryArray({
             clones,
         });
     }
+
     return copy;
 }
 
@@ -135,6 +139,7 @@ function mapEntryObject({
     const result = createDictionary(source);
     clones.set(source, result);
     if (!isPlainObjectValue(source)) return result;
+
     for (const key of Object.keys(source)) {
         const prepared = mapEntryChild({
             value: source[key],
@@ -144,6 +149,7 @@ function mapEntryObject({
         });
         writeMappedEntry({ result, mapped: mapper(key, prepared, source) });
     }
+
     return result;
 }
 
@@ -165,8 +171,10 @@ function mapEntryChild({
     clones: WeakMap<object, object>;
 }): unknown {
     if (!deep) return value;
-    if (isPlainObjectValue(value) || Array.isArray(value))
+    if (isPlainObjectValue(value) || Array.isArray(value)) {
         return mapEntryContainer({ source: value, mapper, deep, clones });
+    }
+
     return value;
 }
 
@@ -189,6 +197,7 @@ function writeMappedEntry({
             `\`mapper\` must return a [key, value] pair or mapSkip; received ${describeReceived(mapped)}.`,
         );
     }
+
     const key = mapped[0];
     writeOwnProperty({
         target: result,
@@ -207,6 +216,7 @@ function isMappedPair(
     value: unknown,
 ): value is readonly [PropertyKey, unknown] {
     if (!Array.isArray(value) || value.length < 2) return false;
+
     const key = value[0];
     return (
         typeof key === "string" ||

@@ -25,6 +25,7 @@ export function toUpperCase(valueOrOptions: unknown): string | undefined {
         }),
     });
     if (resolved === undefined) return undefined;
+
     return resolved.value.toLocaleUpperCase(
         localeForIntl(resolved.options.locale),
     );

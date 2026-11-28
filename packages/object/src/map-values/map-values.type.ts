@@ -10,7 +10,7 @@ export type ValueMapperType = (
     object: Readonly<Record<string, unknown>>,
 ) => unknown;
 
-export type MapValuesParamsType = {
+export type MapValuesArgumentsType = {
     /**
      * The dictionary whose values are replaced.
      *

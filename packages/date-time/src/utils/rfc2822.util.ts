@@ -51,6 +51,7 @@ const rfc2822Expression = new RegExp(
 export function parseRFC2822Text(value: string): number | undefined {
     const groups = rfc2822Expression.exec(value.trim())?.groups;
     if (groups === undefined) return undefined;
+
     const month =
         shortMonths.findIndex(
             (name) => name.toLowerCase() === groups.month?.toLowerCase(),
@@ -63,8 +64,10 @@ export function parseRFC2822Text(value: string): number | undefined {
     const minute = Number(groups.minute);
     const second = groups.second === undefined ? 0 : Number(groups.second);
     if (month < 1 || hour > 23 || minute > 59 || second > 59) return undefined;
+
     const offsetMinutes = readOffset(groups);
     if (offsetMinutes === undefined) return undefined;
+
     const utc = UTCEpochMilliseconds({
         year,
         monthIndex: month - 1,
@@ -76,8 +79,10 @@ export function parseRFC2822Text(value: string): number | undefined {
     });
     const instant = utc - offsetMinutes * 60_000;
     const check = readUTCParts(utc);
-    if (check.year !== year || check.month !== month || check.day !== day)
+    if (check.year !== year || check.month !== month || check.day !== day) {
         return undefined;
+    }
+
     return instant;
 }
 
@@ -110,6 +115,7 @@ export function formatRFC2822Text({
     const sign = offsetMinutes < 0 ? "-" : "+";
     const absolute = Math.abs(Math.round(offsetMinutes));
     const offset = `${sign}${String(Math.floor(absolute / 60)).padStart(2, "0")}${String(absolute % 60).padStart(2, "0")}`;
+
     return `${weekday}, ${String(day).padStart(2, "0")} ${monthName} ${formatCalendarText({ year, month: 1, day: 1 }).slice(0, 4)} ${pad(hour)}:${pad(minute)}:${pad(second)} ${offset}`;
 }
 
@@ -121,11 +127,14 @@ function readOffset(
         const hours = Number(groups.offsetHour);
         const minutes = Number(groups.offsetMinute);
         if (hours > 23 || minutes > 59) return undefined;
+
         const magnitude = hours * 60 + minutes;
         return groups.sign === "-" ? -magnitude : magnitude;
     }
+
     const zone = groups.zone?.toUpperCase();
     if (zone === undefined) return undefined;
+
     return obsoleteOffsets[zone];
 }
 

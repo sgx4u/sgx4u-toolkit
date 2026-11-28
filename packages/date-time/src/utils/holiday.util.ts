@@ -41,6 +41,7 @@ export function holidaysInYear({
         if (!ruleIsActive({ rule, year })) {
             continue;
         }
+
         for (const date of datesForRule({ rule, year })) {
             const policy = rule.observed ?? "none";
             let observed = observeDate({ date, policy, weekendDays });
@@ -57,6 +58,7 @@ export function holidaysInYear({
                     });
                 }
             }
+
             taken.add(dateKey(observed));
             placed.push({
                 name: rule.name,
@@ -66,10 +68,12 @@ export function holidaysInYear({
             });
         }
     }
+
     placed.sort((first, second) => {
         const byDate = dateKey(first.observedDate).localeCompare(
             dateKey(second.observedDate),
         );
+
         return byDate === 0 ? first.name.localeCompare(second.name) : byDate;
     });
     return placed;
@@ -90,6 +94,7 @@ export function configuredHolidaysInYear({
     rules: readonly HolidayRuleType[];
 }): ConfiguredHolidayType[] | undefined {
     if (typeof year !== "number" || !Number.isInteger(year)) return undefined;
+
     return holidaysInYear({ year, rules }).map((holiday) => ({
         date: formatCalendarText({
             year: holiday.observedDate.year,
@@ -123,6 +128,7 @@ export function observeDate({
             day: date.day,
         });
         const direction = weekday === 7 ? 1 : -1;
+
         return addGregorianDays({
             year: date.year,
             month: date.month,
@@ -130,6 +136,7 @@ export function observeDate({
             dayCount: direction,
         });
     }
+
     if (policy === "next-monday") {
         const weekday = ISOWeekdayNumber({
             year: date.year,
@@ -137,6 +144,7 @@ export function observeDate({
             day: date.day,
         });
         const daysUntilMonday = weekday === 7 ? 1 : 8 - weekday;
+
         return addGregorianDays({
             year: date.year,
             month: date.month,
@@ -144,6 +152,7 @@ export function observeDate({
             dayCount: daysUntilMonday,
         });
     }
+
     let cursor = date;
     do {
         cursor = addGregorianDays({
@@ -163,10 +172,14 @@ function ruleIsActive({
     rule: HolidayRuleType;
     year: number;
 }): boolean {
-    if (rule.activeFromYear !== undefined && year < rule.activeFromYear)
+    if (rule.activeFromYear !== undefined && year < rule.activeFromYear) {
         return false;
-    if (rule.activeUntilYear !== undefined && year > rule.activeUntilYear)
+    }
+
+    if (rule.activeUntilYear !== undefined && year > rule.activeUntilYear) {
         return false;
+    }
+
     return true;
 }
 
@@ -179,8 +192,10 @@ function datesForRule({
     year: number;
 }): CalendarDateType[] {
     const ruleDate = rule.date;
-    if (ruleDate.kind === "fixed")
+    if (ruleDate.kind === "fixed") {
         return [{ year, month: ruleDate.month, day: ruleDate.day }];
+    }
+
     if (ruleDate.kind === "nth-weekday") {
         const date = nthWeekday({
             year,
@@ -188,14 +203,17 @@ function datesForRule({
             weekday: ruleDate.weekday,
             occurrence: ruleDate.occurrence,
         });
+
         return date === undefined ? [] : [date];
     }
+
     if (ruleDate.kind === "easter-offset") {
         const easter = getEasterSunday({
             year,
             tradition: ruleDate.tradition ?? "western",
         });
         if (easter === undefined) return [];
+
         return [
             addGregorianDays({
                 year: easter.year,
@@ -205,10 +223,12 @@ function datesForRule({
             }),
         ];
     }
+
     if (ruleDate.kind === "year-table") {
         const published = ruleDate.dates[year];
         return published === undefined ? [] : [published];
     }
+
     return intlCalendarDates({
         year,
         calendar: ruleDate.calendar,
@@ -245,8 +265,10 @@ function nthWeekday({
             day: 1,
             dayCount: day - 1,
         });
+
         return probe.month === month ? probe : undefined;
     }
+
     const lastDay = addGregorianDays({
         year,
         month: month + 1,
@@ -326,6 +348,7 @@ function intlCalendarDates({
         }
         cursor += MILLISECONDS_PER_DAY;
     }
+
     return matches;
 }
 

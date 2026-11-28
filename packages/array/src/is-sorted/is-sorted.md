@@ -7,13 +7,15 @@ When `keys` is omitted, the items themselves are compared with the call-level di
 ## Import
 
 ```ts
-import { isSorted, type IsSortedParamsType } from "@sgx4u/array";
+import { isSorted, type IsSortedArgumentsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
-function isSorted<Item>(params: IsSortedParamsType<Item>): boolean;
+function isSorted<Item>(
+    isSortedArguments: IsSortedArgumentsType<Item>,
+): boolean;
 ```
 
 ## Parameters

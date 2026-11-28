@@ -6,7 +6,7 @@ import type { CloneVisitType } from "../utils/clone.util.js";
 
 export type { CloneVisitType } from "../utils/clone.util.js";
 
-export type CloneDeepWithParamsType = {
+export type CloneDeepWithArgumentsType = {
     value: unknown;
 
     /**

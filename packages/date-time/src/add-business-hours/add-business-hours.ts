@@ -9,7 +9,7 @@ import {
     readDuration,
 } from "../utils/duration.util.js";
 import { rangeError } from "../utils/error.util.js";
-import type { AddBusinessHoursParamsType } from "./add-business-hours.type.js";
+import type { AddBusinessHoursArgumentsType } from "./add-business-hours.type.js";
 
 /**
  * Adds working time, skipping nights, weekends, and holidays.
@@ -34,7 +34,7 @@ export function addBusinessHours({
     businessHours,
     holidays,
     timeZone,
-}: AddBusinessHoursParamsType): Date | undefined {
+}: AddBusinessHoursArgumentsType): Date | undefined {
     const checked = readDuration(duration);
     if (checked === undefined) return undefined;
 

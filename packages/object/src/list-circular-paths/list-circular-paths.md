@@ -12,7 +12,9 @@ import { listCircularPaths } from "@sgx4u/object";
 
 ```ts
 function listCircularPaths(value: unknown): string[];
-function listCircularPaths(params: ListCircularPathsParamsType): string[];
+function listCircularPaths(
+    listCircularPathsArguments: ListCircularPathsArgumentsType,
+): string[];
 ```
 
 The options object is recognized when it is plain, owns `value`, and owns no string key other than `value`, `pathStyle`, and `pathDelimiter`.

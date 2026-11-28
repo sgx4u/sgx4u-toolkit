@@ -3,7 +3,7 @@ import { readDateInput, resolveNow } from "../utils/date-input.util.js";
 import { addGregorianDays } from "../utils/gregorian.util.js";
 import { readDateParts, resolveTimeZone } from "../utils/time-zone.util.js";
 
-export type IsYesterdayParamsType = {
+export type IsYesterdayArgumentsType = {
     date: DateInputType;
     /** The instant to use instead of the current time. */
     now?: DateInputType;
@@ -22,15 +22,17 @@ export function isYesterday({
     date,
     now,
     timeZone,
-}: IsYesterdayParamsType): boolean {
+}: IsYesterdayArgumentsType): boolean {
     const zone = resolveTimeZone({ timeZone });
     const resolved = readDateInput({ value: date, timeZone: zone });
     if (resolved === undefined) return false;
+
     const reference =
         now === undefined
             ? resolveNow({ now: undefined, timeZone: zone })
             : readDateInput({ value: now, timeZone: zone });
     if (reference === undefined) return false;
+
     const today = readDateParts({
         epochMilliseconds: reference.getTime(),
         timeZone: zone,

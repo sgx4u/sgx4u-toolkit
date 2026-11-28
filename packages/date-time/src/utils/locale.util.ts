@@ -17,6 +17,7 @@ export function assertLocale(
         assertLocaleTag(locale);
         return;
     }
+
     if (!Array.isArray(locale) || locale.length === 0) {
         throw typeError({
             argumentName: "locale",
@@ -24,6 +25,7 @@ export function assertLocale(
             value: locale,
         });
     }
+
     for (const tag of locale) {
         if (typeof tag !== "string") {
             throw typeError({
@@ -32,6 +34,7 @@ export function assertLocale(
                 value: locale,
             });
         }
+
         assertLocaleTag(tag);
     }
 }
@@ -48,6 +51,7 @@ function assertLocaleTag(tag: string): void {
             value: tag,
         });
     }
+
     try {
         Intl.getCanonicalLocales(tag);
     } catch {

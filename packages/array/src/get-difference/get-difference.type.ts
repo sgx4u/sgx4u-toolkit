@@ -1,7 +1,7 @@
 import type { EqualsType } from "../types/equals.type.js";
 import type { IterateeType } from "../types/iteratee.type.js";
 
-export type GetDifferenceParamsType<Item> = {
+export type GetDifferenceArgumentsType<Item> = {
     /** Items that may be kept. */
     array: readonly Item[];
     /** Arrays of items to exclude. */

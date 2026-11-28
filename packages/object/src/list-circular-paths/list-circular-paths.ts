@@ -7,7 +7,7 @@ import {
     formatJSONPointerText,
 } from "../utils/path-text.util.js";
 import { isObjectLikeValue } from "../utils/value-kind.util.js";
-import type { ListCircularPathsParamsType } from "./list-circular-paths.type.js";
+import type { ListCircularPathsArgumentsType } from "./list-circular-paths.type.js";
 
 const circularFields = ["value", "pathStyle", "pathDelimiter"] as const;
 
@@ -32,14 +32,14 @@ type ResolvedCircularType = {
  * listCircularPaths(box);
  */
 export function listCircularPaths(
-    params: ListCircularPathsParamsType,
+    listCircularPathsArguments: ListCircularPathsArgumentsType,
 ): string[];
 export function listCircularPaths(value: unknown): string[];
 /**
- * @param valueOrParams - A value or the options object.
+ * @param valueOrArguments - A value or the options object.
  */
-export function listCircularPaths(valueOrParams: unknown): string[] {
-    const resolved = resolveCircular(valueOrParams);
+export function listCircularPaths(valueOrArguments: unknown): string[] {
+    const resolved = resolveCircular(valueOrArguments);
     const paths: string[] = [];
     collectCycles({
         value: resolved.value,
@@ -49,6 +49,7 @@ export function listCircularPaths(valueOrParams: unknown): string[] {
         pathStyle: resolved.pathStyle,
         pathDelimiter: resolved.pathDelimiter,
     });
+
     return paths;
 }
 
@@ -57,9 +58,9 @@ export function listCircularPaths(valueOrParams: unknown): string[] {
  *
  * Invalid style and delimiter fall back instead of throwing.
  */
-function resolveCircular(valueOrParams: unknown): ResolvedCircularType {
+function resolveCircular(valueOrArguments: unknown): ResolvedCircularType {
     const record = readParameterRecord({
-        value: valueOrParams,
+        value: valueOrArguments,
         requiredKey: "value",
         allowedKeys: circularFields,
     });
@@ -67,9 +68,10 @@ function resolveCircular(valueOrParams: unknown): ResolvedCircularType {
         return {
             pathDelimiter: defaultPathDelimiter,
             pathStyle: "dot",
-            value: valueOrParams,
+            value: valueOrArguments,
         };
     }
+
     return {
         pathDelimiter: readDelimiter(record.pathDelimiter),
         pathStyle: readStyle(record.pathStyle),
@@ -80,6 +82,7 @@ function resolveCircular(valueOrParams: unknown): ResolvedCircularType {
 /** Reads a path style, falling back to `"dot"`. */
 function readStyle(value: unknown): PathStyleType {
     if (value === "json-pointer") return "json-pointer";
+
     return "dot";
 }
 
@@ -90,6 +93,7 @@ function readStyle(value: unknown): PathStyleType {
  */
 function readDelimiter(value: unknown): string {
     if (typeof value === "string" && value.length > 0) return value;
+
     return defaultPathDelimiter;
 }
 
@@ -118,6 +122,7 @@ function collectCycles({
     pathDelimiter: string;
 }): void {
     if (!isObjectLikeValue(value) || ancestors.has(value)) return;
+
     ancestors.add(value);
     forEachChild({
         value,
@@ -132,8 +137,10 @@ function collectCycles({
                 if (text !== undefined) {
                     paths.push(text);
                 }
+
                 return;
             }
+
             collectCycles({
                 value: child,
                 path: edge,
@@ -152,6 +159,7 @@ function segmentFor(key: PropertyKey): PathSegmentType {
     if (typeof key === "number" && Number.isFinite(key)) return key;
     if (typeof key === "string") return key;
     if (typeof key === "symbol") return key.toString();
+
     return "value";
 }
 
@@ -171,5 +179,6 @@ function formatCycle({
     pathDelimiter: string;
 }): string | undefined {
     if (pathStyle === "json-pointer") return formatJSONPointerText(path);
+
     return formatDotPathText({ segments: path, delimiter: pathDelimiter });
 }

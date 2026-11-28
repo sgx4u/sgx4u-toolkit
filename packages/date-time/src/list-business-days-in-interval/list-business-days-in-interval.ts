@@ -13,7 +13,7 @@ import { readInterval } from "../utils/interval.util.js";
 
 const maximumResultCount = 100_000;
 
-export type ListBusinessDaysInIntervalParamsType = BusinessCalendarType & {
+export type ListBusinessDaysInIntervalArgumentsType = BusinessCalendarType & {
     /** The inclusive start of the half-open interval. */
     start: DateInputType;
     /** The exclusive end of the half-open interval. */
@@ -39,7 +39,7 @@ export function listBusinessDaysInInterval({
     businessHours,
     holidays,
     timeZone,
-}: ListBusinessDaysInIntervalParamsType): Date[] {
+}: ListBusinessDaysInIntervalArgumentsType): Date[] {
     const resolved = resolveBusinessCalendar({
         ...(workingDays !== undefined ? { workingDays } : {}),
         ...(businessHours !== undefined ? { businessHours } : {}),
@@ -80,5 +80,6 @@ export function listBusinessDaysInInterval({
         }
         cursor = next;
     }
+
     return dates;
 }

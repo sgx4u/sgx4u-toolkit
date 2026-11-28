@@ -11,13 +11,16 @@
  */
 export function isJWT(value: unknown): boolean {
     if (typeof value !== "string") return false;
+
     const parts = value.split(".");
     if (parts.length !== 3) return false;
+
     return parts.every((part) => isBase64URLPart(part));
 }
 
 /** Whether `part` is base64url text, including the empty string. */
 function isBase64URLPart(part: string): boolean {
     if (!/^[A-Za-z0-9_-]*$/u.test(part)) return false;
+
     return part.length % 4 !== 1;
 }

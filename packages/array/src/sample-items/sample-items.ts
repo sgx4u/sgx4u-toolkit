@@ -1,8 +1,11 @@
-import type { SampleItemsParamsType } from "./sample-items.type.js";
+import type { SampleItemsArgumentsType } from "./sample-items.type.js";
 import { copyArray } from "../utils/array.util.js";
 import { rangeError } from "../utils/errors.util.js";
 import { assertNonNegativeInteger } from "../utils/number.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 import { randomIndexBelow, resolveRandom } from "../utils/random.util.js";
 
 /**
@@ -13,7 +16,7 @@ import { randomIndexBelow, resolveRandom } from "../utils/random.util.js";
  * prefix is returned. The input array is not mutated.
  *
  * `count` of `0` returns an empty array. A count greater than the array
- * length throws. A value that is not a params object, or whose `array` is
+ * length throws. A value that is not an arguments object, or whose `array` is
  * not an array, returns `undefined`.
  *
  * @returns A new array of `count` items, or `undefined` when `array` is not an array.
@@ -21,19 +24,22 @@ import { randomIndexBelow, resolveRandom } from "../utils/random.util.js";
  * @throws {@link RangeError} When `count` is not a finite integer greater than or equal to 0, when `count` is greater than the array length, when `seed` is not finite, or when `random` returns a number outside `[0, 1)`.
  */
 export function sampleItems<Item>(
-    params: SampleItemsParamsType<Item>,
+    sampleItemsArguments: SampleItemsArgumentsType<Item>,
 ): Item[] | undefined;
 export function sampleItems(input: unknown): unknown[] | undefined;
 export function sampleItems(input: unknown): unknown[] | undefined {
-    const params = readParams<SampleItemsParamsType<unknown>>(input);
-    if (params === undefined) return undefined;
-    const array = readArray(params.array);
+    const sampleItemsArguments =
+        readArgumentRecord<SampleItemsArgumentsType<unknown>>(input);
+    if (sampleItemsArguments === undefined) return undefined;
+
+    const array = readArray(sampleItemsArguments.array);
     if (array === undefined) return undefined;
+
     const count = assertNonNegativeInteger({
         name: "count",
-        value: params.count,
+        value: sampleItemsArguments.count,
     });
-    const random = randomFrom(params);
+    const random = randomFrom(sampleItemsArguments);
     if (count > array.length) {
         throw rangeError({
             name: "count",
@@ -41,6 +47,7 @@ export function sampleItems(input: unknown): unknown[] | undefined {
             received: count,
         });
     }
+
     return samplePrefix({ array, count, random });
 }
 
@@ -70,22 +77,25 @@ function samplePrefix<Item>({
         copy[index] = copy[swapIndex] as Item;
         copy[swapIndex] = current;
     }
+
     return copy.slice(0, count);
 }
 
 /**
  * @returns A function that returns numbers in `[0, 1)`.
  */
-function randomFrom(params: {
+function randomFrom(sampleItemsArguments: {
     random?: unknown;
     seed?: unknown;
 }): () => number {
     const options: { random?: unknown; seed?: unknown } = {};
-    if (params.random !== undefined) {
-        options.random = params.random;
+    if (sampleItemsArguments.random !== undefined) {
+        options.random = sampleItemsArguments.random;
     }
-    if (params.seed !== undefined) {
-        options.seed = params.seed;
+
+    if (sampleItemsArguments.seed !== undefined) {
+        options.seed = sampleItemsArguments.seed;
     }
+
     return resolveRandom(options);
 }

@@ -1,4 +1,4 @@
-export type RepeatItemParamsType<Item> = {
+export type RepeatItemArgumentsType<Item> = {
     /** Value stored in every slot. The same reference is reused. */
     item: Item;
 

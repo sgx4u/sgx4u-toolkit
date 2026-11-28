@@ -12,7 +12,7 @@ import { mergeIntervals } from "@sgx4u/date-time";
 
 ```ts
 function mergeIntervals(
-    params: MergeIntervalsParamsType,
+    mergeIntervalsArguments: MergeIntervalsArgumentsType,
 ): IntervalType[] | undefined;
 ```
 

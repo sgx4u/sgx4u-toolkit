@@ -12,7 +12,7 @@ import { getPreviousCronRuns } from "@sgx4u/date-time/cron";
 
 ```ts
 function getPreviousCronRuns(
-    params: GetPreviousCronRunsParamsType,
+    getPreviousCronRunsArguments: GetPreviousCronRunsArgumentsType,
 ): Date[] | undefined;
 ```
 

@@ -47,6 +47,7 @@ export function highlightMatches(valueOrOptions: unknown): string | undefined {
         }),
     });
     if (resolved === undefined) return undefined;
+
     return wrapMatches({
         source: resolved.value,
         query: resolved.options.query,
@@ -84,6 +85,7 @@ function wrapMatches({
     const render = (text: string): string =>
         escapeValue ? escapeText(text) : text;
     if (query.length === 0) return render(source);
+
     const expression = new RegExp(
         escapeForExpression(query),
         ignoreCase ? "giu" : "gu",

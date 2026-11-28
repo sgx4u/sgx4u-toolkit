@@ -616,6 +616,7 @@ export function createArray(config?: ArrayConfigType): ArrayToolkitType {
         zipToObject: zipToObject,
         zipWith: zipWith,
     };
+
     return Object.freeze(toolkit);
 }
 
@@ -636,26 +637,32 @@ function bind<FunctionType extends (input: never) => unknown>({
     fields: readonly (keyof ResolvedArrayConfigType)[];
     acceptsBareArray: boolean;
 }): FunctionType {
-    if (!fields.some((field) => config[field] !== undefined))
+    if (!fields.some((field) => config[field] !== undefined)) {
         return implementation;
+    }
+
     const call = implementation as unknown as (value: unknown) => unknown;
+
     return ((input: unknown) => {
         if (acceptsBareArray && Array.isArray(input)) {
-            const params: Record<string, unknown> = { array: input };
-            assignConfigDefaults({ params, config, fields });
-            return call(params);
+            const callArguments: Record<string, unknown> = { array: input };
+            assignConfigDefaults({ callArguments, config, fields });
+            return call(callArguments);
         }
+
         if (
             input !== null &&
             typeof input === "object" &&
             !Array.isArray(input)
         ) {
-            const params: Record<string, unknown> = {
+            const callArguments: Record<string, unknown> = {
                 ...(input as Record<string, unknown>),
             };
-            assignConfigDefaults({ params, config, fields });
-            return call(params);
+            assignConfigDefaults({ callArguments, config, fields });
+
+            return call(callArguments);
         }
+
         return call(input);
     }) as unknown as FunctionType;
 }

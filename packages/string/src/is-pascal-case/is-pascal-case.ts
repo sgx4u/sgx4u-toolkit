@@ -23,5 +23,6 @@ export function isPascalCase(value: unknown): boolean {
     ) {
         return false;
     }
+
     return true;
 }

@@ -1,7 +1,7 @@
 import type { CalendarDateType } from "../types/time.type.js";
 import { addGregorianDays } from "../utils/gregorian.util.js";
 import { rangeError } from "../utils/error.util.js";
-import type { GetEasterSundayParamsType } from "./get-easter-sunday.type.js";
+import type { GetEasterSundayArgumentsType } from "./get-easter-sunday.type.js";
 
 /**
  * Returns Easter Sunday as a Gregorian calendar date.
@@ -16,7 +16,7 @@ import type { GetEasterSundayParamsType } from "./get-easter-sunday.type.js";
 export function getEasterSunday({
     year,
     tradition = "western",
-}: GetEasterSundayParamsType): CalendarDateType | undefined {
+}: GetEasterSundayArgumentsType): CalendarDateType | undefined {
     if (typeof year !== "number" || !Number.isInteger(year)) return undefined;
     if (year < 1583 || year > 9999) return undefined;
     if (tradition !== "western" && tradition !== "orthodox") {
@@ -26,7 +26,9 @@ export function getEasterSunday({
             value: tradition,
         });
     }
+
     if (tradition === "orthodox") return orthodoxEaster(year);
+
     return westernEaster(year);
 }
 
@@ -50,6 +52,7 @@ function westernEaster(year: number): CalendarDateType {
     const m = Math.floor((a + 11 * h + 22 * l) / 451);
     const month = Math.floor((h + l - 7 * m + 114) / 31);
     const day = ((h + l - 7 * m + 114) % 31) + 1;
+
     return { year, month, day };
 }
 
@@ -67,5 +70,6 @@ function orthodoxEaster(year: number): CalendarDateType {
     const month = Math.floor((d + e + 114) / 31);
     const day = ((d + e + 114) % 31) + 1;
     const difference = Math.floor(year / 100) - Math.floor(year / 400) - 2;
+
     return addGregorianDays({ year, month, day, dayCount: difference });
 }

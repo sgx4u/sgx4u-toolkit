@@ -12,5 +12,6 @@ import { formatHTTPDateText } from "../utils/http-date.util.js";
 export function formatHTTPDate(date: DateInputType): string | undefined {
     const resolved = readDateInput({ value: date });
     if (resolved === undefined) return undefined;
+
     return formatHTTPDateText(resolved.getTime());
 }

@@ -1,6 +1,6 @@
 import type { IterateeType } from "../types/iteratee.type.js";
 
-export type GetMedianParamsType<Item> = {
+export type GetMedianArgumentsType<Item> = {
     /** The array is not mutated. */
     array: readonly Item[];
     /**

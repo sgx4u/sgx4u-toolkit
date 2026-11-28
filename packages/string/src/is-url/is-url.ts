@@ -46,6 +46,7 @@ export function isURL(valueOrOptions: unknown): boolean {
         readOptions: readURLOptions,
     });
     if (resolved === undefined) return false;
+
     return matchesURL({ value: resolved.value, options: resolved.options });
 }
 
@@ -100,6 +101,7 @@ function readProtocols(value: unknown): readonly string[] {
             `protocols must be an array of strings. Received ${describeReceived(value)}.`,
         );
     }
+
     const protocols: string[] = [];
     for (const entry of value) {
         if (typeof entry !== "string") {
@@ -107,14 +109,17 @@ function readProtocols(value: unknown): readonly string[] {
                 `protocols must be an array of strings. Received ${describeReceived(entry)}.`,
             );
         }
+
         const name = protocolName(entry);
         if (name.length === 0) {
             throw new RangeError(
                 `protocols must contain protocol names. Received ${JSON.stringify(entry)}.`,
             );
         }
+
         protocols.push(name);
     }
+
     return protocols;
 }
 
@@ -145,14 +150,17 @@ function matchesURL({
         requireProtocol: options.requireProtocol,
     });
     if (parsed === undefined) return false;
-    if (!options.protocols.includes(protocolName(parsed.protocol)))
+    if (!options.protocols.includes(protocolName(parsed.protocol))) {
         return false;
+    }
+
     if (
         !options.allowCredentials &&
         (parsed.username.length > 0 || parsed.password.length > 0)
     ) {
         return false;
     }
+
     return matchesURLHost({ hostname: parsed.hostname, options });
 }
 
@@ -170,8 +178,10 @@ function parseURL({
     requireProtocol: boolean;
 }): URL | undefined {
     if (URL.canParse(value)) return new URL(value);
-    if (!requireProtocol && URL.canParse(`https://${value}`))
+    if (!requireProtocol && URL.canParse(`https://${value}`)) {
         return new URL(`https://${value}`);
+    }
+
     return undefined;
 }
 
@@ -189,15 +199,21 @@ function matchesURLHost({
     options: URLCheckOptionsType;
 }): boolean {
     if (hostname.length === 0) return false;
+
     const unbracketed =
         hostname.startsWith("[") && hostname.endsWith("]")
             ? hostname.slice(1, -1)
             : hostname;
-    if (matchesIPv4(unbracketed) || matchesIPv6(unbracketed))
+    if (matchesIPv4(unbracketed) || matchesIPv6(unbracketed)) {
         return options.allowIP;
-    if (unbracketed.toLowerCase() === "localhost")
+    }
+
+    if (unbracketed.toLowerCase() === "localhost") {
         return options.allowLocalhost;
+    }
+
     if (!options.requireTopLevelDomain) return true;
+
     return hasTopLevelDomain(unbracketed);
 }
 
@@ -212,9 +228,12 @@ function matchesURLHost({
 function hasTopLevelDomain(hostname: string): boolean {
     const trimmed = hostname.endsWith(".") ? hostname.slice(0, -1) : hostname;
     const labels = trimmed.split(".");
-    if (labels.length < 2 || labels.some((label) => label.length === 0))
+    if (labels.length < 2 || labels.some((label) => label.length === 0)) {
         return false;
+    }
+
     const topLevel = labels[labels.length - 1] ?? "";
     if (/^\p{L}{2,63}$/u.test(topLevel)) return true;
+
     return /^xn--[a-z0-9-]{2,59}$/iu.test(topLevel);
 }

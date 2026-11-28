@@ -5,14 +5,17 @@ Reports whether two arrays hold the same items with the same multiplicities, in 
 ## Import
 
 ```ts
-import { isPermutationOf, type IsPermutationOfParamsType } from "@sgx4u/array";
+import {
+    isPermutationOf,
+    type IsPermutationOfArgumentsType,
+} from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
 function isPermutationOf<Item>(
-    params: IsPermutationOfParamsType<Item>,
+    isPermutationOfArguments: IsPermutationOfArgumentsType<Item>,
 ): boolean;
 ```
 

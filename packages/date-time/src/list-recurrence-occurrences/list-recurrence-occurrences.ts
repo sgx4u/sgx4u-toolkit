@@ -2,7 +2,7 @@ import { readInterval } from "../utils/interval.util.js";
 import { assertInteger } from "../utils/assert.util.js";
 import { rangeError } from "../utils/error.util.js";
 import { occurrencesBetween } from "../utils/recurrence.util.js";
-import type { ListRecurrenceOccurrencesParamsType } from "./list-recurrence-occurrences.type.js";
+import type { ListRecurrenceOccurrencesArgumentsType } from "./list-recurrence-occurrences.type.js";
 
 /**
  * Lists occurrences inside an interval.
@@ -25,7 +25,7 @@ export function listRecurrenceOccurrences({
     start,
     end,
     limit: limitInput,
-}: ListRecurrenceOccurrencesParamsType): Date[] {
+}: ListRecurrenceOccurrencesArgumentsType): Date[] {
     const interval = readInterval({
         value: { start, end },
         argumentName: "interval",
@@ -41,6 +41,7 @@ export function listRecurrenceOccurrences({
             value: limit,
         });
     }
+
     return occurrencesBetween({
         rule,
         start: interval.start.getTime(),

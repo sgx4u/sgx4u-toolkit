@@ -20,9 +20,11 @@ const htmlEscapes: Readonly<Record<string, string>> = {
  */
 export function escapeHTML(value: unknown): string | undefined {
     if (typeof value !== "string") return undefined;
+
     let escaped = "";
     for (const character of value) {
         escaped += htmlEscapes[character] ?? character;
     }
+
     return escaped;
 }

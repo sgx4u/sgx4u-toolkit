@@ -1,5 +1,5 @@
 import { getCombinations } from "../get-combinations/get-combinations.js";
-import { readArray } from "../utils/params.util.js";
+import { readArray } from "../utils/argument-record.util.js";
 
 /**
  * Returns every unordered pair, in lexicographic index order.
@@ -15,11 +15,14 @@ export function getPairs(
 ): Array<[unknown, unknown]> | undefined {
     const array = readArray(input);
     if (array === undefined) return undefined;
+
     const combinations = getCombinations({ array, size: 2 });
     if (combinations === undefined) return undefined;
+
     const pairs: Array<[unknown, unknown]> = [];
     for (const combination of combinations) {
         pairs.push([combination[0] as unknown, combination[1] as unknown]);
     }
+
     return pairs;
 }

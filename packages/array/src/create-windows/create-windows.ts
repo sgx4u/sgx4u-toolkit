@@ -1,6 +1,9 @@
-import type { CreateWindowsParamsType } from "./create-windows.type.js";
+import type { CreateWindowsArgumentsType } from "./create-windows.type.js";
 import { assertPositiveInteger } from "../utils/number.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /**
  * Copies fixed windows starting at `0`, `step`, `2 * step`, and so on.
@@ -14,12 +17,19 @@ import { readArray, readParams } from "../utils/params.util.js";
  * @throws {@link RangeError} When `size` or `step` is not a positive finite integer.
  */
 export function createWindows<Item>(
-    params: CreateWindowsParamsType<Item>,
+    createWindowsArguments: CreateWindowsArgumentsType<Item>,
 ): Item[][] | undefined;
-export function createWindows(params: unknown): unknown[][] | undefined;
-export function createWindows(params: unknown): unknown[][] | undefined {
-    const resolved = readParams<CreateWindowsParamsType<unknown>>(params);
+export function createWindows(
+    createWindowsArguments: unknown,
+): unknown[][] | undefined;
+export function createWindows(
+    createWindowsArguments: unknown,
+): unknown[][] | undefined {
+    const resolved = readArgumentRecord<CreateWindowsArgumentsType<unknown>>(
+        createWindowsArguments,
+    );
     if (resolved === undefined) return undefined;
+
     const size = assertPositiveInteger({ name: "size", value: resolved.size });
     const step = assertPositiveInteger({
         name: "step",
@@ -28,6 +38,7 @@ export function createWindows(params: unknown): unknown[][] | undefined {
     const partial = resolved.partial ?? true;
     const array = readArray<unknown>(resolved.array);
     if (array === undefined) return undefined;
+
     return collectWindows({ array, size, step, partial: partial !== false });
 }
 
@@ -49,11 +60,14 @@ function collectWindows<Item>({
         if (!partial && end - start < size) {
             break;
         }
+
         const window: Item[] = [];
         for (let index = start; index < end; index += 1) {
             window.push(array[index] as Item);
         }
+
         windows.push(window);
     }
+
     return windows;
 }

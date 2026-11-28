@@ -21,12 +21,14 @@ export function createSeededRandom(seed: number): () => number {
     if (state === 0) {
         state = 0x6d2b79f5;
     }
+
     return () => {
         state ^= state << 13;
         state >>>= 0;
         state ^= state >>> 17;
         state ^= state << 5;
         state >>>= 0;
+
         return state / uint32Range;
     };
 }
@@ -56,8 +58,10 @@ export function resolveRandom(options: {
                 received: options.seed,
             });
         }
+
         return createSeededRandom(options.seed);
     }
+
     if (options.random === undefined) return Math.random;
     if (typeof options.random !== "function") {
         throw typeError({
@@ -66,6 +70,7 @@ export function resolveRandom(options: {
             received: options.random,
         });
     }
+
     const random = options.random as () => number;
     return () => {
         const value = random();
@@ -76,6 +81,7 @@ export function resolveRandom(options: {
                 received: value,
             });
         }
+
         return value;
     };
 }

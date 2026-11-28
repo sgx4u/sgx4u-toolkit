@@ -5,7 +5,7 @@ import {
     readInterval,
     subtractIntervalList,
 } from "../utils/interval.util.js";
-import type { GetIntervalGapsParamsType } from "./get-interval-gaps.type.js";
+import type { GetIntervalGapsArgumentsType } from "./get-interval-gaps.type.js";
 
 /**
  * Returns the uncovered time between intervals.
@@ -27,7 +27,7 @@ import type { GetIntervalGapsParamsType } from "./get-interval-gaps.type.js";
 export function getIntervalGaps({
     intervals,
     within,
-}: GetIntervalGapsParamsType): IntervalType[] | undefined {
+}: GetIntervalGapsArgumentsType): IntervalType[] | undefined {
     if (!Array.isArray(intervals)) {
         throw typeError({
             argumentName: "intervals",
@@ -35,12 +35,14 @@ export function getIntervalGaps({
             value: intervals,
         });
     }
+
     let merged: IntervalType[];
     try {
         merged = mergeIntervalList({ intervals, mergeTouching: true });
     } catch {
         return undefined;
     }
+
     if (within !== undefined) {
         let window: IntervalType;
         try {
@@ -48,8 +50,10 @@ export function getIntervalGaps({
         } catch {
             return undefined;
         }
+
         return subtractIntervalList({ source: window, removed: merged });
     }
+
     const gaps: IntervalType[] = [];
     for (let index = 1; index < merged.length; index += 1) {
         const previous = merged[index - 1];
@@ -62,5 +66,6 @@ export function getIntervalGaps({
             gaps.push({ start: previous.end, end: current.start });
         }
     }
+
     return gaps;
 }

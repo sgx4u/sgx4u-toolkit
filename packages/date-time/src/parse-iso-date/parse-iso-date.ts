@@ -6,7 +6,7 @@ import {
 } from "../utils/time-zone.util.js";
 import { parseCalendarText } from "../utils/iso.util.js";
 
-export type ParseISODateParamsType = TimeZoneOptionsType & {
+export type ParseISODateArgumentsType = TimeZoneOptionsType & {
     value: string;
 };
 
@@ -25,7 +25,7 @@ export type ParseISODateParamsType = TimeZoneOptionsType & {
 export function parseISODate({
     value,
     timeZone,
-}: ParseISODateParamsType): Date | undefined {
+}: ParseISODateArgumentsType): Date | undefined {
     if (typeof value !== "string") {
         throw typeError({
             argumentName: "value",
@@ -33,8 +33,10 @@ export function parseISODate({
             value,
         });
     }
+
     const calendar = parseCalendarText(value);
     if (calendar === undefined) return undefined;
+
     return new Date(
         instantFromWallTime({
             parts: {

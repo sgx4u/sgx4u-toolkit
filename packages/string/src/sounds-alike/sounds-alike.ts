@@ -23,6 +23,7 @@ const algorithms = ["soundex", "metaphone", "double-metaphone"] as const;
  */
 export function soundsAlike(options: SoundsAlikeOptionsType): boolean {
     if (!isOptionsRecord(options)) return false;
+
     const algorithm = readEnum({
         name: "algorithm",
         value: options.algorithm,
@@ -35,6 +36,7 @@ export function soundsAlike(options: SoundsAlikeOptionsType): boolean {
     ) {
         return false;
     }
+
     return codesMatch({
         first: options.first,
         second: options.second,
@@ -56,14 +58,17 @@ function codesMatch({
         const right = getSoundex(second);
         return left !== undefined && left === right;
     }
+
     if (algorithm === "metaphone") {
         const left = getMetaphone(first);
         const right = getMetaphone(second);
         return left !== undefined && left === right;
     }
+
     const left = getDoubleMetaphone(first);
     const right = getDoubleMetaphone(second);
     if (left === undefined || right === undefined) return false;
+
     const leftCodes = [left.primary, left.secondary];
     const rightCodes = [right.primary, right.secondary];
     return leftCodes.some(

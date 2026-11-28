@@ -32,6 +32,7 @@ export function getIndefiniteArticle(
         readOptions: readIndefiniteArticleOptions,
     });
     if (resolved === undefined) return undefined;
+
     return englishArticle(resolved.value);
 }
 

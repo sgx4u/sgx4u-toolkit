@@ -11,7 +11,9 @@ import { isShallowEqual } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function isShallowEqual(params: IsShallowEqualParamsType): boolean;
+function isShallowEqual(
+    isShallowEqualArguments: IsShallowEqualArgumentsType,
+): boolean;
 ```
 
 ## Options

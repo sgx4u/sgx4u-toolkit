@@ -6,7 +6,7 @@ import {
     resolveTimeZone,
 } from "../utils/time-zone.util.js";
 import { readLeapDayPolicy } from "../get-age/get-age.js";
-import type { GetNextAnniversaryParamsType } from "./get-next-anniversary.type.js";
+import type { GetNextAnniversaryArgumentsType } from "./get-next-anniversary.type.js";
 
 /**
  * Returns the start of the next anniversary of a date.
@@ -29,15 +29,17 @@ export function getNextAnniversary({
     timeZone,
     leapDayBirthdayInCommonYears,
     includeToday = true,
-}: GetNextAnniversaryParamsType): Date | undefined {
+}: GetNextAnniversaryArgumentsType): Date | undefined {
     const zone = resolveTimeZone({ timeZone });
     const instant = readDateInput({ value: date, timeZone: zone });
     if (instant === undefined) return undefined;
+
     const reference =
         now === undefined
             ? resolveNow({ now: undefined, timeZone: zone })
             : readDateInput({ value: now, timeZone: zone });
     if (reference === undefined) return undefined;
+
     const policy = readLeapDayPolicy(leapDayBirthdayInCommonYears);
     const original = readDateParts({
         epochMilliseconds: instant.getTime(),
@@ -67,6 +69,7 @@ export function getNextAnniversary({
             leapDayBirthday: policy,
         });
     }
+
     return new Date(
         instantFromWallTime({
             parts: {

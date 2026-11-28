@@ -1,4 +1,4 @@
-export type PaginateParamsType<Item> = {
+export type PaginateArgumentsType<Item> = {
     /** The array is not mutated. */
     array: readonly Item[];
     /**

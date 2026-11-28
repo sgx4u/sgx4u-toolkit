@@ -10,5 +10,6 @@
  */
 export function splitCodePoints(value: unknown): string[] | undefined {
     if (typeof value !== "string") return undefined;
+
     return Array.from(value);
 }

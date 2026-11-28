@@ -2,7 +2,7 @@ import type { EqualVisitType } from "../utils/equal.util.js";
 
 export type { EqualVisitType } from "../utils/equal.util.js";
 
-export type IsEqualWithParamsType = {
+export type IsEqualWithArgumentsType = {
     first: unknown;
     second: unknown;
 

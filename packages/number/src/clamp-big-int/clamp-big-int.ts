@@ -14,7 +14,9 @@ export function clampBigInt(parameters: {
             `lower must not be greater than upper. Received lower ${lower.toString()}n, upper ${upper.toString()}n.`,
         );
     }
+
     if (value < lower) return lower;
     if (value > upper) return upper;
+
     return value;
 }

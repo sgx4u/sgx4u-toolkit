@@ -1,7 +1,7 @@
 import type { EqualsType } from "../types/equals.type.js";
 import type { IterateeType } from "../types/iteratee.type.js";
 
-export type DiffArraysByKeyParamsType<Item> = {
+export type DiffArraysByKeyArgumentsType<Item> = {
     /** The previous array. It is not mutated. */
     first: readonly Item[];
     /** The next array. It is not mutated. */

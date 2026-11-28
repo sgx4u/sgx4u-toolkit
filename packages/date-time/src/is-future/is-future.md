@@ -11,7 +11,7 @@ import { isFuture } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function isFuture(params: IsFutureParamsType): boolean;
+function isFuture(isFutureArguments: IsFutureArgumentsType): boolean;
 ```
 
 ## Parameters

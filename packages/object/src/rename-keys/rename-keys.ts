@@ -1,4 +1,4 @@
-import type { RenameKeysParamsType } from "./rename-keys.type.js";
+import type { RenameKeysArgumentsType } from "./rename-keys.type.js";
 import { describeReceived } from "../utils/describe-received.util.js";
 import {
     createDictionary,
@@ -22,22 +22,23 @@ const renameFields = ["object", "mapping", "deep"] as const;
  * @throws {TypeError} When `mapping` is not a plain object.
  */
 export function renameKeys(
-    params: RenameKeysParamsType,
+    renameKeysArguments: RenameKeysArgumentsType,
 ): Record<string, unknown> | undefined {
     if (
         !readParameterRecord({
-            value: params,
+            value: renameKeysArguments,
             requiredKey: "object",
             allowedKeys: renameFields,
         })
     )
         return undefined;
-    const mapping = readMapping(params.mapping);
-    if (!isPlainObjectValue(params.object)) return undefined;
+    const mapping = readMapping(renameKeysArguments.mapping);
+    if (!isPlainObjectValue(renameKeysArguments.object)) return undefined;
+
     return renameContainer({
-        source: params.object,
+        source: renameKeysArguments.object,
         mapping,
-        deep: params.deep === true,
+        deep: renameKeysArguments.deep === true,
         clones: new WeakMap(),
     }) as Record<string, unknown>;
 }
@@ -53,6 +54,7 @@ function readMapping(value: unknown): Readonly<Record<string, unknown>> {
             `\`mapping\` must be a plain object; received ${describeReceived(value)}.`,
         );
     }
+
     return value;
 }
 
@@ -74,8 +76,10 @@ function renameContainer({
 }): object {
     const cached = clones.get(source);
     if (cached !== undefined) return cached;
-    if (Array.isArray(source))
+    if (Array.isArray(source)) {
         return renameArray({ source, mapping, deep, clones });
+    }
+
     return renameObject({ source, mapping, deep, clones });
 }
 
@@ -110,6 +114,7 @@ function renameArray({
             clones,
         });
     }
+
     return copy;
 }
 
@@ -133,6 +138,7 @@ function renameObject({
     const result = createDictionary(source);
     clones.set(source, result);
     if (!isPlainObjectValue(source)) return result;
+
     for (const key of Object.keys(source)) {
         const stored = renameChild({
             value: source[key],
@@ -147,6 +153,7 @@ function renameObject({
             prototypeKeys: "skip",
         });
     }
+
     return result;
 }
 
@@ -167,8 +174,10 @@ function renameChild({
     clones: WeakMap<object, object>;
 }): unknown {
     if (!deep) return value;
-    if (isPlainObjectValue(value) || Array.isArray(value))
+    if (isPlainObjectValue(value) || Array.isArray(value)) {
         return renameContainer({ source: value, mapping, deep, clones });
+    }
+
     return value;
 }
 
@@ -185,6 +194,7 @@ function renamedKey({
     key: string;
 }): PropertyKey {
     if (!Object.hasOwn(mapping, key)) return key;
+
     const target = mapping[key];
     if (
         typeof target === "string" ||
@@ -193,5 +203,6 @@ function renamedKey({
     ) {
         return target;
     }
+
     return key;
 }

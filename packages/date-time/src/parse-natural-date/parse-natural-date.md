@@ -11,7 +11,9 @@ import { parseNaturalDate } from "@sgx4u/date-time/natural-language";
 ## Signature
 
 ```ts
-function parseNaturalDate(params: ParseNaturalDateParamsType): Date | undefined;
+function parseNaturalDate(
+    parseNaturalDateArguments: ParseNaturalDateArgumentsType,
+): Date | undefined;
 ```
 
 ## Parameters

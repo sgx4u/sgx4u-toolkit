@@ -5,7 +5,7 @@ import {
     writeOwnProperty,
 } from "../utils/dangerous-key.util.js";
 import { isPlainObjectValue } from "../utils/value-kind.util.js";
-import type { ApplyObjectPatchParamsType } from "./apply-object-patch.type.js";
+import type { ApplyObjectPatchArgumentsType } from "./apply-object-patch.type.js";
 
 /**
  * Applies a structural diff without mutating `object`.
@@ -18,9 +18,15 @@ import type { ApplyObjectPatchParamsType } from "./apply-object-patch.type.js";
  *
  * @returns The patched value, or `undefined` when the patch is invalid or removes the root.
  */
-export function applyObjectPatch(params: ApplyObjectPatchParamsType): unknown {
-    if (!isObjectDiff(params.patch)) return undefined;
-    return applyDiff({ object: params.object, patch: params.patch });
+export function applyObjectPatch(
+    applyObjectPatchArguments: ApplyObjectPatchArgumentsType,
+): unknown {
+    if (!isObjectDiff(applyObjectPatchArguments.patch)) return undefined;
+
+    return applyDiff({
+        object: applyObjectPatchArguments.object,
+        patch: applyObjectPatchArguments.patch,
+    });
 }
 
 /** Applies a patch that has already been validated. */
@@ -77,12 +83,14 @@ function isDiffNode({
     if (!isPlainObjectValue(value)) return false;
     if (done.has(value)) return true;
     if (stack.has(value)) return false;
+
     stack.add(value);
     const valid = hasDiffShape({ value, stack, done });
     stack.delete(value);
     if (valid) {
         done.add(value);
     }
+
     return valid;
 }
 
@@ -104,14 +112,22 @@ function hasDiffShape({
 }): boolean {
     const kind = value.kind;
     if (kind === "unchanged") return true;
-    if (kind === "added" || kind === "removed")
+    if (kind === "added" || kind === "removed") {
         return Object.hasOwn(value, "value");
-    if (kind === "changed")
+    }
+
+    if (kind === "changed") {
         return Object.hasOwn(value, "from") && Object.hasOwn(value, "to");
-    if (kind === "object")
+    }
+
+    if (kind === "object") {
         return isPropertyMap({ value: value.properties, stack, done });
-    if (kind === "array")
+    }
+
+    if (kind === "array") {
         return isItemList({ value: value.items, stack, done });
+    }
+
     return false;
 }
 
@@ -132,9 +148,11 @@ function isPropertyMap({
     done: Set<object>;
 }): boolean {
     if (!isPlainObjectValue(value)) return false;
+
     for (const key of Object.keys(value)) {
         if (!isDiffNode({ value: value[key], stack, done })) return false;
     }
+
     return true;
 }
 
@@ -156,12 +174,15 @@ function isItemList({
     done: Set<object>;
 }): boolean {
     if (!Array.isArray(value)) return false;
+
     for (const item of value) {
         if (!isPlainObjectValue(item)) return false;
+
         const index = item.index;
         if (typeof index !== "number" || !isSafeIndex(index)) return false;
         if (!isDiffNode({ value: item.diff, stack, done })) return false;
     }
+
     return true;
 }
 
@@ -193,8 +214,10 @@ function applyProperties({
         if (diff === undefined) {
             continue;
         }
+
         applyProperty({ target: copy, key, diff });
     }
+
     return copy;
 }
 
@@ -217,6 +240,7 @@ function applyProperty({
         Reflect.deleteProperty(target, key);
         return;
     }
+
     if (diff.kind === "added") {
         writeOwnProperty({
             target,
@@ -224,8 +248,10 @@ function applyProperty({
             value: diff.value,
             prototypeKeys: "keep",
         });
+
         return;
     }
+
     if (diff.kind === "changed") {
         writeOwnProperty({
             target,
@@ -233,8 +259,10 @@ function applyProperty({
             value: diff.to,
             prototypeKeys: "keep",
         });
+
         return;
     }
+
     const current = Object.hasOwn(target, key)
         ? readOwnProperty({ value: target, key })
         : undefined;
@@ -272,10 +300,12 @@ function applyItems({
             maxIndex = item.index;
         }
     }
+
     const result: unknown[] = [];
     for (let index = 0; index <= maxIndex; index += 1) {
         appendIndex({ result, source, index, diff: byIndex.get(index) });
     }
+
     return result;
 }
 
@@ -300,20 +330,25 @@ function appendIndex({
         if (hasOriginal) {
             result.push(source[index]);
         }
+
         return;
     }
+
     if (diff.kind === "removed") return;
     if (diff.kind === "added") {
         result.push(diff.value);
         if (hasOriginal) {
             result.push(source[index]);
         }
+
         return;
     }
+
     if (diff.kind === "changed") {
         result.push(diff.to);
         return;
     }
+
     const current = hasOriginal ? source[index] : undefined;
     result.push(applyDiff({ object: current, patch: diff }));
 }
@@ -325,6 +360,7 @@ function appendIndex({
  */
 function copyPlain(object: unknown): Record<string, unknown> {
     if (!isPlainObjectValue(object)) return {};
+
     const target = createDictionary(object);
     for (const key of Object.keys(object)) {
         writeOwnProperty({
@@ -334,6 +370,7 @@ function copyPlain(object: unknown): Record<string, unknown> {
             prototypeKeys: "keep",
         });
     }
+
     for (const symbol of Object.getOwnPropertySymbols(object)) {
         const descriptor = Object.getOwnPropertyDescriptor(object, symbol);
         if (descriptor?.enumerable === true && "value" in descriptor) {
@@ -345,5 +382,6 @@ function copyPlain(object: unknown): Record<string, unknown> {
             });
         }
     }
+
     return target;
 }

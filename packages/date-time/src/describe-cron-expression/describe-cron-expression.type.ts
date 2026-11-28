@@ -10,7 +10,7 @@ export type DescribeCronExpressionOptionsType = {
     hourCycle?: "h12" | "h23";
 };
 
-export type DescribeCronExpressionParamsType =
+export type DescribeCronExpressionArgumentsType =
     DescribeCronExpressionOptionsType & {
         /** A cron expression or a parsed schedule. */
         schedule: string | CronScheduleType;

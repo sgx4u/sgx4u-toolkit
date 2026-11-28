@@ -1,4 +1,4 @@
-export type CreateWindowsParamsType<Item> = {
+export type CreateWindowsArgumentsType<Item> = {
     array: readonly Item[];
     size: number;
     /**

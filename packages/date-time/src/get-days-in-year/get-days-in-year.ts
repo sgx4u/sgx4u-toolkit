@@ -11,5 +11,6 @@ import { isGregorianLeapYear } from "../utils/gregorian.util.js";
  */
 export function getDaysInYear(year: number): 365 | 366 | undefined {
     if (typeof year !== "number" || !Number.isInteger(year)) return undefined;
+
     return isGregorianLeapYear(year) ? 366 : 365;
 }

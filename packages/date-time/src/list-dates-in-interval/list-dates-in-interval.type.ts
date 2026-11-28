@@ -18,9 +18,10 @@ export type ListDatesInIntervalOptionsType = TimeZoneOptionsType &
         alignToUnit?: TimeUnitType;
     };
 
-export type ListDatesInIntervalParamsType = ListDatesInIntervalOptionsType & {
-    /** The inclusive start of the half-open interval. */
-    start: DateInputType;
-    /** The exclusive end of the half-open interval. */
-    end: DateInputType;
-};
+export type ListDatesInIntervalArgumentsType =
+    ListDatesInIntervalOptionsType & {
+        /** The inclusive start of the half-open interval. */
+        start: DateInputType;
+        /** The exclusive end of the half-open interval. */
+        end: DateInputType;
+    };

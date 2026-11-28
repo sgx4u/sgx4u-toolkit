@@ -73,6 +73,7 @@ export function parseCronText({
             value: expression,
         });
     }
+
     if (
         seconds !== "optional" &&
         seconds !== "required" &&
@@ -84,8 +85,10 @@ export function parseCronText({
             value: seconds,
         });
     }
+
     const trimmed = expression.trim().replace(/\s+/g, " ");
     if (trimmed.toLowerCase() === "@reboot") return undefined;
+
     const expanded = nicknames[trimmed.toLowerCase()] ?? trimmed;
     const fields = expanded.split(" ");
     let secondText: string | undefined = "0";
@@ -96,10 +99,12 @@ export function parseCronText({
     let dayOfWeekText: string | undefined;
     if (fields.length === 5) {
         if (seconds === "required") return undefined;
+
         [minuteText, hourText, dayOfMonthText, monthText, dayOfWeekText] =
             fields;
     } else if (fields.length === 6) {
         if (seconds === "none") return undefined;
+
         [
             secondText,
             minuteText,
@@ -111,6 +116,7 @@ export function parseCronText({
     } else {
         return undefined;
     }
+
     if (
         secondText === undefined ||
         minuteText === undefined ||
@@ -121,6 +127,7 @@ export function parseCronText({
     ) {
         return undefined;
     }
+
     const secondValues = parseNumberField({
         text: secondText,
         minimum: 0,
@@ -158,6 +165,7 @@ export function parseCronText({
     ) {
         return undefined;
     }
+
     return {
         expression: trimmed,
         seconds:
@@ -207,14 +215,18 @@ export function cronMatches({
     if (!schedule.hours.includes(parts.hour)) return false;
     if (!schedule.minutes.includes(parts.minute)) return false;
     if (!schedule.seconds.includes(parts.second)) return false;
+
     const dayOfMonthRestricted = isDayOfMonthRestricted(schedule);
     const dayOfWeekRestricted = isDayOfWeekRestricted(schedule);
     const dayOfMonthMatches = dayOfMonthMatchesSchedule({ schedule, parts });
     const dayOfWeekMatches = dayOfWeekMatchesSchedule({ schedule, parts });
-    if (dayOfMonthRestricted && dayOfWeekRestricted)
+    if (dayOfMonthRestricted && dayOfWeekRestricted) {
         return dayOfMonthMatches || dayOfWeekMatches;
+    }
+
     if (dayOfMonthRestricted) return dayOfMonthMatches;
     if (dayOfWeekRestricted) return dayOfWeekMatches;
+
     return true;
 }
 
@@ -249,6 +261,7 @@ export function upcomingCronRuns({
     ) {
         runs.push(new Date(start));
     }
+
     let cursor = start;
     const limit = start + 366 * MILLISECONDS_PER_DAY;
     let steps = 0;
@@ -261,6 +274,7 @@ export function upcomingCronRuns({
         ) {
             break;
         }
+
         if (
             !isLaterRepeatedInstant({ epochMilliseconds: next, timeZone }) &&
             cronMatches({ schedule, epochMilliseconds: next, timeZone })
@@ -270,6 +284,7 @@ export function upcomingCronRuns({
         cursor = next;
         steps += 1;
     }
+
     return runs;
 }
 
@@ -315,6 +330,7 @@ export function earlierCronRuns({
             overflow: "constrain",
         });
     }
+
     return runs;
 }
 
@@ -335,6 +351,7 @@ function instantsOnDay({
     ) {
         return [];
     }
+
     const instants: number[] = [];
     const seconds =
         schedule.seconds.length === 1 && schedule.seconds[0] === 0
@@ -382,6 +399,7 @@ function instantsOnDay({
             }
         }
     }
+
     return instants;
 }
 
@@ -407,6 +425,7 @@ export function describeCronSchedule({
     } else if (minute !== undefined && schedule.hours.length === 24) {
         clock = `minute ${String(minute).padStart(2, "0")} of every hour`;
     }
+
     const days = describeDays(schedule);
     return days === "" ? `At ${clock}` : `At ${clock}, ${days}`;
 }
@@ -430,16 +449,20 @@ function parseNumberField({
     names?: readonly string[] | undefined;
 }): readonly number[] | "any" | undefined {
     if (text === "*" || (allowQuestion && text === "?")) return "any";
+
     const pieces = text.split(",");
     const values = new Set<number>();
     for (const piece of pieces) {
         const parsed = parsePiece({ piece, minimum, maximum, names });
         if (parsed === undefined) return undefined;
+
         for (const value of parsed) {
             values.add(value);
         }
     }
+
     if (values.size === 0) return undefined;
+
     return [...values].sort((first, second) => first - second);
 }
 
@@ -460,6 +483,7 @@ function parseDayField({
             lastOfWeekday: [],
         };
     }
+
     const pieces = text.split(",");
     const values = new Set<number>();
     let last = false;
@@ -475,23 +499,28 @@ function parseDayField({
             last = true;
             continue;
         }
+
         if (kind === "month" && lower === "lw") {
             lastWeekday = true;
             continue;
         }
+
         const offset = kind === "month" ? /^l-(\d+)$/i.exec(piece) : null;
         if (offset?.[1] !== undefined) {
             last = true;
             lastOffset = Number(offset[1]);
             continue;
         }
+
         const nearest = kind === "month" ? /^(\d+)w$/i.exec(piece) : null;
         if (nearest?.[1] !== undefined) {
             const day = Number(nearest[1]);
             if (day < 1 || day > 31) return undefined;
+
             nearestWeekday = day;
             continue;
         }
+
         const nthMatch =
             kind === "week"
                 ? /^([0-7]|sun|mon|tue|wed|thu|fri|sat)#([1-5])$/i.exec(piece)
@@ -499,12 +528,14 @@ function parseDayField({
         if (nthMatch?.[1] !== undefined && nthMatch[2] !== undefined) {
             const dayOfWeek = namedWeekday(nthMatch[1]);
             if (dayOfWeek === undefined) return undefined;
+
             nth.push({
                 dayOfWeek: dayOfWeek === 7 ? 0 : dayOfWeek,
                 occurrence: Number(nthMatch[2]),
             });
             continue;
         }
+
         const lastWeekdayMatch =
             kind === "week"
                 ? /^([0-7]|sun|mon|tue|wed|thu|fri|sat)l$/i.exec(piece)
@@ -512,9 +543,11 @@ function parseDayField({
         if (lastWeekdayMatch?.[1] !== undefined) {
             const dayOfWeek = namedWeekday(lastWeekdayMatch[1]);
             if (dayOfWeek === undefined) return undefined;
+
             lastOfWeekday.push(dayOfWeek === 7 ? 0 : dayOfWeek);
             continue;
         }
+
         const numbers = parseNumberField({
             text: piece,
             minimum: kind === "month" ? 1 : 0,
@@ -523,11 +556,13 @@ function parseDayField({
             names: kind === "week" ? weekdayNames : undefined,
         });
         if (numbers === undefined || numbers === "any") return undefined;
+
         sawNumber = true;
         for (const value of numbers) {
             values.add(kind === "week" && value === 7 ? 0 : value);
         }
     }
+
     if (
         !sawNumber &&
         !last &&
@@ -538,6 +573,7 @@ function parseDayField({
     ) {
         return undefined;
     }
+
     return {
         values: sawNumber
             ? [...values].sort((first, second) => first - second)
@@ -571,13 +607,16 @@ function parsePiece({
     ) {
         return undefined;
     }
+
     const step = stepText === undefined ? 1 : Number(stepText);
     if (!Number.isInteger(step) || step < 1) return undefined;
+
     let start = minimum;
     let end = maximum;
     if (span !== "*") {
         const bounds = span.split("-");
         if (bounds.length > 2) return undefined;
+
         const parsedStart = namedNumber({
             text: bounds[0] ?? "",
             minimum,
@@ -603,10 +642,12 @@ function parsePiece({
         start = parsedStart;
         end = parsedEnd;
     }
+
     const values: number[] = [];
     for (let value = start; value <= end; value += step) {
         values.push(value);
     }
+
     return values;
 }
 
@@ -628,8 +669,10 @@ function namedNumber({
     const nameIndex = names?.indexOf(text.toLowerCase()) ?? -1;
     const value =
         nameIndex >= 0 ? nameIndex + (minimum === 0 ? 0 : 1) : Number(text);
-    if (!Number.isInteger(value) || value < minimum || value > maximum)
+    if (!Number.isInteger(value) || value < minimum || value > maximum) {
         return undefined;
+    }
+
     return value;
 }
 
@@ -642,6 +685,7 @@ function normalizeWeekdays(
     values: readonly number[] | "any",
 ): readonly number[] | "any" {
     if (values === "any") return "any";
+
     return [...new Set(values.map((value) => (value === 7 ? 0 : value)))].sort(
         (first, second) => first - second,
     );
@@ -658,6 +702,7 @@ function range({
     for (let value = minimum; value <= maximum; value += 1) {
         values.push(value);
     }
+
     return values;
 }
 
@@ -691,6 +736,7 @@ function dayOfMonthMatchesSchedule({
     ) {
         return true;
     }
+
     const length = daysInGregorianMonth({
         year: parts.year,
         month: parts.month,
@@ -699,12 +745,14 @@ function dayOfMonthMatchesSchedule({
         const offset = schedule.lastDayOfMonthOffset ?? 0;
         if (parts.day === length - offset) return true;
     }
+
     if (
         schedule.lastWeekdayOfMonth &&
         parts.day === lastWeekday({ year: parts.year, month: parts.month })
     ) {
         return true;
     }
+
     if (schedule.nearestWeekdayToDay !== undefined) {
         return (
             parts.day ===
@@ -715,6 +763,7 @@ function dayOfMonthMatchesSchedule({
             })
         );
     }
+
     return false;
 }
 
@@ -732,6 +781,7 @@ function dayOfWeekMatchesSchedule({
     ) {
         return true;
     }
+
     const occurrence = Math.floor((parts.day - 1) / 7) + 1;
     if (
         schedule.nthWeekdayOfMonth?.some(
@@ -742,13 +792,16 @@ function dayOfWeekMatchesSchedule({
     ) {
         return true;
     }
+
     if (schedule.lastWeekdayOfWeekInMonth?.includes(cronWeekday)) {
         const length = daysInGregorianMonth({
             year: parts.year,
             month: parts.month,
         });
+
         return parts.day + 7 > length;
     }
+
     return false;
 }
 
@@ -757,8 +810,10 @@ function lastWeekday({ year, month }: { year: number; month: number }): number {
     while (day > 0) {
         const weekday = weekdayOf({ year, month, day });
         if (weekday >= 1 && weekday <= 5) return day;
+
         day -= 1;
     }
+
     return 1;
 }
 
@@ -777,6 +832,7 @@ function nearestWeekday({
     const weekday = weekdayOf({ year, month, day: bounded });
     if (weekday === 6) return bounded === 1 ? 3 : bounded - 1;
     if (weekday === 7) return bounded === length ? bounded - 2 : bounded + 1;
+
     return bounded;
 }
 
@@ -794,6 +850,7 @@ function weekdayOf({
     if (year >= 0 && year < 100) {
         date.setUTCFullYear(year, month - 1, day);
     }
+
     const utc = date.getUTCDay();
     return utc === 0 ? 7 : utc;
 }
@@ -823,10 +880,12 @@ function nextCandidate({
             });
             continue;
         }
+
         if (!dayMatches({ schedule, parts })) {
             cursor = nextDayStart({ epochMilliseconds: cursor, timeZone });
             continue;
         }
+
         if (!schedule.hours.includes(parts.hour)) {
             cursor = nextListedHour({
                 epochMilliseconds: cursor,
@@ -836,6 +895,7 @@ function nextCandidate({
             });
             continue;
         }
+
         if (!schedule.minutes.includes(parts.minute)) {
             cursor = nextListedMinute({
                 epochMilliseconds: cursor,
@@ -845,16 +905,20 @@ function nextCandidate({
             });
             continue;
         }
+
         if (!schedule.seconds.includes(parts.second)) {
             cursor += 1_000;
             continue;
         }
+
         if (isLaterRepeatedInstant({ epochMilliseconds: cursor, timeZone })) {
             cursor += schedule.seconds.length > 1 ? 1_000 : 60_000;
             continue;
         }
+
         return cursor;
     }
+
     return undefined;
 }
 
@@ -873,10 +937,15 @@ function dayMatches({
             dayOfWeekMatchesSchedule({ schedule, parts })
         );
     }
-    if (dayOfMonthRestricted)
+
+    if (dayOfMonthRestricted) {
         return dayOfMonthMatchesSchedule({ schedule, parts });
-    if (dayOfWeekRestricted)
+    }
+
+    if (dayOfWeekRestricted) {
         return dayOfWeekMatchesSchedule({ schedule, parts });
+    }
+
     return true;
 }
 
@@ -896,6 +965,7 @@ function alignForward({
     const usesSeconds =
         schedule.seconds.length !== 1 || schedule.seconds[0] !== 0;
     if (usesSeconds) return after + 1;
+
     const parts = readDateParts({ epochMilliseconds: after, timeZone });
     const minuteStart = instantFromWallTime({
         parts: { ...parts, second: 0, millisecond: 0 },
@@ -946,6 +1016,7 @@ function firstOfNextListedMonth({
             });
         }
     }
+
     return instantFromWallTime({
         parts: {
             year: year + 1,
@@ -974,6 +1045,7 @@ function nextDayStart({
         timeZone,
         weekStartsOn: 1,
     });
+
     return addDurationToInstant({
         epochMilliseconds: start,
         duration: { days: 1 },
@@ -997,8 +1069,10 @@ function nextListedHour({
 }): number {
     const nextHour = schedule.hours.find((value) => value > hour);
     const parts = readDateParts({ epochMilliseconds, timeZone });
-    if (nextHour === undefined)
+    if (nextHour === undefined) {
         return nextDayStart({ epochMilliseconds, timeZone });
+    }
+
     return instantFromWallTime({
         parts: {
             ...parts,
@@ -1037,6 +1111,7 @@ function nextListedMinute({
             timeZone,
         });
     }
+
     return instantFromWallTime({
         parts: { ...parts, minute: nextMinute, second: 0, millisecond: 0 },
         timeZone,
@@ -1058,6 +1133,7 @@ function isLaterRepeatedInstant({
             timeZone,
             disambiguation: "earlier",
         });
+
         return Math.abs(earlier - epochMilliseconds) > 1_000;
     } catch {
         return false;
@@ -1075,10 +1151,13 @@ function formatClock({
     hourCycle: "h12" | "h23";
 }): string {
     const paddedMinute = String(minute).padStart(2, "0");
-    if (hourCycle === "h23")
+    if (hourCycle === "h23") {
         return `${String(hour).padStart(2, "0")}:${paddedMinute}`;
+    }
+
     const period = hour < 12 ? "AM" : "PM";
     const hour12 = hour % 12 === 0 ? 12 : hour % 12;
+
     return `${String(hour12).padStart(2, "0")}:${paddedMinute} ${period}`;
 }
 
@@ -1094,10 +1173,13 @@ function describeDays(schedule: CronScheduleType): string {
         const labels = schedule.daysOfWeek.map(
             (day) => weekdayLabels[day] ?? String(day),
         );
-        if (isContiguous(schedule.daysOfWeek) && labels.length > 1)
+        if (isContiguous(schedule.daysOfWeek) && labels.length > 1) {
             return `${labels[0]} through ${labels[labels.length - 1]}`;
+        }
+
         return labels.join(" and ");
     }
+
     return "";
 }
 
@@ -1105,5 +1187,6 @@ function isContiguous(values: readonly number[]): boolean {
     for (let index = 1; index < values.length; index += 1) {
         if (values[index] !== (values[index - 1] ?? 0) + 1) return false;
     }
+
     return true;
 }

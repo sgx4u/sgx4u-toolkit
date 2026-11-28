@@ -1,7 +1,7 @@
 import { durationFieldNames, readDuration } from "../utils/duration.util.js";
 import { rangeError } from "../utils/error.util.js";
 import { formatClockText } from "../utils/duration-text.util.js";
-import type { FormatDurationParamsType } from "./format-duration.type.js";
+import type { FormatDurationArgumentsType } from "./format-duration.type.js";
 
 const singularUnit: Readonly<Record<string, string>> = {
     years: "year",
@@ -31,7 +31,7 @@ export function formatDuration({
     duration,
     style = "long",
     locale,
-}: FormatDurationParamsType): string | undefined {
+}: FormatDurationArgumentsType): string | undefined {
     const checked = readDuration(duration);
     if (checked === undefined) return undefined;
     if (
@@ -46,6 +46,7 @@ export function formatDuration({
             value: style,
         });
     }
+
     const DurationFormat = (
         Intl as unknown as {
             DurationFormat?: new (
@@ -58,26 +59,31 @@ export function formatDuration({
         try {
             return new DurationFormat(locale, { style }).format(checked);
         } catch {
-            if (style === "digital")
+            if (style === "digital") {
                 return formatClockText({
                     duration: checked,
                     alwaysShowHours: true,
                     showMilliseconds: false,
                 });
+            }
         }
     }
-    if (style === "digital")
+
+    if (style === "digital") {
         return formatClockText({
             duration: checked,
             alwaysShowHours: true,
             showMilliseconds: false,
         });
+    }
+
     const parts: string[] = [];
     for (const fieldName of durationFieldNames) {
         const fieldValue = checked[fieldName];
         if (fieldValue === undefined || fieldValue === 0) {
             continue;
         }
+
         const unit = singularUnit[fieldName] ?? "second";
         parts.push(
             new Intl.NumberFormat(locale, {
@@ -87,6 +93,7 @@ export function formatDuration({
             }).format(fieldValue),
         );
     }
+
     if (parts.length === 0) {
         return new Intl.NumberFormat(locale, {
             style: "unit",
@@ -94,5 +101,6 @@ export function formatDuration({
             unitDisplay: style,
         }).format(0);
     }
+
     return new Intl.ListFormat(locale, { type: "unit", style }).format(parts);
 }

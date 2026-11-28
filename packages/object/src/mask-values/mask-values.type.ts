@@ -1,6 +1,6 @@
 import type { ObjectPathType, PathStyleType } from "../types/path.type.js";
 
-export type MaskValuesParamsType = {
+export type MaskValuesArgumentsType = {
     /**
      * The value to copy.
      *

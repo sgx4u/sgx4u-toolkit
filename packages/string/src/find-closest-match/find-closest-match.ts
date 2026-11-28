@@ -42,8 +42,10 @@ export function findClosestMatch(
         options,
         readOptions: readFindClosestMatchOptions,
     });
-    if (resolved === undefined || typeof resolved.record.value !== "string")
+    if (resolved === undefined || typeof resolved.record.value !== "string") {
         return undefined;
+    }
+
     return selectClosest({
         value: resolved.record.value,
         candidates: resolved.options.candidates,
@@ -79,6 +81,7 @@ function readCandidates(value: unknown): readonly unknown[] {
             `candidates must be an array. Received ${describeReceived(value)}.`,
         );
     }
+
     return value;
 }
 
@@ -103,6 +106,7 @@ function selectClosest({
         if (typeof candidate !== "string") {
             continue;
         }
+
         const score = getSimilarity({
             first: value,
             second: candidate,
@@ -111,9 +115,11 @@ function selectClosest({
         if (score === undefined || score < minimumScore) {
             continue;
         }
+
         if (best === undefined || score > best.score) {
             best = { value: candidate, index, score };
         }
     }
+
     return best;
 }

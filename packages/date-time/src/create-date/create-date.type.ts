@@ -4,6 +4,6 @@ import type {
 } from "../types/options.type.js";
 import type { DatePartsInputType } from "../types/time.type.js";
 
-export type CreateDateParamsType = DatePartsInputType &
+export type CreateDateArgumentsType = DatePartsInputType &
     TimeZoneOptionsType &
     DisambiguationOptionsType;

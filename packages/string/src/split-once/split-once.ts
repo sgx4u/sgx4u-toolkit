@@ -26,6 +26,7 @@ export function splitOnce(
                     'separator must not be empty. Received "".',
                 );
             }
+
             return {
                 separator,
                 from: readEnum({
@@ -37,14 +38,17 @@ export function splitOnce(
             };
         },
     });
-    if (resolved === undefined || typeof resolved.record.value !== "string")
+    if (resolved === undefined || typeof resolved.record.value !== "string") {
         return undefined;
+    }
+
     const value = resolved.record.value;
     const index =
         resolved.options.from === "end"
             ? value.lastIndexOf(resolved.options.separator)
             : value.indexOf(resolved.options.separator);
     if (index === -1) return undefined;
+
     return [
         value.slice(0, index),
         value.slice(index + resolved.options.separator.length),

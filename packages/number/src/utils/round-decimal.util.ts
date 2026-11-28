@@ -22,6 +22,7 @@ export function assertRoundingMode({
             `${argumentName} must be a rounding mode. Received ${JSON.stringify(mode)}.`,
         );
     }
+
     return mode as RoundingModeType;
 }
 
@@ -66,6 +67,7 @@ export function roundDecimal({
 }): number | undefined {
     if (!Number.isFinite(value)) return undefined;
     if (value === 0) return value;
+
     const components = readFloatComponents(value);
     const scaled = scaleToInteger({
         significand: components.significand,
@@ -83,6 +85,7 @@ export function roundDecimal({
     });
     const magnitude = quotient + (increment ? 1n : 0n);
     if (magnitude === 0n) return components.sign === -1 ? -0 : 0;
+
     return scaledIntegerToNumber({
         scaled: components.sign === -1 ? -magnitude : magnitude,
         precision,
@@ -110,11 +113,13 @@ function scaleToInteger({
                 denominator: 1n,
             };
         }
+
         return {
             numerator: significand * fivePower,
             denominator: 2n ** BigInt(-power),
         };
     }
+
     const places = -precision;
     const fivePower = 5n ** BigInt(places);
     const power = binaryExponent - places;
@@ -124,6 +129,7 @@ function scaleToInteger({
             denominator: fivePower,
         };
     }
+
     return {
         numerator: significand,
         denominator: fivePower * 2n ** BigInt(-power),
@@ -148,6 +154,7 @@ function incrementsMagnitude({
     if (mode === "expand") return true;
     if (mode === "floor") return sign === -1;
     if (mode === "ceil") return sign === 1;
+
     const doubled = remainder * 2n;
     if (doubled < denominator) return false;
     if (doubled > denominator) return true;
@@ -155,6 +162,7 @@ function incrementsMagnitude({
     if (mode === "halfExpand") return true;
     if (mode === "halfCeil") return sign === 1;
     if (mode === "halfFloor") return sign === -1;
+
     return quotient % 2n !== 0n;
 }
 
@@ -178,7 +186,9 @@ function scaledIntegerToNumber({
     } else {
         text = digits;
     }
+
     const parsed = Number(`${negative ? "-" : ""}${text}`);
     if (!Number.isFinite(parsed)) return undefined;
+
     return parsed;
 }

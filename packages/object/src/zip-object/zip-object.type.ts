@@ -8,7 +8,7 @@ export type ZippedObjectType = {
     [key: symbol]: unknown;
 };
 
-export type ZipObjectParamsType = {
+export type ZipObjectArgumentsType = {
     /**
      * Property names, paired by index.
      *

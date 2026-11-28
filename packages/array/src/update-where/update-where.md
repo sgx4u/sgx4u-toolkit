@@ -12,7 +12,7 @@ import { updateWhere } from "@sgx4u/array";
 
 ```ts
 function updateWhere<Item>(
-    params: UpdateWhereParamsType<Item>,
+    updateWhereArguments: UpdateWhereArgumentsType<Item>,
 ): Item[] | undefined;
 ```
 

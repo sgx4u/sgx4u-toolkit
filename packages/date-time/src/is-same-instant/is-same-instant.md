@@ -11,7 +11,9 @@ import { isSameInstant } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function isSameInstant(params: IsSameInstantParamsType): boolean;
+function isSameInstant(
+    isSameInstantArguments: IsSameInstantArgumentsType,
+): boolean;
 ```
 
 ## Parameters

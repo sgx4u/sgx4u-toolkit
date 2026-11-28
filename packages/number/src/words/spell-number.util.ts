@@ -42,13 +42,16 @@ export function spellCardinal({
     language: WordLanguageType;
     ordinal: boolean;
 }): string | undefined {
-    if (typeof value === "bigint")
+    if (typeof value === "bigint") {
         return spellBigInteger({ value, language, ordinal });
+    }
     if (!Number.isFinite(value)) return undefined;
+
     const negative = value < 0;
     const absolute = Math.abs(value);
     const text = absolute.toString();
     if (text.includes("e")) return undefined;
+
     const [wholeText, fractionText] = text.split(".");
     if (wholeText === undefined) return undefined;
     if (
@@ -57,12 +60,14 @@ export function spellCardinal({
     ) {
         return undefined;
     }
+
     const whole = spellBigInteger({
         value: BigInt(wholeText),
         language,
         ordinal: ordinal && fractionText === undefined,
     });
     if (whole === undefined) return undefined;
+
     const body =
         fractionText === undefined
             ? whole
@@ -71,6 +76,7 @@ export function spellCardinal({
                   .map((digit) => language.ones[Number(digit)])
                   .join(" ")}`;
     if (body.includes("undefined")) return undefined;
+
     return negative ? `minus ${body}` : body;
 }
 
@@ -88,12 +94,14 @@ export function parseCardinal({
         .split(/[\s-]+/)
         .filter((token) => token.length > 0 && token !== "and");
     if (tokens.length === 0) return undefined;
+
     let index = 0;
     let negative = false;
     if (tokens[0] === "minus") {
         negative = true;
         index += 1;
     }
+
     const pointIndex = tokens.indexOf("point", index);
     const wholeTokens =
         pointIndex === -1
@@ -108,12 +116,15 @@ export function parseCardinal({
     if (whole === undefined) return undefined;
     if (fractionTokens.length === 0) return negative ? -whole : whole;
     if (fractionTokens.length > maximumFractionDigits) return undefined;
+
     let fraction = "";
     for (const token of fractionTokens) {
         const digit = language.ones.indexOf(token);
         if (digit < 0 || digit > 9) return undefined;
+
         fraction += String(digit);
     }
+
     const parsed = Number(`${negative ? "-" : ""}${String(whole)}.${fraction}`);
     return Number.isFinite(parsed) ? parsed : undefined;
 }
@@ -135,17 +146,21 @@ export function spellCurrency({
 }): string | undefined {
     if (!Number.isFinite(value)) return undefined;
     if (style === "cheque" && value < 0) return undefined;
+
     const names = currencyNames({ currency, language });
     const negative = value < 0;
     const absolute = Math.abs(value);
     const roundedText = absolute.toFixed(2);
     if (roundedText.includes("e")) return undefined;
+
     const [majorText, fractionText = ""] = roundedText.split(".");
     if (majorText === undefined) return undefined;
+
     const scaled =
         Number(majorText) * 100 +
         Number(fractionText.padEnd(2, "0").slice(0, 2));
     if (!Number.isSafeInteger(scaled)) return undefined;
+
     const major = Math.floor(scaled / 100);
     const minor = scaled % 100;
     const majorWords = spellBigInteger({
@@ -161,8 +176,9 @@ export function spellCurrency({
                   language,
                   ordinal: false,
               });
-    if (majorWords === undefined || (minor !== 0 && minorWords === undefined))
+    if (majorWords === undefined || (minor !== 0 && minorWords === undefined)) {
         return undefined;
+    }
     if (style === "cheque") {
         const label =
             language.chequeMajor[currency] ?? titleCase(names.majorPlural);
@@ -173,8 +189,10 @@ export function spellCurrency({
             minor === 0
                 ? titleCase(majorWords)
                 : `${titleCase(majorWords)} and ${titleCase(minorWords ?? "")} ${minorLabel}`;
+
         return `${label} ${amount} Only`;
     }
+
     const majorLabel = major === 1 ? names.major : names.majorPlural;
     const minorLabel = minor === 1 ? names.minor : names.minorPlural;
     const body =
@@ -198,6 +216,7 @@ function currencyNames({
             `currency must be a known currency code. Received ${JSON.stringify(currency)}.`,
         );
     }
+
     return {
         major: currency,
         majorPlural: currency,
@@ -217,8 +236,9 @@ function spellBigInteger({
 }): string | undefined {
     const negative = value < 0n;
     let remaining = negative ? -value : value;
-    if (remaining === 0n)
+    if (remaining === 0n) {
         return ordinal ? language.ordinalOnes[0] : language.ones[0];
+    }
     const parts: string[] = [];
     const scales = [...language.scales].sort((left, right) =>
         left.value < right.value ? 1 : -1,
@@ -227,6 +247,7 @@ function spellBigInteger({
         if (remaining < scale.value) {
             continue;
         }
+
         const count = remaining / scale.value;
         remaining %= scale.value;
         const countWords = spellBelowScale({
@@ -235,8 +256,10 @@ function spellBigInteger({
             ordinal: false,
         });
         if (countWords === undefined) return undefined;
+
         parts.push(`${countWords} ${scale.name}`);
     }
+
     if (remaining > 0n) {
         const tail = spellBelowScale({
             value: remaining,
@@ -244,13 +267,17 @@ function spellBigInteger({
             ordinal: false,
         });
         if (tail === undefined) return undefined;
+
         parts.push(tail);
     }
+
     if (parts.length === 0) return undefined;
+
     let text = parts.join(" ");
     if (ordinal) {
         text = ordinalizeLast({ text, language });
     }
+
     return negative ? `minus ${text}` : text;
 }
 
@@ -264,6 +291,7 @@ function spellBelowScale({
     ordinal: boolean;
 }): string | undefined {
     if (value >= 1000n) return undefined;
+
     const number = Number(value);
     const hundreds = Math.floor(number / 100);
     const rest = number % 100;
@@ -273,6 +301,7 @@ function spellBelowScale({
             ordinal && rest === 0 ? language.hundredOrdinal : language.hundred;
         parts.push(`${language.ones[hundreds]} ${hundredName}`);
     }
+
     if (rest > 0 || parts.length === 0) {
         parts.push(
             spellBelowHundred({
@@ -282,6 +311,7 @@ function spellBelowScale({
             }),
         );
     }
+
     return parts.join(" ");
 }
 
@@ -297,10 +327,12 @@ function spellBelowHundred({
     const ones = ordinal ? language.ordinalOnes : language.ones;
     const tens = ordinal ? language.ordinalTens : language.tens;
     if (value < 20) return ones[value] ?? language.ones[0] ?? "zero";
+
     const ten = Math.floor(value / 10);
     const one = value % 10;
     const tenName = tens[ten] ?? language.tens[ten] ?? "";
     if (one === 0) return tenName;
+
     const oneName = (ordinal ? language.ordinalOnes : language.ones)[one] ?? "";
     return `${language.tens[ten]}-${oneName}`;
 }
@@ -315,6 +347,7 @@ function ordinalizeLast({
     const words = text.split(" ");
     const last = words[words.length - 1];
     if (last === undefined) return text;
+
     words[words.length - 1] = ordinalToken({ token: last, language });
     return words.join(" ");
 }
@@ -329,13 +362,17 @@ function ordinalToken({
     if (token.includes("-")) {
         const [ten, one] = token.split("-");
         if (ten === undefined || one === undefined) return token;
+
         return `${ten}-${ordinalToken({ token: one, language })}`;
     }
+
     const oneIndex = language.ones.indexOf(token);
     if (oneIndex >= 0) return language.ordinalOnes[oneIndex] ?? token;
+
     const tenIndex = language.tens.indexOf(token);
     if (tenIndex >= 0) return language.ordinalTens[tenIndex] ?? token;
     if (token === language.hundred) return language.hundredOrdinal;
+
     const scale = language.scales.find((entry) => entry.name === token);
     return scale?.ordinal ?? `${token}th`;
 }
@@ -358,12 +395,14 @@ function readGroups({
             current = 0;
             continue;
         }
+
         if (value.kind === "hundred") {
             current = (current === 0 ? 1 : current) * 100;
             continue;
         }
         current += value.amount;
     }
+
     const sum = total + current;
     return Number.isSafeInteger(sum) ? sum : undefined;
 }
@@ -377,19 +416,24 @@ function tokenValue({
 }): { kind: "unit" | "hundred" | "scale"; amount: number } | undefined {
     const ordinalOne = language.ordinalOnes.indexOf(token);
     if (ordinalOne >= 0) return { kind: "unit", amount: ordinalOne };
+
     const one = language.ones.indexOf(token);
     if (one >= 0) return { kind: "unit", amount: one };
+
     const ordinalTen = language.ordinalTens.indexOf(token);
     if (ordinalTen >= 0) return { kind: "unit", amount: ordinalTen * 10 };
+
     const ten = language.tens.indexOf(token);
     if (ten >= 0) return { kind: "unit", amount: ten * 10 };
-    if (token === language.hundred || token === language.hundredOrdinal)
+    if (token === language.hundred || token === language.hundredOrdinal) {
         return { kind: "hundred", amount: 100 };
+    }
     const scale = language.scales.find(
         (entry) => entry.name === token || entry.ordinal === token,
     );
-    if (scale !== undefined)
+    if (scale !== undefined) {
         return { kind: "scale", amount: Number(scale.value) };
+    }
     return undefined;
 }
 

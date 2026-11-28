@@ -1,7 +1,7 @@
 import { applyJSONMergePatch } from "../apply-json-merge-patch/apply-json-merge-patch.js";
-import type { ApplyJSONMergePatchParamsType } from "../apply-json-merge-patch/apply-json-merge-patch.type.js";
+import type { ApplyJSONMergePatchArgumentsType } from "../apply-json-merge-patch/apply-json-merge-patch.type.js";
 import { applyJSONPatch } from "../apply-json-patch/apply-json-patch.js";
-import type { ApplyJSONPatchParamsType } from "../apply-json-patch/apply-json-patch.type.js";
+import type { ApplyJSONPatchArgumentsType } from "../apply-json-patch/apply-json-patch.type.js";
 import { createJSONMergePatch } from "../create-json-merge-patch/create-json-merge-patch.js";
 import { createJSONPatch } from "../create-json-patch/create-json-patch.js";
 import { formatJSONPointer } from "../format-json-pointer/format-json-pointer.js";
@@ -34,18 +34,36 @@ export function createObjectJSONPatch(
 ): ObjectJSONPatchType {
     const prototypeKeys = readObjectConfig(config).prototypeKeys;
 
-    function applyJSONPatchBound(params: ApplyJSONPatchParamsType): unknown {
-        if (!isPlainObjectValue(params) || params.prototypeKeys !== undefined)
-            return applyJSONPatch(params);
-        return applyJSONPatch({ ...params, prototypeKeys });
+    function applyJSONPatchBound(
+        createObjectJsonPatchArguments: ApplyJSONPatchArgumentsType,
+    ): unknown {
+        if (
+            !isPlainObjectValue(createObjectJsonPatchArguments) ||
+            createObjectJsonPatchArguments.prototypeKeys !== undefined
+        ) {
+            return applyJSONPatch(createObjectJsonPatchArguments);
+        }
+
+        return applyJSONPatch({
+            ...createObjectJsonPatchArguments,
+            prototypeKeys,
+        });
     }
 
     function applyJSONMergePatchBound(
-        params: ApplyJSONMergePatchParamsType,
+        createObjectJsonPatchArguments: ApplyJSONMergePatchArgumentsType,
     ): unknown {
-        if (!isPlainObjectValue(params) || params.prototypeKeys !== undefined)
-            return applyJSONMergePatch(params);
-        return applyJSONMergePatch({ ...params, prototypeKeys });
+        if (
+            !isPlainObjectValue(createObjectJsonPatchArguments) ||
+            createObjectJsonPatchArguments.prototypeKeys !== undefined
+        ) {
+            return applyJSONMergePatch(createObjectJsonPatchArguments);
+        }
+
+        return applyJSONMergePatch({
+            ...createObjectJsonPatchArguments,
+            prototypeKeys,
+        });
     }
 
     return Object.freeze({

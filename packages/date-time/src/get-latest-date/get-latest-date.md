@@ -11,7 +11,9 @@ import { getLatestDate } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function getLatestDate(params: GetLatestDateParamsType): Date | undefined;
+function getLatestDate(
+    getLatestDateArguments: GetLatestDateArgumentsType,
+): Date | undefined;
 ```
 
 ## Parameters

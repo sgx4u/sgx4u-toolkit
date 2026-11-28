@@ -22,13 +22,16 @@ export function assertPredicates({
             `${functionName} requires an array of functions. Received ${describeReceived(predicates)}.`,
         );
     }
+
     for (let index = 0; index < predicates.length; index += 1) {
         const entry = predicates[index];
+
         if (typeof entry !== "function") {
             throw new TypeError(
                 `${functionName} requires every entry to be a function. Entry ${index} is ${describeReceived(entry)}.`,
             );
         }
     }
+
     return predicates as readonly PredicateType<unknown>[];
 }

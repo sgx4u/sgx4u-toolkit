@@ -24,7 +24,9 @@ export function repeatString(
             }),
         }),
     });
-    if (resolved === undefined || typeof resolved.record.value !== "string")
+    if (resolved === undefined || typeof resolved.record.value !== "string") {
         return undefined;
+    }
+
     return resolved.record.value.repeat(resolved.options.count);
 }

@@ -11,7 +11,9 @@ import { clampDate } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function clampDate(params: ClampDateParamsType): Date | undefined;
+function clampDate(
+    clampDateArguments: ClampDateArgumentsType,
+): Date | undefined;
 ```
 
 ## Parameters

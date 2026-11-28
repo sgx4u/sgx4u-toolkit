@@ -3,7 +3,7 @@ import type { IntervalType } from "../types/interval.type.js";
 import type { TimeZoneOptionsType } from "../types/options.type.js";
 import type { TimeRangeType } from "../types/time.type.js";
 
-export type FindAvailableSlotsParamsType = TimeZoneOptionsType & {
+export type FindAvailableSlotsArgumentsType = TimeZoneOptionsType & {
     /** Intervals that are already taken. */
     busy: readonly IntervalType[];
     /** The window that may contain slots. */

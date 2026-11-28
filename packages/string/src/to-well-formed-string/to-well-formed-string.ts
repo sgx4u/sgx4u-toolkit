@@ -7,5 +7,6 @@
  */
 export function toWellFormedString(value: unknown): string | undefined {
     if (typeof value !== "string") return undefined;
+
     return value.toWellFormed();
 }

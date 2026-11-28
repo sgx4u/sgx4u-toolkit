@@ -10,7 +10,7 @@ import {
     jsonDataAreEqual,
 } from "../utils/json-data.util.js";
 import { isPlainObjectValue } from "../utils/value-kind.util.js";
-import type { CreateJSONMergePatchParamsType } from "./create-json-merge-patch.type.js";
+import type { CreateJSONMergePatchArgumentsType } from "./create-json-merge-patch.type.js";
 
 /**
  * Builds an RFC 7396 JSON Merge Patch from `first` to `second`.
@@ -30,17 +30,21 @@ import type { CreateJSONMergePatchParamsType } from "./create-json-merge-patch.t
  * A change that would have to copy a non-JSON value returns `undefined`.
  * The result is a clone.
  *
- * @throws {TypeError} When `params` is not a plain object.
+ * @throws {TypeError} When `createJsonMergePatchArguments` is not a plain object.
  */
 export function createJSONMergePatch(
-    params: CreateJSONMergePatchParamsType,
+    createJsonMergePatchArguments: CreateJSONMergePatchArgumentsType,
 ): JSONValueType | undefined {
-    if (!isPlainObjectValue(params)) {
+    if (!isPlainObjectValue(createJsonMergePatchArguments)) {
         throw new TypeError(
-            `\`params\` must be a plain object; received ${describeReceived(params)}.`,
+            `\`createJsonMergePatchArguments\` must be a plain object; received ${describeReceived(createJsonMergePatchArguments)}.`,
         );
     }
-    return diffMerge({ first: params.first, second: params.second });
+
+    return diffMerge({
+        first: createJsonMergePatchArguments.first,
+        second: createJsonMergePatchArguments.second,
+    });
 }
 
 /**
@@ -55,9 +59,12 @@ function diffMerge({
     first: unknown;
     second: unknown;
 }): JSONValueType | undefined {
-    if (isPlainObjectValue(first) && isPlainObjectValue(second))
+    if (isPlainObjectValue(first) && isPlainObjectValue(second)) {
         return diffObjects({ first, second });
+    }
+
     if (!isJSONData(second)) return undefined;
+
     return cloneJSONData(second) as JSONValueType;
 }
 
@@ -84,11 +91,13 @@ function diffObjects({
             });
         }
     }
+
     for (const key of Object.keys(second)) {
         const right = readOwnProperty({ value: second, key });
         if (!Object.hasOwn(first, key)) {
             const copied = copyJSON(right);
             if (copied === undefined) return undefined;
+
             writeOwnProperty({
                 target: patch,
                 key,
@@ -97,6 +106,7 @@ function diffObjects({
             });
             continue;
         }
+
         const left = readOwnProperty({ value: first, key });
         if (isPlainObjectValue(left) && isPlainObjectValue(right)) {
             const child = diffObjects({ first: left, second: right });
@@ -104,6 +114,7 @@ function diffObjects({
             if (isPlainObjectValue(child) && Object.keys(child).length === 0) {
                 continue;
             }
+
             writeOwnProperty({
                 target: patch,
                 key,
@@ -112,11 +123,14 @@ function diffObjects({
             });
             continue;
         }
+
         if (jsonDataAreEqual({ first: left, second: right })) {
             continue;
         }
+
         const copied = copyJSON(right);
         if (copied === undefined) return undefined;
+
         writeOwnProperty({
             target: patch,
             key,
@@ -124,6 +138,7 @@ function diffObjects({
             prototypeKeys: "keep",
         });
     }
+
     return patch;
 }
 
@@ -134,5 +149,6 @@ function diffObjects({
  */
 function copyJSON(value: unknown): JSONValueType | undefined {
     if (!isJSONData(value)) return undefined;
+
     return cloneJSONData(value) as JSONValueType;
 }

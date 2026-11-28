@@ -23,6 +23,7 @@ export type FormatDateWithStyleOptionsType = TimeZoneOptionsType &
         hourCycle?: "h11" | "h12" | "h23" | "h24";
     };
 
-export type FormatDateWithStyleParamsType = FormatDateWithStyleOptionsType & {
-    date: DateInputType;
-};
+export type FormatDateWithStyleArgumentsType =
+    FormatDateWithStyleOptionsType & {
+        date: DateInputType;
+    };

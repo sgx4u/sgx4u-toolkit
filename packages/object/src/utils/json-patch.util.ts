@@ -21,12 +21,16 @@ const patchOperations = [
  * @returns An error message, or `undefined` when every operation is well formed.
  */
 export function jsonPatchIssue(value: unknown): string | undefined {
-    if (!Array.isArray(value))
+    if (!Array.isArray(value)) {
         return `\`patch\` is not an RFC 6902 patch; received ${describeReceived(value)}.`;
-    for (let index = 0; index < value.length; index += 1) {
-        if (!isOperation(value[index]))
-            return `\`patch[${index}]\` is not an RFC 6902 operation; received ${describeReceived(value[index])}.`;
     }
+
+    for (let index = 0; index < value.length; index += 1) {
+        if (!isOperation(value[index])) {
+            return `\`patch[${index}]\` is not an RFC 6902 operation; received ${describeReceived(value[index])}.`;
+        }
+    }
+
     return undefined;
 }
 
@@ -44,6 +48,7 @@ export function readJSONPatchOperations(
     for (const item of value) {
         operations.push(toOperation(item));
     }
+
     return operations;
 }
 
@@ -60,12 +65,14 @@ function isOperation(value: unknown): boolean {
     ) {
         return false;
     }
+
     if (
         (value.op === "add" || value.op === "replace" || value.op === "test") &&
         !Object.hasOwn(value, "value")
     ) {
         return false;
     }
+
     return (
         (value.op !== "move" && value.op !== "copy") || isPointer(value.from)
     );
@@ -111,8 +118,10 @@ function toOperation(value: unknown): JSONPatchOperationType {
     if (typeof source.from === "string") {
         operation.from = source.from;
     }
+
     if (Object.hasOwn(source, "value")) {
         operation.value = source.value;
     }
+
     return operation;
 }

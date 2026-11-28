@@ -11,7 +11,9 @@ import { formatUTCOffset } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function formatUTCOffset(params: FormatUTCOffsetParamsType): string | undefined;
+function formatUTCOffset(
+    formatUtcOffsetArguments: FormatUTCOffsetArgumentsType,
+): string | undefined;
 ```
 
 ## Parameters

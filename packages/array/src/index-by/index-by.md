@@ -7,7 +7,7 @@ Keeps one item for each string key. The key is `String(by(item))`, so distinct o
 ```ts
 import {
     indexBy,
-    type IndexByParamsType,
+    type IndexByArgumentsType,
     type IndexByConflictType,
 } from "@sgx4u/array";
 ```
@@ -16,7 +16,7 @@ import {
 
 ```ts
 function indexBy<Item>(
-    params: IndexByParamsType<Item>,
+    indexByArguments: IndexByArgumentsType<Item>,
 ): Record<string, Item> | undefined;
 ```
 

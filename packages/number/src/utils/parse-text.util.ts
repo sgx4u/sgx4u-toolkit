@@ -17,11 +17,14 @@ const formatCharacterPattern =
  * are rejected. `-0` is preserved.
  */
 export function parsePlainNumber(value: unknown): number | undefined {
-    if (typeof value === "number")
+    if (typeof value === "number") {
         return Number.isFinite(value) ? value : undefined;
+    }
     if (typeof value !== "string") return undefined;
+
     const text = value.trim();
     if (!plainDecimalPattern.test(text)) return undefined;
+
     const parsed = Number(text);
     return Number.isFinite(parsed) ? parsed : undefined;
 }
@@ -39,12 +42,14 @@ export function parseLocaleNumberText({
     if (locale !== undefined) {
         assertLocale({ locale });
     }
+
     const normalized = normalizeLocaleNumber({
         value,
         locale,
         allowPercent: false,
     });
     if (normalized === undefined) return undefined;
+
     const parsed = Number(normalized);
     return Number.isFinite(parsed) ? parsed : undefined;
 }
@@ -60,18 +65,21 @@ export function parsePercentText({
     value: string | number;
     locale?: string | readonly string[] | undefined;
 }): number | undefined {
-    if (typeof value === "number")
+    if (typeof value === "number") {
         return Number.isFinite(value) ? value / 100 : undefined;
+    }
     if (typeof value !== "string") return undefined;
     if (locale !== undefined) {
         assertLocale({ locale });
     }
+
     const normalized = normalizeLocaleNumber({
         value,
         locale,
         allowPercent: true,
     });
     if (normalized === undefined) return undefined;
+
     const parsed = Number(normalized);
     return Number.isFinite(parsed) ? parsed / 100 : undefined;
 }
@@ -93,9 +101,11 @@ export function parseCurrencyText({
     if (locale !== undefined) {
         assertLocale({ locale });
     }
+
     if (currency !== undefined) {
         assertCurrency({ currency, locale });
     }
+
     let text = value.replace(formatCharacterPattern, "");
     if (currency !== undefined) {
         for (const token of currencyTokens({ currency, locale })) {
@@ -104,6 +114,7 @@ export function parseCurrencyText({
     } else {
         text = stripLooseAffixes(text);
     }
+
     return parseLocaleNumberText({ value: text, locale });
 }
 
@@ -125,17 +136,21 @@ export function parseBytesText({
             `standard must be "SI", "IEC", or "auto". Received ${JSON.stringify(standard)}.`,
         );
     }
+
     const match =
         /^\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)\s*([A-Za-z]+)\s*$/.exec(
             value,
         );
     if (match === null) return undefined;
+
     const magnitudeText = match[1];
     const unitText = match[2];
     if (magnitudeText === undefined || unitText === undefined) return undefined;
+
     const magnitude = Number(magnitudeText);
     const factor = byteFactor({ unit: unitText, standard });
     if (!Number.isFinite(magnitude) || factor === undefined) return undefined;
+
     const bytes = magnitude * factor;
     return Number.isFinite(bytes) ? bytes : undefined;
 }
@@ -152,6 +167,7 @@ function normalizeLocaleNumber({
     const symbols = readLocaleSymbols(locale);
     let text = value.replace(formatCharacterPattern, "").trim();
     if (text.length === 0) return undefined;
+
     const percentAtEnd =
         text.endsWith(symbols.percentSign) || text.endsWith("%");
     const percentAtStart =
@@ -168,6 +184,7 @@ function normalizeLocaleNumber({
             : "%";
         text = text.slice(marker.length).trim();
     }
+
     let sign = "";
     if (text.startsWith(symbols.minusSign) || text.startsWith("-")) {
         sign = "-";
@@ -196,13 +213,16 @@ function normalizeLocaleNumber({
     if (symbols.decimal !== ".") {
         text = text.split(symbols.decimal).join(".");
     }
+
     if (symbols.exponentSeparator.toLowerCase() !== "e") {
         text = text.split(symbols.exponentSeparator).join("e");
     }
     text = text.replace(/[\s\u00a0\u202f]/g, "");
     if (text.startsWith("+") || text.startsWith("-")) return undefined;
+
     const candidate = `${sign}${text}`;
     if (!plainDecimalPattern.test(candidate)) return undefined;
+
     return candidate;
 }
 
@@ -221,15 +241,18 @@ function replaceDigits({
     for (const pair of pairs) {
         replaced = replaced.split(pair.digit).join(String(pair.index));
     }
+
     return replaced;
 }
 
 function stripGroup({ text, group }: { text: string; group: string }): string {
     if (group.length === 0) return text;
+
     let stripped = text.split(group).join("");
     if (/^\s$/u.test(group) || group === "\u202f" || group === "\u00a0") {
         stripped = stripped.replace(/[\s\u00a0\u202f]/g, "");
     }
+
     return stripped;
 }
 
@@ -245,11 +268,14 @@ function stripLooseAffixes(text: string): string {
     while (start < text.length && isLeadingSymbol(text.charAt(start))) {
         start += 1;
     }
+
     let end = text.length;
     while (end > start && !isDecimalDigit(text.charAt(end - 1))) {
         end -= 1;
     }
+
     if (start === 0 && end === text.length) return text;
+
     return text.slice(start, end);
 }
 
@@ -264,6 +290,7 @@ function isLeadingSymbol(character: string): boolean {
     ) {
         return false;
     }
+
     return character.trim().length > 0;
 }
 
@@ -300,6 +327,7 @@ function currencyTokens({
             tokens.add(part.value);
         }
     }
+
     return [...tokens].sort((left, right) => right.length - left.length);
 }
 
@@ -312,10 +340,12 @@ function byteFactor({
 }): number | undefined {
     const structural = /^(?:([kmgtpe])(i)?)?(byte|bit|b)s?$/i.exec(unit);
     if (structural === null) return undefined;
+
     const prefix = structural[1];
     const iecMarker = structural[2];
     const kind = structural[3];
     if (kind === undefined) return undefined;
+
     const powers: Readonly<Record<string, number>> = {
         k: 1,
         m: 2,
@@ -338,6 +368,7 @@ function byteFactor({
     } else if (prefixCharacter !== undefined) {
         base = standard === "IEC" ? 1024 : 1000;
     }
+
     const bits = kind.toLowerCase() === "bit";
     const scaled = base ** power;
     return bits ? scaled / 8 : scaled;

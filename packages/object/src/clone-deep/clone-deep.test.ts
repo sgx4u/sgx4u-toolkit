@@ -9,7 +9,7 @@ import {
 import { afterEach, describe, expect, it } from "vitest";
 import { isEqual } from "../is-equal/is-equal.js";
 import { cloneDeep } from "./clone-deep.js";
-import type { CloneDeepParamsType } from "./clone-deep.type.js";
+import type { CloneDeepArgumentsType } from "./clone-deep.type.js";
 
 afterEach(() => {
     Reflect.deleteProperty(Object.prototype, "polluted");
@@ -58,13 +58,13 @@ describe("cloneDeep", () => {
             cloneDeep({
                 circular: "nope",
                 value: {},
-            } as unknown as CloneDeepParamsType),
+            } as unknown as CloneDeepArgumentsType),
         ).toThrow(RangeError);
         expect(() =>
             cloneDeep({
                 prototypes: "nope",
                 value: {},
-            } as unknown as CloneDeepParamsType),
+            } as unknown as CloneDeepArgumentsType),
         ).toThrow(RangeError);
         expect(() => cloneDeep({ value: box, circular: "throw" })).toThrow(
             RangeError,

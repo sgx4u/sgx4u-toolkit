@@ -1,7 +1,7 @@
 import { readDateInput, resolveNow } from "../utils/date-input.util.js";
 import { rangeError } from "../utils/error.util.js";
 import { assertTimeZoneName } from "../utils/time-zone.util.js";
-import type { FormatTimeZoneNameParamsType } from "./format-time-zone-name.type.js";
+import type { FormatTimeZoneNameArgumentsType } from "./format-time-zone-name.type.js";
 
 const styles = [
     "long",
@@ -30,7 +30,7 @@ export function formatTimeZoneName({
     locale,
     style = "long",
     at,
-}: FormatTimeZoneNameParamsType): string | undefined {
+}: FormatTimeZoneNameArgumentsType): string | undefined {
     const zone = assertTimeZoneName({ timeZone, argumentName: "timeZone" });
     if (!(styles as readonly string[]).includes(style)) {
         throw rangeError({
@@ -39,11 +39,13 @@ export function formatTimeZoneName({
             value: style,
         });
     }
+
     const instant =
         at === undefined
             ? resolveNow({ now: undefined })
             : readDateInput({ value: at, timeZone: zone });
     if (instant === undefined) return undefined;
+
     const part = new Intl.DateTimeFormat(locale, {
         timeZone: zone,
         timeZoneName: style,

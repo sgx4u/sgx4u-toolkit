@@ -2,7 +2,7 @@ import type { SeasonType } from "../types/astronomy.type.js";
 import { readDateInput } from "../utils/date-input.util.js";
 import { rangeError } from "../utils/error.util.js";
 import { readDateParts, resolveTimeZone } from "../utils/time-zone.util.js";
-import type { GetSeasonParamsType } from "./get-season.type.js";
+import type { GetSeasonArgumentsType } from "./get-season.type.js";
 
 const northern: readonly SeasonType[] = [
     "winter",
@@ -37,7 +37,7 @@ export function getSeason({
     hemisphere = "northern",
     method = "meteorological",
     timeZone,
-}: GetSeasonParamsType): SeasonType | undefined {
+}: GetSeasonArgumentsType): SeasonType | undefined {
     if (hemisphere !== "northern" && hemisphere !== "southern") {
         throw rangeError({
             argumentName: "hemisphere",
@@ -45,6 +45,7 @@ export function getSeason({
             value: hemisphere,
         });
     }
+
     if (method !== "meteorological" && method !== "astronomical") {
         throw rangeError({
             argumentName: "method",
@@ -52,9 +53,11 @@ export function getSeason({
             value: method,
         });
     }
+
     const zone = resolveTimeZone({ timeZone });
     const instant = readDateInput({ value: date, timeZone: zone });
     if (instant === undefined) return undefined;
+
     const parts = readDateParts({
         epochMilliseconds: instant.getTime(),
         timeZone: zone,
@@ -68,6 +71,7 @@ export function getSeason({
             hemisphere,
         });
     }
+
     return northern[month - 1] ?? "winter";
 }
 
@@ -87,6 +91,7 @@ function astronomicalSeason({
     const dayOfYear = monthDayNumber({ month, day });
     const northernSeason = seasonFromDay(dayOfYear);
     if (hemisphere === "northern") return northernSeason;
+
     const swapped: Record<SeasonType, SeasonType> = {
         spring: "autumn",
         summer: "winter",
@@ -103,6 +108,7 @@ function seasonFromDay(dayOfYear: number): SeasonType {
     if (dayOfYear >= 355 || dayOfYear < 79) return "winter";
     if (dayOfYear < 172) return "spring";
     if (dayOfYear < 265) return "summer";
+
     return "autumn";
 }
 
@@ -119,5 +125,6 @@ function monthDayNumber({
     for (let index = 1; index < month; index += 1) {
         total += lengths[index] ?? 0;
     }
+
     return total;
 }

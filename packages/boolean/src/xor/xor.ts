@@ -15,5 +15,6 @@ import { countBooleanValues } from "../utils/count-boolean-values.util.js";
 export function xor(values: readonly unknown[]): boolean | undefined {
     const counts = countBooleanValues({ values, functionName: "xor" });
     if (counts === undefined) return undefined;
+
     return counts.trueCount % 2 === 1;
 }

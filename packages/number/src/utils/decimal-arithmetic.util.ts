@@ -14,13 +14,16 @@ const decimalTextPattern = /^(-?)(\d+)(?:\.(\d+))?(?:e([+-]?\d+))?$/i;
 function readDecimal(value: number): DecimalPartsType | undefined {
     if (!Number.isFinite(value)) return undefined;
     if (Object.is(value, -0)) return { digits: 0n, scale: 0 };
+
     const match = decimalTextPattern.exec(value.toString());
     if (match === null) return undefined;
+
     const signText = match[1];
     const whole = match[2];
     const fraction = match[3] ?? "";
     const exponentText = match[4];
     if (whole === undefined) return undefined;
+
     const sign = signText === "-" ? -1n : 1n;
     const exponent = exponentText === undefined ? 0 : Number(exponentText);
     return {
@@ -53,9 +56,11 @@ function decimalToNumber({
     } else {
         body = text;
     }
+
     const parsed = Number(`${negative ? "-" : ""}${body}`);
     if (!Number.isFinite(parsed)) return undefined;
     if (digits === 0n && negative) return -0;
+
     return parsed;
 }
 
@@ -75,6 +80,7 @@ export function addDecimal({
     const left = readDecimal(first);
     const right = readDecimal(second);
     if (left === undefined || right === undefined) return undefined;
+
     return decimalToNumber({
         digits:
             align({
@@ -111,6 +117,7 @@ export function multiplyDecimal({
     const left = readDecimal(first);
     const right = readDecimal(second);
     if (left === undefined || right === undefined) return undefined;
+
     return decimalToNumber({
         digits: left.digits * right.digits,
         scale: left.scale + right.scale,
@@ -131,12 +138,14 @@ export function divideDecimal({
     first: number;
     second: number;
 }): number | undefined {
-    if (!Number.isFinite(first) || !Number.isFinite(second) || second === 0)
+    if (!Number.isFinite(first) || !Number.isFinite(second) || second === 0) {
         return undefined;
+    }
     const left = readDecimal(first);
     const right = readDecimal(second);
-    if (left === undefined || right === undefined || right.digits === 0n)
+    if (left === undefined || right === undefined || right.digits === 0n) {
         return undefined;
+    }
     const extraPlaces = 15;
     const dividend = left.digits * 10n ** BigInt(extraPlaces);
     const divisor = right.digits < 0n ? -right.digits : right.digits;
@@ -148,6 +157,7 @@ export function divideDecimal({
     if (remainder * 2n >= divisor) {
         quotient += 1n;
     }
+
     const scale = extraPlaces + left.scale - right.scale;
     return decimalToNumber({ digits: negative ? -quotient : quotient, scale });
 }

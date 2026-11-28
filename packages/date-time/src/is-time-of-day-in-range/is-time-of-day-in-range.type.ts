@@ -1,6 +1,6 @@
 import type { TimeOfDayType, TimeRangeType } from "../types/time.type.js";
 
-export type IsTimeOfDayInRangeParamsType = {
+export type IsTimeOfDayInRangeArgumentsType = {
     time: TimeOfDayType;
     /** The start and end, as text or a time of day. */
     range: TimeRangeType;

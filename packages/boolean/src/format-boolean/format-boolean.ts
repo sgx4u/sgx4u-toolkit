@@ -33,17 +33,20 @@ export function formatBoolean(
             `formatBoolean requires an object with value. Received ${describeReceived(input)}.`,
         );
     }
+
     const resolved = resolveFormatOptions({
         style: input.style,
         locale: input.locale,
         capitalization: input.capitalization,
     });
     if (typeof input.value !== "boolean") return undefined;
+
     const [truthyWord, falsyWord] = wordsForStyle({
         style: resolved.style,
         locale: resolved.locale,
     });
     const word = input.value ? truthyWord : falsyWord;
+
     return applyCapitalization({
         word,
         capitalization: resolved.capitalization,
@@ -66,14 +69,18 @@ function wordsForStyle({
 }): readonly [string, string] {
     if (style === "yes-no" || style === "y-n") {
         const language = languageSubtag(locale);
+
         if (language !== "en") {
             const entry = localeWordsByLanguage[language];
             const truthyWord = entry?.truthy[0];
             const falsyWord = entry?.falsy[0];
-            if (truthyWord !== undefined && falsyWord !== undefined)
+
+            if (truthyWord !== undefined && falsyWord !== undefined) {
                 return [truthyWord, falsyWord];
+            }
         }
     }
+
     return englishStyleWords[style];
 }
 
@@ -92,11 +99,14 @@ function applyCapitalization({
     locale: string;
 }): string {
     if (capitalization === "lower") return word;
-    if (capitalization === "upper")
+    if (capitalization === "upper") {
         return localeUpperCase({ text: word, locale });
+    }
+
     const characters = Array.from(word);
     const firstCharacter = characters[0];
     if (firstCharacter === undefined) return word;
+
     characters[0] = localeUpperCase({ text: firstCharacter, locale });
     return characters.join("");
 }

@@ -1,5 +1,5 @@
 import { readDateInput } from "../utils/date-input.util.js";
-import type { CompareDatesParamsType } from "./compare-dates.type.js";
+import type { CompareDatesArgumentsType } from "./compare-dates.type.js";
 
 /**
  * Compares two instants.
@@ -14,12 +14,13 @@ import type { CompareDatesParamsType } from "./compare-dates.type.js";
 export function compareDates({
     first,
     second,
-}: CompareDatesParamsType): -1 | 0 | 1 | undefined {
+}: CompareDatesArgumentsType): -1 | 0 | 1 | undefined {
     const firstTime = readDateInput({ value: first })?.getTime();
     const secondTime = readDateInput({ value: second })?.getTime();
     if (firstTime === undefined || secondTime === undefined) return undefined;
 
     if (firstTime < secondTime) return -1;
     if (firstTime > secondTime) return 1;
+
     return 0;
 }

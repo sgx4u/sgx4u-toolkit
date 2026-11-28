@@ -17,7 +17,7 @@ import { canonicalInteger } from "../utils/path-text.util.js";
 import { isPlainObjectValue } from "../utils/value-kind.util.js";
 import type {
     UnflattenArraysType,
-    UnflattenObjectParamsType,
+    UnflattenObjectArgumentsType,
 } from "./unflatten-object.type.js";
 
 const unflattenFields = [
@@ -52,21 +52,30 @@ type UnflattenStateType = {
  *
  * @throws {RangeError} When `delimiter`, `arrays`, or `prototypeKeys` is invalid, or a dangerous segment is rejected.
  */
-export function unflattenObject(params: UnflattenObjectParamsType): unknown {
+export function unflattenObject(
+    unflattenObjectArguments: UnflattenObjectArgumentsType,
+): unknown {
     if (
         !readParameterRecord({
-            value: params,
+            value: unflattenObjectArguments,
             requiredKey: "object",
             allowedKeys: unflattenFields,
         })
     )
         return undefined;
-    const state = resolveUnflattenState(params);
-    if (!isPlainObjectValue(params.object)) return undefined;
+    const state = resolveUnflattenState(unflattenObjectArguments);
+    if (!isPlainObjectValue(unflattenObjectArguments.object)) return undefined;
+
     const root = createTrie(state);
-    for (const key of Object.keys(params.object)) {
-        insertPath({ root, key, value: params.object[key], state });
+    for (const key of Object.keys(unflattenObjectArguments.object)) {
+        insertPath({
+            root,
+            key,
+            value: unflattenObjectArguments.object[key],
+            state,
+        });
     }
+
     return finalizeNode({ value: root, state });
 }
 
@@ -76,18 +85,18 @@ export function unflattenObject(params: UnflattenObjectParamsType): unknown {
  * @throws {RangeError} When `delimiter`, `arrays`, or `prototypeKeys` is invalid.
  */
 function resolveUnflattenState(
-    params: Record<string, unknown>,
+    unflattenObjectArguments: Record<string, unknown>,
 ): UnflattenStateType {
     return {
         arrays: readChoice({
-            value: params.arrays,
+            value: unflattenObjectArguments.arrays,
             name: "arrays",
             allowed: unflattenArrayValues,
             fallback: "auto",
         }),
-        delimiter: readDelimiter(params.delimiter),
+        delimiter: readDelimiter(unflattenObjectArguments.delimiter),
         prototypeKeys: readChoice({
-            value: params.prototypeKeys,
+            value: unflattenObjectArguments.prototypeKeys,
             name: "prototypeKeys",
             allowed: prototypeKeyValues,
             fallback: "skip",
@@ -105,6 +114,7 @@ function resolveUnflattenState(
 function readDelimiter(value: unknown): string {
     if (value === undefined) return defaultPathDelimiter;
     if (typeof value === "string" && value.length > 0) return value;
+
     throw new RangeError(
         `\`delimiter\` must be a non-empty string; received ${describeReceived(value)}.`,
     );
@@ -144,12 +154,15 @@ function insertPath({
     state: UnflattenStateType;
 }): void {
     const segments = splitFlatKey({ key, delimiter: state.delimiter });
-    if (rejectDangerousPath({ segments, prototypeKeys: state.prototypeKeys }))
+    if (rejectDangerousPath({ segments, prototypeKeys: state.prototypeKeys })) {
         return;
+    }
+
     let node = root;
     for (let index = 0; index < segments.length; index += 1) {
         const segment = segments[index];
         if (segment === undefined) return;
+
         const last = index === segments.length - 1;
         if (last) {
             writeOwnProperty({
@@ -158,6 +171,7 @@ function insertPath({
                 value,
                 prototypeKeys: "keep",
             });
+
             return;
         }
         node = childTrie({ node, segment, state });
@@ -181,13 +195,16 @@ function rejectDangerousPath({
         if (!isDangerousKey(segment)) {
             continue;
         }
+
         if (prototypeKeys === "throw") {
             throw new RangeError(
                 `\`prototypeKeys\` blocked the dangerous key "${segment}".`,
             );
         }
+
         if (prototypeKeys === "skip") return true;
     }
+
     return false;
 }
 
@@ -208,6 +225,7 @@ function childTrie({
     const existing = readOwnProperty({ value: node, key: segment });
     const existingTrie = readTrie({ value: existing, state });
     if (existingTrie !== undefined) return existingTrie;
+
     const child = createTrie(state);
     writeOwnProperty({
         target: node,
@@ -227,6 +245,7 @@ function readTrie({
     state: UnflattenStateType;
 }): Record<string, unknown> | undefined {
     if (typeof value !== "object" || value === null) return undefined;
+
     return state.trieNodes.has(value)
         ? (value as Record<string, unknown>)
         : undefined;
@@ -254,6 +273,7 @@ function splitFlatKey({
             segments.push(key.slice(start));
             break;
         }
+
         segments.push(key.slice(start, found));
         start = found + delimiter.length;
         if (start === key.length) {
@@ -261,6 +281,7 @@ function splitFlatKey({
             break;
         }
     }
+
     return segments;
 }
 
@@ -274,6 +295,7 @@ function finalizeNode({
 }): unknown {
     const trie = readTrie({ value, state });
     if (trie === undefined) return value;
+
     const keys = Object.keys(trie);
     const record: Record<string, unknown> = {};
     for (const key of keys) {
@@ -284,6 +306,7 @@ function finalizeNode({
             prototypeKeys: "keep",
         });
     }
+
     return coerceArray({ record, keys, arrays: state.arrays });
 }
 
@@ -304,14 +327,19 @@ function coerceArray({
     if (arrays === "never" || keys.length === 0) return record;
     if (arrays === "auto") {
         if (!isDenseIndexKeys(keys)) return record;
+
         const dense: unknown[] = [];
         for (let index = 0; index < keys.length; index += 1) {
             dense.push(record[String(index)]);
         }
+
         return dense;
     }
-    if (!keys.every((key) => canonicalInteger(key) !== undefined))
+
+    if (!keys.every((key) => canonicalInteger(key) !== undefined)) {
         return record;
+    }
+
     return sparseArray({ record, keys });
 }
 
@@ -334,6 +362,7 @@ function isDenseIndexKeys(keys: readonly string[]): boolean {
         }
         seen[index] = true;
     }
+
     return true;
 }
 
@@ -352,6 +381,7 @@ function sparseArray({
             maxIndex = index;
         }
     }
+
     const array: unknown[] = [];
     array.length = maxIndex + 1;
     for (const key of keys) {
@@ -361,5 +391,6 @@ function sparseArray({
         }
         array[index] = record[key];
     }
+
     return array;
 }

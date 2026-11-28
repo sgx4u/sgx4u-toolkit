@@ -13,6 +13,7 @@ export function toCurrencyWords(parameters: {
 }): string | undefined {
     const style = parameters.style ?? "plain";
     if (style !== "plain" && style !== "cheque") return undefined;
+
     return spellCurrency({
         value: parameters.value,
         currency: parameters.currency,

@@ -7,7 +7,7 @@ Returns every index of each value that appears more than once, including the fir
 ```ts
 import {
     findDuplicateIndexes,
-    type FindDuplicateIndexesParamsType,
+    type FindDuplicateIndexesArgumentsType,
 } from "@sgx4u/array";
 ```
 
@@ -15,7 +15,7 @@ import {
 
 ```ts
 function findDuplicateIndexes<Item>(
-    params: FindDuplicateIndexesParamsType<Item>,
+    findDuplicateIndexesArguments: FindDuplicateIndexesArgumentsType<Item>,
 ): number[] | undefined;
 ```
 

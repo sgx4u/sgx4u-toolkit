@@ -1,4 +1,4 @@
-import type { FindAsyncParamsType } from "./find-async.type.js";
+import type { FindAsyncArgumentsType } from "./find-async.type.js";
 import type { AsyncWorkOptionsType } from "../utils/async-pool.util.js";
 import { prepareAsyncWork, runInPool } from "../utils/async-pool.util.js";
 
@@ -16,23 +16,30 @@ import { prepareAsyncWork, runInPool } from "../utils/async-pool.util.js";
  * @throws {AggregateError} When `stopOnError` is false and at least one predicate fails.
  */
 export async function findAsync<Item>(
-    params: FindAsyncParamsType<Item>,
+    findAsyncArguments: FindAsyncArgumentsType<Item>,
 ): Promise<Item | undefined> {
     const { items, work } = prepareAsyncWork<Item>({
-        array: params?.array,
+        array: findAsyncArguments?.array,
         workerName: "predicate",
-        worker: params?.predicate,
-        options: asyncOptions(params),
+        worker: findAsyncArguments?.predicate,
+        options: asyncOptions(findAsyncArguments),
     });
     if (work.signal?.aborted) {
         throw work.signal.reason;
     }
-    const outcomes = await runInPool({ items, work, worker: params.predicate });
+
+    const outcomes = await runInPool({
+        items,
+        work,
+        worker: findAsyncArguments.predicate,
+    });
     for (let index = 0; index < items.length; index += 1) {
         const outcome = outcomes[index];
-        if (outcome?.status === "fulfilled" && outcome.value === true)
+        if (outcome?.status === "fulfilled" && outcome.value === true) {
             return items[index] as Item;
+        }
     }
+
     return undefined;
 }
 
@@ -40,7 +47,7 @@ export async function findAsync<Item>(
  * @returns Options with the omitted fields left absent.
  */
 function asyncOptions(
-    params:
+    findAsyncArguments:
         | {
               concurrency?: unknown;
               signal?: AbortSignal;
@@ -50,15 +57,19 @@ function asyncOptions(
         | undefined,
 ): AsyncWorkOptionsType {
     const options: AsyncWorkOptionsType = {};
-    if (params === null || params === undefined) return options;
-    if (params.concurrency !== undefined) {
-        options.concurrency = params.concurrency;
+    if (findAsyncArguments === null || findAsyncArguments === undefined)
+        return options;
+    if (findAsyncArguments.concurrency !== undefined) {
+        options.concurrency = findAsyncArguments.concurrency;
     }
-    if (params.signal !== undefined) {
-        options.signal = params.signal;
+
+    if (findAsyncArguments.signal !== undefined) {
+        options.signal = findAsyncArguments.signal;
     }
-    if (params.stopOnError !== undefined) {
-        options.stopOnError = params.stopOnError;
+
+    if (findAsyncArguments.stopOnError !== undefined) {
+        options.stopOnError = findAsyncArguments.stopOnError;
     }
+
     return options;
 }

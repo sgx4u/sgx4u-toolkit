@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { isMatch } from "./is-match.js";
-import type { IsMatchParamsType } from "./is-match.type.js";
+import type { IsMatchArgumentsType } from "./is-match.type.js";
 
 /**
  * `[1, empty, 3]`. The hole is a missing index, not a stored `undefined`.
@@ -89,6 +89,6 @@ describe("isMatch", () => {
     });
 
     it("returns false for a non-object argument and does not throw", () => {
-        expect(isMatch(null as unknown as IsMatchParamsType)).toBe(false);
+        expect(isMatch(null as unknown as IsMatchArgumentsType)).toBe(false);
     });
 });

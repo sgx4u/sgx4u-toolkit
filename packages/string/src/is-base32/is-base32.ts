@@ -14,6 +14,7 @@ export function isBase32(value: unknown): boolean {
 function matchesBase32(value: string): boolean {
     if (value.length === 0) return true;
     if (!/^[A-Za-z2-7]*={0,6}$/u.test(value)) return false;
+
     const paddingIndex = value.indexOf("=");
     if (paddingIndex === -1) {
         const remainder = value.length % 8;
@@ -25,9 +26,11 @@ function matchesBase32(value: string): boolean {
             remainder === 7
         );
     }
+
     const paddingLength = value.length - paddingIndex;
     if (value.slice(paddingIndex) !== "=".repeat(paddingLength)) return false;
     if (value.length % 8 !== 0 || paddingLength > 6) return false;
+
     const remainder = paddingIndex % 8;
     const expectedPadding = remainder === 0 ? 0 : 8 - remainder;
     return paddingLength === expectedPadding;

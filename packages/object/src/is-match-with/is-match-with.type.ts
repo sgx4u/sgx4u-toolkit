@@ -2,7 +2,7 @@ import type { MatchVisitType } from "../is-match/is-match.type.js";
 
 export type { MatchVisitType } from "../is-match/is-match.type.js";
 
-export type IsMatchWithParamsType = {
+export type IsMatchWithArgumentsType = {
     object: unknown;
 
     /**

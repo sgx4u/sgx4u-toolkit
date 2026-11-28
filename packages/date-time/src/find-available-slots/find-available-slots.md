@@ -12,7 +12,7 @@ import { findAvailableSlots } from "@sgx4u/date-time";
 
 ```ts
 function findAvailableSlots(
-    params: FindAvailableSlotsParamsType,
+    findAvailableSlotsArguments: FindAvailableSlotsArgumentsType,
 ): IntervalType[] | undefined;
 ```
 

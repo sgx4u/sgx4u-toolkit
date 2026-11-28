@@ -1,18 +1,18 @@
 # `dropLastWhile`
 
-Drops the trailing run of items that satisfy `predicate`. The scan walks from the end, then copies the prefix that remains, in its original order. `[1, 2, 3, 4]` while `item > 2` returns `[1, 2]`. An empty array, and an array whose every item matches, return a new empty array. The input is not mutated. When the argument is a params object, `predicate` is checked before `array`.
+Drops the trailing run of items that satisfy `predicate`. The scan walks from the end, then copies the prefix that remains, in its original order. `[1, 2, 3, 4]` while `item > 2` returns `[1, 2]`. An empty array, and an array whose every item matches, return a new empty array. The input is not mutated. When the argument is an arguments object, `predicate` is checked before `array`.
 
 ## Import
 
 ```ts
-import { dropLastWhile, type DropLastWhileParamsType } from "@sgx4u/array";
+import { dropLastWhile, type DropLastWhileArgumentsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
 function dropLastWhile<Item>(
-    params: DropLastWhileParamsType<Item>,
+    dropLastWhileArguments: DropLastWhileArgumentsType<Item>,
 ): Item[] | undefined;
 ```
 

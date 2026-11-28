@@ -1,37 +1,41 @@
 /**
- * Reads a flat params object.
+ * Reads a flat argument object.
  *
  * `null`, `undefined`, arrays, and other non-objects return `undefined` so
  * the caller can treat them as invalid input.
  */
-export function readParams<Params extends object>(
+export function readArgumentRecord<ArgumentRecord extends object>(
     input: unknown,
-): Params | undefined {
+): ArgumentRecord | undefined {
     if (input === null || input === undefined) return undefined;
     if (typeof input !== "object" || Array.isArray(input)) return undefined;
-    return input as Params;
+
+    return input as ArgumentRecord;
 }
 
 /**
- * Reads either a bare array or a params object.
+ * Reads either a bare array or an argument object.
  *
  * A bare array becomes `{ array }`. Any other non-object returns
  * `undefined`.
  */
-export function readArrayParams<Params extends { array: readonly unknown[] }>(
-    input: unknown,
-): Params | undefined {
-    if (Array.isArray(input)) return { array: input } as unknown as Params;
-    return readParams<Params>(input);
+export function readArrayArguments<
+    ArgumentRecord extends { array: readonly unknown[] },
+>(input: unknown): ArgumentRecord | undefined {
+    if (Array.isArray(input))
+        return { array: input } as unknown as ArgumentRecord;
+
+    return readArgumentRecord<ArgumentRecord>(input);
 }
 
 /**
- * Reads `array` from params.
+ * Reads `array` from the argument object.
  *
  * @returns The same array, or `undefined` when it is not an array.
  */
 export function readArray<Item>(array: unknown): readonly Item[] | undefined {
     if (!Array.isArray(array)) return undefined;
+
     return array as readonly Item[];
 }
 
@@ -44,8 +48,10 @@ export function readArrayList<Item>(
     arrays: unknown,
 ): readonly (readonly Item[])[] | undefined {
     if (!Array.isArray(arrays)) return undefined;
+
     for (const array of arrays) {
         if (!Array.isArray(array)) return undefined;
     }
+
     return arrays as readonly (readonly Item[])[];
 }

@@ -12,7 +12,7 @@ import {
 } from "../utils/time-zone.util.js";
 import { assertTimeUnit } from "../utils/unit.util.js";
 
-export type GetMillisecondsUntilNextUnitParamsType = NowOptionsType &
+export type GetMillisecondsUntilNextUnitArgumentsType = NowOptionsType &
     TimeZoneOptionsType &
     WeekOptionsType & {
         unit: TimeUnitType;
@@ -39,13 +39,14 @@ export function getMillisecondsUntilNextUnit({
     now,
     timeZone,
     weekStartsOn,
-}: GetMillisecondsUntilNextUnitParamsType): number | undefined {
+}: GetMillisecondsUntilNextUnitArgumentsType): number | undefined {
     const zone = resolveTimeZone({ timeZone });
     const reference =
         now === undefined
             ? resolveNow({ now: undefined, timeZone: zone })
             : readDateInput({ value: now, timeZone: zone });
     if (reference === undefined) return undefined;
+
     const current = reference.getTime();
     const nextBoundary =
         endOfInstant({

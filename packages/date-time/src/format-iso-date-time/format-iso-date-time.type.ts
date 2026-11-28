@@ -17,6 +17,6 @@ export type FormatISODateTimeOptionsType = TimeZoneOptionsType & {
     includeTimeZoneName?: boolean;
 };
 
-export type FormatISODateTimeParamsType = FormatISODateTimeOptionsType & {
+export type FormatISODateTimeArgumentsType = FormatISODateTimeOptionsType & {
     date: DateInputType;
 };

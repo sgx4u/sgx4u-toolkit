@@ -1,4 +1,4 @@
-export type SliceArrayParamsType<Item> = {
+export type SliceArrayArgumentsType<Item> = {
     array: readonly Item[];
 
     /**

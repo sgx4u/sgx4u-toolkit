@@ -25,6 +25,7 @@ export function getInitials(valueOrOptions: unknown): string | undefined {
         }),
     });
     if (resolved === undefined) return undefined;
+
     const locale = resolved.options.locale;
     const words =
         locale === undefined

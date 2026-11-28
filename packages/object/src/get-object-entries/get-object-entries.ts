@@ -1,5 +1,5 @@
 import type { ObjectEntriesType } from "../types/deep.type.js";
-import type { ObjectKeyListParamsType } from "../get-object-keys/get-object-keys.type.js";
+import type { ObjectKeyListArgumentsType } from "../get-object-keys/get-object-keys.type.js";
 import { keysOf, resolveKeyList } from "../utils/object-keys.util.js";
 
 /**
@@ -15,16 +15,17 @@ export function getObjectEntries<T extends object>(
     object: T,
 ): ObjectEntriesType<T>;
 export function getObjectEntries(
-    params: ObjectKeyListParamsType,
+    getObjectEntriesArguments: ObjectKeyListArgumentsType,
 ): Array<[PropertyKey, unknown]> | undefined;
 /**
- * @param objectOrParams - An object or the options object.
+ * @param objectOrArguments - An object or the options object.
  */
 export function getObjectEntries(
-    objectOrParams: unknown,
+    objectOrArguments: unknown,
 ): Array<[PropertyKey, unknown]> | undefined {
-    const resolved = resolveKeyList(objectOrParams);
+    const resolved = resolveKeyList(objectOrArguments);
     if (resolved === undefined) return undefined;
+
     const keys = keysOf({
         value: resolved.object,
         includeSymbols: resolved.includeSymbols === true,
@@ -37,6 +38,7 @@ export function getObjectEntries(
     ) {
         return undefined;
     }
+
     const source = resolved.object as Record<PropertyKey, unknown>;
     return keys.map((key) => [key, source[key]]);
 }

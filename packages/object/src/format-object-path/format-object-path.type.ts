@@ -1,6 +1,6 @@
 import type { PathSegmentType, PathStyleType } from "../types/path.type.js";
 
-export type FormatObjectPathParamsType = {
+export type FormatObjectPathArgumentsType = {
     /**
      * Segments to format.
      *

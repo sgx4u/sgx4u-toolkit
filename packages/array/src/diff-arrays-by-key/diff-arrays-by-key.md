@@ -16,7 +16,7 @@ import { diffArraysByKey } from "@sgx4u/array";
 
 ```ts
 function diffArraysByKey<Item>(
-    params: DiffArraysByKeyParamsType<Item>,
+    diffArraysByKeyArguments: DiffArraysByKeyArgumentsType<Item>,
 ): KeyedArrayDiffType<Item> | undefined;
 ```
 

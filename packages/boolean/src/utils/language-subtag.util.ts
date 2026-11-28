@@ -23,5 +23,6 @@ export function languageSubtag(locale: string): string {
     const subtag =
         separatorIndex === -1 ? locale : locale.slice(0, separatorIndex);
     const language = subtag.toLowerCase();
+
     return languageAliases[language] ?? language;
 }

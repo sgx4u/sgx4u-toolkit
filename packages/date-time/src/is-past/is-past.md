@@ -11,7 +11,7 @@ import { isPast } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function isPast(params: IsPastParamsType): boolean;
+function isPast(isPastArguments: IsPastArgumentsType): boolean;
 ```
 
 ## Parameters

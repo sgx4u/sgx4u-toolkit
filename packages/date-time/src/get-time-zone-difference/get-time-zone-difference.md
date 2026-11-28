@@ -12,7 +12,7 @@ import { getTimeZoneDifference } from "@sgx4u/date-time";
 
 ```ts
 function getTimeZoneDifference(
-    params: GetTimeZoneDifferenceParamsType,
+    getTimeZoneDifferenceArguments: GetTimeZoneDifferenceArgumentsType,
 ): number | undefined;
 ```
 

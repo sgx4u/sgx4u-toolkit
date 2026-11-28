@@ -12,5 +12,6 @@ import { isGregorianLeapYear } from "../utils/gregorian.util.js";
  */
 export function isLeapYear(year: number): boolean {
     if (typeof year !== "number" || !Number.isInteger(year)) return false;
+
     return isGregorianLeapYear(year);
 }

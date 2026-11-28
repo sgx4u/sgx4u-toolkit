@@ -19,6 +19,8 @@ export function parseUTCOffset(value: string): number | undefined {
             value,
         });
     }
+
     if (value === "Z" || value === "z") return 0;
+
     return parseFixedOffsetMinutes(value);
 }

@@ -9,7 +9,7 @@ import {
     isObjectLikeValue,
     isPlainObjectValue,
 } from "../utils/value-kind.util.js";
-import type { SanitizeObjectParamsType } from "./sanitize-object.type.js";
+import type { SanitizeObjectArgumentsType } from "./sanitize-object.type.js";
 
 const sanitizeFields = ["object", "deep"] as const;
 
@@ -24,19 +24,20 @@ const sanitizeFields = ["object", "deep"] as const;
  * @returns The copy, or `undefined` when the value is not object-like.
  */
 export function sanitizeObject(
-    params: SanitizeObjectParamsType,
+    sanitizeObjectArguments: SanitizeObjectArgumentsType,
 ): object | undefined;
 export function sanitizeObject(object: unknown): object | undefined;
 /**
- * @param objectOrParams - An object or the options object.
+ * @param objectOrArguments - An object or the options object.
  */
-export function sanitizeObject(objectOrParams: unknown): object | undefined {
-    const resolved = resolveSanitize(objectOrParams);
+export function sanitizeObject(objectOrArguments: unknown): object | undefined {
+    const resolved = resolveSanitize(objectOrArguments);
     if (!isObjectLikeValue(resolved.object)) return undefined;
     if (!resolved.deep) {
         const shallow = sanitizeShallow(resolved.object);
         return shallow;
     }
+
     const cloned = cloneDeepValue({
         value: resolved.object,
         options: {
@@ -46,16 +47,17 @@ export function sanitizeObject(objectOrParams: unknown): object | undefined {
         },
     });
     if (!isObjectLikeValue(cloned)) return undefined;
+
     return cloned;
 }
 
 /** Reads a bare object or the options object. */
-function resolveSanitize(objectOrParams: unknown): {
+function resolveSanitize(objectOrArguments: unknown): {
     deep: boolean;
     object: unknown;
 } {
     const record = readParameterRecord({
-        value: objectOrParams,
+        value: objectOrArguments,
         requiredKey: "object",
         allowedKeys: sanitizeFields,
     });
@@ -65,7 +67,8 @@ function resolveSanitize(objectOrParams: unknown): {
             object: record.object,
         };
     }
-    return { deep: true, object: objectOrParams };
+
+    return { deep: true, object: objectOrArguments };
 }
 
 /**
@@ -78,6 +81,7 @@ function resolveSanitize(objectOrParams: unknown): {
  */
 function sanitizeShallow(value: object): object {
     if (Array.isArray(value)) return value.slice();
+
     const source = isPlainObjectValue(value) ? value : undefined;
     const target = createDictionary(source);
     for (const key of Object.keys(value)) {
@@ -88,5 +92,6 @@ function sanitizeShallow(value: object): object {
             prototypeKeys: "skip",
         });
     }
+
     return target;
 }

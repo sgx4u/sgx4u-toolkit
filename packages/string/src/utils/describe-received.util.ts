@@ -15,8 +15,10 @@ export function describeReceived(value: unknown): string {
     ) {
         return String(value);
     }
+
     if (typeof value === "symbol") return value.toString();
     if (typeof value === "function") return "a function";
     if (Array.isArray(value)) return "an array";
+
     return "an object";
 }

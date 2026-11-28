@@ -24,9 +24,12 @@ export function drop(options: DropOptionsType): string | undefined {
             unit: readUnit({ value: record.unit }),
         }),
     });
-    if (resolved === undefined || typeof resolved.record.value !== "string")
+    if (resolved === undefined || typeof resolved.record.value !== "string") {
         return undefined;
+    }
+
     if (resolved.options.count === 0) return "";
+
     const units = splitIntoUnits({
         value: resolved.record.value,
         unit: resolved.options.unit,

@@ -3,7 +3,7 @@ import type { CalendarDateType, WeekdayType } from "../types/time.type.js";
 import { assertWorkingDays } from "../utils/business-config.util.js";
 import { rangeError, typeError } from "../utils/error.util.js";
 import { observeDate } from "../utils/holiday.util.js";
-import type { GetObservedDateParamsType } from "./get-observed-date.type.js";
+import type { GetObservedDateArgumentsType } from "./get-observed-date.type.js";
 
 const policies = [
     "none",
@@ -30,7 +30,7 @@ export function getObservedDate({
     date,
     policy,
     workingDays,
-}: GetObservedDateParamsType): CalendarDateType {
+}: GetObservedDateArgumentsType): CalendarDateType {
     if (!(policies as readonly string[]).includes(policy)) {
         throw rangeError({
             argumentName: "policy",
@@ -38,6 +38,7 @@ export function getObservedDate({
             value: policy,
         });
     }
+
     if (
         typeof date !== "object" ||
         date === null ||
@@ -51,6 +52,7 @@ export function getObservedDate({
             value: date,
         });
     }
+
     const open =
         workingDays === undefined
             ? defaultWorkingDays
@@ -73,5 +75,6 @@ function weekendFromWorkingDays(
             weekend.push(day);
         }
     }
+
     return weekend;
 }

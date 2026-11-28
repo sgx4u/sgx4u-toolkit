@@ -5,7 +5,7 @@ import {
     readDuration,
 } from "../utils/duration.util.js";
 import { rangeError } from "../utils/error.util.js";
-import type { AddDurationsParamsType } from "./add-durations.type.js";
+import type { AddDurationsArgumentsType } from "./add-durations.type.js";
 
 /**
  * Adds two durations field by field.
@@ -20,7 +20,7 @@ import type { AddDurationsParamsType } from "./add-durations.type.js";
 export function addDurations({
     first,
     second,
-}: AddDurationsParamsType): DurationType | undefined {
+}: AddDurationsArgumentsType): DurationType | undefined {
     const left = readDuration(first);
     const right = readDuration(second);
     if (left === undefined || right === undefined) return undefined;
@@ -40,5 +40,6 @@ export function addDurations({
             value: first,
         });
     }
+
     return sum;
 }

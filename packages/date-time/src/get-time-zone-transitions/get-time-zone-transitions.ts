@@ -8,7 +8,7 @@ import { transitionsBetween } from "../utils/transition.util.js";
 
 const maximumSpan = 50 * 365.25 * MILLISECONDS_PER_DAY;
 
-export type GetTimeZoneTransitionsParamsType = {
+export type GetTimeZoneTransitionsArgumentsType = {
     /** The half-open interval to scan. */
     interval: IntervalType;
     /** An IANA name or a fixed offset. */
@@ -32,7 +32,7 @@ export type GetTimeZoneTransitionsParamsType = {
 export function getTimeZoneTransitions({
     interval,
     timeZone,
-}: GetTimeZoneTransitionsParamsType): TimeZoneTransitionType[] {
+}: GetTimeZoneTransitionsArgumentsType): TimeZoneTransitionType[] {
     const zone = assertTimeZoneName({ timeZone, argumentName: "timeZone" });
     const checked = readInterval({ value: interval });
     const start = checked.start.getTime();
@@ -44,5 +44,6 @@ export function getTimeZoneTransitions({
             value: interval,
         });
     }
+
     return transitionsBetween({ start, end, timeZone: zone });
 }

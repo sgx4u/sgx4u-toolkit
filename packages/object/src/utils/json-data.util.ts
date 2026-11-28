@@ -70,6 +70,7 @@ function cloneNode({
     seen: WeakMap<object, unknown>;
 }): unknown {
     if (!isObjectLikeValue(value)) return value;
+
     const existing = seen.get(value);
     if (existing !== undefined) return existing;
     if (Array.isArray(value)) {
@@ -81,14 +82,18 @@ function cloneNode({
             }
             copy[index] = cloneNode({ value: value[index], seen });
         }
+
         return copy;
     }
+
     if (valueTag(value) === "[object Date]") {
         const copy = new Date((value as Date).getTime());
         seen.set(value, copy);
         return copy;
     }
+
     if (!isPlainObjectValue(value)) return value;
+
     const copy = createDictionary(value);
     seen.set(value, copy);
     for (const key of Object.keys(value)) {
@@ -99,6 +104,7 @@ function cloneNode({
             prototypeKeys: "keep",
         });
     }
+
     return copy;
 }
 
@@ -117,17 +123,24 @@ function valuesEqual({
     seen: WeakMap<object, WeakMap<object, true>>;
 }): boolean {
     if (first === second) return true;
-    if (typeof first === "number" && typeof second === "number")
+    if (typeof first === "number" && typeof second === "number") {
         return Number.isNaN(first) && Number.isNaN(second);
-    if (isDate(first) && isDate(second))
+    }
+
+    if (isDate(first) && isDate(second)) {
         return first.getTime() === second.getTime();
+    }
+
     if (!isObjectLikeValue(first) || !isObjectLikeValue(second)) return false;
     if (pairSeen({ seen, first, second })) return true;
     if (Array.isArray(first) || Array.isArray(second)) {
         if (!Array.isArray(first) || !Array.isArray(second)) return false;
+
         return arraysEqual({ first, second, seen });
     }
+
     if (!isPlainObjectValue(first) || !isPlainObjectValue(second)) return false;
+
     return objectsEqual({ first, second, seen });
 }
 
@@ -151,7 +164,9 @@ function pairSeen({
         partners = new WeakMap();
         seen.set(first, partners);
     }
+
     if (partners.has(second)) return true;
+
     partners.set(second, true);
     return false;
 }
@@ -167,12 +182,19 @@ function arraysEqual({
     seen: WeakMap<object, WeakMap<object, true>>;
 }): boolean {
     if (first.length !== second.length) return false;
+
     for (let index = 0; index < first.length; index += 1) {
-        if (Object.hasOwn(first, index) !== Object.hasOwn(second, index))
+        if (Object.hasOwn(first, index) !== Object.hasOwn(second, index)) {
             return false;
-        if (!valuesEqual({ first: first[index], second: second[index], seen }))
+        }
+
+        if (
+            !valuesEqual({ first: first[index], second: second[index], seen })
+        ) {
             return false;
+        }
     }
+
     return true;
 }
 
@@ -192,6 +214,7 @@ function objectsEqual({
 }): boolean {
     const firstKeys = Object.keys(first);
     if (firstKeys.length !== Object.keys(second).length) return false;
+
     for (const key of firstKeys) {
         if (!Object.hasOwn(second, key)) return false;
         if (
@@ -204,6 +227,7 @@ function objectsEqual({
             return false;
         }
     }
+
     return true;
 }
 
@@ -221,6 +245,7 @@ function cycleNode({
 }): boolean {
     if (!isObjectLikeValue(value)) return false;
     if (ancestors.has(value)) return true;
+
     ancestors.add(value);
     let found = false;
     if (Array.isArray(value)) {
@@ -240,6 +265,7 @@ function cycleNode({
             }
         }
     }
+
     ancestors.delete(value);
     return found;
 }

@@ -12,7 +12,7 @@ import { getNextOpeningTime } from "@sgx4u/date-time";
 
 ```ts
 function getNextOpeningTime(
-    params: GetNextOpeningTimeParamsType,
+    getNextOpeningTimeArguments: GetNextOpeningTimeArgumentsType,
 ): Date | undefined;
 ```
 

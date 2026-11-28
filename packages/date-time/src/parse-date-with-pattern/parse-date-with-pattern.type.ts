@@ -5,7 +5,7 @@ import type {
 } from "../types/options.type.js";
 import type { DateInputType } from "../types/date-input.type.js";
 
-export type ParseDateWithPatternParamsType = TimeZoneOptionsType &
+export type ParseDateWithPatternArgumentsType = TimeZoneOptionsType &
     LocaleOptionsType &
     DisambiguationOptionsType & {
         value: string;

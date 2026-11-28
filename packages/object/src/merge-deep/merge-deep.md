@@ -13,7 +13,9 @@ import { mergeDeep } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function mergeDeep(params: MergeDeepParamsType): object | undefined;
+function mergeDeep(
+    mergeDeepArguments: MergeDeepArgumentsType,
+): object | undefined;
 ```
 
 ## Options

@@ -24,11 +24,15 @@ export function readStringCall<Options>({
     valueOrOptions: unknown;
     readOptions: (record: Record<string, unknown>) => Options;
 }): ResolvedStringCallType<Options> | undefined {
-    if (typeof valueOrOptions === "string")
+    if (typeof valueOrOptions === "string") {
         return { value: valueOrOptions, options: readOptions({}) };
+    }
+
     if (!isOptionsRecord(valueOrOptions)) return undefined;
+
     const options = readOptions(valueOrOptions);
     if (typeof valueOrOptions.value !== "string") return undefined;
+
     return { value: valueOrOptions.value, options };
 }
 
@@ -47,5 +51,6 @@ export function readOptionsCall<Options>({
     readOptions: (record: Record<string, unknown>) => Options;
 }): { record: Record<string, unknown>; options: Options } | undefined {
     if (!isOptionsRecord(options)) return undefined;
+
     return { record: options, options: readOptions(options) };
 }

@@ -12,7 +12,7 @@ import { getEasterSunday } from "@sgx4u/date-time";
 
 ```ts
 function getEasterSunday(
-    params: GetEasterSundayParamsType,
+    getEasterSundayArguments: GetEasterSundayArgumentsType,
 ): CalendarDateType | undefined;
 ```
 

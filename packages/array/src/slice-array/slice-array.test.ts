@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { sliceArray } from "./slice-array.js";
-import type { SliceArrayParamsType } from "./slice-array.type.js";
+import type { SliceArrayArgumentsType } from "./slice-array.type.js";
 
 function* oneNumber(): Generator<number> {
     yield 1;
@@ -9,12 +9,12 @@ function* oneNumber(): Generator<number> {
 describe("sliceArray", () => {
     it("follows Array#slice index rules on a dense copy", () => {
         const input = Object.freeze([0, 1, 2, 3, 4]);
-        const params: SliceArrayParamsType<number> = {
+        const sliceArrayArguments: SliceArrayArgumentsType<number> = {
             array: input,
             start: 1,
             end: 3,
         };
-        const result = sliceArray(params);
+        const result = sliceArray(sliceArrayArguments);
 
         expect(result).toEqual([1, 2]);
         expect(result).not.toBe(input);

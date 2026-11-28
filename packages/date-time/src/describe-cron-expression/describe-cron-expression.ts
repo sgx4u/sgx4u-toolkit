@@ -1,7 +1,7 @@
 import { parseCronExpression } from "../parse-cron-expression/parse-cron-expression.js";
 import { describeCronSchedule } from "../utils/cron.util.js";
 import { rangeError } from "../utils/error.util.js";
-import type { DescribeCronExpressionParamsType } from "./describe-cron-expression.type.js";
+import type { DescribeCronExpressionArgumentsType } from "./describe-cron-expression.type.js";
 
 /**
  * Describes a cron expression in English.
@@ -14,7 +14,7 @@ import type { DescribeCronExpressionParamsType } from "./describe-cron-expressio
 export function describeCronExpression({
     schedule,
     hourCycle = "h12",
-}: DescribeCronExpressionParamsType): string {
+}: DescribeCronExpressionArgumentsType): string {
     if (hourCycle !== "h12" && hourCycle !== "h23") {
         throw rangeError({
             argumentName: "hourCycle",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { CountByParamsType } from "./count-by.type.js";
+import type { CountByArgumentsType } from "./count-by.type.js";
 import { countBy } from "./count-by.js";
 
 function* generate(): Generator<string, void, unknown> {
@@ -15,11 +15,11 @@ function sparse(): string[] {
 
 describe("countBy", () => {
     it("counts string keys in first-seen order", () => {
-        const params: CountByParamsType<string> = {
+        const countByArguments: CountByArgumentsType<string> = {
             array: ["b", "a", "b"],
             by: (item) => item,
         };
-        const result = countBy(params);
+        const result = countBy(countByArguments);
         expect(result).toEqual({ b: 2, a: 1 });
         expect(Object.keys(result ?? {})).toEqual(["b", "a"]);
     });

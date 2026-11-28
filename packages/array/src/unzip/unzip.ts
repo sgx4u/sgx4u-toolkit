@@ -15,5 +15,6 @@ export function unzip(
 ): undefined;
 export function unzip(array: unknown): unknown[][] | undefined {
     if (!Array.isArray(array)) return undefined;
+
     return rowsToColumns(array);
 }

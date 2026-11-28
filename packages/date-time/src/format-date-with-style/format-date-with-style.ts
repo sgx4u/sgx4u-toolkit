@@ -1,6 +1,6 @@
 import { readDateInput } from "../utils/date-input.util.js";
 import { resolveTimeZone } from "../utils/time-zone.util.js";
-import type { FormatDateWithStyleParamsType } from "./format-date-with-style.type.js";
+import type { FormatDateWithStyleArgumentsType } from "./format-date-with-style.type.js";
 
 /**
  * Formats a date with `Intl` date and time styles.
@@ -26,27 +26,33 @@ export function formatDateWithStyle({
     calendar,
     numberingSystem,
     hourCycle,
-}: FormatDateWithStyleParamsType): string | undefined {
+}: FormatDateWithStyleArgumentsType): string | undefined {
     const zone = resolveTimeZone({ timeZone });
     const instant = readDateInput({ value: date, timeZone: zone });
     if (instant === undefined) return undefined;
+
     const formatOptions: Intl.DateTimeFormatOptions = { timeZone: zone };
     if (timeStyle !== undefined) {
         formatOptions.timeStyle = timeStyle;
     }
+
     if (dateStyle !== undefined) {
         formatOptions.dateStyle = dateStyle;
     } else if (timeStyle === undefined) {
         formatOptions.dateStyle = "medium";
     }
+
     if (calendar !== undefined) {
         formatOptions.calendar = calendar;
     }
+
     if (numberingSystem !== undefined) {
         formatOptions.numberingSystem = numberingSystem;
     }
+
     if (hourCycle !== undefined) {
         formatOptions.hourCycle = hourCycle;
     }
+
     return new Intl.DateTimeFormat(locale, formatOptions).format(instant);
 }

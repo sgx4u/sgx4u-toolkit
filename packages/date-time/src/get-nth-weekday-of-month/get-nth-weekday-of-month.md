@@ -12,7 +12,7 @@ import { getNthWeekdayOfMonth } from "@sgx4u/date-time";
 
 ```ts
 function getNthWeekdayOfMonth(
-    params: GetNthWeekdayOfMonthParamsType,
+    getNthWeekdayOfMonthArguments: GetNthWeekdayOfMonthArgumentsType,
 ): Date | undefined;
 ```
 

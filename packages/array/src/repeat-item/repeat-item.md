@@ -11,7 +11,9 @@ import { repeatItem } from "@sgx4u/array";
 ## Signature
 
 ```ts
-function repeatItem<Item>(params: RepeatItemParamsType<Item>): Item[];
+function repeatItem<Item>(
+    repeatItemArguments: RepeatItemArgumentsType<Item>,
+): Item[];
 ```
 
 ## Parameters
@@ -36,6 +38,6 @@ repeatItem({ item: 1, count: 0 }); // []
 ## Edge cases
 
 - `count` of `0` returns `[]`.
-- `null`, `{}`, a string, a typed array, or a `Set` throws `TypeError` because `count` is missing or the argument is not a params object.
+- `null`, `{}`, a string, a typed array, or a `Set` throws `TypeError` because `count` is missing or the argument is not an arguments object.
 - A negative, fractional, or non-finite `count` throws `RangeError`.
 - Every slot is the same reference. The result is a new array.

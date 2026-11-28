@@ -5,13 +5,13 @@ Copies a plain object so its keys are in sorted insertion order. Arrays keep the
 ## Import
 
 ```ts
-import { sortKeys, type SortKeysParamsType } from "@sgx4u/object";
+import { sortKeys, type SortKeysArgumentsType } from "@sgx4u/object";
 ```
 
 ## Signature
 
 ```ts
-function sortKeys(params: SortKeysParamsType): unknown;
+function sortKeys(sortKeysArguments: SortKeysArgumentsType): unknown;
 ```
 
 The default compare is `localeCompare` with `{ numeric: true }`. `"a2"` comes before `"a10"`. Set `numeric` to `false` for lexicographic order, where `"a10"` comes before `"a2"`. `locale` is a string or a list of locale names and is passed through to `localeCompare`. Omit it to use the runtime locale.

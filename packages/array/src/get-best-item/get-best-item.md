@@ -12,7 +12,7 @@ import { getBestItem } from "@sgx4u/array";
 
 ```ts
 function getBestItem<Item>(
-    params: GetBestItemParamsType<Item>,
+    getBestItemArguments: GetBestItemArgumentsType<Item>,
 ): Item | undefined;
 ```
 

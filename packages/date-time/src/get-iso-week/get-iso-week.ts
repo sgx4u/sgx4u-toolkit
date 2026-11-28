@@ -1,7 +1,7 @@
 import { readDateInput } from "../utils/date-input.util.js";
 import { readDateParts, resolveTimeZone } from "../utils/time-zone.util.js";
 import { ISOWeekOfDate } from "../utils/week.util.js";
-import type { GetISOWeekParamsType } from "./get-iso-week.type.js";
+import type { GetISOWeekArgumentsType } from "./get-iso-week.type.js";
 
 /**
  * Returns the ISO 8601 week number, from 1 through 53.
@@ -14,10 +14,11 @@ import type { GetISOWeekParamsType } from "./get-iso-week.type.js";
 export function getISOWeek({
     date,
     timeZone,
-}: GetISOWeekParamsType): number | undefined {
+}: GetISOWeekArgumentsType): number | undefined {
     const zone = resolveTimeZone({ timeZone });
     const instant = readDateInput({ value: date, timeZone: zone });
     if (instant === undefined) return undefined;
+
     const parts = readDateParts({
         epochMilliseconds: instant.getTime(),
         timeZone: zone,

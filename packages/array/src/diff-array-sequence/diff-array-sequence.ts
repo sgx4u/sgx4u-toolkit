@@ -1,7 +1,10 @@
-import type { DiffArraySequenceParamsType } from "./diff-array-sequence.type.js";
+import type { DiffArraySequenceArgumentsType } from "./diff-array-sequence.type.js";
 import type { ArrayPatchType } from "../types/patch.type.js";
 import { resolveEquals } from "../utils/equality.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 import { sequencePatch } from "../utils/sequence.util.js";
 
 /**
@@ -15,7 +18,7 @@ import { sequencePatch } from "../utils/sequence.util.js";
  * @throws {@link TypeError} When `equals` is present and is not a function.
  */
 export function diffArraySequence<Item>(
-    params: DiffArraySequenceParamsType<Item>,
+    diffArraySequenceArguments: DiffArraySequenceArgumentsType<Item>,
 ): ArrayPatchType<Item>[] | undefined;
 export function diffArraySequence(
     input: unknown,
@@ -23,14 +26,17 @@ export function diffArraySequence(
 export function diffArraySequence(
     input: unknown,
 ): ArrayPatchType<unknown>[] | undefined {
-    const params = readParams<DiffArraySequenceParamsType<unknown>>(input);
-    if (params === undefined) return undefined;
-    const first = readArray(params.first);
-    const second = readArray(params.second);
+    const diffArraySequenceArguments =
+        readArgumentRecord<DiffArraySequenceArgumentsType<unknown>>(input);
+    if (diffArraySequenceArguments === undefined) return undefined;
+
+    const first = readArray(diffArraySequenceArguments.first);
+    const second = readArray(diffArraySequenceArguments.second);
     if (first === undefined || second === undefined) return undefined;
+
     return sequencePatch({
         first,
         second,
-        equals: resolveEquals(params.equals),
+        equals: resolveEquals(diffArraySequenceArguments.equals),
     });
 }

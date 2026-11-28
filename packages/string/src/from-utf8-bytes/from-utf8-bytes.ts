@@ -13,5 +13,6 @@ import { decodeUtf8 } from "../utils/encoding.util.js";
  */
 export function fromUTF8Bytes(bytes: unknown): string | undefined {
     if (!(bytes instanceof Uint8Array)) return undefined;
+
     return decodeUtf8(bytes);
 }

@@ -8,8 +8,10 @@
  */
 export function formatCreditCardNumber(value: unknown): string | undefined {
     if (typeof value !== "string") return undefined;
+
     const digits = value.replace(/\D/gu, "");
     if (digits.length === 0) return undefined;
+
     return groupsOf({ text: digits, size: 4 });
 }
 
@@ -19,5 +21,6 @@ function groupsOf({ text, size }: { text: string; size: number }): string {
     for (let index = 0; index < text.length; index += size) {
         groups.push(text.slice(index, index + size));
     }
+
     return groups.join(" ");
 }

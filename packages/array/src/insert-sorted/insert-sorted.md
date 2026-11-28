@@ -7,14 +7,14 @@ A function `by` is called with the item, index `0`, and a one-element array.
 ## Import
 
 ```ts
-import { insertSorted, type InsertSortedParamsType } from "@sgx4u/array";
+import { insertSorted, type InsertSortedArgumentsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
 function insertSorted<Item>(
-    params: InsertSortedParamsType<Item>,
+    insertSortedArguments: InsertSortedArgumentsType<Item>,
 ): Item[] | undefined;
 ```
 

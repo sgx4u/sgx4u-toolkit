@@ -1,17 +1,19 @@
 # `takeWhile`
 
-Returns the leading run of items that satisfy `predicate`. The copy stops before the first item that does not. An empty array, and an array whose first item fails, return a new empty array. The result is a new dense array. The input is not mutated. When the argument is a params object, `predicate` is checked before `array`.
+Returns the leading run of items that satisfy `predicate`. The copy stops before the first item that does not. An empty array, and an array whose first item fails, return a new empty array. The result is a new dense array. The input is not mutated. When the argument is an arguments object, `predicate` is checked before `array`.
 
 ## Import
 
 ```ts
-import { takeWhile, type TakeWhileParamsType } from "@sgx4u/array";
+import { takeWhile, type TakeWhileArgumentsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
-function takeWhile<Item>(params: TakeWhileParamsType<Item>): Item[] | undefined;
+function takeWhile<Item>(
+    takeWhileArguments: TakeWhileArgumentsType<Item>,
+): Item[] | undefined;
 ```
 
 ## Parameters

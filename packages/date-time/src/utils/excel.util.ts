@@ -22,13 +22,16 @@ export function serialFromParts({
     dateSystem: 1900 | 1904;
 }): number {
     const fraction = timeFraction(parts);
-    if (dateSystem === 1904)
+    if (dateSystem === 1904) {
         return daysBetween({ year: 1904, month: 1, day: 1, parts }) + fraction;
+    }
+
     const days = daysBetween({ year: 1900, month: 1, day: 1, parts });
     const onOrAfterMarch =
         parts.year > 1900 ||
         (parts.year === 1900 &&
             (parts.month > 3 || (parts.month === 3 && parts.day >= 1)));
+
     return days + (onOrAfterMarch ? 2 : 1) + fraction;
 }
 
@@ -67,6 +70,7 @@ export function partsFromSerial({
     const minute = Math.floor((milliseconds % 3_600_000) / 60_000);
     const second = Math.floor((milliseconds % 60_000) / 1_000);
     const millisecond = milliseconds % 1_000;
+
     return { ...calendar, hour, minute, second, millisecond };
 }
 
@@ -99,6 +103,7 @@ function daysBetween({
         second: 0,
         millisecond: 0,
     });
+
     return Math.round((current - start) / MILLISECONDS_PER_DAY);
 }
 

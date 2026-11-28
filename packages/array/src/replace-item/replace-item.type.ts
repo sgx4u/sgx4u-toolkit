@@ -1,6 +1,6 @@
 import type { EqualsType } from "../types/equals.type.js";
 
-export type ReplaceItemParamsType<Item> = {
+export type ReplaceItemArgumentsType<Item> = {
     /** The array is not mutated. */
     array: readonly Item[];
 

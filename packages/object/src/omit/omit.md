@@ -11,7 +11,9 @@ import { omit } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function omit(params: OmitParamsType): Record<string, unknown> | undefined;
+function omit(
+    omitArguments: OmitArgumentsType,
+): Record<string, unknown> | undefined;
 ```
 
 ## Options

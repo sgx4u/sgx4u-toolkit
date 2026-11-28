@@ -25,6 +25,7 @@ export function splitSentences(valueOrOptions: unknown): string[] | undefined {
         }),
     });
     if (resolved === undefined) return undefined;
+
     const sentences: string[] = [];
     for (const segment of getSegmenter({
         granularity: "sentence",
@@ -33,5 +34,6 @@ export function splitSentences(valueOrOptions: unknown): string[] | undefined {
         const trimmed = segment.segment.trim();
         if (trimmed.length > 0) sentences.push(trimmed);
     }
+
     return sentences;
 }

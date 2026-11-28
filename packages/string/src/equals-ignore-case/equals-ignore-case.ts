@@ -28,6 +28,7 @@ export function equalsIgnoreCase(
     ) {
         return false;
     }
+
     const locale = resolved.options.locale;
     return equalsString({
         first: resolved.record.first,

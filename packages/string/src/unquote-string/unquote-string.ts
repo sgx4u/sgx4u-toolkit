@@ -49,12 +49,15 @@ export function unquoteString(valueOrOptions: unknown): string | undefined {
         }),
     });
     if (resolved === undefined) return undefined;
+
     const quote =
         resolved.options.style === undefined
             ? detectedQuote(resolved.value)
             : quoteCharacters[resolved.options.style];
-    if (quote === undefined || !isWrapped({ value: resolved.value, quote }))
+    if (quote === undefined || !isWrapped({ value: resolved.value, quote })) {
         return resolved.value;
+    }
+
     return unescapeQuoted({ value: resolved.value.slice(1, -1), quote });
 }
 
@@ -66,6 +69,7 @@ export function unquoteString(valueOrOptions: unknown): string | undefined {
  */
 function detectedQuote(value: string): string | undefined {
     if (value.length < 2) return undefined;
+
     const first = value[0];
     const last = value[value.length - 1];
     if (
@@ -75,6 +79,7 @@ function detectedQuote(value: string): string | undefined {
     ) {
         return first;
     }
+
     return undefined;
 }
 
@@ -116,5 +121,6 @@ function unescapeQuoted({
         }
         result += character;
     }
+
     return result;
 }

@@ -5,13 +5,18 @@ Rebuilds a nested value from a flat record. Each own enumerable key is split on 
 ## Import
 
 ```ts
-import { unflattenObject, type UnflattenObjectParamsType } from "@sgx4u/object";
+import {
+    unflattenObject,
+    type UnflattenObjectArgumentsType,
+} from "@sgx4u/object";
 ```
 
 ## Signature
 
 ```ts
-function unflattenObject(params: UnflattenObjectParamsType): unknown;
+function unflattenObject(
+    unflattenObjectArguments: UnflattenObjectArgumentsType,
+): unknown;
 ```
 
 The tree is built from objects, then integer keys may become arrays.

@@ -11,7 +11,9 @@ import { endOfUnit } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function endOfUnit(params: EndOfUnitParamsType): Date | undefined;
+function endOfUnit(
+    endOfUnitArguments: EndOfUnitArgumentsType,
+): Date | undefined;
 ```
 
 ## Parameters

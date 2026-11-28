@@ -68,14 +68,15 @@ function isNeighborTypo({
 }): boolean {
     if (candidate === target) return true;
     if (candidate.length !== target.length) return false;
+
     let differenceIndex = -1;
+
     for (let index = 0; index < candidate.length; index += 1) {
-        if (candidate[index] === target[index]) {
-            continue;
-        }
+        if (candidate[index] === target[index]) continue;
         if (differenceIndex !== -1) return false;
         differenceIndex = index;
     }
+
     return charactersAdjacent({
         left: candidate[differenceIndex],
         right: target[differenceIndex],
@@ -91,6 +92,7 @@ function charactersAdjacent({
     right: string | undefined;
 }): boolean {
     if (left === undefined || right === undefined) return false;
+
     const neighbors = neighborGroups[left.charCodeAt(0) - 97];
     return neighbors !== undefined && neighbors.includes(right);
 }

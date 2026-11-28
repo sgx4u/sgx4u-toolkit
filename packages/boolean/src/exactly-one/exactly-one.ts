@@ -14,5 +14,6 @@ import { countBooleanValues } from "../utils/count-boolean-values.util.js";
 export function exactlyOne(values: readonly unknown[]): boolean | undefined {
     const counts = countBooleanValues({ values, functionName: "exactlyOne" });
     if (counts === undefined) return undefined;
+
     return counts.trueCount === 1;
 }

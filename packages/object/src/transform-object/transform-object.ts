@@ -1,7 +1,7 @@
 import { readOwnProperty } from "../utils/dangerous-key.util.js";
 import { assertFunction } from "../utils/describe-received.util.js";
 import { isPlainObjectValue } from "../utils/value-kind.util.js";
-import type { TransformObjectParamsType } from "./transform-object.type.js";
+import type { TransformObjectArgumentsType } from "./transform-object.type.js";
 
 /**
  * Reduces the own enumerable string keys of a plain object.
@@ -14,18 +14,23 @@ import type { TransformObjectParamsType } from "./transform-object.type.js";
  * @throws {TypeError} When `transformer` is not a function.
  */
 export function transformObject<A>(
-    params: TransformObjectParamsType<A>,
+    transformObjectArguments: TransformObjectArgumentsType<A>,
 ): A | undefined {
-    assertFunction({ value: params.transformer, name: "transformer" });
-    if (!isPlainObjectValue(params.object)) return undefined;
-    let accumulator = params.initial;
-    for (const key of Object.keys(params.object)) {
-        accumulator = params.transformer(
+    assertFunction({
+        value: transformObjectArguments.transformer,
+        name: "transformer",
+    });
+    if (!isPlainObjectValue(transformObjectArguments.object)) return undefined;
+
+    let accumulator = transformObjectArguments.initial;
+    for (const key of Object.keys(transformObjectArguments.object)) {
+        accumulator = transformObjectArguments.transformer(
             accumulator,
-            readOwnProperty({ value: params.object, key }),
+            readOwnProperty({ value: transformObjectArguments.object, key }),
             key,
-            params.object,
+            transformObjectArguments.object,
         );
     }
+
     return accumulator;
 }

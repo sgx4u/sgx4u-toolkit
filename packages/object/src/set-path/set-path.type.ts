@@ -1,7 +1,7 @@
 import type { PrototypeKeysType } from "../types/object-config.type.js";
 import type { ObjectPathType, PathStyleType } from "../types/path.type.js";
 
-export type SetPathParamsType = {
+export type SetPathArgumentsType = {
     /**
      * The object to copy.
      *

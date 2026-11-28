@@ -1,6 +1,6 @@
 import type { EmptyValueType } from "../types/object-config.type.js";
 
-export type RemoveEmptyValuesParamsType = {
+export type RemoveEmptyValuesArgumentsType = {
     /**
      * The plain object or array to clean.
      *

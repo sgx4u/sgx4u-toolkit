@@ -5,7 +5,7 @@ Returns the last item of an array. Pass a bare array, or `{ array, defaultValue 
 ## Import
 
 ```ts
-import { getLast, type GetLastParamsType } from "@sgx4u/array";
+import { getLast, type GetLastArgumentsType } from "@sgx4u/array";
 ```
 
 ## Signature
@@ -13,7 +13,7 @@ import { getLast, type GetLastParamsType } from "@sgx4u/array";
 ```ts
 function getLast<Item>(array: readonly Item[]): Item | undefined;
 function getLast<Item, DefaultValue>(
-    params: GetLastParamsType<Item, DefaultValue> & {
+    getLastArguments: GetLastArgumentsType<Item, DefaultValue> & {
         defaultValue: DefaultValue;
     },
 ): Item | DefaultValue;

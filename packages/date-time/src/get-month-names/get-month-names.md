@@ -11,7 +11,9 @@ import { getMonthNames } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function getMonthNames(params: GetMonthNamesParamsType = {}): string[];
+function getMonthNames(
+    getMonthNamesArguments: GetMonthNamesArgumentsType = {},
+): string[];
 ```
 
 ## Parameters

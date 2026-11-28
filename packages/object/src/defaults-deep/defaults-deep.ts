@@ -6,7 +6,7 @@ import { readChoice } from "../utils/describe-received.util.js";
 import type { DefaultsOptionsType } from "../utils/merge.util.js";
 import { defaultsDeepValues } from "../utils/merge.util.js";
 import { isObjectLikeValue } from "../utils/value-kind.util.js";
-import type { DefaultsDeepParamsType } from "./defaults-deep.type.js";
+import type { DefaultsDeepArgumentsType } from "./defaults-deep.type.js";
 
 /**
  * Fills missing and `undefined` values at every level.
@@ -20,27 +20,37 @@ import type { DefaultsDeepParamsType } from "./defaults-deep.type.js";
  * @throws {RangeError} When `arrayMerge` or `prototypeKeys` is unknown, or when `prototypeKeys` is `"throw"` and a dangerous key is written.
  */
 export function defaultsDeep(
-    params: DefaultsDeepParamsType,
+    defaultsDeepArguments: DefaultsDeepArgumentsType,
 ): object | undefined {
-    if (!isObjectLikeValue(params) || !isObjectLikeValue(params.object))
+    if (
+        !isObjectLikeValue(defaultsDeepArguments) ||
+        !isObjectLikeValue(defaultsDeepArguments.object)
+    ) {
         return undefined;
-    const sources = listDefaultSources(params.defaults);
+    }
+
+    const sources = listDefaultSources(defaultsDeepArguments.defaults);
     if (sources === undefined) return undefined;
+
     const options: DefaultsOptionsType = {
         arrayMerge: readChoice({
-            value: params.arrayMerge,
+            value: defaultsDeepArguments.arrayMerge,
             name: "arrayMerge",
             allowed: arrayMergeValues,
             fallback: "replace",
         }),
         prototypeKeys: readChoice({
-            value: params.prototypeKeys,
+            value: defaultsDeepArguments.prototypeKeys,
             name: "prototypeKeys",
             allowed: prototypeKeyValues,
             fallback: "skip",
         }),
     };
-    return defaultsDeepValues({ object: params.object, sources, options });
+    return defaultsDeepValues({
+        object: defaultsDeepArguments.object,
+        sources,
+        options,
+    });
 }
 
 /**
@@ -51,5 +61,6 @@ export function defaultsDeep(
 function listDefaultSources(value: unknown): readonly unknown[] | undefined {
     if (Array.isArray(value)) return value;
     if (isObjectLikeValue(value)) return [value];
+
     return undefined;
 }

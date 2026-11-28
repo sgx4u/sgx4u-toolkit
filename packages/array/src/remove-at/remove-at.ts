@@ -1,11 +1,14 @@
-import type { RemoveAtParamsType } from "./remove-at.type.js";
+import type { RemoveAtArgumentsType } from "./remove-at.type.js";
 import {
     copyArray,
     resolveIndex,
     resolveInsertIndex,
 } from "../utils/array.util.js";
 import { assertNonNegativeInteger } from "../utils/number.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /**
  * Removes items starting at an index and returns a new array.
@@ -21,15 +24,18 @@ import { readArray, readParams } from "../utils/params.util.js";
  * @throws {@link RangeError} When `count` is present and is not a finite integer greater than or equal to 0.
  */
 export function removeAt<Item>(
-    params: RemoveAtParamsType<Item>,
+    removeAtArguments: RemoveAtArgumentsType<Item>,
 ): Item[] | undefined {
-    const resolved = readParams<RemoveAtParamsType<Item>>(params);
+    const resolved =
+        readArgumentRecord<RemoveAtArgumentsType<Item>>(removeAtArguments);
     if (resolved === undefined) return undefined;
     if (resolved.count !== undefined) {
         assertNonNegativeInteger({ name: "count", value: resolved.count });
     }
+
     const array = readArray<Item>(resolved.array);
     if (array === undefined) return undefined;
+
     const count = resolved.count === undefined ? 1 : resolved.count;
     const index =
         count === 0
@@ -39,6 +45,7 @@ export function removeAt<Item>(
               })
             : resolveIndex({ index: resolved.index, length: array.length });
     if (index === undefined) return undefined;
+
     const copy = copyArray(array);
     copy.splice(index, count);
     return copy;

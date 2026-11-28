@@ -11,7 +11,7 @@ import {
 import { readPathSegments, setPathSegments } from "../utils/path-edit.util.js";
 import { resolvePathSegments } from "../utils/path-text.util.js";
 import { isObjectLikeValue } from "../utils/value-kind.util.js";
-import type { MaskValuesParamsType } from "./mask-values.type.js";
+import type { MaskValuesArgumentsType } from "./mask-values.type.js";
 
 /**
  * Returns a copy of `object` with the listed paths replaced.
@@ -22,22 +22,29 @@ import type { MaskValuesParamsType } from "./mask-values.type.js";
  *
  * @throws {RangeError} When `pathStyle` or `pathDelimiter` is invalid.
  */
-export function maskValues(params: MaskValuesParamsType): unknown {
-    if (!isObjectLikeValue(params.object)) return undefined;
+export function maskValues(
+    maskValuesArguments: MaskValuesArgumentsType,
+): unknown {
+    if (!isObjectLikeValue(maskValuesArguments.object)) return undefined;
+
     const pathStyle = readChoice({
-        value: params.pathStyle,
+        value: maskValuesArguments.pathStyle,
         name: "pathStyle",
         allowed: pathStyleValues,
         fallback: "dot",
     });
     const pathDelimiter = readPathDelimiter({
-        value: params.pathDelimiter,
+        value: maskValuesArguments.pathDelimiter,
         fallback: defaultPathDelimiter,
     });
     const replaceWith =
-        params.replaceWith === undefined ? defaultMaskText : params.replaceWith;
-    const paths = Array.isArray(params.paths) ? params.paths : [];
-    let current: unknown = params.object;
+        maskValuesArguments.replaceWith === undefined
+            ? defaultMaskText
+            : maskValuesArguments.replaceWith;
+    const paths = Array.isArray(maskValuesArguments.paths)
+        ? maskValuesArguments.paths
+        : [];
+    let current: unknown = maskValuesArguments.object;
     for (const path of paths) {
         const segments = resolvePathSegments({
             path,
@@ -49,6 +56,7 @@ export function maskValues(params: MaskValuesParamsType): unknown {
         }
         current = maskFoundPath({ current, segments, replaceWith });
     }
+
     return current;
 }
 
@@ -74,6 +82,7 @@ function maskFoundPath({
         prototypeKeys: "skip",
     });
     if (!lookup.found) return current;
+
     return setPathSegments({
         root: current,
         segments,

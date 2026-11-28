@@ -1,7 +1,7 @@
 import type { EqualsType } from "../types/equals.type.js";
 import type { IterateeType } from "../types/iteratee.type.js";
 
-export type GetIntersectionParamsType<Item> = {
+export type GetIntersectionArgumentsType<Item> = {
     /**
      * Arrays to compare. Items come from the first array.
      */

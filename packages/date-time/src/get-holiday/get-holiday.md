@@ -11,7 +11,9 @@ import { getHoliday } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function getHoliday(params: GetHolidayParamsType): HolidayType | undefined;
+function getHoliday(
+    getHolidayArguments: GetHolidayArgumentsType,
+): HolidayType | undefined;
 ```
 
 ## Parameters

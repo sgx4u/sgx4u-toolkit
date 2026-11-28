@@ -37,8 +37,10 @@ export function sliceString(
             unit: readUnit({ value: record.unit }),
         }),
     });
-    if (resolved === undefined || typeof resolved.record.value !== "string")
+    if (resolved === undefined || typeof resolved.record.value !== "string") {
         return undefined;
+    }
+
     return sliceUnits({
         units: splitIntoUnits({
             value: resolved.record.value,

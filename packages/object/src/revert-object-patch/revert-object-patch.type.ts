@@ -1,4 +1,4 @@
-export type RevertObjectPatchParamsType = {
+export type RevertObjectPatchArgumentsType = {
     /** The value the inverse patch is applied to. It is not mutated. */
     object: unknown;
     /**

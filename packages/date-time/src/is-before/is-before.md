@@ -11,7 +11,7 @@ import { isBefore } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function isBefore(params: IsBeforeParamsType): boolean;
+function isBefore(isBeforeArguments: IsBeforeArgumentsType): boolean;
 ```
 
 ## Parameters

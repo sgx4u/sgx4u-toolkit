@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { GetIntersectionParamsType } from "./get-intersection.type.js";
+import type { GetIntersectionArgumentsType } from "./get-intersection.type.js";
 import { getIntersection } from "./get-intersection.js";
 
 function* generate(): Generator<number[], void, unknown> {
@@ -8,16 +8,16 @@ function* generate(): Generator<number[], void, unknown> {
 
 describe("getIntersection", () => {
     it("keeps first-array items that appear in every later array", () => {
-        const params: GetIntersectionParamsType<number> = {
+        const getIntersectionArguments: GetIntersectionArgumentsType<number> = {
             arrays: [
                 [1, 2, 2, 3],
                 [2, 3, 3],
                 [3, 2, 9],
             ],
         };
-        const result = getIntersection(params);
+        const result = getIntersection(getIntersectionArguments);
         expect(result).toEqual([2, 3]);
-        expect(result).not.toBe(params.arrays[0]);
+        expect(result).not.toBe(getIntersectionArguments.arrays[0]);
     });
 
     it("returns an empty array for an empty list and unique items for one array", () => {

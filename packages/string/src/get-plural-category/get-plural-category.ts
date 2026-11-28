@@ -18,6 +18,7 @@ export function getPluralCategory(
     options: GetPluralCategoryOptionsType,
 ): Intl.LDMLPluralRule | undefined {
     if (!isOptionsRecord(options)) return undefined;
+
     const type = readEnum({
         name: "type",
         value: options.type,
@@ -25,8 +26,10 @@ export function getPluralCategory(
         fallback: "cardinal",
     });
     const locale = readCategoryLocale(options.locale);
-    if (typeof options.count !== "number" || !Number.isFinite(options.count))
+    if (typeof options.count !== "number" || !Number.isFinite(options.count)) {
         return undefined;
+    }
+
     return getPluralRules({ locale, type }).select(options.count);
 }
 
@@ -36,5 +39,6 @@ export function getPluralCategory(
  */
 function readCategoryLocale(value: unknown): LocaleArgumentType | undefined {
     if (value === undefined) return undefined;
+
     return readLocale(value);
 }

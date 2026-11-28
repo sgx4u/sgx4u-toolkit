@@ -1,5 +1,5 @@
 /** `createRange(end)` is the same as `{ end }` with `start` of `0` and `step` of `1`. */
-export type CreateRangeParamsType = {
+export type CreateRangeArgumentsType = {
     /**
      * First value.
      *

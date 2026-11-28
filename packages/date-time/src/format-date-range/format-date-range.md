@@ -11,7 +11,9 @@ import { formatDateRange } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function formatDateRange(params: FormatDateRangeParamsType): string | undefined;
+function formatDateRange(
+    formatDateRangeArguments: FormatDateRangeArgumentsType,
+): string | undefined;
 ```
 
 ## Parameters

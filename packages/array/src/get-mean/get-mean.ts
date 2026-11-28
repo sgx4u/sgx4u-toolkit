@@ -1,34 +1,42 @@
-import type { GetMeanParamsType } from "./get-mean.type.js";
+import type { GetMeanArgumentsType } from "./get-mean.type.js";
 import { assertIteratee } from "../utils/iteratee.util.js";
 import { readFiniteNumbers } from "../utils/numbers.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /**
  * Returns the arithmetic mean of the numbers in the array.
  *
- * An empty array returns `undefined`. A value that is not a params object,
+ * An empty array returns `undefined`. A value that is not an arguments object,
  * or whose `array` is not an array, returns `undefined`.
  *
  * @returns The mean, or `undefined` when there is nothing to average.
  * @throws {@link TypeError} When `by` is set and is not an iteratee, or when an item or `by` result is not a finite number.
  */
 export function getMean<Item>(
-    params: GetMeanParamsType<Item>,
+    getMeanArguments: GetMeanArgumentsType<Item>,
 ): number | undefined;
 export function getMean(input: unknown): number | undefined;
 export function getMean(input: unknown): number | undefined {
-    const params = readParams<GetMeanParamsType<unknown>>(input);
-    if (params === undefined) return undefined;
-    const array = readArray(params.array);
+    const getMeanArguments =
+        readArgumentRecord<GetMeanArgumentsType<unknown>>(input);
+    if (getMeanArguments === undefined) return undefined;
+
+    const array = readArray(getMeanArguments.array);
     if (array === undefined) return undefined;
-    if (params.by !== undefined) {
-        assertIteratee({ name: "by", value: params.by });
+    if (getMeanArguments.by !== undefined) {
+        assertIteratee({ name: "by", value: getMeanArguments.by });
     }
-    const samples = readFiniteNumbers({ array, by: params.by });
+
+    const samples = readFiniteNumbers({ array, by: getMeanArguments.by });
     if (samples.length === 0) return undefined;
+
     let total = 0;
     for (const sample of samples) {
         total += sample.value;
     }
+
     return total / samples.length;
 }

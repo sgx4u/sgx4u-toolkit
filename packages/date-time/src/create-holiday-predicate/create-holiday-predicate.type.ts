@@ -11,7 +11,7 @@ export type CreateHolidayPredicateOptionsType = TimeZoneOptionsType & {
     matchObservedDate?: boolean;
 };
 
-export type CreateHolidayPredicateParamsType =
+export type CreateHolidayPredicateArgumentsType =
     CreateHolidayPredicateOptionsType & {
         rules: readonly HolidayRuleType[];
     };

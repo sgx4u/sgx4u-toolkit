@@ -17,7 +17,7 @@ export type SunLocationType = {
     longitude: number;
 };
 
-export type GetSunTimesParamsType = {
+export type GetSunTimesArgumentsType = {
     date: DateInputType;
     location: SunLocationType;
     timeZone?: string;
@@ -47,7 +47,7 @@ export function getSunTimes({
     date,
     location,
     timeZone,
-}: GetSunTimesParamsType): SunTimesType | undefined {
+}: GetSunTimesArgumentsType): SunTimesType | undefined {
     if (
         location === null ||
         typeof location !== "object" ||
@@ -60,6 +60,7 @@ export function getSunTimes({
             value: location,
         });
     }
+
     if (location.latitude < -90 || location.latitude > 90) {
         throw rangeError({
             argumentName: "location.latitude",
@@ -67,6 +68,7 @@ export function getSunTimes({
             value: location.latitude,
         });
     }
+
     if (location.longitude < -180 || location.longitude > 180) {
         throw rangeError({
             argumentName: "location.longitude",
@@ -74,9 +76,11 @@ export function getSunTimes({
             value: location.longitude,
         });
     }
+
     const zone = resolveTimeZone({ timeZone });
     const instant = readDateInput({ value: date, timeZone: zone });
     if (instant === undefined) return undefined;
+
     const parts = readDateParts({
         epochMilliseconds: instant.getTime(),
         timeZone: zone,
@@ -125,15 +129,19 @@ export function getSunTimes({
     if (sunrise !== undefined) {
         result.sunrise = sunrise;
     }
+
     if (sunset !== undefined) {
         result.sunset = sunset;
     }
+
     if (civilDawn !== undefined) {
         result.civilDawn = civilDawn;
     }
+
     if (civilDusk !== undefined) {
         result.civilDusk = civilDusk;
     }
+
     return result;
 }
 
@@ -171,14 +179,17 @@ function refinedEvent({
             minutes = solarNoonMinutes;
             continue;
         }
+
         const angle = hourAngle({
             latitude: location.latitude,
             declination: position.declinationDegrees,
             zenith,
         });
         if (angle === undefined) return undefined;
+
         minutes = solarNoonMinutes + side * angle * 4;
     }
+
     return dateFromMinutes({ noonUTC, minutesFromUTCMidnight: minutes });
 }
 
@@ -237,6 +248,7 @@ function sunPosition(julianDay: number): {
                     eccentricity *
                     Math.sin(2 * anomalyRadians),
         );
+
     return { declinationDegrees, equationOfTimeMinutes };
 }
 
@@ -262,6 +274,7 @@ function hourAngle({
             (Math.cos(latitudeRadians) * Math.cos(declinationRadians)) -
         Math.tan(latitudeRadians) * Math.tan(declinationRadians);
     if (cosine > 1 || cosine < -1) return undefined;
+
     return degrees(Math.acos(cosine));
 }
 

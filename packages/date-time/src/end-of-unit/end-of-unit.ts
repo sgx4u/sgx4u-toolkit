@@ -5,7 +5,7 @@ import {
     resolveWeekStartsOn,
 } from "../utils/time-zone.util.js";
 import { assertBoundaryUnit } from "../utils/unit.util.js";
-import type { EndOfUnitParamsType } from "./end-of-unit.type.js";
+import type { EndOfUnitArgumentsType } from "./end-of-unit.type.js";
 
 /**
  * Returns the last millisecond of the unit that contains a date.
@@ -27,10 +27,11 @@ export function endOfUnit({
     unit,
     timeZone,
     weekStartsOn,
-}: EndOfUnitParamsType): Date | undefined {
+}: EndOfUnitArgumentsType): Date | undefined {
     const zone = resolveTimeZone({ timeZone });
     const resolved = readDateInput({ value: date, timeZone: zone });
     if (resolved === undefined) return undefined;
+
     return new Date(
         endOfInstant({
             epochMilliseconds: resolved.getTime(),

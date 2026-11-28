@@ -8,7 +8,7 @@ import type { CircularPolicyType } from "../types/object-config.type.js";
  */
 export type FlattenArraysType = "index" | "keep";
 
-export type FlattenObjectParamsType = {
+export type FlattenObjectArgumentsType = {
     /**
      * The plain object or array to flatten.
      *

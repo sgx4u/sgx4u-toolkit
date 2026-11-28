@@ -2,7 +2,7 @@ import { matchesSpecification } from "../is-match/is-match.js";
 import type { MatchVisitType } from "../is-match/is-match.type.js";
 import { assertFunction } from "../utils/describe-received.util.js";
 import { isObjectLikeValue } from "../utils/value-kind.util.js";
-import type { IsMatchWithParamsType } from "./is-match-with.type.js";
+import type { IsMatchWithArgumentsType } from "./is-match-with.type.js";
 
 /**
  * Reports whether `object` matches `specification`, with a comparator.
@@ -21,8 +21,12 @@ import type { IsMatchWithParamsType } from "./is-match-with.type.js";
  *             : undefined,
  * });
  */
-export function isMatchWith(params: IsMatchWithParamsType): boolean {
-    const record = isObjectLikeValue(params) ? params : undefined;
+export function isMatchWith(
+    isMatchWithArguments: IsMatchWithArgumentsType,
+): boolean {
+    const record = isObjectLikeValue(isMatchWithArguments)
+        ? isMatchWithArguments
+        : undefined;
     const comparator = readComparator(record?.comparator);
     return matchesSpecification({
         object: record?.object,

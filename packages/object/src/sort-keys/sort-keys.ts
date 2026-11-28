@@ -1,6 +1,6 @@
 import type {
     KeyCompareType,
-    SortKeysParamsType,
+    SortKeysArgumentsType,
     SortOrderType,
 } from "./sort-keys.type.js";
 import {
@@ -46,20 +46,25 @@ type SortStateType = {
  * @throws {TypeError} When `compare` is present and is not a function.
  * @throws {RangeError} When `order` or `locale` is invalid.
  */
-export function sortKeys(params: SortKeysParamsType): unknown {
+export function sortKeys(sortKeysArguments: SortKeysArgumentsType): unknown {
     if (
         !readParameterRecord({
-            value: params,
+            value: sortKeysArguments,
             requiredKey: "object",
             allowedKeys: sortFields,
         })
     )
         return undefined;
-    const state = resolveSortState(params);
-    if (!isPlainObjectValue(params.object) && !Array.isArray(params.object))
+    const state = resolveSortState(sortKeysArguments);
+    if (
+        !isPlainObjectValue(sortKeysArguments.object) &&
+        !Array.isArray(sortKeysArguments.object)
+    ) {
         return undefined;
+    }
+
     return sortContainer({
-        source: params.object,
+        source: sortKeysArguments.object,
         state,
         clones: new WeakMap(),
     });
@@ -71,17 +76,20 @@ export function sortKeys(params: SortKeysParamsType): unknown {
  * @throws {TypeError} When `compare` is present and is not a function.
  * @throws {RangeError} When `order` or `locale` is invalid.
  */
-function resolveSortState(params: Record<string, unknown>): SortStateType {
+function resolveSortState(
+    sortKeysArguments: Record<string, unknown>,
+): SortStateType {
     const order = readChoice({
-        value: params.order,
+        value: sortKeysArguments.order,
         name: "order",
         allowed: sortOrderValues,
         fallback: "ascending",
     });
-    const compare = readCompare({ params, order });
+    const compare = readCompare({ sortKeysArguments, order });
+
     return {
         compare,
-        deep: params.deep !== false,
+        deep: sortKeysArguments.deep !== false,
     };
 }
 
@@ -94,20 +102,22 @@ function resolveSortState(params: Record<string, unknown>): SortStateType {
  * @throws {RangeError} When `locale` is present and is not a string or a list of strings.
  */
 function readCompare({
-    params,
+    sortKeysArguments,
     order,
 }: {
-    params: Record<string, unknown>;
+    sortKeysArguments: Record<string, unknown>;
     order: SortOrderType;
 }): KeyCompareType {
-    const base = Object.hasOwn(params, "compare")
-        ? assertedCompare(params.compare)
+    const base = Object.hasOwn(sortKeysArguments, "compare")
+        ? assertedCompare(sortKeysArguments.compare)
         : defaultCompare({
-              locale: readLocale(params.locale),
-              numeric: params.numeric !== false,
+              locale: readLocale(sortKeysArguments.locale),
+              numeric: sortKeysArguments.numeric !== false,
           });
-    if (order === "descending")
+    if (order === "descending") {
         return (left: string, right: string) => base(right, left);
+    }
+
     return base;
 }
 
@@ -136,6 +146,7 @@ function readLocale(value: unknown): string | readonly string[] | undefined {
     ) {
         return value as readonly string[];
     }
+
     throw new RangeError(
         `\`locale\` must be a string or an array of strings; received ${describeReceived(value)}.`,
     );
@@ -174,10 +185,14 @@ function compareLocale({
     locale: string | readonly string[] | undefined;
     numeric: boolean;
 }): number {
-    if (locale === undefined)
+    if (locale === undefined) {
         return left.localeCompare(right, undefined, { numeric });
-    if (typeof locale === "string")
+    }
+
+    if (typeof locale === "string") {
         return left.localeCompare(right, locale, { numeric });
+    }
+
     return left.localeCompare(right, [...locale], { numeric });
 }
 
@@ -198,6 +213,7 @@ function sortContainer({
     const cached = clones.get(source);
     if (cached !== undefined) return cached;
     if (Array.isArray(source)) return sortArray({ source, state, clones });
+
     return sortObject({ source, state, clones });
 }
 
@@ -225,6 +241,7 @@ function sortArray({
         }
         copy[index] = sortChild({ value: source[index], state, clones });
     }
+
     return copy;
 }
 
@@ -246,6 +263,7 @@ function sortObject({
     const result = createDictionary(source);
     clones.set(source, result);
     if (!isPlainObjectValue(source)) return result;
+
     const keys = Object.keys(source).sort(state.compare);
     for (const key of keys) {
         writeOwnProperty({
@@ -255,6 +273,7 @@ function sortObject({
             prototypeKeys: "skip",
         });
     }
+
     return result;
 }
 
@@ -273,7 +292,9 @@ function sortChild({
     clones: WeakMap<object, object>;
 }): unknown {
     if (!state.deep) return value;
-    if (isPlainObjectValue(value) || Array.isArray(value))
+    if (isPlainObjectValue(value) || Array.isArray(value)) {
         return sortContainer({ source: value, state, clones });
+    }
+
     return value;
 }

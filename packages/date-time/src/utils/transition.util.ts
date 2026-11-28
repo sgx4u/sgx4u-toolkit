@@ -35,6 +35,7 @@ export function transitionsBetween({
             cursor = probe;
             continue;
         }
+
         let low = cursor;
         let high = probe;
         while (high - low > 1) {
@@ -48,6 +49,7 @@ export function transitionsBetween({
                 high = middle;
             }
         }
+
         const offsetAfter = offsetMilliseconds({
             epochMilliseconds: high,
             timeZone,
@@ -65,6 +67,7 @@ export function transitionsBetween({
         cursor = probe;
         offset = probeOffset;
     }
+
     return transitions;
 }
 

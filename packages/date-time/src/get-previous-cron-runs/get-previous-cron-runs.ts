@@ -3,7 +3,7 @@ import { assertIntegerInRange } from "../utils/assert.util.js";
 import { readDateInput, resolveNow } from "../utils/date-input.util.js";
 import { earlierCronRuns } from "../utils/cron.util.js";
 import { resolveTimeZone } from "../utils/time-zone.util.js";
-import type { GetPreviousCronRunsParamsType } from "./get-previous-cron-runs.type.js";
+import type { GetPreviousCronRunsArgumentsType } from "./get-previous-cron-runs.type.js";
 
 /**
  * Returns earlier times a cron schedule fired, newest first.
@@ -23,12 +23,13 @@ export function getPreviousCronRuns({
     now,
     startDate,
     timeZone,
-}: GetPreviousCronRunsParamsType): Date[] | undefined {
+}: GetPreviousCronRunsArgumentsType): Date[] | undefined {
     const parsed =
         typeof schedule === "string"
             ? parseCronExpression({ expression: schedule })
             : schedule;
     if (parsed === undefined) return [];
+
     const count = assertIntegerInRange({
         value: requestedCount ?? 1,
         argumentName: "count",
@@ -41,6 +42,7 @@ export function getPreviousCronRuns({
             ? resolveNow({ now: undefined, timeZone: zone }).getTime()
             : readDateInput({ value: now, timeZone: zone })?.getTime();
     if (before === undefined) return undefined;
+
     const earliest =
         startDate === undefined
             ? undefined

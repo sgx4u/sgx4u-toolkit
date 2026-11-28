@@ -6,7 +6,7 @@ import {
     resolveBusinessCalendar,
 } from "../utils/business.util.js";
 
-export type GetPreviousBusinessDayParamsType = BusinessCalendarType & {
+export type GetPreviousBusinessDayArgumentsType = BusinessCalendarType & {
     date: DateInputType;
 };
 
@@ -24,7 +24,7 @@ export function getPreviousBusinessDay({
     businessHours,
     holidays,
     timeZone,
-}: GetPreviousBusinessDayParamsType): Date | undefined {
+}: GetPreviousBusinessDayArgumentsType): Date | undefined {
     const resolved = resolveBusinessCalendar({
         workingDays,
         businessHours,
@@ -33,6 +33,7 @@ export function getPreviousBusinessDay({
     });
     const instant = readDateInput({ value: date, timeZone: resolved.timeZone });
     if (instant === undefined) return undefined;
+
     return new Date(
         adjacentBusinessDayStart({
             epochMilliseconds: instant.getTime(),

@@ -3,7 +3,7 @@ import type { IntervalType } from "../types/interval.type.js";
 import { typeError } from "../utils/error.util.js";
 import { readInterval, subtractIntervalList } from "../utils/interval.util.js";
 
-export type SubtractIntervalsParamsType = {
+export type SubtractIntervalsArgumentsType = {
     /** The inclusive start of the interval to cut. */
     start: DateInputType;
     /** The exclusive end of the interval to cut. */
@@ -29,7 +29,7 @@ export function subtractIntervals({
     start,
     end,
     removed,
-}: SubtractIntervalsParamsType): IntervalType[] {
+}: SubtractIntervalsArgumentsType): IntervalType[] {
     if (!Array.isArray(removed)) {
         throw typeError({
             argumentName: "removed",
@@ -37,6 +37,7 @@ export function subtractIntervals({
             value: removed,
         });
     }
+
     return subtractIntervalList({
         source: readInterval({
             value: { start, end },

@@ -11,7 +11,9 @@ import { doesCronMatch } from "@sgx4u/date-time/cron";
 ## Signature
 
 ```ts
-function doesCronMatch(params: DoesCronMatchParamsType): boolean;
+function doesCronMatch(
+    doesCronMatchArguments: DoesCronMatchArgumentsType,
+): boolean;
 ```
 
 ## Parameters

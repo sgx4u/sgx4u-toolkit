@@ -5,14 +5,14 @@ Keeps unique items from `array` that appear in none of `others`. Order is first-
 ## Import
 
 ```ts
-import { getDifference, type GetDifferenceParamsType } from "@sgx4u/array";
+import { getDifference, type GetDifferenceArgumentsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
 function getDifference<Item>(
-    params: GetDifferenceParamsType<Item>,
+    getDifferenceArguments: GetDifferenceArgumentsType<Item>,
 ): Item[] | undefined;
 ```
 

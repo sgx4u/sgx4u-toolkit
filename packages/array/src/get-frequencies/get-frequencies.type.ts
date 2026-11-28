@@ -10,7 +10,7 @@ export type FrequencyEntryType<Item> = {
     count: number;
 };
 
-export type GetFrequenciesParamsType<Item> = {
+export type GetFrequenciesArgumentsType<Item> = {
     /** The array is not mutated. */
     array: readonly Item[];
     /**

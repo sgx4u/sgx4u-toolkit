@@ -10,7 +10,7 @@ import {
 import { setPathSegments } from "../utils/path-edit.util.js";
 import { resolvePathSegments } from "../utils/path-text.util.js";
 import { isObjectLikeValue } from "../utils/value-kind.util.js";
-import type { SetPathParamsType } from "./set-path.type.js";
+import type { SetPathArgumentsType } from "./set-path.type.js";
 
 /**
  * Returns a copy of `object` with `value` stored at `path`.
@@ -33,34 +33,36 @@ import type { SetPathParamsType } from "./set-path.type.js";
  * @returns The edited object, the same object when nothing changed, or `undefined` when the input cannot be edited.
  * @throws {RangeError} When `pathStyle` or `prototypeKeys` is unknown, `pathDelimiter` is empty, or a dangerous key is rejected.
  */
-export function setPath(params: SetPathParamsType): unknown {
+export function setPath(setPathArguments: SetPathArgumentsType): unknown {
     const pathStyle = readChoice({
-        value: params.pathStyle,
+        value: setPathArguments.pathStyle,
         name: "pathStyle",
         allowed: pathStyleValues,
         fallback: "dot",
     });
     const prototypeKeys = readChoice({
-        value: params.prototypeKeys,
+        value: setPathArguments.prototypeKeys,
         name: "prototypeKeys",
         allowed: prototypeKeyValues,
         fallback: "skip",
     });
     const pathDelimiter = readPathDelimiter({
-        value: params.pathDelimiter,
+        value: setPathArguments.pathDelimiter,
         fallback: defaultPathDelimiter,
     });
-    if (!isObjectLikeValue(params.object)) return undefined;
+    if (!isObjectLikeValue(setPathArguments.object)) return undefined;
+
     const segments = resolvePathSegments({
-        path: params.path,
+        path: setPathArguments.path,
         pathStyle,
         pathDelimiter,
     });
     if (segments === undefined) return undefined;
+
     return setPathSegments({
-        root: params.object,
+        root: setPathArguments.object,
         segments,
-        value: params.value,
+        value: setPathArguments.value,
         prototypeKeys,
     }).result;
 }

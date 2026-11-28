@@ -1,6 +1,6 @@
 import type { ObjectPathType, PathStyleType } from "../types/path.type.js";
 
-export type PickPathsParamsType = {
+export type PickPathsArgumentsType = {
     /**
      * The value to project.
      *

@@ -4,7 +4,7 @@ import {
     isObjectLikeValue,
     isPlainObjectValue,
 } from "../utils/value-kind.util.js";
-import type { GetObjectSizeParamsType } from "./get-object-size.type.js";
+import type { GetObjectSizeArgumentsType } from "./get-object-size.type.js";
 
 const sizeFields = ["object", "deep", "includeSymbols"] as const;
 
@@ -20,14 +20,15 @@ const sizeFields = ["object", "deep", "includeSymbols"] as const;
  */
 export function getObjectSize(object: unknown): number | undefined;
 export function getObjectSize(
-    params: GetObjectSizeParamsType,
+    getObjectSizeArguments: GetObjectSizeArgumentsType,
 ): number | undefined;
 /**
- * @param objectOrParams - An object or the options object.
+ * @param objectOrArguments - An object or the options object.
  */
-export function getObjectSize(objectOrParams: unknown): number | undefined {
-    const resolved = resolveSize(objectOrParams);
+export function getObjectSize(objectOrArguments: unknown): number | undefined {
+    const resolved = resolveSize(objectOrArguments);
     if (!isObjectLikeValue(resolved.object)) return undefined;
+
     return countKeys({
         value: resolved.object,
         deep: resolved.deep === true,
@@ -39,12 +40,12 @@ export function getObjectSize(objectOrParams: unknown): number | undefined {
 /**
  * Reads the size argument.
  *
- * @param objectOrParams - An object or the options object.
+ * @param objectOrArguments - An object or the options object.
  * @returns A normalized parameter object. The object field may still be a non-object.
  */
-function resolveSize(objectOrParams: unknown): GetObjectSizeParamsType {
+function resolveSize(objectOrArguments: unknown): GetObjectSizeArgumentsType {
     const record = readParameterRecord({
-        value: objectOrParams,
+        value: objectOrArguments,
         requiredKey: "object",
         allowedKeys: sizeFields,
     });
@@ -55,7 +56,8 @@ function resolveSize(objectOrParams: unknown): GetObjectSizeParamsType {
             object: record.object,
         };
     }
-    return { object: objectOrParams };
+
+    return { object: objectOrArguments };
 }
 
 /**
@@ -75,6 +77,7 @@ function countKeys({
     seen: Set<object>;
 }): number {
     if (seen.has(value)) return 0;
+
     seen.add(value);
     const keys = listObjectKeys({
         object: value,
@@ -83,6 +86,7 @@ function countKeys({
     });
     let count = keys.length;
     if (!deep) return count;
+
     const children = Array.isArray(value)
         ? value
         : isPlainObjectValue(value)
@@ -98,5 +102,6 @@ function countKeys({
             });
         }
     }
+
     return count;
 }

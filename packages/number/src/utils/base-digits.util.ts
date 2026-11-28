@@ -21,6 +21,7 @@ export function digitsFromInteger({
             `minimumDigits must be an integer of at least 1. Received ${String(minimumDigits)}.`,
         );
     }
+
     let integer: bigint;
     let negative: boolean;
     if (typeof value === "bigint") {
@@ -32,6 +33,7 @@ export function digitsFromInteger({
     } else {
         return undefined;
     }
+
     let digits = integer === 0n ? "0" : "";
     const baseInteger = BigInt(base);
     let remaining = integer;
@@ -39,12 +41,15 @@ export function digitsFromInteger({
         const index = Number(remaining % baseInteger);
         const digit = digitAlphabet[index];
         if (digit === undefined) return undefined;
+
         digits = digit + digits;
         remaining /= baseInteger;
     }
+
     if (digits.length < minimumDigits) {
         digits = digits.padStart(minimumDigits, "0");
     }
+
     const marker = prefix ? basePrefix(base) : "";
     return `${negative ? "-" : ""}${marker}${digits}`;
 }
@@ -64,16 +69,19 @@ export function integerFromDigits({
     const trimmed = value.trim();
     const match = /^([+-])?(?:0([box]))?([0-9a-z]+)$/i.exec(trimmed);
     if (match === null) return undefined;
+
     const sign = match[1] === "-" ? -1n : 1n;
     const marker = match[2]?.toLowerCase();
     const digits = match[3];
     if (digits === undefined) return undefined;
     if (marker !== undefined && markerBase(marker) !== base) return undefined;
+
     let integer = 0n;
     const baseInteger = BigInt(base);
     for (const character of digits) {
         const index = digitAlphabet.indexOf(character.toLowerCase());
         if (index < 0 || index >= base) return undefined;
+
         integer = integer * baseInteger + BigInt(index);
     }
     integer *= sign;
@@ -83,6 +91,7 @@ export function integerFromDigits({
     ) {
         return Number(integer);
     }
+
     return integer;
 }
 
@@ -98,6 +107,7 @@ function basePrefix(base: number): string {
     if (base === 2) return "0b";
     if (base === 8) return "0o";
     if (base === 16) return "0x";
+
     return "";
 }
 
@@ -105,5 +115,6 @@ function markerBase(marker: string): number | undefined {
     if (marker === "b") return 2;
     if (marker === "o") return 8;
     if (marker === "x") return 16;
+
     return undefined;
 }

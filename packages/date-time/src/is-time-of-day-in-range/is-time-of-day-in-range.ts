@@ -2,7 +2,7 @@ import type { TimeOfDayType } from "../types/time.type.js";
 import { compareTimesOfDay } from "../compare-times-of-day/compare-times-of-day.js";
 import { parseTimeOfDay } from "../parse-time-of-day/parse-time-of-day.js";
 import { typeError } from "../utils/error.util.js";
-import type { IsTimeOfDayInRangeParamsType } from "./is-time-of-day-in-range.type.js";
+import type { IsTimeOfDayInRangeArgumentsType } from "./is-time-of-day-in-range.type.js";
 
 /**
  * Reports whether a time falls in a daily range.
@@ -22,7 +22,7 @@ export function isTimeOfDayInRange({
     time,
     range,
     includeEnd = false,
-}: IsTimeOfDayInRangeParamsType): boolean {
+}: IsTimeOfDayInRangeArgumentsType): boolean {
     const start = readBound({
         bound: range.start,
         argumentName: "range.start",
@@ -32,8 +32,10 @@ export function isTimeOfDayInRange({
     const beforeEnd = includeEnd
         ? compareTimesOfDay({ first: time, second: end })! <= 0
         : compareTimesOfDay({ first: time, second: end })! < 0;
-    if (compareTimesOfDay({ first: end, second: start })! > 0)
+    if (compareTimesOfDay({ first: end, second: start })! > 0) {
         return afterStart && beforeEnd;
+    }
+
     return afterStart || beforeEnd;
 }
 
@@ -57,7 +59,9 @@ function readBound({
                 value: bound,
             });
         }
+
         return parsed;
     }
+
     return bound;
 }

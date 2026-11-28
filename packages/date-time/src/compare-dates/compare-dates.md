@@ -11,7 +11,9 @@ import { compareDates } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function compareDates(params: CompareDatesParamsType): -1 | 0 | 1 | undefined;
+function compareDates(
+    compareDatesArguments: CompareDatesArgumentsType,
+): -1 | 0 | 1 | undefined;
 ```
 
 ## Parameters

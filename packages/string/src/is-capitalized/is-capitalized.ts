@@ -10,8 +10,10 @@ import { splitIntoUnits } from "../utils/units.util.js";
  */
 export function isCapitalized(value: unknown): boolean {
     if (typeof value !== "string" || value.length === 0) return false;
+
     const first = splitIntoUnits({ value, unit: "grapheme" })[0];
     if (first === undefined) return false;
+
     return (
         first === first.toLocaleUpperCase() &&
         first !== first.toLocaleLowerCase()

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getItemsAt } from "./get-items-at.js";
-import type { GetItemsAtParamsType } from "./get-items-at.type.js";
+import type { GetItemsAtArgumentsType } from "./get-items-at.type.js";
 
 function* oneNumber(): Generator<number> {
     yield 1;
@@ -10,8 +10,11 @@ describe("getItemsAt", () => {
     it("returns items in index order, including duplicates", () => {
         const input = Object.freeze(["a", "b", "c"]);
         const indexes = Object.freeze([2, 0, 0, -1]);
-        const params: GetItemsAtParamsType<string> = { array: input, indexes };
-        const result = getItemsAt(params);
+        const getItemsAtArguments: GetItemsAtArgumentsType<string> = {
+            array: input,
+            indexes,
+        };
+        const result = getItemsAt(getItemsAtArguments);
 
         expect(result).toEqual(["c", "a", "a", "c"]);
         expect(result).not.toBe(input);

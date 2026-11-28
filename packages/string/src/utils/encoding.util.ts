@@ -42,6 +42,7 @@ export function encodeBase64Bytes({
             encoded += alphabet[packed & 63];
         }
     }
+
     return encoded;
 }
 
@@ -64,6 +65,7 @@ function stripTrailingEquals(value: string): string {
     while (end > 0 && value[end - 1] === "=") {
         end -= 1;
     }
+
     return value.slice(0, end);
 }
 
@@ -78,20 +80,26 @@ export function decodeBase64Bytes({
     const cleaned = urlSafe ? value : stripTrailingEquals(value);
     if (!urlSafe && value.length % 4 === 1) return undefined;
     if (urlSafe && /[+/=]/u.test(value)) return undefined;
-    if (!urlSafe && value.length !== 0 && value.length % 4 === 1)
+    if (!urlSafe && value.length !== 0 && value.length % 4 === 1) {
         return undefined;
+    }
+
     const paddingLength = urlSafe ? (4 - (cleaned.length % 4)) % 4 : 0;
     const source = cleaned + (urlSafe ? "" : "");
     if (/[^A-Za-z0-9+/_-]/u.test(cleaned)) return undefined;
     if (!urlSafe && /[_-]/u.test(cleaned)) return undefined;
     if (urlSafe && /[+]/u.test(value)) return undefined;
+
     const digits: number[] = [];
     for (const character of source) {
         const digit = alphabet.indexOf(character);
         if (digit < 0) return undefined;
+
         digits.push(digit);
     }
+
     if (urlSafe && paddingLength === 3) return undefined;
+
     const output: number[] = [];
     for (let index = 0; index < digits.length; index += 4) {
         const first = digits[index];
@@ -99,21 +107,27 @@ export function decodeBase64Bytes({
         const third = digits[index + 2];
         const fourth = digits[index + 3];
         if (first === undefined || second === undefined) return undefined;
+
         output.push((first << 2) | (second >> 4));
         if (third !== undefined) {
             output.push(((second & 15) << 4) | (third >> 2));
         }
+
         if (third !== undefined && fourth !== undefined) {
             output.push(((third & 3) << 6) | fourth);
         }
     }
+
     if (!urlSafe) {
         const expectedPadding = (4 - (cleaned.length % 4)) % 4;
         const actualPadding = value.length - cleaned.length;
-        if (value.includes("=") && actualPadding !== expectedPadding)
+        if (value.includes("=") && actualPadding !== expectedPadding) {
             return undefined;
+        }
+
         if (actualPadding > 2) return undefined;
     }
+
     return Uint8Array.from(output);
 }
 
@@ -124,6 +138,7 @@ export function encodeHexString(value: string): string {
     for (const byte of bytes) {
         encoded += byte.toString(16).padStart(2, "0");
     }
+
     return encoded;
 }
 
@@ -134,8 +149,10 @@ export function encodeHexString(value: string): string {
  * @returns The text, or `undefined` when the length is odd, a digit is not hex, or the bytes are not UTF-8.
  */
 export function decodeHexString(value: string): string | undefined {
-    if (value.length % 2 !== 0 || !/^[0-9A-Fa-f]*$/u.test(value))
+    if (value.length % 2 !== 0 || !/^[0-9A-Fa-f]*$/u.test(value)) {
         return undefined;
+    }
+
     const bytes = new Uint8Array(value.length / 2);
     for (let index = 0; index < bytes.length; index += 1) {
         bytes[index] = Number.parseInt(
@@ -143,6 +160,7 @@ export function decodeHexString(value: string): string | undefined {
             16,
         );
     }
+
     return decodeUtf8(bytes);
 }
 
@@ -159,6 +177,7 @@ export function encodeUtf8(value: string): Uint8Array {
  */
 export function decodeUtf8(bytes: Uint8Array): string | undefined {
     if (!(bytes instanceof Uint8Array)) return undefined;
+
     try {
         return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
     } catch {
@@ -190,6 +209,7 @@ function adaptPunycodeBias({
         current = Math.floor(current / (punycodeBase - punycodeTmin));
         threshold += punycodeBase;
     }
+
     return (
         threshold +
         Math.floor(
@@ -209,6 +229,7 @@ function punycodeDigit(character: string): number | undefined {
     if (code >= 48 && code <= 57) return code - 22;
     if (code >= 65 && code <= 90) return code - 65;
     if (code >= 97 && code <= 122) return code - 97;
+
     return undefined;
 }
 
@@ -224,9 +245,11 @@ function decodePunycodeBody(value: string): string | undefined {
         for (let index = 0; index < delimiter; index += 1) {
             const code = value.charCodeAt(index);
             if (code > 127) return undefined;
+
             output.push(code);
         }
     }
+
     let index = delimiter < 0 ? 0 : delimiter + 1;
     let codePoint = punycodeInitialN;
     let bias = punycodeInitialBias;
@@ -236,11 +259,14 @@ function decodePunycodeBody(value: string): string | undefined {
         let weight = 1;
         for (let base = punycodeBase; ; base += punycodeBase) {
             if (index >= value.length) return undefined;
+
             const character = value[index];
             index += 1;
             if (character === undefined) return undefined;
+
             const digit = punycodeDigit(character);
             if (digit === undefined) return undefined;
+
             insertion += digit * weight;
             const threshold =
                 base <= bias
@@ -253,6 +279,7 @@ function decodePunycodeBody(value: string): string | undefined {
             }
             weight *= punycodeBase - threshold;
         }
+
         const length = output.length + 1;
         bias = adaptPunycodeBias({
             delta: insertion - previousInsertion,
@@ -262,9 +289,11 @@ function decodePunycodeBody(value: string): string | undefined {
         codePoint += Math.floor(insertion / length);
         insertion %= length;
         if (codePoint > 0x10ffff) return undefined;
+
         output.splice(insertion, 0, codePoint);
         insertion += 1;
     }
+
     return String.fromCodePoint(...output);
 }
 
@@ -273,11 +302,15 @@ const domainLabelExpression =
 
 /** Whether `value` is a single domain name or one label. */
 function isDomainOrLabel(value: string): boolean {
-    if (value.length === 0 || value.length > 253 || value.includes(".."))
+    if (value.length === 0 || value.length > 253 || value.includes("..")) {
         return false;
+    }
+
     const labels = value.split(".");
-    if (labels.some((label) => !domainLabelExpression.test(label)))
+    if (labels.some((label) => !domainLabelExpression.test(label))) {
         return false;
+    }
+
     try {
         const url = new URL(`http://${value}`);
         return (
@@ -301,6 +334,7 @@ function isDomainOrLabel(value: string): boolean {
  */
 export function domainToPunycode(value: string): string | undefined {
     if (!isDomainOrLabel(value)) return undefined;
+
     return new URL(`http://${value}`).hostname;
 }
 
@@ -312,16 +346,19 @@ export function domainToPunycode(value: string): string | undefined {
  */
 export function domainFromPunycode(value: string): string | undefined {
     if (!isDomainOrLabel(value)) return undefined;
+
     const labels: string[] = [];
     for (const label of value.split(".")) {
         const lower = label.toLocaleLowerCase("en");
         if (lower.startsWith("xn--")) {
             const decoded = decodePunycodeBody(lower.slice(4));
             if (decoded === undefined || decoded.length === 0) return undefined;
+
             labels.push(decoded);
         } else {
             labels.push(lower);
         }
     }
+
     return labels.join(".");
 }

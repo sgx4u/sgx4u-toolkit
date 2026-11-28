@@ -29,6 +29,7 @@ export function compareResolvedInstants({
     }).getTime();
     if (firstTime < secondTime) return -1;
     if (firstTime > secondTime) return 1;
+
     return 0;
 }
 
@@ -61,6 +62,7 @@ export function closestDate({
             value: candidates,
         });
     }
+
     const targetTime = resolveDateInput({
         value: target,
         argumentName: "target",
@@ -83,6 +85,7 @@ export function closestDate({
             bestDistance = distance;
         }
     }
+
     return match;
 }
 
@@ -105,6 +108,7 @@ export function extremeDate({
             value: dates,
         });
     }
+
     let chosen: Date | undefined;
     for (const [index, value] of dates.entries()) {
         const date = resolveDateInput({
@@ -115,6 +119,7 @@ export function extremeDate({
             chosen = date;
             continue;
         }
+
         const isBetter =
             direction === "earliest"
                 ? date.getTime() < chosen.getTime()
@@ -123,5 +128,6 @@ export function extremeDate({
             chosen = date;
         }
     }
+
     return chosen;
 }

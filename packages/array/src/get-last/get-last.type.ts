@@ -1,4 +1,4 @@
-export type GetLastParamsType<Item, DefaultValue = undefined> = {
+export type GetLastArgumentsType<Item, DefaultValue = undefined> = {
     array: readonly Item[];
 
     /**

@@ -12,7 +12,7 @@ import { listBusinessDaysInInterval } from "@sgx4u/date-time";
 
 ```ts
 function listBusinessDaysInInterval(
-    params: ListBusinessDaysInIntervalParamsType,
+    listBusinessDaysInIntervalArguments: ListBusinessDaysInIntervalArgumentsType,
 ): Date[];
 ```
 

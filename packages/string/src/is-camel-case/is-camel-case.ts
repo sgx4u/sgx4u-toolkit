@@ -23,5 +23,6 @@ export function isCamelCase(value: unknown): boolean {
     ) {
         return false;
     }
+
     return true;
 }

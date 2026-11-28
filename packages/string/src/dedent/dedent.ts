@@ -10,6 +10,7 @@
  */
 export function dedent(value: unknown): string | undefined {
     if (typeof value !== "string") return undefined;
+
     return removeCommonIndent({
         text: stripOneEdgeNewline(value),
         keepUnindentedFirstLine: false,
@@ -29,11 +30,13 @@ function stripOneEdgeNewline(value: string): string {
     } else if (text.startsWith("\n") || text.startsWith("\r")) {
         text = text.slice(1);
     }
+
     if (text.endsWith("\r\n")) {
         text = text.slice(0, -2);
     } else if (text.endsWith("\n") || text.endsWith("\r")) {
         text = text.slice(0, -1);
     }
+
     return text;
 }
 
@@ -65,6 +68,7 @@ function removeCommonIndent({
         ) {
             return false;
         }
+
         return true;
     });
     let common = candidates[0]?.indent ?? "";
@@ -73,6 +77,7 @@ function removeCommonIndent({
             common = common.slice(0, -1);
         }
     }
+
     return lines
         .map((line, index) => {
             if (line.trim().length === 0) return "";
@@ -83,6 +88,7 @@ function removeCommonIndent({
             ) {
                 return line;
             }
+
             return line.startsWith(common) ? line.slice(common.length) : line;
         })
         .join("\n");

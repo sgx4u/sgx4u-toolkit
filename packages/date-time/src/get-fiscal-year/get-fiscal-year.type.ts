@@ -4,7 +4,7 @@ import type {
     TimeZoneOptionsType,
 } from "../types/options.type.js";
 
-export type GetFiscalYearParamsType = FiscalYearOptionsType &
+export type GetFiscalYearArgumentsType = FiscalYearOptionsType &
     TimeZoneOptionsType & {
         date: DateInputType;
     };

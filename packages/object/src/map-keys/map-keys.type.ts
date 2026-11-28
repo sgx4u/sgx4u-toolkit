@@ -10,7 +10,7 @@ export type KeyMapperType = (
     object: Readonly<Record<string, unknown>>,
 ) => PropertyKey;
 
-export type MapKeysParamsType = {
+export type MapKeysArgumentsType = {
     /**
      * The dictionary whose keys are replaced.
      *

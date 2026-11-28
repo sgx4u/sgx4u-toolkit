@@ -251,6 +251,7 @@ export function createString(config: StringConfigType = {}): StringLibraryType {
     ) {
         throw new TypeError("config must be an object.");
     }
+
     for (const key of Object.keys(config)) {
         if (!knownKeys.has(key)) {
             throw new RangeError(
@@ -258,6 +259,7 @@ export function createString(config: StringConfigType = {}): StringLibraryType {
             );
         }
     }
+
     validateConfig(config);
     const defaults = boundDefaults(config);
     return {
@@ -845,9 +847,12 @@ function bindFunction<FunctionType extends (argument: never) => unknown>({
             .map((key) => [key, defaults[key]]),
     );
     if (Object.keys(present).length === 0) return implementation;
+
     return ((argument: unknown) => {
-        if (typeof argument === "string")
+        if (typeof argument === "string") {
             return implementation({ value: argument, ...present } as never);
+        }
+
         if (
             argument !== null &&
             typeof argument === "object" &&
@@ -855,6 +860,7 @@ function bindFunction<FunctionType extends (argument: never) => unknown>({
         ) {
             return implementation({ ...present, ...argument } as never);
         }
+
         return implementation(argument as never);
     }) as unknown as FunctionType;
 }
@@ -896,6 +902,7 @@ function validateConfig(config: StringConfigType): void {
                 "locale must be a string or a list of strings.",
             );
         }
+
         const empty =
             typeof locale === "string"
                 ? locale.length === 0
@@ -905,6 +912,7 @@ function validateConfig(config: StringConfigType): void {
             throw new RangeError("locale must not be empty.");
         }
     }
+
     if (
         config.unit !== undefined &&
         !["grapheme", "codePoint", "codeUnit"].includes(config.unit)
@@ -913,6 +921,7 @@ function validateConfig(config: StringConfigType): void {
             `unit must be grapheme, codePoint, or codeUnit. Received ${JSON.stringify(config.unit)}.`,
         );
     }
+
     if (
         config.wordsPerMinute !== undefined &&
         (!(typeof config.wordsPerMinute === "number") ||

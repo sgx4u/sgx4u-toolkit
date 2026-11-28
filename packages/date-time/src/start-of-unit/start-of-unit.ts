@@ -12,7 +12,7 @@ import {
 } from "../utils/time-zone.util.js";
 import { assertBoundaryUnit } from "../utils/unit.util.js";
 
-export type StartOfUnitParamsType = TimeZoneOptionsType &
+export type StartOfUnitArgumentsType = TimeZoneOptionsType &
     WeekOptionsType & {
         date: DateInputType;
         /** A time unit, or `"decade"`. */
@@ -35,10 +35,11 @@ export function startOfUnit({
     unit,
     timeZone,
     weekStartsOn,
-}: StartOfUnitParamsType): Date | undefined {
+}: StartOfUnitArgumentsType): Date | undefined {
     const zone = resolveTimeZone({ timeZone });
     const resolved = readDateInput({ value: date, timeZone: zone });
     if (resolved === undefined) return undefined;
+
     return new Date(
         startOfInstant({
             epochMilliseconds: resolved.getTime(),

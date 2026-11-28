@@ -12,7 +12,7 @@ import { describeCronExpression } from "@sgx4u/date-time/cron";
 
 ```ts
 function describeCronExpression(
-    params: DescribeCronExpressionParamsType,
+    describeCronExpressionArguments: DescribeCronExpressionArgumentsType,
 ): string;
 ```
 

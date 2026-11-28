@@ -7,13 +7,15 @@ Sorts a copy of `array` by one or more keys. The sort is stable: equal keys keep
 ## Import
 
 ```ts
-import { sortBy, type SortByParamsType } from "@sgx4u/array";
+import { sortBy, type SortByArgumentsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
-function sortBy<Item>(params: SortByParamsType<Item>): Item[] | undefined;
+function sortBy<Item>(
+    sortByArguments: SortByArgumentsType<Item>,
+): Item[] | undefined;
 ```
 
 ## Parameters

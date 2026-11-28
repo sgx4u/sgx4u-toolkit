@@ -9,7 +9,7 @@ export type InvertByIterateeType = (
     object: Readonly<Record<string, unknown>>,
 ) => unknown;
 
-export type InvertByParamsType = {
+export type InvertByArgumentsType = {
     /**
      * The dictionary whose keys are grouped.
      *

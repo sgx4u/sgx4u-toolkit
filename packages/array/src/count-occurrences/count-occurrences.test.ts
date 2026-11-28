@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { CountOccurrencesParamsType } from "./count-occurrences.type.js";
+import type { CountOccurrencesArgumentsType } from "./count-occurrences.type.js";
 import { countOccurrences } from "./count-occurrences.js";
 
 function* generate(): Generator<number, void, unknown> {
@@ -15,11 +15,12 @@ function sparse(): number[] {
 
 describe("countOccurrences", () => {
     it("counts items equal to value", () => {
-        const params: CountOccurrencesParamsType<number> = {
-            array: [1, 2, 1, 1],
-            value: 1,
-        };
-        expect(countOccurrences(params)).toBe(3);
+        const countOccurrencesArguments: CountOccurrencesArgumentsType<number> =
+            {
+                array: [1, 2, 1, 1],
+                value: 1,
+            };
+        expect(countOccurrences(countOccurrencesArguments)).toBe(3);
     });
 
     it("treats NaN as equal to NaN and -0 as equal to 0", () => {

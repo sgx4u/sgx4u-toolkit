@@ -6,7 +6,7 @@
  */
 export type RenameMappingType = Readonly<Record<string, PropertyKey>>;
 
-export type RenameKeysParamsType = {
+export type RenameKeysArgumentsType = {
     /**
      * The dictionary to rename.
      *

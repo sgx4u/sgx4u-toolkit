@@ -2,7 +2,7 @@ import type { TimeOfDayType } from "../types/time.type.js";
 import { MILLISECONDS_PER_DAY } from "../constants/time.constant.js";
 import { clockMilliseconds, readDuration } from "../utils/duration.util.js";
 import { rangeError } from "../utils/error.util.js";
-import type { AddToTimeOfDayParamsType } from "./add-to-time-of-day.type.js";
+import type { AddToTimeOfDayArgumentsType } from "./add-to-time-of-day.type.js";
 
 /**
  * Adds a duration to a time of day, wrapping past midnight.
@@ -21,7 +21,7 @@ import type { AddToTimeOfDayParamsType } from "./add-to-time-of-day.type.js";
 export function addToTimeOfDay({
     time,
     duration,
-}: AddToTimeOfDayParamsType):
+}: AddToTimeOfDayArgumentsType):
     { time: TimeOfDayType; dayOffset: number } | undefined {
     if (!isTimeOfDayValue(time)) return undefined;
 

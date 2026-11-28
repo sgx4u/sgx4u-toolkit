@@ -11,7 +11,7 @@ import { getAge } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function getAge(params: GetAgeParamsType): number | undefined;
+function getAge(getAgeArguments: GetAgeArgumentsType): number | undefined;
 ```
 
 ## Parameters

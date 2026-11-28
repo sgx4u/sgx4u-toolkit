@@ -14,6 +14,8 @@ export function interpolateInverse(parameters: {
     ) {
         return undefined;
     }
+
     if (start === end) return value === start ? 0 : undefined;
+
     return (value - start) / (end - start);
 }

@@ -1,7 +1,7 @@
 import { readDateInput } from "../utils/date-input.util.js";
 import { readDateParts, resolveTimeZone } from "../utils/time-zone.util.js";
 import { dayOfYear } from "../utils/week.util.js";
-import type { GetDayOfYearParamsType } from "./get-day-of-year.type.js";
+import type { GetDayOfYearArgumentsType } from "./get-day-of-year.type.js";
 
 /**
  * Returns the day of the year, from 1 through 366.
@@ -14,10 +14,11 @@ import type { GetDayOfYearParamsType } from "./get-day-of-year.type.js";
 export function getDayOfYear({
     date,
     timeZone,
-}: GetDayOfYearParamsType): number | undefined {
+}: GetDayOfYearArgumentsType): number | undefined {
     const zone = resolveTimeZone({ timeZone });
     const instant = readDateInput({ value: date, timeZone: zone });
     if (instant === undefined) return undefined;
+
     const parts = readDateParts({
         epochMilliseconds: instant.getTime(),
         timeZone: zone,

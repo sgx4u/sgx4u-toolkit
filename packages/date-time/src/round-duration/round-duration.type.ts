@@ -3,7 +3,7 @@ import type { DurationType } from "../types/duration.type.js";
 import type { TimeZoneOptionsType } from "../types/options.type.js";
 import type { TimeUnitType } from "../types/time.type.js";
 
-export type RoundDurationParamsType = TimeZoneOptionsType & {
+export type RoundDurationArgumentsType = TimeZoneOptionsType & {
     duration: DurationType;
     /** The unit the result is rounded to. */
     smallestUnit: TimeUnitType;

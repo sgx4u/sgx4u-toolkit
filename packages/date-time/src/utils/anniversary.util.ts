@@ -18,10 +18,13 @@ export function anniversaryDate({
     leapDayBirthday: LeapDayBirthdayType;
 }): CalendarDateType {
     if (birth.month === 2 && birth.day === 29 && !isGregorianLeapYear(year)) {
-        if (leapDayBirthday === "february-28")
+        if (leapDayBirthday === "february-28") {
             return { year, month: 2, day: 28 };
+        }
+
         return { year, month: 3, day: 1 };
     }
+
     return { year, month: birth.month, day: birth.day };
 }
 
@@ -35,5 +38,6 @@ export function compareCalendarDates({
 }): number {
     if (left.year !== right.year) return left.year - right.year;
     if (left.month !== right.month) return left.month - right.month;
+
     return left.day - right.day;
 }

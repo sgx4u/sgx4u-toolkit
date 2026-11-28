@@ -11,7 +11,7 @@ import type {
  * own string key is one of `value`, `circular`, `prototypes`, or
  * `prototypeKeys`. An object that also owns some other key is cloned as data.
  */
-export type CloneDeepParamsType = {
+export type CloneDeepArgumentsType = {
     value: unknown;
 
     /**

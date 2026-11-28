@@ -2,7 +2,7 @@ import { valuesAreEqualWith } from "../utils/equal.util.js";
 import type { EqualVisitType } from "../utils/equal.util.js";
 import { assertFunction } from "../utils/describe-received.util.js";
 import { isObjectLikeValue } from "../utils/value-kind.util.js";
-import type { IsEqualWithParamsType } from "./is-equal-with.type.js";
+import type { IsEqualWithArgumentsType } from "./is-equal-with.type.js";
 
 /**
  * Reports whether two values match, with a comparator at each pair.
@@ -22,8 +22,12 @@ import type { IsEqualWithParamsType } from "./is-equal-with.type.js";
  *             : undefined,
  * });
  */
-export function isEqualWith(params: IsEqualWithParamsType): boolean {
-    const record = isObjectLikeValue(params) ? params : undefined;
+export function isEqualWith(
+    isEqualWithArguments: IsEqualWithArgumentsType,
+): boolean {
+    const record = isObjectLikeValue(isEqualWithArguments)
+        ? isEqualWithArguments
+        : undefined;
     const comparator = readComparator(record?.comparator);
     return valuesAreEqualWith({
         first: record?.first,

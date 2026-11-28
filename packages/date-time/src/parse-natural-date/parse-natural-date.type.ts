@@ -3,7 +3,7 @@ import type {
     TimeZoneOptionsType,
 } from "../types/options.type.js";
 
-export type ParseNaturalDateParamsType = NowOptionsType &
+export type ParseNaturalDateArgumentsType = NowOptionsType &
     TimeZoneOptionsType & {
         text: string;
         /**

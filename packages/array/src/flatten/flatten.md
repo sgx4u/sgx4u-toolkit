@@ -14,7 +14,7 @@ import { flatten } from "@sgx4u/array";
 
 ```ts
 function flatten(array: readonly unknown[]): unknown[];
-function flatten(params: FlattenParamsType): unknown[] | undefined;
+function flatten(flattenArguments: FlattenArgumentsType): unknown[] | undefined;
 ```
 
 ## Parameters
@@ -42,7 +42,7 @@ flatten({ array: [1, [2]], depth: 0 }); // [1, [2]]
 ## Edge cases
 
 - `null`, a string, or another non-object returns `undefined`.
-- A params object whose `array` is `{}`, a typed array, a `Set`, or a generator returns `undefined`.
+- An arguments object whose `array` is `{}`, a typed array, a `Set`, or a generator returns `undefined`.
 - `depth` of `0` returns a shallow copy. Nested arrays keep their references.
 - A present `depth` that is not a finite integer greater than or equal to `0` throws. A non-number is `TypeError`. A negative or fractional number is `RangeError`. The check runs even when `array` is invalid.
 - An empty array returns a new `[]`.

@@ -37,8 +37,10 @@ export function replaceRange(
             unit: readUnit({ value: record.unit }),
         }),
     });
-    if (resolved === undefined || typeof resolved.record.value !== "string")
+    if (resolved === undefined || typeof resolved.record.value !== "string") {
         return undefined;
+    }
+
     const units = splitIntoUnits({
         value: resolved.record.value,
         unit: resolved.options.unit,
@@ -51,10 +53,12 @@ export function replaceRange(
         index: resolved.options.end,
         length: units.length,
     });
-    if (start > end)
+    if (start > end) {
         throw new RangeError(
             `start must not be after end. Received start ${start} and end ${end}.`,
         );
+    }
+
     return (
         units.slice(0, start).join("") +
         resolved.options.replacement +

@@ -52,9 +52,12 @@ const maximumArrayLength = Number.MAX_SAFE_INTEGER;
  * excluded. Strings are array-like.
  */
 export function isArrayLikeValue(value: unknown): value is ArrayLike<unknown> {
-    if (value === null || value === undefined || typeof value === "function")
+    if (value === null || value === undefined || typeof value === "function") {
         return false;
+    }
+
     const length = (value as { length?: unknown }).length;
+
     return (
         typeof length === "number" &&
         Number.isInteger(length) &&
@@ -69,8 +72,10 @@ export function isArrayLikeValue(value: unknown): value is ArrayLike<unknown> {
  * @returns `true` when `value` has a `Symbol.iterator` function.
  */
 export function isIterableValue(value: unknown): value is Iterable<unknown> {
-    if (value === null || value === undefined || typeof value !== "object")
+    if (value === null || value === undefined || typeof value !== "object") {
         return false;
+    }
+
     return (
         typeof (value as { [Symbol.iterator]?: unknown })[Symbol.iterator] ===
         "function"
@@ -91,8 +96,10 @@ export function resolveIndex({
     length: number;
 }): number | undefined {
     if (!Number.isInteger(index)) return undefined;
+
     const resolvedIndex = index < 0 ? length + index : index;
     if (resolvedIndex < 0 || resolvedIndex >= length) return undefined;
+
     return resolvedIndex;
 }
 
@@ -110,7 +117,9 @@ export function resolveInsertIndex({
     length: number;
 }): number | undefined {
     if (!Number.isInteger(index)) return undefined;
+
     const resolvedIndex = index < 0 ? length + index : index;
     if (resolvedIndex < 0 || resolvedIndex > length) return undefined;
+
     return resolvedIndex;
 }

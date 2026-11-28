@@ -3,7 +3,7 @@ import {
     writeOwnProperty,
 } from "../utils/dangerous-key.util.js";
 import { isObjectLikeValue } from "../utils/value-kind.util.js";
-import type { DefaultsParamsType } from "./defaults.type.js";
+import type { DefaultsArgumentsType } from "./defaults.type.js";
 
 /**
  * Fills missing and `undefined` keys on a shallow copy.
@@ -19,20 +19,28 @@ import type { DefaultsParamsType } from "./defaults.type.js";
  * @returns A new object, or `undefined` when `object` is not object-like or `defaults` is neither object-like nor an array.
  */
 export function defaults(
-    params: DefaultsParamsType,
+    defaultsArguments: DefaultsArgumentsType,
 ): Record<string, unknown> | undefined {
-    if (!isObjectLikeValue(params) || !isObjectLikeValue(params.object))
+    if (
+        !isObjectLikeValue(defaultsArguments) ||
+        !isObjectLikeValue(defaultsArguments.object)
+    ) {
         return undefined;
-    const sources = listDefaultSources(params.defaults);
+    }
+
+    const sources = listDefaultSources(defaultsArguments.defaults);
     if (sources === undefined) return undefined;
+
     const result: Record<string, unknown> = {};
-    copyEnumerableKeys({ target: result, source: params.object });
+    copyEnumerableKeys({ target: result, source: defaultsArguments.object });
     for (const source of sources) {
         if (!isObjectLikeValue(source)) {
             continue;
         }
+
         fillMissingKeys({ target: result, source });
     }
+
     return result;
 }
 
@@ -44,6 +52,7 @@ export function defaults(
 function listDefaultSources(value: unknown): readonly unknown[] | undefined {
     if (Array.isArray(value)) return value;
     if (isObjectLikeValue(value)) return [value];
+
     return undefined;
 }
 
@@ -87,6 +96,7 @@ function fillMissingKeys({
         if (Object.hasOwn(target, key) && target[key] !== undefined) {
             continue;
         }
+
         writeOwnProperty({
             target,
             key,

@@ -28,6 +28,7 @@ export function readTrimCall(
         }),
     });
     if (resolved === undefined) return undefined;
+
     return {
         value: resolved.value,
         characters: resolved.options.characters,
@@ -47,6 +48,7 @@ function isTrimGrapheme({
     characters: string | undefined;
 }): boolean {
     if (characters === undefined) return /^\p{White_Space}+$/u.test(grapheme);
+
     return new Set(splitIntoUnits({ value: characters, unit: "grapheme" })).has(
         grapheme,
     );
@@ -81,6 +83,7 @@ export function trimUnits({
             start += 1;
         }
     }
+
     if (trimAtEnd) {
         while (
             end > start &&
@@ -89,5 +92,6 @@ export function trimUnits({
             end -= 1;
         }
     }
+
     return graphemes.slice(start, end).join("");
 }

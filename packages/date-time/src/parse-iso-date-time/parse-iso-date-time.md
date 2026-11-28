@@ -11,7 +11,9 @@ import { parseISODateTime } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function parseISODateTime(params: ParseISODateTimeParamsType): Date | undefined;
+function parseISODateTime(
+    parseIsoDateTimeArguments: ParseISODateTimeArgumentsType,
+): Date | undefined;
 ```
 
 ## Parameters

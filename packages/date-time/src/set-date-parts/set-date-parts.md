@@ -11,7 +11,9 @@ import { setDateParts } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function setDateParts(params: SetDatePartsParamsType): Date | undefined;
+function setDateParts(
+    setDatePartsArguments: SetDatePartsArgumentsType,
+): Date | undefined;
 ```
 
 ## Parameters

@@ -12,7 +12,7 @@ import { getIntervalIntersection } from "@sgx4u/date-time";
 
 ```ts
 function getIntervalIntersection(
-    params: GetIntervalIntersectionParamsType,
+    getIntervalIntersectionArguments: GetIntervalIntersectionArgumentsType,
 ): IntervalType | undefined;
 ```
 

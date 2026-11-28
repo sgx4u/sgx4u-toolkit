@@ -15,5 +15,6 @@ export function negateDuration(
 ): DurationType | undefined {
     const checked = readDuration(duration);
     if (checked === undefined) return undefined;
+
     return negatedDuration(checked);
 }

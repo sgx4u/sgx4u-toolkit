@@ -20,10 +20,13 @@ export function isIPv6(value: unknown): boolean {
  * @param value - Candidate address text, without URL brackets.
  */
 export function matchesIPv6(value: string): boolean {
-    if (value.length === 0 || value.includes("%") || value.includes(":::"))
+    if (value.length === 0 || value.includes("%") || value.includes(":::")) {
         return false;
+    }
+
     const compressionCount = value.split("::").length - 1;
     if (compressionCount > 1) return false;
+
     const sides = compressionCount === 1 ? value.split("::") : [value];
     let groupCount = 0;
     for (let sideIndex = 0; sideIndex < sides.length; sideIndex += 1) {
@@ -31,6 +34,7 @@ export function matchesIPv6(value: string): boolean {
         if (side.length === 0) {
             continue;
         }
+
         const parts = side.split(":");
         for (let partIndex = 0; partIndex < parts.length; partIndex += 1) {
             const part = parts[partIndex] ?? "";
@@ -39,13 +43,18 @@ export function matchesIPv6(value: string): boolean {
                 partIndex === parts.length - 1;
             if (part.includes(".")) {
                 if (!isLast || !matchesIPv4(part)) return false;
+
                 groupCount += 2;
                 continue;
             }
+
             if (!/^[0-9A-Fa-f]{1,4}$/u.test(part)) return false;
+
             groupCount += 1;
         }
     }
+
     if (compressionCount === 1) return groupCount < 8;
+
     return groupCount === 8;
 }

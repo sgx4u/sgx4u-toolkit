@@ -2,9 +2,12 @@ import type {
     PreparedSortKeyType,
     SortDefaultsType,
 } from "../utils/sort.util.js";
-import type { SortByParamsType } from "./sort-by.type.js";
+import type { SortByArgumentsType } from "./sort-by.type.js";
 import { copyArray } from "../utils/array.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 import {
     assertSortDefaults,
     compareSortKeys,
@@ -34,16 +37,19 @@ type DecoratedType<Item> = {
  * @throws {@link RangeError} When `direction`, `sensitivity`, `nulls`, or `locale` is not an allowed value.
  */
 export function sortBy<Item>(
-    params: SortByParamsType<Item>,
+    sortByArguments: SortByArgumentsType<Item>,
 ): Item[] | undefined;
-export function sortBy(params: unknown): unknown[] | undefined;
-export function sortBy(params: unknown): unknown[] | undefined {
-    const resolved = readParams<SortByParamsType<unknown>>(params);
+export function sortBy(sortByArguments: unknown): unknown[] | undefined;
+export function sortBy(sortByArguments: unknown): unknown[] | undefined {
+    const resolved =
+        readArgumentRecord<SortByArgumentsType<unknown>>(sortByArguments);
     if (resolved === undefined) return undefined;
+
     const defaults = assertSortDefaults(sortDefaultsFrom(resolved));
     const keys = normalizeSortKeys({ keys: resolved.keys, defaults });
     const array = readArray<unknown>(resolved.array);
     if (array === undefined) return undefined;
+
     return sortStable({ array, keys });
 }
 
@@ -52,23 +58,30 @@ export function sortBy(params: unknown): unknown[] | undefined {
  *
  * Omitted options stay omitted so a default inside the sort helper can apply.
  */
-function sortDefaultsFrom(source: SortByParamsType<unknown>): SortDefaultsType {
+function sortDefaultsFrom(
+    source: SortByArgumentsType<unknown>,
+): SortDefaultsType {
     const defaults: SortDefaultsType = {};
     if (source.direction !== undefined) {
         defaults.direction = source.direction;
     }
+
     if (source.locale !== undefined) {
         defaults.locale = source.locale;
     }
+
     if (source.numeric !== undefined) {
         defaults.numeric = source.numeric;
     }
+
     if (source.sensitivity !== undefined) {
         defaults.sensitivity = source.sensitivity;
     }
+
     if (source.nulls !== undefined) {
         defaults.nulls = source.nulls;
     }
+
     return defaults;
 }
 
@@ -86,6 +99,7 @@ function sortStable<Item>({
     keys: readonly PreparedSortKeyType<Item>[];
 }): Item[] {
     if (keys.length === 0) return copyArray(array);
+
     const decorated = decorate({ array, keys });
     const sorted = decorated.toSorted((left, right) =>
         compareDecorated({ left, right, keys }),
@@ -94,6 +108,7 @@ function sortStable<Item>({
     for (const entry of sorted) {
         result.push(entry.item);
     }
+
     return result;
 }
 
@@ -116,8 +131,10 @@ function decorate<Item>({
         for (const key of keys) {
             values.push(key.read(item, index, array));
         }
+
         decorated.push({ item, index, values });
     }
+
     return decorated;
 }
 
@@ -147,5 +164,6 @@ function compareDecorated<Item>({
         });
         if (comparison !== 0) return comparison;
     }
+
     return left.index - right.index;
 }

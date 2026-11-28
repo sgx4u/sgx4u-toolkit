@@ -4,7 +4,7 @@ import {
     parseLenientISODateTime,
 } from "../utils/iso.util.js";
 import { resolveDisambiguation } from "../utils/time-zone.util.js";
-import type { ParseISODateTimeParamsType } from "./parse-iso-date-time.type.js";
+import type { ParseISODateTimeArgumentsType } from "./parse-iso-date-time.type.js";
 
 /**
  * Parses an ISO 8601, RFC 3339, or RFC 9557 date-time.
@@ -25,7 +25,7 @@ export function parseISODateTime({
     value,
     defaultTimeZone,
     disambiguation,
-}: ParseISODateTimeParamsType): Date | undefined {
+}: ParseISODateTimeArgumentsType): Date | undefined {
     if (typeof value !== "string") {
         throw typeError({
             argumentName: "value",
@@ -33,8 +33,10 @@ export function parseISODateTime({
             value,
         });
     }
+
     const parsed = parseLenientISODateTime(value);
     if (parsed === undefined) return undefined;
+
     const resolvedDisambiguation = resolveDisambiguation(disambiguation);
     try {
         const instant = instantFromLenientISO({
@@ -42,6 +44,7 @@ export function parseISODateTime({
             defaultTimeZone,
             disambiguation: resolvedDisambiguation,
         });
+
         return instant === undefined ? undefined : new Date(instant);
     } catch {
         return undefined;

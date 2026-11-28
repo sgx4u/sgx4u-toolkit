@@ -14,5 +14,6 @@ export function interpolateLinear(parameters: {
     ) {
         return undefined;
     }
+
     return start + (end - start) * amount;
 }

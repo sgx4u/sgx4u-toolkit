@@ -1,4 +1,4 @@
-export type GetPermutationsParamsType<Item> = {
+export type GetPermutationsArgumentsType<Item> = {
     /** The array is not mutated. */
     array: readonly Item[];
     /**

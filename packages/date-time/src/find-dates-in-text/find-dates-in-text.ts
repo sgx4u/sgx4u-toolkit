@@ -3,7 +3,7 @@ import { readDateInput, resolveNow } from "../utils/date-input.util.js";
 import { typeError } from "../utils/error.util.js";
 import { findEnglishDates } from "../utils/natural-language.util.js";
 import { resolveTimeZone } from "../utils/time-zone.util.js";
-import type { FindDatesInTextParamsType } from "./find-dates-in-text.type.js";
+import type { FindDatesInTextArgumentsType } from "./find-dates-in-text.type.js";
 
 /**
  * Finds English date phrases in a longer text.
@@ -25,7 +25,7 @@ export function findDatesInText({
     now,
     timeZone,
     preferFuture = true,
-}: FindDatesInTextParamsType): FoundDateType[] {
+}: FindDatesInTextArgumentsType): FoundDateType[] {
     if (typeof text !== "string") {
         throw typeError({
             argumentName: "text",
@@ -33,12 +33,14 @@ export function findDatesInText({
             value: text,
         });
     }
+
     const zone = resolveTimeZone({ timeZone });
     const nowInstant =
         now === undefined
             ? resolveNow({ now: undefined }).getTime()
             : readDateInput({ value: now, timeZone: zone })?.getTime();
     if (nowInstant === undefined) return [];
+
     return findEnglishDates({
         text,
         now: nowInstant,

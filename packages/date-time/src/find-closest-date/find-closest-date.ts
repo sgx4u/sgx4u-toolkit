@@ -1,5 +1,5 @@
 import { closestDate } from "../utils/compare.util.js";
-import type { FindClosestDateParamsType } from "./find-closest-date.type.js";
+import type { FindClosestDateArgumentsType } from "./find-closest-date.type.js";
 
 /**
  * Returns the candidate nearest to a target.
@@ -19,6 +19,6 @@ import type { FindClosestDateParamsType } from "./find-closest-date.type.js";
 export function findClosestDate({
     target,
     candidates,
-}: FindClosestDateParamsType): Date | undefined {
+}: FindClosestDateArgumentsType): Date | undefined {
     return closestDate({ target, candidates })?.date;
 }

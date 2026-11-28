@@ -1,5 +1,5 @@
 import { readItem } from "../utils/array.util.js";
-import { readArray } from "../utils/params.util.js";
+import { readArray } from "../utils/argument-record.util.js";
 
 /**
  * Returns a new array without `null` and `undefined`.
@@ -20,6 +20,7 @@ export function compactNullish(
 ): Array<NonNullable<unknown>> | undefined {
     const items = readArray(array);
     if (items === undefined) return undefined;
+
     const result: Array<NonNullable<unknown>> = [];
     for (let index = 0; index < items.length; index += 1) {
         const item = readItem({ array: items, index });
@@ -27,5 +28,6 @@ export function compactNullish(
             result.push(item);
         }
     }
+
     return result;
 }

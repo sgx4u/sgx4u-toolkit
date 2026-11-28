@@ -1,4 +1,4 @@
-export type SplitAtParamsType<Item> = {
+export type SplitAtArgumentsType<Item> = {
     array: readonly Item[];
 
     /**

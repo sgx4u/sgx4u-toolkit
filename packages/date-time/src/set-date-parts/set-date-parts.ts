@@ -13,7 +13,7 @@ import {
     resolveTimeZone,
 } from "../utils/time-zone.util.js";
 
-export type SetDatePartsParamsType = TimeZoneOptionsType &
+export type SetDatePartsArgumentsType = TimeZoneOptionsType &
     DisambiguationOptionsType & {
         date: DateInputType;
         parts: Partial<DatePartsInputType>;
@@ -44,7 +44,7 @@ export function setDateParts({
     timeZone,
     disambiguation,
     overflow = "constrain",
-}: SetDatePartsParamsType): Date | undefined {
+}: SetDatePartsArgumentsType): Date | undefined {
     if (parts === null || typeof parts !== "object" || Array.isArray(parts)) {
         throw typeError({
             argumentName: "parts",
@@ -52,6 +52,7 @@ export function setDateParts({
             value: parts,
         });
     }
+
     if (overflow !== "constrain" && overflow !== "reject") {
         throw rangeError({
             argumentName: "overflow",
@@ -59,11 +60,14 @@ export function setDateParts({
             value: overflow,
         });
     }
+
     const zone = resolveTimeZone({ timeZone });
     const resolved = readDateInput({ value: date, timeZone: zone });
     if (resolved === undefined) return undefined;
+
     const checked = checkedParts(parts);
     if (checked === undefined) return undefined;
+
     return new Date(
         setPartsOnInstant({
             epochMilliseconds: resolved.getTime(),
@@ -84,8 +88,10 @@ function checkedParts(
     const checked: Partial<DatePartsInputType> = {};
     if (parts.year !== undefined) {
         if (!Number.isInteger(parts.year)) return undefined;
+
         checked.year = parts.year;
     }
+
     if (parts.month !== undefined) {
         if (
             !Number.isInteger(parts.month) ||
@@ -96,11 +102,14 @@ function checkedParts(
         }
         checked.month = parts.month;
     }
+
     if (parts.day !== undefined) {
-        if (!Number.isInteger(parts.day) || parts.day < 1 || parts.day > 31)
+        if (!Number.isInteger(parts.day) || parts.day < 1 || parts.day > 31) {
             return undefined;
+        }
         checked.day = parts.day;
     }
+
     if (parts.hour !== undefined) {
         if (
             !Number.isInteger(parts.hour) ||
@@ -111,6 +120,7 @@ function checkedParts(
         }
         checked.hour = parts.hour;
     }
+
     if (parts.minute !== undefined) {
         if (
             !Number.isInteger(parts.minute) ||
@@ -121,6 +131,7 @@ function checkedParts(
         }
         checked.minute = parts.minute;
     }
+
     if (parts.second !== undefined) {
         if (
             !Number.isInteger(parts.second) ||
@@ -131,6 +142,7 @@ function checkedParts(
         }
         checked.second = parts.second;
     }
+
     if (parts.millisecond !== undefined) {
         if (
             !Number.isInteger(parts.millisecond) ||
@@ -141,5 +153,6 @@ function checkedParts(
         }
         checked.millisecond = parts.millisecond;
     }
+
     return checked;
 }

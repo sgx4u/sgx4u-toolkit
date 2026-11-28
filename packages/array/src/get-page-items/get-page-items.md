@@ -12,7 +12,7 @@ import { getPageItems } from "@sgx4u/array";
 
 ```ts
 function getPageItems<Item>(
-    params: GetPageItemsParamsType<Item>,
+    getPageItemsArguments: GetPageItemsArgumentsType<Item>,
 ): Item[] | undefined;
 ```
 

@@ -12,7 +12,7 @@ import { getNextClosingTime } from "@sgx4u/date-time";
 
 ```ts
 function getNextClosingTime(
-    params: GetNextClosingTimeParamsType,
+    getNextClosingTimeArguments: GetNextClosingTimeArgumentsType,
 ): Date | undefined;
 ```
 

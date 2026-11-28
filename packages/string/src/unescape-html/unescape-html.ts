@@ -23,6 +23,7 @@ const maximumReferenceLength = 32;
  */
 export function unescapeHTML(value: unknown): string | undefined {
     if (typeof value !== "string") return undefined;
+
     let decoded = "";
     let index = 0;
     while (index < value.length) {
@@ -43,6 +44,7 @@ export function unescapeHTML(value: unknown): string | undefined {
             index = ampersand + 1;
             continue;
         }
+
         const replacement = decodeReference(
             value.slice(ampersand + 1, semicolon),
         );
@@ -54,6 +56,7 @@ export function unescapeHTML(value: unknown): string | undefined {
         decoded += replacement;
         index = semicolon + 1;
     }
+
     return decoded;
 }
 
@@ -62,6 +65,7 @@ function decodeReference(body: string): string | undefined {
     const named = namedCharacters[body];
     if (named !== undefined) return named;
     if (body.startsWith("#")) return decodeNumericReference(body.slice(1));
+
     return undefined;
 }
 
@@ -70,10 +74,13 @@ function decodeNumericReference(body: string): string | undefined {
     const hexadecimal = body[0] === "x" || body[0] === "X";
     const digits = hexadecimal ? body.slice(1) : body;
     if (digits.length === 0) return undefined;
+
     const pattern = hexadecimal ? /^[0-9a-fA-F]+$/u : /^[0-9]+$/u;
     if (!pattern.test(digits)) return undefined;
+
     const codePoint = Number.parseInt(digits, hexadecimal ? 16 : 10);
     if (!isScalarValue(codePoint)) return undefined;
+
     return String.fromCodePoint(codePoint);
 }
 

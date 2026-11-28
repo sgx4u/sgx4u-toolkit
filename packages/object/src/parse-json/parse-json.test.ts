@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseJSON } from "./parse-json.js";
-import type { ParseJSONParamsType } from "./parse-json.type.js";
+import type { ParseJSONArgumentsType } from "./parse-json.type.js";
 
 function ownDangerous(value: Record<string, unknown>, key: string): void {
     Object.defineProperty(value, key, {
@@ -67,21 +67,21 @@ describe("parseJSON", () => {
         expect(parseJSON(1)).toBeUndefined();
         expect(parseJSON(null)).toBeUndefined();
         expect(
-            parseJSON({ text: 1 } as unknown as ParseJSONParamsType),
+            parseJSON({ text: 1 } as unknown as ParseJSONArgumentsType),
         ).toBeUndefined();
         expect(
             parseJSON({
                 extra: true,
                 text: "{}",
-            } as unknown as ParseJSONParamsType),
+            } as unknown as ParseJSONArgumentsType),
         ).toBeUndefined();
     });
 
     it("throws when reviver is present and not a function", () => {
-        const params = {
+        const parseJsonArguments = {
             reviver: "no",
             text: "{}",
-        } as unknown as ParseJSONParamsType;
-        expect(() => parseJSON(params)).toThrow(TypeError);
+        } as unknown as ParseJSONArgumentsType;
+        expect(() => parseJSON(parseJsonArguments)).toThrow(TypeError);
     });
 });

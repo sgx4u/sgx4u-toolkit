@@ -11,7 +11,7 @@ import { isBetween } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function isBetween(params: IsBetweenParamsType): boolean;
+function isBetween(isBetweenArguments: IsBetweenArgumentsType): boolean;
 ```
 
 ## Parameters

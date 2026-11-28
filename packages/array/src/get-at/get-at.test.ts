@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getAt } from "./get-at.js";
-import type { GetAtParamsType } from "./get-at.type.js";
+import type { GetAtArgumentsType } from "./get-at.type.js";
 
 function* oneNumber(): Generator<number> {
     yield 1;
@@ -9,7 +9,7 @@ function* oneNumber(): Generator<number> {
 describe("getAt", () => {
     it("returns the item at a positive or negative index", () => {
         const item = { value: 1 };
-        const params: GetAtParamsType<typeof item> = {
+        const getAtArguments: GetAtArgumentsType<typeof item> = {
             array: [item],
             index: 0,
         };
@@ -18,7 +18,7 @@ describe("getAt", () => {
         expect(getAt({ array: [1], index: 0 })).toBe(1);
         expect(getAt({ array: [1, 2, 3], index: -1 })).toBe(3);
         expect(getAt({ array: [1, 2, 3], index: -3 })).toBe(1);
-        expect(getAt(params)).toBe(item);
+        expect(getAt(getAtArguments)).toBe(item);
     });
 
     it("returns undefined for an unusable index or a hole", () => {

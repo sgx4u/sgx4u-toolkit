@@ -7,7 +7,7 @@ import { assertFunction, readChoice } from "../utils/describe-received.util.js";
 import { mergeDeepValues } from "../utils/merge.util.js";
 import type { MergeOptionsType, MergeVisitType } from "../utils/merge.util.js";
 import { isObjectLikeValue } from "../utils/value-kind.util.js";
-import type { MergeDeepParamsType } from "./merge-deep.type.js";
+import type { MergeDeepArgumentsType } from "./merge-deep.type.js";
 
 /**
  * Deep-merges object-like values from left to right.
@@ -21,25 +21,32 @@ import type { MergeDeepParamsType } from "./merge-deep.type.js";
  * @throws {TypeError} When `customizer` is present and is not a function.
  * @throws {RangeError} When `arrayMerge`, `prototypeKeys`, or `circular` is unknown, or when `circular` is `"throw"` and a source cycle is found.
  */
-export function mergeDeep(params: MergeDeepParamsType): object | undefined {
-    if (!isObjectLikeValue(params) || !Array.isArray(params.objects))
+export function mergeDeep(
+    mergeDeepArguments: MergeDeepArgumentsType,
+): object | undefined {
+    if (
+        !isObjectLikeValue(mergeDeepArguments) ||
+        !Array.isArray(mergeDeepArguments.objects)
+    ) {
         return undefined;
-    const customizer = readCustomizer(params.customizer);
+    }
+
+    const customizer = readCustomizer(mergeDeepArguments.customizer);
     const options: MergeOptionsType = {
         arrayMerge: readChoice({
-            value: params.arrayMerge,
+            value: mergeDeepArguments.arrayMerge,
             name: "arrayMerge",
             allowed: arrayMergeValues,
             fallback: "replace",
         }),
         circular: readChoice({
-            value: params.circular,
+            value: mergeDeepArguments.circular,
             name: "circular",
             allowed: circularValues,
             fallback: "preserve",
         }),
         prototypeKeys: readChoice({
-            value: params.prototypeKeys,
+            value: mergeDeepArguments.prototypeKeys,
             name: "prototypeKeys",
             allowed: prototypeKeyValues,
             fallback: "skip",
@@ -48,7 +55,8 @@ export function mergeDeep(params: MergeDeepParamsType): object | undefined {
     if (customizer !== undefined) {
         options.customizer = customizer;
     }
-    return mergeDeepValues({ objects: params.objects, options });
+
+    return mergeDeepValues({ objects: mergeDeepArguments.objects, options });
 }
 
 /**
@@ -62,6 +70,7 @@ function readCustomizer(
     value: unknown,
 ): ((details: MergeVisitType) => unknown) | undefined {
     if (value === undefined) return undefined;
+
     assertFunction({ value, name: "customizer" });
     return value as (details: MergeVisitType) => unknown;
 }

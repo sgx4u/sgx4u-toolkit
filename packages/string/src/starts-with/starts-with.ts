@@ -47,8 +47,10 @@ export function startsWith(options: StartsWithOptionsType): boolean {
             locale: readLocale(record.locale),
         }),
     });
-    if (resolved === undefined || typeof resolved.record.value !== "string")
+    if (resolved === undefined || typeof resolved.record.value !== "string") {
         return false;
+    }
+
     const units = splitIntoUnits({
         value: resolved.record.value,
         unit: resolved.options.unit,
@@ -65,6 +67,7 @@ export function startsWith(options: StartsWithOptionsType): boolean {
     });
     if (searchUnits.length === 0) return true;
     if (start + searchUnits.length > units.length) return false;
+
     return windowMatches({
         units,
         index: start,
@@ -84,6 +87,7 @@ function clampSearchIndex({
 }): number {
     if (index < 0) return 0;
     if (index > length) return length;
+
     return index;
 }
 
@@ -109,6 +113,7 @@ function windowMatches({
     const candidate = units.slice(index, index + searchUnits.length).join("");
     const search = searchUnits.join("");
     if (!ignoreCase) return candidate === search;
+
     return (
         getCollator({ locale, sensitivity: "accent", numeric: false }).compare(
             candidate,

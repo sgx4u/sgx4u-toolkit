@@ -5,14 +5,14 @@ Returns a dense copy of an array slice. Indexes follow `Array#slice`: a negative
 ## Import
 
 ```ts
-import { sliceArray, type SliceArrayParamsType } from "@sgx4u/array";
+import { sliceArray, type SliceArrayArgumentsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
 function sliceArray<Item>(
-    params: SliceArrayParamsType<Item>,
+    sliceArrayArguments: SliceArrayArgumentsType<Item>,
 ): Item[] | undefined;
 ```
 

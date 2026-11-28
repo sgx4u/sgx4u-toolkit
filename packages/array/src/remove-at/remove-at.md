@@ -11,7 +11,9 @@ import { removeAt } from "@sgx4u/array";
 ## Signature
 
 ```ts
-function removeAt<Item>(params: RemoveAtParamsType<Item>): Item[] | undefined;
+function removeAt<Item>(
+    removeAtArguments: RemoveAtArgumentsType<Item>,
+): Item[] | undefined;
 ```
 
 ## Parameters

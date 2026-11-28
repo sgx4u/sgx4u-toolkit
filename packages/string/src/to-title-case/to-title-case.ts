@@ -47,6 +47,7 @@ export function toTitleCase(valueOrOptions: unknown): string | undefined {
                     )}.`,
                 );
             }
+
             return {
                 locale: readLocale(record.locale),
                 style: readEnum({
@@ -60,10 +61,12 @@ export function toTitleCase(valueOrOptions: unknown): string | undefined {
         },
     });
     if (resolved === undefined) return undefined;
+
     const wordOptions: WordSplitOptionsType = {};
     if (resolved.options.locale !== undefined) {
         wordOptions.locale = resolved.options.locale;
     }
+
     const words = splitIntoWords({
         value: resolved.value,
         options: wordOptions,

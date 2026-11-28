@@ -1,8 +1,11 @@
 import type { IterateeType } from "../types/iteratee.type.js";
-import type { ChunkByParamsType } from "./chunk-by.type.js";
+import type { ChunkByArgumentsType } from "./chunk-by.type.js";
 import { sameValueZero } from "../utils/equality.util.js";
 import { assertIteratee, resolveIteratee } from "../utils/iteratee.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /**
  * Splits an array where the `by` result changes.
@@ -15,15 +18,18 @@ import { readArray, readParams } from "../utils/params.util.js";
  * @throws {@link TypeError} When `by` is not a property key or a function.
  */
 export function chunkBy<Item>(
-    params: ChunkByParamsType<Item>,
+    chunkByArguments: ChunkByArgumentsType<Item>,
 ): Item[][] | undefined;
-export function chunkBy(params: unknown): unknown[][] | undefined;
-export function chunkBy(params: unknown): unknown[][] | undefined {
-    const resolved = readParams<ChunkByParamsType<unknown>>(params);
+export function chunkBy(chunkByArguments: unknown): unknown[][] | undefined;
+export function chunkBy(chunkByArguments: unknown): unknown[][] | undefined {
+    const resolved =
+        readArgumentRecord<ChunkByArgumentsType<unknown>>(chunkByArguments);
     if (resolved === undefined) return undefined;
+
     assertIteratee({ name: "by", value: resolved.by });
     const array = readArray<unknown>(resolved.array);
     if (array === undefined) return undefined;
+
     const read = resolveIteratee(resolved.by as IterateeType<unknown>);
     return groupConsecutive({ array, read });
 }
@@ -50,7 +56,9 @@ function groupConsecutive<Item>({
             hasPrevious = true;
             continue;
         }
+
         current.push(item);
     }
+
     return chunks;
 }

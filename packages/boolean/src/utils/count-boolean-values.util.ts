@@ -33,16 +33,12 @@ export function countBooleanValues({
 
     let trueCount = 0;
     let falseCount = 0;
+
     for (const entry of values) {
-        if (entry === true) {
-            trueCount += 1;
-            continue;
-        }
-        if (entry === false) {
-            falseCount += 1;
-            continue;
-        }
-        return undefined;
+        if (entry === true) trueCount += 1;
+        else if (entry === false) falseCount += 1;
+        else return undefined;
     }
+
     return { trueCount, falseCount };
 }

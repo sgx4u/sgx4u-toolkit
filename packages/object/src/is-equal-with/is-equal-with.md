@@ -11,7 +11,7 @@ import { isEqualWith } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function isEqualWith(params: IsEqualWithParamsType): boolean;
+function isEqualWith(isEqualWithArguments: IsEqualWithArgumentsType): boolean;
 ```
 
 ## Options

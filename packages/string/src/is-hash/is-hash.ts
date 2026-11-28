@@ -43,9 +43,12 @@ export function isHash(value: unknown): boolean {
             algorithm: readHashAlgorithm(record.algorithm),
         }),
     });
-    if (resolved === undefined || typeof resolved.record.value !== "string")
+    if (resolved === undefined || typeof resolved.record.value !== "string") {
         return false;
+    }
+
     const length = hashLengthByAlgorithm[resolved.options.algorithm];
+
     return new RegExp(`^[0-9A-Fa-f]{${length}}$`, "u").test(
         resolved.record.value,
     );
@@ -63,16 +66,19 @@ function readHashAlgorithm(value: unknown): HashAlgorithmType {
             `algorithm is required. Expected one of ${algorithmNames.join(", ")}.`,
         );
     }
+
     if (typeof value !== "string") {
         throw new TypeError(
             `algorithm must be a string. Received ${describeReceived(value)}.`,
         );
     }
+
     const normalized = value.toLowerCase();
     if (!Object.hasOwn(hashLengthByAlgorithm, normalized)) {
         throw new RangeError(
             `algorithm must be one of ${algorithmNames.join(", ")}. Received ${JSON.stringify(value)}.`,
         );
     }
+
     return normalized as HashAlgorithmType;
 }

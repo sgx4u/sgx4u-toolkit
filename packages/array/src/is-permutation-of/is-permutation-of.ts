@@ -1,7 +1,10 @@
 import type { EqualsType } from "../types/equals.type.js";
-import type { IsPermutationOfParamsType } from "./is-permutation-of.type.js";
+import type { IsPermutationOfArgumentsType } from "./is-permutation-of.type.js";
 import { sameValueZero } from "../utils/equality.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /**
  * Reports whether two arrays hold the same items with the same multiplicities.
@@ -12,19 +15,25 @@ import { readArray, readParams } from "../utils/params.util.js";
  * returns `false`.
  */
 export function isPermutationOf<Item>(
-    params: IsPermutationOfParamsType<Item>,
+    isPermutationOfArguments: IsPermutationOfArgumentsType<Item>,
 ): boolean;
-export function isPermutationOf(params: unknown): boolean;
-export function isPermutationOf(params: unknown): boolean {
-    const resolved = readParams<IsPermutationOfParamsType<unknown>>(params);
+export function isPermutationOf(isPermutationOfArguments: unknown): boolean;
+export function isPermutationOf(isPermutationOfArguments: unknown): boolean {
+    const resolved = readArgumentRecord<IsPermutationOfArgumentsType<unknown>>(
+        isPermutationOfArguments,
+    );
     if (resolved === undefined) return false;
+
     const equals = readEquals<unknown>(resolved.equals);
     const array = readArray<unknown>(resolved.array);
     const other = readArray<unknown>(resolved.other);
-    if (equals === undefined || array === undefined || other === undefined)
+    if (equals === undefined || array === undefined || other === undefined) {
         return false;
+    }
+
     if (array.length !== other.length) return false;
     if (equals === sameValueZero) return sameCounts({ array, other });
+
     return sameCountsWithEquals({ array, other, equals });
 }
 
@@ -41,6 +50,7 @@ function sameCounts({
         const item = array[index] as unknown;
         counts.set(item, (counts.get(item) ?? 0) + 1);
     }
+
     for (let index = 0; index < other.length; index += 1) {
         const item = other[index] as unknown;
         const count = counts.get(item);
@@ -49,8 +59,10 @@ function sameCounts({
             counts.delete(item);
             continue;
         }
+
         counts.set(item, count - 1);
     }
+
     return counts.size === 0;
 }
 
@@ -75,8 +87,10 @@ function sameCountsWithEquals({
             equals({ left: candidate, right: item }),
         );
         if (matchIndex < 0) return false;
+
         unmatched.splice(matchIndex, 1);
     }
+
     return unmatched.length === 0;
 }
 
@@ -88,5 +102,6 @@ function sameCountsWithEquals({
 function readEquals<Item>(equals: unknown): EqualsType<Item> | undefined {
     if (equals === undefined) return sameValueZero;
     if (typeof equals !== "function") return undefined;
+
     return equals as EqualsType<Item>;
 }

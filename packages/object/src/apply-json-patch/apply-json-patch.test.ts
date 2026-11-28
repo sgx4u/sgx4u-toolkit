@@ -249,7 +249,7 @@ describe("applyJSONPatch", () => {
         expect(applyJSONPatch({ object: source, patch: [] })).toBe(source);
     });
 
-    it("throws when params, strict, or prototypeKeys is invalid", () => {
+    it("throws when applyJsonPatchArguments, strict, or prototypeKeys is invalid", () => {
         expect(() => applyJSONPatch(null as never)).toThrow(TypeError);
         expect(() =>
             applyJSONPatch({

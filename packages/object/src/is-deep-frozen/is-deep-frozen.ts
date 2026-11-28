@@ -28,6 +28,7 @@ function isDeepFrozenNode({
     if (!isObjectLikeValue(value)) return typeof value !== "function";
     if (seen.has(value)) return true;
     if (!Object.isFrozen(value)) return false;
+
     seen.add(value);
     let frozen = true;
     forEachChild({

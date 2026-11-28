@@ -1,6 +1,9 @@
-import type { UpdateAtParamsType } from "./update-at.type.js";
+import type { UpdateAtArgumentsType } from "./update-at.type.js";
 import { copyArray, resolveIndex } from "../utils/array.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /**
  * Replaces the item at an index and returns a new array.
@@ -13,14 +16,18 @@ import { readArray, readParams } from "../utils/params.util.js";
  * @returns The new array, or `undefined` when `array` is not an array or the index is out of range.
  */
 export function updateAt<Item>(
-    params: UpdateAtParamsType<Item>,
+    updateAtArguments: UpdateAtArgumentsType<Item>,
 ): Item[] | undefined {
-    const resolved = readParams<UpdateAtParamsType<Item>>(params);
+    const resolved =
+        readArgumentRecord<UpdateAtArgumentsType<Item>>(updateAtArguments);
     if (resolved === undefined) return undefined;
+
     const array = readArray<Item>(resolved.array);
     if (array === undefined) return undefined;
+
     const index = resolveIndex({ index: resolved.index, length: array.length });
     if (index === undefined) return undefined;
+
     const copy = copyArray(array);
     copy[index] = nextItem({
         item: copy[index] as Item,
@@ -44,5 +51,6 @@ function nextItem<Item>({
         const update = updater as (current: Item, itemIndex: number) => Item;
         return update(item, index);
     }
+
     return updater;
 }

@@ -5,7 +5,7 @@ import {
     resolveWeekStartsOn,
 } from "../utils/time-zone.util.js";
 import { assertTimeUnit } from "../utils/unit.util.js";
-import type { RemoveDuplicateDatesParamsType } from "./remove-duplicate-dates.type.js";
+import type { RemoveDuplicateDatesArgumentsType } from "./remove-duplicate-dates.type.js";
 
 /**
  * Returns the first date of each unit, in input order.
@@ -22,8 +22,9 @@ export function removeDuplicateDates({
     dates,
     unit: unitInput = "millisecond",
     timeZone,
-}: RemoveDuplicateDatesParamsType): Date[] | undefined {
+}: RemoveDuplicateDatesArgumentsType): Date[] | undefined {
     if (!Array.isArray(dates)) return undefined;
+
     const unit = assertTimeUnit({ value: unitInput });
     const zone = resolveTimeZone({ timeZone });
     const seen = new Set<number>();
@@ -31,6 +32,7 @@ export function removeDuplicateDates({
     for (const value of dates) {
         const date = readDateInput({ value, timeZone: zone });
         if (date === undefined) return undefined;
+
         const key = startOfInstant({
             epochMilliseconds: date.getTime(),
             unit,
@@ -40,8 +42,10 @@ export function removeDuplicateDates({
         if (seen.has(key)) {
             continue;
         }
+
         seen.add(key);
         unique.push(new Date(date.getTime()));
     }
+
     return unique;
 }

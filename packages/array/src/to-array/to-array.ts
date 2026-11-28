@@ -20,12 +20,17 @@ import {
  * toArray("text");
  */
 export function toArray(value: unknown): unknown[] | undefined {
-    if (value === null || value === undefined || typeof value === "function")
+    if (value === null || value === undefined || typeof value === "function") {
         return undefined;
+    }
+
     if (Array.isArray(value)) return copyArray(value);
     if (typeof value === "string") return Array.from(value);
-    if (isTypedArrayValue(value) || isIterableValue(value))
+    if (isTypedArrayValue(value) || isIterableValue(value)) {
         return Array.from(value as Iterable<unknown>);
+    }
+
     if (isArrayLikeValue(value)) return Array.from(value);
+
     return undefined;
 }

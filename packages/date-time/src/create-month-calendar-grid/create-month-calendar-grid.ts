@@ -13,7 +13,7 @@ import {
     resolveTimeZone,
     resolveWeekStartsOn,
 } from "../utils/time-zone.util.js";
-import type { CreateMonthCalendarGridParamsType } from "./create-month-calendar-grid.type.js";
+import type { CreateMonthCalendarGridArgumentsType } from "./create-month-calendar-grid.type.js";
 
 export type { MonthCalendarOptionsType } from "./create-month-calendar-grid.type.js";
 
@@ -40,7 +40,7 @@ export function createMonthCalendarGrid({
     weekStartsOn,
     timeZone,
     fixedWeekCount,
-}: CreateMonthCalendarGridParamsType): MonthCalendarGridType | undefined {
+}: CreateMonthCalendarGridArgumentsType): MonthCalendarGridType | undefined {
     const yearNumber = readInteger(year);
     const monthNumber = readInteger(month);
 
@@ -120,5 +120,6 @@ export function createMonthCalendarGrid({
 function readInteger(value: unknown): number | undefined {
     if (typeof value !== "number" || !Number.isFinite(value)) return undefined;
     if (!Number.isInteger(value)) return undefined;
+
     return value;
 }

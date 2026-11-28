@@ -4,7 +4,7 @@ import { readDateInput } from "../utils/date-input.util.js";
 import { formatCalendarText } from "../utils/iso.util.js";
 import { readDateParts, resolveTimeZone } from "../utils/time-zone.util.js";
 
-export type FormatISODateParamsType = TimeZoneOptionsType & {
+export type FormatISODateArgumentsType = TimeZoneOptionsType & {
     date: DateInputType;
 };
 
@@ -22,10 +22,11 @@ export type FormatISODateParamsType = TimeZoneOptionsType & {
 export function formatISODate({
     date,
     timeZone,
-}: FormatISODateParamsType): string | undefined {
+}: FormatISODateArgumentsType): string | undefined {
     const zone = resolveTimeZone({ timeZone });
     const resolved = readDateInput({ value: date, timeZone: zone });
     if (resolved === undefined) return undefined;
+
     const parts = readDateParts({
         epochMilliseconds: resolved.getTime(),
         timeZone: zone,

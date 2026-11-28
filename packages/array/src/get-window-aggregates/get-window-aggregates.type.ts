@@ -1,7 +1,7 @@
 /** Named aggregates computed from finite numbers in a window. */
 export type WindowAggregateNameType = "sum" | "mean" | "min" | "max";
 
-export type GetWindowAggregatesParamsType<Item, Result> = {
+export type GetWindowAggregatesArgumentsType<Item, Result> = {
     /** The array is not mutated. */
     array: readonly Item[];
     /**

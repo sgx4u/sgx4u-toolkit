@@ -13,7 +13,9 @@ import { joinItems } from "@sgx4u/array";
 ## Signature
 
 ```ts
-function joinItems<Item>(params: JoinItemsParamsType<Item>): string | undefined;
+function joinItems<Item>(
+    joinItemsArguments: JoinItemsArgumentsType<Item>,
+): string | undefined;
 ```
 
 ## Parameters

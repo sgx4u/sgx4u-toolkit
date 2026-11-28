@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { PartitionParamsType } from "./partition.type.js";
+import type { PartitionArgumentsType } from "./partition.type.js";
 import { partition } from "./partition.js";
 
 function* generate(): Generator<number, void, unknown> {
@@ -15,16 +15,16 @@ function sparse(): number[] {
 
 describe("partition", () => {
     it("splits matches and the rest in original order", () => {
-        const params: PartitionParamsType<number> = {
+        const partitionArguments: PartitionArgumentsType<number> = {
             array: [1, 2, 3, 4],
             predicate: (item) => item % 2 === 0,
         };
-        const result = partition(params);
+        const result = partition(partitionArguments);
         expect(result).toEqual([
             [2, 4],
             [1, 3],
         ]);
-        expect(result).not.toBe(params.array);
+        expect(result).not.toBe(partitionArguments.array);
     });
 
     it("returns two empty buckets for an empty array", () => {

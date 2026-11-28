@@ -12,7 +12,7 @@ import { differenceInCalendarUnit } from "@sgx4u/date-time";
 
 ```ts
 function differenceInCalendarUnit(
-    params: DifferenceInCalendarUnitParamsType,
+    differenceInCalendarUnitArguments: DifferenceInCalendarUnitArgumentsType,
 ): number | undefined;
 ```
 

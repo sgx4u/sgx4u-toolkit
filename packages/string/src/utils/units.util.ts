@@ -43,9 +43,12 @@ export function splitIntoUnits({
         for (let index = 0; index < value.length; index += 1) {
             units.push(value.charAt(index));
         }
+
         return units;
     }
+
     if (unit === "codePoint") return Array.from(value);
+
     const units: string[] = [];
     for (const segment of getSegmenter({
         granularity: "grapheme",
@@ -53,6 +56,7 @@ export function splitIntoUnits({
     }).segment(value)) {
         units.push(segment.segment);
     }
+
     return units;
 }
 
@@ -72,6 +76,7 @@ export function clampIndex({
     const resolved = index < 0 ? length + index : index;
     if (resolved < 0) return 0;
     if (resolved > length) return length;
+
     return resolved;
 }
 
@@ -98,6 +103,7 @@ export function sliceUnits({
             ? units.length
             : clampIndex({ index: end, length: units.length });
     if (endIndex <= startIndex) return "";
+
     return units.slice(startIndex, endIndex).join("");
 }
 
@@ -110,5 +116,6 @@ export function readLocaleOption(
     record: Record<string, unknown>,
 ): LocaleArgumentType | undefined {
     if (!Object.hasOwn(record, "locale")) return undefined;
+
     return readLocale(record.locale);
 }

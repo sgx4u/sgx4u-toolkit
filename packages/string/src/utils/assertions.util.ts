@@ -28,6 +28,7 @@ export function readOptionalString({
             `${name} must be a string. Received ${describeReceived(value)}.`,
         );
     }
+
     return value;
 }
 
@@ -49,6 +50,7 @@ export function readRequiredString({
             `${name} must be a string. Received ${describeReceived(value)}.`,
         );
     }
+
     return value;
 }
 
@@ -75,18 +77,22 @@ export function readFiniteNumber({
                 `${name} must be a number. Received undefined.`,
             );
         }
+
         return fallback;
     }
+
     if (typeof value !== "number") {
         throw new TypeError(
             `${name} must be a number. Received ${describeReceived(value)}.`,
         );
     }
+
     if (!Number.isFinite(value)) {
         throw new RangeError(
             `${name} must be a finite number. Received ${describeReceived(value)}.`,
         );
     }
+
     return value;
 }
 
@@ -119,6 +125,7 @@ export function readInteger({
             `${name} must be an integer. Received ${describeReceived(number)}.`,
         );
     }
+
     if (number < minimum || (maximum !== undefined && number > maximum)) {
         const range =
             maximum === undefined
@@ -128,6 +135,7 @@ export function readInteger({
             `${name} must be ${range}. Received ${describeReceived(number)}.`,
         );
     }
+
     return number;
 }
 
@@ -158,11 +166,13 @@ export function readEnum<Value extends string>({
             `${name} must be a string. Received ${describeReceived(value)}.`,
         );
     }
+
     if (!allowed.includes(value as Value)) {
         throw new RangeError(
             `${name} must be one of ${allowed.join(", ")}. Received ${JSON.stringify(value)}.`,
         );
     }
+
     return value as Value;
 }
 
@@ -188,5 +198,6 @@ export function readBoolean({
             `${name} must be a boolean. Received ${describeReceived(value)}.`,
         );
     }
+
     return value;
 }

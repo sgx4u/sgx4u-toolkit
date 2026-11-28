@@ -1,20 +1,21 @@
 import { describe, expect, it } from "vitest";
-import type { CreateComparatorParamsType } from "./create-comparator.type.js";
+import type { CreateComparatorArgumentsType } from "./create-comparator.type.js";
 import { createComparator } from "./create-comparator.js";
 
 describe("createComparator", () => {
     it("returns -1, 0, or 1 and calls the iteratee with index 0", () => {
         const seen: Array<{ index: number; array: readonly string[] }> = [];
-        const params: CreateComparatorParamsType<string> = {
-            keys: [
-                (item, index, array) => {
-                    seen.push({ index, array });
-                    return item;
-                },
-            ],
-            locale: "en-US",
-        };
-        const comparator = createComparator(params);
+        const createComparatorArguments: CreateComparatorArgumentsType<string> =
+            {
+                keys: [
+                    (item, index, array) => {
+                        seen.push({ index, array });
+                        return item;
+                    },
+                ],
+                locale: "en-US",
+            };
+        const comparator = createComparator(createComparatorArguments);
         expect(comparator("a", "b")).toBe(-1);
         expect(comparator("b", "a")).toBe(1);
         expect(comparator("a", "a")).toBe(0);

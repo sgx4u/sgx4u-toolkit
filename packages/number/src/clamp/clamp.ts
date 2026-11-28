@@ -14,6 +14,7 @@ export function clamp(parameters: {
             `lower must not be greater than upper. Received lower ${String(lower)}, upper ${String(upper)}.`,
         );
     }
+
     if (
         !Number.isFinite(value) ||
         !Number.isFinite(lower) ||
@@ -21,7 +22,9 @@ export function clamp(parameters: {
     ) {
         return undefined;
     }
+
     if (!(value >= lower)) return lower;
     if (!(value <= upper)) return upper;
+
     return value;
 }

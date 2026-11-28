@@ -11,7 +11,9 @@ import { getLocaleDatePattern } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function getLocaleDatePattern(params: GetLocaleDatePatternParamsType): string;
+function getLocaleDatePattern(
+    getLocaleDatePatternArguments: GetLocaleDatePatternArgumentsType,
+): string;
 ```
 
 ## Parameters

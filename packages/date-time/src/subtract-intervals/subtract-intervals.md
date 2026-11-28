@@ -11,7 +11,9 @@ import { subtractIntervals } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function subtractIntervals(params: SubtractIntervalsParamsType): IntervalType[];
+function subtractIntervals(
+    subtractIntervalsArguments: SubtractIntervalsArgumentsType,
+): IntervalType[];
 ```
 
 ## Parameters

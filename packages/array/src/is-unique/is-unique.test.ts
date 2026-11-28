@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { IsUniqueParamsType } from "./is-unique.type.js";
+import type { IsUniqueArgumentsType } from "./is-unique.type.js";
 import { isUnique } from "./is-unique.js";
 
 function* generate(): Generator<number, void, unknown> {
@@ -8,8 +8,10 @@ function* generate(): Generator<number, void, unknown> {
 
 describe("isUnique", () => {
     it("is true when no item is repeated", () => {
-        const params: IsUniqueParamsType<number> = { array: [1, 2, 3] };
-        expect(isUnique(params)).toBe(true);
+        const isUniqueArguments: IsUniqueArgumentsType<number> = {
+            array: [1, 2, 3],
+        };
+        expect(isUnique(isUniqueArguments)).toBe(true);
         expect(isUnique({ array: [1, 1] })).toBe(false);
     });
 

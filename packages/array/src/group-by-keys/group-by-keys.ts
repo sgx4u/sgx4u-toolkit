@@ -1,9 +1,12 @@
 import type { IterateeType } from "../types/iteratee.type.js";
-import type { GroupByKeysParamsType } from "./group-by-keys.type.js";
+import type { GroupByKeysArgumentsType } from "./group-by-keys.type.js";
 import { copyArray } from "../utils/array.util.js";
 import { typeError } from "../utils/errors.util.js";
 import { assertIteratee, resolveIteratee } from "../utils/iteratee.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /**
  * Groups items once for each key, nesting one plain object per key.
@@ -19,10 +22,15 @@ import { readArray, readParams } from "../utils/params.util.js";
  * @returns The nested groups, a shallow copy when `keys` is empty, or `undefined` when `array` is not an array.
  * @throws {@link TypeError} When `keys` is not an array, or any entry is not an iteratee.
  */
-export function groupByKeys<Item>(params: GroupByKeysParamsType<Item>): unknown;
-export function groupByKeys(params: unknown): unknown;
-export function groupByKeys(params: unknown): unknown {
-    const resolved = readParams<GroupByKeysParamsType<unknown>>(params);
+export function groupByKeys<Item>(
+    groupByKeysArguments: GroupByKeysArgumentsType<Item>,
+): unknown;
+export function groupByKeys(groupByKeysArguments: unknown): unknown;
+export function groupByKeys(groupByKeysArguments: unknown): unknown {
+    const resolved =
+        readArgumentRecord<GroupByKeysArgumentsType<unknown>>(
+            groupByKeysArguments,
+        );
     if (resolved === undefined) return undefined;
     if (!Array.isArray(resolved.keys)) {
         throw typeError({
@@ -31,15 +39,19 @@ export function groupByKeys(params: unknown): unknown {
             received: resolved.keys,
         });
     }
+
     for (const key of resolved.keys) {
         assertIteratee({ name: "keys", value: key });
     }
+
     const array = readArray<unknown>(resolved.array);
     if (array === undefined) return undefined;
+
     const readers = (resolved.keys as readonly IterateeType<unknown>[]).map(
         (key) => resolveIteratee(key),
     );
     if (readers.length === 0) return copyArray(array);
+
     return nestGroups({ array, readers, depth: 0 });
 }
 
@@ -75,8 +87,10 @@ function nestGroups<Item>({
             buckets.set(key, [item]);
             continue;
         }
+
         existing.push(item);
     }
+
     const result: Record<string, unknown> = {};
     const lastLevel = depth === readers.length - 1;
     for (const [key, items] of buckets) {
@@ -84,6 +98,7 @@ function nestGroups<Item>({
             ? items
             : nestGroups({ array: items, readers, depth: depth + 1 });
     }
+
     return result;
 }
 
@@ -94,5 +109,6 @@ function nestGroups<Item>({
  */
 function stringKey(key: unknown): string {
     if (typeof key === "symbol") return key.toString();
+
     return String(key);
 }

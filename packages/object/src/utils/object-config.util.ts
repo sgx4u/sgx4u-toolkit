@@ -52,11 +52,13 @@ export function readObjectConfig(config: unknown): BoundObjectConfigType {
             prototypeKeys: "skip",
         };
     }
+
     if (!isPlainObjectValue(config)) {
         throw new TypeError(
             `\`config\` must be a plain object; received ${describeReceived(config)}.`,
         );
     }
+
     const pathStyle = readNamedChoice({
         config,
         name: "pathStyle",
@@ -138,6 +140,7 @@ function readNamedChoice<T extends string>({
  */
 function ownOption({ config, key }: { config: object; key: string }): unknown {
     if (!Object.hasOwn(config, key)) return undefined;
+
     return readOwnProperty({ value: config, key });
 }
 
@@ -156,6 +159,7 @@ function assertBooleanOption({
     name: string;
 }): void {
     if (value === undefined || typeof value === "boolean") return;
+
     rejectOption({ name, value });
 }
 

@@ -34,6 +34,7 @@ function isInRanges({
             return true;
         }
     }
+
     return false;
 }
 
@@ -48,6 +49,7 @@ function codePointWidth(codePoint: number): number {
     const character = String.fromCodePoint(codePoint);
     if (ignorableExpression.test(character)) return 0;
     if (isInRanges({ codePoint, ranges: wideCodePointRanges })) return 2;
+
     return 1;
 }
 
@@ -60,6 +62,7 @@ function codePointWidth(codePoint: number): number {
  */
 function graphemeWidth(grapheme: string): number {
     if (emojiExpression.test(grapheme)) return 2;
+
     let width = 0;
     for (const character of grapheme) {
         const codePoint = character.codePointAt(0);
@@ -68,6 +71,7 @@ function graphemeWidth(grapheme: string): number {
         }
         width += codePointWidth(codePoint);
     }
+
     return width;
 }
 
@@ -81,6 +85,7 @@ function plainDisplayWidth(value: string): number {
     for (const grapheme of splitIntoUnits({ value, unit: "grapheme" })) {
         width += graphemeWidth(grapheme);
     }
+
     return width;
 }
 
@@ -105,8 +110,10 @@ export function measureDisplayWidth({
             .filter((part) => !part.isEscape)
             .map((part) => part.text)
             .join("");
+
         return plainDisplayWidth(plain);
     }
+
     let width = 0;
     for (const part of splitAnsiParts(value)) {
         if (part.isEscape) {
@@ -115,6 +122,7 @@ export function measureDisplayWidth({
             width += plainDisplayWidth(part.text);
         }
     }
+
     return width;
 }
 
@@ -127,6 +135,7 @@ export function containsFullWidth(value: string): boolean {
     for (const grapheme of splitIntoUnits({ value, unit: "grapheme" })) {
         if (graphemeWidth(grapheme) === 2) return true;
     }
+
     return false;
 }
 
@@ -146,5 +155,6 @@ export function containsHalfWidth(value: string): boolean {
             return true;
         }
     }
+
     return false;
 }

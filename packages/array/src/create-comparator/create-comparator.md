@@ -11,7 +11,7 @@ A key function is called with the item, index `0`, and a one-element array conta
 ```ts
 import {
     createComparator,
-    type CreateComparatorParamsType,
+    type CreateComparatorArgumentsType,
 } from "@sgx4u/array";
 ```
 
@@ -19,7 +19,7 @@ import {
 
 ```ts
 function createComparator<Item>(
-    params: CreateComparatorParamsType<Item>,
+    createComparatorArguments: CreateComparatorArgumentsType<Item>,
 ): (left: Item, right: Item) => -1 | 0 | 1;
 ```
 

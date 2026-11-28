@@ -5,7 +5,7 @@ import {
     writeOwnProperty,
 } from "../utils/dangerous-key.util.js";
 import { isPlainObjectValue } from "../utils/value-kind.util.js";
-import type { PickByParamsType } from "./pick-by.type.js";
+import type { PickByArgumentsType } from "./pick-by.type.js";
 
 /**
  * Copies the own enumerable string keys selected by `predicate`.
@@ -23,17 +23,20 @@ import type { PickByParamsType } from "./pick-by.type.js";
  * before that check.
  */
 export function pickBy(
-    params: PickByParamsType,
+    pickByArguments: PickByArgumentsType,
 ): Record<string, unknown> | undefined {
-    assertFunction({ value: params.predicate, name: "predicate" });
-    if (!isPlainObjectValue(params.object)) return undefined;
-    const result = createDictionary(params.object);
-    for (const key of Object.keys(params.object)) {
-        const value = readOwnProperty({ value: params.object, key });
-        if (!params.predicate(value, key, params.object)) {
+    assertFunction({ value: pickByArguments.predicate, name: "predicate" });
+    if (!isPlainObjectValue(pickByArguments.object)) return undefined;
+
+    const result = createDictionary(pickByArguments.object);
+    for (const key of Object.keys(pickByArguments.object)) {
+        const value = readOwnProperty({ value: pickByArguments.object, key });
+        if (!pickByArguments.predicate(value, key, pickByArguments.object)) {
             continue;
         }
+
         writeOwnProperty({ target: result, key, value, prototypeKeys: "keep" });
     }
+
     return result;
 }

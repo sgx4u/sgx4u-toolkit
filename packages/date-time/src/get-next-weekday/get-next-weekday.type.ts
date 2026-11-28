@@ -2,7 +2,7 @@ import type { DateInputType } from "../types/date-input.type.js";
 import type { TimeZoneOptionsType } from "../types/options.type.js";
 import type { WeekdayType } from "../types/time.type.js";
 
-export type GetNextWeekdayParamsType = TimeZoneOptionsType & {
+export type GetNextWeekdayArgumentsType = TimeZoneOptionsType & {
     date: DateInputType;
     /** ISO weekday, Monday `1` through Sunday `7`. */
     weekday: WeekdayType;

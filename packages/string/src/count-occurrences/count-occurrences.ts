@@ -33,8 +33,10 @@ export function countOccurrences(
             locale: readLocale(record.locale),
         }),
     });
-    if (resolved === undefined || typeof resolved.record.value !== "string")
+    if (resolved === undefined || typeof resolved.record.value !== "string") {
         return undefined;
+    }
+
     const haystack = foldSearchText({
         value: resolved.record.value,
         ignoreCase: resolved.options.ignoreCase,
@@ -46,6 +48,7 @@ export function countOccurrences(
         locale: resolved.options.locale,
     });
     if (needle.length === 0) return 0;
+
     let count = 0;
     let index = 0;
     while (index <= haystack.length - needle.length) {
@@ -56,5 +59,6 @@ export function countOccurrences(
             index += 1;
         }
     }
+
     return count;
 }

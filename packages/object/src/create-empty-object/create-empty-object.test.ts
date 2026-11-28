@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createEmptyObject } from "./create-empty-object.js";
-import type { CreateEmptyObjectParamsType } from "./create-empty-object.type.js";
+import type { CreateEmptyObjectArgumentsType } from "./create-empty-object.type.js";
 
 describe("createEmptyObject", () => {
     it("creates a null-prototype object when called with no argument", () => {
@@ -29,21 +29,27 @@ describe("createEmptyObject", () => {
     });
 
     it("throws when prototype is a primitive", () => {
-        const params = {
+        const createEmptyObjectArguments = {
             prototype: "no",
-        } as unknown as CreateEmptyObjectParamsType;
-        expect(() => createEmptyObject(params)).toThrow(TypeError);
-        expect(() => createEmptyObject(params)).toThrow(/prototype/);
+        } as unknown as CreateEmptyObjectArgumentsType;
+        expect(() => createEmptyObject(createEmptyObjectArguments)).toThrow(
+            TypeError,
+        );
+        expect(() => createEmptyObject(createEmptyObjectArguments)).toThrow(
+            /prototype/,
+        );
     });
 
     it("throws when the argument is not the options object", () => {
-        const params = {
+        const createEmptyObjectArguments = {
             prototype: null,
             extra: 1,
-        } as unknown as CreateEmptyObjectParamsType;
-        expect(() => createEmptyObject(params)).toThrow(TypeError);
+        } as unknown as CreateEmptyObjectArgumentsType;
+        expect(() => createEmptyObject(createEmptyObjectArguments)).toThrow(
+            TypeError,
+        );
         expect(() =>
-            createEmptyObject(1 as unknown as CreateEmptyObjectParamsType),
+            createEmptyObject(1 as unknown as CreateEmptyObjectArgumentsType),
         ).toThrow(TypeError);
     });
 });

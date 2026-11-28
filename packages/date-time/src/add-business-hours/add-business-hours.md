@@ -11,7 +11,9 @@ import { addBusinessHours } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function addBusinessHours(params: AddBusinessHoursParamsType): Date | undefined;
+function addBusinessHours(
+    addBusinessHoursArguments: AddBusinessHoursArgumentsType,
+): Date | undefined;
 ```
 
 ## Parameters

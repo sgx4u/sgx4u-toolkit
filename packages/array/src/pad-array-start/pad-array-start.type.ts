@@ -1,4 +1,4 @@
-export type PadArrayStartParamsType<Item> = {
+export type PadArrayStartArgumentsType<Item> = {
     /** The array is not mutated. */
     array: readonly Item[];
 

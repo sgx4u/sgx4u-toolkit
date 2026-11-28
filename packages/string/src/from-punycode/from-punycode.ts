@@ -14,5 +14,6 @@ import { domainFromPunycode } from "../utils/encoding.util.js";
  */
 export function fromPunycode(value: unknown): string | undefined {
     if (typeof value !== "string") return undefined;
+
     return domainFromPunycode(value);
 }

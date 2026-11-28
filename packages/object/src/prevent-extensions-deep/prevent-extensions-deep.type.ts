@@ -7,7 +7,7 @@ import type { CircularPolicyType } from "../types/object-config.type.js";
  * string keys stay inside `value` and `circular`. `{ value: something }`
  * with no `circular` key is locked as data.
  */
-export type PreventExtensionsDeepParamsType = {
+export type PreventExtensionsDeepArgumentsType = {
     /** The value to lock when `circular` is also an own key. */
     value: unknown;
 

@@ -11,7 +11,9 @@ import { parseLocaleDate } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function parseLocaleDate(params: ParseLocaleDateParamsType): Date | undefined;
+function parseLocaleDate(
+    parseLocaleDateArguments: ParseLocaleDateArgumentsType,
+): Date | undefined;
 ```
 
 ## Parameters

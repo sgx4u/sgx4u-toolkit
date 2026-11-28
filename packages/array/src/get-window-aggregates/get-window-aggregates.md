@@ -16,7 +16,10 @@ import { getWindowAggregates } from "@sgx4u/array";
 
 ```ts
 function getWindowAggregates<Item, Result>(
-    params: GetWindowAggregatesParamsType<Item, Result>,
+    getWindowAggregatesArguments: GetWindowAggregatesArgumentsType<
+        Item,
+        Result
+    >,
 ): WindowAggregateType<Item, Result>[] | undefined;
 ```
 

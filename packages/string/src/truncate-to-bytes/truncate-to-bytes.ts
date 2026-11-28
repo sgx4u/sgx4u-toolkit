@@ -35,10 +35,13 @@ export function truncateToBytes(
                 }) ?? "\u2026",
         }),
     });
-    if (resolved === undefined || typeof resolved.record.value !== "string")
+    if (resolved === undefined || typeof resolved.record.value !== "string") {
         return undefined;
+    }
+
     const value = resolved.record.value;
     if (encodeUtf8(value).length <= resolved.options.maximumBytes) return value;
+
     const omissionBytes = encodeUtf8(resolved.options.omission).length;
     if (omissionBytes > resolved.options.maximumBytes) {
         return fitBytes({
@@ -46,6 +49,7 @@ export function truncateToBytes(
             maximumBytes: resolved.options.maximumBytes,
         });
     }
+
     return (
         fitBytes({
             value,
@@ -63,6 +67,7 @@ function fitBytes({
     maximumBytes: number;
 }): string {
     if (maximumBytes <= 0) return "";
+
     let kept = "";
     for (const grapheme of splitIntoUnits({ value, unit: "grapheme" })) {
         const nextGrapheme = kept + grapheme;
@@ -70,12 +75,16 @@ function fitBytes({
             kept = nextGrapheme;
             continue;
         }
+
         for (const character of grapheme) {
             const nextCharacter = kept + character;
             if (encodeUtf8(nextCharacter).length > maximumBytes) return kept;
+
             kept = nextCharacter;
         }
+
         return kept;
     }
+
     return kept;
 }

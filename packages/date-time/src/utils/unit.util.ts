@@ -17,9 +17,11 @@ export function assertTimeUnit({
     if (typeof value !== "string") {
         throw typeError({ argumentName, requirement: "a time unit", value });
     }
+
     if (!isTimeUnit(value)) {
         throw rangeError({ argumentName, requirement: "a time unit", value });
     }
+
     return value;
 }
 
@@ -37,6 +39,7 @@ export function assertBoundaryUnit({
     argumentName?: string | undefined;
 }): TimeUnitType | "decade" {
     if (value === "decade") return "decade";
+
     return assertTimeUnit({ value, argumentName });
 }
 

@@ -31,6 +31,7 @@ export function capitalize(valueOrOptions: unknown): string | undefined {
         }),
     });
     if (resolved === undefined) return undefined;
+
     const locales = localeForIntl(resolved.options.locale);
     const source = resolved.options.restToLowerCase
         ? resolved.value.toLocaleLowerCase(locales)
@@ -42,5 +43,6 @@ export function capitalize(valueOrOptions: unknown): string | undefined {
     });
     const first = graphemes[0];
     if (first === undefined) return source;
+
     return first.toLocaleUpperCase(locales) + graphemes.slice(1).join("");
 }

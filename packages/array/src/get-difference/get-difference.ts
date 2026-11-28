@@ -1,10 +1,14 @@
 import type { EqualsType } from "../types/equals.type.js";
 import type { IterateeType } from "../types/iteratee.type.js";
-import type { GetDifferenceParamsType } from "./get-difference.type.js";
+import type { GetDifferenceArgumentsType } from "./get-difference.type.js";
 import { createMembership } from "../utils/equality.util.js";
 import { resolveEquals } from "../utils/equality.util.js";
 import { assertIteratee, resolveIteratee } from "../utils/iteratee.util.js";
-import { readArray, readArrayList, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArrayList,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /** One way to decide that two items are the same. */
 type ItemComparisonType<Item> =
@@ -25,12 +29,19 @@ type ItemComparisonType<Item> =
  * @throws {@link TypeError} When `by` is present and is not an iteratee, or when `by` is omitted and `equals` is not a function.
  */
 export function getDifference<Item>(
-    params: GetDifferenceParamsType<Item>,
+    getDifferenceArguments: GetDifferenceArgumentsType<Item>,
 ): Item[] | undefined;
-export function getDifference(params: unknown): unknown[] | undefined;
-export function getDifference(params: unknown): unknown[] | undefined {
-    const resolved = readParams<GetDifferenceParamsType<unknown>>(params);
+export function getDifference(
+    getDifferenceArguments: unknown,
+): unknown[] | undefined;
+export function getDifference(
+    getDifferenceArguments: unknown,
+): unknown[] | undefined {
+    const resolved = readArgumentRecord<GetDifferenceArgumentsType<unknown>>(
+        getDifferenceArguments,
+    );
     if (resolved === undefined) return undefined;
+
     const comparison = readComparison<unknown>({
         by: resolved.by,
         equals: resolved.equals,
@@ -38,8 +49,10 @@ export function getDifference(params: unknown): unknown[] | undefined {
     const array = readArray<unknown>(resolved.array);
     const others = readArrayList<unknown>(resolved.others);
     if (array === undefined || others === undefined) return undefined;
-    if (comparison.kind === "key")
+    if (comparison.kind === "key") {
         return differenceByKey({ array, others, read: comparison.read });
+    }
+
     return differenceByEquals({ array, others, equals: comparison.equals });
 }
 
@@ -60,6 +73,7 @@ function readComparison<Item>({
         assertIteratee({ name: "by", value: by });
         return { kind: "key", read: resolveIteratee(by as IterateeType<Item>) };
     }
+
     return {
         kind: "equals",
         equals: resolveEquals(equals as EqualsType<Item> | undefined),
@@ -82,6 +96,7 @@ function differenceByKey<Item>({
             excluded.add(read(other[index] as Item, index, other));
         }
     }
+
     const seen = new Set<unknown>();
     const result: Item[] = [];
     for (let index = 0; index < array.length; index += 1) {
@@ -90,9 +105,11 @@ function differenceByKey<Item>({
         if (excluded.has(key) || seen.has(key)) {
             continue;
         }
+
         seen.add(key);
         result.push(item);
     }
+
     return result;
 }
 
@@ -112,6 +129,7 @@ function differenceByEquals<Item>({
             excluded.add(other[index] as Item);
         }
     }
+
     const seen = createMembership(equals);
     const result: Item[] = [];
     for (let index = 0; index < array.length; index += 1) {
@@ -119,8 +137,10 @@ function differenceByEquals<Item>({
         if (excluded.has(item) || seen.has(item)) {
             continue;
         }
+
         seen.add(item);
         result.push(item);
     }
+
     return result;
 }

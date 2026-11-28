@@ -19,6 +19,7 @@ export function getQuantile(parameters: {
     const method = parameters.method ?? defaultQuantileMethod;
     assertProbability(parameters.probability);
     assertQuantileMethod({ method });
+
     return quantileOf({
         values: parameters.values,
         probability: parameters.probability,

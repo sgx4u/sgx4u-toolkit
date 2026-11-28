@@ -9,7 +9,7 @@ The default equality is SameValueZero. `NaN` matches `NaN`, and `-0` matches `0`
 ```ts
 import {
     getUniqueItems,
-    type GetUniqueItemsParamsType,
+    type GetUniqueItemsArgumentsType,
     type UniqueKeepType,
 } from "@sgx4u/array";
 ```
@@ -20,7 +20,7 @@ import {
 function getUniqueItems<Item>(array: readonly Item[]): Item[];
 
 function getUniqueItems<Item>(
-    params: GetUniqueItemsParamsType<Item>,
+    getUniqueItemsArguments: GetUniqueItemsArgumentsType<Item>,
 ): Item[] | undefined;
 ```
 
@@ -36,7 +36,7 @@ function getUniqueItems<Item>(
 
 - **Type:** `EqualsType<Item>`
 - **Default:** SameValueZero
-- **Meaning:** Used only by the params form.
+- **Meaning:** Used only by the getUniqueItemsArguments form.
 
 ### `keep`
 

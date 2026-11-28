@@ -83,6 +83,7 @@ export function addDurationToInstant({
             disambiguation,
         });
     }
+
     return instant + clockMilliseconds(duration);
 }
 
@@ -119,6 +120,7 @@ export function setPartsOnInstant({
         }
         day = maximumDay;
     }
+
     return instantFromWallTime({
         parts: {
             year,
@@ -154,6 +156,7 @@ export function startOfInstant({
     weekStartsOn: WeekdayType;
 }): number {
     if (unit === "millisecond") return epochMilliseconds;
+
     const parts = readDateParts({ epochMilliseconds, timeZone });
     const aligned = alignPartsToUnitStart({ parts, unit, weekStartsOn });
     return wallInstantContaining({
@@ -185,6 +188,7 @@ export function endOfInstant({
         timeZone,
         weekStartsOn,
     });
+
     return nextUnitStart({ startEpoch: start, unit, timeZone }) - 1;
 }
 
@@ -222,6 +226,7 @@ export function roundInstant({
             value: increment,
         });
     }
+
     if (!isCalendarUnit(unit)) {
         const divisor = CLOCK_UNIT_DIVISOR[unit];
         if (divisor % increment !== 0) {
@@ -231,6 +236,7 @@ export function roundInstant({
                 value: increment,
             });
         }
+
         return roundClockInstant({
             epochMilliseconds,
             unit,
@@ -239,6 +245,7 @@ export function roundInstant({
             mode,
         });
     }
+
     return roundCalendarInstant({
         epochMilliseconds,
         unit,
@@ -277,8 +284,10 @@ export function differenceInInstantUnit({
         const quotient = elapsed / MILLISECONDS_PER_CLOCK_UNIT[unit];
         return applyRounding({ value: quotient, rounding });
     }
+
     const sign = Math.sign(laterEpoch - earlierEpoch);
     if (sign === 0) return 0;
+
     const forwardLater = sign > 0 ? laterEpoch : earlierEpoch;
     const forwardEarlier = sign > 0 ? earlierEpoch : laterEpoch;
     const whole = largestFittingUnits({
@@ -365,6 +374,7 @@ export function durationBetweenInstants({
             }
             continue;
         }
+
         if (
             unit !== "hour" &&
             unit !== "minute" &&
@@ -373,12 +383,14 @@ export function durationBetweenInstants({
         ) {
             continue;
         }
+
         const unitMilliseconds = MILLISECONDS_PER_CLOCK_UNIT[unit];
         const amount = (laterEpoch - cursor) / unitMilliseconds;
         if (amount !== 0) {
             duration[fieldName] = amount;
         }
     }
+
     return duration;
 }
 
@@ -416,8 +428,11 @@ export function calendarBoundariesBetween({
             quarterIndex({ year: earlier.year, month: earlier.month })
         );
     }
-    if (unit === "month")
+
+    if (unit === "month") {
         return (later.year - earlier.year) * 12 + (later.month - earlier.month);
+    }
+
     if (unit === "week") {
         const laterStart = startOfInstant({
             epochMilliseconds: laterEpoch,
@@ -431,10 +446,12 @@ export function calendarBoundariesBetween({
             timeZone,
             weekStartsOn,
         });
+
         return Math.round(
             (laterStart - earlierStart) / (7 * MILLISECONDS_PER_DAY),
         );
     }
+
     const laterStart = startOfInstant({
         epochMilliseconds: laterEpoch,
         unit: "day",
@@ -474,10 +491,14 @@ function alignPartsToUnitStart({
     let hour = parts.hour;
     let minute = parts.minute;
     let second = parts.second;
-    if (unit === "second")
+    if (unit === "second") {
         return { year, month, day, hour, minute, second, millisecond: 0 };
-    if (unit === "minute")
+    }
+
+    if (unit === "minute") {
         return { year, month, day, hour, minute, second: 0, millisecond: 0 };
+    }
+
     if (unit === "hour") {
         return {
             year,
@@ -516,6 +537,7 @@ function alignPartsToUnitStart({
         month = 1;
         day = 1;
     }
+
     return { year, month, day, hour, minute, second, millisecond: 0 };
 }
 
@@ -530,6 +552,7 @@ function nextUnitStart({
     timeZone: string;
 }): number {
     if (unit === "millisecond") return startEpoch + 1;
+
     const duration = oneUnitDuration(unit);
     return addDurationToInstant({
         epochMilliseconds: startEpoch,
@@ -549,6 +572,7 @@ function oneUnitDuration(unit: TimeUnitType | "decade"): DurationType {
     if (unit === "day") return { days: 1 };
     if (unit === "hour") return { hours: 1 };
     if (unit === "minute") return { minutes: 1 };
+
     return { seconds: 1 };
 }
 
@@ -586,12 +610,14 @@ function roundClockInstant({
                   weekStartsOn: 1,
               });
     const parentLength = CLOCK_UNIT_DIVISOR[unit] * unitMilliseconds;
-    if (rounded >= parentLength)
+    if (rounded >= parentLength) {
         return nextUnitStart({
             startEpoch: parentStart,
             unit: parent ?? "second",
             timeZone,
         });
+    }
+
     return parentStart + rounded;
 }
 
@@ -614,9 +640,13 @@ function clockPosition({
             parts.millisecond
         );
     }
-    if (unit === "minute")
+
+    if (unit === "minute") {
         return (parts.minute * 60 + parts.second) * 1_000 + parts.millisecond;
+    }
+
     if (unit === "second") return parts.second * 1_000 + parts.millisecond;
+
     return parts.millisecond;
 }
 
@@ -630,6 +660,7 @@ function parentUnit(
     if (unit === "hour") return "day";
     if (unit === "minute") return "hour";
     if (unit === "second") return "minute";
+
     return "second";
 }
 
@@ -687,6 +718,7 @@ function roundCalendarInstant({
     });
     if (mode === "down") return lower;
     if (mode === "up") return epochMilliseconds === lower ? lower : upper;
+
     const halfway = lower + (upper - lower) / 2;
     return epochMilliseconds < halfway ? lower : upper;
 }
@@ -714,6 +746,7 @@ function calendarGridOrigin({
             weekStartsOn,
         });
     }
+
     const parts = readDateParts({ epochMilliseconds, timeZone });
     if (unit === "year" || unit === "month" || unit === "quarter") {
         return instantFromWallTime({
@@ -730,6 +763,7 @@ function calendarGridOrigin({
             disambiguation: "compatible",
         });
     }
+
     return startOfInstant({
         epochMilliseconds,
         unit: "day",
@@ -755,6 +789,7 @@ function largestFittingUnits({
     timeZone: string;
 }): number {
     if (laterEpoch < earlierEpoch) return 0;
+
     let high = 1;
     while (
         addWholeUnits({
@@ -769,6 +804,7 @@ function largestFittingUnits({
         }
         high *= 2;
     }
+
     let low = 0;
     while (low < high) {
         const middle = Math.floor((low + high + 1) / 2);
@@ -785,6 +821,7 @@ function largestFittingUnits({
             high = middle - 1;
         }
     }
+
     return low;
 }
 
@@ -804,8 +841,10 @@ function addWholeUnits({
     timeZone: string;
 }): number {
     if (amount === 0) return epochMilliseconds;
-    if (!isCalendarUnit(unit))
+    if (!isCalendarUnit(unit)) {
         return epochMilliseconds + amount * MILLISECONDS_PER_CLOCK_UNIT[unit];
+    }
+
     if (unit === "week") {
         return addDurationToInstant({
             epochMilliseconds,
@@ -815,6 +854,7 @@ function addWholeUnits({
             overflow: "constrain",
         });
     }
+
     if (unit === "day") {
         return addDurationToInstant({
             epochMilliseconds,
@@ -824,6 +864,7 @@ function addWholeUnits({
             overflow: "constrain",
         });
     }
+
     const months =
         unit === "year"
             ? amount * 12
@@ -868,6 +909,7 @@ function wallInstantContaining({
     });
     if (later <= epochMilliseconds) return later;
     if (earlier <= epochMilliseconds) return earlier;
+
     return later;
 }
 
@@ -896,6 +938,7 @@ function roundToStep({
     if (mode === "down" || remainder === 0) return lower;
     if (mode === "up") return lower + step;
     if (remainder * 2 < step) return lower;
+
     return lower + step;
 }
 
@@ -932,6 +975,7 @@ function durationFieldsBetween({
             value: smallestUnit,
         });
     }
+
     return order
         .slice(largestIndex, smallestIndex + 1)
         .map((unit) => durationFieldByUnit[unit]);
@@ -945,6 +989,7 @@ function unitForDurationField(fieldName: keyof DurationType): TimeUnitType {
     if (fieldName === "hours") return "hour";
     if (fieldName === "minutes") return "minute";
     if (fieldName === "seconds") return "second";
+
     return "millisecond";
 }
 
@@ -963,12 +1008,16 @@ function applyRounding({
     if (rounding === "truncate") return Math.trunc(value);
     if (rounding === "floor") return Math.floor(value);
     if (rounding === "ceil") return Math.ceil(value);
+
     const sign = Math.sign(value);
     const absolute = Math.abs(value);
     const whole = Math.trunc(absolute);
     const fraction = absolute - whole;
-    if (fraction > 0.5 || (fraction === 0.5 && sign !== 0))
+    if (fraction > 0.5 || (fraction === 0.5 && sign !== 0)) {
         return sign * (whole + 1);
+    }
+
     if (fraction < 0.5) return sign * whole;
+
     return sign * (whole + 1);
 }

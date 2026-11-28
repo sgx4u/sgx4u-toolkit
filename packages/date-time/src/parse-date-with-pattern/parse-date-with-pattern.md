@@ -12,7 +12,7 @@ import { parseDateWithPattern } from "@sgx4u/date-time";
 
 ```ts
 function parseDateWithPattern(
-    params: ParseDateWithPatternParamsType,
+    parseDateWithPatternArguments: ParseDateWithPatternArgumentsType,
 ): Date | undefined;
 ```
 

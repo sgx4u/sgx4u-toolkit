@@ -19,5 +19,6 @@ export function negate<Value>(
             `predicate must be a function. Received ${describeReceived(predicate)}.`,
         );
     }
+
     return (value: Value): boolean => !predicate(value);
 }

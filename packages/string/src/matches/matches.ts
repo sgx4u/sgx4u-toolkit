@@ -18,12 +18,17 @@ export function matches(options: MatchesOptionsType): boolean {
             pattern: readPattern(record.pattern),
         }),
     });
-    if (resolved === undefined || typeof resolved.record.value !== "string")
+    if (resolved === undefined || typeof resolved.record.value !== "string") {
         return false;
+    }
+
     const pattern = resolved.options.pattern;
-    if (typeof pattern === "string")
+    if (typeof pattern === "string") {
         return resolved.record.value.includes(pattern);
+    }
+
     const copy = new RegExp(pattern.source, pattern.flags);
+
     return copy.test(resolved.record.value);
 }
 
@@ -34,6 +39,7 @@ export function matches(options: MatchesOptionsType): boolean {
  */
 function readPattern(value: unknown): string | RegExp {
     if (typeof value === "string" || value instanceof RegExp) return value;
+
     throw new TypeError(
         `pattern must be a string or a RegExp. Received ${describeReceived(value)}.`,
     );

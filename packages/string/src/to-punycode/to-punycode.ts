@@ -13,5 +13,6 @@ import { domainToPunycode } from "../utils/encoding.util.js";
  */
 export function toPunycode(value: unknown): string | undefined {
     if (typeof value !== "string") return undefined;
+
     return domainToPunycode(value);
 }

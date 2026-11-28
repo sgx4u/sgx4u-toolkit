@@ -40,6 +40,7 @@ export function maskEmail(valueOrOptions: unknown): string | undefined {
         readOptions: readMaskEmailOptions,
     });
     if (resolved === undefined) return undefined;
+
     return maskAddress({ value: resolved.value, settings: resolved.options });
 }
 
@@ -76,6 +77,7 @@ function readMaskGrapheme(value: unknown): string {
             `maskCharacter must not be empty. Received ${describeReceived(maskCharacter)}.`,
         );
     }
+
     return splitIntoUnits({ value: maskCharacter, unit: "grapheme" })[0] ?? "*";
 }
 
@@ -89,6 +91,7 @@ function maskAddress({
 }): string | undefined {
     const atIndex = value.indexOf("@");
     if (atIndex === -1) return undefined;
+
     const local = value.slice(0, atIndex);
     const domain = value.slice(atIndex + 1);
     return `${maskLocal({ local, settings })}@${maskDomain({ domain, settings })}`;
@@ -104,6 +107,7 @@ function maskLocal({
 }): string {
     const graphemes = splitIntoUnits({ value: local, unit: "grapheme" });
     if (graphemes.length <= settings.unmaskedLocalLength) return local;
+
     const visible = graphemes.slice(0, settings.unmaskedLocalLength).join("");
     const maskedCount = graphemes.length - settings.unmaskedLocalLength;
     return `${visible}${settings.mask.repeat(maskedCount)}`;
@@ -118,6 +122,7 @@ function maskDomain({
     settings: MaskEmailSettingsType;
 }): string {
     if (settings.unmaskedDomain) return domain;
+
     let masked = "";
     for (const grapheme of splitIntoUnits({
         value: domain,
@@ -125,5 +130,6 @@ function maskDomain({
     })) {
         masked += grapheme === "." ? grapheme : settings.mask;
     }
+
     return masked;
 }

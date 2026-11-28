@@ -12,7 +12,7 @@ import { removeDuplicateDates } from "@sgx4u/date-time";
 
 ```ts
 function removeDuplicateDates(
-    params: RemoveDuplicateDatesParamsType,
+    removeDuplicateDatesArguments: RemoveDuplicateDatesArgumentsType,
 ): Date[] | undefined;
 ```
 

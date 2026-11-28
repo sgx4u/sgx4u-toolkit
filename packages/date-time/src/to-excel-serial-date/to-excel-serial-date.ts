@@ -2,7 +2,7 @@ import { readDateInput } from "../utils/date-input.util.js";
 import { rangeError } from "../utils/error.util.js";
 import { serialFromParts } from "../utils/excel.util.js";
 import { readDateParts, resolveTimeZone } from "../utils/time-zone.util.js";
-import type { ToExcelSerialDateParamsType } from "./to-excel-serial-date.type.js";
+import type { ToExcelSerialDateArgumentsType } from "./to-excel-serial-date.type.js";
 
 /**
  * Returns the spreadsheet serial number of a date.
@@ -20,11 +20,12 @@ export function toExcelSerialDate({
     date,
     timeZone,
     dateSystem: dateSystemInput,
-}: ToExcelSerialDateParamsType): number | undefined {
+}: ToExcelSerialDateArgumentsType): number | undefined {
     const dateSystem = readDateSystem(dateSystemInput);
     const zone = resolveTimeZone({ timeZone });
     const resolved = readDateInput({ value: date, timeZone: zone });
     if (resolved === undefined) return undefined;
+
     const parts = readDateParts({
         epochMilliseconds: resolved.getTime(),
         timeZone: zone,
@@ -37,6 +38,7 @@ export function toExcelSerialDate({
             value: date,
         });
     }
+
     if (dateSystem === 1904 && serial < 0) {
         throw rangeError({
             argumentName: "date",
@@ -44,6 +46,7 @@ export function toExcelSerialDate({
             value: date,
         });
     }
+
     return serial;
 }
 
@@ -60,5 +63,6 @@ export function readDateSystem(value: 1900 | 1904 | undefined): 1900 | 1904 {
             value,
         });
     }
+
     return value;
 }

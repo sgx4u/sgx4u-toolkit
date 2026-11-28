@@ -1,7 +1,10 @@
 import type { PredicateType } from "../types/iteratee.type.js";
-import type { PartitionParamsType } from "./partition.type.js";
+import type { PartitionArgumentsType } from "./partition.type.js";
 import { assertPredicate } from "../utils/iteratee.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /**
  * Splits an array into items that match a predicate and items that do not.
@@ -14,18 +17,25 @@ import { readArray, readParams } from "../utils/params.util.js";
  * @throws {@link TypeError} When `predicate` is not a function.
  */
 export function partition<Item>(
-    params: PartitionParamsType<Item>,
+    partitionArguments: PartitionArgumentsType<Item>,
 ): [Item[], Item[]] | undefined;
-export function partition(params: unknown): [unknown[], unknown[]] | undefined;
-export function partition(params: unknown): [unknown[], unknown[]] | undefined {
-    const resolved = readParams<PartitionParamsType<unknown>>(params);
+export function partition(
+    partitionArguments: unknown,
+): [unknown[], unknown[]] | undefined;
+export function partition(
+    partitionArguments: unknown,
+): [unknown[], unknown[]] | undefined {
+    const resolved =
+        readArgumentRecord<PartitionArgumentsType<unknown>>(partitionArguments);
     if (resolved === undefined) return undefined;
+
     const predicate = assertPredicate<unknown>({
         name: "predicate",
         predicate: resolved.predicate,
     });
     const array = readArray<unknown>(resolved.array);
     if (array === undefined) return undefined;
+
     return splitByPredicate({ array, predicate });
 }
 
@@ -49,7 +59,9 @@ function splitByPredicate<Item>({
             matches.push(item);
             continue;
         }
+
         rest.push(item);
     }
+
     return [matches, rest];
 }

@@ -31,6 +31,7 @@ export function readOwnProperty({
     if (descriptor === undefined) return undefined;
     if ("value" in descriptor) return descriptor.value;
     if (descriptor.get !== undefined) return descriptor.get.call(value);
+
     return undefined;
 }
 
@@ -68,6 +69,7 @@ export function writeOwnProperty({
             value,
             writable: true,
         });
+
         return "written";
     }
     (target as Record<PropertyKey, unknown>)[key] = value;
@@ -86,8 +88,10 @@ export function writeOwnProperty({
 export function createDictionary(
     source: object | undefined,
 ): Record<string, unknown> {
-    if (source !== undefined && Object.getPrototypeOf(source) === null)
+    if (source !== undefined && Object.getPrototypeOf(source) === null) {
         return Object.create(null) as Record<string, unknown>;
+    }
+
     return {};
 }
 
@@ -114,5 +118,6 @@ export function copyEnumerableProperties({
             prototypeKeys,
         });
     }
+
     return target;
 }

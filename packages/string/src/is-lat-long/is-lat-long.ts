@@ -8,10 +8,12 @@
  */
 export function isLatLong(value: unknown): boolean {
     if (typeof value !== "string") return false;
+
     const match = /^([+-]?\d+(?:\.\d+)?)\s*,\s*([+-]?\d+(?:\.\d+)?)$/u.exec(
         value,
     );
     if (match === null) return false;
+
     const latitude = Number(match[1]);
     const longitude = Number(match[2]);
     return (

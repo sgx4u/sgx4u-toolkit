@@ -16,5 +16,6 @@ export function parseJSONPointer(
     pointer: unknown,
 ): PathSegmentType[] | undefined {
     if (typeof pointer !== "string") return undefined;
+
     return parseJSONPointerText(pointer);
 }

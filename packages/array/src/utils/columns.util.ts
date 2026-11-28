@@ -15,6 +15,7 @@ export function rowsToColumns(rows: readonly unknown[]): unknown[][] {
             width = cells.length;
         }
     }
+
     const columns: unknown[][] = [];
     for (let columnIndex = 0; columnIndex < width; columnIndex += 1) {
         const column: unknown[] = [];
@@ -23,7 +24,9 @@ export function rowsToColumns(rows: readonly unknown[]): unknown[][] {
                 columnIndex < cells.length ? cells[columnIndex] : undefined,
             );
         }
+
         columns.push(column);
     }
+
     return columns;
 }

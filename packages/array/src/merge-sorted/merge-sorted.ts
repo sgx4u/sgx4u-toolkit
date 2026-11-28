@@ -1,8 +1,11 @@
 import type { DirectionType } from "../types/sort.type.js";
 import type { IterateeType } from "../types/iteratee.type.js";
 import type { SortDefaultsType } from "../utils/sort.util.js";
-import type { MergeSortedParamsType } from "./merge-sorted.type.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import type { MergeSortedArgumentsType } from "./merge-sorted.type.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 import {
     compareSortKeys,
     searchComparison,
@@ -23,12 +26,20 @@ import {
  * @throws {@link RangeError} When `locale` is not a valid BCP 47 tag.
  */
 export function mergeSorted<Item>(
-    params: MergeSortedParamsType<Item>,
+    mergeSortedArguments: MergeSortedArgumentsType<Item>,
 ): Item[] | undefined;
-export function mergeSorted(params: unknown): unknown[] | undefined;
-export function mergeSorted(params: unknown): unknown[] | undefined {
-    const resolved = readParams<MergeSortedParamsType<unknown>>(params);
+export function mergeSorted(
+    mergeSortedArguments: unknown,
+): unknown[] | undefined;
+export function mergeSorted(
+    mergeSortedArguments: unknown,
+): unknown[] | undefined {
+    const resolved =
+        readArgumentRecord<MergeSortedArgumentsType<unknown>>(
+            mergeSortedArguments,
+        );
     if (resolved === undefined) return undefined;
+
     const search = searchComparison({
         defaults: sortDefaultsFrom(resolved),
         numeric: resolved.numeric === true,
@@ -39,6 +50,7 @@ export function mergeSorted(params: unknown): unknown[] | undefined {
     const first = readArray<unknown>(resolved.first);
     const second = readArray<unknown>(resolved.second);
     if (first === undefined || second === undefined) return undefined;
+
     return merge({
         first,
         second,
@@ -53,15 +65,17 @@ export function mergeSorted(params: unknown): unknown[] | undefined {
  * Copies defined search options. DirectionType stays ascending.
  */
 function sortDefaultsFrom(
-    source: MergeSortedParamsType<unknown>,
+    source: MergeSortedArgumentsType<unknown>,
 ): SortDefaultsType {
     const defaults: SortDefaultsType = {};
     if (source.locale !== undefined) {
         defaults.locale = source.locale;
     }
+
     if (source.numeric !== undefined) {
         defaults.numeric = source.numeric;
     }
+
     return defaults;
 }
 
@@ -107,11 +121,14 @@ function merge<Item>({
             rightIndex += 1;
         }
     }
+
     for (let index = leftIndex; index < first.length; index += 1) {
         result.push(first[index] as Item);
     }
+
     for (let index = rightIndex; index < second.length; index += 1) {
         result.push(second[index] as Item);
     }
+
     return result;
 }

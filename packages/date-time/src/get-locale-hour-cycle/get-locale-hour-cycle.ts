@@ -24,5 +24,6 @@ export function getLocaleHourCycle(
     ) {
         return hourCycle;
     }
+
     return "h23";
 }

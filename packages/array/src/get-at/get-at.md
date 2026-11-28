@@ -5,13 +5,15 @@ Returns the item at `index`. A negative index counts from the end, as `Array#at`
 ## Import
 
 ```ts
-import { getAt, type GetAtParamsType } from "@sgx4u/array";
+import { getAt, type GetAtArgumentsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
-function getAt<Item>(params: GetAtParamsType<Item>): Item | undefined;
+function getAt<Item>(
+    getAtArguments: GetAtArgumentsType<Item>,
+): Item | undefined;
 ```
 
 ## Parameters

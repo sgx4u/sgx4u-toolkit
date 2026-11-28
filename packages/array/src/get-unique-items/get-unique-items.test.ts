@@ -1,6 +1,6 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import type { GetUniqueItemsParamsType } from "./get-unique-items.type.js";
+import type { GetUniqueItemsArgumentsType } from "./get-unique-items.type.js";
 import { getUniqueItems } from "./get-unique-items.js";
 
 function* generate(): Generator<number, void, unknown> {
@@ -23,11 +23,11 @@ describe("getUniqueItems", () => {
     });
 
     it("keeps the last occurrence in the order those items appear", () => {
-        const params: GetUniqueItemsParamsType<number> = {
+        const getUniqueItemsArguments: GetUniqueItemsArgumentsType<number> = {
             array: [1, 2, 1],
             keep: "last",
         };
-        expect(getUniqueItems(params)).toEqual([2, 1]);
+        expect(getUniqueItems(getUniqueItemsArguments)).toEqual([2, 1]);
     });
 
     it("treats NaN as equal to NaN and -0 as equal to 0", () => {

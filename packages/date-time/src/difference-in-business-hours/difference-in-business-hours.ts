@@ -3,7 +3,7 @@ import {
     resolveBusinessCalendar,
 } from "../utils/business.util.js";
 import { readDateInput } from "../utils/date-input.util.js";
-import type { DifferenceInBusinessHoursParamsType } from "./difference-in-business-hours.type.js";
+import type { DifferenceInBusinessHoursArgumentsType } from "./difference-in-business-hours.type.js";
 
 /**
  * Returns the working hours between two dates.
@@ -27,7 +27,7 @@ export function differenceInBusinessHours({
     businessHours,
     holidays,
     timeZone,
-}: DifferenceInBusinessHoursParamsType): number | undefined {
+}: DifferenceInBusinessHoursArgumentsType): number | undefined {
     const resolved = resolveBusinessCalendar({
         workingDays,
         businessHours,
@@ -43,8 +43,9 @@ export function differenceInBusinessHours({
         timeZone: resolved.timeZone,
     });
 
-    if (laterInstant === undefined || earlierInstant === undefined)
+    if (laterInstant === undefined || earlierInstant === undefined) {
         return undefined;
+    }
 
     return businessHoursBetween({
         laterEpoch: laterInstant.getTime(),

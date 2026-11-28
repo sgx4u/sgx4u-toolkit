@@ -1,7 +1,7 @@
 import { readDateInput } from "../utils/date-input.util.js";
 import { readDateParts, resolveTimeZone } from "../utils/time-zone.util.js";
 import { ISOWeekOfDate } from "../utils/week.util.js";
-import type { GetISOWeekYearParamsType } from "./get-iso-week-year.type.js";
+import type { GetISOWeekYearArgumentsType } from "./get-iso-week-year.type.js";
 
 /**
  * Returns the year the ISO week belongs to.
@@ -17,10 +17,11 @@ import type { GetISOWeekYearParamsType } from "./get-iso-week-year.type.js";
 export function getISOWeekYear({
     date,
     timeZone,
-}: GetISOWeekYearParamsType): number | undefined {
+}: GetISOWeekYearArgumentsType): number | undefined {
     const zone = resolveTimeZone({ timeZone });
     const instant = readDateInput({ value: date, timeZone: zone });
     if (instant === undefined) return undefined;
+
     const parts = readDateParts({
         epochMilliseconds: instant.getTime(),
         timeZone: zone,

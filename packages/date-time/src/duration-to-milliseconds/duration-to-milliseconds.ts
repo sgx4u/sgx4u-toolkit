@@ -4,7 +4,7 @@ import { readDateInput } from "../utils/date-input.util.js";
 import { readDuration } from "../utils/duration.util.js";
 import { rangeError } from "../utils/error.util.js";
 import { resolveTimeZone } from "../utils/time-zone.util.js";
-import type { DurationToMillisecondsParamsType } from "./duration-to-milliseconds.type.js";
+import type { DurationToMillisecondsArgumentsType } from "./duration-to-milliseconds.type.js";
 
 /**
  * Returns the exact length of a duration in milliseconds.
@@ -21,7 +21,7 @@ export function durationToMilliseconds({
     duration,
     relativeTo,
     timeZone,
-}: DurationToMillisecondsParamsType): number | undefined {
+}: DurationToMillisecondsArgumentsType): number | undefined {
     const checked = readDuration(duration);
     if (checked === undefined) return undefined;
     if (
@@ -34,18 +34,22 @@ export function durationToMilliseconds({
             value: duration,
         });
     }
+
     if (relativeTo !== undefined) {
         const zone = resolveTimeZone({ timeZone });
         const start = readDateInput({ value: relativeTo, timeZone: zone });
         if (start === undefined) return undefined;
+
         const end = addDuration({
             date: start,
             duration: checked,
             timeZone: zone,
         });
         if (end === undefined) return undefined;
+
         return end.getTime() - start.getTime();
     }
+
     return (
         (checked.weeks ?? 0) * 7 * MILLISECONDS_PER_DAY +
         (checked.days ?? 0) * MILLISECONDS_PER_DAY +

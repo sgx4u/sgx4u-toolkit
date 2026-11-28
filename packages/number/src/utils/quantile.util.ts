@@ -16,6 +16,7 @@ export function assertQuantileMethod({
             `${argumentName} must be a quantile method. Received ${JSON.stringify(method)}.`,
         );
     }
+
     return method as QuantileMethodType;
 }
 
@@ -54,16 +55,20 @@ export function quantileOf({
     method: QuantileMethodType;
 }): number | undefined {
     if (values.length === 0) return undefined;
+
     for (const value of values) {
         if (!Number.isFinite(value)) return undefined;
     }
+
     const sorted = [...values].sort((left, right) => left - right);
     const length = sorted.length;
     if (method === "exclusive") {
         const position = (length + 1) * probability - 1;
         if (position < 0 || position > length - 1) return undefined;
+
         return interpolateSorted({ sorted, position });
     }
+
     const position = (length - 1) * probability;
     if (method === "lower") return sorted[Math.floor(position)];
     if (method === "higher") return sorted[Math.ceil(position)];
@@ -72,8 +77,10 @@ export function quantileOf({
         const lower = sorted[Math.floor(position)];
         const upper = sorted[Math.ceil(position)];
         if (lower === undefined || upper === undefined) return undefined;
+
         return (lower + upper) / 2;
     }
+
     return interpolateSorted({ sorted, position });
 }
 
@@ -87,5 +94,6 @@ function interpolateSorted({
     const lower = sorted[Math.floor(position)];
     const upper = sorted[Math.ceil(position)];
     if (lower === undefined || upper === undefined) return undefined;
+
     return lower + (upper - lower) * (position - Math.floor(position));
 }

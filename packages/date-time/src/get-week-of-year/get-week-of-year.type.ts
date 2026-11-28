@@ -4,7 +4,7 @@ import type {
     WeekOptionsType,
 } from "../types/options.type.js";
 
-export type GetWeekOfYearParamsType = TimeZoneOptionsType &
+export type GetWeekOfYearArgumentsType = TimeZoneOptionsType &
     WeekOptionsType & {
         date: DateInputType;
         /**

@@ -7,7 +7,7 @@ Keeps items that occur in an odd number of the input arrays. Each array contribu
 ```ts
 import {
     getSymmetricDifference,
-    type GetSymmetricDifferenceParamsType,
+    type GetSymmetricDifferenceArgumentsType,
 } from "@sgx4u/array";
 ```
 
@@ -15,7 +15,7 @@ import {
 
 ```ts
 function getSymmetricDifference<Item>(
-    params: GetSymmetricDifferenceParamsType<Item>,
+    getSymmetricDifferenceArguments: GetSymmetricDifferenceArgumentsType<Item>,
 ): Item[] | undefined;
 ```
 

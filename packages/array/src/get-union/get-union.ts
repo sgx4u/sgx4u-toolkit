@@ -1,9 +1,12 @@
 import type { EqualsType } from "../types/equals.type.js";
 import type { IterateeType } from "../types/iteratee.type.js";
-import type { GetUnionParamsType } from "./get-union.type.js";
+import type { GetUnionArgumentsType } from "./get-union.type.js";
 import { createMembership, resolveEquals } from "../utils/equality.util.js";
 import { assertIteratee, resolveIteratee } from "../utils/iteratee.util.js";
-import { readArrayList, readParams } from "../utils/params.util.js";
+import {
+    readArrayList,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /** One way to decide that two items are the same. */
 type ItemComparisonType<Item> =
@@ -25,20 +28,24 @@ type ItemComparisonType<Item> =
  * @throws {@link TypeError} When `by` is present and is not an iteratee, or when `by` is omitted and `equals` is not a function.
  */
 export function getUnion<Item>(
-    params: GetUnionParamsType<Item>,
+    getUnionArguments: GetUnionArgumentsType<Item>,
 ): Item[] | undefined;
-export function getUnion(params: unknown): unknown[] | undefined;
-export function getUnion(params: unknown): unknown[] | undefined {
-    const resolved = readParams<GetUnionParamsType<unknown>>(params);
+export function getUnion(getUnionArguments: unknown): unknown[] | undefined;
+export function getUnion(getUnionArguments: unknown): unknown[] | undefined {
+    const resolved =
+        readArgumentRecord<GetUnionArgumentsType<unknown>>(getUnionArguments);
     if (resolved === undefined) return undefined;
+
     const comparison = readComparison<unknown>({
         by: resolved.by,
         equals: resolved.equals,
     });
     const arrays = readArrayList<unknown>(resolved.arrays);
     if (arrays === undefined) return undefined;
-    if (comparison.kind === "key")
+    if (comparison.kind === "key") {
         return unionByKey({ arrays, read: comparison.read });
+    }
+
     return unionByEquals({ arrays, equals: comparison.equals });
 }
 
@@ -59,6 +66,7 @@ function readComparison<Item>({
         assertIteratee({ name: "by", value: by });
         return { kind: "key", read: resolveIteratee(by as IterateeType<Item>) };
     }
+
     return {
         kind: "equals",
         equals: resolveEquals(equals as EqualsType<Item> | undefined),
@@ -85,10 +93,12 @@ function unionByKey<Item>({
             if (seen.has(key)) {
                 continue;
             }
+
             seen.add(key);
             result.push(item);
         }
     }
+
     return result;
 }
 
@@ -111,9 +121,11 @@ function unionByEquals<Item>({
             if (membership.has(item)) {
                 continue;
             }
+
             membership.add(item);
             result.push(item);
         }
     }
+
     return result;
 }

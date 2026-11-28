@@ -1,7 +1,10 @@
-import type { DropWhileParamsType } from "./drop-while.type.js";
+import type { DropWhileArgumentsType } from "./drop-while.type.js";
 import { readItem } from "../utils/array.util.js";
 import { assertPredicate } from "../utils/iteratee.util.js";
-import { readArray, readParams } from "../utils/params.util.js";
+import {
+    readArray,
+    readArgumentRecord,
+} from "../utils/argument-record.util.js";
 
 /**
  * Drops the leading run of items that satisfy `predicate`.
@@ -9,28 +12,31 @@ import { readArray, readParams } from "../utils/params.util.js";
  * The first item that does not satisfy `predicate` starts the result.
  * An empty array, and an array whose every item matches, return a new
  * empty array. The result is a new dense array. The input is not
- * mutated. When the argument is a params object, `predicate` is checked
+ * mutated. When the argument is an arguments object, `predicate` is checked
  * before `array`. A non-object argument returns `undefined`. A non-array
  * `array` returns `undefined`.
  *
  * @throws {@link TypeError} When `predicate` is not a function.
  */
 export function dropWhile<Item>(
-    params: DropWhileParamsType<Item>,
+    dropWhileArguments: DropWhileArgumentsType<Item>,
 ): Item[] | undefined;
 export function dropWhile(
-    params:
+    dropWhileArguments:
         null | undefined | string | number | boolean | bigint | symbol | object,
 ): undefined;
-export function dropWhile(params: unknown): unknown[] | undefined {
-    const parsed = readParams<DropWhileParamsType<unknown>>(params);
+export function dropWhile(dropWhileArguments: unknown): unknown[] | undefined {
+    const parsed =
+        readArgumentRecord<DropWhileArgumentsType<unknown>>(dropWhileArguments);
     if (parsed === undefined) return undefined;
+
     const predicate = assertPredicate({
         name: "predicate",
         predicate: parsed.predicate,
     });
     const array = readArray(parsed.array);
     if (array === undefined) return undefined;
+
     let start = 0;
     while (
         start < array.length &&
@@ -38,6 +44,7 @@ export function dropWhile(params: unknown): unknown[] | undefined {
     ) {
         start += 1;
     }
+
     return copyRange({ array, start, end: array.length });
 }
 
@@ -60,5 +67,6 @@ function copyRange({
     for (let index = start; index < end; index += 1) {
         result.push(readItem({ array, index }));
     }
+
     return result;
 }

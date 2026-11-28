@@ -19,5 +19,6 @@ export function isMajorityTrue(
         functionName: "isMajorityTrue",
     });
     if (counts === undefined) return undefined;
+
     return counts.trueCount > counts.falseCount;
 }

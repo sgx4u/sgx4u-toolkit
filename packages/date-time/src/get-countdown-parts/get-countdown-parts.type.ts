@@ -2,9 +2,12 @@ import type { DateInputType } from "../types/date-input.type.js";
 import type { NowOptionsType } from "../types/options.type.js";
 
 /** Options without the countdown target. */
-export type CountdownOptionsType = Omit<GetCountdownPartsParamsType, "target">;
+export type CountdownOptionsType = Omit<
+    GetCountdownPartsArgumentsType,
+    "target"
+>;
 
-export type GetCountdownPartsParamsType = NowOptionsType & {
+export type GetCountdownPartsArgumentsType = NowOptionsType & {
     target: DateInputType;
     /**
      * Days are 24-hour stretches of elapsed time.

@@ -16,7 +16,7 @@ export type FormatDurationAsClockOptionsType = {
     showMilliseconds?: boolean;
 };
 
-export type FormatDurationAsClockParamsType =
+export type FormatDurationAsClockArgumentsType =
     FormatDurationAsClockOptionsType & {
         /** A duration or a millisecond count. */
         duration: DurationType | number;

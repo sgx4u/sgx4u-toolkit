@@ -14,10 +14,12 @@ import { getMax } from "@sgx4u/array";
 
 ```ts
 function getMax<Item>(array: readonly Item[]): Item | undefined;
-function getMax<Item>(params: GetMaxParamsType<Item>): Item | undefined;
+function getMax<Item>(
+    getMaxArguments: GetMaxArgumentsType<Item>,
+): Item | undefined;
 ```
 
-`GetMaxParamsType` is `{ array, by? }`. A bare array is the same as `{ array }`.
+`GetMaxArgumentsType` is `{ array, by? }`. A bare array is the same as `{ array }`.
 
 ## Parameters
 

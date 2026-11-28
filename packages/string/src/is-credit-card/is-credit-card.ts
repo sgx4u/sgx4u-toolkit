@@ -18,8 +18,10 @@ import { passesLuhn } from "../utils/checksum.util.js";
  */
 export function isCreditCard(value: unknown): boolean {
     if (typeof value !== "string" || !/^[0-9 -]+$/u.test(value)) return false;
+
     const digits = value.replace(/[ -]/gu, "");
     if (!issuerLengthMatches(digits)) return false;
+
     return passesLuhn(digits);
 }
 
@@ -31,13 +33,18 @@ export function isCreditCard(value: unknown): boolean {
 function issuerLengthMatches(digits: string): boolean {
     const length = digits.length;
     if (length < 13 || length > 19) return false;
-    if (digits.startsWith("34") || digits.startsWith("37"))
+    if (digits.startsWith("34") || digits.startsWith("37")) {
         return length === 15;
-    if (digits.startsWith("4"))
+    }
+
+    if (digits.startsWith("4")) {
         return length === 13 || length === 16 || length === 19;
+    }
+
     if (isMastercardRange(digits)) return length === 16;
     if (isDiscoverRange(digits)) return length === 16;
     if (digits.startsWith("62")) return length >= 16 && length <= 19;
+
     return true;
 }
 
@@ -49,6 +56,7 @@ function issuerLengthMatches(digits: string): boolean {
 function isMastercardRange(digits: string): boolean {
     const firstTwo = Number(digits.slice(0, 2));
     if (firstTwo >= 51 && firstTwo <= 55) return true;
+
     const firstFour = Number(digits.slice(0, 4));
     return firstFour >= 2221 && firstFour <= 2720;
 }
@@ -60,6 +68,7 @@ function isMastercardRange(digits: string): boolean {
  */
 function isDiscoverRange(digits: string): boolean {
     if (digits.startsWith("6011") || digits.startsWith("65")) return true;
+
     const firstThree = Number(digits.slice(0, 3));
     return firstThree >= 644 && firstThree <= 649;
 }

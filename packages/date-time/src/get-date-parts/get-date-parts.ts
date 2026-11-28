@@ -1,7 +1,7 @@
 import type { DatePartsType } from "../types/time.type.js";
 import { readDateInput } from "../utils/date-input.util.js";
 import { readDateParts, resolveTimeZone } from "../utils/time-zone.util.js";
-import type { GetDatePartsParamsType } from "./get-date-parts.type.js";
+import type { GetDatePartsArgumentsType } from "./get-date-parts.type.js";
 
 /**
  * Returns the wall-clock fields of an instant in a time zone.
@@ -18,10 +18,11 @@ import type { GetDatePartsParamsType } from "./get-date-parts.type.js";
 export function getDateParts({
     date,
     timeZone,
-}: GetDatePartsParamsType): DatePartsType | undefined {
+}: GetDatePartsArgumentsType): DatePartsType | undefined {
     const zone = resolveTimeZone({ timeZone });
     const instant = readDateInput({ value: date, timeZone: zone });
     if (instant === undefined) return undefined;
+
     return readDateParts({
         epochMilliseconds: instant.getTime(),
         timeZone: zone,
