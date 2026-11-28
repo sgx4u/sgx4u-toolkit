@@ -1,6 +1,6 @@
 # `dropLast`
 
-Returns part of a string measured in graphemes by default. A count of 0 returns an empty string.
+Returns part of a string measured in graphemes by default. A count of 0 returns the string unchanged.
 
 ## Import
 
@@ -27,7 +27,7 @@ function dropLast(options: {
 ### `count`
 
 - **Default:**
-- **Meaning:** How many units to remove from the end. `0` returns `""`.
+- **Meaning:** How many units to remove from the end. `0` returns the string unchanged.
 
 ### `unit`
 

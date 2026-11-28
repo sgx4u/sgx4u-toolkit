@@ -4,9 +4,9 @@ import { readUnit, splitIntoUnits } from "../utils/units.util.js";
 import type { DropLastOptionsType } from "./drop-last.type.js";
 
 /**
- * Returns part of `value` measured in `unit`.
+ * Removes `count` units from the end of `value`, measured in `unit`.
  *
- * `count` of 0 returns an empty string. The input is not changed.
+ * `count` of 0 returns `value` unchanged. The input is not changed.
  *
  * @returns The new string, or `undefined` when `value` is not a string.
  * @throws {@link RangeError} When `count` is negative or not an integer.
@@ -27,8 +27,6 @@ export function dropLast(options: DropLastOptionsType): string | undefined {
     if (resolved === undefined || typeof resolved.record.value !== "string") {
         return undefined;
     }
-
-    if (resolved.options.count === 0) return "";
 
     const units = splitIntoUnits({
         value: resolved.record.value,

@@ -1,6 +1,6 @@
 # `drop`
 
-Returns part of a string measured in graphemes by default. A count of 0 returns an empty string.
+Returns part of a string measured in graphemes by default. A count of 0 returns the string unchanged.
 
 ## Import
 
@@ -24,7 +24,7 @@ function drop(options: { value: string; count: number }): string | undefined;
 ### `count`
 
 - **Default:**
-- **Meaning:** How many units to remove from the start. `0` returns `""`.
+- **Meaning:** How many units to remove from the start. `0` returns the string unchanged.
 
 ### `unit`
 

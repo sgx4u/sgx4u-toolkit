@@ -281,8 +281,8 @@ An unknown key throws `RangeError`. An empty locale throws `RangeError`. A local
 - [`countOccurrences`](./src/count-occurrences/count-occurrences.md) Counts how many times `search` occurs in `value`.
 - [`countSentences`](./src/count-sentences/count-sentences.md) Counts sentences with the same split as `splitSentences`.
 - [`countWords`](./src/count-words/count-words.md) Counts words with the same split as `splitWords`.
-- [`drop`](./src/drop/drop.md) Returns part of `value` measured in `unit`.
-- [`dropLast`](./src/drop-last/drop-last.md) Returns part of `value` measured in `unit`.
+- [`drop`](./src/drop/drop.md) Removes `count` units from the start of `value`, measured in `unit`.
+- [`dropLast`](./src/drop-last/drop-last.md) Removes `count` units from the end of `value`, measured in `unit`.
 - [`endsWith`](./src/ends-with/ends-with.md) Reports whether `value` ends with `search` at `position`.
 - [`ensurePrefix`](./src/ensure-prefix/ensure-prefix.md) Returns `value` with `prefix` applied once.
 - [`ensureSuffix`](./src/ensure-suffix/ensure-suffix.md) Returns `value` with `suffix` applied once.
