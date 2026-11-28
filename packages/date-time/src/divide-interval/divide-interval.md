@@ -11,15 +11,26 @@ import { divideInterval } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function divideInterval(params: DivideIntervalParams): Interval[] | undefined;
+function divideInterval(
+    params: DivideIntervalParamsType,
+): IntervalType[] | undefined;
 ```
 
 ## Parameters
 
-| Name        | Type       | Required | Default | Meaning                                                |
-| ----------- | ---------- | -------- | ------- | ------------------------------------------------------ |
-| `interval`  | `Interval` | yes      |         | The interval to divide.                                |
-| `partCount` | `number`   | yes      |         | How many parts to make. It must be a positive integer. |
+### `interval`
+
+- **Type:** `IntervalType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The interval to divide.
+
+### `partCount`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** How many parts to make. It must be a positive integer.
 
 ## Examples
 

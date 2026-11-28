@@ -5,10 +5,7 @@ import { splitSentences } from "../split-sentences/split-sentences.js";
  *
  * The input is not changed.
  *
- * @param value - The text to count.
  * @returns The sentence count, or `undefined` when `value` is not a string.
- * @example
- * countSentences("Hello. World.");
  */
 export function countSentences(value: string): number | undefined;
 /** @param options - `value` and an optional `locale`. */

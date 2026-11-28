@@ -12,7 +12,7 @@ import { listCircularPaths } from "@sgx4u/object";
 
 ```ts
 function listCircularPaths(value: unknown): string[];
-function listCircularPaths(params: ListCircularPathsParams): string[];
+function listCircularPaths(params: ListCircularPathsParamsType): string[];
 ```
 
 The options object is recognized when it is plain, owns `value`, and owns no string key other than `value`, `pathStyle`, and `pathDelimiter`.
@@ -21,7 +21,7 @@ The options object is recognized when it is plain, owns `value`, and owns no str
 
 The walk uses the same children as `forEachChild`. A child that is currently an ancestor is recorded and not entered. A shared reference that is not an ancestor is not a cycle. Primitives and acyclic values return `[]`.
 
-Paths default to dot form. `"json-pointer"` uses RFC 6901. An unknown `pathStyle` falls back to `"dot"`. A delimiter that is not a non-empty string falls back to `"."`.
+PathsType default to dot form. `"json-pointer"` uses RFC 6901. An unknown `pathStyle` falls back to `"dot"`. A delimiter that is not a non-empty string falls back to `"."`.
 
 ## Examples
 

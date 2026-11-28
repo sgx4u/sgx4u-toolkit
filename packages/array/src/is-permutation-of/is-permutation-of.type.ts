@@ -1,0 +1,15 @@
+import type { EqualsType } from "../types/equals.type.js";
+
+export type IsPermutationOfParamsType<Item> = {
+    /** Items to compare, in any order. */
+    array: readonly Item[];
+    /**
+     * The other items. Multiplicity must match `array`.
+     */
+    other: readonly Item[];
+    /**
+     * Equality for two items. An invalid value makes the result `false`.
+     * @defaultValue SameValueZero (`NaN` equals `NaN`, and `-0` equals `0`)
+     */
+    equals?: EqualsType<Item>;
+};

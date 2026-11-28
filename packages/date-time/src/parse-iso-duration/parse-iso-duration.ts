@@ -1,6 +1,6 @@
-import type { Duration } from "../types/duration.types.js";
-import { typeError } from "../utils/error.utils.js";
-import { parseISODurationText } from "../utils/duration-text.utils.js";
+import type { DurationType } from "../types/duration.type.js";
+import { typeError } from "../utils/error.util.js";
+import { parseISODurationText } from "../utils/duration-text.util.js";
 
 /**
  * Parses an ISO 8601 duration such as `P1Y2M3DT4H5M6.5S`.
@@ -8,15 +8,18 @@ import { parseISODurationText } from "../utils/duration-text.utils.js";
  * A fraction is allowed only on the last component. `P` and `PT` alone
  * return `undefined`.
  *
- * @param value - The candidate text.
  * @returns The duration, or `undefined` when the text does not match.
  * @throws {@link TypeError} When `value` is not a string.
  * @example
  * parseISODuration("PT1H30M"); // { hours: 1, minutes: 30 }
  */
-export function parseISODuration(value: string): Duration | undefined {
+export function parseISODuration(value: string): DurationType | undefined {
     if (typeof value !== "string") {
-        throw typeError("value", "a string", value);
+        throw typeError({
+            argumentName: "value",
+            requirement: "a string",
+            value,
+        });
     }
     return parseISODurationText(value);
 }

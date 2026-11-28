@@ -89,21 +89,57 @@ const object = createObject({
 object.mergeDeep({ objects: [{ tags: ["a"] }, { tags: ["b"] }] });
 ```
 
-| Field                          | Built-in default                                                                                                                                                     |
-| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pathStyle`                    | `"dot"`                                                                                                                                                              |
-| `pathDelimiter`                | `"."`                                                                                                                                                                |
-| `arrayMerge`                   | `"replace"`                                                                                                                                                          |
-| `prototypeKeys`                | `"skip"`                                                                                                                                                             |
-| `circular`                     | Unset. Clone and merge use `"preserve"`, flatten uses `"skip"`, and `stringifyJSON` uses `"throw"`. A config value of `"preserve"` is not passed to `stringifyJSON`. |
-| `keyCase`                      | `"camelCase"` (`convertKeys`)                                                                                                                                        |
-| `includeSymbols`               | `false`                                                                                                                                                              |
-| `includeNonEnumerable`         | `false`                                                                                                                                                              |
-| `emptyValues`                  | `["undefined"]`                                                                                                                                                      |
-| `locale`                       | The runtime locale (`sortKeys`)                                                                                                                                      |
-| `preserveConsecutiveUppercase` | `false`                                                                                                                                                              |
-| `prototypes`                   | `"strip"` (`cloneDeep`)                                                                                                                                              |
-| `maxDepth`                     | `Infinity`                                                                                                                                                           |
+### `pathStyle`
+
+- **Default:** `"dot"`
+
+### `pathDelimiter`
+
+- **Default:** `"."`
+
+### `arrayMerge`
+
+- **Default:** `"replace"`
+
+### `prototypeKeys`
+
+- **Default:** `"skip"`
+
+### `circular`
+
+- **Default:** Unset. Clone and merge use `"preserve"`, flatten uses `"skip"`, and `stringifyJSON` uses `"throw"`. A config value of `"preserve"` is not passed to `stringifyJSON`.
+
+### `keyCase`
+
+- **Default:** `"camelCase"` (`convertKeys`)
+
+### `includeSymbols`
+
+- **Default:** `false`
+
+### `includeNonEnumerable`
+
+- **Default:** `false`
+
+### `emptyValues`
+
+- **Default:** `["undefined"]`
+
+### `locale`
+
+- **Default:** The runtime locale (`sortKeys`)
+
+### `preserveConsecutiveUppercase`
+
+- **Default:** `false`
+
+### `prototypes`
+
+- **Default:** `"strip"` (`cloneDeep`)
+
+### `maxDepth`
+
+- **Default:** `Infinity`
 
 `freezeDeep`, `sealDeep`, and `preventExtensionsDeep` lock the value you pass and return that same reference. Clone first when you need a locked copy.
 
@@ -120,7 +156,7 @@ object.mergeDeep({ objects: [{ tags: ["a"] }, { tags: ["b"] }] });
 | Predicates         | `isPlainObject`, `isJSONValue`, `hasCircularReference` |
 | Keys               | `getObjectKeys`, `fromObjectEntries`, `getObjectSize`  |
 | Pick and omit      | `pick`, `omitPaths`, `splitObject`                     |
-| Paths              | `getPath`, `setPath`, `applyPathUpdates`               |
+| PathsType          | `getPath`, `setPath`, `applyPathUpdates`               |
 | Merge              | `assign`, `mergeDeep`, `defaultsDeep`, `zipObject`     |
 | Clone and equality | `cloneDeep`, `isEqual`, `isMatch`                      |
 | Lock               | `freezeDeep`, `sealDeep`, `preventExtensionsDeep`      |

@@ -12,17 +12,32 @@ import { durationToMilliseconds } from "@sgx4u/date-time";
 
 ```ts
 function durationToMilliseconds(
-    params: DurationToMillisecondsParams,
+    params: DurationToMillisecondsParamsType,
 ): number | undefined;
 ```
 
 ## Parameters
 
-| Name         | Type        | Required | Default                                  | Meaning                                                      |
-| ------------ | ----------- | -------- | ---------------------------------------- | ------------------------------------------------------------ |
-| `duration`   | `Duration`  | yes      |                                          | The duration to measure.                                     |
-| `relativeTo` | `DateInput` | no       |                                          | The instant used when the duration contains months or years. |
-| `timeZone`   | `string`    | no       | The system time zone, read on each call. | An IANA time zone name, `"UTC"`, or a fixed offset           |
+### `duration`
+
+- **Type:** `DurationType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The duration to measure.
+
+### `relativeTo`
+
+- **Type:** `DateInputType`
+- **Required:** no
+- **Default:**
+- **Meaning:** The instant used when the duration contains months or years.
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset
 
 ## Examples
 

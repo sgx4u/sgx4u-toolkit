@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { compact } from "./compact.js";
-import type { Falsy } from "./compact.types.js";
+import type { FalsyType } from "./compact.type.js";
 
 function* oneNumber(): Generator<number> {
     yield 1;
@@ -57,8 +57,8 @@ describe("compact", () => {
         expect(compact(oneNumber())).toBeUndefined();
     });
 
-    it("excludes Falsy from the item type", () => {
-        const falsy: Falsy = 0;
+    it("excludes FalsyType from the item type", () => {
+        const falsy: FalsyType = 0;
         const result: Array<1 | "a"> | undefined = compact([
             falsy,
             1,

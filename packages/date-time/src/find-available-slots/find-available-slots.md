@@ -12,20 +12,53 @@ import { findAvailableSlots } from "@sgx4u/date-time";
 
 ```ts
 function findAvailableSlots(
-    params: FindAvailableSlotsParams,
-): Interval[] | undefined;
+    params: FindAvailableSlotsParamsType,
+): IntervalType[] | undefined;
 ```
 
 ## Parameters
 
-| Name           | Type                  | Required | Default                                  | Meaning                                                               |
-| -------------- | --------------------- | -------- | ---------------------------------------- | --------------------------------------------------------------------- |
-| `busy`         | `readonly Interval[]` | yes      |                                          | Intervals that are already taken.                                     |
-| `within`       | `Interval`            | yes      |                                          | The window that may contain slots.                                    |
-| `slotDuration` | `Duration`            | yes      |                                          | The exact length of every returned slot.                              |
-| `step`         | `Duration`            | no       |                                          | How far the start of the next slot moves. Defaults to `slotDuration`. |
-| `dailyWindow`  | `TimeRange`           | no       |                                          | When set, a slot must lie inside this window on its calendar day.     |
-| `timeZone`     | `string`              | no       | The system time zone, read on each call. | An IANA time zone name, `"UTC"`, or a fixed offset                    |
+### `busy`
+
+- **Type:** `readonly IntervalType[]`
+- **Required:** yes
+- **Default:**
+- **Meaning:** Intervals that are already taken.
+
+### `within`
+
+- **Type:** `IntervalType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The window that may contain slots.
+
+### `slotDuration`
+
+- **Type:** `DurationType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The exact length of every returned slot.
+
+### `step`
+
+- **Type:** `DurationType`
+- **Required:** no
+- **Default:**
+- **Meaning:** How far the start of the next slot moves. Defaults to `slotDuration`.
+
+### `dailyWindow`
+
+- **Type:** `TimeRangeType`
+- **Required:** no
+- **Default:**
+- **Meaning:** When set, a slot must lie inside this window on its calendar day.
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset
 
 ## Examples
 

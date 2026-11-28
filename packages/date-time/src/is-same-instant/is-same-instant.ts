@@ -1,33 +1,24 @@
-import type { DateInput } from "../types/date-input.types.js";
-import { readDateInput } from "../utils/date-input.utils.js";
+import type { DateInputType } from "../types/date-input.type.js";
+import { readDateInput } from "../utils/date-input.util.js";
 
-/**
- * Fields for {@link isSameInstant}.
- */
-export interface IsSameInstantParams {
-    /**
-     * The first date.
-     */
-    first: DateInput;
-    /**
-     * The second date.
-     */
-    second: DateInput;
-}
+export type IsSameInstantParamsType = {
+    first: DateInputType;
+    second: DateInputType;
+};
 
 /**
  * Reports whether two values are the same millisecond.
  *
- * @param params - `first` and `second` are the instants to compare.
  * @returns `true` when both instants match, or either value is not a real date.
  * @example
  * isSameInstant({ first: "2024-01-01T00:00:00Z", second: 0 }); // false
  */
-export function isSameInstant({ first, second }: IsSameInstantParams): boolean {
-    const firstInstant = readDateInput(first);
-    const secondInstant = readDateInput(second);
-    if (firstInstant === undefined || secondInstant === undefined) {
-        return false;
-    }
+export function isSameInstant({
+    first,
+    second,
+}: IsSameInstantParamsType): boolean {
+    const firstInstant = readDateInput({ value: first });
+    const secondInstant = readDateInput({ value: second });
+    if (firstInstant === undefined || secondInstant === undefined) return false;
     return firstInstant.getTime() === secondInstant.getTime();
 }

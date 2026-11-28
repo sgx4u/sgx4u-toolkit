@@ -1,9 +1,9 @@
 import {
     addBusinessInstant,
     resolveBusinessCalendar,
-} from "../utils/business.utils.js";
-import { readDateInput } from "../utils/date-input.utils.js";
-import type { AddBusinessDaysParams } from "./add-business-days.types.js";
+} from "../utils/business.util.js";
+import { readDateInput } from "../utils/date-input.util.js";
+import type { AddBusinessDaysParamsType } from "./add-business-days.type.js";
 
 /**
  * Moves a date by a number of business days, keeping the time of day.
@@ -12,7 +12,6 @@ import type { AddBusinessDaysParams } from "./add-business-days.types.js";
  * on a weekend or holiday does not count; the first step lands on the next
  * business day in that direction.
  *
- * @param params - `date`, `amount`, and optional business calendar fields.
  * @returns A new `Date`, or `undefined` when `date` or `amount` is not usable.
  * @throws {@link RangeError} When the calendar has no business day within the safety cap, or `workingDays`, `businessHours`, or `timeZone` is invalid.
  * @example
@@ -29,19 +28,25 @@ export function addBusinessDays({
     businessHours,
     holidays,
     timeZone,
-}: AddBusinessDaysParams): Date | undefined {
-    if (typeof amount !== "number" || !Number.isInteger(amount)) {
+}: AddBusinessDaysParamsType): Date | undefined {
+    if (typeof amount !== "number" || !Number.isInteger(amount))
         return undefined;
-    }
+
     const resolved = resolveBusinessCalendar({
         workingDays,
         businessHours,
         holidays,
         timeZone,
     });
-    const start = readDateInput(date, resolved.timeZone);
-    if (start === undefined) {
-        return undefined;
-    }
-    return new Date(addBusinessInstant(start.getTime(), amount, resolved));
+
+    const start = readDateInput({ value: date, timeZone: resolved.timeZone });
+    if (start === undefined) return undefined;
+
+    return new Date(
+        addBusinessInstant({
+            epochMilliseconds: start.getTime(),
+            amount,
+            calendar: resolved,
+        }),
+    );
 }

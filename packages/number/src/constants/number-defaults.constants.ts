@@ -1,15 +1,15 @@
-import type { ByteStandard } from "../types/byte-standard.types.js";
-import type { QuantileMethod } from "../types/quantile-method.types.js";
-import type { RoundingMode } from "../types/rounding-mode.types.js";
+import type { ByteStandardType } from "../types/byte-standard.type.js";
+import type { QuantileMethodType } from "../types/quantile-method.type.js";
+import type { RoundingModeType } from "../types/rounding-mode.type.js";
 
 /** Rounding mode used when a caller omits one. Ties move away from zero. */
-export const defaultRoundingMode: RoundingMode = "halfExpand";
+export const defaultRoundingMode: RoundingModeType = "halfExpand";
 
 /** Quantile method used when a caller omits one. Hyndman-Fan type 7. */
-export const defaultQuantileMethod: QuantileMethod = "linear";
+export const defaultQuantileMethod: QuantileMethodType = "linear";
 
 /** Byte scale used when a caller omits one. Steps of 1000. */
-export const defaultByteStandard: ByteStandard = "SI";
+export const defaultByteStandard: ByteStandardType = "SI";
 
 /**
  * Absolute difference that still counts as equal when a caller omits one.

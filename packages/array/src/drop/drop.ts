@@ -1,7 +1,7 @@
-import type { DropParams } from "./drop.types.js";
-import { readItem } from "../utils/array.utils.js";
-import { assertNonNegativeInteger } from "../utils/number.utils.js";
-import { readArray, readParams } from "../utils/params.utils.js";
+import type { DropParamsType } from "./drop.type.js";
+import { readItem } from "../utils/array.util.js";
+import { assertNonNegativeInteger } from "../utils/number.util.js";
+import { readArray, readParams } from "../utils/params.util.js";
 
 /**
  * Returns the items after skipping the first `count` items.
@@ -13,51 +13,48 @@ import { readArray, readParams } from "../utils/params.utils.js";
  * `undefined`. When the argument is a params object, `count` is checked
  * before `array`.
  *
- * @param params - `array` and `count`.
- * @returns A new array of the remaining items, or `undefined` when `array` is not an array.
  * @throws {@link TypeError} When `count` is not a number.
  * @throws {@link RangeError} When `count` is negative, fractional, or not finite.
- * @example
- * drop({ array: [1, 2, 3], count: 1 });
  */
-export function drop<Item>(params: DropParams<Item>): Item[] | undefined;
-/**
- * @param params - A value that is not a params object.
- * @returns `undefined` when `params` is not an object.
- */
+export function drop<Item>(params: DropParamsType<Item>): Item[] | undefined;
 export function drop(
     params:
         null | undefined | string | number | boolean | bigint | symbol | object,
 ): undefined;
 export function drop(params: unknown): unknown[] | undefined {
-    const parsed = readParams<DropParams<unknown>>(params);
-    if (parsed === undefined) {
-        return undefined;
-    }
-    const count = assertNonNegativeInteger("count", parsed.count);
+    const parsed = readParams<DropParamsType<unknown>>(params);
+    if (parsed === undefined) return undefined;
+    const count = assertNonNegativeInteger({
+        name: "count",
+        value: parsed.count,
+    });
     const array = readArray(parsed.array);
-    if (array === undefined) {
-        return undefined;
-    }
-    return copyRange(array, Math.min(count, array.length), array.length);
+    if (array === undefined) return undefined;
+    return copyRange({
+        array,
+        start: Math.min(count, array.length),
+        end: array.length,
+    });
 }
 
 /**
  * Copies items from `start` inclusive to `end` exclusive.
  *
  * @param array - The source array. It is not mutated.
- * @param start - First index to copy.
- * @param end - Index at which to stop.
  * @returns A new dense array.
  */
-function copyRange(
-    array: readonly unknown[],
-    start: number,
-    end: number,
-): unknown[] {
+function copyRange({
+    array,
+    start,
+    end,
+}: {
+    array: readonly unknown[];
+    start: number;
+    end: number;
+}): unknown[] {
     const result: unknown[] = [];
     for (let index = start; index < end; index += 1) {
-        result.push(readItem(array, index));
+        result.push(readItem({ array, index }));
     }
     return result;
 }

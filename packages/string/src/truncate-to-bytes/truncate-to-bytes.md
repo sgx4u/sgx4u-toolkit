@@ -20,11 +20,20 @@ function truncateToBytes(options: {
 
 ## Options
 
-| Option         | Default  | Description                                               |
-| -------------- | -------- | --------------------------------------------------------- |
-| `value`        |          | Text to shorten. A non-string returns `undefined`.        |
-| `maximumBytes` |          | Maximum UTF-8 size of the result, including the omission. |
-| `omission`     | `\u2026` | Text that marks the cut, measured in UTF-8 bytes.         |
+### `value`
+
+- **Default:**
+- **Meaning:** Text to shorten. A non-string returns `undefined`.
+
+### `maximumBytes`
+
+- **Default:**
+- **Meaning:** Maximum UTF-8 size of the result, including the omission.
+
+### `omission`
+
+- **Default:** `\u2026`
+- **Meaning:** Text that marks the cut, measured in UTF-8 bytes.
 
 ## Examples
 

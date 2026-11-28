@@ -11,15 +11,20 @@ import { getBooleanWords } from "@sgx4u/boolean";
 ## Signature
 
 ```ts
-function getBooleanWords(input?: GetBooleanWordsInput): BooleanWords;
+function getBooleanWords(input?: GetBooleanWordsInputType): BooleanWordsType;
 ```
 
 ## Options
 
-| Option     | Type                           | Default |
-| ---------- | ------------------------------ | ------- |
-| `locale`   | `string`                       | `"en"`  |
-| `category` | `"truthy" \| "falsy" \| "all"` | `"all"` |
+### `locale`
+
+- **Type:** `string`
+- **Default:** `"en"`
+
+### `category`
+
+- **Type:** `"truthy" | "falsy" | "all"`
+- **Default:** `"all"`
 
 `category: "truthy"` leaves `falsy` empty, and the reverse. Call it with no argument for both English sides.
 

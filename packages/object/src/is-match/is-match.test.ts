@@ -1,11 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { isMatch } from "./is-match.js";
-import type { IsMatchParams } from "./is-match.types.js";
+import type { IsMatchParamsType } from "./is-match.type.js";
 
 /**
  * `[1, empty, 3]`. The hole is a missing index, not a stored `undefined`.
- *
- * @returns A sparse array of length 3.
  */
 function arrayWithHole(): unknown[] {
     const value: unknown[] = [];
@@ -91,6 +89,6 @@ describe("isMatch", () => {
     });
 
     it("returns false for a non-object argument and does not throw", () => {
-        expect(isMatch(null as unknown as IsMatchParams)).toBe(false);
+        expect(isMatch(null as unknown as IsMatchParamsType)).toBe(false);
     });
 });

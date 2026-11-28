@@ -11,7 +11,7 @@ import { evolve } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function evolve(params: EvolveParams): Record<string, unknown> | undefined;
+function evolve(params: EvolveParamsType): Record<string, unknown> | undefined;
 ```
 
 `transformations` maps a key to a function `(value: unknown) => unknown` or to a nested plain object of the same shape.

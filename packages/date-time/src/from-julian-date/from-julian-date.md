@@ -16,9 +16,12 @@ function fromJulianDate(julianDate: number): Date | undefined;
 
 ## Parameters
 
-| Name         | Type     | Required | Default | Meaning          |
-| ------------ | -------- | -------- | ------- | ---------------- |
-| `julianDate` | `number` | yes      |         | The Julian Date. |
+### `julianDate`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The Julian Date.
 
 ## Examples
 

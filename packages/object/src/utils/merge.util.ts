@@ -1,0 +1,458 @@
+import type {
+    ArrayMergeType,
+    CircularPolicyType,
+    PrototypeKeysType,
+} from "../types/object-config.type.js";
+import type { PathSegmentType } from "../types/path.type.js";
+import {
+    createDictionary,
+    isDangerousKey,
+    writeOwnProperty,
+} from "./dangerous-key.util.js";
+import { cloneDeepValue, cloneShallowValue } from "./clone.util.js";
+import { isObjectLikeValue, isPlainObjectValue } from "./value-kind.util.js";
+
+/** Details passed to a `mergeDeep` customizer. */
+export type MergeVisitType = {
+    key: PropertyKey;
+    targetValue: unknown;
+    sourceValue: unknown;
+    /** The path of this key, including the key. */
+    path: PathSegmentType[];
+};
+
+export type MergeOptionsType = {
+    /** How arrays combine. */
+    arrayMerge: ArrayMergeType;
+    /** How dangerous keys are written. */
+    prototypeKeys: PrototypeKeysType;
+    /** How a cycle in the source is handled. */
+    circular: CircularPolicyType;
+    /**
+     * When this returns a value other than `undefined`, that value is used.
+     * `undefined` means "use the default rule".
+     */
+    customizer?: (details: MergeVisitType) => unknown;
+};
+
+export type DefaultsOptionsType = {
+    /** How arrays combine when both sides are arrays. */
+    arrayMerge: ArrayMergeType;
+    /** How dangerous keys are written. */
+    prototypeKeys: PrototypeKeysType;
+};
+
+/**
+ * Merges plain objects and arrays from left to right.
+ *
+ * The inputs are not mutated. Unchanged nested values keep their references.
+ * A non-object item is ignored. When nothing is object-like, the result is `{}`.
+ *
+ * @param objects - Values to merge. The caller has already checked that this is an array.
+ * @throws {RangeError} When a cycle or a dangerous key is rejected.
+ */
+export function mergeDeepValues({
+    objects,
+    options,
+}: {
+    objects: readonly unknown[];
+    options: MergeOptionsType;
+}): object {
+    let result: unknown;
+    let started = false;
+    for (const item of objects) {
+        if (!isObjectLikeValue(item)) {
+            continue;
+        }
+        if (!started) {
+            result = cloneShallowValue(item);
+            started = true;
+            continue;
+        }
+        result = mergePair({
+            target: result,
+            source: item,
+            options,
+            path: [],
+            seen: new WeakMap(),
+        });
+    }
+    if (!started || !isObjectLikeValue(result)) return {};
+    return result;
+}
+
+/**
+ * Fills keys that are missing or `undefined`.
+ *
+ * A present `null`, `0`, or `""` is kept. The inputs are not mutated.
+ *
+ * @param sources - Default objects, already flattened to a list.
+ * @throws {RangeError} When a dangerous key is rejected.
+ */
+export function defaultsDeepValues({
+    object,
+    sources,
+    options,
+}: {
+    object: object;
+    sources: readonly unknown[];
+    options: DefaultsOptionsType;
+}): object {
+    let result: object = cloneShallowValue(object);
+    for (const source of sources) {
+        if (!isObjectLikeValue(source)) {
+            continue;
+        }
+        const filled = fillPair({ target: result, source, options, path: [] });
+        if (isObjectLikeValue(filled)) {
+            result = filled;
+        }
+    }
+    return result;
+}
+
+/**
+ * Merges `source` onto `target`.
+ *
+ * @param path - The path of `target`.
+ * @param seen - Source objects already merged, for cycles and shared references.
+ */
+function mergePair({
+    target,
+    source,
+    options,
+    path,
+    seen,
+}: {
+    target: unknown;
+    source: unknown;
+    options: MergeOptionsType;
+    path: PathSegmentType[];
+    seen: WeakMap<object, unknown>;
+}): unknown {
+    if (Array.isArray(target) && Array.isArray(source))
+        return mergeArrays({ target, source, options, path, seen });
+    if (!isPlainObjectValue(target) || !isPlainObjectValue(source)) {
+        return cloneDeepValue({
+            value: source,
+            options: {
+                circular: options.circular,
+                prototypeKeys: options.prototypeKeys,
+                prototypes: "strip",
+            },
+        });
+    }
+    if (seen.has(source)) {
+        if (options.circular === "throw") {
+            throw new RangeError(
+                "`circular` blocked a cycle while merging. The source points at an ancestor.",
+            );
+        }
+        if (options.circular === "skip") return target;
+        return seen.get(source);
+    }
+    const merged = createDictionary(target);
+    seen.set(source, merged);
+    const keys = new Set([...Object.keys(target), ...Object.keys(source)]);
+    for (const key of keys) {
+        if (isDangerousKey(key) && options.prototypeKeys === "skip") {
+            continue;
+        }
+        const hasTarget = Object.hasOwn(target, key);
+        const hasSource = Object.hasOwn(source, key);
+        if (!hasSource) {
+            writeOwnProperty({
+                target: merged,
+                key,
+                value: target[key],
+                prototypeKeys: options.prototypeKeys,
+            });
+            continue;
+        }
+        const sourceValue = source[key];
+        const targetValue = hasTarget ? target[key] : undefined;
+        const nextPath = [...path, key];
+        if (options.customizer !== undefined && hasTarget) {
+            const custom = options.customizer({
+                key,
+                path: nextPath,
+                sourceValue,
+                targetValue,
+            });
+            if (custom !== undefined) {
+                writeOwnProperty({
+                    target: merged,
+                    key,
+                    value: custom,
+                    prototypeKeys: options.prototypeKeys,
+                });
+                continue;
+            }
+        }
+        const child = hasTarget
+            ? mergePair({
+                  target: targetValue,
+                  source: sourceValue,
+                  options,
+                  path: nextPath,
+                  seen,
+              })
+            : cloneDeepValue({
+                  value: sourceValue,
+                  options: {
+                      circular: options.circular,
+                      prototypeKeys: options.prototypeKeys,
+                      prototypes: "strip",
+                  },
+              });
+        writeOwnProperty({
+            target: merged,
+            key,
+            value: child,
+            prototypeKeys: options.prototypeKeys,
+        });
+    }
+    return merged;
+}
+
+/**
+ * Merges two arrays.
+ *
+ * `"replace"` clones `source`. `"concat"` appends a clone of `source` after
+ * `target`. `"index"` merges plain objects at the same index and appends
+ * extra source elements. A hole in `source` keeps the target element.
+ *
+ * @returns A new array.
+ */
+function mergeArrays({
+    target,
+    source,
+    options,
+    path,
+    seen,
+}: {
+    target: unknown[];
+    source: unknown[];
+    options: MergeOptionsType;
+    path: PathSegmentType[];
+    seen: WeakMap<object, unknown>;
+}): unknown[] {
+    if (options.arrayMerge === "replace") {
+        const replaced = cloneDeepValue({
+            value: source,
+            options: {
+                circular: options.circular,
+                prototypeKeys: options.prototypeKeys,
+                prototypes: "strip",
+            },
+        });
+        return Array.isArray(replaced) ? replaced : [];
+    }
+    if (options.arrayMerge === "concat") {
+        const appended = cloneDeepValue({
+            value: source,
+            options: {
+                circular: options.circular,
+                prototypeKeys: options.prototypeKeys,
+                prototypes: "strip",
+            },
+        });
+        return target.concat(Array.isArray(appended) ? appended : []);
+    }
+    const length = Math.max(target.length, source.length);
+    const merged: unknown[] = [];
+    for (let index = 0; index < length; index += 1) {
+        const hasTarget = index < target.length && Object.hasOwn(target, index);
+        const hasSource = index < source.length && Object.hasOwn(source, index);
+        if (!hasSource) {
+            if (hasTarget) {
+                merged[index] = target[index];
+            }
+            continue;
+        }
+        if (!hasTarget) {
+            merged[index] = cloneDeepValue({
+                value: source[index],
+                options: {
+                    circular: options.circular,
+                    prototypeKeys: options.prototypeKeys,
+                    prototypes: "strip",
+                },
+            });
+            continue;
+        }
+        merged[index] = mergePair({
+            target: target[index],
+            source: source[index],
+            options,
+            path: [...path, index],
+            seen,
+        });
+    }
+    return merged;
+}
+
+/**
+ * Fills `target` from `source` without overwriting defined values.
+ *
+ * @param path - The path of `target`.
+ */
+function fillPair({
+    target,
+    source,
+    options,
+    path,
+}: {
+    target: unknown;
+    source: unknown;
+    options: DefaultsOptionsType;
+    path: PathSegmentType[];
+}): unknown {
+    if (Array.isArray(target) && Array.isArray(source))
+        return fillArrays({ target, source, options, path });
+    if (!isPlainObjectValue(target) || !isPlainObjectValue(source))
+        return target === undefined ? cloneShallowValue(source) : target;
+    const filled = createDictionary(target);
+    for (const key of Object.keys(target)) {
+        writeOwnProperty({
+            target: filled,
+            key,
+            value: target[key],
+            prototypeKeys: options.prototypeKeys,
+        });
+    }
+    for (const key of Object.keys(source)) {
+        if (isDangerousKey(key) && options.prototypeKeys === "skip") {
+            continue;
+        }
+        const hasTarget = Object.hasOwn(target, key);
+        const targetValue = hasTarget ? target[key] : undefined;
+        if (!hasTarget || targetValue === undefined) {
+            writeOwnProperty({
+                target: filled,
+                key,
+                value: cloneDeepValue({
+                    value: source[key],
+                    options: {
+                        circular: "preserve",
+                        prototypeKeys: options.prototypeKeys,
+                        prototypes: "strip",
+                    },
+                }),
+                prototypeKeys: options.prototypeKeys,
+            });
+            continue;
+        }
+        if (
+            isPlainObjectValue(targetValue) &&
+            isPlainObjectValue(source[key])
+        ) {
+            writeOwnProperty({
+                target: filled,
+                key,
+                value: fillPair({
+                    target: targetValue,
+                    source: source[key],
+                    options,
+                    path: [...path, key],
+                }),
+                prototypeKeys: options.prototypeKeys,
+            });
+            continue;
+        }
+        if (Array.isArray(targetValue) && Array.isArray(source[key])) {
+            writeOwnProperty({
+                target: filled,
+                key,
+                value: fillArrays({
+                    target: targetValue,
+                    source: source[key],
+                    options,
+                    path: [...path, key],
+                }),
+                prototypeKeys: options.prototypeKeys,
+            });
+        }
+    }
+    return filled;
+}
+
+/**
+ * Fills array elements that are missing or `undefined`.
+ *
+ * `"replace"` keeps the target array, because it is already present.
+ * `"concat"` appends a clone of the source. `"index"` fills holes and merges
+ * plain-object elements.
+ *
+ * @returns A new array, or `target` when `"replace"` keeps it.
+ */
+function fillArrays({
+    target,
+    source,
+    options,
+    path,
+}: {
+    target: unknown[];
+    source: unknown[];
+    options: DefaultsOptionsType;
+    path: PathSegmentType[];
+}): unknown[] {
+    if (options.arrayMerge === "replace") return target;
+    if (options.arrayMerge === "concat") {
+        const appended = cloneDeepValue({
+            value: source,
+            options: {
+                circular: "preserve",
+                prototypeKeys: options.prototypeKeys,
+                prototypes: "strip",
+            },
+        });
+        return target.concat(Array.isArray(appended) ? appended : []);
+    }
+    const length = Math.max(target.length, source.length);
+    const filled: unknown[] = [];
+    for (let index = 0; index < length; index += 1) {
+        const hasTarget = index < target.length && Object.hasOwn(target, index);
+        const hasSource = index < source.length && Object.hasOwn(source, index);
+        const targetValue = hasTarget ? target[index] : undefined;
+        if (hasTarget && targetValue !== undefined && hasSource) {
+            const sourceValue = source[index];
+            if (
+                isPlainObjectValue(targetValue) &&
+                isPlainObjectValue(sourceValue)
+            ) {
+                filled[index] = fillPair({
+                    target: targetValue,
+                    source: sourceValue,
+                    options,
+                    path: [...path, index],
+                });
+                continue;
+            }
+            if (Array.isArray(targetValue) && Array.isArray(sourceValue)) {
+                filled[index] = fillArrays({
+                    target: targetValue,
+                    source: sourceValue,
+                    options,
+                    path: [...path, index],
+                });
+                continue;
+            }
+        }
+        if (hasTarget && targetValue !== undefined) {
+            filled[index] = targetValue;
+            continue;
+        }
+        if (hasSource) {
+            filled[index] = cloneDeepValue({
+                value: source[index],
+                options: {
+                    circular: "preserve",
+                    prototypeKeys: options.prototypeKeys,
+                    prototypes: "strip",
+                },
+            });
+        }
+    }
+    return filled;
+}

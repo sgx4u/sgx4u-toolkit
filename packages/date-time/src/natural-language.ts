@@ -6,8 +6,8 @@
  * not load it.
  */
 export { createNaturalLanguage } from "./create-natural-language.js";
-export type { NaturalLanguageInstance } from "./create-natural-language.js";
+export type { NaturalLanguageInstanceType } from "./create-natural-language.js";
 export { findDatesInText } from "./find-dates-in-text/find-dates-in-text.js";
 export { parseNaturalDate } from "./parse-natural-date/parse-natural-date.js";
 export { parseNaturalDateRange } from "./parse-natural-date-range/parse-natural-date-range.js";
-export type { FoundDate } from "./types/natural-language.types.js";
+export type { FoundDateType } from "./types/natural-language.type.js";

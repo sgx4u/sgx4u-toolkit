@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ChunkParams } from "./chunk.types.js";
+import type { ChunkParamsType } from "./chunk.type.js";
 import { chunk } from "./chunk.js";
 
 function* generate(): Generator<number, void, unknown> {
@@ -15,7 +15,7 @@ function sparse(): number[] {
 
 describe("chunk", () => {
     it("splits consecutive groups and keeps a short tail", () => {
-        const params: ChunkParams<number> = {
+        const params: ChunkParamsType<number> = {
             array: [1, 2, 3, 4, 5],
             size: 2,
         };

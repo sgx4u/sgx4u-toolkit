@@ -1,6 +1,6 @@
-import type { CreateRangeParams } from "./create-range.types.js";
-import { rangeError, typeError } from "../utils/errors.utils.js";
-import { assertFiniteNumber } from "../utils/number.utils.js";
+import type { CreateRangeParamsType } from "./create-range.type.js";
+import { rangeError, typeError } from "../utils/errors.util.js";
+import { assertFiniteNumber } from "../utils/number.util.js";
 
 const maximumRangeLength = 1_000_000;
 
@@ -13,65 +13,75 @@ const maximumRangeLength = 1_000_000;
  * sign points away from `end` returns `[]`. This function never returns
  * `undefined`.
  *
- * @param end - The exclusive end. The range starts at `0` and steps by `1`.
- * @returns The range.
  * @throws {@link TypeError} When a bound is not a number.
  * @throws {@link RangeError} When a bound is not finite, when `step` is `0`, or when the range would be longer than one million values.
  */
 export function createRange(end: number): number[];
 /**
- * @param params - `start`, `end`, `step`, and `inclusive`.
- * @returns The range.
  * @throws {@link TypeError} When a bound is not a number.
  * @throws {@link RangeError} When a bound is not finite, when `step` is `0`, or when the range would be longer than one million values.
- * @example
- * createRange({ start: 1, end: 4, step: 1, inclusive: true });
  */
-export function createRange(params: CreateRangeParams): number[];
+export function createRange(params: CreateRangeParamsType): number[];
 export function createRange(input: unknown): number[] {
-    if (typeof input === "number") {
-        return buildRange(0, assertFiniteNumber("end", input), 1, false);
-    }
+    if (typeof input === "number")
+        return buildRange({
+            start: 0,
+            end: assertFiniteNumber({ name: "end", value: input }),
+            step: 1,
+            inclusive: false,
+        });
     if (input === null || typeof input !== "object" || Array.isArray(input)) {
-        throw typeError("end", "a finite number", input);
+        throw typeError({
+            name: "end",
+            requirement: "a finite number",
+            received: input,
+        });
     }
-    const params = input as CreateRangeParams;
+    const params = input as CreateRangeParamsType;
     const start =
         params.start === undefined
             ? 0
-            : assertFiniteNumber("start", params.start);
-    const end = assertFiniteNumber("end", params.end);
+            : assertFiniteNumber({ name: "start", value: params.start });
+    const end = assertFiniteNumber({ name: "end", value: params.end });
     const step =
-        params.step === undefined ? 1 : assertFiniteNumber("step", params.step);
+        params.step === undefined
+            ? 1
+            : assertFiniteNumber({ name: "step", value: params.step });
     if (step === 0) {
-        throw rangeError("step", "a non-zero finite number", step);
+        throw rangeError({
+            name: "step",
+            requirement: "a non-zero finite number",
+            received: step,
+        });
     }
-    return buildRange(start, end, step, params.inclusive === true);
+    return buildRange({
+        start,
+        end,
+        step,
+        inclusive: params.inclusive === true,
+    });
 }
 
 /**
  * Fills the range with index math.
  *
- * @param start - The first value.
- * @param end - The bound the range approaches.
  * @param step - A non-zero finite distance.
- * @param inclusive - Whether a value that lands on `end` is kept.
- * @returns The range.
  * @throws {@link RangeError} When the range is not finite or is longer than one million values.
  */
-function buildRange(
-    start: number,
-    end: number,
-    step: number,
-    inclusive: boolean,
-): number[] {
-    if (start === end) {
-        return inclusive ? [start] : [];
-    }
+function buildRange({
+    start,
+    end,
+    step,
+    inclusive,
+}: {
+    start: number;
+    end: number;
+    step: number;
+    inclusive: boolean;
+}): number[] {
+    if (start === end) return inclusive ? [start] : [];
     const steps = (end - start) / step;
-    if (steps < 0) {
-        return [];
-    }
+    if (steps < 0) return [];
     if (!Number.isFinite(steps)) {
         throw finiteRangeError(end);
     }
@@ -79,18 +89,21 @@ function buildRange(
     if (!Number.isFinite(upperBound) || upperBound > maximumRangeLength + 1) {
         throw finiteRangeError(end);
     }
-    const stepsAreNearInteger = isNear(steps, Math.round(steps));
+    const stepsAreNearInteger = isNear({
+        left: steps,
+        right: Math.round(steps),
+    });
     const landingIndex = Math.round(steps);
     const values: number[] = [];
     for (let index = 0; index < upperBound; index += 1) {
         const value = start + index * step;
-        if (isStrictlyBefore(value, end, step)) {
+        if (isStrictlyBefore({ value, end, step })) {
             values.push(value);
             continue;
         }
         if (
             inclusive &&
-            (isNear(value, end) ||
+            (isNear({ left: value, right: end }) ||
                 (stepsAreNearInteger && index === landingIndex))
         ) {
             values.push(value);
@@ -104,32 +117,29 @@ function buildRange(
 }
 
 /**
- * @param value - The candidate value.
- * @param end - The range bound.
- * @param step - The step direction.
  * @returns `true` when `value` has not reached `end`.
  */
-function isStrictlyBefore(value: number, end: number, step: number): boolean {
-    if (step > 0) {
-        return value < end;
-    }
+function isStrictlyBefore({
+    value,
+    end,
+    step,
+}: {
+    value: number;
+    end: number;
+    step: number;
+}): boolean {
+    if (step > 0) return value < end;
     return value > end;
 }
 
 /**
- * @param left - A number.
- * @param right - Another number.
  * @returns `true` when the two numbers are within a small relative tolerance.
  */
-function isNear(left: number, right: number): boolean {
+function isNear({ left, right }: { left: number; right: number }): boolean {
     const scale = Math.max(1, Math.abs(left), Math.abs(right));
     return Math.abs(left - right) <= 1e-9 * scale;
 }
 
-/**
- * @param end - The bound that made the range too large.
- * @returns The range error.
- */
 function finiteRangeError(end: number): RangeError {
     return new RangeError(
         `\`end\` must produce a finite range; received ${end}.`,

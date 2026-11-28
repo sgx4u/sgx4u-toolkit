@@ -5,21 +5,26 @@ Returns the item at `index`. A negative index counts from the end, as `Array#at`
 ## Import
 
 ```ts
-import { getAt, type GetAtParams } from "@sgx4u/array";
+import { getAt, type GetAtParamsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
-function getAt<Item>(params: GetAtParams<Item>): Item | undefined;
+function getAt<Item>(params: GetAtParamsType<Item>): Item | undefined;
 ```
 
 ## Parameters
 
-| Parameter | Type              | Description                                                                         |
-| --------- | ----------------- | ----------------------------------------------------------------------------------- |
-| `array`   | `readonly Item[]` | The array to read. A non-array returns `undefined`.                                 |
-| `index`   | `number`          | The position. Negative indexes count from the end. Non-integers return `undefined`. |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Meaning:** The array to read. A non-array returns `undefined`.
+
+### `index`
+
+- **Type:** `number`
+- **Meaning:** The position. Negative indexes count from the end. Non-integers return `undefined`.
 
 ## Examples
 

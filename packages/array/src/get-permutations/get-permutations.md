@@ -14,16 +14,19 @@ import { getPermutations } from "@sgx4u/array/combinatorics";
 
 ```ts
 function getPermutations<Item>(
-    params: GetPermutationsParams<Item>,
+    params: GetPermutationsParamsType<Item>,
 ): Item[][] | undefined;
 ```
 
 ## Parameters
 
-| Name    | Description                                                           |
-| ------- | --------------------------------------------------------------------- |
-| `array` | Items to arrange.                                                     |
-| `size`  | How many items are in each permutation. Defaults to the array length. |
+### `array`
+
+- **Meaning:** Items to arrange.
+
+### `size`
+
+- **Meaning:** How many items are in each permutation. Defaults to the array length.
 
 ## Examples
 

@@ -1,5 +1,5 @@
-import type { ConfiguredHoliday } from "../../types/configured-holiday.types.js";
-import { configuredHolidaysInYear } from "../../utils/holiday.utils.js";
+import type { ConfiguredHolidayType } from "../../types/configured-holiday.type.js";
+import { configuredHolidaysInYear } from "../../utils/holiday.util.js";
 import { unitedStatesHolidayRules } from "../united-states-holiday-rules/united-states-holiday-rules.js";
 
 /**
@@ -8,7 +8,6 @@ import { unitedStatesHolidayRules } from "../united-states-holiday-rules/united-
  * `date` is the observed weekday from 5 U.S.C. § 6103: Saturday moves to
  * Friday and Sunday moves to Monday.
  *
- * @param year - The Gregorian year.
  * @returns The holidays, or `undefined` when `year` is not an integer.
  * @example
  * unitedStatesHolidays(2026)?.find((holiday) => holiday.name === "Independence Day");
@@ -16,6 +15,6 @@ import { unitedStatesHolidayRules } from "../united-states-holiday-rules/united-
  */
 export function unitedStatesHolidays(
     year: number,
-): ConfiguredHoliday[] | undefined {
-    return configuredHolidaysInYear(year, unitedStatesHolidayRules);
+): ConfiguredHolidayType[] | undefined {
+    return configuredHolidaysInYear({ year, rules: unitedStatesHolidayRules });
 }

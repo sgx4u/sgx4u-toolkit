@@ -2,11 +2,11 @@ import {
     readBoolean,
     readInteger,
     readOptionalString,
-} from "../utils/assertions.utils.js";
-import { measureDisplayWidth } from "../utils/display-width.utils.js";
-import { readOptionsCall } from "../utils/read-call.utils.js";
-import { splitIntoUnits } from "../utils/units.utils.js";
-import type { WrapTextOptions } from "./wrap-text.types.js";
+} from "../utils/assertions.util.js";
+import { measureDisplayWidth } from "../utils/display-width.util.js";
+import { readOptionsCall } from "../utils/read-call.util.js";
+import { splitIntoUnits } from "../utils/units.util.js";
+import type { WrapTextOptionsType } from "./wrap-text.type.js";
 
 /**
  * Wraps `value` onto lines of at most `maximumWidth` display columns.
@@ -14,33 +14,41 @@ import type { WrapTextOptions } from "./wrap-text.types.js";
  * Breaks happen on whitespace. A grapheme wider than `maximumWidth` sits
  * on its own line. `indent` is prefixed to every line. The input is not changed.
  *
- * @param options - `value`, `maximumWidth`, and the wrap options.
  * @returns The wrapped string, or `undefined` when `value` is not a string.
  * @throws {@link RangeError} When `maximumWidth` is less than 1.
- * @example
- * wrapText({ value: "hello world", maximumWidth: 8 });
  */
-export function wrapText(options: WrapTextOptions): string | undefined {
-    const resolved = readOptionsCall(options, (record) => ({
-        maximumWidth: readInteger(
-            "maximumWidth",
-            record.maximumWidth,
-            1,
-            undefined,
-        ),
-        breakLongWords: readBoolean(
-            "breakLongWords",
-            record.breakLongWords,
-            true,
-        ),
-        newline: readOptionalString("newline", record.newline) ?? "\n",
-        indent: readOptionalString("indent", record.indent) ?? "",
-    }));
-    if (resolved === undefined || typeof resolved.record.value !== "string") {
+export function wrapText(options: WrapTextOptionsType): string | undefined {
+    const resolved = readOptionsCall({
+        options,
+        readOptions: (record) => ({
+            maximumWidth: readInteger({
+                name: "maximumWidth",
+                value: record.maximumWidth,
+                minimum: 1,
+                maximum: undefined,
+            }),
+            breakLongWords: readBoolean({
+                name: "breakLongWords",
+                value: record.breakLongWords,
+                fallback: true,
+            }),
+            newline:
+                readOptionalString({
+                    name: "newline",
+                    value: record.newline,
+                }) ?? "\n",
+            indent:
+                readOptionalString({ name: "indent", value: record.indent }) ??
+                "",
+        }),
+    });
+    if (resolved === undefined || typeof resolved.record.value !== "string")
         return undefined;
-    }
     const width = resolved.options.maximumWidth;
-    const indentWidth = measureDisplayWidth(resolved.options.indent, false);
+    const indentWidth = measureDisplayWidth({
+        value: resolved.options.indent,
+        countAnsiEscapeCodes: false,
+    });
     const budget = Math.max(1, width - indentWidth);
     const lines: string[] = [];
     for (const paragraph of resolved.record.value.split(/\r\n|\n|\r/u)) {
@@ -51,11 +59,17 @@ export function wrapText(options: WrapTextOptions): string | undefined {
             }
             const candidate = current + word;
             if (
-                measureDisplayWidth(candidate, false) <= budget ||
+                measureDisplayWidth({
+                    value: candidate,
+                    countAnsiEscapeCodes: false,
+                }) <= budget ||
                 current.length === 0
             ) {
                 if (
-                    measureDisplayWidth(word, false) > budget &&
+                    measureDisplayWidth({
+                        value: word,
+                        countAnsiEscapeCodes: false,
+                    }) > budget &&
                     resolved.options.breakLongWords &&
                     !/^\s+$/u.test(word)
                 ) {
@@ -63,11 +77,17 @@ export function wrapText(options: WrapTextOptions): string | undefined {
                         lines.push(current.trimEnd());
                     }
                     let piece = "";
-                    for (const grapheme of splitIntoUnits(word, "grapheme")) {
+                    for (const grapheme of splitIntoUnits({
+                        value: word,
+                        unit: "grapheme",
+                    })) {
                         const next = piece + grapheme;
                         if (
                             piece.length > 0 &&
-                            measureDisplayWidth(next, false) > budget
+                            measureDisplayWidth({
+                                value: next,
+                                countAnsiEscapeCodes: false,
+                            }) > budget
                         ) {
                             lines.push(piece);
                             piece = grapheme;

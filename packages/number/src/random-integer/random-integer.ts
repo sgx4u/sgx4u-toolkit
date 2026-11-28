@@ -1,4 +1,4 @@
-import { randomIntegerBetween } from "../utils/random-source.utils.js";
+import { randomIntegerBetween } from "../utils/random-source.util.js";
 
 /**
  * Returns an integer in the range. `includeUpper` defaults to `true`. Not cryptographically secure. Pass `random` to supply a float in `[0, 1)`.
@@ -14,10 +14,10 @@ export function randomInteger(parameters: {
     includeUpper?: boolean;
     random?: () => number;
 }): number {
-    return randomIntegerBetween(
-        parameters.lower,
-        parameters.upper,
-        parameters.includeUpper ?? true,
-        parameters.random ?? Math.random,
-    );
+    return randomIntegerBetween({
+        lower: parameters.lower,
+        upper: parameters.upper,
+        includeUpper: parameters.includeUpper ?? true,
+        random: parameters.random ?? Math.random,
+    });
 }

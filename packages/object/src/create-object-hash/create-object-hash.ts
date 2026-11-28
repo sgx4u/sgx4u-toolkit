@@ -1,8 +1,8 @@
 import { canonicalizeJSON } from "../canonicalize-json/canonicalize-json.js";
 import { hashObject } from "../hash-object/hash-object.js";
-import type { ObjectConfig } from "../types/object-config.types.js";
-import { readObjectConfig } from "../utils/object-config.utils.js";
-import type { ObjectHash } from "./create-object-hash.types.js";
+import type { ObjectConfigType } from "../types/object-config.type.js";
+import { readObjectConfig } from "../utils/object-config.util.js";
+import type { ObjectHashType } from "./create-object-hash.type.js";
 
 /**
  * Builds a frozen hash API after validating `config`.
@@ -14,13 +14,8 @@ import type { ObjectHash } from "./create-object-hash.types.js";
  * There is no module-level config. Two instances do not affect each other.
  *
  * @param config - Checked and then unused. Omitted selects the defaults.
- * @returns A frozen object with `canonicalizeJSON` and `hashObject`.
- * @throws {TypeError} When `config` is present and is not a plain object.
- * @throws {RangeError} When a checked option is invalid, including an empty `pathDelimiter`.
- * @example
- * createObjectHash({ pathDelimiter: "." });
  */
-export function createObjectHash(config?: ObjectConfig): ObjectHash {
+export function createObjectHash(config?: ObjectConfigType): ObjectHashType {
     readObjectConfig(config);
     return Object.freeze({
         canonicalizeJSON,

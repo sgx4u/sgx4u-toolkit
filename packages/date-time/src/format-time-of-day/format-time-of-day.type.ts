@@ -1,0 +1,16 @@
+import type { TimeOfDayType } from "../types/time.type.js";
+import type { LocaleOptionsType } from "../types/options.type.js";
+
+/** How a time of day is written. */
+export type FormatTimeOfDayOptionsType = LocaleOptionsType & {
+    /** @defaultValue `"minute"` */
+    precision?: "minute" | "second" | "millisecond";
+    /**
+     * A 12-hour or 24-hour clock. Omitted uses the locale's cycle.
+     */
+    hourCycle?: "h12" | "h23";
+};
+
+export type FormatTimeOfDayParamsType = FormatTimeOfDayOptionsType & {
+    time: TimeOfDayType;
+};

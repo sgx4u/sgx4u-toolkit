@@ -7,21 +7,26 @@ Record keys are `String(key)`, so distinct objects share `"[object Object]"`. A 
 ## Import
 
 ```ts
-import { groupByKeys, type GroupByKeysParams } from "@sgx4u/array";
+import { groupByKeys, type GroupByKeysParamsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
-function groupByKeys<Item>(params: GroupByKeysParams<Item>): unknown;
+function groupByKeys<Item>(params: GroupByKeysParamsType<Item>): unknown;
 ```
 
 ## Parameters
 
-| Name    | Type                        | Description                                              |
-| ------- | --------------------------- | -------------------------------------------------------- |
-| `array` | `readonly Item[]`           | Items to group.                                          |
-| `keys`  | `readonly Iteratee<Item>[]` | One iteratee per nesting level, from the outside inward. |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Meaning:** Items to group.
+
+### `keys`
+
+- **Type:** `readonly IterateeType<Item>[]`
+- **Meaning:** One iteratee per nesting level, from the outside inward.
 
 ## Examples
 

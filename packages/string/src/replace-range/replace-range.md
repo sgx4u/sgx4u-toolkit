@@ -21,13 +21,30 @@ function replaceRange(options: {
 
 ## Options
 
-| Option        | Default      | Description                                                   |
-| ------------- | ------------ | ------------------------------------------------------------- |
-| `value`       |              | Text to edit. A non-string returns `undefined`.               |
-| `start`       |              | Start index in `unit`. Negative indexes count from the end.   |
-| `end`         |              | Exclusive end index. `start` after `end` throws `RangeError`. |
-| `replacement` |              | Text that replaces the range.                                 |
-| `unit`        | `"grapheme"` | `"grapheme"`, `"codePoint"`, or `"codeUnit"`.                 |
+### `value`
+
+- **Default:**
+- **Meaning:** Text to edit. A non-string returns `undefined`.
+
+### `start`
+
+- **Default:**
+- **Meaning:** Start index in `unit`. Negative indexes count from the end.
+
+### `end`
+
+- **Default:**
+- **Meaning:** Exclusive end index. `start` after `end` throws `RangeError`.
+
+### `replacement`
+
+- **Default:**
+- **Meaning:** Text that replaces the range.
+
+### `unit`
+
+- **Default:** `"grapheme"`
+- **Meaning:** `"grapheme"`, `"codePoint"`, or `"codeUnit"`.
 
 ## Examples
 

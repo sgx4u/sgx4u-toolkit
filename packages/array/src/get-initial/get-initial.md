@@ -16,9 +16,10 @@ function getInitial<Item>(array: readonly Item[]): Item[] | undefined;
 
 ## Parameters
 
-| Parameter | Type              | Description                                              |
-| --------- | ----------------- | -------------------------------------------------------- |
-| `array`   | `readonly Item[]` | The array to copy from. A non-array returns `undefined`. |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Meaning:** The array to copy from. A non-array returns `undefined`.
 
 ## Examples
 

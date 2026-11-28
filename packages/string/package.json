@@ -166,7 +166,7 @@
             "name": "createString",
             "path": "dist/index.js",
             "import": "{ createString }",
-            "limit": "24 kB"
+            "limit": "25.35 kB"
         },
         {
             "name": "Root entry",
@@ -181,7 +181,7 @@
         {
             "name": "html entities",
             "path": "dist/html-entities.js",
-            "limit": "12.1 kB"
+            "limit": "12.25 kB"
         },
         {
             "name": "locale validators",

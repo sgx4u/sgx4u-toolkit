@@ -20,9 +20,10 @@ A non-array argument returns `undefined`.
 
 ## Parameters
 
-| Name    | Type                 | Description                                                                    |
-| ------- | -------------------- | ------------------------------------------------------------------------------ |
-| `array` | `readonly unknown[]` | Rows. Each row should be an array. Pass the array itself, not a params object. |
+### `array`
+
+- **Type:** `readonly unknown[]`
+- **Meaning:** Rows. Each row should be an array. Pass the array itself, not a params object.
 
 ## Examples
 

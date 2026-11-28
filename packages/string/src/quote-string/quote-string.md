@@ -20,10 +20,15 @@ function quoteString(options: {
 
 ## Options
 
-| Option  | Default    | Description                                      |
-| ------- | ---------- | ------------------------------------------------ |
-| `value` |            | Text to quote. A non-string returns `undefined`. |
-| `style` | `"double"` | `"double"`, `"single"`, or `"backtick"`.         |
+### `value`
+
+- **Default:**
+- **Meaning:** Text to quote. A non-string returns `undefined`.
+
+### `style`
+
+- **Default:** `"double"`
+- **Meaning:** `"double"`, `"single"`, or `"backtick"`.
 
 ## Examples
 

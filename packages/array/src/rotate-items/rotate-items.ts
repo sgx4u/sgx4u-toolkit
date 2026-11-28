@@ -1,7 +1,7 @@
-import type { RotateItemsParams } from "./rotate-items.types.js";
-import { copyArray } from "../utils/array.utils.js";
-import { assertInteger } from "../utils/number.utils.js";
-import { readArray, readParams } from "../utils/params.utils.js";
+import type { RotateItemsParamsType } from "./rotate-items.type.js";
+import { copyArray } from "../utils/array.util.js";
+import { assertInteger } from "../utils/number.util.js";
+import { readArray, readParams } from "../utils/params.util.js";
 
 /**
  * Rotates items by `count` and returns a new array.
@@ -13,43 +13,36 @@ import { readArray, readParams } from "../utils/params.utils.js";
  * returns a shallow copy. A present `count` is checked before the source
  * array is read.
  *
- * @param params - The source array and the rotation distance.
  * @returns The rotated array, or `undefined` when `array` is not an array.
  * @throws {@link TypeError} When `count` is present and is not a number, or when a real array omits `count`.
  * @throws {@link RangeError} When `count` is not a finite integer.
- * @example
- * rotateItems({ array: [1, 2, 3], count: 1 });
  */
 export function rotateItems<Item>(
-    params: RotateItemsParams<Item>,
+    params: RotateItemsParamsType<Item>,
 ): Item[] | undefined {
-    const resolved = readParams<RotateItemsParams<Item>>(params);
-    if (resolved === undefined) {
-        return undefined;
-    }
-    const count = assertInteger("count", resolved.count);
+    const resolved = readParams<RotateItemsParamsType<Item>>(params);
+    if (resolved === undefined) return undefined;
+    const count = assertInteger({ name: "count", value: resolved.count });
     const array = readArray<Item>(resolved.array);
-    if (array === undefined) {
-        return undefined;
-    }
-    return rotateBy(array, count);
+    if (array === undefined) return undefined;
+    return rotateBy({ array, count });
 }
 
 /**
  * Moves the last `normalized` items to the front.
  *
- * @param array - The source array.
  * @param count - A finite integer distance. Negatives are allowed.
- * @returns The rotated array.
  */
-function rotateBy<Item>(array: readonly Item[], count: number): Item[] {
-    if (array.length === 0) {
-        return [];
-    }
+function rotateBy<Item>({
+    array,
+    count,
+}: {
+    array: readonly Item[];
+    count: number;
+}): Item[] {
+    if (array.length === 0) return [];
     const normalized = ((count % array.length) + array.length) % array.length;
-    if (normalized === 0) {
-        return copyArray(array);
-    }
+    if (normalized === 0) return copyArray(array);
     const copy = copyArray(array);
     const tail = copy.slice(copy.length - normalized);
     const head = copy.slice(0, copy.length - normalized);

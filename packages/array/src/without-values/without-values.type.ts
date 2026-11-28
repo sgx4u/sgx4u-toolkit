@@ -1,0 +1,13 @@
+import type { EqualsType } from "../types/equals.type.js";
+
+export type WithoutValuesParamsType<Item> = {
+    /** Duplicates that are not excluded are kept. */
+    array: readonly Item[];
+    /** Every matching item is removed. */
+    values: readonly Item[];
+    /**
+     * Equality for an item and a value.
+     * @defaultValue SameValueZero (`NaN` equals `NaN`, and `-0` equals `0`)
+     */
+    equals?: EqualsType<Item>;
+};

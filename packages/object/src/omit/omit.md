@@ -11,15 +11,20 @@ import { omit } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function omit(params: OmitParams): Record<string, unknown> | undefined;
+function omit(params: OmitParamsType): Record<string, unknown> | undefined;
 ```
 
 ## Options
 
-| Option   | Type                     | Description                                                                                                               |
-| -------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
-| `object` | `unknown`                | Plain object to copy. Arrays, primitives, `null`, and other non-plain values return `undefined`.                          |
-| `keys`   | `readonly PropertyKey[]` | Enumerable string keys to leave out. A number matches the string key of the same digits. A non-array returns `undefined`. |
+### `object`
+
+- **Type:** `unknown`
+- **Meaning:** Plain object to copy. Arrays, primitives, `null`, and other non-plain values return `undefined`.
+
+### `keys`
+
+- **Type:** `readonly PropertyKey[]`
+- **Meaning:** Enumerable string keys to leave out. A number matches the string key of the same digits. A non-array returns `undefined`.
 
 ## Example
 

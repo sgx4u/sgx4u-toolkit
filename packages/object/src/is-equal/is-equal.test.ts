@@ -1,11 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { isEqual } from "./is-equal.js";
-import type { IsEqualParams } from "./is-equal.types.js";
+import type { IsEqualParamsType } from "./is-equal.type.js";
 
 /**
  * `[1, empty, 3]`. The hole is a missing index, not a stored `undefined`.
- *
- * @returns A sparse array of length 3.
  */
 function arrayWithHole(): unknown[] {
     const value: unknown[] = [];
@@ -113,7 +111,7 @@ describe("isEqual", () => {
     });
 
     it("returns false for a non-object argument and does not throw", () => {
-        expect(isEqual(null as unknown as IsEqualParams)).toBe(false);
-        expect(isEqual(undefined as unknown as IsEqualParams)).toBe(false);
+        expect(isEqual(null as unknown as IsEqualParamsType)).toBe(false);
+        expect(isEqual(undefined as unknown as IsEqualParamsType)).toBe(false);
     });
 });

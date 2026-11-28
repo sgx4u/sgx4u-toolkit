@@ -11,14 +11,17 @@ import { getLatestDate } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function getLatestDate(params: GetLatestDateParams): Date | undefined;
+function getLatestDate(params: GetLatestDateParamsType): Date | undefined;
 ```
 
 ## Parameters
 
-| Name    | Type                   | Required | Default | Meaning              |
-| ------- | ---------------------- | -------- | ------- | -------------------- |
-| `dates` | `readonly DateInput[]` | yes      |         | The dates to search. |
+### `dates`
+
+- **Type:** `readonly DateInputType[]`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The dates to search.
 
 ## Examples
 

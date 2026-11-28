@@ -1,21 +1,22 @@
-import type { PreparedSortKey, SortDefaults } from "../utils/sort.utils.js";
-import type { SortByParams } from "./sort-by.types.js";
-import { copyArray } from "../utils/array.utils.js";
-import { readArray, readParams } from "../utils/params.utils.js";
+import type {
+    PreparedSortKeyType,
+    SortDefaultsType,
+} from "../utils/sort.util.js";
+import type { SortByParamsType } from "./sort-by.type.js";
+import { copyArray } from "../utils/array.util.js";
+import { readArray, readParams } from "../utils/params.util.js";
 import {
     assertSortDefaults,
     compareSortKeys,
     normalizeSortKeys,
-} from "../utils/sort.utils.js";
+} from "../utils/sort.util.js";
 
-/**
- * One item, its original index, and the keys already read from it.
- */
-interface Decorated<Item> {
+/** One item, its original index, and the keys already read from it. */
+type DecoratedType<Item> = {
     item: Item;
     index: number;
     values: unknown[];
-}
+};
 
 /**
  * Sorts a copy of `array` by one or more keys.
@@ -28,39 +29,31 @@ interface Decorated<Item> {
  * copy. Each key function is called once, with the item, its original
  * index, and the source array.
  *
- * @param params - `array`, `keys`, and optional locale options.
  * @returns The sorted copy, or `undefined` when `array` is not an array.
  * @throws {@link TypeError} When `keys` is not an array, a key is not an iteratee, `numeric` is not a boolean, or `locale` has the wrong type.
  * @throws {@link RangeError} When `direction`, `sensitivity`, `nulls`, or `locale` is not an allowed value.
- * @example
- * sortBy({ array: ["item10", "item2"], keys: [(item) => item], numeric: true, locale: "en-US" })
  */
-export function sortBy<Item>(params: SortByParams<Item>): Item[] | undefined;
+export function sortBy<Item>(
+    params: SortByParamsType<Item>,
+): Item[] | undefined;
 export function sortBy(params: unknown): unknown[] | undefined;
 export function sortBy(params: unknown): unknown[] | undefined {
-    const resolved = readParams<SortByParams<unknown>>(params);
-    if (resolved === undefined) {
-        return undefined;
-    }
+    const resolved = readParams<SortByParamsType<unknown>>(params);
+    if (resolved === undefined) return undefined;
     const defaults = assertSortDefaults(sortDefaultsFrom(resolved));
-    const keys = normalizeSortKeys(resolved.keys, defaults);
+    const keys = normalizeSortKeys({ keys: resolved.keys, defaults });
     const array = readArray<unknown>(resolved.array);
-    if (array === undefined) {
-        return undefined;
-    }
-    return sortStable(array, keys);
+    if (array === undefined) return undefined;
+    return sortStable({ array, keys });
 }
 
 /**
  * Copies defined sort options into a defaults object.
  *
  * Omitted options stay omitted so a default inside the sort helper can apply.
- *
- * @param source - Call-level options.
- * @returns Options safe to validate.
  */
-function sortDefaultsFrom(source: SortByParams<unknown>): SortDefaults {
-    const defaults: SortDefaults = {};
+function sortDefaultsFrom(source: SortByParamsType<unknown>): SortDefaultsType {
+    const defaults: SortDefaultsType = {};
     if (source.direction !== undefined) {
         defaults.direction = source.direction;
     }
@@ -82,20 +75,20 @@ function sortDefaultsFrom(source: SortByParams<unknown>): SortDefaults {
 /**
  * Sorts by precomputed keys and uses the original index to break ties.
  *
- * @param array - The source array.
  * @param keys - Normalized keys. Empty means a shallow copy.
  * @returns A new array.
  */
-function sortStable<Item>(
-    array: readonly Item[],
-    keys: readonly PreparedSortKey<Item>[],
-): Item[] {
-    if (keys.length === 0) {
-        return copyArray(array);
-    }
-    const decorated = decorate(array, keys);
+function sortStable<Item>({
+    array,
+    keys,
+}: {
+    array: readonly Item[];
+    keys: readonly PreparedSortKeyType<Item>[];
+}): Item[] {
+    if (keys.length === 0) return copyArray(array);
+    const decorated = decorate({ array, keys });
     const sorted = decorated.toSorted((left, right) =>
-        compareDecorated(left, right, keys),
+        compareDecorated({ left, right, keys }),
     );
     const result: Item[] = [];
     for (const entry of sorted) {
@@ -107,15 +100,16 @@ function sortStable<Item>(
 /**
  * Reads every key once.
  *
- * @param array - The source array.
- * @param keys - Normalized keys.
- * @returns Decorated items in input order.
+ * @returns DecoratedType items in input order.
  */
-function decorate<Item>(
-    array: readonly Item[],
-    keys: readonly PreparedSortKey<Item>[],
-): Decorated<Item>[] {
-    const decorated: Decorated<Item>[] = [];
+function decorate<Item>({
+    array,
+    keys,
+}: {
+    array: readonly Item[];
+    keys: readonly PreparedSortKeyType<Item>[];
+}): DecoratedType<Item>[] {
+    const decorated: DecoratedType<Item>[] = [];
     for (let index = 0; index < array.length; index += 1) {
         const item = array[index] as Item;
         const values: unknown[] = [];
@@ -130,28 +124,28 @@ function decorate<Item>(
 /**
  * Compares precomputed keys, then the original index.
  *
- * @param left - The left decorated item.
- * @param right - The right decorated item.
  * @param keys - Normalized keys, aligned with `values`.
  * @returns A negative number, zero, or a positive number.
  */
-function compareDecorated<Item>(
-    left: Decorated<Item>,
-    right: Decorated<Item>,
-    keys: readonly PreparedSortKey<Item>[],
-): number {
+function compareDecorated<Item>({
+    left,
+    right,
+    keys,
+}: {
+    left: DecoratedType<Item>;
+    right: DecoratedType<Item>;
+    keys: readonly PreparedSortKeyType<Item>[];
+}): number {
     for (let keyIndex = 0; keyIndex < keys.length; keyIndex += 1) {
-        const key = keys[keyIndex] as PreparedSortKey<Item>;
-        const comparison = compareSortKeys(
-            left.values[keyIndex] as unknown,
-            right.values[keyIndex] as unknown,
-            key.direction,
-            key.nulls,
-            key.collator,
-        );
-        if (comparison !== 0) {
-            return comparison;
-        }
+        const key = keys[keyIndex] as PreparedSortKeyType<Item>;
+        const comparison = compareSortKeys({
+            left: left.values[keyIndex] as unknown,
+            right: right.values[keyIndex] as unknown,
+            direction: key.direction,
+            nulls: key.nulls,
+            collator: key.collator,
+        });
+        if (comparison !== 0) return comparison;
     }
     return left.index - right.index;
 }

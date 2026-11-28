@@ -1,9 +1,4 @@
-/**
- * Reports whether a bigint lies in a half-open range by default.
- *
- * @example
- * isInRangeBigInt({ value: 1n, start: 0n, end: 2n });
- */
+/** Reports whether a bigint lies in a half-open range by default. */
 export function isInRangeBigInt(parameters: {
     value: bigint;
     start: bigint;

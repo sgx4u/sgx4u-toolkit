@@ -12,16 +12,21 @@ import { intersperse } from "@sgx4u/array";
 
 ```ts
 function intersperse<Item, Separator = Item>(
-    params: IntersperseParams<Item, Separator>,
+    params: IntersperseParamsType<Item, Separator>,
 ): (Item | Separator)[] | undefined;
 ```
 
 ## Parameters
 
-| Name        | Type              | Description                 |
-| ----------- | ----------------- | --------------------------- |
-| `array`     | `readonly Item[]` | Source array.               |
-| `separator` | `Separator`       | Value placed between items. |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Meaning:** Source array.
+
+### `separator`
+
+- **Type:** `Separator`
+- **Meaning:** Value placed between items.
 
 ## Examples
 

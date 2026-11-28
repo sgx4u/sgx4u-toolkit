@@ -11,18 +11,45 @@ import { isBetween } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function isBetween(params: IsBetweenParams): boolean;
+function isBetween(params: IsBetweenParamsType): boolean;
 ```
 
 ## Parameters
 
-| Name           | Type        | Required | Default | Meaning                                  |
-| -------------- | ----------- | -------- | ------- | ---------------------------------------- |
-| `date`         | `DateInput` | yes      |         | The date to test.                        |
-| `start`        | `DateInput` | yes      |         | One end of the range.                    |
-| `end`          | `DateInput` | yes      |         | The other end of the range.              |
-| `includeStart` | `boolean`   | no       | `true`  | Whether the start instant itself counts. |
-| `includeEnd`   | `boolean`   | no       | `true`  | Whether the end instant itself counts.   |
+### `date`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The date to test.
+
+### `start`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** One end of the range.
+
+### `end`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The other end of the range.
+
+### `includeStart`
+
+- **Type:** `boolean`
+- **Required:** no
+- **Default:** `true`
+- **Meaning:** Whether the start instant itself counts.
+
+### `includeEnd`
+
+- **Type:** `boolean`
+- **Required:** no
+- **Default:** `true`
+- **Meaning:** Whether the end instant itself counts.
 
 ## Examples
 

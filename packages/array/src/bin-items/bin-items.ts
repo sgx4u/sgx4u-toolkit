@@ -1,11 +1,11 @@
-import type { BinItemsParams } from "./bin-items.types.js";
-import type { HistogramBin } from "../types/aggregate.types.js";
-import { rangeError, typeError } from "../utils/errors.utils.js";
-import { assertIteratee } from "../utils/iteratee.utils.js";
-import { assertPositiveInteger } from "../utils/number.utils.js";
-import type { NumericSample } from "../utils/numbers.utils.js";
-import { readFiniteNumbers } from "../utils/numbers.utils.js";
-import { readArray, readParams } from "../utils/params.utils.js";
+import type { BinItemsParamsType } from "./bin-items.type.js";
+import type { HistogramBinType } from "../types/aggregate.type.js";
+import { rangeError, typeError } from "../utils/errors.util.js";
+import { assertIteratee } from "../utils/iteratee.util.js";
+import { assertPositiveInteger } from "../utils/number.util.js";
+import type { NumericSampleType } from "../utils/numbers.util.js";
+import { readFiniteNumbers } from "../utils/numbers.util.js";
+import { readArray, readParams } from "../utils/params.util.js";
 
 /**
  * Builds a numeric histogram.
@@ -23,26 +23,23 @@ import { readArray, readParams } from "../utils/params.utils.js";
  * An empty array returns `undefined`. A value that is not a params object,
  * or whose `array` is not an array, returns `undefined`.
  *
- * @param input - {@link BinItemsParams}.
  * @returns The bins, or `undefined` when there is nothing to bin.
  * @throws {@link TypeError} When `by` is set and is not an iteratee, when an item or `by` result is not a finite number, or when `binCount`, `binWidth`, `start`, or `end` is not a number.
  * @throws {@link RangeError} When both or neither of `binCount` and `binWidth` are set, when either is not positive and finite, when `start` or `end` is not finite, when `end` is less than `start`, or when the computed bin count is not a safe integer.
- * @example
- * binItems({ array: [1, 2, 3, 4, 5], binCount: 2 })
  */
 export function binItems<Item>(
-    params: BinItemsParams<Item>,
-): HistogramBin<Item>[] | undefined;
-export function binItems(input: unknown): HistogramBin<unknown>[] | undefined;
-export function binItems(input: unknown): HistogramBin<unknown>[] | undefined {
-    const params = readParams<BinItemsParams<unknown>>(input);
-    if (params === undefined) {
-        return undefined;
-    }
+    params: BinItemsParamsType<Item>,
+): HistogramBinType<Item>[] | undefined;
+export function binItems(
+    input: unknown,
+): HistogramBinType<unknown>[] | undefined;
+export function binItems(
+    input: unknown,
+): HistogramBinType<unknown>[] | undefined {
+    const params = readParams<BinItemsParamsType<unknown>>(input);
+    if (params === undefined) return undefined;
     const array = readArray(params.array);
-    if (array === undefined) {
-        return undefined;
-    }
+    if (array === undefined) return undefined;
     const binCount = readOptionalBinCount(params.binCount);
     const binWidth = readOptionalBinWidth(params.binWidth);
     if (binCount !== undefined && binWidth !== undefined) {
@@ -55,19 +52,21 @@ export function binItems(input: unknown): HistogramBin<unknown>[] | undefined {
             "Either `binCount` or `binWidth` must be set; received neither.",
         );
     }
-    const start = readOptionalBound("start", params.start);
-    const end = readOptionalBound("end", params.end);
+    const start = readOptionalBound({ name: "start", value: params.start });
+    const end = readOptionalBound({ name: "end", value: params.end });
     if (start !== undefined && end !== undefined && end < start) {
-        throw rangeError("end", "greater than or equal to `start`", end);
+        throw rangeError({
+            name: "end",
+            requirement: "greater than or equal to `start`",
+            received: end,
+        });
     }
     if (params.by !== undefined) {
-        assertIteratee("by", params.by);
+        assertIteratee({ name: "by", value: params.by });
     }
-    if (array.length === 0) {
-        return undefined;
-    }
-    const samples = readFiniteNumbers(array, params.by);
-    const first = samples[0] as NumericSample<unknown>;
+    if (array.length === 0) return undefined;
+    const samples = readFiniteNumbers({ array, by: params.by });
+    const first = samples[0] as NumericSampleType<unknown>;
     let dataMin = first.value;
     let dataMax = first.value;
     for (const sample of samples) {
@@ -81,9 +80,19 @@ export function binItems(input: unknown): HistogramBin<unknown>[] | undefined {
     const rangeStart = start ?? dataMin;
     const rangeEnd = end ?? dataMax;
     if (rangeEnd < rangeStart) {
-        throw rangeError("end", "greater than or equal to `start`", rangeEnd);
+        throw rangeError({
+            name: "end",
+            requirement: "greater than or equal to `start`",
+            received: rangeEnd,
+        });
     }
-    return buildBins(samples, rangeStart, rangeEnd, binCount, binWidth);
+    return buildBins({
+        samples,
+        start: rangeStart,
+        end: rangeEnd,
+        requestedCount: binCount,
+        requestedWidth: binWidth,
+    });
 }
 
 /**
@@ -91,10 +100,8 @@ export function binItems(input: unknown): HistogramBin<unknown>[] | undefined {
  * @returns A positive integer, or `undefined` when it was omitted.
  */
 function readOptionalBinCount(value: unknown): number | undefined {
-    if (value === undefined) {
-        return undefined;
-    }
-    return assertPositiveInteger("binCount", value);
+    if (value === undefined) return undefined;
+    return assertPositiveInteger({ name: "binCount", value });
 }
 
 /**
@@ -102,66 +109,93 @@ function readOptionalBinCount(value: unknown): number | undefined {
  * @returns A positive finite number, or `undefined` when it was omitted.
  */
 function readOptionalBinWidth(value: unknown): number | undefined {
-    if (value === undefined) {
-        return undefined;
-    }
+    if (value === undefined) return undefined;
     if (typeof value !== "number") {
-        throw typeError("binWidth", "a positive finite number", value);
+        throw typeError({
+            name: "binWidth",
+            requirement: "a positive finite number",
+            received: value,
+        });
     }
     if (!Number.isFinite(value) || value <= 0) {
-        throw rangeError("binWidth", "a positive finite number", value);
+        throw rangeError({
+            name: "binWidth",
+            requirement: "a positive finite number",
+            received: value,
+        });
     }
     return value;
 }
 
 /**
- * @param name - `"start"` or `"end"`.
  * @param value - The caller's bound, when present.
  * @returns A finite number, or `undefined` when it was omitted.
  */
-function readOptionalBound(name: string, value: unknown): number | undefined {
-    if (value === undefined) {
-        return undefined;
-    }
+function readOptionalBound({
+    name,
+    value,
+}: {
+    name: string;
+    value: unknown;
+}): number | undefined {
+    if (value === undefined) return undefined;
     if (typeof value !== "number") {
-        throw typeError(name, "a finite number", value);
+        throw typeError({
+            name,
+            requirement: "a finite number",
+            received: value,
+        });
     }
     if (!Number.isFinite(value)) {
-        throw rangeError(name, "a finite number", value);
+        throw rangeError({
+            name,
+            requirement: "a finite number",
+            received: value,
+        });
     }
     return value;
 }
 
 /**
  * @param samples - Finite numbers and the items they came from.
- * @param start - Left edge of the range.
- * @param end - Right edge of the range.
  * @param requestedCount - `binCount` when the caller set it.
  * @param requestedWidth - `binWidth` when the caller set it.
  * @returns One bin per slot, including empty bins.
  */
-function buildBins(
-    samples: readonly NumericSample<unknown>[],
-    start: number,
-    end: number,
-    requestedCount: number | undefined,
-    requestedWidth: number | undefined,
-): HistogramBin<unknown>[] {
+function buildBins({
+    samples,
+    start,
+    end,
+    requestedCount,
+    requestedWidth,
+}: {
+    samples: readonly NumericSampleType<unknown>[];
+    start: number;
+    end: number;
+    requestedCount: number | undefined;
+    requestedWidth: number | undefined;
+}): HistogramBinType<unknown>[] {
     const span = end - start;
-    const planned = planBins(start, end, span, requestedCount, requestedWidth);
+    const planned = planBins({
+        start,
+        end,
+        span,
+        requestedCount,
+        requestedWidth,
+    });
     for (const sample of samples) {
-        const index = indexForValue(
-            sample.value,
+        const index = indexForValue({
+            value: sample.value,
             start,
             end,
-            planned.width,
-            planned.bins.length,
+            width: planned.width,
+            binCount: planned.bins.length,
             span,
-        );
+        });
         if (index === undefined) {
             continue;
         }
-        const bin = planned.bins[index] as HistogramBin<unknown>;
+        const bin = planned.bins[index] as HistogramBinType<unknown>;
         bin.items.push(sample.item);
         bin.count += 1;
     }
@@ -169,20 +203,23 @@ function buildBins(
 }
 
 /**
- * @param start - Left edge.
- * @param end - Right edge.
- * @param span - `end - start`.
  * @param requestedCount - `binCount` when set.
  * @param requestedWidth - `binWidth` when set.
  * @returns The empty bins and the width used to place values.
  */
-function planBins(
-    start: number,
-    end: number,
-    span: number,
-    requestedCount: number | undefined,
-    requestedWidth: number | undefined,
-): { bins: HistogramBin<unknown>[]; width: number } {
+function planBins({
+    start,
+    end,
+    span,
+    requestedCount,
+    requestedWidth,
+}: {
+    start: number;
+    end: number;
+    span: number;
+    requestedCount: number | undefined;
+    requestedWidth: number | undefined;
+}): { bins: HistogramBinType<unknown>[]; width: number } {
     let binCount: number;
     let width: number;
     let extendLast: boolean;
@@ -201,9 +238,13 @@ function planBins(
         }
     }
     if (!Number.isSafeInteger(binCount) || binCount < 1) {
-        throw rangeError("binCount", "a safe integer number of bins", binCount);
+        throw rangeError({
+            name: "binCount",
+            requirement: "a safe integer number of bins",
+            received: binCount,
+        });
     }
-    const bins: HistogramBin<unknown>[] = [];
+    const bins: HistogramBinType<unknown>[] = [];
     for (let index = 0; index < binCount; index += 1) {
         const binStart = start + index * width;
         const isLast = index === binCount - 1;
@@ -217,37 +258,28 @@ function planBins(
 }
 
 /**
- * @param value - A data value.
- * @param start - Left edge of the range.
- * @param end - Right edge of the range.
- * @param width - Bin width used for placement.
- * @param binCount - How many bins were built.
- * @param span - `end - start`.
  * @returns The bin index, or `undefined` when `value` is outside the range.
  */
-function indexForValue(
-    value: number,
-    start: number,
-    end: number,
-    width: number,
-    binCount: number,
-    span: number,
-): number | undefined {
-    if (value < start || value > end) {
-        return undefined;
-    }
-    if (span === 0) {
-        return 0;
-    }
-    if (value === end) {
-        return binCount - 1;
-    }
+function indexForValue({
+    value,
+    start,
+    end,
+    width,
+    binCount,
+    span,
+}: {
+    value: number;
+    start: number;
+    end: number;
+    width: number;
+    binCount: number;
+    span: number;
+}): number | undefined {
+    if (value < start || value > end) return undefined;
+    if (span === 0) return 0;
+    if (value === end) return binCount - 1;
     const index = Math.floor((value - start) / width);
-    if (index <= 0) {
-        return 0;
-    }
-    if (index >= binCount) {
-        return binCount - 1;
-    }
+    if (index <= 0) return 0;
+    if (index >= binCount) return binCount - 1;
     return index;
 }

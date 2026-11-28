@@ -2,12 +2,12 @@
 
 Returns a new array without `false`, `0`, `-0`, `0n`, `""`, `null`, `undefined`, and `NaN`. `-0` is removed because `-0 === 0`. A hole is `undefined` and is removed. `true`, non-zero numbers, non-empty strings, bigints other than `0n`, and objects are kept. The input is not mutated. A non-array returns `undefined`.
 
-`NaN` is removed at runtime. It is not part of `Falsy`, because a `number` type includes `NaN`.
+`NaN` is removed at runtime. It is not part of `FalsyType`, because a `number` type includes `NaN`.
 
 ## Import
 
 ```ts
-import { compact, type Falsy } from "@sgx4u/array";
+import { compact, type FalsyType } from "@sgx4u/array";
 ```
 
 ## Signature
@@ -15,16 +15,17 @@ import { compact, type Falsy } from "@sgx4u/array";
 ```ts
 function compact<Item>(
     array: readonly Item[],
-): Array<Exclude<Item, Falsy>> | undefined;
+): Array<Exclude<Item, FalsyType>> | undefined;
 ```
 
-`Falsy` is `false | 0 | 0n | "" | null | undefined`.
+`FalsyType` is `false | 0 | 0n | "" | null | undefined`.
 
 ## Parameters
 
-| Parameter | Type              | Description                                              |
-| --------- | ----------------- | -------------------------------------------------------- |
-| `array`   | `readonly Item[]` | The array to copy from. A non-array returns `undefined`. |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Meaning:** The array to copy from. A non-array returns `undefined`.
 
 ## Examples
 

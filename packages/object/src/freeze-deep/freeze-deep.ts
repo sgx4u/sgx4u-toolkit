@@ -1,9 +1,9 @@
 import { circularValues } from "../constants/object-options.constants.js";
-import type { CircularPolicy } from "../types/object-config.types.js";
-import { forEachChild } from "../utils/child.utils.js";
-import { readChoice } from "../utils/describe-received.utils.js";
-import { isParameterRecord } from "../utils/parameter-record.utils.js";
-import { isObjectLikeValue } from "../utils/value-kind.utils.js";
+import type { CircularPolicyType } from "../types/object-config.type.js";
+import { forEachChild } from "../utils/child.util.js";
+import { readChoice } from "../utils/describe-received.util.js";
+import { readParameterRecord } from "../utils/parameter-record.util.js";
+import { isObjectLikeValue } from "../utils/value-kind.util.js";
 
 const lockFields = ["value", "circular"] as const;
 
@@ -17,14 +17,15 @@ const lockFields = ["value", "circular"] as const;
  * The only mutation is the freeze itself.
  *
  * @param value - A value, or the options object.
- * @returns The same reference.
  * @throws {RangeError} When `circular` is unknown, or when `circular` is `"throw"` and a cycle is found.
- * @example
- * freezeDeep({ id: 1 });
  */
 export function freezeDeep(value: unknown): unknown {
     const resolved = resolveLockArgument(value);
-    lockObjectGraph(resolved.target, resolved.circular, Object.freeze);
+    lockObjectGraph({
+        value: resolved.target,
+        circular: resolved.circular,
+        lock: Object.freeze,
+    });
     return resolved.target;
 }
 
@@ -32,28 +33,28 @@ export function freezeDeep(value: unknown): unknown {
  * Reads a lock argument as data, or as options when `circular` is present.
  *
  * Options require a plain object that owns `value`, owns `circular`, and
- * owns no other string key. `isParameterRecord` enforces that key set.
+ * owns no other string key. `readParameterRecord` enforces that key set.
  *
- * @param input - A value, or `{ value, circular }`.
- * @returns The value to lock and the cycle policy.
  * @throws {RangeError} When the options form has an unknown `circular` value.
  */
 export function resolveLockArgument(input: unknown): {
-    circular: CircularPolicy;
+    circular: CircularPolicyType;
     target: unknown;
 } {
-    if (
-        isParameterRecord(input, "value", lockFields) &&
-        Object.hasOwn(input, "circular")
-    ) {
+    const record = readParameterRecord({
+        value: input,
+        requiredKey: "value",
+        allowedKeys: lockFields,
+    });
+    if (record !== undefined && Object.hasOwn(record, "circular")) {
         return {
-            circular: readChoice(
-                input.circular,
-                "circular",
-                circularValues,
-                "preserve",
-            ),
-            target: input.value,
+            circular: readChoice({
+                value: record.circular,
+                name: "circular",
+                allowed: circularValues,
+                fallback: "preserve",
+            }),
+            target: record.value,
         };
     }
     return { circular: "preserve", target: input };
@@ -66,41 +67,47 @@ export function resolveLockArgument(input: unknown): {
  * unchanged when a cycle is present. `"preserve"`, `"skip"`, and `"replace"`
  * lock the cycle node once.
  *
- * @param value - The root value.
- * @param circular - A known cycle policy.
- * @param lock - `Object.freeze`, `Object.seal`, or `Object.preventExtensions`.
  * @throws {RangeError} When `circular` is `"throw"` and a cycle is found.
  */
-export function lockObjectGraph(
-    value: unknown,
-    circular: CircularPolicy,
-    lock: (target: object) => object,
-): void {
+export function lockObjectGraph({
+    value,
+    circular,
+    lock,
+}: {
+    value: unknown;
+    circular: CircularPolicyType;
+    lock: (target: object) => object;
+}): void {
     if (circular === "throw") {
-        assertAcyclic(value, new Set());
+        assertAcyclic({ value, ancestors: new Set() });
     }
-    lockNode(value, new Set(), lock);
+    lockNode({ value, seen: new Set(), lock });
 }
 
 /**
  * Rejects a value that points at an ancestor.
  *
- * @param value - The current value.
- * @param ancestors - Objects on the path from the root.
  * @throws {RangeError} When `value` is already on the path.
  */
-function assertAcyclic(value: unknown, ancestors: Set<object>): void {
-    if (!isObjectLikeValue(value)) {
-        return;
-    }
+function assertAcyclic({
+    value,
+    ancestors,
+}: {
+    value: unknown;
+    ancestors: Set<object>;
+}): void {
+    if (!isObjectLikeValue(value)) return;
     if (ancestors.has(value)) {
         throw new RangeError(
             "`circular` blocked a cycle. The value points at an ancestor.",
         );
     }
     ancestors.add(value);
-    forEachChild(value, (child) => {
-        assertAcyclic(child, ancestors);
+    forEachChild({
+        value,
+        visit: (child) => {
+            assertAcyclic({ value: child, ancestors });
+        },
     });
     ancestors.delete(value);
 }
@@ -108,21 +115,24 @@ function assertAcyclic(value: unknown, ancestors: Set<object>): void {
 /**
  * Locks one node and its children.
  *
- * @param value - The current value.
  * @param seen - Objects already locked.
- * @param lock - The operation applied to each object.
  */
-function lockNode(
-    value: unknown,
-    seen: Set<object>,
-    lock: (target: object) => object,
-): void {
-    if (!isObjectLikeValue(value) || seen.has(value)) {
-        return;
-    }
+function lockNode({
+    value,
+    seen,
+    lock,
+}: {
+    value: unknown;
+    seen: Set<object>;
+    lock: (target: object) => object;
+}): void {
+    if (!isObjectLikeValue(value) || seen.has(value)) return;
     seen.add(value);
     lock(value);
-    forEachChild(value, (child) => {
-        lockNode(child, seen, lock);
+    forEachChild({
+        value,
+        visit: (child) => {
+            lockNode({ value: child, seen, lock });
+        },
     });
 }

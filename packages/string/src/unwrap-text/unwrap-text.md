@@ -16,9 +16,9 @@ function unwrapText(value: unknown): string | undefined;
 
 ## Options
 
-| Argument | Description                                     |
-| -------- | ----------------------------------------------- |
-| `value`  | Wrapped text. A non-string returns `undefined`. |
+### `value`
+
+- **Meaning:** Wrapped text. A non-string returns `undefined`.
 
 ## Examples
 

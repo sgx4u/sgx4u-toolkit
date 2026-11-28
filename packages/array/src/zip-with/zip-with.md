@@ -11,17 +11,36 @@ import { zipWith } from "@sgx4u/array";
 ## Signature
 
 ```ts
-function zipWith<Result>(params: ZipWithParams<Result>): Result[] | undefined;
+function zipWith<Result>(
+    params: ZipWithParamsType<Result>,
+): Result[] | undefined;
 ```
 
 ## Parameters
 
-| Name        | Type                                  | Default     | Description                                                  |
-| ----------- | ------------------------------------- | ----------- | ------------------------------------------------------------ |
-| `arrays`    | `readonly (readonly unknown[])[]`     |             | Arrays to combine. Every slot must be an array.              |
-| `combine`   | `(...items) => Result`                |             | Called once per tuple.                                       |
-| `mode`      | `"longest" \| "shortest" \| "strict"` | `"longest"` | How many tuples to combine.                                  |
-| `fillValue` | `unknown`                             | `undefined` | Passed to `combine` for a missing entry in `"longest"` mode. |
+### `arrays`
+
+- **Type:** `readonly (readonly unknown[])[]`
+- **Default:**
+- **Meaning:** Arrays to combine. Every slot must be an array.
+
+### `combine`
+
+- **Type:** `(...items) => Result`
+- **Default:**
+- **Meaning:** Called once per tuple.
+
+### `mode`
+
+- **Type:** `"longest" | "shortest" | "strict"`
+- **Default:** `"longest"`
+- **Meaning:** How many tuples to combine.
+
+### `fillValue`
+
+- **Type:** `unknown`
+- **Default:** `undefined`
+- **Meaning:** Passed to `combine` for a missing entry in `"longest"` mode.
 
 ## Examples
 

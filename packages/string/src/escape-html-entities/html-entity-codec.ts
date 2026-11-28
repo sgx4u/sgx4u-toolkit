@@ -3,9 +3,9 @@ import {
     html5NamedCharacters,
     html5OptionalSemicolon,
 } from "../data/html-named-characters.data.js";
-import { readEnum } from "../utils/assertions.utils.js";
-import { readStringCall } from "../utils/read-call.utils.js";
-import type { HtmlEntityLevel } from "./escape-html-entities.types.js";
+import { readEnum } from "../utils/assertions.util.js";
+import { readStringCall } from "../utils/read-call.util.js";
+import type { HtmlEntityLevelType } from "./escape-html-entities.type.js";
 
 const htmlEntityLevels = ["xml", "html4", "html5"] as const;
 
@@ -17,9 +17,7 @@ const xmlNames: Readonly<Record<string, string>> = {
     "'": "apos",
 };
 
-/**
- * Characters that are escaped even when the active level has no name.
- */
+/** Characters that are escaped even when the active level has no name. */
 const alwaysEscaped = new Set<string>(["&", "<", ">", '"', "'"]);
 
 let html5Names: Map<string, string> | undefined;
@@ -30,17 +28,23 @@ let optionalSemicolon: Set<string> | undefined;
 /**
  * Reads a `level` option.
  *
- * @param value - The option value.
  * @param fallback - Level used when `value` is omitted.
- * @returns The level.
  * @throws {@link TypeError} When `value` is present and is not a string.
  * @throws {@link RangeError} When `value` is not `xml`, `html4`, or `html5`.
  */
-export function readHtmlEntityLevel(
-    value: unknown,
-    fallback: HtmlEntityLevel,
-): HtmlEntityLevel {
-    return readEnum("level", value, htmlEntityLevels, fallback);
+export function readHtmlEntityLevel({
+    value,
+    fallback,
+}: {
+    value: unknown;
+    fallback: HtmlEntityLevelType;
+}): HtmlEntityLevelType {
+    return readEnum({
+        name: "level",
+        value,
+        allowed: htmlEntityLevels,
+        fallback,
+    });
 }
 
 /**
@@ -49,12 +53,14 @@ export function readHtmlEntityLevel(
  * Named characters come from the level's map, built on the first escape
  * that needs it. A character that must be escaped and has no name becomes
  * a decimal reference such as `&#39;`. Other characters are copied.
- *
- * @param value - The text to escape.
- * @param level - The named-character set.
- * @returns The escaped text.
  */
-export function escapeHTMLText(value: string, level: HtmlEntityLevel): string {
+export function escapeHTMLText({
+    value,
+    level,
+}: {
+    value: string;
+    level: HtmlEntityLevelType;
+}): string {
     const names = namesForLevel(level);
     let escaped = "";
     for (const character of value) {
@@ -78,45 +84,56 @@ export function escapeHTMLText(value: string, level: HtmlEntityLevel): string {
  *
  * A non-string returns `undefined`. Option checks still run.
  *
- * @param valueOrOptions - A string, or `value` plus `level`.
  * @param fallback - Level used when the call omits `level`.
- * @returns The escaped text, or `undefined` when the text is not a string.
  * @throws {@link TypeError} When `level` is present and is not a string.
  * @throws {@link RangeError} When `level` is not a known level.
  */
-export function escapeHTMLCall(
-    valueOrOptions: unknown,
-    fallback: HtmlEntityLevel,
-): string | undefined {
-    const resolved = readStringCall(valueOrOptions, (record) => ({
-        level: readHtmlEntityLevel(record.level, fallback),
-    }));
-    if (resolved === undefined) {
-        return undefined;
-    }
-    return escapeHTMLText(resolved.value, resolved.options.level);
+export function escapeHTMLCall({
+    valueOrOptions,
+    fallback,
+}: {
+    valueOrOptions: unknown;
+    fallback: HtmlEntityLevelType;
+}): string | undefined {
+    const resolved = readStringCall({
+        valueOrOptions,
+        readOptions: (record) => ({
+            level: readHtmlEntityLevel({ value: record.level, fallback }),
+        }),
+    });
+    if (resolved === undefined) return undefined;
+    return escapeHTMLText({
+        value: resolved.value,
+        level: resolved.options.level,
+    });
 }
 
 /**
  * Decodes a string call at `fallback` unless the call sets `level`.
  *
- * @param valueOrOptions - A string, or `value` plus `level`.
  * @param fallback - Level used when the call omits `level`.
  * @returns The decoded text, or `undefined` when the text is not a string.
  * @throws {@link TypeError} When `level` is present and is not a string.
  * @throws {@link RangeError} When `level` is not a known level.
  */
-export function unescapeHTMLCall(
-    valueOrOptions: unknown,
-    fallback: HtmlEntityLevel,
-): string | undefined {
-    const resolved = readStringCall(valueOrOptions, (record) => ({
-        level: readHtmlEntityLevel(record.level, fallback),
-    }));
-    if (resolved === undefined) {
-        return undefined;
-    }
-    return unescapeHTMLText(resolved.value, resolved.options.level);
+export function unescapeHTMLCall({
+    valueOrOptions,
+    fallback,
+}: {
+    valueOrOptions: unknown;
+    fallback: HtmlEntityLevelType;
+}): string | undefined {
+    const resolved = readStringCall({
+        valueOrOptions,
+        readOptions: (record) => ({
+            level: readHtmlEntityLevel({ value: record.level, fallback }),
+        }),
+    });
+    if (resolved === undefined) return undefined;
+    return unescapeHTMLText({
+        value: resolved.value,
+        level: resolved.options.level,
+    });
 }
 
 /**
@@ -127,14 +144,15 @@ export function unescapeHTMLCall(
  * hexadecimal numeric references may omit the semicolon. An unknown
  * reference is left in place.
  *
- * @param value - The text to decode.
  * @param level - Which names are recognized.
- * @returns The decoded text.
  */
-export function unescapeHTMLText(
-    value: string,
-    level: HtmlEntityLevel,
-): string {
+export function unescapeHTMLText({
+    value,
+    level,
+}: {
+    value: string;
+    level: HtmlEntityLevelType;
+}): string {
     let decoded = "";
     for (let index = 0; index < value.length;) {
         if (value.charAt(index) !== "&") {
@@ -142,7 +160,7 @@ export function unescapeHTMLText(
             index += 1;
             continue;
         }
-        const reference = readReference(value, index, level);
+        const reference = readReference({ value, index, level });
         if (reference === undefined) {
             decoded += "&";
             index += 1;
@@ -158,14 +176,11 @@ export function unescapeHTMLText(
  * The character-to-name map for `level`.
  *
  * The HTML maps are built on first use. The XML map is the five names.
- *
- * @param level - The named-character set.
- * @returns A map from one character to its preferred name.
  */
-function namesForLevel(level: HtmlEntityLevel): ReadonlyMap<string, string> {
-    if (level === "xml") {
-        return new Map(Object.entries(xmlNames));
-    }
+function namesForLevel(
+    level: HtmlEntityLevelType,
+): ReadonlyMap<string, string> {
+    if (level === "xml") return new Map(Object.entries(xmlNames));
     if (level === "html4") {
         html4Names ??= buildReverseMap(html4EntityNames);
         return html4Names;
@@ -182,7 +197,6 @@ function namesForLevel(level: HtmlEntityLevel): ReadonlyMap<string, string> {
  * name, then the earlier name in code-point order.
  *
  * @param names - Entity names without the leading ampersand.
- * @returns The reverse map.
  */
 function buildReverseMap(names: readonly string[]): Map<string, string> {
     const map = new Map<string, string>();
@@ -192,7 +206,7 @@ function buildReverseMap(names: readonly string[]): Map<string, string> {
             continue;
         }
         const current = map.get(characters);
-        if (current === undefined || preferName(name, current)) {
+        if (current === undefined || preferName({ candidate: name, current })) {
             map.set(characters, name);
         }
     }
@@ -202,45 +216,46 @@ function buildReverseMap(names: readonly string[]): Map<string, string> {
 /**
  * Whether `candidate` should replace `current` as the name for a character.
  *
- * @param candidate - A name that maps to the same character.
  * @param current - The name already stored.
- * @returns `true` when `candidate` is the better escape name.
  */
-function preferName(candidate: string, current: string): boolean {
-    if (candidate.length !== current.length) {
+function preferName({
+    candidate,
+    current,
+}: {
+    candidate: string;
+    current: string;
+}): boolean {
+    if (candidate.length !== current.length)
         return candidate.length < current.length;
-    }
     const candidateLower = candidate === candidate.toLowerCase();
     const currentLower = current === current.toLowerCase();
-    if (candidateLower !== currentLower) {
-        return candidateLower;
-    }
+    if (candidateLower !== currentLower) return candidateLower;
     return candidate < current;
 }
 
-/**
- * One decoded reference and the index just after it.
- */
-interface DecodedReference {
+/** One decoded reference and the index just after it. */
+type DecodedReferenceType = {
     /** The replacement text. It may be more than one character. */
     text: string;
     /** Index in the source at which scanning should resume. */
     nextIndex: number;
-}
+};
 
 /**
  * Reads one character reference that starts at `index`.
  *
- * @param value - The full source.
- * @param index - Index of the ampersand.
  * @param level - Which names are recognized.
  * @returns The reference, or `undefined` when the text is not one.
  */
-function readReference(
-    value: string,
-    index: number,
-    level: HtmlEntityLevel,
-): DecodedReference | undefined {
+function readReference({
+    value,
+    index,
+    level,
+}: {
+    value: string;
+    index: number;
+    level: HtmlEntityLevelType;
+}): DecodedReferenceType | undefined {
     const rest = value.slice(index + 1);
     const numeric = readNumericReference(rest);
     if (numeric !== undefined) {
@@ -249,45 +264,36 @@ function readReference(
             nextIndex: index + 1 + numeric.consumed,
         };
     }
-    return readNamedReference(rest, index, level);
+    return readNamedReference({ rest, index, level });
 }
 
-/**
- * A numeric reference and how many characters of the body it consumed.
- */
-interface NumericReference {
+/** A numeric reference and how many characters of the body it consumed. */
+type NumericReferenceType = {
     /** The decoded character. */
     text: string;
     /** Characters consumed after the ampersand, including a semicolon. */
     consumed: number;
-}
+};
 
 /**
  * Reads a decimal or hexadecimal numeric reference.
  *
- * @param rest - The text after the ampersand.
  * @returns The character, or `undefined` when the text is not numeric.
  */
-function readNumericReference(rest: string): NumericReference | undefined {
+function readNumericReference(rest: string): NumericReferenceType | undefined {
     const hex = /^#x([0-9A-Fa-f]+);?/iu.exec(rest);
     if (hex !== null) {
         const codePoint = Number.parseInt(hex[1] ?? "", 16);
-        if (!isUnicodeScalar(codePoint)) {
-            return undefined;
-        }
+        if (!isUnicodeScalar(codePoint)) return undefined;
         return {
             text: String.fromCodePoint(codePoint),
             consumed: hex[0]?.length ?? 0,
         };
     }
     const decimal = /^#([0-9]+);?/u.exec(rest);
-    if (decimal === null) {
-        return undefined;
-    }
+    if (decimal === null) return undefined;
     const codePoint = Number(decimal[1]);
-    if (!isUnicodeScalar(codePoint)) {
-        return undefined;
-    }
+    if (!isUnicodeScalar(codePoint)) return undefined;
     return {
         text: String.fromCodePoint(codePoint),
         consumed: decimal[0]?.length ?? 0,
@@ -298,7 +304,6 @@ function readNumericReference(rest: string): NumericReference | undefined {
  * Whether `codePoint` can be encoded as one Unicode scalar value.
  *
  * @param codePoint - A parsed number, which may be `NaN`.
- * @returns `true` for scalars other than U+0000 and the surrogates.
  */
 function isUnicodeScalar(codePoint: number): boolean {
     return (
@@ -312,57 +317,53 @@ function isUnicodeScalar(codePoint: number): boolean {
 /**
  * Reads a named character reference.
  *
- * @param rest - The text after the ampersand.
- * @param index - Index of the ampersand in the source.
  * @param level - Which names are recognized.
  * @returns The reference, or `undefined` when the name is not allowed.
  */
-function readNamedReference(
-    rest: string,
-    index: number,
-    level: HtmlEntityLevel,
-): DecodedReference | undefined {
+function readNamedReference({
+    rest,
+    index,
+    level,
+}: {
+    rest: string;
+    index: number;
+    level: HtmlEntityLevelType;
+}): DecodedReferenceType | undefined {
     const matched = /^([A-Za-z][A-Za-z0-9]*)/u.exec(rest);
-    if (matched === null) {
-        return undefined;
-    }
+    if (matched === null) return undefined;
     const raw = matched[1] ?? "";
     const semicolon = rest.charAt(raw.length) === ";";
     if (semicolon) {
-        const text = replacementFor(raw, level);
-        if (text === undefined) {
-            return undefined;
-        }
+        const text = replacementFor({ name: raw, level });
+        if (text === undefined) return undefined;
         return { text, nextIndex: index + 1 + raw.length + 1 };
     }
-    const name = longestOptionalName(raw, level);
-    if (name === undefined) {
-        return undefined;
-    }
-    const text = replacementFor(name, level);
-    if (text === undefined) {
-        return undefined;
-    }
+    const name = longestOptionalName({ raw, level });
+    if (name === undefined) return undefined;
+    const text = replacementFor({ name, level });
+    if (text === undefined) return undefined;
     return { text, nextIndex: index + 1 + name.length };
 }
 
 /**
  * The longest prefix of `raw` that may omit its semicolon.
  *
- * @param raw - The name characters after the ampersand.
  * @param level - Which names are recognized.
  * @returns The prefix, or `undefined` when none is allowed.
  */
-function longestOptionalName(
-    raw: string,
-    level: HtmlEntityLevel,
-): string | undefined {
+function longestOptionalName({
+    raw,
+    level,
+}: {
+    raw: string;
+    level: HtmlEntityLevelType;
+}): string | undefined {
     const optional = optionalSemicolonNames();
     for (let length = raw.length; length > 0; length -= 1) {
         const prefix = raw.slice(0, length);
         if (
             optional.has(prefix) &&
-            replacementFor(prefix, level) !== undefined
+            replacementFor({ name: prefix, level }) !== undefined
         ) {
             return prefix;
         }
@@ -377,24 +378,29 @@ function longestOptionalName(
  * @param level - Which names are recognized.
  * @returns The replacement, or `undefined` when the name is not allowed.
  */
-function replacementFor(
-    name: string,
-    level: HtmlEntityLevel,
-): string | undefined {
-    if (!nameAllowed(name, level)) {
-        return undefined;
-    }
+function replacementFor({
+    name,
+    level,
+}: {
+    name: string;
+    level: HtmlEntityLevelType;
+}): string | undefined {
+    if (!nameAllowed({ name, level })) return undefined;
     return html5NamedCharacters[name];
 }
 
 /**
  * Whether `level` recognizes `name`.
  *
- * @param name - An entity name.
- * @param level - The named-character set.
  * @returns `true` when the name may be unescaped.
  */
-function nameAllowed(name: string, level: HtmlEntityLevel): boolean {
+function nameAllowed({
+    name,
+    level,
+}: {
+    name: string;
+    level: HtmlEntityLevelType;
+}): boolean {
     if (level === "xml") {
         return (
             name === "amp" ||
@@ -415,8 +421,6 @@ function nameAllowed(name: string, level: HtmlEntityLevel): boolean {
  * The HTML names that may omit a trailing semicolon.
  *
  * Built on first use.
- *
- * @returns The name set.
  */
 function optionalSemicolonNames(): Set<string> {
     optionalSemicolon ??= new Set(html5OptionalSemicolon);

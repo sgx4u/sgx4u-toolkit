@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { FindDuplicateIndexesParams } from "./find-duplicate-indexes.types.js";
+import type { FindDuplicateIndexesParamsType } from "./find-duplicate-indexes.type.js";
 import { findDuplicateIndexes } from "./find-duplicate-indexes.js";
 
 function* generate(): Generator<number, void, unknown> {
@@ -8,7 +8,7 @@ function* generate(): Generator<number, void, unknown> {
 
 describe("findDuplicateIndexes", () => {
     it("returns every index of a repeated value, ascending", () => {
-        const params: FindDuplicateIndexesParams<number> = {
+        const params: FindDuplicateIndexesParamsType<number> = {
             array: [1, 2, 1, 3, 2],
         };
         const result = findDuplicateIndexes(params);
@@ -43,7 +43,7 @@ describe("findDuplicateIndexes", () => {
         expect(
             findDuplicateIndexes({
                 array: ["a", "B", "b"],
-                equals: (left, right) =>
+                equals: ({ left, right }) =>
                     left.toLowerCase() === right.toLowerCase(),
             }),
         ).toEqual([1, 2]);

@@ -12,18 +12,39 @@ import { parseNaturalDateRange } from "@sgx4u/date-time/natural-language";
 
 ```ts
 function parseNaturalDateRange(
-    params: ParseNaturalDateRangeParams,
-): Interval | undefined;
+    params: ParseNaturalDateRangeParamsType,
+): IntervalType | undefined;
 ```
 
 ## Parameters
 
-| Name           | Type        | Required | Default                                  | Meaning                                                      |
-| -------------- | ----------- | -------- | ---------------------------------------- | ------------------------------------------------------------ |
-| `text`         | `string`    | yes      |                                          | The English phrase.                                          |
-| `preferFuture` | `boolean`   | no       | `true`                                   | A month and day with no year resolve to the next occurrence. |
-| `now`          | `DateInput` | no       | `Date.now()`, read on each call.         | The instant to use instead of the current time.              |
-| `timeZone`     | `string`    | no       | The system time zone, read on each call. | An IANA time zone name, `"UTC"`, or a fixed offset           |
+### `text`
+
+- **Type:** `string`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The English phrase.
+
+### `preferFuture`
+
+- **Type:** `boolean`
+- **Required:** no
+- **Default:** `true`
+- **Meaning:** A month and day with no year resolve to the next occurrence.
+
+### `now`
+
+- **Type:** `DateInputType`
+- **Required:** no
+- **Default:** `Date.now()`, read on each call.
+- **Meaning:** The instant to use instead of the current time.
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset
 
 ## Examples
 

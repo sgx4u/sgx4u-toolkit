@@ -1,14 +1,13 @@
-import { readDuration } from "../utils/duration.utils.js";
-import { rangeError } from "../utils/error.utils.js";
-import { formatCompactText } from "../utils/duration-text.utils.js";
-import type { FormatDurationCompactParams } from "./format-duration-compact.types.js";
+import { readDuration } from "../utils/duration.util.js";
+import { rangeError } from "../utils/error.util.js";
+import { formatCompactText } from "../utils/duration-text.util.js";
+import type { FormatDurationCompactParamsType } from "./format-duration-compact.type.js";
 
 /**
  * Formats a duration with compact unit symbols such as `1h 30m`.
  *
  * Zero is `0s`.
  *
- * @param params - `duration` is required. `maximumUnitCount` defaults to `2` and `separator` to a space.
  * @returns The compact text, or `undefined` when `duration` or `maximumUnitCount` is not usable.
  * @throws {@link RangeError} When `maximumUnitCount` is not a positive integer.
  * @example
@@ -18,7 +17,7 @@ export function formatDurationCompact({
     duration,
     maximumUnitCount = 2,
     separator = " ",
-}: FormatDurationCompactParams): string | undefined {
+}: FormatDurationCompactParamsType): string | undefined {
     if (
         typeof maximumUnitCount !== "number" ||
         !Number.isInteger(maximumUnitCount)
@@ -26,11 +25,11 @@ export function formatDurationCompact({
         return undefined;
     }
     if (maximumUnitCount < 1) {
-        throw rangeError(
-            "maximumUnitCount",
-            "a positive integer",
-            maximumUnitCount,
-        );
+        throw rangeError({
+            argumentName: "maximumUnitCount",
+            requirement: "a positive integer",
+            value: maximumUnitCount,
+        });
     }
     const value =
         typeof duration === "number"
@@ -38,8 +37,6 @@ export function formatDurationCompact({
                 ? duration
                 : undefined
             : readDuration(duration);
-    if (value === undefined) {
-        return undefined;
-    }
-    return formatCompactText(value, maximumUnitCount, separator);
+    if (value === undefined) return undefined;
+    return formatCompactText({ duration: value, maximumUnitCount, separator });
 }

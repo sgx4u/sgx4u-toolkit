@@ -94,24 +94,24 @@ import {
     prototypePolicyValues,
 } from "../constants/object-options.constants.js";
 import type {
-    ArrayMerge,
-    CircularPolicy,
-    EmptyValue,
-    KeyCase,
-    ObjectConfig,
-    PrototypeKeys,
-    PrototypePolicy,
-} from "../types/object-config.types.js";
-import type { PathStyle } from "../types/path.types.js";
+    ArrayMergeType,
+    CircularPolicyType,
+    EmptyValueType,
+    KeyCaseType,
+    ObjectConfigType,
+    PrototypeKeysType,
+    PrototypePolicyType,
+} from "../types/object-config.type.js";
+import type { PathStyleType } from "../types/path.type.js";
 import {
     describeReceived,
     readChoice,
     readPathDelimiter,
-} from "../utils/describe-received.utils.js";
-import { isParameterRecord } from "../utils/parameter-record.utils.js";
-import { readOwnProperty } from "../utils/dangerous-key.utils.js";
-import { isPlainObjectValue } from "../utils/value-kind.utils.js";
-import type { ObjectInstance } from "./create-object.types.js";
+} from "../utils/describe-received.util.js";
+import { readParameterRecord } from "../utils/parameter-record.util.js";
+import { readOwnProperty } from "../utils/dangerous-key.util.js";
+import { isPlainObjectValue } from "../utils/value-kind.util.js";
+import type { ObjectInstanceType } from "./create-object.type.js";
 
 /**
  * Builds a frozen object API with `config` bound in.
@@ -124,13 +124,10 @@ import type { ObjectInstance } from "./create-object.types.js";
  * each other or the standalone functions.
  *
  * @param config - Defaults for the bound functions. Omitted means each function's own default.
- * @returns A frozen instance of the root functions.
  * @throws {TypeError} When `config` is present and is not a plain object.
  * @throws {RangeError} When a known field has an unknown value, including an empty `pathDelimiter`.
- * @example
- * const object = createObject({ arrayMerge: "concat", prototypeKeys: "throw" });
  */
-export function createObject(config?: ObjectConfig): ObjectInstance {
+export function createObject(config?: ObjectConfigType): ObjectInstanceType {
     const bound = readBoundConfig(config);
     const pathDefaults = pickDefined({
         pathDelimiter: bound.pathDelimiter,
@@ -147,258 +144,305 @@ export function createObject(config?: ObjectConfig): ObjectInstance {
         includeSymbols: bound.includeSymbols,
     });
 
-    const instance: ObjectInstance = {
-        applyObjectPatch: bindParams(applyObjectPatch, {}),
-        applyPathUpdates: bindParams(applyPathUpdates, pathDefaults),
-        assign: bindParams(assign, {}),
+    const instance: ObjectInstanceType = {
+        applyObjectPatch: bindParams({
+            implementation: applyObjectPatch,
+            defaults: {},
+        }),
+        applyPathUpdates: bindParams({
+            implementation: applyPathUpdates,
+            defaults: pathDefaults,
+        }),
+        assign: bindParams({ implementation: assign, defaults: {} }),
         clone,
         cloneContinue,
         cloneDeep: (value: unknown): unknown =>
-            bindValueForm(
-                cloneDeep,
+            bindValueForm({
+                implementation: cloneDeep,
                 value,
-                "value",
-                ["value", "circular", "prototypes", "prototypeKeys"],
-                pickDefined({
+                requiredKey: "value",
+                allowedKeys: [
+                    "value",
+                    "circular",
+                    "prototypes",
+                    "prototypeKeys",
+                ],
+                defaults: pickDefined({
                     circular: bound.circular,
                     prototypeKeys: bound.prototypeKeys,
                     prototypes: bound.prototypes,
                 }),
-            ),
-        cloneDeepWith: bindParams(
-            cloneDeepWith,
-            pickDefined({
+            }),
+        cloneDeepWith: bindParams({
+            implementation: cloneDeepWith,
+            defaults: pickDefined({
                 circular: bound.circular,
                 prototypes: bound.prototypes,
             }),
-        ),
-        convertKeys: bindParams(convertKeys, {
-            ...pickDefined({
-                pathStyle: bound.pathStyle,
-                preserveConsecutiveUppercase:
-                    bound.preserveConsecutiveUppercase,
-            }),
-            ...(bound.keyCase === undefined ? {} : { case: bound.keyCase }),
+        }),
+        convertKeys: bindParams({
+            implementation: convertKeys,
+            defaults: {
+                ...pickDefined({
+                    pathStyle: bound.pathStyle,
+                    preserveConsecutiveUppercase:
+                        bound.preserveConsecutiveUppercase,
+                }),
+                ...(bound.keyCase === undefined ? {} : { case: bound.keyCase }),
+            },
         }),
         createEmptyObject,
-        createObject: (next?: ObjectConfig): ObjectInstance =>
-            createObject(mergeConfig(config, next)),
-        defaults: bindParams(defaults, {}),
-        defaultsDeep: bindParams(
-            defaultsDeep,
-            pickDefined({
+        createObject: (next?: ObjectConfigType): ObjectInstanceType =>
+            createObject(mergeConfig({ config, next })),
+        defaults: bindParams({ implementation: defaults, defaults: {} }),
+        defaultsDeep: bindParams({
+            implementation: defaultsDeep,
+            defaults: pickDefined({
                 arrayMerge: bound.arrayMerge,
                 prototypeKeys: bound.prototypeKeys,
             }),
-        ),
-        diffObjects: bindParams(
-            diffObjects,
-            pickDefined({ includeSymbols: bound.includeSymbols }),
-        ),
-        evolve: bindParams(evolve, {}),
-        findKey: bindParams(findKey, {}),
-        findLastKey: bindParams(findLastKey, {}),
-        findPath: bindParams(
-            findPath,
-            pickDefined({
-                pathDelimiter: bound.pathDelimiter,
-                pathStyle: bound.pathStyle,
-            }),
-        ),
-        findValue: bindParams(findValue, {}),
-        flattenObject: bindParams(flattenObject, {
-            ...pickDefined({
-                circular: bound.circular,
-                maxDepth: bound.maxDepth,
-            }),
-            ...(bound.pathDelimiter === undefined
-                ? {}
-                : { delimiter: bound.pathDelimiter }),
         }),
-        formatObjectPath: bindParams(
-            formatObjectPath,
-            pickDefined({
+        diffObjects: bindParams({
+            implementation: diffObjects,
+            defaults: pickDefined({ includeSymbols: bound.includeSymbols }),
+        }),
+        evolve: bindParams({ implementation: evolve, defaults: {} }),
+        findKey: bindParams({ implementation: findKey, defaults: {} }),
+        findLastKey: bindParams({ implementation: findLastKey, defaults: {} }),
+        findPath: bindParams({
+            implementation: findPath,
+            defaults: pickDefined({
                 pathDelimiter: bound.pathDelimiter,
                 pathStyle: bound.pathStyle,
             }),
-        ),
+        }),
+        findValue: bindParams({ implementation: findValue, defaults: {} }),
+        flattenObject: bindParams({
+            implementation: flattenObject,
+            defaults: {
+                ...pickDefined({
+                    circular: bound.circular,
+                    maxDepth: bound.maxDepth,
+                }),
+                ...(bound.pathDelimiter === undefined
+                    ? {}
+                    : { delimiter: bound.pathDelimiter }),
+            },
+        }),
+        formatObjectPath: bindParams({
+            implementation: formatObjectPath,
+            defaults: pickDefined({
+                pathDelimiter: bound.pathDelimiter,
+                pathStyle: bound.pathStyle,
+            }),
+        }),
         freezeDeep: (value: unknown): unknown =>
-            bindValueForm(
-                freezeDeep,
+            bindValueForm({
+                implementation: freezeDeep,
                 value,
-                "value",
-                ["value", "circular"],
-                pickDefined({
+                requiredKey: "value",
+                allowedKeys: ["value", "circular"],
+                defaults: pickDefined({
                     circular: bound.circular,
                 }),
-            ),
+            }),
         fromMap,
         fromObjectEntries,
         getObjectEntries: ((value: unknown): unknown =>
-            bindValueForm(
-                getObjectEntries,
+            bindValueForm({
+                implementation: getObjectEntries,
                 value,
-                "object",
-                ["object", "includeSymbols", "includeNonEnumerable"],
-                symbolDefaults,
-            )) as ObjectInstance["getObjectEntries"],
+                requiredKey: "object",
+                allowedKeys: [
+                    "object",
+                    "includeSymbols",
+                    "includeNonEnumerable",
+                ],
+                defaults: symbolDefaults,
+            })) as ObjectInstanceType["getObjectEntries"],
         getObjectKeys: ((value: unknown): unknown =>
-            bindValueForm(
-                getObjectKeys,
+            bindValueForm({
+                implementation: getObjectKeys,
                 value,
-                "object",
-                ["object", "includeSymbols", "includeNonEnumerable"],
-                symbolDefaults,
-            )) as ObjectInstance["getObjectKeys"],
+                requiredKey: "object",
+                allowedKeys: [
+                    "object",
+                    "includeSymbols",
+                    "includeNonEnumerable",
+                ],
+                defaults: symbolDefaults,
+            })) as ObjectInstanceType["getObjectKeys"],
         getObjectSize: ((value: unknown): unknown =>
-            bindValueForm(
-                getObjectSize,
+            bindValueForm({
+                implementation: getObjectSize,
                 value,
-                "object",
-                ["object", "deep", "includeSymbols"],
-                pickDefined({ includeSymbols: bound.includeSymbols }),
-            )) as ObjectInstance["getObjectSize"],
+                requiredKey: "object",
+                allowedKeys: ["object", "deep", "includeSymbols"],
+                defaults: pickDefined({ includeSymbols: bound.includeSymbols }),
+            })) as ObjectInstanceType["getObjectSize"],
         getObjectValues: ((value: unknown): unknown =>
-            bindValueForm(
-                getObjectValues,
+            bindValueForm({
+                implementation: getObjectValues,
                 value,
-                "object",
-                ["object", "includeSymbols", "includeNonEnumerable"],
-                symbolDefaults,
-            )) as ObjectInstance["getObjectValues"],
-        getPath: bindParams(getPath, pathDefaults) as ObjectInstance["getPath"],
-        getPaths: bindParams(
-            getPaths,
-            pickDefined({
+                requiredKey: "object",
+                allowedKeys: [
+                    "object",
+                    "includeSymbols",
+                    "includeNonEnumerable",
+                ],
+                defaults: symbolDefaults,
+            })) as ObjectInstanceType["getObjectValues"],
+        getPath: bindParams({
+            implementation: getPath,
+            defaults: pathDefaults,
+        }) as ObjectInstanceType["getPath"],
+        getPaths: bindParams({
+            implementation: getPaths,
+            defaults: pickDefined({
                 pathDelimiter: bound.pathDelimiter,
                 pathStyle: bound.pathStyle,
             }),
-        ),
+        }),
         hasCircularReference,
-        hasKey: bindParams(hasKey, {}),
-        hasOwnKey: bindParams(hasOwnKey, {}),
-        hasPath: bindParams(hasPath, pathDefaults),
+        hasKey: bindParams({ implementation: hasKey, defaults: {} }),
+        hasOwnKey: bindParams({ implementation: hasOwnKey, defaults: {} }),
+        hasPath: bindParams({
+            implementation: hasPath,
+            defaults: pathDefaults,
+        }),
         invert: ((value: unknown): unknown =>
-            bindValueForm(
-                invert as (value: unknown) => unknown,
+            bindValueForm({
+                implementation: invert as (value: unknown) => unknown,
                 value,
-                "object",
-                ["object", "duplicateValues"],
-                {},
-            )) as ObjectInstance["invert"],
-        invertBy: bindParams(invertBy, {}),
+                requiredKey: "object",
+                allowedKeys: ["object", "duplicateValues"],
+                defaults: {},
+            })) as ObjectInstanceType["invert"],
+        invertBy: bindParams({ implementation: invertBy, defaults: {} }),
         isDeepFrozen,
         isEmptyObject,
-        isEqual: bindParams(
-            isEqual,
-            pickDefined({
+        isEqual: bindParams({
+            implementation: isEqual,
+            defaults: pickDefined({
                 includeNonEnumerable: bound.includeNonEnumerable,
                 includeSymbols: bound.includeSymbols,
             }),
-        ),
-        isEqualWith: bindParams(
-            isEqualWith,
-            pickDefined({ includeSymbols: bound.includeSymbols }),
-        ),
+        }),
+        isEqualWith: bindParams({
+            implementation: isEqualWith,
+            defaults: pickDefined({ includeSymbols: bound.includeSymbols }),
+        }),
         isFrozenObject,
         isJSONArray,
         isJSONObject,
         isJSONValue,
         isMap,
-        isMatch: bindParams(isMatch, {}),
-        isMatchWith: bindParams(isMatchWith, {}),
+        isMatch: bindParams({ implementation: isMatch, defaults: {} }),
+        isMatchWith: bindParams({ implementation: isMatchWith, defaults: {} }),
         isNullPrototypeObject,
         isObjectLike,
         isPlainObject,
         isSet,
-        isShallowEqual: bindParams(
-            isShallowEqual,
-            pickDefined({ includeSymbols: bound.includeSymbols }),
-        ),
+        isShallowEqual: bindParams({
+            implementation: isShallowEqual,
+            defaults: pickDefined({ includeSymbols: bound.includeSymbols }),
+        }),
         isValidJSON,
         isWeakMap,
         isWeakSet,
         listCircularPaths: (value: unknown): string[] =>
-            bindValueForm(
-                listCircularPaths,
+            bindValueForm({
+                implementation: listCircularPaths,
                 value,
-                "value",
-                ["value", "pathStyle", "pathDelimiter"],
-                pickDefined({
+                requiredKey: "value",
+                allowedKeys: ["value", "pathStyle", "pathDelimiter"],
+                defaults: pickDefined({
                     pathDelimiter: bound.pathDelimiter,
                     pathStyle: bound.pathStyle,
                 }),
-            ) as string[],
-        mapEntries: bindParams(mapEntries, {}),
-        mapKeys: bindParams(mapKeys, {}),
+            }) as string[],
+        mapEntries: bindParams({ implementation: mapEntries, defaults: {} }),
+        mapKeys: bindParams({ implementation: mapKeys, defaults: {} }),
         mapSkip,
-        mapValues: bindParams(mapValues, {}),
-        maskValues: bindParams(
-            maskValues,
-            pickDefined({
+        mapValues: bindParams({ implementation: mapValues, defaults: {} }),
+        maskValues: bindParams({
+            implementation: maskValues,
+            defaults: pickDefined({
                 pathDelimiter: bound.pathDelimiter,
                 pathStyle: bound.pathStyle,
             }),
-        ),
-        mergeDeep: bindParams(mergeDeep, mergeDefaults),
-        omit: bindParams(omit, {}),
-        omitBy: bindParams(omitBy, {}),
-        omitPaths: bindParams(
-            omitPaths,
-            pickDefined({
+        }),
+        mergeDeep: bindParams({
+            implementation: mergeDeep,
+            defaults: mergeDefaults,
+        }),
+        omit: bindParams({ implementation: omit, defaults: {} }),
+        omitBy: bindParams({ implementation: omitBy, defaults: {} }),
+        omitPaths: bindParams({
+            implementation: omitPaths,
+            defaults: pickDefined({
                 pathDelimiter: bound.pathDelimiter,
                 pathStyle: bound.pathStyle,
             }),
-        ),
+        }),
         parseJSON,
         parseObjectPath: (value: unknown): ReturnType<typeof parseObjectPath> =>
-            bindValueForm(
-                parseObjectPath as (value: unknown) => unknown,
+            bindValueForm({
+                implementation: parseObjectPath as (value: unknown) => unknown,
                 value,
-                "path",
-                ["path", "pathStyle", "pathDelimiter"],
-                pickDefined({
+                requiredKey: "path",
+                allowedKeys: ["path", "pathStyle", "pathDelimiter"],
+                defaults: pickDefined({
                     pathDelimiter: bound.pathDelimiter,
                     pathStyle: bound.pathStyle,
                 }),
-            ) as ReturnType<typeof parseObjectPath>,
-        pick: bindParams(pick, {}),
-        pickBy: bindParams(pickBy, {}),
-        pickPaths: bindParams(
-            pickPaths,
-            pickDefined({
+            }) as ReturnType<typeof parseObjectPath>,
+        pick: bindParams({ implementation: pick, defaults: {} }),
+        pickBy: bindParams({ implementation: pickBy, defaults: {} }),
+        pickPaths: bindParams({
+            implementation: pickPaths,
+            defaults: pickDefined({
                 pathDelimiter: bound.pathDelimiter,
                 pathStyle: bound.pathStyle,
             }),
-        ),
+        }),
         preventExtensionsDeep: (value: unknown): unknown =>
-            bindValueForm(
-                preventExtensionsDeep,
+            bindValueForm({
+                implementation: preventExtensionsDeep,
                 value,
-                "value",
-                ["value", "circular"],
-                pickDefined({ circular: bound.circular }),
-            ),
-        removeEmptyValues: bindParams(
-            removeEmptyValues,
-            pickDefined({ emptyValues: bound.emptyValues }),
-        ),
-        renameKeys: bindParams(renameKeys, {}),
-        revertObjectPatch: bindParams(revertObjectPatch, {}),
+                requiredKey: "value",
+                allowedKeys: ["value", "circular"],
+                defaults: pickDefined({ circular: bound.circular }),
+            }),
+        removeEmptyValues: bindParams({
+            implementation: removeEmptyValues,
+            defaults: pickDefined({ emptyValues: bound.emptyValues }),
+        }),
+        renameKeys: bindParams({ implementation: renameKeys, defaults: {} }),
+        revertObjectPatch: bindParams({
+            implementation: revertObjectPatch,
+            defaults: {},
+        }),
         sanitizeObject,
         sealDeep: (value: unknown): unknown =>
-            bindValueForm(
-                sealDeep,
+            bindValueForm({
+                implementation: sealDeep,
                 value,
-                "value",
-                ["value", "circular"],
-                pickDefined({
+                requiredKey: "value",
+                allowedKeys: ["value", "circular"],
+                defaults: pickDefined({
                     circular: bound.circular,
                 }),
-            ),
-        setPath: bindParams(setPath, pathDefaults),
-        sortKeys: bindParams(sortKeys, pickDefined({ locale: bound.locale })),
-        splitObject: bindParams(splitObject, {}),
+            }),
+        setPath: bindParams({
+            implementation: setPath,
+            defaults: pathDefaults,
+        }),
+        sortKeys: bindParams({
+            implementation: sortKeys,
+            defaults: pickDefined({ locale: bound.locale }),
+        }),
+        splitObject: bindParams({ implementation: splitObject, defaults: {} }),
         stringifyJSON: (value: unknown): string | undefined => {
             const circular =
                 bound.circular === "throw" ||
@@ -406,150 +450,164 @@ export function createObject(config?: ObjectConfig): ObjectInstance {
                 bound.circular === "replace"
                     ? bound.circular
                     : undefined;
-            return bindValueForm(
-                stringifyJSON,
+            return bindValueForm({
+                implementation: stringifyJSON,
                 value,
-                "value",
-                ["value", "space", "stable", "circular"],
-                pickDefined({ circular }),
-            ) as string | undefined;
+                requiredKey: "value",
+                allowedKeys: ["value", "space", "stable", "circular"],
+                defaults: pickDefined({ circular }),
+            }) as string | undefined;
         },
         toMap,
-        transformObject: bindParams(
-            transformObject,
-            {},
-        ) as ObjectInstance["transformObject"],
-        unflattenObject: bindParams(
-            unflattenObject,
-            pickDefined({ prototypeKeys: bound.prototypeKeys }),
-        ),
-        unsetPath: bindParams(unsetPath, pathDefaults),
-        updatePath: bindParams(updatePath, pathDefaults),
-        walkObject: bindParams(
-            walkObject,
-            pickDefined({ maxDepth: bound.maxDepth }),
-        ),
-        zipObject: bindParams(zipObject, {}),
+        transformObject: bindParams({
+            implementation: transformObject,
+            defaults: {},
+        }) as ObjectInstanceType["transformObject"],
+        unflattenObject: bindParams({
+            implementation: unflattenObject,
+            defaults: pickDefined({ prototypeKeys: bound.prototypeKeys }),
+        }),
+        unsetPath: bindParams({
+            implementation: unsetPath,
+            defaults: pathDefaults,
+        }),
+        updatePath: bindParams({
+            implementation: updatePath,
+            defaults: pathDefaults,
+        }),
+        walkObject: bindParams({
+            implementation: walkObject,
+            defaults: pickDefined({ maxDepth: bound.maxDepth }),
+        }),
+        zipObject: bindParams({ implementation: zipObject, defaults: {} }),
     };
     return Object.freeze(instance);
 }
 
-interface BoundConfig {
-    arrayMerge?: ArrayMerge;
-    circular?: CircularPolicy;
-    emptyValues?: readonly EmptyValue[];
+type BoundConfigType = {
+    arrayMerge?: ArrayMergeType;
+    circular?: CircularPolicyType;
+    emptyValues?: readonly EmptyValueType[];
     includeNonEnumerable?: boolean;
     includeSymbols?: boolean;
-    keyCase?: KeyCase;
+    keyCase?: KeyCaseType;
     locale?: string | readonly string[];
     maxDepth?: number;
     pathDelimiter?: string;
-    pathStyle?: PathStyle;
+    pathStyle?: PathStyleType;
     preserveConsecutiveUppercase?: boolean;
-    prototypeKeys?: PrototypeKeys;
-    prototypes?: PrototypePolicy;
-}
+    prototypeKeys?: PrototypeKeysType;
+    prototypes?: PrototypePolicyType;
+};
 
 /**
  * Validates `config` and keeps only the fields the caller set.
  *
- * @param config - The caller config.
- * @returns The fields that should override function defaults.
  * @throws {TypeError} When `config` is present and is not a plain object.
  * @throws {RangeError} When a known field is invalid.
  */
-function readBoundConfig(config: ObjectConfig | undefined): BoundConfig {
-    if (config === undefined) {
-        return {};
-    }
+function readBoundConfig(
+    config: ObjectConfigType | undefined,
+): BoundConfigType {
+    if (config === undefined) return {};
     if (!isPlainObjectValue(config)) {
         throw new TypeError(
             `\`config\` must be a plain object; received ${describeReceived(config)}.`,
         );
     }
-    const bound: BoundConfig = {};
+    const bound: BoundConfigType = {};
     if (Object.hasOwn(config, "pathStyle")) {
-        bound.pathStyle = readChoice(
-            readOwnProperty(config, "pathStyle"),
-            "pathStyle",
-            pathStyleValues,
-            "dot",
-        );
+        bound.pathStyle = readChoice({
+            value: readOwnProperty({ value: config, key: "pathStyle" }),
+            name: "pathStyle",
+            allowed: pathStyleValues,
+            fallback: "dot",
+        });
     }
     if (Object.hasOwn(config, "pathDelimiter")) {
-        bound.pathDelimiter = readPathDelimiter(
-            readOwnProperty(config, "pathDelimiter"),
-            ".",
-        );
+        bound.pathDelimiter = readPathDelimiter({
+            value: readOwnProperty({ value: config, key: "pathDelimiter" }),
+            fallback: ".",
+        });
     }
     if (Object.hasOwn(config, "arrayMerge")) {
-        bound.arrayMerge = readChoice(
-            readOwnProperty(config, "arrayMerge"),
-            "arrayMerge",
-            arrayMergeValues,
-            "replace",
-        );
+        bound.arrayMerge = readChoice({
+            value: readOwnProperty({ value: config, key: "arrayMerge" }),
+            name: "arrayMerge",
+            allowed: arrayMergeValues,
+            fallback: "replace",
+        });
     }
     if (Object.hasOwn(config, "prototypeKeys")) {
-        bound.prototypeKeys = readChoice(
-            readOwnProperty(config, "prototypeKeys"),
-            "prototypeKeys",
-            prototypeKeyValues,
-            "skip",
-        );
+        bound.prototypeKeys = readChoice({
+            value: readOwnProperty({ value: config, key: "prototypeKeys" }),
+            name: "prototypeKeys",
+            allowed: prototypeKeyValues,
+            fallback: "skip",
+        });
     }
     if (Object.hasOwn(config, "circular")) {
-        bound.circular = readChoice(
-            readOwnProperty(config, "circular"),
-            "circular",
-            circularValues,
-            "preserve",
-        );
+        bound.circular = readChoice({
+            value: readOwnProperty({ value: config, key: "circular" }),
+            name: "circular",
+            allowed: circularValues,
+            fallback: "preserve",
+        });
     }
     if (Object.hasOwn(config, "keyCase")) {
-        bound.keyCase = readChoice(
-            readOwnProperty(config, "keyCase"),
-            "keyCase",
-            keyCaseValues,
-            "camelCase",
-        );
+        bound.keyCase = readChoice({
+            value: readOwnProperty({ value: config, key: "keyCase" }),
+            name: "keyCase",
+            allowed: keyCaseValues,
+            fallback: "camelCase",
+        });
     }
     if (Object.hasOwn(config, "includeSymbols")) {
-        bound.includeSymbols = readBoolean(
-            readOwnProperty(config, "includeSymbols"),
-            "includeSymbols",
-        );
+        bound.includeSymbols = readBoolean({
+            value: readOwnProperty({ value: config, key: "includeSymbols" }),
+            name: "includeSymbols",
+        });
     }
     if (Object.hasOwn(config, "includeNonEnumerable")) {
-        bound.includeNonEnumerable = readBoolean(
-            readOwnProperty(config, "includeNonEnumerable"),
-            "includeNonEnumerable",
-        );
+        bound.includeNonEnumerable = readBoolean({
+            value: readOwnProperty({
+                value: config,
+                key: "includeNonEnumerable",
+            }),
+            name: "includeNonEnumerable",
+        });
     }
     if (Object.hasOwn(config, "emptyValues")) {
         bound.emptyValues = readEmptyValues(
-            readOwnProperty(config, "emptyValues"),
+            readOwnProperty({ value: config, key: "emptyValues" }),
         );
     }
     if (Object.hasOwn(config, "locale")) {
-        bound.locale = readLocale(readOwnProperty(config, "locale"));
+        bound.locale = readLocale(
+            readOwnProperty({ value: config, key: "locale" }),
+        );
     }
     if (Object.hasOwn(config, "preserveConsecutiveUppercase")) {
-        bound.preserveConsecutiveUppercase = readBoolean(
-            readOwnProperty(config, "preserveConsecutiveUppercase"),
-            "preserveConsecutiveUppercase",
-        );
+        bound.preserveConsecutiveUppercase = readBoolean({
+            value: readOwnProperty({
+                value: config,
+                key: "preserveConsecutiveUppercase",
+            }),
+            name: "preserveConsecutiveUppercase",
+        });
     }
     if (Object.hasOwn(config, "prototypes")) {
-        bound.prototypes = readChoice(
-            readOwnProperty(config, "prototypes"),
-            "prototypes",
-            prototypePolicyValues,
-            "strip",
-        );
+        bound.prototypes = readChoice({
+            value: readOwnProperty({ value: config, key: "prototypes" }),
+            name: "prototypes",
+            allowed: prototypePolicyValues,
+            fallback: "strip",
+        });
     }
     if (Object.hasOwn(config, "maxDepth")) {
-        bound.maxDepth = readMaxDepth(readOwnProperty(config, "maxDepth"));
+        bound.maxDepth = readMaxDepth(
+            readOwnProperty({ value: config, key: "maxDepth" }),
+        );
     }
     return bound;
 }
@@ -557,18 +615,17 @@ function readBoundConfig(config: ObjectConfig | undefined): BoundConfig {
 /**
  * Layers `next` over `config`.
  *
- * @param config - The instance config.
  * @param next - A later config. Omitted repeats `config`.
- * @returns The combined config.
  * @throws {TypeError} When `next` is present and is not a plain object.
  */
-function mergeConfig(
-    config: ObjectConfig | undefined,
-    next: ObjectConfig | undefined,
-): ObjectConfig | undefined {
-    if (next === undefined) {
-        return config;
-    }
+function mergeConfig({
+    config,
+    next,
+}: {
+    config: ObjectConfigType | undefined;
+    next: ObjectConfigType | undefined;
+}): ObjectConfigType | undefined {
+    if (next === undefined) return config;
     if (!isPlainObjectValue(next)) {
         throw new TypeError(
             `\`config\` must be a plain object; received ${describeReceived(next)}.`,
@@ -577,21 +634,15 @@ function mergeConfig(
     return { ...(config ?? {}), ...next };
 }
 
-/**
- * Calls `implementation` with `defaults` under the call's own fields.
- *
- * @param implementation - The standalone function.
- * @param defaults - Config fields that apply to this function.
- * @returns A function with those defaults bound in.
- */
-function bindParams<Params extends object, Result>(
-    implementation: (params: Params) => Result,
-    defaults: object,
-): (params: Params) => Result {
+function bindParams<Params extends object, Result>({
+    implementation,
+    defaults,
+}: {
+    implementation: (params: Params) => Result;
+    defaults: object;
+}): (params: Params) => Result {
     return (params: Params): Result => {
-        if (!isPlainObjectValue(params)) {
-            return implementation(params);
-        }
+        if (!isPlainObjectValue(params)) return implementation(params);
         return implementation({
             ...defaults,
             ...definedFields(params),
@@ -599,38 +650,28 @@ function bindParams<Params extends object, Result>(
     };
 }
 
-/**
- * Applies config defaults to either a bare value or an options object.
- *
- * @param implementation - The standalone function.
- * @param value - The caller argument.
- * @param requiredKey - The key that marks the options form.
- * @param allowedKeys - Keys allowed on the options form.
- * @param defaults - Config fields to merge into the options form.
- * @returns The function result.
- */
-function bindValueForm(
-    implementation: (value: unknown) => unknown,
-    value: unknown,
-    requiredKey: string,
-    allowedKeys: readonly string[],
-    defaults: Record<string, unknown>,
-): unknown {
-    if (isParameterRecord(value, requiredKey, allowedKeys)) {
-        return implementation({ ...defaults, ...definedFields(value) });
-    }
-    if (Object.keys(defaults).length === 0) {
-        return implementation(value);
-    }
+/** Applies config defaults to either a bare value or an options object. */
+function bindValueForm({
+    implementation,
+    value,
+    requiredKey,
+    allowedKeys,
+    defaults,
+}: {
+    implementation: (value: unknown) => unknown;
+    value: unknown;
+    requiredKey: string;
+    allowedKeys: readonly string[];
+    defaults: Record<string, unknown>;
+}): unknown {
+    const record = readParameterRecord({ value, requiredKey, allowedKeys });
+    if (record !== undefined)
+        return implementation({ ...defaults, ...definedFields(record) });
+    if (Object.keys(defaults).length === 0) return implementation(value);
     return implementation({ ...defaults, [requiredKey]: value });
 }
 
-/**
- * Copies fields whose value is not `undefined`.
- *
- * @param value - A record that may contain holes.
- * @returns A record of present fields.
- */
+/** Copies fields whose value is not `undefined`. */
 function definedFields(value: object): Record<string, unknown> {
     const result: Record<string, unknown> = {};
     for (const key of Object.keys(value)) {
@@ -645,7 +686,6 @@ function definedFields(value: object): Record<string, unknown> {
 /**
  * Drops `undefined` fields so optional properties stay omitted.
  *
- * @param value - A partial record.
  * @returns The same fields, without `undefined`.
  */
 function pickDefined<T extends object>(value: T): Partial<T> {
@@ -655,15 +695,16 @@ function pickDefined<T extends object>(value: T): Partial<T> {
 /**
  * Reads a boolean option.
  *
- * @param value - The raw option.
- * @param name - The option name.
- * @returns The boolean.
  * @throws {RangeError} When `value` is not a boolean.
  */
-function readBoolean(value: unknown, name: string): boolean {
-    if (typeof value === "boolean") {
-        return value;
-    }
+function readBoolean({
+    value,
+    name,
+}: {
+    value: unknown;
+    name: string;
+}): boolean {
+    if (typeof value === "boolean") return value;
     throw new RangeError(
         `\`${name}\` must be a boolean; received ${describeReceived(value)}.`,
     );
@@ -672,20 +713,23 @@ function readBoolean(value: unknown, name: string): boolean {
 /**
  * Reads `emptyValues`.
  *
- * @param value - The raw option.
- * @returns The allowed names.
  * @throws {RangeError} When `value` is not an array of known names.
  */
-function readEmptyValues(value: unknown): readonly EmptyValue[] {
+function readEmptyValues(value: unknown): readonly EmptyValueType[] {
     if (!Array.isArray(value)) {
         throw new RangeError(
             `\`emptyValues\` must be an array of empty-value names; received ${describeReceived(value)}.`,
         );
     }
-    const names: EmptyValue[] = [];
+    const names: EmptyValueType[] = [];
     for (const entry of value) {
         names.push(
-            readChoice(entry, "emptyValues", emptyValueNames, "undefined"),
+            readChoice({
+                value: entry,
+                name: "emptyValues",
+                allowed: emptyValueNames,
+                fallback: "undefined",
+            }),
         );
     }
     return names;
@@ -694,14 +738,10 @@ function readEmptyValues(value: unknown): readonly EmptyValue[] {
 /**
  * Reads `locale`.
  *
- * @param value - The raw option.
- * @returns A locale string or a list of locale strings.
  * @throws {RangeError} When `value` is not a string or a list of strings.
  */
 function readLocale(value: unknown): string | readonly string[] {
-    if (typeof value === "string") {
-        return value;
-    }
+    if (typeof value === "string") return value;
     if (
         Array.isArray(value) &&
         value.every((entry) => typeof entry === "string")
@@ -716,7 +756,6 @@ function readLocale(value: unknown): string | readonly string[] {
 /**
  * Reads `maxDepth`.
  *
- * @param value - The raw option.
  * @returns A non-negative finite number, or `Infinity`.
  * @throws {RangeError} When `value` is not that kind of number.
  */

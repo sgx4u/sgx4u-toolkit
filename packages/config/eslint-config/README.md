@@ -33,20 +33,25 @@ export default defineRootConfig({
 
 ## API
 
-| Export                | Kind                                               |
-| --------------------- | -------------------------------------------------- |
-| `definePackageConfig` | `(options: PackageLintOptions) => Linter.Config[]` |
-| `defineRootConfig`    | `(options: RootLintOptions) => Linter.Config[]`    |
-| `PackageRuntime`      | `"universal" \| "edge" \| "node"`                  |
-| `PackageLintOptions`  | `{ runtime: PackageRuntime, rootDir: string }`     |
-| `RootLintOptions`     | `{ rootDir: string }`                              |
+| Export                   | Kind                                                   |
+| ------------------------ | ------------------------------------------------------ |
+| `definePackageConfig`    | `(options: PackageLintOptionsType) => Linter.Config[]` |
+| `defineRootConfig`       | `(options: RootLintOptionsType) => Linter.Config[]`    |
+| `PackageRuntimeType`     | `"universal" \| "edge" \| "node"`                      |
+| `PackageLintOptionsType` | `{ runtime: PackageRuntimeType, rootDir: string }`     |
+| `RootLintOptionsType`    | `{ rootDir: string }`                                  |
 
 ### `definePackageConfig`
 
-| Option    | Required | Contract                                                                                                                                                                                          |
-| --------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `runtime` | yes      | `universal`, `edge`, or `node`. Any other value throws `TypeError`. The message names `runtime` and the received value.                                                                           |
-| `rootDir` | yes      | Absolute path to the directory of the calling `eslint.config.js`. Pass `import.meta.dirname`. A missing or relative value throws `TypeError`. The message names `rootDir` and the received value. |
+### `runtime`
+
+- **Required:** yes
+- **Meaning:** `universal`, `edge`, or `node`. Any other value throws `TypeError`. The message names `runtime` and the received value.
+
+### `rootDir`
+
+- **Required:** yes
+- **Meaning:** Absolute path to the directory of the calling `eslint.config.js`. Pass `import.meta.dirname`. A missing or relative value throws `TypeError`. The message names `rootDir` and the received value.
 
 `rootDir` is normalized with `path.resolve` and written to `parserOptions.tsconfigRootDir` for every linted file. typescript-eslint requires that option when the editor loads more than one `eslint.config.js` in the same process.
 
@@ -54,9 +59,10 @@ The ignore list is `dist`, `coverage`, and `node_modules`. Files under `src` use
 
 ### `defineRootConfig`
 
-| Option    | Required | Contract                                                                                                                                          |
-| --------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `rootDir` | yes      | Absolute path of the root `eslint.config.js`. Pass `import.meta.dirname`. The same `TypeError` and `path.resolve` rules as `definePackageConfig`. |
+### `rootDir`
+
+- **Required:** yes
+- **Meaning:** Absolute path of the root `eslint.config.js`. Pass `import.meta.dirname`. The same `TypeError` and `path.resolve` rules as `definePackageConfig`.
 
 `defineRootConfig` uses the `node` runtime and ignores `packages/**`, so each package lints itself. `rootDir` is copied to `parserOptions.tsconfigRootDir` the same way as `definePackageConfig`.
 

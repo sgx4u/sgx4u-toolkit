@@ -5,12 +5,12 @@
  * emits for `yes-no` and `y-n`. These are assent and dissent, not
  * translations of the identifiers `true` and `false`.
  */
-export interface LocaleWordPair {
+export type LocaleWordPairType = {
     /** Words that mean yes, primary word first. */
     readonly truthy: readonly string[];
     /** Words that mean no, primary word first. */
     readonly falsy: readonly string[];
-}
+};
 
 /**
  * Yes/no words keyed by BCP 47 language subtag.
@@ -19,7 +19,9 @@ export interface LocaleWordPair {
  * already sit in the default English tokens. This is a curated table, not
  * a CLDR dump.
  */
-export const localeWordsByLanguage: Readonly<Record<string, LocaleWordPair>> = {
+export const localeWordsByLanguage: Readonly<
+    Record<string, LocaleWordPairType>
+> = {
     ar: { truthy: ["نعم"], falsy: ["لا"] },
     bn: { truthy: ["হ্যাঁ"], falsy: ["না"] },
     cs: { truthy: ["ano"], falsy: ["ne"] },

@@ -14,7 +14,7 @@ import { mapAsyncSettled } from "@sgx4u/array/async";
 
 ```ts
 function mapAsyncSettled<Item, Result>(
-    params: MapAsyncSettledParams<Item, Result>,
+    params: MapAsyncSettledParamsType<Item, Result>,
 ): Promise<PromiseSettledResult<Result>[]>;
 ```
 
@@ -22,13 +22,25 @@ A fulfilled outcome is `{ status: "fulfilled", value }`. A rejected outcome is `
 
 ## Parameters
 
-| Name          | Description                                                         |
-| ------------- | ------------------------------------------------------------------- |
-| `array`       | Items to map.                                                       |
-| `mapper`      | `(item, index, array) => result or promise`. Failures are captured. |
-| `concurrency` | Maximum calls in flight. Defaults to `Infinity`.                    |
-| `signal`      | Aborts before new work starts. An abort still rejects the promise.  |
-| `stopOnError` | Accepted, but mapper failures are captured either way.              |
+### `array`
+
+- **Meaning:** Items to map.
+
+### `mapper`
+
+- **Meaning:** `(item, index, array) => result or promise`. Failures are captured.
+
+### `concurrency`
+
+- **Meaning:** Maximum calls in flight. Defaults to `Infinity`.
+
+### `signal`
+
+- **Meaning:** Aborts before new work starts. An abort still rejects the promise.
+
+### `stopOnError`
+
+- **Meaning:** Accepted, but mapper failures are captured either way.
 
 ## Examples
 

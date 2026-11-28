@@ -12,7 +12,10 @@ import { parseJSON } from "@sgx4u/object";
 
 ```ts
 function parseJSON(text: string): unknown;
-function parseJSON(params: { text: string; reviver?: JSONReviver }): unknown;
+function parseJSON(params: {
+    text: string;
+    reviver?: JSONReviverType;
+}): unknown;
 function parseJSON(text: unknown): unknown;
 ```
 

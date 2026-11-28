@@ -20,11 +20,20 @@ function equalsNormalized(options: {
 
 ## Options
 
-| Option   | Default | Description                                      |
-| -------- | ------- | ------------------------------------------------ |
-| `first`  |         | Left-hand string. A non-string returns `false`.  |
-| `second` |         | Right-hand string. A non-string returns `false`. |
-| `form`   | `"NFC"` | `"NFC"`, `"NFD"`, `"NFKC"`, or `"NFKD"`.         |
+### `first`
+
+- **Default:**
+- **Meaning:** Left-hand string. A non-string returns `false`.
+
+### `second`
+
+- **Default:**
+- **Meaning:** Right-hand string. A non-string returns `false`.
+
+### `form`
+
+- **Default:** `"NFC"`
+- **Meaning:** `"NFC"`, `"NFD"`, `"NFKC"`, or `"NFKD"`.
 
 ## Examples
 

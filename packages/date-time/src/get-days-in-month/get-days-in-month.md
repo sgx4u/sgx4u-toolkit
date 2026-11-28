@@ -12,16 +12,25 @@ import { getDaysInMonth } from "@sgx4u/date-time";
 
 ```ts
 function getDaysInMonth(
-    params: GetDaysInMonthParams,
+    params: GetDaysInMonthParamsType,
 ): 28 | 29 | 30 | 31 | undefined;
 ```
 
 ## Parameters
 
-| Name    | Type     | Required | Default | Meaning                       |
-| ------- | -------- | -------- | ------- | ----------------------------- |
-| `year`  | `number` | yes      |         | The Gregorian year.           |
-| `month` | `number` | yes      |         | The month, from 1 through 12. |
+### `year`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The Gregorian year.
+
+### `month`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The month, from 1 through 12.
 
 ## Examples
 

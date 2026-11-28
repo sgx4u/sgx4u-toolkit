@@ -11,15 +11,24 @@ import { isSameInstant } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function isSameInstant(params: IsSameInstantParams): boolean;
+function isSameInstant(params: IsSameInstantParamsType): boolean;
 ```
 
 ## Parameters
 
-| Name     | Type        | Required | Default | Meaning          |
-| -------- | ----------- | -------- | ------- | ---------------- |
-| `first`  | `DateInput` | yes      |         | The first date.  |
-| `second` | `DateInput` | yes      |         | The second date. |
+### `first`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The first date.
+
+### `second`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The second date.
 
 ## Examples
 

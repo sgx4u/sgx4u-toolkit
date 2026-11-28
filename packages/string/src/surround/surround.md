@@ -20,11 +20,20 @@ function surround(options: {
 
 ## Options
 
-| Option   | Default  | Description                                     |
-| -------- | -------- | ----------------------------------------------- |
-| `value`  |          | Text to wrap. A non-string returns `undefined`. |
-| `prefix` |          | Text placed before `value`.                     |
-| `suffix` | `prefix` | Text placed after `value`.                      |
+### `value`
+
+- **Default:**
+- **Meaning:** Text to wrap. A non-string returns `undefined`.
+
+### `prefix`
+
+- **Default:**
+- **Meaning:** Text placed before `value`.
+
+### `suffix`
+
+- **Default:** `prefix`
+- **Meaning:** Text placed after `value`.
 
 ## Examples
 

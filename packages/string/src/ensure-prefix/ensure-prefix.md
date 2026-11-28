@@ -19,10 +19,15 @@ function ensurePrefix(options: {
 
 ## Options
 
-| Option   | Default | Description                                             |
-| -------- | ------- | ------------------------------------------------------- |
-| `value`  |         | Text to edit. A non-string returns `undefined`.         |
-| `prefix` |         | Text added when `value` does not already start with it. |
+### `value`
+
+- **Default:**
+- **Meaning:** Text to edit. A non-string returns `undefined`.
+
+### `prefix`
+
+- **Default:**
+- **Meaning:** Text added when `value` does not already start with it.
 
 ## Examples
 

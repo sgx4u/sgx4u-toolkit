@@ -6,8 +6,8 @@ import {
     durationBetweenInstants,
     roundInstant,
     startOfInstant,
-} from "../utils/arithmetic.utils.js";
-import { readDateParts } from "../utils/time-zone.utils.js";
+} from "../utils/arithmetic.util.js";
+import { readDateParts } from "../utils/time-zone.util.js";
 
 const zones = [
     "UTC",
@@ -35,23 +35,33 @@ describe("arithmetic against Temporal", () => {
                     Temporal.Instant.fromEpochMilliseconds(
                         instant,
                     ).toZonedDateTimeISO(timeZone);
-                expect(readDateParts(instant, timeZone).year).toBe(zoned.year);
-                expect(readDateParts(instant, timeZone).month).toBe(
-                    zoned.month,
-                );
-                expect(readDateParts(instant, timeZone).day).toBe(zoned.day);
-                expect(readDateParts(instant, timeZone).hour).toBe(zoned.hour);
                 expect(
-                    readDateParts(instant, timeZone).offsetMinutes,
+                    readDateParts({ epochMilliseconds: instant, timeZone })
+                        .year,
+                ).toBe(zoned.year);
+                expect(
+                    readDateParts({ epochMilliseconds: instant, timeZone })
+                        .month,
+                ).toBe(zoned.month);
+                expect(
+                    readDateParts({ epochMilliseconds: instant, timeZone }).day,
+                ).toBe(zoned.day);
+                expect(
+                    readDateParts({ epochMilliseconds: instant, timeZone })
+                        .hour,
+                ).toBe(zoned.hour);
+                expect(
+                    readDateParts({ epochMilliseconds: instant, timeZone })
+                        .offsetMinutes,
                 ).toBeCloseTo(zoned.offsetNanoseconds / 60_000_000_000, 6);
 
-                const added = addDurationToInstant(
-                    instant,
-                    { months: 1, days: 1, hours: 3 },
+                const added = addDurationToInstant({
+                    epochMilliseconds: instant,
+                    duration: { months: 1, days: 1, hours: 3 },
                     timeZone,
-                    "compatible",
-                    "constrain",
-                );
+                    disambiguation: "compatible",
+                    overflow: "constrain",
+                });
                 const temporalAdded = zoned.add({
                     months: 1,
                     days: 1,
@@ -59,15 +69,20 @@ describe("arithmetic against Temporal", () => {
                 }).epochMilliseconds;
                 expect(added).toBe(temporalAdded);
 
-                const started = startOfInstant(instant, "day", timeZone, 1);
+                const started = startOfInstant({
+                    epochMilliseconds: instant,
+                    unit: "day",
+                    timeZone,
+                    weekStartsOn: 1,
+                });
                 expect(started).toBe(zoned.startOfDay().epochMilliseconds);
 
-                const monthStart = startOfInstant(
-                    instant,
-                    "month",
+                const monthStart = startOfInstant({
+                    epochMilliseconds: instant,
+                    unit: "month",
                     timeZone,
-                    1,
-                );
+                    weekStartsOn: 1,
+                });
                 expect(monthStart).toBe(
                     zoned.with({
                         day: 1,
@@ -85,40 +100,54 @@ describe("arithmetic against Temporal", () => {
         const earlier = Date.UTC(2024, 0, 31, 10, 15, 30, 250);
         const later = Date.UTC(2026, 2, 10, 7, 30, 0, 0);
         for (const timeZone of zones) {
-            const duration = durationBetweenInstants(
-                later,
-                earlier,
+            const duration = durationBetweenInstants({
+                laterEpoch: later,
+                earlierEpoch: earlier,
                 timeZone,
-                "year",
-                "millisecond",
-            );
-            const added = addDurationToInstant(
-                earlier,
+                largestUnit: "year",
+                smallestUnit: "millisecond",
+            });
+            const added = addDurationToInstant({
+                epochMilliseconds: earlier,
                 duration,
                 timeZone,
-                "compatible",
-                "constrain",
-            );
+                disambiguation: "compatible",
+                overflow: "constrain",
+            });
             expect(added).toBe(later);
             expect(
-                differenceInInstantUnit(
-                    later,
-                    earlier,
-                    "hour",
+                differenceInInstantUnit({
+                    laterEpoch: later,
+                    earlierEpoch: earlier,
+                    unit: "hour",
                     timeZone,
-                    "truncate",
-                ),
+                    rounding: "truncate",
+                }),
             ).toBe(Math.trunc((later - earlier) / 3_600_000));
         }
     });
 
     it("rounds 10:07:30 up to the next 15 minutes", () => {
         const instant = Date.UTC(2024, 5, 15, 10, 7, 30);
-        expect(roundInstant(instant, "minute", "UTC", 1, 15, "nearest")).toBe(
-            Date.UTC(2024, 5, 15, 10, 15, 0),
-        );
-        expect(roundInstant(instant, "minute", "UTC", 1, 15, "down")).toBe(
-            Date.UTC(2024, 5, 15, 10, 0, 0),
-        );
+        expect(
+            roundInstant({
+                epochMilliseconds: instant,
+                unit: "minute",
+                timeZone: "UTC",
+                weekStartsOn: 1,
+                increment: 15,
+                mode: "nearest",
+            }),
+        ).toBe(Date.UTC(2024, 5, 15, 10, 15, 0));
+        expect(
+            roundInstant({
+                epochMilliseconds: instant,
+                unit: "minute",
+                timeZone: "UTC",
+                weekStartsOn: 1,
+                increment: 15,
+                mode: "down",
+            }),
+        ).toBe(Date.UTC(2024, 5, 15, 10, 0, 0));
     });
 });

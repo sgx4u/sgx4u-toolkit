@@ -11,15 +11,26 @@ import { createInterval } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function createInterval(params: CreateIntervalParams): Interval | undefined;
+function createInterval(
+    params: CreateIntervalParamsType,
+): IntervalType | undefined;
 ```
 
 ## Parameters
 
-| Name    | Type        | Required | Default | Meaning                                         |
-| ------- | ----------- | -------- | ------- | ----------------------------------------------- |
-| `start` | `DateInput` | yes      |         | The first instant, included.                    |
-| `end`   | `DateInput` | yes      |         | The instant where the interval stops, excluded. |
+### `start`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The first instant, included.
+
+### `end`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The instant where the interval stops, excluded.
 
 ## Examples
 

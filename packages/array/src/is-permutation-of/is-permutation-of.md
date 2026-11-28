@@ -5,22 +5,36 @@ Reports whether two arrays hold the same items with the same multiplicities, in 
 ## Import
 
 ```ts
-import { isPermutationOf, type IsPermutationOfParams } from "@sgx4u/array";
+import { isPermutationOf, type IsPermutationOfParamsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
-function isPermutationOf<Item>(params: IsPermutationOfParams<Item>): boolean;
+function isPermutationOf<Item>(
+    params: IsPermutationOfParamsType<Item>,
+): boolean;
 ```
 
 ## Parameters
 
-| Name     | Type              | Default       | Description                                |
-| -------- | ----------------- | ------------- | ------------------------------------------ |
-| `array`  | `readonly Item[]` |               | Items to compare, in any order.            |
-| `other`  | `readonly Item[]` |               | The other items. Multiplicity must match.  |
-| `equals` | `Equals<Item>`    | SameValueZero | An invalid value makes the result `false`. |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Default:**
+- **Meaning:** Items to compare, in any order.
+
+### `other`
+
+- **Type:** `readonly Item[]`
+- **Default:**
+- **Meaning:** The other items. Multiplicity must match.
+
+### `equals`
+
+- **Type:** `EqualsType<Item>`
+- **Default:** SameValueZero
+- **Meaning:** An invalid value makes the result `false`.
 
 ## Examples
 

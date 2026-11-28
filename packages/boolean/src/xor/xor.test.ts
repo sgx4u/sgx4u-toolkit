@@ -31,9 +31,7 @@ it("matches the parity of countTrue", () => {
             (values) => {
                 const count = countTrue(values);
                 const parity = xor(values);
-                if (count === undefined) {
-                    return parity === undefined;
-                }
+                if (count === undefined) return parity === undefined;
                 return parity === (count % 2 === 1);
             },
         ),

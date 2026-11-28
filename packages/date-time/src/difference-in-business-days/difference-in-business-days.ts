@@ -1,9 +1,9 @@
 import {
     businessDaysBetween,
     resolveBusinessCalendar,
-} from "../utils/business.utils.js";
-import { readDateInput } from "../utils/date-input.utils.js";
-import type { DifferenceInBusinessDaysParams } from "./difference-in-business-days.types.js";
+} from "../utils/business.util.js";
+import { readDateInput } from "../utils/date-input.util.js";
+import type { DifferenceInBusinessDaysParamsType } from "./difference-in-business-days.type.js";
 
 /**
  * Counts business days in `[earlier, later)` by calendar day.
@@ -11,7 +11,6 @@ import type { DifferenceInBusinessDaysParams } from "./difference-in-business-da
  * The calendar day of `later` is excluded. The result is negative when
  * `later` is before `earlier`.
  *
- * @param params - `later` and `earlier` are the two dates, plus optional business calendar fields.
  * @returns The signed count, or `undefined` when either date is not usable.
  * @throws {@link RangeError} When 3660 consecutive days have no business day, or business calendar fields are invalid.
  * @example
@@ -28,21 +27,28 @@ export function differenceInBusinessDays({
     businessHours,
     holidays,
     timeZone,
-}: DifferenceInBusinessDaysParams): number | undefined {
+}: DifferenceInBusinessDaysParamsType): number | undefined {
     const resolved = resolveBusinessCalendar({
         workingDays,
         businessHours,
         holidays,
         timeZone,
     });
-    const laterInstant = readDateInput(later, resolved.timeZone);
-    const earlierInstant = readDateInput(earlier, resolved.timeZone);
-    if (laterInstant === undefined || earlierInstant === undefined) {
+    const laterInstant = readDateInput({
+        value: later,
+        timeZone: resolved.timeZone,
+    });
+    const earlierInstant = readDateInput({
+        value: earlier,
+        timeZone: resolved.timeZone,
+    });
+
+    if (laterInstant === undefined || earlierInstant === undefined)
         return undefined;
-    }
-    return businessDaysBetween(
-        laterInstant.getTime(),
-        earlierInstant.getTime(),
-        resolved,
-    );
+
+    return businessDaysBetween({
+        laterEpoch: laterInstant.getTime(),
+        earlierEpoch: earlierInstant.getTime(),
+        calendar: resolved,
+    });
 }

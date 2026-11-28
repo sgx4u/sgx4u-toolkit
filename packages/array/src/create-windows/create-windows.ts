@@ -1,6 +1,6 @@
-import type { CreateWindowsParams } from "./create-windows.types.js";
-import { assertPositiveInteger } from "../utils/number.utils.js";
-import { readArray, readParams } from "../utils/params.utils.js";
+import type { CreateWindowsParamsType } from "./create-windows.type.js";
+import { assertPositiveInteger } from "../utils/number.util.js";
+import { readArray, readParams } from "../utils/params.util.js";
 
 /**
  * Copies fixed windows starting at `0`, `step`, `2 * step`, and so on.
@@ -9,47 +9,40 @@ import { readArray, readParams } from "../utils/params.utils.js";
  * is shorter than `size` because it reaches the end of the array. Set
  * `partial` to `false` to drop it. The input is not mutated.
  *
- * @param params - `array`, `size`, and optional `step` and `partial`.
  * @returns The windows, or `undefined` when `array` is not an array.
  * @throws {@link TypeError} When `size` or `step` is not a number.
  * @throws {@link RangeError} When `size` or `step` is not a positive finite integer.
- * @example
- * createWindows({ array: [1, 2, 3, 4], size: 3, step: 2 })
  */
 export function createWindows<Item>(
-    params: CreateWindowsParams<Item>,
+    params: CreateWindowsParamsType<Item>,
 ): Item[][] | undefined;
 export function createWindows(params: unknown): unknown[][] | undefined;
 export function createWindows(params: unknown): unknown[][] | undefined {
-    const resolved = readParams<CreateWindowsParams<unknown>>(params);
-    if (resolved === undefined) {
-        return undefined;
-    }
-    const size = assertPositiveInteger("size", resolved.size);
-    const step = assertPositiveInteger("step", resolved.step ?? 1);
+    const resolved = readParams<CreateWindowsParamsType<unknown>>(params);
+    if (resolved === undefined) return undefined;
+    const size = assertPositiveInteger({ name: "size", value: resolved.size });
+    const step = assertPositiveInteger({
+        name: "step",
+        value: resolved.step ?? 1,
+    });
     const partial = resolved.partial ?? true;
     const array = readArray<unknown>(resolved.array);
-    if (array === undefined) {
-        return undefined;
-    }
-    return collectWindows(array, size, step, partial !== false);
+    if (array === undefined) return undefined;
+    return collectWindows({ array, size, step, partial: partial !== false });
 }
 
-/**
- * Copies each window that starts on a step boundary.
- *
- * @param array - The source array.
- * @param size - Full window length.
- * @param step - Distance between window starts.
- * @param partial - Whether a short trailing window is kept.
- * @returns New windows.
- */
-function collectWindows<Item>(
-    array: readonly Item[],
-    size: number,
-    step: number,
-    partial: boolean,
-): Item[][] {
+/** Copies each window that starts on a step boundary. */
+function collectWindows<Item>({
+    array,
+    size,
+    step,
+    partial,
+}: {
+    array: readonly Item[];
+    size: number;
+    step: number;
+    partial: boolean;
+}): Item[][] {
     const windows: Item[][] = [];
     for (let start = 0; start < array.length; start += step) {
         const end = Math.min(start + size, array.length);

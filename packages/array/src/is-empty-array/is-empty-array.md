@@ -16,9 +16,10 @@ function isEmptyArray(value: unknown): boolean;
 
 ## Parameters
 
-| Parameter | Type      | Description                                          |
-| --------- | --------- | ---------------------------------------------------- |
-| `value`   | `unknown` | Any value. Only a real array of length `0` is empty. |
+### `value`
+
+- **Type:** `unknown`
+- **Meaning:** Any value. Only a real array of length `0` is empty.
 
 ## Examples
 

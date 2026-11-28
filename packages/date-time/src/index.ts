@@ -1,10 +1,7 @@
-/**
- * Public entry for `@sgx4u/date-time`.
- */
 export { createDateTime } from "./create-date-time/create-date-time.js";
-export type { DateTimeInstance } from "./create-date-time/create-date-time.js";
-export type { DateTimeConfig } from "./types/date-time-config.types.js";
-export type { ConfiguredHoliday } from "./types/configured-holiday.types.js";
+export type { DateTimeInstanceType } from "./create-date-time/create-date-time.js";
+export type { DateTimeConfigType } from "./types/date-time-config.type.js";
+export type { ConfiguredHolidayType } from "./types/configured-holiday.type.js";
 export { addBusinessDays } from "./add-business-days/add-business-days.js";
 export { addBusinessHours } from "./add-business-hours/add-business-hours.js";
 export { addDurations } from "./add-durations/add-durations.js";
@@ -161,58 +158,64 @@ export { fromTemporal } from "./from-temporal/from-temporal.js";
 export { formatRFC2822Date } from "./format-rfc2822-date/format-rfc2822-date.js";
 export { parseRFC2822Date } from "./parse-rfc2822-date/parse-rfc2822-date.js";
 
-export type { AddDurationOptions } from "./add-duration/add-duration.types.js";
-export type { DateInput } from "./types/date-input.types.js";
-export type { Duration } from "./types/duration.types.js";
-export type { IsBetweenParams as IsBetweenOptions } from "./is-between/is-between.types.js";
-export type { RemoveDuplicateDatesParams as RemoveDuplicateDatesOptions } from "./remove-duplicate-dates/remove-duplicate-dates.types.js";
-export type { RoundToUnitParams as RoundToUnitOptions } from "./round-to-unit/round-to-unit.types.js";
-export type { SortDatesParams as SortDatesOptions } from "./sort-dates/sort-dates.types.js";
+export type { AddDurationOptionsType } from "./add-duration/add-duration.type.js";
+export type { DateInputType } from "./types/date-input.type.js";
+export type { DurationType } from "./types/duration.type.js";
+export type { IsBetweenParamsType as IsBetweenOptions } from "./is-between/is-between.type.js";
+export type { RemoveDuplicateDatesParamsType as RemoveDuplicateDatesOptions } from "./remove-duplicate-dates/remove-duplicate-dates.type.js";
+export type { RoundToUnitParamsType as RoundToUnitOptions } from "./round-to-unit/round-to-unit.type.js";
+export type { SortDatesParamsType as SortDatesOptions } from "./sort-dates/sort-dates.type.js";
 export type {
-    CalendarDate,
-    DateParts,
-    DatePartsInput,
-    TimeOfDay,
-    TimeUnit,
-    Weekday,
-} from "./types/time.types.js";
+    CalendarDateType,
+    DatePartsType,
+    DatePartsInputType,
+    TimeOfDayType,
+    TimeUnitType,
+    WeekdayType,
+} from "./types/time.type.js";
 export type {
-    Disambiguation,
-    DisambiguationOptions,
-    Overflow,
-    TimeZoneOptions,
-    WeekOptions,
-} from "./types/options.types.js";
-export type { GetNextWeekdayParams as WeekdayStepOptions } from "./get-next-weekday/get-next-weekday.types.js";
-export type { DifferenceInUnitOptions } from "./difference-in-unit/difference-in-unit.types.js";
-export type { DifferenceAsDurationOptions } from "./difference-as-duration/difference-as-duration.types.js";
-export type { AgeOptions, LeapDayBirthday } from "./get-age/get-age.types.js";
-export type { GetNextAnniversaryParams as NextAnniversaryOptions } from "./get-next-anniversary/get-next-anniversary.types.js";
-export type { CountdownOptions } from "./get-countdown-parts/get-countdown-parts.types.js";
+    DisambiguationType,
+    DisambiguationOptionsType,
+    OverflowType,
+    TimeZoneOptionsType,
+    WeekOptionsType,
+} from "./types/options.type.js";
+export type { GetNextWeekdayParamsType as WeekdayStepOptions } from "./get-next-weekday/get-next-weekday.type.js";
+export type { DifferenceInUnitOptionsType } from "./difference-in-unit/difference-in-unit.type.js";
+export type { DifferenceAsDurationOptionsType } from "./difference-as-duration/difference-as-duration.type.js";
 export type {
-    CountdownParts,
-    RelativeTimeParts,
-} from "./types/relative-time.types.js";
-export type { IsWeekendParams as IsWeekendOptions } from "./is-weekend/is-weekend.types.js";
-export type { GetWeekOfYearParams as WeekOfYearOptions } from "./get-week-of-year/get-week-of-year.types.js";
-export type { MonthCalendarOptions } from "./create-month-calendar-grid/create-month-calendar-grid.types.js";
+    AgeOptionsType,
+    LeapDayBirthdayType,
+} from "./get-age/get-age.type.js";
+export type { GetNextAnniversaryParamsType as NextAnniversaryOptions } from "./get-next-anniversary/get-next-anniversary.type.js";
+export type { CountdownOptionsType } from "./get-countdown-parts/get-countdown-parts.type.js";
 export type {
-    LocaleWeekInfo,
-    MonthCalendarDay,
-    MonthCalendarGrid,
-    MonthCalendarWeek,
-} from "./types/calendar-grid.types.js";
-export type { CalendarUnit } from "./types/time.types.js";
-export type { FiscalYearOptions, NowOptions } from "./types/options.types.js";
-export type { Interval } from "./types/interval.types.js";
-export type { BusinessCalendar } from "./types/business.types.js";
+    CountdownPartsType,
+    RelativeTimePartsType,
+} from "./types/relative-time.type.js";
+export type { IsWeekendParamsType as IsWeekendOptions } from "./is-weekend/is-weekend.type.js";
+export type { GetWeekOfYearParamsType as WeekOfYearOptions } from "./get-week-of-year/get-week-of-year.type.js";
+export type { MonthCalendarOptionsType } from "./create-month-calendar-grid/create-month-calendar-grid.type.js";
 export type {
-    TemporalInstant,
-    TemporalInstantLike,
-} from "./types/temporal.types.js";
-export type { Season } from "./types/astronomy.types.js";
-export type { EasterOptions } from "./get-easter-sunday/get-easter-sunday.types.js";
-export type { GetSeasonParams as GetSeasonOptions } from "./get-season/get-season.types.js";
-export type { FormatISODateTimeParams as FormatISODateTimeOptions } from "./format-iso-date-time/format-iso-date-time.types.js";
-export type { ParseISODateTimeParams as ParseISODateTimeOptions } from "./parse-iso-date-time/parse-iso-date-time.types.js";
-export type { ExcelDateOptions } from "./to-excel-serial-date/to-excel-serial-date.types.js";
+    LocaleWeekInfoType,
+    MonthCalendarDayType,
+    MonthCalendarGridType,
+    MonthCalendarWeekType,
+} from "./types/calendar-grid.type.js";
+export type { CalendarUnitType } from "./types/time.type.js";
+export type {
+    FiscalYearOptionsType,
+    NowOptionsType,
+} from "./types/options.type.js";
+export type { IntervalType } from "./types/interval.type.js";
+export type { BusinessCalendarType } from "./types/business.type.js";
+export type {
+    TemporalInstantType,
+    TemporalInstantLikeType,
+} from "./types/temporal.type.js";
+export type { SeasonType } from "./types/astronomy.type.js";
+export type { EasterOptionsType } from "./get-easter-sunday/get-easter-sunday.type.js";
+export type { GetSeasonParamsType as GetSeasonOptions } from "./get-season/get-season.type.js";
+export type { FormatISODateTimeParamsType as FormatISODateTimeOptionsType } from "./format-iso-date-time/format-iso-date-time.type.js";
+export type { ParseISODateTimeParamsType as ParseISODateTimeOptions } from "./parse-iso-date-time/parse-iso-date-time.type.js";
+export type { ExcelDateOptionsType } from "./to-excel-serial-date/to-excel-serial-date.type.js";

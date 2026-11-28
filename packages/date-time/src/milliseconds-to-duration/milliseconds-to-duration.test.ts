@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { MILLISECONDS_PER_DAY } from "../constants/time.constant.js";
 import { millisecondsToDuration } from "../index.js";
 
 describe("millisecondsToDuration", () => {
@@ -14,7 +15,9 @@ describe("millisecondsToDuration", () => {
             seconds: 1,
             milliseconds: 1,
         });
-        expect(millisecondsToDuration({ milliseconds: 86_400_000 })).toEqual({
+        expect(
+            millisecondsToDuration({ milliseconds: MILLISECONDS_PER_DAY }),
+        ).toEqual({
             days: 1,
         });
         expect(millisecondsToDuration({ milliseconds: 0 })).toEqual({});
@@ -31,19 +34,19 @@ describe("millisecondsToDuration", () => {
     it("honors the largest and smallest units", () => {
         expect(
             millisecondsToDuration({
-                milliseconds: 8 * 86_400_000,
+                milliseconds: 8 * MILLISECONDS_PER_DAY,
                 largestUnit: "week",
             }),
         ).toEqual({ weeks: 1, days: 1 });
         expect(
             millisecondsToDuration({
-                milliseconds: 6 * 86_400_000,
+                milliseconds: 6 * MILLISECONDS_PER_DAY,
                 largestUnit: "week",
             }),
         ).toEqual({ days: 6 });
         expect(
             millisecondsToDuration({
-                milliseconds: -8 * 86_400_000,
+                milliseconds: -8 * MILLISECONDS_PER_DAY,
                 largestUnit: "week",
             }),
         ).toEqual({ weeks: -1, days: -1 });

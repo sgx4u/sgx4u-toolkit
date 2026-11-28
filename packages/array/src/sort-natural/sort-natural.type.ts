@@ -1,0 +1,27 @@
+import type { DirectionType } from "../types/sort.type.js";
+import type { IterateeType } from "../types/iteratee.type.js";
+
+export type SortNaturalParamsType<Item> = {
+    /** The array is not mutated. */
+    array: readonly Item[];
+    /**
+     * Property key or function. Omit it to sort the items themselves.
+     * @defaultValue the item
+     */
+    by?: IterateeType<Item>;
+    /**
+     * Sort direction. Null placement does not flip with this.
+     * @defaultValue "ascending"
+     */
+    direction?: DirectionType;
+    /**
+     * BCP 47 language tag or list.
+     * @defaultValue the runtime locale
+     */
+    locale?: string | readonly string[];
+    /**
+     * Where `null`, `undefined`, and `NaN` keys go.
+     * @defaultValue "last"
+     */
+    nulls?: "first" | "last";
+};

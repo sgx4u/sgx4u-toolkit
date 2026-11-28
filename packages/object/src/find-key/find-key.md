@@ -11,7 +11,7 @@ import { findKey } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function findKey(params: FindKeyParams): string | undefined;
+function findKey(params: FindKeyParamsType): string | undefined;
 ```
 
 `predicate` is called as `predicate(value, key, object)`.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { hasAtLeast } from "./has-at-least.js";
-import type { HasAtLeastParams } from "./has-at-least.types.js";
+import type { HasAtLeastParamsType } from "./has-at-least.type.js";
 
 function* oneNumber(): Generator<number> {
     yield 1;
@@ -8,7 +8,7 @@ function* oneNumber(): Generator<number> {
 
 describe("hasAtLeast", () => {
     it("compares the array length with a finite count", () => {
-        const params: HasAtLeastParams = { array: [1, 2, 3], count: 2 };
+        const params: HasAtLeastParamsType = { array: [1, 2, 3], count: 2 };
         expect(hasAtLeast(params)).toBe(true);
         expect(hasAtLeast({ array: [1], count: 1 })).toBe(true);
         expect(hasAtLeast({ array: [], count: 0 })).toBe(true);

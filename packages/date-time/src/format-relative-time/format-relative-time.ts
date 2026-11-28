@@ -1,16 +1,15 @@
-import { readDateInput, resolveNow } from "../utils/date-input.utils.js";
-import { rangeError } from "../utils/error.utils.js";
-import { chooseRelativeTime } from "../utils/relative-time.utils.js";
-import { resolveTimeZone } from "../utils/time-zone.utils.js";
-import { isTimeUnit } from "../utils/unit.utils.js";
-import type { FormatRelativeTimeParams } from "./format-relative-time.types.js";
+import { readDateInput, resolveNow } from "../utils/date-input.util.js";
+import { rangeError } from "../utils/error.util.js";
+import { chooseRelativeTime } from "../utils/relative-time.util.js";
+import { resolveTimeZone } from "../utils/time-zone.util.js";
+import { isTimeUnit } from "../utils/unit.util.js";
+import type { FormatRelativeTimeParamsType } from "./format-relative-time.type.js";
 
 /**
  * Formats a date as relative time, such as `3 days ago` or `in 2 hours`.
  *
  * The text comes from `Intl.RelativeTimeFormat`.
  *
- * @param params - `date` is required. `unit` defaults to `"auto"`, `style` to `"long"`, and `numeric` to `"auto"`.
  * @returns The localized text, or `undefined` when `date` or `now` is not usable.
  * @throws {@link RangeError} When `unit`, `style`, or `numeric` is invalid.
  * @example
@@ -27,32 +26,42 @@ export function formatRelativeTime({
     style = "long",
     numeric = "auto",
     locale,
-}: FormatRelativeTimeParams): string | undefined {
+}: FormatRelativeTimeParamsType): string | undefined {
     if (style !== "long" && style !== "short" && style !== "narrow") {
-        throw rangeError("style", `"long", "short", or "narrow"`, style);
+        throw rangeError({
+            argumentName: "style",
+            requirement: `"long", "short", or "narrow"`,
+            value: style,
+        });
     }
     if (numeric !== "always" && numeric !== "auto") {
-        throw rangeError("numeric", `"always" or "auto"`, numeric);
+        throw rangeError({
+            argumentName: "numeric",
+            requirement: `"always" or "auto"`,
+            value: numeric,
+        });
     }
     if (unit !== "auto" && !isTimeUnit(unit)) {
-        throw rangeError("unit", 'a time unit or "auto"', unit);
+        throw rangeError({
+            argumentName: "unit",
+            requirement: 'a time unit or "auto"',
+            value: unit,
+        });
     }
-    const zone = resolveTimeZone(undefined);
-    const instant = readDateInput(date, zone);
-    if (instant === undefined) {
-        return undefined;
-    }
+    const zone = resolveTimeZone({ timeZone: undefined });
+    const instant = readDateInput({ value: date, timeZone: zone });
+    if (instant === undefined) return undefined;
     const reference =
-        now === undefined ? resolveNow(undefined) : readDateInput(now, zone);
-    if (reference === undefined) {
-        return undefined;
-    }
-    const parts = chooseRelativeTime(
-        instant.getTime(),
-        reference.getTime(),
-        zone,
+        now === undefined
+            ? resolveNow({ now: undefined })
+            : readDateInput({ value: now, timeZone: zone });
+    if (reference === undefined) return undefined;
+    const parts = chooseRelativeTime({
+        laterEpoch: instant.getTime(),
+        earlierEpoch: reference.getTime(),
+        timeZone: zone,
         unit,
-    );
+    });
     if (parts.unit === "millisecond") {
         return new Intl.NumberFormat(locale, {
             style: "unit",

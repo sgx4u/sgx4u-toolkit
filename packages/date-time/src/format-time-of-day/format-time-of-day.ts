@@ -1,10 +1,9 @@
-import { rangeError } from "../utils/error.utils.js";
-import type { FormatTimeOfDayParams } from "./format-time-of-day.types.js";
+import { rangeError } from "../utils/error.util.js";
+import type { FormatTimeOfDayParamsType } from "./format-time-of-day.type.js";
 
 /**
  * Formats a time of day in a locale.
  *
- * @param params - `time` is required. `precision` defaults to `"minute"`.
  * @returns Locale clock text, or `undefined` when `time` is not usable.
  * @throws {@link RangeError} When the precision or hour cycle is unknown.
  * @example
@@ -19,7 +18,7 @@ export function formatTimeOfDay({
     locale,
     precision = "minute",
     hourCycle,
-}: FormatTimeOfDayParams): string | undefined {
+}: FormatTimeOfDayParamsType): string | undefined {
     if (
         typeof time !== "object" ||
         time === null ||
@@ -35,14 +34,18 @@ export function formatTimeOfDay({
         precision !== "second" &&
         precision !== "millisecond"
     ) {
-        throw rangeError(
-            "precision",
-            `"minute", "second", or "millisecond"`,
-            precision,
-        );
+        throw rangeError({
+            argumentName: "precision",
+            requirement: `"minute", "second", or "millisecond"`,
+            value: precision,
+        });
     }
     if (hourCycle !== undefined && hourCycle !== "h12" && hourCycle !== "h23") {
-        throw rangeError("hourCycle", `"h12" or "h23"`, hourCycle);
+        throw rangeError({
+            argumentName: "hourCycle",
+            requirement: `"h12" or "h23"`,
+            value: hourCycle,
+        });
     }
     const instant = new Date(
         Date.UTC(

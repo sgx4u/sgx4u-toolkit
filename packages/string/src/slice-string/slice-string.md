@@ -21,12 +21,25 @@ function sliceString(options: {
 
 ## Options
 
-| Option  | Default      | Description                                                 |
-| ------- | ------------ | ----------------------------------------------------------- |
-| `value` |              | Text to slice. A non-string returns `undefined`.            |
-| `start` | `0`          | Start index in `unit`. Negative indexes count from the end. |
-| `end`   | the length   | Exclusive end index. Negative indexes count from the end.   |
-| `unit`  | `"grapheme"` | `"grapheme"`, `"codePoint"`, or `"codeUnit"`.               |
+### `value`
+
+- **Default:**
+- **Meaning:** Text to slice. A non-string returns `undefined`.
+
+### `start`
+
+- **Default:** `0`
+- **Meaning:** Start index in `unit`. Negative indexes count from the end.
+
+### `end`
+
+- **Default:** the length
+- **Meaning:** Exclusive end index. Negative indexes count from the end.
+
+### `unit`
+
+- **Default:** `"grapheme"`
+- **Meaning:** `"grapheme"`, `"codePoint"`, or `"codeUnit"`.
 
 ## Examples
 

@@ -161,11 +161,6 @@ describe("unitedStatesHolidayRules", () => {
     });
 });
 
-/**
- * @param holidays - Holidays expanded for one year.
- * @param name - The holiday name.
- * @returns The calendar date and the observed date.
- */
 function named(
     holidays: ReturnType<typeof getHolidaysInYear>,
     name: string,
@@ -176,8 +171,6 @@ function named(
       }
     | undefined {
     const match = holidays?.find((item) => item.name === name);
-    if (match === undefined) {
-        return undefined;
-    }
+    if (match === undefined) return undefined;
     return { date: match.date, observedDate: match.observedDate };
 }

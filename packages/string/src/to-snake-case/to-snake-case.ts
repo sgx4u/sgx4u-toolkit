@@ -1,9 +1,12 @@
-import type { CaseConversionOptions } from "../types/case-conversion.types.js";
-import { readBoolean } from "../utils/assertions.utils.js";
-import { joinCaseWords } from "../utils/case-join.utils.js";
-import { readLocale } from "../utils/locale.utils.js";
-import { readStringCall } from "../utils/read-call.utils.js";
-import { splitIntoWords, type WordSplitOptions } from "../utils/words.utils.js";
+import type { CaseConversionOptionsType } from "../types/case-conversion.type.js";
+import { readBoolean } from "../utils/assertions.util.js";
+import { joinCaseWords } from "../utils/case-join.util.js";
+import { readLocale } from "../utils/locale.util.js";
+import { readStringCall } from "../utils/read-call.util.js";
+import {
+    splitIntoWords,
+    type WordSplitOptionsType,
+} from "../utils/words.util.js";
 
 /**
  * Converts `value` to snake case (`foo_bar`).
@@ -20,51 +23,48 @@ import { splitIntoWords, type WordSplitOptions } from "../utils/words.utils.js";
  * When `mergeAmbiguousCharacters` is false, `v1.2` is `v`, `1`, `2`.
  * When it is true, `V1.2` becomes `v12` in camel case.
  *
- * @param value - The text to convert.
  * @returns The converted string, or `undefined` when `value` is not a string.
  * @throws {@link TypeError} When an option has the wrong type.
  * @throws {@link RangeError} When `locale` is an empty string.
- * @example
- * toSnakeCase("foo bar");
  */
 export function toSnakeCase(value: string): string | undefined;
-/**
- * @param options - `value` plus locale and split flags.
- * @returns The converted string, or `undefined` when `value` is not a string.
- */
-export function toSnakeCase(options: CaseConversionOptions): string | undefined;
-/**
- * @param valueOrOptions - A string, or `value` plus options.
- * @returns The converted string, or `undefined` when `value` is not a string.
- */
+/** @returns The converted string, or `undefined` when `value` is not a string. */
+export function toSnakeCase(
+    options: CaseConversionOptionsType,
+): string | undefined;
+/** @returns The converted string, or `undefined` when `value` is not a string. */
 export function toSnakeCase(valueOrOptions: unknown): string | undefined {
-    const resolved = readStringCall(valueOrOptions, (record) => ({
-        locale: readLocale(record.locale),
-        keepConsecutiveUppercase: readBoolean(
-            "keepConsecutiveUppercase",
-            record.keepConsecutiveUppercase,
-            false,
-        ),
-        mergeAmbiguousCharacters: readBoolean(
-            "mergeAmbiguousCharacters",
-            record.mergeAmbiguousCharacters,
-            false,
-        ),
-    }));
-    if (resolved === undefined) {
-        return undefined;
-    }
-    const wordOptions: WordSplitOptions = {
+    const resolved = readStringCall({
+        valueOrOptions,
+        readOptions: (record) => ({
+            locale: readLocale(record.locale),
+            keepConsecutiveUppercase: readBoolean({
+                name: "keepConsecutiveUppercase",
+                value: record.keepConsecutiveUppercase,
+                fallback: false,
+            }),
+            mergeAmbiguousCharacters: readBoolean({
+                name: "mergeAmbiguousCharacters",
+                value: record.mergeAmbiguousCharacters,
+                fallback: false,
+            }),
+        }),
+    });
+    if (resolved === undefined) return undefined;
+    const wordOptions: WordSplitOptionsType = {
         mergeAmbiguousCharacters: resolved.options.mergeAmbiguousCharacters,
     };
     if (resolved.options.locale !== undefined) {
         wordOptions.locale = resolved.options.locale;
     }
-    const words = splitIntoWords(resolved.value, wordOptions);
-    return joinCaseWords(
+    const words = splitIntoWords({
+        value: resolved.value,
+        options: wordOptions,
+    });
+    return joinCaseWords({
         words,
-        "snake",
-        resolved.options.locale,
-        resolved.options.keepConsecutiveUppercase,
-    );
+        caseName: "snake",
+        locale: resolved.options.locale,
+        keepConsecutiveUppercase: resolved.options.keepConsecutiveUppercase,
+    });
 }

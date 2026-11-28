@@ -1,5 +1,5 @@
-import type { PathSegment } from "../types/path.types.js";
-import { parseJSONPointerText } from "../utils/path-text.utils.js";
+import type { PathSegmentType } from "../types/path.type.js";
+import { parseJSONPointerText } from "../utils/path-text.util.js";
 
 /**
  * Parses an RFC 6901 JSON Pointer into path segments.
@@ -11,13 +11,10 @@ import { parseJSONPointerText } from "../utils/path-text.utils.js";
  * returns `undefined`.
  *
  * @param pointer - Pointer text. Any other value returns `undefined`.
- * @returns The segments, or `undefined` when `pointer` is not a JSON Pointer.
- * @example
- * parseJSONPointer("/a~1b/0");
  */
-export function parseJSONPointer(pointer: unknown): PathSegment[] | undefined {
-    if (typeof pointer !== "string") {
-        return undefined;
-    }
+export function parseJSONPointer(
+    pointer: unknown,
+): PathSegmentType[] | undefined {
+    if (typeof pointer !== "string") return undefined;
     return parseJSONPointerText(pointer);
 }

@@ -5,24 +5,39 @@ Counts items equal to `value`. The default comparison is SameValueZero, so `NaN`
 ## Import
 
 ```ts
-import { countOccurrences, type CountOccurrencesParams } from "@sgx4u/array";
+import {
+    countOccurrences,
+    type CountOccurrencesParamsType,
+} from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
 function countOccurrences<Item>(
-    params: CountOccurrencesParams<Item>,
+    params: CountOccurrencesParamsType<Item>,
 ): number | undefined;
 ```
 
 ## Parameters
 
-| Name     | Type              | Default       | Description                       |
-| -------- | ----------------- | ------------- | --------------------------------- |
-| `array`  | `readonly Item[]` |               | Items to scan.                    |
-| `value`  | `Item`            |               | The value to count.               |
-| `equals` | `Equals<Item>`    | SameValueZero | Equality for `value` and an item. |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Default:**
+- **Meaning:** Items to scan.
+
+### `value`
+
+- **Type:** `Item`
+- **Default:**
+- **Meaning:** The value to count.
+
+### `equals`
+
+- **Type:** `EqualsType<Item>`
+- **Default:** SameValueZero
+- **Meaning:** Equality for `value` and an item.
 
 ## Examples
 

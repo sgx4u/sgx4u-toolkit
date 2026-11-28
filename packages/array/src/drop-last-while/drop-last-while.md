@@ -5,23 +5,28 @@ Drops the trailing run of items that satisfy `predicate`. The scan walks from th
 ## Import
 
 ```ts
-import { dropLastWhile, type DropLastWhileParams } from "@sgx4u/array";
+import { dropLastWhile, type DropLastWhileParamsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
 function dropLastWhile<Item>(
-    params: DropLastWhileParams<Item>,
+    params: DropLastWhileParamsType<Item>,
 ): Item[] | undefined;
 ```
 
 ## Parameters
 
-| Parameter   | Type              | Description                                                       |
-| ----------- | ----------------- | ----------------------------------------------------------------- |
-| `array`     | `readonly Item[]` | The array to copy from. A non-array returns `undefined`.          |
-| `predicate` | `Predicate<Item>` | Called as `predicate(item, index, array)`. A non-function throws. |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Meaning:** The array to copy from. A non-array returns `undefined`.
+
+### `predicate`
+
+- **Type:** `PredicateType<Item>`
+- **Meaning:** Called as `predicate(item, index, array)`. A non-function throws.
 
 ## Examples
 

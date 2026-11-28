@@ -7,10 +7,6 @@ const unicodeWhitespaceExpression = /^\p{White_Space}*$/u;
  * The test is `\p{White_Space}`, so a non-breaking space counts and a
  * byte-order mark does not. A non-string returns `false`. The input is not
  * changed.
- *
- * @returns `true` when `value` is `""` or only Unicode whitespace.
- * @example
- * isBlank("  ");
  */
 export function isBlank(value: unknown): boolean {
     return typeof value === "string" && unicodeWhitespaceExpression.test(value);

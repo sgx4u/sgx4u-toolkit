@@ -16,9 +16,12 @@ function isLeapYear(year: number): boolean;
 
 ## Parameters
 
-| Name   | Type     | Required | Default | Meaning             |
-| ------ | -------- | -------- | ------- | ------------------- |
-| `year` | `number` | yes      |         | The Gregorian year. |
+### `year`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The Gregorian year.
 
 ## Examples
 

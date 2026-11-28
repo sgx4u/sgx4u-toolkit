@@ -11,16 +11,31 @@ import { getMonthNames } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function getMonthNames(params: GetMonthNamesParams = {}): string[];
+function getMonthNames(params: GetMonthNamesParamsType = {}): string[];
 ```
 
 ## Parameters
 
-| Name      | Type                            | Required | Default                       | Meaning                                                                      |
-| --------- | ------------------------------- | -------- | ----------------------------- | ---------------------------------------------------------------------------- |
-| `width`   | `"long" \| "short" \| "narrow"` | no       | `"long"`                      | The name length.                                                             |
-| `context` | `"format" \| "standalone"`      | no       | `"standalone"`                | `"format"` is the name used inside a date. `"standalone"` is the name alone. |
-| `locale`  | `string \| readonly string[]`   | no       | The runtime's default locale. | A BCP 47 language tag, or a list of tags in preference order.                |
+### `width`
+
+- **Type:** `"long" | "short" | "narrow"`
+- **Required:** no
+- **Default:** `"long"`
+- **Meaning:** The name length.
+
+### `context`
+
+- **Type:** `"format" | "standalone"`
+- **Required:** no
+- **Default:** `"standalone"`
+- **Meaning:** `"format"` is the name used inside a date. `"standalone"` is the name alone.
+
+### `locale`
+
+- **Type:** `string | readonly string[]`
+- **Required:** no
+- **Default:** The runtime's default locale.
+- **Meaning:** A BCP 47 language tag, or a list of tags in preference order.
 
 ## Examples
 

@@ -19,14 +19,10 @@ const longWeekdays = [
  * @returns The four-digit year.
  */
 function expandRFC850Year(year: number, now: number): number {
-    if (year >= 50) {
-        return 1900 + year;
-    }
+    if (year >= 50) return 1900 + year;
     const candidate = 2000 + year;
     const currentYear = new Date(now).getUTCFullYear();
-    if (candidate - currentYear > 50) {
-        return 1900 + year;
-    }
+    if (candidate - currentYear > 50) return 1900 + year;
     return candidate;
 }
 

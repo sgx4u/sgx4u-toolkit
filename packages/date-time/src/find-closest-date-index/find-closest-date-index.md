@@ -12,16 +12,25 @@ import { findClosestDateIndex } from "@sgx4u/date-time";
 
 ```ts
 function findClosestDateIndex(
-    params: FindClosestDateIndexParams,
+    params: FindClosestDateIndexParamsType,
 ): number | undefined;
 ```
 
 ## Parameters
 
-| Name         | Type                   | Required | Default | Meaning                  |
-| ------------ | ---------------------- | -------- | ------- | ------------------------ |
-| `target`     | `DateInput`            | yes      |         | The instant to approach. |
-| `candidates` | `readonly DateInput[]` | yes      |         | The dates to search.     |
+### `target`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The instant to approach.
+
+### `candidates`
+
+- **Type:** `readonly DateInputType[]`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The dates to search.
 
 ## Examples
 

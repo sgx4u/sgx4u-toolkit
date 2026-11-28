@@ -11,15 +11,24 @@ import { sortDates } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function sortDates(params: SortDatesParams): Date[] | undefined;
+function sortDates(params: SortDatesParamsType): Date[] | undefined;
 ```
 
 ## Parameters
 
-| Name    | Type                          | Required | Default       | Meaning                        |
-| ------- | ----------------------------- | -------- | ------------- | ------------------------------ |
-| `dates` | `readonly DateInput[]`        | yes      |               | The dates to sort.             |
-| `order` | `"ascending" \| "descending"` | no       | `"ascending"` | Oldest first, or newest first. |
+### `dates`
+
+- **Type:** `readonly DateInputType[]`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The dates to sort.
+
+### `order`
+
+- **Type:** `"ascending" | "descending"`
+- **Required:** no
+- **Default:** `"ascending"`
+- **Meaning:** Oldest first, or newest first.
 
 ## Examples
 

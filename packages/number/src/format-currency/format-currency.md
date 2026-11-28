@@ -12,19 +12,19 @@ import { formatCurrency } from "@sgx4u/number";
 
 ```ts
 function formatCurrency(parameters: {
-    value: number;\n    currency: string;\n    currencyDisplay?: CurrencyDisplay;\n    currencySign?: CurrencySign;
+    value: number;\n    currency: string;\n    currencyDisplay?: CurrencyDisplayType;\n    currencySign?: CurrencySignType;
     locale?: string | readonly string[];
     minimumFractionDigits?: number;
     maximumFractionDigits?: number;
     minimumSignificantDigits?: number;
     maximumSignificantDigits?: number;
-    useGrouping?: UseGrouping;
+    useGrouping?: UseGroupingType;
     numberingSystem?: string;
-    roundingMode?: RoundingMode;
-    signDisplay?: SignDisplay;
-    trailingZeroDisplay?: TrailingZeroDisplay;
-    notation?: NumberNotation;
-    compactDisplay?: CompactDisplay;
+    roundingMode?: RoundingModeType;
+    signDisplay?: SignDisplayType;
+    trailingZeroDisplay?: TrailingZeroDisplayType;
+    notation?: NumberNotationType;
+    compactDisplay?: CompactDisplayType;
 }): string | undefined;
 ```
 

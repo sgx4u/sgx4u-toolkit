@@ -1,10 +1,7 @@
-import { divideDecimal } from "../utils/decimal-arithmetic.utils.js";
+import { divideDecimal } from "../utils/decimal-arithmetic.util.js";
 
 /**
  * Divides a numerator by a denominator. A denominator of zero returns `undefined`.
- *
- * @example
- * fromFraction({ numerator: 1, denominator: 4 });
  */
 export function fromFraction(parameters: {
     numerator: number;
@@ -17,5 +14,8 @@ export function fromFraction(parameters: {
     ) {
         return undefined;
     }
-    return divideDecimal(parameters.numerator, parameters.denominator);
+    return divideDecimal({
+        first: parameters.numerator,
+        second: parameters.denominator,
+    });
 }

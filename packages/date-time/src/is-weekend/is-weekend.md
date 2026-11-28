@@ -11,16 +11,31 @@ import { isWeekend } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function isWeekend(params: IsWeekendParams): boolean;
+function isWeekend(params: IsWeekendParamsType): boolean;
 ```
 
 ## Parameters
 
-| Name          | Type                 | Required | Default                                  | Meaning                                                       |
-| ------------- | -------------------- | -------- | ---------------------------------------- | ------------------------------------------------------------- |
-| `date`        | `DateInput`          | yes      |                                          | The date to test.                                             |
-| `workingDays` | `readonly Weekday[]` | no       | `[1, 2, 3, 4, 5]`                        | ISO weekdays that are open. Every other weekday is a weekend. |
-| `timeZone`    | `string`             | no       | The system time zone, read on each call. | An IANA time zone name, `"UTC"`, or a fixed offset            |
+### `date`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The date to test.
+
+### `workingDays`
+
+- **Type:** `readonly WeekdayType[]`
+- **Required:** no
+- **Default:** `[1, 2, 3, 4, 5]`
+- **Meaning:** ISO weekdays that are open. Every other weekday is a weekend.
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset
 
 ## Examples
 

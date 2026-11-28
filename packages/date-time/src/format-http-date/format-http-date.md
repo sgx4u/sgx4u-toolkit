@@ -11,14 +11,17 @@ import { formatHTTPDate } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function formatHTTPDate(date: DateInput): string | undefined;
+function formatHTTPDate(date: DateInputType): string | undefined;
 ```
 
 ## Parameters
 
-| Name   | Type        | Required | Default | Meaning                |
-| ------ | ----------- | -------- | ------- | ---------------------- |
-| `date` | `DateInput` | yes      |         | The instant to format. |
+### `date`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The instant to format.
 
 ## Examples
 

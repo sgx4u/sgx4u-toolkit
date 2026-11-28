@@ -5,24 +5,39 @@ Drops items whose `by` result was already seen. Comparison is SameValueZero on t
 ## Import
 
 ```ts
-import { getUniqueItemsBy, type GetUniqueItemsByParams } from "@sgx4u/array";
+import {
+    getUniqueItemsBy,
+    type GetUniqueItemsByParamsType,
+} from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
 function getUniqueItemsBy<Item>(
-    params: GetUniqueItemsByParams<Item>,
+    params: GetUniqueItemsByParamsType<Item>,
 ): Item[] | undefined;
 ```
 
 ## Parameters
 
-| Name    | Type                | Default   | Description                       |
-| ------- | ------------------- | --------- | --------------------------------- |
-| `array` | `readonly Item[]`   |           | Items to scan from left to right. |
-| `by`    | `Iteratee<Item>`    |           | Property key or function.         |
-| `keep`  | `"first" \| "last"` | `"first"` | Which occurrence to keep.         |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Default:**
+- **Meaning:** Items to scan from left to right.
+
+### `by`
+
+- **Type:** `IterateeType<Item>`
+- **Default:**
+- **Meaning:** Property key or function.
+
+### `keep`
+
+- **Type:** `"first" | "last"`
+- **Default:** `"first"`
+- **Meaning:** Which occurrence to keep.
 
 ## Examples
 

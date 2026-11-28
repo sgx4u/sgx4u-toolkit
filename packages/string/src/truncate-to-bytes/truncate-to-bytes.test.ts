@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { encodeUtf8 } from "../utils/encoding.utils.js";
+import { encodeUtf8 } from "../utils/encoding.util.js";
 import { truncateToBytes } from "./truncate-to-bytes.js";
 describe("truncateToBytes", () => {
     it("stays within the byte budget and does not split a code point", () => {

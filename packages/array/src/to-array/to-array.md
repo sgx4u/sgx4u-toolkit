@@ -16,9 +16,10 @@ function toArray(value: unknown): unknown[] | undefined;
 
 ## Parameters
 
-| Parameter | Type      | Description                                                        |
-| --------- | --------- | ------------------------------------------------------------------ |
-| `value`   | `unknown` | A real array, typed array, string, iterable, or array-like object. |
+### `value`
+
+- **Type:** `unknown`
+- **Meaning:** A real array, typed array, string, iterable, or array-like object.
 
 ## Examples
 

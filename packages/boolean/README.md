@@ -160,20 +160,47 @@ These functions throw. The message names the argument and the value received.
 
 <h2 id="configuration">⚙️ Configuration</h2>
 
-`createBoolean(config)` returns a `BooleanInstance`. Configurable methods use `config` unless a call sets the same field. Other methods are the package functions. Instances do not share mutable state, and creating one does not change `parseBoolean` imported from the package root.
+`createBoolean(config)` returns a `BooleanInstanceType`. Configurable methods use `config` unless a call sets the same field. Other methods are the package functions. Instances do not share mutable state, and creating one does not change `parseBoolean` imported from the package root.
 
-| Option                 | Default                             |
-| ---------------------- | ----------------------------------- |
-| `locale`               | `"en"`                              |
-| `truthyWords`          | `[]`                                |
-| `falsyWords`           | `[]`                                |
-| `wordListMode`         | `"extend"`                          |
-| `caseSensitive`        | `false`                             |
-| `trim`                 | `true`                              |
-| `lenient`              | `false`                             |
-| `fallback`             | omitted. A miss returns `undefined` |
-| `formatStyle`          | `"true-false"`                      |
-| `formatCapitalization` | `"lower"`                           |
+### `locale`
+
+- **Default:** `"en"`
+
+### `truthyWords`
+
+- **Default:** `[]`
+
+### `falsyWords`
+
+- **Default:** `[]`
+
+### `wordListMode`
+
+- **Default:** `"extend"`
+
+### `caseSensitive`
+
+- **Default:** `false`
+
+### `trim`
+
+- **Default:** `true`
+
+### `lenient`
+
+- **Default:** `false`
+
+### `fallback`
+
+- **Default:** omitted. A miss returns `undefined`
+
+### `formatStyle`
+
+- **Default:** `"true-false"`
+
+### `formatCapitalization`
+
+- **Default:** `"lower"`
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 

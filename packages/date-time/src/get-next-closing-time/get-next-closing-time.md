@@ -11,16 +11,33 @@ import { getNextClosingTime } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function getNextClosingTime(params: GetNextClosingTimeParams): Date | undefined;
+function getNextClosingTime(
+    params: GetNextClosingTimeParamsType,
+): Date | undefined;
 ```
 
 ## Parameters
 
-| Name       | Type             | Required | Default | Meaning                             |
-| ---------- | ---------------- | -------- | ------- | ----------------------------------- |
-| `date`     | `DateInput`      | yes      |         | The instant to search from.         |
-| `schedule` | `WeeklySchedule` | yes      |         | Weekly hours and optional closures. |
-| `timeZone` | `string`         | no       |         | Zone used to read the schedule.     |
+### `date`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The instant to search from.
+
+### `schedule`
+
+- **Type:** `WeeklyScheduleType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** Weekly hours and optional closures.
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:**
+- **Meaning:** Zone used to read the schedule.
 
 ## Examples
 
@@ -51,7 +68,7 @@ getNextClosingTime({
 
 ## Edge cases
 
-Weekday keys are ISO numbers, so `4` is Thursday. When the instant is open, the result is the end of the current open interval. When it is closed, the result is the end of the next open interval. The search stops after 400 days and returns `undefined` when the schedule does not close. A range whose end is not after its start continues past midnight.
+WeekdayType keys are ISO numbers, so `4` is Thursday. When the instant is open, the result is the end of the current open interval. When it is closed, the result is the end of the next open interval. The search stops after 400 days and returns `undefined` when the schedule does not close. A range whose end is not after its start continues past midnight.
 
 ## Related
 

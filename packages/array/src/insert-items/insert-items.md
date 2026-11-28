@@ -11,16 +11,27 @@ import { insertItems } from "@sgx4u/array";
 ## Signature
 
 ```ts
-function insertItems<Item>(params: InsertItemsParams<Item>): Item[] | undefined;
+function insertItems<Item>(
+    params: InsertItemsParamsType<Item>,
+): Item[] | undefined;
 ```
 
 ## Parameters
 
-| Name    | Type              | Description                                                                    |
-| ------- | ----------------- | ------------------------------------------------------------------------------ |
-| `array` | `readonly Item[]` | Source array.                                                                  |
-| `index` | `number`          | Insertion index. A negative index counts from the end. `array.length` appends. |
-| `items` | `readonly Item[]` | Items to insert, in order.                                                     |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Meaning:** Source array.
+
+### `index`
+
+- **Type:** `number`
+- **Meaning:** Insertion index. A negative index counts from the end. `array.length` appends.
+
+### `items`
+
+- **Type:** `readonly Item[]`
+- **Meaning:** Items to insert, in order.
 
 ## Examples
 

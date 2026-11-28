@@ -11,16 +11,31 @@ import { clampDate } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function clampDate(params: ClampDateParams): Date | undefined;
+function clampDate(params: ClampDateParamsType): Date | undefined;
 ```
 
 ## Parameters
 
-| Name    | Type        | Required | Default | Meaning                       |
-| ------- | ----------- | -------- | ------- | ----------------------------- |
-| `date`  | `DateInput` | yes      |         | The date to limit.            |
-| `start` | `DateInput` | yes      |         | Inclusive start of the range. |
-| `end`   | `DateInput` | yes      |         | Inclusive end of the range.   |
+### `date`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The date to limit.
+
+### `start`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** Inclusive start of the range.
+
+### `end`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** Inclusive end of the range.
 
 ## Examples
 

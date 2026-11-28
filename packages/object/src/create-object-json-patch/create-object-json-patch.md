@@ -1,6 +1,6 @@
 # `createObjectJSONPatch`
 
-Returns a frozen JSON Patch API with one `ObjectConfig` bound in. Each call has its own functions. There is no shared mutable config, so two instances do not affect each other.
+Returns a frozen JSON Patch API with one `ObjectConfigType` bound in. Each call has its own functions. There is no shared mutable config, so two instances do not affect each other.
 
 ## Import
 
@@ -11,10 +11,10 @@ import { createObjectJSONPatch } from "@sgx4u/object/json-patch";
 ## Signature
 
 ```ts
-function createObjectJSONPatch(config?: ObjectConfig): ObjectJSONPatch;
+function createObjectJSONPatch(config?: ObjectConfigType): ObjectJSONPatchType;
 ```
 
-`ObjectJSONPatch` holds `parseJSONPointer`, `formatJSONPointer`, `createJSONPatch`, `applyJSONPatch`, `isValidJSONPatch`, `createJSONMergePatch`, and `applyJSONMergePatch`.
+`ObjectJSONPatchType` holds `parseJSONPointer`, `formatJSONPointer`, `createJSONPatch`, `applyJSONPatch`, `isValidJSONPatch`, `createJSONMergePatch`, and `applyJSONMergePatch`.
 
 ## Bound options
 

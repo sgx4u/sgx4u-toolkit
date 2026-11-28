@@ -5,23 +5,28 @@ Places each item in the first predicate that returns true. The result has one ar
 ## Import
 
 ```ts
-import { partitionBy, type PartitionByParams } from "@sgx4u/array";
+import { partitionBy, type PartitionByParamsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
 function partitionBy<Item>(
-    params: PartitionByParams<Item>,
+    params: PartitionByParamsType<Item>,
 ): Item[][] | undefined;
 ```
 
 ## Parameters
 
-| Name         | Type                         | Description                                               |
-| ------------ | ---------------------------- | --------------------------------------------------------- |
-| `array`      | `readonly Item[]`            | Items to place.                                           |
-| `predicates` | `readonly Predicate<Item>[]` | Tested from left to right. Each entry must be a function. |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Meaning:** Items to place.
+
+### `predicates`
+
+- **Type:** `readonly PredicateType<Item>[]`
+- **Meaning:** Tested from left to right. Each entry must be a function.
 
 ## Examples
 

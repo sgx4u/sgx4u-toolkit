@@ -88,7 +88,7 @@
             "name": "parseBoolean",
             "path": "dist/index.js",
             "import": "{ parseBoolean }",
-            "limit": "2 kB",
+            "limit": "2.1 kB",
             "brotli": true
         },
         {

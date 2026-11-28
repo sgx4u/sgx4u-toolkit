@@ -19,10 +19,15 @@ function getLongestCommonSubstring(options: {
 
 ## Options
 
-| Option   | Default | Description                                                                        |
-| -------- | ------- | ---------------------------------------------------------------------------------- |
-| `first`  |         | First string. Ties keep the earliest match here. A non-string returns `undefined`. |
-| `second` |         | Second string. A non-string returns `undefined`.                                   |
+### `first`
+
+- **Default:**
+- **Meaning:** First string. Ties keep the earliest match here. A non-string returns `undefined`.
+
+### `second`
+
+- **Default:**
+- **Meaning:** Second string. A non-string returns `undefined`.
 
 ## Examples
 

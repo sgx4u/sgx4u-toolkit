@@ -20,14 +20,35 @@ function indexOfMatch(options: {
 
 ## Options
 
-| Option       | Default            | Description                                                 |
-| ------------ | ------------------ | ----------------------------------------------------------- |
-| `value`      |                    | Text to search. A non-string returns `undefined`, not `-1`. |
-| `search`     |                    | Text to find. An empty search matches at `fromIndex`.       |
-| `fromIndex`  | `0`                | Start index in `unit`. A negative index is clamped to 0.    |
-| `unit`       | `"grapheme"`       | `"grapheme"`, `"codePoint"`, or `"codeUnit"`.               |
-| `ignoreCase` | `false`            | Ignore case and keep accents.                               |
-| `locale`     | the runtime locale | Locale for the collator and grapheme boundaries.            |
+### `value`
+
+- **Default:**
+- **Meaning:** Text to search. A non-string returns `undefined`, not `-1`.
+
+### `search`
+
+- **Default:**
+- **Meaning:** Text to find. An empty search matches at `fromIndex`.
+
+### `fromIndex`
+
+- **Default:** `0`
+- **Meaning:** Start index in `unit`. A negative index is clamped to 0.
+
+### `unit`
+
+- **Default:** `"grapheme"`
+- **Meaning:** `"grapheme"`, `"codePoint"`, or `"codeUnit"`.
+
+### `ignoreCase`
+
+- **Default:** `false`
+- **Meaning:** Ignore case and keep accents.
+
+### `locale`
+
+- **Default:** the runtime locale
+- **Meaning:** Locale for the collator and grapheme boundaries.
 
 ## Examples
 

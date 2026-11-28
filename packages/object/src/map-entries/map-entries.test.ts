@@ -28,9 +28,7 @@ describe("mapEntries", () => {
             mapEntries({
                 object: { a: 1, b: 2, c: 3 },
                 mapper: (key, value) => {
-                    if (key === "a") {
-                        return ["__proto__", value];
-                    }
+                    if (key === "a") return ["__proto__", value];
                     return ["same", value];
                 },
             }),

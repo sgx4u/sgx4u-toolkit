@@ -163,7 +163,7 @@ function statExists(filePath) {
  * one preview object or an array whose first entry is the preview.
  *
  * @param {string} packageDirectory Absolute package directory. The package must already be built when the tarball includes `dist`.
- * @returns {{ files: string[], sizeBytes: number }} Paths as pnpm reports them, and the tarball size in bytes.
+ * @returns {{ files: string[], sizeBytes: number }} PathsType as pnpm reports them, and the tarball size in bytes.
  * @throws {Error} When `pnpm pack` exits non-zero, or when the output is not JSON.
  * @example
  * readPackPreview(packageDirectory)

@@ -5,11 +5,6 @@
  * not start or end with a hyphen. Unicode lowercase letters are letters.
  * Uppercase letters and underscores are rejected. A non-string returns
  * `false`. The input is not changed.
- *
- * @param value - Any value. Only a string can match.
- * @returns `true` when `value` is a slug.
- * @example
- * isSlug("hello-world");
  */
 export function isSlug(value: unknown): boolean {
     return (

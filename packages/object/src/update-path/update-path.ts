@@ -7,11 +7,11 @@ import {
     assertFunction,
     readChoice,
     readPathDelimiter,
-} from "../utils/describe-received.utils.js";
-import { readPathSegments, setPathSegments } from "../utils/path-edit.utils.js";
-import { resolvePathSegments } from "../utils/path-text.utils.js";
-import { isObjectLikeValue } from "../utils/value-kind.utils.js";
-import type { UpdatePathParams } from "./update-path.types.js";
+} from "../utils/describe-received.util.js";
+import { readPathSegments, setPathSegments } from "../utils/path-edit.util.js";
+import { resolvePathSegments } from "../utils/path-text.util.js";
+import { isObjectLikeValue } from "../utils/value-kind.util.js";
+import type { UpdatePathParamsType } from "./update-path.type.js";
 
 /**
  * Returns a copy of `object` with the value at `path` replaced.
@@ -27,49 +27,45 @@ import type { UpdatePathParams } from "./update-path.types.js";
  * keys follow `prototypeKeys` on the write. The read treats `"throw"` as
  * `"skip"`, then the write raises if a dangerous key is rejected.
  *
- * @param params - The object, path, updater, and path options.
  * @returns The edited object, or `undefined` when the input cannot be edited.
- * @throws {TypeError} When `updater` is not a function.
  * @throws {RangeError} When `pathStyle` or `prototypeKeys` is unknown, `pathDelimiter` is empty, or a dangerous key is rejected.
- * @example
- * updatePath({ object: { count: 1 }, path: "count", updater: (value) => Number(value) + 1 });
  */
-export function updatePath(params: UpdatePathParams): unknown {
-    assertFunction(params.updater, "updater");
-    const pathStyle = readChoice(
-        params.pathStyle,
-        "pathStyle",
-        pathStyleValues,
-        "dot",
-    );
-    const prototypeKeys = readChoice(
-        params.prototypeKeys,
-        "prototypeKeys",
-        prototypeKeyValues,
-        "skip",
-    );
-    const pathDelimiter = readPathDelimiter(
-        params.pathDelimiter,
-        defaultPathDelimiter,
-    );
-    if (!isObjectLikeValue(params.object)) {
-        return undefined;
-    }
-    const segments = resolvePathSegments(params.path, pathStyle, pathDelimiter);
-    if (segments === undefined) {
-        return undefined;
-    }
-    const lookup = readPathSegments(
-        params.object,
+export function updatePath(params: UpdatePathParamsType): unknown {
+    assertFunction({ value: params.updater, name: "updater" });
+    const pathStyle = readChoice({
+        value: params.pathStyle,
+        name: "pathStyle",
+        allowed: pathStyleValues,
+        fallback: "dot",
+    });
+    const prototypeKeys = readChoice({
+        value: params.prototypeKeys,
+        name: "prototypeKeys",
+        allowed: prototypeKeyValues,
+        fallback: "skip",
+    });
+    const pathDelimiter = readPathDelimiter({
+        value: params.pathDelimiter,
+        fallback: defaultPathDelimiter,
+    });
+    if (!isObjectLikeValue(params.object)) return undefined;
+    const segments = resolvePathSegments({
+        path: params.path,
+        pathStyle,
+        pathDelimiter,
+    });
+    if (segments === undefined) return undefined;
+    const lookup = readPathSegments({
+        root: params.object,
         segments,
-        false,
+        inherited: false,
         prototypeKeys,
-    );
+    });
     const current = lookup.found ? lookup.value : undefined;
-    return setPathSegments(
-        params.object,
+    return setPathSegments({
+        root: params.object,
         segments,
-        params.updater(current),
+        value: params.updater(current),
         prototypeKeys,
-    ).result;
+    }).result;
 }

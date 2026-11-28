@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { MergeSortedParams } from "./merge-sorted.types.js";
+import type { MergeSortedParamsType } from "./merge-sorted.type.js";
 import { mergeSorted } from "./merge-sorted.js";
 
 function* generate(): Generator<number, void, unknown> {
@@ -17,7 +17,7 @@ describe("mergeSorted", () => {
             { id: 3, source: "second" },
             { id: 4, source: "second" },
         ];
-        const params: MergeSortedParams<{ id: number; source: string }> = {
+        const params: MergeSortedParamsType<{ id: number; source: string }> = {
             first,
             second,
             by: "id",

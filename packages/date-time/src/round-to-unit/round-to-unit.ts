@@ -1,10 +1,10 @@
-import { roundInstant } from "../utils/arithmetic.utils.js";
-import { readDateInput } from "../utils/date-input.utils.js";
-import { rangeError } from "../utils/error.utils.js";
-import { resolveTimeZone } from "../utils/time-zone.utils.js";
-import { assertBoundaryUnit } from "../utils/unit.utils.js";
-import type { TimeUnit } from "../types/time.types.js";
-import type { RoundToUnitParams } from "./round-to-unit.types.js";
+import { roundInstant } from "../utils/arithmetic.util.js";
+import { readDateInput } from "../utils/date-input.util.js";
+import { rangeError } from "../utils/error.util.js";
+import { resolveTimeZone } from "../utils/time-zone.util.js";
+import { assertBoundaryUnit } from "../utils/unit.util.js";
+import type { TimeUnitType } from "../types/time.type.js";
+import type { RoundToUnitParamsType } from "./round-to-unit.type.js";
 
 /**
  * Rounds a date to a unit increment.
@@ -13,7 +13,6 @@ import type { RoundToUnitParams } from "./round-to-unit.types.js";
  * 20, or 30. `"nearest"` at the exact halfway point moves away from the
  * earlier boundary.
  *
- * @param params - `date` and `unit` are required. `increment` defaults to `1` and `mode` to `"nearest"`.
  * @returns A new `Date`, or `undefined` when `date` is not a real date.
  * @throws {@link RangeError} When `increment` does not divide the next clock unit, `unit` is unknown, `mode` is unknown, or `timeZone` is invalid.
  * @example
@@ -25,24 +24,26 @@ export function roundToUnit({
     timeZone,
     increment = 1,
     mode = "nearest",
-}: RoundToUnitParams): Date | undefined {
+}: RoundToUnitParamsType): Date | undefined {
     if (mode !== "nearest" && mode !== "down" && mode !== "up") {
-        throw rangeError("mode", `"nearest", "down", or "up"`, mode);
+        throw rangeError({
+            argumentName: "mode",
+            requirement: `"nearest", "down", or "up"`,
+            value: mode,
+        });
     }
-    const zone = resolveTimeZone(timeZone);
-    const resolved = readDateInput(date, zone);
-    if (resolved === undefined) {
-        return undefined;
-    }
-    const boundaryUnit = assertBoundaryUnit(unit);
+    const zone = resolveTimeZone({ timeZone });
+    const resolved = readDateInput({ value: date, timeZone: zone });
+    if (resolved === undefined) return undefined;
+    const boundaryUnit = assertBoundaryUnit({ value: unit });
     return new Date(
-        roundInstant(
-            resolved.getTime(),
-            boundaryUnit as TimeUnit,
-            zone,
-            1,
+        roundInstant({
+            epochMilliseconds: resolved.getTime(),
+            unit: boundaryUnit as TimeUnitType,
+            timeZone: zone,
+            weekStartsOn: 1,
             increment,
             mode,
-        ),
+        }),
     );
 }

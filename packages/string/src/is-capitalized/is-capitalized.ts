@@ -1,4 +1,4 @@
-import { splitIntoUnits } from "../utils/units.utils.js";
+import { splitIntoUnits } from "../utils/units.util.js";
 
 /**
  * Reports whether the first grapheme of `value` is an uppercase letter.
@@ -6,19 +6,12 @@ import { splitIntoUnits } from "../utils/units.utils.js";
  * Later characters are ignored. An empty string returns `false`. The
  * input is not changed.
  *
- * @param value - Any value. Only a string can match.
- * @returns `true` when the first grapheme is upper case.
- * @example
- * isCapitalized("Hello");
+ * @param value - Only a string can match.
  */
 export function isCapitalized(value: unknown): boolean {
-    if (typeof value !== "string" || value.length === 0) {
-        return false;
-    }
-    const first = splitIntoUnits(value, "grapheme")[0];
-    if (first === undefined) {
-        return false;
-    }
+    if (typeof value !== "string" || value.length === 0) return false;
+    const first = splitIntoUnits({ value, unit: "grapheme" })[0];
+    if (first === undefined) return false;
     return (
         first === first.toLocaleUpperCase() &&
         first !== first.toLocaleLowerCase()

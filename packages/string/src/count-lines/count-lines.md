@@ -16,10 +16,15 @@ function countLines(value: string): number | undefined;
 
 ## Options
 
-| Option      | Default | Description                                    |
-| ----------- | ------- | ---------------------------------------------- |
-| `value`     |         | Text to count. A bare string is also accepted. |
-| `omitEmpty` | `false` | Drop empty lines before counting.              |
+### `value`
+
+- **Default:**
+- **Meaning:** Text to count. A bare string is also accepted.
+
+### `omitEmpty`
+
+- **Default:** `false`
+- **Meaning:** Drop empty lines before counting.
 
 ## Examples
 

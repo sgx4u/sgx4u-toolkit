@@ -49,7 +49,7 @@ describe("replaceItem", () => {
                 array: ["a", "B"],
                 item: "b",
                 replacement: "c",
-                equals: (left, right) =>
+                equals: ({ left, right }) =>
                     left.toLowerCase() === right.toLowerCase(),
             }),
         ).toEqual(["a", "c"]);

@@ -12,17 +12,32 @@ import { getIntervalDuration } from "@sgx4u/date-time";
 
 ```ts
 function getIntervalDuration(
-    params: GetIntervalDurationParams,
-): Duration | undefined;
+    params: GetIntervalDurationParamsType,
+): DurationType | undefined;
 ```
 
 ## Parameters
 
-| Name          | Type       | Required | Default                                  | Meaning                                            |
-| ------------- | ---------- | -------- | ---------------------------------------- | -------------------------------------------------- |
-| `interval`    | `Interval` | yes      |                                          | The half-open interval.                            |
-| `largestUnit` | `TimeUnit` | no       | `"day"`                                  | The largest unit in the result.                    |
-| `timeZone`    | `string`   | no       | The system time zone, read on each call. | An IANA time zone name, `"UTC"`, or a fixed offset |
+### `interval`
+
+- **Type:** `IntervalType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The half-open interval.
+
+### `largestUnit`
+
+- **Type:** `TimeUnitType`
+- **Required:** no
+- **Default:** `"day"`
+- **Meaning:** The largest unit in the result.
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset
 
 ## Examples
 

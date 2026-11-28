@@ -1,7 +1,7 @@
-import type { ParseBooleanInput } from "../types/parse-options.types.js";
-import { normalizeParseRequest } from "../utils/normalize-parse-request.utils.js";
-import { readBooleanToken } from "../utils/read-boolean-token.utils.js";
-import { resolveParseSettings } from "../utils/resolve-parse-settings.utils.js";
+import type { ParseBooleanInputType } from "../types/parse-options.type.js";
+import { normalizeParseRequest } from "../utils/normalize-parse-request.util.js";
+import { readBooleanToken } from "../utils/read-boolean-token.util.js";
+import { resolveParseSettings } from "../utils/resolve-parse-settings.util.js";
 
 /**
  * Turns `value` into `true` or `false` when it is a recognized token.
@@ -19,15 +19,13 @@ import { resolveParseSettings } from "../utils/resolve-parse-settings.utils.js";
  * not tokens. They return `fallback` when one was given, otherwise
  * `undefined`. The input is not mutated.
  *
- * @param input - `value` plus parse options. `fallback` makes the result a boolean.
- * @returns The recognized boolean, or `fallback` when the token is missed.
  * @throws {TypeError} When an option has the wrong type.
  * @throws {RangeError} When the folded truthy and falsy words share a word. The message names that word.
  * @example
  * parseBoolean({ value: "maybe", fallback: false }); // false
  */
 export function parseBoolean(
-    input: ParseBooleanInput & { fallback: boolean },
+    input: ParseBooleanInputType & { fallback: boolean },
 ): boolean;
 /**
  * @param input - `value` plus parse options, without `fallback`.
@@ -37,7 +35,7 @@ export function parseBoolean(
  * @example
  * parseBoolean({ value: "oui", locale: "fr" }); // true
  */
-export function parseBoolean(input: ParseBooleanInput): boolean | undefined;
+export function parseBoolean(input: ParseBooleanInputType): boolean | undefined;
 /**
  * @param value - A candidate token, with default parse options.
  * @returns The recognized boolean, or `undefined` when it is not a token.
@@ -48,9 +46,7 @@ export function parseBoolean(value: unknown): boolean | undefined;
 export function parseBoolean(valueOrInput: unknown): boolean | undefined {
     const request = normalizeParseRequest(valueOrInput);
     const settings = resolveParseSettings(request.options);
-    const parsed = readBooleanToken(request.value, settings);
-    if (parsed !== undefined) {
-        return parsed;
-    }
+    const parsed = readBooleanToken({ value: request.value, settings });
+    if (parsed !== undefined) return parsed;
     return settings.fallback;
 }

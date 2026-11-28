@@ -11,15 +11,24 @@ import { getQuarter } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function getQuarter(params: GetQuarterParams): 1 | 2 | 3 | 4 | undefined;
+function getQuarter(params: GetQuarterParamsType): 1 | 2 | 3 | 4 | undefined;
 ```
 
 ## Parameters
 
-| Name       | Type        | Required | Default | Meaning                               |
-| ---------- | ----------- | -------- | ------- | ------------------------------------- |
-| `date`     | `DateInput` | yes      |         | The date to read.                     |
-| `timeZone` | `string`    | no       |         | Zone used to read the calendar month. |
+### `date`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The date to read.
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:**
+- **Meaning:** Zone used to read the calendar month.
 
 ## Examples
 

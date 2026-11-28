@@ -12,20 +12,53 @@ import { parseDateWithPattern } from "@sgx4u/date-time";
 
 ```ts
 function parseDateWithPattern(
-    params: ParseDateWithPatternParams,
+    params: ParseDateWithPatternParamsType,
 ): Date | undefined;
 ```
 
 ## Parameters
 
-| Name             | Type                          | Required | Default                                  | Meaning                                                              |
-| ---------------- | ----------------------------- | -------- | ---------------------------------------- | -------------------------------------------------------------------- |
-| `value`          | `string`                      | yes      |                                          | The text to parse.                                                   |
-| `pattern`        | `string`                      | yes      |                                          | The CLDR-style pattern.                                              |
-| `referenceDate`  | `DateInput`                   | no       | The current time.                        | Fields missing from the pattern come from this instant. Omitted time |
-| `timeZone`       | `string`                      | no       | The system time zone, read on each call. | An IANA time zone name, `"UTC"`, or a fixed offset                   |
-| `locale`         | `string \| readonly string[]` | no       | The runtime's default locale.            | A BCP 47 language tag, or a list of tags in preference order.        |
-| `disambiguation` | `Disambiguation`              | no       | `"compatible"`                           | Which instant to use at a daylight-saving gap or overlap.            |
+### `value`
+
+- **Type:** `string`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The text to parse.
+
+### `pattern`
+
+- **Type:** `string`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The CLDR-style pattern.
+
+### `referenceDate`
+
+- **Type:** `DateInputType`
+- **Required:** no
+- **Default:** The current time.
+- **Meaning:** Fields missing from the pattern come from this instant. Omitted time
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset
+
+### `locale`
+
+- **Type:** `string | readonly string[]`
+- **Required:** no
+- **Default:** The runtime's default locale.
+- **Meaning:** A BCP 47 language tag, or a list of tags in preference order.
+
+### `disambiguation`
+
+- **Type:** `DisambiguationType`
+- **Required:** no
+- **Default:** `"compatible"`
+- **Meaning:** Which instant to use at a daylight-saving gap or overlap.
 
 ## Examples
 

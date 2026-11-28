@@ -1,38 +1,35 @@
 import { findDatesInText } from "./find-dates-in-text/find-dates-in-text.js";
-import type { FindDatesInTextParams } from "./find-dates-in-text/find-dates-in-text.types.js";
+import type { FindDatesInTextParamsType } from "./find-dates-in-text/find-dates-in-text.type.js";
 import { parseNaturalDate } from "./parse-natural-date/parse-natural-date.js";
-import type { ParseNaturalDateParams } from "./parse-natural-date/parse-natural-date.types.js";
+import type { ParseNaturalDateParamsType } from "./parse-natural-date/parse-natural-date.type.js";
 import { parseNaturalDateRange } from "./parse-natural-date-range/parse-natural-date-range.js";
-import type { ParseNaturalDateRangeParams } from "./parse-natural-date-range/parse-natural-date-range.js";
+import type { ParseNaturalDateRangeParamsType } from "./parse-natural-date-range/parse-natural-date-range.js";
 import type {
-    DateTimeConfig,
-    WithConfig,
-} from "./types/date-time-config.types.js";
+    DateTimeConfigType,
+    WithConfigType,
+} from "./types/date-time-config.type.js";
 import {
     applyDateTimeConfig,
     freezeDateTimeConfig,
-} from "./utils/config.utils.js";
+} from "./utils/config.util.js";
 
-/**
- * English date functions with one config's defaults already applied.
- */
-export interface NaturalLanguageInstance<Config extends DateTimeConfig> {
+/** English date functions with one config's defaults already applied. */
+export type NaturalLanguageInstanceType<Config extends DateTimeConfigType> = {
     findDatesInText(
-        params: WithConfig<FindDatesInTextParams, Config>,
+        params: WithConfigType<FindDatesInTextParamsType, Config>,
     ): ReturnType<typeof findDatesInText>;
     parseNaturalDate(
-        params: WithConfig<ParseNaturalDateParams, Config>,
+        params: WithConfigType<ParseNaturalDateParamsType, Config>,
     ): ReturnType<typeof parseNaturalDate>;
     parseNaturalDateRange(
-        params: WithConfig<ParseNaturalDateRangeParams, Config>,
+        params: WithConfigType<ParseNaturalDateRangeParamsType, Config>,
     ): ReturnType<typeof parseNaturalDateRange>;
-}
+};
 
 /**
  * Builds English date functions with the same config as `createDateTime`.
  *
  * @param config - Defaults for every call. Omit it to keep the built-in defaults.
- * @returns The natural-language functions with those defaults applied.
  * @throws {@link TypeError} When a config field has the wrong type.
  * @throws {@link RangeError} When a zone, locale, weekday, or other setting is unusable.
  * @example
@@ -40,26 +37,32 @@ export interface NaturalLanguageInstance<Config extends DateTimeConfig> {
  * english.parseNaturalDate({ text: "tomorrow", now: "2026-11-26T12:00:00Z" });
  */
 export function createNaturalLanguage<
-    const Config extends DateTimeConfig = DateTimeConfig,
->(config?: Config): NaturalLanguageInstance<Config> {
+    const Config extends DateTimeConfigType = DateTimeConfigType,
+>(config?: Config): NaturalLanguageInstanceType<Config> {
     const frozen = freezeDateTimeConfig(config);
     return {
         findDatesInText(params) {
             return findDatesInText(
-                applyDateTimeConfig(frozen, params) as FindDatesInTextParams,
+                applyDateTimeConfig({
+                    config: frozen,
+                    params,
+                }) as FindDatesInTextParamsType,
             );
         },
         parseNaturalDate(params) {
             return parseNaturalDate(
-                applyDateTimeConfig(frozen, params) as ParseNaturalDateParams,
+                applyDateTimeConfig({
+                    config: frozen,
+                    params,
+                }) as ParseNaturalDateParamsType,
             );
         },
         parseNaturalDateRange(params) {
             return parseNaturalDateRange(
-                applyDateTimeConfig(
-                    frozen,
+                applyDateTimeConfig({
+                    config: frozen,
                     params,
-                ) as ParseNaturalDateRangeParams,
+                }) as ParseNaturalDateRangeParamsType,
             );
         },
     };

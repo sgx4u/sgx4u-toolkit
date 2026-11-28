@@ -1,6 +1,6 @@
-import { pluralForm, readEnglishLocale } from "../utils/inflection.utils.js";
-import { readStringCall } from "../utils/read-call.utils.js";
-import type { IsPluralOptions } from "./is-plural.types.js";
+import { pluralForm, readEnglishLocale } from "../utils/inflection.util.js";
+import { readStringCall } from "../utils/read-call.util.js";
+import type { IsPluralOptionsType } from "./is-plural.type.js";
 
 /**
  * Reports whether an English noun is plural.
@@ -10,9 +10,6 @@ import type { IsPluralOptions } from "./is-plural.types.js";
  * is not changed. Rule tables are not changed.
  *
  * @param value - An English noun.
- * @returns `true` when `value` is the plural form.
- * @example
- * isPlural("cats");
  */
 export function isPlural(value: string): boolean;
 /**
@@ -21,16 +18,14 @@ export function isPlural(value: string): boolean;
  * @throws {@link RangeError} When `locale` is not English.
  * @throws {@link TypeError} When `locale` is present and is not a string or a list of strings.
  */
-export function isPlural(options: IsPluralOptions): boolean;
-/**
- * @param valueOrOptions - A string, or one flat options object.
- * @returns `false` when the text is missing, empty, or not plural.
- */
+export function isPlural(options: IsPluralOptionsType): boolean;
+/** @returns `false` when the text is missing, empty, or not plural. */
 export function isPlural(valueOrOptions: unknown): boolean {
-    const resolved = readStringCall(valueOrOptions, readIsPluralOptions);
-    if (resolved === undefined || resolved.value.length === 0) {
-        return false;
-    }
+    const resolved = readStringCall({
+        valueOrOptions,
+        readOptions: readIsPluralOptions,
+    });
+    if (resolved === undefined || resolved.value.length === 0) return false;
     const plural = pluralForm(resolved.value);
     return (
         resolved.value.toLocaleLowerCase("en") ===

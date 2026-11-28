@@ -2,9 +2,6 @@
  * Clamps `value` to the inclusive interval `[lower, upper]`. `-0` is preserved when it is the bound that is hit or the value already inside the interval.
  *
  * @throws {@link RangeError} When `lower` is greater than `upper`.
- *
- * @example
- * clamp({ value: 5, lower: 0, upper: 3 });
  */
 export function clamp(parameters: {
     value: number;
@@ -24,11 +21,7 @@ export function clamp(parameters: {
     ) {
         return undefined;
     }
-    if (!(value >= lower)) {
-        return lower;
-    }
-    if (!(value <= upper)) {
-        return upper;
-    }
+    if (!(value >= lower)) return lower;
+    if (!(value <= upper)) return upper;
     return value;
 }

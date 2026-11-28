@@ -11,16 +11,25 @@ import { isEqualWith } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function isEqualWith(params: IsEqualWithParams): boolean;
+function isEqualWith(params: IsEqualWithParamsType): boolean;
 ```
 
 ## Options
 
-| Option            | Default | Meaning                                                    |
-| ----------------- | ------- | ---------------------------------------------------------- |
-| `first`, `second` |         | The values to compare.                                     |
-| `comparator`      |         | `(details: EqualVisit) => boolean \| undefined`. Required. |
-| `includeSymbols`  | `false` | Compare enumerable symbol keys.                            |
+### `first`, `second`
+
+- **Default:**
+- **Meaning:** The values to compare.
+
+### `comparator`
+
+- **Default:**
+- **Meaning:** `(details: EqualVisitType) => boolean | undefined`. Required.
+
+### `includeSymbols`
+
+- **Default:** `false`
+- **Meaning:** Compare enumerable symbol keys.
 
 A `comparator` that is not a function throws `TypeError`.
 

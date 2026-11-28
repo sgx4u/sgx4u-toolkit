@@ -16,10 +16,15 @@ function reverseString(value: string): string | undefined;
 
 ## Options
 
-| Option  | Default      | Description                                      |
-| ------- | ------------ | ------------------------------------------------ |
-| `value` |              | Text to reverse. A bare string is also accepted. |
-| `unit`  | `"grapheme"` | `"grapheme"`, `"codePoint"`, or `"codeUnit"`.    |
+### `value`
+
+- **Default:**
+- **Meaning:** Text to reverse. A bare string is also accepted.
+
+### `unit`
+
+- **Default:** `"grapheme"`
+- **Meaning:** `"grapheme"`, `"codePoint"`, or `"codeUnit"`.
 
 ## Examples
 

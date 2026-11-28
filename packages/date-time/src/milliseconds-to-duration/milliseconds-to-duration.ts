@@ -1,17 +1,18 @@
-import type { Duration } from "../types/duration.types.js";
-import { rangeError } from "../utils/error.utils.js";
-import type { MillisecondsToDurationParams } from "./milliseconds-to-duration.types.js";
+import type { DurationType } from "../types/duration.type.js";
+import { MILLISECONDS_PER_DAY } from "../constants/time.constant.js";
+import { rangeError } from "../utils/error.util.js";
+import type { MillisecondsToDurationParamsType } from "./milliseconds-to-duration.type.js";
 
 const unitSizes: Readonly<Record<string, number>> = {
-    week: 7 * 86_400_000,
-    day: 86_400_000,
+    week: 7 * MILLISECONDS_PER_DAY,
+    day: MILLISECONDS_PER_DAY,
     hour: 3_600_000,
     minute: 60_000,
     second: 1_000,
     millisecond: 1,
 };
 
-const fieldNames: Readonly<Record<string, keyof Duration>> = {
+const fieldNames: Readonly<Record<string, keyof DurationType>> = {
     week: "weeks",
     day: "days",
     hour: "hours",
@@ -32,7 +33,6 @@ const order = [
 /**
  * Splits a millisecond length into duration fields.
  *
- * @param params - `milliseconds` is required. `largestUnit` defaults to `"day"` and `smallestUnit` to `"millisecond"`.
  * @returns The duration. Zero fields are omitted, or `undefined` when `milliseconds` is not a finite number.
  * @throws {@link RangeError} When a unit is unknown or `smallestUnit` is larger than `largestUnit`.
  * @example
@@ -42,28 +42,35 @@ export function millisecondsToDuration({
     milliseconds,
     largestUnit: largest = "day",
     smallestUnit: smallest = "millisecond",
-}: MillisecondsToDurationParams): Duration | undefined {
-    if (typeof milliseconds !== "number" || !Number.isFinite(milliseconds)) {
+}: MillisecondsToDurationParamsType): DurationType | undefined {
+    if (typeof milliseconds !== "number" || !Number.isFinite(milliseconds))
         return undefined;
-    }
     const largestIndex = order.indexOf(largest);
     const smallestIndex = order.indexOf(smallest);
     if (largestIndex < 0) {
-        throw rangeError("largestUnit", "week, day, or a clock unit", largest);
+        throw rangeError({
+            argumentName: "largestUnit",
+            requirement: "week, day, or a clock unit",
+            value: largest,
+        });
     }
     if (smallestIndex < 0) {
-        throw rangeError("smallestUnit", "a clock unit", smallest);
+        throw rangeError({
+            argumentName: "smallestUnit",
+            requirement: "a clock unit",
+            value: smallest,
+        });
     }
     if (smallestIndex < largestIndex) {
-        throw rangeError(
-            "smallestUnit",
-            `a unit no larger than \`${largest}\``,
-            smallest,
-        );
+        throw rangeError({
+            argumentName: "smallestUnit",
+            requirement: `a unit no larger than \`${largest}\``,
+            value: smallest,
+        });
     }
     const sign = milliseconds < 0 ? -1 : 1;
     let remaining = Math.abs(milliseconds);
-    const duration: Duration = {};
+    const duration: DurationType = {};
     for (let index = largestIndex; index <= smallestIndex; index += 1) {
         const unit = order[index];
         if (unit === undefined) {

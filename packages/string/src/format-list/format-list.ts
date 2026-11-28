@@ -1,9 +1,9 @@
-import { readEnum } from "../utils/assertions.utils.js";
-import { describeReceived } from "../utils/describe-received.utils.js";
-import { getListFormat } from "../utils/intl-cache.utils.js";
-import { readLocale } from "../utils/locale.utils.js";
-import { readOptionsCall } from "../utils/read-call.utils.js";
-import type { FormatListOptions } from "./format-list.types.js";
+import { readEnum } from "../utils/assertions.util.js";
+import { describeReceived } from "../utils/describe-received.util.js";
+import { getListFormat } from "../utils/intl-cache.util.js";
+import { readLocale } from "../utils/locale.util.js";
+import { readOptionsCall } from "../utils/read-call.util.js";
+import type { FormatListOptionsType } from "./format-list.type.js";
 
 /**
  * Formats `values` with `Intl.ListFormat`.
@@ -14,25 +14,26 @@ import type { FormatListOptions } from "./format-list.types.js";
  * @returns The formatted list, or `undefined` when `options` is not an object.
  * @throws {@link TypeError} When `values` is not an array or an element is not a string.
  * @throws {@link RangeError} When `type` or `style` is unknown.
- * @example
- * formatList({ values: ["a", "b"] });
  */
-export function formatList(options: FormatListOptions): string | undefined {
-    const resolved = readOptionsCall(options, (record) => ({
-        locale: readLocale(record.locale),
-        type: readEnum(
-            "type",
-            record.type,
-            ["conjunction", "disjunction", "unit"] as const,
-            "conjunction",
-        ),
-        style: readEnum(
-            "style",
-            record.style,
-            ["long", "short", "narrow"] as const,
-            "long",
-        ),
-    }));
+export function formatList(options: FormatListOptionsType): string | undefined {
+    const resolved = readOptionsCall({
+        options,
+        readOptions: (record) => ({
+            locale: readLocale(record.locale),
+            type: readEnum({
+                name: "type",
+                value: record.type,
+                allowed: ["conjunction", "disjunction", "unit"] as const,
+                fallback: "conjunction",
+            }),
+            style: readEnum({
+                name: "style",
+                value: record.style,
+                allowed: ["long", "short", "narrow"] as const,
+                fallback: "long",
+            }),
+        }),
+    });
     if (resolved === undefined) return undefined;
     if (!Array.isArray(resolved.record.values)) {
         throw new TypeError(
@@ -49,9 +50,9 @@ export function formatList(options: FormatListOptions): string | undefined {
         values.push(entry);
     }
     if (values.length === 0) return "";
-    return getListFormat(
-        resolved.options.locale,
-        resolved.options.type,
-        resolved.options.style,
-    ).format(values);
+    return getListFormat({
+        locale: resolved.options.locale,
+        type: resolved.options.type,
+        style: resolved.options.style,
+    }).format(values);
 }

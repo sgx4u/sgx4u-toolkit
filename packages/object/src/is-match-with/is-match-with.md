@@ -11,16 +11,22 @@ import { isMatchWith } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function isMatchWith(params: IsMatchWithParams): boolean;
+function isMatchWith(params: IsMatchWithParamsType): boolean;
 ```
 
 ## Options
 
-| Option          | Meaning                                                    |
-| --------------- | ---------------------------------------------------------- |
-| `object`        | The value being tested.                                    |
-| `specification` | The required structure.                                    |
-| `comparator`    | `(details: MatchVisit) => boolean \| undefined`. Required. |
+### `object`
+
+- **Meaning:** The value being tested.
+
+### `specification`
+
+- **Meaning:** The required structure.
+
+### `comparator`
+
+- **Meaning:** `(details: MatchVisitType) => boolean | undefined`. Required.
 
 `details.key` is omitted at the root. `details.path` is the path from the root. A `comparator` that is not a function throws `TypeError`.
 

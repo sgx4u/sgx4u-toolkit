@@ -2,10 +2,10 @@ import {
     readEnum,
     readInteger,
     readOptionalString,
-} from "../utils/assertions.utils.js";
-import { readOptionsCall } from "../utils/read-call.utils.js";
-import { truncateByWidth } from "../utils/shape.utils.js";
-import type { TruncateToDisplayWidthOptions } from "./truncate-to-display-width.types.js";
+} from "../utils/assertions.util.js";
+import { readOptionsCall } from "../utils/read-call.util.js";
+import { truncateByWidth } from "../utils/shape.util.js";
+import type { TruncateToDisplayWidthOptionsType } from "./truncate-to-display-width.type.js";
 
 const locations = ["end", "start", "middle"] as const;
 
@@ -16,32 +16,40 @@ const locations = ["end", "start", "middle"] as const;
  * wider than the budget is left off the result. The default omission is
  * the ellipsis. The input is not changed.
  *
- * @param options - `value`, `maximumWidth`, `omission`, and `location`.
  * @returns The shortened string, or `undefined` when `value` is not a string.
  * @throws {@link RangeError} When `maximumWidth` is negative or `location` is unknown.
- * @example
- * truncateToDisplayWidth({ value: "hello", maximumWidth: 4 });
  */
 export function truncateToDisplayWidth(
-    options: TruncateToDisplayWidthOptions,
+    options: TruncateToDisplayWidthOptionsType,
 ): string | undefined {
-    const resolved = readOptionsCall(options, (record) => ({
-        maximumWidth: readInteger(
-            "maximumWidth",
-            record.maximumWidth,
-            0,
-            undefined,
-        ),
-        omission: readOptionalString("omission", record.omission) ?? "\u2026",
-        location: readEnum("location", record.location, locations, "end"),
-    }));
-    if (resolved === undefined || typeof resolved.record.value !== "string") {
+    const resolved = readOptionsCall({
+        options,
+        readOptions: (record) => ({
+            maximumWidth: readInteger({
+                name: "maximumWidth",
+                value: record.maximumWidth,
+                minimum: 0,
+                maximum: undefined,
+            }),
+            omission:
+                readOptionalString({
+                    name: "omission",
+                    value: record.omission,
+                }) ?? "\u2026",
+            location: readEnum({
+                name: "location",
+                value: record.location,
+                allowed: locations,
+                fallback: "end",
+            }),
+        }),
+    });
+    if (resolved === undefined || typeof resolved.record.value !== "string")
         return undefined;
-    }
-    return truncateByWidth(
-        resolved.record.value,
-        resolved.options.maximumWidth,
-        resolved.options.omission,
-        resolved.options.location,
-    );
+    return truncateByWidth({
+        value: resolved.record.value,
+        maximumWidth: resolved.options.maximumWidth,
+        omission: resolved.options.omission,
+        location: resolved.options.location,
+    });
 }

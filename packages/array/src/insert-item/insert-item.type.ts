@@ -1,0 +1,13 @@
+export type InsertItemParamsType<Item> = {
+    /** The array is not mutated. */
+    array: readonly Item[];
+
+    /**
+     * Index at which to insert `item`.
+     *
+     * A negative index counts from the end. The array length appends.
+     */
+    index: number;
+
+    item: Item;
+};

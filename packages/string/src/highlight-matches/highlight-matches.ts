@@ -1,6 +1,6 @@
-import { readBoolean, readOptionalString } from "../utils/assertions.utils.js";
-import { readStringCall } from "../utils/read-call.utils.js";
-import type { HighlightMatchesOptions } from "./highlight-matches.types.js";
+import { readBoolean, readOptionalString } from "../utils/assertions.util.js";
+import { readStringCall } from "../utils/read-call.util.js";
+import type { HighlightMatchesOptionsType } from "./highlight-matches.type.js";
 
 /**
  * Wraps literal matches of `query` with `prefix` and `suffix`.
@@ -12,69 +12,78 @@ import type { HighlightMatchesOptions } from "./highlight-matches.types.js";
  * empty query does not wrap anything. A non-string `value` returns
  * `undefined`. The input is not changed.
  *
- * @param value - The text to search. No query means the escaped text.
- * @returns The marked string, or `undefined` when `value` is not a string.
+ * @param value - No query means the escaped text.
  * @throws {@link TypeError} When an option has the wrong type.
- * @example
- * highlightMatches({ value: "hello", query: "ell" });
  */
 export function highlightMatches(value: string): string | undefined;
-/**
- * @param options - `value`, `query`, and the wrap options.
- * @returns The marked string, or `undefined` when `value` is not a string.
- */
+/** @returns The marked string, or `undefined` when `value` is not a string. */
 export function highlightMatches(
-    options: HighlightMatchesOptions,
+    options: HighlightMatchesOptionsType,
 ): string | undefined;
-/**
- * @param valueOrOptions - A string, or `value` plus options.
- * @returns The marked string, or `undefined` when `value` is not a string.
- */
+/** @returns The marked string, or `undefined` when `value` is not a string. */
 export function highlightMatches(valueOrOptions: unknown): string | undefined {
-    const resolved = readStringCall(valueOrOptions, (record) => ({
-        query: readOptionalString("query", record.query) ?? "",
-        prefix: readOptionalString("prefix", record.prefix) ?? "<mark>",
-        suffix: readOptionalString("suffix", record.suffix) ?? "</mark>",
-        ignoreCase: readBoolean("ignoreCase", record.ignoreCase, true),
-        escapeValue: readBoolean("escapeValue", record.escapeValue, true),
-    }));
-    if (resolved === undefined) {
-        return undefined;
-    }
-    return wrapMatches(
-        resolved.value,
-        resolved.options.query,
-        resolved.options.prefix,
-        resolved.options.suffix,
-        resolved.options.ignoreCase,
-        resolved.options.escapeValue,
-    );
+    const resolved = readStringCall({
+        valueOrOptions,
+        readOptions: (record) => ({
+            query:
+                readOptionalString({ name: "query", value: record.query }) ??
+                "",
+            prefix:
+                readOptionalString({ name: "prefix", value: record.prefix }) ??
+                "<mark>",
+            suffix:
+                readOptionalString({ name: "suffix", value: record.suffix }) ??
+                "</mark>",
+            ignoreCase: readBoolean({
+                name: "ignoreCase",
+                value: record.ignoreCase,
+                fallback: true,
+            }),
+            escapeValue: readBoolean({
+                name: "escapeValue",
+                value: record.escapeValue,
+                fallback: true,
+            }),
+        }),
+    });
+    if (resolved === undefined) return undefined;
+    return wrapMatches({
+        source: resolved.value,
+        query: resolved.options.query,
+        prefix: resolved.options.prefix,
+        suffix: resolved.options.suffix,
+        ignoreCase: resolved.options.ignoreCase,
+        escapeValue: resolved.options.escapeValue,
+    });
 }
 
 /**
  * Builds the marked string from the original text.
  *
- * @param source - The original text.
- * @param query - The literal query. An empty query wraps nothing.
+ * @param query - An empty query wraps nothing.
  * @param prefix - Text inserted before each match.
  * @param suffix - Text inserted after each match.
  * @param ignoreCase - When `true`, matching ignores case.
  * @param escapeValue - When `true`, text segments are HTML-escaped.
- * @returns The marked string.
  */
-function wrapMatches(
-    source: string,
-    query: string,
-    prefix: string,
-    suffix: string,
-    ignoreCase: boolean,
-    escapeValue: boolean,
-): string {
+function wrapMatches({
+    source,
+    query,
+    prefix,
+    suffix,
+    ignoreCase,
+    escapeValue,
+}: {
+    source: string;
+    query: string;
+    prefix: string;
+    suffix: string;
+    ignoreCase: boolean;
+    escapeValue: boolean;
+}): string {
     const render = (text: string): string =>
         escapeValue ? escapeText(text) : text;
-    if (query.length === 0) {
-        return render(source);
-    }
+    if (query.length === 0) return render(source);
     const expression = new RegExp(
         escapeForExpression(query),
         ignoreCase ? "giu" : "gu",
@@ -94,12 +103,7 @@ function wrapMatches(
     return result;
 }
 
-/**
- * Escapes the five ASCII characters that start HTML markup.
- *
- * @param text - One segment of the original text.
- * @returns The segment with `&`, `<`, `>`, `"`, and `'` escaped.
- */
+/** Escapes the five ASCII characters that start HTML markup. */
 function escapeText(text: string): string {
     return text
         .replaceAll("&", "&amp;")
@@ -109,12 +113,7 @@ function escapeText(text: string): string {
         .replaceAll("'", "&#39;");
 }
 
-/**
- * Escapes a literal string for use inside a regular expression.
- *
- * @param value - The query text.
- * @returns The query with metacharacters escaped.
- */
+/** Escapes a literal string for use inside a regular expression. */
 function escapeForExpression(value: string): string {
     return value.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
 }

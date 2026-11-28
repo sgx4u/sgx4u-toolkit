@@ -16,9 +16,12 @@ function fromUnixSeconds(seconds: number): Date | undefined;
 
 ## Parameters
 
-| Name      | Type     | Required | Default | Meaning                       |
-| --------- | -------- | -------- | ------- | ----------------------------- |
-| `seconds` | `number` | yes      |         | Seconds since the Unix epoch. |
+### `seconds`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** Seconds since the Unix epoch.
 
 ## Examples
 

@@ -11,16 +11,31 @@ import { doesCronMatch } from "@sgx4u/date-time/cron";
 ## Signature
 
 ```ts
-function doesCronMatch(params: DoesCronMatchParams): boolean;
+function doesCronMatch(params: DoesCronMatchParamsType): boolean;
 ```
 
 ## Parameters
 
-| Name       | Type                     | Required | Default                                  | Meaning                                            |
-| ---------- | ------------------------ | -------- | ---------------------------------------- | -------------------------------------------------- |
-| `schedule` | `string \| CronSchedule` | yes      |                                          | A cron expression or a parsed schedule.            |
-| `date`     | `DateInput`              | yes      |                                          | The instant to test.                               |
-| `timeZone` | `string`                 | no       | The system time zone, read on each call. | An IANA time zone name, `"UTC"`, or a fixed offset |
+### `schedule`
+
+- **Type:** `string | CronScheduleType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** A cron expression or a parsed schedule.
+
+### `date`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The instant to test.
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset
 
 ## Examples
 
@@ -61,5 +76,5 @@ When both the day of the month and the day of the week are restricted, either fi
 ## Related
 
 - [`describeCronExpression`](../describe-cron-expression/describe-cron-expression.md) writes the schedule in English.
-- [`parseCronExpression`](../parse-cron-expression/parse-cron-expression.md) returns a `CronSchedule`.
+- [`parseCronExpression`](../parse-cron-expression/parse-cron-expression.md) returns a `CronScheduleType`.
 - [`getNextCronRuns`](../get-next-cron-runs/get-next-cron-runs.md) lists the next times a schedule fires.

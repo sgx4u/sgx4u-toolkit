@@ -1,8 +1,8 @@
-import type { DiffArraySequenceParams } from "./diff-array-sequence.types.js";
-import type { ArrayPatch } from "../types/patch.types.js";
-import { resolveEquals } from "../utils/equality.utils.js";
-import { readArray, readParams } from "../utils/params.utils.js";
-import { sequencePatch } from "../utils/sequence.utils.js";
+import type { DiffArraySequenceParamsType } from "./diff-array-sequence.type.js";
+import type { ArrayPatchType } from "../types/patch.type.js";
+import { resolveEquals } from "../utils/equality.util.js";
+import { readArray, readParams } from "../utils/params.util.js";
+import { sequencePatch } from "../utils/sequence.util.js";
 
 /**
  * Returns a sequence patch that turns `first` into `second`.
@@ -11,29 +11,26 @@ import { sequencePatch } from "../utils/sequence.utils.js";
  * subsequence. Items in a keep run come from `second`. Either side not
  * being an array returns `undefined`. The inputs are not mutated.
  *
- * @param input - {@link DiffArraySequenceParams}.
  * @returns The patch, or `undefined` when either side is not an array.
  * @throws {@link TypeError} When `equals` is present and is not a function.
- * @example
- * diffArraySequence({ first: [1, 2, 3], second: [1, 3, 4] })
  */
 export function diffArraySequence<Item>(
-    params: DiffArraySequenceParams<Item>,
-): ArrayPatch<Item>[] | undefined;
+    params: DiffArraySequenceParamsType<Item>,
+): ArrayPatchType<Item>[] | undefined;
 export function diffArraySequence(
     input: unknown,
-): ArrayPatch<unknown>[] | undefined;
+): ArrayPatchType<unknown>[] | undefined;
 export function diffArraySequence(
     input: unknown,
-): ArrayPatch<unknown>[] | undefined {
-    const params = readParams<DiffArraySequenceParams<unknown>>(input);
-    if (params === undefined) {
-        return undefined;
-    }
+): ArrayPatchType<unknown>[] | undefined {
+    const params = readParams<DiffArraySequenceParamsType<unknown>>(input);
+    if (params === undefined) return undefined;
     const first = readArray(params.first);
     const second = readArray(params.second);
-    if (first === undefined || second === undefined) {
-        return undefined;
-    }
-    return sequencePatch(first, second, resolveEquals(params.equals));
+    if (first === undefined || second === undefined) return undefined;
+    return sequencePatch({
+        first,
+        second,
+        equals: resolveEquals(params.equals),
+    });
 }

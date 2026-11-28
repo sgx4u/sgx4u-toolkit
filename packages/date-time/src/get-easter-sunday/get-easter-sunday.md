@@ -12,16 +12,25 @@ import { getEasterSunday } from "@sgx4u/date-time";
 
 ```ts
 function getEasterSunday(
-    params: GetEasterSundayParams,
-): CalendarDate | undefined;
+    params: GetEasterSundayParamsType,
+): CalendarDateType | undefined;
 ```
 
 ## Parameters
 
-| Name        | Type                      | Required | Default     | Meaning                                                              |
-| ----------- | ------------------------- | -------- | ----------- | -------------------------------------------------------------------- |
-| `year`      | `number`                  | yes      |             | The Gregorian year.                                                  |
-| `tradition` | `"western" \| "orthodox"` | no       | `"western"` | Western Easter uses the Gregorian computus. Orthodox Easter uses the |
+### `year`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The Gregorian year.
+
+### `tradition`
+
+- **Type:** `"western" | "orthodox"`
+- **Required:** no
+- **Default:** `"western"`
+- **Meaning:** Western Easter uses the Gregorian computus. Orthodox Easter uses the
 
 ## Examples
 

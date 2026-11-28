@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { StringUnit } from "../types/string-unit.types.js";
+import type { StringUnitType } from "../types/string-unit.type.js";
 import { getStringLength } from "./get-string-length.js";
 
 describe("getStringLength", () => {
@@ -26,7 +26,7 @@ describe("getStringLength", () => {
 
     it("rejects an unknown unit", () => {
         expect(() =>
-            getStringLength({ value: "a", unit: "chars" as StringUnit }),
+            getStringLength({ value: "a", unit: "chars" as StringUnitType }),
         ).toThrow(RangeError);
     });
 });

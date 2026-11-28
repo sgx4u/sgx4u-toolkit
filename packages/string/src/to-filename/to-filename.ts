@@ -1,7 +1,7 @@
-import { readInteger, readOptionalString } from "../utils/assertions.utils.js";
-import { readStringCall } from "../utils/read-call.utils.js";
-import { splitIntoUnits } from "../utils/units.utils.js";
-import type { ToFilenameOptions } from "./to-filename.types.js";
+import { readInteger, readOptionalString } from "../utils/assertions.util.js";
+import { readStringCall } from "../utils/read-call.util.js";
+import { splitIntoUnits } from "../utils/units.util.js";
+import type { ToFilenameOptionsType } from "./to-filename.type.js";
 
 /**
  * Windows device names that cannot be a file stem, ignoring case.
@@ -45,15 +45,13 @@ const reservedCharacters: ReadonlySet<string> = new Set([
     "*",
 ]);
 
-/**
- * Settings after defaults and checks have been applied.
- */
-interface ToFilenameSettings {
+/** Settings after defaults and checks have been applied. */
+type ToFilenameSettingsType = {
     /** Safe replacement for a reserved or control run. */
     replacement: string;
     /** Grapheme cap. At least 1. */
     maximumLength: number;
-}
+};
 
 /**
  * Turns `value` into one safe file name.
@@ -67,29 +65,24 @@ interface ToFilenameSettings {
  * `LPT1`–`LPT9` get `_` appended to the stem, including names such as
  * `CON.txt`. The input is not changed.
  *
- * @param value - A base name to clean.
- * @returns A single safe path segment.
  * @example
  * toFilename("CON.txt");
  */
 export function toFilename(value: string): string;
 /**
- * @param options - `value` plus optional replacement and length.
  * @returns The safe name, or `undefined` when `value` is not a string.
  * @throws {@link TypeError} When an option has the wrong type.
  * @throws {@link RangeError} When `maximumLength` is below 1 or is not an integer.
  */
-export function toFilename(options: ToFilenameOptions): string | undefined;
-/**
- * @param valueOrOptions - A string, or one flat options object.
- * @returns The safe name, or `undefined` when the text is not a string.
- */
+export function toFilename(options: ToFilenameOptionsType): string | undefined;
+/** @returns The safe name, or `undefined` when the text is not a string. */
 export function toFilename(valueOrOptions: unknown): string | undefined {
-    const resolved = readStringCall(valueOrOptions, readToFilenameOptions);
-    if (resolved === undefined) {
-        return undefined;
-    }
-    return buildFilename(resolved.value, resolved.options);
+    const resolved = readStringCall({
+        valueOrOptions,
+        readOptions: readToFilenameOptions,
+    });
+    if (resolved === undefined) return undefined;
+    return buildFilename({ value: resolved.value, settings: resolved.options });
 }
 
 /**
@@ -98,45 +91,48 @@ export function toFilename(valueOrOptions: unknown): string | undefined {
  */
 function readToFilenameOptions(
     record: Record<string, unknown>,
-): ToFilenameSettings {
+): ToFilenameSettingsType {
     const requested =
-        readOptionalString("replacement", record.replacement) ?? "-";
+        readOptionalString({
+            name: "replacement",
+            value: record.replacement,
+        }) ?? "-";
     return {
         replacement: sanitizeReplacement(requested),
-        maximumLength: readInteger(
-            "maximumLength",
-            record.maximumLength,
-            1,
-            undefined,
-            255,
-        ),
+        maximumLength: readInteger({
+            name: "maximumLength",
+            value: record.maximumLength,
+            minimum: 1,
+            maximum: undefined,
+            fallback: 255,
+        }),
     };
 }
 
-/**
- * @param value - The caller's base name.
- * @param settings - Checked filename settings.
- * @returns One safe segment.
- */
-function buildFilename(value: string, settings: ToFilenameSettings): string {
+/** @returns One safe segment. */
+function buildFilename({
+    value,
+    settings,
+}: {
+    value: string;
+    settings: ToFilenameSettingsType;
+}): string {
     let cleaned = trimTrailingDotsAndSpaces(
-        replaceReservedRuns(value, settings.replacement),
+        replaceReservedRuns({ value, replacement: settings.replacement }),
     );
     if (cleaned.length === 0) {
         cleaned = "_";
     }
     cleaned = suffixReservedDeviceName(cleaned);
-    return limitFilenameLength(cleaned, settings.maximumLength);
+    return limitFilenameLength({
+        value: cleaned,
+        maximumLength: settings.maximumLength,
+    });
 }
 
-/**
- * @param character - One code point from the file name.
- * @returns `true` for a Windows reserved character or a control character.
- */
+/** @returns `true` for a Windows reserved character or a control character. */
 function isReservedOrControl(character: string): boolean {
-    if (reservedCharacters.has(character)) {
-        return true;
-    }
+    if (reservedCharacters.has(character)) return true;
     const codePoint = character.codePointAt(0) ?? 0;
     return (
         (codePoint >= 0 && codePoint <= 0x1f) ||
@@ -144,12 +140,7 @@ function isReservedOrControl(character: string): boolean {
     );
 }
 
-/**
- * Removes reserved and control characters from a replacement.
- *
- * @param replacement - The caller's replacement.
- * @returns A replacement that can appear inside a file name.
- */
+/** Removes reserved and control characters from a replacement. */
 function sanitizeReplacement(replacement: string): string {
     let sanitized = "";
     for (const character of replacement) {
@@ -166,11 +157,16 @@ function sanitizeReplacement(replacement: string): string {
  * Characters that are already safe, including hyphens the caller wrote,
  * stay as they are.
  *
- * @param value - The original base name.
- * @param replacement - The safe replacement. It may be empty.
+ * @param replacement - It may be empty.
  * @returns A new string.
  */
-function replaceReservedRuns(value: string, replacement: string): string {
+function replaceReservedRuns({
+    value,
+    replacement,
+}: {
+    value: string;
+    replacement: string;
+}): string {
     let result = "";
     let pendingReplacement = false;
     for (const character of value) {
@@ -190,10 +186,7 @@ function replaceReservedRuns(value: string, replacement: string): string {
     return result;
 }
 
-/**
- * @param value - A cleaned name.
- * @returns `value` without trailing ASCII spaces or periods.
- */
+/** @returns `value` without trailing ASCII spaces or periods. */
 function trimTrailingDotsAndSpaces(value: string): string {
     let end = value.length;
     while (end > 0) {
@@ -206,24 +199,16 @@ function trimTrailingDotsAndSpaces(value: string): string {
     return value.slice(0, end);
 }
 
-/**
- * @param value - A cleaned name that may still be a device name.
- * @returns The name, with `_` inserted after a reserved stem.
- */
+/** @returns The name, with `_` inserted after a reserved stem. */
 function suffixReservedDeviceName(value: string): string {
     const dotIndex = value.indexOf(".");
     const stem = dotIndex === -1 ? value : value.slice(0, dotIndex);
-    if (!isReservedDeviceStem(stem)) {
-        return value;
-    }
+    if (!isReservedDeviceStem(stem)) return value;
     const extension = dotIndex === -1 ? "" : value.slice(dotIndex);
     return `${stem}_${extension}`;
 }
 
-/**
- * @param stem - The name before the first period.
- * @returns `true` when Windows reserves that device name.
- */
+/** @returns `true` when Windows reserves that device name. */
 function isReservedDeviceStem(stem: string): boolean {
     return reservedDeviceNames.has(stem.toLocaleUpperCase("en"));
 }
@@ -235,27 +220,25 @@ function isReservedDeviceStem(stem: string): boolean {
  * of the stem with `_`, so the length does not grow.
  *
  * @param value - The cleaned name, already suffixed when it was reserved.
- * @param maximumLength - The grapheme cap.
- * @returns A name no longer than `maximumLength` graphemes.
  */
-function limitFilenameLength(value: string, maximumLength: number): string {
-    const graphemes = splitIntoUnits(value, "grapheme");
-    if (graphemes.length <= maximumLength) {
-        return value;
-    }
+function limitFilenameLength({
+    value,
+    maximumLength,
+}: {
+    value: string;
+    maximumLength: number;
+}): string {
+    const graphemes = splitIntoUnits({ value, unit: "grapheme" });
+    if (graphemes.length <= maximumLength) return value;
     const shortened = trimTrailingDotsAndSpaces(
         graphemes.slice(0, maximumLength).join(""),
     );
-    if (shortened.length === 0) {
-        return "_";
-    }
+    if (shortened.length === 0) return "_";
     const dotIndex = shortened.indexOf(".");
     const stem = dotIndex === -1 ? shortened : shortened.slice(0, dotIndex);
-    if (!isReservedDeviceStem(stem)) {
-        return shortened;
-    }
+    if (!isReservedDeviceStem(stem)) return shortened;
     const extension = dotIndex === -1 ? "" : shortened.slice(dotIndex);
-    const stemGraphemes = splitIntoUnits(stem, "grapheme");
+    const stemGraphemes = splitIntoUnits({ value: stem, unit: "grapheme" });
     const head = stemGraphemes.slice(0, -1).join("");
     return `${head}_${extension}`;
 }

@@ -5,21 +5,28 @@ Returns the items at `indexes`, in that order. A negative index counts from the 
 ## Import
 
 ```ts
-import { getItemsAt, type GetItemsAtParams } from "@sgx4u/array";
+import { getItemsAt, type GetItemsAtParamsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
-function getItemsAt<Item>(params: GetItemsAtParams<Item>): Item[] | undefined;
+function getItemsAt<Item>(
+    params: GetItemsAtParamsType<Item>,
+): Item[] | undefined;
 ```
 
 ## Parameters
 
-| Parameter | Type                 | Description                                                   |
-| --------- | -------------------- | ------------------------------------------------------------- |
-| `array`   | `readonly Item[]`    | The array to read. A non-array returns `undefined`.           |
-| `indexes` | `readonly unknown[]` | Positions to read. Must be an array. Bad entries are skipped. |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Meaning:** The array to read. A non-array returns `undefined`.
+
+### `indexes`
+
+- **Type:** `readonly unknown[]`
+- **Meaning:** Positions to read. Must be an array. Bad entries are skipped.
 
 ## Examples
 

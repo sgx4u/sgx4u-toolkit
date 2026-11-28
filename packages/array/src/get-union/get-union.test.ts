@@ -1,7 +1,7 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { getUniqueItems } from "../get-unique-items/get-unique-items.js";
-import type { GetUnionParams } from "./get-union.types.js";
+import type { GetUnionParamsType } from "./get-union.type.js";
 import { getUnion } from "./get-union.js";
 
 function* generate(): Generator<number[], void, unknown> {
@@ -10,7 +10,7 @@ function* generate(): Generator<number[], void, unknown> {
 
 describe("getUnion", () => {
     it("keeps the first-seen item across every array", () => {
-        const params: GetUnionParams<number> = {
+        const params: GetUnionParamsType<number> = {
             arrays: [
                 [1, 2],
                 [2, 3],
@@ -56,7 +56,7 @@ describe("getUnion", () => {
                     ["a", "B"],
                     ["b", "c"],
                 ],
-                equals: (left, right) =>
+                equals: ({ left, right }) =>
                     left.toLowerCase() === right.toLowerCase(),
             }),
         ).toEqual(["a", "B", "c"]);

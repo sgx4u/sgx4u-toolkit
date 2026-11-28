@@ -1,5 +1,5 @@
-import type { PathSegment } from "../types/path.types.js";
-import { formatJSONPointerText } from "../utils/path-text.utils.js";
+import type { PathSegmentType } from "../types/path.type.js";
+import { formatJSONPointerText } from "../utils/path-text.util.js";
 
 /**
  * Formats path segments as an RFC 6901 JSON Pointer.
@@ -11,14 +11,10 @@ import { formatJSONPointerText } from "../utils/path-text.utils.js";
  *
  * @param segments - Path segments. Any other value returns `undefined`.
  * @returns The pointer, or `undefined` when `segments` cannot be formatted.
- * @example
- * formatJSONPointer(["a/b", 0]);
  */
 export function formatJSONPointer(segments: unknown): string | undefined {
-    if (!Array.isArray(segments)) {
-        return undefined;
-    }
-    const parsed: PathSegment[] = [];
+    if (!Array.isArray(segments)) return undefined;
+    const parsed: PathSegmentType[] = [];
     for (const segment of segments) {
         if (typeof segment === "string") {
             parsed.push(segment);

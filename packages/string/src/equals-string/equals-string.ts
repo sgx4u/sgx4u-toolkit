@@ -1,8 +1,8 @@
-import { readEnum } from "../utils/assertions.utils.js";
-import { getCollator } from "../utils/intl-cache.utils.js";
-import { readLocale } from "../utils/locale.utils.js";
-import { readOptionsCall } from "../utils/read-call.utils.js";
-import type { EqualsStringOptions } from "./equals-string.types.js";
+import { readEnum } from "../utils/assertions.util.js";
+import { getCollator } from "../utils/intl-cache.util.js";
+import { readLocale } from "../utils/locale.util.js";
+import { readOptionsCall } from "../utils/read-call.util.js";
+import type { EqualsStringOptionsType } from "./equals-string.type.js";
 
 const sensitivities = ["base", "accent", "case", "variant"] as const;
 
@@ -12,22 +12,21 @@ const sensitivities = ["base", "accent", "case", "variant"] as const;
  * The default sensitivity is `"variant"`, so case and accents both matter.
  * Either argument not being a string returns `false`. The inputs are not changed.
  *
- * @param options - `first`, `second`, `sensitivity`, and `locale`.
- * @returns `true` when the collator compares them as equal.
  * @throws {@link RangeError} When `sensitivity` is unknown.
- * @example
- * equalsString({ first: "a", second: "a" });
  */
-export function equalsString(options: EqualsStringOptions): boolean {
-    const resolved = readOptionsCall(options, (record) => ({
-        sensitivity: readEnum(
-            "sensitivity",
-            record.sensitivity,
-            sensitivities,
-            "variant",
-        ),
-        locale: readLocale(record.locale),
-    }));
+export function equalsString(options: EqualsStringOptionsType): boolean {
+    const resolved = readOptionsCall({
+        options,
+        readOptions: (record) => ({
+            sensitivity: readEnum({
+                name: "sensitivity",
+                value: record.sensitivity,
+                allowed: sensitivities,
+                fallback: "variant",
+            }),
+            locale: readLocale(record.locale),
+        }),
+    });
     if (
         resolved === undefined ||
         typeof resolved.record.first !== "string" ||
@@ -36,10 +35,10 @@ export function equalsString(options: EqualsStringOptions): boolean {
         return false;
     }
     return (
-        getCollator(
-            resolved.options.locale,
-            resolved.options.sensitivity,
-            false,
-        ).compare(resolved.record.first, resolved.record.second) === 0
+        getCollator({
+            locale: resolved.options.locale,
+            sensitivity: resolved.options.sensitivity,
+            numeric: false,
+        }).compare(resolved.record.first, resolved.record.second) === 0
     );
 }

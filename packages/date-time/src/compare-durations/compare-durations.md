@@ -12,18 +12,39 @@ import { compareDurations } from "@sgx4u/date-time";
 
 ```ts
 function compareDurations(
-    params: CompareDurationsParams,
+    params: CompareDurationsParamsType,
 ): -1 | 0 | 1 | undefined;
 ```
 
 ## Parameters
 
-| Name         | Type        | Required | Default                                  | Meaning                                                    |
-| ------------ | ----------- | -------- | ---------------------------------------- | ---------------------------------------------------------- |
-| `first`      | `Duration`  | yes      |                                          | The first duration.                                        |
-| `second`     | `Duration`  | yes      |                                          | The second duration.                                       |
-| `relativeTo` | `DateInput` | no       |                                          | The instant used when either duration has months or years. |
-| `timeZone`   | `string`    | no       | The system time zone, read on each call. | An IANA time zone name, `"UTC"`, or a fixed offset         |
+### `first`
+
+- **Type:** `DurationType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The first duration.
+
+### `second`
+
+- **Type:** `DurationType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The second duration.
+
+### `relativeTo`
+
+- **Type:** `DateInputType`
+- **Required:** no
+- **Default:**
+- **Meaning:** The instant used when either duration has months or years.
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset
 
 ## Examples
 

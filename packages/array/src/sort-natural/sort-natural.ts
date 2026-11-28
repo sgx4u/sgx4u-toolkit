@@ -1,8 +1,8 @@
-import type { SortKey } from "../types/sort.types.js";
-import type { SortByParams } from "../sort-by/sort-by.types.js";
-import type { SortNaturalParams } from "./sort-natural.types.js";
+import type { SortKeyType } from "../types/sort.type.js";
+import type { SortByParamsType } from "../sort-by/sort-by.type.js";
+import type { SortNaturalParamsType } from "./sort-natural.type.js";
 import { sortBy } from "../sort-by/sort-by.js";
-import { readParams } from "../utils/params.utils.js";
+import { readParams } from "../utils/params.util.js";
 
 /**
  * Sorts a copy with numeric natural order.
@@ -14,27 +14,22 @@ import { readParams } from "../utils/params.utils.js";
  * stable. A function `by` is called once per item, with the item, its
  * original index, and the source array.
  *
- * @param params - `array`, and optional `by`, `direction`, `locale`, and `nulls`.
  * @returns The sorted copy, or `undefined` when `array` is not an array.
  * @throws {@link TypeError} When `by` is present and is not an iteratee, or `locale` has the wrong type.
  * @throws {@link RangeError} When `direction`, `nulls`, or `locale` is not an allowed value.
- * @example
- * sortNatural({ array: ["item10", "item2", "item1"], locale: "en-US" })
  */
 export function sortNatural<Item>(
-    params: SortNaturalParams<Item>,
+    params: SortNaturalParamsType<Item>,
 ): Item[] | undefined;
 export function sortNatural(params: unknown): unknown[] | undefined;
 export function sortNatural(params: unknown): unknown[] | undefined {
-    const resolved = readParams<SortNaturalParams<unknown>>(params);
-    if (resolved === undefined) {
-        return undefined;
-    }
+    const resolved = readParams<SortNaturalParamsType<unknown>>(params);
+    if (resolved === undefined) return undefined;
     const by =
         resolved.by === undefined
             ? (item: unknown) => item
-            : (resolved.by as SortKey<unknown>);
-    const forwarded: SortByParams<unknown> = {
+            : (resolved.by as SortKeyType<unknown>);
+    const forwarded: SortByParamsType<unknown> = {
         array: resolved.array as readonly unknown[],
         keys: [by],
         numeric: true,

@@ -1,7 +1,7 @@
-import type { Interval } from "../types/interval.types.js";
-import { rangeError } from "../utils/error.utils.js";
-import { isIntervalValue } from "../utils/interval.utils.js";
-import type { DivideIntervalParams } from "./divide-interval.types.js";
+import type { IntervalType } from "../types/interval.type.js";
+import { rangeError } from "../utils/error.util.js";
+import { isIntervalValue } from "../utils/interval.util.js";
+import type { DivideIntervalParamsType } from "./divide-interval.type.js";
 
 /**
  * Splits an interval into equal parts.
@@ -9,7 +9,6 @@ import type { DivideIntervalParams } from "./divide-interval.types.js";
  * Part lengths differ by at most one millisecond. The parts are in order
  * and cover the whole interval.
  *
- * @param params - `interval` and `partCount` are required.
  * @returns The parts, or `undefined` when the interval or `partCount` is not usable.
  * @throws {@link RangeError} When `partCount` is not a positive integer.
  * @example
@@ -21,21 +20,22 @@ import type { DivideIntervalParams } from "./divide-interval.types.js";
 export function divideInterval({
     interval,
     partCount,
-}: DivideIntervalParams): Interval[] | undefined {
-    if (!isIntervalValue(interval)) {
+}: DivideIntervalParamsType): IntervalType[] | undefined {
+    if (!isIntervalValue(interval)) return undefined;
+    if (typeof partCount !== "number" || !Number.isInteger(partCount))
         return undefined;
-    }
-    if (typeof partCount !== "number" || !Number.isInteger(partCount)) {
-        return undefined;
-    }
     if (partCount < 1) {
-        throw rangeError("partCount", "a positive integer", partCount);
+        throw rangeError({
+            argumentName: "partCount",
+            requirement: "a positive integer",
+            value: partCount,
+        });
     }
     const start = interval.start.getTime();
     const length = interval.end.getTime() - start;
     const base = Math.floor(length / partCount);
     const remainder = length - base * partCount;
-    const parts: Interval[] = [];
+    const parts: IntervalType[] = [];
     let cursor = start;
     for (let index = 0; index < partCount; index += 1) {
         const size = base + (index < remainder ? 1 : 0);

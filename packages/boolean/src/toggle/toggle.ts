@@ -7,8 +7,6 @@ import { not } from "../not/not.js";
  * that is not a primitive boolean returns `undefined`. The function never
  * throws.
  *
- * @param value - A candidate boolean.
- * @returns The opposite boolean, or `undefined` when `value` is not a primitive boolean.
  * @example
  * toggle(false); // true
  */

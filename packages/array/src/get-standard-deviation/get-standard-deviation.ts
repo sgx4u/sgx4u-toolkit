@@ -1,4 +1,4 @@
-import type { GetStandardDeviationParams } from "./get-standard-deviation.types.js";
+import type { GetStandardDeviationParamsType } from "./get-standard-deviation.type.js";
 import { getVariance } from "../get-variance/get-variance.js";
 
 /**
@@ -10,20 +10,15 @@ import { getVariance } from "../get-variance/get-variance.js";
  * An empty array returns `undefined`. A value that is not a params object,
  * or whose `array` is not an array, returns `undefined`.
  *
- * @param input - {@link GetStandardDeviationParams}.
  * @returns The standard deviation, or `undefined` when it cannot be computed.
  * @throws {@link TypeError} When `by` is set and is not an iteratee, when `sample` is not a boolean, or when an item or `by` result is not a finite number.
- * @example
- * getStandardDeviation({ array: [1, 2, 3] })
  */
 export function getStandardDeviation<Item>(
-    params: GetStandardDeviationParams<Item>,
+    params: GetStandardDeviationParamsType<Item>,
 ): number | undefined;
 export function getStandardDeviation(input: unknown): number | undefined;
 export function getStandardDeviation(input: unknown): number | undefined {
     const variance = getVariance(input);
-    if (variance === undefined) {
-        return undefined;
-    }
+    if (variance === undefined) return undefined;
     return Math.sqrt(variance);
 }

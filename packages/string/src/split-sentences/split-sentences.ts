@@ -1,35 +1,35 @@
-import { getSegmenter } from "../utils/intl-cache.utils.js";
-import { readLocale } from "../utils/locale.utils.js";
-import { readStringCall } from "../utils/read-call.utils.js";
-import type { SplitSentencesOptions } from "./split-sentences.types.js";
+import { getSegmenter } from "../utils/intl-cache.util.js";
+import { readLocale } from "../utils/locale.util.js";
+import { readStringCall } from "../utils/read-call.util.js";
+import type { SplitSentencesOptionsType } from "./split-sentences.type.js";
 
 /**
  * Splits `value` into sentences with `Intl.Segmenter` and trims each one.
  *
  * Empty segments are dropped. The result is a new array. The input is not changed.
  *
- * @param value - The text to split.
  * @returns The sentences, or `undefined` when `value` is not a string.
  * @throws {@link RangeError} When `locale` is empty.
- * @example
- * splitSentences("Hello. World.");
  */
 export function splitSentences(value: string): string[] | undefined;
 /** @param options - `value` and an optional `locale`. */
 export function splitSentences(
-    options: SplitSentencesOptions,
+    options: SplitSentencesOptionsType,
 ): string[] | undefined;
 /** @param valueOrOptions - A string, or `value` plus `locale`. */
 export function splitSentences(valueOrOptions: unknown): string[] | undefined {
-    const resolved = readStringCall(valueOrOptions, (record) => ({
-        locale: readLocale(record.locale),
-    }));
+    const resolved = readStringCall({
+        valueOrOptions,
+        readOptions: (record) => ({
+            locale: readLocale(record.locale),
+        }),
+    });
     if (resolved === undefined) return undefined;
     const sentences: string[] = [];
-    for (const segment of getSegmenter(
-        "sentence",
-        resolved.options.locale,
-    ).segment(resolved.value)) {
+    for (const segment of getSegmenter({
+        granularity: "sentence",
+        locale: resolved.options.locale,
+    }).segment(resolved.value)) {
         const trimmed = segment.segment.trim();
         if (trimmed.length > 0) sentences.push(trimmed);
     }

@@ -19,10 +19,15 @@ function ensureSuffix(options: {
 
 ## Options
 
-| Option   | Default | Description                                           |
-| -------- | ------- | ----------------------------------------------------- |
-| `value`  |         | Text to edit. A non-string returns `undefined`.       |
-| `suffix` |         | Text added when `value` does not already end with it. |
+### `value`
+
+- **Default:**
+- **Meaning:** Text to edit. A non-string returns `undefined`.
+
+### `suffix`
+
+- **Default:**
+- **Meaning:** Text added when `value` does not already end with it.
 
 ## Examples
 

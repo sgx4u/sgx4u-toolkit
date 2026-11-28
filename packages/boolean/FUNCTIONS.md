@@ -16,18 +16,18 @@ A function that takes one value takes it directly. A function that takes several
 | `parseBoolean`       | `value: unknown`                                                                                                                                                                                                                                              | `boolean \| undefined` | The recognized boolean, or `undefined`.                                   |
 | `parseBoolean`       | `{ value: unknown, locale?: string, truthyWords?: readonly string[], falsyWords?: readonly string[], wordListMode?: "extend" \| "replace" = "extend", caseSensitive?: boolean = false, trim?: boolean = true, lenient?: boolean = false, fallback: boolean }` | `boolean`              | The recognized boolean, or `fallback`.                                    |
 | `parseBoolean`       | `{ value, locale?, truthyWords?, falsyWords?, wordListMode? = "extend", caseSensitive? = false, trim? = true, lenient? = false }`                                                                                                                             | `boolean \| undefined` | The recognized boolean, or `undefined` when `fallback` is omitted.        |
-| `getBooleanWords`    | `{ locale?: string = "en", category?: "truthy" \| "falsy" \| "all" = "all" }` or no argument                                                                                                                                                                  | `BooleanWords`         | A new `{ truthy, falsy }` copy of the built-in vocabulary.                |
+| `getBooleanWords`    | `{ locale?: string = "en", category?: "truthy" \| "falsy" \| "all" = "all" }` or no argument                                                                                                                                                                  | `BooleanWordsType`     | A new `{ truthy, falsy }` copy of the built-in vocabulary.                |
 | `listBooleanLocales` | none                                                                                                                                                                                                                                                          | `string[]`             | Sorted language subtags, including `"en"`. A new array each call.         |
 
 ## Formatting
 
-| Function        | Parameters                                                                                                                                | Returns               | Description                                     |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | --------------------- | ----------------------------------------------- |
-| `formatBoolean` | `{ value: unknown, style?: BooleanFormatStyle = "true-false", locale?: string = "en", capitalization?: BooleanCapitalization = "lower" }` | `string \| undefined` | A word for a primitive boolean, or `undefined`. |
+| Function        | Parameters                                                                                                                                        | Returns               | Description                                     |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- | ----------------------------------------------- |
+| `formatBoolean` | `{ value: unknown, style?: BooleanFormatStyleType = "true-false", locale?: string = "en", capitalization?: BooleanCapitalizationType = "lower" }` | `string \| undefined` | A word for a primitive boolean, or `undefined`. |
 
-`BooleanFormatStyle` is `"true-false" | "yes-no" | "on-off" | "enabled-disabled" | "y-n" | "t-f" | "1-0"`.
+`BooleanFormatStyleType` is `"true-false" | "yes-no" | "on-off" | "enabled-disabled" | "y-n" | "t-f" | "1-0"`.
 
-`BooleanCapitalization` is `"lower" | "sentence" | "upper"`.
+`BooleanCapitalizationType` is `"lower" | "sentence" | "upper"`.
 
 ## Logic
 
@@ -52,43 +52,82 @@ A non-boolean entry makes a logic function return `undefined`. A non-array `valu
 
 ## Predicates
 
-`Predicate<Value>` is `(value: Value) => boolean`.
+`PredicateType<Value>` is `(value: Value) => boolean`.
 
-| Function         | Parameters                                                       | Returns            | Description                                                                                      |
-| ---------------- | ---------------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------ |
-| `allPass`        | `predicates: readonly Predicate<Value>[]`                        | `Predicate<Value>` | Every predicate is true. `[]` is always `true`.                                                  |
-| `anyPass`        | `predicates: readonly Predicate<Value>[]`                        | `Predicate<Value>` | Any predicate is true. `[]` is always `false`.                                                   |
-| `nonePass`       | `predicates: readonly Predicate<Value>[]`                        | `Predicate<Value>` | No predicate is true. `[]` is always `true`.                                                     |
-| `negate`         | `predicate: Predicate<Value>`                                    | `Predicate<Value>` | The opposite of `predicate`.                                                                     |
-| `exactlyOnePass` | `predicates: readonly Predicate<Value>[]`                        | `Predicate<Value>` | Exactly one predicate is true. `[]` is always `false`.                                           |
-| `impliesPass`    | `{ antecedent: Predicate<Value>, consequent: Predicate<Value> }` | `Predicate<Value>` | `!antecedent(value) \|\| consequent(value)`. `consequent` is skipped when `antecedent` is false. |
+| Function         | Parameters                                                               | Returns                | Description                                                                                      |
+| ---------------- | ------------------------------------------------------------------------ | ---------------------- | ------------------------------------------------------------------------------------------------ |
+| `allPass`        | `predicates: readonly PredicateType<Value>[]`                            | `PredicateType<Value>` | Every predicate is true. `[]` is always `true`.                                                  |
+| `anyPass`        | `predicates: readonly PredicateType<Value>[]`                            | `PredicateType<Value>` | Any predicate is true. `[]` is always `false`.                                                   |
+| `nonePass`       | `predicates: readonly PredicateType<Value>[]`                            | `PredicateType<Value>` | No predicate is true. `[]` is always `true`.                                                     |
+| `negate`         | `predicate: PredicateType<Value>`                                        | `PredicateType<Value>` | The opposite of `predicate`.                                                                     |
+| `exactlyOnePass` | `predicates: readonly PredicateType<Value>[]`                            | `PredicateType<Value>` | Exactly one predicate is true. `[]` is always `false`.                                           |
+| `impliesPass`    | `{ antecedent: PredicateType<Value>, consequent: PredicateType<Value> }` | `PredicateType<Value>` | `!antecedent(value) \|\| consequent(value)`. `consequent` is skipped when `antecedent` is false. |
 
 A non-function entry throws `TypeError` when the combinator is built.
 
 ## `createBoolean`
 
 ```ts
-function createBoolean(config?: BooleanConfig): BooleanInstance<BooleanConfig>;
+function createBoolean(
+    config?: BooleanConfigType,
+): BooleanInstanceType<BooleanConfigType>;
 ```
 
-| Option                 | Type                    | Default                                     |
-| ---------------------- | ----------------------- | ------------------------------------------- |
-| `locale`               | `string`                | `"en"`                                      |
-| `truthyWords`          | `readonly string[]`     | `[]`                                        |
-| `falsyWords`           | `readonly string[]`     | `[]`                                        |
-| `wordListMode`         | `"extend" \| "replace"` | `"extend"`                                  |
-| `caseSensitive`        | `boolean`               | `false`                                     |
-| `trim`                 | `boolean`               | `true`                                      |
-| `lenient`              | `boolean`               | `false`                                     |
-| `fallback`             | `boolean`               | omitted. `parseBoolean` returns `undefined` |
-| `formatStyle`          | `BooleanFormatStyle`    | `"true-false"`                              |
-| `formatCapitalization` | `BooleanCapitalization` | `"lower"`                                   |
+### `locale`
+
+- **Type:** `string`
+- **Default:** `"en"`
+
+### `truthyWords`
+
+- **Type:** `readonly string[]`
+- **Default:** `[]`
+
+### `falsyWords`
+
+- **Type:** `readonly string[]`
+- **Default:** `[]`
+
+### `wordListMode`
+
+- **Type:** `"extend" | "replace"`
+- **Default:** `"extend"`
+
+### `caseSensitive`
+
+- **Type:** `boolean`
+- **Default:** `false`
+
+### `trim`
+
+- **Type:** `boolean`
+- **Default:** `true`
+
+### `lenient`
+
+- **Type:** `boolean`
+- **Default:** `false`
+
+### `fallback`
+
+- **Type:** `boolean`
+- **Default:** omitted. `parseBoolean` returns `undefined`
+
+### `formatStyle`
+
+- **Type:** `BooleanFormatStyleType`
+- **Default:** `"true-false"`
+
+### `formatCapitalization`
+
+- **Type:** `BooleanCapitalizationType`
+- **Default:** `"lower"`
 
 A config that sets `fallback` types `instance.parseBoolean(value)` as `boolean`. A call can still set its own `fallback`.
 
 ### Instance API
 
-`BooleanInstance` has the same functions except `createBoolean`.
+`BooleanInstanceType` has the same functions except `createBoolean`.
 
 | Method                                                                                                                             | Bound defaults                                                                                        | Per-call override                       |
 | ---------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | --------------------------------------- |

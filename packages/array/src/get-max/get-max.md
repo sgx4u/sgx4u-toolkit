@@ -14,17 +14,20 @@ import { getMax } from "@sgx4u/array";
 
 ```ts
 function getMax<Item>(array: readonly Item[]): Item | undefined;
-function getMax<Item>(params: GetMaxParams<Item>): Item | undefined;
+function getMax<Item>(params: GetMaxParamsType<Item>): Item | undefined;
 ```
 
-`GetMaxParams` is `{ array, by? }`. A bare array is the same as `{ array }`.
+`GetMaxParamsType` is `{ array, by? }`. A bare array is the same as `{ array }`.
 
 ## Parameters
 
-| Name    | Description                                                                                                                                                                              |
-| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `array` | Items to compare.                                                                                                                                                                        |
-| `by`    | Optional property key or function. When set, items are compared by the finite numbers it returns. When omitted, the items themselves are compared with `>` and non-numbers do not throw. |
+### `array`
+
+- **Meaning:** Items to compare.
+
+### `by`
+
+- **Meaning:** Optional property key or function. When set, items are compared by the finite numbers it returns. When omitted, the items themselves are compared with `>` and non-numbers do not throw.
 
 ## Examples
 

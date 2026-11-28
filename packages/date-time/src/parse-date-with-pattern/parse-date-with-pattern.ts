@@ -1,14 +1,14 @@
-import { readDateInput, resolveNow } from "../utils/date-input.utils.js";
-import { typeError } from "../utils/error.utils.js";
-import { parseNumericPattern } from "../utils/parse-pattern.utils.js";
+import { readDateInput, resolveNow } from "../utils/date-input.util.js";
+import { typeError } from "../utils/error.util.js";
+import { parseNumericPattern } from "../utils/parse-pattern.util.js";
 import {
     instantFromWallTime,
     readDateParts,
     resolveDisambiguation,
     resolveTimeZone,
-} from "../utils/time-zone.utils.js";
-import { assertLocale } from "../utils/locale.utils.js";
-import type { ParseDateWithPatternParams } from "./parse-date-with-pattern.types.js";
+} from "../utils/time-zone.util.js";
+import { assertLocale } from "../utils/locale.util.js";
+import type { ParseDateWithPatternParamsType } from "./parse-date-with-pattern.type.js";
 
 /**
  * Parses text written with the same tokens as `formatDate`.
@@ -19,8 +19,6 @@ import type { ParseDateWithPatternParams } from "./parse-date-with-pattern.types
  * fields come from `referenceDate`, except time fields, which become zero
  * when any date field is present.
  *
- * @param params - `value` and `pattern` are required. `referenceDate` defaults to the current time.
- * @returns A new `Date`, or `undefined` when the text does not match.
  * @throws {@link TypeError} When `value` or `pattern` is not a string.
  * @throws {@link RangeError} When the pattern contains an unknown token, `timeZone` is invalid, or `locale` is invalid.
  * @example
@@ -33,33 +31,46 @@ export function parseDateWithPattern({
     locale,
     referenceDate,
     disambiguation,
-}: ParseDateWithPatternParams): Date | undefined {
+}: ParseDateWithPatternParamsType): Date | undefined {
     if (typeof value !== "string") {
-        throw typeError("value", "a string", value);
+        throw typeError({
+            argumentName: "value",
+            requirement: "a string",
+            value,
+        });
     }
     if (typeof pattern !== "string") {
-        throw typeError("pattern", "a string", pattern);
+        throw typeError({
+            argumentName: "pattern",
+            requirement: "a string",
+            value: pattern,
+        });
     }
     if (locale !== undefined) {
         assertLocale(locale);
     }
-    const zone = resolveTimeZone(timeZone);
+    const zone = resolveTimeZone({ timeZone });
     const referenceInstant =
         referenceDate === undefined
-            ? resolveNow(undefined)
-            : readDateInput(referenceDate, zone);
-    if (referenceInstant === undefined) {
-        return undefined;
-    }
-    const reference = readDateParts(referenceInstant.getTime(), zone);
-    const fields = parseNumericPattern(value, pattern, reference, true, locale);
-    if (fields === undefined) {
-        return undefined;
-    }
+            ? resolveNow({ now: undefined })
+            : readDateInput({ value: referenceDate, timeZone: zone });
+    if (referenceInstant === undefined) return undefined;
+    const reference = readDateParts({
+        epochMilliseconds: referenceInstant.getTime(),
+        timeZone: zone,
+    });
+    const fields = parseNumericPattern({
+        value,
+        pattern,
+        reference,
+        dateFieldPresent: true,
+        locale,
+    });
+    if (fields === undefined) return undefined;
     try {
         return new Date(
-            instantFromWallTime(
-                {
+            instantFromWallTime({
+                parts: {
                     year: fields.year ?? reference.year,
                     month: fields.month ?? 1,
                     day: fields.day ?? 1,
@@ -68,9 +79,9 @@ export function parseDateWithPattern({
                     second: fields.second ?? 0,
                     millisecond: fields.millisecond ?? 0,
                 },
-                zone,
-                resolveDisambiguation(disambiguation),
-            ),
+                timeZone: zone,
+                disambiguation: resolveDisambiguation(disambiguation),
+            }),
         );
     } catch {
         return undefined;

@@ -13,17 +13,30 @@ import { defaultsDeep } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function defaultsDeep(params: DefaultsDeepParams): object | undefined;
+function defaultsDeep(params: DefaultsDeepParamsType): object | undefined;
 ```
 
 ## Options
 
-| Option          | Default     | Meaning                                                                                                                   |
-| --------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `object`        |             | Source of truth. A non-object returns `undefined`.                                                                        |
-| `defaults`      |             | One object, or a list of objects.                                                                                         |
-| `arrayMerge`    | `"replace"` | `"replace"` keeps an array that is already present. `"concat"` appends. `"index"` fills holes and merges object elements. |
-| `prototypeKeys` | `"skip"`    | `"skip"`, `"throw"`, or `"keep"`.                                                                                         |
+### `object`
+
+- **Default:**
+- **Meaning:** Source of truth. A non-object returns `undefined`.
+
+### `defaults`
+
+- **Default:**
+- **Meaning:** One object, or a list of objects.
+
+### `arrayMerge`
+
+- **Default:** `"replace"`
+- **Meaning:** `"replace"` keeps an array that is already present. `"concat"` appends. `"index"` fills holes and merges object elements.
+
+### `prototypeKeys`
+
+- **Default:** `"skip"`
+- **Meaning:** `"skip"`, `"throw"`, or `"keep"`.
 
 Unknown `arrayMerge` or `prototypeKeys` throws `RangeError`.
 

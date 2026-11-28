@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { valuesAreEqual } from "../utils/equal.utils.js";
+import { valuesAreEqual } from "../utils/equal.util.js";
 import { diffObjects } from "./diff-objects.js";
 
 const equalOptions = {
@@ -95,7 +95,9 @@ describe("diffObjects", () => {
         const marker = Symbol("id");
         const first = { a: 1, [marker]: 1 };
         const second = { a: 1, [marker]: 2 };
-        expect(diffObjects({ first, second })).toEqual({ kind: "unchanged" });
+        expect(diffObjects({ first: first, second: second })).toEqual({
+            kind: "unchanged",
+        });
         expect(diffObjects({ first, includeSymbols: true, second }).kind).toBe(
             "changed",
         );
@@ -106,13 +108,15 @@ describe("diffObjects", () => {
         const second: { n: number; self?: object } = { n: 2 };
         first.self = first;
         second.self = second;
-        const diff = diffObjects({ first, second });
+        const diff = diffObjects({ first: first, second: second });
         expect(diff).toEqual({
             kind: "object",
             properties: {
                 n: { kind: "changed", from: 1, to: 2 },
             },
         });
-        expect(valuesAreEqual(first, second, equalOptions)).toBe(false);
+        expect(valuesAreEqual({ first, second, options: equalOptions })).toBe(
+            false,
+        );
     });
 });

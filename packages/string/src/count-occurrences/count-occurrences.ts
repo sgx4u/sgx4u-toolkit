@@ -1,41 +1,50 @@
-import { readBoolean, readRequiredString } from "../utils/assertions.utils.js";
-import { readLocale } from "../utils/locale.utils.js";
-import { readOptionsCall } from "../utils/read-call.utils.js";
-import { foldSearchText } from "../utils/search.utils.js";
-import type { CountOccurrencesOptions } from "./count-occurrences.types.js";
+import { readBoolean, readRequiredString } from "../utils/assertions.util.js";
+import { readLocale } from "../utils/locale.util.js";
+import { readOptionsCall } from "../utils/read-call.util.js";
+import { foldSearchText } from "../utils/search.util.js";
+import type { CountOccurrencesOptionsType } from "./count-occurrences.type.js";
 
 /**
  * Counts how many times `search` occurs in `value`.
  *
  * An empty search returns 0. `overlap` allows matches to share characters.
  * A non-string returns `undefined`. The input is not changed.
- *
- * @param options - `value`, `search`, and the count options.
- * @returns The count, or `undefined` when `value` is not a string.
- * @example
- * countOccurrences({ value: "aaa", search: "aa", overlap: true });
  */
 export function countOccurrences(
-    options: CountOccurrencesOptions,
+    options: CountOccurrencesOptionsType,
 ): number | undefined {
-    const resolved = readOptionsCall(options, (record) => ({
-        search: readRequiredString("search", record.search),
-        overlap: readBoolean("overlap", record.overlap, false),
-        ignoreCase: readBoolean("ignoreCase", record.ignoreCase, false),
-        locale: readLocale(record.locale),
-    }));
+    const resolved = readOptionsCall({
+        options,
+        readOptions: (record) => ({
+            search: readRequiredString({
+                name: "search",
+                value: record.search,
+            }),
+            overlap: readBoolean({
+                name: "overlap",
+                value: record.overlap,
+                fallback: false,
+            }),
+            ignoreCase: readBoolean({
+                name: "ignoreCase",
+                value: record.ignoreCase,
+                fallback: false,
+            }),
+            locale: readLocale(record.locale),
+        }),
+    });
     if (resolved === undefined || typeof resolved.record.value !== "string")
         return undefined;
-    const haystack = foldSearchText(
-        resolved.record.value,
-        resolved.options.ignoreCase,
-        resolved.options.locale,
-    );
-    const needle = foldSearchText(
-        resolved.options.search,
-        resolved.options.ignoreCase,
-        resolved.options.locale,
-    );
+    const haystack = foldSearchText({
+        value: resolved.record.value,
+        ignoreCase: resolved.options.ignoreCase,
+        locale: resolved.options.locale,
+    });
+    const needle = foldSearchText({
+        value: resolved.options.search,
+        ignoreCase: resolved.options.ignoreCase,
+        locale: resolved.options.locale,
+    });
     if (needle.length === 0) return 0;
     let count = 0;
     let index = 0;

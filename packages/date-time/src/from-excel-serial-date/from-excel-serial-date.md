@@ -12,17 +12,32 @@ import { fromExcelSerialDate } from "@sgx4u/date-time";
 
 ```ts
 function fromExcelSerialDate(
-    params: FromExcelSerialDateParams,
+    params: FromExcelSerialDateParamsType,
 ): Date | undefined;
 ```
 
 ## Parameters
 
-| Name         | Type           | Required | Default                                  | Meaning                                            |
-| ------------ | -------------- | -------- | ---------------------------------------- | -------------------------------------------------- |
-| `serial`     | `number`       | yes      |                                          | The spreadsheet serial number.                     |
-| `dateSystem` | `1900 \| 1904` | no       | `1900`                                   | Which epoch the serial uses.                       |
-| `timeZone`   | `string`       | no       | The system time zone, read on each call. | An IANA time zone name, `"UTC"`, or a fixed offset |
+### `serial`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The spreadsheet serial number.
+
+### `dateSystem`
+
+- **Type:** `1900 | 1904`
+- **Required:** no
+- **Default:** `1900`
+- **Meaning:** Which epoch the serial uses.
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset
 
 ## Examples
 

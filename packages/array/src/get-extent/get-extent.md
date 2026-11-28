@@ -14,18 +14,21 @@ import { getExtent } from "@sgx4u/array";
 
 ```ts
 function getExtent<Item>(
-    params: GetExtentParams<Item>,
-): Extent<Item> | undefined;
+    params: GetExtentParamsType<Item>,
+): ExtentType<Item> | undefined;
 ```
 
-`Extent` is `{ min: Item; max: Item }`.
+`ExtentType` is `{ min: Item; max: Item }`.
 
 ## Parameters
 
-| Name    | Description                                                                 |
-| ------- | --------------------------------------------------------------------------- |
-| `array` | Items to compare.                                                           |
-| `by`    | Optional property key or function. Omit it to compare the items themselves. |
+### `array`
+
+- **Meaning:** Items to compare.
+
+### `by`
+
+- **Meaning:** Optional property key or function. Omit it to compare the items themselves.
 
 ## Examples
 

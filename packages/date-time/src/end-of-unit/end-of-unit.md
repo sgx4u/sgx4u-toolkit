@@ -11,17 +11,38 @@ import { endOfUnit } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function endOfUnit(params: EndOfUnitParams): Date | undefined;
+function endOfUnit(params: EndOfUnitParamsType): Date | undefined;
 ```
 
 ## Parameters
 
-| Name           | Type                   | Required | Default                                  | Meaning                                                 |
-| -------------- | ---------------------- | -------- | ---------------------------------------- | ------------------------------------------------------- |
-| `date`         | `DateInput`            | yes      |                                          | The instant to align.                                   |
-| `unit`         | `TimeUnit \| "decade"` | yes      |                                          | A time unit, or `"decade"`.                             |
-| `timeZone`     | `string`               | no       | The system time zone, read on each call. | An IANA time zone name, `"UTC"`, or a fixed offset      |
-| `weekStartsOn` | `Weekday`              | no       | `1`                                      | ISO weekday number that starts the week. `1` is Monday. |
+### `date`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The instant to align.
+
+### `unit`
+
+- **Type:** `TimeUnitType | "decade"`
+- **Required:** yes
+- **Default:**
+- **Meaning:** A time unit, or `"decade"`.
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset
+
+### `weekStartsOn`
+
+- **Type:** `WeekdayType`
+- **Required:** no
+- **Default:** `1`
+- **Meaning:** ISO weekday number that starts the week. `1` is Monday.
 
 ## Examples
 

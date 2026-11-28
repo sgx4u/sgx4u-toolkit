@@ -1,38 +1,21 @@
-import type { DateInput } from "../types/date-input.types.js";
-import type { TimeUnit, Weekday } from "../types/time.types.js";
-import { startOfInstant } from "../utils/arithmetic.utils.js";
-import { readDateInput } from "../utils/date-input.utils.js";
+import type { DateInputType } from "../types/date-input.type.js";
+import type { TimeUnitType, WeekdayType } from "../types/time.type.js";
+import { startOfInstant } from "../utils/arithmetic.util.js";
+import { readDateInput } from "../utils/date-input.util.js";
 import {
     resolveTimeZone,
     resolveWeekStartsOn,
-} from "../utils/time-zone.utils.js";
-import { assertTimeUnit } from "../utils/unit.utils.js";
+} from "../utils/time-zone.util.js";
+import { assertTimeUnit } from "../utils/unit.util.js";
 
-/**
- * Fields for {@link isSameUnit}.
- */
-export interface IsSameUnitParams {
-    /**
-     * The first date.
-     */
-    first: DateInput;
-    /**
-     * The second date.
-     */
-    second: DateInput;
-    /**
-     * The unit to compare.
-     */
-    unit: TimeUnit;
-    /**
-     * Zone used to read unit boundaries.
-     */
+export type IsSameUnitParamsType = {
+    first: DateInputType;
+    second: DateInputType;
+    unit: TimeUnitType;
     timeZone?: string;
-    /**
-     * ISO weekday that starts the week.
-     */
-    weekStartsOn?: Weekday;
-}
+    /** ISO weekday that starts the week. */
+    weekStartsOn?: WeekdayType;
+};
 
 /**
  * Reports whether two dates fall in the same unit in a time zone.
@@ -40,8 +23,6 @@ export interface IsSameUnitParams {
  * A week uses `weekStartsOn`, which defaults to Monday. The comparison is
  * the start of that unit, so a daylight-saving day still counts as one day.
  *
- * @param params - `first`, `second`, and `unit` are required.
- * @returns `true` when both dates share that unit.
  * @throws {@link RangeError} When the unit, zone, or `weekStartsOn` is invalid.
  * @example
  * isSameUnit({
@@ -57,26 +38,24 @@ export function isSameUnit({
     unit,
     timeZone,
     weekStartsOn,
-}: IsSameUnitParams): boolean {
-    const zone = resolveTimeZone(timeZone);
+}: IsSameUnitParamsType): boolean {
+    const zone = resolveTimeZone({ timeZone });
     const checkedWeekStartsOn = resolveWeekStartsOn(weekStartsOn);
-    const checkedUnit = assertTimeUnit(unit);
-    const firstInstant = readDateInput(first, zone);
-    const secondInstant = readDateInput(second, zone);
-    if (firstInstant === undefined || secondInstant === undefined) {
-        return false;
-    }
-    const firstStart = startOfInstant(
-        firstInstant.getTime(),
-        checkedUnit,
-        zone,
-        checkedWeekStartsOn,
-    );
-    const secondStart = startOfInstant(
-        secondInstant.getTime(),
-        checkedUnit,
-        zone,
-        checkedWeekStartsOn,
-    );
+    const checkedUnit = assertTimeUnit({ value: unit });
+    const firstInstant = readDateInput({ value: first, timeZone: zone });
+    const secondInstant = readDateInput({ value: second, timeZone: zone });
+    if (firstInstant === undefined || secondInstant === undefined) return false;
+    const firstStart = startOfInstant({
+        epochMilliseconds: firstInstant.getTime(),
+        unit: checkedUnit,
+        timeZone: zone,
+        weekStartsOn: checkedWeekStartsOn,
+    });
+    const secondStart = startOfInstant({
+        epochMilliseconds: secondInstant.getTime(),
+        unit: checkedUnit,
+        timeZone: zone,
+        weekStartsOn: checkedWeekStartsOn,
+    });
     return firstStart === secondStart;
 }

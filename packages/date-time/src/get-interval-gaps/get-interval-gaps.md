@@ -11,15 +11,26 @@ import { getIntervalGaps } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function getIntervalGaps(params: GetIntervalGapsParams): Interval[] | undefined;
+function getIntervalGaps(
+    params: GetIntervalGapsParamsType,
+): IntervalType[] | undefined;
 ```
 
 ## Parameters
 
-| Name        | Type                  | Required | Default | Meaning                               |
-| ----------- | --------------------- | -------- | ------- | ------------------------------------- |
-| `intervals` | `readonly Interval[]` | yes      |         | The covered intervals.                |
-| `within`    | `Interval`            | no       |         | An optional window to measure inside. |
+### `intervals`
+
+- **Type:** `readonly IntervalType[]`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The covered intervals.
+
+### `within`
+
+- **Type:** `IntervalType`
+- **Required:** no
+- **Default:**
+- **Meaning:** An optional window to measure inside.
 
 ## Examples
 

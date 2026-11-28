@@ -11,15 +11,20 @@ import { pickBy } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function pickBy(params: PickByParams): Record<string, unknown> | undefined;
+function pickBy(params: PickByParamsType): Record<string, unknown> | undefined;
 ```
 
 ## Options
 
-| Option      | Type                              | Description                                                |
-| ----------- | --------------------------------- | ---------------------------------------------------------- |
-| `object`    | `unknown`                         | Plain object to copy. Any other value returns `undefined`. |
-| `predicate` | `(value, key, object) => boolean` | Return a truthy value to copy the key.                     |
+### `object`
+
+- **Type:** `unknown`
+- **Meaning:** Plain object to copy. Any other value returns `undefined`.
+
+### `predicate`
+
+- **Type:** `(value, key, object) => boolean`
+- **Meaning:** Return a truthy value to copy the key.
 
 ## Example
 

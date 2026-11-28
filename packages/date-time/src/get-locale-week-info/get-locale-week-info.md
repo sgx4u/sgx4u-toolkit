@@ -11,14 +11,17 @@ import { getLocaleWeekInfo } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function getLocaleWeekInfo(locale?: string): LocaleWeekInfo;
+function getLocaleWeekInfo(locale?: string): LocaleWeekInfoType;
 ```
 
 ## Parameters
 
-| Name     | Type     | Required | Default | Meaning                                          |
-| -------- | -------- | -------- | ------- | ------------------------------------------------ |
-| `locale` | `string` | no       |         | A BCP 47 tag. Omit it to use the runtime locale. |
+### `locale`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:**
+- **Meaning:** A BCP 47 tag. Omit it to use the runtime locale.
 
 ## Examples
 

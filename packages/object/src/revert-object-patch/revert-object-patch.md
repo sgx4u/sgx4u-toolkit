@@ -1,6 +1,6 @@
 # `revertObjectPatch`
 
-Undoes an `ObjectDiff` without mutating the input.
+Undoes an `ObjectDiffType` without mutating the input.
 
 ## Import
 
@@ -11,7 +11,7 @@ import { revertObjectPatch } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function revertObjectPatch(params: RevertObjectPatchParams): unknown;
+function revertObjectPatch(params: RevertObjectPatchParamsType): unknown;
 ```
 
 ## Behavior

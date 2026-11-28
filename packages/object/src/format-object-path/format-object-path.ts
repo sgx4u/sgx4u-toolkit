@@ -5,12 +5,12 @@ import {
 import {
     readChoice,
     readPathDelimiter,
-} from "../utils/describe-received.utils.js";
+} from "../utils/describe-received.util.js";
 import {
     formatDotPathText,
     formatJSONPointerText,
-} from "../utils/path-text.utils.js";
-import type { FormatObjectPathParams } from "./format-object-path.types.js";
+} from "../utils/path-text.util.js";
+import type { FormatObjectPathParamsType } from "./format-object-path.type.js";
 
 /**
  * Formats segments as a dot path or a JSON Pointer.
@@ -23,30 +23,27 @@ import type { FormatObjectPathParams } from "./format-object-path.types.js";
  * A non-array `segments` returns `undefined`. A segment that is not a
  * string or a finite number returns `undefined`.
  *
- * @param params - The segments and format options.
  * @returns The path text, or `undefined` when the segments cannot be formatted.
  * @throws {RangeError} When `pathStyle` is unknown or `pathDelimiter` is empty.
- * @example
- * formatObjectPath({ segments: ["a", "b", 0] });
  */
 export function formatObjectPath(
-    params: FormatObjectPathParams,
+    params: FormatObjectPathParamsType,
 ): string | undefined {
-    if (!Array.isArray(params.segments)) {
-        return undefined;
-    }
-    const pathStyle = readChoice(
-        params.pathStyle,
-        "pathStyle",
-        pathStyleValues,
-        "dot",
-    );
-    const pathDelimiter = readPathDelimiter(
-        params.pathDelimiter,
-        defaultPathDelimiter,
-    );
-    if (pathStyle === "json-pointer") {
+    if (!Array.isArray(params.segments)) return undefined;
+    const pathStyle = readChoice({
+        value: params.pathStyle,
+        name: "pathStyle",
+        allowed: pathStyleValues,
+        fallback: "dot",
+    });
+    const pathDelimiter = readPathDelimiter({
+        value: params.pathDelimiter,
+        fallback: defaultPathDelimiter,
+    });
+    if (pathStyle === "json-pointer")
         return formatJSONPointerText(params.segments);
-    }
-    return formatDotPathText(params.segments, pathDelimiter);
+    return formatDotPathText({
+        segments: params.segments,
+        delimiter: pathDelimiter,
+    });
 }

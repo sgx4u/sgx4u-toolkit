@@ -11,16 +11,28 @@ import { removeAt } from "@sgx4u/array";
 ## Signature
 
 ```ts
-function removeAt<Item>(params: RemoveAtParams<Item>): Item[] | undefined;
+function removeAt<Item>(params: RemoveAtParamsType<Item>): Item[] | undefined;
 ```
 
 ## Parameters
 
-| Name    | Type              | Default | Description                                                                          |
-| ------- | ----------------- | ------- | ------------------------------------------------------------------------------------ |
-| `array` | `readonly Item[]` |         | Source array.                                                                        |
-| `index` | `number`          |         | First index to remove. A negative index counts from the end.                         |
-| `count` | `number`          | `1`     | How many items to remove. `0` copies the array when the index is inside `0..length`. |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Default:**
+- **Meaning:** Source array.
+
+### `index`
+
+- **Type:** `number`
+- **Default:**
+- **Meaning:** First index to remove. A negative index counts from the end.
+
+### `count`
+
+- **Type:** `number`
+- **Default:** `1`
+- **Meaning:** How many items to remove. `0` copies the array when the index is inside `0..length`.
 
 ## Examples
 

@@ -11,13 +11,9 @@ const whitespaceRunExpression = /\p{White_Space}+/gu;
  * byte-order mark stays. The input is not changed.
  *
  * @returns The collapsed string, or `undefined` when `value` is not a string.
- * @example
- * collapseWhitespace("  a   b  ");
  */
 export function collapseWhitespace(value: unknown): string | undefined {
-    if (typeof value !== "string") {
-        return undefined;
-    }
+    if (typeof value !== "string") return undefined;
     return value
         .replace(edgeWhitespaceExpression, "")
         .replace(whitespaceRunExpression, " ");

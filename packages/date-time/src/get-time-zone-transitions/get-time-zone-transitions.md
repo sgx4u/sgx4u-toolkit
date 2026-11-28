@@ -12,16 +12,25 @@ import { getTimeZoneTransitions } from "@sgx4u/date-time";
 
 ```ts
 function getTimeZoneTransitions(
-    params: GetTimeZoneTransitionsParams,
-): TimeZoneTransition[];
+    params: GetTimeZoneTransitionsParamsType,
+): TimeZoneTransitionType[];
 ```
 
 ## Parameters
 
-| Name       | Type       | Required | Default | Meaning                         |
-| ---------- | ---------- | -------- | ------- | ------------------------------- |
-| `interval` | `Interval` | yes      |         | The half-open interval to scan. |
-| `timeZone` | `string`   | yes      |         | An IANA name or a fixed offset. |
+### `interval`
+
+- **Type:** `IntervalType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The half-open interval to scan.
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** yes
+- **Default:**
+- **Meaning:** An IANA name or a fixed offset.
 
 ## Examples
 

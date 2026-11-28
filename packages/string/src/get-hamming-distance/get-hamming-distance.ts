@@ -1,8 +1,8 @@
-import { hammingDistance } from "../utils/distance.utils.js";
-import { readOptionsCall } from "../utils/read-call.utils.js";
-import { readUnit, splitIntoUnits } from "../utils/units.utils.js";
-import type { StringUnit } from "../types/string-unit.types.js";
-import type { GetHammingDistanceOptions } from "./get-hamming-distance.types.js";
+import { hammingDistance } from "../utils/distance.util.js";
+import { readOptionsCall } from "../utils/read-call.util.js";
+import { readUnit, splitIntoUnits } from "../utils/units.util.js";
+import type { StringUnitType } from "../types/string-unit.type.js";
+import type { GetHammingDistanceOptionsType } from "./get-hamming-distance.type.js";
 
 /**
  * Returns the Hamming distance between two strings of equal length.
@@ -11,37 +11,30 @@ import type { GetHammingDistanceOptions } from "./get-hamming-distance.types.js"
  * `undefined`, as does a non-string input. Two empty strings have
  * distance 0. The inputs are not changed.
  *
- * @param options - The two strings and an optional unit.
- * @returns The number of differing positions, or `undefined` when the lengths differ or an input is not a string.
  * @throws {@link RangeError} When `unit` is not a known unit.
  * @throws {@link TypeError} When `unit` is present and is not a string.
- * @example
- * getHammingDistance({ first: "kar", second: "kat" });
  */
 export function getHammingDistance(
-    options: GetHammingDistanceOptions,
+    options: GetHammingDistanceOptionsType,
 ): number | undefined {
-    const resolved = readOptionsCall(options, readDistanceOptions);
-    if (resolved === undefined) {
-        return undefined;
-    }
+    const resolved = readOptionsCall({
+        options,
+        readOptions: readDistanceOptions,
+    });
+    if (resolved === undefined) return undefined;
     const first = resolved.record.first;
     const second = resolved.record.second;
-    if (typeof first !== "string" || typeof second !== "string") {
+    if (typeof first !== "string" || typeof second !== "string")
         return undefined;
-    }
-    return hammingDistance(
-        splitIntoUnits(first, resolved.options.unit),
-        splitIntoUnits(second, resolved.options.unit),
-    );
+    return hammingDistance({
+        left: splitIntoUnits({ value: first, unit: resolved.options.unit }),
+        right: splitIntoUnits({ value: second, unit: resolved.options.unit }),
+    });
 }
 
-/**
- * @param record - The options object.
- * @returns The checked unit.
- */
+/** @returns The checked unit. */
 function readDistanceOptions(record: Record<string, unknown>): {
-    unit: StringUnit;
+    unit: StringUnitType;
 } {
-    return { unit: readUnit(record.unit) };
+    return { unit: readUnit({ value: record.unit }) };
 }

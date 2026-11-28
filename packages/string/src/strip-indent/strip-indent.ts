@@ -6,14 +6,11 @@ import { removeCommonIndent } from "../dedent/dedent.js";
  * Unlike `dedent`, this does not drop a leading or trailing newline.
  * The input is not changed.
  *
- * @param value - The text to strip.
  * @returns The stripped string, or `undefined` when `value` is not a string.
  * @example
  * stripIndent("a\n  b");
  */
 export function stripIndent(value: unknown): string | undefined {
-    if (typeof value !== "string") {
-        return undefined;
-    }
-    return removeCommonIndent(value, true);
+    if (typeof value !== "string") return undefined;
+    return removeCommonIndent({ text: value, keepUnindentedFirstLine: true });
 }

@@ -1,31 +1,24 @@
-import type { DatePartsInput } from "../types/time.types.js";
-import type { WallTimeStatus } from "../types/time-zone.types.js";
-import { rangeError } from "../utils/error.utils.js";
+import type { DatePartsInputType } from "../types/time.type.js";
+import type { WallTimeStatusType } from "../types/time-zone.type.js";
+import { rangeError } from "../utils/error.util.js";
 import {
     assertTimeZoneName,
     completeDateParts,
     instantFromWallTime,
-} from "../utils/time-zone.utils.js";
+} from "../utils/time-zone.util.js";
 
-/**
- * Fields for {@link getWallTimeStatus}.
- */
-export interface GetWallTimeStatusParams {
+export type GetWallTimeStatusParamsType = {
     /**
      * The wall-clock fields. Omitted fields default to their minimum.
      */
-    parts: DatePartsInput;
-    /**
-     * An IANA name or a fixed offset.
-     */
+    parts: DatePartsInputType;
+    /** An IANA name or a fixed offset. */
     timeZone: string;
-}
+};
 
 /**
  * Reports whether a wall time exists once, never, or twice.
  *
- * @param params - `parts` and `timeZone` are required.
- * @returns `"valid"`, `"skipped"`, or `"repeated"`.
  * @throws {@link RangeError} When the zone is unknown or the calendar day does not exist.
  * @example
  * getWallTimeStatus({
@@ -36,22 +29,26 @@ export interface GetWallTimeStatusParams {
 export function getWallTimeStatus({
     parts,
     timeZone,
-}: GetWallTimeStatusParams): WallTimeStatus {
-    const zone = assertTimeZoneName(timeZone, "timeZone");
+}: GetWallTimeStatusParamsType): WallTimeStatusType {
+    const zone = assertTimeZoneName({ timeZone, argumentName: "timeZone" });
     const complete = completeDateParts(parts);
     try {
-        instantFromWallTime(complete, zone, "reject");
+        instantFromWallTime({
+            parts: complete,
+            timeZone: zone,
+            disambiguation: "reject",
+        });
         return "valid";
     } catch (error) {
         if (!(error instanceof RangeError)) {
             throw error;
         }
-        if (error.message.includes("repeated")) {
-            return "repeated";
-        }
-        if (error.message.includes("skipped")) {
-            return "skipped";
-        }
-        throw rangeError("parts", "a real wall time", parts);
+        if (error.message.includes("repeated")) return "repeated";
+        if (error.message.includes("skipped")) return "skipped";
+        throw rangeError({
+            argumentName: "parts",
+            requirement: "a real wall time",
+            value: parts,
+        });
     }
 }

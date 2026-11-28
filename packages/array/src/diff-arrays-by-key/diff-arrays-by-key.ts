@@ -1,10 +1,10 @@
-import type { DiffArraysByKeyParams } from "./diff-arrays-by-key.types.js";
-import type { KeyedArrayDiff } from "../types/patch.types.js";
-import type { Equals } from "../types/equals.types.js";
-import type { Iteratee } from "../types/iteratee.types.js";
-import { resolveEquals } from "../utils/equality.utils.js";
-import { assertIteratee, resolveIteratee } from "../utils/iteratee.utils.js";
-import { readArray, readParams } from "../utils/params.utils.js";
+import type { DiffArraysByKeyParamsType } from "./diff-arrays-by-key.type.js";
+import type { KeyedArrayDiffType } from "../types/patch.type.js";
+import type { EqualsType } from "../types/equals.type.js";
+import type { IterateeType } from "../types/iteratee.type.js";
+import { resolveEquals } from "../utils/equality.util.js";
+import { assertIteratee, resolveIteratee } from "../utils/iteratee.util.js";
+import { readArray, readParams } from "../utils/params.util.js";
 
 /**
  * Compares two arrays by key.
@@ -23,60 +23,55 @@ import { readArray, readParams } from "../utils/params.utils.js";
  * Either side not being an array returns `undefined`. The inputs are not
  * mutated.
  *
- * @param input - {@link DiffArraysByKeyParams}.
  * @returns The keyed diff, or `undefined` when either side is not an array.
  * @throws {@link TypeError} When `key` is not an iteratee, or when `equals` is present and is not a function.
- * @example
- * diffArraysByKey({
- *   first: [{ id: 1, name: "a" }],
- *   second: [{ id: 1, name: "b" }],
- *   key: "id",
- * })
  */
 export function diffArraysByKey<Item>(
-    params: DiffArraysByKeyParams<Item>,
-): KeyedArrayDiff<Item> | undefined;
+    params: DiffArraysByKeyParamsType<Item>,
+): KeyedArrayDiffType<Item> | undefined;
 export function diffArraysByKey(
     input: unknown,
-): KeyedArrayDiff<unknown> | undefined;
+): KeyedArrayDiffType<unknown> | undefined;
 export function diffArraysByKey(
     input: unknown,
-): KeyedArrayDiff<unknown> | undefined {
-    const params = readParams<DiffArraysByKeyParams<unknown>>(input);
-    if (params === undefined) {
-        return undefined;
-    }
+): KeyedArrayDiffType<unknown> | undefined {
+    const params = readParams<DiffArraysByKeyParamsType<unknown>>(input);
+    if (params === undefined) return undefined;
     const first = readArray(params.first);
     const second = readArray(params.second);
-    if (first === undefined || second === undefined) {
-        return undefined;
-    }
-    assertIteratee("key", params.key);
-    return diffByKey(first, second, params.key, resolveEquals(params.equals));
+    if (first === undefined || second === undefined) return undefined;
+    assertIteratee({ name: "key", value: params.key });
+    return diffByKey({
+        first,
+        second,
+        key: params.key,
+        equals: resolveEquals(params.equals),
+    });
 }
 
-interface KeyEntry {
+type KeyEntryType = {
     item: unknown;
     key: unknown;
     index: number;
     duplicate: boolean;
-}
+};
 
 /**
- * @param first - The previous array.
- * @param second - The next array.
  * @param key - An iteratee. Already checked.
- * @param equals - Item equality.
- * @returns Added, removed, updated, moved, and unchanged items.
  */
-function diffByKey(
-    first: readonly unknown[],
-    second: readonly unknown[],
-    key: Iteratee<unknown>,
-    equals: Equals<unknown>,
-): KeyedArrayDiff<unknown> {
-    const firstEntries = readEntries(first, key);
-    const secondEntries = readEntries(second, key);
+function diffByKey({
+    first,
+    second,
+    key,
+    equals,
+}: {
+    first: readonly unknown[];
+    second: readonly unknown[];
+    key: IterateeType<unknown>;
+    equals: EqualsType<unknown>;
+}): KeyedArrayDiffType<unknown> {
+    const firstEntries = readEntries({ array: first, key });
+    const secondEntries = readEntries({ array: second, key });
     const firstPrimary = primaryMap(firstEntries);
     const secondPrimary = primaryMap(secondEntries);
     const added: unknown[] = [];
@@ -93,7 +88,7 @@ function diffByKey(
             added.push(entry.item);
             continue;
         }
-        if (!equals(previous.item, entry.item)) {
+        if (!equals({ left: previous.item, right: entry.item })) {
             updated.push({ previous: previous.item, next: entry.item });
             continue;
         }
@@ -117,16 +112,17 @@ function diffByKey(
 }
 
 /**
- * @param array - One side of the diff.
- * @param key - An iteratee.
  * @returns Every item, marked when its key was already seen.
  */
-function readEntries(
-    array: readonly unknown[],
-    key: Iteratee<unknown>,
-): KeyEntry[] {
+function readEntries({
+    array,
+    key,
+}: {
+    array: readonly unknown[];
+    key: IterateeType<unknown>;
+}): KeyEntryType[] {
     const read = resolveIteratee(key);
-    const entries: KeyEntry[] = [];
+    const entries: KeyEntryType[] = [];
     const seenKeys = new Map<unknown, true>();
     for (let index = 0; index < array.length; index += 1) {
         const item = array[index] as unknown;
@@ -140,12 +136,10 @@ function readEntries(
     return entries;
 }
 
-/**
- * @param entries - Items in appearance order.
- * @returns The first occurrence of each key.
- */
-function primaryMap(entries: readonly KeyEntry[]): Map<unknown, KeyEntry> {
-    const primary = new Map<unknown, KeyEntry>();
+function primaryMap(
+    entries: readonly KeyEntryType[],
+): Map<unknown, KeyEntryType> {
+    const primary = new Map<unknown, KeyEntryType>();
     for (const entry of entries) {
         if (!entry.duplicate) {
             primary.set(entry.key, entry);

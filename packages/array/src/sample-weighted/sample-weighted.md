@@ -12,20 +12,35 @@ import { sampleWeighted } from "@sgx4u/array";
 
 ```ts
 function sampleWeighted<Item>(
-    params: SampleWeightedParams<Item>,
+    params: SampleWeightedParamsType<Item>,
 ): Item[] | undefined;
 ```
 
 ## Parameters
 
-| Name          | Description                                                                                                    |
-| ------------- | -------------------------------------------------------------------------------------------------------------- |
-| `array`       | Items to draw from.                                                                                            |
-| `weight`      | A property key or a function. It must return a finite number greater than or equal to 0.                       |
-| `count`       | How many items to draw. Defaults to `1`.                                                                       |
-| `replacement` | When `true`, drawn items keep their weight. Defaults to `false`.                                               |
-| `random`      | Optional function that returns a number in `[0, 1)`. Ignored when `seed` is finite. Defaults to `Math.random`. |
-| `seed`        | Optional finite number. A finite seed selects a deterministic generator.                                       |
+### `array`
+
+- **Meaning:** Items to draw from.
+
+### `weight`
+
+- **Meaning:** A property key or a function. It must return a finite number greater than or equal to 0.
+
+### `count`
+
+- **Meaning:** How many items to draw. Defaults to `1`.
+
+### `replacement`
+
+- **Meaning:** When `true`, drawn items keep their weight. Defaults to `false`.
+
+### `random`
+
+- **Meaning:** Optional function that returns a number in `[0, 1)`. Ignored when `seed` is finite. Defaults to `Math.random`.
+
+### `seed`
+
+- **Meaning:** Optional finite number. A finite seed selects a deterministic generator.
 
 Without replacement, the function picks an item proportional to the current weights and then sets that item's weight to 0. With replacement, the weights stay.
 

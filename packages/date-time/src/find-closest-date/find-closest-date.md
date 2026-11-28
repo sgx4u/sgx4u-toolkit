@@ -11,15 +11,24 @@ import { findClosestDate } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function findClosestDate(params: FindClosestDateParams): Date | undefined;
+function findClosestDate(params: FindClosestDateParamsType): Date | undefined;
 ```
 
 ## Parameters
 
-| Name         | Type                   | Required | Default | Meaning                                          |
-| ------------ | ---------------------- | -------- | ------- | ------------------------------------------------ |
-| `target`     | `DateInput`            | yes      |         | The instant to approach.                         |
-| `candidates` | `readonly DateInput[]` | yes      |         | The dates to search. The array is not reordered. |
+### `target`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The instant to approach.
+
+### `candidates`
+
+- **Type:** `readonly DateInputType[]`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The dates to search. The array is not reordered.
 
 ## Examples
 

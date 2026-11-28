@@ -11,15 +11,24 @@ import { addDurations } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function addDurations(params: AddDurationsParams): Duration | undefined;
+function addDurations(params: AddDurationsParamsType): DurationType | undefined;
 ```
 
 ## Parameters
 
-| Name     | Type       | Required | Default | Meaning              |
-| -------- | ---------- | -------- | ------- | -------------------- |
-| `first`  | `Duration` | yes      |         | The first duration.  |
-| `second` | `Duration` | yes      |         | The second duration. |
+### `first`
+
+- **Type:** `DurationType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The first duration.
+
+### `second`
+
+- **Type:** `DurationType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The second duration.
 
 ## Examples
 

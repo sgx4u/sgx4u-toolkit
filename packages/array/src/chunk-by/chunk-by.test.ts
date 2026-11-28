@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ChunkByParams } from "./chunk-by.types.js";
+import type { ChunkByParamsType } from "./chunk-by.type.js";
 import { chunkBy } from "./chunk-by.js";
 
 function* generate(): Generator<number, void, unknown> {
@@ -15,7 +15,7 @@ function sparse(): number[] {
 
 describe("chunkBy", () => {
     it("starts a new group when the key changes", () => {
-        const params: ChunkByParams<number> = {
+        const params: ChunkByParamsType<number> = {
             array: [1, 1, 2, 2, 1],
             by: (item) => item,
         };

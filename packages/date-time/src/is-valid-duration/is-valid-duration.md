@@ -11,14 +11,17 @@ import { isValidDuration } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function isValidDuration(value: unknown): value is Duration;
+function isValidDuration(value: unknown): value is DurationType;
 ```
 
 ## Parameters
 
-| Name    | Type      | Required | Default | Meaning    |
-| ------- | --------- | -------- | ------- | ---------- |
-| `value` | `unknown` | yes      |         | Any value. |
+### `value`
+
+- **Type:** `unknown`
+- **Required:** yes
+- **Default:**
+- **Meaning:** Any value.
 
 ## Examples
 

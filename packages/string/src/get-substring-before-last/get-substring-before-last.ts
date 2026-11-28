@@ -1,6 +1,6 @@
-import { readEnum, readRequiredString } from "../utils/assertions.utils.js";
-import { readOptionsCall } from "../utils/read-call.utils.js";
-import type { GetSubstringBeforeLastOptions } from "./get-substring-before-last.types.js";
+import { readEnum, readRequiredString } from "../utils/assertions.util.js";
+import { readOptionsCall } from "../utils/read-call.util.js";
+import type { GetSubstringBeforeLastOptionsType } from "./get-substring-before-last.type.js";
 
 /**
  * Returns the text around `separator`.
@@ -8,25 +8,28 @@ import type { GetSubstringBeforeLastOptions } from "./get-substring-before-last.
  * `missing: "empty"` returns `""` when the separator is absent.
  * `missing: "whole"` returns `value`. The input is not changed.
  *
- * @param options - `value`, `separator`, and `missing`.
  * @returns The piece, or `undefined` when `value` is not a string.
  * @throws {@link TypeError} When `separator` is not a string.
  * @throws {@link RangeError} When `missing` is not `"empty"` or `"whole"`.
- * @example
- * getSubstringBeforeLast({ value: "a-b", separator: "-" });
  */
 export function getSubstringBeforeLast(
-    options: GetSubstringBeforeLastOptions,
+    options: GetSubstringBeforeLastOptionsType,
 ): string | undefined {
-    const resolved = readOptionsCall(options, (record) => ({
-        separator: readRequiredString("separator", record.separator),
-        missing: readEnum(
-            "missing",
-            record.missing,
-            ["empty", "whole"] as const,
-            "empty",
-        ),
-    }));
+    const resolved = readOptionsCall({
+        options,
+        readOptions: (record) => ({
+            separator: readRequiredString({
+                name: "separator",
+                value: record.separator,
+            }),
+            missing: readEnum({
+                name: "missing",
+                value: record.missing,
+                allowed: ["empty", "whole"] as const,
+                fallback: "empty",
+            }),
+        }),
+    });
     if (resolved === undefined || typeof resolved.record.value !== "string")
         return undefined;
     const value = resolved.record.value;

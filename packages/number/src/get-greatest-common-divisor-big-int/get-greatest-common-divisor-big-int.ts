@@ -1,11 +1,6 @@
-import { greatestCommonDivisorOfBigInt } from "../utils/divisors.utils.js";
+import { greatestCommonDivisorOfBigInt } from "../utils/divisors.util.js";
 
-/**
- * Returns the non-negative greatest common divisor of two or more bigints.
- *
- * @example
- * getGreatestCommonDivisorBigInt({ values: [12n, 18n] });
- */
+/** Returns the non-negative greatest common divisor of two or more bigints. */
 export function getGreatestCommonDivisorBigInt(parameters: {
     values: readonly bigint[];
 }): bigint | undefined {

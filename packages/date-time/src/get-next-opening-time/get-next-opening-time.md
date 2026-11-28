@@ -11,16 +11,33 @@ import { getNextOpeningTime } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function getNextOpeningTime(params: GetNextOpeningTimeParams): Date | undefined;
+function getNextOpeningTime(
+    params: GetNextOpeningTimeParamsType,
+): Date | undefined;
 ```
 
 ## Parameters
 
-| Name       | Type             | Required | Default | Meaning                             |
-| ---------- | ---------------- | -------- | ------- | ----------------------------------- |
-| `date`     | `DateInput`      | yes      |         | The instant to search from.         |
-| `schedule` | `WeeklySchedule` | yes      |         | Weekly hours and optional closures. |
-| `timeZone` | `string`         | no       |         | Zone used to read the schedule.     |
+### `date`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The instant to search from.
+
+### `schedule`
+
+- **Type:** `WeeklyScheduleType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** Weekly hours and optional closures.
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:**
+- **Meaning:** Zone used to read the schedule.
 
 ## Examples
 
@@ -51,7 +68,7 @@ getNextOpeningTime({
 
 ## Edge cases
 
-An instant that is already inside open hours is not returned. Weekday `4` is Thursday. The search stops after 400 days and returns `undefined` when the schedule never opens. A range whose end is not after its start continues past midnight. A closure removes that calendar day.
+An instant that is already inside open hours is not returned. WeekdayType `4` is Thursday. The search stops after 400 days and returns `undefined` when the schedule never opens. A range whose end is not after its start continues past midnight. A closure removes that calendar day.
 
 ## Related
 

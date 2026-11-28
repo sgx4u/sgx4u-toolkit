@@ -83,15 +83,40 @@ sortBy({
 
 `createArray(config)` returns a frozen object of every root function, with defaults bound in. Per-call values replace those defaults. There is no module-level default, so two instances can coexist.
 
-| Option        | Default            | Used by                                                                                         |
-| ------------- | ------------------ | ----------------------------------------------------------------------------------------------- |
-| `equals`      | SameValueZero      | unique, set, search, diff, and toggle helpers                                                   |
-| `locale`      | the runtime locale | `sortBy`, `sortNatural`, `createComparator`, and sorted search                                  |
-| `numeric`     | `false`            | the same sort helpers. `true` orders `"item2"` before `"item10"`                                |
-| `sensitivity` | `"variant"`        | collator sensitivity for those sorts                                                            |
-| `nulls`       | `"last"`           | where `null`, `undefined`, and `NaN` sort keys go. Direction does not flip this                 |
-| `random`      | `Math.random`      | `shuffleItems`, `sampleItem`, `sampleItems`, `sampleWeighted`. Must return a number in `[0, 1)` |
-| `concurrency` | `Infinity`         | validated here. Read by `createAsyncArray`                                                      |
+### `equals`
+
+- **Default:** SameValueZero
+- **Used by:** unique, set, search, diff, and toggle helpers
+
+### `locale`
+
+- **Default:** the runtime locale
+- **Used by:** `sortBy`, `sortNatural`, `createComparator`, and sorted search
+
+### `numeric`
+
+- **Default:** `false`
+- **Used by:** the same sort helpers. `true` orders `"item2"` before `"item10"`
+
+### `sensitivity`
+
+- **Default:** `"variant"`
+- **Used by:** collator sensitivity for those sorts
+
+### `nulls`
+
+- **Default:** `"last"`
+- **Used by:** where `null`, `undefined`, and `NaN` sort keys go. DirectionType does not flip this
+
+### `random`
+
+- **Default:** `Math.random`
+- **Used by:** `shuffleItems`, `sampleItem`, `sampleItems`, `sampleWeighted`. Must return a number in `[0, 1)`
+
+### `concurrency`
+
+- **Default:** `Infinity`
+- **Used by:** validated here. Read by `createAsyncArray`
 
 A per-call `seed` wins over `random`, including a bound `random`. The same seed always yields the same sequence, and different seeds do not share state.
 
@@ -99,7 +124,7 @@ A per-call `seed` wins over `random`, including a bound `random`. The same seed 
 import { createArray } from "@sgx4u/array";
 
 const arrays = createArray({
-    equals: (left, right) => left.id === right.id,
+    equals: ({ left, right }) => left.id === right.id,
     locale: "en-IN",
     numeric: true,
 });

@@ -2,8 +2,6 @@ import { defineLibraryConfig } from "@sgx4u/tsdown-config";
 import type { UserConfig } from "tsdown";
 
 /**
- * tsdown config for this package.
- *
  * The binding is annotated so `isolatedDeclarations` can type the default
  * export. The root entry and each word-list subpath emit ESM and CommonJS.
  */

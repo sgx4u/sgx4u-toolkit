@@ -13,15 +13,18 @@ import { getMode } from "@sgx4u/array";
 ## Signature
 
 ```ts
-function getMode<Item>(params: GetModeParams<Item>): Item[] | undefined;
+function getMode<Item>(params: GetModeParamsType<Item>): Item[] | undefined;
 ```
 
 ## Parameters
 
-| Name    | Description                                                               |
-| ------- | ------------------------------------------------------------------------- |
-| `array` | Items to count.                                                           |
-| `by`    | Optional property key or function. Omit it to count the items themselves. |
+### `array`
+
+- **Meaning:** Items to count.
+
+### `by`
+
+- **Meaning:** Optional property key or function. Omit it to count the items themselves.
 
 ## Examples
 

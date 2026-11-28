@@ -11,17 +11,24 @@ import { splitObject } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function splitObject(params: SplitObjectParams): SplitObjectResult | undefined;
+function splitObject(
+    params: SplitObjectParamsType,
+): SplitObjectResultType | undefined;
 ```
 
-`SplitObjectResult` is `{ picked, omitted }`. Both values are `Record<string, unknown>`.
+`SplitObjectResultType` is `{ picked, omitted }`. Both values are `Record<string, unknown>`.
 
 ## Options
 
-| Option   | Type                     | Description                                                                                                                   |
-| -------- | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
-| `object` | `unknown`                | Plain object to split. Any other value returns `undefined`.                                                                   |
-| `keys`   | `readonly PropertyKey[]` | Keys placed in `picked` when they exist. A number matches the string key of the same digits. A non-array returns `undefined`. |
+### `object`
+
+- **Type:** `unknown`
+- **Meaning:** Plain object to split. Any other value returns `undefined`.
+
+### `keys`
+
+- **Type:** `readonly PropertyKey[]`
+- **Meaning:** Keys placed in `picked` when they exist. A number matches the string key of the same digits. A non-array returns `undefined`.
 
 ## Example
 

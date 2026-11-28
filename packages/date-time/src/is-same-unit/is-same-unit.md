@@ -11,18 +11,45 @@ import { isSameUnit } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function isSameUnit(params: IsSameUnitParams): boolean;
+function isSameUnit(params: IsSameUnitParamsType): boolean;
 ```
 
 ## Parameters
 
-| Name           | Type        | Required | Default | Meaning                            |
-| -------------- | ----------- | -------- | ------- | ---------------------------------- |
-| `first`        | `DateInput` | yes      |         | The first date.                    |
-| `second`       | `DateInput` | yes      |         | The second date.                   |
-| `unit`         | `TimeUnit`  | yes      |         | The unit to compare.               |
-| `timeZone`     | `string`    | no       |         | Zone used to read unit boundaries. |
-| `weekStartsOn` | `Weekday`   | no       |         | ISO weekday that starts the week.  |
+### `first`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The first date.
+
+### `second`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The second date.
+
+### `unit`
+
+- **Type:** `TimeUnitType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The unit to compare.
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:**
+- **Meaning:** Zone used to read unit boundaries.
+
+### `weekStartsOn`
+
+- **Type:** `WeekdayType`
+- **Required:** no
+- **Default:**
+- **Meaning:** ISO weekday that starts the week.
 
 ## Examples
 

@@ -1,4 +1,4 @@
-import type { StringConfig } from "../types/string-config.types.js";
+import type { StringConfigType } from "../types/string-config.type.js";
 import { atString } from "../at-string/at-string.js";
 import { capitalize } from "../capitalize/capitalize.js";
 import { collapseWhitespace } from "../collapse-whitespace/collapse-whitespace.js";
@@ -210,7 +210,7 @@ import { unescapeHTML } from "../unescape-html/unescape-html.js";
 import { unquoteString } from "../unquote-string/unquote-string.js";
 import { unwrapText } from "../unwrap-text/unwrap-text.js";
 import { wrapText } from "../wrap-text/wrap-text.js";
-import type { StringLibrary } from "./create-string.types.js";
+import type { StringLibraryType } from "./create-string.type.js";
 
 const knownKeys = new Set([
     "locale",
@@ -240,13 +240,10 @@ const knownKeys = new Set([
  * not share mutable state. There is no global setter.
  *
  * @param config - Defaults. Omit it for the published defaults.
- * @returns A new object of root functions.
  * @throws {@link RangeError} When a key is not a known option.
  * @throws {@link TypeError} When a known option has the wrong type.
- * @example
- * const strings = createString({ locale: "en" });
  */
-export function createString(config: StringConfig = {}): StringLibrary {
+export function createString(config: StringConfigType = {}): StringLibraryType {
     if (
         config === null ||
         typeof config !== "object" ||
@@ -264,48 +261,90 @@ export function createString(config: StringConfig = {}): StringLibrary {
     validateConfig(config);
     const defaults = boundDefaults(config);
     return {
-        atString: bindFunction(atString, defaults, ["unit"]),
-        capitalize: bindFunction(capitalize, defaults, ["locale"]),
+        atString: bindFunction({
+            implementation: atString,
+            defaults,
+            keys: ["unit"],
+        }),
+        capitalize: bindFunction({
+            implementation: capitalize,
+            defaults,
+            keys: ["locale"],
+        }),
         collapseWhitespace,
-        compareNatural: bindFunction(compareNatural, defaults, [
-            "locale",
-            "sensitivity",
-        ]),
-        compareStrings: bindFunction(compareStrings, defaults, [
-            "locale",
-            "sensitivity",
-            "numeric",
-        ]),
-        convertCase: bindFunction(convertCase, defaults, [
-            "locale",
-            "keepConsecutiveUppercase",
-            "mergeAmbiguousCharacters",
-            "style",
-            "smallWords",
-        ]),
+        compareNatural: bindFunction({
+            implementation: compareNatural,
+            defaults,
+            keys: ["locale", "sensitivity"],
+        }),
+        compareStrings: bindFunction({
+            implementation: compareStrings,
+            defaults,
+            keys: ["locale", "sensitivity", "numeric"],
+        }),
+        convertCase: bindFunction({
+            implementation: convertCase,
+            defaults,
+            keys: [
+                "locale",
+                "keepConsecutiveUppercase",
+                "mergeAmbiguousCharacters",
+                "style",
+                "smallWords",
+            ],
+        }),
         countBytes,
         countLines,
-        countOccurrences: bindFunction(countOccurrences, defaults, ["locale"]),
-        countSentences: bindFunction(countSentences, defaults, ["locale"]),
-        countWords: bindFunction(countWords, defaults, ["locale"]),
+        countOccurrences: bindFunction({
+            implementation: countOccurrences,
+            defaults,
+            keys: ["locale"],
+        }),
+        countSentences: bindFunction({
+            implementation: countSentences,
+            defaults,
+            keys: ["locale"],
+        }),
+        countWords: bindFunction({
+            implementation: countWords,
+            defaults,
+            keys: ["locale"],
+        }),
         decodeBase64,
         decodeBase64URL,
         decodeHex,
         dedent,
-        drop: bindFunction(drop, defaults, ["unit"]),
-        dropLast: bindFunction(dropLast, defaults, ["unit"]),
+        drop: bindFunction({ implementation: drop, defaults, keys: ["unit"] }),
+        dropLast: bindFunction({
+            implementation: dropLast,
+            defaults,
+            keys: ["unit"],
+        }),
         encodeBase64,
         encodeBase64URL,
         encodeHex,
-        endsWith: bindFunction(endsWith, defaults, ["locale", "unit"]),
+        endsWith: bindFunction({
+            implementation: endsWith,
+            defaults,
+            keys: ["locale", "unit"],
+        }),
         ensurePrefix,
         ensureSuffix,
-        equalsIgnoreCase: bindFunction(equalsIgnoreCase, defaults, ["locale"]),
-        equalsNormalized: bindFunction(equalsNormalized, defaults, ["form"]),
-        equalsString: bindFunction(equalsString, defaults, [
-            "locale",
-            "sensitivity",
-        ]),
+        equalsIgnoreCase: bindFunction({
+            implementation: equalsIgnoreCase,
+            defaults,
+            keys: ["locale"],
+        }),
+        equalsNormalized: bindFunction({
+            implementation: equalsNormalized,
+            defaults,
+            keys: ["form"],
+        }),
+        equalsString: bindFunction({
+            implementation: equalsString,
+            defaults,
+            keys: ["locale", "sensitivity"],
+        }),
         escapeCSV,
         escapeHTML,
         escapeJavaScriptString,
@@ -317,55 +356,95 @@ export function createString(config: StringConfig = {}): StringLibrary {
         extractURLs,
         findClosestMatch,
         findClosestMatches,
-        formatCount: bindFunction(formatCount, defaults, ["locale"]),
+        formatCount: bindFunction({
+            implementation: formatCount,
+            defaults,
+            keys: ["locale"],
+        }),
         formatCreditCardNumber,
         formatIBAN,
-        formatList: bindFunction(formatList, defaults, ["locale"]),
+        formatList: bindFunction({
+            implementation: formatList,
+            defaults,
+            keys: ["locale"],
+        }),
         formatSprintf,
         fromPunycode,
         fromUTF8Bytes,
-        getDamerauLevenshteinDistance: bindFunction(
-            getDamerauLevenshteinDistance,
+        getDamerauLevenshteinDistance: bindFunction({
+            implementation: getDamerauLevenshteinDistance,
             defaults,
-            ["unit"],
-        ),
-        getDiceCoefficient: bindFunction(getDiceCoefficient, defaults, [
-            "unit",
-        ]),
+            keys: ["unit"],
+        }),
+        getDiceCoefficient: bindFunction({
+            implementation: getDiceCoefficient,
+            defaults,
+            keys: ["unit"],
+        }),
         getDisplayWidth,
         getDoubleMetaphone,
-        getExcerpt: bindFunction(getExcerpt, defaults, ["omission"]),
-        getHammingDistance: bindFunction(getHammingDistance, defaults, [
-            "unit",
-        ]),
-        getIndefiniteArticle: bindFunction(getIndefiniteArticle, defaults, [
-            "locale",
-        ]),
-        getInitials: bindFunction(getInitials, defaults, ["locale"]),
-        getJaroWinklerSimilarity,
-        getLevenshteinDistance: bindFunction(getLevenshteinDistance, defaults, [
-            "unit",
-        ]),
-        getLongestCommonPrefix,
-        getLongestCommonSubsequence: bindFunction(
-            getLongestCommonSubsequence,
+        getExcerpt: bindFunction({
+            implementation: getExcerpt,
             defaults,
-            ["unit"],
-        ),
+            keys: ["omission"],
+        }),
+        getHammingDistance: bindFunction({
+            implementation: getHammingDistance,
+            defaults,
+            keys: ["unit"],
+        }),
+        getIndefiniteArticle: bindFunction({
+            implementation: getIndefiniteArticle,
+            defaults,
+            keys: ["locale"],
+        }),
+        getInitials: bindFunction({
+            implementation: getInitials,
+            defaults,
+            keys: ["locale"],
+        }),
+        getJaroWinklerSimilarity,
+        getLevenshteinDistance: bindFunction({
+            implementation: getLevenshteinDistance,
+            defaults,
+            keys: ["unit"],
+        }),
+        getLongestCommonPrefix,
+        getLongestCommonSubsequence: bindFunction({
+            implementation: getLongestCommonSubsequence,
+            defaults,
+            keys: ["unit"],
+        }),
         getLongestCommonSubstring,
         getLongestCommonSuffix,
         getMetaphone,
-        getNgrams: bindFunction(getNgrams, defaults, ["unit"]),
-        getOrdinal: bindFunction(getOrdinal, defaults, ["locale"]),
-        getPluralCategory: bindFunction(getPluralCategory, defaults, [
-            "locale",
-        ]),
-        getReadingTime: bindFunction(getReadingTime, defaults, [
-            "wordsPerMinute",
-        ]),
+        getNgrams: bindFunction({
+            implementation: getNgrams,
+            defaults,
+            keys: ["unit"],
+        }),
+        getOrdinal: bindFunction({
+            implementation: getOrdinal,
+            defaults,
+            keys: ["locale"],
+        }),
+        getPluralCategory: bindFunction({
+            implementation: getPluralCategory,
+            defaults,
+            keys: ["locale"],
+        }),
+        getReadingTime: bindFunction({
+            implementation: getReadingTime,
+            defaults,
+            keys: ["wordsPerMinute"],
+        }),
         getSimilarity,
         getSoundex,
-        getStringLength: bindFunction(getStringLength, defaults, ["unit"]),
+        getStringLength: bindFunction({
+            implementation: getStringLength,
+            defaults,
+            keys: ["unit"],
+        }),
         getSubstringAfter,
         getSubstringAfterLast,
         getSubstringBefore,
@@ -375,15 +454,47 @@ export function createString(config: StringConfig = {}): StringLibrary {
         hasHalfWidthCharacter,
         highlightMatches,
         humanize,
-        includes: bindFunction(includes, defaults, ["locale"]),
-        includesAll: bindFunction(includesAll, defaults, ["locale"]),
-        includesAny: bindFunction(includesAny, defaults, ["locale"]),
+        includes: bindFunction({
+            implementation: includes,
+            defaults,
+            keys: ["locale"],
+        }),
+        includesAll: bindFunction({
+            implementation: includesAll,
+            defaults,
+            keys: ["locale"],
+        }),
+        includesAny: bindFunction({
+            implementation: includesAny,
+            defaults,
+            keys: ["locale"],
+        }),
         indent,
-        indexOfMatch: bindFunction(indexOfMatch, defaults, ["locale", "unit"]),
-        insertString: bindFunction(insertString, defaults, ["unit"]),
-        interpolate: bindFunction(interpolate, defaults, ["pattern"]),
-        isAlpha: bindFunction(isAlpha, defaults, ["locale"]),
-        isAlphanumeric: bindFunction(isAlphanumeric, defaults, ["locale"]),
+        indexOfMatch: bindFunction({
+            implementation: indexOfMatch,
+            defaults,
+            keys: ["locale", "unit"],
+        }),
+        insertString: bindFunction({
+            implementation: insertString,
+            defaults,
+            keys: ["unit"],
+        }),
+        interpolate: bindFunction({
+            implementation: interpolate,
+            defaults,
+            keys: ["pattern"],
+        }),
+        isAlpha: bindFunction({
+            implementation: isAlpha,
+            defaults,
+            keys: ["locale"],
+        }),
+        isAlphanumeric: bindFunction({
+            implementation: isAlphanumeric,
+            defaults,
+            keys: ["locale"],
+        }),
         isASCII,
         isBase32,
         isBase64,
@@ -426,14 +537,26 @@ export function createString(config: StringConfig = {}): StringLibrary {
         isMongoObjectId,
         isNanoID,
         isNonEmptyString,
-        isNormalized: bindFunction(isNormalized, defaults, ["form"]),
+        isNormalized: bindFunction({
+            implementation: isNormalized,
+            defaults,
+            keys: ["form"],
+        }),
         isNumericString,
         isPascalCase,
-        isPlural: bindFunction(isPlural, defaults, ["locale"]),
+        isPlural: bindFunction({
+            implementation: isPlural,
+            defaults,
+            keys: ["locale"],
+        }),
         isPort,
         isRGBColor,
         isSemVer,
-        isSingular: bindFunction(isSingular, defaults, ["locale"]),
+        isSingular: bindFunction({
+            implementation: isSingular,
+            defaults,
+            keys: ["locale"],
+        }),
         isSlug,
         isSnakeCase,
         isString,
@@ -444,130 +567,258 @@ export function createString(config: StringConfig = {}): StringLibrary {
         isURL,
         isUUID,
         isWellFormedString,
-        lastIndexOfMatch: bindFunction(lastIndexOfMatch, defaults, [
-            "locale",
-            "unit",
-        ]),
-        maskCreditCard: bindFunction(maskCreditCard, defaults, [
-            "maskCharacter",
-            "unmaskedEndLength",
-        ]),
-        maskEmail: bindFunction(maskEmail, defaults, ["maskCharacter"]),
-        maskString: bindFunction(maskString, defaults, [
-            "maskCharacter",
-            "unmaskedStartLength",
-            "unmaskedEndLength",
-            "unit",
-        ]),
+        lastIndexOfMatch: bindFunction({
+            implementation: lastIndexOfMatch,
+            defaults,
+            keys: ["locale", "unit"],
+        }),
+        maskCreditCard: bindFunction({
+            implementation: maskCreditCard,
+            defaults,
+            keys: ["maskCharacter", "unmaskedEndLength"],
+        }),
+        maskEmail: bindFunction({
+            implementation: maskEmail,
+            defaults,
+            keys: ["maskCharacter"],
+        }),
+        maskString: bindFunction({
+            implementation: maskString,
+            defaults,
+            keys: [
+                "maskCharacter",
+                "unmaskedStartLength",
+                "unmaskedEndLength",
+                "unit",
+            ],
+        }),
         matches,
-        normalizeUnicode: bindFunction(normalizeUnicode, defaults, ["form"]),
-        pad: bindFunction(pad, defaults, ["unit"]),
-        padEnd: bindFunction(padEnd, defaults, ["unit"]),
-        padStart: bindFunction(padStart, defaults, ["unit"]),
-        pluralize: bindFunction(pluralize, defaults, ["locale"]),
+        normalizeUnicode: bindFunction({
+            implementation: normalizeUnicode,
+            defaults,
+            keys: ["form"],
+        }),
+        pad: bindFunction({ implementation: pad, defaults, keys: ["unit"] }),
+        padEnd: bindFunction({
+            implementation: padEnd,
+            defaults,
+            keys: ["unit"],
+        }),
+        padStart: bindFunction({
+            implementation: padStart,
+            defaults,
+            keys: ["unit"],
+        }),
+        pluralize: bindFunction({
+            implementation: pluralize,
+            defaults,
+            keys: ["locale"],
+        }),
         quoteString,
         removeDiacritics,
         removePrefix,
         removeSuffix,
         repeatString,
         replaceAllOccurrences,
-        replaceRange: bindFunction(replaceRange, defaults, ["unit"]),
-        reverseString: bindFunction(reverseString, defaults, ["unit"]),
-        singularize: bindFunction(singularize, defaults, ["locale"]),
-        sliceString: bindFunction(sliceString, defaults, ["unit"]),
-        slugify: bindFunction(slugify, defaults, ["separator", "lowerCase"]),
+        replaceRange: bindFunction({
+            implementation: replaceRange,
+            defaults,
+            keys: ["unit"],
+        }),
+        reverseString: bindFunction({
+            implementation: reverseString,
+            defaults,
+            keys: ["unit"],
+        }),
+        singularize: bindFunction({
+            implementation: singularize,
+            defaults,
+            keys: ["locale"],
+        }),
+        sliceString: bindFunction({
+            implementation: sliceString,
+            defaults,
+            keys: ["unit"],
+        }),
+        slugify: bindFunction({
+            implementation: slugify,
+            defaults,
+            keys: ["separator", "lowerCase"],
+        }),
         soundsAlike,
         splitCodePoints,
         splitGraphemes,
         splitLines,
         splitOnce,
-        splitSentences: bindFunction(splitSentences, defaults, ["locale"]),
-        splitWords: bindFunction(splitWords, defaults, [
-            "locale",
-            "mergeAmbiguousCharacters",
-        ]),
-        startsWith: bindFunction(startsWith, defaults, ["locale", "unit"]),
+        splitSentences: bindFunction({
+            implementation: splitSentences,
+            defaults,
+            keys: ["locale"],
+        }),
+        splitWords: bindFunction({
+            implementation: splitWords,
+            defaults,
+            keys: ["locale", "mergeAmbiguousCharacters"],
+        }),
+        startsWith: bindFunction({
+            implementation: startsWith,
+            defaults,
+            keys: ["locale", "unit"],
+        }),
         stripANSI,
         stripBOM,
         stripHTMLTags,
         stripIndent,
         surround,
-        swapCase: bindFunction(swapCase, defaults, ["locale"]),
-        take: bindFunction(take, defaults, ["unit"]),
-        takeLast: bindFunction(takeLast, defaults, ["unit"]),
-        toCamelCase: bindFunction(toCamelCase, defaults, [
-            "locale",
-            "keepConsecutiveUppercase",
-            "mergeAmbiguousCharacters",
-        ]),
-        toCapitalCase: bindFunction(toCapitalCase, defaults, ["locale"]),
-        toConstantCase: bindFunction(toConstantCase, defaults, [
-            "locale",
-            "keepConsecutiveUppercase",
-            "mergeAmbiguousCharacters",
-        ]),
-        toDotCase: bindFunction(toDotCase, defaults, [
-            "locale",
-            "keepConsecutiveUppercase",
-            "mergeAmbiguousCharacters",
-        ]),
+        swapCase: bindFunction({
+            implementation: swapCase,
+            defaults,
+            keys: ["locale"],
+        }),
+        take: bindFunction({ implementation: take, defaults, keys: ["unit"] }),
+        takeLast: bindFunction({
+            implementation: takeLast,
+            defaults,
+            keys: ["unit"],
+        }),
+        toCamelCase: bindFunction({
+            implementation: toCamelCase,
+            defaults,
+            keys: [
+                "locale",
+                "keepConsecutiveUppercase",
+                "mergeAmbiguousCharacters",
+            ],
+        }),
+        toCapitalCase: bindFunction({
+            implementation: toCapitalCase,
+            defaults,
+            keys: ["locale"],
+        }),
+        toConstantCase: bindFunction({
+            implementation: toConstantCase,
+            defaults,
+            keys: [
+                "locale",
+                "keepConsecutiveUppercase",
+                "mergeAmbiguousCharacters",
+            ],
+        }),
+        toDotCase: bindFunction({
+            implementation: toDotCase,
+            defaults,
+            keys: [
+                "locale",
+                "keepConsecutiveUppercase",
+                "mergeAmbiguousCharacters",
+            ],
+        }),
         toFilename,
-        toKebabCase: bindFunction(toKebabCase, defaults, [
-            "locale",
-            "keepConsecutiveUppercase",
-            "mergeAmbiguousCharacters",
-        ]),
-        toLowerCase: bindFunction(toLowerCase, defaults, ["locale"]),
-        toNoCase: bindFunction(toNoCase, defaults, ["locale"]),
-        toPascalCase: bindFunction(toPascalCase, defaults, [
-            "locale",
-            "keepConsecutiveUppercase",
-            "mergeAmbiguousCharacters",
-        ]),
-        toPascalSnakeCase: bindFunction(toPascalSnakeCase, defaults, [
-            "locale",
-            "keepConsecutiveUppercase",
-            "mergeAmbiguousCharacters",
-        ]),
-        toPathCase: bindFunction(toPathCase, defaults, [
-            "locale",
-            "keepConsecutiveUppercase",
-            "mergeAmbiguousCharacters",
-        ]),
+        toKebabCase: bindFunction({
+            implementation: toKebabCase,
+            defaults,
+            keys: [
+                "locale",
+                "keepConsecutiveUppercase",
+                "mergeAmbiguousCharacters",
+            ],
+        }),
+        toLowerCase: bindFunction({
+            implementation: toLowerCase,
+            defaults,
+            keys: ["locale"],
+        }),
+        toNoCase: bindFunction({
+            implementation: toNoCase,
+            defaults,
+            keys: ["locale"],
+        }),
+        toPascalCase: bindFunction({
+            implementation: toPascalCase,
+            defaults,
+            keys: [
+                "locale",
+                "keepConsecutiveUppercase",
+                "mergeAmbiguousCharacters",
+            ],
+        }),
+        toPascalSnakeCase: bindFunction({
+            implementation: toPascalSnakeCase,
+            defaults,
+            keys: [
+                "locale",
+                "keepConsecutiveUppercase",
+                "mergeAmbiguousCharacters",
+            ],
+        }),
+        toPathCase: bindFunction({
+            implementation: toPathCase,
+            defaults,
+            keys: [
+                "locale",
+                "keepConsecutiveUppercase",
+                "mergeAmbiguousCharacters",
+            ],
+        }),
         toPunycode,
-        toSentenceCase: bindFunction(toSentenceCase, defaults, ["locale"]),
-        toSnakeCase: bindFunction(toSnakeCase, defaults, [
-            "locale",
-            "keepConsecutiveUppercase",
-            "mergeAmbiguousCharacters",
-        ]),
-        toTitleCase: bindFunction(toTitleCase, defaults, [
-            "locale",
-            "style",
-            "smallWords",
-        ]),
-        toTrainCase: bindFunction(toTrainCase, defaults, [
-            "locale",
-            "keepConsecutiveUppercase",
-            "mergeAmbiguousCharacters",
-        ]),
-        toUpperCase: bindFunction(toUpperCase, defaults, ["locale"]),
+        toSentenceCase: bindFunction({
+            implementation: toSentenceCase,
+            defaults,
+            keys: ["locale"],
+        }),
+        toSnakeCase: bindFunction({
+            implementation: toSnakeCase,
+            defaults,
+            keys: [
+                "locale",
+                "keepConsecutiveUppercase",
+                "mergeAmbiguousCharacters",
+            ],
+        }),
+        toTitleCase: bindFunction({
+            implementation: toTitleCase,
+            defaults,
+            keys: ["locale", "style", "smallWords"],
+        }),
+        toTrainCase: bindFunction({
+            implementation: toTrainCase,
+            defaults,
+            keys: [
+                "locale",
+                "keepConsecutiveUppercase",
+                "mergeAmbiguousCharacters",
+            ],
+        }),
+        toUpperCase: bindFunction({
+            implementation: toUpperCase,
+            defaults,
+            keys: ["locale"],
+        }),
         toUTF8Bytes,
         toWellFormedString,
         trim,
         trimEnd,
         trimStart,
-        truncate: bindFunction(truncate, defaults, [
-            "omission",
-            "location",
-            "unit",
-        ]),
-        truncateToBytes: bindFunction(truncateToBytes, defaults, ["omission"]),
-        truncateToDisplayWidth: bindFunction(truncateToDisplayWidth, defaults, [
-            "omission",
-            "location",
-        ]),
-        uncapitalize: bindFunction(uncapitalize, defaults, ["locale"]),
+        truncate: bindFunction({
+            implementation: truncate,
+            defaults,
+            keys: ["omission", "location", "unit"],
+        }),
+        truncateToBytes: bindFunction({
+            implementation: truncateToBytes,
+            defaults,
+            keys: ["omission"],
+        }),
+        truncateToDisplayWidth: bindFunction({
+            implementation: truncateToDisplayWidth,
+            defaults,
+            keys: ["omission", "location"],
+        }),
+        uncapitalize: bindFunction({
+            implementation: uncapitalize,
+            defaults,
+            keys: ["locale"],
+        }),
         unescapeHTML,
         unquoteString,
         unwrapText,
@@ -576,27 +827,27 @@ export function createString(config: StringConfig = {}): StringLibrary {
 }
 
 /**
- * @param implementation - A root function.
  * @param defaults - Option names this function understands.
  * @returns The function with those defaults applied when the call omits them.
  */
-function bindFunction<FunctionType extends (argument: never) => unknown>(
-    implementation: FunctionType,
-    defaults: Record<string, unknown>,
-    keys: readonly string[],
-): FunctionType {
+function bindFunction<FunctionType extends (argument: never) => unknown>({
+    implementation,
+    defaults,
+    keys,
+}: {
+    implementation: FunctionType;
+    defaults: Record<string, unknown>;
+    keys: readonly string[];
+}): FunctionType {
     const present = Object.fromEntries(
         keys
             .filter((key) => defaults[key] !== undefined)
             .map((key) => [key, defaults[key]]),
     );
-    if (Object.keys(present).length === 0) {
-        return implementation;
-    }
+    if (Object.keys(present).length === 0) return implementation;
     return ((argument: unknown) => {
-        if (typeof argument === "string") {
+        if (typeof argument === "string")
             return implementation({ value: argument, ...present } as never);
-        }
         if (
             argument !== null &&
             typeof argument === "object" &&
@@ -608,11 +859,8 @@ function bindFunction<FunctionType extends (argument: never) => unknown>(
     }) as unknown as FunctionType;
 }
 
-/**
- * @param config - The caller config.
- * @returns Option names used by the bound functions.
- */
-function boundDefaults(config: StringConfig): Record<string, unknown> {
+/** @returns Option names used by the bound functions. */
+function boundDefaults(config: StringConfigType): Record<string, unknown> {
     return {
         locale: config.locale,
         unit: config.unit,
@@ -636,12 +884,11 @@ function boundDefaults(config: StringConfig): Record<string, unknown> {
 }
 
 /**
- * @param config - The caller config.
  * @returns Nothing.
  * @throws {@link TypeError} When a value has the wrong type.
  * @throws {@link RangeError} When a number or enum is out of range.
  */
-function validateConfig(config: StringConfig): void {
+function validateConfig(config: StringConfigType): void {
     if (config.locale !== undefined) {
         const locale = config.locale;
         if (typeof locale !== "string" && !Array.isArray(locale)) {

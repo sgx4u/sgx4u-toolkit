@@ -5,21 +5,26 @@ Splits an array into consecutive groups of `size` items. The last group is short
 ## Import
 
 ```ts
-import { chunk, type ChunkParams } from "@sgx4u/array";
+import { chunk, type ChunkParamsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
-function chunk<Item>(params: ChunkParams<Item>): Item[][] | undefined;
+function chunk<Item>(params: ChunkParamsType<Item>): Item[][] | undefined;
 ```
 
 ## Parameters
 
-| Name    | Type              | Description                                                     |
-| ------- | ----------------- | --------------------------------------------------------------- |
-| `array` | `readonly Item[]` | Items to split.                                                 |
-| `size`  | `number`          | Maximum length of one group. Must be a positive finite integer. |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Meaning:** Items to split.
+
+### `size`
+
+- **Type:** `number`
+- **Meaning:** Maximum length of one group. Must be a positive finite integer.
 
 ## Examples
 

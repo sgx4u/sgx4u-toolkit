@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import type { OmitPathsParams } from "./omit-paths.types.js";
+import type { OmitPathsParamsType } from "./omit-paths.type.js";
 import { omitPaths } from "./omit-paths.js";
 
 function sparseTriple(): number[] {
@@ -73,7 +73,7 @@ describe("omitPaths", () => {
         expect(
             omitPaths({
                 object: { a: 1 },
-                paths: "a" as unknown as OmitPathsParams["paths"],
+                paths: "a" as unknown as OmitPathsParamsType["paths"],
             }),
         ).toBeUndefined();
     });
@@ -84,7 +84,7 @@ describe("omitPaths", () => {
                 object: { a: 1 },
                 paths: ["a"],
                 pathStyle: "bad",
-            } as unknown as OmitPathsParams),
+            } as unknown as OmitPathsParamsType),
         ).toThrow(RangeError);
         expect(() =>
             omitPaths({

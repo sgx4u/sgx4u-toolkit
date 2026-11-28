@@ -1,4 +1,4 @@
-import type { HolidayRule } from "../../types/holiday.types.js";
+import type { HolidayRuleType } from "../../types/holiday.type.js";
 
 /**
  * United States federal holidays, with the observed weekday.
@@ -7,7 +7,7 @@ import type { HolidayRule } from "../../types/holiday.types.js";
  * falls on Saturday is observed on Friday, and one that falls on Sunday
  * is observed on Monday (`nearest-weekday`).
  */
-export const unitedStatesHolidayRules: readonly HolidayRule[] = [
+export const unitedStatesHolidayRules: readonly HolidayRuleType[] = [
     {
         name: "New Year's Day",
         date: { kind: "fixed", month: 1, day: 1 },

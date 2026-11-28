@@ -1,4 +1,4 @@
-import { countBooleanValues } from "../utils/count-boolean-values.utils.js";
+import { countBooleanValues } from "../utils/count-boolean-values.util.js";
 
 /**
  * Reports whether precisely one entry is `true`.
@@ -7,16 +7,12 @@ import { countBooleanValues } from "../utils/count-boolean-values.utils.js";
  * two values. An empty list is `false`. A non-boolean entry returns
  * `undefined`. The array is left unchanged.
  *
- * @param values - Entries to test.
- * @returns `true` when exactly one entry is `true`, or `undefined` when an entry is not a primitive boolean.
  * @throws {TypeError} When `values` is not an array.
  * @example
  * exactlyOne([true, false, false]); // true
  */
 export function exactlyOne(values: readonly unknown[]): boolean | undefined {
-    const counts = countBooleanValues(values, "exactlyOne");
-    if (counts === undefined) {
-        return undefined;
-    }
+    const counts = countBooleanValues({ values, functionName: "exactlyOne" });
+    if (counts === undefined) return undefined;
     return counts.trueCount === 1;
 }

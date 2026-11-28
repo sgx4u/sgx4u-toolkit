@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { assign } from "./assign.js";
-import type { AssignParams } from "./assign.types.js";
+import type { AssignParamsType } from "./assign.type.js";
 
 afterEach(() => {
     Reflect.deleteProperty(Object.prototype, "polluted");
@@ -38,7 +38,7 @@ describe("assign", () => {
         expect(
             assign({ objects: { a: 1 } as unknown as readonly unknown[] }),
         ).toBeUndefined();
-        expect(assign(null as unknown as AssignParams)).toBeUndefined();
+        expect(assign(null as unknown as AssignParamsType)).toBeUndefined();
     });
 
     it("does not mutate inputs and shares nested values", () => {
@@ -73,12 +73,7 @@ describe("assign", () => {
     });
 });
 
-/**
- * Parses a JSON object without using the `any` return of `JSON.parse`.
- *
- * @param text - JSON text for one object.
- * @returns The parsed object.
- */
+/** Parses a JSON object without using the `any` return of `JSON.parse`. */
 function jsonObject(text: string): object {
     const value: unknown = JSON.parse(text);
     if (typeof value !== "object" || value === null) {
@@ -87,9 +82,7 @@ function jsonObject(text: string): object {
     return value;
 }
 
-/**
- * Asserts that prototype pollution did not land on `Object.prototype`.
- */
+/** Asserts that prototype pollution did not land on `Object.prototype`. */
 function expectCleanPrototype(): void {
     const carrier = {} as { polluted?: boolean };
     expect(carrier.polluted).toBeFalsy();

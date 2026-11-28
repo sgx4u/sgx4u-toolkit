@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { GroupByParams } from "./group-by.types.js";
+import type { GroupByParamsType } from "./group-by.type.js";
 import { groupBy } from "./group-by.js";
 
 function* generate(): Generator<string, void, unknown> {
@@ -15,7 +15,7 @@ function sparse(): string[] {
 
 describe("groupBy", () => {
     it("builds a record in first-seen key order", () => {
-        const params: GroupByParams<string> = {
+        const params: GroupByParamsType<string> = {
             array: ["b", "a", "b"],
             by: (item) => item,
         };

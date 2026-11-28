@@ -14,16 +14,19 @@ import { applyArrayPatch } from "@sgx4u/array";
 
 ```ts
 function applyArrayPatch<Item>(
-    params: ApplyArrayPatchParams<Item>,
+    params: ApplyArrayPatchParamsType<Item>,
 ): Item[] | undefined;
 ```
 
 ## Parameters
 
-| Name    | Description                                                                             |
-| ------- | --------------------------------------------------------------------------------------- |
-| `array` | The array the patch is applied to.                                                      |
-| `patch` | Runs whose `type` is `"keep"`, `"insert"`, or `"remove"` and whose `items` is an array. |
+### `array`
+
+- **Meaning:** The array the patch is applied to.
+
+### `patch`
+
+- **Meaning:** Runs whose `type` is `"keep"`, `"insert"`, or `"remove"` and whose `items` is an array.
 
 ## Examples
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { isShallowEqual } from "./is-shallow-equal.js";
-import type { IsShallowEqualParams } from "./is-shallow-equal.types.js";
+import type { IsShallowEqualParamsType } from "./is-shallow-equal.type.js";
 
 describe("isShallowEqual", () => {
     it("compares one level and nested objects by reference", () => {
@@ -43,9 +43,9 @@ describe("isShallowEqual", () => {
     });
 
     it("returns false for a non-object argument and does not throw", () => {
-        expect(isShallowEqual(null as unknown as IsShallowEqualParams)).toBe(
-            false,
-        );
+        expect(
+            isShallowEqual(null as unknown as IsShallowEqualParamsType),
+        ).toBe(false);
         expect(
             isShallowEqual({
                 first: { a: 1 },

@@ -19,12 +19,25 @@ function includesAny(options: {
 
 ## Options
 
-| Option       | Default            | Description                                                                           |
-| ------------ | ------------------ | ------------------------------------------------------------------------------------- |
-| `value`      |                    | Text to test. A non-string returns `false`.                                           |
-| `searches`   |                    | Strings to try. An empty list returns `false`. A non-string entry throws `TypeError`. |
-| `ignoreCase` | `false`            | Passed through to each search.                                                        |
-| `locale`     | the runtime locale | Locale used when `ignoreCase` is true.                                                |
+### `value`
+
+- **Default:**
+- **Meaning:** Text to test. A non-string returns `false`.
+
+### `searches`
+
+- **Default:**
+- **Meaning:** Strings to try. An empty list returns `false`. A non-string entry throws `TypeError`.
+
+### `ignoreCase`
+
+- **Default:** `false`
+- **Meaning:** Passed through to each search.
+
+### `locale`
+
+- **Default:** the runtime locale
+- **Meaning:** Locale used when `ignoreCase` is true.
 
 ## Examples
 

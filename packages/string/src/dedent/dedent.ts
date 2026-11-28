@@ -4,16 +4,16 @@
  * Blank lines do not affect the common indent. The input is not changed.
  * This is the plain-string form. It does not accept a template tag.
  *
- * @param value - The text to dedent, usually a source snippet.
  * @returns The dedented string, or `undefined` when `value` is not a string.
  * @example
  * dedent("\n  a\n    b\n");
  */
 export function dedent(value: unknown): string | undefined {
-    if (typeof value !== "string") {
-        return undefined;
-    }
-    return removeCommonIndent(stripOneEdgeNewline(value), false);
+    if (typeof value !== "string") return undefined;
+    return removeCommonIndent({
+        text: stripOneEdgeNewline(value),
+        keepUnindentedFirstLine: false,
+    });
 }
 
 /**
@@ -21,9 +21,6 @@ export function dedent(value: unknown): string | undefined {
  *
  * `\r\n` counts as one newline. A string that does not start or end with a
  * newline is returned unchanged.
- *
- * @param value - The source text.
- * @returns The text with at most one newline removed from each end.
  */
 function stripOneEdgeNewline(value: string): string {
     let text = value;
@@ -43,14 +40,15 @@ function stripOneEdgeNewline(value: string): string {
 /**
  * Removes the shared leading whitespace of the non-empty lines.
  *
- * @param text - The source after the optional newline trim.
  * @param keepUnindentedFirstLine - When true, a first line with no indent is left as it is and does not set the common indent to empty.
- * @returns The text with the common indent removed.
  */
-function removeCommonIndent(
-    text: string,
-    keepUnindentedFirstLine: boolean,
-): string {
+function removeCommonIndent({
+    text,
+    keepUnindentedFirstLine,
+}: {
+    text: string;
+    keepUnindentedFirstLine: boolean;
+}): string {
     const lines = text.split("\n");
     const measured = lines.map((line, index) => ({
         line,
@@ -59,9 +57,7 @@ function removeCommonIndent(
         blank: line.trim().length === 0,
     }));
     const candidates = measured.filter((entry) => {
-        if (entry.blank) {
-            return false;
-        }
+        if (entry.blank) return false;
         if (
             keepUnindentedFirstLine &&
             entry.index === 0 &&
@@ -79,9 +75,7 @@ function removeCommonIndent(
     }
     return lines
         .map((line, index) => {
-            if (line.trim().length === 0) {
-                return "";
-            }
+            if (line.trim().length === 0) return "";
             if (
                 keepUnindentedFirstLine &&
                 index === 0 &&

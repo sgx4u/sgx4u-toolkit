@@ -1,14 +1,13 @@
 import { parseCronExpression } from "../parse-cron-expression/parse-cron-expression.js";
-import { assertIntegerInRange } from "../utils/assert.utils.js";
-import { readDateInput, resolveNow } from "../utils/date-input.utils.js";
-import { earlierCronRuns } from "../utils/cron.utils.js";
-import { resolveTimeZone } from "../utils/time-zone.utils.js";
-import type { GetPreviousCronRunsParams } from "./get-previous-cron-runs.types.js";
+import { assertIntegerInRange } from "../utils/assert.util.js";
+import { readDateInput, resolveNow } from "../utils/date-input.util.js";
+import { earlierCronRuns } from "../utils/cron.util.js";
+import { resolveTimeZone } from "../utils/time-zone.util.js";
+import type { GetPreviousCronRunsParamsType } from "./get-previous-cron-runs.type.js";
 
 /**
  * Returns earlier times a cron schedule fired, newest first.
  *
- * @param params - `schedule` is required. `count` defaults to 1 and `now` to the current time.
  * @returns The runs. An expression that does not parse returns `[]`. Returns `undefined` when `now` is not usable.
  * @throws {@link RangeError} When `count` is not an integer from 1 through 1000.
  * @example
@@ -24,28 +23,32 @@ export function getPreviousCronRuns({
     now,
     startDate,
     timeZone,
-}: GetPreviousCronRunsParams): Date[] | undefined {
+}: GetPreviousCronRunsParamsType): Date[] | undefined {
     const parsed =
         typeof schedule === "string"
             ? parseCronExpression({ expression: schedule })
             : schedule;
-    if (parsed === undefined) {
-        return [];
-    }
-    const count = assertIntegerInRange(requestedCount ?? 1, "count", 1, 1_000);
-    const zone = resolveTimeZone(timeZone);
+    if (parsed === undefined) return [];
+    const count = assertIntegerInRange({
+        value: requestedCount ?? 1,
+        argumentName: "count",
+        minimum: 1,
+        maximum: 1_000,
+    });
+    const zone = resolveTimeZone({ timeZone });
     const before =
         now === undefined
-            ? resolveNow(undefined, zone).getTime()
-            : readDateInput(now, zone)?.getTime();
-    if (before === undefined) {
-        return undefined;
-    }
+            ? resolveNow({ now: undefined, timeZone: zone }).getTime()
+            : readDateInput({ value: now, timeZone: zone })?.getTime();
+    if (before === undefined) return undefined;
     const earliest =
         startDate === undefined
             ? undefined
-            : readDateInput(startDate, zone)?.getTime();
-    return earlierCronRuns(parsed, before, count, zone).filter(
-        (run) => earliest === undefined || run.getTime() > earliest,
-    );
+            : readDateInput({ value: startDate, timeZone: zone })?.getTime();
+    return earlierCronRuns({
+        schedule: parsed,
+        before,
+        count,
+        timeZone: zone,
+    }).filter((run) => earliest === undefined || run.getTime() > earliest);
 }

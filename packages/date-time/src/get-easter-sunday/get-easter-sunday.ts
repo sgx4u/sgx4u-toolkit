@@ -1,14 +1,13 @@
-import type { CalendarDate } from "../types/time.types.js";
-import { addGregorianDays } from "../utils/gregorian.utils.js";
-import { rangeError } from "../utils/error.utils.js";
-import type { GetEasterSundayParams } from "./get-easter-sunday.types.js";
+import type { CalendarDateType } from "../types/time.type.js";
+import { addGregorianDays } from "../utils/gregorian.util.js";
+import { rangeError } from "../utils/error.util.js";
+import type { GetEasterSundayParamsType } from "./get-easter-sunday.type.js";
 
 /**
  * Returns Easter Sunday as a Gregorian calendar date.
  *
  * Valid for years 1583 through 9999.
  *
- * @param params - `year` is the Gregorian year; `tradition` defaults to `"western"`.
  * @returns The month and day of Easter Sunday, or `undefined` when `year` is not in range.
  * @throws {@link RangeError} When `tradition` is unknown.
  * @example
@@ -17,19 +16,17 @@ import type { GetEasterSundayParams } from "./get-easter-sunday.types.js";
 export function getEasterSunday({
     year,
     tradition = "western",
-}: GetEasterSundayParams): CalendarDate | undefined {
-    if (typeof year !== "number" || !Number.isInteger(year)) {
-        return undefined;
-    }
-    if (year < 1583 || year > 9999) {
-        return undefined;
-    }
+}: GetEasterSundayParamsType): CalendarDateType | undefined {
+    if (typeof year !== "number" || !Number.isInteger(year)) return undefined;
+    if (year < 1583 || year > 9999) return undefined;
     if (tradition !== "western" && tradition !== "orthodox") {
-        throw rangeError("tradition", `"western" or "orthodox"`, tradition);
+        throw rangeError({
+            argumentName: "tradition",
+            requirement: `"western" or "orthodox"`,
+            value: tradition,
+        });
     }
-    if (tradition === "orthodox") {
-        return orthodoxEaster(year);
-    }
+    if (tradition === "orthodox") return orthodoxEaster(year);
     return westernEaster(year);
 }
 
@@ -37,9 +34,8 @@ export function getEasterSunday({
  * Anonymous Gregorian computus.
  *
  * @param year - A year from 1583 through 9999.
- * @returns Easter Sunday.
  */
-function westernEaster(year: number): CalendarDate {
+function westernEaster(year: number): CalendarDateType {
     const a = year % 19;
     const b = Math.floor(year / 100);
     const c = year % 100;
@@ -61,9 +57,8 @@ function westernEaster(year: number): CalendarDate {
  * Julian computus, then the Gregorian-Julian difference for that year.
  *
  * @param year - A year from 1583 through 9999.
- * @returns Easter Sunday on the Gregorian calendar.
  */
-function orthodoxEaster(year: number): CalendarDate {
+function orthodoxEaster(year: number): CalendarDateType {
     const a = year % 4;
     const b = year % 7;
     const c = year % 19;
@@ -72,5 +67,5 @@ function orthodoxEaster(year: number): CalendarDate {
     const month = Math.floor((d + e + 114) / 31);
     const day = ((d + e + 114) % 31) + 1;
     const difference = Math.floor(year / 100) - Math.floor(year / 400) - 2;
-    return addGregorianDays(year, month, day, difference);
+    return addGregorianDays({ year, month, day, dayCount: difference });
 }

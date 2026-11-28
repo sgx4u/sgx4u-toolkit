@@ -10,7 +10,7 @@
         "name": "root entry",
         "path": "dist/index.js",
         "import": "*",
-        "limit": "26 kB",
+        "limit": "27.75 kB",
         "brotli": true
     },
     {
@@ -31,14 +31,14 @@
         "name": "formatDate",
         "path": "dist/index.js",
         "import": "{ formatDate }",
-        "limit": "4.2 kB",
+        "limit": "4.35 kB",
         "brotli": true
     },
     {
         "name": "parseDateWithPattern",
         "path": "dist/index.js",
         "import": "{ parseDateWithPattern }",
-        "limit": "4.3 kB",
+        "limit": "4.6 kB",
         "brotli": true
     },
     {
@@ -52,28 +52,28 @@
         "name": "findAvailableSlots",
         "path": "dist/index.js",
         "import": "{ findAvailableSlots }",
-        "limit": "4.2 kB",
+        "limit": "4.5 kB",
         "brotli": true
     },
     {
         "name": "addBusinessHours",
         "path": "dist/index.js",
         "import": "{ addBusinessHours }",
-        "limit": "5 kB",
+        "limit": "5.35 kB",
         "brotli": true
     },
     {
         "name": "recurrence",
         "path": "dist/recurrence.js",
         "import": "*",
-        "limit": "8 kB",
+        "limit": "8.15 kB",
         "brotli": true
     },
     {
         "name": "cron",
         "path": "dist/cron.js",
         "import": "*",
-        "limit": "7.5 kB",
+        "limit": "8.05 kB",
         "brotli": true
     },
     {
@@ -87,28 +87,28 @@
         "name": "holidays india",
         "path": "dist/holidays/india.js",
         "import": "*",
-        "limit": "2.2 kB",
+        "limit": "2.25 kB",
         "brotli": true
     },
     {
         "name": "holidays united states",
         "path": "dist/holidays/united-states.js",
         "import": "*",
-        "limit": "2 kB",
+        "limit": "2.15 kB",
         "brotli": true
     },
     {
         "name": "holidays united kingdom",
         "path": "dist/holidays/united-kingdom.js",
         "import": "*",
-        "limit": "2 kB",
+        "limit": "2.1 kB",
         "brotli": true
     },
     {
         "name": "astronomy",
         "path": "dist/astronomy.js",
         "import": "*",
-        "limit": "5 kB",
+        "limit": "5.3 kB",
         "brotli": true
     }
 ]

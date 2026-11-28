@@ -5,17 +5,21 @@ Swaps the keys and values of a plain object. The new key is the value when that 
 ## Import
 
 ```ts
-import { invert, type DuplicateValues, type InvertParams } from "@sgx4u/object";
+import {
+    invert,
+    type DuplicateValuesType,
+    type InvertParamsType,
+} from "@sgx4u/object";
 ```
 
 ## Signature
 
 ```ts
 function invert(object: object): Record<string, string> | undefined;
-function invert(params: InvertParams): InvertResult | undefined;
+function invert(params: InvertParamsType): InvertResultType | undefined;
 ```
 
-`InvertParams` is `{ object, duplicateValues? }`. The options object is recognized only when it is a plain object that owns `object` and has no keys other than `object` and `duplicateValues`. A data object with extra keys is inverted as data.
+`InvertParamsType` is `{ object, duplicateValues? }`. The options object is recognized only when it is a plain object that owns `object` and has no keys other than `object` and `duplicateValues`. A data object with extra keys is inverted as data.
 
 ## `duplicateValues`
 

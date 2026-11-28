@@ -11,15 +11,22 @@ import { impliesPass } from "@sgx4u/boolean";
 ## Signature
 
 ```ts
-function impliesPass<Value>(input: ImpliesPassInput<Value>): Predicate<Value>;
+function impliesPass<Value>(
+    input: ImpliesPassInputType<Value>,
+): PredicateType<Value>;
 ```
 
 ## Options
 
-| Option       | Type               | Default  |
-| ------------ | ------------------ | -------- |
-| `antecedent` | `Predicate<Value>` | required |
-| `consequent` | `Predicate<Value>` | required |
+### `antecedent`
+
+- **Type:** `PredicateType<Value>`
+- **Default:** required
+
+### `consequent`
+
+- **Type:** `PredicateType<Value>`
+- **Default:** required
 
 ## Examples
 

@@ -1,7 +1,7 @@
-import type { QuantileMethod } from "../types/quantile-method.types.js";
+import type { QuantileMethodType } from "../types/quantile-method.type.js";
 
 /** Every quantile method this package accepts. */
-export const quantileMethods: readonly QuantileMethod[] = [
+export const quantileMethods: readonly QuantileMethodType[] = [
     "linear",
     "inclusive",
     "exclusive",

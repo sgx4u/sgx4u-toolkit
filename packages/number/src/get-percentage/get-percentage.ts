@@ -1,13 +1,10 @@
 import {
     divideDecimal,
     multiplyDecimal,
-} from "../utils/decimal-arithmetic.utils.js";
+} from "../utils/decimal-arithmetic.util.js";
 
 /**
  * Returns `100 * part / whole`, so a quarter of a whole is `25`. A whole of zero returns `undefined`.
- *
- * @example
- * getPercentage({ part: 1, whole: 4 });
  */
 export function getPercentage(parameters: {
     part: number;
@@ -20,9 +17,7 @@ export function getPercentage(parameters: {
     ) {
         return undefined;
     }
-    const scaled = multiplyDecimal(parameters.part, 100);
-    if (scaled === undefined) {
-        return undefined;
-    }
-    return divideDecimal(scaled, parameters.whole);
+    const scaled = multiplyDecimal({ first: parameters.part, second: 100 });
+    if (scaled === undefined) return undefined;
+    return divideDecimal({ first: scaled, second: parameters.whole });
 }

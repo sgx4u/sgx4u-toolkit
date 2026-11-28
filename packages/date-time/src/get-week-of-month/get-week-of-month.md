@@ -11,16 +11,31 @@ import { getWeekOfMonth } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function getWeekOfMonth(params: GetWeekOfMonthParams): number | undefined;
+function getWeekOfMonth(params: GetWeekOfMonthParamsType): number | undefined;
 ```
 
 ## Parameters
 
-| Name           | Type        | Required | Default | Meaning                             |
-| -------------- | ----------- | -------- | ------- | ----------------------------------- |
-| `date`         | `DateInput` | yes      |         | The date to read.                   |
-| `timeZone`     | `string`    | no       |         | Zone used to read the calendar day. |
-| `weekStartsOn` | `Weekday`   | no       |         | ISO weekday that starts the week.   |
+### `date`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The date to read.
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:**
+- **Meaning:** Zone used to read the calendar day.
+
+### `weekStartsOn`
+
+- **Type:** `WeekdayType`
+- **Required:** no
+- **Default:**
+- **Meaning:** ISO weekday that starts the week.
 
 ## Examples
 

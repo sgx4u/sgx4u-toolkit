@@ -16,9 +16,10 @@ function isTypedArray(value: unknown): boolean;
 
 ## Parameters
 
-| Parameter | Type      | Description                                                              |
-| --------- | --------- | ------------------------------------------------------------------------ |
-| `value`   | `unknown` | Any value. `Uint8Array`, `Int32Array`, and the other typed arrays match. |
+### `value`
+
+- **Type:** `unknown`
+- **Meaning:** Any value. `Uint8Array`, `Int32Array`, and the other typed arrays match.
 
 ## Examples
 

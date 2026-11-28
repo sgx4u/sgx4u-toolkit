@@ -1,5 +1,5 @@
-import { readOwnProperty } from "../utils/dangerous-key.utils.js";
-import { isPlainObjectValue } from "../utils/value-kind.utils.js";
+import { readOwnProperty } from "../utils/dangerous-key.util.js";
+import { isPlainObjectValue } from "../utils/value-kind.util.js";
 
 /**
  * Serializes `value` with RFC 8785 canonical JSON.
@@ -14,14 +14,9 @@ import { isPlainObjectValue } from "../utils/value-kind.utils.js";
  * key, or an object that is not a plain object or an array. `toJSON` is not
  * called. `undefined` object properties are not dropped; they make the value
  * non-JSON.
- *
- * @param value - Any value.
- * @returns The canonical JSON text, or `undefined` when `value` is not JSON.
- * @example
- * canonicalizeJSON({ b: 1, a: 2 });
  */
 export function canonicalizeJSON(value: unknown): string | undefined {
-    return writeValue(value, new Set());
+    return writeValue({ value, ancestors: new Set() });
 }
 
 /**
@@ -29,33 +24,22 @@ export function canonicalizeJSON(value: unknown): string | undefined {
  *
  * Ancestors are removed after the node so a later sibling may point at it.
  * A cycle returns `undefined`.
- *
- * @param value - The current value.
- * @param ancestors - Objects currently on the path.
- * @returns The canonical text, or `undefined` when this node is not JSON.
  */
-function writeValue(
-    value: unknown,
-    ancestors: Set<object>,
-): string | undefined {
-    if (value === null) {
-        return "null";
-    }
-    if (typeof value === "boolean") {
-        return value ? "true" : "false";
-    }
-    if (typeof value === "string") {
-        return JSON.stringify(value);
-    }
+function writeValue({
+    value,
+    ancestors,
+}: {
+    value: unknown;
+    ancestors: Set<object>;
+}): string | undefined {
+    if (value === null) return "null";
+    if (typeof value === "boolean") return value ? "true" : "false";
+    if (typeof value === "string") return JSON.stringify(value);
     if (typeof value === "number") {
-        if (!Number.isFinite(value)) {
-            return undefined;
-        }
+        if (!Number.isFinite(value)) return undefined;
         return JSON.stringify(value);
     }
-    if (typeof value !== "object") {
-        return undefined;
-    }
+    if (typeof value !== "object") return undefined;
     if (
         ancestors.has(value) ||
         Object.getOwnPropertySymbols(value).length > 0
@@ -64,9 +48,9 @@ function writeValue(
     }
     ancestors.add(value);
     const text = Array.isArray(value)
-        ? writeArray(value, ancestors)
+        ? writeArray({ value, ancestors })
         : isPlainObjectValue(value)
-          ? writeObject(value, ancestors)
+          ? writeObject({ value, ancestors })
           : undefined;
     ancestors.delete(value);
     return text;
@@ -77,23 +61,20 @@ function writeValue(
  *
  * A hole or a non-JSON element rejects the array.
  *
- * @param value - The array.
- * @param ancestors - Objects currently on the path.
  * @returns The canonical array text, or `undefined`.
  */
-function writeArray(
-    value: readonly unknown[],
-    ancestors: Set<object>,
-): string | undefined {
+function writeArray({
+    value,
+    ancestors,
+}: {
+    value: readonly unknown[];
+    ancestors: Set<object>;
+}): string | undefined {
     const parts: string[] = [];
     for (let index = 0; index < value.length; index += 1) {
-        if (!Object.hasOwn(value, index)) {
-            return undefined;
-        }
-        const part = writeValue(value[index], ancestors);
-        if (part === undefined) {
-            return undefined;
-        }
+        if (!Object.hasOwn(value, index)) return undefined;
+        const part = writeValue({ value: value[index], ancestors });
+        if (part === undefined) return undefined;
         parts.push(part);
     }
     return `[${parts.join(",")}]`;
@@ -102,20 +83,22 @@ function writeArray(
 /**
  * Writes a JSON object with keys sorted by UTF-16 code units.
  *
- * @param value - The plain object.
- * @param ancestors - Objects currently on the path.
  * @returns The canonical object text, or `undefined` when a property is not JSON.
  */
-function writeObject(
-    value: object,
-    ancestors: Set<object>,
-): string | undefined {
+function writeObject({
+    value,
+    ancestors,
+}: {
+    value: object;
+    ancestors: Set<object>;
+}): string | undefined {
     const parts: string[] = [];
     for (const key of Object.keys(value).sort()) {
-        const part = writeValue(readOwnProperty(value, key), ancestors);
-        if (part === undefined) {
-            return undefined;
-        }
+        const part = writeValue({
+            value: readOwnProperty({ value, key }),
+            ancestors,
+        });
+        if (part === undefined) return undefined;
         parts.push(`${JSON.stringify(key)}:${part}`);
     }
     return `{${parts.join(",")}}`;

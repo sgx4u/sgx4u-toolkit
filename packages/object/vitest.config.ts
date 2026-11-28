@@ -16,7 +16,7 @@ const vitestConfig: ViteUserConfig = definePackageVitestConfig({
             include: ["src/**/*.ts"],
             exclude: [
                 "src/**/*.test.ts",
-                "src/**/*.types.ts",
+                "src/**/*.type.ts",
                 "src/types/**",
                 "src/index.ts",
                 "src/json-patch.ts",

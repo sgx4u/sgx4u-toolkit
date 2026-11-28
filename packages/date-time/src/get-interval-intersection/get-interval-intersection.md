@@ -12,16 +12,25 @@ import { getIntervalIntersection } from "@sgx4u/date-time";
 
 ```ts
 function getIntervalIntersection(
-    params: GetIntervalIntersectionParams,
-): Interval | undefined;
+    params: GetIntervalIntersectionParamsType,
+): IntervalType | undefined;
 ```
 
 ## Parameters
 
-| Name     | Type       | Required | Default | Meaning              |
-| -------- | ---------- | -------- | ------- | -------------------- |
-| `first`  | `Interval` | yes      |         | The first interval.  |
-| `second` | `Interval` | yes      |         | The second interval. |
+### `first`
+
+- **Type:** `IntervalType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The first interval.
+
+### `second`
+
+- **Type:** `IntervalType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The second interval.
 
 ## Examples
 

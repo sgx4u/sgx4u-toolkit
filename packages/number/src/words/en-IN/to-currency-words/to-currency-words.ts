@@ -1,13 +1,10 @@
 import { indianWords } from "../indian-words.data.js";
-import { spellCurrency } from "../../spell-number.utils.js";
+import { spellCurrency } from "../../spell-number.util.js";
 
 /**
  * Spells a currency amount. `USD`, `EUR`, `GBP`, and `INR` have unit names. Another three-letter code uses the code as the major unit and `minor` for the hundredth.
  *
- * @throws {@link RangeError When `currency` is not a three-letter code and is not in the locale table.}
- *
- * @example
- * toCurrencyWords({ value: 1, currency: "USD" });
+ * @throws {@link RangeError} When `currency` is not a three-letter code and is not in the locale table.
  */
 export function toCurrencyWords(parameters: {
     value: number;
@@ -15,13 +12,11 @@ export function toCurrencyWords(parameters: {
     style?: "plain" | "cheque";
 }): string | undefined {
     const style = parameters.style ?? "plain";
-    if (style !== "plain" && style !== "cheque") {
-        return undefined;
-    }
-    return spellCurrency(
-        parameters.value,
-        parameters.currency,
+    if (style !== "plain" && style !== "cheque") return undefined;
+    return spellCurrency({
+        value: parameters.value,
+        currency: parameters.currency,
         style,
-        indianWords,
-    );
+        language: indianWords,
+    });
 }

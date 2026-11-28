@@ -19,10 +19,15 @@ function removePrefix(options: {
 
 ## Options
 
-| Option   | Default | Description                                     |
-| -------- | ------- | ----------------------------------------------- |
-| `value`  |         | Text to edit. A non-string returns `undefined`. |
-| `prefix` |         | Removed once when `value` starts with it.       |
+### `value`
+
+- **Default:**
+- **Meaning:** Text to edit. A non-string returns `undefined`.
+
+### `prefix`
+
+- **Default:**
+- **Meaning:** Removed once when `value` starts with it.
 
 ## Examples
 

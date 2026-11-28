@@ -2,9 +2,9 @@ import {
     createDictionary,
     readOwnProperty,
     writeOwnProperty,
-} from "../utils/dangerous-key.utils.js";
-import { isPlainObjectValue } from "../utils/value-kind.utils.js";
-import type { OmitParams } from "./omit.types.js";
+} from "../utils/dangerous-key.util.js";
+import { isPlainObjectValue } from "../utils/value-kind.util.js";
+import type { OmitParamsType } from "./omit.type.js";
 
 /**
  * Copies a plain object without the named keys.
@@ -19,42 +19,39 @@ import type { OmitParams } from "./omit.types.js";
  * are copied use `Object.defineProperty`, so `Object.prototype` is unchanged.
  *
  * Arrays, primitives, `null`, and other non-plain values return `undefined`.
- *
- * @param params - The plain object and the keys to drop.
- * @returns The object without those keys, or `undefined` when the input is not valid.
- * @example
- * omit({ object: { id: 1, name: "Ada" }, keys: ["name"] });
  */
-export function omit(params: OmitParams): Record<string, unknown> | undefined {
-    if (!isPlainObjectValue(params.object) || !Array.isArray(params.keys)) {
+export function omit(
+    params: OmitParamsType,
+): Record<string, unknown> | undefined {
+    if (!isPlainObjectValue(params.object) || !Array.isArray(params.keys))
         return undefined;
-    }
     const excluded = namesFromKeys(params.keys);
     for (const key of Object.keys(params.object)) {
-        if (excluded.has(key)) {
-            return copyRemainingKeys(params.object, excluded);
-        }
+        if (excluded.has(key))
+            return copyRemainingKeys({ source: params.object, excluded });
     }
     return params.object;
 }
 
-/**
- * Copies enumerable string keys that are not excluded.
- *
- * @param source - The plain object being copied.
- * @param excluded - String keys to leave out.
- * @returns A new dictionary.
- */
-function copyRemainingKeys(
-    source: Record<string, unknown>,
-    excluded: ReadonlySet<string>,
-): Record<string, unknown> {
+/** Copies enumerable string keys that are not excluded. */
+function copyRemainingKeys({
+    source,
+    excluded,
+}: {
+    source: Record<string, unknown>;
+    excluded: ReadonlySet<string>;
+}): Record<string, unknown> {
     const result = createDictionary(source);
     for (const key of Object.keys(source)) {
         if (excluded.has(key)) {
             continue;
         }
-        writeOwnProperty(result, key, readOwnProperty(source, key), "keep");
+        writeOwnProperty({
+            target: result,
+            key,
+            value: readOwnProperty({ value: source, key }),
+            prototypeKeys: "keep",
+        });
     }
     return result;
 }
@@ -64,9 +61,6 @@ function copyRemainingKeys(
  *
  * Numbers are converted with `String`. Symbols are ignored because `omit`
  * walks enumerable string keys.
- *
- * @param keys - The keys the caller named.
- * @returns The string keys to drop.
  */
 function namesFromKeys(keys: readonly unknown[]): Set<string> {
     const names: Set<string> = new Set();

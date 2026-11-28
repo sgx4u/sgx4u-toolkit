@@ -1,6 +1,6 @@
-import { isRealDate } from "../utils/date-input.utils.js";
-import { parseStrictDateString } from "../utils/date-string.utils.js";
-import { UTCEpochMilliseconds } from "../utils/gregorian.utils.js";
+import { isRealDate } from "../utils/date-input.util.js";
+import { parseStrictDateString } from "../utils/date-string.util.js";
+import { UTCEpochMilliseconds } from "../utils/gregorian.util.js";
 
 /**
  * A `JSON.parse` reviver that turns strict ISO date-times into dates.
@@ -9,30 +9,22 @@ import { UTCEpochMilliseconds } from "../utils/gregorian.utils.js";
  * every other value are returned unchanged.
  *
  * @param _key - The object key `JSON.parse` is visiting. It is not used.
- * @param value - The value at that key.
- * @returns A `Date` when `value` is a strict offset date-time, otherwise `value`.
  * @example
  * JSON.parse("\\"2026-11-26T03:30:00+05:30\\"", reviveISODateTimes); // a Date at 2026-11-25T22:00:00.000Z
  */
 export function reviveISODateTimes(_key: string, value: unknown): unknown {
-    if (typeof value !== "string") {
-        return value;
-    }
+    if (typeof value !== "string") return value;
     const parsed = parseStrictDateString(value);
-    if (parsed?.offsetMinutes === undefined || !isRealDate(value)) {
-        return value;
-    }
-    if (!value.includes("T") && !value.includes("t")) {
-        return value;
-    }
-    const utc = UTCEpochMilliseconds(
-        parsed.year,
-        parsed.month - 1,
-        parsed.day,
-        parsed.hour,
-        parsed.minute,
-        parsed.second,
-        parsed.millisecond,
-    );
+    if (parsed?.offsetMinutes === undefined || !isRealDate(value)) return value;
+    if (!value.includes("T") && !value.includes("t")) return value;
+    const utc = UTCEpochMilliseconds({
+        year: parsed.year,
+        monthIndex: parsed.month - 1,
+        day: parsed.day,
+        hour: parsed.hour,
+        minute: parsed.minute,
+        second: parsed.second,
+        millisecond: parsed.millisecond,
+    });
     return new Date(utc - parsed.offsetMinutes * 60_000);
 }

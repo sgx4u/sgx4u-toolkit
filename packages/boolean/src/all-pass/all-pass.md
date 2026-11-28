@@ -1,6 +1,6 @@
 # `allPass`
 
-Returns a predicate that is true when every predicate returns true. An empty list returns a predicate that is always `true`. Evaluation is left to right and stops on the first `false`. If a predicate throws, that exception propagates. The input list is not copied or mutated. The result is `Predicate<Value>` and does not narrow `Value`.
+Returns a predicate that is true when every predicate returns true. An empty list returns a predicate that is always `true`. Evaluation is left to right and stops on the first `false`. If a predicate throws, that exception propagates. The input list is not copied or mutated. The result is `PredicateType<Value>` and does not narrow `Value`.
 
 ## Import
 
@@ -12,8 +12,8 @@ import { allPass } from "@sgx4u/boolean";
 
 ```ts
 function allPass<Value>(
-    predicates: readonly Predicate<Value>[],
-): Predicate<Value>;
+    predicates: readonly PredicateType<Value>[],
+): PredicateType<Value>;
 ```
 
 ## Examples

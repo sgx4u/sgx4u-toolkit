@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { MILLISECONDS_PER_DAY } from "../constants/time.constant.js";
 import { getCountdownParts } from "../index.js";
 
 describe("getCountdownParts", () => {
@@ -44,7 +45,7 @@ describe("getCountdownParts", () => {
                 target: "2023-03-01T00:00:00Z",
                 now: "2023-02-28T00:00:00Z",
             }),
-        ).toMatchObject({ days: 1, totalMilliseconds: 86_400_000 });
+        ).toMatchObject({ days: 1, totalMilliseconds: MILLISECONDS_PER_DAY });
         expect(
             getCountdownParts({
                 target: "2027-01-01T01:30:00Z",

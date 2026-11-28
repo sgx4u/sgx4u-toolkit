@@ -12,19 +12,46 @@ import { createMonthCalendarGrid } from "@sgx4u/date-time";
 
 ```ts
 function createMonthCalendarGrid(
-    params: CreateMonthCalendarGridParams,
-): MonthCalendarGrid | undefined;
+    params: CreateMonthCalendarGridParamsType,
+): MonthCalendarGridType | undefined;
 ```
 
 ## Parameters
 
-| Name             | Type      | Required | Default                                  | Meaning                                                 |
-| ---------------- | --------- | -------- | ---------------------------------------- | ------------------------------------------------------- |
-| `year`           | `number`  | yes      |                                          | The Gregorian year.                                     |
-| `month`          | `number`  | yes      |                                          | The month, from 1 through 12.                           |
-| `fixedWeekCount` | `boolean` | no       | `false`                                  | Whether the grid always has six weeks.                  |
-| `timeZone`       | `string`  | no       | The system time zone, read on each call. | An IANA time zone name, `"UTC"`, or a fixed offset      |
-| `weekStartsOn`   | `Weekday` | no       | `1`                                      | ISO weekday number that starts the week. `1` is Monday. |
+### `year`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The Gregorian year.
+
+### `month`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The month, from 1 through 12.
+
+### `fixedWeekCount`
+
+- **Type:** `boolean`
+- **Required:** no
+- **Default:** `false`
+- **Meaning:** Whether the grid always has six weeks.
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset
+
+### `weekStartsOn`
+
+- **Type:** `WeekdayType`
+- **Required:** no
+- **Default:** `1`
+- **Meaning:** ISO weekday number that starts the week. `1` is Monday.
 
 ## Examples
 

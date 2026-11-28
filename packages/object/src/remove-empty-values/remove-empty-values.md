@@ -5,13 +5,16 @@ Copies a plain object or array and drops values selected by `emptyValues`. The d
 ## Import
 
 ```ts
-import { removeEmptyValues, type RemoveEmptyValuesParams } from "@sgx4u/object";
+import {
+    removeEmptyValues,
+    type RemoveEmptyValuesParamsType,
+} from "@sgx4u/object";
 ```
 
 ## Signature
 
 ```ts
-function removeEmptyValues(params: RemoveEmptyValuesParams): unknown;
+function removeEmptyValues(params: RemoveEmptyValuesParamsType): unknown;
 ```
 
 | Name            | Dropped value                                                    |

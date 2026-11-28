@@ -11,17 +11,38 @@ import { findDatesInText } from "@sgx4u/date-time/natural-language";
 ## Signature
 
 ```ts
-function findDatesInText(params: FindDatesInTextParams): FoundDate[];
+function findDatesInText(params: FindDatesInTextParamsType): FoundDateType[];
 ```
 
 ## Parameters
 
-| Name           | Type        | Required | Default                                  | Meaning                                                             |
-| -------------- | ----------- | -------- | ---------------------------------------- | ------------------------------------------------------------------- |
-| `text`         | `string`    | yes      |                                          | The text to scan.                                                   |
-| `preferFuture` | `boolean`   | no       | `true`                                   | When `true`, month-day phrases without a year choose the next date. |
-| `now`          | `DateInput` | no       | `Date.now()`, read on each call.         | The instant to use instead of the current time.                     |
-| `timeZone`     | `string`    | no       | The system time zone, read on each call. | An IANA time zone name, `"UTC"`, or a fixed offset                  |
+### `text`
+
+- **Type:** `string`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The text to scan.
+
+### `preferFuture`
+
+- **Type:** `boolean`
+- **Required:** no
+- **Default:** `true`
+- **Meaning:** When `true`, month-day phrases without a year choose the next date.
+
+### `now`
+
+- **Type:** `DateInputType`
+- **Required:** no
+- **Default:** `Date.now()`, read on each call.
+- **Meaning:** The instant to use instead of the current time.
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset
 
 ## Examples
 

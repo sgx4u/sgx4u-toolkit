@@ -1,40 +1,29 @@
-import type { DateInput } from "../types/date-input.types.js";
-import type { Duration } from "../types/duration.types.js";
+import type { DateInputType } from "../types/date-input.type.js";
+import type { DurationType } from "../types/duration.type.js";
 import type {
-    DisambiguationOptions,
-    Overflow,
-    TimeZoneOptions,
-} from "../types/options.types.js";
+    DisambiguationOptionsType,
+    OverflowType,
+    TimeZoneOptionsType,
+} from "../types/options.type.js";
 import { addDuration } from "../add-duration/add-duration.js";
-import { readDuration, negatedDuration } from "../utils/duration.utils.js";
-import { rangeError } from "../utils/error.utils.js";
+import { readDuration, negatedDuration } from "../utils/duration.util.js";
+import { rangeError } from "../utils/error.util.js";
 
-/**
- * Options for {@link subtractDuration}.
- */
-export interface SubtractDurationOptions
-    extends TimeZoneOptions, DisambiguationOptions {
-    /**
-     * What to do when the day does not exist in the target month.
-     *
-     * @defaultValue `"constrain"`
-     */
-    overflow?: Overflow;
-}
+/** Options for {@link subtractDuration}. */
+export type SubtractDurationOptionsType = TimeZoneOptionsType &
+    DisambiguationOptionsType & {
+        /**
+         * What to do when the day does not exist in the target month.
+         *
+         * @defaultValue `"constrain"`
+         */
+        overflow?: OverflowType;
+    };
 
-/**
- * Fields for {@link subtractDuration}.
- */
-export interface SubtractDurationParams extends SubtractDurationOptions {
-    /**
-     * The starting instant.
-     */
-    date: DateInput;
-    /**
-     * The length to subtract.
-     */
-    duration: Duration;
-}
+export type SubtractDurationParamsType = SubtractDurationOptionsType & {
+    date: DateInputType;
+    duration: DurationType;
+};
 
 /**
  * Subtracts a duration from a date.
@@ -42,7 +31,6 @@ export interface SubtractDurationParams extends SubtractDurationOptions {
  * This is `addDuration` with every field negated. The same overflow and
  * daylight-saving rules apply.
  *
- * @param params - `date` and `duration` are required. `timeZone` defaults to the system zone, `disambiguation` to `"compatible"`, and `overflow` to `"constrain"`.
  * @returns A new `Date`, or `undefined` when `date` or `duration` is not usable.
  * @throws {@link RangeError} When `timeZone` is not a usable zone, `disambiguation` or `overflow` is not a known mode, the day does not exist and `overflow` is `"reject"`, or `"reject"` hits a gap or overlap.
  * @example
@@ -54,13 +42,15 @@ export function subtractDuration({
     timeZone,
     disambiguation,
     overflow = "constrain",
-}: SubtractDurationParams): Date | undefined {
+}: SubtractDurationParamsType): Date | undefined {
     const checked = readDuration(duration);
-    if (checked === undefined) {
-        return undefined;
-    }
+    if (checked === undefined) return undefined;
     if (overflow !== "constrain" && overflow !== "reject") {
-        throw rangeError("overflow", `"constrain" or "reject"`, overflow);
+        throw rangeError({
+            argumentName: "overflow",
+            requirement: `"constrain" or "reject"`,
+            value: overflow,
+        });
     }
     return addDuration({
         date,

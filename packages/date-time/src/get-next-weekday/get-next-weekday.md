@@ -11,17 +11,38 @@ import { getNextWeekday } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function getNextWeekday(params: GetNextWeekdayParams): Date | undefined;
+function getNextWeekday(params: GetNextWeekdayParamsType): Date | undefined;
 ```
 
 ## Parameters
 
-| Name                | Type        | Required | Default                                  | Meaning                                                                         |
-| ------------------- | ----------- | -------- | ---------------------------------------- | ------------------------------------------------------------------------------- |
-| `date`              | `DateInput` | yes      |                                          | The date to step from.                                                          |
-| `weekday`           | `Weekday`   | yes      |                                          | ISO weekday, Monday `1` through Sunday `7`.                                     |
-| `includeCurrentDay` | `boolean`   | no       | `false`                                  | When `true`, a date that is already that weekday returns the start of that day. |
-| `timeZone`          | `string`    | no       | The system time zone, read on each call. | An IANA time zone name, `"UTC"`, or a fixed offset                              |
+### `date`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The date to step from.
+
+### `weekday`
+
+- **Type:** `WeekdayType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** ISO weekday, Monday `1` through Sunday `7`.
+
+### `includeCurrentDay`
+
+- **Type:** `boolean`
+- **Required:** no
+- **Default:** `false`
+- **Meaning:** When `true`, a date that is already that weekday returns the start of that day.
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset
 
 ## Examples
 

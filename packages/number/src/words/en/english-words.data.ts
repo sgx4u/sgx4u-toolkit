@@ -1,7 +1,7 @@
-import type { WordLanguage } from "../spell-number.utils.js";
+import type { WordLanguageType } from "../spell-number.util.js";
 
 /** International English words on the short scale, through decillion. */
-export const englishWords: WordLanguage = {
+export const englishWords: WordLanguageType = {
     ones: [
         "zero",
         "one",

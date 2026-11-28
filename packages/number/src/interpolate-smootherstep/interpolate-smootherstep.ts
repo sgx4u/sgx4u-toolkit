@@ -1,8 +1,5 @@
 /**
  * Interpolates with the Ken Perlin smootherstep curve after clamping `amount` to `[0, 1]`.
- *
- * @example
- * interpolateSmootherstep({ start: 0, end: 10, amount: 0.5 });
  */
 export function interpolateSmootherstep(parameters: {
     start: number;

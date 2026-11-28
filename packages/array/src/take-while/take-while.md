@@ -5,21 +5,26 @@ Returns the leading run of items that satisfy `predicate`. The copy stops before
 ## Import
 
 ```ts
-import { takeWhile, type TakeWhileParams } from "@sgx4u/array";
+import { takeWhile, type TakeWhileParamsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
-function takeWhile<Item>(params: TakeWhileParams<Item>): Item[] | undefined;
+function takeWhile<Item>(params: TakeWhileParamsType<Item>): Item[] | undefined;
 ```
 
 ## Parameters
 
-| Parameter   | Type              | Description                                                                              |
-| ----------- | ----------------- | ---------------------------------------------------------------------------------------- |
-| `array`     | `readonly Item[]` | The array to copy from. A non-array returns `undefined`.                                 |
-| `predicate` | `Predicate<Item>` | Called as `predicate(item, index, array)`. A hole is `undefined`. A non-function throws. |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Meaning:** The array to copy from. A non-array returns `undefined`.
+
+### `predicate`
+
+- **Type:** `PredicateType<Item>`
+- **Meaning:** Called as `predicate(item, index, array)`. A hole is `undefined`. A non-function throws.
 
 ## Examples
 

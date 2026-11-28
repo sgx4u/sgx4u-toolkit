@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import type { GetPathParams } from "./get-path.types.js";
+import type { GetPathParamsType } from "./get-path.type.js";
 import { getPath } from "./get-path.js";
 
 function sparseTriple(): number[] {
@@ -98,7 +98,7 @@ describe("getPath", () => {
                 object: {},
                 path: "a",
                 prototypeKeys: "bad",
-            } as unknown as GetPathParams),
+            } as unknown as GetPathParamsType),
         ).toThrow(
             '`prototypeKeys` must be "skip", "throw", or "keep"; received "bad".',
         );

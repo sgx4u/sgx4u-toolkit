@@ -11,11 +11,11 @@ import { applyJSONMergePatch } from "@sgx4u/object/json-patch";
 ## Signature
 
 ```ts
-function applyJSONMergePatch(params: ApplyJSONMergePatchParams): unknown;
+function applyJSONMergePatch(params: ApplyJSONMergePatchParamsType): unknown;
 ```
 
 ```ts
-interface ApplyJSONMergePatchParams {
+interface ApplyJSONMergePatchParamsType {
     object: unknown;
     patch: unknown;
     prototypeKeys?: "skip" | "throw" | "keep"; // default "skip"

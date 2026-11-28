@@ -1,11 +1,15 @@
-import type { DateInput } from "../types/date-input.types.js";
-import type { MoonPhase, MoonPhaseName } from "../types/astronomy.types.js";
-import { readDateInput } from "../utils/date-input.utils.js";
+import type { DateInputType } from "../types/date-input.type.js";
+import type {
+    MoonPhaseType,
+    MoonPhaseNameType,
+} from "../types/astronomy.type.js";
+import { MILLISECONDS_PER_DAY } from "../constants/time.constant.js";
+import { readDateInput } from "../utils/date-input.util.js";
 
 const knownNewMoon = Date.UTC(2000, 0, 6, 18, 14, 0);
 const synodicMonthDays = 29.530588853;
 
-const phaseNames: readonly MoonPhaseName[] = [
+const phaseNames: readonly MoonPhaseNameType[] = [
     "new-moon",
     "waxing-crescent",
     "first-quarter",
@@ -24,17 +28,15 @@ const phaseNames: readonly MoonPhaseName[] = [
  * names split the cycle into equal parts centred on the four principal
  * phases.
  *
- * @param date - The instant to measure.
  * @returns The fraction and the phase name, or `undefined` when `date` is not usable.
  * @example
  * getMoonPhase("2000-01-06T18:14:00.000Z")?.name; // "new-moon"
  */
-export function getMoonPhase(date: DateInput): MoonPhase | undefined {
-    const instant = readDateInput(date);
-    if (instant === undefined) {
-        return undefined;
-    }
-    const elapsedDays = (instant.getTime() - knownNewMoon) / 86_400_000;
+export function getMoonPhase(date: DateInputType): MoonPhaseType | undefined {
+    const instant = readDateInput({ value: date });
+    if (instant === undefined) return undefined;
+    const elapsedDays =
+        (instant.getTime() - knownNewMoon) / MILLISECONDS_PER_DAY;
     let fraction = (elapsedDays / synodicMonthDays) % 1;
     if (fraction < 0) {
         fraction += 1;

@@ -1,14 +1,12 @@
-import { readInteger, readOptionalString } from "../utils/assertions.utils.js";
-import { describeReceived } from "../utils/describe-received.utils.js";
-import { readStringCall } from "../utils/read-call.utils.js";
-import { readUnit, splitIntoUnits } from "../utils/units.utils.js";
-import type { StringUnit } from "../types/string-unit.types.js";
-import type { MaskStringOptions } from "./mask-string.types.js";
+import { readInteger, readOptionalString } from "../utils/assertions.util.js";
+import { describeReceived } from "../utils/describe-received.util.js";
+import { readStringCall } from "../utils/read-call.util.js";
+import { readUnit, splitIntoUnits } from "../utils/units.util.js";
+import type { StringUnitType } from "../types/string-unit.type.js";
+import type { MaskStringOptionsType } from "./mask-string.type.js";
 
-/**
- * Settings after defaults and checks have been applied.
- */
-interface MaskStringSettings {
+/** Settings after defaults and checks have been applied. */
+type MaskStringSettingsType = {
     /** The first grapheme of the caller's mask text. */
     mask: string;
     /** Visible units at the start. */
@@ -16,8 +14,8 @@ interface MaskStringSettings {
     /** Visible units at the end. */
     unmaskedEndLength: number;
     /** Unit used to split `value`. */
-    unit: StringUnit;
-}
+    unit: StringUnitType;
+};
 
 /**
  * Replaces the middle of `value` with a mask character.
@@ -28,28 +26,22 @@ interface MaskStringSettings {
  * not changed.
  *
  * @param value - Text to mask.
- * @returns The masked text.
- * @example
- * maskString({ value: "secret", unmaskedStartLength: 1, unmaskedEndLength: 1 });
  */
 export function maskString(value: string): string;
 /**
- * @param options - `value` plus the mask and the visible lengths.
  * @returns The masked text, or `undefined` when `value` is not a string.
  * @throws {@link TypeError} When an option has the wrong type.
  * @throws {@link RangeError} When a length is negative or not an integer, `maskCharacter` is empty, or `unit` is unknown.
  */
-export function maskString(options: MaskStringOptions): string | undefined;
-/**
- * @param valueOrOptions - A string, or one flat options object.
- * @returns The masked text, or `undefined` when the text is not a string.
- */
+export function maskString(options: MaskStringOptionsType): string | undefined;
+/** @returns The masked text, or `undefined` when the text is not a string. */
 export function maskString(valueOrOptions: unknown): string | undefined {
-    const resolved = readStringCall(valueOrOptions, readMaskStringOptions);
-    if (resolved === undefined) {
-        return undefined;
-    }
-    return maskUnits(resolved.value, resolved.options);
+    const resolved = readStringCall({
+        valueOrOptions,
+        readOptions: readMaskStringOptions,
+    });
+    if (resolved === undefined) return undefined;
+    return maskUnits({ value: resolved.value, settings: resolved.options });
 }
 
 /**
@@ -58,52 +50,51 @@ export function maskString(valueOrOptions: unknown): string | undefined {
  */
 function readMaskStringOptions(
     record: Record<string, unknown>,
-): MaskStringSettings {
+): MaskStringSettingsType {
     return {
         mask: readMaskGrapheme(record.maskCharacter),
-        unmaskedStartLength: readInteger(
-            "unmaskedStartLength",
-            record.unmaskedStartLength,
-            0,
-            undefined,
-            0,
-        ),
-        unmaskedEndLength: readInteger(
-            "unmaskedEndLength",
-            record.unmaskedEndLength,
-            0,
-            undefined,
-            0,
-        ),
-        unit: readUnit(record.unit),
+        unmaskedStartLength: readInteger({
+            name: "unmaskedStartLength",
+            value: record.unmaskedStartLength,
+            minimum: 0,
+            maximum: undefined,
+            fallback: 0,
+        }),
+        unmaskedEndLength: readInteger({
+            name: "unmaskedEndLength",
+            value: record.unmaskedEndLength,
+            minimum: 0,
+            maximum: undefined,
+            fallback: 0,
+        }),
+        unit: readUnit({ value: record.unit }),
     };
 }
 
-/**
- * @param value - The `maskCharacter` option.
- * @returns The first grapheme of the mask.
- */
+/** @returns The first grapheme of the mask. */
 function readMaskGrapheme(value: unknown): string {
-    const maskCharacter = readOptionalString("maskCharacter", value) ?? "*";
+    const maskCharacter =
+        readOptionalString({ name: "maskCharacter", value }) ?? "*";
     if (maskCharacter.length === 0) {
         throw new RangeError(
             `maskCharacter must not be empty. Received ${describeReceived(maskCharacter)}.`,
         );
     }
-    return splitIntoUnits(maskCharacter, "grapheme")[0] ?? "*";
+    return splitIntoUnits({ value: maskCharacter, unit: "grapheme" })[0] ?? "*";
 }
 
-/**
- * @param value - The text to mask.
- * @param settings - Checked mask settings.
- * @returns The masked text, or `value` when the visible lengths cover it.
- */
-function maskUnits(value: string, settings: MaskStringSettings): string {
-    const units = splitIntoUnits(value, settings.unit);
+/** @returns The masked text, or `value` when the visible lengths cover it. */
+function maskUnits({
+    value,
+    settings,
+}: {
+    value: string;
+    settings: MaskStringSettingsType;
+}): string {
+    const units = splitIntoUnits({ value, unit: settings.unit });
     const length = units.length;
-    if (settings.unmaskedStartLength + settings.unmaskedEndLength >= length) {
+    if (settings.unmaskedStartLength + settings.unmaskedEndLength >= length)
         return value;
-    }
     let masked = "";
     for (let index = 0; index < length; index += 1) {
         const visible =

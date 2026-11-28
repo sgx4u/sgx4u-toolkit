@@ -13,15 +13,22 @@ import { rotateItems } from "@sgx4u/array";
 ## Signature
 
 ```ts
-function rotateItems<Item>(params: RotateItemsParams<Item>): Item[] | undefined;
+function rotateItems<Item>(
+    params: RotateItemsParamsType<Item>,
+): Item[] | undefined;
 ```
 
 ## Parameters
 
-| Name    | Type              | Description                               |
-| ------- | ----------------- | ----------------------------------------- |
-| `array` | `readonly Item[]` | Source array.                             |
-| `count` | `number`          | Rotation distance. Negatives are allowed. |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Meaning:** Source array.
+
+### `count`
+
+- **Type:** `number`
+- **Meaning:** Rotation distance. Negatives are allowed.
 
 ## Examples
 

@@ -1,13 +1,13 @@
 import {
     applyDateTimeConfig,
     freezeDateTimeConfig,
-} from "../utils/config.utils.js";
+} from "../utils/config.util.js";
 import type {
-    DateTimeConfig,
-    RequiredConfigKeys,
-    WithConfig,
-} from "../types/date-time-config.types.js";
-import type { FormatDateParams } from "../format-date/format-date.types.js";
+    DateTimeConfigType,
+    RequiredConfigKeysType,
+    WithConfigType,
+} from "../types/date-time-config.type.js";
+import type { FormatDateParamsType } from "../format-date/format-date.type.js";
 import { addBusinessDays as addBusinessDaysFunction } from "../add-business-days/add-business-days.js";
 import { addBusinessHours as addBusinessHoursFunction } from "../add-business-hours/add-business-hours.js";
 import { addDurations as addDurationsFunction } from "../add-durations/add-durations.js";
@@ -163,541 +163,699 @@ import { fromExcelSerialDate as fromExcelSerialDateFunction } from "../from-exce
 import { fromTemporal as fromTemporalFunction } from "../from-temporal/from-temporal.js";
 import { formatRFC2822Date as formatRFC2822DateFunction } from "../format-rfc2822-date/format-rfc2822-date.js";
 import { parseRFC2822Date as parseRFC2822DateFunction } from "../parse-rfc2822-date/parse-rfc2822-date.js";
-import type { AddBusinessDaysParams } from "../add-business-days/add-business-days.types.js";
-import type { AddBusinessHoursParams } from "../add-business-hours/add-business-hours.types.js";
-import type { AddDurationsParams } from "../add-durations/add-durations.types.js";
-import type { AddToTimeOfDayParams } from "../add-to-time-of-day/add-to-time-of-day.types.js";
-import type { AddDurationParams } from "../add-duration/add-duration.types.js";
-import type { ClampDateParams } from "../clamp-date/clamp-date.types.js";
-import type { DifferenceInBusinessDaysParams } from "../difference-in-business-days/difference-in-business-days.types.js";
-import type { DifferenceInBusinessHoursParams } from "../difference-in-business-hours/difference-in-business-hours.types.js";
-import type { ChangeTimeZoneKeepingWallTimeParams } from "../change-time-zone-keeping-wall-time/change-time-zone-keeping-wall-time.types.js";
-import type { CompareDatesParams } from "../compare-dates/compare-dates.types.js";
-import type { CompareDurationsParams } from "../compare-durations/compare-durations.types.js";
-import type { CompareTimesOfDayParams } from "../compare-times-of-day/compare-times-of-day.types.js";
-import type { CreateDateParams } from "../create-date/create-date.types.js";
-import type { CreateHolidayPredicateParams } from "../create-holiday-predicate/create-holiday-predicate.types.js";
-import type { CreateIntervalParams } from "../create-interval/create-interval.types.js";
-import type { DivideIntervalParams } from "../divide-interval/divide-interval.types.js";
-import type { GetIntervalDurationParams } from "../get-interval-duration/get-interval-duration.types.js";
-import type { GetIntervalGapsParams } from "../get-interval-gaps/get-interval-gaps.types.js";
-import type { DoIntervalsOverlapParams } from "../do-intervals-overlap/do-intervals-overlap.types.js";
-import type { GetIntervalIntersectionParams } from "../get-interval-intersection/get-interval-intersection.types.js";
-import type { IsTimeOfDayInRangeParams } from "../is-time-of-day-in-range/is-time-of-day-in-range.types.js";
-import type { IsWithinIntervalParams } from "../is-within-interval/is-within-interval.js";
-import type { ListDatesInIntervalParams } from "../list-dates-in-interval/list-dates-in-interval.types.js";
-import type { MatchesDatePatternParams } from "../matches-date-pattern/matches-date-pattern.js";
-import type { MergeIntervalsParams } from "../merge-intervals/merge-intervals.types.js";
-import type { SplitIntervalParams } from "../split-interval/split-interval.js";
-import type { SubtractIntervalsParams } from "../subtract-intervals/subtract-intervals.js";
-import type { EndOfUnitParams } from "../end-of-unit/end-of-unit.types.js";
-import type { FindAvailableSlotsParams } from "../find-available-slots/find-available-slots.types.js";
-import type { FindClosestDateParams } from "../find-closest-date/find-closest-date.types.js";
-import type { FindClosestDateIndexParams } from "../find-closest-date-index/find-closest-date-index.types.js";
-import type { GetDatePartsParams } from "../get-date-parts/get-date-parts.types.js";
-import type { GetEasterSundayParams } from "../get-easter-sunday/get-easter-sunday.types.js";
-import type { GetHolidayParams } from "../get-holiday/get-holiday.types.js";
-import type { GetHolidaysInYearParams } from "../get-holidays-in-year/get-holidays-in-year.types.js";
-import type { GetObservedDateParams } from "../get-observed-date/get-observed-date.types.js";
-import type { GetDaysInMonthParams } from "../get-days-in-month/get-days-in-month.types.js";
-import type { GetEarliestDateParams } from "../get-earliest-date/get-earliest-date.types.js";
-import type { GetLatestDateParams } from "../get-latest-date/get-latest-date.types.js";
-import type { GetNextBusinessDayParams } from "../get-next-business-day/get-next-business-day.js";
-import type { GetNextBusinessHoursStartParams } from "../get-next-business-hours-start/get-next-business-hours-start.js";
-import type { GetPreviousBusinessDayParams } from "../get-previous-business-day/get-previous-business-day.js";
-import type { GetNextClosingTimeParams } from "../get-next-closing-time/get-next-closing-time.js";
-import type { GetNextOpeningTimeParams } from "../get-next-opening-time/get-next-opening-time.js";
-import type { GetNextTimeZoneTransitionParams } from "../get-next-time-zone-transition/get-next-time-zone-transition.js";
-import type { GetPreviousTimeZoneTransitionParams } from "../get-previous-time-zone-transition/get-previous-time-zone-transition.js";
-import type { GetTimeZoneTransitionsParams } from "../get-time-zone-transitions/get-time-zone-transitions.js";
-import type { GetWallTimeStatusParams } from "../get-wall-time-status/get-wall-time-status.js";
-import type { GetNthWeekdayOfMonthParams } from "../get-nth-weekday-of-month/get-nth-weekday-of-month.js";
-import type { GetTimeZoneDifferenceParams } from "../get-time-zone-difference/get-time-zone-difference.types.js";
-import type { GetUTCOffsetParams } from "../get-utc-offset/get-utc-offset.js";
-import type { IsAfterParams } from "../is-after/is-after.js";
-import type { IsBusinessDayParams } from "../is-business-day/is-business-day.js";
-import type { IsWithinBusinessHoursParams } from "../is-within-business-hours/is-within-business-hours.js";
-import type { ListBusinessDaysInIntervalParams } from "../list-business-days-in-interval/list-business-days-in-interval.js";
-import type { IsBeforeParams } from "../is-before/is-before.js";
-import type { IsBetweenParams } from "../is-between/is-between.types.js";
-import type { IsDaylightSavingTimeParams } from "../is-daylight-saving-time/is-daylight-saving-time.js";
+import type { AddBusinessDaysParamsType } from "../add-business-days/add-business-days.type.js";
+import type { AddBusinessHoursParamsType } from "../add-business-hours/add-business-hours.type.js";
+import type { AddDurationsParamsType } from "../add-durations/add-durations.type.js";
+import type { AddToTimeOfDayParamsType } from "../add-to-time-of-day/add-to-time-of-day.type.js";
+import type { AddDurationParamsType } from "../add-duration/add-duration.type.js";
+import type { ClampDateParamsType } from "../clamp-date/clamp-date.type.js";
+import type { DifferenceInBusinessDaysParamsType } from "../difference-in-business-days/difference-in-business-days.type.js";
+import type { DifferenceInBusinessHoursParamsType } from "../difference-in-business-hours/difference-in-business-hours.type.js";
+import type { ChangeTimeZoneKeepingWallTimeParamsType } from "../change-time-zone-keeping-wall-time/change-time-zone-keeping-wall-time.type.js";
+import type { CompareDatesParamsType } from "../compare-dates/compare-dates.type.js";
+import type { CompareDurationsParamsType } from "../compare-durations/compare-durations.type.js";
+import type { CompareTimesOfDayParamsType } from "../compare-times-of-day/compare-times-of-day.type.js";
+import type { CreateDateParamsType } from "../create-date/create-date.type.js";
+import type { CreateHolidayPredicateParamsType } from "../create-holiday-predicate/create-holiday-predicate.type.js";
+import type { CreateIntervalParamsType } from "../create-interval/create-interval.type.js";
+import type { DivideIntervalParamsType } from "../divide-interval/divide-interval.type.js";
+import type { GetIntervalDurationParamsType } from "../get-interval-duration/get-interval-duration.type.js";
+import type { GetIntervalGapsParamsType } from "../get-interval-gaps/get-interval-gaps.type.js";
+import type { DoIntervalsOverlapParamsType } from "../do-intervals-overlap/do-intervals-overlap.type.js";
+import type { GetIntervalIntersectionParamsType } from "../get-interval-intersection/get-interval-intersection.type.js";
+import type { IsTimeOfDayInRangeParamsType } from "../is-time-of-day-in-range/is-time-of-day-in-range.type.js";
+import type { IsWithinIntervalParamsType } from "../is-within-interval/is-within-interval.js";
+import type { ListDatesInIntervalParamsType } from "../list-dates-in-interval/list-dates-in-interval.type.js";
+import type { MatchesDatePatternParamsType } from "../matches-date-pattern/matches-date-pattern.js";
+import type { MergeIntervalsParamsType } from "../merge-intervals/merge-intervals.type.js";
+import type { SplitIntervalParamsType } from "../split-interval/split-interval.js";
+import type { SubtractIntervalsParamsType } from "../subtract-intervals/subtract-intervals.js";
+import type { EndOfUnitParamsType } from "../end-of-unit/end-of-unit.type.js";
+import type { FindAvailableSlotsParamsType } from "../find-available-slots/find-available-slots.type.js";
+import type { FindClosestDateParamsType } from "../find-closest-date/find-closest-date.type.js";
+import type { FindClosestDateIndexParamsType } from "../find-closest-date-index/find-closest-date-index.type.js";
+import type { GetDatePartsParamsType } from "../get-date-parts/get-date-parts.type.js";
+import type { GetEasterSundayParamsType } from "../get-easter-sunday/get-easter-sunday.type.js";
+import type { GetHolidayParamsType } from "../get-holiday/get-holiday.type.js";
+import type { GetHolidaysInYearParamsType } from "../get-holidays-in-year/get-holidays-in-year.type.js";
+import type { GetObservedDateParamsType } from "../get-observed-date/get-observed-date.type.js";
+import type { GetDaysInMonthParamsType } from "../get-days-in-month/get-days-in-month.type.js";
+import type { GetEarliestDateParamsType } from "../get-earliest-date/get-earliest-date.type.js";
+import type { GetLatestDateParamsType } from "../get-latest-date/get-latest-date.type.js";
+import type { GetNextBusinessDayParamsType } from "../get-next-business-day/get-next-business-day.js";
+import type { GetNextBusinessHoursStartParamsType } from "../get-next-business-hours-start/get-next-business-hours-start.js";
+import type { GetPreviousBusinessDayParamsType } from "../get-previous-business-day/get-previous-business-day.js";
+import type { GetNextClosingTimeParamsType } from "../get-next-closing-time/get-next-closing-time.js";
+import type { GetNextOpeningTimeParamsType } from "../get-next-opening-time/get-next-opening-time.js";
+import type { GetNextTimeZoneTransitionParamsType } from "../get-next-time-zone-transition/get-next-time-zone-transition.js";
+import type { GetPreviousTimeZoneTransitionParamsType } from "../get-previous-time-zone-transition/get-previous-time-zone-transition.js";
+import type { GetTimeZoneTransitionsParamsType } from "../get-time-zone-transitions/get-time-zone-transitions.js";
+import type { GetWallTimeStatusParamsType } from "../get-wall-time-status/get-wall-time-status.js";
+import type { GetNthWeekdayOfMonthParamsType } from "../get-nth-weekday-of-month/get-nth-weekday-of-month.js";
+import type { GetTimeZoneDifferenceParamsType } from "../get-time-zone-difference/get-time-zone-difference.type.js";
+import type { GetUTCOffsetParamsType } from "../get-utc-offset/get-utc-offset.js";
+import type { IsAfterParamsType } from "../is-after/is-after.js";
+import type { IsBusinessDayParamsType } from "../is-business-day/is-business-day.js";
+import type { IsWithinBusinessHoursParamsType } from "../is-within-business-hours/is-within-business-hours.js";
+import type { ListBusinessDaysInIntervalParamsType } from "../list-business-days-in-interval/list-business-days-in-interval.js";
+import type { IsBeforeParamsType } from "../is-before/is-before.js";
+import type { IsBetweenParamsType } from "../is-between/is-between.type.js";
+import type { IsDaylightSavingTimeParamsType } from "../is-daylight-saving-time/is-daylight-saving-time.js";
 import type {
-    HolidayCheck,
-    IsHolidayParams,
+    HolidayCheckType,
+    IsHolidayParamsType,
 } from "../is-holiday/is-holiday.js";
-import type { DateInput } from "../types/date-input.types.js";
-import type { IsOpenAtParams } from "../is-open-at/is-open-at.js";
-import type { IsSameInstantParams } from "../is-same-instant/is-same-instant.js";
-import type { IsSameUnitParams } from "../is-same-unit/is-same-unit.js";
-import type { RemoveDuplicateDatesParams } from "../remove-duplicate-dates/remove-duplicate-dates.types.js";
-import type { RoundDurationParams } from "../round-duration/round-duration.types.js";
-import type { RoundToUnitParams } from "../round-to-unit/round-to-unit.types.js";
-import type { SetDatePartsParams } from "../set-date-parts/set-date-parts.js";
-import type { SortDatesParams } from "../sort-dates/sort-dates.types.js";
-import type { StartOfUnitParams } from "../start-of-unit/start-of-unit.js";
-import type { SubtractDurationParams } from "../subtract-duration/subtract-duration.js";
-import type { ToDateParams } from "../to-date/to-date.js";
-import type { DifferenceInUnitParams } from "../difference-in-unit/difference-in-unit.types.js";
-import type { DurationToMillisecondsParams } from "../duration-to-milliseconds/duration-to-milliseconds.types.js";
-import type { DifferenceInCalendarUnitParams } from "../difference-in-calendar-unit/difference-in-calendar-unit.types.js";
-import type { DifferenceAsDurationParams } from "../difference-as-duration/difference-as-duration.types.js";
-import type { GetAgeParams } from "../get-age/get-age.types.js";
-import type { GetNextAnniversaryParams } from "../get-next-anniversary/get-next-anniversary.types.js";
-import type { GetCountdownPartsParams } from "../get-countdown-parts/get-countdown-parts.types.js";
-import type { IsTodayParams } from "../is-today/is-today.js";
-import type { IsTomorrowParams } from "../is-tomorrow/is-tomorrow.js";
-import type { IsYesterdayParams } from "../is-yesterday/is-yesterday.js";
-import type { IsPastParams } from "../is-past/is-past.js";
-import type { IsFutureParams } from "../is-future/is-future.js";
-import type { IsWeekendParams } from "../is-weekend/is-weekend.types.js";
-import type { IsWithinNextParams } from "../is-within-next/is-within-next.js";
-import type { IsWithinLastParams } from "../is-within-last/is-within-last.js";
-import type { GetMillisecondsUntilNextUnitParams } from "../get-milliseconds-until-next-unit/get-milliseconds-until-next-unit.js";
-import type { GetDayOfYearParams } from "../get-day-of-year/get-day-of-year.types.js";
-import type { GetISOWeekParams } from "../get-iso-week/get-iso-week.types.js";
-import type { GetISOWeekYearParams } from "../get-iso-week-year/get-iso-week-year.types.js";
-import type { GetWeekOfYearParams } from "../get-week-of-year/get-week-of-year.types.js";
-import type { GetWeekOfMonthParams } from "../get-week-of-month/get-week-of-month.js";
-import type { GetQuarterParams } from "../get-quarter/get-quarter.js";
-import type { GetSeasonParams } from "../get-season/get-season.types.js";
-import type { GetTimeOfDayParams } from "../get-time-of-day/get-time-of-day.js";
-import type { MillisecondsToDurationParams } from "../milliseconds-to-duration/milliseconds-to-duration.types.js";
-import type { NormalizeDurationParams } from "../normalize-duration/normalize-duration.types.js";
-import type { ParseLocaleDateParams } from "../parse-locale-date/parse-locale-date.js";
-import type { GetLocaleDatePatternParams } from "../get-locale-date-pattern/get-locale-date-pattern.types.js";
-import type { CreateMonthCalendarGridParams } from "../create-month-calendar-grid/create-month-calendar-grid.types.js";
-import type { FormatISODateParams } from "../format-iso-date/format-iso-date.js";
-import type { FormatISODateTimeParams } from "../format-iso-date-time/format-iso-date-time.types.js";
-import type { ParseDateWithPatternParams } from "../parse-date-with-pattern/parse-date-with-pattern.types.js";
-import type { ParseISODateParams } from "../parse-iso-date/parse-iso-date.js";
-import type { ParseISODateTimeParams } from "../parse-iso-date-time/parse-iso-date-time.types.js";
-import type { FormatDateRangeParams } from "../format-date-range/format-date-range.types.js";
-import type { FormatTimeOfDayParams } from "../format-time-of-day/format-time-of-day.types.js";
-import type { FormatTimeZoneNameParams } from "../format-time-zone-name/format-time-zone-name.types.js";
-import type { FormatDateWithStyleParams } from "../format-date-with-style/format-date-with-style.types.js";
-import type { FormatUTCOffsetParams } from "../format-utc-offset/format-utc-offset.types.js";
-import type { FormatRelativeCalendarDayParams } from "../format-relative-calendar-day/format-relative-calendar-day.types.js";
-import type { FormatRelativeTimeParams } from "../format-relative-time/format-relative-time.types.js";
-import type { GetRelativeTimePartsParams } from "../get-relative-time-parts/get-relative-time-parts.types.js";
-import type { FormatDurationParams } from "../format-duration/format-duration.types.js";
-import type { FormatDurationAsClockParams } from "../format-duration-as-clock/format-duration-as-clock.types.js";
-import type { FormatDurationCompactParams } from "../format-duration-compact/format-duration-compact.types.js";
-import type { ToExcelSerialDateParams } from "../to-excel-serial-date/to-excel-serial-date.types.js";
-import type { FromExcelSerialDateParams } from "../from-excel-serial-date/from-excel-serial-date.types.js";
-import type { FormatRFC2822DateParams } from "../format-rfc2822-date/format-rfc2822-date.types.js";
+import type { DateInputType } from "../types/date-input.type.js";
+import type { IsOpenAtParamsType } from "../is-open-at/is-open-at.js";
+import type { IsSameInstantParamsType } from "../is-same-instant/is-same-instant.js";
+import type { IsSameUnitParamsType } from "../is-same-unit/is-same-unit.js";
+import type { RemoveDuplicateDatesParamsType } from "../remove-duplicate-dates/remove-duplicate-dates.type.js";
+import type { RoundDurationParamsType } from "../round-duration/round-duration.type.js";
+import type { RoundToUnitParamsType } from "../round-to-unit/round-to-unit.type.js";
+import type { SetDatePartsParamsType } from "../set-date-parts/set-date-parts.js";
+import type { SortDatesParamsType } from "../sort-dates/sort-dates.type.js";
+import type { StartOfUnitParamsType } from "../start-of-unit/start-of-unit.js";
+import type { SubtractDurationParamsType } from "../subtract-duration/subtract-duration.js";
+import type { ToDateParamsType } from "../to-date/to-date.js";
+import type { DifferenceInUnitParamsType } from "../difference-in-unit/difference-in-unit.type.js";
+import type { DurationToMillisecondsParamsType } from "../duration-to-milliseconds/duration-to-milliseconds.type.js";
+import type { DifferenceInCalendarUnitParamsType } from "../difference-in-calendar-unit/difference-in-calendar-unit.type.js";
+import type { DifferenceAsDurationParamsType } from "../difference-as-duration/difference-as-duration.type.js";
+import type { GetAgeParamsType } from "../get-age/get-age.type.js";
+import type { GetNextAnniversaryParamsType } from "../get-next-anniversary/get-next-anniversary.type.js";
+import type { GetCountdownPartsParamsType } from "../get-countdown-parts/get-countdown-parts.type.js";
+import type { IsTodayParamsType } from "../is-today/is-today.js";
+import type { IsTomorrowParamsType } from "../is-tomorrow/is-tomorrow.js";
+import type { IsYesterdayParamsType } from "../is-yesterday/is-yesterday.js";
+import type { IsPastParamsType } from "../is-past/is-past.js";
+import type { IsFutureParamsType } from "../is-future/is-future.js";
+import type { IsWeekendParamsType } from "../is-weekend/is-weekend.type.js";
+import type { IsWithinNextParamsType } from "../is-within-next/is-within-next.js";
+import type { IsWithinLastParamsType } from "../is-within-last/is-within-last.js";
+import type { GetMillisecondsUntilNextUnitParamsType } from "../get-milliseconds-until-next-unit/get-milliseconds-until-next-unit.js";
+import type { GetDayOfYearParamsType } from "../get-day-of-year/get-day-of-year.type.js";
+import type { GetISOWeekParamsType } from "../get-iso-week/get-iso-week.type.js";
+import type { GetISOWeekYearParamsType } from "../get-iso-week-year/get-iso-week-year.type.js";
+import type { GetWeekOfYearParamsType } from "../get-week-of-year/get-week-of-year.type.js";
+import type { GetWeekOfMonthParamsType } from "../get-week-of-month/get-week-of-month.js";
+import type { GetQuarterParamsType } from "../get-quarter/get-quarter.js";
+import type { GetSeasonParamsType } from "../get-season/get-season.type.js";
+import type { GetTimeOfDayParamsType } from "../get-time-of-day/get-time-of-day.js";
+import type { MillisecondsToDurationParamsType } from "../milliseconds-to-duration/milliseconds-to-duration.type.js";
+import type { NormalizeDurationParamsType } from "../normalize-duration/normalize-duration.type.js";
+import type { ParseLocaleDateParamsType } from "../parse-locale-date/parse-locale-date.js";
+import type { GetLocaleDatePatternParamsType } from "../get-locale-date-pattern/get-locale-date-pattern.type.js";
+import type { CreateMonthCalendarGridParamsType } from "../create-month-calendar-grid/create-month-calendar-grid.type.js";
+import type { FormatISODateParamsType } from "../format-iso-date/format-iso-date.js";
+import type { FormatISODateTimeParamsType } from "../format-iso-date-time/format-iso-date-time.type.js";
+import type { ParseDateWithPatternParamsType } from "../parse-date-with-pattern/parse-date-with-pattern.type.js";
+import type { ParseISODateParamsType } from "../parse-iso-date/parse-iso-date.js";
+import type { ParseISODateTimeParamsType } from "../parse-iso-date-time/parse-iso-date-time.type.js";
+import type { FormatDateRangeParamsType } from "../format-date-range/format-date-range.type.js";
+import type { FormatTimeOfDayParamsType } from "../format-time-of-day/format-time-of-day.type.js";
+import type { FormatTimeZoneNameParamsType } from "../format-time-zone-name/format-time-zone-name.type.js";
+import type { FormatDateWithStyleParamsType } from "../format-date-with-style/format-date-with-style.type.js";
+import type { FormatUTCOffsetParamsType } from "../format-utc-offset/format-utc-offset.type.js";
+import type { FormatRelativeCalendarDayParamsType } from "../format-relative-calendar-day/format-relative-calendar-day.type.js";
+import type { FormatRelativeTimeParamsType } from "../format-relative-time/format-relative-time.type.js";
+import type { GetRelativeTimePartsParamsType } from "../get-relative-time-parts/get-relative-time-parts.type.js";
+import type { FormatDurationParamsType } from "../format-duration/format-duration.type.js";
+import type { FormatDurationAsClockParamsType } from "../format-duration-as-clock/format-duration-as-clock.type.js";
+import type { FormatDurationCompactParamsType } from "../format-duration-compact/format-duration-compact.type.js";
+import type { ToExcelSerialDateParamsType } from "../to-excel-serial-date/to-excel-serial-date.type.js";
+import type { FromExcelSerialDateParamsType } from "../from-excel-serial-date/from-excel-serial-date.type.js";
+import type { FormatRFC2822DateParamsType } from "../format-rfc2822-date/format-rfc2822-date.type.js";
 
 /**
  * `formatDate` params. `pattern` is optional when the config sets one.
  */
-type FormatDateCall<Config extends DateTimeConfig> =
-    "formatPattern" extends RequiredConfigKeys<Config>
-        ? Omit<WithConfig<FormatDateParams, Config>, "pattern"> & {
+type FormatDateCallType<Config extends DateTimeConfigType> =
+    "formatPattern" extends RequiredConfigKeysType<Config>
+        ? Omit<WithConfigType<FormatDateParamsType, Config>, "pattern"> & {
               pattern?: string;
           }
-        : WithConfig<FormatDateParams, Config>;
+        : WithConfigType<FormatDateParamsType, Config>;
 
-/**
- * The root functions with one config's defaults already applied.
- */
-export interface DateTimeInstance<Config extends DateTimeConfig> {
+/** The root functions with one config's defaults already applied. */
+export type DateTimeInstanceType<Config extends DateTimeConfigType> = {
     addBusinessDays(
-        params: WithConfig<AddBusinessDaysParams, Config>,
+        params: WithConfigType<AddBusinessDaysParamsType, Config>,
     ): ReturnType<typeof addBusinessDaysFunction>;
+
     addBusinessHours(
-        params: WithConfig<AddBusinessHoursParams, Config>,
+        params: WithConfigType<AddBusinessHoursParamsType, Config>,
     ): ReturnType<typeof addBusinessHoursFunction>;
+
     addDurations(
-        params: WithConfig<AddDurationsParams, Config>,
+        params: WithConfigType<AddDurationsParamsType, Config>,
     ): ReturnType<typeof addDurationsFunction>;
+
     addToTimeOfDay(
-        params: WithConfig<AddToTimeOfDayParams, Config>,
+        params: WithConfigType<AddToTimeOfDayParamsType, Config>,
     ): ReturnType<typeof addToTimeOfDayFunction>;
+
     addDuration(
-        params: WithConfig<AddDurationParams, Config>,
+        params: WithConfigType<AddDurationParamsType, Config>,
     ): ReturnType<typeof addDurationFunction>;
+
     clampDate(
-        params: WithConfig<ClampDateParams, Config>,
+        params: WithConfigType<ClampDateParamsType, Config>,
     ): ReturnType<typeof clampDateFunction>;
+
     differenceInBusinessDays(
-        params: WithConfig<DifferenceInBusinessDaysParams, Config>,
+        params: WithConfigType<DifferenceInBusinessDaysParamsType, Config>,
     ): ReturnType<typeof differenceInBusinessDaysFunction>;
+
     differenceInBusinessHours(
-        params: WithConfig<DifferenceInBusinessHoursParams, Config>,
+        params: WithConfigType<DifferenceInBusinessHoursParamsType, Config>,
     ): ReturnType<typeof differenceInBusinessHoursFunction>;
+
     changeTimeZoneKeepingWallTime(
-        params: WithConfig<ChangeTimeZoneKeepingWallTimeParams, Config>,
+        params: WithConfigType<ChangeTimeZoneKeepingWallTimeParamsType, Config>,
     ): ReturnType<typeof changeTimeZoneKeepingWallTimeFunction>;
+
     compareDates(
-        params: WithConfig<CompareDatesParams, Config>,
+        params: WithConfigType<CompareDatesParamsType, Config>,
     ): ReturnType<typeof compareDatesFunction>;
+
     compareDurations(
-        params: WithConfig<CompareDurationsParams, Config>,
+        params: WithConfigType<CompareDurationsParamsType, Config>,
     ): ReturnType<typeof compareDurationsFunction>;
+
     compareTimesOfDay(
-        params: WithConfig<CompareTimesOfDayParams, Config>,
+        params: WithConfigType<CompareTimesOfDayParamsType, Config>,
     ): ReturnType<typeof compareTimesOfDayFunction>;
+
     createDate(
-        params: WithConfig<CreateDateParams, Config>,
+        params: WithConfigType<CreateDateParamsType, Config>,
     ): ReturnType<typeof createDateFunction>;
+
     createHolidayPredicate(
-        params: WithConfig<CreateHolidayPredicateParams, Config>,
+        params: WithConfigType<CreateHolidayPredicateParamsType, Config>,
     ): ReturnType<typeof createHolidayPredicateFunction>;
+
     createInterval(
-        params: WithConfig<CreateIntervalParams, Config>,
+        params: WithConfigType<CreateIntervalParamsType, Config>,
     ): ReturnType<typeof createIntervalFunction>;
+
     divideInterval(
-        params: WithConfig<DivideIntervalParams, Config>,
+        params: WithConfigType<DivideIntervalParamsType, Config>,
     ): ReturnType<typeof divideIntervalFunction>;
+
     getIntervalDuration(
-        params: WithConfig<GetIntervalDurationParams, Config>,
+        params: WithConfigType<GetIntervalDurationParamsType, Config>,
     ): ReturnType<typeof getIntervalDurationFunction>;
+
     getIntervalGaps(
-        params: WithConfig<GetIntervalGapsParams, Config>,
+        params: WithConfigType<GetIntervalGapsParamsType, Config>,
     ): ReturnType<typeof getIntervalGapsFunction>;
+
     doIntervalsOverlap(
-        params: WithConfig<DoIntervalsOverlapParams, Config>,
+        params: WithConfigType<DoIntervalsOverlapParamsType, Config>,
     ): ReturnType<typeof doIntervalsOverlapFunction>;
+
     getIntervalIntersection(
-        params: WithConfig<GetIntervalIntersectionParams, Config>,
+        params: WithConfigType<GetIntervalIntersectionParamsType, Config>,
     ): ReturnType<typeof getIntervalIntersectionFunction>;
+
     isValidInterval: typeof isValidIntervalFunction;
+
     isTimeOfDayInRange(
-        params: WithConfig<IsTimeOfDayInRangeParams, Config>,
+        params: WithConfigType<IsTimeOfDayInRangeParamsType, Config>,
     ): ReturnType<typeof isTimeOfDayInRangeFunction>;
+
     isWithinInterval(
-        params: WithConfig<IsWithinIntervalParams, Config>,
+        params: WithConfigType<IsWithinIntervalParamsType, Config>,
     ): ReturnType<typeof isWithinIntervalFunction>;
+
     listDatesInInterval(
-        params: WithConfig<ListDatesInIntervalParams, Config>,
+        params: WithConfigType<ListDatesInIntervalParamsType, Config>,
     ): ReturnType<typeof listDatesInIntervalFunction>;
+
     matchesDatePattern(
-        params: WithConfig<MatchesDatePatternParams, Config>,
+        params: WithConfigType<MatchesDatePatternParamsType, Config>,
     ): ReturnType<typeof matchesDatePatternFunction>;
+
     mergeIntervals(
-        params: WithConfig<MergeIntervalsParams, Config>,
+        params: WithConfigType<MergeIntervalsParamsType, Config>,
     ): ReturnType<typeof mergeIntervalsFunction>;
+
     splitInterval(
-        params: WithConfig<SplitIntervalParams, Config>,
+        params: WithConfigType<SplitIntervalParamsType, Config>,
     ): ReturnType<typeof splitIntervalFunction>;
+
     subtractIntervals(
-        params: WithConfig<SubtractIntervalsParams, Config>,
+        params: WithConfigType<SubtractIntervalsParamsType, Config>,
     ): ReturnType<typeof subtractIntervalsFunction>;
+
     endOfUnit(
-        params: WithConfig<EndOfUnitParams, Config>,
+        params: WithConfigType<EndOfUnitParamsType, Config>,
     ): ReturnType<typeof endOfUnitFunction>;
+
     findAvailableSlots(
-        params: WithConfig<FindAvailableSlotsParams, Config>,
+        params: WithConfigType<FindAvailableSlotsParamsType, Config>,
     ): ReturnType<typeof findAvailableSlotsFunction>;
+
     findClosestDate(
-        params: WithConfig<FindClosestDateParams, Config>,
+        params: WithConfigType<FindClosestDateParamsType, Config>,
     ): ReturnType<typeof findClosestDateFunction>;
+
     findClosestDateIndex(
-        params: WithConfig<FindClosestDateIndexParams, Config>,
+        params: WithConfigType<FindClosestDateIndexParamsType, Config>,
     ): ReturnType<typeof findClosestDateIndexFunction>;
+
     getDateParts(
-        params: WithConfig<GetDatePartsParams, Config>,
+        params: WithConfigType<GetDatePartsParamsType, Config>,
     ): ReturnType<typeof getDatePartsFunction>;
+
     getEasterSunday(
-        params: WithConfig<GetEasterSundayParams, Config>,
+        params: WithConfigType<GetEasterSundayParamsType, Config>,
     ): ReturnType<typeof getEasterSundayFunction>;
+
     getHoliday(
-        params: WithConfig<GetHolidayParams, Config>,
+        params: WithConfigType<GetHolidayParamsType, Config>,
     ): ReturnType<typeof getHolidayFunction>;
+
     getHolidaysInYear(
-        params: WithConfig<GetHolidaysInYearParams, Config>,
+        params: WithConfigType<GetHolidaysInYearParamsType, Config>,
     ): ReturnType<typeof getHolidaysInYearFunction>;
+
     getObservedDate(
-        params: WithConfig<GetObservedDateParams, Config>,
+        params: WithConfigType<GetObservedDateParamsType, Config>,
     ): ReturnType<typeof getObservedDateFunction>;
+
     getDaysInMonth(
-        params: WithConfig<GetDaysInMonthParams, Config>,
+        params: WithConfigType<GetDaysInMonthParamsType, Config>,
     ): ReturnType<typeof getDaysInMonthFunction>;
+
     getDaysInYear: typeof getDaysInYearFunction;
+
     getEarliestDate(
-        params: WithConfig<GetEarliestDateParams, Config>,
+        params: WithConfigType<GetEarliestDateParamsType, Config>,
     ): ReturnType<typeof getEarliestDateFunction>;
+
     getLatestDate(
-        params: WithConfig<GetLatestDateParams, Config>,
+        params: WithConfigType<GetLatestDateParamsType, Config>,
     ): ReturnType<typeof getLatestDateFunction>;
+
     getLocalTimeZone: typeof getLocalTimeZoneFunction;
+
     getNextBusinessDay(
-        params: WithConfig<GetNextBusinessDayParams, Config>,
+        params: WithConfigType<GetNextBusinessDayParamsType, Config>,
     ): ReturnType<typeof getNextBusinessDayFunction>;
+
     getNextBusinessHoursStart(
-        params: WithConfig<GetNextBusinessHoursStartParams, Config>,
+        params: WithConfigType<GetNextBusinessHoursStartParamsType, Config>,
     ): ReturnType<typeof getNextBusinessHoursStartFunction>;
+
     getPreviousBusinessDay(
-        params: WithConfig<GetPreviousBusinessDayParams, Config>,
+        params: WithConfigType<GetPreviousBusinessDayParamsType, Config>,
     ): ReturnType<typeof getPreviousBusinessDayFunction>;
+
     getNextClosingTime(
-        params: WithConfig<GetNextClosingTimeParams, Config>,
+        params: WithConfigType<GetNextClosingTimeParamsType, Config>,
     ): ReturnType<typeof getNextClosingTimeFunction>;
+
     getNextOpeningTime(
-        params: WithConfig<GetNextOpeningTimeParams, Config>,
+        params: WithConfigType<GetNextOpeningTimeParamsType, Config>,
     ): ReturnType<typeof getNextOpeningTimeFunction>;
+
     getNextTimeZoneTransition(
-        params: WithConfig<GetNextTimeZoneTransitionParams, Config>,
+        params: WithConfigType<GetNextTimeZoneTransitionParamsType, Config>,
     ): ReturnType<typeof getNextTimeZoneTransitionFunction>;
+
     getPreviousTimeZoneTransition(
-        params: WithConfig<GetPreviousTimeZoneTransitionParams, Config>,
+        params: WithConfigType<GetPreviousTimeZoneTransitionParamsType, Config>,
     ): ReturnType<typeof getPreviousTimeZoneTransitionFunction>;
+
     getTimeZoneTransitions(
-        params: WithConfig<GetTimeZoneTransitionsParams, Config>,
+        params: WithConfigType<GetTimeZoneTransitionsParamsType, Config>,
     ): ReturnType<typeof getTimeZoneTransitionsFunction>;
+
     getWallTimeStatus(
-        params: WithConfig<GetWallTimeStatusParams, Config>,
+        params: WithConfigType<GetWallTimeStatusParamsType, Config>,
     ): ReturnType<typeof getWallTimeStatusFunction>;
+
     getNextWeekday: typeof getNextWeekdayFunction;
+
     getNthWeekdayOfMonth(
-        params: WithConfig<GetNthWeekdayOfMonthParams, Config>,
+        params: WithConfigType<GetNthWeekdayOfMonthParamsType, Config>,
     ): ReturnType<typeof getNthWeekdayOfMonthFunction>;
+
     getPreviousWeekday: typeof getPreviousWeekdayFunction;
+
     getTimeZoneDifference(
-        params: WithConfig<GetTimeZoneDifferenceParams, Config>,
+        params: WithConfigType<GetTimeZoneDifferenceParamsType, Config>,
     ): ReturnType<typeof getTimeZoneDifferenceFunction>;
+
     getUTCOffset(
-        params: WithConfig<GetUTCOffsetParams, Config>,
+        params: WithConfigType<GetUTCOffsetParamsType, Config>,
     ): ReturnType<typeof getUTCOffsetFunction>;
+
     isAfter(
-        params: WithConfig<IsAfterParams, Config>,
+        params: WithConfigType<IsAfterParamsType, Config>,
     ): ReturnType<typeof isAfterFunction>;
+
     isBusinessDay(
-        params: WithConfig<IsBusinessDayParams, Config>,
+        params: WithConfigType<IsBusinessDayParamsType, Config>,
     ): ReturnType<typeof isBusinessDayFunction>;
+
     isWithinBusinessHours(
-        params: WithConfig<IsWithinBusinessHoursParams, Config>,
+        params: WithConfigType<IsWithinBusinessHoursParamsType, Config>,
     ): ReturnType<typeof isWithinBusinessHoursFunction>;
+
     listBusinessDaysInInterval(
-        params: WithConfig<ListBusinessDaysInIntervalParams, Config>,
+        params: WithConfigType<ListBusinessDaysInIntervalParamsType, Config>,
     ): ReturnType<typeof listBusinessDaysInIntervalFunction>;
+
     isBefore(
-        params: WithConfig<IsBeforeParams, Config>,
+        params: WithConfigType<IsBeforeParamsType, Config>,
     ): ReturnType<typeof isBeforeFunction>;
+
     isBetween(
-        params: WithConfig<IsBetweenParams, Config>,
+        params: WithConfigType<IsBetweenParamsType, Config>,
     ): ReturnType<typeof isBetweenFunction>;
+
     isDate: typeof isDateFunction;
+
     isDaylightSavingTime(
-        params: WithConfig<IsDaylightSavingTimeParams, Config>,
+        params: WithConfigType<IsDaylightSavingTimeParamsType, Config>,
     ): ReturnType<typeof isDaylightSavingTimeFunction>;
-    isHoliday(date: DateInput): boolean;
+
+    isHoliday(date: DateInputType): boolean;
+
     isHoliday(
-        params: WithConfig<IsHolidayParams, Config> & { includeName: true },
-    ): HolidayCheck;
+        params: WithConfigType<IsHolidayParamsType, Config> & {
+            includeName: true;
+        },
+    ): HolidayCheckType;
+
     isHoliday(
-        params: WithConfig<IsHolidayParams, Config> & { includeName?: false },
+        params: WithConfigType<IsHolidayParamsType, Config> & {
+            includeName?: false;
+        },
     ): boolean;
+
     isLeapYear: typeof isLeapYearFunction;
+
     isOpenAt(
-        params: WithConfig<IsOpenAtParams, Config>,
+        params: WithConfigType<IsOpenAtParamsType, Config>,
     ): ReturnType<typeof isOpenAtFunction>;
+
     isSameInstant(
-        params: WithConfig<IsSameInstantParams, Config>,
+        params: WithConfigType<IsSameInstantParamsType, Config>,
     ): ReturnType<typeof isSameInstantFunction>;
+
     isSameUnit(
-        params: WithConfig<IsSameUnitParams, Config>,
+        params: WithConfigType<IsSameUnitParamsType, Config>,
     ): ReturnType<typeof isSameUnitFunction>;
+
     isValidDate: typeof isValidDateFunction;
+
     isValidTimeZone: typeof isValidTimeZoneFunction;
+
     removeDuplicateDates(
-        params: WithConfig<RemoveDuplicateDatesParams, Config>,
+        params: WithConfigType<RemoveDuplicateDatesParamsType, Config>,
     ): ReturnType<typeof removeDuplicateDatesFunction>;
+
     roundDuration(
-        params: WithConfig<RoundDurationParams, Config>,
+        params: WithConfigType<RoundDurationParamsType, Config>,
     ): ReturnType<typeof roundDurationFunction>;
+
     roundToUnit(
-        params: WithConfig<RoundToUnitParams, Config>,
+        params: WithConfigType<RoundToUnitParamsType, Config>,
     ): ReturnType<typeof roundToUnitFunction>;
+
     setDateParts(
-        params: WithConfig<SetDatePartsParams, Config>,
+        params: WithConfigType<SetDatePartsParamsType, Config>,
     ): ReturnType<typeof setDatePartsFunction>;
+
     sortDates(
-        params: WithConfig<SortDatesParams, Config>,
+        params: WithConfigType<SortDatesParamsType, Config>,
     ): ReturnType<typeof sortDatesFunction>;
+
     startOfUnit(
-        params: WithConfig<StartOfUnitParams, Config>,
+        params: WithConfigType<StartOfUnitParamsType, Config>,
     ): ReturnType<typeof startOfUnitFunction>;
+
     subtractDuration(
-        params: WithConfig<SubtractDurationParams, Config>,
+        params: WithConfigType<SubtractDurationParamsType, Config>,
     ): ReturnType<typeof subtractDurationFunction>;
+
     toDate(
-        params: WithConfig<ToDateParams, Config>,
+        params: WithConfigType<ToDateParamsType, Config>,
     ): ReturnType<typeof toDateFunction>;
+
     differenceInUnit(
-        params: WithConfig<DifferenceInUnitParams, Config>,
+        params: WithConfigType<DifferenceInUnitParamsType, Config>,
     ): ReturnType<typeof differenceInUnitFunction>;
+
     durationToMilliseconds(
-        params: WithConfig<DurationToMillisecondsParams, Config>,
+        params: WithConfigType<DurationToMillisecondsParamsType, Config>,
     ): ReturnType<typeof durationToMillisecondsFunction>;
+
     differenceInCalendarUnit(
-        params: WithConfig<DifferenceInCalendarUnitParams, Config>,
+        params: WithConfigType<DifferenceInCalendarUnitParamsType, Config>,
     ): ReturnType<typeof differenceInCalendarUnitFunction>;
+
     differenceAsDuration(
-        params: WithConfig<DifferenceAsDurationParams, Config>,
+        params: WithConfigType<DifferenceAsDurationParamsType, Config>,
     ): ReturnType<typeof differenceAsDurationFunction>;
+
     getAge(
-        params: WithConfig<GetAgeParams, Config>,
+        params: WithConfigType<GetAgeParamsType, Config>,
     ): ReturnType<typeof getAgeFunction>;
+
     getAgeAsDuration: typeof getAgeAsDurationFunction;
+
     getNextAnniversary(
-        params: WithConfig<GetNextAnniversaryParams, Config>,
+        params: WithConfigType<GetNextAnniversaryParamsType, Config>,
     ): ReturnType<typeof getNextAnniversaryFunction>;
+
     getCountdownParts(
-        params: WithConfig<GetCountdownPartsParams, Config>,
+        params: WithConfigType<GetCountdownPartsParamsType, Config>,
     ): ReturnType<typeof getCountdownPartsFunction>;
+
     isToday(
-        params: WithConfig<IsTodayParams, Config>,
+        params: WithConfigType<IsTodayParamsType, Config>,
     ): ReturnType<typeof isTodayFunction>;
+
     isTomorrow(
-        params: WithConfig<IsTomorrowParams, Config>,
+        params: WithConfigType<IsTomorrowParamsType, Config>,
     ): ReturnType<typeof isTomorrowFunction>;
+
     isYesterday(
-        params: WithConfig<IsYesterdayParams, Config>,
+        params: WithConfigType<IsYesterdayParamsType, Config>,
     ): ReturnType<typeof isYesterdayFunction>;
+
     isPast(
-        params: WithConfig<IsPastParams, Config>,
+        params: WithConfigType<IsPastParamsType, Config>,
     ): ReturnType<typeof isPastFunction>;
+
     isFuture(
-        params: WithConfig<IsFutureParams, Config>,
+        params: WithConfigType<IsFutureParamsType, Config>,
     ): ReturnType<typeof isFutureFunction>;
+
     isWeekend(
-        params: WithConfig<IsWeekendParams, Config>,
+        params: WithConfigType<IsWeekendParamsType, Config>,
     ): ReturnType<typeof isWeekendFunction>;
+
     isWithinNext(
-        params: WithConfig<IsWithinNextParams, Config>,
+        params: WithConfigType<IsWithinNextParamsType, Config>,
     ): ReturnType<typeof isWithinNextFunction>;
+
     isWithinLast(
-        params: WithConfig<IsWithinLastParams, Config>,
+        params: WithConfigType<IsWithinLastParamsType, Config>,
     ): ReturnType<typeof isWithinLastFunction>;
+
     getMillisecondsUntilNextUnit(
-        params: WithConfig<GetMillisecondsUntilNextUnitParams, Config>,
+        params: WithConfigType<GetMillisecondsUntilNextUnitParamsType, Config>,
     ): ReturnType<typeof getMillisecondsUntilNextUnitFunction>;
+
     getDayOfYear(
-        params: WithConfig<GetDayOfYearParams, Config>,
+        params: WithConfigType<GetDayOfYearParamsType, Config>,
     ): ReturnType<typeof getDayOfYearFunction>;
+
     getISOWeek(
-        params: WithConfig<GetISOWeekParams, Config>,
+        params: WithConfigType<GetISOWeekParamsType, Config>,
     ): ReturnType<typeof getISOWeekFunction>;
+
     getISOWeekYear(
-        params: WithConfig<GetISOWeekYearParams, Config>,
+        params: WithConfigType<GetISOWeekYearParamsType, Config>,
     ): ReturnType<typeof getISOWeekYearFunction>;
+
     getISOWeeksInYear: typeof getISOWeeksInYearFunction;
+
     getWeekOfYear(
-        params: WithConfig<GetWeekOfYearParams, Config>,
+        params: WithConfigType<GetWeekOfYearParamsType, Config>,
     ): ReturnType<typeof getWeekOfYearFunction>;
+
     getWeekOfMonth(
-        params: WithConfig<GetWeekOfMonthParams, Config>,
+        params: WithConfigType<GetWeekOfMonthParamsType, Config>,
     ): ReturnType<typeof getWeekOfMonthFunction>;
+
     getWeekdayNames: typeof getWeekdayNamesFunction;
+
     getQuarter(
-        params: WithConfig<GetQuarterParams, Config>,
+        params: WithConfigType<GetQuarterParamsType, Config>,
     ): ReturnType<typeof getQuarterFunction>;
+
     getSeason(
-        params: WithConfig<GetSeasonParams, Config>,
+        params: WithConfigType<GetSeasonParamsType, Config>,
     ): ReturnType<typeof getSeasonFunction>;
+
     getTimeOfDay(
-        params: WithConfig<GetTimeOfDayParams, Config>,
+        params: WithConfigType<GetTimeOfDayParamsType, Config>,
     ): ReturnType<typeof getTimeOfDayFunction>;
+
     listTimeZones: typeof listTimeZonesFunction;
+
     millisecondsToDuration(
-        params: WithConfig<MillisecondsToDurationParams, Config>,
+        params: WithConfigType<MillisecondsToDurationParamsType, Config>,
     ): ReturnType<typeof millisecondsToDurationFunction>;
+
     negateDuration: typeof negateDurationFunction;
+
     normalizeDuration(
-        params: WithConfig<NormalizeDurationParams, Config>,
+        params: WithConfigType<NormalizeDurationParamsType, Config>,
     ): ReturnType<typeof normalizeDurationFunction>;
+
     parseLocaleDate(
-        params: WithConfig<ParseLocaleDateParams, Config>,
+        params: WithConfigType<ParseLocaleDateParamsType, Config>,
     ): ReturnType<typeof parseLocaleDateFunction>;
+
     parseTimeOfDay: typeof parseTimeOfDayFunction;
+
     parseUTCOffset: typeof parseUTCOffsetFunction;
+
     getFiscalYear: typeof getFiscalYearFunction;
+
     getFiscalQuarter: typeof getFiscalQuarterFunction;
+
     getFiscalYearInterval: typeof getFiscalYearIntervalFunction;
+
     getLocaleDatePattern(
-        params: WithConfig<GetLocaleDatePatternParams, Config>,
+        params: WithConfigType<GetLocaleDatePatternParamsType, Config>,
     ): ReturnType<typeof getLocaleDatePatternFunction>;
+
     getLocaleHourCycle: typeof getLocaleHourCycleFunction;
+
     getLocaleWeekInfo: typeof getLocaleWeekInfoFunction;
+
     getMonthNames: typeof getMonthNamesFunction;
+
     createMonthCalendarGrid(
-        params: WithConfig<CreateMonthCalendarGridParams, Config>,
+        params: WithConfigType<CreateMonthCalendarGridParamsType, Config>,
     ): ReturnType<typeof createMonthCalendarGridFunction>;
+
     formatISODate(
-        params: WithConfig<FormatISODateParams, Config>,
+        params: WithConfigType<FormatISODateParamsType, Config>,
     ): ReturnType<typeof formatISODateFunction>;
+
     formatISODateTime(
-        params: WithConfig<FormatISODateTimeParams, Config>,
+        params: WithConfigType<FormatISODateTimeParamsType, Config>,
     ): ReturnType<typeof formatISODateTimeFunction>;
+
     fromJulianDate: typeof fromJulianDateFunction;
+
     fromUnixSeconds: typeof fromUnixSecondsFunction;
+
     parseDateWithPattern(
-        params: WithConfig<ParseDateWithPatternParams, Config>,
+        params: WithConfigType<ParseDateWithPatternParamsType, Config>,
     ): ReturnType<typeof parseDateWithPatternFunction>;
+
     parseISODate(
-        params: WithConfig<ParseISODateParams, Config>,
+        params: WithConfigType<ParseISODateParamsType, Config>,
     ): ReturnType<typeof parseISODateFunction>;
+
     parseISODateTime(
-        params: WithConfig<ParseISODateTimeParams, Config>,
+        params: WithConfigType<ParseISODateTimeParamsType, Config>,
     ): ReturnType<typeof parseISODateTimeFunction>;
+
     reviveISODateTimes: typeof reviveISODateTimesFunction;
+
     toJulianDate: typeof toJulianDateFunction;
+
     toTemporalInstant: typeof toTemporalInstantFunction;
+
     toUnixSeconds: typeof toUnixSecondsFunction;
+
     formatDate(
-        params: FormatDateCall<Config>,
+        params: FormatDateCallType<Config>,
     ): ReturnType<typeof formatDateFunction>;
+
     formatDateRange(
-        params: WithConfig<FormatDateRangeParams, Config>,
+        params: WithConfigType<FormatDateRangeParamsType, Config>,
     ): ReturnType<typeof formatDateRangeFunction>;
+
     formatTimeOfDay(
-        params: WithConfig<FormatTimeOfDayParams, Config>,
+        params: WithConfigType<FormatTimeOfDayParamsType, Config>,
     ): ReturnType<typeof formatTimeOfDayFunction>;
+
     formatTimeZoneName(
-        params: WithConfig<FormatTimeZoneNameParams, Config>,
+        params: WithConfigType<FormatTimeZoneNameParamsType, Config>,
     ): ReturnType<typeof formatTimeZoneNameFunction>;
+
     formatDateWithStyle(
-        params: WithConfig<FormatDateWithStyleParams, Config>,
+        params: WithConfigType<FormatDateWithStyleParamsType, Config>,
     ): ReturnType<typeof formatDateWithStyleFunction>;
+
     formatUTCOffset(
-        params: WithConfig<FormatUTCOffsetParams, Config>,
+        params: WithConfigType<FormatUTCOffsetParamsType, Config>,
     ): ReturnType<typeof formatUTCOffsetFunction>;
+
     formatRelativeCalendarDay(
-        params: WithConfig<FormatRelativeCalendarDayParams, Config>,
+        params: WithConfigType<FormatRelativeCalendarDayParamsType, Config>,
     ): ReturnType<typeof formatRelativeCalendarDayFunction>;
+
     formatRelativeTime(
-        params: WithConfig<FormatRelativeTimeParams, Config>,
+        params: WithConfigType<FormatRelativeTimeParamsType, Config>,
     ): ReturnType<typeof formatRelativeTimeFunction>;
+
     getRelativeTimeParts(
-        params: WithConfig<GetRelativeTimePartsParams, Config>,
+        params: WithConfigType<GetRelativeTimePartsParamsType, Config>,
     ): ReturnType<typeof getRelativeTimePartsFunction>;
+
     formatDuration(
-        params: WithConfig<FormatDurationParams, Config>,
+        params: WithConfigType<FormatDurationParamsType, Config>,
     ): ReturnType<typeof formatDurationFunction>;
+
     formatDurationAsClock(
-        params: WithConfig<FormatDurationAsClockParams, Config>,
+        params: WithConfigType<FormatDurationAsClockParamsType, Config>,
     ): ReturnType<typeof formatDurationAsClockFunction>;
+
     formatDurationCompact(
-        params: WithConfig<FormatDurationCompactParams, Config>,
+        params: WithConfigType<FormatDurationCompactParamsType, Config>,
     ): ReturnType<typeof formatDurationCompactFunction>;
+
     formatISODuration: typeof formatISODurationFunction;
+
     isValidDuration: typeof isValidDurationFunction;
+
     parseDurationText: typeof parseDurationTextFunction;
+
     parseISODuration: typeof parseISODurationFunction;
+
     formatHTTPDate: typeof formatHTTPDateFunction;
+
     parseHTTPDate: typeof parseHTTPDateFunction;
+
     toExcelSerialDate(
-        params: WithConfig<ToExcelSerialDateParams, Config>,
+        params: WithConfigType<ToExcelSerialDateParamsType, Config>,
     ): ReturnType<typeof toExcelSerialDateFunction>;
+
     fromExcelSerialDate(
-        params: WithConfig<FromExcelSerialDateParams, Config>,
+        params: WithConfigType<FromExcelSerialDateParamsType, Config>,
     ): ReturnType<typeof fromExcelSerialDateFunction>;
+
     fromTemporal: typeof fromTemporalFunction;
+
     formatRFC2822Date(
-        params: WithConfig<FormatRFC2822DateParams, Config>,
+        params: WithConfigType<FormatRFC2822DateParamsType, Config>,
     ): ReturnType<typeof formatRFC2822DateFunction>;
+
     parseRFC2822Date: typeof parseRFC2822DateFunction;
-}
+};
 
 /**
  * Builds a date-time toolkit with defaults bound in.
@@ -709,7 +867,6 @@ export interface DateTimeInstance<Config extends DateTimeConfig> {
  * list, and Monday through Friday business days.
  *
  * @param config - Defaults for every call. Omit it to keep the built-in defaults.
- * @returns The root functions with those defaults applied.
  * @throws {@link TypeError} When a config field has the wrong type.
  * @throws {@link RangeError} When a zone, locale, weekday, or other setting is unusable.
  * @example
@@ -719,427 +876,493 @@ export interface DateTimeInstance<Config extends DateTimeConfig> {
  * });
  */
 export function createDateTime<
-    const Config extends DateTimeConfig = DateTimeConfig,
->(config?: Config): DateTimeInstance<Config> {
+    const Config extends DateTimeConfigType = DateTimeConfigType,
+>(config?: Config): DateTimeInstanceType<Config> {
     const frozen = freezeDateTimeConfig(config);
     return {
         addBusinessDays(params) {
             return addBusinessDaysFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof addBusinessDaysFunction
                 >[0],
             );
         },
+
         addBusinessHours(params) {
             return addBusinessHoursFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof addBusinessHoursFunction
                 >[0],
             );
         },
+
         addDurations(params) {
             return addDurationsFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof addDurationsFunction
                 >[0],
             );
         },
+
         addToTimeOfDay(params) {
             return addToTimeOfDayFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof addToTimeOfDayFunction
                 >[0],
             );
         },
+
         addDuration(params) {
             return addDurationFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof addDurationFunction
                 >[0],
             );
         },
+
         clampDate(params) {
             return clampDateFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof clampDateFunction
                 >[0],
             );
         },
+
         differenceInBusinessDays(params) {
             return differenceInBusinessDaysFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof differenceInBusinessDaysFunction
                 >[0],
             );
         },
+
         differenceInBusinessHours(params) {
             return differenceInBusinessHoursFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof differenceInBusinessHoursFunction
                 >[0],
             );
         },
+
         changeTimeZoneKeepingWallTime(params) {
             return changeTimeZoneKeepingWallTimeFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof changeTimeZoneKeepingWallTimeFunction
                 >[0],
             );
         },
+
         compareDates(params) {
             return compareDatesFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof compareDatesFunction
                 >[0],
             );
         },
+
         compareDurations(params) {
             return compareDurationsFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof compareDurationsFunction
                 >[0],
             );
         },
+
         compareTimesOfDay(params) {
             return compareTimesOfDayFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof compareTimesOfDayFunction
                 >[0],
             );
         },
+
         createDate(params) {
             return createDateFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof createDateFunction
                 >[0],
             );
         },
+
         createHolidayPredicate(params) {
             return createHolidayPredicateFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof createHolidayPredicateFunction
                 >[0],
             );
         },
+
         createInterval(params) {
             return createIntervalFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof createIntervalFunction
                 >[0],
             );
         },
+
         divideInterval(params) {
             return divideIntervalFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof divideIntervalFunction
                 >[0],
             );
         },
+
         getIntervalDuration(params) {
             return getIntervalDurationFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof getIntervalDurationFunction
                 >[0],
             );
         },
+
         getIntervalGaps(params) {
             return getIntervalGapsFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof getIntervalGapsFunction
                 >[0],
             );
         },
+
         doIntervalsOverlap(params) {
             return doIntervalsOverlapFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof doIntervalsOverlapFunction
                 >[0],
             );
         },
+
         getIntervalIntersection(params) {
             return getIntervalIntersectionFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof getIntervalIntersectionFunction
                 >[0],
             );
         },
+
         isValidInterval: isValidIntervalFunction,
+
         isTimeOfDayInRange(params) {
             return isTimeOfDayInRangeFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof isTimeOfDayInRangeFunction
                 >[0],
             );
         },
+
         isWithinInterval(params) {
             return isWithinIntervalFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof isWithinIntervalFunction
                 >[0],
             );
         },
+
         listDatesInInterval(params) {
             return listDatesInIntervalFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof listDatesInIntervalFunction
                 >[0],
             );
         },
+
         matchesDatePattern(params) {
             return matchesDatePatternFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof matchesDatePatternFunction
                 >[0],
             );
         },
+
         mergeIntervals(params) {
             return mergeIntervalsFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof mergeIntervalsFunction
                 >[0],
             );
         },
+
         splitInterval(params) {
             return splitIntervalFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof splitIntervalFunction
                 >[0],
             );
         },
+
         subtractIntervals(params) {
             return subtractIntervalsFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof subtractIntervalsFunction
                 >[0],
             );
         },
+
         endOfUnit(params) {
             return endOfUnitFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof endOfUnitFunction
                 >[0],
             );
         },
+
         findAvailableSlots(params) {
             return findAvailableSlotsFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof findAvailableSlotsFunction
                 >[0],
             );
         },
+
         findClosestDate(params) {
             return findClosestDateFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof findClosestDateFunction
                 >[0],
             );
         },
+
         findClosestDateIndex(params) {
             return findClosestDateIndexFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof findClosestDateIndexFunction
                 >[0],
             );
         },
+
         getDateParts(params) {
             return getDatePartsFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof getDatePartsFunction
                 >[0],
             );
         },
+
         getEasterSunday(params) {
             return getEasterSundayFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof getEasterSundayFunction
                 >[0],
             );
         },
+
         getHoliday(params) {
             return getHolidayFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof getHolidayFunction
                 >[0],
             );
         },
+
         getHolidaysInYear(params) {
             return getHolidaysInYearFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof getHolidaysInYearFunction
                 >[0],
             );
         },
+
         getObservedDate(params) {
             return getObservedDateFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof getObservedDateFunction
                 >[0],
             );
         },
+
         getDaysInMonth(params) {
             return getDaysInMonthFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof getDaysInMonthFunction
                 >[0],
             );
         },
+
         getDaysInYear: getDaysInYearFunction,
+
         getEarliestDate(params) {
             return getEarliestDateFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof getEarliestDateFunction
                 >[0],
             );
         },
+
         getLatestDate(params) {
             return getLatestDateFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof getLatestDateFunction
                 >[0],
             );
         },
+
         getLocalTimeZone: getLocalTimeZoneFunction,
+
         getNextBusinessDay(params) {
             return getNextBusinessDayFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof getNextBusinessDayFunction
                 >[0],
             );
         },
+
         getNextBusinessHoursStart(params) {
             return getNextBusinessHoursStartFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof getNextBusinessHoursStartFunction
                 >[0],
             );
         },
+
         getPreviousBusinessDay(params) {
             return getPreviousBusinessDayFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof getPreviousBusinessDayFunction
                 >[0],
             );
         },
+
         getNextClosingTime(params) {
             return getNextClosingTimeFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof getNextClosingTimeFunction
                 >[0],
             );
         },
+
         getNextOpeningTime(params) {
             return getNextOpeningTimeFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof getNextOpeningTimeFunction
                 >[0],
             );
         },
+
         getNextTimeZoneTransition(params) {
             return getNextTimeZoneTransitionFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof getNextTimeZoneTransitionFunction
                 >[0],
             );
         },
+
         getPreviousTimeZoneTransition(params) {
             return getPreviousTimeZoneTransitionFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof getPreviousTimeZoneTransitionFunction
                 >[0],
             );
         },
+
         getTimeZoneTransitions(params) {
             return getTimeZoneTransitionsFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof getTimeZoneTransitionsFunction
                 >[0],
             );
         },
+
         getWallTimeStatus(params) {
             return getWallTimeStatusFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof getWallTimeStatusFunction
                 >[0],
             );
         },
+
         getNextWeekday: getNextWeekdayFunction,
+
         getNthWeekdayOfMonth(params) {
             return getNthWeekdayOfMonthFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof getNthWeekdayOfMonthFunction
                 >[0],
             );
         },
+
         getPreviousWeekday: getPreviousWeekdayFunction,
+
         getTimeZoneDifference(params) {
             return getTimeZoneDifferenceFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof getTimeZoneDifferenceFunction
                 >[0],
             );
         },
+
         getUTCOffset(params) {
             return getUTCOffsetFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof getUTCOffsetFunction
                 >[0],
             );
         },
+
         isAfter(params) {
             return isAfterFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof isAfterFunction
                 >[0],
             );
         },
+
         isBusinessDay(params) {
             return isBusinessDayFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof isBusinessDayFunction
                 >[0],
             );
         },
+
         isWithinBusinessHours(params) {
             return isWithinBusinessHoursFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof isWithinBusinessHoursFunction
                 >[0],
             );
         },
+
         listBusinessDaysInInterval(params) {
             return listBusinessDaysInIntervalFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof listBusinessDaysInIntervalFunction
                 >[0],
             );
         },
+
         isBefore(params) {
             return isBeforeFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof isBeforeFunction
                 >[0],
             );
         },
+
         isBetween(params) {
             return isBetweenFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof isBetweenFunction
                 >[0],
             );
         },
+
         isDate: isDateFunction,
+
         isDaylightSavingTime(params) {
             return isDaylightSavingTimeFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof isDaylightSavingTimeFunction
                 >[0],
             );
         },
+
         isHoliday: ((
             dateOrParams:
-                | DateInput
-                | WithConfig<IsHolidayParams, Config>
-                | (WithConfig<IsHolidayParams, Config> & { includeName: true }),
+                | DateInputType
+                | WithConfigType<IsHolidayParamsType, Config>
+                | (WithConfigType<IsHolidayParamsType, Config> & {
+                      includeName: true;
+                  }),
         ) => {
             if (
                 typeof dateOrParams === "object" &&
@@ -1148,474 +1371,584 @@ export function createDateTime<
                 "date" in dateOrParams
             ) {
                 return isHolidayFunction(
-                    applyDateTimeConfig(frozen, dateOrParams) as Parameters<
-                        typeof isHolidayFunction
-                    >[0],
+                    applyDateTimeConfig({
+                        config: frozen,
+                        params: dateOrParams,
+                    }) as Parameters<typeof isHolidayFunction>[0],
                 );
             }
             return isHolidayFunction(
-                applyDateTimeConfig(frozen, {
-                    date: dateOrParams,
+                applyDateTimeConfig({
+                    config: frozen,
+                    params: {
+                        date: dateOrParams,
+                    },
                 }) as Parameters<typeof isHolidayFunction>[0],
             );
-        }) as DateTimeInstance<Config>["isHoliday"],
+        }) as DateTimeInstanceType<Config>["isHoliday"],
+
         isLeapYear: isLeapYearFunction,
+
         isOpenAt(params) {
             return isOpenAtFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof isOpenAtFunction
                 >[0],
             );
         },
+
         isSameInstant(params) {
             return isSameInstantFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof isSameInstantFunction
                 >[0],
             );
         },
+
         isSameUnit(params) {
             return isSameUnitFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof isSameUnitFunction
                 >[0],
             );
         },
+
         isValidDate: isValidDateFunction,
+
         isValidTimeZone: isValidTimeZoneFunction,
+
         removeDuplicateDates(params) {
             return removeDuplicateDatesFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof removeDuplicateDatesFunction
                 >[0],
             );
         },
+
         roundDuration(params) {
             return roundDurationFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof roundDurationFunction
                 >[0],
             );
         },
+
         roundToUnit(params) {
             return roundToUnitFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof roundToUnitFunction
                 >[0],
             );
         },
+
         setDateParts(params) {
             return setDatePartsFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof setDatePartsFunction
                 >[0],
             );
         },
+
         sortDates(params) {
             return sortDatesFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof sortDatesFunction
                 >[0],
             );
         },
+
         startOfUnit(params) {
             return startOfUnitFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof startOfUnitFunction
                 >[0],
             );
         },
+
         subtractDuration(params) {
             return subtractDurationFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof subtractDurationFunction
                 >[0],
             );
         },
+
         toDate(params) {
             return toDateFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof toDateFunction
                 >[0],
             );
         },
+
         differenceInUnit(params) {
             return differenceInUnitFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof differenceInUnitFunction
                 >[0],
             );
         },
+
         durationToMilliseconds(params) {
             return durationToMillisecondsFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof durationToMillisecondsFunction
                 >[0],
             );
         },
+
         differenceInCalendarUnit(params) {
             return differenceInCalendarUnitFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof differenceInCalendarUnitFunction
                 >[0],
             );
         },
+
         differenceAsDuration(params) {
             return differenceAsDurationFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof differenceAsDurationFunction
                 >[0],
             );
         },
+
         getAge(params) {
             return getAgeFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof getAgeFunction
                 >[0],
             );
         },
+
         getAgeAsDuration: getAgeAsDurationFunction,
+
         getNextAnniversary(params) {
             return getNextAnniversaryFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof getNextAnniversaryFunction
                 >[0],
             );
         },
+
         getCountdownParts(params) {
             return getCountdownPartsFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof getCountdownPartsFunction
                 >[0],
             );
         },
+
         isToday(params) {
             return isTodayFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof isTodayFunction
                 >[0],
             );
         },
+
         isTomorrow(params) {
             return isTomorrowFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof isTomorrowFunction
                 >[0],
             );
         },
+
         isYesterday(params) {
             return isYesterdayFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof isYesterdayFunction
                 >[0],
             );
         },
+
         isPast(params) {
             return isPastFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof isPastFunction
                 >[0],
             );
         },
+
         isFuture(params) {
             return isFutureFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof isFutureFunction
                 >[0],
             );
         },
+
         isWeekend(params) {
             return isWeekendFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof isWeekendFunction
                 >[0],
             );
         },
+
         isWithinNext(params) {
             return isWithinNextFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof isWithinNextFunction
                 >[0],
             );
         },
+
         isWithinLast(params) {
             return isWithinLastFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof isWithinLastFunction
                 >[0],
             );
         },
+
         getMillisecondsUntilNextUnit(params) {
             return getMillisecondsUntilNextUnitFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof getMillisecondsUntilNextUnitFunction
                 >[0],
             );
         },
+
         getDayOfYear(params) {
             return getDayOfYearFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof getDayOfYearFunction
                 >[0],
             );
         },
+
         getISOWeek(params) {
             return getISOWeekFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof getISOWeekFunction
                 >[0],
             );
         },
+
         getISOWeekYear(params) {
             return getISOWeekYearFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof getISOWeekYearFunction
                 >[0],
             );
         },
+
         getISOWeeksInYear: getISOWeeksInYearFunction,
+
         getWeekOfYear(params) {
             return getWeekOfYearFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof getWeekOfYearFunction
                 >[0],
             );
         },
+
         getWeekOfMonth(params) {
             return getWeekOfMonthFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof getWeekOfMonthFunction
                 >[0],
             );
         },
+
         getWeekdayNames: getWeekdayNamesFunction,
+
         getQuarter(params) {
             return getQuarterFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof getQuarterFunction
                 >[0],
             );
         },
+
         getSeason(params) {
             return getSeasonFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof getSeasonFunction
                 >[0],
             );
         },
+
         getTimeOfDay(params) {
             return getTimeOfDayFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof getTimeOfDayFunction
                 >[0],
             );
         },
+
         listTimeZones: listTimeZonesFunction,
+
         millisecondsToDuration(params) {
             return millisecondsToDurationFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof millisecondsToDurationFunction
                 >[0],
             );
         },
+
         negateDuration: negateDurationFunction,
+
         normalizeDuration(params) {
             return normalizeDurationFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof normalizeDurationFunction
                 >[0],
             );
         },
+
         parseLocaleDate(params) {
             return parseLocaleDateFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof parseLocaleDateFunction
                 >[0],
             );
         },
+
         parseTimeOfDay: parseTimeOfDayFunction,
+
         parseUTCOffset: parseUTCOffsetFunction,
+
         getFiscalYear: getFiscalYearFunction,
+
         getFiscalQuarter: getFiscalQuarterFunction,
+
         getFiscalYearInterval: getFiscalYearIntervalFunction,
+
         getLocaleDatePattern(params) {
             return getLocaleDatePatternFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof getLocaleDatePatternFunction
                 >[0],
             );
         },
+
         getLocaleHourCycle(locale) {
             const configured =
                 typeof frozen.locale === "string" ? frozen.locale : undefined;
             return getLocaleHourCycleFunction(locale ?? configured);
         },
+
         getLocaleWeekInfo(locale) {
             const configured =
                 typeof frozen.locale === "string" ? frozen.locale : undefined;
             return getLocaleWeekInfoFunction(locale ?? configured);
         },
+
         getMonthNames: getMonthNamesFunction,
+
         createMonthCalendarGrid(params) {
             return createMonthCalendarGridFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof createMonthCalendarGridFunction
                 >[0],
             );
         },
+
         formatISODate(params) {
             return formatISODateFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof formatISODateFunction
                 >[0],
             );
         },
+
         formatISODateTime(params) {
             return formatISODateTimeFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof formatISODateTimeFunction
                 >[0],
             );
         },
+
         fromJulianDate: fromJulianDateFunction,
+
         fromUnixSeconds: fromUnixSecondsFunction,
+
         parseDateWithPattern(params) {
             return parseDateWithPatternFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof parseDateWithPatternFunction
                 >[0],
             );
         },
+
         parseISODate(params) {
             return parseISODateFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof parseISODateFunction
                 >[0],
             );
         },
+
         parseISODateTime(params) {
             return parseISODateTimeFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof parseISODateTimeFunction
                 >[0],
             );
         },
+
         reviveISODateTimes: reviveISODateTimesFunction,
+
         toJulianDate: toJulianDateFunction,
+
         toTemporalInstant: toTemporalInstantFunction,
+
         toUnixSeconds: toUnixSecondsFunction,
+
         formatDate(params) {
             return formatDateFunction(
-                applyDateTimeConfig(frozen, params, {
-                    pattern: true,
+                applyDateTimeConfig({
+                    config: frozen,
+                    params,
+                    extras: {
+                        pattern: true,
+                    },
                 }) as Parameters<typeof formatDateFunction>[0],
             );
         },
+
         formatDateRange(params) {
             return formatDateRangeFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof formatDateRangeFunction
                 >[0],
             );
         },
+
         formatTimeOfDay(params) {
             return formatTimeOfDayFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof formatTimeOfDayFunction
                 >[0],
             );
         },
+
         formatTimeZoneName(params) {
             return formatTimeZoneNameFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof formatTimeZoneNameFunction
                 >[0],
             );
         },
+
         formatDateWithStyle(params) {
             return formatDateWithStyleFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof formatDateWithStyleFunction
                 >[0],
             );
         },
+
         formatUTCOffset(params) {
             return formatUTCOffsetFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof formatUTCOffsetFunction
                 >[0],
             );
         },
+
         formatRelativeCalendarDay(params) {
             return formatRelativeCalendarDayFunction(
-                applyDateTimeConfig(frozen, params, {
-                    style: true,
+                applyDateTimeConfig({
+                    config: frozen,
+                    params,
+                    extras: {
+                        style: true,
+                    },
                 }) as Parameters<typeof formatRelativeCalendarDayFunction>[0],
             );
         },
+
         formatRelativeTime(params) {
             return formatRelativeTimeFunction(
-                applyDateTimeConfig(frozen, params, {
-                    style: true,
+                applyDateTimeConfig({
+                    config: frozen,
+                    params,
+                    extras: {
+                        style: true,
+                    },
                 }) as Parameters<typeof formatRelativeTimeFunction>[0],
             );
         },
+
         getRelativeTimeParts(params) {
             return getRelativeTimePartsFunction(
-                applyDateTimeConfig(frozen, params, {
-                    style: true,
+                applyDateTimeConfig({
+                    config: frozen,
+                    params,
+                    extras: {
+                        style: true,
+                    },
                 }) as Parameters<typeof getRelativeTimePartsFunction>[0],
             );
         },
+
         formatDuration(params) {
             return formatDurationFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof formatDurationFunction
                 >[0],
             );
         },
+
         formatDurationAsClock(params) {
             return formatDurationAsClockFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof formatDurationAsClockFunction
                 >[0],
             );
         },
+
         formatDurationCompact(params) {
             return formatDurationCompactFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof formatDurationCompactFunction
                 >[0],
             );
         },
+
         formatISODuration: formatISODurationFunction,
+
         isValidDuration: isValidDurationFunction,
+
         parseDurationText: parseDurationTextFunction,
+
         parseISODuration: parseISODurationFunction,
+
         formatHTTPDate: formatHTTPDateFunction,
+
         parseHTTPDate: parseHTTPDateFunction,
+
         toExcelSerialDate(params) {
             return toExcelSerialDateFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof toExcelSerialDateFunction
                 >[0],
             );
         },
+
         fromExcelSerialDate(params) {
             return fromExcelSerialDateFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof fromExcelSerialDateFunction
                 >[0],
             );
         },
+
         fromTemporal: fromTemporalFunction,
+
         formatRFC2822Date(params) {
             return formatRFC2822DateFunction(
-                applyDateTimeConfig(frozen, params) as Parameters<
+                applyDateTimeConfig({ config: frozen, params }) as Parameters<
                     typeof formatRFC2822DateFunction
                 >[0],
             );
         },
+
         parseRFC2822Date: parseRFC2822DateFunction,
     };
 }

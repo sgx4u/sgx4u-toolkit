@@ -13,18 +13,32 @@ import { forEachAsync } from "@sgx4u/array/async";
 ## Signature
 
 ```ts
-function forEachAsync<Item>(params: ForEachAsyncParams<Item>): Promise<void>;
+function forEachAsync<Item>(
+    params: ForEachAsyncParamsType<Item>,
+): Promise<void>;
 ```
 
 ## Parameters
 
-| Name          | Description                                                                          |
-| ------------- | ------------------------------------------------------------------------------------ |
-| `array`       | Items to visit.                                                                      |
-| `visitor`     | `(item, index, array) => ignored result or promise`.                                 |
-| `concurrency` | Maximum visits in flight. Defaults to `Infinity`.                                    |
-| `signal`      | Aborts before new work starts.                                                       |
-| `stopOnError` | Defaults to `true`. `false` rejects with `AggregateError` after every visit settles. |
+### `array`
+
+- **Meaning:** Items to visit.
+
+### `visitor`
+
+- **Meaning:** `(item, index, array) => ignored result or promise`.
+
+### `concurrency`
+
+- **Meaning:** Maximum visits in flight. Defaults to `Infinity`.
+
+### `signal`
+
+- **Meaning:** Aborts before new work starts.
+
+### `stopOnError`
+
+- **Meaning:** Defaults to `true`. `false` rejects with `AggregateError` after every visit settles.
 
 ## Examples
 

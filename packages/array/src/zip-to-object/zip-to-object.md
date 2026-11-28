@@ -14,16 +14,21 @@ import { zipToObject } from "@sgx4u/array";
 
 ```ts
 function zipToObject(
-    params: ZipToObjectParams,
+    params: ZipToObjectParamsType,
 ): Record<string, unknown> | undefined;
 ```
 
 ## Parameters
 
-| Name     | Type                                            | Description                                                                  |
-| -------- | ----------------------------------------------- | ---------------------------------------------------------------------------- |
-| `keys`   | `readonly unknown[]`                            | Keys. Each one is passed through `String`.                                   |
-| `values` | `readonly unknown[] \| (key, index) => unknown` | Values aligned with `keys`, or a function of the original key and its index. |
+### `keys`
+
+- **Type:** `readonly unknown[]`
+- **Meaning:** Keys. Each one is passed through `String`.
+
+### `values`
+
+- **Type:** `readonly unknown[] | (key, index) => unknown`
+- **Meaning:** Values aligned with `keys`, or a function of the original key and its index.
 
 ## Examples
 

@@ -1,11 +1,10 @@
-import type { Interval } from "../types/interval.types.js";
-import { intersectionOf, readInterval } from "../utils/interval.utils.js";
-import type { GetIntervalIntersectionParams } from "./get-interval-intersection.types.js";
+import type { IntervalType } from "../types/interval.type.js";
+import { intersectionOf, readInterval } from "../utils/interval.util.js";
+import type { GetIntervalIntersectionParamsType } from "./get-interval-intersection.type.js";
 
 /**
  * Returns the shared part of two intervals.
  *
- * @param params - `first` and `second` are the intervals to compare.
  * @returns The overlap, or `undefined` when there is none.
  * @throws {@link TypeError} When an interval has the wrong shape.
  * @throws {@link RangeError} When an interval is invalid.
@@ -18,9 +17,9 @@ import type { GetIntervalIntersectionParams } from "./get-interval-intersection.
 export function getIntervalIntersection({
     first,
     second,
-}: GetIntervalIntersectionParams): Interval | undefined {
-    return intersectionOf(
-        readInterval(first, "first"),
-        readInterval(second, "second"),
-    );
+}: GetIntervalIntersectionParamsType): IntervalType | undefined {
+    return intersectionOf({
+        first: readInterval({ value: first, argumentName: "first" }),
+        second: readInterval({ value: second, argumentName: "second" }),
+    });
 }

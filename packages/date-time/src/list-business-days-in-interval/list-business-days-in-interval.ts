@@ -1,36 +1,28 @@
-import type { BusinessCalendar } from "../types/business.types.js";
-import type { DateInput } from "../types/date-input.types.js";
+import type { BusinessCalendarType } from "../types/business.type.js";
+import type { DateInputType } from "../types/date-input.type.js";
 import {
     startOfInstant,
     addDurationToInstant,
-} from "../utils/arithmetic.utils.js";
+} from "../utils/arithmetic.util.js";
 import {
     isBusinessInstant,
     resolveBusinessCalendar,
-} from "../utils/business.utils.js";
-import { rangeError } from "../utils/error.utils.js";
-import { readInterval } from "../utils/interval.utils.js";
+} from "../utils/business.util.js";
+import { rangeError } from "../utils/error.util.js";
+import { readInterval } from "../utils/interval.util.js";
 
 const maximumResultCount = 100_000;
 
-/**
- * Fields for {@link listBusinessDaysInInterval}.
- */
-export interface ListBusinessDaysInIntervalParams extends BusinessCalendar {
-    /**
-     * The inclusive start of the half-open interval.
-     */
-    start: DateInput;
-    /**
-     * The exclusive end of the half-open interval.
-     */
-    end: DateInput;
-}
+export type ListBusinessDaysInIntervalParamsType = BusinessCalendarType & {
+    /** The inclusive start of the half-open interval. */
+    start: DateInputType;
+    /** The exclusive end of the half-open interval. */
+    end: DateInputType;
+};
 
 /**
  * Lists the start of each business day that overlaps an interval.
  *
- * @param params - `start` and `end` bound the interval. `workingDays`, `businessHours`, `holidays`, and `timeZone` follow {@link BusinessCalendar}.
  * @returns A new array, oldest first.
  * @throws {@link RangeError} When the result would exceed 100000 days.
  * @example
@@ -47,38 +39,42 @@ export function listBusinessDaysInInterval({
     businessHours,
     holidays,
     timeZone,
-}: ListBusinessDaysInIntervalParams): Date[] {
+}: ListBusinessDaysInIntervalParamsType): Date[] {
     const resolved = resolveBusinessCalendar({
         ...(workingDays !== undefined ? { workingDays } : {}),
         ...(businessHours !== undefined ? { businessHours } : {}),
         ...(holidays !== undefined ? { holidays } : {}),
         ...(timeZone !== undefined ? { timeZone } : {}),
     });
-    const checked = readInterval({ start, end });
-    let cursor = startOfInstant(
-        checked.start.getTime(),
-        "day",
-        resolved.timeZone,
-        1,
-    );
+    const checked = readInterval({ value: { start, end } });
+    let cursor = startOfInstant({
+        epochMilliseconds: checked.start.getTime(),
+        unit: "day",
+        timeZone: resolved.timeZone,
+        weekStartsOn: 1,
+    });
     const dates: Date[] = [];
     while (cursor < checked.end.getTime()) {
-        const next = addDurationToInstant(
-            cursor,
-            { days: 1 },
-            resolved.timeZone,
-            "compatible",
-            "constrain",
-        );
+        const next = addDurationToInstant({
+            epochMilliseconds: cursor,
+            duration: { days: 1 },
+            timeZone: resolved.timeZone,
+            disambiguation: "compatible",
+            overflow: "constrain",
+        });
         if (
             next > checked.start.getTime() &&
-            isBusinessInstant(cursor, resolved)
+            isBusinessInstant({ epochMilliseconds: cursor, calendar: resolved })
         ) {
             dates.push(new Date(cursor));
             if (dates.length > maximumResultCount) {
-                throw rangeError("interval", "at most 100000 business days", {
-                    start,
-                    end,
+                throw rangeError({
+                    argumentName: "interval",
+                    requirement: "at most 100000 business days",
+                    value: {
+                        start,
+                        end,
+                    },
                 });
             }
         }

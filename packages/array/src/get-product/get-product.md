@@ -11,15 +11,20 @@ import { getProduct } from "@sgx4u/array";
 ## Signature
 
 ```ts
-function getProduct<Item>(params: GetProductParams<Item>): number | undefined;
+function getProduct<Item>(
+    params: GetProductParamsType<Item>,
+): number | undefined;
 ```
 
 ## Parameters
 
-| Name    | Description                                                                                                               |
-| ------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `array` | Values to multiply.                                                                                                       |
-| `by`    | Optional property key or function that returns the number to multiply. Omit it when the items are already finite numbers. |
+### `array`
+
+- **Meaning:** Values to multiply.
+
+### `by`
+
+- **Meaning:** Optional property key or function that returns the number to multiply. Omit it when the items are already finite numbers.
 
 ## Examples
 

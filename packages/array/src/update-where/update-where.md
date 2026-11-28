@@ -11,17 +11,36 @@ import { updateWhere } from "@sgx4u/array";
 ## Signature
 
 ```ts
-function updateWhere<Item>(params: UpdateWhereParams<Item>): Item[] | undefined;
+function updateWhere<Item>(
+    params: UpdateWhereParamsType<Item>,
+): Item[] | undefined;
 ```
 
 ## Parameters
 
-| Name        | Type                              | Default | Description                                 |
-| ----------- | --------------------------------- | ------- | ------------------------------------------- |
-| `array`     | `readonly Item[]`                 |         | Source array.                               |
-| `predicate` | `(item, index, array) => boolean` |         | Selects items to update.                    |
-| `updater`   | `(item, index) => Item`           |         | Returns the replacement. Required function. |
-| `all`       | `boolean`                         | `false` | Update every match instead of the first.    |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Default:**
+- **Meaning:** Source array.
+
+### `predicate`
+
+- **Type:** `(item, index, array) => boolean`
+- **Default:**
+- **Meaning:** Selects items to update.
+
+### `updater`
+
+- **Type:** `(item, index) => Item`
+- **Default:**
+- **Meaning:** Returns the replacement. Required function.
+
+### `all`
+
+- **Type:** `boolean`
+- **Default:** `false`
+- **Meaning:** Update every match instead of the first.
 
 ## Examples
 

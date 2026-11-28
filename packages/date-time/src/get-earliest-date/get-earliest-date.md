@@ -11,14 +11,17 @@ import { getEarliestDate } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function getEarliestDate(params: GetEarliestDateParams): Date | undefined;
+function getEarliestDate(params: GetEarliestDateParamsType): Date | undefined;
 ```
 
 ## Parameters
 
-| Name    | Type                   | Required | Default | Meaning              |
-| ------- | ---------------------- | -------- | ------- | -------------------- |
-| `dates` | `readonly DateInput[]` | yes      |         | The dates to search. |
+### `dates`
+
+- **Type:** `readonly DateInputType[]`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The dates to search.
 
 ## Examples
 

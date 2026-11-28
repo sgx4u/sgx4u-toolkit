@@ -20,11 +20,20 @@ function getSubstringBefore(options: {
 
 ## Options
 
-| Option      | Default   | Description                                        |
-| ----------- | --------- | -------------------------------------------------- |
-| `value`     |           | Text to search. A non-string returns `undefined`.  |
-| `separator` |           | The first match is the cut.                        |
-| `missing`   | `"empty"` | `"empty"` returns `""`. `"whole"` returns `value`. |
+### `value`
+
+- **Default:**
+- **Meaning:** Text to search. A non-string returns `undefined`.
+
+### `separator`
+
+- **Default:**
+- **Meaning:** The first match is the cut.
+
+### `missing`
+
+- **Default:** `"empty"`
+- **Meaning:** `"empty"` returns `""`. `"whole"` returns `value`.
 
 ## Examples
 

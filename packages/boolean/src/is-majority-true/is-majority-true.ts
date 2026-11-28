@@ -1,4 +1,4 @@
-import { countBooleanValues } from "../utils/count-boolean-values.utils.js";
+import { countBooleanValues } from "../utils/count-boolean-values.util.js";
 
 /**
  * Reports whether `true` strictly outnumbers `false`.
@@ -7,8 +7,6 @@ import { countBooleanValues } from "../utils/count-boolean-values.utils.js";
  * about the list. A non-boolean entry still returns `undefined`, so a bad
  * list is not reported as "no majority". The array is left unchanged.
  *
- * @param values - Entries to compare.
- * @returns `true` when there are more `true` entries than `false` entries, or `undefined` when an entry is not a primitive boolean.
  * @throws {TypeError} When `values` is not an array.
  * @example
  * isMajorityTrue([true, true, false]); // true
@@ -16,9 +14,10 @@ import { countBooleanValues } from "../utils/count-boolean-values.utils.js";
 export function isMajorityTrue(
     values: readonly unknown[],
 ): boolean | undefined {
-    const counts = countBooleanValues(values, "isMajorityTrue");
-    if (counts === undefined) {
-        return undefined;
-    }
+    const counts = countBooleanValues({
+        values,
+        functionName: "isMajorityTrue",
+    });
+    if (counts === undefined) return undefined;
     return counts.trueCount > counts.falseCount;
 }

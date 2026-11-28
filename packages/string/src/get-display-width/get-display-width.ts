@@ -1,7 +1,7 @@
-import { readBoolean } from "../utils/assertions.utils.js";
-import { measureDisplayWidth } from "../utils/display-width.utils.js";
-import { readOptionsCall } from "../utils/read-call.utils.js";
-import type { GetDisplayWidthOptions } from "./get-display-width.types.js";
+import { readBoolean } from "../utils/assertions.util.js";
+import { measureDisplayWidth } from "../utils/display-width.util.js";
+import { readOptionsCall } from "../utils/read-call.util.js";
+import type { GetDisplayWidthOptionsType } from "./get-display-width.type.js";
 
 /**
  * Returns the monospaced columns `value` occupies.
@@ -12,27 +12,28 @@ import type { GetDisplayWidthOptions } from "./get-display-width.types.js";
  * `countAnsiEscapeCodes` is true, in which case each of their code units
  * counts as 1. The input is not changed.
  *
- * @param options - `value` and whether ANSI escapes count.
  * @returns The column count, or `undefined` when `value` is not a string.
  * @throws {@link TypeError} When `countAnsiEscapeCodes` is not a boolean.
  * @example
  * getDisplayWidth({ value: "あ" });
  */
 export function getDisplayWidth(
-    options: GetDisplayWidthOptions,
+    options: GetDisplayWidthOptionsType,
 ): number | undefined {
-    const resolved = readOptionsCall(options, (record) => ({
-        countAnsiEscapeCodes: readBoolean(
-            "countAnsiEscapeCodes",
-            record.countAnsiEscapeCodes,
-            false,
-        ),
-    }));
-    if (resolved === undefined || typeof resolved.record.value !== "string") {
+    const resolved = readOptionsCall({
+        options,
+        readOptions: (record) => ({
+            countAnsiEscapeCodes: readBoolean({
+                name: "countAnsiEscapeCodes",
+                value: record.countAnsiEscapeCodes,
+                fallback: false,
+            }),
+        }),
+    });
+    if (resolved === undefined || typeof resolved.record.value !== "string")
         return undefined;
-    }
-    return measureDisplayWidth(
-        resolved.record.value,
-        resolved.options.countAnsiEscapeCodes,
-    );
+    return measureDisplayWidth({
+        value: resolved.record.value,
+        countAnsiEscapeCodes: resolved.options.countAnsiEscapeCodes,
+    });
 }

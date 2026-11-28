@@ -1,11 +1,6 @@
-import { integerFromDigits } from "../utils/base-digits.utils.js";
+import { integerFromDigits } from "../utils/base-digits.util.js";
 
-/**
- * Parses a hexadecimal integer, with an optional `0x` prefix.
- *
- * @example
- * parseHexadecimal("0xff");
- */
+/** Parses a hexadecimal integer, with an optional `0x` prefix. */
 export function parseHexadecimal(value: string): number | bigint | undefined {
-    return integerFromDigits(value, 16);
+    return integerFromDigits({ value, base: 16 });
 }

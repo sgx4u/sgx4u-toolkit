@@ -1,0 +1,701 @@
+import { addDurationToInstant, startOfInstant } from "./arithmetic.util.js";
+import { instantFromWallTime, readDateParts } from "./time-zone.util.js";
+
+const weekdays = [
+    "monday",
+    "tuesday",
+    "wednesday",
+    "thursday",
+    "friday",
+    "saturday",
+    "sunday",
+];
+const months = [
+    "january",
+    "february",
+    "march",
+    "april",
+    "may",
+    "june",
+    "july",
+    "august",
+    "september",
+    "october",
+    "november",
+    "december",
+];
+
+/** A date phrase and the clock time that followed it, if any. */
+type DatedTextType = {
+    date: Date;
+    end?: Date;
+};
+
+/**
+ * Parses one English date phrase.
+ *
+ * @param text - The phrase, already trimmed.
+ * @param preferFuture - Whether a month-day without a year prefers the future.
+ * @returns The instant, or `undefined` when the phrase is not recognized.
+ */
+export function parseEnglishDate({
+    text,
+    now,
+    timeZone,
+    preferFuture,
+}: {
+    text: string;
+    now: number;
+    timeZone: string;
+    preferFuture: boolean;
+}): Date | undefined {
+    const parsed = parseEnglishRange({ text, now, timeZone, preferFuture });
+    return parsed?.date;
+}
+
+/**
+ * Parses one English date or range.
+ *
+ * @param text - The phrase, already trimmed.
+ * @param preferFuture - Whether a month-day without a year prefers the future.
+ */
+export function parseEnglishRange({
+    text,
+    now,
+    timeZone,
+    preferFuture,
+}: {
+    text: string;
+    now: number;
+    timeZone: string;
+    preferFuture: boolean;
+}): DatedTextType | undefined {
+    const normalized = text
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, " ")
+        .replace(/[.,]/g, "");
+    if (normalized.length === 0) return undefined;
+    const range = parseRangePhrase({
+        text: normalized,
+        now,
+        timeZone,
+        preferFuture,
+    });
+    if (range !== undefined) return range;
+    const { dateText, time } = splitTime(normalized);
+    const day = parseDayPhrase({ text: dateText, now, timeZone, preferFuture });
+    if (day === undefined) return undefined;
+    if (time === undefined) return { date: new Date(day) };
+    const parts = readDateParts({ epochMilliseconds: day, timeZone });
+    return {
+        date: new Date(
+            instantFromWallTime({
+                parts: { ...parts, ...time },
+                timeZone,
+                disambiguation: "compatible",
+            }),
+        ),
+    };
+}
+
+/**
+ * Finds English date phrases in a longer text.
+ *
+ * @param preferFuture - Whether a month-day without a year prefers the future.
+ */
+export function findEnglishDates({
+    text,
+    now,
+    timeZone,
+    preferFuture,
+}: {
+    text: string;
+    now: number;
+    timeZone: string;
+    preferFuture: boolean;
+}): { text: string; index: number; start: Date; end?: Date }[] {
+    const pattern =
+        /\b(?:from\s+\w+\s+to\s+\w+|this\s+weekend|next\s+week|(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+\d{1,2}(?:st|nd|rd|th)?(?:\s*-\s*\d{1,2}(?:st|nd|rd|th)?)?(?:\s+\d{4})?|\d{1,2}(?:st|nd|rd|th)?\s+(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?:\s+\d{4})?|\d{4}-\d{2}-\d{2}|(?:next|this|last)\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|week|weekend)|(?:in\s+)?(?:a|an|\d+)\s+(?:day|week|month|year)s?(?:\s+ago|\s+from\s+now)?|now|today|tomorrow|yesterday|tonight)(?:\s+at)?\s*(?:\d{1,2}(?::\d{2})?\s*(?:am|pm|a\.m\.|p\.m\.)?|noon|midnight)?/gi;
+    const found: { text: string; index: number; start: Date; end?: Date }[] =
+        [];
+    for (const match of text.matchAll(pattern)) {
+        const phrase = match[0] ?? "";
+        const index = match.index ?? 0;
+        const parsed = parseEnglishRange({
+            text: phrase,
+            now,
+            timeZone,
+            preferFuture,
+        });
+        if (parsed !== undefined) {
+            found.push({
+                text: phrase,
+                index,
+                start: parsed.date,
+                ...(parsed.end !== undefined ? { end: parsed.end } : {}),
+            });
+        }
+    }
+    return found;
+}
+
+/** @returns A range, or `undefined` when the phrase is a single date. */
+function parseRangePhrase({
+    text,
+    now,
+    timeZone,
+    preferFuture,
+}: {
+    text: string;
+    now: number;
+    timeZone: string;
+    preferFuture: boolean;
+}): DatedTextType | undefined {
+    const fromTo = splitFromTo(text);
+    if (fromTo !== undefined) {
+        const start = parseDayPhrase({
+            text: fromTo.start,
+            now,
+            timeZone,
+            preferFuture,
+        });
+        const endDay = parseDayPhrase({
+            text: fromTo.end,
+            now,
+            timeZone,
+            preferFuture,
+        });
+        if (start === undefined || endDay === undefined) return undefined;
+        const end = addDurationToInstant({
+            epochMilliseconds: endDay,
+            duration: { days: 1 },
+            timeZone,
+            disambiguation: "compatible",
+            overflow: "constrain",
+        });
+        return { date: new Date(start), end: new Date(end) };
+    }
+    if (text === "this weekend" || text === "next weekend") {
+        const saturday = weekdayInWeek({
+            now,
+            weekday: 6,
+            timeZone,
+            weekOffset: text.startsWith("next") ? 1 : 0,
+        });
+        const end = addDurationToInstant({
+            epochMilliseconds: saturday,
+            duration: { days: 2 },
+            timeZone,
+            disambiguation: "compatible",
+            overflow: "constrain",
+        });
+        return { date: new Date(saturday), end: new Date(end) };
+    }
+    if (text === "this week" || text === "next week") {
+        const monday = weekdayInWeek({
+            now,
+            weekday: 1,
+            timeZone,
+            weekOffset: text.startsWith("next") ? 1 : 0,
+        });
+        const end = addDurationToInstant({
+            epochMilliseconds: monday,
+            duration: { weeks: 1 },
+            timeZone,
+            disambiguation: "compatible",
+            overflow: "constrain",
+        });
+        return { date: new Date(monday), end: new Date(end) };
+    }
+    const monthSpan = parseMonthSpan({ text, now, timeZone, preferFuture });
+    if (monthSpan !== undefined) return monthSpan;
+    return undefined;
+}
+
+function parseDayPhrase({
+    text,
+    now,
+    timeZone,
+    preferFuture,
+}: {
+    text: string;
+    now: number;
+    timeZone: string;
+    preferFuture: boolean;
+}): number | undefined {
+    if (text === "" || text === "today")
+        return startOfInstant({
+            epochMilliseconds: now,
+            unit: "day",
+            timeZone,
+            weekStartsOn: 1,
+        });
+    if (text === "now") return now;
+    if (text === "tomorrow") {
+        return addDurationToInstant({
+            epochMilliseconds: startOfInstant({
+                epochMilliseconds: now,
+                unit: "day",
+                timeZone,
+                weekStartsOn: 1,
+            }),
+            duration: { days: 1 },
+            timeZone,
+            disambiguation: "compatible",
+            overflow: "constrain",
+        });
+    }
+    if (text === "yesterday") {
+        return addDurationToInstant({
+            epochMilliseconds: startOfInstant({
+                epochMilliseconds: now,
+                unit: "day",
+                timeZone,
+                weekStartsOn: 1,
+            }),
+            duration: { days: -1 },
+            timeZone,
+            disambiguation: "compatible",
+            overflow: "constrain",
+        });
+    }
+    if (text === "tonight") {
+        const parts = readDateParts({ epochMilliseconds: now, timeZone });
+        return instantFromWallTime({
+            parts: { ...parts, hour: 18, minute: 0, second: 0, millisecond: 0 },
+            timeZone,
+            disambiguation: "compatible",
+        });
+    }
+    const relative =
+        /^(?:in )?(\d+|a|an) (day|week|month|year)s?( ago| from now)?$/.exec(
+            text,
+        );
+    if (relative?.[1] !== undefined && relative[2] !== undefined) {
+        const amount =
+            relative[1] === "a" || relative[1] === "an"
+                ? 1
+                : Number(relative[1]);
+        const sign = relative[3] === " ago" ? -1 : 1;
+        const unit = `${relative[2]}s` as "days" | "weeks" | "months" | "years";
+        return addDurationToInstant({
+            epochMilliseconds: now,
+            duration: { [unit]: sign * amount },
+            timeZone,
+            disambiguation: "compatible",
+            overflow: "constrain",
+        });
+    }
+    const weekday =
+        /^(this|next|last) (monday|tuesday|wednesday|thursday|friday|saturday|sunday)$/.exec(
+            text,
+        );
+    if (weekday?.[1] !== undefined && weekday[2] !== undefined) {
+        const target = weekdays.indexOf(weekday[2]) + 1;
+        const weekOffset =
+            weekday[1] === "next" ? 1 : weekday[1] === "last" ? -1 : 0;
+        return weekdayInWeek({
+            now,
+            weekday: target as 1 | 2 | 3 | 4 | 5 | 6 | 7,
+            timeZone,
+            weekOffset,
+        });
+    }
+    const bareWeekday = weekdays.indexOf(text);
+    if (bareWeekday >= 0) {
+        const target = (bareWeekday + 1) as 1 | 2 | 3 | 4 | 5 | 6 | 7;
+        const thisWeek = weekdayInWeek({
+            now,
+            weekday: target,
+            timeZone,
+            weekOffset: 0,
+        });
+        const today = startOfInstant({
+            epochMilliseconds: now,
+            unit: "day",
+            timeZone,
+            weekStartsOn: 1,
+        });
+        if (preferFuture && thisWeek < today) {
+            return addDurationToInstant({
+                epochMilliseconds: thisWeek,
+                duration: { days: 7 },
+                timeZone,
+                disambiguation: "compatible",
+                overflow: "constrain",
+            });
+        }
+        if (!preferFuture && thisWeek > today) {
+            return addDurationToInstant({
+                epochMilliseconds: thisWeek,
+                duration: { days: -7 },
+                timeZone,
+                disambiguation: "compatible",
+                overflow: "constrain",
+            });
+        }
+        return thisWeek;
+    }
+    const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+    if (
+        iso?.[1] !== undefined &&
+        iso[2] !== undefined &&
+        iso[3] !== undefined
+    ) {
+        return instantFromWallTime({
+            parts: {
+                year: Number(iso[1]),
+                month: Number(iso[2]),
+                day: Number(iso[3]),
+                hour: 0,
+                minute: 0,
+                second: 0,
+                millisecond: 0,
+            },
+            timeZone,
+            disambiguation: "compatible",
+        });
+    }
+    return parseMonthDay({ text, now, timeZone, preferFuture });
+}
+
+function parseMonthDay({
+    text,
+    now,
+    timeZone,
+    preferFuture,
+}: {
+    text: string;
+    now: number;
+    timeZone: string;
+    preferFuture: boolean;
+}): number | undefined {
+    const monthFirst =
+        /^([a-z]+)\s+(\d{1,2})(?:st|nd|rd|th)?(?:\s+(\d{4}))?$/.exec(text);
+    const dayFirst =
+        /^(\d{1,2})(?:st|nd|rd|th)?\s+([a-z]+)(?:\s+(\d{4}))?$/.exec(text);
+    let monthName: string | undefined;
+    let dayText: string | undefined;
+    let yearText: string | undefined;
+    if (monthFirst?.[1] !== undefined && monthFirst[2] !== undefined) {
+        monthName = monthFirst[1];
+        dayText = monthFirst[2];
+        yearText = monthFirst[3];
+    } else if (dayFirst?.[1] !== undefined && dayFirst[2] !== undefined) {
+        dayText = dayFirst[1];
+        monthName = dayFirst[2];
+        yearText = dayFirst[3];
+    } else {
+        return undefined;
+    }
+    const month = monthNumber(monthName);
+    const day = Number(dayText);
+    if (month === undefined || day < 1 || day > 31) return undefined;
+    const today = readDateParts({ epochMilliseconds: now, timeZone });
+    const year =
+        yearText === undefined
+            ? resolveYear({ year: today.year, month, day, today, preferFuture })
+            : Number(yearText);
+    try {
+        return instantFromWallTime({
+            parts: {
+                year,
+                month,
+                day,
+                hour: 0,
+                minute: 0,
+                second: 0,
+                millisecond: 0,
+            },
+            timeZone,
+            disambiguation: "compatible",
+        });
+    } catch {
+        return undefined;
+    }
+}
+
+/**
+ * @param text - A phrase such as `dec 24-26`.
+ * @returns The inclusive day span as a half-open interval.
+ */
+function parseMonthSpan({
+    text,
+    now,
+    timeZone,
+    preferFuture,
+}: {
+    text: string;
+    now: number;
+    timeZone: string;
+    preferFuture: boolean;
+}): DatedTextType | undefined {
+    const match =
+        /^([a-z]+)\s+(\d{1,2})(?:st|nd|rd|th)?\s*-\s*(\d{1,2})(?:st|nd|rd|th)?(?:\s+(\d{4}))?$/.exec(
+            text,
+        );
+    if (
+        match?.[1] === undefined ||
+        match[2] === undefined ||
+        match[3] === undefined
+    ) {
+        return undefined;
+    }
+    const start = parseMonthDay({
+        text: `${match[1]} ${match[2]}${match[4] ? ` ${match[4]}` : ""}`,
+        now,
+        timeZone,
+        preferFuture,
+    });
+    const endDay = parseMonthDay({
+        text: `${match[1]} ${match[3]}${match[4] ? ` ${match[4]}` : ""}`,
+        now,
+        timeZone,
+        preferFuture,
+    });
+    if (start === undefined || endDay === undefined) return undefined;
+    return {
+        date: new Date(start),
+        end: new Date(
+            addDurationToInstant({
+                epochMilliseconds: endDay,
+                duration: { days: 1 },
+                timeZone,
+                disambiguation: "compatible",
+                overflow: "constrain",
+            }),
+        ),
+    };
+}
+
+function splitTime(text: string): {
+    dateText: string;
+    time?: {
+        hour: number;
+        minute: number;
+        second: number;
+        millisecond: number;
+    };
+} {
+    const clock = readTrailingClock(text);
+    if (
+        clock !== undefined &&
+        (clock.meridiem !== undefined ||
+            clock.minutes !== undefined ||
+            clock.dateText.endsWith(" at"))
+    ) {
+        const hour = toHour({ hour: clock.hour, meridiem: clock.meridiem });
+        if (hour === undefined) return { dateText: text };
+        return {
+            dateText: clock.dateText.trim(),
+            time: {
+                hour,
+                minute: Number(clock.minutes ?? "0"),
+                second: 0,
+                millisecond: 0,
+            },
+        };
+    }
+    if (text.endsWith(" noon")) {
+        return {
+            dateText: text.slice(0, -5).trim(),
+            time: { hour: 12, minute: 0, second: 0, millisecond: 0 },
+        };
+    }
+    if (text.endsWith(" midnight")) {
+        return {
+            dateText: text.slice(0, -9).trim(),
+            time: { hour: 0, minute: 0, second: 0, millisecond: 0 },
+        };
+    }
+    if (text === "noon") {
+        return {
+            dateText: "today",
+            time: { hour: 12, minute: 0, second: 0, millisecond: 0 },
+        };
+    }
+    if (text === "midnight") {
+        return {
+            dateText: "today",
+            time: { hour: 0, minute: 0, second: 0, millisecond: 0 },
+        };
+    }
+    return { dateText: text };
+}
+
+/**
+ * Splits `from Monday to Wednesday` on the last ` to `.
+ *
+ * The search is a single scan, so a long chain of ` to ` stays linear.
+ *
+ * @returns The two sides, or `undefined` when the phrase is not that shape.
+ */
+function splitFromTo(text: string): { start: string; end: string } | undefined {
+    if (!text.startsWith("from ")) return undefined;
+    const rest = text.slice("from ".length);
+    const separator = rest.lastIndexOf(" to ");
+    if (separator <= 0) return undefined;
+    const start = rest.slice(0, separator);
+    const end = rest.slice(separator + " to ".length);
+    if (end.length === 0) return undefined;
+    return { start, end };
+}
+
+/** A clock written at the end of a phrase. */
+type TrailingClockType = {
+    dateText: string;
+    hour: number;
+    minutes?: string;
+    meridiem?: string;
+};
+
+/**
+ * Reads a trailing `4pm`, `16:30`, or `at 4` without trying every earlier split.
+ *
+ * @returns The date words and the clock, or `undefined` when the end is not a clock.
+ */
+function readTrailingClock(text: string): TrailingClockType | undefined {
+    let cursor = text.length;
+    let meridiem: string | undefined;
+    if (text.endsWith("am") || text.endsWith("pm")) {
+        meridiem = text.slice(cursor - 2);
+        cursor -= 2;
+        if (text[cursor - 1] === " ") {
+            cursor -= 1;
+        }
+    }
+    let minutes: string | undefined;
+    if (
+        cursor >= 3 &&
+        text[cursor - 3] === ":" &&
+        isDigitCharacter(text[cursor - 2] ?? "") &&
+        isDigitCharacter(text[cursor - 1] ?? "")
+    ) {
+        minutes = text.slice(cursor - 2, cursor);
+        cursor -= 3;
+    }
+    if (cursor === 0 || !isDigitCharacter(text[cursor - 1] ?? ""))
+        return undefined;
+    let hourStart = cursor - 1;
+    if (hourStart > 0 && isDigitCharacter(text[hourStart - 1] ?? "")) {
+        hourStart -= 1;
+    }
+    if (hourStart > 0 && isDigitCharacter(text[hourStart - 1] ?? ""))
+        return undefined;
+    if (text[hourStart - 1] !== " ") return undefined;
+    let dateEnd = hourStart - 1;
+    if (text.slice(0, dateEnd).endsWith(" at")) {
+        dateEnd -= 3;
+    }
+    const clock: TrailingClockType = {
+        dateText: text.slice(0, dateEnd),
+        hour: Number(text.slice(hourStart, cursor)),
+    };
+    if (minutes !== undefined) {
+        clock.minutes = minutes;
+    }
+    if (meridiem !== undefined) {
+        clock.meridiem = meridiem;
+    }
+    return clock;
+}
+
+/** @returns Whether it is `0` through `9`. */
+function isDigitCharacter(character: string): boolean {
+    return character >= "0" && character <= "9";
+}
+
+/**
+ * @param meridiem - `am` or `pm`, when present.
+ * @returns The hour from 0 through 23, or `undefined`.
+ */
+function toHour({
+    hour,
+    meridiem,
+}: {
+    hour: number;
+    meridiem: string | undefined;
+}): number | undefined {
+    if (meridiem === undefined)
+        return hour >= 0 && hour <= 23 ? hour : undefined;
+    if (hour < 1 || hour > 12) return undefined;
+    const afternoon = meridiem.startsWith("p");
+    if (hour === 12) return afternoon ? 12 : 0;
+    return afternoon ? hour + 12 : hour;
+}
+
+/** @returns The month from 1, or `undefined`. */
+function monthNumber(name: string): number | undefined {
+    const index = months.findIndex(
+        (month) => month.startsWith(name) && name.length >= 3,
+    );
+    return index < 0 ? undefined : index + 1;
+}
+
+function resolveYear({
+    year,
+    month,
+    day,
+    today,
+    preferFuture,
+}: {
+    year: number;
+    month: number;
+    day: number;
+    today: { year: number; month: number; day: number };
+    preferFuture: boolean;
+}): number {
+    const past =
+        month < today.month || (month === today.month && day < today.day);
+    if (preferFuture && past) return year + 1;
+    if (
+        !preferFuture &&
+        !past &&
+        !(month === today.month && day === today.day)
+    ) {
+        return year - 1;
+    }
+    return year;
+}
+
+/**
+ * @param weekday - The ISO weekday.
+ * @param weekOffset - `0` is this week, `1` next week, `-1` last week.
+ */
+function weekdayInWeek({
+    now,
+    weekday,
+    timeZone,
+    weekOffset,
+}: {
+    now: number;
+    weekday: 1 | 2 | 3 | 4 | 5 | 6 | 7;
+    timeZone: string;
+    weekOffset: number;
+}): number {
+    const weekStart = startOfInstant({
+        epochMilliseconds: addDurationToInstant({
+            epochMilliseconds: now,
+            duration: { weeks: weekOffset },
+            timeZone,
+            disambiguation: "compatible",
+            overflow: "constrain",
+        }),
+        unit: "week",
+        timeZone,
+        weekStartsOn: 1,
+    });
+    const current = readDateParts({
+        epochMilliseconds: weekStart,
+        timeZone,
+    }).weekday;
+    const delta = weekday - current;
+    return addDurationToInstant({
+        epochMilliseconds: weekStart,
+        duration: { days: delta },
+        timeZone,
+        disambiguation: "compatible",
+        overflow: "constrain",
+    });
+}

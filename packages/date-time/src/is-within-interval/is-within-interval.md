@@ -11,15 +11,24 @@ import { isWithinInterval } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function isWithinInterval(params: IsWithinIntervalParams): boolean;
+function isWithinInterval(params: IsWithinIntervalParamsType): boolean;
 ```
 
 ## Parameters
 
-| Name       | Type        | Required | Default | Meaning                 |
-| ---------- | ----------- | -------- | ------- | ----------------------- |
-| `date`     | `DateInput` | yes      |         | The date to test.       |
-| `interval` | `Interval`  | yes      |         | The half-open interval. |
+### `date`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The date to test.
+
+### `interval`
+
+- **Type:** `IntervalType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The half-open interval.
 
 ## Examples
 

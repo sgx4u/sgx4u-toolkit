@@ -16,9 +16,12 @@ function isDate(value: unknown): value is Date;
 
 ## Parameters
 
-| Name    | Type      | Required | Default | Meaning    |
-| ------- | --------- | -------- | ------- | ---------- |
-| `value` | `unknown` | yes      |         | Any value. |
+### `value`
+
+- **Type:** `unknown`
+- **Required:** yes
+- **Default:**
+- **Meaning:** Any value.
 
 ## Examples
 

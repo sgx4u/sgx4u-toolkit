@@ -19,11 +19,20 @@ function atString(options: {
 
 ## Options
 
-| Option  | Default      | Description                                                                        |
-| ------- | ------------ | ---------------------------------------------------------------------------------- |
-| `value` |              | Text to index. A non-string returns `undefined`.                                   |
-| `index` |              | Unit index. Negative indexes count from the end. Out of range returns `undefined`. |
-| `unit`  | `"grapheme"` | `"grapheme"`, `"codePoint"`, or `"codeUnit"`.                                      |
+### `value`
+
+- **Default:**
+- **Meaning:** Text to index. A non-string returns `undefined`.
+
+### `index`
+
+- **Default:**
+- **Meaning:** Unit index. Negative indexes count from the end. Out of range returns `undefined`.
+
+### `unit`
+
+- **Default:** `"grapheme"`
+- **Meaning:** `"grapheme"`, `"codePoint"`, or `"codeUnit"`.
 
 ## Examples
 

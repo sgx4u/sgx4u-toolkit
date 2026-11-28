@@ -11,16 +11,31 @@ import { getSunTimes } from "@sgx4u/date-time/astronomy";
 ## Signature
 
 ```ts
-function getSunTimes(params: GetSunTimesParams): SunTimes | undefined;
+function getSunTimes(params: GetSunTimesParamsType): SunTimesType | undefined;
 ```
 
 ## Parameters
 
-| Name       | Type          | Required | Default | Meaning |
-| ---------- | ------------- | -------- | ------- | ------- |
-| `date`     | `DateInput`   | yes      |         |         |
-| `location` | `SunLocation` | yes      |         |         |
-| `timeZone` | `string`      | no       |         |         |
+### `date`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:**
+
+### `location`
+
+- **Type:** `SunLocationType`
+- **Required:** yes
+- **Default:**
+- **Meaning:**
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:**
+- **Meaning:**
 
 ## Examples
 

@@ -13,14 +13,17 @@ import { interleave } from "@sgx4u/array";
 ## Signature
 
 ```ts
-function interleave<Item>(params: InterleaveParams<Item>): Item[] | undefined;
+function interleave<Item>(
+    params: InterleaveParamsType<Item>,
+): Item[] | undefined;
 ```
 
 ## Parameters
 
-| Name     | Type                           | Description                                  |
-| -------- | ------------------------------ | -------------------------------------------- |
-| `arrays` | `readonly (readonly Item[])[]` | Arrays to read. Every slot must be an array. |
+### `arrays`
+
+- **Type:** `readonly (readonly Item[])[]`
+- **Meaning:** Arrays to read. Every slot must be an array.
 
 ## Examples
 

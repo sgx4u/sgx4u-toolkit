@@ -5,24 +5,36 @@ Copies `array` without the items that appear in `values`. Duplicates that are no
 ## Import
 
 ```ts
-import { withoutValues, type WithoutValuesParams } from "@sgx4u/array";
+import { withoutValues, type WithoutValuesParamsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
 function withoutValues<Item>(
-    params: WithoutValuesParams<Item>,
+    params: WithoutValuesParamsType<Item>,
 ): Item[] | undefined;
 ```
 
 ## Parameters
 
-| Name     | Type              | Default       | Description                       |
-| -------- | ----------------- | ------------- | --------------------------------- |
-| `array`  | `readonly Item[]` |               | Items to filter.                  |
-| `values` | `readonly Item[]` |               | Values to remove.                 |
-| `equals` | `Equals<Item>`    | SameValueZero | Equality for an item and a value. |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Default:**
+- **Meaning:** Items to filter.
+
+### `values`
+
+- **Type:** `readonly Item[]`
+- **Default:**
+- **Meaning:** Values to remove.
+
+### `equals`
+
+- **Type:** `EqualsType<Item>`
+- **Default:** SameValueZero
+- **Meaning:** Equality for an item and a value.
 
 ## Examples
 

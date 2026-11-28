@@ -12,17 +12,32 @@ import { millisecondsToDuration } from "@sgx4u/date-time";
 
 ```ts
 function millisecondsToDuration(
-    params: MillisecondsToDurationParams,
-): Duration | undefined;
+    params: MillisecondsToDurationParamsType,
+): DurationType | undefined;
 ```
 
 ## Parameters
 
-| Name           | Type                           | Required | Default         | Meaning                                                                         |
-| -------------- | ------------------------------ | -------- | --------------- | ------------------------------------------------------------------------------- |
-| `milliseconds` | `number`                       | yes      |                 | The signed length in milliseconds.                                              |
-| `largestUnit`  | `"week" \| "day" \| ClockUnit` | no       | `"day"`         | The largest unit in the result. `"week"` uses 7 days and `"day"` uses 24 hours. |
-| `smallestUnit` | `ClockUnit`                    | no       | `"millisecond"` | The smallest unit in the result.                                                |
+### `milliseconds`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The signed length in milliseconds.
+
+### `largestUnit`
+
+- **Type:** `"week" | "day" | ClockUnitType`
+- **Required:** no
+- **Default:** `"day"`
+- **Meaning:** The largest unit in the result. `"week"` uses 7 days and `"day"` uses 24 hours.
+
+### `smallestUnit`
+
+- **Type:** `ClockUnitType`
+- **Required:** no
+- **Default:** `"millisecond"`
+- **Meaning:** The smallest unit in the result.
 
 ## Examples
 

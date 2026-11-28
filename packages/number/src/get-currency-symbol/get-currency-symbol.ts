@@ -1,22 +1,19 @@
-import type { CurrencyDisplay } from "../types/format-display.types.js";
-import { currencySymbolText } from "../utils/format-number.utils.js";
+import type { CurrencyDisplayType } from "../types/format-display.type.js";
+import { currencySymbolText } from "../utils/format-number.util.js";
 
 /**
  * Returns the currency symbol, narrow symbol, code, or name.
  *
  * @throws {@link RangeError} When `currency` or `locale` is invalid.
- *
- * @example
- * getCurrencySymbol({ currency: "USD", locale: "en-US" });
  */
 export function getCurrencySymbol(parameters: {
     currency: string;
     locale?: string | readonly string[];
-    currencyDisplay?: CurrencyDisplay;
+    currencyDisplay?: CurrencyDisplayType;
 }): string | undefined {
-    return currencySymbolText(
-        parameters.currency,
-        parameters.locale,
-        parameters.currencyDisplay ?? "symbol",
-    );
+    return currencySymbolText({
+        currency: parameters.currency,
+        locale: parameters.locale,
+        currencyDisplay: parameters.currencyDisplay ?? "symbol",
+    });
 }

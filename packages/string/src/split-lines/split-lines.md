@@ -16,10 +16,15 @@ function splitLines(value: string): string[] | undefined;
 
 ## Options
 
-| Option      | Default | Description                                                                      |
-| ----------- | ------- | -------------------------------------------------------------------------------- |
-| `value`     |         | Text to split. A bare string is also accepted. A non-string returns `undefined`. |
-| `omitEmpty` | `false` | Drop lines whose length is 0. A line of spaces is kept.                          |
+### `value`
+
+- **Default:**
+- **Meaning:** Text to split. A bare string is also accepted. A non-string returns `undefined`.
+
+### `omitEmpty`
+
+- **Default:** `false`
+- **Meaning:** Drop lines whose length is 0. A line of spaces is kept.
 
 ## Examples
 

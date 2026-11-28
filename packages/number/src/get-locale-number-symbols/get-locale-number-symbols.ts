@@ -1,19 +1,16 @@
-import type { LocaleNumberSymbols } from "../types/locale-number-symbols.types.js";
-import { assertLocale, readLocaleSymbols } from "../utils/intl-locale.utils.js";
+import type { LocaleNumberSymbolsType } from "../types/locale-number-symbols.type.js";
+import { assertLocale, readLocaleSymbols } from "../utils/intl-locale.util.js";
 
 /**
  * Returns the decimal, group, sign, percent, infinity, NaN, and exponent characters for a locale.
  *
  * @throws {@link RangeError} When `locale` is invalid.
- *
- * @example
- * getLocaleNumberSymbols({ locale: "de-DE" });
  */
 export function getLocaleNumberSymbols(parameters: {
     locale?: string | readonly string[];
-}): LocaleNumberSymbols {
+}): LocaleNumberSymbolsType {
     if (parameters.locale !== undefined) {
-        assertLocale(parameters.locale);
+        assertLocale({ locale: parameters.locale });
     }
     const symbols = readLocaleSymbols(parameters.locale);
     return {

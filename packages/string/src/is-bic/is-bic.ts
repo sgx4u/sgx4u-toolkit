@@ -5,11 +5,6 @@
  * two location characters that are letters or digits, and an optional
  * three-character branch. Matching is case-insensitive. Spaces are
  * rejected. A non-string returns `false`. The input is not changed.
- *
- * @param value - Any value. Only a string can match.
- * @returns `true` when `value` has that shape.
- * @example
- * isBIC("DEUTDEFF");
  */
 export function isBIC(value: unknown): boolean {
     return (

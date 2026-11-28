@@ -13,19 +13,31 @@ import { parseObjectPath } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function parseObjectPath(path: string): PathSegment[] | undefined;
+function parseObjectPath(path: string): PathSegmentType[] | undefined;
 function parseObjectPath(
-    params: ParseObjectPathParams,
-): PathSegment[] | undefined;
+    params: ParseObjectPathParamsType,
+): PathSegmentType[] | undefined;
 ```
 
 ## Options
 
-| Option          | Type                        | Default | Description                                                      |
-| --------------- | --------------------------- | ------- | ---------------------------------------------------------------- |
-| `path`          | `string`                    |         | Path text. A non-string on the options form returns `undefined`. |
-| `pathStyle`     | `"dot"` or `"json-pointer"` | `"dot"` | How `path` is parsed. An unknown value raises `RangeError`.      |
-| `pathDelimiter` | `string`                    | `"."`   | Separator for a dot path. An empty string raises `RangeError`.   |
+### `path`
+
+- **Type:** `string`
+- **Default:**
+- **Meaning:** Path text. A non-string on the options form returns `undefined`.
+
+### `pathStyle`
+
+- **Type:** `"dot"` or `"json-pointer"`
+- **Default:** `"dot"`
+- **Meaning:** How `path` is parsed. An unknown value raises `RangeError`.
+
+### `pathDelimiter`
+
+- **Type:** `string`
+- **Default:** `"."`
+- **Meaning:** Separator for a dot path. An empty string raises `RangeError`.
 
 The options form is used only when the argument is a plain object limited to those keys. A bare string does not read `pathStyle`.
 

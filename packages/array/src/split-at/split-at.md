@@ -5,23 +5,28 @@ Splits an array into the items before `index` and the items from `index` onward.
 ## Import
 
 ```ts
-import { splitAt, type SplitAtParams } from "@sgx4u/array";
+import { splitAt, type SplitAtParamsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
 function splitAt<Item>(
-    params: SplitAtParams<Item>,
+    params: SplitAtParamsType<Item>,
 ): [Item[], Item[]] | undefined;
 ```
 
 ## Parameters
 
-| Parameter | Type              | Description                                            |
-| --------- | ----------------- | ------------------------------------------------------ |
-| `array`   | `readonly Item[]` | The array to split. A non-array returns `undefined`.   |
-| `index`   | `number`          | Where the right side starts. Clamped into `0..length`. |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Meaning:** The array to split. A non-array returns `undefined`.
+
+### `index`
+
+- **Type:** `number`
+- **Meaning:** Where the right side starts. Clamped into `0..length`.
 
 ## Examples
 

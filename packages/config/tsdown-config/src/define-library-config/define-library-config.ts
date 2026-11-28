@@ -15,9 +15,6 @@ import { defineConfig, type UserConfig } from "tsdown";
  * objects are replaced, not merged. `fixedExtension` stays false when the
  * caller overrides `platform` and leaves `fixedExtension` unset.
  *
- * @param options - Fields that replace the preset. An empty object keeps every preset field.
- * @defaultValue {}
- * @returns A new config object.
  * @throws {@link TypeError} When `options` is `null`, an array, a function, or a promise.
  * @example
  * defineLibraryConfig({ platform: "node" })

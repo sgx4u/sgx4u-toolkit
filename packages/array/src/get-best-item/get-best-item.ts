@@ -1,6 +1,6 @@
-import type { GetBestItemParams } from "./get-best-item.types.js";
-import { assertFunction } from "../utils/iteratee.utils.js";
-import { readArray, readParams } from "../utils/params.utils.js";
+import type { GetBestItemParamsType } from "./get-best-item.type.js";
+import { assertFunction } from "../utils/iteratee.util.js";
+import { readArray, readParams } from "../utils/params.util.js";
 
 /**
  * Returns the item that wins a left-to-right comparison.
@@ -10,32 +10,20 @@ import { readArray, readParams } from "../utils/params.utils.js";
  * `undefined`. A value that is not a params object, or whose `array` is not
  * an array, returns `undefined`.
  *
- * @param input - {@link GetBestItemParams}.
  * @returns The winning item, or `undefined` when there is nothing to compare.
  * @throws {@link TypeError} When `isBetter` is not a function.
- * @example
- * getBestItem({
- *   array: ["aa", "b", "ccc"],
- *   isBetter: (candidate, champion) => candidate.length > champion.length,
- * })
  */
 export function getBestItem<Item>(
-    params: GetBestItemParams<Item>,
+    params: GetBestItemParamsType<Item>,
 ): Item | undefined;
 export function getBestItem(input: unknown): unknown;
 export function getBestItem(input: unknown): unknown {
-    const params = readParams<GetBestItemParams<unknown>>(input);
-    if (params === undefined) {
-        return undefined;
-    }
+    const params = readParams<GetBestItemParamsType<unknown>>(input);
+    if (params === undefined) return undefined;
     const array = readArray(params.array);
-    if (array === undefined) {
-        return undefined;
-    }
-    assertFunction("isBetter", params.isBetter);
-    if (array.length === 0) {
-        return undefined;
-    }
+    if (array === undefined) return undefined;
+    assertFunction({ name: "isBetter", value: params.isBetter });
+    if (array.length === 0) return undefined;
     const isBetter = params.isBetter as (
         candidate: unknown,
         champion: unknown,

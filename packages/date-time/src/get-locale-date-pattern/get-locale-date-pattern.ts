@@ -1,6 +1,6 @@
-import { assertLocale } from "../utils/locale.utils.js";
-import { rangeError } from "../utils/error.utils.js";
-import type { GetLocaleDatePatternParams } from "./get-locale-date-pattern.types.js";
+import { assertLocale } from "../utils/locale.util.js";
+import { rangeError } from "../utils/error.util.js";
+import type { GetLocaleDatePatternParamsType } from "./get-locale-date-pattern.type.js";
 
 /**
  * Returns the locale's numeric date pattern, such as `dd/MM/yyyy`.
@@ -9,8 +9,6 @@ import type { GetLocaleDatePatternParams } from "./get-locale-date-pattern.types
  * Day, month, and year parts become `dd`, `MM`, and `yyyy`. Other parts
  * are copied as separators.
  *
- * @param params - `style` defaults to `"short"`.
- * @returns A CLDR-style numeric pattern.
  * @throws {@link RangeError} When `style` is not `"short"` or `"medium"`, or `locale` is not a BCP 47 tag.
  * @throws {@link TypeError} When `locale` is not a string.
  * @example
@@ -19,10 +17,14 @@ import type { GetLocaleDatePatternParams } from "./get-locale-date-pattern.types
 export function getLocaleDatePattern({
     locale,
     style = "short",
-}: GetLocaleDatePatternParams = {}): string {
+}: GetLocaleDatePatternParamsType = {}): string {
     assertLocale(locale);
     if (style !== "short" && style !== "medium") {
-        throw rangeError("style", `"short" or "medium"`, style);
+        throw rangeError({
+            argumentName: "style",
+            requirement: `"short" or "medium"`,
+            value: style,
+        });
     }
     const parts = new Intl.DateTimeFormat(locale, {
         timeZone: "UTC",

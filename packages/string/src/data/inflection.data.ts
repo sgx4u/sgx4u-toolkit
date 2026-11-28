@@ -18,9 +18,7 @@ export const irregularPlurals: Readonly<Record<string, string>> = {
     ox: "oxen",
 };
 
-/**
- * Words whose singular and plural are the same.
- */
+/** Words whose singular and plural are the same. */
 export const uncountableWords: readonly string[] = [
     "sheep",
     "series",

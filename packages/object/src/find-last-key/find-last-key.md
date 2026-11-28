@@ -11,7 +11,7 @@ import { findLastKey } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function findLastKey(params: FindLastKeyParams): string | undefined;
+function findLastKey(params: FindLastKeyParamsType): string | undefined;
 ```
 
 `predicate` is called as `predicate(value, key, object)`.

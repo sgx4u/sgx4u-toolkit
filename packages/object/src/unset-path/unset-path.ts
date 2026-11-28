@@ -6,11 +6,11 @@ import {
 import {
     readChoice,
     readPathDelimiter,
-} from "../utils/describe-received.utils.js";
-import { unsetPathSegments } from "../utils/path-edit.utils.js";
-import { resolvePathSegments } from "../utils/path-text.utils.js";
-import { isObjectLikeValue } from "../utils/value-kind.utils.js";
-import type { UnsetPathParams } from "./unset-path.types.js";
+} from "../utils/describe-received.util.js";
+import { unsetPathSegments } from "../utils/path-edit.util.js";
+import { resolvePathSegments } from "../utils/path-text.util.js";
+import { isObjectLikeValue } from "../utils/value-kind.util.js";
+import type { UnsetPathParamsType } from "./unset-path.type.js";
 
 /**
  * Returns a copy of `object` with `path` removed.
@@ -28,35 +28,33 @@ import type { UnsetPathParams } from "./unset-path.types.js";
  * return `undefined`. Dangerous keys follow `prototypeKeys`. `"throw"` raises
  * `RangeError`. `"skip"` leaves the dangerous key in place.
  *
- * @param params - The object, path, and path options.
  * @returns The edited object, the same object when the path is already absent, or `undefined` when the input cannot be edited.
  * @throws {RangeError} When `pathStyle` or `prototypeKeys` is unknown, `pathDelimiter` is empty, or a dangerous key is rejected.
- * @example
- * unsetPath({ object: { a: { b: 1, c: 2 } }, path: "a.b" });
  */
-export function unsetPath(params: UnsetPathParams): unknown {
-    const pathStyle = readChoice(
-        params.pathStyle,
-        "pathStyle",
-        pathStyleValues,
-        "dot",
-    );
-    const prototypeKeys = readChoice(
-        params.prototypeKeys,
-        "prototypeKeys",
-        prototypeKeyValues,
-        "skip",
-    );
-    const pathDelimiter = readPathDelimiter(
-        params.pathDelimiter,
-        defaultPathDelimiter,
-    );
-    if (!isObjectLikeValue(params.object)) {
-        return undefined;
-    }
-    const segments = resolvePathSegments(params.path, pathStyle, pathDelimiter);
-    if (segments === undefined) {
-        return undefined;
-    }
-    return unsetPathSegments(params.object, segments, prototypeKeys).result;
+export function unsetPath(params: UnsetPathParamsType): unknown {
+    const pathStyle = readChoice({
+        value: params.pathStyle,
+        name: "pathStyle",
+        allowed: pathStyleValues,
+        fallback: "dot",
+    });
+    const prototypeKeys = readChoice({
+        value: params.prototypeKeys,
+        name: "prototypeKeys",
+        allowed: prototypeKeyValues,
+        fallback: "skip",
+    });
+    const pathDelimiter = readPathDelimiter({
+        value: params.pathDelimiter,
+        fallback: defaultPathDelimiter,
+    });
+    if (!isObjectLikeValue(params.object)) return undefined;
+    const segments = resolvePathSegments({
+        path: params.path,
+        pathStyle,
+        pathDelimiter,
+    });
+    if (segments === undefined) return undefined;
+    return unsetPathSegments({ root: params.object, segments, prototypeKeys })
+        .result;
 }

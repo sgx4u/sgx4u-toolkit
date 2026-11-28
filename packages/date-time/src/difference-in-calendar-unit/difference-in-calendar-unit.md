@@ -12,19 +12,46 @@ import { differenceInCalendarUnit } from "@sgx4u/date-time";
 
 ```ts
 function differenceInCalendarUnit(
-    params: DifferenceInCalendarUnitParams,
+    params: DifferenceInCalendarUnitParamsType,
 ): number | undefined;
 ```
 
 ## Parameters
 
-| Name           | Type           | Required | Default                                  | Meaning                                                 |
-| -------------- | -------------- | -------- | ---------------------------------------- | ------------------------------------------------------- |
-| `later`        | `DateInput`    | yes      |                                          | The end instant.                                        |
-| `earlier`      | `DateInput`    | yes      |                                          | The start instant.                                      |
-| `unit`         | `CalendarUnit` | yes      |                                          | `"year"`, `"quarter"`, `"month"`, `"week"`, or `"day"`. |
-| `timeZone`     | `string`       | no       | The system time zone, read on each call. | An IANA time zone name, `"UTC"`, or a fixed offset      |
-| `weekStartsOn` | `Weekday`      | no       | `1`                                      | ISO weekday number that starts the week. `1` is Monday. |
+### `later`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The end instant.
+
+### `earlier`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The start instant.
+
+### `unit`
+
+- **Type:** `CalendarUnitType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** `"year"`, `"quarter"`, `"month"`, `"week"`, or `"day"`.
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset
+
+### `weekStartsOn`
+
+- **Type:** `WeekdayType`
+- **Required:** no
+- **Default:** `1`
+- **Meaning:** ISO weekday number that starts the week. `1` is Monday.
 
 ## Examples
 

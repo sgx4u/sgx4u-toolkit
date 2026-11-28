@@ -14,7 +14,7 @@ import { formatBytes } from "@sgx4u/number";
 function formatBytes(parameters: {
     value: number;
     locale?: string | readonly string[];
-    standard?: ByteStandard;
+    standard?: ByteStandardType;
     bits?: boolean;
     signed?: boolean;
     maximumFractionDigits?: number;

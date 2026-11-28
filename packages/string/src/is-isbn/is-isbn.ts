@@ -5,23 +5,12 @@
  * 10, and the weighted sum is divisible by 11. ISBN-13 starts with `978`
  * or `979` and uses the GTIN alternating 1 and 3 weights. A non-string
  * returns `false`. The input is not changed.
- *
- * @param value - Any value. Only a string can match.
- * @returns `true` when the remaining characters are a valid ISBN.
- * @example
- * isISBN("978-0-306-40615-7");
  */
 export function isISBN(value: unknown): boolean {
-    if (typeof value !== "string") {
-        return false;
-    }
+    if (typeof value !== "string") return false;
     const compact = value.replace(/[ -]/gu, "");
-    if (/^[0-9]{9}[0-9Xx]$/u.test(compact)) {
-        return passesIsbn10(compact);
-    }
-    if (/^97[89][0-9]{10}$/u.test(compact)) {
-        return passesGtin(compact);
-    }
+    if (/^[0-9]{9}[0-9Xx]$/u.test(compact)) return passesIsbn10(compact);
+    if (/^97[89][0-9]{10}$/u.test(compact)) return passesGtin(compact);
     return false;
 }
 
@@ -29,7 +18,6 @@ export function isISBN(value: unknown): boolean {
  * Whether `digits` passes the ISBN-10 mod-11 check.
  *
  * @param digits - Ten characters. The last may be `X`.
- * @returns `true` when the weighted sum is divisible by 11.
  */
 function passesIsbn10(digits: string): boolean {
     let sum = 0;
@@ -51,7 +39,6 @@ function passesIsbn10(digits: string): boolean {
  * weights alternate. The check digit has weight 1.
  *
  * @param digits - Thirteen digits.
- * @returns `true` when the weighted sum is divisible by 10.
  */
 function passesGtin(digits: string): boolean {
     let sum = 0;

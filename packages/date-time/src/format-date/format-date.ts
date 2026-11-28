@@ -1,8 +1,8 @@
-import { readDateInput } from "../utils/date-input.utils.js";
-import { typeError } from "../utils/error.utils.js";
-import { formatWithPattern } from "../utils/format-pattern.utils.js";
-import { readDateParts, resolveTimeZone } from "../utils/time-zone.utils.js";
-import type { FormatDateParams } from "./format-date.types.js";
+import { readDateInput } from "../utils/date-input.util.js";
+import { typeError } from "../utils/error.util.js";
+import { formatWithPattern } from "../utils/format-pattern.util.js";
+import { readDateParts, resolveTimeZone } from "../utils/time-zone.util.js";
+import type { FormatDateParamsType } from "./format-date.type.js";
 
 /**
  * Formats a date with Unicode CLDR field tokens.
@@ -12,7 +12,6 @@ import type { FormatDateParams } from "./format-date.types.js";
  * periods, and zone names come from `Intl`. An ASCII letter run that is
  * not a supported token throws.
  *
- * @param params - `date` and `pattern` are required. `timeZone` defaults to the system zone and `locale` to the runtime locale.
  * @returns The formatted text, or `undefined` when `date` is not usable.
  * @throws {@link TypeError} When `pattern` is not a string.
  * @throws {@link RangeError} When the zone or a token is invalid.
@@ -28,21 +27,23 @@ export function formatDate({
     pattern,
     timeZone,
     locale,
-}: FormatDateParams): string | undefined {
+}: FormatDateParamsType): string | undefined {
     if (typeof pattern !== "string") {
-        throw typeError("pattern", "a string", pattern);
+        throw typeError({
+            argumentName: "pattern",
+            requirement: "a string",
+            value: pattern,
+        });
     }
-    const zone = resolveTimeZone(timeZone);
-    const resolved = readDateInput(date, zone);
-    if (resolved === undefined) {
-        return undefined;
-    }
+    const zone = resolveTimeZone({ timeZone });
+    const resolved = readDateInput({ value: date, timeZone: zone });
+    if (resolved === undefined) return undefined;
     const instant = resolved.getTime();
-    return formatWithPattern(
-        readDateParts(instant, zone),
+    return formatWithPattern({
+        parts: readDateParts({ epochMilliseconds: instant, timeZone: zone }),
         pattern,
         locale,
-        zone,
+        timeZone: zone,
         instant,
-    );
+    });
 }

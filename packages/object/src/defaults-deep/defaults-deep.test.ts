@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { defaultsDeep } from "./defaults-deep.js";
-import type { DefaultsDeepParams } from "./defaults-deep.types.js";
+import type { DefaultsDeepParamsType } from "./defaults-deep.type.js";
 
 afterEach(() => {
     Reflect.deleteProperty(Object.prototype, "polluted");
@@ -71,7 +71,7 @@ describe("defaultsDeep", () => {
         ).toBeUndefined();
         expect(defaultsDeep({ defaults: 1, object: {} })).toBeUndefined();
         expect(
-            defaultsDeep(null as unknown as DefaultsDeepParams),
+            defaultsDeep(null as unknown as DefaultsDeepParamsType),
         ).toBeUndefined();
     });
 
@@ -81,7 +81,7 @@ describe("defaultsDeep", () => {
                 arrayMerge: "nope",
                 defaults: {},
                 object: {},
-            } as unknown as DefaultsDeepParams),
+            } as unknown as DefaultsDeepParamsType),
         ).toThrow(RangeError);
     });
 
@@ -111,12 +111,7 @@ describe("defaultsDeep", () => {
     });
 });
 
-/**
- * Parses a JSON object without using the `any` return of `JSON.parse`.
- *
- * @param text - JSON text for one object.
- * @returns The parsed object.
- */
+/** Parses a JSON object without using the `any` return of `JSON.parse`. */
 function jsonObject(text: string): object {
     const value: unknown = JSON.parse(text);
     if (typeof value !== "object" || value === null) {
@@ -125,9 +120,7 @@ function jsonObject(text: string): object {
     return value;
 }
 
-/**
- * Asserts that prototype pollution did not land on `Object.prototype`.
- */
+/** Asserts that prototype pollution did not land on `Object.prototype`. */
 function expectCleanPrototype(): void {
     const carrier = {} as { polluted?: boolean };
     expect(carrier.polluted).toBeFalsy();

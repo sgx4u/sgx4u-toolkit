@@ -5,10 +5,12 @@ Returns the combinatorics helpers. Import it from `@sgx4u/array/combinatorics`.
 ## Signature
 
 ```ts
-function createCombinatorics(config?: ArrayConfig): CombinatoricsToolkit;
+function createCombinatorics(
+    config?: ArrayConfigType,
+): CombinatoricsToolkitType;
 ```
 
-These functions do not read the config. Invalid config still throws at creation, so a shared `ArrayConfig` fails in one place.
+These functions do not read the config. Invalid config still throws at creation, so a shared `ArrayConfigType` fails in one place.
 
 ## Example
 

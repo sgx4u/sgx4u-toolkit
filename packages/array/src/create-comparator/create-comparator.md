@@ -9,27 +9,57 @@ A key function is called with the item, index `0`, and a one-element array conta
 ## Import
 
 ```ts
-import { createComparator, type CreateComparatorParams } from "@sgx4u/array";
+import {
+    createComparator,
+    type CreateComparatorParamsType,
+} from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
 function createComparator<Item>(
-    params: CreateComparatorParams<Item>,
+    params: CreateComparatorParamsType<Item>,
 ): (left: Item, right: Item) => -1 | 0 | 1;
 ```
 
 ## Parameters
 
-| Name          | Type                                        | Default            | Description                                             |
-| ------------- | ------------------------------------------- | ------------------ | ------------------------------------------------------- |
-| `keys`        | `readonly SortKey<Item>[]`                  |                    | Keys from left to right. An empty list ties every pair. |
-| `direction`   | `"ascending" \| "descending"`               | `"ascending"`      | Default direction. A key can override it.               |
-| `locale`      | `string \| readonly string[]`               | the runtime locale | BCP 47 tag or list.                                     |
-| `numeric`     | `boolean`                                   | `false`            | When `true`, `"item2"` comes before `"item10"`.         |
-| `sensitivity` | `"base" \| "accent" \| "case" \| "variant"` | `"variant"`        | Collator sensitivity.                                   |
-| `nulls`       | `"first" \| "last"`                         | `"last"`           | Where nullish keys and `NaN` go.                        |
+### `keys`
+
+- **Type:** `readonly SortKeyType<Item>[]`
+- **Default:**
+- **Meaning:** Keys from left to right. An empty list ties every pair.
+
+### `direction`
+
+- **Type:** `"ascending" | "descending"`
+- **Default:** `"ascending"`
+- **Meaning:** Default direction. A key can override it.
+
+### `locale`
+
+- **Type:** `string | readonly string[]`
+- **Default:** the runtime locale
+- **Meaning:** BCP 47 tag or list.
+
+### `numeric`
+
+- **Type:** `boolean`
+- **Default:** `false`
+- **Meaning:** When `true`, `"item2"` comes before `"item10"`.
+
+### `sensitivity`
+
+- **Type:** `"base" | "accent" | "case" | "variant"`
+- **Default:** `"variant"`
+- **Meaning:** Collator sensitivity.
+
+### `nulls`
+
+- **Type:** `"first" | "last"`
+- **Default:** `"last"`
+- **Meaning:** Where nullish keys and `NaN` go.
 
 ## Examples
 

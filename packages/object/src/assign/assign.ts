@@ -1,9 +1,9 @@
 import {
     readOwnProperty,
     writeOwnProperty,
-} from "../utils/dangerous-key.utils.js";
-import { isObjectLikeValue } from "../utils/value-kind.utils.js";
-import type { AssignParams } from "./assign.types.js";
+} from "../utils/dangerous-key.util.js";
+import { isObjectLikeValue } from "../utils/value-kind.util.js";
+import type { AssignParamsType } from "./assign.type.js";
 
 /**
  * Copies enumerable string keys into a new object.
@@ -13,23 +13,19 @@ import type { AssignParams } from "./assign.types.js";
  * are skipped, so they cannot change `Object.prototype`. An empty list, or
  * a list made only of primitives, returns `{}`. The inputs are not mutated.
  *
- * @param params - The list of sources.
  * @returns The merged object, or `undefined` when `objects` is not an array.
- * @example
- * assign({ objects: [{ a: 1 }, { a: 2, b: 3 }] });
  */
 export function assign(
-    params: AssignParams,
+    params: AssignParamsType,
 ): Record<string, unknown> | undefined {
-    if (!isObjectLikeValue(params) || !Array.isArray(params.objects)) {
+    if (!isObjectLikeValue(params) || !Array.isArray(params.objects))
         return undefined;
-    }
     const result: Record<string, unknown> = {};
     for (const item of params.objects) {
         if (!isObjectLikeValue(item)) {
             continue;
         }
-        copyEnumerableKeys(result, item);
+        copyEnumerableKeys({ target: result, source: item });
     }
     return result;
 }
@@ -40,11 +36,19 @@ export function assign(
  * @param target - The object that receives the keys. It is mutated.
  * @param source - The object whose keys are copied. It is not mutated.
  */
-function copyEnumerableKeys(
-    target: Record<string, unknown>,
-    source: object,
-): void {
+function copyEnumerableKeys({
+    target,
+    source,
+}: {
+    target: Record<string, unknown>;
+    source: object;
+}): void {
     for (const key of Object.keys(source)) {
-        writeOwnProperty(target, key, readOwnProperty(source, key), "skip");
+        writeOwnProperty({
+            target,
+            key,
+            value: readOwnProperty({ value: source, key }),
+            prototypeKeys: "skip",
+        });
     }
 }

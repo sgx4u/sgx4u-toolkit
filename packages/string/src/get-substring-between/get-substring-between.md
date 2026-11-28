@@ -21,12 +21,25 @@ function getSubstringBetween(options: {
 
 ## Options
 
-| Option    | Default   | Description                                          |
-| --------- | --------- | ---------------------------------------------------- |
-| `value`   |           | Text to search. A non-string returns `undefined`.    |
-| `start`   |           | The first occurrence opens the range.                |
-| `end`     |           | The first occurrence after `start` closes the range. |
-| `missing` | `"empty"` | Used when either marker is absent.                   |
+### `value`
+
+- **Default:**
+- **Meaning:** Text to search. A non-string returns `undefined`.
+
+### `start`
+
+- **Default:**
+- **Meaning:** The first occurrence opens the range.
+
+### `end`
+
+- **Default:**
+- **Meaning:** The first occurrence after `start` closes the range.
+
+### `missing`
+
+- **Default:** `"empty"`
+- **Meaning:** Used when either marker is absent.
 
 ## Examples
 

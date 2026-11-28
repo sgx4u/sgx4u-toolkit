@@ -11,17 +11,34 @@ import { fillRange } from "@sgx4u/array";
 ## Signature
 
 ```ts
-function fillRange<Item>(params: FillRangeParams<Item>): Item[] | undefined;
+function fillRange<Item>(params: FillRangeParamsType<Item>): Item[] | undefined;
 ```
 
 ## Parameters
 
-| Name    | Type              | Default    | Description                   |
-| ------- | ----------------- | ---------- | ----------------------------- |
-| `array` | `readonly Item[]` |            | Source array.                 |
-| `value` | `Item`            |            | Value written into the range. |
-| `start` | `number`          | `0`        | First index to fill.          |
-| `end`   | `number`          | The length | Index at which filling stops. |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Default:**
+- **Meaning:** Source array.
+
+### `value`
+
+- **Type:** `Item`
+- **Default:**
+- **Meaning:** Value written into the range.
+
+### `start`
+
+- **Type:** `number`
+- **Default:** `0`
+- **Meaning:** First index to fill.
+
+### `end`
+
+- **Type:** `number`
+- **Default:** The length
+- **Meaning:** Index at which filling stops.
 
 ## Examples
 

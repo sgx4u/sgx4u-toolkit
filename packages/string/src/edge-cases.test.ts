@@ -36,7 +36,7 @@ import {
     levenshteinDistance,
     longestCommonSubsequence,
     normalizedLevenshteinSimilarity,
-} from "./utils/distance.utils.js";
+} from "./utils/distance.util.js";
 import {
     decodeBase64Bytes,
     decodeHexString,
@@ -45,8 +45,8 @@ import {
     domainToPunycode,
     encodeBase64Bytes,
     encodeHexString,
-} from "./utils/encoding.utils.js";
-import { describeReceived } from "./utils/describe-received.utils.js";
+} from "./utils/encoding.util.js";
+import { describeReceived } from "./utils/describe-received.util.js";
 import {
     englishArticle,
     englishOrdinal,
@@ -57,20 +57,19 @@ import {
     readEnglishLocale,
     readOrdinalCount,
     singularForm,
-} from "./utils/inflection.utils.js";
-import { localeForIntl, readLocale } from "./utils/locale.utils.js";
-import { foldSearchText, unitIndexToCodeUnit } from "./utils/search.utils.js";
+} from "./utils/inflection.util.js";
+import { localeForIntl, readLocale } from "./utils/locale.util.js";
+import { foldSearchText, unitIndexToCodeUnit } from "./utils/search.util.js";
 import {
     metaphoneCode,
     doubleMetaphoneCode,
     soundexCode,
-} from "./utils/phonetics.utils.js";
+} from "./utils/phonetics.util.js";
 
 /**
  * Builds a Luhn number from a body that does not yet include the check digit.
  *
  * @param body - Digits without the check digit.
- * @returns The body plus one check digit.
  */
 function withLuhnDigit(body: string): string {
     let sum = 0;
@@ -170,11 +169,25 @@ describe("edge cases", () => {
         expect(() => readLocale(1)).toThrow(TypeError);
         expect(localeForIntl(["en"])).toEqual(["en"]);
         expect(localeForIntl("en")).toBe("en");
-        expect(foldSearchText("A", true, ["tr-TR"])).toBe("a");
-        expect(foldSearchText("A", false, undefined)).toBe("A");
-        expect(unitIndexToCodeUnit("é", 1, "codeUnit")).toBe(1);
-        expect(unitIndexToCodeUnit("é", 1, "grapheme")).toBe(1);
-        expect(unitIndexToCodeUnit("é", 5, "codePoint")).toBe(1);
+        expect(
+            foldSearchText({ value: "A", ignoreCase: true, locale: ["tr-TR"] }),
+        ).toBe("a");
+        expect(
+            foldSearchText({
+                value: "A",
+                ignoreCase: false,
+                locale: undefined,
+            }),
+        ).toBe("A");
+        expect(
+            unitIndexToCodeUnit({ value: "é", index: 1, unit: "codeUnit" }),
+        ).toBe(1);
+        expect(
+            unitIndexToCodeUnit({ value: "é", index: 1, unit: "grapheme" }),
+        ).toBe(1);
+        expect(
+            unitIndexToCodeUnit({ value: "é", index: 5, unit: "codePoint" }),
+        ).toBe(1);
         expect(describeReceived(null)).toBe("null");
         expect(describeReceived(undefined)).toBe("undefined");
         expect(describeReceived("a")).toBe('"a"');
@@ -194,11 +207,18 @@ describe("edge cases", () => {
         expect(encodeHexString("A")).toBe("41");
         expect(decodeUtf8(new Uint8Array([0xff]))).toBeUndefined();
         expect(decodeUtf8("nope" as unknown as Uint8Array)).toBeUndefined();
-        expect(decodeBase64Bytes("@@@@", false)).toBeUndefined();
-        expect(decodeBase64Bytes("YQ", true)?.length).toBe(1);
-        expect(encodeBase64Bytes(new Uint8Array([0, 1, 2, 3]), true)).toContain(
-            "AA",
+        expect(
+            decodeBase64Bytes({ value: "@@@@", urlSafe: false }),
+        ).toBeUndefined();
+        expect(decodeBase64Bytes({ value: "YQ", urlSafe: true })?.length).toBe(
+            1,
         );
+        expect(
+            encodeBase64Bytes({
+                bytes: new Uint8Array([0, 1, 2, 3]),
+                urlSafe: true,
+            }),
+        ).toContain("AA");
         expect(domainToPunycode("münchen.de")).toBe("xn--mnchen-3ya.de");
         expect(domainFromPunycode("xn--mnchen-3ya.de")).toBe("münchen.de");
         expect(domainToPunycode("not a domain")).toBeUndefined();
@@ -268,35 +288,62 @@ describe("edge cases", () => {
         expect(englishArticle("cat")).toBe("a");
         expect(firstGrapheme("")).toBe("");
         expect(firstGrapheme("👨‍👩‍👧")).toBe("👨‍👩‍👧");
-        expect(readCount(undefined, 1)).toBe(1);
-        expect(readCount(2)).toBe(2);
-        expect(() => readCount("2")).toThrow(TypeError);
+        expect(readCount({ value: undefined, fallback: 1 })).toBe(1);
+        expect(readCount({ value: 2 })).toBe(2);
+        expect(() => readCount({ value: "2" })).toThrow(TypeError);
         expect(readOrdinalCount(-1)).toBe(-1);
         expect(() => readOrdinalCount(1.5)).toThrow(RangeError);
-        expect(formatEnglishCount("cat", 1, "en")).toContain("cat");
-        expect(formatEnglishCount("cat", 2, "en")).toContain("cats");
+        expect(
+            formatEnglishCount({ word: "cat", count: 1, locale: "en" }),
+        ).toContain("cat");
+        expect(
+            formatEnglishCount({ word: "cat", count: 2, locale: "en" }),
+        ).toContain("cats");
         expect(() => readEnglishLocale("fr")).toThrow(RangeError);
         expect(readEnglishLocale(undefined)).toBe("en");
     });
 
     it("covers distance algorithms", () => {
-        expect(levenshteinDistance([], [])).toBe(0);
-        expect(levenshteinDistance([..."kitten"], [..."sitting"])).toBe(3);
-        expect(levenshteinDistance([], [..."abc"])).toBe(3);
-        expect(damerauLevenshteinDistance([..."ab"], [..."ba"])).toBe(1);
-        expect(damerauLevenshteinDistance([..."abc"], [..."ab"])).toBe(1);
-        expect(hammingDistance([..."abc"], [..."abc"])).toBe(0);
-        expect(hammingDistance([..."abc"], [..."ab"])).toBeUndefined();
-        expect(jaroWinklerSimilarity([], [])).toBe(1);
+        expect(levenshteinDistance({ left: [], right: [] })).toBe(0);
         expect(
-            jaroWinklerSimilarity([..."martha"], [..."marhta"]),
+            levenshteinDistance({ left: [..."kitten"], right: [..."sitting"] }),
+        ).toBe(3);
+        expect(levenshteinDistance({ left: [], right: [..."abc"] })).toBe(3);
+        expect(
+            damerauLevenshteinDistance({ left: [..."ab"], right: [..."ba"] }),
+        ).toBe(1);
+        expect(
+            damerauLevenshteinDistance({ left: [..."abc"], right: [..."ab"] }),
+        ).toBe(1);
+        expect(hammingDistance({ left: [..."abc"], right: [..."abc"] })).toBe(
+            0,
+        );
+        expect(
+            hammingDistance({ left: [..."abc"], right: [..."ab"] }),
+        ).toBeUndefined();
+        expect(jaroWinklerSimilarity({ left: [], right: [] })).toBe(1);
+        expect(
+            jaroWinklerSimilarity({
+                left: [..."martha"],
+                right: [..."marhta"],
+            }),
         ).toBeGreaterThan(0.9);
-        expect(diceCoefficient([], [..."a"])).toBe(0);
-        expect(diceCoefficient([..."night"], [..."nacht"])).toBeGreaterThan(0);
-        expect(longestCommonSubsequence([], [..."a"])).toBe("");
-        expect(longestCommonSubsequence([..."abc"], [..."ac"])).toBe("ac");
-        expect(normalizedLevenshteinSimilarity([], [])).toBe(1);
-        expect(normalizedLevenshteinSimilarity([..."a"], [])).toBe(0);
+        expect(diceCoefficient({ left: [], right: [..."a"] })).toBe(0);
+        expect(
+            diceCoefficient({ left: [..."night"], right: [..."nacht"] }),
+        ).toBeGreaterThan(0);
+        expect(longestCommonSubsequence({ left: [], right: [..."a"] })).toBe(
+            "",
+        );
+        expect(
+            longestCommonSubsequence({ left: [..."abc"], right: [..."ac"] }),
+        ).toBe("ac");
+        expect(normalizedLevenshteinSimilarity({ left: [], right: [] })).toBe(
+            1,
+        );
+        expect(
+            normalizedLevenshteinSimilarity({ left: [..."a"], right: [] }),
+        ).toBe(0);
     });
 
     it("covers card, color, url, email, and vat branches", () => {

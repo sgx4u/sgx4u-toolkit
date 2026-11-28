@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { MILLISECONDS_PER_DAY } from "../constants/time.constant.js";
 import { getTimeZoneTransitions } from "../index.js";
 
 const springDay = {
@@ -49,7 +50,9 @@ describe("getTimeZoneTransitions", () => {
 
     it("rejects a span longer than 50 years or an unknown zone", () => {
         const start = new Date("2000-01-01T00:00:00.000Z");
-        const end = new Date(start.getTime() + 50 * 365.25 * 86_400_000 + 1);
+        const end = new Date(
+            start.getTime() + 50 * 365.25 * MILLISECONDS_PER_DAY + 1,
+        );
         expect(() =>
             getTimeZoneTransitions({
                 interval: { start, end },
@@ -93,7 +96,9 @@ describe("getTimeZoneTransitions", () => {
 
     it("includes a span of exactly 50 years", () => {
         const start = new Date("2000-01-01T00:00:00.000Z");
-        const end = new Date(start.getTime() + 50 * 365.25 * 86_400_000);
+        const end = new Date(
+            start.getTime() + 50 * 365.25 * MILLISECONDS_PER_DAY,
+        );
         // `+00:00` skips Intl. A 50-year UTC scan exceeds 5s in parallel CI.
         const transitions = getTimeZoneTransitions({
             interval: { start, end },

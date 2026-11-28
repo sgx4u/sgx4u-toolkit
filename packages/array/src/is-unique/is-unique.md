@@ -5,22 +5,34 @@ Reports whether every item is distinct. An empty array is unique, even when `by`
 ## Import
 
 ```ts
-import { isUnique, type IsUniqueParams } from "@sgx4u/array";
+import { isUnique, type IsUniqueParamsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
-function isUnique<Item>(params: IsUniqueParams<Item>): boolean;
+function isUnique<Item>(params: IsUniqueParamsType<Item>): boolean;
 ```
 
 ## Parameters
 
-| Name     | Type              | Default       | Description                                                                             |
-| -------- | ----------------- | ------------- | --------------------------------------------------------------------------------------- |
-| `array`  | `readonly Item[]` |               | Items to scan.                                                                          |
-| `by`     | `Iteratee<Item>`  |               | When set, uniqueness uses this key. `equals` is ignored.                                |
-| `equals` | `Equals<Item>`    | SameValueZero | Used only when `by` is omitted. An invalid value returns `false` for a non-empty array. |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Default:**
+- **Meaning:** Items to scan.
+
+### `by`
+
+- **Type:** `IterateeType<Item>`
+- **Default:**
+- **Meaning:** When set, uniqueness uses this key. `equals` is ignored.
+
+### `equals`
+
+- **Type:** `EqualsType<Item>`
+- **Default:** SameValueZero
+- **Meaning:** Used only when `by` is omitted. An invalid value returns `false` for a non-empty array.
 
 ## Examples
 

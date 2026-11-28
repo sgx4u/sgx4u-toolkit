@@ -14,17 +14,34 @@ import { createRange } from "@sgx4u/array";
 
 ```ts
 function createRange(end: number): number[];
-function createRange(params: CreateRangeParams): number[];
+function createRange(params: CreateRangeParamsType): number[];
 ```
 
 ## Parameters
 
-| Name        | Type      | Default | Description                                                       |
-| ----------- | --------- | ------- | ----------------------------------------------------------------- |
-| `end`       | `number`  |         | Exclusive end. `createRange(end)` starts at `0` and steps by `1`. |
-| `start`     | `number`  | `0`     | First value.                                                      |
-| `step`      | `number`  | `1`     | Distance between values. A negative step counts down. `0` throws. |
-| `inclusive` | `boolean` | `false` | Include `end` when it lands on a step.                            |
+### `end`
+
+- **Type:** `number`
+- **Default:**
+- **Meaning:** Exclusive end. `createRange(end)` starts at `0` and steps by `1`.
+
+### `start`
+
+- **Type:** `number`
+- **Default:** `0`
+- **Meaning:** First value.
+
+### `step`
+
+- **Type:** `number`
+- **Default:** `1`
+- **Meaning:** Distance between values. A negative step counts down. `0` throws.
+
+### `inclusive`
+
+- **Type:** `boolean`
+- **Default:** `false`
+- **Meaning:** Include `end` when it lands on a step.
 
 ## Examples
 

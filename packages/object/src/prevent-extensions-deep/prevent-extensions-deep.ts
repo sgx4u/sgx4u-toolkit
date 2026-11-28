@@ -13,17 +13,14 @@ import {
  * only mutation is `Object.preventExtensions`.
  *
  * @param value - A value, or the options object.
- * @returns The same reference.
  * @throws {RangeError} When `circular` is unknown, or when `circular` is `"throw"` and a cycle is found.
- * @example
- * preventExtensionsDeep({ id: 1 });
  */
 export function preventExtensionsDeep(value: unknown): unknown {
     const resolved = resolveLockArgument(value);
-    lockObjectGraph(
-        resolved.target,
-        resolved.circular,
-        Object.preventExtensions,
-    );
+    lockObjectGraph({
+        value: resolved.target,
+        circular: resolved.circular,
+        lock: Object.preventExtensions,
+    });
     return resolved.target;
 }

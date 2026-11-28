@@ -1,9 +1,9 @@
-import type { ArrayConfig } from "../types/config.types.js";
+import type { ArrayConfigType } from "../types/config.type.js";
 import {
     assignConfigDefaults,
     resolveArrayConfig,
-    type ResolvedArrayConfig,
-} from "../utils/config.utils.js";
+    type ResolvedArrayConfigType,
+} from "../utils/config.util.js";
 import { applyArrayPatch } from "../apply-array-patch/apply-array-patch.js";
 import { binItems } from "../bin-items/bin-items.js";
 import { binarySearch } from "../binary-search/binary-search.js";
@@ -141,7 +141,7 @@ import { zipWith } from "../zip-with/zip-with.js";
  * Config fields stay optional on each method. A per-call value replaces the
  * instance value. `createArray` itself is not included.
  */
-export interface ArrayToolkit {
+export type ArrayToolkitType = {
     readonly applyArrayPatch: typeof applyArrayPatch;
     readonly binItems: typeof binItems;
     readonly binarySearch: typeof binarySearch;
@@ -272,7 +272,7 @@ export interface ArrayToolkit {
     readonly zip: typeof zip;
     readonly zipToObject: typeof zipToObject;
     readonly zipWith: typeof zipWith;
-}
+};
 
 /**
  * Returns a frozen set of root functions with `config` bound in.
@@ -286,93 +286,131 @@ export interface ArrayToolkit {
  * @returns A frozen toolkit. It is not an array.
  * @throws {@link TypeError} When `config` is not an object, or a field has the wrong type.
  * @throws {@link RangeError} When a field is the right type but not usable, including `concurrency` of `0`.
- * @example
- * const arrays = createArray({ numeric: true, locale: "en-IN" });
  */
-export function createArray(config?: ArrayConfig): ArrayToolkit {
+export function createArray(config?: ArrayConfigType): ArrayToolkitType {
     const resolved = resolveArrayConfig(config);
-    const toolkit: ArrayToolkit = {
+    const toolkit: ArrayToolkitType = {
         applyArrayPatch: applyArrayPatch,
         binItems: binItems,
-        binarySearch: bind(
-            binarySearch,
-            resolved,
-            ["locale", "numeric", "sensitivity", "nulls"],
-            false,
-        ),
+        binarySearch: bind({
+            implementation: binarySearch,
+            config: resolved,
+            fields: ["locale", "numeric", "sensitivity", "nulls"],
+            acceptsBareArray: false,
+        }),
         chunk: chunk,
         chunkBy: chunkBy,
         compact: compact,
         compactNullish: compactNullish,
         concatArrays: concatArrays,
         countBy: countBy,
-        countOccurrences: bind(countOccurrences, resolved, ["equals"], false),
-        createComparator: bind(
-            createComparator,
-            resolved,
-            ["locale", "numeric", "sensitivity", "nulls"],
-            false,
-        ),
+        countOccurrences: bind({
+            implementation: countOccurrences,
+            config: resolved,
+            fields: ["equals"],
+            acceptsBareArray: false,
+        }),
+        createComparator: bind({
+            implementation: createComparator,
+            config: resolved,
+            fields: ["locale", "numeric", "sensitivity", "nulls"],
+            acceptsBareArray: false,
+        }),
         createRange: createRange,
         createTimes: createTimes,
         createWindows: createWindows,
         cycleItems: cycleItems,
-        diffArraySequence: bind(diffArraySequence, resolved, ["equals"], false),
-        diffArrays: bind(diffArrays, resolved, ["equals"], false),
-        diffArraysByKey: bind(diffArraysByKey, resolved, ["equals"], false),
+        diffArraySequence: bind({
+            implementation: diffArraySequence,
+            config: resolved,
+            fields: ["equals"],
+            acceptsBareArray: false,
+        }),
+        diffArrays: bind({
+            implementation: diffArrays,
+            config: resolved,
+            fields: ["equals"],
+            acceptsBareArray: false,
+        }),
+        diffArraysByKey: bind({
+            implementation: diffArraysByKey,
+            config: resolved,
+            fields: ["equals"],
+            acceptsBareArray: false,
+        }),
         drop: drop,
         dropLast: dropLast,
         dropLastWhile: dropLastWhile,
         dropWhile: dropWhile,
         ensureArray: ensureArray,
         fillRange: fillRange,
-        findDuplicateIndexes: bind(
-            findDuplicateIndexes,
-            resolved,
-            ["equals"],
-            false,
-        ),
-        findDuplicateItems: bind(
-            findDuplicateItems,
-            resolved,
-            ["equals"],
-            false,
-        ),
+        findDuplicateIndexes: bind({
+            implementation: findDuplicateIndexes,
+            config: resolved,
+            fields: ["equals"],
+            acceptsBareArray: false,
+        }),
+        findDuplicateItems: bind({
+            implementation: findDuplicateItems,
+            config: resolved,
+            fields: ["equals"],
+            acceptsBareArray: false,
+        }),
         findIndexes: findIndexes,
         flatten: flatten,
         flattenDeep: flattenDeep,
         flattenTree: flattenTree,
         getAt: getAt,
         getBestItem: getBestItem,
-        getDifference: bind(getDifference, resolved, ["equals"], false),
+        getDifference: bind({
+            implementation: getDifference,
+            config: resolved,
+            fields: ["equals"],
+            acceptsBareArray: false,
+        }),
         getExtent: getExtent,
         getFirst: getFirst,
         getFrequencies: getFrequencies,
-        getIndexOf: bind(getIndexOf, resolved, ["equals"], false),
+        getIndexOf: bind({
+            implementation: getIndexOf,
+            config: resolved,
+            fields: ["equals"],
+            acceptsBareArray: false,
+        }),
         getInitial: getInitial,
-        getIntersection: bind(getIntersection, resolved, ["equals"], false),
+        getIntersection: bind({
+            implementation: getIntersection,
+            config: resolved,
+            fields: ["equals"],
+            acceptsBareArray: false,
+        }),
         getItemsAt: getItemsAt,
         getLast: getLast,
-        getLastIndexOf: bind(getLastIndexOf, resolved, ["equals"], false),
+        getLastIndexOf: bind({
+            implementation: getLastIndexOf,
+            config: resolved,
+            fields: ["equals"],
+            acceptsBareArray: false,
+        }),
         getLength: getLength,
-        getLongestCommonPrefix: bind(
-            getLongestCommonPrefix,
-            resolved,
-            ["equals"],
-            false,
-        ),
-        getLongestCommonSubsequence: bind(
-            getLongestCommonSubsequence,
-            resolved,
-            ["equals"],
-            false,
-        ),
-        getLongestCommonSuffix: bind(
-            getLongestCommonSuffix,
-            resolved,
-            ["equals"],
-            false,
-        ),
+        getLongestCommonPrefix: bind({
+            implementation: getLongestCommonPrefix,
+            config: resolved,
+            fields: ["equals"],
+            acceptsBareArray: false,
+        }),
+        getLongestCommonSubsequence: bind({
+            implementation: getLongestCommonSubsequence,
+            config: resolved,
+            fields: ["equals"],
+            acceptsBareArray: false,
+        }),
+        getLongestCommonSuffix: bind({
+            implementation: getLongestCommonSuffix,
+            config: resolved,
+            fields: ["equals"],
+            acceptsBareArray: false,
+        }),
         getMax: getMax,
         getMean: getMean,
         getMedian: getMedian,
@@ -383,29 +421,39 @@ export function createArray(config?: ArrayConfig): ArrayToolkit {
         getPercentile: getPercentile,
         getProduct: getProduct,
         getRunningTotals: getRunningTotals,
-        getSortedInsertIndex: bind(
-            getSortedInsertIndex,
-            resolved,
-            ["locale", "numeric", "sensitivity", "nulls"],
-            false,
-        ),
-        getSortedLastInsertIndex: bind(
-            getSortedLastInsertIndex,
-            resolved,
-            ["locale", "numeric", "sensitivity", "nulls"],
-            false,
-        ),
+        getSortedInsertIndex: bind({
+            implementation: getSortedInsertIndex,
+            config: resolved,
+            fields: ["locale", "numeric", "sensitivity", "nulls"],
+            acceptsBareArray: false,
+        }),
+        getSortedLastInsertIndex: bind({
+            implementation: getSortedLastInsertIndex,
+            config: resolved,
+            fields: ["locale", "numeric", "sensitivity", "nulls"],
+            acceptsBareArray: false,
+        }),
         getStandardDeviation: getStandardDeviation,
         getSum: getSum,
-        getSymmetricDifference: bind(
-            getSymmetricDifference,
-            resolved,
-            ["equals"],
-            false,
-        ),
+        getSymmetricDifference: bind({
+            implementation: getSymmetricDifference,
+            config: resolved,
+            fields: ["equals"],
+            acceptsBareArray: false,
+        }),
         getTail: getTail,
-        getUnion: bind(getUnion, resolved, ["equals"], false),
-        getUniqueItems: bind(getUniqueItems, resolved, ["equals"], true),
+        getUnion: bind({
+            implementation: getUnion,
+            config: resolved,
+            fields: ["equals"],
+            acceptsBareArray: false,
+        }),
+        getUniqueItems: bind({
+            implementation: getUniqueItems,
+            config: resolved,
+            fields: ["equals"],
+            acceptsBareArray: true,
+        }),
         getUniqueItemsBy: getUniqueItemsBy,
         getUniqueSorted: getUniqueSorted,
         getVariance: getVariance,
@@ -416,37 +464,67 @@ export function createArray(config?: ArrayConfig): ArrayToolkit {
         indexBy: indexBy,
         insertItem: insertItem,
         insertItems: insertItems,
-        insertSorted: bind(
-            insertSorted,
-            resolved,
-            ["locale", "numeric", "sensitivity", "nulls"],
-            false,
-        ),
+        insertSorted: bind({
+            implementation: insertSorted,
+            config: resolved,
+            fields: ["locale", "numeric", "sensitivity", "nulls"],
+            acceptsBareArray: false,
+        }),
         interleave: interleave,
         intersperse: intersperse,
         isArrayLike: isArrayLike,
-        isDisjoint: bind(isDisjoint, resolved, ["equals"], false),
+        isDisjoint: bind({
+            implementation: isDisjoint,
+            config: resolved,
+            fields: ["equals"],
+            acceptsBareArray: false,
+        }),
         isEmptyArray: isEmptyArray,
-        isEqualArray: bind(isEqualArray, resolved, ["equals"], false),
+        isEqualArray: bind({
+            implementation: isEqualArray,
+            config: resolved,
+            fields: ["equals"],
+            acceptsBareArray: false,
+        }),
         isNonEmptyArray: isNonEmptyArray,
-        isPermutationOf: bind(isPermutationOf, resolved, ["equals"], false),
-        isSorted: bind(
-            isSorted,
-            resolved,
-            ["locale", "numeric", "sensitivity", "nulls"],
-            false,
-        ),
-        isSubset: bind(isSubset, resolved, ["equals"], false),
-        isSuperset: bind(isSuperset, resolved, ["equals"], false),
+        isPermutationOf: bind({
+            implementation: isPermutationOf,
+            config: resolved,
+            fields: ["equals"],
+            acceptsBareArray: false,
+        }),
+        isSorted: bind({
+            implementation: isSorted,
+            config: resolved,
+            fields: ["locale", "numeric", "sensitivity", "nulls"],
+            acceptsBareArray: false,
+        }),
+        isSubset: bind({
+            implementation: isSubset,
+            config: resolved,
+            fields: ["equals"],
+            acceptsBareArray: false,
+        }),
+        isSuperset: bind({
+            implementation: isSuperset,
+            config: resolved,
+            fields: ["equals"],
+            acceptsBareArray: false,
+        }),
         isTypedArray: isTypedArray,
-        isUnique: bind(isUnique, resolved, ["equals"], false),
+        isUnique: bind({
+            implementation: isUnique,
+            config: resolved,
+            fields: ["equals"],
+            acceptsBareArray: false,
+        }),
         joinItems: joinItems,
-        mergeSorted: bind(
-            mergeSorted,
-            resolved,
-            ["locale", "numeric", "sensitivity", "nulls"],
-            false,
-        ),
+        mergeSorted: bind({
+            implementation: mergeSorted,
+            config: resolved,
+            fields: ["locale", "numeric", "sensitivity", "nulls"],
+            acceptsBareArray: false,
+        }),
         moveItem: moveItem,
         padArrayEnd: padArrayEnd,
         padArrayStart: padArrayStart,
@@ -456,29 +534,59 @@ export function createArray(config?: ArrayConfig): ArrayToolkit {
         rejectItems: rejectItems,
         removeAt: removeAt,
         removeAtIndexes: removeAtIndexes,
-        removeItems: bind(removeItems, resolved, ["equals"], false),
+        removeItems: bind({
+            implementation: removeItems,
+            config: resolved,
+            fields: ["equals"],
+            acceptsBareArray: false,
+        }),
         repeatArray: repeatArray,
         repeatItem: repeatItem,
-        replaceItem: bind(replaceItem, resolved, ["equals"], false),
+        replaceItem: bind({
+            implementation: replaceItem,
+            config: resolved,
+            fields: ["equals"],
+            acceptsBareArray: false,
+        }),
         rotateItems: rotateItems,
-        sampleItem: bind(sampleItem, resolved, ["random"], true),
-        sampleItems: bind(sampleItems, resolved, ["random"], false),
-        sampleWeighted: bind(sampleWeighted, resolved, ["random"], false),
+        sampleItem: bind({
+            implementation: sampleItem,
+            config: resolved,
+            fields: ["random"],
+            acceptsBareArray: true,
+        }),
+        sampleItems: bind({
+            implementation: sampleItems,
+            config: resolved,
+            fields: ["random"],
+            acceptsBareArray: false,
+        }),
+        sampleWeighted: bind({
+            implementation: sampleWeighted,
+            config: resolved,
+            fields: ["random"],
+            acceptsBareArray: false,
+        }),
         setAt: setAt,
-        shuffleItems: bind(shuffleItems, resolved, ["random"], true),
+        shuffleItems: bind({
+            implementation: shuffleItems,
+            config: resolved,
+            fields: ["random"],
+            acceptsBareArray: true,
+        }),
         sliceArray: sliceArray,
-        sortBy: bind(
-            sortBy,
-            resolved,
-            ["locale", "numeric", "sensitivity", "nulls"],
-            false,
-        ),
-        sortNatural: bind(
-            sortNatural,
-            resolved,
-            ["locale", "numeric", "sensitivity", "nulls"],
-            false,
-        ),
+        sortBy: bind({
+            implementation: sortBy,
+            config: resolved,
+            fields: ["locale", "numeric", "sensitivity", "nulls"],
+            acceptsBareArray: false,
+        }),
+        sortNatural: bind({
+            implementation: sortNatural,
+            config: resolved,
+            fields: ["locale", "numeric", "sensitivity", "nulls"],
+            acceptsBareArray: false,
+        }),
         splitAt: splitAt,
         splitWhen: splitWhen,
         swapItems: swapItems,
@@ -487,13 +595,23 @@ export function createArray(config?: ArrayConfig): ArrayToolkit {
         takeLastWhile: takeLastWhile,
         takeWhile: takeWhile,
         toArray: toArray,
-        toggleItem: bind(toggleItem, resolved, ["equals"], false),
+        toggleItem: bind({
+            implementation: toggleItem,
+            config: resolved,
+            fields: ["equals"],
+            acceptsBareArray: false,
+        }),
         transpose: transpose,
         unzip: unzip,
         unzipWith: unzipWith,
         updateAt: updateAt,
         updateWhere: updateWhere,
-        withoutValues: bind(withoutValues, resolved, ["equals"], false),
+        withoutValues: bind({
+            implementation: withoutValues,
+            config: resolved,
+            fields: ["equals"],
+            acceptsBareArray: false,
+        }),
         zip: zip,
         zipToObject: zipToObject,
         zipWith: zipWith,
@@ -506,27 +624,25 @@ export function createArray(config?: ArrayConfig): ArrayToolkit {
  *
  * A bare array becomes `{ array }` when the function has that overload.
  * Fields the call already set are left alone.
- *
- * @param implementation - The standalone function.
- * @param config - The frozen instance config.
- * @param fields - Config keys this function reads.
- * @param acceptsBareArray - Whether a bare array is a valid call.
- * @returns The standalone function, or a wrapper with the same type.
  */
-function bind<FunctionType extends (input: never) => unknown>(
-    implementation: FunctionType,
-    config: ResolvedArrayConfig,
-    fields: readonly (keyof ResolvedArrayConfig)[],
-    acceptsBareArray: boolean,
-): FunctionType {
-    if (!fields.some((field) => config[field] !== undefined)) {
+function bind<FunctionType extends (input: never) => unknown>({
+    implementation,
+    config,
+    fields,
+    acceptsBareArray,
+}: {
+    implementation: FunctionType;
+    config: ResolvedArrayConfigType;
+    fields: readonly (keyof ResolvedArrayConfigType)[];
+    acceptsBareArray: boolean;
+}): FunctionType {
+    if (!fields.some((field) => config[field] !== undefined))
         return implementation;
-    }
     const call = implementation as unknown as (value: unknown) => unknown;
     return ((input: unknown) => {
         if (acceptsBareArray && Array.isArray(input)) {
             const params: Record<string, unknown> = { array: input };
-            assignConfigDefaults(params, config, fields);
+            assignConfigDefaults({ params, config, fields });
             return call(params);
         }
         if (
@@ -537,7 +653,7 @@ function bind<FunctionType extends (input: never) => unknown>(
             const params: Record<string, unknown> = {
                 ...(input as Record<string, unknown>),
             };
-            assignConfigDefaults(params, config, fields);
+            assignConfigDefaults({ params, config, fields });
             return call(params);
         }
         return call(input);

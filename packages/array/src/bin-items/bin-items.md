@@ -16,22 +16,37 @@ import { binItems } from "@sgx4u/array";
 
 ```ts
 function binItems<Item>(
-    params: BinItemsParams<Item>,
-): HistogramBin<Item>[] | undefined;
+    params: BinItemsParamsType<Item>,
+): HistogramBinType<Item>[] | undefined;
 ```
 
-`HistogramBin` is `{ start, end, count, items }`.
+`HistogramBinType` is `{ start, end, count, items }`.
 
 ## Parameters
 
-| Name       | Description                                                       |
-| ---------- | ----------------------------------------------------------------- |
-| `array`    | Values to bin.                                                    |
-| `by`       | Optional property key or function that returns a finite number.   |
-| `binCount` | Positive integer. Do not set this together with `binWidth`.       |
-| `binWidth` | Positive finite number. Do not set this together with `binCount`. |
-| `start`    | Left edge. Defaults to the minimum value.                         |
-| `end`      | Right edge. Defaults to the maximum value.                        |
+### `array`
+
+- **Meaning:** Values to bin.
+
+### `by`
+
+- **Meaning:** Optional property key or function that returns a finite number.
+
+### `binCount`
+
+- **Meaning:** Positive integer. Do not set this together with `binWidth`.
+
+### `binWidth`
+
+- **Meaning:** Positive finite number. Do not set this together with `binCount`.
+
+### `start`
+
+- **Meaning:** Left edge. Defaults to the minimum value.
+
+### `end`
+
+- **Meaning:** Right edge. Defaults to the maximum value.
 
 ## Examples
 

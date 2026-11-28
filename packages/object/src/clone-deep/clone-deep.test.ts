@@ -9,7 +9,7 @@ import {
 import { afterEach, describe, expect, it } from "vitest";
 import { isEqual } from "../is-equal/is-equal.js";
 import { cloneDeep } from "./clone-deep.js";
-import type { CloneDeepParams } from "./clone-deep.types.js";
+import type { CloneDeepParamsType } from "./clone-deep.type.js";
 
 afterEach(() => {
     Reflect.deleteProperty(Object.prototype, "polluted");
@@ -58,13 +58,13 @@ describe("cloneDeep", () => {
             cloneDeep({
                 circular: "nope",
                 value: {},
-            } as unknown as CloneDeepParams),
+            } as unknown as CloneDeepParamsType),
         ).toThrow(RangeError);
         expect(() =>
             cloneDeep({
                 prototypes: "nope",
                 value: {},
-            } as unknown as CloneDeepParams),
+            } as unknown as CloneDeepParamsType),
         ).toThrow(RangeError);
         expect(() => cloneDeep({ value: box, circular: "throw" })).toThrow(
             RangeError,
@@ -119,9 +119,7 @@ describe("cloneDeep", () => {
     });
 });
 
-/**
- * A class instance used to show prototype policies.
- */
+/** A class instance used to show prototype policies. */
 class Box {
     public id: number;
 
@@ -130,12 +128,7 @@ class Box {
     }
 }
 
-/**
- * Parses a JSON object without using the `any` return of `JSON.parse`.
- *
- * @param text - JSON text for one object.
- * @returns The parsed object.
- */
+/** Parses a JSON object without using the `any` return of `JSON.parse`. */
 function jsonObject(text: string): object {
     const value: unknown = JSON.parse(text);
     if (typeof value !== "object" || value === null) {
@@ -144,9 +137,7 @@ function jsonObject(text: string): object {
     return value;
 }
 
-/**
- * Asserts that prototype pollution did not land on `Object.prototype`.
- */
+/** Asserts that prototype pollution did not land on `Object.prototype`. */
 function expectCleanPrototype(): void {
     const carrier = {} as { polluted?: boolean };
     expect(carrier.polluted).toBeFalsy();

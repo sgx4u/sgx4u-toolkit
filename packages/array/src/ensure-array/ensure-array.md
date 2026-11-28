@@ -18,9 +18,10 @@ function ensureArray<Item>(
 
 ## Parameters
 
-| Parameter | Type                                           | Description                                     |
-| --------- | ---------------------------------------------- | ----------------------------------------------- |
-| `value`   | `Item \| readonly Item[] \| null \| undefined` | An item, an array of items, or a missing value. |
+### `value`
+
+- **Type:** `Item | readonly Item[] | null | undefined`
+- **Meaning:** An item, an array of items, or a missing value.
 
 ## Examples
 

@@ -105,7 +105,7 @@ test("a generated library scaffolds one folder per function", () => {
     assert.match(implementation, /: PackageIdentifier/);
 
     const typesTemplate = readTemplate(
-        "src/package-identifier/package-identifier.types.ts.hbs",
+        "src/package-identifier/package-identifier.type.ts.hbs",
     );
     assert.match(typesTemplate, /export type PackageIdentifier = string;/);
 

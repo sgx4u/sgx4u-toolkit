@@ -12,17 +12,32 @@ import { getCountdownParts } from "@sgx4u/date-time";
 
 ```ts
 function getCountdownParts(
-    params: GetCountdownPartsParams,
-): CountdownParts | undefined;
+    params: GetCountdownPartsParamsType,
+): CountdownPartsType | undefined;
 ```
 
 ## Parameters
 
-| Name          | Type                                      | Required | Default                          | Meaning                                         |
-| ------------- | ----------------------------------------- | -------- | -------------------------------- | ----------------------------------------------- |
-| `target`      | `DateInput`                               | yes      |                                  | The instant being counted down to.              |
-| `largestUnit` | `"day" \| "hour" \| "minute" \| "second"` | no       | `"day"`                          | Days are 24-hour stretches of elapsed time.     |
-| `now`         | `DateInput`                               | no       | `Date.now()`, read on each call. | The instant to use instead of the current time. |
+### `target`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The instant being counted down to.
+
+### `largestUnit`
+
+- **Type:** `"day" | "hour" | "minute" | "second"`
+- **Required:** no
+- **Default:** `"day"`
+- **Meaning:** Days are 24-hour stretches of elapsed time.
+
+### `now`
+
+- **Type:** `DateInputType`
+- **Required:** no
+- **Default:** `Date.now()`, read on each call.
+- **Meaning:** The instant to use instead of the current time.
 
 ## Examples
 

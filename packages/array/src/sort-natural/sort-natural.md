@@ -7,24 +7,48 @@ A function `by` is called once per item, with the item, its original index, and 
 ## Import
 
 ```ts
-import { sortNatural, type SortNaturalParams } from "@sgx4u/array";
+import { sortNatural, type SortNaturalParamsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
-function sortNatural<Item>(params: SortNaturalParams<Item>): Item[] | undefined;
+function sortNatural<Item>(
+    params: SortNaturalParamsType<Item>,
+): Item[] | undefined;
 ```
 
 ## Parameters
 
-| Name        | Type                          | Default            | Description                                                |
-| ----------- | ----------------------------- | ------------------ | ---------------------------------------------------------- |
-| `array`     | `readonly Item[]`             |                    | Items to sort. The array is not mutated.                   |
-| `by`        | `Iteratee<Item>`              | the item           | Property key or function.                                  |
-| `direction` | `"ascending" \| "descending"` | `"ascending"`      | Sort direction.                                            |
-| `locale`    | `string \| readonly string[]` | the runtime locale | BCP 47 tag or list. Pass it explicitly for a stable order. |
-| `nulls`     | `"first" \| "last"`           | `"last"`           | Where `null`, `undefined`, and `NaN` go.                   |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Default:**
+- **Meaning:** Items to sort. The array is not mutated.
+
+### `by`
+
+- **Type:** `IterateeType<Item>`
+- **Default:** the item
+- **Meaning:** Property key or function.
+
+### `direction`
+
+- **Type:** `"ascending" | "descending"`
+- **Default:** `"ascending"`
+- **Meaning:** Sort direction.
+
+### `locale`
+
+- **Type:** `string | readonly string[]`
+- **Default:** the runtime locale
+- **Meaning:** BCP 47 tag or list. Pass it explicitly for a stable order.
+
+### `nulls`
+
+- **Type:** `"first" | "last"`
+- **Default:** `"last"`
+- **Meaning:** Where `null`, `undefined`, and `NaN` go.
 
 ## Examples
 

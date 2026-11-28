@@ -11,14 +11,19 @@ import { toTemporalInstant } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function toTemporalInstant(date: DateInput): TemporalInstant | undefined;
+function toTemporalInstant(
+    date: DateInputType,
+): TemporalInstantType | undefined;
 ```
 
 ## Parameters
 
-| Name   | Type        | Required | Default | Meaning                 |
-| ------ | ----------- | -------- | ------- | ----------------------- |
-| `date` | `DateInput` | yes      |         | The instant to convert. |
+### `date`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The instant to convert.
 
 ## Examples
 

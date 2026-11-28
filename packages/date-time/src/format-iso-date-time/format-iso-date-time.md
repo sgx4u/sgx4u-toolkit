@@ -11,17 +11,40 @@ import { formatISODateTime } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function formatISODateTime(params: FormatISODateTimeParams): string | undefined;
+function formatISODateTime(
+    params: FormatISODateTimeParamsType,
+): string | undefined;
 ```
 
 ## Parameters
 
-| Name                  | Type                                    | Required | Default                                  | Meaning                                            |
-| --------------------- | --------------------------------------- | -------- | ---------------------------------------- | -------------------------------------------------- |
-| `date`                | `DateInput`                             | yes      |                                          | The instant to format.                             |
-| `precision`           | `"minute" \| "second" \| "millisecond"` | no       | `"millisecond"`                          | The smallest field written after the minute.       |
-| `includeTimeZoneName` | `boolean`                               | no       | `false`                                  | Whether to append `[zone]` for an IANA time zone.  |
-| `timeZone`            | `string`                                | no       | The system time zone, read on each call. | An IANA time zone name, `"UTC"`, or a fixed offset |
+### `date`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The instant to format.
+
+### `precision`
+
+- **Type:** `"minute" | "second" | "millisecond"`
+- **Required:** no
+- **Default:** `"millisecond"`
+- **Meaning:** The smallest field written after the minute.
+
+### `includeTimeZoneName`
+
+- **Type:** `boolean`
+- **Required:** no
+- **Default:** `false`
+- **Meaning:** Whether to append `[zone]` for an IANA time zone.
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset
 
 ## Examples
 

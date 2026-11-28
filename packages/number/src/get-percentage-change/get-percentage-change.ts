@@ -2,13 +2,10 @@ import {
     divideDecimal,
     multiplyDecimal,
     subtractDecimal,
-} from "../utils/decimal-arithmetic.utils.js";
+} from "../utils/decimal-arithmetic.util.js";
 
 /**
  * Returns `100 * (to - from) / from`. A `from` of zero returns `undefined`.
- *
- * @example
- * getPercentageChange({ from: 50, to: 75 });
  */
 export function getPercentageChange(parameters: {
     from: number;
@@ -21,13 +18,12 @@ export function getPercentageChange(parameters: {
     ) {
         return undefined;
     }
-    const difference = subtractDecimal(parameters.to, parameters.from);
-    if (difference === undefined) {
-        return undefined;
-    }
-    const scaled = multiplyDecimal(difference, 100);
-    if (scaled === undefined) {
-        return undefined;
-    }
-    return divideDecimal(scaled, parameters.from);
+    const difference = subtractDecimal({
+        first: parameters.to,
+        second: parameters.from,
+    });
+    if (difference === undefined) return undefined;
+    const scaled = multiplyDecimal({ first: difference, second: 100 });
+    if (scaled === undefined) return undefined;
+    return divideDecimal({ first: scaled, second: parameters.from });
 }

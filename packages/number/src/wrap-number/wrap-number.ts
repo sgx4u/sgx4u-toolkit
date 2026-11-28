@@ -17,9 +17,7 @@ export function wrapNumber(parameters: {
             `lower must be less than upper. Received lower ${String(lower)}, upper ${String(upper)}.`,
         );
     }
-    if (!Number.isFinite(value)) {
-        return undefined;
-    }
+    if (!Number.isFinite(value)) return undefined;
     const width = upper - lower;
     const offset = value - lower;
     const wrapped = lower + (((offset % width) + width) % width);

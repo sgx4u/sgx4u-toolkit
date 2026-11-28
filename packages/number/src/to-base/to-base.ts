@@ -1,4 +1,4 @@
-import { digitsFromInteger } from "../utils/base-digits.utils.js";
+import { digitsFromInteger } from "../utils/base-digits.util.js";
 
 /**
  * Converts an integer to digits in a base from 2 to 36. A bigint keeps full precision. A number outside the safe integer range returns `undefined`.
@@ -14,10 +14,10 @@ export function toBase(parameters: {
     prefix?: boolean;
     minimumDigits?: number;
 }): string | undefined {
-    return digitsFromInteger(
-        parameters.value,
-        parameters.base,
-        parameters.prefix ?? false,
-        parameters.minimumDigits ?? 1,
-    );
+    return digitsFromInteger({
+        value: parameters.value,
+        base: parameters.base,
+        prefix: parameters.prefix ?? false,
+        minimumDigits: parameters.minimumDigits ?? 1,
+    });
 }

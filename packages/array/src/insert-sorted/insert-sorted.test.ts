@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { InsertSortedParams } from "./insert-sorted.types.js";
+import type { InsertSortedParamsType } from "./insert-sorted.type.js";
 import { insertSorted } from "./insert-sorted.js";
 
 function* generate(): Generator<number, void, unknown> {
@@ -9,7 +9,7 @@ function* generate(): Generator<number, void, unknown> {
 describe("insertSorted", () => {
     it("inserts at the bisect-left index in a new array", () => {
         const array = [1, 2, 2, 4];
-        const params: InsertSortedParams<number> = {
+        const params: InsertSortedParamsType<number> = {
             array,
             value: 2,
             locale: "en-US",

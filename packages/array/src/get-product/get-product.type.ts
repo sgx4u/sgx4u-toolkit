@@ -1,0 +1,12 @@
+import type { IterateeType } from "../types/iteratee.type.js";
+
+export type GetProductParamsType<Item> = {
+    /** The array is not mutated. */
+    array: readonly Item[];
+    /**
+     * Reads the number to multiply from one item.
+     *
+     * Omit it when the items are already finite numbers.
+     */
+    by?: IterateeType<Item, number>;
+};

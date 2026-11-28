@@ -1,20 +1,20 @@
-import { describeReceived } from "../utils/describe-received.utils.js";
-import { isPlainObjectValue } from "../utils/value-kind.utils.js";
+import { describeReceived } from "../utils/describe-received.util.js";
+import { isPlainObjectValue } from "../utils/value-kind.util.js";
 import { canonicalizeJSON } from "../canonicalize-json/canonicalize-json.js";
-import type { HashObjectParams } from "./hash-object.types.js";
+import type { HashObjectParamsType } from "./hash-object.type.js";
 
 const fnvOffsetBasis = 0xcbf29ce484222325n;
 const fnvPrime = 0x100000001b3n;
 const fnvMask = 0xffffffffffffffffn;
 
-interface DigestSubtle {
+type DigestSubtleType = {
     digest(algorithm: string, data: Uint8Array): Promise<ArrayBuffer>;
-}
+};
 
-interface HashObjectInput {
+type HashObjectInputType = {
     value: unknown;
     algorithm?: unknown;
-}
+};
 
 /**
  * Hashes the RFC 8785 canonical form of `value`.
@@ -34,33 +34,19 @@ interface HashObjectInput {
  * a promise of `undefined` for SHA-256. An unknown algorithm string throws
  * `RangeError`. Any other algorithm value returns `undefined`.
  *
- * @param params - The value and the algorithm.
- * @returns The hex digest. SHA-256 returns a promise.
  * @throws {TypeError} When `params` is not a plain object.
- * @throws {RangeError} When `algorithm` is a string other than `"fnv1a64"` or `"sha256"`.
- * @example
- * hashObject({ value: { b: 1, a: 2 } });
  */
 export function hashObject(
-    params: HashObjectParams & { algorithm: "sha256" },
+    params: HashObjectParamsType & { algorithm: "sha256" },
 ): Promise<string | undefined>;
-/**
- * @param params - The value, with FNV-1a 64 selected or omitted.
- */
 export function hashObject(
-    params: HashObjectParams & { algorithm?: "fnv1a64" },
+    params: HashObjectParamsType & { algorithm?: "fnv1a64" },
 ): string | undefined;
-/**
- * @param params - The value and an algorithm that is not known statically.
- */
 export function hashObject(
-    params: HashObjectParams,
+    params: HashObjectParamsType,
 ): string | undefined | Promise<string | undefined>;
-/**
- * @param params - The value and the algorithm, checked at runtime.
- */
 export function hashObject(
-    params: HashObjectInput,
+    params: HashObjectInputType,
 ): string | undefined | Promise<string | undefined> {
     if (!isPlainObjectValue(params)) {
         throw new TypeError(
@@ -68,12 +54,10 @@ export function hashObject(
         );
     }
     const algorithm = params.algorithm;
-    if (algorithm === undefined || algorithm === "fnv1a64") {
+    if (algorithm === undefined || algorithm === "fnv1a64")
         return fnv1a64Hex(canonicalizeJSON(params.value));
-    }
-    if (algorithm === "sha256") {
+    if (algorithm === "sha256")
         return sha256Hex(canonicalizeJSON(params.value));
-    }
     if (typeof algorithm === "string") {
         throw new RangeError(
             `\`algorithm\` must be "fnv1a64" or "sha256"; received ${describeReceived(algorithm)}.`,
@@ -89,9 +73,7 @@ export function hashObject(
  * @returns 16 lowercase hex characters, or `undefined`.
  */
 function fnv1a64Hex(canonical: string | undefined): string | undefined {
-    if (canonical === undefined) {
-        return undefined;
-    }
+    if (canonical === undefined) return undefined;
     let hash = fnvOffsetBasis;
     for (const byte of utf8Bytes(canonical)) {
         hash ^= BigInt(byte);
@@ -109,9 +91,7 @@ function fnv1a64Hex(canonical: string | undefined): string | undefined {
 async function sha256Hex(
     canonical: string | undefined,
 ): Promise<string | undefined> {
-    if (canonical === undefined) {
-        return undefined;
-    }
+    if (canonical === undefined) return undefined;
     const subtle = readSubtleDigest();
     if (subtle === undefined) {
         return undefined;
@@ -129,13 +109,13 @@ async function sha256Hex(
  *
  * @returns The subtle interface, or `undefined` when it is missing.
  */
-function readSubtleDigest(): DigestSubtle | undefined {
-    const cryptoObject = (globalThis as { crypto?: { subtle?: DigestSubtle } })
-        .crypto;
+function readSubtleDigest(): DigestSubtleType | undefined {
+    const cryptoObject = (
+        globalThis as { crypto?: { subtle?: DigestSubtleType } }
+    ).crypto;
     const subtle = cryptoObject?.subtle;
-    if (subtle === undefined || typeof subtle.digest !== "function") {
+    if (subtle === undefined || typeof subtle.digest !== "function")
         return undefined;
-    }
     return subtle;
 }
 
@@ -144,9 +124,6 @@ function readSubtleDigest(): DigestSubtle | undefined {
  *
  * `TextEncoder` is the platform encoder. Hashing uses these bytes, not
  * UTF-16 code units.
- *
- * @param text - Canonical JSON text.
- * @returns The UTF-8 bytes.
  */
 function utf8Bytes(text: string): Uint8Array {
     const Encoder = (

@@ -7,13 +7,9 @@
  *
  * @param value - Text to escape. A non-string returns `undefined`.
  * @returns The escaped Markdown text, or `undefined` when `value` is not a string.
- * @example
- * escapeMarkdown("1 + 1 = 2");
  */
 export function escapeMarkdown(value: unknown): string | undefined {
-    if (typeof value !== "string") {
-        return undefined;
-    }
+    if (typeof value !== "string") return undefined;
     let escaped = "";
     for (const character of value) {
         const codePoint = character.codePointAt(0) ?? 0;
@@ -26,10 +22,7 @@ export function escapeMarkdown(value: unknown): string | undefined {
     return escaped;
 }
 
-/**
- * @param codePoint - A Unicode code point.
- * @returns `true` for the ASCII punctuation CommonMark can treat as markup.
- */
+/** @returns `true` for the ASCII punctuation CommonMark can treat as markup. */
 function isMarkdownPunctuation(codePoint: number): boolean {
     return (
         (codePoint >= 0x21 && codePoint <= 0x2f) ||

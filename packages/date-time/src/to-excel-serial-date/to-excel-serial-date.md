@@ -11,16 +11,33 @@ import { toExcelSerialDate } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function toExcelSerialDate(params: ToExcelSerialDateParams): number | undefined;
+function toExcelSerialDate(
+    params: ToExcelSerialDateParamsType,
+): number | undefined;
 ```
 
 ## Parameters
 
-| Name         | Type           | Required | Default                                  | Meaning                                                              |
-| ------------ | -------------- | -------- | ---------------------------------------- | -------------------------------------------------------------------- |
-| `date`       | `DateInput`    | yes      |                                          | The instant to convert.                                              |
-| `dateSystem` | `1900 \| 1904` | no       | `1900`                                   | `1900` includes the fictional leap day. `1904` starts at 1904-01-01. |
-| `timeZone`   | `string`       | no       | The system time zone, read on each call. | An IANA time zone name, `"UTC"`, or a fixed offset                   |
+### `date`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The instant to convert.
+
+### `dateSystem`
+
+- **Type:** `1900 | 1904`
+- **Required:** no
+- **Default:** `1900`
+- **Meaning:** `1900` includes the fictional leap day. `1904` starts at 1904-01-01.
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset
 
 ## Examples
 

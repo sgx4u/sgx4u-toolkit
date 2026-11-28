@@ -1,12 +1,12 @@
-import type { SortDefaults } from "../utils/sort.utils.js";
-import type { CreateComparatorParams } from "./create-comparator.types.js";
-import { typeError } from "../utils/errors.utils.js";
-import { readParams } from "../utils/params.utils.js";
+import type { SortDefaultsType } from "../utils/sort.util.js";
+import type { CreateComparatorParamsType } from "./create-comparator.type.js";
+import { typeError } from "../utils/errors.util.js";
+import { readParams } from "../utils/params.util.js";
 import {
     assertSortDefaults,
     comparatorForKeys,
     normalizeSortKeys,
-} from "../utils/sort.utils.js";
+} from "../utils/sort.util.js";
 
 /**
  * Builds a comparator from the same keys {@link sortBy} accepts.
@@ -16,39 +16,35 @@ import {
  * index `0`, and a one-element array containing that item, because a
  * pairwise comparator has no source array. Invalid keys throw.
  *
- * @param params - `keys` and optional locale options.
  * @returns A comparator. `0` means the keys tied.
  * @throws {@link TypeError} When `params` is not an object, `keys` is not an array, a key is not an iteratee, `numeric` is not a boolean, or `locale` has the wrong type.
  * @throws {@link RangeError} When `direction`, `sensitivity`, `nulls`, or `locale` is not an allowed value.
- * @example
- * createComparator({ keys: ["name"], locale: "en-US" })
  */
 export function createComparator<Item>(
-    params: CreateComparatorParams<Item>,
+    params: CreateComparatorParamsType<Item>,
 ): (left: Item, right: Item) => -1 | 0 | 1 {
-    const resolved = readParams<CreateComparatorParams<Item>>(params);
+    const resolved = readParams<CreateComparatorParamsType<Item>>(params);
     if (resolved === undefined) {
-        throw typeError("keys", "an array", params);
+        throw typeError({
+            name: "keys",
+            requirement: "an array",
+            received: params,
+        });
     }
     const defaults = assertSortDefaults(sortDefaultsFrom(resolved));
-    const keys = normalizeSortKeys(resolved.keys, defaults);
+    const keys = normalizeSortKeys({ keys: resolved.keys, defaults });
     return comparatorForKeys(keys);
 }
 
-/**
- * Copies defined sort options into a defaults object.
- *
- * @param source - Call-level options.
- * @returns Options safe to validate.
- */
+/** Copies defined sort options into a defaults object. */
 function sortDefaultsFrom(source: {
-    direction?: CreateComparatorParams<unknown>["direction"];
+    direction?: CreateComparatorParamsType<unknown>["direction"];
     locale?: string | readonly string[];
     numeric?: boolean;
-    sensitivity?: CreateComparatorParams<unknown>["sensitivity"];
+    sensitivity?: CreateComparatorParamsType<unknown>["sensitivity"];
     nulls?: "first" | "last";
-}): SortDefaults {
-    const defaults: SortDefaults = {};
+}): SortDefaultsType {
+    const defaults: SortDefaultsType = {};
     if (source.direction !== undefined) {
         defaults.direction = source.direction;
     }

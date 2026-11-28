@@ -2,9 +2,6 @@ import { toBase } from "../to-base/to-base.js";
 
 /**
  * Formats an integer as binary. `prefix` defaults to `true`.
- *
- * @example
- * formatBinary({ value: 5 });
  */
 export function formatBinary(parameters: {
     value: number | bigint;

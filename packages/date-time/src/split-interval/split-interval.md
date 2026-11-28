@@ -11,17 +11,40 @@ import { splitInterval } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function splitInterval(params: SplitIntervalParams): Interval[] | undefined;
+function splitInterval(
+    params: SplitIntervalParamsType,
+): IntervalType[] | undefined;
 ```
 
 ## Parameters
 
-| Name       | Type        | Required | Default                                  | Meaning                                                 |
-| ---------- | ----------- | -------- | ---------------------------------------- | ------------------------------------------------------- |
-| `start`    | `DateInput` | yes      |                                          | The inclusive start of the half-open interval to split. |
-| `end`      | `DateInput` | yes      |                                          | The exclusive end of the half-open interval to split.   |
-| `step`     | `Duration`  | yes      |                                          | A positive duration for each piece except the last.     |
-| `timeZone` | `string`    | no       | The system time zone, read on each call. | An IANA time zone name, `"UTC"`, or a fixed offset      |
+### `start`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The inclusive start of the half-open interval to split.
+
+### `end`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The exclusive end of the half-open interval to split.
+
+### `step`
+
+- **Type:** `DurationType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** A positive duration for each piece except the last.
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset
 
 ## Examples
 

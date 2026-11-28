@@ -15,24 +15,22 @@
  *   not a valid check digit. The body is nine digits, `B`, and two digits.
  * - `pattern`: the body only has to match `body`.
  */
-export type VatChecksum = "be" | "gb" | "nl" | "pattern";
+export type VatChecksumType = "be" | "gb" | "nl" | "pattern";
 
-/**
- * One VAT prefix.
- */
-export interface VatCountryRule {
+/** One VAT prefix. */
+export type VatCountryRuleType = {
     /** The two-letter prefix stored on the number. */
     code: string;
     /** Pattern for the body after the prefix. */
     body: RegExp;
     /** Which checksum applies after the pattern matches. */
-    checksum: VatChecksum;
-}
+    checksum: VatChecksumType;
+};
 
 /**
  * Country rules in prefix order. `listVATCountries` sorts the codes.
  */
-export const vatCountryRules: readonly VatCountryRule[] = [
+export const vatCountryRules: readonly VatCountryRuleType[] = [
     { code: "AT", body: /^U\d{8}$/u, checksum: "pattern" },
     { code: "BE", body: /^(?:[01]\d{9}|\d{9})$/u, checksum: "be" },
     { code: "BG", body: /^\d{9,10}$/u, checksum: "pattern" },

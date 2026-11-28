@@ -11,15 +11,26 @@ import { getTimeOfDay } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function getTimeOfDay(params: GetTimeOfDayParams): TimeOfDay | undefined;
+function getTimeOfDay(
+    params: GetTimeOfDayParamsType,
+): TimeOfDayType | undefined;
 ```
 
 ## Parameters
 
-| Name       | Type        | Required | Default | Meaning                              |
-| ---------- | ----------- | -------- | ------- | ------------------------------------ |
-| `date`     | `DateInput` | yes      |         | The instant to read.                 |
-| `timeZone` | `string`    | no       |         | Zone used to read wall-clock fields. |
+### `date`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The instant to read.
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:**
+- **Meaning:** Zone used to read wall-clock fields.
 
 ## Examples
 

@@ -11,15 +11,20 @@ import { isShallowEqual } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function isShallowEqual(params: IsShallowEqualParams): boolean;
+function isShallowEqual(params: IsShallowEqualParamsType): boolean;
 ```
 
 ## Options
 
-| Option            | Default | Meaning                         |
-| ----------------- | ------- | ------------------------------- |
-| `first`, `second` |         | The values to compare.          |
-| `includeSymbols`  | `false` | Compare enumerable symbol keys. |
+### `first`, `second`
+
+- **Default:**
+- **Meaning:** The values to compare.
+
+### `includeSymbols`
+
+- **Default:** `false`
+- **Meaning:** Compare enumerable symbol keys.
 
 ## Example
 

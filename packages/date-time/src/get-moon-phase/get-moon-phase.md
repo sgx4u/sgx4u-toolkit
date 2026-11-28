@@ -11,14 +11,17 @@ import { getMoonPhase } from "@sgx4u/date-time/astronomy";
 ## Signature
 
 ```ts
-function getMoonPhase(date: DateInput): MoonPhase | undefined;
+function getMoonPhase(date: DateInputType): MoonPhaseType | undefined;
 ```
 
 ## Parameters
 
-| Name   | Type        | Required | Default | Meaning                 |
-| ------ | ----------- | -------- | ------- | ----------------------- |
-| `date` | `DateInput` | yes      |         | The instant to measure. |
+### `date`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The instant to measure.
 
 ## Examples
 

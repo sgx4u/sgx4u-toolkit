@@ -13,7 +13,7 @@ import { getLocaleNumberSymbols } from "@sgx4u/number";
 ```ts
 function getLocaleNumberSymbols(parameters: {
     locale?: string | readonly string[];
-}): LocaleNumberSymbols;
+}): LocaleNumberSymbolsType;
 ```
 
 ## Examples

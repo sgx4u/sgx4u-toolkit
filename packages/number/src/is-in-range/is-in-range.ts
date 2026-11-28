@@ -1,8 +1,5 @@
 /**
  * Reports whether `value` lies in the range. The range is half-open `[start, end)` unless `includeStart` or `includeEnd` says otherwise.
- *
- * @example
- * isInRange({ value: 1, start: 0, end: 2 });
  */
 export function isInRange(parameters: {
     value: number;

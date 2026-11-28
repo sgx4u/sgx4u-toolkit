@@ -16,9 +16,10 @@ function isArrayLike(value: unknown): boolean;
 
 ## Parameters
 
-| Parameter | Type      | Description                                                                                 |
-| --------- | --------- | ------------------------------------------------------------------------------------------- |
-| `value`   | `unknown` | Any value. Arrays, typed arrays, strings, and objects with a valid `length` are array-like. |
+### `value`
+
+- **Type:** `unknown`
+- **Meaning:** Any value. Arrays, typed arrays, strings, and objects with a valid `length` are array-like.
 
 ## Examples
 

@@ -17,13 +17,9 @@ const htmlEscapes: Readonly<Record<string, string>> = {
  *
  * @param value - Text to escape. A non-string returns `undefined`.
  * @returns The escaped text, or `undefined` when `value` is not a string.
- * @example
- * escapeHTML(`<a href="x">`);
  */
 export function escapeHTML(value: unknown): string | undefined {
-    if (typeof value !== "string") {
-        return undefined;
-    }
+    if (typeof value !== "string") return undefined;
     let escaped = "";
     for (const character of value) {
         escaped += htmlEscapes[character] ?? character;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { stringifyJSON } from "./stringify-json.js";
-import type { StringifyJSONParams } from "./stringify-json.types.js";
+import type { StringifyJSONParamsType } from "./stringify-json.type.js";
 
 const samples: unknown[] = [
     null,
@@ -102,7 +102,7 @@ describe("stringifyJSON", () => {
         const params = {
             circular: "preserve",
             value: 1,
-        } as unknown as StringifyJSONParams;
+        } as unknown as StringifyJSONParamsType;
         expect(() => stringifyJSON(params)).toThrow(RangeError);
     });
 

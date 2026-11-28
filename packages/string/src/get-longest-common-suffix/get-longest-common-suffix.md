@@ -16,9 +16,9 @@ function getLongestCommonSuffix(values: readonly string[]): string | undefined;
 
 ## Options
 
-| Argument | Description                                                                                                     |
-| -------- | --------------------------------------------------------------------------------------------------------------- |
-| `values` | Strings to compare. An empty list, or a non-string element, returns `undefined`. No shared suffix returns `""`. |
+### `values`
+
+- **Meaning:** Strings to compare. An empty list, or a non-string element, returns `undefined`. No shared suffix returns `""`.
 
 ## Examples
 

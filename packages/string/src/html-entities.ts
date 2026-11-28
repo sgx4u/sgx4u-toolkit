@@ -5,5 +5,5 @@
  */
 export { createHTMLEntities } from "./create-html-entities/create-html-entities.js";
 export { escapeHTMLEntities } from "./escape-html-entities/escape-html-entities.js";
-export type { EscapeHTMLEntitiesOptions } from "./escape-html-entities/escape-html-entities.types.js";
+export type { EscapeHTMLEntitiesOptionsType } from "./escape-html-entities/escape-html-entities.type.js";
 export { unescapeHTMLEntities } from "./unescape-html-entities/unescape-html-entities.js";

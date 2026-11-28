@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { WithoutValuesParams } from "./without-values.types.js";
+import type { WithoutValuesParamsType } from "./without-values.type.js";
 import { withoutValues } from "./without-values.js";
 
 function* generate(): Generator<number, void, unknown> {
@@ -15,7 +15,7 @@ function sparse(): number[] {
 
 describe("withoutValues", () => {
     it("removes matching values and keeps the other duplicates", () => {
-        const params: WithoutValuesParams<number> = {
+        const params: WithoutValuesParamsType<number> = {
             array: [1, 2, 2, 3, 1],
             values: [2, 9],
         };
@@ -45,7 +45,7 @@ describe("withoutValues", () => {
             withoutValues({
                 array: ["a", "B", "c"],
                 values: ["b"],
-                equals: (left, right) =>
+                equals: ({ left, right }) =>
                     left.toLowerCase() === right.toLowerCase(),
             }),
         ).toEqual(["a", "c"]);

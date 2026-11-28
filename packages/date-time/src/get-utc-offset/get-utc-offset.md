@@ -11,15 +11,24 @@ import { getUTCOffset } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function getUTCOffset(params: GetUTCOffsetParams): number | undefined;
+function getUTCOffset(params: GetUTCOffsetParamsType): number | undefined;
 ```
 
 ## Parameters
 
-| Name       | Type        | Required | Default | Meaning                         |
-| ---------- | ----------- | -------- | ------- | ------------------------------- |
-| `date`     | `DateInput` | yes      |         | The instant to measure.         |
-| `timeZone` | `string`    | yes      |         | An IANA name or a fixed offset. |
+### `date`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The instant to measure.
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** yes
+- **Default:**
+- **Meaning:** An IANA name or a fixed offset.
 
 ## Examples
 

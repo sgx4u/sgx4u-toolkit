@@ -1,10 +1,10 @@
-import { typeError } from "../utils/error.utils.js";
+import { typeError } from "../utils/error.util.js";
 import {
     instantFromLenientISO,
     parseLenientISODateTime,
-} from "../utils/iso.utils.js";
-import { resolveDisambiguation } from "../utils/time-zone.utils.js";
-import type { ParseISODateTimeParams } from "./parse-iso-date-time.types.js";
+} from "../utils/iso.util.js";
+import { resolveDisambiguation } from "../utils/time-zone.util.js";
+import type { ParseISODateTimeParamsType } from "./parse-iso-date-time.type.js";
 
 /**
  * Parses an ISO 8601, RFC 3339, or RFC 9557 date-time.
@@ -15,7 +15,6 @@ import type { ParseISODateTimeParams } from "./parse-iso-date-time.types.js";
  * `undefined` unless `defaultTimeZone` is set. Impossible calendar days
  * return `undefined`.
  *
- * @param params - `value` is required. `disambiguation` defaults to `"compatible"`.
  * @returns A new `Date`, or `undefined` when the text does not match.
  * @throws {@link TypeError} When `value` is not a string.
  * @throws {@link RangeError} When `disambiguation` is not one of the four modes.
@@ -26,21 +25,23 @@ export function parseISODateTime({
     value,
     defaultTimeZone,
     disambiguation,
-}: ParseISODateTimeParams): Date | undefined {
+}: ParseISODateTimeParamsType): Date | undefined {
     if (typeof value !== "string") {
-        throw typeError("value", "a string", value);
+        throw typeError({
+            argumentName: "value",
+            requirement: "a string",
+            value,
+        });
     }
     const parsed = parseLenientISODateTime(value);
-    if (parsed === undefined) {
-        return undefined;
-    }
+    if (parsed === undefined) return undefined;
     const resolvedDisambiguation = resolveDisambiguation(disambiguation);
     try {
-        const instant = instantFromLenientISO(
+        const instant = instantFromLenientISO({
             parsed,
             defaultTimeZone,
-            resolvedDisambiguation,
-        );
+            disambiguation: resolvedDisambiguation,
+        });
         return instant === undefined ? undefined : new Date(instant);
     } catch {
         return undefined;

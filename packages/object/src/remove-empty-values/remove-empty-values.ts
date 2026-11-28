@@ -1,23 +1,23 @@
 import { emptyValueNames } from "../constants/object-options.constants.js";
-import type { EmptyValue } from "../types/object-config.types.js";
+import type { EmptyValueType } from "../types/object-config.type.js";
 import {
     describeReceived,
     formatAllowedList,
-} from "../utils/describe-received.utils.js";
+} from "../utils/describe-received.util.js";
 import {
     createDictionary,
     writeOwnProperty,
-} from "../utils/dangerous-key.utils.js";
-import { isParameterRecord } from "../utils/parameter-record.utils.js";
-import { isPlainObjectValue } from "../utils/value-kind.utils.js";
-import type { RemoveEmptyValuesParams } from "./remove-empty-values.types.js";
+} from "../utils/dangerous-key.util.js";
+import { readParameterRecord } from "../utils/parameter-record.util.js";
+import { isPlainObjectValue } from "../utils/value-kind.util.js";
+import type { RemoveEmptyValuesParamsType } from "./remove-empty-values.type.js";
 
 const removeEmptyFields = ["object", "emptyValues", "deep"] as const;
 
-interface RemoveState {
-    kinds: ReadonlySet<EmptyValue>;
+type RemoveStateType = {
+    kinds: ReadonlySet<EmptyValueType>;
     deep: boolean;
-}
+};
 
 /**
  * Copies a plain object or array without the selected empty values.
@@ -30,31 +30,35 @@ interface RemoveState {
  * a cycle points at the new container. The input is not mutated. `null` and
  * primitives return `undefined`.
  *
- * @param params - The object and the empty-value options.
- * @returns The cleaned object or array, or `undefined` when `object` is neither.
  * @throws {RangeError} When `emptyValues` is not an array of known names.
- * @example
- * removeEmptyValues({ object: { id: 1, name: undefined } });
  */
-export function removeEmptyValues(params: RemoveEmptyValuesParams): unknown {
-    if (!isParameterRecord(params, "object", removeEmptyFields)) {
+export function removeEmptyValues(
+    params: RemoveEmptyValuesParamsType,
+): unknown {
+    if (
+        !readParameterRecord({
+            value: params,
+            requiredKey: "object",
+            allowedKeys: removeEmptyFields,
+        })
+    )
         return undefined;
-    }
     const state = resolveRemoveState(params);
-    if (!isPlainObjectValue(params.object) && !Array.isArray(params.object)) {
+    if (!isPlainObjectValue(params.object) && !Array.isArray(params.object))
         return undefined;
-    }
-    return cleanContainer(params.object, state, new WeakMap());
+    return cleanContainer({
+        source: params.object,
+        state,
+        clones: new WeakMap(),
+    });
 }
 
 /**
  * Reads removal options from a recognized parameter object.
  *
- * @param params - The options object.
- * @returns The kinds to drop and the depth flag.
  * @throws {RangeError} When `emptyValues` is not an array of known names.
  */
-function resolveRemoveState(params: Record<string, unknown>): RemoveState {
+function resolveRemoveState(params: Record<string, unknown>): RemoveStateType {
     return {
         deep: params.deep !== false,
         kinds: new Set(readEmptyValues(params.emptyValues)),
@@ -64,20 +68,17 @@ function resolveRemoveState(params: Record<string, unknown>): RemoveState {
 /**
  * Reads `emptyValues`.
  *
- * @param value - The option the caller passed.
  * @returns The selected kinds. An omitted option is `["undefined"]`.
  * @throws {RangeError} When `value` is present and is not an array of known names.
  */
-function readEmptyValues(value: unknown): readonly EmptyValue[] {
-    if (value === undefined) {
-        return ["undefined"];
-    }
+function readEmptyValues(value: unknown): readonly EmptyValueType[] {
+    if (value === undefined) return ["undefined"];
     if (!Array.isArray(value)) {
         throw new RangeError(
             `\`emptyValues\` must be an array of ${formatAllowedList(emptyValueNames)}; received ${describeReceived(value)}.`,
         );
     }
-    const selected: EmptyValue[] = [];
+    const selected: EmptyValueType[] = [];
     for (const item of value) {
         selected.push(readEmptyValue(item));
     }
@@ -87,14 +88,10 @@ function readEmptyValues(value: unknown): readonly EmptyValue[] {
 /**
  * Reads one empty-value name.
  *
- * @param value - One entry from `emptyValues`.
- * @returns The name.
  * @throws {RangeError} When `value` is not a known name.
  */
-function readEmptyValue(value: unknown): EmptyValue {
-    if (typeof value === "string" && isEmptyValueName(value)) {
-        return value;
-    }
+function readEmptyValue(value: unknown): EmptyValueType {
+    if (typeof value === "string" && isEmptyValueName(value)) return value;
     throw new RangeError(
         `\`emptyValues\` must list ${formatAllowedList(emptyValueNames)}; received ${describeReceived(value)}.`,
     );
@@ -103,55 +100,53 @@ function readEmptyValue(value: unknown): EmptyValue {
 /**
  * Whether `value` is one of {@link emptyValueNames}.
  *
- * @param value - Candidate text.
  * @returns `true` when `value` names an empty kind.
  */
-function isEmptyValueName(value: string): value is EmptyValue {
+function isEmptyValueName(value: string): value is EmptyValueType {
     return emptyValueNames.some((name) => name === value);
 }
 
 /**
  * Cleans one plain object or array.
  *
- * @param source - The container being copied.
- * @param state - Removal options.
  * @param clones - Containers already cleaned during this call.
- * @returns The cleaned container.
  */
-function cleanContainer(
-    source: object,
-    state: RemoveState,
-    clones: WeakMap<object, object>,
-): object {
+function cleanContainer({
+    source,
+    state,
+    clones,
+}: {
+    source: object;
+    state: RemoveStateType;
+    clones: WeakMap<object, object>;
+}): object {
     const cached = clones.get(source);
-    if (cached !== undefined) {
-        return cached;
-    }
-    if (Array.isArray(source)) {
-        return cleanArray(source, state, clones);
-    }
-    return cleanObject(source, state, clones);
+    if (cached !== undefined) return cached;
+    if (Array.isArray(source)) return cleanArray({ source, state, clones });
+    return cleanObject({ source, state, clones });
 }
 
 /**
  * Copies an array without empty elements.
  *
- * @param source - The array being copied.
- * @param state - Removal options.
  * @param clones - Containers already cleaned during this call.
  * @returns A dense array. Kept holes are removed when `undefined` is empty.
  */
-function cleanArray(
-    source: readonly unknown[],
-    state: RemoveState,
-    clones: WeakMap<object, object>,
-): unknown[] {
+function cleanArray({
+    source,
+    state,
+    clones,
+}: {
+    source: readonly unknown[];
+    state: RemoveStateType;
+    clones: WeakMap<object, object>;
+}): unknown[] {
     const copy: unknown[] = [];
     clones.set(source, copy);
     for (let index = 0; index < source.length; index += 1) {
         const item = Object.hasOwn(source, index) ? source[index] : undefined;
-        const cleaned = cleanChild(item, state, clones);
-        if (!isEmptyItem(cleaned, state.kinds)) {
+        const cleaned = cleanChild({ value: item, state, clones });
+        if (!isEmptyItem({ value: cleaned, kinds: state.kinds })) {
             copy.push(cleaned);
         }
     }
@@ -161,27 +156,32 @@ function cleanArray(
 /**
  * Copies a plain object without empty properties.
  *
- * @param source - The object being copied.
- * @param state - Removal options.
  * @param clones - Containers already cleaned during this call.
  * @returns A new dictionary. A null-prototype source stays null-prototype.
  */
-function cleanObject(
-    source: object,
-    state: RemoveState,
-    clones: WeakMap<object, object>,
-): Record<string, unknown> {
+function cleanObject({
+    source,
+    state,
+    clones,
+}: {
+    source: object;
+    state: RemoveStateType;
+    clones: WeakMap<object, object>;
+}): Record<string, unknown> {
     const result = createDictionary(source);
     clones.set(source, result);
-    if (!isPlainObjectValue(source)) {
-        return result;
-    }
+    if (!isPlainObjectValue(source)) return result;
     for (const key of Object.keys(source)) {
-        const cleaned = cleanChild(source[key], state, clones);
-        if (isEmptyItem(cleaned, state.kinds)) {
+        const cleaned = cleanChild({ value: source[key], state, clones });
+        if (isEmptyItem({ value: cleaned, kinds: state.kinds })) {
             continue;
         }
-        writeOwnProperty(result, key, cleaned, "skip");
+        writeOwnProperty({
+            target: result,
+            key,
+            value: cleaned,
+            prototypeKeys: "skip",
+        });
     }
     return result;
 }
@@ -189,48 +189,43 @@ function cleanObject(
 /**
  * Cleans `value` when deep cleaning is enabled and `value` is a container.
  *
- * @param value - The property or element value.
- * @param state - Removal options.
  * @param clones - Containers already cleaned during this call.
- * @returns The value to test and store.
  */
-function cleanChild(
-    value: unknown,
-    state: RemoveState,
-    clones: WeakMap<object, object>,
-): unknown {
-    if (!state.deep) {
-        return value;
-    }
-    if (isPlainObjectValue(value) || Array.isArray(value)) {
-        return cleanContainer(value, state, clones);
-    }
+function cleanChild({
+    value,
+    state,
+    clones,
+}: {
+    value: unknown;
+    state: RemoveStateType;
+    clones: WeakMap<object, object>;
+}): unknown {
+    if (!state.deep) return value;
+    if (isPlainObjectValue(value) || Array.isArray(value))
+        return cleanContainer({ source: value, state, clones });
     return value;
 }
 
 /**
  * Whether `value` should be dropped.
  *
- * @param value - A cleaned value.
  * @param kinds - The selected empty kinds.
  * @returns `true` when `value` matches one of `kinds`.
  */
-function isEmptyItem(value: unknown, kinds: ReadonlySet<EmptyValue>): boolean {
-    if (kinds.has("undefined") && value === undefined) {
+function isEmptyItem({
+    value,
+    kinds,
+}: {
+    value: unknown;
+    kinds: ReadonlySet<EmptyValueType>;
+}): boolean {
+    if (kinds.has("undefined") && value === undefined) return true;
+    if (kinds.has("null") && value === null) return true;
+    if (kinds.has("emptyString") && value === "") return true;
+    if (kinds.has("nan") && typeof value === "number" && Number.isNaN(value))
         return true;
-    }
-    if (kinds.has("null") && value === null) {
+    if (kinds.has("emptyArray") && Array.isArray(value) && value.length === 0)
         return true;
-    }
-    if (kinds.has("emptyString") && value === "") {
-        return true;
-    }
-    if (kinds.has("nan") && typeof value === "number" && Number.isNaN(value)) {
-        return true;
-    }
-    if (kinds.has("emptyArray") && Array.isArray(value) && value.length === 0) {
-        return true;
-    }
     return (
         kinds.has("emptyObject") &&
         isPlainObjectValue(value) &&

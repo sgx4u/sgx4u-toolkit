@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { KeyCase } from "../types/object-config.types.js";
+import type { KeyCaseType } from "../types/object-config.type.js";
 import { convertKeys } from "./convert-keys.js";
 
 const caseExamples = [
@@ -44,7 +44,7 @@ describe("convertKeys", () => {
             expect(
                 convertKeys({
                     object: { [key]: 1 },
-                    case: keyCase satisfies KeyCase,
+                    case: keyCase satisfies KeyCaseType,
                     preserveConsecutiveUppercase,
                 }),
             ).toEqual({ [expected]: 1 });

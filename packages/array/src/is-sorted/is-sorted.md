@@ -7,26 +7,58 @@ When `keys` is omitted, the items themselves are compared with the call-level di
 ## Import
 
 ```ts
-import { isSorted, type IsSortedParams } from "@sgx4u/array";
+import { isSorted, type IsSortedParamsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
-function isSorted<Item>(params: IsSortedParams<Item>): boolean;
+function isSorted<Item>(params: IsSortedParamsType<Item>): boolean;
 ```
 
 ## Parameters
 
-| Name          | Type                                        | Default            | Description                                                            |
-| ------------- | ------------------------------------------- | ------------------ | ---------------------------------------------------------------------- |
-| `array`       | `readonly Item[]`                           |                    | Items to test.                                                         |
-| `keys`        | `readonly SortKey<Item>[]`                  | the item           | Omit them to compare the items themselves.                             |
-| `direction`   | `"ascending" \| "descending"`               | `"ascending"`      | Direction used when a key does not set one.                            |
-| `locale`      | `string \| readonly string[]`               | the runtime locale | BCP 47 tag or list.                                                    |
-| `numeric`     | `boolean`                                   | `false`            | When `true`, `"item2"` is before `"item10"`.                           |
-| `sensitivity` | `"base" \| "accent" \| "case" \| "variant"` | `"variant"`        | Collator sensitivity.                                                  |
-| `nulls`       | `"first" \| "last"`                         | `"last"`           | Where `null`, `undefined`, and `NaN` go. Direction does not flip this. |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Default:**
+- **Meaning:** Items to test.
+
+### `keys`
+
+- **Type:** `readonly SortKeyType<Item>[]`
+- **Default:** the item
+- **Meaning:** Omit them to compare the items themselves.
+
+### `direction`
+
+- **Type:** `"ascending" | "descending"`
+- **Default:** `"ascending"`
+- **Meaning:** Direction used when a key does not set one.
+
+### `locale`
+
+- **Type:** `string | readonly string[]`
+- **Default:** the runtime locale
+- **Meaning:** BCP 47 tag or list.
+
+### `numeric`
+
+- **Type:** `boolean`
+- **Default:** `false`
+- **Meaning:** When `true`, `"item2"` is before `"item10"`.
+
+### `sensitivity`
+
+- **Type:** `"base" | "accent" | "case" | "variant"`
+- **Default:** `"variant"`
+- **Meaning:** Collator sensitivity.
+
+### `nulls`
+
+- **Type:** `"first" | "last"`
+- **Default:** `"last"`
+- **Meaning:** Where `null`, `undefined`, and `NaN` go. DirectionType does not flip this.
 
 ## Examples
 

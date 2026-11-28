@@ -12,17 +12,23 @@ import { getOffsetItems } from "@sgx4u/array";
 
 ```ts
 function getOffsetItems<Item>(
-    params: GetOffsetItemsParams<Item>,
+    params: GetOffsetItemsParamsType<Item>,
 ): Item[] | undefined;
 ```
 
 ## Parameters
 
-| Name     | Description                                                           |
-| -------- | --------------------------------------------------------------------- |
-| `array`  | Items to slice.                                                       |
-| `offset` | Index of the first item. A finite integer greater than or equal to 0. |
-| `limit`  | Maximum number of items. A finite integer greater than or equal to 0. |
+### `array`
+
+- **Meaning:** Items to slice.
+
+### `offset`
+
+- **Meaning:** Index of the first item. A finite integer greater than or equal to 0.
+
+### `limit`
+
+- **Meaning:** Maximum number of items. A finite integer greater than or equal to 0.
 
 ## Examples
 

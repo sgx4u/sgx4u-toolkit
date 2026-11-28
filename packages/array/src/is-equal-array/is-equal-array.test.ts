@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { IsEqualArrayParams } from "./is-equal-array.types.js";
+import type { IsEqualArrayParamsType } from "./is-equal-array.type.js";
 import { isEqualArray } from "./is-equal-array.js";
 
 function* generate(): Generator<number, void, unknown> {
@@ -8,7 +8,7 @@ function* generate(): Generator<number, void, unknown> {
 
 describe("isEqualArray", () => {
     it("requires the same items in the same order", () => {
-        const params: IsEqualArrayParams<number> = {
+        const params: IsEqualArrayParamsType<number> = {
             first: [1, 2, 3],
             second: [1, 2, 3],
         };
@@ -31,7 +31,7 @@ describe("isEqualArray", () => {
             isEqualArray({
                 first: ["A", "b"],
                 second: ["a", "B"],
-                equals: (left, right) =>
+                equals: ({ left, right }) =>
                     left.toLowerCase() === right.toLowerCase(),
             }),
         ).toBe(true);

@@ -1,10 +1,9 @@
-import { assertLocale } from "../utils/locale.utils.js";
+import { assertLocale } from "../utils/locale.util.js";
 
 /**
  * Reports whether a locale uses a 12-hour or 24-hour clock.
  *
  * @param locale - A BCP 47 tag. Omit it to use the runtime locale.
- * @returns `"h11"`, `"h12"`, `"h23"`, or `"h24"`.
  * @throws {@link RangeError} When `locale` is not a BCP 47 language tag.
  * @throws {@link TypeError} When `locale` is not a string.
  * @example

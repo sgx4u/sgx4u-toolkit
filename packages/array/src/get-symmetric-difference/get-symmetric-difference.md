@@ -7,7 +7,7 @@ Keeps items that occur in an odd number of the input arrays. Each array contribu
 ```ts
 import {
     getSymmetricDifference,
-    type GetSymmetricDifferenceParams,
+    type GetSymmetricDifferenceParamsType,
 } from "@sgx4u/array";
 ```
 
@@ -15,17 +15,29 @@ import {
 
 ```ts
 function getSymmetricDifference<Item>(
-    params: GetSymmetricDifferenceParams<Item>,
+    params: GetSymmetricDifferenceParamsType<Item>,
 ): Item[] | undefined;
 ```
 
 ## Parameters
 
-| Name     | Type                           | Default       | Description                                        |
-| -------- | ------------------------------ | ------------- | -------------------------------------------------- |
-| `arrays` | `readonly (readonly Item[])[]` |               | Arrays whose presence is counted once per array.   |
-| `by`     | `Iteratee<Item>`               |               | When set, presence uses SameValueZero on this key. |
-| `equals` | `Equals<Item>`                 | SameValueZero | Used only when `by` is omitted.                    |
+### `arrays`
+
+- **Type:** `readonly (readonly Item[])[]`
+- **Default:**
+- **Meaning:** Arrays whose presence is counted once per array.
+
+### `by`
+
+- **Type:** `IterateeType<Item>`
+- **Default:**
+- **Meaning:** When set, presence uses SameValueZero on this key.
+
+### `equals`
+
+- **Type:** `EqualsType<Item>`
+- **Default:** SameValueZero
+- **Meaning:** Used only when `by` is omitted.
 
 ## Examples
 

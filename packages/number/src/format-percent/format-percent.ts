@@ -1,12 +1,12 @@
 import type {
-    CompactDisplay,
-    NumberNotation,
-    SignDisplay,
-    TrailingZeroDisplay,
-    UseGrouping,
-} from "../types/format-display.types.js";
-import type { RoundingMode } from "../types/rounding-mode.types.js";
-import { formatFiniteNumber } from "../utils/format-number.utils.js";
+    CompactDisplayType,
+    NumberNotationType,
+    SignDisplayType,
+    TrailingZeroDisplayType,
+    UseGroupingType,
+} from "../types/format-display.type.js";
+import type { RoundingModeType } from "../types/rounding-mode.type.js";
+import { formatFiniteNumber } from "../utils/format-number.util.js";
 
 /**
  * Formats a ratio as a percent. `0.25` is 25 percent. This is the opposite direction from {@link parsePercent}.
@@ -23,14 +23,17 @@ export function formatPercent(parameters: {
     maximumFractionDigits?: number;
     minimumSignificantDigits?: number;
     maximumSignificantDigits?: number;
-    useGrouping?: UseGrouping;
+    useGrouping?: UseGroupingType;
     numberingSystem?: string;
-    roundingMode?: RoundingMode;
-    signDisplay?: SignDisplay;
-    trailingZeroDisplay?: TrailingZeroDisplay;
-    notation?: NumberNotation;
-    compactDisplay?: CompactDisplay;
+    roundingMode?: RoundingModeType;
+    signDisplay?: SignDisplayType;
+    trailingZeroDisplay?: TrailingZeroDisplayType;
+    notation?: NumberNotationType;
+    compactDisplay?: CompactDisplayType;
 }): string | undefined {
     const { value, ...request } = parameters;
-    return formatFiniteNumber(value, { ...request, style: "percent" });
+    return formatFiniteNumber({
+        value,
+        request: { ...request, style: "percent" },
+    });
 }

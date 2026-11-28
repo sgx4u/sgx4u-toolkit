@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { diffObjects } from "../diff-objects/diff-objects.js";
 import { revertObjectPatch } from "../revert-object-patch/revert-object-patch.js";
-import { valuesAreEqual } from "../utils/equal.utils.js";
+import { valuesAreEqual } from "../utils/equal.util.js";
 import { applyObjectPatch } from "./apply-object-patch.js";
 
 const equalOptions = {
@@ -10,11 +10,19 @@ const equalOptions = {
 } as const;
 
 function roundTrip(first: unknown, second: unknown): void {
-    const patch = diffObjects({ first, second });
+    const patch = diffObjects({ first: first, second: second });
     const applied = applyObjectPatch({ object: first, patch });
     const reverted = revertObjectPatch({ object: second, patch });
-    expect(valuesAreEqual(applied, second, equalOptions)).toBe(true);
-    expect(valuesAreEqual(reverted, first, equalOptions)).toBe(true);
+    expect(
+        valuesAreEqual({ first: applied, second, options: equalOptions }),
+    ).toBe(true);
+    expect(
+        valuesAreEqual({
+            first: reverted,
+            second: first,
+            options: equalOptions,
+        }),
+    ).toBe(true);
 }
 
 describe("applyObjectPatch", () => {
@@ -29,7 +37,7 @@ describe("applyObjectPatch", () => {
             meta: { extra: true, n: 2 },
         };
         roundTrip(first, second);
-        const patch = diffObjects({ first, second });
+        const patch = diffObjects({ first: first, second: second });
         const applied = applyObjectPatch({ object: first, patch }) as {
             meta: { keep?: unknown };
         };

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import type { JSONPatchOperation } from "../types/json-patch.types.js";
+import type { JSONPatchOperationType } from "../types/json-patch.type.js";
 import { applyJSONPatch } from "./apply-json-patch.js";
 
 function polluted(): unknown {
@@ -198,7 +198,7 @@ describe("applyJSONPatch", () => {
                 patch: [
                     { op: "replace", path: "/a", value: 2 },
                     { op: "nope", path: "/a" },
-                ] as JSONPatchOperation[],
+                ] as JSONPatchOperationType[],
             }),
         ).toThrow(RangeError);
         expect(source).toEqual({ a: 1 });

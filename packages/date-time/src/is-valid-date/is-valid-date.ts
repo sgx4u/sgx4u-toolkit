@@ -1,4 +1,4 @@
-import { isRealDate } from "../utils/date-input.utils.js";
+import { isRealDate } from "../utils/date-input.util.js";
 
 /**
  * Reports whether `value` is a real date.
@@ -15,7 +15,6 @@ import { isRealDate } from "../utils/date-input.utils.js";
  * clock fields. `2024-02-30` is invalid.
  *
  * @param value - A `Date`, a millisecond timestamp, a date string, or any other value.
- * @returns `true` when `value` is a real date.
  * @example
  * isValidDate("2024-02-29T00:00:00+0530"); // true
  */

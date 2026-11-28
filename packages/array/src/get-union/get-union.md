@@ -5,22 +5,34 @@ Keeps the first-seen item from every array. One membership is shared, so a later
 ## Import
 
 ```ts
-import { getUnion, type GetUnionParams } from "@sgx4u/array";
+import { getUnion, type GetUnionParamsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
-function getUnion<Item>(params: GetUnionParams<Item>): Item[] | undefined;
+function getUnion<Item>(params: GetUnionParamsType<Item>): Item[] | undefined;
 ```
 
 ## Parameters
 
-| Name     | Type                           | Default       | Description                                              |
-| -------- | ------------------------------ | ------------- | -------------------------------------------------------- |
-| `arrays` | `readonly (readonly Item[])[]` |               | Arrays to combine, from left to right.                   |
-| `by`     | `Iteratee<Item>`               |               | When set, uniqueness uses this key. `equals` is ignored. |
-| `equals` | `Equals<Item>`                 | SameValueZero | Used only when `by` is omitted.                          |
+### `arrays`
+
+- **Type:** `readonly (readonly Item[])[]`
+- **Default:**
+- **Meaning:** Arrays to combine, from left to right.
+
+### `by`
+
+- **Type:** `IterateeType<Item>`
+- **Default:**
+- **Meaning:** When set, uniqueness uses this key. `equals` is ignored.
+
+### `equals`
+
+- **Type:** `EqualsType<Item>`
+- **Default:** SameValueZero
+- **Meaning:** Used only when `by` is omitted.
 
 ## Examples
 

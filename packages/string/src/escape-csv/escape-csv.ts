@@ -1,7 +1,7 @@
-import { readOptionalString } from "../utils/assertions.utils.js";
-import { describeReceived } from "../utils/describe-received.utils.js";
-import { readStringCall } from "../utils/read-call.utils.js";
-import type { EscapeCSVOptions } from "./escape-csv.types.js";
+import { readOptionalString } from "../utils/assertions.util.js";
+import { describeReceived } from "../utils/describe-received.util.js";
+import { readStringCall } from "../utils/read-call.util.js";
+import type { EscapeCSVOptionsType } from "./escape-csv.type.js";
 
 /**
  * Quotes a CSV field when the field would otherwise split or break a line.
@@ -11,29 +11,27 @@ import type { EscapeCSVOptions } from "./escape-csv.types.js";
  * the field is doubled. A field that needs no quotes is returned unchanged.
  * The input is not changed.
  *
- * @param value - One field.
- * @returns The field, quoted when required.
  * @example
  * escapeCSV('say "hello"');
  */
 export function escapeCSV(value: string): string;
 /**
- * @param options - `value` plus an optional delimiter.
  * @returns The field, or `undefined` when `value` is not a string.
  * @throws {@link TypeError} When `delimiter` is present and is not a string.
  * @throws {@link RangeError} When `delimiter` is empty.
  */
-export function escapeCSV(options: EscapeCSVOptions): string | undefined;
-/**
- * @param valueOrOptions - A string, or one flat options object.
- * @returns The field, or `undefined` when the text is not a string.
- */
+export function escapeCSV(options: EscapeCSVOptionsType): string | undefined;
+/** @returns The field, or `undefined` when the text is not a string. */
 export function escapeCSV(valueOrOptions: unknown): string | undefined {
-    const resolved = readStringCall(valueOrOptions, readEscapeCSVOptions);
-    if (resolved === undefined) {
-        return undefined;
-    }
-    return quoteField(resolved.value, resolved.options.delimiter);
+    const resolved = readStringCall({
+        valueOrOptions,
+        readOptions: readEscapeCSVOptions,
+    });
+    if (resolved === undefined) return undefined;
+    return quoteField({
+        value: resolved.value,
+        delimiter: resolved.options.delimiter,
+    });
 }
 
 /**
@@ -43,7 +41,9 @@ export function escapeCSV(valueOrOptions: unknown): string | undefined {
 function readEscapeCSVOptions(record: Record<string, unknown>): {
     delimiter: string;
 } {
-    const delimiter = readOptionalString("delimiter", record.delimiter) ?? ",";
+    const delimiter =
+        readOptionalString({ name: "delimiter", value: record.delimiter }) ??
+        ",";
     if (delimiter.length === 0) {
         throw new RangeError(
             `delimiter must not be empty. Received ${describeReceived(delimiter)}.`,
@@ -52,12 +52,14 @@ function readEscapeCSVOptions(record: Record<string, unknown>): {
     return { delimiter };
 }
 
-/**
- * @param value - The field text.
- * @param delimiter - The separator that forces quoting.
- * @returns The field, with quotes when the field is not a plain token.
- */
-function quoteField(value: string, delimiter: string): string {
+/** @returns The field, with quotes when the field is not a plain token. */
+function quoteField({
+    value,
+    delimiter,
+}: {
+    value: string;
+    delimiter: string;
+}): string {
     const doubled = value.replaceAll('"', '""');
     if (
         value.includes(delimiter) ||

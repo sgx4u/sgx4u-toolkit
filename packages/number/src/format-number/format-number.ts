@@ -1,20 +1,17 @@
 import type {
-    CompactDisplay,
-    NumberNotation,
-    SignDisplay,
-    TrailingZeroDisplay,
-    UseGrouping,
-} from "../types/format-display.types.js";
-import type { RoundingMode } from "../types/rounding-mode.types.js";
-import { formatFiniteNumber } from "../utils/format-number.utils.js";
+    CompactDisplayType,
+    NumberNotationType,
+    SignDisplayType,
+    TrailingZeroDisplayType,
+    UseGroupingType,
+} from "../types/format-display.type.js";
+import type { RoundingModeType } from "../types/rounding-mode.type.js";
+import { formatFiniteNumber } from "../utils/format-number.util.js";
 
 /**
  * Formats a finite number with `Intl.NumberFormat`. A non-finite value returns `undefined` and is not printed as `NaN` or infinity.
  *
  * @throws {@link RangeError} When `locale`, `numberingSystem`, or `roundingMode` is invalid.
- *
- * @example
- * formatNumber({ value: 1234.5, locale: "en-US" });
  */
 export function formatNumber(parameters: {
     value: number;
@@ -23,14 +20,14 @@ export function formatNumber(parameters: {
     maximumFractionDigits?: number;
     minimumSignificantDigits?: number;
     maximumSignificantDigits?: number;
-    useGrouping?: UseGrouping;
+    useGrouping?: UseGroupingType;
     numberingSystem?: string;
-    roundingMode?: RoundingMode;
-    signDisplay?: SignDisplay;
-    trailingZeroDisplay?: TrailingZeroDisplay;
-    notation?: NumberNotation;
-    compactDisplay?: CompactDisplay;
+    roundingMode?: RoundingModeType;
+    signDisplay?: SignDisplayType;
+    trailingZeroDisplay?: TrailingZeroDisplayType;
+    notation?: NumberNotationType;
+    compactDisplay?: CompactDisplayType;
 }): string | undefined {
     const { value, ...request } = parameters;
-    return formatFiniteNumber(value, request);
+    return formatFiniteNumber({ value, request });
 }

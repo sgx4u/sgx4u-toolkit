@@ -12,22 +12,67 @@ import { formatDateWithStyle } from "@sgx4u/date-time";
 
 ```ts
 function formatDateWithStyle(
-    params: FormatDateWithStyleParams,
+    params: FormatDateWithStyleParamsType,
 ): string | undefined;
 ```
 
 ## Parameters
 
-| Name              | Type                                      | Required | Default                                  | Meaning                                                       |
-| ----------------- | ----------------------------------------- | -------- | ---------------------------------------- | ------------------------------------------------------------- |
-| `date`            | `DateInput`                               | yes      |                                          | The instant to format.                                        |
-| `dateStyle`       | `"long" \| "short" \| "medium" \| "full"` | no       | `"medium"`                               | The date length. Used alone when `timeStyle` is omitted.      |
-| `timeStyle`       | `"long" \| "short" \| "medium" \| "full"` | no       |                                          | The time length. Omit it to format the date only.             |
-| `calendar`        | `string`                                  | no       |                                          | An `Intl` calendar name, such as `"gregory"`.                 |
-| `numberingSystem` | `string`                                  | no       |                                          | An `Intl` numbering system.                                   |
-| `hourCycle`       | `"h11" \| "h12" \| "h23" \| "h24"`        | no       |                                          | The hour cycle passed to `Intl`.                              |
-| `timeZone`        | `string`                                  | no       | The system time zone, read on each call. | An IANA time zone name, `"UTC"`, or a fixed offset            |
-| `locale`          | `string \| readonly string[]`             | no       | The runtime's default locale.            | A BCP 47 language tag, or a list of tags in preference order. |
+### `date`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The instant to format.
+
+### `dateStyle`
+
+- **Type:** `"long" | "short" | "medium" | "full"`
+- **Required:** no
+- **Default:** `"medium"`
+- **Meaning:** The date length. Used alone when `timeStyle` is omitted.
+
+### `timeStyle`
+
+- **Type:** `"long" | "short" | "medium" | "full"`
+- **Required:** no
+- **Default:**
+- **Meaning:** The time length. Omit it to format the date only.
+
+### `calendar`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:**
+- **Meaning:** An `Intl` calendar name, such as `"gregory"`.
+
+### `numberingSystem`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:**
+- **Meaning:** An `Intl` numbering system.
+
+### `hourCycle`
+
+- **Type:** `"h11" | "h12" | "h23" | "h24"`
+- **Required:** no
+- **Default:**
+- **Meaning:** The hour cycle passed to `Intl`.
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset
+
+### `locale`
+
+- **Type:** `string | readonly string[]`
+- **Required:** no
+- **Default:** The runtime's default locale.
+- **Meaning:** A BCP 47 language tag, or a list of tags in preference order.
 
 ## Examples
 

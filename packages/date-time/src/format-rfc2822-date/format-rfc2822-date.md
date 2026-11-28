@@ -11,15 +11,26 @@ import { formatRFC2822Date } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function formatRFC2822Date(params: FormatRFC2822DateParams): string | undefined;
+function formatRFC2822Date(
+    params: FormatRFC2822DateParamsType,
+): string | undefined;
 ```
 
 ## Parameters
 
-| Name       | Type        | Required | Default                                  | Meaning                                            |
-| ---------- | ----------- | -------- | ---------------------------------------- | -------------------------------------------------- |
-| `date`     | `DateInput` | yes      |                                          | The instant to format.                             |
-| `timeZone` | `string`    | no       | The system time zone, read on each call. | An IANA time zone name, `"UTC"`, or a fixed offset |
+### `date`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The instant to format.
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset
 
 ## Examples
 

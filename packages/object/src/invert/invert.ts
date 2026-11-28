@@ -1,19 +1,19 @@
 import { duplicateValuePolicies } from "../constants/object-options.constants.js";
-import type { DuplicateValues } from "./invert.types.js";
-import type { InvertResult } from "./invert.types.js";
-import type { InvertParams } from "./invert.types.js";
+import type { DuplicateValuesType } from "./invert.type.js";
+import type { InvertResultType } from "./invert.type.js";
+import type { InvertParamsType } from "./invert.type.js";
 import {
     describeReceived,
     readChoice,
-} from "../utils/describe-received.utils.js";
+} from "../utils/describe-received.util.js";
 import {
     createDictionary,
     isDangerousKey,
     readOwnProperty,
     writeOwnProperty,
-} from "../utils/dangerous-key.utils.js";
-import { isParameterRecord } from "../utils/parameter-record.utils.js";
-import { isPlainObjectValue } from "../utils/value-kind.utils.js";
+} from "../utils/dangerous-key.util.js";
+import { readParameterRecord } from "../utils/parameter-record.util.js";
+import { isPlainObjectValue } from "../utils/value-kind.util.js";
 
 const invertFields = ["object", "duplicateValues"] as const;
 
@@ -30,24 +30,15 @@ const invertFields = ["object", "duplicateValues"] as const;
  * `null`, primitives, and arrays return `undefined`.
  *
  * @param object - A plain object, or the options object.
- * @returns The inverted object, or `undefined` when the value is not a plain object.
  * @throws {RangeError} When `duplicateValues` is unknown, or when it is `"throw"` and a key repeats.
- * @example
- * invert({ id: "a", name: "b" });
  */
 export function invert(
-    params: InvertParams & { duplicateValues: "array" },
+    params: InvertParamsType & { duplicateValues: "array" },
 ): Record<string, string[]> | undefined;
-/**
- * @param params - The object and a policy other than `"array"`.
- */
 export function invert(
-    params: InvertParams & { duplicateValues?: "last" | "first" | "throw" },
+    params: InvertParamsType & { duplicateValues?: "last" | "first" | "throw" },
 ): Record<string, string> | undefined;
-/**
- * @param params - The object and a `duplicateValues` policy.
- */
-export function invert(params: InvertParams): InvertResult | undefined;
+export function invert(params: InvertParamsType): InvertResultType | undefined;
 /**
  * @param object - A plain object inverted with the `"last"` policy.
  */
@@ -55,18 +46,16 @@ export function invert(object: object): Record<string, string> | undefined;
 /**
  * @param objectOrParams - A plain object or the options object.
  */
-export function invert(objectOrParams: unknown): InvertResult | undefined {
+export function invert(objectOrParams: unknown): InvertResultType | undefined {
     const resolved = resolveInvert(objectOrParams);
-    const policy = readChoice(
-        resolved.duplicateValues,
-        "duplicateValues",
-        duplicateValuePolicies,
-        "last",
-    );
-    if (!isPlainObjectValue(resolved.object)) {
-        return undefined;
-    }
-    return invertPlain(resolved.object, policy);
+    const policy = readChoice({
+        value: resolved.duplicateValues,
+        name: "duplicateValues",
+        allowed: duplicateValuePolicies,
+        fallback: "last",
+    });
+    if (!isPlainObjectValue(resolved.object)) return undefined;
+    return invertPlain({ source: resolved.object, policy });
 }
 
 /**
@@ -75,18 +64,22 @@ export function invert(objectOrParams: unknown): InvertResult | undefined {
  * A bare object always uses the default policy. Validation of that policy
  * happens in the caller.
  *
- * @param objectOrParams - The argument passed to `invert`.
  * @returns The object and the raw policy. The object may still be a non-object.
  */
-function resolveInvert(objectOrParams: unknown): InvertParams {
-    if (isParameterRecord(objectOrParams, "object", invertFields)) {
+function resolveInvert(objectOrParams: unknown): InvertParamsType {
+    const record = readParameterRecord({
+        value: objectOrParams,
+        requiredKey: "object",
+        allowedKeys: invertFields,
+    });
+    if (record !== undefined) {
         return {
-            object: objectOrParams.object,
-            ...(objectOrParams.duplicateValues === undefined
+            object: record.object,
+            ...(record.duplicateValues === undefined
                 ? {}
                 : {
                       duplicateValues:
-                          objectOrParams.duplicateValues as DuplicateValues,
+                          record.duplicateValues as DuplicateValuesType,
                   }),
         };
     }
@@ -96,15 +89,16 @@ function resolveInvert(objectOrParams: unknown): InvertParams {
 /**
  * Inverts the own enumerable string keys of `source`.
  *
- * @param source - A plain object.
- * @param policy - How repeated inverted keys are handled.
  * @returns The inverted dictionary. Null-prototype inputs stay null-prototype.
  * @throws {RangeError} When `policy` is `"throw"` and a key repeats.
  */
-function invertPlain(
-    source: Record<string, unknown>,
-    policy: DuplicateValues,
-): InvertResult {
+function invertPlain({
+    source,
+    policy,
+}: {
+    source: Record<string, unknown>;
+    policy: DuplicateValuesType;
+}): InvertResultType {
     const result = createDictionary(source);
     for (const key of Object.keys(source)) {
         const inverted = invertKey(source[key]);
@@ -112,7 +106,7 @@ function invertPlain(
             continue;
         }
         if (policy === "array") {
-            appendGroup(result, inverted, key);
+            appendGroup({ result, key: inverted, originalKey: key });
             continue;
         }
         if (Object.hasOwn(result, inverted)) {
@@ -125,15 +119,19 @@ function invertPlain(
                 );
             }
         }
-        writeOwnProperty(result, inverted, key, "skip");
+        writeOwnProperty({
+            target: result,
+            key: inverted,
+            value: key,
+            prototypeKeys: "skip",
+        });
     }
-    return result as InvertResult;
+    return result as InvertResultType;
 }
 
 /**
  * The key used for `value` in the inverted object.
  *
- * @param value - One property value.
  * @returns The value when it is already a property key, otherwise `String(value)`.
  */
 function invertKey(value: unknown): PropertyKey {
@@ -151,18 +149,25 @@ function invertKey(value: unknown): PropertyKey {
  * Pushes `originalKey` onto the group stored at `key`.
  *
  * @param result - The inverted object. It is mutated.
- * @param key - The group key.
- * @param originalKey - The key from the input.
  */
-function appendGroup(
-    result: object,
-    key: PropertyKey,
-    originalKey: string,
-): void {
-    const existing = readOwnProperty(result, key);
+function appendGroup({
+    result,
+    key,
+    originalKey,
+}: {
+    result: object;
+    key: PropertyKey;
+    originalKey: string;
+}): void {
+    const existing = readOwnProperty({ value: result, key });
     if (Array.isArray(existing)) {
         existing.push(originalKey);
         return;
     }
-    writeOwnProperty(result, key, [originalKey], "skip");
+    writeOwnProperty({
+        target: result,
+        key,
+        value: [originalKey],
+        prototypeKeys: "skip",
+    });
 }

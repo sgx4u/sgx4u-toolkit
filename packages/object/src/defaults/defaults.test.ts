@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { defaults } from "./defaults.js";
-import type { DefaultsParams } from "./defaults.types.js";
+import type { DefaultsParamsType } from "./defaults.type.js";
 
 afterEach(() => {
     Reflect.deleteProperty(Object.prototype, "polluted");
@@ -51,7 +51,7 @@ describe("defaults", () => {
         expect(defaults({ defaults: { a: 1 }, object: 1 })).toBeUndefined();
         expect(defaults({ defaults: null, object: {} })).toBeUndefined();
         expect(defaults({ defaults: "no", object: {} })).toBeUndefined();
-        expect(defaults(null as unknown as DefaultsParams)).toBeUndefined();
+        expect(defaults(null as unknown as DefaultsParamsType)).toBeUndefined();
     });
 
     it("skips non-objects inside a defaults list", () => {
@@ -100,12 +100,7 @@ describe("defaults", () => {
     });
 });
 
-/**
- * Parses a JSON object without using the `any` return of `JSON.parse`.
- *
- * @param text - JSON text for one object.
- * @returns The parsed object.
- */
+/** Parses a JSON object without using the `any` return of `JSON.parse`. */
 function jsonObject(text: string): object {
     const value: unknown = JSON.parse(text);
     if (typeof value !== "object" || value === null) {
@@ -114,9 +109,7 @@ function jsonObject(text: string): object {
     return value;
 }
 
-/**
- * Asserts that prototype pollution did not land on `Object.prototype`.
- */
+/** Asserts that prototype pollution did not land on `Object.prototype`. */
 function expectCleanPrototype(): void {
     const carrier = {} as { polluted?: boolean };
     expect(carrier.polluted).toBeFalsy();

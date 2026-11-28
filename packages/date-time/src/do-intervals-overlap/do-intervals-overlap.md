@@ -12,17 +12,32 @@ import { doIntervalsOverlap } from "@sgx4u/date-time";
 
 ```ts
 function doIntervalsOverlap(
-    params: DoIntervalsOverlapParams,
+    params: DoIntervalsOverlapParamsType,
 ): boolean | undefined;
 ```
 
 ## Parameters
 
-| Name                     | Type       | Required | Default | Meaning                                           |
-| ------------------------ | ---------- | -------- | ------- | ------------------------------------------------- |
-| `first`                  | `Interval` | yes      |         | The first interval.                               |
-| `second`                 | `Interval` | yes      |         | The second interval.                              |
-| `countTouchingAsOverlap` | `boolean`  | no       | `false` | When `true`, an endpoint touch counts as overlap. |
+### `first`
+
+- **Type:** `IntervalType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The first interval.
+
+### `second`
+
+- **Type:** `IntervalType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The second interval.
+
+### `countTouchingAsOverlap`
+
+- **Type:** `boolean`
+- **Required:** no
+- **Default:** `false`
+- **Meaning:** When `true`, an endpoint touch counts as overlap.
 
 ## Examples
 

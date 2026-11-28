@@ -1,0 +1,396 @@
+import type { ConfiguredHolidayType } from "../types/configured-holiday.type.js";
+import type { DateTimeConfigType } from "../types/date-time-config.type.js";
+import type { DateInputType } from "../types/date-input.type.js";
+import type {
+    DisambiguationType,
+    OverflowType,
+} from "../types/options.type.js";
+import type { TimeRangeType, WeekdayType } from "../types/time.type.js";
+import { assertIntegerInRange } from "./assert.util.js";
+import {
+    assertBusinessHours,
+    assertWorkingDays,
+} from "./business-config.util.js";
+import { readDateInput } from "./date-input.util.js";
+import { isDateValue } from "./date-value.util.js";
+import { rangeError, typeError } from "./error.util.js";
+import { assertLocale } from "./locale.util.js";
+import {
+    assertTimeZoneName,
+    resolveDisambiguation,
+    resolveWeekStartsOn,
+} from "./time-zone.util.js";
+
+/**
+ * A config object frozen at `createDateTime` time.
+ *
+ * Only fields the caller set are present. Built-in defaults stay inside
+ * each function until a call or a later config supplies them.
+ */
+export type FrozenDateTimeConfigType = {
+    readonly timeZone?: string;
+    readonly locale?: string | readonly string[];
+    readonly weekStartsOn?: WeekdayType;
+    readonly minimumDaysInFirstWeek?: number;
+    readonly workingDays?: readonly WeekdayType[];
+    readonly businessHours?: readonly TimeRangeType[];
+    readonly disambiguation?: DisambiguationType;
+    readonly now?: () => Date;
+    readonly holidays?: readonly ConfiguredHolidayType[];
+    readonly numeric?: "always" | "auto";
+    readonly overflow?: OverflowType;
+    readonly formatPattern?: string;
+    readonly fiscalYearStartMonth?: number;
+    readonly fiscalYearLabel?: "start-year" | "end-year";
+    readonly relativeTimeStyle?: "long" | "short" | "narrow";
+};
+
+/**
+ * Copies and checks a config. The caller's object is not frozen or mutated.
+ *
+ * @param config - Defaults for one instance. Omit it for the built-in defaults.
+ * @returns A frozen config.
+ * @throws {@link TypeError} When a field has the wrong type.
+ * @throws {@link RangeError} When a zone, locale, weekday, or other setting is unusable.
+ */
+export function freezeDateTimeConfig(
+    config?: DateTimeConfigType,
+): FrozenDateTimeConfigType {
+    const source = config ?? {};
+    const frozen: {
+        -readonly [
+            Key in keyof FrozenDateTimeConfigType
+        ]: FrozenDateTimeConfigType[Key];
+    } = {};
+
+    if (source.timeZone !== undefined) {
+        frozen.timeZone = assertTimeZoneName({ timeZone: source.timeZone });
+    }
+    if (source.locale !== undefined) {
+        assertLocale(source.locale);
+        frozen.locale = Object.freeze(
+            typeof source.locale === "string"
+                ? source.locale
+                : [...source.locale],
+        );
+    }
+    if (source.weekStartsOn !== undefined) {
+        frozen.weekStartsOn = resolveWeekStartsOn(source.weekStartsOn);
+    }
+    if (source.minimumDaysInFirstWeek !== undefined) {
+        frozen.minimumDaysInFirstWeek = assertIntegerInRange({
+            value: source.minimumDaysInFirstWeek,
+            argumentName: "minimumDaysInFirstWeek",
+            minimum: 1,
+            maximum: 7,
+        });
+    }
+    if (source.workingDays !== undefined) {
+        frozen.workingDays = Object.freeze([
+            ...assertWorkingDays(source.workingDays),
+        ]);
+    }
+    if (source.businessHours !== undefined) {
+        frozen.businessHours = Object.freeze(
+            assertBusinessHours(source.businessHours).map((range) => ({
+                ...range,
+            })),
+        );
+    }
+    if (source.disambiguation !== undefined) {
+        frozen.disambiguation = resolveDisambiguation(source.disambiguation);
+    }
+    if (source.now !== undefined) {
+        if (typeof source.now !== "function") {
+            throw typeError({
+                argumentName: "now",
+                requirement: "a function that returns the current date",
+                value: source.now,
+            });
+        }
+        frozen.now = source.now;
+    }
+    if (source.holidays !== undefined) {
+        frozen.holidays = Object.freeze(
+            assertHolidays({
+                holidays: source.holidays,
+                timeZone: frozen.timeZone,
+            }),
+        );
+    }
+    if (source.numeric !== undefined) {
+        frozen.numeric = assertEnum({
+            value: source.numeric,
+            argumentName: "numeric",
+            allowed: ["always", "auto"] as const,
+        });
+    }
+    if (source.overflow !== undefined) {
+        frozen.overflow = assertEnum({
+            value: source.overflow,
+            argumentName: "overflow",
+            allowed: ["constrain", "reject"] as const,
+        });
+    }
+    if (source.formatPattern !== undefined) {
+        if (typeof source.formatPattern !== "string") {
+            throw typeError({
+                argumentName: "formatPattern",
+                requirement: "a string",
+                value: source.formatPattern,
+            });
+        }
+        frozen.formatPattern = source.formatPattern;
+    }
+    if (source.fiscalYearStartMonth !== undefined) {
+        frozen.fiscalYearStartMonth = assertIntegerInRange({
+            value: source.fiscalYearStartMonth,
+            argumentName: "fiscalYearStartMonth",
+            minimum: 1,
+            maximum: 12,
+        });
+    }
+    if (source.fiscalYearLabel !== undefined) {
+        frozen.fiscalYearLabel = assertEnum({
+            value: source.fiscalYearLabel,
+            argumentName: "fiscalYearLabel",
+            allowed: ["start-year", "end-year"] as const,
+        });
+    }
+    if (source.relativeTimeStyle !== undefined) {
+        frozen.relativeTimeStyle = assertEnum({
+            value: source.relativeTimeStyle,
+            argumentName: "relativeTimeStyle",
+            allowed: ["long", "short", "narrow"] as const,
+        });
+    }
+
+    return Object.freeze(frozen);
+}
+
+/**
+ * Fills omitted call fields from a frozen config.
+ *
+ * A call field set to `undefined` does not erase the config value.
+ * `now` from the config is read during this call. `formatPattern` and
+ * `relativeTimeStyle` are applied only when `pattern` or `style` is requested.
+ */
+export function applyDateTimeConfig<Params extends object>({
+    config,
+    params,
+    extras,
+}: {
+    config: FrozenDateTimeConfigType;
+    params: Params;
+    extras?: { pattern?: boolean; style?: boolean } | undefined;
+}): Params {
+    const merged: Record<string, unknown> = {};
+
+    copyDefined({ target: merged, key: "timeZone", value: config.timeZone });
+
+    copyDefined({ target: merged, key: "locale", value: config.locale });
+
+    copyDefined({
+        target: merged,
+        key: "weekStartsOn",
+        value: config.weekStartsOn,
+    });
+
+    copyDefined({
+        target: merged,
+        key: "minimumDaysInFirstWeek",
+        value: config.minimumDaysInFirstWeek,
+    });
+
+    copyDefined({
+        target: merged,
+        key: "workingDays",
+        value: config.workingDays,
+    });
+
+    copyDefined({
+        target: merged,
+        key: "businessHours",
+        value: config.businessHours,
+    });
+
+    copyDefined({
+        target: merged,
+        key: "disambiguation",
+        value: config.disambiguation,
+    });
+
+    copyDefined({ target: merged, key: "holidays", value: config.holidays });
+
+    copyDefined({ target: merged, key: "numeric", value: config.numeric });
+
+    copyDefined({ target: merged, key: "overflow", value: config.overflow });
+
+    copyDefined({
+        target: merged,
+        key: "fiscalYearStartMonth",
+        value: config.fiscalYearStartMonth,
+    });
+
+    copyDefined({
+        target: merged,
+        key: "fiscalYearLabel",
+        value: config.fiscalYearLabel,
+    });
+
+    if (extras?.pattern === true) {
+        copyDefined({
+            target: merged,
+            key: "pattern",
+            value: config.formatPattern,
+        });
+    }
+    if (extras?.style === true) {
+        copyDefined({
+            target: merged,
+            key: "style",
+            value: config.relativeTimeStyle,
+        });
+    }
+
+    const paramsRecord = params as Record<string, unknown>;
+    for (const key of Object.keys(paramsRecord)) {
+        if (paramsRecord[key] !== undefined) {
+            merged[key] = paramsRecord[key];
+        }
+    }
+
+    if (paramsRecord.now === undefined && config.now !== undefined) {
+        merged.now = config.now();
+    }
+
+    return merged as Params;
+}
+
+/** @param value - The config value. `undefined` is skipped. */
+function copyDefined({
+    target,
+    key,
+    value,
+}: {
+    target: Record<string, unknown>;
+    key: string;
+    value: unknown;
+}): void {
+    if (value !== undefined) target[key] = value;
+}
+
+/**
+ * @param timeZone - Zone for a date-only string, when the config set one.
+ * @returns A frozen copy.
+ * @throws {@link TypeError} When an entry is not a date or `{ date, name? }`.
+ * @throws {@link RangeError} When a holiday date is not a real date.
+ */
+function assertHolidays({
+    holidays,
+    timeZone,
+}: {
+    holidays: readonly ConfiguredHolidayType[];
+    timeZone: string | undefined;
+}): ConfiguredHolidayType[] {
+    if (!Array.isArray(holidays)) {
+        throw typeError({
+            argumentName: "holidays",
+            requirement: "an array of { date, name? }",
+            value: holidays,
+        });
+    }
+
+    return holidays.map((holiday, index) => {
+        const argumentName = `holidays[${String(index)}]`;
+        const entry = normalizeHoliday({ holiday, argumentName });
+
+        if (readDateInput({ value: entry.date, timeZone }) === undefined) {
+            throw rangeError({
+                argumentName: `${argumentName}.date`,
+                requirement: "a real date",
+                value: entry.date,
+            });
+        }
+
+        return entry;
+    });
+}
+
+/**
+ * @param argumentName - The parameter name used in an error.
+ * @returns A `{ date, name? }` entry.
+ * @throws {@link TypeError} When the entry is not a date or a holiday object.
+ */
+function normalizeHoliday({
+    holiday,
+    argumentName,
+}: {
+    holiday: ConfiguredHolidayType | DateInputType;
+    argumentName: string;
+}): ConfiguredHolidayType {
+    if (
+        isDateValue(holiday) ||
+        typeof holiday === "string" ||
+        typeof holiday === "number"
+    ) {
+        return { date: holiday };
+    }
+    if (
+        holiday === null ||
+        typeof holiday !== "object" ||
+        !("date" in holiday)
+    ) {
+        throw typeError({
+            argumentName,
+            requirement: "{ date, name? }",
+            value: holiday,
+        });
+    }
+
+    const date = holiday.date;
+    if (
+        !isDateValue(date) &&
+        typeof date !== "string" &&
+        typeof date !== "number"
+    ) {
+        throw typeError({
+            argumentName: `${argumentName}.date`,
+            requirement: "a date",
+            value: date,
+        });
+    }
+    if (holiday.name !== undefined && typeof holiday.name !== "string") {
+        throw typeError({
+            argumentName: `${argumentName}.name`,
+            requirement: "a string",
+            value: holiday.name,
+        });
+    }
+    if (holiday.name === undefined) return { date };
+
+    return { date, name: holiday.name };
+}
+
+/**
+ * @param argumentName - The parameter name used in an error.
+ * @throws {@link RangeError} When `value` is not one of `allowed`.
+ */
+function assertEnum<Value extends string>({
+    value,
+    argumentName,
+    allowed,
+}: {
+    value: unknown;
+    argumentName: string;
+    allowed: readonly Value[];
+}): Value {
+    if (typeof value !== "string" || !allowed.includes(value as Value)) {
+        throw rangeError({
+            argumentName,
+            requirement: allowed.join(" or "),
+            value,
+        });
+    }
+    return value as Value;
+}

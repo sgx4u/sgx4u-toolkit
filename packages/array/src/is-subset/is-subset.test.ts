@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { IsSubsetParams } from "./is-subset.types.js";
+import type { IsSubsetParamsType } from "./is-subset.type.js";
 import { isSubset } from "./is-subset.js";
 
 function* generate(): Generator<number, void, unknown> {
@@ -15,7 +15,7 @@ function sparse(): number[] {
 
 describe("isSubset", () => {
     it("is true when every item appears in of", () => {
-        const params: IsSubsetParams<number> = {
+        const params: IsSubsetParamsType<number> = {
             array: [1, 1],
             of: [1, 2],
         };
@@ -40,7 +40,7 @@ describe("isSubset", () => {
             isSubset({
                 array: ["A"],
                 of: ["a"],
-                equals: (left, right) =>
+                equals: ({ left, right }) =>
                     left.toLowerCase() === right.toLowerCase(),
             }),
         ).toBe(true);

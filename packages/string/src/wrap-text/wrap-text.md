@@ -22,13 +22,30 @@ function wrapText(options: {
 
 ## Options
 
-| Option           | Default | Description                                                                 |
-| ---------------- | ------- | --------------------------------------------------------------------------- |
-| `value`          |         | Text to wrap. A non-string returns `undefined`.                             |
-| `maximumWidth`   |         | Display columns available for the line content after `indent`.              |
-| `breakLongWords` | `true`  | Split a word that is wider than the line. A single grapheme is never split. |
-| `newline`        | `\n`    | Separator between wrapped lines.                                            |
-| `indent`         | `""`    | Prefix on every line, including the first.                                  |
+### `value`
+
+- **Default:**
+- **Meaning:** Text to wrap. A non-string returns `undefined`.
+
+### `maximumWidth`
+
+- **Default:**
+- **Meaning:** Display columns available for the line content after `indent`.
+
+### `breakLongWords`
+
+- **Default:** `true`
+- **Meaning:** Split a word that is wider than the line. A single grapheme is never split.
+
+### `newline`
+
+- **Default:** `\n`
+- **Meaning:** Separator between wrapped lines.
+
+### `indent`
+
+- **Default:** `""`
+- **Meaning:** Prefix on every line, including the first.
 
 ## Examples
 

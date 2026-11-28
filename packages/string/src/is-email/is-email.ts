@@ -1,18 +1,16 @@
 import { matchesIPv4 } from "../is-ipv4/is-ipv4.js";
 import { matchesIPv6 } from "../is-ipv6/is-ipv6.js";
-import { readBoolean } from "../utils/assertions.utils.js";
-import { readStringCall } from "../utils/read-call.utils.js";
-import type { IsEmailOptions } from "./is-email.types.js";
+import { readBoolean } from "../utils/assertions.util.js";
+import { readStringCall } from "../utils/read-call.util.js";
+import type { IsEmailOptionsType } from "./is-email.type.js";
 
-export type { IsEmailOptions } from "./is-email.types.js";
+export type { IsEmailOptionsType } from "./is-email.type.js";
 
 const maximumAddressLength = 254;
 const maximumLocalLength = 64;
 
-/**
- * Resolved email options after defaults are applied.
- */
-interface EmailCheckOptions {
+/** Resolved email options after defaults are applied. */
+type EmailCheckOptionsType = {
     /** Whether `Name <user@domain>` is accepted. */
     allowDisplayName: boolean;
     /** Whether the domain needs a dotted top-level label. */
@@ -21,7 +19,7 @@ interface EmailCheckOptions {
     allowIPDomain: boolean;
     /** Whether the local part may contain Unicode letters and numbers. */
     allowUTF8LocalPart: boolean;
-}
+};
 
 const asciiAtom = "[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]";
 const unicodeAtom = "[\\p{L}\\p{N}!#$%&'*+/=?^_`{|}~-]";
@@ -47,85 +45,73 @@ const topLevelExpression = /^\p{L}{2,63}$/u;
  * 254 characters and the local part is at most 64. A non-string returns
  * `false`. The input is not changed.
  *
- * @param value - Any value. Only a string can match.
- * @returns `true` when `value` matches the selected address shape.
  * @throws {@link TypeError} When an option is present and has the wrong type.
- * @example
- * isEmail("user@example.com");
  */
 export function isEmail(value: unknown): boolean;
-/**
- * @param options - `value` plus display-name, domain, and local-part flags.
- * @returns `true` when `value` matches the selected address shape.
- */
-export function isEmail(options: IsEmailOptions): boolean;
-/**
- * @param valueOrOptions - A string, or `value` plus options.
- * @returns `true` when the address matches.
- */
+export function isEmail(options: IsEmailOptionsType): boolean;
 export function isEmail(valueOrOptions: unknown): boolean {
-    const resolved = readStringCall(valueOrOptions, readEmailOptions);
-    if (resolved === undefined) {
-        return false;
-    }
-    return matchesEmail(resolved.value, resolved.options);
+    const resolved = readStringCall({
+        valueOrOptions,
+        readOptions: readEmailOptions,
+    });
+    if (resolved === undefined) return false;
+    return matchesEmail({ value: resolved.value, options: resolved.options });
 }
 
 /**
  * Reads email options and applies the defaults.
  *
  * @param record - The flat options object, or an empty object for a bare string.
- * @returns Options with every flag set.
  * @throws {@link TypeError} When a flag is present and is not a boolean.
  */
-function readEmailOptions(record: Record<string, unknown>): EmailCheckOptions {
+function readEmailOptions(
+    record: Record<string, unknown>,
+): EmailCheckOptionsType {
     return {
-        allowDisplayName: readBoolean(
-            "allowDisplayName",
-            record.allowDisplayName,
-            false,
-        ),
-        requireTopLevelDomain: readBoolean(
-            "requireTopLevelDomain",
-            record.requireTopLevelDomain,
-            true,
-        ),
-        allowIPDomain: readBoolean(
-            "allowIPDomain",
-            record.allowIPDomain,
-            false,
-        ),
-        allowUTF8LocalPart: readBoolean(
-            "allowUTF8LocalPart",
-            record.allowUTF8LocalPart,
-            true,
-        ),
+        allowDisplayName: readBoolean({
+            name: "allowDisplayName",
+            value: record.allowDisplayName,
+            fallback: false,
+        }),
+        requireTopLevelDomain: readBoolean({
+            name: "requireTopLevelDomain",
+            value: record.requireTopLevelDomain,
+            fallback: true,
+        }),
+        allowIPDomain: readBoolean({
+            name: "allowIPDomain",
+            value: record.allowIPDomain,
+            fallback: false,
+        }),
+        allowUTF8LocalPart: readBoolean({
+            name: "allowUTF8LocalPart",
+            value: record.allowUTF8LocalPart,
+            fallback: true,
+        }),
     };
 }
 
 /**
  * Whether `value` is an address, optionally wrapped as a display name.
  *
- * @param value - The original input.
  * @param options - Flags with defaults applied.
- * @returns `true` when the address shape matches.
  */
-function matchesEmail(value: string, options: EmailCheckOptions): boolean {
-    if (value.length === 0) {
-        return false;
-    }
+function matchesEmail({
+    value,
+    options,
+}: {
+    value: string;
+    options: EmailCheckOptionsType;
+}): boolean {
+    if (value.length === 0) return false;
     let address = value;
     if (value.includes("<") || value.includes(">")) {
-        if (!options.allowDisplayName) {
-            return false;
-        }
+        if (!options.allowDisplayName) return false;
         const peeled = addressInsideDisplayName(value);
-        if (peeled === undefined) {
-            return false;
-        }
+        if (peeled === undefined) return false;
         address = peeled;
     }
-    return matchesBareAddress(address, options);
+    return matchesBareAddress({ address, options });
 }
 
 /**
@@ -135,21 +121,13 @@ function matchesEmail(value: string, options: EmailCheckOptions): boolean {
  * @returns The address, or `undefined` when the wrapper is not that shape.
  */
 function addressInsideDisplayName(value: string): string | undefined {
-    if (!value.endsWith(">")) {
-        return undefined;
-    }
+    if (!value.endsWith(">")) return undefined;
     const openIndex = value.lastIndexOf("<");
-    if (openIndex <= 0) {
-        return undefined;
-    }
+    if (openIndex <= 0) return undefined;
     const displayName = value.slice(0, openIndex).trim();
     const address = value.slice(openIndex + 1, -1).trim();
-    if (displayName.length === 0 || address.length === 0) {
-        return undefined;
-    }
-    if (/[\r\n<>]/u.test(displayName)) {
-        return undefined;
-    }
+    if (displayName.length === 0 || address.length === 0) return undefined;
+    if (/[\r\n<>]/u.test(displayName)) return undefined;
     return address;
 }
 
@@ -158,12 +136,14 @@ function addressInsideDisplayName(value: string): string | undefined {
  *
  * @param address - The address with any display name already removed.
  * @param options - Flags with defaults applied.
- * @returns `true` when the local part and domain match.
  */
-function matchesBareAddress(
-    address: string,
-    options: EmailCheckOptions,
-): boolean {
+function matchesBareAddress({
+    address,
+    options,
+}: {
+    address: string;
+    options: EmailCheckOptionsType;
+}): boolean {
     if (
         address.length === 0 ||
         address.length > maximumAddressLength ||
@@ -172,44 +152,38 @@ function matchesBareAddress(
         return false;
     }
     const atIndex = address.indexOf("@");
-    if (atIndex <= 0 || atIndex !== address.lastIndexOf("@")) {
-        return false;
-    }
+    if (atIndex <= 0 || atIndex !== address.lastIndexOf("@")) return false;
     const localPart = address.slice(0, atIndex);
     const domain = address.slice(atIndex + 1);
-    if (localPart.length > maximumLocalLength) {
-        return false;
-    }
+    if (localPart.length > maximumLocalLength) return false;
     const localExpression = options.allowUTF8LocalPart
         ? unicodeLocalExpression
         : asciiLocalExpression;
-    if (!localExpression.test(localPart)) {
-        return false;
-    }
-    return matchesEmailDomain(
+    if (!localExpression.test(localPart)) return false;
+    return matchesEmailDomain({
         domain,
-        options.requireTopLevelDomain,
-        options.allowIPDomain,
-    );
+        requireTopLevelDomain: options.requireTopLevelDomain,
+        allowIPDomain: options.allowIPDomain,
+    });
 }
 
 /**
  * Whether `domain` is a hostname or an allowed IP literal.
  *
- * @param domain - The text after `@`.
  * @param requireTopLevelDomain - When `true`, a dotted letter top-level label is required.
  * @param allowIPDomain - When `true`, `[IPv4]` and `[IPv6]` are accepted.
- * @returns `true` when the domain matches.
  */
-function matchesEmailDomain(
-    domain: string,
-    requireTopLevelDomain: boolean,
-    allowIPDomain: boolean,
-): boolean {
+function matchesEmailDomain({
+    domain,
+    requireTopLevelDomain,
+    allowIPDomain,
+}: {
+    domain: string;
+    requireTopLevelDomain: boolean;
+    allowIPDomain: boolean;
+}): boolean {
     if (domain.startsWith("[") && domain.endsWith("]")) {
-        if (!allowIPDomain) {
-            return false;
-        }
+        if (!allowIPDomain) return false;
         const literal = domain.slice(1, -1);
         return matchesIPv4(literal) || matchesIPv6(literal);
     }
@@ -223,21 +197,15 @@ function matchesEmailDomain(
         return false;
     }
     const labels = domain.split(".");
-    if (requireTopLevelDomain && labels.length < 2) {
-        return false;
-    }
+    if (requireTopLevelDomain && labels.length < 2) return false;
     for (let index = 0; index < labels.length; index += 1) {
         const label = labels[index] ?? "";
         const isLast = index === labels.length - 1;
         if (isLast && requireTopLevelDomain) {
-            if (!topLevelExpression.test(label)) {
-                return false;
-            }
+            if (!topLevelExpression.test(label)) return false;
             continue;
         }
-        if (!domainLabelExpression.test(label)) {
-            return false;
-        }
+        if (!domainLabelExpression.test(label)) return false;
     }
     return true;
 }

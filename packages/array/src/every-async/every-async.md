@@ -13,18 +13,30 @@ import { everyAsync } from "@sgx4u/array/async";
 ## Signature
 
 ```ts
-function everyAsync<Item>(params: EveryAsyncParams<Item>): Promise<boolean>;
+function everyAsync<Item>(params: EveryAsyncParamsType<Item>): Promise<boolean>;
 ```
 
 ## Parameters
 
-| Name          | Description                                      |
-| ------------- | ------------------------------------------------ |
-| `array`       | Items to test.                                   |
-| `predicate`   | `(item, index, array) => boolean or promise`.    |
-| `concurrency` | Maximum calls in flight. Defaults to `Infinity`. |
-| `signal`      | Aborts before new work starts.                   |
-| `stopOnError` | Defaults to `true`.                              |
+### `array`
+
+- **Meaning:** Items to test.
+
+### `predicate`
+
+- **Meaning:** `(item, index, array) => boolean or promise`.
+
+### `concurrency`
+
+- **Meaning:** Maximum calls in flight. Defaults to `Infinity`.
+
+### `signal`
+
+- **Meaning:** Aborts before new work starts.
+
+### `stopOnError`
+
+- **Meaning:** Defaults to `true`.
 
 ## Examples
 

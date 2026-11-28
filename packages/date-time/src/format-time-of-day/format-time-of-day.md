@@ -11,17 +11,38 @@ import { formatTimeOfDay } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function formatTimeOfDay(params: FormatTimeOfDayParams): string | undefined;
+function formatTimeOfDay(params: FormatTimeOfDayParamsType): string | undefined;
 ```
 
 ## Parameters
 
-| Name        | Type                                    | Required | Default                       | Meaning                                                       |
-| ----------- | --------------------------------------- | -------- | ----------------------------- | ------------------------------------------------------------- |
-| `time`      | `TimeOfDay`                             | yes      |                               | The time to format.                                           |
-| `precision` | `"minute" \| "second" \| "millisecond"` | no       | `"minute"`                    | Which fields are shown.                                       |
-| `hourCycle` | `"h12" \| "h23"`                        | no       |                               | A 12-hour or 24-hour clock. Omitted uses the locale's cycle.  |
-| `locale`    | `string \| readonly string[]`           | no       | The runtime's default locale. | A BCP 47 language tag, or a list of tags in preference order. |
+### `time`
+
+- **Type:** `TimeOfDayType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The time to format.
+
+### `precision`
+
+- **Type:** `"minute" | "second" | "millisecond"`
+- **Required:** no
+- **Default:** `"minute"`
+- **Meaning:** Which fields are shown.
+
+### `hourCycle`
+
+- **Type:** `"h12" | "h23"`
+- **Required:** no
+- **Default:**
+- **Meaning:** A 12-hour or 24-hour clock. Omitted uses the locale's cycle.
+
+### `locale`
+
+- **Type:** `string | readonly string[]`
+- **Required:** no
+- **Default:** The runtime's default locale.
+- **Meaning:** A BCP 47 language tag, or a list of tags in preference order.
 
 ## Examples
 

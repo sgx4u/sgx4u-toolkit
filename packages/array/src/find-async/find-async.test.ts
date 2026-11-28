@@ -7,9 +7,7 @@ describe("findAsync", () => {
             findAsync({
                 array: ["a", "b"],
                 predicate: async (item) => {
-                    if (item === "b") {
-                        return true;
-                    }
+                    if (item === "b") return true;
                     await new Promise((resolve) => {
                         setTimeout(resolve, 15);
                     });

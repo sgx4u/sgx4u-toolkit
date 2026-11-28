@@ -5,23 +5,28 @@ Returns the trailing run of items that satisfy `predicate`, in their original or
 ## Import
 
 ```ts
-import { takeLastWhile, type TakeLastWhileParams } from "@sgx4u/array";
+import { takeLastWhile, type TakeLastWhileParamsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
 function takeLastWhile<Item>(
-    params: TakeLastWhileParams<Item>,
+    params: TakeLastWhileParamsType<Item>,
 ): Item[] | undefined;
 ```
 
 ## Parameters
 
-| Parameter   | Type              | Description                                                       |
-| ----------- | ----------------- | ----------------------------------------------------------------- |
-| `array`     | `readonly Item[]` | The array to copy from. A non-array returns `undefined`.          |
-| `predicate` | `Predicate<Item>` | Called as `predicate(item, index, array)`. A non-function throws. |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Meaning:** The array to copy from. A non-array returns `undefined`.
+
+### `predicate`
+
+- **Type:** `PredicateType<Item>`
+- **Meaning:** Called as `predicate(item, index, array)`. A non-function throws.
 
 ## Examples
 

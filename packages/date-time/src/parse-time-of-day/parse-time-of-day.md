@@ -11,14 +11,17 @@ import { parseTimeOfDay } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function parseTimeOfDay(value: string): TimeOfDay | undefined;
+function parseTimeOfDay(value: string): TimeOfDayType | undefined;
 ```
 
 ## Parameters
 
-| Name    | Type     | Required | Default | Meaning             |
-| ------- | -------- | -------- | ------- | ------------------- |
-| `value` | `string` | yes      |         | The candidate text. |
+### `value`
+
+- **Type:** `string`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The candidate text.
 
 ## Examples
 

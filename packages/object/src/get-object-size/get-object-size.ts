@@ -1,10 +1,10 @@
-import { isParameterRecord } from "../utils/parameter-record.utils.js";
-import { listObjectKeys } from "../utils/object-keys.utils.js";
+import { readParameterRecord } from "../utils/parameter-record.util.js";
+import { listObjectKeys } from "../utils/object-keys.util.js";
 import {
     isObjectLikeValue,
     isPlainObjectValue,
-} from "../utils/value-kind.utils.js";
-import type { GetObjectSizeParams } from "./get-object-size.types.js";
+} from "../utils/value-kind.util.js";
+import type { GetObjectSizeParamsType } from "./get-object-size.type.js";
 
 const sizeFields = ["object", "deep", "includeSymbols"] as const;
 
@@ -17,29 +17,23 @@ const sizeFields = ["object", "deep", "includeSymbols"] as const;
  * returns `undefined`.
  *
  * @param object - An object, or the options object.
- * @returns The key count, or `undefined` when the value is not object-like.
- * @example
- * getObjectSize({ id: 1, name: "Ada" });
  */
 export function getObjectSize(object: unknown): number | undefined;
-/**
- * @param params - The object and count options.
- */
-export function getObjectSize(params: GetObjectSizeParams): number | undefined;
+export function getObjectSize(
+    params: GetObjectSizeParamsType,
+): number | undefined;
 /**
  * @param objectOrParams - An object or the options object.
  */
 export function getObjectSize(objectOrParams: unknown): number | undefined {
     const resolved = resolveSize(objectOrParams);
-    if (!isObjectLikeValue(resolved.object)) {
-        return undefined;
-    }
-    return countKeys(
-        resolved.object,
-        resolved.deep === true,
-        resolved.includeSymbols === true,
-        new Set(),
-    );
+    if (!isObjectLikeValue(resolved.object)) return undefined;
+    return countKeys({
+        value: resolved.object,
+        deep: resolved.deep === true,
+        includeSymbols: resolved.includeSymbols === true,
+        seen: new Set(),
+    });
 }
 
 /**
@@ -48,12 +42,17 @@ export function getObjectSize(objectOrParams: unknown): number | undefined {
  * @param objectOrParams - An object or the options object.
  * @returns A normalized parameter object. The object field may still be a non-object.
  */
-function resolveSize(objectOrParams: unknown): GetObjectSizeParams {
-    if (isParameterRecord(objectOrParams, "object", sizeFields)) {
+function resolveSize(objectOrParams: unknown): GetObjectSizeParamsType {
+    const record = readParameterRecord({
+        value: objectOrParams,
+        requiredKey: "object",
+        allowedKeys: sizeFields,
+    });
+    if (record !== undefined) {
         return {
-            deep: objectOrParams.deep === true,
-            includeSymbols: objectOrParams.includeSymbols === true,
-            object: objectOrParams.object,
+            deep: record.deep === true,
+            includeSymbols: record.includeSymbols === true,
+            object: record.object,
         };
     }
     return { object: objectOrParams };
@@ -62,27 +61,28 @@ function resolveSize(objectOrParams: unknown): GetObjectSizeParams {
 /**
  * Counts keys at `value` and, when requested, inside nested containers.
  *
- * @param value - The current object.
- * @param deep - Whether to walk nested plain objects and arrays.
- * @param includeSymbols - Whether symbol keys count.
  * @param seen - Objects already counted.
- * @returns The key count for this node and its children.
  */
-function countKeys(
-    value: object,
-    deep: boolean,
-    includeSymbols: boolean,
-    seen: Set<object>,
-): number {
-    if (seen.has(value)) {
-        return 0;
-    }
+function countKeys({
+    value,
+    deep,
+    includeSymbols,
+    seen,
+}: {
+    value: object;
+    deep: boolean;
+    includeSymbols: boolean;
+    seen: Set<object>;
+}): number {
+    if (seen.has(value)) return 0;
     seen.add(value);
-    const keys = listObjectKeys(value, includeSymbols, false);
+    const keys = listObjectKeys({
+        object: value,
+        includeSymbols,
+        includeNonEnumerable: false,
+    });
     let count = keys.length;
-    if (!deep) {
-        return count;
-    }
+    if (!deep) return count;
     const children = Array.isArray(value)
         ? value
         : isPlainObjectValue(value)
@@ -90,7 +90,12 @@ function countKeys(
           : [];
     for (const child of children) {
         if (isPlainObjectValue(child) || Array.isArray(child)) {
-            count += countKeys(child, true, includeSymbols, seen);
+            count += countKeys({
+                value: child,
+                deep: true,
+                includeSymbols,
+                seen,
+            });
         }
     }
     return count;

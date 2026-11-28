@@ -11,18 +11,47 @@ import { roundDuration } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function roundDuration(params: RoundDurationParams): Duration | undefined;
+function roundDuration(
+    params: RoundDurationParamsType,
+): DurationType | undefined;
 ```
 
 ## Parameters
 
-| Name           | Type                          | Required | Default                                  | Meaning                                                              |
-| -------------- | ----------------------------- | -------- | ---------------------------------------- | -------------------------------------------------------------------- |
-| `duration`     | `Duration`                    | yes      |                                          | The duration to round.                                               |
-| `smallestUnit` | `TimeUnit`                    | yes      |                                          | The unit the result is rounded to.                                   |
-| `mode`         | `"nearest" \| "down" \| "up"` | no       | `"nearest"`                              | `"nearest"` rounds half away from zero. `"down"` moves toward zero.  |
-| `relativeTo`   | `DateInput`                   | no       |                                          | The instant used when the duration contains months or years, or when |
-| `timeZone`     | `string`                      | no       | The system time zone, read on each call. | An IANA time zone name, `"UTC"`, or a fixed offset                   |
+### `duration`
+
+- **Type:** `DurationType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The duration to round.
+
+### `smallestUnit`
+
+- **Type:** `TimeUnitType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The unit the result is rounded to.
+
+### `mode`
+
+- **Type:** `"nearest" | "down" | "up"`
+- **Required:** no
+- **Default:** `"nearest"`
+- **Meaning:** `"nearest"` rounds half away from zero. `"down"` moves toward zero.
+
+### `relativeTo`
+
+- **Type:** `DateInputType`
+- **Required:** no
+- **Default:**
+- **Meaning:** The instant used when the duration contains months or years, or when
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset
 
 ## Examples
 

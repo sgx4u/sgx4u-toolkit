@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { isValidDate, type DateInput } from "../index.js";
+import { isValidDate, type DateInputType } from "../index.js";
 
 /**
  * A Date-shaped object whose prototype is not this realm's Date.
  *
  * @param timeValue - The time value `getTime` returns.
- * @returns An object `Object.prototype.toString` reports as a Date.
  */
 function otherRealmDate(timeValue: number): Date {
     const date = Object.create(null) as Date;
@@ -109,11 +108,11 @@ const invalidDateTimes = [
 ] as const;
 
 describe("isValidDate", () => {
-    it("accepts a DateInput and still rejects an invalid member", () => {
-        const calendarDate: DateInput = "2024-02-29";
-        const timestamp: DateInput = 0;
-        const date: DateInput = new Date(0);
-        const invalidMember: DateInput = "2024-02-30";
+    it("accepts a DateInputType and still rejects an invalid member", () => {
+        const calendarDate: DateInputType = "2024-02-29";
+        const timestamp: DateInputType = 0;
+        const date: DateInputType = new Date(0);
+        const invalidMember: DateInputType = "2024-02-30";
 
         expect(isValidDate(calendarDate)).toBe(true);
         expect(isValidDate(timestamp)).toBe(true);

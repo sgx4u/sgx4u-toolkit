@@ -1,7 +1,7 @@
-import type { FillRangeParams } from "./fill-range.types.js";
-import { copyArray } from "../utils/array.utils.js";
-import { assertFiniteNumber } from "../utils/number.utils.js";
-import { readArray, readParams } from "../utils/params.utils.js";
+import type { FillRangeParamsType } from "./fill-range.type.js";
+import { copyArray } from "../utils/array.util.js";
+import { assertFiniteNumber } from "../utils/number.util.js";
+import { readArray, readParams } from "../utils/params.util.js";
 
 /**
  * Fills a range of a copy, using the index rules of `Array#fill`.
@@ -11,60 +11,58 @@ import { readArray, readParams } from "../utils/params.utils.js";
  * clamps them. A present `start` or `end` that is not a finite number
  * throws before the source array is read. The input is not mutated.
  *
- * @param params - The source array, the fill value, and the optional range.
  * @returns The filled array, or `undefined` when `array` is not an array.
  * @throws {@link TypeError} When a present bound is not a number.
  * @throws {@link RangeError} When a present bound is `NaN` or an infinity.
- * @example
- * fillRange({ array: [1, 2, 3, 4], value: 0, start: 1, end: 3 });
  */
 export function fillRange<Item>(
-    params: FillRangeParams<Item>,
+    params: FillRangeParamsType<Item>,
 ): Item[] | undefined {
-    const resolved = readParams<FillRangeParams<Item>>(params);
-    if (resolved === undefined) {
-        return undefined;
-    }
-    const start = readBound("start", resolved.start);
-    const end = readBound("end", resolved.end);
+    const resolved = readParams<FillRangeParamsType<Item>>(params);
+    if (resolved === undefined) return undefined;
+    const start = readBound({ name: "start", bound: resolved.start });
+    const end = readBound({ name: "end", bound: resolved.end });
     const array = readArray<Item>(resolved.array);
-    if (array === undefined) {
-        return undefined;
-    }
-    return fillCopy(array, resolved.value, start, end);
+    if (array === undefined) return undefined;
+    return fillCopy({ array, value: resolved.value, start, end });
 }
 
 /**
  * Checks a bound only when the caller provided one.
  *
- * @param name - `start` or `end`.
  * @param bound - The candidate bound. Omitted stays omitted.
  * @returns The finite bound, or `undefined` when it was omitted.
  * @throws {@link TypeError} When `bound` is not a number.
  * @throws {@link RangeError} When `bound` is not finite.
  */
-function readBound(name: string, bound: unknown): number | undefined {
-    if (bound === undefined) {
-        return undefined;
-    }
-    return assertFiniteNumber(name, bound);
+function readBound({
+    name,
+    bound,
+}: {
+    name: string;
+    bound: unknown;
+}): number | undefined {
+    if (bound === undefined) return undefined;
+    return assertFiniteNumber({ name, value: bound });
 }
 
 /**
  * Fills a dense copy. Native `fill` applies the index rules.
  *
- * @param array - The source array.
- * @param value - The fill value.
  * @param start - A finite start, or omitted.
  * @param end - A finite end, or omitted.
- * @returns The filled copy.
  */
-function fillCopy<Item>(
-    array: readonly Item[],
-    value: Item,
-    start: number | undefined,
-    end: number | undefined,
-): Item[] {
+function fillCopy<Item>({
+    array,
+    value,
+    start,
+    end,
+}: {
+    array: readonly Item[];
+    value: Item;
+    start: number | undefined;
+    end: number | undefined;
+}): Item[] {
     const copy = copyArray(array);
     if (start !== undefined && end !== undefined) {
         copy.fill(value, start, end);

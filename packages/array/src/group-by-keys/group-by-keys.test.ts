@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
-import type { GroupByKeysParams } from "./group-by-keys.types.js";
+import type { GroupByKeysParamsType } from "./group-by-keys.type.js";
 import { groupByKeys } from "./group-by-keys.js";
 
-interface Row {
+type RowType = {
     city: string;
     kind: string;
-}
+};
 
-function* generate(): Generator<Row, void, unknown> {
+function* generate(): Generator<RowType, void, unknown> {
     yield { city: "Paris", kind: "a" };
 }
 
@@ -20,12 +20,12 @@ function sparse(): string[] {
 
 describe("groupByKeys", () => {
     it("nests one object per key and keeps items at the deepest level", () => {
-        const rows: Row[] = [
+        const rows: RowType[] = [
             { city: "Paris", kind: "a" },
             { city: "Paris", kind: "b" },
             { city: "Lima", kind: "a" },
         ];
-        const params: GroupByKeysParams<Row> = {
+        const params: GroupByKeysParamsType<RowType> = {
             array: rows,
             keys: ["city", "kind"],
         };

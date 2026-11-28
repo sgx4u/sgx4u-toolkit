@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { GetSortedLastInsertIndexParams } from "./get-sorted-last-insert-index.types.js";
+import type { GetSortedLastInsertIndexParamsType } from "./get-sorted-last-insert-index.type.js";
 import { getSortedLastInsertIndex } from "./get-sorted-last-insert-index.js";
 
 function* generate(): Generator<number, void, unknown> {
@@ -8,7 +8,7 @@ function* generate(): Generator<number, void, unknown> {
 
 describe("getSortedLastInsertIndex", () => {
     it("returns the first index whose item is strictly greater", () => {
-        const params: GetSortedLastInsertIndexParams<number> = {
+        const params: GetSortedLastInsertIndexParamsType<number> = {
             array: [1, 2, 2, 3],
             value: 2,
             locale: "en-US",

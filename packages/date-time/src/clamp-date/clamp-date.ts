@@ -1,10 +1,9 @@
-import { readDateInput } from "../utils/date-input.utils.js";
-import type { ClampDateParams } from "./clamp-date.types.js";
+import { readDateInput } from "../utils/date-input.util.js";
+import type { ClampDateParamsType } from "./clamp-date.type.js";
 
 /**
  * Limits a date to an inclusive range.
  *
- * @param params - `date`, inclusive `start`, and inclusive `end`.
  * @returns A new `Date` inside the range, or `undefined` when any value is not a real date. The inputs are not mutated.
  * @throws {@link RangeError} When `start` is after `end`.
  * @example
@@ -18,10 +17,10 @@ export function clampDate({
     date,
     start,
     end,
-}: ClampDateParams): Date | undefined {
-    const instant = readDateInput(date);
-    const startDate = readDateInput(start);
-    const endDate = readDateInput(end);
+}: ClampDateParamsType): Date | undefined {
+    const instant = readDateInput({ value: date });
+    const startDate = readDateInput({ value: start });
+    const endDate = readDateInput({ value: end });
     if (
         instant === undefined ||
         startDate === undefined ||
@@ -29,16 +28,14 @@ export function clampDate({
     ) {
         return undefined;
     }
+
     if (startDate.getTime() > endDate.getTime()) {
         throw new RangeError(
             "`start` must be at or before `end`; received a start after the end.",
         );
     }
-    if (instant.getTime() < startDate.getTime()) {
-        return startDate;
-    }
-    if (instant.getTime() > endDate.getTime()) {
-        return endDate;
-    }
+
+    if (instant.getTime() < startDate.getTime()) return startDate;
+    if (instant.getTime() > endDate.getTime()) return endDate;
     return instant;
 }

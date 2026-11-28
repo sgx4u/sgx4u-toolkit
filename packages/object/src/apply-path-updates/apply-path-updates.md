@@ -13,20 +13,42 @@ import { applyPathUpdates } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function applyPathUpdates(params: ApplyPathUpdatesParams): unknown;
+function applyPathUpdates(params: ApplyPathUpdatesParamsType): unknown;
 ```
 
 ## Options
 
-| Option          | Type                                                 | Default  | Description                                                        |
-| --------------- | ---------------------------------------------------- | -------- | ------------------------------------------------------------------ |
-| `object`        | `unknown`                                            |          | Object to copy. A non-object returns `undefined`.                  |
-| `updates`       | `Record<string, unknown>` or `readonly PathUpdate[]` |          | Writes, left to right. A plain object's keys are path text.        |
-| `pathStyle`     | `"dot"` or `"json-pointer"`                          | `"dot"`  | How a string path is parsed. An unknown value raises `RangeError`. |
-| `pathDelimiter` | `string`                                             | `"."`    | Separator for a dot path. An empty string raises `RangeError`.     |
-| `prototypeKeys` | `"skip"`, `"throw"`, or `"keep"`                     | `"skip"` | How dangerous keys are written.                                    |
+### `object`
 
-`PathUpdate` is `{ path: ObjectPath; value: unknown }`.
+- **Type:** `unknown`
+- **Default:**
+- **Meaning:** Object to copy. A non-object returns `undefined`.
+
+### `updates`
+
+- **Type:** `Record<string, unknown>` or `readonly PathUpdateType[]`
+- **Default:**
+- **Meaning:** Writes, left to right. A plain object's keys are path text.
+
+### `pathStyle`
+
+- **Type:** `"dot"` or `"json-pointer"`
+- **Default:** `"dot"`
+- **Meaning:** How a string path is parsed. An unknown value raises `RangeError`.
+
+### `pathDelimiter`
+
+- **Type:** `string`
+- **Default:** `"."`
+- **Meaning:** Separator for a dot path. An empty string raises `RangeError`.
+
+### `prototypeKeys`
+
+- **Type:** `"skip"`, `"throw"`, or `"keep"`
+- **Default:** `"skip"`
+- **Meaning:** How dangerous keys are written.
+
+`PathUpdateType` is `{ path: ObjectPathType; value: unknown }`.
 
 ## Example
 

@@ -5,13 +5,15 @@ Groups the own enumerable string keys of a plain object. The group name is `Stri
 ## Import
 
 ```ts
-import { invertBy, type InvertByParams } from "@sgx4u/object";
+import { invertBy, type InvertByParamsType } from "@sgx4u/object";
 ```
 
 ## Signature
 
 ```ts
-function invertBy(params: InvertByParams): Record<string, string[]> | undefined;
+function invertBy(
+    params: InvertByParamsType,
+): Record<string, string[]> | undefined;
 ```
 
 Pass `{ object, iteratee? }`. Omit `iteratee` to group by `String(value)`.

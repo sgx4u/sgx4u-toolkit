@@ -12,17 +12,23 @@ import { getStandardDeviation } from "@sgx4u/array";
 
 ```ts
 function getStandardDeviation<Item>(
-    params: GetStandardDeviationParams<Item>,
+    params: GetStandardDeviationParamsType<Item>,
 ): number | undefined;
 ```
 
 ## Parameters
 
-| Name     | Description                                                     |
-| -------- | --------------------------------------------------------------- |
-| `array`  | Values to measure.                                              |
-| `by`     | Optional property key or function that returns a finite number. |
-| `sample` | When `true`, use the sample variance. Defaults to `false`.      |
+### `array`
+
+- **Meaning:** Values to measure.
+
+### `by`
+
+- **Meaning:** Optional property key or function that returns a finite number.
+
+### `sample`
+
+- **Meaning:** When `true`, use the sample variance. Defaults to `false`.
 
 ## Examples
 

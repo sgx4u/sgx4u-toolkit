@@ -11,17 +11,36 @@ import { removeItems } from "@sgx4u/array";
 ## Signature
 
 ```ts
-function removeItems<Item>(params: RemoveItemsParams<Item>): Item[] | undefined;
+function removeItems<Item>(
+    params: RemoveItemsParamsType<Item>,
+): Item[] | undefined;
 ```
 
 ## Parameters
 
-| Name        | Type                              | Default       | Description                                        |
-| ----------- | --------------------------------- | ------------- | -------------------------------------------------- |
-| `array`     | `readonly Item[]`                 |               | Source array.                                      |
-| `predicate` | `(item, index, array) => boolean` |               | Removes an item when it returns true.              |
-| `values`    | `readonly Item[]`                 |               | Values to remove.                                  |
-| `equals`    | `(left, right) => boolean`        | SameValueZero | Compares an item with a value. `NaN` equals `NaN`. |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Default:**
+- **Meaning:** Source array.
+
+### `predicate`
+
+- **Type:** `(item, index, array) => boolean`
+- **Default:**
+- **Meaning:** Removes an item when it returns true.
+
+### `values`
+
+- **Type:** `readonly Item[]`
+- **Default:**
+- **Meaning:** Values to remove.
+
+### `equals`
+
+- **Type:** `(left, right) => boolean`
+- **Default:** SameValueZero
+- **Meaning:** Compares an item with a value. `NaN` equals `NaN`.
 
 At least one of `predicate` and `values` is required when `array` is an array.
 

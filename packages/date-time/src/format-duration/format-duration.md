@@ -11,16 +11,31 @@ import { formatDuration } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function formatDuration(params: FormatDurationParams): string | undefined;
+function formatDuration(params: FormatDurationParamsType): string | undefined;
 ```
 
 ## Parameters
 
-| Name       | Type                                         | Required | Default                       | Meaning                                                       |
-| ---------- | -------------------------------------------- | -------- | ----------------------------- | ------------------------------------------------------------- |
-| `duration` | `Duration`                                   | yes      |                               | The duration to format.                                       |
-| `style`    | `"long" \| "short" \| "narrow" \| "digital"` | no       | `"long"`                      | The length of the unit names. `"digital"` is a clock.         |
-| `locale`   | `string \| readonly string[]`                | no       | The runtime's default locale. | A BCP 47 language tag, or a list of tags in preference order. |
+### `duration`
+
+- **Type:** `DurationType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The duration to format.
+
+### `style`
+
+- **Type:** `"long" | "short" | "narrow" | "digital"`
+- **Required:** no
+- **Default:** `"long"`
+- **Meaning:** The length of the unit names. `"digital"` is a clock.
+
+### `locale`
+
+- **Type:** `string | readonly string[]`
+- **Required:** no
+- **Default:** The runtime's default locale.
+- **Meaning:** A BCP 47 language tag, or a list of tags in preference order.
 
 ## Examples
 

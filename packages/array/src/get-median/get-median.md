@@ -13,15 +13,18 @@ import { getMedian } from "@sgx4u/array";
 ## Signature
 
 ```ts
-function getMedian<Item>(params: GetMedianParams<Item>): number | undefined;
+function getMedian<Item>(params: GetMedianParamsType<Item>): number | undefined;
 ```
 
 ## Parameters
 
-| Name    | Description                                                     |
-| ------- | --------------------------------------------------------------- |
-| `array` | Values to rank.                                                 |
-| `by`    | Optional property key or function that returns a finite number. |
+### `array`
+
+- **Meaning:** Values to rank.
+
+### `by`
+
+- **Meaning:** Optional property key or function that returns a finite number.
 
 ## Examples
 

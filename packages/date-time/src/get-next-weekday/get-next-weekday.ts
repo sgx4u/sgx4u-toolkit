@@ -1,18 +1,17 @@
-import type { Weekday } from "../types/time.types.js";
-import { assertIntegerInRange } from "../utils/assert.utils.js";
-import { readDateInput } from "../utils/date-input.utils.js";
-import { addGregorianDays } from "../utils/gregorian.utils.js";
+import type { WeekdayType } from "../types/time.type.js";
+import { assertIntegerInRange } from "../utils/assert.util.js";
+import { readDateInput } from "../utils/date-input.util.js";
+import { addGregorianDays } from "../utils/gregorian.util.js";
 import {
     instantFromWallTime,
     readDateParts,
     resolveTimeZone,
-} from "../utils/time-zone.utils.js";
-import type { GetNextWeekdayParams } from "./get-next-weekday.types.js";
+} from "../utils/time-zone.util.js";
+import type { GetNextWeekdayParamsType } from "./get-next-weekday.type.js";
 
 /**
  * Returns the start of the next day that falls on `weekday`.
  *
- * @param params - `date` and `weekday` are required. `includeCurrentDay` defaults to `false`.
  * @returns A new `Date` at the start of that day in the zone, or `undefined` when `date` is not usable.
  * @throws {@link RangeError} When `weekday` is outside 1 through 7 or `timeZone` is invalid.
  * @example
@@ -22,31 +21,36 @@ import type { GetNextWeekdayParams } from "./get-next-weekday.types.js";
  *   timeZone: "UTC",
  * })?.toISOString(); // "2026-11-30T00:00:00.000Z"
  */
-export function getNextWeekday(params: GetNextWeekdayParams): Date | undefined {
-    return stepToWeekday(params, 1);
+export function getNextWeekday(
+    params: GetNextWeekdayParamsType,
+): Date | undefined {
+    return stepToWeekday({ params, direction: 1 });
 }
 
 /**
- * @param params - Date, weekday, and zone options.
  * @param direction - `1` moves forward and `-1` moves backward.
  * @returns The start of the chosen day, or `undefined` when `date` is not usable.
  */
-export function stepToWeekday(
-    params: GetNextWeekdayParams,
-    direction: 1 | -1,
-): Date | undefined {
-    const checkedWeekday = assertIntegerInRange(
-        params.weekday,
-        "weekday",
-        1,
-        7,
-    ) as Weekday;
-    const timeZone = resolveTimeZone(params.timeZone);
-    const instant = readDateInput(params.date, timeZone);
-    if (instant === undefined) {
-        return undefined;
-    }
-    const parts = readDateParts(instant.getTime(), timeZone);
+export function stepToWeekday({
+    params,
+    direction,
+}: {
+    params: GetNextWeekdayParamsType;
+    direction: 1 | -1;
+}): Date | undefined {
+    const checkedWeekday = assertIntegerInRange({
+        value: params.weekday,
+        argumentName: "weekday",
+        minimum: 1,
+        maximum: 7,
+    }) as WeekdayType;
+    const timeZone = resolveTimeZone({ timeZone: params.timeZone });
+    const instant = readDateInput({ value: params.date, timeZone });
+    if (instant === undefined) return undefined;
+    const parts = readDateParts({
+        epochMilliseconds: instant.getTime(),
+        timeZone,
+    });
     let distance =
         direction === 1
             ? (checkedWeekday - parts.weekday + 7) % 7
@@ -54,15 +58,15 @@ export function stepToWeekday(
     if (distance === 0 && params.includeCurrentDay !== true) {
         distance = 7;
     }
-    const target = addGregorianDays(
-        parts.year,
-        parts.month,
-        parts.day,
-        direction * distance,
-    );
+    const target = addGregorianDays({
+        year: parts.year,
+        month: parts.month,
+        day: parts.day,
+        dayCount: direction * distance,
+    });
     return new Date(
-        instantFromWallTime(
-            {
+        instantFromWallTime({
+            parts: {
                 year: target.year,
                 month: target.month,
                 day: target.day,
@@ -72,7 +76,7 @@ export function stepToWeekday(
                 millisecond: 0,
             },
             timeZone,
-            "compatible",
-        ),
+            disambiguation: "compatible",
+        }),
     );
 }

@@ -5,21 +5,26 @@ Reports whether an array contains at least `count` items. The comparison is `arr
 ## Import
 
 ```ts
-import { hasAtLeast, type HasAtLeastParams } from "@sgx4u/array";
+import { hasAtLeast, type HasAtLeastParamsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
-function hasAtLeast(params: HasAtLeastParams): boolean;
+function hasAtLeast(params: HasAtLeastParamsType): boolean;
 ```
 
 ## Parameters
 
-| Parameter | Type      | Description                                                                       |
-| --------- | --------- | --------------------------------------------------------------------------------- |
-| `array`   | `unknown` | The value whose length is compared. A non-array makes the result `false`.         |
-| `count`   | `unknown` | The minimum length. A value that is not a finite number makes the result `false`. |
+### `array`
+
+- **Type:** `unknown`
+- **Meaning:** The value whose length is compared. A non-array makes the result `false`.
+
+### `count`
+
+- **Type:** `unknown`
+- **Meaning:** The minimum length. A value that is not a finite number makes the result `false`.
 
 A negative finite `count` is allowed. Every array is at least that long, including an empty array.
 

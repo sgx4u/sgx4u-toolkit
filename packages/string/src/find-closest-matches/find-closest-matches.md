@@ -15,7 +15,7 @@ function findClosestMatches(options: {
     value: string;
     candidates: readonly string[];
     limit?: number;
-}): ClosestMatch[] | undefined;
+}): ClosestMatchType[] | undefined;
 ```
 
 ## Examples

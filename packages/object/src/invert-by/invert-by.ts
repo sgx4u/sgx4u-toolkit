@@ -1,13 +1,16 @@
-import type { InvertByIteratee, InvertByParams } from "./invert-by.types.js";
-import { assertFunction } from "../utils/describe-received.utils.js";
+import type {
+    InvertByIterateeType,
+    InvertByParamsType,
+} from "./invert-by.type.js";
+import { assertFunction } from "../utils/describe-received.util.js";
 import {
     createDictionary,
     isDangerousKey,
     readOwnProperty,
     writeOwnProperty,
-} from "../utils/dangerous-key.utils.js";
-import { isParameterRecord } from "../utils/parameter-record.utils.js";
-import { isPlainObjectValue } from "../utils/value-kind.utils.js";
+} from "../utils/dangerous-key.util.js";
+import { readParameterRecord } from "../utils/parameter-record.util.js";
+import { isPlainObjectValue } from "../utils/value-kind.util.js";
 
 const invertByFields = ["object", "iteratee"] as const;
 
@@ -21,53 +24,51 @@ const invertByFields = ["object", "iteratee"] as const;
  * A group named `"__proto__"`, `"prototype"`, or `"constructor"` is skipped.
  * The input is not mutated. `null`, primitives, and arrays return `undefined`.
  *
- * @param params - The object and an optional iteratee.
- * @returns Groups of original keys, or `undefined` when `object` is not a plain object.
  * @throws {TypeError} When `iteratee` is present and is not a function.
- * @example
- * invertBy({ object: { a: 1, b: 2, c: 1 } });
  */
 export function invertBy(
-    params: InvertByParams,
+    params: InvertByParamsType,
 ): Record<string, string[]> | undefined {
-    if (!isParameterRecord(params, "object", invertByFields)) {
+    if (
+        !readParameterRecord({
+            value: params,
+            requiredKey: "object",
+            allowedKeys: invertByFields,
+        })
+    )
         return undefined;
-    }
     const iteratee = readIteratee(params);
-    if (!isPlainObjectValue(params.object)) {
-        return undefined;
-    }
-    return groupKeys(params.object, iteratee);
+    if (!isPlainObjectValue(params.object)) return undefined;
+    return groupKeys({ source: params.object, iteratee });
 }
 
 /**
  * Reads `iteratee` when the caller supplied one.
  *
- * @param params - A recognized options object.
  * @returns The iteratee, or `undefined` when the caller omitted it.
  * @throws {TypeError} When `iteratee` is present and is not a function.
  */
 function readIteratee(
     params: Record<string, unknown>,
-): InvertByIteratee | undefined {
-    if (!Object.hasOwn(params, "iteratee")) {
-        return undefined;
-    }
-    assertFunction(params.iteratee, "iteratee");
-    return params.iteratee as InvertByIteratee;
+): InvertByIterateeType | undefined {
+    if (!Object.hasOwn(params, "iteratee")) return undefined;
+    assertFunction({ value: params.iteratee, name: "iteratee" });
+    return params.iteratee as InvertByIterateeType;
 }
 
 /**
  * Groups the keys of `source`.
  *
- * @param source - A plain object.
  * @param iteratee - The group function, or `undefined` to stringify each value.
  * @returns The groups. A null-prototype source stays null-prototype.
  */
-function groupKeys(
-    source: Record<string, unknown>,
-    iteratee: InvertByIteratee | undefined,
-): Record<string, string[]> {
+function groupKeys({
+    source,
+    iteratee,
+}: {
+    source: Record<string, unknown>;
+    iteratee: InvertByIterateeType | undefined;
+}): Record<string, string[]> {
     const result = createDictionary(source);
     for (const key of Object.keys(source)) {
         const value = source[key];
@@ -77,7 +78,7 @@ function groupKeys(
         if (isDangerousKey(group)) {
             continue;
         }
-        appendKey(result, group, key);
+        appendKey({ result, group, key });
     }
     return result as Record<string, string[]>;
 }
@@ -86,14 +87,25 @@ function groupKeys(
  * Appends `key` to the group array at `group`.
  *
  * @param result - The group object. It is mutated.
- * @param group - The stringified iteratee result.
- * @param key - The original key.
  */
-function appendKey(result: object, group: string, key: string): void {
-    const existing = readOwnProperty(result, group);
+function appendKey({
+    result,
+    group,
+    key,
+}: {
+    result: object;
+    group: string;
+    key: string;
+}): void {
+    const existing = readOwnProperty({ value: result, key: group });
     if (Array.isArray(existing)) {
         existing.push(key);
         return;
     }
-    writeOwnProperty(result, group, [key], "skip");
+    writeOwnProperty({
+        target: result,
+        key: group,
+        value: [key],
+        prototypeKeys: "skip",
+    });
 }

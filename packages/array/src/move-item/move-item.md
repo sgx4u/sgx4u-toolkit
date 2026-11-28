@@ -13,16 +13,25 @@ import { moveItem } from "@sgx4u/array";
 ## Signature
 
 ```ts
-function moveItem<Item>(params: MoveItemParams<Item>): Item[] | undefined;
+function moveItem<Item>(params: MoveItemParamsType<Item>): Item[] | undefined;
 ```
 
 ## Parameters
 
-| Name    | Type              | Description                                                                  |
-| ------- | ----------------- | ---------------------------------------------------------------------------- |
-| `array` | `readonly Item[]` | Source array.                                                                |
-| `from`  | `number`          | Index of the item to move. A negative index counts from the end.             |
-| `to`    | `number`          | Index the item occupies in the result. A negative index counts from the end. |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Meaning:** Source array.
+
+### `from`
+
+- **Type:** `number`
+- **Meaning:** Index of the item to move. A negative index counts from the end.
+
+### `to`
+
+- **Type:** `number`
+- **Meaning:** Index the item occupies in the result. A negative index counts from the end.
 
 ## Examples
 

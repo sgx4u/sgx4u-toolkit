@@ -20,11 +20,20 @@ function replaceAllOccurrences(options: {
 
 ## Options
 
-| Option        | Default | Description                                                             |
-| ------------- | ------- | ----------------------------------------------------------------------- |
-| `value`       |         | Text to edit. A non-string returns `undefined`.                         |
-| `pattern`     |         | A string is a literal match. A `RegExp` is copied with the global flag. |
-| `replacement` |         | Literal replacement. `$` is not a token.                                |
+### `value`
+
+- **Default:**
+- **Meaning:** Text to edit. A non-string returns `undefined`.
+
+### `pattern`
+
+- **Default:**
+- **Meaning:** A string is a literal match. A `RegExp` is copied with the global flag.
+
+### `replacement`
+
+- **Default:**
+- **Meaning:** Literal replacement. `$` is not a token.
 
 ## Examples
 

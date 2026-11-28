@@ -11,22 +11,73 @@ import { createDate } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function createDate(params: CreateDateParams): Date | undefined;
+function createDate(params: CreateDateParamsType): Date | undefined;
 ```
 
 ## Parameters
 
-| Name             | Type             | Required | Default                                  | Meaning                                                   |
-| ---------------- | ---------------- | -------- | ---------------------------------------- | --------------------------------------------------------- |
-| `year`           | `number`         | yes      |                                          |                                                           |
-| `month`          | `number`         | no       |                                          |                                                           |
-| `day`            | `number`         | no       |                                          |                                                           |
-| `hour`           | `number`         | no       |                                          |                                                           |
-| `minute`         | `number`         | no       |                                          |                                                           |
-| `second`         | `number`         | no       |                                          |                                                           |
-| `millisecond`    | `number`         | no       |                                          |                                                           |
-| `timeZone`       | `string`         | no       | The system time zone, read on each call. | An IANA time zone name, `"UTC"`, or a fixed offset        |
-| `disambiguation` | `Disambiguation` | no       | `"compatible"`                           | Which instant to use at a daylight-saving gap or overlap. |
+### `year`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:**
+
+### `month`
+
+- **Type:** `number`
+- **Required:** no
+- **Default:**
+- **Meaning:**
+
+### `day`
+
+- **Type:** `number`
+- **Required:** no
+- **Default:**
+- **Meaning:**
+
+### `hour`
+
+- **Type:** `number`
+- **Required:** no
+- **Default:**
+- **Meaning:**
+
+### `minute`
+
+- **Type:** `number`
+- **Required:** no
+- **Default:**
+- **Meaning:**
+
+### `second`
+
+- **Type:** `number`
+- **Required:** no
+- **Default:**
+- **Meaning:**
+
+### `millisecond`
+
+- **Type:** `number`
+- **Required:** no
+- **Default:**
+- **Meaning:**
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset
+
+### `disambiguation`
+
+- **Type:** `DisambiguationType`
+- **Required:** no
+- **Default:** `"compatible"`
+- **Meaning:** Which instant to use at a daylight-saving gap or overlap.
 
 ## Examples
 

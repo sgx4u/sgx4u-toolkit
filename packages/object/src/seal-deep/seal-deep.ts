@@ -13,13 +13,14 @@ import {
  * mutation is the seal itself.
  *
  * @param value - A value, or the options object.
- * @returns The same reference.
  * @throws {RangeError} When `circular` is unknown, or when `circular` is `"throw"` and a cycle is found.
- * @example
- * sealDeep({ id: 1 });
  */
 export function sealDeep(value: unknown): unknown {
     const resolved = resolveLockArgument(value);
-    lockObjectGraph(resolved.target, resolved.circular, Object.seal);
+    lockObjectGraph({
+        value: resolved.target,
+        circular: resolved.circular,
+        lock: Object.seal,
+    });
     return resolved.target;
 }

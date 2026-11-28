@@ -8,9 +8,9 @@ import {
     mergeIntervals,
     subtractIntervals,
 } from "../index.js";
-import type { Interval } from "../types/interval.types.js";
+import type { IntervalType } from "../types/interval.type.js";
 
-function interval(start: number, end: number): Interval {
+function interval(start: number, end: number): IntervalType {
     const value = createInterval({ start, end });
     if (value === undefined) {
         throw new Error("expected an interval");

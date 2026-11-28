@@ -1,14 +1,14 @@
 import { englishStyleWords } from "../constants/format-styles.constants.js";
 import { localeWordsByLanguage } from "../data/locale-words.data.js";
 import type {
-    BooleanCapitalization,
-    BooleanFormatStyle,
-    FormatBooleanInput,
-} from "../types/format-options.types.js";
-import { resolveFormatOptions } from "../utils/assert-format-options.utils.js";
-import { describeReceived } from "../utils/describe-received.utils.js";
-import { languageSubtag } from "../utils/language-subtag.utils.js";
-import { localeUpperCase } from "../utils/locale-case.utils.js";
+    BooleanCapitalizationType,
+    BooleanFormatStyleType,
+    FormatBooleanInputType,
+} from "../types/format-options.type.js";
+import { resolveFormatOptions } from "../utils/assert-format-options.util.js";
+import { describeReceived } from "../utils/describe-received.util.js";
+import { languageSubtag } from "../utils/language-subtag.util.js";
+import { localeUpperCase } from "../utils/locale-case.util.js";
 
 /**
  * Turns a primitive boolean into a word.
@@ -21,54 +21,57 @@ import { localeUpperCase } from "../utils/locale-case.utils.js";
  * `toLocaleUpperCase(locale)`. `"1-0"` has no letters, so capitalization
  * leaves it unchanged. The call takes one flat object.
  *
- * @param input - `value` plus optional style, locale, and capitalization.
- * @returns The formatted word, or `undefined` when `value` is not a primitive boolean.
  * @throws {TypeError} When `input` is not an object, `style` or `capitalization` is not a known value, or `locale` is not a string.
  * @example
  * formatBoolean({ value: true, style: "yes-no", capitalization: "sentence" }); // "Yes"
  */
-export function formatBoolean(input: FormatBooleanInput): string | undefined {
+export function formatBoolean(
+    input: FormatBooleanInputType,
+): string | undefined {
     if (typeof input !== "object" || input === null || Array.isArray(input)) {
         throw new TypeError(
             `formatBoolean requires an object with value. Received ${describeReceived(input)}.`,
         );
     }
-    const resolved = resolveFormatOptions(
-        input.style,
-        input.locale,
-        input.capitalization,
-    );
-    if (typeof input.value !== "boolean") {
-        return undefined;
-    }
-    const [truthyWord, falsyWord] = wordsForStyle(
-        resolved.style,
-        resolved.locale,
-    );
+    const resolved = resolveFormatOptions({
+        style: input.style,
+        locale: input.locale,
+        capitalization: input.capitalization,
+    });
+    if (typeof input.value !== "boolean") return undefined;
+    const [truthyWord, falsyWord] = wordsForStyle({
+        style: resolved.style,
+        locale: resolved.locale,
+    });
     const word = input.value ? truthyWord : falsyWord;
-    return applyCapitalization(word, resolved.capitalization, resolved.locale);
+    return applyCapitalization({
+        word,
+        capitalization: resolved.capitalization,
+        locale: resolved.locale,
+    });
 }
 
 /**
  * Selects the lowercase spelling before capitalization.
  *
- * @param style - A known style.
  * @param locale - BCP 47 tag. Unknown languages keep the English spelling.
  * @returns The truthy word and the falsy word.
  */
-function wordsForStyle(
-    style: BooleanFormatStyle,
-    locale: string,
-): readonly [string, string] {
+function wordsForStyle({
+    style,
+    locale,
+}: {
+    style: BooleanFormatStyleType;
+    locale: string;
+}): readonly [string, string] {
     if (style === "yes-no" || style === "y-n") {
         const language = languageSubtag(locale);
         if (language !== "en") {
             const entry = localeWordsByLanguage[language];
             const truthyWord = entry?.truthy[0];
             const falsyWord = entry?.falsy[0];
-            if (truthyWord !== undefined && falsyWord !== undefined) {
+            if (truthyWord !== undefined && falsyWord !== undefined)
                 return [truthyWord, falsyWord];
-            }
         }
     }
     return englishStyleWords[style];
@@ -77,27 +80,23 @@ function wordsForStyle(
 /**
  * Applies `capitalization` without lowercasing a script that has no case.
  *
- * @param word - The spelling from the style table or the locale table.
- * @param capitalization - `lower`, `sentence`, or `upper`.
  * @param locale - Passed to locale uppercasing. An unusable tag uses `toUpperCase()`.
- * @returns The word to return.
  */
-function applyCapitalization(
-    word: string,
-    capitalization: BooleanCapitalization,
-    locale: string,
-): string {
-    if (capitalization === "lower") {
-        return word;
-    }
-    if (capitalization === "upper") {
-        return localeUpperCase(word, locale);
-    }
+function applyCapitalization({
+    word,
+    capitalization,
+    locale,
+}: {
+    word: string;
+    capitalization: BooleanCapitalizationType;
+    locale: string;
+}): string {
+    if (capitalization === "lower") return word;
+    if (capitalization === "upper")
+        return localeUpperCase({ text: word, locale });
     const characters = Array.from(word);
     const firstCharacter = characters[0];
-    if (firstCharacter === undefined) {
-        return word;
-    }
-    characters[0] = localeUpperCase(firstCharacter, locale);
+    if (firstCharacter === undefined) return word;
+    characters[0] = localeUpperCase({ text: firstCharacter, locale });
     return characters.join("");
 }

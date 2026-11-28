@@ -5,22 +5,34 @@ Reports whether every item of `array` appears in `of`. An empty array is a subse
 ## Import
 
 ```ts
-import { isSubset, type IsSubsetParams } from "@sgx4u/array";
+import { isSubset, type IsSubsetParamsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
-function isSubset<Item>(params: IsSubsetParams<Item>): boolean;
+function isSubset<Item>(params: IsSubsetParamsType<Item>): boolean;
 ```
 
 ## Parameters
 
-| Name     | Type              | Default       | Description                                |
-| -------- | ----------------- | ------------- | ------------------------------------------ |
-| `array`  | `readonly Item[]` |               | Items that must all appear in `of`.        |
-| `of`     | `readonly Item[]` |               | The candidate superset.                    |
-| `equals` | `Equals<Item>`    | SameValueZero | An invalid value makes the result `false`. |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Default:**
+- **Meaning:** Items that must all appear in `of`.
+
+### `of`
+
+- **Type:** `readonly Item[]`
+- **Default:**
+- **Meaning:** The candidate superset.
+
+### `equals`
+
+- **Type:** `EqualsType<Item>`
+- **Default:** SameValueZero
+- **Meaning:** An invalid value makes the result `false`.
 
 ## Examples
 

@@ -12,16 +12,19 @@ import { getFrequencies } from "@sgx4u/array";
 
 ```ts
 function getFrequencies<Item>(
-    params: GetFrequenciesParams<Item>,
-): FrequencyEntry<Item>[] | undefined;
+    params: GetFrequenciesParamsType<Item>,
+): FrequencyEntryType<Item>[] | undefined;
 ```
 
 ## Parameters
 
-| Name    | Description                                                               |
-| ------- | ------------------------------------------------------------------------- |
-| `array` | Items to count.                                                           |
-| `by`    | Optional property key or function. Omit it to count the items themselves. |
+### `array`
+
+- **Meaning:** Items to count.
+
+### `by`
+
+- **Meaning:** Optional property key or function. Omit it to count the items themselves.
 
 ## Examples
 

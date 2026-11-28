@@ -12,18 +12,39 @@ import { listRecurrenceOccurrences } from "@sgx4u/date-time/recurrence";
 
 ```ts
 function listRecurrenceOccurrences(
-    params: ListRecurrenceOccurrencesParams,
+    params: ListRecurrenceOccurrencesParamsType,
 ): Date[];
 ```
 
 ## Parameters
 
-| Name    | Type             | Required | Default | Meaning                                             |
-| ------- | ---------------- | -------- | ------- | --------------------------------------------------- |
-| `rule`  | `RecurrenceRule` | yes      |         | The recurrence rule.                                |
-| `start` | `DateInput`      | yes      |         | The inclusive start of the half-open search window. |
-| `end`   | `DateInput`      | yes      |         | The exclusive end of the half-open search window.   |
-| `limit` | `number`         | no       | `1000`  | The most occurrences that may be returned.          |
+### `rule`
+
+- **Type:** `RecurrenceRuleType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The recurrence rule.
+
+### `start`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The inclusive start of the half-open search window.
+
+### `end`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The exclusive end of the half-open search window.
+
+### `limit`
+
+- **Type:** `number`
+- **Required:** no
+- **Default:** `1000`
+- **Meaning:** The most occurrences that may be returned.
 
 ## Examples
 

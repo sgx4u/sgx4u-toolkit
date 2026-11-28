@@ -1,20 +1,18 @@
-import { readInteger, readOptionalString } from "../utils/assertions.utils.js";
-import { describeReceived } from "../utils/describe-received.utils.js";
-import { readStringCall } from "../utils/read-call.utils.js";
-import { splitIntoUnits } from "../utils/units.utils.js";
-import type { MaskCreditCardOptions } from "./mask-credit-card.types.js";
+import { readInteger, readOptionalString } from "../utils/assertions.util.js";
+import { describeReceived } from "../utils/describe-received.util.js";
+import { readStringCall } from "../utils/read-call.util.js";
+import { splitIntoUnits } from "../utils/units.util.js";
+import type { MaskCreditCardOptionsType } from "./mask-credit-card.type.js";
 
 const digitExpression = /^\p{Nd}$/u;
 
-/**
- * Settings after defaults and checks have been applied.
- */
-interface MaskCreditCardSettings {
+/** Settings after defaults and checks have been applied. */
+type MaskCreditCardSettingsType = {
     /** The first grapheme of the mask text. */
     mask: string;
     /** Digits left visible at the end. */
     unmaskedEndLength: number;
-}
+};
 
 /**
  * Masks the digits of a card number and keeps separators in place.
@@ -23,31 +21,26 @@ interface MaskCreditCardSettings {
  * `unmaskedEndLength` digits stay visible. A value with no digits returns
  * `undefined`. The input is not changed.
  *
- * @param value - A card number.
- * @returns The masked number, or `undefined` when it contains no digits.
  * @example
  * maskCreditCard("4111 1111 1111 1111");
  */
 export function maskCreditCard(value: string): string | undefined;
 /**
- * @param options - `value` plus the mask and how many ending digits stay visible.
  * @returns The masked number, or `undefined` when `value` is not a string or has no digits.
  * @throws {@link TypeError} When an option has the wrong type.
  * @throws {@link RangeError} When `unmaskedEndLength` is negative or not an integer, or `maskCharacter` is empty.
  */
 export function maskCreditCard(
-    options: MaskCreditCardOptions,
+    options: MaskCreditCardOptionsType,
 ): string | undefined;
-/**
- * @param valueOrOptions - A string, or one flat options object.
- * @returns The masked number, or `undefined` when the text has no digits.
- */
+/** @returns The masked number, or `undefined` when the text has no digits. */
 export function maskCreditCard(valueOrOptions: unknown): string | undefined {
-    const resolved = readStringCall(valueOrOptions, readMaskCreditCardOptions);
-    if (resolved === undefined) {
-        return undefined;
-    }
-    return maskDigits(resolved.value, resolved.options);
+    const resolved = readStringCall({
+        valueOrOptions,
+        readOptions: readMaskCreditCardOptions,
+    });
+    if (resolved === undefined) return undefined;
+    return maskDigits({ value: resolved.value, settings: resolved.options });
 }
 
 /**
@@ -56,52 +49,47 @@ export function maskCreditCard(valueOrOptions: unknown): string | undefined {
  */
 function readMaskCreditCardOptions(
     record: Record<string, unknown>,
-): MaskCreditCardSettings {
+): MaskCreditCardSettingsType {
     return {
         mask: readMaskGrapheme(record.maskCharacter),
-        unmaskedEndLength: readInteger(
-            "unmaskedEndLength",
-            record.unmaskedEndLength,
-            0,
-            undefined,
-            4,
-        ),
+        unmaskedEndLength: readInteger({
+            name: "unmaskedEndLength",
+            value: record.unmaskedEndLength,
+            minimum: 0,
+            maximum: undefined,
+            fallback: 4,
+        }),
     };
 }
 
-/**
- * @param value - The `maskCharacter` option.
- * @returns The first grapheme of the mask.
- */
+/** @returns The first grapheme of the mask. */
 function readMaskGrapheme(value: unknown): string {
-    const maskCharacter = readOptionalString("maskCharacter", value) ?? "*";
+    const maskCharacter =
+        readOptionalString({ name: "maskCharacter", value }) ?? "*";
     if (maskCharacter.length === 0) {
         throw new RangeError(
             `maskCharacter must not be empty. Received ${describeReceived(maskCharacter)}.`,
         );
     }
-    return splitIntoUnits(maskCharacter, "grapheme")[0] ?? "*";
+    return splitIntoUnits({ value: maskCharacter, unit: "grapheme" })[0] ?? "*";
 }
 
-/**
- * @param value - The card text.
- * @param settings - Checked mask settings.
- * @returns The masked text, or `undefined` when there are no digits.
- */
-function maskDigits(
-    value: string,
-    settings: MaskCreditCardSettings,
-): string | undefined {
-    const graphemes = splitIntoUnits(value, "grapheme");
+/** @returns The masked text, or `undefined` when there are no digits. */
+function maskDigits({
+    value,
+    settings,
+}: {
+    value: string;
+    settings: MaskCreditCardSettingsType;
+}): string | undefined {
+    const graphemes = splitIntoUnits({ value, unit: "grapheme" });
     const digitIndexes: number[] = [];
     for (let index = 0; index < graphemes.length; index += 1) {
         if (digitExpression.test(graphemes[index] ?? "")) {
             digitIndexes.push(index);
         }
     }
-    if (digitIndexes.length === 0) {
-        return undefined;
-    }
+    if (digitIndexes.length === 0) return undefined;
     const visibleDigits = new Set(
         digitIndexes.slice(
             Math.max(0, digitIndexes.length - settings.unmaskedEndLength),

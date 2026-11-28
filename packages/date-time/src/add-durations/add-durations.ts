@@ -1,18 +1,17 @@
-import type { Duration } from "../types/duration.types.js";
+import type { DurationType } from "../types/duration.type.js";
 import {
     durationFieldNames,
     isDurationValue,
     readDuration,
-} from "../utils/duration.utils.js";
-import { rangeError } from "../utils/error.utils.js";
-import type { AddDurationsParams } from "./add-durations.types.js";
+} from "../utils/duration.util.js";
+import { rangeError } from "../utils/error.util.js";
+import type { AddDurationsParamsType } from "./add-durations.type.js";
 
 /**
  * Adds two durations field by field.
  *
  * The result must still share one sign. A sum that mixes signs throws.
  *
- * @param params - `first` and `second` are the durations to sum.
  * @returns A new duration with zero fields omitted, or `undefined` when either duration is not usable.
  * @throws {@link RangeError} When the sum mixes signs.
  * @example
@@ -21,25 +20,25 @@ import type { AddDurationsParams } from "./add-durations.types.js";
 export function addDurations({
     first,
     second,
-}: AddDurationsParams): Duration | undefined {
+}: AddDurationsParamsType): DurationType | undefined {
     const left = readDuration(first);
     const right = readDuration(second);
-    if (left === undefined || right === undefined) {
-        return undefined;
-    }
-    const sum: Duration = {};
+    if (left === undefined || right === undefined) return undefined;
+
+    const sum: DurationType = {};
     for (const fieldName of durationFieldNames) {
         const total = (left[fieldName] ?? 0) + (right[fieldName] ?? 0);
         if (total !== 0) {
             sum[fieldName] = total;
         }
     }
+
     if (!isDurationValue(sum)) {
-        throw rangeError(
-            "first",
-            "a duration that can be added to `second`",
-            first,
-        );
+        throw rangeError({
+            argumentName: "first",
+            requirement: "a duration that can be added to `second`",
+            value: first,
+        });
     }
     return sum;
 }

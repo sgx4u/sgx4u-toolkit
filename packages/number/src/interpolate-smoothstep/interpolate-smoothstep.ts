@@ -1,8 +1,5 @@
 /**
  * Interpolates with the Hermite smoothstep curve after clamping `amount` to `[0, 1]`.
- *
- * @example
- * interpolateSmoothstep({ start: 0, end: 10, amount: 0.5 });
  */
 export function interpolateSmoothstep(parameters: {
     start: number;

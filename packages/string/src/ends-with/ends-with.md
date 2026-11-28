@@ -20,14 +20,35 @@ function endsWith(options: {
 
 ## Options
 
-| Option       | Default            | Description                                                                                 |
-| ------------ | ------------------ | ------------------------------------------------------------------------------------------- |
-| `value`      |                    | Text to test. A non-string returns `false`.                                                 |
-| `search`     |                    | Text to find at the end index. An empty search matches.                                     |
-| `position`   | the length         | End index in `unit`, like `String.prototype.endsWith`. A negative position is clamped to 0. |
-| `unit`       | `"grapheme"`       | `"grapheme"`, `"codePoint"`, or `"codeUnit"`.                                               |
-| `ignoreCase` | `false`            | Ignore case and keep accents.                                                               |
-| `locale`     | the runtime locale | Locale for the collator and grapheme boundaries.                                            |
+### `value`
+
+- **Default:**
+- **Meaning:** Text to test. A non-string returns `false`.
+
+### `search`
+
+- **Default:**
+- **Meaning:** Text to find at the end index. An empty search matches.
+
+### `position`
+
+- **Default:** the length
+- **Meaning:** End index in `unit`, like `String.prototype.endsWith`. A negative position is clamped to 0.
+
+### `unit`
+
+- **Default:** `"grapheme"`
+- **Meaning:** `"grapheme"`, `"codePoint"`, or `"codeUnit"`.
+
+### `ignoreCase`
+
+- **Default:** `false`
+- **Meaning:** Ignore case and keep accents.
+
+### `locale`
+
+- **Default:** the runtime locale
+- **Meaning:** Locale for the collator and grapheme boundaries.
 
 ## Examples
 

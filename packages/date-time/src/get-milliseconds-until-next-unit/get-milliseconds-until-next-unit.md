@@ -12,18 +12,39 @@ import { getMillisecondsUntilNextUnit } from "@sgx4u/date-time";
 
 ```ts
 function getMillisecondsUntilNextUnit(
-    params: GetMillisecondsUntilNextUnitParams,
+    params: GetMillisecondsUntilNextUnitParamsType,
 ): number | undefined;
 ```
 
 ## Parameters
 
-| Name           | Type        | Required | Default                                  | Meaning                                                 |
-| -------------- | ----------- | -------- | ---------------------------------------- | ------------------------------------------------------- |
-| `unit`         | `TimeUnit`  | yes      |                                          | The boundary to wait for.                               |
-| `now`          | `DateInput` | no       | `Date.now()`, read on each call.         | The instant to use instead of the current time.         |
-| `timeZone`     | `string`    | no       | The system time zone, read on each call. | An IANA time zone name, `"UTC"`, or a fixed offset      |
-| `weekStartsOn` | `Weekday`   | no       | `1`                                      | ISO weekday number that starts the week. `1` is Monday. |
+### `unit`
+
+- **Type:** `TimeUnitType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The boundary to wait for.
+
+### `now`
+
+- **Type:** `DateInputType`
+- **Required:** no
+- **Default:** `Date.now()`, read on each call.
+- **Meaning:** The instant to use instead of the current time.
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset
+
+### `weekStartsOn`
+
+- **Type:** `WeekdayType`
+- **Required:** no
+- **Default:** `1`
+- **Meaning:** ISO weekday number that starts the week. `1` is Monday.
 
 ## Examples
 

@@ -11,16 +11,31 @@ import { formatUTCOffset } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function formatUTCOffset(params: FormatUTCOffsetParams): string | undefined;
+function formatUTCOffset(params: FormatUTCOffsetParamsType): string | undefined;
 ```
 
 ## Parameters
 
-| Name            | Type                               | Required | Default      | Meaning                                                                       |
-| --------------- | ---------------------------------- | -------- | ------------ | ----------------------------------------------------------------------------- |
-| `offsetMinutes` | `number`                           | yes      |              | Minutes east of UTC. A fraction is kept in the minutes.                       |
-| `style`         | `"short" \| "extended" \| "basic"` | no       | `"extended"` | `extended` is `+05:30`, `basic` is `+0530`, and `short` drops a leading zero. |
-| `useZForZero`   | `boolean`                          | no       | `false`      | Whether a zero offset is `Z`.                                                 |
+### `offsetMinutes`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** Minutes east of UTC. A fraction is kept in the minutes.
+
+### `style`
+
+- **Type:** `"short" | "extended" | "basic"`
+- **Required:** no
+- **Default:** `"extended"`
+- **Meaning:** `extended` is `+05:30`, `basic` is `+0530`, and `short` drops a leading zero.
+
+### `useZForZero`
+
+- **Type:** `boolean`
+- **Required:** no
+- **Default:** `false`
+- **Meaning:** Whether a zero offset is `Z`.
 
 ## Examples
 

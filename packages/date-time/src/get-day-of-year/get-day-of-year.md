@@ -11,15 +11,24 @@ import { getDayOfYear } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function getDayOfYear(params: GetDayOfYearParams): number | undefined;
+function getDayOfYear(params: GetDayOfYearParamsType): number | undefined;
 ```
 
 ## Parameters
 
-| Name       | Type        | Required | Default                                  | Meaning                                            |
-| ---------- | ----------- | -------- | ---------------------------------------- | -------------------------------------------------- |
-| `date`     | `DateInput` | yes      |                                          | The date to read.                                  |
-| `timeZone` | `string`    | no       | The system time zone, read on each call. | An IANA time zone name, `"UTC"`, or a fixed offset |
+### `date`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The date to read.
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset
 
 ## Examples
 

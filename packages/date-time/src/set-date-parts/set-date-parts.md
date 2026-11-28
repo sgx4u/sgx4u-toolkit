@@ -11,18 +11,45 @@ import { setDateParts } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function setDateParts(params: SetDatePartsParams): Date | undefined;
+function setDateParts(params: SetDatePartsParamsType): Date | undefined;
 ```
 
 ## Parameters
 
-| Name             | Type                      | Required | Default                                  | Meaning                                                        |
-| ---------------- | ------------------------- | -------- | ---------------------------------------- | -------------------------------------------------------------- |
-| `date`           | `DateInput`               | yes      |                                          | The starting instant.                                          |
-| `parts`          | `Partial<DatePartsInput>` | yes      |                                          | The fields to replace.                                         |
-| `overflow`       | `Overflow`                | no       | `"constrain"`                            | What to do when the day does not exist in the resulting month. |
-| `timeZone`       | `string`                  | no       | The system time zone, read on each call. | An IANA time zone name, `"UTC"`, or a fixed offset             |
-| `disambiguation` | `Disambiguation`          | no       | `"compatible"`                           | Which instant to use at a daylight-saving gap or overlap.      |
+### `date`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The starting instant.
+
+### `parts`
+
+- **Type:** `Partial<DatePartsInputType>`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The fields to replace.
+
+### `overflow`
+
+- **Type:** `OverflowType`
+- **Required:** no
+- **Default:** `"constrain"`
+- **Meaning:** What to do when the day does not exist in the resulting month.
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset
+
+### `disambiguation`
+
+- **Type:** `DisambiguationType`
+- **Required:** no
+- **Default:** `"compatible"`
+- **Meaning:** Which instant to use at a daylight-saving gap or overlap.
 
 ## Examples
 

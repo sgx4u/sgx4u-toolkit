@@ -5,22 +5,36 @@ Returns a dense copy of an array slice. Indexes follow `Array#slice`: a negative
 ## Import
 
 ```ts
-import { sliceArray, type SliceArrayParams } from "@sgx4u/array";
+import { sliceArray, type SliceArrayParamsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
-function sliceArray<Item>(params: SliceArrayParams<Item>): Item[] | undefined;
+function sliceArray<Item>(
+    params: SliceArrayParamsType<Item>,
+): Item[] | undefined;
 ```
 
 ## Parameters
 
-| Parameter | Type              | Default          | Description                                                |
-| --------- | ----------------- | ---------------- | ---------------------------------------------------------- |
-| `array`   | `readonly Item[]` |                  | The array to copy from. A non-array returns `undefined`.   |
-| `start`   | `number`          | `0`              | First index to keep. A negative index counts from the end. |
-| `end`     | `number`          | the array length | Index at which to stop, exclusive.                         |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Default:**
+- **Meaning:** The array to copy from. A non-array returns `undefined`.
+
+### `start`
+
+- **Type:** `number`
+- **Default:** `0`
+- **Meaning:** First index to keep. A negative index counts from the end.
+
+### `end`
+
+- **Type:** `number`
+- **Default:** the array length
+- **Meaning:** Index at which to stop, exclusive.
 
 ## Examples
 

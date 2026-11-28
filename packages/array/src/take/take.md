@@ -5,21 +5,26 @@ Returns the first `count` items, or fewer when the array is shorter. `count` of 
 ## Import
 
 ```ts
-import { take, type TakeParams } from "@sgx4u/array";
+import { take, type TakeParamsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
-function take<Item>(params: TakeParams<Item>): Item[] | undefined;
+function take<Item>(params: TakeParamsType<Item>): Item[] | undefined;
 ```
 
 ## Parameters
 
-| Parameter | Type              | Description                                                                    |
-| --------- | ----------------- | ------------------------------------------------------------------------------ |
-| `array`   | `readonly Item[]` | The array to copy from. A non-array returns `undefined`.                       |
-| `count`   | `number`          | How many leading items to keep. A finite integer greater than or equal to `0`. |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Meaning:** The array to copy from. A non-array returns `undefined`.
+
+### `count`
+
+- **Type:** `number`
+- **Meaning:** How many leading items to keep. A finite integer greater than or equal to `0`.
 
 ## Examples
 

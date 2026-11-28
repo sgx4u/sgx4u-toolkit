@@ -1,10 +1,10 @@
 import type {
-    FrequencyEntry,
-    GetFrequenciesParams,
-} from "./get-frequencies.types.js";
-import type { Iteratee } from "../types/iteratee.types.js";
-import { assertIteratee, resolveIteratee } from "../utils/iteratee.utils.js";
-import { readArray, readParams } from "../utils/params.utils.js";
+    FrequencyEntryType,
+    GetFrequenciesParamsType,
+} from "./get-frequencies.type.js";
+import type { IterateeType } from "../types/iteratee.type.js";
+import { assertIteratee, resolveIteratee } from "../utils/iteratee.util.js";
+import { readArray, readParams } from "../utils/params.util.js";
 
 /**
  * Returns how often each distinct value appears, in first-seen order.
@@ -15,36 +15,27 @@ import { readArray, readParams } from "../utils/params.utils.js";
  * An empty array returns `undefined`, not an empty array. A value that is
  * not a params object, or whose `array` is not an array, returns `undefined`.
  *
- * @param input - {@link GetFrequenciesParams}.
  * @returns The frequencies, or `undefined` when there is nothing to count.
  * @throws {@link TypeError} When `by` is set and is not an iteratee.
- * @example
- * getFrequencies({ array: ["a", "b", "a"] })
  */
 export function getFrequencies<Item>(
-    params: GetFrequenciesParams<Item>,
-): FrequencyEntry<Item>[] | undefined;
+    params: GetFrequenciesParamsType<Item>,
+): FrequencyEntryType<Item>[] | undefined;
 export function getFrequencies(
     input: unknown,
-): FrequencyEntry<unknown>[] | undefined;
+): FrequencyEntryType<unknown>[] | undefined;
 export function getFrequencies(
     input: unknown,
-): FrequencyEntry<unknown>[] | undefined {
-    const params = readParams<GetFrequenciesParams<unknown>>(input);
-    if (params === undefined) {
-        return undefined;
-    }
+): FrequencyEntryType<unknown>[] | undefined {
+    const params = readParams<GetFrequenciesParamsType<unknown>>(input);
+    if (params === undefined) return undefined;
     const array = readArray(params.array);
-    if (array === undefined) {
-        return undefined;
-    }
+    if (array === undefined) return undefined;
     if (params.by !== undefined) {
-        assertIteratee("by", params.by);
+        assertIteratee({ name: "by", value: params.by });
     }
-    if (array.length === 0) {
-        return undefined;
-    }
-    return countValues(array, params.by);
+    if (array.length === 0) return undefined;
+    return countValues({ array, by: params.by });
 }
 
 /**
@@ -52,12 +43,15 @@ export function getFrequencies(
  * @param by - An optional iteratee. Already checked when present.
  * @returns First-seen frequencies.
  */
-function countValues(
-    array: readonly unknown[],
-    by: Iteratee<unknown> | undefined,
-): FrequencyEntry<unknown>[] {
+function countValues({
+    array,
+    by,
+}: {
+    array: readonly unknown[];
+    by: IterateeType<unknown> | undefined;
+}): FrequencyEntryType<unknown>[] {
     const read = by === undefined ? undefined : resolveIteratee(by);
-    const entries: FrequencyEntry<unknown>[] = [];
+    const entries: FrequencyEntryType<unknown>[] = [];
     const indexByKey = new Map<unknown, number>();
     for (let index = 0; index < array.length; index += 1) {
         const item = array[index] as unknown;
@@ -68,7 +62,7 @@ function countValues(
             entries.push({ value, item, count: 1 });
             continue;
         }
-        const entry = entries[existing] as FrequencyEntry<unknown>;
+        const entry = entries[existing] as FrequencyEntryType<unknown>;
         entry.count += 1;
     }
     return entries;

@@ -1,4 +1,4 @@
-import { readUnitSample } from "../utils/random-source.utils.js";
+import { readUnitSample } from "../utils/random-source.util.js";
 
 /**
  * Returns a normal sample using the Box-Muller transform. Not cryptographically secure. A non-positive finite `standardDeviation` returns `undefined`.

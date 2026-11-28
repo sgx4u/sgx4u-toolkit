@@ -11,16 +11,31 @@ import { parseLocaleDate } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function parseLocaleDate(params: ParseLocaleDateParams): Date | undefined;
+function parseLocaleDate(params: ParseLocaleDateParamsType): Date | undefined;
 ```
 
 ## Parameters
 
-| Name       | Type                          | Required | Default                                  | Meaning                                                       |
-| ---------- | ----------------------------- | -------- | ---------------------------------------- | ------------------------------------------------------------- |
-| `value`    | `string`                      | yes      |                                          | The candidate text.                                           |
-| `timeZone` | `string`                      | no       | The system time zone, read on each call. | An IANA time zone name, `"UTC"`, or a fixed offset            |
-| `locale`   | `string \| readonly string[]` | no       | The runtime's default locale.            | A BCP 47 language tag, or a list of tags in preference order. |
+### `value`
+
+- **Type:** `string`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The candidate text.
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset
+
+### `locale`
+
+- **Type:** `string | readonly string[]`
+- **Required:** no
+- **Default:** The runtime's default locale.
+- **Meaning:** A BCP 47 language tag, or a list of tags in preference order.
 
 ## Examples
 

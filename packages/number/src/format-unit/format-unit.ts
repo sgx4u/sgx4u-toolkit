@@ -1,36 +1,36 @@
 import type {
-    SignDisplay,
-    UnitDisplay,
-    UseGrouping,
-} from "../types/format-display.types.js";
-import type { RoundingMode } from "../types/rounding-mode.types.js";
-import { formatFiniteNumber } from "../utils/format-number.utils.js";
+    SignDisplayType,
+    UnitDisplayType,
+    UseGroupingType,
+} from "../types/format-display.type.js";
+import type { RoundingModeType } from "../types/rounding-mode.type.js";
+import { formatFiniteNumber } from "../utils/format-number.util.js";
 
 /**
  * Formats a finite number with an `Intl` unit.
  *
  * @throws {@link RangeError} When `unit`, `locale`, `numberingSystem`, or `roundingMode` is invalid.
- *
- * @example
- * formatUnit({ value: 3, unit: "kilometer", locale: "en-US" });
  */
 export function formatUnit(parameters: {
     value: number;
     unit: string;
     locale?: string | readonly string[];
-    unitDisplay?: UnitDisplay;
+    unitDisplay?: UnitDisplayType;
     minimumFractionDigits?: number;
     maximumFractionDigits?: number;
-    useGrouping?: UseGrouping;
+    useGrouping?: UseGroupingType;
     numberingSystem?: string;
-    roundingMode?: RoundingMode;
-    signDisplay?: SignDisplay;
+    roundingMode?: RoundingModeType;
+    signDisplay?: SignDisplayType;
 }): string | undefined {
     const { value, unit, unitDisplay = "short", ...request } = parameters;
-    return formatFiniteNumber(value, {
-        ...request,
-        unit,
-        unitDisplay,
-        style: "unit",
+    return formatFiniteNumber({
+        value,
+        request: {
+            ...request,
+            unit,
+            unitDisplay,
+            style: "unit",
+        },
     });
 }

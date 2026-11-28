@@ -11,17 +11,38 @@ import { getSeason } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function getSeason(params: GetSeasonParams): Season | undefined;
+function getSeason(params: GetSeasonParamsType): SeasonType | undefined;
 ```
 
 ## Parameters
 
-| Name         | Type                                 | Required | Default                                  | Meaning                                                                  |
-| ------------ | ------------------------------------ | -------- | ---------------------------------------- | ------------------------------------------------------------------------ |
-| `date`       | `DateInput`                          | yes      |                                          | The date to classify.                                                    |
-| `hemisphere` | `"northern" \| "southern"`           | no       | `"northern"`                             | The southern hemisphere shifts the meteorological seasons by six months. |
-| `method`     | `"meteorological" \| "astronomical"` | no       | `"meteorological"`                       | Meteorological seasons follow calendar months. Astronomical seasons      |
-| `timeZone`   | `string`                             | no       | The system time zone, read on each call. | An IANA time zone name, `"UTC"`, or a fixed offset                       |
+### `date`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The date to classify.
+
+### `hemisphere`
+
+- **Type:** `"northern" | "southern"`
+- **Required:** no
+- **Default:** `"northern"`
+- **Meaning:** The southern hemisphere shifts the meteorological seasons by six months.
+
+### `method`
+
+- **Type:** `"meteorological" | "astronomical"`
+- **Required:** no
+- **Default:** `"meteorological"`
+- **Meaning:** Meteorological seasons follow calendar months. Astronomical seasons
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset
 
 ## Examples
 

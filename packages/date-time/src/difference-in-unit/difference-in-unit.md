@@ -11,18 +11,47 @@ import { differenceInUnit } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function differenceInUnit(params: DifferenceInUnitParams): number | undefined;
+function differenceInUnit(
+    params: DifferenceInUnitParamsType,
+): number | undefined;
 ```
 
 ## Parameters
 
-| Name       | Type           | Required | Default                                  | Meaning                                            |
-| ---------- | -------------- | -------- | ---------------------------------------- | -------------------------------------------------- |
-| `later`    | `DateInput`    | yes      |                                          | The end instant.                                   |
-| `earlier`  | `DateInput`    | yes      |                                          | The start instant.                                 |
-| `unit`     | `TimeUnit`     | yes      |                                          | The unit to count.                                 |
-| `rounding` | `RoundingMode` | no       | `"truncate"`                             | How to treat a fractional unit count.              |
-| `timeZone` | `string`       | no       | The system time zone, read on each call. | An IANA time zone name, `"UTC"`, or a fixed offset |
+### `later`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The end instant.
+
+### `earlier`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The start instant.
+
+### `unit`
+
+- **Type:** `TimeUnitType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The unit to count.
+
+### `rounding`
+
+- **Type:** `RoundingModeType`
+- **Required:** no
+- **Default:** `"truncate"`
+- **Meaning:** How to treat a fractional unit count.
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset
 
 ## Examples
 

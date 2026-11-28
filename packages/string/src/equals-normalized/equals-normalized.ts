@@ -1,6 +1,6 @@
-import { readEnum } from "../utils/assertions.utils.js";
-import { readOptionsCall } from "../utils/read-call.utils.js";
-import type { EqualsNormalizedOptions } from "./equals-normalized.types.js";
+import { readEnum } from "../utils/assertions.util.js";
+import { readOptionsCall } from "../utils/read-call.util.js";
+import type { EqualsNormalizedOptionsType } from "./equals-normalized.type.js";
 
 const forms = ["NFC", "NFD", "NFKC", "NFKD"] as const;
 
@@ -9,16 +9,24 @@ const forms = ["NFC", "NFD", "NFKC", "NFKD"] as const;
  *
  * The default form is NFC. A non-string returns `false`. The inputs are not changed.
  *
- * @param options - `first`, `second`, and an optional `form`.
- * @returns `true` when the normalized strings are the same code points.
  * @throws {@link RangeError} When `form` is unknown.
  * @example
  * equalsNormalized({ first: "é", second: "e\u0301" });
  */
-export function equalsNormalized(options: EqualsNormalizedOptions): boolean {
-    const resolved = readOptionsCall(options, (record) => ({
-        form: readEnum("form", record.form, forms, "NFC"),
-    }));
+export function equalsNormalized(
+    options: EqualsNormalizedOptionsType,
+): boolean {
+    const resolved = readOptionsCall({
+        options,
+        readOptions: (record) => ({
+            form: readEnum({
+                name: "form",
+                value: record.form,
+                allowed: forms,
+                fallback: "NFC",
+            }),
+        }),
+    });
     if (
         resolved === undefined ||
         typeof resolved.record.first !== "string" ||

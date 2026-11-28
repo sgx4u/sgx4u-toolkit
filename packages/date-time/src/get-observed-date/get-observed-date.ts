@@ -1,9 +1,9 @@
-import type { ObservancePolicy } from "../types/holiday.types.js";
-import type { CalendarDate, Weekday } from "../types/time.types.js";
-import { assertWorkingDays } from "../utils/business-config.utils.js";
-import { rangeError, typeError } from "../utils/error.utils.js";
-import { observeDate } from "../utils/holiday.utils.js";
-import type { GetObservedDateParams } from "./get-observed-date.types.js";
+import type { ObservancePolicyType } from "../types/holiday.type.js";
+import type { CalendarDateType, WeekdayType } from "../types/time.type.js";
+import { assertWorkingDays } from "../utils/business-config.util.js";
+import { rangeError, typeError } from "../utils/error.util.js";
+import { observeDate } from "../utils/holiday.util.js";
+import type { GetObservedDateParamsType } from "./get-observed-date.type.js";
 
 const policies = [
     "none",
@@ -21,8 +21,6 @@ const defaultWorkingDays = [1, 2, 3, 4, 5] as const;
  * `"next-weekday"` moves forward to the next day that is not a weekend.
  * `"next-monday"` moves a weekend holiday to Monday. `"none"` returns the date.
  *
- * @param params - `date` and `policy` are required. `workingDays` defaults to Monday–Friday.
- * @returns The observed calendar date.
  * @throws {@link RangeError} When `policy` is unknown.
  * @throws {@link TypeError} When `date` is not a calendar date or `workingDays` is not an array.
  * @example
@@ -32,9 +30,13 @@ export function getObservedDate({
     date,
     policy,
     workingDays,
-}: GetObservedDateParams): CalendarDate {
+}: GetObservedDateParamsType): CalendarDateType {
     if (!(policies as readonly string[]).includes(policy)) {
-        throw rangeError("policy", "an observance policy", policy);
+        throw rangeError({
+            argumentName: "policy",
+            requirement: "an observance policy",
+            value: policy,
+        });
     }
     if (
         typeof date !== "object" ||
@@ -43,24 +45,25 @@ export function getObservedDate({
         !Number.isInteger(date.month) ||
         !Number.isInteger(date.day)
     ) {
-        throw typeError("date", "a calendar date", date);
+        throw typeError({
+            argumentName: "date",
+            requirement: "a calendar date",
+            value: date,
+        });
     }
     const open =
         workingDays === undefined
             ? defaultWorkingDays
             : assertWorkingDays(workingDays);
     const weekendDays = weekendFromWorkingDays(open);
-    return observeDate(
+    return observeDate({
         date,
-        policy as ObservancePolicy,
-        weekendDays as Weekday[],
-    );
+        policy: policy as ObservancePolicyType,
+        weekendDays: weekendDays as WeekdayType[],
+    });
 }
 
-/**
- * @param workingDays - Days the business is open.
- * @returns Weekdays 1–7 that are not working days.
- */
+/** @returns Weekdays 1–7 that are not working days. */
 function weekendFromWorkingDays(
     workingDays: readonly number[],
 ): readonly number[] {

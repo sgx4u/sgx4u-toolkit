@@ -1,10 +1,10 @@
-import type { CaseName } from "../types/case-name.types.js";
-import type { CaseConversionOptions } from "../types/case-conversion.types.js";
-import type { TitleCaseStyle } from "../types/string-unit.types.js";
-import { readBoolean, readEnum } from "../utils/assertions.utils.js";
-import { describeReceived } from "../utils/describe-received.utils.js";
-import { readLocale, type LocaleArgument } from "../utils/locale.utils.js";
-import { readOptionsCall } from "../utils/read-call.utils.js";
+import type { CaseNameType } from "../types/case-name.type.js";
+import type { CaseConversionOptionsType } from "../types/case-conversion.type.js";
+import type { TitleCaseStyleType } from "../types/string-unit.type.js";
+import { readBoolean, readEnum } from "../utils/assertions.util.js";
+import { describeReceived } from "../utils/describe-received.util.js";
+import { readLocale, type LocaleArgumentType } from "../utils/locale.util.js";
+import { readOptionsCall } from "../utils/read-call.util.js";
 import { toCamelCase } from "../to-camel-case/to-camel-case.js";
 import { toCapitalCase } from "../to-capital-case/to-capital-case.js";
 import { toConstantCase } from "../to-constant-case/to-constant-case.js";
@@ -20,8 +20,8 @@ import { toSnakeCase } from "../to-snake-case/to-snake-case.js";
 import { toTitleCase } from "../to-title-case/to-title-case.js";
 import { toTrainCase } from "../to-train-case/to-train-case.js";
 import { toUpperCase } from "../to-upper-case/to-upper-case.js";
-import type { ToTitleCaseOptions } from "../to-title-case/to-title-case.types.js";
-import type { ConvertCaseOptions } from "./convert-case.types.js";
+import type { ToTitleCaseOptionsType } from "../to-title-case/to-title-case.type.js";
+import type { ConvertCaseOptionsType } from "./convert-case.type.js";
 
 const caseNames = [
     "camel",
@@ -48,18 +48,22 @@ const titleStyles = ["capitalize-every-word", "apa", "chicago"] as const;
  *
  * The input is not changed.
  *
- * @param options - `value`, the required `case` name, and the options that case understands.
  * @returns The converted string, or `undefined` when `value` is not a string.
  * @throws {@link RangeError} When `case` is not a known name.
- * @example
- * convertCase({ value: "foo bar", case: "camel" });
  */
-export function convertCase(options: ConvertCaseOptions): string | undefined {
-    const resolved = readOptionsCall(options, readConvertCaseOptions);
-    if (resolved === undefined || typeof resolved.record.value !== "string") {
+export function convertCase(
+    options: ConvertCaseOptionsType,
+): string | undefined {
+    const resolved = readOptionsCall({
+        options,
+        readOptions: readConvertCaseOptions,
+    });
+    if (resolved === undefined || typeof resolved.record.value !== "string")
         return undefined;
-    }
-    return dispatchCase(resolved.record.value, resolved.options);
+    return dispatchCase({
+        value: resolved.record.value,
+        options: resolved.options,
+    });
 }
 
 /**
@@ -67,38 +71,36 @@ export function convertCase(options: ConvertCaseOptions): string | undefined {
  *
  * A bad `style` or `smallWords` throws even when `case` does not use it.
  *
- * @param record - The options object.
- * @returns The checked options.
  * @throws {@link TypeError} When an option has the wrong type.
  * @throws {@link RangeError} When `case` or `style` is not a known value, or `locale` is empty.
  */
 function readConvertCaseOptions(record: Record<string, unknown>): {
-    caseName: CaseName;
-    locale: LocaleArgument | undefined;
+    caseName: CaseNameType;
+    locale: LocaleArgumentType | undefined;
     keepConsecutiveUppercase: boolean;
     mergeAmbiguousCharacters: boolean;
-    style: TitleCaseStyle;
+    style: TitleCaseStyleType;
     smallWords: readonly string[] | undefined;
 } {
     return {
         caseName: readCaseName(record.case),
         locale: readLocale(record.locale),
-        keepConsecutiveUppercase: readBoolean(
-            "keepConsecutiveUppercase",
-            record.keepConsecutiveUppercase,
-            false,
-        ),
-        mergeAmbiguousCharacters: readBoolean(
-            "mergeAmbiguousCharacters",
-            record.mergeAmbiguousCharacters,
-            false,
-        ),
-        style: readEnum(
-            "style",
-            record.style,
-            titleStyles,
-            "capitalize-every-word",
-        ),
+        keepConsecutiveUppercase: readBoolean({
+            name: "keepConsecutiveUppercase",
+            value: record.keepConsecutiveUppercase,
+            fallback: false,
+        }),
+        mergeAmbiguousCharacters: readBoolean({
+            name: "mergeAmbiguousCharacters",
+            value: record.mergeAmbiguousCharacters,
+            fallback: false,
+        }),
+        style: readEnum({
+            name: "style",
+            value: record.style,
+            allowed: titleStyles,
+            fallback: "capitalize-every-word",
+        }),
         smallWords: readSmallWords(record.smallWords),
     };
 }
@@ -106,31 +108,31 @@ function readConvertCaseOptions(record: Record<string, unknown>): {
 /**
  * Reads the required case name.
  *
- * @param value - The `case` option.
- * @returns A known case name.
  * @throws {@link TypeError} When `value` is missing or is not a string.
  * @throws {@link RangeError} When the string is not a known case.
  */
-function readCaseName(value: unknown): CaseName {
+function readCaseName(value: unknown): CaseNameType {
     if (value === undefined) {
         throw new TypeError(
             `case must be a string. Received ${describeReceived(value)}.`,
         );
     }
-    return readEnum("case", value, caseNames, "camel");
+    return readEnum({
+        name: "case",
+        value,
+        allowed: caseNames,
+        fallback: "camel",
+    });
 }
 
 /**
  * Reads an optional list of small words.
  *
- * @param value - The `smallWords` option.
  * @returns The list, or `undefined` when it was omitted.
  * @throws {@link TypeError} When `value` is present and is not a list of strings.
  */
 function readSmallWords(value: unknown): readonly string[] | undefined {
-    if (value === undefined) {
-        return undefined;
-    }
+    if (value === undefined) return undefined;
     if (!Array.isArray(value)) {
         throw new TypeError(
             `smallWords must be an array of strings. Received ${describeReceived(value)}.`,
@@ -151,19 +153,22 @@ function readSmallWords(value: unknown): readonly string[] | undefined {
 /**
  * Builds programming-case options without setting an omitted locale to `undefined`.
  *
- * @param value - The text to convert.
  * @param locale - Locale already checked, or `undefined` when omitted.
  * @param keepConsecutiveUppercase - Whether acronyms stay uppercase.
  * @param mergeAmbiguousCharacters - Whether letters and digits merge.
- * @returns Options that satisfy `exactOptionalPropertyTypes`.
  */
-function programmingCaseOptions(
-    value: string,
-    locale: LocaleArgument | undefined,
-    keepConsecutiveUppercase: boolean,
-    mergeAmbiguousCharacters: boolean,
-): CaseConversionOptions {
-    const options: CaseConversionOptions = { value };
+function programmingCaseOptions({
+    value,
+    locale,
+    keepConsecutiveUppercase,
+    mergeAmbiguousCharacters,
+}: {
+    value: string;
+    locale: LocaleArgumentType | undefined;
+    keepConsecutiveUppercase: boolean;
+    mergeAmbiguousCharacters: boolean;
+}): CaseConversionOptionsType {
+    const options: CaseConversionOptionsType = { value };
     if (locale !== undefined) {
         options.locale = locale;
     }
@@ -179,36 +184,37 @@ function programmingCaseOptions(
 /**
  * Builds locale options without setting an omitted locale to `undefined`.
  *
- * @param value - The text to convert.
  * @param locale - Locale already checked, or `undefined` when omitted.
- * @returns Options with `value` and, when present, `locale`.
  */
-function localeOptions(
-    value: string,
-    locale: LocaleArgument | undefined,
-): { value: string; locale?: LocaleArgument } {
-    if (locale === undefined) {
-        return { value };
-    }
+function localeOptions({
+    value,
+    locale,
+}: {
+    value: string;
+    locale: LocaleArgumentType | undefined;
+}): { value: string; locale?: LocaleArgumentType } {
+    if (locale === undefined) return { value };
     return { value, locale };
 }
 
 /**
  * Builds title-case options.
  *
- * @param value - The text to convert.
  * @param locale - Locale already checked, or `undefined` when omitted.
- * @param style - The title-case style.
  * @param smallWords - Caller list, or `undefined` for the style default.
- * @returns Options for `toTitleCase`.
  */
-function titleOptions(
-    value: string,
-    locale: LocaleArgument | undefined,
-    style: TitleCaseStyle,
-    smallWords: readonly string[] | undefined,
-): ToTitleCaseOptions {
-    const options: ToTitleCaseOptions = { value, style };
+function titleOptions({
+    value,
+    locale,
+    style,
+    smallWords,
+}: {
+    value: string;
+    locale: LocaleArgumentType | undefined;
+    style: TitleCaseStyleType;
+    smallWords: readonly string[] | undefined;
+}): ToTitleCaseOptionsType {
+    const options: ToTitleCaseOptionsType = { value, style };
     if (locale !== undefined) {
         options.locale = locale;
     }
@@ -218,79 +224,51 @@ function titleOptions(
     return options;
 }
 
-/**
- * Sends `value` to the converter named by `caseName`.
- *
- * @param value - The text to convert.
- * @param options - Checked options.
- * @returns The converted string.
- */
-function dispatchCase(
-    value: string,
+/** Sends `value` to the converter named by `caseName`. */
+function dispatchCase({
+    value,
+    options,
+}: {
+    value: string;
     options: {
-        caseName: CaseName;
-        locale: LocaleArgument | undefined;
+        caseName: CaseNameType;
+        locale: LocaleArgumentType | undefined;
         keepConsecutiveUppercase: boolean;
         mergeAmbiguousCharacters: boolean;
-        style: TitleCaseStyle;
+        style: TitleCaseStyleType;
         smallWords: readonly string[] | undefined;
-    },
-): string | undefined {
-    const programming = programmingCaseOptions(
+    };
+}): string | undefined {
+    const programming = programmingCaseOptions({
         value,
-        options.locale,
-        options.keepConsecutiveUppercase,
-        options.mergeAmbiguousCharacters,
-    );
-    const withLocale = localeOptions(value, options.locale);
-    if (options.caseName === "camel") {
-        return toCamelCase(programming);
-    }
-    if (options.caseName === "pascal") {
-        return toPascalCase(programming);
-    }
-    if (options.caseName === "snake") {
-        return toSnakeCase(programming);
-    }
-    if (options.caseName === "kebab") {
-        return toKebabCase(programming);
-    }
-    if (options.caseName === "constant") {
-        return toConstantCase(programming);
-    }
-    if (options.caseName === "dot") {
-        return toDotCase(programming);
-    }
-    if (options.caseName === "path") {
-        return toPathCase(programming);
-    }
-    if (options.caseName === "train") {
-        return toTrainCase(programming);
-    }
-    if (options.caseName === "pascal-snake") {
+        locale: options.locale,
+        keepConsecutiveUppercase: options.keepConsecutiveUppercase,
+        mergeAmbiguousCharacters: options.mergeAmbiguousCharacters,
+    });
+    const withLocale = localeOptions({ value, locale: options.locale });
+    if (options.caseName === "camel") return toCamelCase(programming);
+    if (options.caseName === "pascal") return toPascalCase(programming);
+    if (options.caseName === "snake") return toSnakeCase(programming);
+    if (options.caseName === "kebab") return toKebabCase(programming);
+    if (options.caseName === "constant") return toConstantCase(programming);
+    if (options.caseName === "dot") return toDotCase(programming);
+    if (options.caseName === "path") return toPathCase(programming);
+    if (options.caseName === "train") return toTrainCase(programming);
+    if (options.caseName === "pascal-snake")
         return toPascalSnakeCase(programming);
-    }
-    if (options.caseName === "sentence") {
-        return toSentenceCase(withLocale);
-    }
+    if (options.caseName === "sentence") return toSentenceCase(withLocale);
     if (options.caseName === "title") {
         return toTitleCase(
-            titleOptions(
+            titleOptions({
                 value,
-                options.locale,
-                options.style,
-                options.smallWords,
-            ),
+                locale: options.locale,
+                style: options.style,
+                smallWords: options.smallWords,
+            }),
         );
     }
-    if (options.caseName === "capital") {
-        return toCapitalCase(withLocale);
-    }
-    if (options.caseName === "no-case") {
-        return toNoCase(withLocale);
-    }
-    if (options.caseName === "lower") {
-        return toLowerCase(withLocale);
-    }
+    if (options.caseName === "capital") return toCapitalCase(withLocale);
+    if (options.caseName === "no-case") return toNoCase(withLocale);
+    if (options.caseName === "lower") return toLowerCase(withLocale);
     return toUpperCase(withLocale);
 }

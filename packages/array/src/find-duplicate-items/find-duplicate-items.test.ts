@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { FindDuplicateItemsParams } from "./find-duplicate-items.types.js";
+import type { FindDuplicateItemsParamsType } from "./find-duplicate-items.type.js";
 import { findDuplicateItems } from "./find-duplicate-items.js";
 
 function* generate(): Generator<number, void, unknown> {
@@ -8,7 +8,7 @@ function* generate(): Generator<number, void, unknown> {
 
 describe("findDuplicateItems", () => {
     it("returns the first occurrence of each repeated value", () => {
-        const params: FindDuplicateItemsParams<number> = {
+        const params: FindDuplicateItemsParamsType<number> = {
             array: [1, 2, 1, 3, 2],
         };
         const result = findDuplicateItems(params);
@@ -49,7 +49,7 @@ describe("findDuplicateItems", () => {
         expect(
             findDuplicateItems({
                 array: ["a", "B", "b"],
-                equals: (left, right) =>
+                equals: ({ left, right }) =>
                     left.toLowerCase() === right.toLowerCase(),
             }),
         ).toEqual(["B"]);

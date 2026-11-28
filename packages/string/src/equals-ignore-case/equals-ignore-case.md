@@ -16,11 +16,20 @@ function equalsIgnoreCase(options: { first: string; second: string }): boolean;
 
 ## Options
 
-| Option   | Default            | Description                                                                               |
-| -------- | ------------------ | ----------------------------------------------------------------------------------------- |
-| `first`  |                    | Left-hand string. A non-string returns `false`.                                           |
-| `second` |                    | Right-hand string. A non-string returns `false`.                                          |
-| `locale` | the runtime locale | Locale for a collator with sensitivity `"accent"`. Case is ignored. Accents still matter. |
+### `first`
+
+- **Default:**
+- **Meaning:** Left-hand string. A non-string returns `false`.
+
+### `second`
+
+- **Default:**
+- **Meaning:** Right-hand string. A non-string returns `false`.
+
+### `locale`
+
+- **Default:** the runtime locale
+- **Meaning:** Locale for a collator with sensitivity `"accent"`. Case is ignored. Accents still matter.
 
 ## Examples
 

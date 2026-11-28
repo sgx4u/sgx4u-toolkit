@@ -9,16 +9,10 @@ import type { Linter } from "eslint";
  * `"node"` allows Node globals and Node built-ins. The value does not change
  * which files are linted.
  */
-export type PackageRuntime = "universal" | "edge" | "node";
+export type PackageRuntimeType = "universal" | "edge" | "node";
 
-/**
- * Options for {@link definePackageConfig}.
- */
-export interface PackageLintOptions {
-    /**
-     * Which globals and import bans to apply.
-     */
-    runtime: PackageRuntime;
+export type PackageLintOptionsType = {
+    runtime: PackageRuntimeType;
 
     /**
      * Absolute directory of the calling `eslint.config.js`. Pass
@@ -26,19 +20,16 @@ export interface PackageLintOptions {
      * becomes `parserOptions.tsconfigRootDir`.
      */
     rootDir: string;
-}
+};
 
-/**
- * Options for {@link defineRootConfig}.
- */
-export interface RootLintOptions {
+export type RootLintOptionsType = {
     /**
      * Absolute directory of the root `eslint.config.js`. Pass
      * `import.meta.dirname`. A relative path is rejected. The normalized value
      * becomes `parserOptions.tsconfigRootDir`.
      */
     rootDir: string;
-}
+};
 
 /**
  * Returns a flat ESLint config for one package.
@@ -56,14 +47,12 @@ export interface RootLintOptions {
  * Node bans. The bans cover a static `import` or `export`, `import()`,
  * `require()`, and `import name = require(...)`.
  *
- * @param options - `runtime` selects the globals and import bans. `rootDir` is the absolute directory of the calling config file.
- * @returns A new array of config objects.
  * @throws {@link TypeError} When `runtime` is not `"universal"`, `"edge"`, or `"node"`, or when `rootDir` is missing or not absolute.
  * @example
  * definePackageConfig({ runtime: "universal", rootDir: import.meta.dirname })
  */
 export function definePackageConfig(
-    options: PackageLintOptions,
+    options: PackageLintOptionsType,
 ): Linter.Config[];
 
 /**
@@ -75,10 +64,8 @@ export function definePackageConfig(
  * `parserOptions.tsconfigRootDir` the same way as
  * {@link definePackageConfig}. Does not modify `options`.
  *
- * @param options - `rootDir` is the absolute repository directory. Pass `import.meta.dirname`.
- * @returns A new array of config objects.
  * @throws {@link TypeError} When `rootDir` is missing or not absolute.
  * @example
  * defineRootConfig({ rootDir: import.meta.dirname })
  */
-export function defineRootConfig(options: RootLintOptions): Linter.Config[];
+export function defineRootConfig(options: RootLintOptionsType): Linter.Config[];

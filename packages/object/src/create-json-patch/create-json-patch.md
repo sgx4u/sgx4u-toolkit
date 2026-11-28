@@ -13,11 +13,13 @@ import { createJSONPatch } from "@sgx4u/object/json-patch";
 ## Signature
 
 ```ts
-function createJSONPatch(params: CreateJSONPatchParams): JSONPatchOperation[];
+function createJSONPatch(
+    params: CreateJSONPatchParamsType,
+): JSONPatchOperationType[];
 ```
 
 ```ts
-interface CreateJSONPatchParams {
+interface CreateJSONPatchParamsType {
     first: unknown;
     second: unknown;
 }

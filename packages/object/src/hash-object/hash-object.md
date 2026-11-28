@@ -14,20 +14,20 @@ import { hashObject } from "@sgx4u/object/hash";
 
 ```ts
 function hashObject(
-    params: HashObjectParams & { algorithm: "sha256" },
+    params: HashObjectParamsType & { algorithm: "sha256" },
 ): Promise<string | undefined>;
 
 function hashObject(
-    params: HashObjectParams & { algorithm?: "fnv1a64" },
+    params: HashObjectParamsType & { algorithm?: "fnv1a64" },
 ): string | undefined;
 
 function hashObject(
-    params: HashObjectParams,
+    params: HashObjectParamsType,
 ): string | undefined | Promise<string | undefined>;
 ```
 
 ```ts
-interface HashObjectParams {
+interface HashObjectParamsType {
     value: unknown;
     algorithm?: "fnv1a64" | "sha256"; // default "fnv1a64"
 }

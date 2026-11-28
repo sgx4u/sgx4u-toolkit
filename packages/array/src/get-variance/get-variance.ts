@@ -1,8 +1,8 @@
-import type { GetVarianceParams } from "./get-variance.types.js";
-import { typeError } from "../utils/errors.utils.js";
-import { assertIteratee } from "../utils/iteratee.utils.js";
-import { readFiniteNumbers } from "../utils/numbers.utils.js";
-import { readArray, readParams } from "../utils/params.utils.js";
+import type { GetVarianceParamsType } from "./get-variance.type.js";
+import { typeError } from "../utils/errors.util.js";
+import { assertIteratee } from "../utils/iteratee.util.js";
+import { readFiniteNumbers } from "../utils/numbers.util.js";
+import { readArray, readParams } from "../utils/params.util.js";
 
 /**
  * Returns the variance of the numbers in the array.
@@ -15,38 +15,35 @@ import { readArray, readParams } from "../utils/params.utils.js";
  * An empty array returns `undefined`. A value that is not a params object,
  * or whose `array` is not an array, returns `undefined`.
  *
- * @param input - {@link GetVarianceParams}.
  * @returns The variance, or `undefined` when it cannot be computed.
  * @throws {@link TypeError} When `by` is set and is not an iteratee, when `sample` is not a boolean, or when an item or `by` result is not a finite number.
- * @example
- * getVariance({ array: [1, 2, 3] })
  * @example
  * getVariance({ array: [1, 2, 3], sample: true })
  */
 export function getVariance<Item>(
-    params: GetVarianceParams<Item>,
+    params: GetVarianceParamsType<Item>,
 ): number | undefined;
 export function getVariance(input: unknown): number | undefined;
 export function getVariance(input: unknown): number | undefined {
-    const params = readParams<GetVarianceParams<unknown>>(input);
-    if (params === undefined) {
-        return undefined;
-    }
+    const params = readParams<GetVarianceParamsType<unknown>>(input);
+    if (params === undefined) return undefined;
     const array = readArray(params.array);
-    if (array === undefined) {
-        return undefined;
-    }
+    if (array === undefined) return undefined;
     if (params.by !== undefined) {
-        assertIteratee("by", params.by);
+        assertIteratee({ name: "by", value: params.by });
     }
     if (params.sample !== undefined && typeof params.sample !== "boolean") {
-        throw typeError("sample", "a boolean", params.sample);
+        throw typeError({
+            name: "sample",
+            requirement: "a boolean",
+            received: params.sample,
+        });
     }
     const sample = params.sample === true;
-    const values = readFiniteNumbers(array, params.by).map(
+    const values = readFiniteNumbers({ array, by: params.by }).map(
         (entry) => entry.value,
     );
-    return varianceOf(values, sample);
+    return varianceOf({ values, sample });
 }
 
 /**
@@ -54,17 +51,16 @@ export function getVariance(input: unknown): number | undefined {
  * @param sample - When true, divide by `n - 1`.
  * @returns The variance, or `undefined` when the divisor is not available.
  */
-function varianceOf(
-    values: readonly number[],
-    sample: boolean,
-): number | undefined {
+function varianceOf({
+    values,
+    sample,
+}: {
+    values: readonly number[];
+    sample: boolean;
+}): number | undefined {
     const count = values.length;
-    if (count === 0) {
-        return undefined;
-    }
-    if (sample && count < 2) {
-        return undefined;
-    }
+    if (count === 0) return undefined;
+    if (sample && count < 2) return undefined;
     let total = 0;
     for (const value of values) {
         total += value;

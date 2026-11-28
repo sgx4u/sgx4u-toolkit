@@ -21,12 +21,25 @@ function formatList(options: {
 
 ## Options
 
-| Option   | Default            | Description                                                                              |
-| -------- | ------------------ | ---------------------------------------------------------------------------------------- |
-| `values` |                    | Strings to format. An empty array returns `""`. A non-string element throws `TypeError`. |
-| `locale` | the runtime locale | Locale passed to `Intl.ListFormat`.                                                      |
-| `type`   | `"conjunction"`    | `"conjunction"`, `"disjunction"`, or `"unit"`.                                           |
-| `style`  | `"long"`           | `"long"`, `"short"`, or `"narrow"`.                                                      |
+### `values`
+
+- **Default:**
+- **Meaning:** Strings to format. An empty array returns `""`. A non-string element throws `TypeError`.
+
+### `locale`
+
+- **Default:** the runtime locale
+- **Meaning:** Locale passed to `Intl.ListFormat`.
+
+### `type`
+
+- **Default:** `"conjunction"`
+- **Meaning:** `"conjunction"`, `"disjunction"`, or `"unit"`.
+
+### `style`
+
+- **Default:** `"long"`
+- **Meaning:** `"long"`, `"short"`, or `"narrow"`.
 
 ## Examples
 

@@ -1,7 +1,7 @@
-import type { SplitWhenParams } from "./split-when.types.js";
-import { copyArray, readItem } from "../utils/array.utils.js";
-import { assertPredicate } from "../utils/iteratee.utils.js";
-import { readArray, readParams } from "../utils/params.utils.js";
+import type { SplitWhenParamsType } from "./split-when.type.js";
+import { copyArray, readItem } from "../utils/array.util.js";
+import { assertPredicate } from "../utils/iteratee.util.js";
+import { readArray, readParams } from "../utils/params.util.js";
 
 /**
  * Splits an array at the first item that satisfies `predicate`.
@@ -13,36 +13,27 @@ import { readArray, readParams } from "../utils/params.utils.js";
  * A non-object argument returns `undefined`. A non-array `array` returns
  * `undefined`.
  *
- * @param params - `array` and `predicate`.
- * @returns A pair of new arrays, or `undefined` when `array` is not an array.
  * @throws {@link TypeError} When `predicate` is not a function.
- * @example
- * splitWhen({ array: [1, 2, 3, 4], predicate: (item) => item > 2 });
  */
 export function splitWhen<Item>(
-    params: SplitWhenParams<Item>,
+    params: SplitWhenParamsType<Item>,
 ): [Item[], Item[]] | undefined;
-/**
- * @param params - A value that is not a params object.
- * @returns `undefined` when `params` is not an object.
- */
 export function splitWhen(
     params:
         null | undefined | string | number | boolean | bigint | symbol | object,
 ): undefined;
 export function splitWhen(params: unknown): [unknown[], unknown[]] | undefined {
-    const parsed = readParams<SplitWhenParams<unknown>>(params);
-    if (parsed === undefined) {
-        return undefined;
-    }
-    const predicate = assertPredicate("predicate", parsed.predicate);
+    const parsed = readParams<SplitWhenParamsType<unknown>>(params);
+    if (parsed === undefined) return undefined;
+    const predicate = assertPredicate({
+        name: "predicate",
+        predicate: parsed.predicate,
+    });
     const array = readArray(parsed.array);
-    if (array === undefined) {
-        return undefined;
-    }
+    if (array === undefined) return undefined;
     let splitIndex = array.length;
     for (let index = 0; index < array.length; index += 1) {
-        if (predicate(readItem(array, index), index, array)) {
+        if (predicate(readItem({ array, index }), index, array)) {
             splitIndex = index;
             break;
         }

@@ -1,11 +1,6 @@
-import { integerFromDigits } from "../utils/base-digits.utils.js";
+import { integerFromDigits } from "../utils/base-digits.util.js";
 
-/**
- * Parses an octal integer, with an optional `0o` prefix.
- *
- * @example
- * parseOctal("0o10");
- */
+/** Parses an octal integer, with an optional `0o` prefix. */
 export function parseOctal(value: string): number | bigint | undefined {
-    return integerFromDigits(value, 8);
+    return integerFromDigits({ value, base: 8 });
 }

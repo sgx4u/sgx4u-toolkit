@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { MILLISECONDS_PER_DAY } from "../constants/time.constant.js";
 import { toExcelSerialDate } from "../index.js";
 
 const utc = { timeZone: "UTC" };
@@ -105,7 +106,7 @@ describe("toExcelSerialDate", () => {
     it("uses the calendar day and time of day in the time zone", () => {
         const newYork = { timeZone: "America/New_York" };
         const dayFraction = (hour: number, minute = 0): number =>
-            ((hour * 60 + minute) * 60 * 1000) / 86_400_000;
+            ((hour * 60 + minute) * 60 * 1000) / MILLISECONDS_PER_DAY;
 
         expect(
             toExcelSerialDate({ date: "2024-01-15T05:00:00Z", ...newYork }),

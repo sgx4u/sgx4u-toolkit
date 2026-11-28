@@ -12,19 +12,46 @@ import { formatRelativeCalendarDay } from "@sgx4u/date-time";
 
 ```ts
 function formatRelativeCalendarDay(
-    params: FormatRelativeCalendarDayParams,
+    params: FormatRelativeCalendarDayParamsType,
 ): string | undefined;
 ```
 
 ## Parameters
 
-| Name        | Type                          | Required | Default                                  | Meaning                                                       |
-| ----------- | ----------------------------- | -------- | ---------------------------------------- | ------------------------------------------------------------- |
-| `date`      | `DateInput`                   | yes      |                                          | The date to describe.                                         |
-| `timeStyle` | `"short" \| "medium"`         | no       | `"short"`                                | The length of the time.                                       |
-| `now`       | `DateInput`                   | no       | `Date.now()`, read on each call.         | The instant to use instead of the current time.               |
-| `timeZone`  | `string`                      | no       | The system time zone, read on each call. | An IANA time zone name, `"UTC"`, or a fixed offset            |
-| `locale`    | `string \| readonly string[]` | no       | The runtime's default locale.            | A BCP 47 language tag, or a list of tags in preference order. |
+### `date`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The date to describe.
+
+### `timeStyle`
+
+- **Type:** `"short" | "medium"`
+- **Required:** no
+- **Default:** `"short"`
+- **Meaning:** The length of the time.
+
+### `now`
+
+- **Type:** `DateInputType`
+- **Required:** no
+- **Default:** `Date.now()`, read on each call.
+- **Meaning:** The instant to use instead of the current time.
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset
+
+### `locale`
+
+- **Type:** `string | readonly string[]`
+- **Required:** no
+- **Default:** The runtime's default locale.
+- **Meaning:** A BCP 47 language tag, or a list of tags in preference order.
 
 ## Examples
 

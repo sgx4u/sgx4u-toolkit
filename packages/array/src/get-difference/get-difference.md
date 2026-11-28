@@ -5,25 +5,42 @@ Keeps unique items from `array` that appear in none of `others`. Order is first-
 ## Import
 
 ```ts
-import { getDifference, type GetDifferenceParams } from "@sgx4u/array";
+import { getDifference, type GetDifferenceParamsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
 function getDifference<Item>(
-    params: GetDifferenceParams<Item>,
+    params: GetDifferenceParamsType<Item>,
 ): Item[] | undefined;
 ```
 
 ## Parameters
 
-| Name     | Type                           | Default       | Description                                         |
-| -------- | ------------------------------ | ------------- | --------------------------------------------------- |
-| `array`  | `readonly Item[]`              |               | Items that may be kept.                             |
-| `others` | `readonly (readonly Item[])[]` |               | Arrays of items to exclude.                         |
-| `by`     | `Iteratee<Item>`               |               | When set, exclusion uses SameValueZero on this key. |
-| `equals` | `Equals<Item>`                 | SameValueZero | Used only when `by` is omitted.                     |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Default:**
+- **Meaning:** Items that may be kept.
+
+### `others`
+
+- **Type:** `readonly (readonly Item[])[]`
+- **Default:**
+- **Meaning:** Arrays of items to exclude.
+
+### `by`
+
+- **Type:** `IterateeType<Item>`
+- **Default:**
+- **Meaning:** When set, exclusion uses SameValueZero on this key.
+
+### `equals`
+
+- **Type:** `EqualsType<Item>`
+- **Default:** SameValueZero
+- **Meaning:** Used only when `by` is omitted.
 
 ## Examples
 

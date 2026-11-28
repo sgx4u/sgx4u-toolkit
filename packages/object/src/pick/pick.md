@@ -13,15 +13,20 @@ import { pick } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function pick(params: PickParams): Record<string, unknown> | undefined;
+function pick(params: PickParamsType): Record<string, unknown> | undefined;
 ```
 
 ## Options
 
-| Option   | Type                     | Description                                                         |
-| -------- | ------------------------ | ------------------------------------------------------------------- |
-| `object` | `unknown`                | Plain object to copy. Any other value returns `undefined`.          |
-| `keys`   | `readonly PropertyKey[]` | Own keys to copy, in result order. A non-array returns `undefined`. |
+### `object`
+
+- **Type:** `unknown`
+- **Meaning:** Plain object to copy. Any other value returns `undefined`.
+
+### `keys`
+
+- **Type:** `readonly PropertyKey[]`
+- **Meaning:** Own keys to copy, in result order. A non-array returns `undefined`.
 
 ## Example
 

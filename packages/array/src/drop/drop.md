@@ -5,21 +5,26 @@ Returns the items after skipping the first `count` items. Skipping more items th
 ## Import
 
 ```ts
-import { drop, type DropParams } from "@sgx4u/array";
+import { drop, type DropParamsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
-function drop<Item>(params: DropParams<Item>): Item[] | undefined;
+function drop<Item>(params: DropParamsType<Item>): Item[] | undefined;
 ```
 
 ## Parameters
 
-| Parameter | Type              | Description                                                                    |
-| --------- | ----------------- | ------------------------------------------------------------------------------ |
-| `array`   | `readonly Item[]` | The array to copy from. A non-array returns `undefined`.                       |
-| `count`   | `number`          | How many leading items to skip. A finite integer greater than or equal to `0`. |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Meaning:** The array to copy from. A non-array returns `undefined`.
+
+### `count`
+
+- **Type:** `number`
+- **Meaning:** How many leading items to skip. A finite integer greater than or equal to `0`.
 
 ## Examples
 

@@ -4,36 +4,73 @@ import {
     divideDecimal,
     multiplyDecimal,
     subtractDecimal,
-} from "./decimal-arithmetic.utils.js";
-import { sumExact } from "./exact-sum.utils.js";
-import { roundDecimal } from "./round-decimal.utils.js";
+} from "./decimal-arithmetic.util.js";
+import { sumExact } from "./exact-sum.util.js";
+import { roundDecimal } from "./round-decimal.util.js";
 
 describe("numeric engines", () => {
     it("rounds ties and negative precision", () => {
-        expect(roundDecimal(1.5, 0, "halfExpand")).toBe(2);
-        expect(roundDecimal(2.5, 0, "halfEven")).toBe(2);
-        expect(roundDecimal(1.5, 0, "halfEven")).toBe(2);
-        expect(roundDecimal(-1.5, 0, "halfExpand")).toBe(-2);
-        expect(roundDecimal(-1.5, 0, "halfTrunc")).toBe(-1);
-        expect(roundDecimal(-1.5, 0, "halfCeil")).toBe(-1);
-        expect(roundDecimal(-1.5, 0, "halfFloor")).toBe(-2);
-        expect(roundDecimal(-1.2, 0, "floor")).toBe(-2);
-        expect(roundDecimal(-1.2, 0, "ceil")).toBe(-1);
-        expect(roundDecimal(1.2, 0, "expand")).toBe(2);
-        expect(roundDecimal(1.2, 0, "trunc")).toBe(1);
-        expect(roundDecimal(1234, -2, "halfExpand")).toBe(1200);
-        expect(roundDecimal(1.25, 1, "halfEven")).toBe(1.2);
-        expect(Object.is(roundDecimal(-0.2, 0, "trunc"), -0)).toBe(true);
-        expect(roundDecimal(Number.NaN, 0, "halfExpand")).toBeUndefined();
+        expect(
+            roundDecimal({ value: 1.5, precision: 0, mode: "halfExpand" }),
+        ).toBe(2);
+        expect(
+            roundDecimal({ value: 2.5, precision: 0, mode: "halfEven" }),
+        ).toBe(2);
+        expect(
+            roundDecimal({ value: 1.5, precision: 0, mode: "halfEven" }),
+        ).toBe(2);
+        expect(
+            roundDecimal({ value: -1.5, precision: 0, mode: "halfExpand" }),
+        ).toBe(-2);
+        expect(
+            roundDecimal({ value: -1.5, precision: 0, mode: "halfTrunc" }),
+        ).toBe(-1);
+        expect(
+            roundDecimal({ value: -1.5, precision: 0, mode: "halfCeil" }),
+        ).toBe(-1);
+        expect(
+            roundDecimal({ value: -1.5, precision: 0, mode: "halfFloor" }),
+        ).toBe(-2);
+        expect(roundDecimal({ value: -1.2, precision: 0, mode: "floor" })).toBe(
+            -2,
+        );
+        expect(roundDecimal({ value: -1.2, precision: 0, mode: "ceil" })).toBe(
+            -1,
+        );
+        expect(roundDecimal({ value: 1.2, precision: 0, mode: "expand" })).toBe(
+            2,
+        );
+        expect(roundDecimal({ value: 1.2, precision: 0, mode: "trunc" })).toBe(
+            1,
+        );
+        expect(
+            roundDecimal({ value: 1234, precision: -2, mode: "halfExpand" }),
+        ).toBe(1200);
+        expect(
+            roundDecimal({ value: 1.25, precision: 1, mode: "halfEven" }),
+        ).toBe(1.2);
+        expect(
+            Object.is(
+                roundDecimal({ value: -0.2, precision: 0, mode: "trunc" }),
+                -0,
+            ),
+        ).toBe(true);
+        expect(
+            roundDecimal({
+                value: Number.NaN,
+                precision: 0,
+                mode: "halfExpand",
+            }),
+        ).toBeUndefined();
     });
 
     it("adds decimal values", () => {
-        expect(addDecimal(0.1, 0.2)).toBe(0.3);
-        expect(subtractDecimal(0.3, 0.1)).toBe(0.2);
-        expect(multiplyDecimal(0.1, 0.2)).toBe(0.02);
-        expect(divideDecimal(1, 2)).toBe(0.5);
-        expect(divideDecimal(1, 0)).toBeUndefined();
-        expect(divideDecimal(1, -0)).toBeUndefined();
+        expect(addDecimal({ first: 0.1, second: 0.2 })).toBe(0.3);
+        expect(subtractDecimal({ first: 0.3, second: 0.1 })).toBe(0.2);
+        expect(multiplyDecimal({ first: 0.1, second: 0.2 })).toBe(0.02);
+        expect(divideDecimal({ first: 1, second: 2 })).toBe(0.5);
+        expect(divideDecimal({ first: 1, second: 0 })).toBeUndefined();
+        expect(divideDecimal({ first: 1, second: -0 })).toBeUndefined();
     });
 
     it("sums exact double values", () => {

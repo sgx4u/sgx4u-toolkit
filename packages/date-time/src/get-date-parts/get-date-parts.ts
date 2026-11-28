@@ -1,7 +1,7 @@
-import type { DateParts } from "../types/time.types.js";
-import { readDateInput } from "../utils/date-input.utils.js";
-import { readDateParts, resolveTimeZone } from "../utils/time-zone.utils.js";
-import type { GetDatePartsParams } from "./get-date-parts.types.js";
+import type { DatePartsType } from "../types/time.type.js";
+import { readDateInput } from "../utils/date-input.util.js";
+import { readDateParts, resolveTimeZone } from "../utils/time-zone.util.js";
+import type { GetDatePartsParamsType } from "./get-date-parts.type.js";
 
 /**
  * Returns the wall-clock fields of an instant in a time zone.
@@ -10,7 +10,6 @@ import type { GetDatePartsParams } from "./get-date-parts.types.js";
  * through Sunday `7`. `offsetMinutes` may include a fraction. A date-only
  * string is midnight in the zone.
  *
- * @param params - `date` is the instant to read; `timeZone` defaults to the system zone.
  * @returns The fields in that zone, or `undefined` when `date` is not usable.
  * @throws {@link RangeError} When `timeZone` is not usable.
  * @example
@@ -19,11 +18,12 @@ import type { GetDatePartsParams } from "./get-date-parts.types.js";
 export function getDateParts({
     date,
     timeZone,
-}: GetDatePartsParams): DateParts | undefined {
-    const zone = resolveTimeZone(timeZone);
-    const instant = readDateInput(date, zone);
-    if (instant === undefined) {
-        return undefined;
-    }
-    return readDateParts(instant.getTime(), zone);
+}: GetDatePartsParamsType): DatePartsType | undefined {
+    const zone = resolveTimeZone({ timeZone });
+    const instant = readDateInput({ value: date, timeZone: zone });
+    if (instant === undefined) return undefined;
+    return readDateParts({
+        epochMilliseconds: instant.getTime(),
+        timeZone: zone,
+    });
 }

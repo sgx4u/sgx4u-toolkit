@@ -1,4 +1,4 @@
-import { copyArray } from "../utils/array.utils.js";
+import { copyArray } from "../utils/array.util.js";
 
 /**
  * Returns `value` as an array.
@@ -10,7 +10,6 @@ import { copyArray } from "../utils/array.utils.js";
  * characters. This function does not throw and does not return
  * `undefined`.
  *
- * @param value - An item, an array of items, `null`, or `undefined`.
  * @returns A new array. The input array is not mutated.
  * @example
  * ensureArray("text");
@@ -18,11 +17,7 @@ import { copyArray } from "../utils/array.utils.js";
 export function ensureArray<Item>(
     value: Item | readonly Item[] | null | undefined,
 ): Item[] {
-    if (value === null || value === undefined) {
-        return [];
-    }
-    if (Array.isArray(value)) {
-        return copyArray(value as readonly Item[]);
-    }
+    if (value === null || value === undefined) return [];
+    if (Array.isArray(value)) return copyArray(value as readonly Item[]);
     return [value as Item];
 }

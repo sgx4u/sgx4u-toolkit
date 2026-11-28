@@ -1,10 +1,9 @@
-import type { TimeOfDay } from "../types/time.types.js";
-import type { CompareTimesOfDayParams } from "./compare-times-of-day.types.js";
+import type { TimeOfDayType } from "../types/time.type.js";
+import type { CompareTimesOfDayParamsType } from "./compare-times-of-day.type.js";
 
 /**
  * Compares two times of day.
  *
- * @param params - `first` and `second` are the times to order.
  * @returns `-1`, `0`, or `1`, or `undefined` when either value is not a time of day.
  * @example
  * compareTimesOfDay({
@@ -15,29 +14,21 @@ import type { CompareTimesOfDayParams } from "./compare-times-of-day.types.js";
 export function compareTimesOfDay({
     first,
     second,
-}: CompareTimesOfDayParams): -1 | 0 | 1 | undefined {
+}: CompareTimesOfDayParamsType): -1 | 0 | 1 | undefined {
     const firstValue = readTimeValue(first);
     const secondValue = readTimeValue(second);
-    if (firstValue === undefined || secondValue === undefined) {
-        return undefined;
-    }
-    if (firstValue < secondValue) {
-        return -1;
-    }
-    if (firstValue > secondValue) {
-        return 1;
-    }
+    if (firstValue === undefined || secondValue === undefined) return undefined;
+
+    if (firstValue < secondValue) return -1;
+    if (firstValue > secondValue) return 1;
     return 0;
 }
 
 /**
- * @param time - A candidate time of day.
  * @returns Milliseconds since midnight, or `undefined` when `time` is not usable.
  */
-function readTimeValue(time: TimeOfDay): number | undefined {
-    if (time === null || typeof time !== "object") {
-        return undefined;
-    }
+function readTimeValue(time: TimeOfDayType): number | undefined {
+    if (time === null || typeof time !== "object") return undefined;
     if (
         !Number.isFinite(time.hour) ||
         !Number.isFinite(time.minute) ||
@@ -46,6 +37,7 @@ function readTimeValue(time: TimeOfDay): number | undefined {
     ) {
         return undefined;
     }
+
     return (
         ((time.hour * 60 + time.minute) * 60 + time.second) * 1_000 +
         time.millisecond

@@ -7,23 +7,28 @@ Comparison is SameValueZero on the key, or on the item when `by` is omitted. `Na
 ## Import
 
 ```ts
-import { getUniqueSorted, type GetUniqueSortedParams } from "@sgx4u/array";
+import { getUniqueSorted, type GetUniqueSortedParamsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
 function getUniqueSorted<Item>(
-    params: GetUniqueSortedParams<Item>,
+    params: GetUniqueSortedParamsType<Item>,
 ): Item[] | undefined;
 ```
 
 ## Parameters
 
-| Name    | Type              | Description                                        |
-| ------- | ----------------- | -------------------------------------------------- |
-| `array` | `readonly Item[]` | An array already sorted by the same key.           |
-| `by`    | `Iteratee<Item>`  | Optional. Omit it to compare the items themselves. |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Meaning:** An array already sorted by the same key.
+
+### `by`
+
+- **Type:** `IterateeType<Item>`
+- **Meaning:** Optional. Omit it to compare the items themselves.
 
 ## Examples
 

@@ -3,14 +3,14 @@ import {
     pathStyleValues,
     prototypeKeyValues,
 } from "../constants/object-options.constants.js";
-import { readPathSegments } from "../utils/path-edit.utils.js";
-import { resolvePathSegments } from "../utils/path-text.utils.js";
+import { readPathSegments } from "../utils/path-edit.util.js";
+import { resolvePathSegments } from "../utils/path-text.util.js";
 import {
     readChoice,
     readPathDelimiter,
-} from "../utils/describe-received.utils.js";
-import type { ObjectPath } from "../types/path.types.js";
-import type { GetPathParams, GetPathResult } from "./get-path.types.js";
+} from "../utils/describe-received.util.js";
+import type { ObjectPathType } from "../types/path.type.js";
+import type { GetPathParamsType, GetPathResultType } from "./get-path.type.js";
 
 /**
  * Reads the value at `path`.
@@ -24,56 +24,54 @@ import type { GetPathParams, GetPathResult } from "./get-path.types.js";
  * does not raise while reading; it is treated as `"skip"`. An unknown
  * `pathStyle` or `prototypeKeys`, or an empty `pathDelimiter`, raises
  * `RangeError`.
- *
- * @param params - The value, path, default, and path options.
- * @returns The value at the path, or the default when the path is missing.
- * @throws {RangeError} When `pathStyle` or `prototypeKeys` is unknown, or when `pathDelimiter` is empty.
- * @example
- * getPath({ object: { id: 1 }, path: "id", defaultValue: 0 });
  */
 export function getPath<
     ObjectType,
-    const Path extends ObjectPath,
+    const Path extends ObjectPathType,
     const DefaultValue = undefined,
 >(
-    params: GetPathParams<ObjectType, Path, DefaultValue>,
-): GetPathResult<ObjectType, Path, DefaultValue> {
-    const pathStyle = readChoice(
-        params.pathStyle,
-        "pathStyle",
-        pathStyleValues,
-        "dot",
-    );
-    const prototypeKeys = readChoice(
-        params.prototypeKeys,
-        "prototypeKeys",
-        prototypeKeyValues,
-        "skip",
-    );
-    const pathDelimiter = readPathDelimiter(
-        params.pathDelimiter,
-        defaultPathDelimiter,
-    );
-    const segments = resolvePathSegments(params.path, pathStyle, pathDelimiter);
+    params: GetPathParamsType<ObjectType, Path, DefaultValue>,
+): GetPathResultType<ObjectType, Path, DefaultValue> {
+    const pathStyle = readChoice({
+        value: params.pathStyle,
+        name: "pathStyle",
+        allowed: pathStyleValues,
+        fallback: "dot",
+    });
+    const prototypeKeys = readChoice({
+        value: params.prototypeKeys,
+        name: "prototypeKeys",
+        allowed: prototypeKeyValues,
+        fallback: "skip",
+    });
+    const pathDelimiter = readPathDelimiter({
+        value: params.pathDelimiter,
+        fallback: defaultPathDelimiter,
+    });
+    const segments = resolvePathSegments({
+        path: params.path,
+        pathStyle,
+        pathDelimiter,
+    });
     if (segments === undefined) {
-        return params.defaultValue as GetPathResult<
+        return params.defaultValue as GetPathResultType<
             ObjectType,
             Path,
             DefaultValue
         >;
     }
-    const lookup = readPathSegments(
-        params.object,
+    const lookup = readPathSegments({
+        root: params.object,
         segments,
-        false,
+        inherited: false,
         prototypeKeys,
-    );
+    });
     if (!lookup.found) {
-        return params.defaultValue as GetPathResult<
+        return params.defaultValue as GetPathResultType<
             ObjectType,
             Path,
             DefaultValue
         >;
     }
-    return lookup.value as GetPathResult<ObjectType, Path, DefaultValue>;
+    return lookup.value as GetPathResultType<ObjectType, Path, DefaultValue>;
 }

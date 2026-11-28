@@ -20,13 +20,30 @@ function countOccurrences(options: {
 
 ## Options
 
-| Option       | Default            | Description                                                      |
-| ------------ | ------------------ | ---------------------------------------------------------------- |
-| `value`      |                    | Text to scan. A non-string returns `undefined`.                  |
-| `search`     |                    | Text to count. An empty search returns `0`.                      |
-| `overlap`    | `false`            | When true, the next search starts one character after the match. |
-| `ignoreCase` | `false`            | Compare with locale lowercasing.                                 |
-| `locale`     | the runtime locale | Locale used when `ignoreCase` is true.                           |
+### `value`
+
+- **Default:**
+- **Meaning:** Text to scan. A non-string returns `undefined`.
+
+### `search`
+
+- **Default:**
+- **Meaning:** Text to count. An empty search returns `0`.
+
+### `overlap`
+
+- **Default:** `false`
+- **Meaning:** When true, the next search starts one character after the match.
+
+### `ignoreCase`
+
+- **Default:** `false`
+- **Meaning:** Compare with locale lowercasing.
+
+### `locale`
+
+- **Default:** the runtime locale
+- **Meaning:** Locale used when `ignoreCase` is true.
 
 ## Examples
 

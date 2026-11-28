@@ -5,7 +5,7 @@ Returns the async helpers with `concurrency` bound in. Import it from `@sgx4u/ar
 ## Signature
 
 ```ts
-function createAsyncArray(config?: ArrayConfig): AsyncArrayToolkit;
+function createAsyncArray(config?: ArrayConfigType): AsyncArrayToolkitType;
 ```
 
 `concurrency` defaults to `Infinity`. A per-call `concurrency` replaces it. Other config fields are validated and ignored.

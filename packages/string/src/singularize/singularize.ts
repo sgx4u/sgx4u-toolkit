@@ -1,6 +1,6 @@
-import { readEnglishLocale, singularForm } from "../utils/inflection.utils.js";
-import { readStringCall } from "../utils/read-call.utils.js";
-import type { SingularizeOptions } from "./singularize.types.js";
+import { readEnglishLocale, singularForm } from "../utils/inflection.util.js";
+import { readStringCall } from "../utils/read-call.util.js";
+import type { SingularizeOptionsType } from "./singularize.type.js";
 
 /**
  * Returns the English singular of a noun.
@@ -9,9 +9,6 @@ import type { SingularizeOptions } from "./singularize.types.js";
  * is not changed. Rule tables are not changed.
  *
  * @param value - An English noun.
- * @returns The singular form.
- * @example
- * singularize("cities");
  */
 export function singularize(value: string): string;
 /**
@@ -20,16 +17,16 @@ export function singularize(value: string): string;
  * @throws {@link RangeError} When `locale` is not English.
  * @throws {@link TypeError} When `locale` is present and is not a string or a list of strings.
  */
-export function singularize(options: SingularizeOptions): string | undefined;
-/**
- * @param valueOrOptions - A string, or one flat options object.
- * @returns The singular, or `undefined` when the text is not a string.
- */
+export function singularize(
+    options: SingularizeOptionsType,
+): string | undefined;
+/** @returns The singular, or `undefined` when the text is not a string. */
 export function singularize(valueOrOptions: unknown): string | undefined {
-    const resolved = readStringCall(valueOrOptions, readSingularizeOptions);
-    if (resolved === undefined) {
-        return undefined;
-    }
+    const resolved = readStringCall({
+        valueOrOptions,
+        readOptions: readSingularizeOptions,
+    });
+    if (resolved === undefined) return undefined;
     return singularForm(resolved.value);
 }
 

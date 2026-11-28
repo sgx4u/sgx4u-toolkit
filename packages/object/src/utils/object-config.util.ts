@@ -1,0 +1,177 @@
+import {
+    arrayMergeValues,
+    circularValues,
+    defaultPathDelimiter,
+    pathStyleValues,
+    prototypeKeyValues,
+    prototypePolicyValues,
+} from "../constants/object-options.constants.js";
+import type { PrototypeKeysType } from "../types/object-config.type.js";
+import type { PathStyleType } from "../types/path.type.js";
+import { readOwnProperty } from "./dangerous-key.util.js";
+import {
+    describeReceived,
+    readChoice,
+    readPathDelimiter,
+} from "./describe-received.util.js";
+import { isPlainObjectValue } from "./value-kind.util.js";
+
+/**
+ * Options a JSON Patch or hash factory keeps after validation.
+ *
+ * `pathStyle` and `pathDelimiter` are checked so a shared `ObjectConfigType`
+ * fails the same way for every factory. JSON Patch pointers do not read them.
+ */
+export type BoundObjectConfigType = {
+    /** A valid path style. JSON Patch does not parse dot paths. */
+    pathStyle: PathStyleType;
+    /** A non-empty delimiter. JSON Patch does not join dot paths. */
+    pathDelimiter: string;
+    /** How dangerous keys are written. */
+    prototypeKeys: PrototypeKeysType;
+};
+
+/**
+ * Validates `config` and returns the options these factories bind.
+ *
+ * `undefined` selects the defaults. A present value that is not a plain
+ * object throws `TypeError`. Unknown keys are ignored. `keyCase`,
+ * `emptyValues`, `locale`, and `maxDepth` are ignored so the JSON Patch
+ * subpath can stay within its size limit. The checked keys must use their
+ * allowed values. `pathDelimiter` must be a non-empty string when it is
+ * present. Only own properties are read.
+ *
+ * @param config - The caller config, or `undefined` for the defaults.
+ * @throws {RangeError} When a known option has a value this package does not accept.
+ */
+export function readObjectConfig(config: unknown): BoundObjectConfigType {
+    if (config === undefined) {
+        return {
+            pathDelimiter: defaultPathDelimiter,
+            pathStyle: "dot",
+            prototypeKeys: "skip",
+        };
+    }
+    if (!isPlainObjectValue(config)) {
+        throw new TypeError(
+            `\`config\` must be a plain object; received ${describeReceived(config)}.`,
+        );
+    }
+    const pathStyle = readNamedChoice({
+        config,
+        name: "pathStyle",
+        allowed: pathStyleValues,
+        fallback: "dot",
+    });
+    const pathDelimiter = readPathDelimiter({
+        value: ownOption({ config, key: "pathDelimiter" }),
+        fallback: defaultPathDelimiter,
+    });
+    const prototypeKeys = readNamedChoice({
+        config,
+        name: "prototypeKeys",
+        allowed: prototypeKeyValues,
+        fallback: "skip",
+    });
+    readNamedChoice({
+        config,
+        name: "arrayMerge",
+        allowed: arrayMergeValues,
+        fallback: "replace",
+    });
+    readNamedChoice({
+        config,
+        name: "circular",
+        allowed: circularValues,
+        fallback: "preserve",
+    });
+    readNamedChoice({
+        config,
+        name: "prototypes",
+        allowed: prototypePolicyValues,
+        fallback: "strip",
+    });
+    assertBooleanOption({
+        value: ownOption({ config, key: "includeSymbols" }),
+        name: "includeSymbols",
+    });
+    assertBooleanOption({
+        value: ownOption({ config, key: "includeNonEnumerable" }),
+        name: "includeNonEnumerable",
+    });
+    assertBooleanOption({
+        value: ownOption({ config, key: "preserveConsecutiveUppercase" }),
+        name: "preserveConsecutiveUppercase",
+    });
+    return { pathDelimiter, pathStyle, prototypeKeys };
+}
+
+/**
+ * Reads one enum option from an own property.
+ *
+ * @param fallback - Value used when the option is omitted.
+ * @throws {RangeError} When the own value is not allowed.
+ */
+function readNamedChoice<T extends string>({
+    config,
+    name,
+    allowed,
+    fallback,
+}: {
+    config: object;
+    name: string;
+    allowed: readonly T[];
+    fallback: T;
+}): T {
+    return readChoice({
+        value: ownOption({ config, key: name }),
+        name,
+        allowed,
+        fallback,
+    });
+}
+
+/**
+ * Reads an own option without walking the prototype.
+ *
+ * @returns The own value, or `undefined` when the key is absent.
+ */
+function ownOption({ config, key }: { config: object; key: string }): unknown {
+    if (!Object.hasOwn(config, key)) return undefined;
+    return readOwnProperty({ value: config, key });
+}
+
+/**
+ * Throws when a boolean option is present and is not a boolean.
+ *
+ * @param value - The option value. `undefined` means the key was omitted.
+ * @param name - The option name, without backticks.
+ * @throws {RangeError} When `value` is present and is not a boolean.
+ */
+function assertBooleanOption({
+    value,
+    name,
+}: {
+    value: unknown;
+    name: string;
+}): void {
+    if (value === undefined || typeof value === "boolean") return;
+    rejectOption({ name, value });
+}
+
+/**
+ * Throws `RangeError` for an option value this package does not accept.
+ *
+ * @param name - The option name, without backticks.
+ */
+function rejectOption({
+    name,
+    value,
+}: {
+    name: string;
+    value: unknown;
+}): never {
+    throw new RangeError(
+        `\`${name}\` is invalid; received ${describeReceived(value)}.`,
+    );
+}

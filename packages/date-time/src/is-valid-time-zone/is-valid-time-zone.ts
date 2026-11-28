@@ -1,4 +1,4 @@
-import { isAcceptedTimeZone } from "../utils/time-zone.utils.js";
+import { isAcceptedTimeZone } from "../utils/time-zone.util.js";
 
 /**
  * Reports whether `timeZone` is a zone this runtime can use.
@@ -8,8 +8,6 @@ import { isAcceptedTimeZone } from "../utils/time-zone.utils.js";
  * `00`–`23` and minutes `00`–`59`. Anything else, including a non-string,
  * returns `false`. The function does not throw.
  *
- * @param timeZone - Any value.
- * @returns `true` when date functions can use `timeZone`.
  * @example
  * isValidTimeZone("Asia/Kolkata"); // true
  */

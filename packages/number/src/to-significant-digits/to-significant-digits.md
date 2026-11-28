@@ -14,7 +14,7 @@ import { toSignificantDigits } from "@sgx4u/number";
 function toSignificantDigits(parameters: {
     value: number;
     digits: number;
-    mode?: RoundingMode;
+    mode?: RoundingModeType;
 }): number | undefined;
 ```
 

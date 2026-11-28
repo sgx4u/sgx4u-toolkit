@@ -16,19 +16,25 @@ import { paginate } from "@sgx4u/array";
 
 ```ts
 function paginate<Item>(
-    params: PaginateParams<Item>,
-): PageResult<Item> | undefined;
+    params: PaginateParamsType<Item>,
+): PageResultType<Item> | undefined;
 ```
 
-`PageResult` is `{ items, page, pageSize, pageCount, totalCount, offset, hasPreviousPage, hasNextPage }`.
+`PageResultType` is `{ items, page, pageSize, pageCount, totalCount, offset, hasPreviousPage, hasNextPage }`.
 
 ## Parameters
 
-| Name       | Description                                                       |
-| ---------- | ----------------------------------------------------------------- |
-| `array`    | Items to page.                                                    |
-| `page`     | 1-based page number. A finite integer greater than or equal to 1. |
-| `pageSize` | Maximum items on a page. A positive integer.                      |
+### `array`
+
+- **Meaning:** Items to page.
+
+### `page`
+
+- **Meaning:** 1-based page number. A finite integer greater than or equal to 1.
+
+### `pageSize`
+
+- **Meaning:** Maximum items on a page. A positive integer.
 
 ## Examples
 

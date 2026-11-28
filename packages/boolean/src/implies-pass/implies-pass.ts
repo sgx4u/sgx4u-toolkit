@@ -1,6 +1,6 @@
-import type { Predicate } from "../types/predicate.types.js";
-import { describeReceived } from "../utils/describe-received.utils.js";
-import type { ImpliesPassInput } from "./implies-pass.types.js";
+import type { PredicateType } from "../types/predicate.type.js";
+import { describeReceived } from "../utils/describe-received.util.js";
+import type { ImpliesPassInputType } from "./implies-pass.type.js";
 
 /**
  * Returns a predicate for `!antecedent(value) || consequent(value)`.
@@ -9,9 +9,6 @@ import type { ImpliesPassInput } from "./implies-pass.types.js";
  * predicate throws, that exception propagates. The call takes one flat
  * object.
  *
- * @typeParam Value - The value both predicates receive.
- * @param input - `antecedent` and `consequent`.
- * @returns A new predicate.
  * @throws {TypeError} When `input` is not a non-null object, or either property is not a function.
  * @example
  * impliesPass({
@@ -20,8 +17,8 @@ import type { ImpliesPassInput } from "./implies-pass.types.js";
  * })(4); // true
  */
 export function impliesPass<Value>(
-    input: ImpliesPassInput<Value>,
-): Predicate<Value> {
+    input: ImpliesPassInputType<Value>,
+): PredicateType<Value> {
     if (typeof input !== "object" || input === null) {
         throw new TypeError(
             `impliesPass requires an object. Received ${describeReceived(input)}.`,
@@ -40,9 +37,7 @@ export function impliesPass<Value>(
     const antecedent = input.antecedent;
     const consequent = input.consequent;
     return (value: Value): boolean => {
-        if (!antecedent(value)) {
-            return true;
-        }
+        if (!antecedent(value)) return true;
         return consequent(value);
     };
 }

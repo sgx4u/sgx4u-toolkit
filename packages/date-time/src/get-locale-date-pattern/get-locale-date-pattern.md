@@ -11,15 +11,24 @@ import { getLocaleDatePattern } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function getLocaleDatePattern(params: GetLocaleDatePatternParams): string;
+function getLocaleDatePattern(params: GetLocaleDatePatternParamsType): string;
 ```
 
 ## Parameters
 
-| Name     | Type                          | Required | Default                       | Meaning                                                       |
-| -------- | ----------------------------- | -------- | ----------------------------- | ------------------------------------------------------------- |
-| `style`  | `"short" \| "medium"`         | no       | `"short"`                     | The `Intl` date style used to discover the pattern.           |
-| `locale` | `string \| readonly string[]` | no       | The runtime's default locale. | A BCP 47 language tag, or a list of tags in preference order. |
+### `style`
+
+- **Type:** `"short" | "medium"`
+- **Required:** no
+- **Default:** `"short"`
+- **Meaning:** The `Intl` date style used to discover the pattern.
+
+### `locale`
+
+- **Type:** `string | readonly string[]`
+- **Required:** no
+- **Default:** The runtime's default locale.
+- **Meaning:** A BCP 47 language tag, or a list of tags in preference order.
 
 ## Examples
 

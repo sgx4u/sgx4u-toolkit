@@ -11,17 +11,38 @@ import { getFiscalYear } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function getFiscalYear(params: GetFiscalYearParams): number | undefined;
+function getFiscalYear(params: GetFiscalYearParamsType): number | undefined;
 ```
 
 ## Parameters
 
-| Name                   | Type                         | Required | Default                                  | Meaning                                                            |
-| ---------------------- | ---------------------------- | -------- | ---------------------------------------- | ------------------------------------------------------------------ |
-| `date`                 | `DateInput`                  | yes      |                                          | The date to label.                                                 |
-| `fiscalYearStartMonth` | `number`                     | yes      |                                          | Month the fiscal year starts, from `1` through `12`. April is `4`. |
-| `fiscalYearLabel`      | `"start-year" \| "end-year"` | no       | `"end-year"`                             | Which calendar year labels the fiscal year.                        |
-| `timeZone`             | `string`                     | no       | The system time zone, read on each call. | An IANA time zone name, `"UTC"`, or a fixed offset                 |
+### `date`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The date to label.
+
+### `fiscalYearStartMonth`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** Month the fiscal year starts, from `1` through `12`. April is `4`.
+
+### `fiscalYearLabel`
+
+- **Type:** `"start-year" | "end-year"`
+- **Required:** no
+- **Default:** `"end-year"`
+- **Meaning:** Which calendar year labels the fiscal year.
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset
 
 ## Examples
 

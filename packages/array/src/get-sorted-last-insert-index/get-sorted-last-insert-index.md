@@ -9,7 +9,7 @@ A function `by` is called with the item, index `0`, and a one-element array.
 ```ts
 import {
     getSortedLastInsertIndex,
-    type GetSortedLastInsertIndexParams,
+    type GetSortedLastInsertIndexParamsType,
 } from "@sgx4u/array";
 ```
 
@@ -17,19 +17,41 @@ import {
 
 ```ts
 function getSortedLastInsertIndex<Item>(
-    params: GetSortedLastInsertIndexParams<Item>,
+    params: GetSortedLastInsertIndexParamsType<Item>,
 ): number | undefined;
 ```
 
 ## Parameters
 
-| Name      | Type                          | Default            | Description                                          |
-| --------- | ----------------------------- | ------------------ | ---------------------------------------------------- |
-| `array`   | `readonly Item[]`             |                    | A sorted array. It is not mutated.                   |
-| `value`   | `Item`                        |                    | The value to place.                                  |
-| `by`      | `Iteratee<Item>`              | the item           | Property key or function.                            |
-| `locale`  | `string \| readonly string[]` | the runtime locale | Use the locale the array was sorted with.            |
-| `numeric` | `boolean`                     | `false`            | When `true`, number-like strings compare as numbers. |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Default:**
+- **Meaning:** A sorted array. It is not mutated.
+
+### `value`
+
+- **Type:** `Item`
+- **Default:**
+- **Meaning:** The value to place.
+
+### `by`
+
+- **Type:** `IterateeType<Item>`
+- **Default:** the item
+- **Meaning:** Property key or function.
+
+### `locale`
+
+- **Type:** `string | readonly string[]`
+- **Default:** the runtime locale
+- **Meaning:** Use the locale the array was sorted with.
+
+### `numeric`
+
+- **Type:** `boolean`
+- **Default:** `false`
+- **Meaning:** When `true`, number-like strings compare as numbers.
 
 ## Examples
 

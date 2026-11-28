@@ -1,19 +1,19 @@
-import type { TimeUnit } from "../types/time.types.js";
+import type { TimeUnitType } from "../types/time.type.js";
 import { addDuration } from "../add-duration/add-duration.js";
-import { startOfInstant } from "../utils/arithmetic.utils.js";
-import { readDuration } from "../utils/duration.utils.js";
-import { rangeError } from "../utils/error.utils.js";
-import { readInterval } from "../utils/interval.utils.js";
+import { startOfInstant } from "../utils/arithmetic.util.js";
+import { readDuration } from "../utils/duration.util.js";
+import { rangeError } from "../utils/error.util.js";
+import { readInterval } from "../utils/interval.util.js";
 import {
     resolveTimeZone,
     resolveWeekStartsOn,
-} from "../utils/time-zone.utils.js";
-import { assertTimeUnit } from "../utils/unit.utils.js";
-import type { ListDatesInIntervalParams } from "./list-dates-in-interval.types.js";
+} from "../utils/time-zone.util.js";
+import { assertTimeUnit } from "../utils/unit.util.js";
+import type { ListDatesInIntervalParamsType } from "./list-dates-in-interval.type.js";
 
 const maximumResultCount = 100_000;
 
-const oneUnit: Readonly<Record<TimeUnit, Record<string, number>>> = {
+const oneUnit: Readonly<Record<TimeUnitType, Record<string, number>>> = {
     year: { years: 1 },
     quarter: { months: 3 },
     month: { months: 1 },
@@ -31,7 +31,6 @@ const oneUnit: Readonly<Record<TimeUnit, Record<string, number>>> = {
  * The start is included and the end is excluded. With `alignToUnit`, the
  * first date is the first unit start at or after `start`.
  *
- * @param params - `start` and `end` bound the interval. `step` defaults to one day.
  * @returns A new array of dates, or `undefined` when `step` is not usable or a step does not advance time.
  * @throws {@link RangeError} When the result would exceed 100000 dates, `alignToUnit` is unknown, or `weekStartsOn` or `timeZone` is invalid.
  * @example
@@ -44,27 +43,37 @@ export function listDatesInInterval({
     timeZone,
     weekStartsOn,
     alignToUnit,
-}: ListDatesInIntervalParams): Date[] | undefined {
-    const checked = readInterval({ start, end });
+}: ListDatesInIntervalParamsType): Date[] | undefined {
+    const checked = readInterval({ value: { start, end } });
     const step = readDuration(stepInput ?? { days: 1 });
-    if (step === undefined) {
-        return undefined;
-    }
-    const zone = resolveTimeZone(timeZone);
+    if (step === undefined) return undefined;
+    const zone = resolveTimeZone({ timeZone });
     const weekStart = resolveWeekStartsOn(weekStartsOn);
     let cursor = checked.start.getTime();
     if (alignToUnit !== undefined) {
-        const unit = assertTimeUnit(alignToUnit, "alignToUnit");
-        cursor = firstUnitStartAtOrAfter(cursor, unit, zone, weekStart);
+        const unit = assertTimeUnit({
+            value: alignToUnit,
+            argumentName: "alignToUnit",
+        });
+        cursor = firstUnitStartAtOrAfter({
+            epochMilliseconds: cursor,
+            unit,
+            timeZone: zone,
+            weekStartsOn: weekStart,
+        });
     }
     const intervalEnd = checked.end.getTime();
     const dates: Date[] = [];
     while (cursor < intervalEnd) {
         dates.push(new Date(cursor));
         if (dates.length > maximumResultCount) {
-            throw rangeError("interval", "at most 100000 dates", {
-                start,
-                end,
+            throw rangeError({
+                argumentName: "interval",
+                requirement: "at most 100000 dates",
+                value: {
+                    start,
+                    end,
+                },
             });
         }
         const nextDate = addDuration({
@@ -72,16 +81,14 @@ export function listDatesInInterval({
             duration: step,
             timeZone: zone,
         });
-        if (nextDate === undefined) {
-            return undefined;
-        }
+        if (nextDate === undefined) return undefined;
         const next = nextDate.getTime();
         if (next <= cursor) {
-            throw rangeError(
-                "step",
-                "a duration that moves time forward",
-                step,
-            );
+            throw rangeError({
+                argumentName: "step",
+                requirement: "a duration that moves time forward",
+                value: step,
+            });
         }
         cursor = next;
     }
@@ -89,27 +96,27 @@ export function listDatesInInterval({
 }
 
 /**
- * @param epochMilliseconds - The interval start.
- * @param unit - The unit to align to.
- * @param timeZone - Zone the unit is measured in.
  * @param weekStartsOn - ISO weekday that starts a week.
  * @returns The first unit start that is not before the instant.
  */
-function firstUnitStartAtOrAfter(
-    epochMilliseconds: number,
-    unit: TimeUnit,
-    timeZone: string,
-    weekStartsOn: ReturnType<typeof resolveWeekStartsOn>,
-): number {
-    const aligned = startOfInstant(
+function firstUnitStartAtOrAfter({
+    epochMilliseconds,
+    unit,
+    timeZone,
+    weekStartsOn,
+}: {
+    epochMilliseconds: number;
+    unit: TimeUnitType;
+    timeZone: string;
+    weekStartsOn: ReturnType<typeof resolveWeekStartsOn>;
+}): number {
+    const aligned = startOfInstant({
         epochMilliseconds,
         unit,
         timeZone,
         weekStartsOn,
-    );
-    if (aligned >= epochMilliseconds) {
-        return aligned;
-    }
+    });
+    if (aligned >= epochMilliseconds) return aligned;
     const nextDate = addDuration({
         date: new Date(aligned),
         duration: oneUnit[unit],
