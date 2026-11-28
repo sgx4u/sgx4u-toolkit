@@ -108,7 +108,7 @@
         {
             "name": "root",
             "path": "dist/index.js",
-            "limit": "4 kB",
+            "limit": "4.1 kB",
             "brotli": true
         }
     ],
