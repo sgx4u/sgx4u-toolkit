@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { isWithinLast } from "../index.js";
 
 const UTCNow = {
@@ -223,5 +223,30 @@ describe("isWithinLast", () => {
                 timeZone: "Mars/Base",
             }),
         ).toThrow(RangeError);
+    });
+});
+
+describe("isWithinLast system clock", () => {
+    it("measures from the system clock when now is omitted", () => {
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date("2026-06-15T12:00:00Z"));
+        try {
+            expect(
+                isWithinLast({
+                    date: "2026-06-15T11:30:00Z",
+                    duration: { hours: 1 },
+                    timeZone: "UTC",
+                }),
+            ).toBe(true);
+            expect(
+                isWithinLast({
+                    date: "2026-06-15T10:30:00Z",
+                    duration: { hours: 1 },
+                    timeZone: "UTC",
+                }),
+            ).toBe(false);
+        } finally {
+            vi.useRealTimers();
+        }
     });
 });

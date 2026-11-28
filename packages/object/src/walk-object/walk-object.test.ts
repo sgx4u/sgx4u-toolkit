@@ -178,3 +178,13 @@ describe("walkObject", () => {
         expect(() => walkObject(walkObjectArguments)).toThrow(TypeError);
     });
 });
+
+describe("walkObject keys that are not path segments", () => {
+    it("keeps the parent path for a Map key that is a symbol", () => {
+        const symbol = Symbol("key");
+        const seen = visitAll({ map: new Map([[symbol, "value"]]) });
+        const entry = seen.find((visit) => visit.value === "value");
+        expect(entry?.path).toEqual(["map"]);
+        expect(entry?.key).toBe(symbol);
+    });
+});

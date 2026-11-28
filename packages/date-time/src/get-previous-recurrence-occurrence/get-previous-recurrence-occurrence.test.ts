@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { getPreviousRecurrenceOccurrence } from "../recurrence.js";
 
 const daily = {
@@ -101,5 +101,24 @@ describe("getPreviousRecurrenceOccurrence", () => {
                 now: "2024-03-11T13:00:00Z",
             })?.toISOString(),
         ).toBe("2024-03-10T13:00:00.000Z");
+    });
+});
+
+describe("getPreviousRecurrenceOccurrence system clock", () => {
+    it("uses the system clock when now is omitted", () => {
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date("2026-11-27T10:00:00Z"));
+        try {
+            expect(
+                getPreviousRecurrenceOccurrence({
+                    rule: {
+                        start: new Date("2026-11-26T09:00:00Z"),
+                        frequency: "daily",
+                    },
+                })?.toISOString(),
+            ).toBe("2026-11-27T09:00:00.000Z");
+        } finally {
+            vi.useRealTimers();
+        }
     });
 });

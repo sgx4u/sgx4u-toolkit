@@ -80,30 +80,26 @@ function wrapParagraph({
     for (const word of paragraph.split(/(\s+)/u)) {
         if (word.length === 0) continue;
 
-        const candidate = current + word;
-        const fitsOnCurrentLine =
-            measureColumns(candidate) <= budget || current.length === 0;
-
-        if (!fitsOnCurrentLine) {
-            lines.push(current.trimEnd());
-            current = word.trimStart();
-            continue;
+        let piece = word;
+        if (current.length > 0 && measureColumns(current + piece) > budget) {
+            if (current.trim().length > 0) lines.push(current.trimEnd());
+            current = "";
+            piece = piece.trimStart();
+            if (piece.length === 0) continue;
         }
 
         const mustBreakWord =
-            measureColumns(word) > budget &&
+            measureColumns(piece) > budget &&
             breakLongWords &&
-            !/^\s+$/u.test(word);
+            !/^\s+$/u.test(piece);
 
         if (!mustBreakWord) {
-            current = candidate;
+            current += piece;
             continue;
         }
 
-        if (current.trim().length > 0) lines.push(current.trimEnd());
-
-        const pieces = breakWordIntoPieces({ word, budget });
-        current = pieces.pop() ?? "";
+        const pieces = breakWordIntoPieces({ word: piece, budget });
+        current = pieces.pop() as string;
         lines.push(...pieces);
     }
 

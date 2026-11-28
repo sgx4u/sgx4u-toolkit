@@ -46,17 +46,12 @@ function headerIsValid({
     payload: string;
 }): boolean {
     const pieces = header.split(";");
-    const mediaType = pieces[0] ?? "";
-    let start = 0;
-    if (mediaType.length > 0) {
-        if (!isMimeType(mediaType)) return false;
-
-        start = 1;
-    }
+    const mediaType = pieces[0] as string;
+    if (mediaType.length > 0 && !isMimeType(mediaType)) return false;
 
     let base64 = false;
-    for (let index = start; index < pieces.length; index += 1) {
-        const piece = pieces[index] ?? "";
+    for (let index = 1; index < pieces.length; index += 1) {
+        const piece = pieces[index] as string;
         if (piece.toLowerCase() === "base64") {
             if (index !== pieces.length - 1) return false;
 

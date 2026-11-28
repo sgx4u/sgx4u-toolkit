@@ -95,3 +95,11 @@ describe("unicode and invalid input", () => {
         );
     });
 });
+
+describe("padStart pad string validation", () => {
+    it("throws a RangeError for an empty pad string", () => {
+        expect(() =>
+            padStart({ value: "a", maximumLength: 3, padString: "" }),
+        ).toThrow(RangeError);
+    });
+});

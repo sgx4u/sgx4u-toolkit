@@ -171,3 +171,12 @@ describe("findAsync options and failures", () => {
         ]);
     });
 });
+
+describe("findAsync without an arguments object", () => {
+    it.each([
+        { scenario: "null", input: null },
+        { scenario: "undefined", input: undefined },
+    ])("rejects with a type error for $scenario", async ({ input }) => {
+        await expect(findAsync(input as never)).rejects.toThrow(TypeError);
+    });
+});

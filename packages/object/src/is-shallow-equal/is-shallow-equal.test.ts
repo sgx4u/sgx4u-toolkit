@@ -175,3 +175,18 @@ describe("isShallowEqual", () => {
         ).toBe(true);
     });
 });
+
+describe("isShallowEqual non-objects and typed arrays", () => {
+    it.each([
+        { scenario: "an object and a number", first: {}, second: 1 },
+        { scenario: "a number and an object", first: 1, second: {} },
+        { scenario: "null and an object", first: null, second: {} },
+        {
+            scenario: "typed arrays of different lengths",
+            first: new Uint8Array([1]),
+            second: new Uint8Array([1, 2]),
+        },
+    ])("returns false for $scenario", ({ first, second }) => {
+        expect(isShallowEqual({ first, second })).toBe(false);
+    });
+});

@@ -122,7 +122,7 @@ function readKeyEnd({
     start: number;
 }): number | undefined {
     let index = start;
-    while (index < template.length && isKeyCharacter(template[index] ?? "")) {
+    while (index < template.length && isKeyCharacter(template.charAt(index))) {
         index += 1;
     }
 

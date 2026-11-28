@@ -18,3 +18,27 @@ describe("getMean", () => {
         expect(() => getMean({ array: [1, Number.NaN] })).toThrow(TypeError);
     });
 });
+
+describe("getMean with a non-array array", () => {
+    it.each([
+        { scenario: "a string", array: "abc" },
+        { scenario: "undefined", array: undefined },
+        { scenario: "an array-like object", array: { length: 1, 0: 1 } },
+    ])("returns undefined for $scenario", ({ array }) => {
+        expect(
+            getMean({
+                array,
+                predicate: () => true,
+                isBetter: () => true,
+            } as never),
+        ).toBeUndefined();
+    });
+});
+
+describe("getMean error messages", () => {
+    it("names a symbol item in the type error", () => {
+        expect(() => getMean({ array: [Symbol("odd")] })).toThrow(
+            "Symbol(odd)",
+        );
+    });
+});

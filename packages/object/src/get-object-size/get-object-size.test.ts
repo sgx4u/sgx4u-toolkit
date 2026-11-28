@@ -18,3 +18,20 @@ describe("getObjectSize", () => {
         expect(getObjectSize({ object: [1, { a: 1 }], deep: true })).toBe(3);
     });
 });
+
+describe("getObjectSize deep on non-plain containers", () => {
+    it.each([
+        { scenario: "a Map", object: new Map([["key", 1]]), expected: 0 },
+        { scenario: "a Date", object: new Date(0), expected: 0 },
+    ])("counts no keys inside $scenario", ({ object, expected }) => {
+        expect(getObjectSize({ object, deep: true })).toBe(expected);
+    });
+
+    it("counts own keys of a class instance without entering it", () => {
+        class Point {
+            x = 1;
+            y = { z: 2 };
+        }
+        expect(getObjectSize({ object: new Point(), deep: true })).toBe(2);
+    });
+});

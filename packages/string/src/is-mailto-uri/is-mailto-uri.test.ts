@@ -27,3 +27,13 @@ describe("unicode and invalid input", () => {
         expect(typeof isMailtoURI("你好")).toBe("boolean");
     });
 });
+
+describe("isMailtoURI query and encoding", () => {
+    it("ignores a query after the address", () => {
+        expect(isMailtoURI("mailto:a@b.com?subject=hi")).toBe(true);
+    });
+
+    it("rejects a malformed percent escape", () => {
+        expect(isMailtoURI("mailto:%E0%A4%A@b.com")).toBe(false);
+    });
+});

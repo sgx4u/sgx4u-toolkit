@@ -56,12 +56,7 @@ function invertProperties(
     properties: Record<string, ObjectDiffType>,
 ): Record<string, ObjectDiffType> {
     const inverted = Object.create(null) as Record<string, ObjectDiffType>;
-    for (const key of Object.keys(properties)) {
-        const diff = properties[key];
-        if (diff === undefined) {
-            continue;
-        }
-
+    for (const [key, diff] of Object.entries(properties)) {
         writeOwnProperty({
             target: inverted,
             key,

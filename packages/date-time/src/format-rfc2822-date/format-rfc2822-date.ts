@@ -36,7 +36,7 @@ export function formatRFC2822Date({
         epochMilliseconds: resolved.getTime(),
         timeZone: zone,
     });
-    const weekday = shortWeekdays[parts.weekday - 1] ?? "Thu";
+    const weekday = shortWeekdays[parts.weekday - 1] as string;
     return formatRFC2822Text({
         weekday,
         day: parts.day,

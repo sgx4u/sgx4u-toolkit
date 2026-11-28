@@ -4,8 +4,6 @@
 export function getMaximumBigInt(
     values: readonly bigint[],
 ): bigint | undefined {
-    if (values.length === 0) return undefined;
-
     let maximum = values[0];
     if (maximum === undefined) return undefined;
 

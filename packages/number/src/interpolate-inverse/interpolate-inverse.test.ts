@@ -10,3 +10,28 @@ describe("interpolateInverse", () => {
         ).toBeUndefined();
     });
 });
+
+describe("interpolateInverse invalid and degenerate input", () => {
+    it.each([
+        { scenario: "a NaN start", start: Number.NaN, end: 1, value: 0 },
+        {
+            scenario: "an infinite end",
+            start: 0,
+            end: Number.POSITIVE_INFINITY,
+            value: 0,
+        },
+        { scenario: "a NaN value", start: 0, end: 1, value: Number.NaN },
+        {
+            scenario: "equal ends and a different value",
+            start: 2,
+            end: 2,
+            value: 3,
+        },
+    ])("returns undefined for $scenario", ({ start, end, value }) => {
+        expect(interpolateInverse({ start, end, value })).toBeUndefined();
+    });
+
+    it("returns 0 for equal ends and a value equal to them", () => {
+        expect(interpolateInverse({ start: 2, end: 2, value: 2 })).toBe(0);
+    });
+});

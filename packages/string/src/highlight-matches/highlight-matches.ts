@@ -93,8 +93,8 @@ function wrapMatches({
     let result = "";
     let cursor = 0;
     for (const match of source.matchAll(expression)) {
-        const index = match.index ?? 0;
-        const matched = match[0] ?? "";
+        const index = match.index;
+        const matched = match[0];
         result += render(source.slice(cursor, index));
         result += prefix;
         result += render(matched);

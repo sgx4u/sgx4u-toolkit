@@ -88,3 +88,9 @@ describe("unicode and invalid input", () => {
         ).toBe(true);
     });
 });
+
+describe("removeSuffix when the suffix is there", () => {
+    it("removes it once", () => {
+        expect(removeSuffix({ value: "helloxx", suffix: "x" })).toBe("hellox");
+    });
+});

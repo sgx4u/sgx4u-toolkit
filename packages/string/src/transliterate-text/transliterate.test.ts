@@ -23,3 +23,41 @@ describe("transliterate", () => {
         );
     });
 });
+
+describe("transliterate locale and decomposition", () => {
+    it.each([
+        {
+            locale: "de-",
+            expected: "Aepfel",
+            scenario: "a malformed German tag the runtime rejects",
+        },
+        {
+            locale: ["en", "de"],
+            expected: "Aepfel",
+            scenario: "a list holding German",
+        },
+        {
+            locale: "!!",
+            expected: "Apfel",
+            scenario: "a malformed tag that is not German",
+        },
+        { locale: "en", expected: "Apfel", scenario: "English" },
+    ])("maps with $scenario", ({ locale, expected }) => {
+        expect(transliterate({ value: "\u00c4pfel", locale })).toBe(expected);
+    });
+
+    it.each([
+        {
+            value: "\u1e69",
+            expected: "s",
+            scenario: "a letter with two marks that has no direct entry",
+        },
+        {
+            value: "\u01ff",
+            expected: "o",
+            scenario: "a letter whose base letter has a direct entry",
+        },
+    ])("removes marks from $scenario", ({ value, expected }) => {
+        expect(transliterate(value)).toBe(expected);
+    });
+});

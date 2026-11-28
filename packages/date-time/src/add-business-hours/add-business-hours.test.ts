@@ -262,3 +262,177 @@ describe("addBusinessHours calendar rules", () => {
         ).toThrow(RangeError);
     });
 });
+
+describe("addBusinessHours whole-day and overnight calendars", () => {
+    const wholeDay = { businessHours: [], timeZone: "UTC" };
+    const overnight = {
+        businessHours: [{ start: "22:00", end: "06:00" }],
+        timeZone: "UTC",
+    };
+
+    it.each([
+        {
+            scenario: "stays inside one whole day",
+            calendar: wholeDay,
+            date: "2026-11-26T12:00:00Z",
+            hours: 5,
+            expected: "2026-11-26T17:00:00.000Z",
+        },
+        {
+            scenario: "moves into the next whole day",
+            calendar: wholeDay,
+            date: "2026-11-26T12:00:00Z",
+            hours: 20,
+            expected: "2026-11-27T08:00:00.000Z",
+        },
+        {
+            scenario: "skips a weekend going forward",
+            calendar: wholeDay,
+            date: "2026-11-26T12:00:00Z",
+            hours: 40,
+            expected: "2026-11-30T04:00:00.000Z",
+        },
+        {
+            scenario: "skips a weekend going backward",
+            calendar: wholeDay,
+            date: "2026-11-30T04:00:00Z",
+            hours: -8,
+            expected: "2026-11-27T20:00:00.000Z",
+        },
+        {
+            scenario: "crosses midnight into the tail of an overnight range",
+            calendar: overnight,
+            date: "2026-11-26T23:00:00Z",
+            hours: 3,
+            expected: "2026-11-27T02:00:00.000Z",
+        },
+        {
+            scenario: "continues a Friday night range into Saturday morning",
+            calendar: overnight,
+            date: "2026-11-27T23:00:00Z",
+            hours: 3,
+            expected: "2026-11-28T02:00:00.000Z",
+        },
+        {
+            scenario: "goes backward across midnight in an overnight range",
+            calendar: overnight,
+            date: "2026-11-27T02:00:00Z",
+            hours: -3,
+            expected: "2026-11-26T23:00:00.000Z",
+        },
+        {
+            scenario: "waits for the evening opening of an overnight range",
+            calendar: overnight,
+            date: "2026-11-26T12:00:00Z",
+            hours: 1,
+            expected: "2026-11-26T23:00:00.000Z",
+        },
+        {
+            scenario: "waits through the weekend for Monday evening",
+            calendar: overnight,
+            date: "2026-11-28T12:00:00Z",
+            hours: 1,
+            expected: "2026-11-30T23:00:00.000Z",
+        },
+    ])("$scenario", ({ calendar, date, hours, expected }) => {
+        expect(
+            addBusinessHours({
+                date,
+                duration: { hours },
+                ...calendar,
+            })?.toISOString(),
+        ).toBe(expected);
+    });
+
+    it.each([
+        { scenario: "forward", hours: 1 },
+        { scenario: "backward", hours: -1 },
+    ])("throws when no day is a working day going $scenario", ({ hours }) => {
+        expect(() =>
+            addBusinessHours({
+                date: "2026-11-26T12:00:00Z",
+                duration: { hours },
+                workingDays: [],
+                timeZone: "UTC",
+            }),
+        ).toThrow(RangeError);
+    });
+
+    it.each([
+        { scenario: "forward", hours: 8 * 3700 },
+        { scenario: "backward", hours: -8 * 3700 },
+    ])(
+        "throws when the move needs more than 3660 working segments going $scenario",
+        ({ hours }) => {
+            expect(() =>
+                addBusinessHours({
+                    date: "2026-11-23T12:00:00Z",
+                    duration: { hours },
+                    timeZone: "UTC",
+                }),
+            ).toThrow(RangeError);
+        },
+        60_000,
+    );
+});
+
+describe("business calendar validation through isWithinBusinessHours", () => {
+    const thursdayMorning = "2026-11-26T10:00:00Z";
+
+    it("throws a TypeError when businessHours is not an array", () => {
+        expect(() =>
+            isWithinBusinessHours({
+                date: thursdayMorning,
+                businessHours: "nope" as never,
+                timeZone: "UTC",
+            }),
+        ).toThrow(TypeError);
+    });
+
+    it.each([
+        { scenario: "a missing start", range: { end: "17:00" } },
+        { scenario: "a missing end", range: { start: "09:00" } },
+        {
+            scenario: "an unreadable start",
+            range: { start: "nope", end: "17:00" },
+        },
+    ])("throws a RangeError for a range with $scenario", ({ range }) => {
+        expect(() =>
+            isWithinBusinessHours({
+                date: thursdayMorning,
+                businessHours: [range as never],
+                timeZone: "UTC",
+            }),
+        ).toThrow(RangeError);
+    });
+
+    it("accepts clock objects as range bounds", () => {
+        expect(
+            isWithinBusinessHours({
+                date: thursdayMorning,
+                businessHours: [
+                    {
+                        start: {
+                            hour: 9,
+                            minute: 0,
+                            second: 0,
+                            millisecond: 0,
+                        },
+                        end: { hour: 17, minute: 0, second: 0, millisecond: 0 },
+                    },
+                ],
+                timeZone: "UTC",
+            }),
+        ).toBe(true);
+    });
+
+    it("throws a TypeError when holidays is not an array", () => {
+        expect(() =>
+            isWithinBusinessHours({
+                date: thursdayMorning,
+                holidays: "nope" as never,
+                timeZone: "UTC",
+            }),
+        ).toThrow(TypeError);
+    });
+});

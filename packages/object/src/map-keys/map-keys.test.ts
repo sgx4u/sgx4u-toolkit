@@ -107,3 +107,32 @@ describe("mapKeys", () => {
         expect(mapKeys({ object: [], mapper })).toBeUndefined();
     });
 });
+
+describe("mapKeys argument and traversal edges", () => {
+    it.each([
+        { scenario: "a primitive", argument: 1 },
+        {
+            scenario: "an options object without object",
+            argument: { mapper: (): string => "a" },
+        },
+        {
+            scenario: "an options object with an unknown key",
+            argument: { object: {}, mapper: (): string => "a", extra: true },
+        },
+    ])("returns undefined for $scenario", ({ argument }) => {
+        expect(mapKeys(argument as never)).toBeUndefined();
+    });
+
+    it("keeps holes in arrays when deep", () => {
+        const sparse: unknown[] = [];
+        sparse[2] = { a: 1 };
+        const result = mapKeys({
+            object: { list: sparse },
+            mapper: (key) => key.toUpperCase(),
+            deep: true,
+        }) as { LIST: unknown[] };
+        expect(result.LIST.length).toBe(3);
+        expect(0 in result.LIST).toBe(false);
+        expect(result.LIST[2]).toEqual({ A: 1 });
+    });
+});

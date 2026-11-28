@@ -72,7 +72,7 @@ export function getSeason({
         });
     }
 
-    return northern[month - 1] ?? "winter";
+    return northern[month - 1] as SeasonType;
 }
 
 /**
@@ -123,7 +123,7 @@ function monthDayNumber({
     const lengths = [0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
     let total = day;
     for (let index = 1; index < month; index += 1) {
-        total += lengths[index] ?? 0;
+        total += lengths[index] as number;
     }
 
     return total;

@@ -27,3 +27,58 @@ describe("unicode and invalid input", () => {
         expect(typeof isBase64("你好")).toBe("boolean");
     });
 });
+
+describe("isBase64 length and padding rules", () => {
+    it.each([
+        {
+            value: "AAAAA",
+            options: {},
+            expected: false,
+            scenario: "a length that leaves one character",
+        },
+        {
+            value: "YQ",
+            options: { padding: "optional" },
+            expected: true,
+            scenario: "missing padding when optional",
+        },
+        {
+            value: "YQ",
+            options: { padding: "required" },
+            expected: false,
+            scenario: "missing padding when required",
+        },
+        {
+            value: "YWJj",
+            options: { padding: "required" },
+            expected: true,
+            scenario: "a full block when padding is required",
+        },
+        {
+            value: "YQ=",
+            options: {},
+            expected: false,
+            scenario: "padding that does not fill the block",
+        },
+        {
+            value: "YQ=A",
+            options: {},
+            expected: false,
+            scenario: "a body character after padding",
+        },
+        {
+            value: "Y===",
+            options: {},
+            expected: false,
+            scenario: "more than two pad characters",
+        },
+        {
+            value: "YWI=",
+            options: {},
+            expected: true,
+            scenario: "one pad character",
+        },
+    ])("returns $expected for $scenario", ({ value, options, expected }) => {
+        expect(isBase64({ value, ...options } as never)).toBe(expected);
+    });
+});

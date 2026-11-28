@@ -78,3 +78,12 @@ describe("reduceAsync", () => {
         ).rejects.toBeInstanceOf(TypeError);
     });
 });
+
+describe("reduceAsync without an arguments object", () => {
+    it.each([
+        { scenario: "null", input: null },
+        { scenario: "undefined", input: undefined },
+    ])("rejects with a type error for $scenario", async ({ input }) => {
+        await expect(reduceAsync(input as never)).rejects.toThrow(TypeError);
+    });
+});

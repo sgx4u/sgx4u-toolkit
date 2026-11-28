@@ -17,6 +17,11 @@ const romanValues: readonly { symbol: string; value: number }[] = [
     { symbol: "I", value: 1 },
 ];
 
+const romanTokenPattern = /CM|CD|XC|XL|IX|IV|[MDCLXVI]/g;
+const romanValueBySymbol: Readonly<Record<string, number>> = Object.fromEntries(
+    romanValues.map((entry) => [entry.symbol, entry.value]),
+);
+
 /**
  * Standard Roman numerals from 1 to 3999, or the parenthetical thousands
  * form through 3999999 when `style` is `"extended"`.
@@ -54,9 +59,7 @@ export function integerFromRoman(value: string): number | undefined {
     const upper = text.toUpperCase();
     const extended = /^\(([IVXLCDM]+)\)([IVXLCDM]*)$/.exec(upper);
     if (extended !== null) {
-        const highText = extended[1];
-        const lowText = extended[2] ?? "";
-        if (highText === undefined) return undefined;
+        const [, highText = "", lowText = ""] = extended;
 
         const high = standardValue(highText);
         const low = lowText.length === 0 ? 0 : standardValue(lowText);
@@ -82,25 +85,12 @@ function standardRoman(value: number): string {
 }
 
 function standardValue(text: string): number | undefined {
-    if (!standardRomanPattern.test(text) || text.length === 0) return undefined;
+    if (!standardRomanPattern.test(text)) return undefined;
 
     let total = 0;
-    let index = 0;
-    while (index < text.length) {
-        const pair = text.slice(index, index + 2);
-        const pairEntry = romanValues.find((entry) => entry.symbol === pair);
-        if (pairEntry !== undefined && pair.length === 2) {
-            total += pairEntry.value;
-            index += 2;
-            continue;
-        }
-
-        const one = text[index];
-        const oneEntry = romanValues.find((entry) => entry.symbol === one);
-        if (oneEntry === undefined) return undefined;
-
-        total += oneEntry.value;
-        index += 1;
+    for (const [token] of text.matchAll(romanTokenPattern)) {
+        // The pattern above only lets valid symbols through.
+        total += Number(romanValueBySymbol[token]);
     }
 
     return total;

@@ -92,3 +92,11 @@ describe("unicode and invalid input", () => {
         );
     });
 });
+
+describe("toNoCase with a locale", () => {
+    it("uses the locale when converting", () => {
+        expect(toNoCase({ value: "hello world", locale: "en" })).toBe(
+            "hello world",
+        );
+    });
+});

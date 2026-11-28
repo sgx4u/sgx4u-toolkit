@@ -41,3 +41,32 @@ describe("toSignificantDigits", () => {
         ).toBe(-1.3);
     });
 });
+
+describe("toSignificantDigits at the edges of the double range", () => {
+    it.each([
+        { scenario: "positive zero", value: 0, expected: 0 },
+        { scenario: "negative zero", value: -0, expected: -0 },
+        { scenario: "the smallest subnormal", value: 5e-324, expected: 5e-324 },
+        {
+            scenario: "a value that rounds up to Infinity",
+            value: Number.MAX_VALUE,
+            expected: undefined,
+        },
+        {
+            scenario: "a negative value that rounds past the double range",
+            value: -Number.MAX_VALUE,
+            expected: undefined,
+        },
+    ])("handles $scenario", ({ value, expected }) => {
+        expect(toSignificantDigits({ value, digits: 1 })).toBe(expected);
+    });
+});
+
+describe("toSignificantDigits when the power of ten estimate is one too high", () => {
+    it("stays within a trillionth of the input for a value near the subnormal range", () => {
+        const value = 9.9999999999995e-311;
+        const result = toSignificantDigits({ value, digits: 1 });
+        expect(result).toBeDefined();
+        expect(Math.abs((result ?? 0) - value) / value).toBeLessThan(1e-12);
+    });
+});

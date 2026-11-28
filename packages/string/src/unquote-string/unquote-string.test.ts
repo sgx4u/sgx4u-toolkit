@@ -81,3 +81,11 @@ describe("unicode and invalid input", () => {
         ).toBe(true);
     });
 });
+
+describe("unquoteString escapes", () => {
+    const backslash = "\u005c";
+
+    it("keeps a backslash pair that is not an escaped backslash or quote", () => {
+        expect(unquoteString(`"a${backslash}nb"`)).toBe(`a${backslash}nb`);
+    });
+});

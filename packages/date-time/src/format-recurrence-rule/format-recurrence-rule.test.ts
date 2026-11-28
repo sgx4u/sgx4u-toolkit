@@ -60,3 +60,35 @@ describe("formatRecurrenceRule", () => {
         expect(() => formatRecurrenceRule(null as never)).toThrow(TypeError);
     });
 });
+
+describe("formatRecurrenceRule every optional part", () => {
+    it("writes interval, count, week start, weekday occurrences, set positions, extra dates, and excluded dates", () => {
+        expect(
+            formatRecurrenceRule({
+                start: new Date("2026-01-01T09:00:00Z"),
+                frequency: "weekly",
+                interval: 2,
+                count: 5,
+                weekStart: 7,
+                byWeekday: [{ weekday: 1, occurrence: 2 }, { weekday: 3 }],
+                bySetPosition: [1],
+                additionalDates: [new Date("2026-02-01T09:00:00Z")],
+                excludedDates: [new Date("2026-03-01T09:00:00Z")],
+            }),
+        ).toBe(
+            "DTSTART:20260101T090000Z\nRRULE:FREQ=WEEKLY;INTERVAL=2;COUNT=5;WKST=SU;BYDAY=2MO,WE;BYSETPOS=1\nRDATE:20260201T090000Z\nEXDATE:20260301T090000Z",
+        );
+    });
+
+    it("writes an until stamp in UTC", () => {
+        expect(
+            formatRecurrenceRule({
+                start: new Date("2026-01-01T09:00:00Z"),
+                frequency: "daily",
+                until: new Date("2026-02-01T09:00:00Z"),
+            }),
+        ).toBe(
+            "DTSTART:20260101T090000Z\nRRULE:FREQ=DAILY;UNTIL=20260201T090000Z",
+        );
+    });
+});

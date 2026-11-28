@@ -30,3 +30,55 @@ describe("createTransliterate", () => {
         );
     });
 });
+
+describe("createTransliterate call forms", () => {
+    const german = createTransliterate({ locale: "de" });
+
+    it("uses the bound locale when an options object leaves it out", () => {
+        expect(german.transliterate({ value: "Äpfel" })).toBe("Aepfel");
+        expect(german.slugifyTransliterated({ value: "Größe" })).toBe(
+            "groesse",
+        );
+    });
+
+    it("lets an options object override locale, separator, and lowercase", () => {
+        expect(
+            german.slugifyTransliterated({
+                value: "Größe Test",
+                locale: "en",
+                separator: "_",
+                lowerCase: false,
+            }),
+        ).toBe("Grosse_Test");
+    });
+
+    it("treats an undefined separator in an options object as empty", () => {
+        expect(
+            german.slugifyTransliterated({
+                value: "Hello World",
+                separator: undefined as never,
+            }),
+        ).toBe("helloworld");
+    });
+
+    it.each([
+        { call: "transliterate", scenario: "transliterate" },
+        { call: "slugifyTransliterated", scenario: "slugifyTransliterated" },
+    ] as const)(
+        "returns undefined when $scenario gets a non-string value",
+        ({ call }) => {
+            expect(german[call]({ value: 5 } as never)).toBeUndefined();
+        },
+    );
+
+    it.each([
+        { call: "transliterate", scenario: "transliterate" },
+        { call: "slugifyTransliterated", scenario: "slugifyTransliterated" },
+    ] as const)(
+        "returns undefined when $scenario gets a number or null",
+        ({ call }) => {
+            expect(german[call](5 as never)).toBeUndefined();
+            expect(german[call](null as never)).toBeUndefined();
+        },
+    );
+});

@@ -43,3 +43,27 @@ describe("getPercentageChange in depth", () => {
         expect(getPercentageChange({ from, to })).toBeUndefined();
     });
 });
+
+describe("getPercentageChange with overflowing arithmetic", () => {
+    it.each([
+        {
+            scenario: "a difference that overflows a double",
+            from: -1.7e308,
+            to: 1.7e308,
+        },
+        {
+            scenario: "a scaled difference that overflows a double",
+            from: 1,
+            to: 1e308,
+        },
+        { scenario: "a zero starting value", from: 0, to: 5 },
+        { scenario: "a NaN ending value", from: 5, to: Number.NaN },
+        {
+            scenario: "an infinite starting value",
+            from: Number.POSITIVE_INFINITY,
+            to: 5,
+        },
+    ])("returns undefined for $scenario", ({ from, to }) => {
+        expect(getPercentageChange({ from, to })).toBeUndefined();
+    });
+});

@@ -119,3 +119,67 @@ describe("unicode and invalid input", () => {
         ).toThrow(TypeError);
     });
 });
+
+describe("convertCase option reading", () => {
+    it("throws a TypeError when the case is missing", () => {
+        expect(() =>
+            convertCase({ value: "a" } as unknown as {
+                value: string;
+                case: "camel";
+            }),
+        ).toThrow(TypeError);
+    });
+
+    it.each([
+        { smallWords: "of" as never, scenario: "smallWords is a string" },
+        { smallWords: [1] as never, scenario: "smallWords holds a non-string" },
+    ])("throws a TypeError when $scenario", ({ smallWords }) => {
+        expect(() =>
+            convertCase({ value: "a", case: "title", smallWords }),
+        ).toThrow(TypeError);
+    });
+
+    it("passes a list of small words to title case", () => {
+        expect(
+            convertCase({
+                value: "war of peace",
+                case: "title",
+                style: "apa",
+                smallWords: ["of"],
+            }),
+        ).toBe("War of Peace");
+    });
+
+    it("passes the locale to title case", () => {
+        expect(
+            convertCase({ value: "istanbul", case: "title", locale: "tr" }),
+        ).toBe("İstanbul");
+    });
+
+    it("keeps consecutive uppercase letters when asked", () => {
+        expect(
+            convertCase({
+                value: "foo-BAR",
+                case: "camel",
+                keepConsecutiveUppercase: true,
+                locale: "en",
+            }),
+        ).toBe("fooBAR");
+    });
+
+    it("merges letters and digits when asked", () => {
+        expect(
+            convertCase({
+                value: "V1.2",
+                case: "camel",
+                mergeAmbiguousCharacters: true,
+            }),
+        ).toBe("v12");
+    });
+
+    it("passes the locale to lower case", () => {
+        expect(convertCase({ value: "I", case: "lower", locale: "tr" })).toBe(
+            "ı",
+        );
+    });
+});

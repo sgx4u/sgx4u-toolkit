@@ -159,23 +159,17 @@ function insertPath({
     }
 
     let node = root;
-    for (let index = 0; index < segments.length; index += 1) {
-        const segment = segments[index];
-        if (segment === undefined) return;
-
-        const last = index === segments.length - 1;
-        if (last) {
-            writeOwnProperty({
-                target: node,
-                key: segment,
-                value,
-                prototypeKeys: "keep",
-            });
-
-            return;
-        }
+    for (const segment of segments.slice(0, -1)) {
         node = childTrie({ node, segment, state });
     }
+
+    // `splitFlatKey` always returns at least one segment.
+    writeOwnProperty({
+        target: node,
+        key: segments[segments.length - 1] as string,
+        value,
+        prototypeKeys: "keep",
+    });
 }
 
 /**
@@ -385,11 +379,8 @@ function sparseArray({
     const array: unknown[] = [];
     array.length = maxIndex + 1;
     for (const key of keys) {
-        const index = canonicalInteger(key);
-        if (index === undefined) {
-            continue;
-        }
-        array[index] = record[key];
+        // Every key is a canonical integer here, so the index always exists.
+        array[canonicalInteger(key) as number] = record[key];
     }
 
     return array;

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { sumPrecise } from "../index.js";
 
 describe("sumPrecise", () => {
@@ -60,5 +60,117 @@ describe("sumPrecise in depth", () => {
         sumPrecise(values);
 
         expect(values).toEqual([0.1, 0.2]);
+    });
+});
+
+describe("sumPrecise exact summation without a native implementation", () => {
+    const math = Math as Math & {
+        sumPrecise?: (items: Iterable<number>) => number;
+    };
+    let originalSumPrecise: typeof math.sumPrecise;
+
+    beforeEach(() => {
+        originalSumPrecise = math.sumPrecise;
+        delete math.sumPrecise;
+    });
+
+    afterEach(() => {
+        if (originalSumPrecise !== undefined) {
+            math.sumPrecise = originalSumPrecise;
+        }
+    });
+
+    it.each([
+        {
+            scenario: "a sum that rounds up into the next power of two",
+            values: [9007199254740991, 0.5, 0.25],
+            expected: 9007199254740992,
+        },
+        {
+            scenario: "a cancellation that leaves few bits",
+            values: [1.5, -1.25],
+            expected: 0.25,
+        },
+        {
+            scenario: "a tie that rounds to the even neighbor below",
+            values: [2 ** 53, 1],
+            expected: 2 ** 53,
+        },
+        {
+            scenario: "a tie that rounds to the even neighbor above",
+            values: [2 ** 53 + 2, 1],
+            expected: 2 ** 53 + 4,
+        },
+        {
+            scenario: "a sum just above half a unit that rounds up",
+            values: [2 ** 53, 1, 2 ** -10],
+            expected: 2 ** 53 + 2,
+        },
+        {
+            scenario: "a sum just below half a unit that rounds down",
+            values: [2 ** 53, 0.5, 2 ** -10],
+            expected: 2 ** 53,
+        },
+        {
+            scenario:
+                "the largest double plus half a unit that rounds to Infinity",
+            values: [Number.MAX_VALUE, 2 ** 970],
+            expected: Number.POSITIVE_INFINITY,
+        },
+        {
+            scenario: "the most negative double minus half a unit",
+            values: [-Number.MAX_VALUE, -(2 ** 970)],
+            expected: Number.NEGATIVE_INFINITY,
+        },
+        {
+            scenario: "two of the largest doubles",
+            values: [Number.MAX_VALUE, Number.MAX_VALUE],
+            expected: Number.POSITIVE_INFINITY,
+        },
+        {
+            scenario: "two of the most negative doubles",
+            values: [-Number.MAX_VALUE, -Number.MAX_VALUE],
+            expected: Number.NEGATIVE_INFINITY,
+        },
+        {
+            scenario: "the smallest subnormal",
+            values: [5e-324],
+            expected: 5e-324,
+        },
+        {
+            scenario: "a negative subnormal",
+            values: [-5e-324],
+            expected: -5e-324,
+        },
+        {
+            scenario: "two subnormals",
+            values: [5e-324, 5e-324],
+            expected: 1e-323,
+        },
+        {
+            scenario: "the smallest normal minus the smallest subnormal",
+            values: [2.2250738585072014e-308, -5e-324],
+            expected: 2.225073858507201e-308,
+        },
+        {
+            scenario: "values that cancel exactly",
+            values: [1, -1],
+            expected: 0,
+        },
+        {
+            scenario: "a positive and a negative zero",
+            values: [0, -0],
+            expected: 0,
+        },
+    ])("sums $scenario", ({ values, expected }) => {
+        expect(sumPrecise(values)).toBe(expected);
+    });
+
+    it("keeps negative zero when every value is negative zero", () => {
+        expect(Object.is(sumPrecise([-0, -0]), -0)).toBe(true);
+    });
+
+    it("returns undefined for a non-finite value", () => {
+        expect(sumPrecise([1, Number.POSITIVE_INFINITY])).toBeUndefined();
     });
 });

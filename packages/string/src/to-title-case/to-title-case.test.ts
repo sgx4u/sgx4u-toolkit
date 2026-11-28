@@ -91,3 +91,14 @@ describe("unicode and invalid input", () => {
         );
     });
 });
+
+describe("toTitleCase smallWords validation", () => {
+    it.each([
+        { smallWords: "of", scenario: "a string" },
+        { smallWords: ["of", 5], scenario: "a list with a non-string" },
+    ])("throws a TypeError when smallWords is $scenario", ({ smallWords }) => {
+        expect(() =>
+            toTitleCase({ value: "war of peace", smallWords } as never),
+        ).toThrow(TypeError);
+    });
+});

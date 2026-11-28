@@ -142,3 +142,26 @@ describe("differenceInBusinessHours calendar rules", () => {
         ).toBe(expected === 0 ? 0 : -expected);
     });
 });
+
+describe("differenceInBusinessHours long spans", () => {
+    it("throws when the span holds more than 3660 working segments", () => {
+        expect(() =>
+            differenceInBusinessHours({
+                later: "2046-01-01T00:00:00Z",
+                earlier: "2026-01-01T00:00:00Z",
+                timeZone: "UTC",
+            }),
+        ).toThrow(RangeError);
+    }, 60_000);
+
+    it("counts whole-day business days as twenty-four hours each", () => {
+        expect(
+            differenceInBusinessHours({
+                later: "2026-11-30T06:00:00Z",
+                earlier: "2026-11-26T12:00:00Z",
+                businessHours: [],
+                timeZone: "UTC",
+            }),
+        ).toBe(42);
+    });
+});

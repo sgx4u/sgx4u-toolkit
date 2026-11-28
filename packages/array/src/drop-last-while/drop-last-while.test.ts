@@ -48,3 +48,19 @@ describe("dropLastWhile", () => {
         ).toThrow(TypeError);
     });
 });
+
+describe("dropLastWhile with a non-array array", () => {
+    it.each([
+        { scenario: "a string", array: "abc" },
+        { scenario: "undefined", array: undefined },
+        { scenario: "an array-like object", array: { length: 1, 0: 1 } },
+    ])("returns undefined for $scenario", ({ array }) => {
+        expect(
+            dropLastWhile({
+                array,
+                predicate: () => true,
+                isBetter: () => true,
+            } as never),
+        ).toBeUndefined();
+    });
+});

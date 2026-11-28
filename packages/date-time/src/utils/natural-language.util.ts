@@ -124,8 +124,8 @@ export function findEnglishDates({
     const found: { text: string; index: number; start: Date; end?: Date }[] =
         [];
     for (const match of text.matchAll(pattern)) {
-        const phrase = match[0] ?? "";
-        const index = match.index ?? 0;
+        const phrase = match[0];
+        const index = match.index;
         const parsed = parseEnglishRange({
             text: phrase,
             now,
@@ -630,7 +630,6 @@ function splitFromTo(text: string): { start: string; end: string } | undefined {
 
     const start = rest.slice(0, separator);
     const end = rest.slice(separator + " to ".length);
-    if (end.length === 0) return undefined;
 
     return { start, end };
 }
@@ -663,23 +662,23 @@ function readTrailingClock(text: string): TrailingClockType | undefined {
     if (
         cursor >= 3 &&
         text[cursor - 3] === ":" &&
-        isDigitCharacter(text[cursor - 2] ?? "") &&
-        isDigitCharacter(text[cursor - 1] ?? "")
+        isDigitCharacter(text[cursor - 2] as string) &&
+        isDigitCharacter(text[cursor - 1] as string)
     ) {
         minutes = text.slice(cursor - 2, cursor);
         cursor -= 3;
     }
 
-    if (cursor === 0 || !isDigitCharacter(text[cursor - 1] ?? "")) {
+    if (cursor === 0 || !isDigitCharacter(text[cursor - 1] as string)) {
         return undefined;
     }
 
     let hourStart = cursor - 1;
-    if (hourStart > 0 && isDigitCharacter(text[hourStart - 1] ?? "")) {
+    if (hourStart > 0 && isDigitCharacter(text[hourStart - 1] as string)) {
         hourStart -= 1;
     }
 
-    if (hourStart > 0 && isDigitCharacter(text[hourStart - 1] ?? "")) {
+    if (hourStart > 0 && isDigitCharacter(text[hourStart - 1] as string)) {
         return undefined;
     }
 

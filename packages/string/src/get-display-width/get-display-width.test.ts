@@ -86,3 +86,42 @@ describe("unicode and invalid input", () => {
         ).toBe(true);
     });
 });
+
+describe("getDisplayWidth with ANSI escape codes", () => {
+    const escape = "\u001b";
+
+    it.each([
+        {
+            value: `${escape}[31mred${escape}[0m`,
+            countAnsiEscapeCodes: false,
+            expected: 3,
+            scenario: "escapes that are skipped",
+        },
+        {
+            value: `${escape}[31mred${escape}[0m`,
+            countAnsiEscapeCodes: true,
+            expected: 12,
+            scenario: "escapes that are counted",
+        },
+        {
+            value: `${escape}zab`,
+            countAnsiEscapeCodes: false,
+            expected: 3,
+            scenario: "an escape that starts no sequence",
+        },
+        {
+            value: `a${escape}[31m`,
+            countAnsiEscapeCodes: true,
+            expected: 6,
+            scenario: "text followed by an escape",
+        },
+        {
+            value: `${escape}[31mあ`,
+            countAnsiEscapeCodes: true,
+            expected: 7,
+            scenario: "an escape followed by a wide character",
+        },
+    ])("measures $scenario", ({ value, countAnsiEscapeCodes, expected }) => {
+        expect(getDisplayWidth({ value, countAnsiEscapeCodes })).toBe(expected);
+    });
+});

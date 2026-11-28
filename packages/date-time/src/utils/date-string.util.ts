@@ -58,13 +58,9 @@ function parseCalendarDate(value: string): StrictDateStringType | undefined {
     const groups = calendarDateExpression.exec(value)?.groups;
     if (groups === undefined) return undefined;
 
-    const year = readGroup({ groups, name: "year" });
-    const month = readGroup({ groups, name: "month" });
-    const day = readGroup({ groups, name: "day" });
-    if (year === undefined || month === undefined || day === undefined) {
-        return undefined;
-    }
-
+    const year = Number(groups.year);
+    const month = Number(groups.month);
+    const day = Number(groups.day);
     if (!isRealGregorianDay({ year, month, day })) return undefined;
 
     return {
@@ -85,22 +81,13 @@ function parseDateTime(value: string): StrictDateStringType | undefined {
     const groups = dateTimeExpression.exec(value)?.groups;
     if (groups === undefined) return undefined;
 
-    const year = readGroup({ groups, name: "year" });
-    const month = readGroup({ groups, name: "month" });
-    const day = readGroup({ groups, name: "day" });
-    const hour = readGroup({ groups, name: "hour" });
-    const minute = readGroup({ groups, name: "minute" });
-    if (
-        year === undefined ||
-        month === undefined ||
-        day === undefined ||
-        hour === undefined ||
-        minute === undefined
-    ) {
-        return undefined;
-    }
-
-    const second = readOptionalGroup({ groups, name: "second" });
+    const year = Number(groups.year);
+    const month = Number(groups.month);
+    const day = Number(groups.day);
+    const hour = Number(groups.hour);
+    const minute = Number(groups.minute);
+    const second =
+        groups.second === undefined ? undefined : Number(groups.second);
     if (
         !isRealGregorianDay({ year, month, day }) ||
         hour > 23 ||
@@ -125,31 +112,6 @@ function parseDateTime(value: string): StrictDateStringType | undefined {
     };
 }
 
-/** @returns The parsed number, or `undefined` when the capture is absent. */
-function readGroup({
-    groups,
-    name,
-}: {
-    groups: Record<string, string | undefined>;
-    name: string;
-}): number | undefined {
-    const text = groups[name];
-    if (text === undefined) return undefined;
-
-    return Number(text);
-}
-
-/** @returns The parsed number, or `undefined` when the capture is absent. */
-function readOptionalGroup({
-    groups,
-    name,
-}: {
-    groups: Record<string, string | undefined>;
-    name: string;
-}): number | undefined {
-    return readGroup({ groups, name });
-}
-
 /**
  * @param fraction - One to three fractional-second digits.
  * @returns Whole milliseconds. Missing digits are treated as zero.
@@ -171,14 +133,12 @@ function readOffsetMinutes(
 
     const sign = groups.offsetSign === "-" ? -1 : 1;
     const basic = groups.offsetBasic;
-    const hourText =
-        basic === undefined ? groups.offsetHour : basic.slice(0, 2);
-    const minuteText =
-        basic === undefined ? groups.offsetMinute : basic.slice(2);
-    if (hourText === undefined || minuteText === undefined) return undefined;
-
-    const hours = Number(hourText);
-    const minutes = Number(minuteText);
+    const hours = Number(
+        basic === undefined ? groups.offsetHour : basic.slice(0, 2),
+    );
+    const minutes = Number(
+        basic === undefined ? groups.offsetMinute : basic.slice(2),
+    );
     if (hours > 23 || minutes > 59) return undefined;
 
     return sign * (hours * 60 + minutes);

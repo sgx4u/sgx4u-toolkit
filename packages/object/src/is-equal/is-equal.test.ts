@@ -355,3 +355,30 @@ describe("isEqual", () => {
         );
     });
 });
+
+describe("isEqual typed arrays and hidden symbols", () => {
+    it("treats typed arrays of different lengths as different", () => {
+        expect(
+            isEqual({
+                first: new Uint8Array([1]),
+                second: new Uint8Array([1, 2]),
+            }),
+        ).toBe(false);
+    });
+
+    it("compares only enumerable symbols unless includeNonEnumerable is set", () => {
+        const hidden = Symbol("hidden");
+        const first: Record<PropertyKey, unknown> = { a: 1 };
+        const second: Record<PropertyKey, unknown> = { a: 1 };
+        Object.defineProperty(first, hidden, { value: 1, enumerable: false });
+        expect(isEqual({ first, second, includeSymbols: true })).toBe(true);
+        expect(
+            isEqual({
+                first,
+                second,
+                includeSymbols: true,
+                includeNonEnumerable: true,
+            }),
+        ).toBe(false);
+    });
+});

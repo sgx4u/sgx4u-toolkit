@@ -90,3 +90,20 @@ describe("subpath factories", () => {
         );
     });
 });
+
+describe("createRecurrence previous occurrence", () => {
+    it("binds the time zone for the previous occurrence", () => {
+        const utc = createRecurrence({ timeZone: "UTC" });
+        expect(
+            utc
+                .getPreviousRecurrenceOccurrence({
+                    rule: {
+                        start: new Date("2026-06-15T09:00:00Z"),
+                        frequency: "daily" as const,
+                    },
+                    now: "2026-06-17T10:00:00Z",
+                })
+                ?.toISOString(),
+        ).toBe("2026-06-17T09:00:00.000Z");
+    });
+});

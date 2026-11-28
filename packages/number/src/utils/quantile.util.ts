@@ -74,9 +74,8 @@ export function quantileOf({
     if (method === "higher") return sorted[Math.ceil(position)];
     if (method === "nearest") return sorted[Math.round(position)];
     if (method === "midpoint") {
-        const lower = sorted[Math.floor(position)];
-        const upper = sorted[Math.ceil(position)];
-        if (lower === undefined || upper === undefined) return undefined;
+        const lower = valueAt({ sorted, index: Math.floor(position) });
+        const upper = valueAt({ sorted, index: Math.ceil(position) });
 
         return (lower + upper) / 2;
     }
@@ -90,10 +89,22 @@ function interpolateSorted({
 }: {
     sorted: readonly number[];
     position: number;
-}): number | undefined {
-    const lower = sorted[Math.floor(position)];
-    const upper = sorted[Math.ceil(position)];
-    if (lower === undefined || upper === undefined) return undefined;
+}): number {
+    const lower = valueAt({ sorted, index: Math.floor(position) });
+    const upper = valueAt({ sorted, index: Math.ceil(position) });
 
     return lower + (upper - lower) * (position - Math.floor(position));
+}
+
+/** The sorted value at an index the caller has already kept inside the list. */
+function valueAt({
+    sorted,
+    index,
+}: {
+    sorted: readonly number[];
+    index: number;
+}): number {
+    const [value = Number.NaN] = sorted.slice(index);
+
+    return value;
 }

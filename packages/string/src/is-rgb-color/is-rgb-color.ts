@@ -50,10 +50,10 @@ function readColorFunction({
     const match = /^([A-Za-z]+)\((.*)\)$/u.exec(value.trim());
     if (match === null) return undefined;
 
-    const name = (match[1] ?? "").toLowerCase();
+    const name = (match[1] as string).toLowerCase();
     if (!names.includes(name)) return undefined;
 
-    const body = (match[2] ?? "").trim();
+    const body = (match[2] as string).trim();
     if (body.length === 0) return undefined;
     if (body.includes(",")) {
         if (body.includes("/")) return undefined;
@@ -67,7 +67,11 @@ function readColorFunction({
         }
 
         return {
-            channels: [pieces[0] ?? "", pieces[1] ?? "", pieces[2] ?? ""],
+            channels: [
+                pieces[0] as string,
+                pieces[1] as string,
+                pieces[2] as string,
+            ],
             alpha: pieces[3],
         };
     }
@@ -75,14 +79,14 @@ function readColorFunction({
     const slashPieces = body.split("/");
     if (slashPieces.length > 2) return undefined;
 
-    const channels = (slashPieces[0] ?? "")
+    const channels = (slashPieces[0] as string)
         .trim()
         .split(/\s+/u)
         .filter((channel) => channel.length > 0);
     if (channels.length !== 3) return undefined;
     if (slashPieces.length === 1) return { channels, alpha: undefined };
 
-    const alpha = (slashPieces[1] ?? "").trim();
+    const alpha = (slashPieces[1] as string).trim();
     if (alpha.length === 0 || /\s/u.test(alpha)) return undefined;
 
     return { channels, alpha };

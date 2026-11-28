@@ -24,3 +24,41 @@ describe("hasCircularReference", () => {
         expect(hasCircularReference(error)).toBe(true);
     });
 });
+
+describe("hasCircularReference containers without readable children", () => {
+    it.each([
+        { scenario: "a typed array", value: new Uint8Array(2) },
+        { scenario: "an array buffer", value: new ArrayBuffer(2) },
+        { scenario: "a data view", value: new DataView(new ArrayBuffer(2)) },
+        { scenario: "a WeakMap", value: new WeakMap() },
+        { scenario: "a WeakSet", value: new WeakSet() },
+    ])("finds no cycle in $scenario", ({ value }) => {
+        expect(hasCircularReference({ value })).toBe(false);
+    });
+
+    it.each([
+        {
+            scenario: "an enumerable cause",
+            build: () =>
+                Object.assign(new Error("loop"), {
+                    cause: undefined as unknown,
+                }),
+        },
+        {
+            scenario: "a hidden cause",
+            build: () => new Error("loop", { cause: undefined }),
+        },
+    ])("finds a cycle through $scenario", ({ build }) => {
+        const error = build();
+        (error as { cause?: unknown }).cause = error;
+        expect(hasCircularReference(error)).toBe(true);
+    });
+});
+
+describe("hasCircularReference sparse arrays", () => {
+    it("skips holes and still finds a cycle in a later element", () => {
+        const sparse: unknown[] = [];
+        sparse[2] = sparse;
+        expect(hasCircularReference(sparse)).toBe(true);
+    });
+});

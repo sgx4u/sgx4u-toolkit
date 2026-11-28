@@ -1,38 +1,6 @@
 import { resolveDateInput } from "./date-input.util.js";
 import { typeError } from "./error.util.js";
 
-/**
- * Compares two instants.
- *
- * @returns `-1` when `first` is earlier, `1` when it is later, and `0` when they match.
- * @throws {@link TypeError} When either value has the wrong type.
- * @throws {@link RangeError} When either value is not a real date.
- */
-export function compareResolvedInstants({
-    first,
-    second,
-    firstName,
-    secondName,
-}: {
-    first: unknown;
-    second: unknown;
-    firstName: string;
-    secondName: string;
-}): -1 | 0 | 1 {
-    const firstTime = resolveDateInput({
-        value: first,
-        argumentName: firstName,
-    }).getTime();
-    const secondTime = resolveDateInput({
-        value: second,
-        argumentName: secondName,
-    }).getTime();
-    if (firstTime < secondTime) return -1;
-    if (firstTime > secondTime) return 1;
-
-    return 0;
-}
-
 /** The nearest candidate and the index it came from. */
 export type ClosestDateMatchType = {
     date: Date;

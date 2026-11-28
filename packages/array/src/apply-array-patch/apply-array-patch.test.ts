@@ -93,3 +93,24 @@ describe("applyArrayPatch", () => {
         );
     });
 });
+
+describe("applyArrayPatch with a missing arguments object", () => {
+    it.each([
+        { scenario: "null", input: null },
+        { scenario: "undefined", input: undefined },
+        { scenario: "a number", input: 5 },
+    ])("returns undefined for $scenario", ({ input }) => {
+        expect(applyArrayPatch(input as never)).toBeUndefined();
+    });
+});
+
+describe("applyArrayPatch with a run that is not an object", () => {
+    it.each([
+        { scenario: "null", run: null },
+        { scenario: "a string", run: "keep" },
+    ])("throws a type error for $scenario", ({ run }) => {
+        expect(() =>
+            applyArrayPatch({ array: [1], patch: [run] as never }),
+        ).toThrow(TypeError);
+    });
+});

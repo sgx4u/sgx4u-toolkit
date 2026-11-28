@@ -104,3 +104,17 @@ describe("createMonthCalendarGrid", () => {
         ).toThrow(RangeError);
     });
 });
+
+describe("createMonthCalendarGrid invalid year or month", () => {
+    it.each([
+        { scenario: "a string year", year: "2026" as never, month: 11 },
+        { scenario: "a NaN year", year: Number.NaN, month: 11 },
+        { scenario: "a fractional year", year: 2026.5, month: 11 },
+        { scenario: "a string month", year: 2026, month: "11" as never },
+        { scenario: "a fractional month", year: 2026, month: 1.5 },
+    ])("returns undefined for $scenario", ({ year, month }) => {
+        expect(
+            createMonthCalendarGrid({ year, month, timeZone: "UTC" }),
+        ).toBeUndefined();
+    });
+});

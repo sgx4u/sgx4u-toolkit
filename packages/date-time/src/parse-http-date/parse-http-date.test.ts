@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { parseHTTPDate } from "../index.js";
 
 const longWeekdays = [
@@ -92,5 +92,23 @@ describe("parseHTTPDate", () => {
         expect(() => parseHTTPDate(0 as unknown as string)).toThrow(
             "`value` must be a string; received 0.",
         );
+    });
+});
+
+describe("parseHTTPDate two-digit years far in the future", () => {
+    it("reads a low two-digit year as the previous century when it would be over fifty years ahead", () => {
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date("1960-01-01T00:00:00Z"));
+        try {
+            const instant = new Date(Date.UTC(1949, 10, 6, 8, 49, 37));
+            const weekday = longWeekdays[instant.getUTCDay()];
+            expect(
+                parseHTTPDate(
+                    `${weekday}, 06-Nov-49 08:49:37 GMT`,
+                )?.toISOString(),
+            ).toBe("1949-11-06T08:49:37.000Z");
+        } finally {
+            vi.useRealTimers();
+        }
     });
 });

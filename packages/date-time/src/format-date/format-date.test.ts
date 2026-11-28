@@ -59,3 +59,71 @@ describe("formatDate", () => {
         ).toThrow(TypeError);
     });
 });
+
+describe("formatDate quoting, week years, and clock edge cases", () => {
+    it.each([
+        {
+            scenario: "a doubled quote inside quoted text",
+            date: "2026-11-26T10:00:00Z",
+            pattern: "yyyy 'o''clock'",
+            expected: "2026 o'clock",
+        },
+        {
+            scenario: "an unterminated quote",
+            date: "2026-11-26T10:00:00Z",
+            pattern: "yyyy 'abc",
+            expected: "2026 abc",
+        },
+        {
+            scenario: "the short week year at a year boundary",
+            date: "2027-01-01T12:00:00Z",
+            pattern: "Y",
+            expected: "2026",
+        },
+        {
+            scenario: "the padded week year at a year boundary",
+            date: "2027-01-01T12:00:00Z",
+            pattern: "YYYY",
+            expected: "2026",
+        },
+        {
+            scenario: "hour twelve at midnight",
+            date: "2026-11-26T00:30:00Z",
+            pattern: "h",
+            expected: "12",
+        },
+        {
+            scenario: "hour twenty-four at midnight",
+            date: "2026-11-26T00:30:00Z",
+            pattern: "k",
+            expected: "24",
+        },
+        {
+            scenario: "a negative year",
+            date: new Date(Date.UTC(-5, 0, 1)),
+            pattern: "yyyy",
+            expected: "-0005",
+        },
+        {
+            scenario: "the zone name",
+            date: "2026-11-26T10:00:00Z",
+            pattern: "VV",
+            expected: "UTC",
+        },
+    ])("formats $scenario", ({ date, pattern, expected }) => {
+        expect(
+            formatDate({ date, pattern, timeZone: "UTC", locale: "en-US" }),
+        ).toBe(expected);
+    });
+
+    it("numbers the weekday from the first locale in a list", () => {
+        expect(
+            formatDate({
+                date: "2026-11-26T10:00:00Z",
+                pattern: "e",
+                timeZone: "UTC",
+                locale: ["en-US", "de"],
+            }),
+        ).toBe("5");
+    });
+});

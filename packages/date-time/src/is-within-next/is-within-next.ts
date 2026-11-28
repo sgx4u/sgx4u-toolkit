@@ -1,6 +1,6 @@
 import type { DateInputType } from "../types/date-input.type.js";
 import type { DurationType } from "../types/duration.type.js";
-import { addDuration } from "../add-duration/add-duration.js";
+import { addDurationToInstant } from "../utils/arithmetic.util.js";
 import { readDateInput, resolveNow } from "../utils/date-input.util.js";
 import { isNegativeDuration, readDuration } from "../utils/duration.util.js";
 import { rangeError } from "../utils/error.util.js";
@@ -53,18 +53,21 @@ export function isWithinNext({
 
     const current =
         now === undefined
-            ? resolveNow({ now: undefined, timeZone: zone })
+            ? resolveNow()
             : readDateInput({ value: now, timeZone: zone });
     if (current === undefined) return false;
 
-    const later = addDuration({
-        date: current,
-        duration: checked,
-        timeZone: zone,
-    });
-    if (later === undefined) return false;
+    const laterTime = Math.trunc(
+        addDurationToInstant({
+            epochMilliseconds: current.getTime(),
+            duration: checked,
+            timeZone: zone,
+            disambiguation: "compatible",
+            overflow: "constrain",
+        }),
+    );
 
     const instantTime = instant.getTime();
     const nowTime = current.getTime();
-    return instantTime >= nowTime && instantTime <= later.getTime();
+    return instantTime >= nowTime && instantTime <= laterTime;
 }

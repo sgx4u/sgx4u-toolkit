@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { isFuture } from "../index.js";
 
 const now = "2026-11-26T12:00:00.000Z";
@@ -28,5 +28,18 @@ describe("isFuture", () => {
             true,
         );
         expect(isFuture({ date: new Date(now), now })).toBe(false);
+    });
+});
+
+describe("isFuture system clock", () => {
+    it("compares with the system clock when now is omitted", () => {
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date("2026-06-15T12:00:00Z"));
+        try {
+            expect(isFuture({ date: "2026-06-15T12:00:01Z" })).toBe(true);
+            expect(isFuture({ date: "2026-06-15T11:59:59Z" })).toBe(false);
+        } finally {
+            vi.useRealTimers();
+        }
     });
 });

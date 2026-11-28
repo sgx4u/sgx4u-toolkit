@@ -57,3 +57,19 @@ describe("getVariance edge cases", () => {
         expect(getVariance({ values: [1, 2, 3] })).toBeCloseTo(1);
     });
 });
+
+describe("getVariance with overflowing arithmetic", () => {
+    it.each([
+        {
+            scenario: "a sum that overflows a double",
+            values: [1.7e308, 1.7e308],
+        },
+        {
+            scenario: "squared deviations that overflow a double",
+            values: [1e200, -1e200],
+        },
+        { scenario: "a NaN value", values: [1, Number.NaN] },
+    ])("returns undefined for $scenario", ({ values }) => {
+        expect(getVariance({ values })).toBeUndefined();
+    });
+});

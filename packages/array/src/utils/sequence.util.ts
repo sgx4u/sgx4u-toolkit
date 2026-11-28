@@ -32,11 +32,15 @@ function suffixLengths<Item>({
                     right: second[column] as Item,
                 })
             ) {
-                const diagonal = (table[row + 1] as number[])[column + 1] ?? 0;
+                const diagonal = (table[row + 1] as number[])[
+                    column + 1
+                ] as number;
                 currentRow[column] = diagonal + 1;
             } else {
-                const skipFirst = (table[row + 1] as number[])[column] ?? 0;
-                const skipSecond = currentRow[column + 1] ?? 0;
+                const skipFirst = (table[row + 1] as number[])[
+                    column
+                ] as number;
+                const skipSecond = currentRow[column + 1] as number;
                 currentRow[column] =
                     skipFirst > skipSecond ? skipFirst : skipSecond;
             }
@@ -78,8 +82,8 @@ export function longestCommonSubsequence<Item>({
             continue;
         }
 
-        const skipSecond = (table[row] as number[])[column + 1] ?? 0;
-        const skipFirst = (table[row + 1] as number[])[column] ?? 0;
+        const skipSecond = (table[row] as number[])[column + 1] as number;
+        const skipFirst = (table[row + 1] as number[])[column] as number;
         if (skipSecond >= skipFirst) {
             column += 1;
         } else {
@@ -122,8 +126,8 @@ export function sequencePatch<Item>({
             continue;
         }
 
-        const skipSecond = (table[row] as number[])[column + 1] ?? 0;
-        const skipFirst = (table[row + 1] as number[])[column] ?? 0;
+        const skipSecond = (table[row] as number[])[column + 1] as number;
+        const skipFirst = (table[row + 1] as number[])[column] as number;
         if (skipSecond >= skipFirst) {
             operations.push({ type: "insert", item: second[column] as Item });
             column += 1;

@@ -171,3 +171,48 @@ describe("unicode and invalid input", () => {
         ).toBe(true);
     });
 });
+
+describe("getJaroWinklerSimilarity with a non-string side", () => {
+    it.each([
+        { first: 5, second: "a", scenario: "a non-string first" },
+        { first: "a", second: 5, scenario: "a non-string second" },
+    ])("returns undefined for $scenario", ({ first, second }) => {
+        expect(
+            getJaroWinklerSimilarity({ first, second } as never),
+        ).toBeUndefined();
+    });
+});
+
+describe("getJaroWinklerSimilarity matches and transpositions", () => {
+    it.each([
+        {
+            first: "",
+            second: "a",
+            expected: 0,
+            scenario: "an empty string and a letter",
+        },
+        {
+            first: "abc",
+            second: "xyz",
+            expected: 0,
+            scenario: "strings with no match",
+        },
+        {
+            first: "ab",
+            second: "xb",
+            expected: 2 / 3,
+            scenario: "a match after an unmatched letter",
+        },
+        {
+            first: "MARTHA",
+            second: "MARHTA",
+            expected: 0.9611,
+            scenario: "a transposition with a shared prefix",
+        },
+    ])("scores $scenario", ({ first, second, expected }) => {
+        expect(getJaroWinklerSimilarity({ first, second })).toBeCloseTo(
+            expected,
+            4,
+        );
+    });
+});

@@ -61,3 +61,13 @@ describe("diffArraySequence with a custom equals", () => {
         ]);
     });
 });
+
+describe("diffArraySequence with a missing arguments object", () => {
+    it.each([
+        { scenario: "null", input: null },
+        { scenario: "undefined", input: undefined },
+        { scenario: "a number", input: 5 },
+    ])("returns undefined for $scenario", ({ input }) => {
+        expect(diffArraySequence(input as never)).toBeUndefined();
+    });
+});

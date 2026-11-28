@@ -27,3 +27,65 @@ describe("unicode and invalid input", () => {
         expect(typeof isBase32("你好")).toBe("boolean");
     });
 });
+
+describe("isBase32 padding", () => {
+    it.each([
+        {
+            value: "ME======",
+            expected: true,
+            scenario: "one byte with six pad characters",
+        },
+        {
+            value: "MFRA====",
+            expected: true,
+            scenario: "two bytes with four pad characters",
+        },
+        {
+            value: "MFRGG===",
+            expected: true,
+            scenario: "three bytes with three pad characters",
+        },
+        {
+            value: "MFRGGZA=",
+            expected: true,
+            scenario: "four bytes with one pad character",
+        },
+        {
+            value: "ABC=====",
+            expected: false,
+            scenario: "three body characters, which no byte count produces",
+        },
+        {
+            value: "ABCDEF==",
+            expected: false,
+            scenario: "six body characters, which no byte count produces",
+        },
+        {
+            value: "MZXW6=",
+            expected: false,
+            scenario: "padding that does not fill the block",
+        },
+        {
+            value: "MZXW6=A",
+            expected: false,
+            scenario: "a body character after padding",
+        },
+        {
+            value: "MZXW6=======",
+            expected: false,
+            scenario: "more than six pad characters",
+        },
+        {
+            value: "MZXW6YQ",
+            expected: true,
+            scenario: "seven characters without padding",
+        },
+        {
+            value: "MZX",
+            expected: false,
+            scenario: "three characters without padding",
+        },
+    ])("returns $expected for $scenario", ({ value, expected }) => {
+        expect(isBase32(value)).toBe(expected);
+    });
+});

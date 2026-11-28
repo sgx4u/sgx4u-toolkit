@@ -41,3 +41,41 @@ describe("addDuration", () => {
         ).toBeUndefined();
     });
 });
+
+describe("addDuration overflow validation", () => {
+    it("throws for an unknown overflow mode", () => {
+        expect(() =>
+            addDuration({
+                date: "2026-01-31T00:00:00Z",
+                duration: { months: 1 },
+                timeZone: "UTC",
+                overflow: "wrap" as never,
+            }),
+        ).toThrow(RangeError);
+    });
+});
+
+describe("addDuration field order", () => {
+    it("adds a duration whose larger field is listed after a smaller one", () => {
+        expect(
+            addDuration({
+                date: "2026-01-01T00:00:00Z",
+                duration: { seconds: 1, hours: 1 },
+                timeZone: "UTC",
+            })?.toISOString(),
+        ).toBe("2026-01-01T01:00:01.000Z");
+    });
+});
+
+describe("addDuration disambiguation validation", () => {
+    it("throws a TypeError when disambiguation is not text", () => {
+        expect(() =>
+            addDuration({
+                date: "2026-01-01T00:00:00Z",
+                duration: { days: 1 },
+                timeZone: "UTC",
+                disambiguation: 5 as never,
+            }),
+        ).toThrow(TypeError);
+    });
+});

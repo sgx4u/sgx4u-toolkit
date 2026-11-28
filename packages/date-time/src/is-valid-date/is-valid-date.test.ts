@@ -221,3 +221,15 @@ describe("isValidDate", () => {
         });
     });
 });
+
+describe("isValidDate date whose clock cannot be read", () => {
+    it("returns false instead of throwing", () => {
+        const brokenClockDate = {
+            [Symbol.toStringTag]: "Date",
+            getTime(): number {
+                throw new Error("broken clock");
+            },
+        };
+        expect(isValidDate(brokenClockDate as never)).toBe(false);
+    });
+});

@@ -145,3 +145,43 @@ describe("setPath", () => {
         );
     });
 });
+
+describe("setPath arrays and unchanged writes", () => {
+    it("returns the same array when an index already holds the value", () => {
+        const object = [1, 2];
+        expect(setPath({ object, path: "[0]", value: 1 })).toBe(object);
+    });
+
+    it("returns the same array when a nested index write changes nothing", () => {
+        const object = [{ a: 1 }];
+        expect(setPath({ object, path: "[0].a", value: 1 })).toBe(object);
+    });
+
+    it("writes a non-index property onto an array copy", () => {
+        const object = [1, 2];
+        const result = setPath({
+            object,
+            path: "label",
+            value: "x",
+        }) as unknown[] & {
+            label?: string;
+        };
+        expect(result).not.toBe(object);
+        expect([...result]).toEqual([1, 2]);
+        expect(result.label).toBe("x");
+        expect("label" in object).toBe(false);
+    });
+
+    it("writes a nested property under an array property key", () => {
+        const object = [1];
+        const result = setPath({
+            object,
+            path: "meta.id",
+            value: 7,
+        }) as unknown[] & {
+            meta?: { id: number };
+        };
+        expect(result.meta).toEqual({ id: 7 });
+        expect(result).not.toBe(object);
+    });
+});

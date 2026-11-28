@@ -24,8 +24,7 @@ function isInRanges({
     let high = ranges.length - 1;
     while (low <= high) {
         const middle = Math.floor((low + high) / 2);
-        const range = ranges[middle];
-        if (range === undefined) return false;
+        const range = ranges[middle] as readonly [number, number];
         if (codePoint < range[0]) {
             high = middle - 1;
         } else if (codePoint > range[1]) {
@@ -65,11 +64,7 @@ function graphemeWidth(grapheme: string): number {
 
     let width = 0;
     for (const character of grapheme) {
-        const codePoint = character.codePointAt(0);
-        if (codePoint === undefined) {
-            continue;
-        }
-        width += codePointWidth(codePoint);
+        width += codePointWidth(character.codePointAt(0) as number);
     }
 
     return width;

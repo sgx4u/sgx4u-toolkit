@@ -51,3 +51,92 @@ describe("unicode and invalid input", () => {
         expect(typeof isUUID("你好")).toBe("boolean");
     });
 });
+
+describe("isUUID options and variants", () => {
+    it.each([
+        { version: 9, scenario: "a number above 8" },
+        { version: 4.5, scenario: "a fractional number" },
+        { version: "v4", scenario: "an unknown string" },
+    ])("throws a RangeError for version $scenario", ({ version }) => {
+        expect(() =>
+            isUUID({
+                value: "123e4567-e89b-42d3-a456-426614174000",
+                version,
+            } as never),
+        ).toThrow(RangeError);
+    });
+
+    it("throws a TypeError when the version is not a number or string", () => {
+        expect(() =>
+            isUUID({
+                value: "123e4567-e89b-42d3-a456-426614174000",
+                version: {},
+            } as never),
+        ).toThrow(TypeError);
+    });
+
+    it.each([
+        {
+            value: "ffffffff-ffff-ffff-ffff-ffffffffffff",
+            expected: true,
+            scenario: "the max UUID",
+        },
+        {
+            value: "123e4567-e89b-42d3-a456-426614174000",
+            expected: false,
+            scenario: "an ordinary UUID",
+        },
+    ])(
+        "returns $expected for $scenario when version is max",
+        ({ value, expected }) => {
+            expect(isUUID({ value, version: "max" })).toBe(expected);
+        },
+    );
+
+    it.each([
+        {
+            value: "urn:uuid:123e4567-e89b-42d3-a456-426614174000",
+            options: {},
+            expected: false,
+            scenario: "a URN that is not allowed",
+        },
+        {
+            value: "urn:uuid:123e4567-e89b-42d3-a456-426614174000",
+            options: { allowURN: true },
+            expected: true,
+            scenario: "an allowed URN",
+        },
+        {
+            value: "URN:UUID:123e4567-e89b-42d3-a456-426614174000",
+            options: { allowURN: true },
+            expected: true,
+            scenario: "an allowed URN in capitals",
+        },
+        {
+            value: "123e4567-e89b-42d3-8456-426614174000",
+            options: {},
+            expected: true,
+            scenario: "variant 8",
+        },
+        {
+            value: "123e4567-e89b-42d3-9456-426614174000",
+            options: {},
+            expected: true,
+            scenario: "variant 9",
+        },
+        {
+            value: "123e4567-e89b-42d3-b456-426614174000",
+            options: {},
+            expected: true,
+            scenario: "variant b",
+        },
+        {
+            value: "123e4567-e89b-42d3-c456-426614174000",
+            options: {},
+            expected: false,
+            scenario: "variant c",
+        },
+    ])("returns $expected for $scenario", ({ value, options, expected }) => {
+        expect(isUUID({ value, ...options })).toBe(expected);
+    });
+});

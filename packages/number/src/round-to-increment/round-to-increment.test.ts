@@ -96,3 +96,11 @@ describe("roundToIncrement in depth", () => {
         ).toThrow(RangeError);
     });
 });
+
+describe("roundToIncrement with an overflowing quotient", () => {
+    it("returns undefined when value divided by increment overflows", () => {
+        expect(
+            roundToIncrement({ value: 1e308, increment: 1e-10 }),
+        ).toBeUndefined();
+    });
+});

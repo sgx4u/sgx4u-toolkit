@@ -37,7 +37,7 @@ export function findDatesInText({
     const zone = resolveTimeZone({ timeZone });
     const nowInstant =
         now === undefined
-            ? resolveNow({ now: undefined }).getTime()
+            ? resolveNow().getTime()
             : readDateInput({ value: now, timeZone: zone })?.getTime();
     if (nowInstant === undefined) return [];
 

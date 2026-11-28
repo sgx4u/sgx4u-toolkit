@@ -74,3 +74,11 @@ describe("unicode and invalid input", () => {
         ).toBe(true);
     });
 });
+
+describe("escapeHTMLEntities levels", () => {
+    it("uses a decimal reference for a character the level has no name for", () => {
+        expect(escapeHTMLEntities({ value: "'", level: "html4" })).toBe(
+            "&#39;",
+        );
+    });
+});

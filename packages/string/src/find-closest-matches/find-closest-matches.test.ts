@@ -222,3 +222,30 @@ describe("unicode and invalid input", () => {
         ).toBe(true);
     });
 });
+
+describe("findClosestMatches candidate handling", () => {
+    it("throws a TypeError when candidates is not an array", () => {
+        expect(() =>
+            findClosestMatches({ value: "a", candidates: "abc" as never }),
+        ).toThrow(TypeError);
+    });
+
+    it("skips candidates that are not strings", () => {
+        expect(
+            findClosestMatches({
+                value: "apple",
+                candidates: [1, null, "apple"] as never,
+            })?.map((match) => match.value),
+        ).toEqual(["apple"]);
+    });
+
+    it("skips candidates scoring below the minimum", () => {
+        expect(
+            findClosestMatches({
+                value: "apple",
+                candidates: ["zzzzz"],
+                minimumScore: 0.9,
+            }),
+        ).toEqual([]);
+    });
+});

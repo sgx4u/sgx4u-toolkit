@@ -74,3 +74,47 @@ describe("unicode and invalid input", () => {
         ).toBe(true);
     });
 });
+
+describe("decodeBase64 shapes", () => {
+    it.each([
+        { value: "YQ==", expected: "a", scenario: "padded input" },
+        { value: "YQ", expected: "a", scenario: "unpadded input" },
+        { value: "YWI=", expected: "ab", scenario: "one pad character" },
+        { value: "YWJj", expected: "abc", scenario: "a full block" },
+        { value: "", expected: "", scenario: "an empty string" },
+        {
+            value: "YQ=",
+            expected: undefined,
+            scenario: "padding that is one short",
+        },
+        {
+            value: "YWI==",
+            expected: undefined,
+            scenario: "padding that is one too long",
+        },
+        {
+            value: "A===",
+            expected: undefined,
+            scenario: "one digit with padding",
+        },
+        { value: "A", expected: undefined, scenario: "one digit" },
+        {
+            value: "YQ=a",
+            expected: undefined,
+            scenario: "a pad character before the end",
+        },
+        { value: "a-b_", expected: undefined, scenario: "URL-safe characters" },
+        {
+            value: "YQ!!",
+            expected: undefined,
+            scenario: "characters outside the alphabet",
+        },
+        {
+            value: "/w==",
+            expected: undefined,
+            scenario: "bytes that are not valid UTF-8",
+        },
+    ])("decodes $scenario", ({ value, expected }) => {
+        expect(decodeBase64(value)).toBe(expected);
+    });
+});

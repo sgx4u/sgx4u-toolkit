@@ -41,3 +41,22 @@ describe("revertObjectPatch", () => {
         expect(revertObjectPatch({ object: [], patch: [] })).toBeUndefined();
     });
 });
+
+describe("revertObjectPatch unchanged diffs", () => {
+    it("returns the object for an unchanged patch", () => {
+        const object = { id: 1 };
+        expect(
+            revertObjectPatch({ object, patch: { kind: "unchanged" } }),
+        ).toBe(object);
+    });
+
+    it("keeps an unchanged property while restoring a changed one", () => {
+        const patch = diffObjects({
+            first: { same: 1, value: 1 },
+            second: { same: 1, value: 2 },
+        });
+        expect(
+            revertObjectPatch({ object: { same: 1, value: 2 }, patch }),
+        ).toEqual({ same: 1, value: 1 });
+    });
+});

@@ -79,3 +79,29 @@ describe("differenceAsDuration", () => {
         ).toBeUndefined();
     });
 });
+
+describe("differenceAsDuration quarter units", () => {
+    it("treats a quarter largest unit as months", () => {
+        expect(
+            differenceAsDuration({
+                later: "2024-08-15T00:00:00Z",
+                earlier: "2024-01-01T00:00:00Z",
+                largestUnit: "quarter",
+                smallestUnit: "week",
+                timeZone: "UTC",
+            }),
+        ).toEqual({ months: 7, weeks: 2 });
+    });
+
+    it("treats a quarter smallest unit as months", () => {
+        expect(
+            differenceAsDuration({
+                later: "2025-08-15T00:00:00Z",
+                earlier: "2024-01-01T00:00:00Z",
+                largestUnit: "year",
+                smallestUnit: "quarter",
+                timeZone: "UTC",
+            }),
+        ).toEqual({ years: 1, months: 7 });
+    });
+});

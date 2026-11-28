@@ -25,3 +25,11 @@ describe("isValidJSON", () => {
         expect(isValidJSON('{"__proto__":{"admin":true},"ok":1}')).toBe(true);
     });
 });
+
+describe("isValidJSON nesting depth", () => {
+    it("returns false instead of throwing when nesting is too deep to walk", () => {
+        const depth = 200_000;
+        const text = "[".repeat(depth) + "]".repeat(depth);
+        expect(isValidJSON(text)).toBe(false);
+    });
+});

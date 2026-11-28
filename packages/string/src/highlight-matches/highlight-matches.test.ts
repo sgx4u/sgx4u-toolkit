@@ -116,3 +116,19 @@ describe("unicode and invalid input", () => {
         ).toBe(true);
     });
 });
+
+describe("highlightMatches options", () => {
+    it("escapes the text when no query is given", () => {
+        expect(highlightMatches({ value: "a<b" })).toBe("a&lt;b");
+    });
+
+    it("leaves markup alone when escaping is off", () => {
+        expect(
+            highlightMatches({
+                value: "a<b c",
+                query: "c",
+                escapeValue: false,
+            }),
+        ).toBe("a<b <mark>c</mark>");
+    });
+});

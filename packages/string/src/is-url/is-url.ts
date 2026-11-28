@@ -232,7 +232,7 @@ function hasTopLevelDomain(hostname: string): boolean {
         return false;
     }
 
-    const topLevel = labels[labels.length - 1] ?? "";
+    const topLevel = labels[labels.length - 1] as string;
     if (/^\p{L}{2,63}$/u.test(topLevel)) return true;
 
     return /^xn--[a-z0-9-]{2,59}$/iu.test(topLevel);

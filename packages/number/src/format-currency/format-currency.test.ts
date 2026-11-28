@@ -44,3 +44,11 @@ describe("formatCurrency", () => {
         );
     });
 });
+
+describe("formatCurrency without a currency", () => {
+    it("throws a RangeError when the currency is missing at runtime", () => {
+        expect(() =>
+            formatCurrency({ value: 1, currency: undefined as never }),
+        ).toThrow(RangeError);
+    });
+});

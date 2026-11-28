@@ -85,3 +85,9 @@ describe("unicode and invalid input", () => {
         ).toThrow(TypeError);
     });
 });
+
+describe("formatCount with a non-string noun", () => {
+    it("returns undefined", () => {
+        expect(formatCount({ value: 5 as never, count: 2 })).toBeUndefined();
+    });
+});

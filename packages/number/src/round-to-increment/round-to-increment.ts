@@ -31,7 +31,7 @@ export function roundToIncrement(parameters: {
     if (scaled === undefined) return undefined;
 
     const rounded = roundNumber({ value: scaled, mode });
-    if (rounded === undefined) return undefined;
 
-    return multiplyDecimal({ first: rounded, second: increment });
+    // A finite quotient always rounds to a finite number.
+    return multiplyDecimal({ first: Number(rounded), second: increment });
 }

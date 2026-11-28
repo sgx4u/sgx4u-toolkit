@@ -52,3 +52,11 @@ describe("unicode and invalid input", () => {
         );
     });
 });
+
+describe("isPostalCode country option", () => {
+    it("throws a RangeError for an empty country", () => {
+        expect(() => isPostalCode({ value: "12345", country: "" })).toThrow(
+            RangeError,
+        );
+    });
+});

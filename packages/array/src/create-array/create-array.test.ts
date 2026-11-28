@@ -107,3 +107,62 @@ describe("createArray", () => {
         expect(typeof combinatorics.getPermutations).toBe("function");
     });
 });
+
+describe("createArray bound functions with input that is not an object", () => {
+    const equals = ({ left, right }: { left: unknown; right: unknown }) =>
+        left === right;
+
+    it.each([
+        { scenario: "null", input: null },
+        { scenario: "undefined", input: undefined },
+        { scenario: "a number", input: 5 },
+        {
+            scenario: "an array for a function without a bare array form",
+            input: [1],
+        },
+    ])("passes $scenario through unchanged", ({ input }) => {
+        const arrays = createArray({ equals });
+        expect(arrays.withoutValues(input as never)).toBeUndefined();
+    });
+});
+
+describe("createArray config", () => {
+    it("accepts every sort option and a locale list", () => {
+        expect(
+            Object.isFrozen(
+                createArray({
+                    locale: ["en-US", "de"],
+                    numeric: true,
+                    sensitivity: "base",
+                    nulls: "first",
+                }),
+            ),
+        ).toBe(true);
+        expect(Object.isFrozen(createArray({ locale: "en-US" }))).toBe(true);
+    });
+
+    it.each([
+        {
+            scenario: "equals is not a function",
+            config: { equals: "same" },
+            errorClass: TypeError,
+        },
+        {
+            scenario: "numeric is not a boolean",
+            config: { numeric: "yes" },
+            errorClass: TypeError,
+        },
+        {
+            scenario: "locale is a number",
+            config: { locale: 5 },
+            errorClass: TypeError,
+        },
+        {
+            scenario: "a locale tag is not a string",
+            config: { locale: [1] },
+            errorClass: TypeError,
+        },
+    ])("throws when $scenario", ({ config, errorClass }) => {
+        expect(() => createArray(config as never)).toThrow(errorClass);
+    });
+});

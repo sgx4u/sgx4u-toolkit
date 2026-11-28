@@ -42,3 +42,16 @@ describe("createAsyncArray", () => {
         expect(() => createAsyncArray({ concurrency: 0 })).toThrow(RangeError);
     });
 });
+
+describe("createAsyncArray bound functions with input that is not an object", () => {
+    it.each([
+        { scenario: "null", input: null },
+        { scenario: "a number", input: 5 },
+        { scenario: "an array", input: [1] },
+    ])("passes $scenario through unchanged", async ({ input }) => {
+        const arrays = createAsyncArray({ concurrency: 2 });
+        await expect(arrays.mapAsync(input as never)).rejects.toThrow(
+            TypeError,
+        );
+    });
+});

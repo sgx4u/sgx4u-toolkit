@@ -88,3 +88,9 @@ describe("unicode and invalid input", () => {
         ).toBe(true);
     });
 });
+
+describe("removePrefix when the prefix is there", () => {
+    it("removes it once", () => {
+        expect(removePrefix({ value: "xxhello", prefix: "x" })).toBe("xhello");
+    });
+});

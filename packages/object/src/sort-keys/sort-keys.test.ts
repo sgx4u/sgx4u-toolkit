@@ -129,3 +129,28 @@ describe("sortKeys", () => {
         expect(sortKeys({ object: "a" })).toBeUndefined();
     });
 });
+
+describe("sortKeys argument and array edges", () => {
+    it.each([
+        { scenario: "a primitive", argument: 1 },
+        {
+            scenario: "an options object without object",
+            argument: { order: "asc" },
+        },
+        {
+            scenario: "an options object with an unknown key",
+            argument: { object: {}, extra: true },
+        },
+    ])("returns undefined for $scenario", ({ argument }) => {
+        expect(sortKeys(argument as never)).toBeUndefined();
+    });
+
+    it("keeps holes in arrays and sorts the objects inside", () => {
+        const sparse: unknown[] = [];
+        sparse[2] = { b: 1, a: 2 };
+        const result = sortKeys({ object: sparse }) as unknown[];
+        expect(result.length).toBe(3);
+        expect(0 in result).toBe(false);
+        expect(Object.keys(result[2] as object)).toEqual(["a", "b"]);
+    });
+});

@@ -41,3 +41,15 @@ describe("unicode and invalid input", () => {
         ).toBe("boolean");
     });
 });
+
+describe("isHash algorithm option", () => {
+    it("throws a RangeError when the algorithm is missing", () => {
+        expect(() => isHash({ value: "abc" } as never)).toThrow(RangeError);
+    });
+
+    it("throws a TypeError when the algorithm is not a string", () => {
+        expect(() => isHash({ value: "abc", algorithm: 5 } as never)).toThrow(
+            TypeError,
+        );
+    });
+});

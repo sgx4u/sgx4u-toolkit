@@ -17,8 +17,5 @@ export function fromJulianDate(julianDate: number): Date | undefined {
     const milliseconds = (julianDate - 2_440_587.5) * MILLISECONDS_PER_DAY;
     if (Math.abs(milliseconds) > maximumTimeValue) return undefined;
 
-    const date = new Date(milliseconds);
-    if (!Number.isFinite(date.getTime())) return undefined;
-
-    return date;
+    return new Date(milliseconds);
 }

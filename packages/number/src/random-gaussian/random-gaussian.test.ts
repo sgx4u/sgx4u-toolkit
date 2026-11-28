@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { randomGaussian } from "../index.js";
 
 describe("randomGaussian", () => {
@@ -13,5 +13,20 @@ describe("randomGaussian", () => {
         expect(
             randomGaussian({ standardDeviation: -1, random: () => 0.5 }),
         ).toBeUndefined();
+    });
+});
+
+describe("randomGaussian default random source", () => {
+    it("uses Math.random when no source is given", () => {
+        const randomSpy = vi.spyOn(Math, "random").mockReturnValue(0.5);
+        try {
+            expect(randomGaussian({})).toBeCloseTo(
+                -Math.sqrt(2 * Math.log(2)),
+                10,
+            );
+            expect(randomSpy).toHaveBeenCalledTimes(2);
+        } finally {
+            randomSpy.mockRestore();
+        }
     });
 });

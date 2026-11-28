@@ -51,7 +51,7 @@ export function daysInGregorianMonth({
 }): number {
     if (month === 2 && isGregorianLeapYear(year)) return 29;
 
-    return daysInCommonMonth[month] ?? 0;
+    return daysInCommonMonth[month] as number;
 }
 
 /**

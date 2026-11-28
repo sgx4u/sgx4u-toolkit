@@ -82,7 +82,10 @@ function readMaskGrapheme(value: unknown): string {
         );
     }
 
-    return splitIntoUnits({ value: maskCharacter, unit: "grapheme" })[0] ?? "*";
+    return splitIntoUnits({
+        value: maskCharacter,
+        unit: "grapheme",
+    })[0] as string;
 }
 
 /** @returns The masked text, or `value` when the visible lengths cover it. */
@@ -104,7 +107,7 @@ function maskUnits({
         const visible =
             index < settings.unmaskedStartLength ||
             index >= length - settings.unmaskedEndLength;
-        masked += visible ? (units[index] ?? "") : settings.mask;
+        masked += visible ? (units[index] as string) : settings.mask;
     }
 
     return masked;

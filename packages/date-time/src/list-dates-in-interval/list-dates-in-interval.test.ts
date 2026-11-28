@@ -221,3 +221,29 @@ describe("listDatesInInterval", () => {
         ).toThrow(RangeError);
     });
 });
+
+describe("listDatesInInterval invalid step and aligned start", () => {
+    it("returns undefined when the step is not a duration", () => {
+        expect(
+            listDatesInInterval({
+                start: "2026-01-01T00:00:00Z",
+                end: "2026-01-03T00:00:00Z",
+                step: "nope" as never,
+                timeZone: "UTC",
+            }),
+        ).toBeUndefined();
+    });
+
+    it("keeps a start that already sits on the aligned unit boundary", () => {
+        expect(
+            iso(
+                listDatesInInterval({
+                    start: "2026-01-01T00:00:00Z",
+                    end: "2026-01-03T00:00:00Z",
+                    alignToUnit: "day",
+                    timeZone: "UTC",
+                }),
+            ),
+        ).toEqual(["2026-01-01T00:00:00.000Z", "2026-01-02T00:00:00.000Z"]);
+    });
+});

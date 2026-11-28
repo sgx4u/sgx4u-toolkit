@@ -64,3 +64,26 @@ describe("cron", () => {
         ).toThrow(RangeError);
     });
 });
+
+describe("parseCronExpression non-string expression", () => {
+    it("throws a TypeError when the expression is not a string", () => {
+        expect(() => parseCronExpression({ expression: 5 as never })).toThrow(
+            TypeError,
+        );
+    });
+});
+
+describe("parseCronExpression Sunday written as seven", () => {
+    it.each([
+        { scenario: "a single seven", expression: "0 0 * * 7", expected: [0] },
+        {
+            scenario: "a range ending in seven",
+            expression: "0 0 * * 5-7",
+            expected: [0, 5, 6],
+        },
+    ])("stores $scenario as weekday zero", ({ expression, expected }) => {
+        expect(parseCronExpression({ expression })?.daysOfWeek).toEqual(
+            expected,
+        );
+    });
+});

@@ -142,3 +142,12 @@ describe("differenceInUnit", () => {
         ).toBeUndefined();
     });
 });
+describe("differenceInUnit spans of thousands of years", () => {
+    it("counts whole days across a span longer than two million days", () => {
+        const later = new Date("9000-01-01T00:00:00Z");
+        const earlier = new Date("0001-01-01T00:00:00Z");
+        expect(
+            differenceInUnit({ later, earlier, unit: "day", timeZone: "UTC" }),
+        ).toBe((later.getTime() - earlier.getTime()) / 86_400_000);
+    });
+});

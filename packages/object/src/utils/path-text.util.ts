@@ -58,11 +58,7 @@ export function parseDotPathText({
     const segments: PathSegmentType[] = [];
     let buffer = "";
     for (let index = 0; index < path.length; index += 1) {
-        const character = path[index];
-        if (character === undefined) {
-            break;
-        }
-
+        const character = path.charAt(index);
         if (character === "\\") {
             const escaped = path[index + 1];
             if (escaped === undefined) return undefined;
@@ -131,10 +127,7 @@ export function parseJSONPointerText(
 
     const tokens = pointer.split("/");
     const segments: PathSegmentType[] = [];
-    for (let index = 1; index < tokens.length; index += 1) {
-        const token = tokens[index];
-        if (token === undefined) return undefined;
-
+    for (const token of tokens.slice(1)) {
         const decoded = decodePointerToken(token);
         if (decoded === undefined) return undefined;
         if (decoded === "-") {
@@ -270,8 +263,7 @@ function readBracket({
 }): { segment: PathSegmentType; nextIndex: number } | undefined {
     let buffer = "";
     for (let index = openingIndex + 1; index < path.length; index += 1) {
-        const character = path[index];
-        if (character === undefined) return undefined;
+        const character = path.charAt(index);
         if (character === "\\") {
             const escaped = path[index + 1];
             if (escaped === undefined) return undefined;
@@ -298,11 +290,7 @@ function readBracket({
 function decodePointerToken(token: string): string | undefined {
     let result = "";
     for (let index = 0; index < token.length; index += 1) {
-        const character = token[index];
-        if (character === undefined) {
-            break;
-        }
-
+        const character = token.charAt(index);
         if (character !== "~") {
             result += character;
             continue;
@@ -356,11 +344,7 @@ function escapeDotSegment({
             continue;
         }
 
-        const character = segment[index];
-        if (character === undefined) {
-            break;
-        }
-
+        const character = segment.charAt(index);
         if (character === "\\" || character === "[" || character === "]") {
             result += `\\${character}`;
             index += 1;

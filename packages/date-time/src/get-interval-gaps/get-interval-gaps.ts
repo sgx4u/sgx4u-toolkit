@@ -56,15 +56,9 @@ export function getIntervalGaps({
 
     const gaps: IntervalType[] = [];
     for (let index = 1; index < merged.length; index += 1) {
-        const previous = merged[index - 1];
-        const current = merged[index];
-        if (
-            previous !== undefined &&
-            current !== undefined &&
-            current.start.getTime() > previous.end.getTime()
-        ) {
-            gaps.push({ start: previous.end, end: current.start });
-        }
+        const previous = merged[index - 1] as IntervalType;
+        const current = merged[index] as IntervalType;
+        gaps.push({ start: previous.end, end: current.start });
     }
 
     return gaps;

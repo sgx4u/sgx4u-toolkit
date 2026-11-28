@@ -57,3 +57,85 @@ describe("binItems", () => {
         ).toThrow(RangeError);
     });
 });
+
+describe("binItems validation and edge cases", () => {
+    it.each([
+        { scenario: "null arguments", input: null },
+        { scenario: "a bare array instead of an arguments object", input: [1] },
+    ])("returns undefined for $scenario", ({ input }) => {
+        expect(binItems(input as never)).toBeUndefined();
+    });
+
+    it("reads the numbers to bin through the by iteratee", () => {
+        const bins = binItems({
+            array: [{ n: 3 }, { n: 1 }, { n: 2 }],
+            by: "n",
+            binCount: 1,
+        });
+        expect(bins).toEqual([
+            {
+                start: 1,
+                end: 3,
+                count: 3,
+                items: [{ n: 3 }, { n: 1 }, { n: 2 }],
+            },
+        ]);
+    });
+
+    it("throws a type error when by is not an iteratee", () => {
+        expect(() =>
+            binItems({ array: [1], by: 5 as never, binCount: 1 }),
+        ).toThrow(TypeError);
+    });
+
+    it("finds the minimum when it is not the first value", () => {
+        expect(binItems({ array: [3, 1, 2], binCount: 1 })?.[0]?.start).toBe(1);
+    });
+
+    it("throws a range error when the data maximum is below start", () => {
+        expect(() =>
+            binItems({ array: [1, 2], binCount: 1, start: 5 }),
+        ).toThrow(RangeError);
+    });
+
+    it.each([
+        { scenario: "binWidth is a string", options: { binWidth: "1" } },
+        { scenario: "start is a string", options: { binCount: 1, start: "1" } },
+        { scenario: "end is a string", options: { binCount: 1, end: "1" } },
+    ])("throws a type error when $scenario", ({ options }) => {
+        expect(() => binItems({ array: [1, 2], ...options } as never)).toThrow(
+            TypeError,
+        );
+    });
+
+    it.each([
+        { scenario: "start is Infinity", options: { start: Infinity } },
+        { scenario: "end is NaN", options: { end: Number.NaN } },
+    ])("throws a range error when $scenario", ({ options }) => {
+        expect(() =>
+            binItems({ array: [1, 2], binCount: 1, ...options }),
+        ).toThrow(RangeError);
+    });
+
+    it("builds one bin from binWidth when every value is the same", () => {
+        expect(binItems({ array: [5, 5], binWidth: 2 })).toEqual([
+            { start: 5, end: 5, count: 2, items: [5, 5] },
+        ]);
+    });
+
+    it("throws when binWidth would need more bins than a safe integer", () => {
+        expect(() => binItems({ array: [0, 1e300], binWidth: 1 })).toThrow(
+            RangeError,
+        );
+    });
+
+    it("keeps a value just below end in the last bin despite rounding", () => {
+        const bins = binItems({
+            array: [0.9999999999999999],
+            binCount: 1,
+            start: 0.3,
+            end: 1,
+        });
+        expect(bins?.[0]?.items).toEqual([0.9999999999999999]);
+    });
+});

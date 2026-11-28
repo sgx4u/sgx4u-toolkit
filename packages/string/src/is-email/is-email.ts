@@ -215,7 +215,7 @@ function matchesEmailDomain({
     if (requireTopLevelDomain && labels.length < 2) return false;
 
     for (let index = 0; index < labels.length; index += 1) {
-        const label = labels[index] ?? "";
+        const label = labels[index] as string;
         const isLast = index === labels.length - 1;
         if (isLast && requireTopLevelDomain) {
             if (!topLevelExpression.test(label)) return false;

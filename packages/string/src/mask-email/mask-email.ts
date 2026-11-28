@@ -78,7 +78,10 @@ function readMaskGrapheme(value: unknown): string {
         );
     }
 
-    return splitIntoUnits({ value: maskCharacter, unit: "grapheme" })[0] ?? "*";
+    return splitIntoUnits({
+        value: maskCharacter,
+        unit: "grapheme",
+    })[0] as string;
 }
 
 /** @returns The masked address, or `undefined` when there is no `@`. */

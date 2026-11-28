@@ -78,3 +78,14 @@ describe("unicode and invalid input", () => {
         ).toThrow(TypeError);
     });
 });
+
+describe("slugifyTransliterated locale", () => {
+    it.each([
+        { locale: "en", scenario: "a locale string" },
+        { locale: ["en", "tr"], scenario: "a list of locales" },
+    ])("lowercases with $scenario", ({ locale }) => {
+        expect(slugifyTransliterated({ value: "Hello World", locale })).toBe(
+            "hello-world",
+        );
+    });
+});

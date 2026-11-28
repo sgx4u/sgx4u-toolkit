@@ -67,3 +67,13 @@ describe("unicode and invalid input", () => {
         ).toBe(true);
     });
 });
+
+describe("encodeBase64URL block sizes", () => {
+    it.each([
+        { value: "a", expected: "YQ", scenario: "one byte" },
+        { value: "ab", expected: "YWI", scenario: "two bytes" },
+        { value: "abc", expected: "YWJj", scenario: "three bytes" },
+    ])("encodes $scenario without padding", ({ value, expected }) => {
+        expect(encodeBase64URL(value)).toBe(expected);
+    });
+});

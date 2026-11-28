@@ -17,7 +17,6 @@ export function reviveISODateTimes(_key: string, value: unknown): unknown {
 
     const parsed = parseStrictDateString(value);
     if (parsed?.offsetMinutes === undefined || !isRealDate(value)) return value;
-    if (!value.includes("T") && !value.includes("t")) return value;
 
     const utc = UTCEpochMilliseconds({
         year: parsed.year,

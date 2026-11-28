@@ -16,8 +16,7 @@ export function getPairs(
     const array = readArray(input);
     if (array === undefined) return undefined;
 
-    const combinations = getCombinations({ array, size: 2 });
-    if (combinations === undefined) return undefined;
+    const combinations = getCombinations({ array, size: 2 }) as unknown[][];
 
     const pairs: Array<[unknown, unknown]> = [];
     for (const combination of combinations) {

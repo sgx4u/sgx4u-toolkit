@@ -36,3 +36,29 @@ describe("getBestItem", () => {
         ).toThrow(TypeError);
     });
 });
+
+describe("getBestItem with a missing arguments object", () => {
+    it.each([
+        { scenario: "null", input: null },
+        { scenario: "undefined", input: undefined },
+        { scenario: "a number", input: 5 },
+    ])("returns undefined for $scenario", ({ input }) => {
+        expect(getBestItem(input as never)).toBeUndefined();
+    });
+});
+
+describe("getBestItem with a non-array array", () => {
+    it.each([
+        { scenario: "a string", array: "abc" },
+        { scenario: "undefined", array: undefined },
+        { scenario: "an array-like object", array: { length: 1, 0: 1 } },
+    ])("returns undefined for $scenario", ({ array }) => {
+        expect(
+            getBestItem({
+                array,
+                predicate: () => true,
+                isBetter: () => true,
+            } as never),
+        ).toBeUndefined();
+    });
+});

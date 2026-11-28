@@ -31,3 +31,36 @@ describe("interval gaps and division", () => {
         );
     });
 });
+
+describe("getIntervalGaps unusable intervals", () => {
+    it("returns undefined when an interval is malformed", () => {
+        expect(
+            getIntervalGaps({ intervals: [{ start: "x", end: "y" } as never] }),
+        ).toBeUndefined();
+    });
+
+    it("returns undefined when within is malformed", () => {
+        expect(
+            getIntervalGaps({
+                intervals: [{ start: new Date(0), end: new Date(5) }],
+                within: { start: "x", end: "y" } as never,
+            }),
+        ).toBeUndefined();
+    });
+
+    it("returns every gap between three separated intervals", () => {
+        const gaps = getIntervalGaps({
+            intervals: [
+                { start: new Date(0), end: new Date(5) },
+                { start: new Date(10), end: new Date(15) },
+                { start: new Date(20), end: new Date(25) },
+            ],
+        });
+        expect(
+            gaps?.map((gap) => [gap.start.getTime(), gap.end.getTime()]),
+        ).toEqual([
+            [5, 10],
+            [15, 20],
+        ]);
+    });
+});

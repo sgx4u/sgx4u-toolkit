@@ -15,8 +15,5 @@ export function fromUnixSeconds(seconds: number): Date | undefined {
     const milliseconds = seconds * 1000;
     if (Math.abs(milliseconds) > maximumTimeValue) return undefined;
 
-    const date = new Date(milliseconds);
-    if (!Number.isFinite(date.getTime())) return undefined;
-
-    return date;
+    return new Date(milliseconds);
 }

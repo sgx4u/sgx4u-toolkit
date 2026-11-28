@@ -46,3 +46,30 @@ describe("unicode and invalid input", () => {
         );
     });
 });
+
+describe("soundsAlike metaphone", () => {
+    it.each([
+        {
+            first: "Knight",
+            second: "Night",
+            expected: true,
+            scenario: "words with the same metaphone code",
+        },
+        {
+            first: "Smith",
+            second: "Jones",
+            expected: false,
+            scenario: "words with different metaphone codes",
+        },
+        {
+            first: "123",
+            second: "456",
+            expected: false,
+            scenario: "text with nothing to encode",
+        },
+    ])("returns $expected for $scenario", ({ first, second, expected }) => {
+        expect(soundsAlike({ first, second, algorithm: "metaphone" })).toBe(
+            expected,
+        );
+    });
+});

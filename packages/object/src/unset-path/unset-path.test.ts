@@ -80,3 +80,27 @@ describe("unsetPath", () => {
         expect(({} as { polluted?: unknown }).polluted).toBeUndefined();
     });
 });
+
+describe("unsetPath through values that cannot hold the key", () => {
+    it("returns the same object when a middle value is a primitive", () => {
+        const object = { a: 1 };
+        expect(unsetPath({ object, path: "a.b" })).toBe(object);
+    });
+
+    it("returns the same object when a middle value is a Map", () => {
+        const object = { a: new Map([["b", 1]]) };
+        expect(unsetPath({ object, path: "a.b" })).toBe(object);
+    });
+
+    it("removes a non-index property from an array copy", () => {
+        const object: unknown[] & { label?: string } = [1, 2];
+        object.label = "x";
+        const result = unsetPath({ object, path: "label" }) as unknown[] & {
+            label?: string;
+        };
+        expect(result).not.toBe(object);
+        expect(result).toEqual([1, 2]);
+        expect("label" in result).toBe(false);
+        expect(object.label).toBe("x");
+    });
+});

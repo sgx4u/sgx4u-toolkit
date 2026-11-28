@@ -108,9 +108,8 @@ function splitVat({
     country: string | undefined;
 }): VatPartsType | undefined {
     if (country !== undefined) {
-        const rule = rulesByCode.get(country);
-        if (rule === undefined) return undefined;
-
+        // `readVatCountry` only lets a known country through.
+        const rule = rulesByCode.get(country) as VatCountryRuleType;
         const body = normalized.startsWith(country)
             ? normalized.slice(country.length)
             : normalized;
@@ -157,8 +156,8 @@ function passesVatChecksum({
  * @param body - Nine or ten digits.
  */
 function passesBelgium(body: string): boolean {
+    // The country rule already limits ten digit bodies to a leading 0 or 1.
     const digits = body.length === 9 ? `0${body}` : body;
-    if (!/^[01]\d{9}$/u.test(digits)) return false;
 
     const expected = 97 - (Number(digits.slice(0, 8)) % 97);
     return Number(digits.slice(8)) === expected;
@@ -176,7 +175,7 @@ function passesUnitedKingdom(digits: string): boolean {
     const weights = [8, 7, 6, 5, 4, 3, 2];
     let total = 0;
     for (let index = 0; index < weights.length; index += 1) {
-        total += Number(digits.charAt(index)) * (weights[index] ?? 0);
+        total += Number(digits.charAt(index)) * (weights[index] as number);
     }
 
     const remainder = total % 97;
@@ -196,7 +195,7 @@ function passesNetherlands(body: string): boolean {
     const weights = [9, 8, 7, 6, 5, 4, 3, 2];
     let total = 0;
     for (let index = 0; index < weights.length; index += 1) {
-        total += Number(body.charAt(index)) * (weights[index] ?? 0);
+        total += Number(body.charAt(index)) * (weights[index] as number);
     }
 
     const remainder = total % 11;

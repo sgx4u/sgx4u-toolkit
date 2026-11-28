@@ -88,3 +88,21 @@ describe("isHoliday", () => {
         ).toThrow(RangeError);
     });
 });
+
+describe("isHoliday omitted holidays and unusable entries", () => {
+    it("returns false when no holidays are given", () => {
+        expect(
+            isHoliday({ date: "2026-12-25T00:00:00Z", timeZone: "UTC" }),
+        ).toBe(false);
+    });
+
+    it("skips holiday entries that are not dates", () => {
+        expect(
+            isHoliday({
+                date: "2026-12-25T00:00:00Z",
+                holidays: ["nope", { date: "2026-12-25", name: "Christmas" }],
+                timeZone: "UTC",
+            }),
+        ).toBe(true);
+    });
+});

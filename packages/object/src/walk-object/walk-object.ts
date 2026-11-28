@@ -102,21 +102,21 @@ function visitNode({
     }
 
     if (skipped || children.length === 0 || depth >= frame.maxDepth) return;
-    if (!isObjectLikeValue(value)) return;
 
-    frame.ancestors.add(value);
+    const container = value as object;
+    frame.ancestors.add(container);
     for (const child of children) {
         visitNode({
             value: child.value,
             path: childPath({ path, key: child.key }),
             depth: depth + 1,
-            parent: value,
+            parent: container,
             key: child.key,
             frame,
         });
     }
 
-    frame.ancestors.delete(value);
+    frame.ancestors.delete(container);
 }
 
 /**

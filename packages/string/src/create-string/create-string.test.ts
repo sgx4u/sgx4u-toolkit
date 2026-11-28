@@ -114,3 +114,17 @@ describe("createString", () => {
         expect(() => createString(null as never)).toThrow(TypeError);
     });
 });
+
+describe("createString with defaults and non-object arguments", () => {
+    it("passes an array argument through without adding defaults", () => {
+        const strings = createString({ locale: "tr-TR" });
+        expect(strings.capitalize([] as never)).toBe(
+            createString().capitalize([] as never),
+        );
+    });
+
+    it("passes a null argument through without adding defaults", () => {
+        const strings = createString({ locale: "tr-TR" });
+        expect(strings.capitalize(null as never)).toBeUndefined();
+    });
+});

@@ -37,3 +37,9 @@ describe("unicode and invalid input", () => {
         );
     });
 });
+
+describe("getInitials with a locale", () => {
+    it("uses the locale to split words and uppercase", () => {
+        expect(getInitials({ value: "mary jane", locale: "en" })).toBe("MJ");
+    });
+});

@@ -17,7 +17,7 @@ import {
     readDateParts,
     resolveTimeZone,
 } from "./time-zone.util.js";
-import { rangeError, typeError } from "./error.util.js";
+import { rangeError } from "./error.util.js";
 
 const frequencies = [
     "yearly",
@@ -40,14 +40,6 @@ const weekdayTokens = ["MO", "TU", "WE", "TH", "FR", "SA", "SU"] as const;
 export function parseRecurrenceText(
     value: string,
 ): RecurrenceRuleType | undefined {
-    if (typeof value !== "string") {
-        throw typeError({
-            argumentName: "value",
-            requirement: "a string",
-            value,
-        });
-    }
-
     if (/\b(RSCALE|SKIP)\b/i.test(value)) return undefined;
 
     const lines = value
@@ -528,7 +520,7 @@ function daysInWeekNumbers({
         weekStartsOn,
         minimumDaysInFirstWeek: 4,
     }).week;
-    const weekNumbers = (rule.byWeekNumber ?? [])
+    const weekNumbers = (rule.byWeekNumber as readonly number[])
         .map((weekNumber) =>
             weekNumber > 0 ? weekNumber : lastWeek + weekNumber + 1,
         )
@@ -620,9 +612,7 @@ function daysInMonth({
     }
 
     if (days.size === 0) {
-        if (fallbackDay <= length) {
-            days.add(fallbackDay);
-        }
+        days.add(fallbackDay);
     }
 
     return [...days]
@@ -765,10 +755,13 @@ function parseStart(
     const match = /^DTSTART(?:;TZID=([^:]+))?:(\d{8}(?:T\d{6}Z?)?)$/i.exec(
         line.trim(),
     );
-    if (match?.[2] === undefined) return undefined;
+    if (match === null) return undefined;
 
     const zone = match[1];
-    const stamp = parseStamp({ stamp: match[2], timeZone: zone ?? "UTC" });
+    const stamp = parseStamp({
+        stamp: match[2] as string,
+        timeZone: zone ?? "UTC",
+    });
     if (stamp === undefined) return undefined;
 
     return zone === undefined
@@ -813,13 +806,7 @@ function parseStamp({
     const match = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z)?)?$/.exec(
         stamp,
     );
-    if (
-        match?.[1] === undefined ||
-        match[2] === undefined ||
-        match[3] === undefined
-    ) {
-        return undefined;
-    }
+    if (match === null) return undefined;
 
     const zone = match[7] === "Z" ? "UTC" : timeZone;
     try {
@@ -935,10 +922,9 @@ function applyPart({
  */
 function parseWeekdayToken(token: string): RecurrenceWeekdayType | undefined {
     const match = /^([+-]?\d+)?(MO|TU|WE|TH|FR|SA|SU)$/i.exec(token);
-    if (match?.[2] === undefined) return undefined;
+    if (match === null) return undefined;
 
-    const weekday = weekdayToken(match[2]);
-    if (weekday === undefined) return undefined;
+    const weekday = weekdayToken(match[2] as string) as WeekdayType;
 
     return match[1] === undefined
         ? { weekday }
@@ -955,7 +941,7 @@ function weekdayToken(token: string): WeekdayType | undefined {
 }
 
 function formatWeekday(weekday: RecurrenceWeekdayType): string {
-    const token = weekdayTokens[weekday.weekday - 1] ?? "MO";
+    const token = weekdayTokens[weekday.weekday - 1] as string;
     return weekday.occurrence === undefined
         ? token
         : `${weekday.occurrence}${token}`;

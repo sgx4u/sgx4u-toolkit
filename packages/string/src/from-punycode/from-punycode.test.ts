@@ -67,3 +67,69 @@ describe("unicode and invalid input", () => {
         ).toBe(true);
     });
 });
+
+describe("fromPunycode decoding", () => {
+    it.each([
+        {
+            value: "xn--bcher-kva.de",
+            expected: "b\u00fccher.de",
+            scenario: "a label with ASCII letters kept in front",
+        },
+        {
+            value: "xn--e1afmkfd.xn--p1ai",
+            expected: "\u043f\u0440\u0438\u043c\u0435\u0440.\u0440\u0444",
+            scenario: "a Cyrillic domain",
+        },
+        {
+            value: "xn--wgv71a119e.jp",
+            expected: "\u65e5\u672c\u8a9e.jp",
+            scenario: "a Japanese label",
+        },
+        {
+            value: "xn--e28h.com",
+            expected: "\u{1F600}.com",
+            scenario: "an emoji label",
+        },
+        {
+            value: "xn--eckwd4c7cu47r2wf.jp",
+            expected: "\u30c9\u30e1\u30a4\u30f3\u540d\u4f8b.jp",
+            scenario: "a long Japanese label",
+        },
+        {
+            value: "xn----7sbqldutidbn.xn--p1ai",
+            expected:
+                "\u0441\u0430\u0439\u0442-\u043f\u0440\u0438\u043c\u0435\u0440.\u0440\u0444",
+            scenario: "a label with a hyphen in the ASCII part",
+        },
+        {
+            value: "xn--mnchen--n2ag.de",
+            expected: "m\u00fcnchen-\u00fc.de",
+            scenario: "a label with a hyphen and two non-ASCII letters",
+        },
+        {
+            value: "xn--80ak6aa92e.com",
+            expected: "\u0430\u0440\u0440\u04cf\u0435.com",
+            scenario: "digits and letters in the encoded part",
+        },
+        {
+            value: "XN--BCHER-KVA.DE",
+            expected: "b\u00fccher.de",
+            scenario: "capital letters",
+        },
+        {
+            value: "example.com",
+            expected: "example.com",
+            scenario: "a domain with nothing encoded",
+        },
+    ])("decodes $scenario", ({ value, expected }) => {
+        expect(fromPunycode(value)).toBe(expected);
+    });
+
+    it.each([
+        { value: "xn--a", scenario: "a label that is not valid punycode" },
+        { value: "a..b", scenario: "an empty label" },
+        { value: "", scenario: "an empty string" },
+    ])("returns undefined for $scenario", ({ value }) => {
+        expect(fromPunycode(value)).toBeUndefined();
+    });
+});

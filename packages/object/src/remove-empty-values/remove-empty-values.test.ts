@@ -133,3 +133,33 @@ describe("removeEmptyValues", () => {
         expect(removeEmptyValues({ object: " " })).toBeUndefined();
     });
 });
+
+describe("removeEmptyValues argument and array edges", () => {
+    it.each([
+        { scenario: "a primitive", argument: 1 },
+        {
+            scenario: "an options object without object",
+            argument: { emptyValues: ["null"] },
+        },
+        {
+            scenario: "an options object with an unknown key",
+            argument: { object: {}, extra: true },
+        },
+    ])("returns undefined for $scenario", ({ argument }) => {
+        expect(removeEmptyValues(argument as never)).toBeUndefined();
+    });
+
+    it("throws a RangeError when emptyValues is not an array", () => {
+        expect(() =>
+            removeEmptyValues({ object: {}, emptyValues: "null" as never }),
+        ).toThrow(RangeError);
+    });
+
+    it("treats a hole in an array as undefined and removes it", () => {
+        const sparse: unknown[] = [1];
+        sparse[2] = 2;
+        expect(removeEmptyValues({ object: { list: sparse } })).toEqual({
+            list: [1, 2],
+        });
+    });
+});

@@ -78,7 +78,7 @@ function tupleCount({
         );
     }
 
-    let width = lengths[0] ?? 0;
+    let width = lengths[0] as number;
     for (const length of lengths) {
         if (mode === "shortest" && length < width) {
             width = length;

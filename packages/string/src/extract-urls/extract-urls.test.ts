@@ -42,3 +42,36 @@ describe("unicode and invalid input", () => {
         ).toBe(true);
     });
 });
+
+describe("extractURLs trailing punctuation", () => {
+    it.each([
+        {
+            value: "see https://example.com/a.",
+            expected: ["https://example.com/a"],
+            scenario: "a sentence period",
+        },
+        {
+            value: "(https://example.com/a)",
+            expected: ["https://example.com/a"],
+            scenario: "a closing parenthesis",
+        },
+        {
+            value: "https://example.com/a..",
+            expected: ["https://example.com/a"],
+            scenario: "several trailing periods",
+        },
+        {
+            value: "https://foo, and",
+            expected: [],
+            scenario: "punctuation after an invalid host",
+        },
+        {
+            value: "https://example.com:",
+            expected: ["https://example.com"],
+            scenario: "a trailing colon",
+        },
+        { value: "https://", expected: [], scenario: "only the scheme" },
+    ])("handles $scenario", ({ value, expected }) => {
+        expect(extractURLs(value)).toEqual(expected);
+    });
+});

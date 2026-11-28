@@ -1,9 +1,5 @@
 import { rangeError, typeError } from "./errors.util.js";
 
-export function isFiniteInteger(value: unknown): value is number {
-    return typeof value === "number" && Number.isInteger(value);
-}
-
 /**
  * Requires a positive finite integer.
  *

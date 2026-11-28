@@ -230,9 +230,8 @@ function removeOperation(
  * Formats `segments` as a JSON Pointer.
  *
  * The segments this file builds are strings and safe indexes, which always
- * format. The empty string is a fallback for a segment that cannot be
- * formatted.
+ * format.
  */
 function pointerFrom(segments: readonly PathSegmentType[]): string {
-    return formatJSONPointerText(segments) ?? "";
+    return formatJSONPointerText(segments) as string;
 }

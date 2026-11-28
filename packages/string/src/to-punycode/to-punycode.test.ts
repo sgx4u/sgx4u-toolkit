@@ -66,3 +66,24 @@ describe("unicode and invalid input", () => {
         ).toBe(true);
     });
 });
+
+describe("toPunycode encoding", () => {
+    it.each([
+        {
+            value: "b\u00fccher.de",
+            expected: "xn--bcher-kva.de",
+            scenario: "a German domain",
+        },
+        {
+            value: "\u65e5\u672c\u8a9e.jp",
+            expected: "xn--wgv71a119e.jp",
+            scenario: "a Japanese label",
+        },
+    ])("encodes $scenario", ({ value, expected }) => {
+        expect(toPunycode(value)).toBe(expected);
+    });
+
+    it("returns undefined for a label whose punycode is not valid", () => {
+        expect(toPunycode("xn--a")).toBeUndefined();
+    });
+});

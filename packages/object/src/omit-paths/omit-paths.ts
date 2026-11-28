@@ -143,8 +143,8 @@ function removeFromArray({
     const copy = value.slice();
     let changed = false;
     for (const index of indexesDescending(grouped.indexes)) {
-        const nested = grouped.indexes.get(index);
-        if (nested === undefined || index >= copy.length) {
+        const nested = grouped.indexes.get(index) as PathSegmentType[][];
+        if (index >= copy.length) {
             continue;
         }
 
@@ -243,10 +243,8 @@ function groupArrayPaths(paths: readonly (readonly PathSegmentType[])[]): {
     const indexes: Map<number, PathSegmentType[][]> = new Map();
     const keys: Map<string, PathSegmentType[][]> = new Map();
     for (const path of paths) {
-        const head = path[0];
-        if (head === undefined) {
-            continue;
-        }
+        // Every parsed path has at least one segment.
+        const head = path[0] as PathSegmentType;
 
         const rest = path.slice(1);
         const index = arrayIndexFromSegment(head);
@@ -379,10 +377,8 @@ function groupRecordPaths(
 ): Map<string, PathSegmentType[][]> {
     const grouped: Map<string, PathSegmentType[][]> = new Map();
     for (const path of paths) {
-        const head = path[0];
-        if (head === undefined) {
-            continue;
-        }
+        // Every parsed path has at least one segment.
+        const head = path[0] as PathSegmentType;
 
         pushGrouped({ grouped, key: String(head), rest: path.slice(1) });
     }

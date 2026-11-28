@@ -1,6 +1,9 @@
 import type { GetMinArgumentsType } from "./get-min.type.js";
 import { assertIteratee } from "../utils/iteratee.util.js";
-import { readFiniteNumbers } from "../utils/numbers.util.js";
+import {
+    readFiniteNumbers,
+    type NumericSampleType,
+} from "../utils/numbers.util.js";
 import {
     readArray,
     readArrayArguments,
@@ -40,12 +43,11 @@ export function getMin(input: unknown): unknown {
 
     assertIteratee({ name: "by", value: getMinArguments.by });
     const samples = readFiniteNumbers({ array, by: getMinArguments.by });
-    let champion = samples[0];
-    if (champion === undefined) return undefined;
+    let champion = samples[0] as NumericSampleType<unknown>;
 
     for (let index = 1; index < samples.length; index += 1) {
-        const candidate = samples[index];
-        if (candidate !== undefined && candidate.value < champion.value) {
+        const candidate = samples[index] as NumericSampleType<unknown>;
+        if (candidate.value < champion.value) {
             champion = candidate;
         }
     }

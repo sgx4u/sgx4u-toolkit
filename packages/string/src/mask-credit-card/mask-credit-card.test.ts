@@ -69,3 +69,17 @@ describe("unicode and invalid input", () => {
         ).toBe(true);
     });
 });
+
+describe("maskCreditCard mask character", () => {
+    it("throws a RangeError for an empty mask character", () => {
+        expect(() =>
+            maskCreditCard({ value: "4242 4242", maskCharacter: "" }),
+        ).toThrow(RangeError);
+    });
+
+    it("uses the given mask character", () => {
+        expect(maskCreditCard({ value: "4242 4242", maskCharacter: "#" })).toBe(
+            "#### 4242",
+        );
+    });
+});

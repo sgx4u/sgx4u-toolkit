@@ -27,3 +27,52 @@ describe("unicode and invalid input", () => {
         expect(typeof isDataURI("你好")).toBe("boolean");
     });
 });
+
+describe("isDataURI header rules", () => {
+    it.each([
+        { value: "data:text/plain", expected: false, scenario: "no comma" },
+        {
+            value: "data:notamime,abc",
+            expected: false,
+            scenario: "an invalid media type",
+        },
+        {
+            value: "data:text/plain;base64;charset=utf-8,YQ==",
+            expected: false,
+            scenario: "base64 before another parameter",
+        },
+        {
+            value: "data:text/plain;charset,abc",
+            expected: false,
+            scenario: "a parameter with no value",
+        },
+        {
+            value: "data:text/plain;base64,YQ==",
+            expected: true,
+            scenario: "base64 with a valid payload",
+        },
+        {
+            value: "data:text/plain;base64,Y===",
+            expected: false,
+            scenario: "base64 with an invalid payload",
+        },
+        {
+            value: "data:;charset=utf-8,abc",
+            expected: true,
+            scenario: "parameters without a media type",
+        },
+        {
+            value: "data:;base64,YQ==",
+            expected: true,
+            scenario: "base64 without a media type",
+        },
+        {
+            value: "data:text/plain;charset=utf-8,abc",
+            expected: true,
+            scenario: "a media type with a parameter",
+        },
+        { value: "data:,abc", expected: true, scenario: "an empty header" },
+    ])("returns $expected for $scenario", ({ value, expected }) => {
+        expect(isDataURI(value)).toBe(expected);
+    });
+});

@@ -61,3 +61,56 @@ describe("findValue", () => {
         expect(() => findValue(findValueArguments)).toThrow(TypeError);
     });
 });
+
+describe("findValue traversal edges", () => {
+    it("does not enter a cycle again and reports no match", () => {
+        const object: Record<string, unknown> = { id: 1 };
+        object.self = object;
+        expect(
+            findValue({ object, predicate: (value) => value === 2 }),
+        ).toBeUndefined();
+    });
+
+    it("does not enter objects that are not plain or arrays", () => {
+        expect(
+            findValue({
+                object: { map: new Map([["key", "inner"]]) },
+                predicate: (value) => value === "inner",
+            }),
+        ).toBeUndefined();
+    });
+
+    it("skips holes in sparse arrays", () => {
+        const sparse: unknown[] = [];
+        sparse[2] = "found";
+        expect(
+            findValue({
+                object: sparse,
+                predicate: (value) => value === "found",
+            }),
+        ).toBe("found");
+    });
+
+    it("returns undefined when an array has no match", () => {
+        expect(
+            findValue({ object: [1, 2], predicate: (value) => value === 3 }),
+        ).toBeUndefined();
+    });
+});
+
+describe("findValue accessors", () => {
+    it("reads a property with only a setter as undefined", () => {
+        const object = {
+            set only(_value: number) {},
+        };
+        const seen: unknown[] = [];
+        findValue({
+            object,
+            predicate: (value, path) => {
+                if (path.length === 1) seen.push(value);
+                return false;
+            },
+        });
+        expect(seen).toEqual([undefined]);
+    });
+});

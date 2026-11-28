@@ -126,3 +126,87 @@ function expectCleanPrototype(): void {
     expect(carrier.polluted).toBeFalsy();
     expect(Object.hasOwn(Object.prototype, "polluted")).toBe(false);
 }
+
+describe("defaultsDeep sources and array shapes", () => {
+    it("ignores a default that is not object-like", () => {
+        expect(
+            defaultsDeep({
+                object: { a: 1 },
+                defaults: [1, null, { b: 2 }] as never,
+            }),
+        ).toEqual({ a: 1, b: 2 });
+    });
+
+    it.each([
+        {
+            scenario: "an object filled from an array",
+            object: { a: 1 },
+            defaults: [[2]],
+            expected: { a: 1 },
+        },
+        {
+            scenario: "an array filled from an object",
+            object: [1],
+            defaults: [{ x: 1 }],
+            expected: [1],
+        },
+    ])("keeps the object for $scenario", ({ object, defaults, expected }) => {
+        expect(defaultsDeep({ object, defaults: defaults as never })).toEqual(
+            expected,
+        );
+    });
+
+    it("fills holes and undefined items when arrays merge by index", () => {
+        expect(
+            defaultsDeep({
+                object: [undefined, 2],
+                defaults: [[1, 1, 3]],
+                arrayMerge: "index",
+            }),
+        ).toEqual([1, 2, 3]);
+    });
+
+    it("appends the default array when arrays are concatenated", () => {
+        expect(
+            defaultsDeep({
+                object: [1],
+                defaults: [[2]],
+                arrayMerge: "concat",
+            }),
+        ).toEqual([1, 2]);
+    });
+
+    it("fills nested arrays inside arrays by index", () => {
+        expect(
+            defaultsDeep({
+                object: { grid: [[undefined, 2]] },
+                defaults: { grid: [[1, 5]] },
+                arrayMerge: "index",
+            }),
+        ).toEqual({ grid: [[1, 2]] });
+    });
+
+    it("keeps target items that the defaults do not reach or that differ in type", () => {
+        expect(
+            defaultsDeep({
+                object: { list: [1, 2, { a: 1 }] },
+                defaults: { list: [9, [8], [7]] },
+                arrayMerge: "index",
+            }),
+        ).toEqual({ list: [1, 2, { a: 1 }] });
+    });
+
+    it("leaves a gap where neither side has an item", () => {
+        const sparse: unknown[] = [];
+        sparse[0] = 1;
+        sparse[2] = 3;
+        const result = defaultsDeep({
+            object: { list: [1] },
+            defaults: { list: sparse },
+            arrayMerge: "index",
+        }) as { list: unknown[] };
+        expect(result.list.length).toBe(3);
+        expect(1 in result.list).toBe(false);
+        expect(result.list[2]).toBe(3);
+    });
+});

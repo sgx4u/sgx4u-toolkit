@@ -103,3 +103,14 @@ describe("removeAtIndexes", () => {
         expect(1 in array).toBe(false);
     });
 });
+
+describe("removeAtIndexes with non-number entries", () => {
+    it("skips entries that are not numbers", () => {
+        expect(
+            removeAtIndexes({
+                array: [1, 2, 3],
+                indexes: ["1", null, 0] as never,
+            }),
+        ).toEqual([2, 3]);
+    });
+});

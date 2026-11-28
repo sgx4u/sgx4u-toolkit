@@ -38,3 +38,15 @@ describe("duration lengths", () => {
         ).toBeUndefined();
     });
 });
+
+describe("durationToMilliseconds relativeTo validation", () => {
+    it("returns undefined when relativeTo is not a date", () => {
+        expect(
+            durationToMilliseconds({
+                duration: { months: 1 },
+                relativeTo: "nope",
+                timeZone: "UTC",
+            }),
+        ).toBeUndefined();
+    });
+});

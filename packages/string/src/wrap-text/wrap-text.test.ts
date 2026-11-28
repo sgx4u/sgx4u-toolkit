@@ -93,3 +93,44 @@ describe("unicode and invalid input", () => {
         ).toBe(true);
     });
 });
+
+describe("wrapText long words after other text", () => {
+    it.each([
+        {
+            value: "abc verylongword",
+            maximumWidth: 5,
+            expected: "abc\nveryl\nongwo\nrd",
+            scenario: "a long word that follows a short word",
+        },
+        {
+            value: "verylongword abc",
+            maximumWidth: 5,
+            expected: "veryl\nongwo\nrd\nabc",
+            scenario: "a long word that starts the text",
+        },
+        {
+            value: "  verylongword",
+            maximumWidth: 5,
+            expected: "veryl\nongwo\nrd",
+            scenario: "a long word that follows only white space",
+        },
+        {
+            value: "ab   cd",
+            maximumWidth: 4,
+            expected: "ab\ncd",
+            scenario: "white space that no longer fits",
+        },
+    ])("wraps $scenario", ({ value, maximumWidth, expected }) => {
+        expect(wrapText({ value, maximumWidth })).toBe(expected);
+    });
+
+    it("keeps a long word whole when breaking is off", () => {
+        expect(
+            wrapText({
+                value: "abc verylongword",
+                maximumWidth: 5,
+                breakLongWords: false,
+            }),
+        ).toBe("abc\nverylongword");
+    });
+});

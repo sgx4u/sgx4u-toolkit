@@ -58,3 +58,32 @@ describe("compareTimesOfDay", () => {
         ).toBeUndefined();
     });
 });
+
+describe("compareTimesOfDay unusable times", () => {
+    const valid = { hour: 9, minute: 0, second: 0, millisecond: 0 };
+
+    it.each([
+        { scenario: "null", time: null as never },
+        { scenario: "a string", time: "09:00" as never },
+        { scenario: "a non-finite hour", time: { ...valid, hour: Number.NaN } },
+        {
+            scenario: "a non-finite minute",
+            time: { ...valid, minute: Number.NaN },
+        },
+        {
+            scenario: "a non-finite second",
+            time: { ...valid, second: Number.NaN },
+        },
+        {
+            scenario: "a non-finite millisecond",
+            time: { ...valid, millisecond: Number.POSITIVE_INFINITY },
+        },
+    ])("returns undefined when either time is $scenario", ({ time }) => {
+        expect(
+            compareTimesOfDay({ first: time, second: valid }),
+        ).toBeUndefined();
+        expect(
+            compareTimesOfDay({ first: valid, second: time }),
+        ).toBeUndefined();
+    });
+});

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
     findDatesInText,
     parseNaturalDate,
@@ -86,5 +86,199 @@ describe("natural language", () => {
                 ...now,
             })[0]?.start.toISOString(),
         ).toBe("2026-11-27T00:00:00.000Z");
+    });
+});
+
+describe("parseNaturalDate invalid text, system clock, and invalid now", () => {
+    it("throws a TypeError when text is not a string", () => {
+        expect(() =>
+            parseNaturalDate({ text: 5 as never, timeZone: "UTC" }),
+        ).toThrow(TypeError);
+    });
+
+    it("uses the system clock when now is omitted", () => {
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date("2026-11-26T10:00:00Z"));
+        try {
+            expect(
+                parseNaturalDate({
+                    text: "tomorrow",
+                    timeZone: "UTC",
+                })?.toISOString(),
+            ).toBe("2026-11-27T00:00:00.000Z");
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it("returns undefined when now is not a date", () => {
+        expect(
+            parseNaturalDate({
+                text: "tomorrow",
+                now: "nope",
+                timeZone: "UTC",
+            }),
+        ).toBeUndefined();
+    });
+});
+
+describe("parseNaturalDate keywords, relative phrases, names, and clocks", () => {
+    const now = "2026-11-26T12:00:00Z";
+
+    it.each([
+        { scenario: "now", text: "now", expected: "2026-11-26T12:00:00.000Z" },
+        {
+            scenario: "yesterday",
+            text: "yesterday",
+            expected: "2026-11-25T00:00:00.000Z",
+        },
+        {
+            scenario: "tonight",
+            text: "tonight",
+            expected: "2026-11-26T18:00:00.000Z",
+        },
+        {
+            scenario: "a day ago",
+            text: "a day ago",
+            expected: "2026-11-25T12:00:00.000Z",
+        },
+        {
+            scenario: "an day ago",
+            text: "an day ago",
+            expected: "2026-11-25T12:00:00.000Z",
+        },
+        {
+            scenario: "in a week",
+            text: "in a week",
+            expected: "2026-12-03T12:00:00.000Z",
+        },
+        {
+            scenario: "this friday",
+            text: "this friday",
+            expected: "2026-11-27T00:00:00.000Z",
+        },
+        {
+            scenario: "last friday",
+            text: "last friday",
+            expected: "2026-11-20T00:00:00.000Z",
+        },
+        {
+            scenario: "a day-first date with a year",
+            text: "26 november 2026",
+            expected: "2026-11-26T00:00:00.000Z",
+        },
+        {
+            scenario: "a day-first date with an ordinal and no year",
+            text: "26th nov",
+            expected: "2026-11-26T00:00:00.000Z",
+        },
+        {
+            scenario: "tomorrow at noon",
+            text: "tomorrow noon",
+            expected: "2026-11-27T12:00:00.000Z",
+        },
+        {
+            scenario: "tomorrow at midnight",
+            text: "tomorrow midnight",
+            expected: "2026-11-27T00:00:00.000Z",
+        },
+        {
+            scenario: "midnight alone",
+            text: "midnight",
+            expected: "2026-11-26T00:00:00.000Z",
+        },
+        {
+            scenario: "a clock with a spaced period",
+            text: "tomorrow 5 pm",
+            expected: "2026-11-27T17:00:00.000Z",
+        },
+        {
+            scenario: "a two-digit afternoon hour with minutes",
+            text: "tomorrow 11:30 pm",
+            expected: "2026-11-27T23:30:00.000Z",
+        },
+        {
+            scenario: "a morning hour",
+            text: "tomorrow 3 am",
+            expected: "2026-11-27T03:00:00.000Z",
+        },
+    ])("reads $scenario", ({ text, expected }) => {
+        expect(
+            parseNaturalDate({ text, now, timeZone: "UTC" })?.toISOString(),
+        ).toBe(expected);
+    });
+
+    it.each([
+        { scenario: "a day past the month", text: "32 november" },
+        { scenario: "a day of zero", text: "november 0" },
+        { scenario: "an unknown month name", text: "5 foo" },
+        { scenario: "a period with no hour", text: "tomorrow pm" },
+        { scenario: "an hour of three digits", text: "tomorrow 123 pm" },
+        { scenario: "an hour past twenty-three", text: "tomorrow at 25" },
+        {
+            scenario: "an hour past twelve with a period",
+            text: "tomorrow at 13 pm",
+        },
+    ])("returns undefined for $scenario", ({ text }) => {
+        expect(
+            parseNaturalDate({ text, now, timeZone: "UTC" }),
+        ).toBeUndefined();
+    });
+
+    it.each([
+        {
+            scenario: "a weekday later this week",
+            text: "friday",
+            expected: "2026-11-20T00:00:00.000Z",
+        },
+        {
+            scenario: "a month and day that is still ahead",
+            text: "december 25",
+            expected: "2025-12-25T00:00:00.000Z",
+        },
+        {
+            scenario: "a month and day that is today",
+            text: "november 26",
+            expected: "2026-11-26T00:00:00.000Z",
+        },
+        {
+            scenario: "a month and day that already passed",
+            text: "march 3",
+            expected: "2026-03-03T00:00:00.000Z",
+        },
+    ])(
+        "looks back for $scenario when preferFuture is false",
+        ({ text, expected }) => {
+            expect(
+                parseNaturalDate({
+                    text,
+                    now,
+                    timeZone: "UTC",
+                    preferFuture: false,
+                })?.toISOString(),
+            ).toBe(expected);
+        },
+    );
+});
+
+describe("parseNaturalDate clock without a period", () => {
+    it("returns undefined for an hour past twenty-three written with minutes", () => {
+        expect(
+            parseNaturalDate({
+                text: "tomorrow 25:30",
+                now: "2026-11-26T12:00:00Z",
+                timeZone: "UTC",
+            }),
+        ).toBeUndefined();
+    });
+
+    it("reads a twenty-four-hour clock", () => {
+        expect(
+            parseNaturalDate({
+                text: "tomorrow 14:30",
+                now: "2026-11-26T12:00:00Z",
+                timeZone: "UTC",
+            })?.toISOString(),
+        ).toBe("2026-11-27T14:30:00.000Z");
     });
 });

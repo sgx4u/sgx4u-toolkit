@@ -100,3 +100,29 @@ describe("unicode and invalid input", () => {
         );
     });
 });
+
+describe("toTrainCase with a locale", () => {
+    it("uses the locale when converting", () => {
+        expect(toTrainCase({ value: "hello world", locale: "en" })).toBe(
+            "Hello-World",
+        );
+    });
+});
+
+describe("toTrainCase words that mix letters and digits", () => {
+    it("does not treat one capital letter and digits as an acronym", () => {
+        expect(
+            toTrainCase({
+                value: "V1.2",
+                mergeAmbiguousCharacters: true,
+                keepConsecutiveUppercase: true,
+            }),
+        ).toBe("V12");
+    });
+
+    it("keeps one capital letter and digits as one word", () => {
+        expect(
+            toTrainCase({ value: "V1.2", mergeAmbiguousCharacters: true }),
+        ).toBe("V12");
+    });
+});

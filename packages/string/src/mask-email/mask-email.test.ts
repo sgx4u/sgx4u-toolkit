@@ -67,3 +67,23 @@ describe("unicode and invalid input", () => {
         ).toBe(true);
     });
 });
+
+describe("maskEmail options", () => {
+    it("throws a RangeError for an empty mask character", () => {
+        expect(() =>
+            maskEmail({ value: "jane@example.com", maskCharacter: "" }),
+        ).toThrow(RangeError);
+    });
+
+    it("keeps a local part that is not longer than the visible length", () => {
+        expect(
+            maskEmail({ value: "jo@example.com", unmaskedLocalLength: 2 }),
+        ).toBe("jo@example.com");
+    });
+
+    it("masks the domain but keeps its dots when asked", () => {
+        expect(
+            maskEmail({ value: "jane@example.com", unmaskedDomain: false }),
+        ).toBe("j***@*******.***");
+    });
+});

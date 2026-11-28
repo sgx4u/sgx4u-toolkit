@@ -79,3 +79,52 @@ describe("unicode and invalid input", () => {
         expect(typeof toFilename("你好")).toBe("string");
     });
 });
+
+describe("toFilename trailing reserved characters and length", () => {
+    it.each([
+        {
+            value: "name?",
+            options: {},
+            expected: "name-",
+            scenario: "a reserved character at the end",
+        },
+        {
+            value: "abcdefghij",
+            options: { maximumLength: 5 },
+            expected: "abcde",
+            scenario: "a name longer than the maximum",
+        },
+        {
+            value: "ab. cde",
+            options: { maximumLength: 3 },
+            expected: "ab",
+            scenario: "a cut that ends in a dot",
+        },
+        {
+            value: "CONSOLE",
+            options: { maximumLength: 3 },
+            expected: "CO_",
+            scenario: "a cut that lands on a reserved device name",
+        },
+        {
+            value: "a.b",
+            options: { maximumLength: 3 },
+            expected: "a.b",
+            scenario: "a name exactly at the maximum",
+        },
+        {
+            value: "CON.txt",
+            options: {},
+            expected: "CON_.txt",
+            scenario: "a reserved device name with an extension",
+        },
+    ])("returns $expected for $scenario", ({ value, options, expected }) => {
+        expect(toFilename({ value, ...options })).toBe(expected);
+    });
+});
+
+describe("toFilename cut that leaves nothing", () => {
+    it("returns an underscore when the cut keeps only dots", () => {
+        expect(toFilename({ value: "..abc", maximumLength: 2 })).toBe("_");
+    });
+});

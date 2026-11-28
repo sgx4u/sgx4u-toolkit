@@ -19,7 +19,7 @@ export function extractURLs(value: unknown): string[] | undefined {
     const results: string[] = [];
     for (const match of value.matchAll(/https?:\/\/[^\s<>]+/giu)) {
         const candidate = trimTrailingPunctuation({
-            candidate: match[0] ?? "",
+            candidate: match[0],
             accept: (url) => isURL(url),
         });
         if (candidate !== undefined) {
@@ -43,22 +43,20 @@ function trimTrailingPunctuation({
     accept: (value: string) => boolean;
 }): string | undefined {
     let current = candidate;
-    while (current.length > 0) {
-        if (accept(current)) {
-            const last = current[current.length - 1] ?? "";
-            if (/[.,;:!?)]/u.test(last) && accept(current.slice(0, -1))) {
-                current = current.slice(0, -1);
-                continue;
-            }
-
-            return current;
+    while (!accept(current)) {
+        if (!/[.,;:!?)]/u.test(current.charAt(current.length - 1))) {
+            return undefined;
         }
-
-        const last = current[current.length - 1] ?? "";
-        if (!/[.,;:!?)]/u.test(last)) return undefined;
 
         current = current.slice(0, -1);
     }
 
-    return undefined;
+    while (
+        /[.,;:!?)]/u.test(current.charAt(current.length - 1)) &&
+        accept(current.slice(0, -1))
+    ) {
+        current = current.slice(0, -1);
+    }
+
+    return current;
 }

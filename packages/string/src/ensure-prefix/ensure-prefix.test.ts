@@ -88,3 +88,9 @@ describe("unicode and invalid input", () => {
         ).toBe(true);
     });
 });
+
+describe("ensurePrefix when the prefix is already there", () => {
+    it("returns the value unchanged", () => {
+        expect(ensurePrefix({ value: "xhello", prefix: "x" })).toBe("xhello");
+    });
+});

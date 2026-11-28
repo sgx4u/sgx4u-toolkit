@@ -25,3 +25,19 @@ describe("getRunningTotals", () => {
         expect(() => getRunningTotals({ array: [1, "2"] })).toThrow(TypeError);
     });
 });
+
+describe("getRunningTotals with a non-array array", () => {
+    it.each([
+        { scenario: "a string", array: "abc" },
+        { scenario: "undefined", array: undefined },
+        { scenario: "an array-like object", array: { length: 1, 0: 1 } },
+    ])("returns undefined for $scenario", ({ array }) => {
+        expect(
+            getRunningTotals({
+                array,
+                predicate: () => true,
+                isBetter: () => true,
+            } as never),
+        ).toBeUndefined();
+    });
+});

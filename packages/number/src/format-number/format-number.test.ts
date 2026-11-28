@@ -29,3 +29,25 @@ describe("formatNumber", () => {
         ).toThrow(RangeError);
     });
 });
+
+describe("formatNumber minimum digits", () => {
+    it("pads to the minimum fraction digits", () => {
+        expect(
+            formatNumber({
+                value: 1.5,
+                locale: "en-US",
+                minimumFractionDigits: 3,
+            }),
+        ).toBe("1.500");
+    });
+
+    it("pads to the minimum significant digits", () => {
+        expect(
+            formatNumber({
+                value: 1.5,
+                locale: "en-US",
+                minimumSignificantDigits: 5,
+            }),
+        ).toBe("1.5000");
+    });
+});

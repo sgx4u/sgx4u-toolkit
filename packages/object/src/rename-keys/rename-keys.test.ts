@@ -101,3 +101,30 @@ describe("renameKeys", () => {
         ).toBeUndefined();
     });
 });
+
+describe("renameKeys argument and traversal edges", () => {
+    it.each([
+        { scenario: "a primitive", argument: 1 },
+        {
+            scenario: "an options object without object",
+            argument: { mapping: { a: "b" } },
+        },
+        {
+            scenario: "an options object with an unknown key",
+            argument: { object: {}, mapping: {}, extra: true },
+        },
+    ])("returns undefined for $scenario", ({ argument }) => {
+        expect(renameKeys(argument as never)).toBeUndefined();
+    });
+
+    it("renames a container that appears twice once and shares the result", () => {
+        const shared = { a: 1 };
+        const result = renameKeys({
+            object: { first: shared, second: shared },
+            mapping: { a: "b" },
+            deep: true,
+        }) as { first: unknown; second: unknown };
+        expect(result.first).toBe(result.second);
+        expect(result.first).toEqual({ b: 1 });
+    });
+});

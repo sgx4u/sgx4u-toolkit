@@ -101,8 +101,7 @@ function writeWord({
         unit: "grapheme",
         locale,
     });
-    const first = graphemes[0];
-    if (first === undefined) return lower;
+    const first = graphemes[0] as string;
 
     return first.toLocaleUpperCase(locales) + graphemes.slice(1).join("");
 }

@@ -88,3 +88,9 @@ describe("unicode and invalid input", () => {
         ).toBe(true);
     });
 });
+
+describe("ensureSuffix when the suffix is already there", () => {
+    it("returns the value unchanged", () => {
+        expect(ensureSuffix({ value: "hellox", suffix: "x" })).toBe("hellox");
+    });
+});

@@ -55,3 +55,71 @@ describe("maskValues", () => {
         ).toThrow(RangeError);
     });
 });
+
+describe("maskValues paths that are not a list", () => {
+    it("returns the same object when paths is not an array", () => {
+        const source = { id: 1 };
+        expect(maskValues({ object: source, paths: "id" as never })).toBe(
+            source,
+        );
+    });
+});
+
+describe("maskValues option errors name what was received", () => {
+    it.each([
+        {
+            scenario: "a bigint",
+            pathDelimiter: 10n,
+            expectedText: "received 10n",
+        },
+        {
+            scenario: "a symbol",
+            pathDelimiter: Symbol("delimiter"),
+            expectedText: "received Symbol(delimiter)",
+        },
+        {
+            scenario: "an empty string",
+            pathDelimiter: "",
+            expectedText: 'received ""',
+        },
+        {
+            scenario: "null",
+            pathDelimiter: null,
+            expectedText: "received null",
+        },
+        {
+            scenario: "an object",
+            pathDelimiter: {},
+            expectedText: "received [object Object]",
+        },
+    ])(
+        "throws a RangeError for $scenario as pathDelimiter",
+        ({ pathDelimiter, expectedText }) => {
+            expect(() =>
+                maskValues({
+                    object: { a: 1 },
+                    paths: ["a"],
+                    pathDelimiter: pathDelimiter as never,
+                }),
+            ).toThrow(
+                new RangeError(
+                    `\`pathDelimiter\` must be a non-empty string; ${expectedText}.`,
+                ),
+            );
+        },
+    );
+
+    it("throws a RangeError that lists the allowed styles for a non-string pathStyle", () => {
+        expect(() =>
+            maskValues({
+                object: { a: 1 },
+                paths: ["a"],
+                pathStyle: 1 as never,
+            }),
+        ).toThrow(
+            new RangeError(
+                '`pathStyle` must be "dot" or "json-pointer"; received 1.',
+            ),
+        );
+    });
+});

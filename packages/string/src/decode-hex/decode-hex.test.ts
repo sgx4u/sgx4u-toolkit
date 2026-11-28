@@ -74,3 +74,22 @@ describe("unicode and invalid input", () => {
         ).toBe(true);
     });
 });
+
+describe("decodeHex shapes", () => {
+    it.each([
+        { value: "6162", expected: "ab", scenario: "valid hex" },
+        { value: "616", expected: undefined, scenario: "an odd length" },
+        {
+            value: "zz",
+            expected: undefined,
+            scenario: "characters that are not hex",
+        },
+        {
+            value: "ff",
+            expected: undefined,
+            scenario: "bytes that are not valid UTF-8",
+        },
+    ])("decodes $scenario", ({ value, expected }) => {
+        expect(decodeHex(value)).toBe(expected);
+    });
+});

@@ -134,7 +134,11 @@ function cleanContainer({
     if (cached !== undefined) return cached;
     if (Array.isArray(source)) return cleanArray({ source, state, clones });
 
-    return cleanObject({ source, state, clones });
+    return cleanObject({
+        source: source as Record<string, unknown>,
+        state,
+        clones,
+    });
 }
 
 /**
@@ -176,13 +180,12 @@ function cleanObject({
     state,
     clones,
 }: {
-    source: object;
+    source: Record<string, unknown>;
     state: RemoveStateType;
     clones: WeakMap<object, object>;
 }): Record<string, unknown> {
     const result = createDictionary(source);
     clones.set(source, result);
-    if (!isPlainObjectValue(source)) return result;
 
     for (const key of Object.keys(source)) {
         const cleaned = cleanChild({ value: source[key], state, clones });

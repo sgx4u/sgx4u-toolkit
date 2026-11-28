@@ -15,3 +15,18 @@ describe("interpolateSmoothstep", () => {
         );
     });
 });
+
+describe("interpolateSmoothstep invalid input", () => {
+    it.each([
+        { scenario: "a NaN start", start: Number.NaN, end: 1, amount: 0.5 },
+        {
+            scenario: "an infinite end",
+            start: 0,
+            end: Number.POSITIVE_INFINITY,
+            amount: 0.5,
+        },
+        { scenario: "a NaN amount", start: 0, end: 1, amount: Number.NaN },
+    ])("returns undefined for $scenario", ({ start, end, amount }) => {
+        expect(interpolateSmoothstep({ start, end, amount })).toBeUndefined();
+    });
+});

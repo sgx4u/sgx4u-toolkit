@@ -19,3 +19,40 @@ describe("toWords en-IN invalid kind", () => {
         ).toBeUndefined();
     });
 });
+
+describe("Indian toWords scales and limits", () => {
+    it.each([
+        {
+            scenario: "a lakh",
+            value: 123456,
+            expected: "one lakh twenty-three thousand four hundred fifty-six",
+        },
+        { scenario: "a crore", value: 10_000_000, expected: "one crore" },
+        {
+            scenario: "the top scale",
+            value: 10n ** 17n,
+            expected: "one shankh",
+        },
+        {
+            scenario: "a bigint below the limit",
+            value: 10n ** 19n,
+            expected: "one hundred shankh",
+        },
+        {
+            scenario: "a bigint at the limit",
+            value: 10n ** 20n,
+            expected: undefined,
+        },
+        {
+            scenario: "a number above the limit",
+            value: 5e20,
+            expected: undefined,
+        },
+    ])("spells $scenario", ({ value, expected }) => {
+        expect(toWords({ value })).toBe(expected);
+    });
+
+    it("spells the ordinal of a lakh", () => {
+        expect(toWords({ value: 100_000, kind: "ordinal" })).toBe("one lakhth");
+    });
+});

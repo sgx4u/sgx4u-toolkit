@@ -20,3 +20,11 @@ describe("formatUnit", () => {
         ).toBeUndefined();
     });
 });
+
+describe("formatUnit without a unit", () => {
+    it("throws a RangeError when the unit is missing at runtime", () => {
+        expect(() =>
+            formatUnit({ value: 1, unit: undefined as never }),
+        ).toThrow(RangeError);
+    });
+});

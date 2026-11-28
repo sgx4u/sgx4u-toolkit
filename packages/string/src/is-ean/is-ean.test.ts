@@ -27,3 +27,9 @@ describe("unicode and invalid input", () => {
         expect(typeof isEAN("你好")).toBe("boolean");
     });
 });
+
+describe("isEAN length", () => {
+    it("rejects a number that is not 8 or 13 digits long", () => {
+        expect(isEAN("12345")).toBe(false);
+    });
+});

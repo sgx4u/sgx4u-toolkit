@@ -94,10 +94,10 @@ function encodeMetaphone(letters: readonly string[]): string {
     let code = "";
     let index = 0;
     while (index < letters.length) {
-        const letter = letters[index] ?? "";
+        const letter = letters[index] as string;
         const next = letters[index + 1] ?? "";
         const afterNext = letters[index + 2] ?? "";
-        const previous = index === 0 ? "" : (letters[index - 1] ?? "");
+        const previous = letters[index - 1] ?? "";
         const step = encodeLetter({
             letter,
             next,
@@ -163,7 +163,6 @@ function encodeLetter({
             return encodeG({
                 next,
                 afterNext,
-                previous,
                 atFinalN: lettersEnd({ next, afterNext }),
             });
         case "H":
@@ -236,12 +235,10 @@ function encodeC({
 function encodeG({
     next,
     afterNext,
-    previous,
     atFinalN,
 }: {
     next: string;
     afterNext: string;
-    previous: string;
     atFinalN: boolean;
 }): EncodedLetterType {
     if (next === "H" && afterNext.length > 0 && !isVowel(afterNext)) {
@@ -250,8 +247,7 @@ function encodeG({
 
     if (next === "N" && atFinalN) return { text: "", advance: 1 };
 
-    const soft =
-        (next === "I" || next === "E" || next === "Y") && previous !== "G";
+    const soft = next === "I" || next === "E" || next === "Y";
     return { text: soft ? "J" : "K", advance: 1 };
 }
 

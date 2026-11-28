@@ -214,7 +214,11 @@ function sortContainer({
     if (cached !== undefined) return cached;
     if (Array.isArray(source)) return sortArray({ source, state, clones });
 
-    return sortObject({ source, state, clones });
+    return sortObject({
+        source: source as Record<string, unknown>,
+        state,
+        clones,
+    });
 }
 
 /**
@@ -256,13 +260,12 @@ function sortObject({
     state,
     clones,
 }: {
-    source: object;
+    source: Record<string, unknown>;
     state: SortStateType;
     clones: WeakMap<object, object>;
 }): Record<string, unknown> {
     const result = createDictionary(source);
     clones.set(source, result);
-    if (!isPlainObjectValue(source)) return result;
 
     const keys = Object.keys(source).sort(state.compare);
     for (const key of keys) {

@@ -134,14 +134,15 @@ export function instantFromWallTime({
     disambiguation: DisambiguationType;
 }): number {
     const fixedOffsetMinutes = parseFixedOffsetMinutes(timeZone);
+    const complete = parts as Record<keyof DatePartsInputType, number>;
     const desiredEpochMilliseconds = UTCEpochMilliseconds({
-        year: parts.year,
-        monthIndex: (parts.month ?? 1) - 1,
-        day: parts.day ?? 1,
-        hour: parts.hour ?? 0,
-        minute: parts.minute ?? 0,
-        second: parts.second ?? 0,
-        millisecond: parts.millisecond ?? 0,
+        year: complete.year,
+        monthIndex: complete.month - 1,
+        day: complete.day,
+        hour: complete.hour,
+        minute: complete.minute,
+        second: complete.second,
+        millisecond: complete.millisecond,
     });
     if (fixedOffsetMinutes !== undefined) {
         return (
@@ -206,25 +207,6 @@ export function instantFromWallTime({
         timeZone,
         parts,
     });
-}
-
-/**
- * Fills omitted wall-clock fields with their minimums.
- *
- * @throws {@link TypeError} When `parts` is not an object or `year` is missing.
- */
-export function completeDateParts(
-    parts: DatePartsInputType,
-): Required<DatePartsInputType> {
-    return {
-        year: parts.year,
-        month: parts.month ?? 1,
-        day: parts.day ?? 1,
-        hour: parts.hour ?? 0,
-        minute: parts.minute ?? 0,
-        second: parts.second ?? 0,
-        millisecond: parts.millisecond ?? 0,
-    };
 }
 
 /**
@@ -405,7 +387,7 @@ function readIntlWallClock({
         hour,
         minute: Number(partValues.get("minute")),
         second: Number(partValues.get("second")),
-        millisecond: Number(partValues.get("fractionalSecond") ?? "0"),
+        millisecond: Number(partValues.get("fractionalSecond")),
     };
 }
 
@@ -475,7 +457,7 @@ function chooseInstant({
     timeZone: string;
     parts: Required<DatePartsInputType>;
 }): number {
-    const orderedMatches = uniqueSorted(matches);
+    const orderedMatches = sortedInstants(matches);
     const onlyMatch = orderedMatches[0];
     if (orderedMatches.length === 1 && onlyMatch !== undefined) {
         return onlyMatch;
@@ -486,15 +468,14 @@ function chooseInstant({
             throw ambiguousTimeError({ timeZone, parts, status: "repeated" });
         }
 
-        const laterMatch = orderedMatches[orderedMatches.length - 1];
-        if (disambiguation === "later" && laterMatch !== undefined) {
-            return laterMatch;
-        }
-
-        if (onlyMatch !== undefined) return onlyMatch;
+        return (
+            disambiguation === "later"
+                ? orderedMatches[orderedMatches.length - 1]
+                : onlyMatch
+        ) as number;
     }
 
-    const orderedCandidates = uniqueSorted(candidates);
+    const orderedCandidates = sortedInstants(candidates);
     const earlier = orderedCandidates[0];
     const later = orderedCandidates[orderedCandidates.length - 1];
     if (earlier === undefined || later === undefined || earlier === later) {
@@ -511,19 +492,11 @@ function chooseInstant({
 }
 
 /**
- * @param values - Instants that may repeat.
- * @returns The same instants, each once, oldest first.
+ * @param values - Distinct instants.
+ * @returns The same instants, oldest first.
  */
-function uniqueSorted(values: readonly number[]): number[] {
-    const sorted = [...values].sort((first, second) => first - second);
-    const unique: number[] = [];
-    for (const value of sorted) {
-        if (unique[unique.length - 1] !== value) {
-            unique.push(value);
-        }
-    }
-
-    return unique;
+function sortedInstants(values: readonly number[]): number[] {
+    return [...values].sort((first, second) => first - second);
 }
 
 /** @param parts - The wall time that could not be used as written. */

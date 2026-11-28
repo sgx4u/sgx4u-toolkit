@@ -100,10 +100,6 @@ function denseSlice({
     const items: unknown[] = [];
     const last = end < array.length ? end : array.length;
     for (let index = start; index < last; index += 1) {
-        if (index < 0) {
-            continue;
-        }
-
         items.push(array[index] as unknown);
     }
 

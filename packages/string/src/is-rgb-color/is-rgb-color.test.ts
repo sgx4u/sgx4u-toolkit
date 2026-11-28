@@ -28,3 +28,102 @@ describe("unicode and invalid input", () => {
         expect(typeof isRGBColor("你好")).toBe("boolean");
     });
 });
+
+describe("isRGBColor syntax", () => {
+    it.each([
+        {
+            value: "rgb(255 0 0)",
+            expected: true,
+            scenario: "space separated channels",
+        },
+        {
+            value: "rgb(255 0 0 / 50%)",
+            expected: true,
+            scenario: "a percentage alpha",
+        },
+        {
+            value: "rgb(255 0 0 / 0.5)",
+            expected: true,
+            scenario: "a decimal alpha",
+        },
+        {
+            value: "rgb(255 0 0 / 2)",
+            expected: false,
+            scenario: "an alpha above 1",
+        },
+        {
+            value: "rgb(255 0 0 / )",
+            expected: false,
+            scenario: "an empty alpha",
+        },
+        {
+            value: "rgb(255 0 0 / 0.5 0.5)",
+            expected: false,
+            scenario: "an alpha with white space",
+        },
+        {
+            value: "rgb(255 0 0 / 1 / 2)",
+            expected: false,
+            scenario: "two slashes",
+        },
+        { value: "rgb(255 0)", expected: false, scenario: "two channels" },
+        {
+            value: "rgb(255, 0, 0, 0.5)",
+            expected: true,
+            scenario: "four comma separated values",
+        },
+        {
+            value: "rgb(255, 0, 0 / 1)",
+            expected: false,
+            scenario: "commas mixed with a slash",
+        },
+        {
+            value: "rgb(255,,0)",
+            expected: false,
+            scenario: "an empty comma piece",
+        },
+        {
+            value: "rgb(255,0,0,1,1)",
+            expected: false,
+            scenario: "five comma separated values",
+        },
+        { value: "rgb()", expected: false, scenario: "an empty body" },
+        {
+            value: "hsl(255 0 0)",
+            expected: false,
+            scenario: "another function name",
+        },
+        {
+            value: "rgb(300 0 0)",
+            expected: false,
+            scenario: "a channel above 255",
+        },
+        {
+            value: "rgb(101% 0% 0%)",
+            expected: false,
+            scenario: "a percentage above 100",
+        },
+        {
+            value: "rgb(100% 0 0)",
+            expected: false,
+            scenario: "mixed numbers and percentages",
+        },
+        {
+            value: "rgb(abc 0 0)",
+            expected: false,
+            scenario: "a channel that is not a number",
+        },
+        {
+            value: `rgb(1${"0".repeat(400)} 0 0)`,
+            expected: false,
+            scenario: "a channel too large for a number",
+        },
+        {
+            value: "rgb(100% 0% 0%)",
+            expected: true,
+            scenario: "percentage channels",
+        },
+    ])("returns $expected for $scenario", ({ value, expected }) => {
+        expect(isRGBColor(value)).toBe(expected);
+    });
+});

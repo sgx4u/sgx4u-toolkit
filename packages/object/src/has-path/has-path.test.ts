@@ -95,3 +95,68 @@ describe("hasPath", () => {
         expect(({} as { polluted?: unknown }).polluted).toBeUndefined();
     });
 });
+
+describe("hasPath delimiter validation", () => {
+    it.each([
+        { scenario: "an empty string", pathDelimiter: "" },
+        { scenario: "a number", pathDelimiter: 1 },
+        { scenario: "null", pathDelimiter: null },
+    ])("returns false for $scenario as the delimiter", ({ pathDelimiter }) => {
+        expect(
+            hasPath({
+                object: { a: 1 },
+                path: "a",
+                pathDelimiter,
+            } as unknown as HasPathArgumentsType),
+        ).toBe(false);
+    });
+
+    it("accepts a custom non-empty delimiter", () => {
+        expect(
+            hasPath({
+                object: { a: { b: 1 } },
+                path: "a/b",
+                pathDelimiter: "/",
+            }),
+        ).toBe(true);
+    });
+});
+
+describe("hasPath path shapes", () => {
+    it.each([
+        { scenario: "an object", path: {} },
+        { scenario: "null", path: null },
+        { scenario: "an array that holds a boolean", path: ["a", true] },
+        { scenario: "an array that holds NaN", path: ["a", Number.NaN] },
+        {
+            scenario: "an array that holds Infinity",
+            path: [Number.POSITIVE_INFINITY],
+        },
+    ])("returns false for a path that is $scenario", ({ path }) => {
+        expect(
+            hasPath({
+                object: { a: { b: 1 } },
+                path,
+            } as unknown as HasPathArgumentsType),
+        ).toBe(false);
+    });
+
+    it("accepts an array of strings and finite numbers", () => {
+        expect(hasPath({ object: { a: [10, 20] }, path: ["a", 1] })).toBe(true);
+    });
+});
+
+describe("hasPath option types", () => {
+    it.each([
+        { scenario: "a number pathStyle", option: { pathStyle: 1 } },
+        { scenario: "a number prototypeKeys", option: { prototypeKeys: 1 } },
+    ])("returns false for $scenario", ({ option }) => {
+        expect(
+            hasPath({
+                object: { a: 1 },
+                path: "a",
+                ...option,
+            } as unknown as HasPathArgumentsType),
+        ).toBe(false);
+    });
+});

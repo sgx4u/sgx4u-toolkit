@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { getLocalTimeZone, isTomorrow } from "../index.js";
 
 const now = "2026-11-26T12:00:00.000Z";
@@ -82,5 +82,22 @@ describe("isTomorrow", () => {
                 timeZone: "America/New_York",
             }),
         ).toBe(true);
+    });
+});
+
+describe("isTomorrow system clock", () => {
+    it("compares with the system clock when now is omitted", () => {
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date("2026-06-15T12:00:00Z"));
+        try {
+            expect(
+                isTomorrow({ date: "2026-06-16T08:00:00Z", timeZone: "UTC" }),
+            ).toBe(true);
+            expect(
+                isTomorrow({ date: "2026-06-15T08:00:00Z", timeZone: "UTC" }),
+            ).toBe(false);
+        } finally {
+            vi.useRealTimers();
+        }
     });
 });

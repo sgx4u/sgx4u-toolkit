@@ -69,3 +69,28 @@ describe("unicode and invalid input", () => {
         ).toBe(true);
     });
 });
+
+describe("getMetaphone letter rules", () => {
+    it.each([
+        { value: "Gem", expected: "JM", scenario: "G before E" },
+        {
+            value: "Ah",
+            expected: "A",
+            scenario: "H after a vowel and before nothing",
+        },
+        { value: "Asia", expected: "AX", scenario: "S before IA" },
+        { value: "Cia", expected: "X", scenario: "C before IA" },
+        { value: "Wa", expected: "W", scenario: "W before a vowel" },
+        {
+            value: "Awe",
+            expected: "AW",
+            scenario: "W after a vowel and before a vowel",
+        },
+    ])("encodes $scenario", ({ value, expected }) => {
+        expect(getMetaphone(value)).toBe(expected);
+    });
+
+    it("returns undefined when every letter is dropped", () => {
+        expect(getMetaphone("y")).toBeUndefined();
+    });
+});

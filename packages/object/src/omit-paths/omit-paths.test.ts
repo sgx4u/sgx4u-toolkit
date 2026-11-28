@@ -113,3 +113,88 @@ describe("omitPaths", () => {
         expect(({} as { polluted?: unknown }).polluted).toBeUndefined();
     });
 });
+
+describe("omitPaths arrays, containers, and path lists", () => {
+    it("returns the same object when every path is illegal", () => {
+        const object = { a: 1 };
+        expect(omitPaths({ object, paths: ["a..b", [true] as never] })).toBe(
+            object,
+        );
+    });
+
+    it("leaves a Map root unchanged", () => {
+        const object = new Map([["a", 1]]);
+        expect(omitPaths({ object, paths: ["a"] })).toBe(object);
+    });
+
+    it("removes several indexes without shifting the ones still waiting", () => {
+        expect(omitPaths({ object: [10, 20, 30, 40], paths: [0, 2] })).toEqual([
+            20, 40,
+        ]);
+    });
+
+    it("ignores an index that is past the end", () => {
+        const object = [1, 2];
+        expect(omitPaths({ object, paths: [5] })).toBe(object);
+    });
+
+    it("ignores a nested path under a hole", () => {
+        const object = sparseTriple();
+        expect(omitPaths({ object, paths: ["1.a"] })).toBe(object);
+    });
+
+    it("copies the array when a nested element changes", () => {
+        const object = [{ a: 1, b: 2 }, { c: 3 }];
+        const result = omitPaths({ object, paths: ["0.a"] }) as unknown[];
+        expect(result).toEqual([{ b: 2 }, { c: 3 }]);
+        expect(result).not.toBe(object);
+        expect(result[1]).toBe(object[1]);
+    });
+
+    it("splices out an element whose object becomes empty", () => {
+        expect(
+            omitPaths({ object: [{ a: 1 }, { b: 2 }], paths: ["0.a"] }),
+        ).toEqual([{ b: 2 }]);
+    });
+
+    it("removes a named property from an array and keeps the others", () => {
+        const object: unknown[] & { label?: string; note?: string } = [1, 2];
+        object.label = "x";
+        object.note = "y";
+        const result = omitPaths({ object, paths: ["label"] }) as unknown[] & {
+            label?: string;
+            note?: string;
+        };
+        expect([...result]).toEqual([1, 2]);
+        expect("label" in result).toBe(false);
+        expect(result.note).toBe("y");
+        expect(object.label).toBe("x");
+    });
+
+    it("keeps named properties when an index is removed", () => {
+        const object: unknown[] & { label?: string } = [1, 2];
+        object.label = "x";
+        const result = omitPaths({ object, paths: [0] }) as unknown[] & {
+            label?: string;
+        };
+        expect([...result]).toEqual([2]);
+        expect(result.label).toBe("x");
+    });
+
+    it("edits inside a named property of an array", () => {
+        const object: unknown[] & { meta?: { a: number; b: number } } = [1];
+        object.meta = { a: 1, b: 2 };
+        const result = omitPaths({ object, paths: ["meta.a"] }) as unknown[] & {
+            meta?: { b: number };
+        };
+        expect(result.meta).toEqual({ b: 2 });
+        expect(object.meta).toEqual({ a: 1, b: 2 });
+    });
+});
+
+describe("omitPaths nested paths that remove nothing", () => {
+    it("returns the same array when a nested path under an element does not exist", () => {
+        const object = [{ a: 1 }];
+        expect(omitPaths({ object, paths: ["0.missing"] })).toBe(object);
+    });
+});

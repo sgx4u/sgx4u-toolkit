@@ -1,25 +1,33 @@
 import type { DurationType } from "../types/duration.type.js";
+import type { TimeUnitType } from "../types/time.type.js";
 import {
     addDurationToInstant,
     durationBetweenInstants,
 } from "../utils/arithmetic.util.js";
 import { readDateInput } from "../utils/date-input.util.js";
-import { durationFieldNames, readDuration } from "../utils/duration.util.js";
+import {
+    durationFieldNames,
+    readDuration,
+    type DurationFieldNameType,
+} from "../utils/duration.util.js";
 import { rangeError } from "../utils/error.util.js";
 import { resolveTimeZone } from "../utils/time-zone.util.js";
 import { isTimeUnit } from "../utils/unit.util.js";
 import type { NormalizeDurationArgumentsType } from "./normalize-duration.type.js";
 
 const carryInto: Readonly<
-    Record<string, { unit: keyof DurationType; size: number }>
+    Record<
+        "milliseconds" | "seconds" | "minutes" | "hours",
+        { unit: DurationFieldNameType; size: number; targetRank: number }
+    >
 > = {
-    milliseconds: { unit: "seconds", size: 1_000 },
-    seconds: { unit: "minutes", size: 60 },
-    minutes: { unit: "hours", size: 60 },
-    hours: { unit: "days", size: 24 },
+    milliseconds: { unit: "seconds", size: 1_000, targetRank: 7 },
+    seconds: { unit: "minutes", size: 60, targetRank: 6 },
+    minutes: { unit: "hours", size: 60, targetRank: 5 },
+    hours: { unit: "days", size: 24, targetRank: 4 },
 };
 
-const rank: Readonly<Record<string, number>> = {
+const rank: Readonly<Record<TimeUnitType, number>> = {
     year: 0,
     quarter: 1,
     month: 2,
@@ -81,36 +89,30 @@ export function normalizeDuration({
         });
     }
 
-    const balanced: Record<string, number> = {};
-    for (const fieldName of durationFieldNames) {
-        balanced[fieldName] = checked[fieldName] ?? 0;
-    }
+    const balanced = Object.fromEntries(
+        durationFieldNames.map((fieldName) => [
+            fieldName,
+            checked[fieldName] ?? 0,
+        ]),
+    ) as Record<DurationFieldNameType, number>;
 
-    const largestRank = rank[largestUnitInput] ?? 4;
+    const largestRank = rank[largestUnitInput];
     const steps = ["milliseconds", "seconds", "minutes", "hours"] as const;
     for (const fieldName of steps) {
         const carry = carryInto[fieldName];
-        if (carry === undefined) {
+        if (carry.targetRank < largestRank) {
             continue;
         }
 
-        const targetRank =
-            rank[
-                carry.unit === "days" ? "day" : carry.unit.replace(/s$/, "")
-            ] ?? 0;
-        if (targetRank < largestRank) {
-            continue;
-        }
-
-        const value = balanced[fieldName] ?? 0;
+        const value = balanced[fieldName];
         const whole = Math.trunc(value / carry.size);
         balanced[fieldName] = value - whole * carry.size;
-        balanced[carry.unit] = (balanced[carry.unit] ?? 0) + whole;
+        balanced[carry.unit] += whole;
     }
 
     const result: DurationType = {};
     for (const fieldName of durationFieldNames) {
-        const value = balanced[fieldName] ?? 0;
+        const value = balanced[fieldName];
         if (value !== 0) {
             result[fieldName] = value;
         }

@@ -1,6 +1,5 @@
-import { getUTCOffset } from "../get-utc-offset/get-utc-offset.js";
 import { readDateInput, resolveNow } from "../utils/date-input.util.js";
-import { assertTimeZoneName } from "../utils/time-zone.util.js";
+import { assertTimeZoneName, readDateParts } from "../utils/time-zone.util.js";
 import type { GetTimeZoneDifferenceArgumentsType } from "./get-time-zone-difference.type.js";
 
 /**
@@ -29,16 +28,12 @@ export function getTimeZoneDifference({
         argumentName: "secondTimeZone",
     });
     const instant =
-        at === undefined
-            ? resolveNow({ now: undefined })
-            : readDateInput({ value: at });
+        at === undefined ? resolveNow() : readDateInput({ value: at });
     if (instant === undefined) return undefined;
 
-    const firstOffset = getUTCOffset({ date: instant, timeZone: first });
-    const secondOffset = getUTCOffset({ date: instant, timeZone: second });
-    if (firstOffset === undefined || secondOffset === undefined) {
-        return undefined;
-    }
-
-    return firstOffset - secondOffset;
+    const epochMilliseconds = instant.getTime();
+    return (
+        readDateParts({ epochMilliseconds, timeZone: first }).offsetMinutes -
+        readDateParts({ epochMilliseconds, timeZone: second }).offsetMinutes
+    );
 }

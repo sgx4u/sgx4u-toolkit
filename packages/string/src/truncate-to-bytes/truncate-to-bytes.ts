@@ -78,12 +78,12 @@ function fitBytes({
 
         for (const character of grapheme) {
             const nextCharacter = kept + character;
-            if (encodeUtf8(nextCharacter).length > maximumBytes) return kept;
+            if (encodeUtf8(nextCharacter).length > maximumBytes) break;
 
             kept = nextCharacter;
         }
 
-        return kept;
+        break;
     }
 
     return kept;

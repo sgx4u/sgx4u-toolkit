@@ -68,7 +68,7 @@ function formatTemplate({
     let nextArgument = 0;
     while (index < template.length) {
         if (template[index] !== "%") {
-            result += template[index] ?? "";
+            result += template.charAt(index);
             index += 1;
             continue;
         }
@@ -97,7 +97,7 @@ function formatTemplate({
             );
         }
         result += formatArgument({
-            specifier: parsed.specifier ?? "s",
+            specifier: parsed.specifier as string,
             argument: values[argumentIndex],
         });
         index = parsed.end;
@@ -118,9 +118,9 @@ function readSpecifier({
     if (template[index] === "%") return { kind: "percent", end: index + 1 };
 
     let argumentIndex: number | undefined;
-    if (isDigit(template[index] ?? "")) {
+    if (isDigit(template.charAt(index))) {
         const numberStart = index;
-        while (isDigit(template[index] ?? "")) {
+        while (isDigit(template.charAt(index))) {
             index += 1;
         }
 
@@ -133,7 +133,7 @@ function readSpecifier({
         index += 1;
     }
 
-    const specifier = template[index] ?? "";
+    const specifier = template.charAt(index);
     if (!valueSpecifiers.has(specifier)) return undefined;
 
     return {

@@ -192,3 +192,11 @@ describe("unicode and invalid input", () => {
         ).toThrow(RangeError);
     });
 });
+
+describe("insertString index clamping", () => {
+    it("treats a negative index past the start as the start", () => {
+        expect(
+            insertString({ value: "abc", index: -100, insertion: "x" }),
+        ).toBe("xabc");
+    });
+});

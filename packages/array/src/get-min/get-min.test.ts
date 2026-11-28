@@ -26,3 +26,11 @@ describe("getMin", () => {
         expect(() => getMin({ array: ["a"], by: "n" })).toThrow(TypeError);
     });
 });
+
+describe("getMin by iteratee with a later smaller value", () => {
+    it("returns the item with the smallest read number", () => {
+        expect(
+            getMin({ array: [{ n: 4 }, { n: 1 }, { n: 3 }], by: "n" }),
+        ).toEqual({ n: 1 });
+    });
+});

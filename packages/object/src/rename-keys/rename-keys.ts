@@ -80,7 +80,12 @@ function renameContainer({
         return renameArray({ source, mapping, deep, clones });
     }
 
-    return renameObject({ source, mapping, deep, clones });
+    return renameObject({
+        source: source as Record<string, unknown>,
+        mapping,
+        deep,
+        clones,
+    });
 }
 
 /**
@@ -130,14 +135,13 @@ function renameObject({
     deep,
     clones,
 }: {
-    source: object;
+    source: Record<string, unknown>;
     mapping: Readonly<Record<string, unknown>>;
     deep: boolean;
     clones: WeakMap<object, object>;
 }): Record<string, unknown> {
     const result = createDictionary(source);
     clones.set(source, result);
-    if (!isPlainObjectValue(source)) return result;
 
     for (const key of Object.keys(source)) {
         const stored = renameChild({

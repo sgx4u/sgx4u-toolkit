@@ -224,3 +224,286 @@ describe("listRecurrenceOccurrences", () => {
         ).toThrow(RangeError);
     });
 });
+
+describe("listRecurrenceOccurrences period expansion", () => {
+    const wholeYear = {
+        start: new Date("2026-01-01T00:00:00Z"),
+        end: new Date("2030-12-31T00:00:00Z"),
+    };
+
+    it("drops instants after until even inside a period", () => {
+        expect(
+            iso(
+                listRecurrenceOccurrences({
+                    rule: {
+                        start: new Date("2026-11-23T09:00:00Z"),
+                        frequency: "weekly",
+                        byWeekday: [{ weekday: 1 }, { weekday: 5 }],
+                        until: new Date("2026-11-25T00:00:00Z"),
+                    },
+                    ...wholeYear,
+                }),
+            ),
+        ).toEqual(["2026-11-23T09:00:00.000Z"]);
+    });
+
+    it("keeps only days in the requested months", () => {
+        expect(
+            iso(
+                listRecurrenceOccurrences({
+                    rule: {
+                        start: new Date("2026-05-30T09:00:00Z"),
+                        frequency: "daily",
+                        byMonth: [6],
+                        count: 2,
+                    },
+                    ...wholeYear,
+                }),
+            ),
+        ).toEqual(["2026-06-01T09:00:00.000Z", "2026-06-02T09:00:00.000Z"]);
+    });
+
+    it("keeps only the requested days of the year", () => {
+        expect(
+            iso(
+                listRecurrenceOccurrences({
+                    rule: {
+                        start: new Date("2026-01-01T09:00:00Z"),
+                        frequency: "daily",
+                        byYearDay: [100, 200],
+                        count: 2,
+                    },
+                    ...wholeYear,
+                }),
+            ),
+        ).toEqual(["2026-04-10T09:00:00.000Z", "2026-07-19T09:00:00.000Z"]);
+    });
+
+    it("skips a wall time that a daylight-saving gap removes", () => {
+        expect(
+            iso(
+                listRecurrenceOccurrences({
+                    rule: {
+                        start: new Date("2024-03-09T07:30:00Z"),
+                        timeZone: "America/New_York",
+                        frequency: "daily",
+                        byHour: [2],
+                        byMinute: [30],
+                        count: 3,
+                    },
+                    start: new Date("2024-03-01T00:00:00Z"),
+                    end: new Date("2024-04-30T00:00:00Z"),
+                }),
+            ),
+        ).toEqual([
+            "2024-03-09T07:30:00.000Z",
+            "2024-03-11T06:30:00.000Z",
+            "2024-03-12T06:30:00.000Z",
+        ]);
+    });
+
+    it.each([
+        { scenario: "an hour no day has", byHour: [25] },
+        { scenario: "an hour no instant can represent", byHour: [1e20] },
+    ])("produces nothing for $scenario", ({ byHour }) => {
+        expect(
+            listRecurrenceOccurrences({
+                rule: {
+                    start: new Date("2026-01-01T00:00:00Z"),
+                    frequency: "daily",
+                    byHour,
+                },
+                start: new Date("2026-01-01T00:00:00Z"),
+                end: new Date("2026-01-05T00:00:00Z"),
+            }),
+        ).toEqual([]);
+    });
+
+    it("resolves positive, negative, and unmatched week numbers", () => {
+        expect(
+            iso(
+                listRecurrenceOccurrences({
+                    rule: {
+                        start: new Date("2026-01-05T09:00:00Z"),
+                        frequency: "yearly",
+                        byWeekNumber: [20, 60, -1],
+                        count: 4,
+                    },
+                    ...wholeYear,
+                }),
+            ),
+        ).toEqual([
+            "2026-05-11T09:00:00.000Z",
+            "2026-12-28T09:00:00.000Z",
+            "2027-05-18T09:00:00.000Z",
+            "2027-12-28T09:00:00.000Z",
+        ]);
+    });
+
+    it("uses the listed weekdays inside a week number", () => {
+        expect(
+            iso(
+                listRecurrenceOccurrences({
+                    rule: {
+                        start: new Date("2026-01-05T09:00:00Z"),
+                        frequency: "yearly",
+                        byWeekNumber: [1],
+                        byWeekday: [{ weekday: 3 }],
+                        count: 2,
+                    },
+                    ...wholeYear,
+                }),
+            ),
+        ).toEqual(["2027-01-06T09:00:00.000Z", "2028-01-05T09:00:00.000Z"]);
+    });
+
+    it.each([
+        {
+            scenario: "the last Friday of each month",
+            byWeekday: [{ weekday: 5, occurrence: -1 }],
+            expected: [
+                "2026-01-30T09:00:00.000Z",
+                "2026-02-27T09:00:00.000Z",
+                "2026-03-27T09:00:00.000Z",
+            ],
+        },
+        {
+            scenario: "a fifth Monday that is missing plus a first Friday",
+            byWeekday: [
+                { weekday: 1, occurrence: 5 },
+                { weekday: 5, occurrence: 1 },
+            ],
+            expected: [
+                "2026-01-02T09:00:00.000Z",
+                "2026-02-06T09:00:00.000Z",
+                "2026-03-06T09:00:00.000Z",
+            ],
+        },
+        {
+            scenario:
+                "a minus-five Monday that exists only in March plus a first Friday",
+            byWeekday: [
+                { weekday: 1, occurrence: -5 },
+                { weekday: 5, occurrence: 1 },
+            ],
+            expected: [
+                "2026-01-02T09:00:00.000Z",
+                "2026-02-06T09:00:00.000Z",
+                "2026-03-02T09:00:00.000Z",
+            ],
+        },
+    ] as const)("expands $scenario", ({ byWeekday, expected }) => {
+        expect(
+            iso(
+                listRecurrenceOccurrences({
+                    rule: {
+                        start: new Date("2026-01-01T09:00:00Z"),
+                        frequency: "monthly",
+                        byWeekday,
+                        count: 3,
+                    },
+                    ...wholeYear,
+                }),
+            ),
+        ).toEqual(expected);
+    });
+
+    it("repeats on the start weekday when a weekly rule names none", () => {
+        expect(
+            iso(
+                listRecurrenceOccurrences({
+                    rule: {
+                        start: new Date("2026-11-26T09:00:00Z"),
+                        frequency: "weekly",
+                        count: 3,
+                    },
+                    ...wholeYear,
+                }),
+            ),
+        ).toEqual([
+            "2026-11-26T09:00:00.000Z",
+            "2026-12-03T09:00:00.000Z",
+            "2026-12-10T09:00:00.000Z",
+        ]);
+    });
+
+    it.each([
+        {
+            scenario: "the last position",
+            bySetPosition: [-1],
+            expected: ["2026-01-30T09:00:00.000Z", "2026-02-27T09:00:00.000Z"],
+        },
+        {
+            scenario: "the first position and one past the end",
+            bySetPosition: [1, 99],
+            expected: ["2026-01-01T09:00:00.000Z", "2026-02-02T09:00:00.000Z"],
+        },
+    ])(
+        "selects $scenario of each month's weekdays",
+        ({ bySetPosition, expected }) => {
+            expect(
+                iso(
+                    listRecurrenceOccurrences({
+                        rule: {
+                            start: new Date("2026-01-01T09:00:00Z"),
+                            frequency: "monthly",
+                            byWeekday: [1, 2, 3, 4, 5].map((weekday) => ({
+                                weekday: weekday as 1 | 2 | 3 | 4 | 5,
+                            })),
+                            bySetPosition,
+                            count: 2,
+                        },
+                        ...wholeYear,
+                    }),
+                ),
+            ).toEqual(expected);
+        },
+    );
+
+    it("leaves out an extra date that is also excluded", () => {
+        expect(
+            iso(
+                listRecurrenceOccurrences({
+                    rule: {
+                        start: new Date("2026-01-01T09:00:00Z"),
+                        frequency: "daily",
+                        count: 2,
+                        additionalDates: [
+                            new Date("2026-02-01T09:00:00Z"),
+                            new Date("2026-03-01T09:00:00Z"),
+                        ],
+                        excludedDates: [new Date("2026-03-01T09:00:00Z")],
+                    },
+                    ...wholeYear,
+                }),
+            ),
+        ).toEqual(["2026-01-01T09:00:00.000Z", "2026-01-02T09:00:00.000Z"]);
+    });
+});
+
+describe("listRecurrenceOccurrences several set positions", () => {
+    it("returns the first and last weekday of each month in date order", () => {
+        expect(
+            iso(
+                listRecurrenceOccurrences({
+                    rule: {
+                        start: new Date("2026-01-01T09:00:00Z"),
+                        frequency: "monthly",
+                        byWeekday: [1, 2, 3, 4, 5].map((weekday) => ({
+                            weekday: weekday as 1 | 2 | 3 | 4 | 5,
+                        })),
+                        bySetPosition: [-1, 1],
+                        count: 4,
+                    },
+                    start: new Date("2026-01-01T00:00:00Z"),
+                    end: new Date("2027-01-01T00:00:00Z"),
+                }),
+            ),
+        ).toEqual([
+            "2026-01-01T09:00:00.000Z",
+            "2026-01-30T09:00:00.000Z",
+            "2026-02-02T09:00:00.000Z",
+            "2026-02-27T09:00:00.000Z",
+        ]);
+    });
+});

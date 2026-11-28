@@ -76,3 +76,9 @@ describe("unicode and invalid input", () => {
         );
     });
 });
+
+describe("countWords with a locale", () => {
+    it("counts words using the given locale", () => {
+        expect(countWords({ value: "foo bar baz", locale: "en" })).toBe(3);
+    });
+});

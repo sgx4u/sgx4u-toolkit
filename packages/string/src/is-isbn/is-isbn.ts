@@ -24,7 +24,7 @@ export function isISBN(value: unknown): boolean {
 function passesIsbn10(digits: string): boolean {
     let sum = 0;
     for (let index = 0; index < 10; index += 1) {
-        const character = digits[index] ?? "";
+        const character = digits[index] as string;
         const number =
             index === 9 && (character === "X" || character === "x")
                 ? 10

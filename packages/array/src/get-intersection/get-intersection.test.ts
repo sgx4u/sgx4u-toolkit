@@ -119,3 +119,36 @@ describe("getIntersection with a custom equals", () => {
         ).toEqual([]);
     });
 });
+
+describe("getIntersection by key", () => {
+    it("returns an empty array for an empty list of arrays", () => {
+        expect(getIntersection({ arrays: [], by: "id" })).toEqual([]);
+    });
+
+    it("keeps only the first item for a repeated key", () => {
+        expect(
+            getIntersection({
+                arrays: [
+                    [
+                        { id: 1, label: "first" },
+                        { id: 1, label: "second" },
+                    ],
+                    [{ id: 1, label: "other" }],
+                ],
+                by: "id",
+            }),
+        ).toEqual([{ id: 1, label: "first" }]);
+    });
+});
+
+describe("getIntersection with a custom equals and repeats in a later array", () => {
+    it("matches an item once however many equal items a later array holds", () => {
+        expect(
+            getIntersection({
+                arrays: [["a"], ["A", "a"]],
+                equals: ({ left, right }: { left: string; right: string }) =>
+                    left.toLowerCase() === right.toLowerCase(),
+            }),
+        ).toEqual(["a"]);
+    });
+});

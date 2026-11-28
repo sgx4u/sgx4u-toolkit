@@ -260,3 +260,32 @@ describe("unicode and invalid input", () => {
         ).toBe(true);
     });
 });
+
+describe("replaceAllOccurrences patterns", () => {
+    it.each([
+        {
+            pattern: /a/,
+            expected: "xbxb",
+            scenario: "a pattern without the global flag",
+        },
+        {
+            pattern: /a/g,
+            expected: "xbxb",
+            scenario: "a pattern with the global flag",
+        },
+    ])("replaces every match for $scenario", ({ pattern, expected }) => {
+        expect(
+            replaceAllOccurrences({ value: "abab", pattern, replacement: "x" }),
+        ).toBe(expected);
+    });
+
+    it("throws a TypeError when the pattern is neither a string nor a RegExp", () => {
+        expect(() =>
+            replaceAllOccurrences({
+                value: "abab",
+                pattern: 5 as never,
+                replacement: "x",
+            }),
+        ).toThrow(TypeError);
+    });
+});

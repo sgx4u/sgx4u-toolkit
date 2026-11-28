@@ -28,3 +28,9 @@ describe("unicode and invalid input", () => {
         expect(typeof isCreditCard("你好")).toBe("boolean");
     });
 });
+
+describe("isCreditCard generic issuers", () => {
+    it("accepts a Luhn number from an issuer with no length rule", () => {
+        expect(isCreditCard("3530111333300000")).toBe(true);
+    });
+});

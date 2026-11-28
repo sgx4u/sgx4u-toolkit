@@ -71,3 +71,31 @@ describe("sanitizeObject", () => {
         expect(sanitized.id).toBe(1);
     });
 });
+
+describe("sanitizeObject shallow copies", () => {
+    it("slices an array without sharing the array", () => {
+        const source = [1, { a: 1 }];
+        const result = sanitizeObject({
+            object: source,
+            deep: false,
+        }) as unknown[];
+        expect(result).toEqual(source);
+        expect(result).not.toBe(source);
+        expect(result[1]).toBe(source[1]);
+    });
+
+    it("turns a class instance into a plain object with its own keys", () => {
+        class Point {
+            x = 1;
+        }
+        const result = sanitizeObject({ object: new Point(), deep: false });
+        expect(result).toEqual({ x: 1 });
+        expect(Object.getPrototypeOf(result)).toBe(Object.prototype);
+    });
+
+    it("keeps a null prototype", () => {
+        const source = Object.assign(Object.create(null), { a: 1 });
+        const result = sanitizeObject({ object: source, deep: false });
+        expect(Object.getPrototypeOf(result)).toBeNull();
+    });
+});

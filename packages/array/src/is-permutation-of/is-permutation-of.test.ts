@@ -108,3 +108,16 @@ describe("isPermutationOf with a custom equals", () => {
         ).toEqual(false);
     });
 });
+
+describe("isPermutationOf with a custom equals that finds no match", () => {
+    it("returns false when an item has no equal counterpart", () => {
+        expect(
+            isPermutationOf({
+                array: [1, 2],
+                other: [1, 3],
+                equals: ({ left, right }: { left: number; right: number }) =>
+                    left === right,
+            }),
+        ).toBe(false);
+    });
+});

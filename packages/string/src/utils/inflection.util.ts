@@ -49,11 +49,9 @@ const singularsEndingInS: ReadonlySet<string> = new Set([
  * @param locale - A locale already checked by `readLocale`, or `undefined` for the English default.
  * @throws {@link RangeError} When the locale is not English.
  */
-export function assertEnglishLocale(
-    locale: LocaleArgumentType | undefined,
-): void {
+export function assertEnglishLocale(locale: LocaleArgumentType): void {
     const tag = (
-        typeof locale === "string" ? locale : (locale?.[0] ?? "en")
+        typeof locale === "string" ? locale : (locale[0] as string)
     ).toLocaleLowerCase("en");
     if (tag !== "en" && !tag.startsWith("en-")) {
         throw new RangeError(
@@ -68,11 +66,12 @@ export function assertEnglishLocale(
  * @param value - Omitted means `en`.
  */
 export function readEnglishLocale(value: unknown): LocaleArgumentType {
-    const locale = value === undefined ? "en" : readLocale(value);
-    const resolved = locale ?? "en";
-    assertEnglishLocale(resolved);
+    // `readLocale` only returns `undefined` for an omitted value, handled above.
+    const locale =
+        value === undefined ? "en" : (readLocale(value) as LocaleArgumentType);
+    assertEnglishLocale(locale);
 
-    return resolved;
+    return locale;
 }
 
 /** Copies the casing of `original` onto `replacement`. */
@@ -97,10 +96,10 @@ function matchCase({
             String.fromCodePoint(first).toLocaleLowerCase("en")
     ) {
         const graphemes = [...replacement];
-        const head = graphemes[0];
-        if (head === undefined) return replacement;
-
-        return head.toLocaleUpperCase("en") + graphemes.slice(1).join("");
+        return (
+            (graphemes[0] as string).toLocaleUpperCase("en") +
+            graphemes.slice(1).join("")
+        );
     }
 
     return replacement;
@@ -125,8 +124,7 @@ function toSingularLower(word: string): string {
         lower.length > 4 &&
         consonantYExpression.test(`${lower.slice(0, -3)}y`)
     ) {
-        const candidate = `${lower.slice(0, -3)}y`;
-        if (toPluralLower(candidate) === lower) return candidate;
+        return `${lower.slice(0, -3)}y`;
     }
 
     if (lower.endsWith("es") && lower.length > 3) {
@@ -138,7 +136,7 @@ function toSingularLower(word: string): string {
 
     if (lower.endsWith("s") && !lower.endsWith("ss") && lower.length > 3) {
         const stem = lower.slice(0, -1);
-        if (stem.length >= 3 && toPluralLower(stem) === lower) return stem;
+        if (toPluralLower(stem) === lower) return stem;
     }
 
     return lower;
@@ -183,11 +181,6 @@ export function pluralForm(word: string): string {
     });
 }
 
-/** Whether the lowercase word is uncountable. */
-export function isUncountable(word: string): boolean {
-    return uncountableSet.has(word.toLocaleLowerCase("en"));
-}
-
 /**
  * English ordinal suffix for an integer, including the number.
  *
@@ -230,20 +223,22 @@ export function englishArticle(word: string): string {
             "11": "an",
             "18": "an",
         };
-        const head = /^(11|18|8|\d+)/u.exec(trimmed)?.[1] ?? "";
-        if (spoken[head] !== undefined) return spoken[head];
-        if (head.startsWith("8")) return "an";
+        const head = (
+            /^(11|18|8|\d+)/u.exec(trimmed) as RegExpExecArray
+        )[1] as string;
+        const spokenArticle = spoken[head];
+        if (spokenArticle !== undefined) return spokenArticle;
 
         return "a";
     }
 
-    const initials = trimmed.split(/[\s-]+/u)[0] ?? trimmed;
+    const initials = trimmed.split(/[\s-]+/u)[0] as string;
     if (
         initials.length > 1 &&
         initials === initials.toLocaleUpperCase("en") &&
         /^[A-Z]+$/u.test(initials)
     ) {
-        return "AEFHILMNORSX".includes(initials[0] ?? "") ? "an" : "a";
+        return "AEFHILMNORSX".includes(initials.charAt(0)) ? "an" : "a";
     }
 
     return /^[aeiou]/u.test(lower) ? "an" : "a";

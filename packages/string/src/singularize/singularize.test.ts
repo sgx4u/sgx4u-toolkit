@@ -48,3 +48,13 @@ describe("unicode and invalid input", () => {
         );
     });
 });
+
+describe("singularize words whose stem has its own plural", () => {
+    it("leaves a word whose stem pluralizes differently", () => {
+        expect(singularize("mans")).toBe("mans");
+    });
+
+    it("keeps the casing of an all capital plural", () => {
+        expect(singularize("CATS")).toBe("CAT");
+    });
+});

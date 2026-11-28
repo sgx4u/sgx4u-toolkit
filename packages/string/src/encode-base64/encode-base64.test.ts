@@ -82,3 +82,14 @@ describe("unicode and invalid input", () => {
         ).toBe(true);
     });
 });
+
+describe("encodeBase64 block sizes", () => {
+    it.each([
+        { value: "a", expected: "YQ==", scenario: "one byte" },
+        { value: "ab", expected: "YWI=", scenario: "two bytes" },
+        { value: "abc", expected: "YWJj", scenario: "three bytes" },
+        { value: "abcd", expected: "YWJjZA==", scenario: "four bytes" },
+    ])("encodes $scenario", ({ value, expected }) => {
+        expect(encodeBase64(value)).toBe(expected);
+    });
+});

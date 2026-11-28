@@ -208,9 +208,9 @@ function encode({
         return undefined;
     }
 
-    if (!isObjectLikeValue(value)) return undefined;
-
-    const unboxed = unboxedPrimitive(value);
+    // Every other type was handled above, so only a non-null object is left.
+    const objectValue = value as object;
+    const unboxed = unboxedPrimitive(objectValue);
     if (unboxed !== undefined) {
         return encode({
             value: unboxed,
@@ -222,17 +222,22 @@ function encode({
         });
     }
 
-    if (ancestors.has(value)) return circularText(writer.circular);
+    if (ancestors.has(objectValue)) return circularText(writer.circular);
 
-    ancestors.add(value);
+    ancestors.add(objectValue);
     try {
-        if (Array.isArray(value)) {
-            return encodeArray({ value, indent, ancestors, writer });
+        if (Array.isArray(objectValue)) {
+            return encodeArray({
+                value: objectValue,
+                indent,
+                ancestors,
+                writer,
+            });
         }
 
-        return encodeObject({ value, indent, ancestors, writer });
+        return encodeObject({ value: objectValue, indent, ancestors, writer });
     } finally {
-        ancestors.delete(value);
+        ancestors.delete(objectValue);
     }
 }
 

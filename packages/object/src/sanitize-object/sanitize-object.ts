@@ -38,17 +38,14 @@ export function sanitizeObject(objectOrArguments: unknown): object | undefined {
         return shallow;
     }
 
-    const cloned = cloneDeepValue({
+    return cloneDeepValue({
         value: resolved.object,
         options: {
             circular: "preserve",
             prototypeKeys: "skip",
             prototypes: "strip",
         },
-    });
-    if (!isObjectLikeValue(cloned)) return undefined;
-
-    return cloned;
+    }) as object;
 }
 
 /** Reads a bare object or the options object. */

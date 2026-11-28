@@ -30,3 +30,13 @@ describe("getCartesianProduct", () => {
         expect(getCartesianProduct({ arrays: "no" } as never)).toBeUndefined();
     });
 });
+
+describe("getCartesianProduct with a missing arguments object", () => {
+    it.each([
+        { scenario: "null", input: null },
+        { scenario: "undefined", input: undefined },
+        { scenario: "a number", input: 5 },
+    ])("returns undefined for $scenario", ({ input }) => {
+        expect(getCartesianProduct(input as never)).toBeUndefined();
+    });
+});

@@ -10,3 +10,81 @@ describe("fromWords en", () => {
         expect(fromWords({ value: "not a number" })).toBeUndefined();
     });
 });
+
+describe("fromWords fractions, scales, and invalid text", () => {
+    it.each([
+        { scenario: "a bare fraction", value: "point five", expected: 0.5 },
+        {
+            scenario: "two decimal places",
+            value: "one point two five",
+            expected: 1.25,
+        },
+        {
+            scenario: "a negative fraction",
+            value: "minus one point five",
+            expected: -1.5,
+        },
+        {
+            scenario: "a hyphenated ordinal",
+            value: "twenty-first",
+            expected: 21,
+        },
+        {
+            scenario: "an and between groups",
+            value: "one hundred and one",
+            expected: 101,
+        },
+        {
+            scenario: "a scale without a count",
+            value: "thousand",
+            expected: 1000,
+        },
+        {
+            scenario: "a hundred without a count",
+            value: "hundred",
+            expected: 100,
+        },
+        {
+            scenario: "a scale with a count",
+            value: "two thousand",
+            expected: 2000,
+        },
+        {
+            scenario: "an ordinal scale",
+            value: "one thousandth",
+            expected: 1000,
+        },
+        { scenario: "an ordinal ten", value: "thirtieth", expected: 30 },
+        {
+            scenario: "an ordinal hundred",
+            value: "one hundredth",
+            expected: 100,
+        },
+        { scenario: "uppercase words", value: "TWENTY ONE", expected: 21 },
+        {
+            scenario: "three fraction digits",
+            value: "one point two five six",
+            expected: undefined,
+        },
+        {
+            scenario: "a fraction word above nine",
+            value: "one point ten",
+            expected: undefined,
+        },
+        {
+            scenario: "a fraction word that is not a number",
+            value: "one point foo",
+            expected: undefined,
+        },
+        { scenario: "an unknown word", value: "foo", expected: undefined },
+        { scenario: "an empty string", value: "", expected: undefined },
+        { scenario: "only filler words", value: "and", expected: undefined },
+        {
+            scenario: "a value beyond the safe range",
+            value: "one decillion",
+            expected: undefined,
+        },
+    ])("parses $scenario", ({ value, expected }) => {
+        expect(fromWords({ value })).toBe(expected);
+    });
+});

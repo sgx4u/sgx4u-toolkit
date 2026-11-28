@@ -37,7 +37,7 @@ export function parseNaturalDateRange({
     const zone = resolveTimeZone({ timeZone });
     const now =
         nowInput === undefined
-            ? resolveNow({ now: undefined }).getTime()
+            ? resolveNow().getTime()
             : readDateInput({ value: nowInput, timeZone: zone })?.getTime();
     if (now === undefined) return undefined;
 

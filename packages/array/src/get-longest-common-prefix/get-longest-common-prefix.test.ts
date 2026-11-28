@@ -51,3 +51,21 @@ describe("getLongestCommonPrefix with a custom equals", () => {
         ).toEqual([]);
     });
 });
+
+describe("getLongestCommonPrefix with a missing arguments object", () => {
+    it.each([
+        { scenario: "null", input: null },
+        { scenario: "undefined", input: undefined },
+        { scenario: "a number", input: 5 },
+    ])("returns undefined for $scenario", ({ input }) => {
+        expect(getLongestCommonPrefix(input as never)).toBeUndefined();
+    });
+});
+
+describe("getLongestCommonPrefix with a shorter first array", () => {
+    it("stops at the end of the shorter array", () => {
+        expect(
+            getLongestCommonPrefix({ first: [1, 2], second: [1, 2, 3] }),
+        ).toEqual([1, 2]);
+    });
+});

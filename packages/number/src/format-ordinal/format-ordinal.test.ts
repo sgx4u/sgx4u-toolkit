@@ -19,3 +19,13 @@ describe("formatOrdinal", () => {
         );
     });
 });
+
+describe("formatOrdinal without a locale", () => {
+    it("formats with the default locale", () => {
+        expect(formatOrdinal({ value: 1 })).toBeTypeOf("string");
+    });
+
+    it("returns undefined for a non-finite value", () => {
+        expect(formatOrdinal({ value: Number.NaN })).toBeUndefined();
+    });
+});

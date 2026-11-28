@@ -107,10 +107,13 @@ export function defaultsDeepValues({
             continue;
         }
 
-        const filled = fillPair({ target: result, source, options, path: [] });
-        if (isObjectLikeValue(filled)) {
-            result = filled;
-        }
+        // The target is object-like, so filling it always yields an object.
+        result = fillPair({
+            target: result,
+            source,
+            options,
+            path: [],
+        }) as object;
     }
 
     return result;
@@ -227,6 +230,9 @@ function mergePair({
         });
     }
 
+    // Only ancestors count as a cycle. A source that is shared by two
+    // siblings is merged into each sibling's own target.
+    seen.delete(source);
     return merged;
 }
 
@@ -253,16 +259,14 @@ function mergeArrays({
     seen: WeakMap<object, unknown>;
 }): unknown[] {
     if (options.arrayMerge === "replace") {
-        const replaced = cloneDeepValue({
+        return cloneDeepValue({
             value: source,
             options: {
                 circular: options.circular,
                 prototypeKeys: options.prototypeKeys,
                 prototypes: "strip",
             },
-        });
-
-        return Array.isArray(replaced) ? replaced : [];
+        }) as unknown[];
     }
 
     if (options.arrayMerge === "concat") {
@@ -275,7 +279,7 @@ function mergeArrays({
             },
         });
 
-        return target.concat(Array.isArray(appended) ? appended : []);
+        return target.concat(appended as unknown[]);
     }
 
     const length = Math.max(target.length, source.length);
@@ -334,7 +338,8 @@ function fillPair({
     }
 
     if (!isPlainObjectValue(target) || !isPlainObjectValue(source)) {
-        return target === undefined ? cloneShallowValue(source) : target;
+        // Fill only starts from an object-like target, so it is never `undefined`.
+        return target;
     }
 
     const filled = createDictionary(target);
@@ -438,7 +443,7 @@ function fillArrays({
             },
         });
 
-        return target.concat(Array.isArray(appended) ? appended : []);
+        return target.concat(appended as unknown[]);
     }
 
     const length = Math.max(target.length, source.length);

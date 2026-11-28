@@ -309,3 +309,70 @@ function expectCleanPrototype(): void {
     expect(carrier.polluted).toBeFalsy();
     expect(Object.hasOwn(Object.prototype, "polluted")).toBe(false);
 }
+
+describe("mergeDeep shared references and cycles", () => {
+    it.each(["preserve", "skip", "throw", "replace"] as const)(
+        "merges a source shared by two siblings into each sibling when circular is %s",
+        (circular) => {
+            const shared = { x: 1 };
+            expect(
+                mergeDeep({
+                    objects: [
+                        { a: { y: 0 }, b: { y: 5 } },
+                        { a: shared, b: shared },
+                    ],
+                    circular,
+                }),
+            ).toEqual({ a: { y: 0, x: 1 }, b: { y: 5, x: 1 } });
+        },
+    );
+
+    function cyclicSource(): Record<string, unknown> {
+        const source: Record<string, unknown> = { name: "box" };
+        source.self = source;
+        return source;
+    }
+
+    it("throws when a cycle meets a matching target", () => {
+        expect(() =>
+            mergeDeep({
+                objects: [{ a: { self: {} } }, { a: cyclicSource() }],
+                circular: "throw",
+            }),
+        ).toThrow(RangeError);
+    });
+
+    it("keeps the target at the repeat when circular is skip", () => {
+        const result = mergeDeep({
+            objects: [{ a: { self: { keep: true } } }, { a: cyclicSource() }],
+            circular: "skip",
+        }) as { a: { name: string; self: unknown } };
+        expect(result.a.name).toBe("box");
+        expect(result.a.self).toEqual({ keep: true });
+    });
+
+    it.each(["preserve", "replace"] as const)(
+        "points the repeat at the merged ancestor when circular is %s",
+        (circular) => {
+            const result = mergeDeep({
+                objects: [{ a: { self: {} } }, { a: cyclicSource() }],
+                circular,
+            }) as { a: { name: string; self: unknown } };
+            expect(result.a.name).toBe("box");
+            expect(result.a.self).toBe(result.a);
+        },
+    );
+
+    it("skips holes in both arrays when arrayMerge is index", () => {
+        const sparse: unknown[] = [];
+        sparse[2] = 3;
+        const result = mergeDeep({
+            objects: [{ list: [1] }, { list: sparse }],
+            arrayMerge: "index",
+        }) as { list: unknown[] };
+        expect(result.list.length).toBe(3);
+        expect(result.list[0]).toBe(1);
+        expect(1 in result.list).toBe(false);
+        expect(result.list[2]).toBe(3);
+    });
+});

@@ -23,3 +23,31 @@ describe("getVariance", () => {
         expect(() => getVariance({ array: [1, "2"] })).toThrow(TypeError);
     });
 });
+
+describe("getVariance with a non-array array", () => {
+    it.each([
+        { scenario: "a string", array: "abc" },
+        { scenario: "undefined", array: undefined },
+        { scenario: "an array-like object", array: { length: 1, 0: 1 } },
+    ])("returns undefined for $scenario", ({ array }) => {
+        expect(
+            getVariance({
+                array,
+                predicate: () => true,
+                isBetter: () => true,
+            } as never),
+        ).toBeUndefined();
+    });
+});
+
+describe("getVariance by iteratee", () => {
+    it("reads each number through by", () => {
+        expect(getVariance({ array: [{ n: 1 }, { n: 3 }], by: "n" })).toBe(1);
+    });
+
+    it("throws a type error when by is not an iteratee", () => {
+        expect(() => getVariance({ array: [1], by: 5 as never })).toThrow(
+            TypeError,
+        );
+    });
+});

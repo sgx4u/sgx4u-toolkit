@@ -82,22 +82,32 @@ function readNumericDate({
     value: string;
     pattern: string;
 }): { year: number; month: number; day: number } | undefined {
-    const numbers = value.trim().split(/[/.\s-]+/);
+    const separators = /[/.\s-]+/;
+    const numbers = value
+        .trim()
+        .split(separators)
+        .filter((number) => number.length > 0);
     const tokens = pattern
-        .split(/[/.\s-]+/)
+        .split(separators)
         .filter((token) => token.length > 0);
     if (numbers.length !== tokens.length) return undefined;
 
     const fields = { year: 0, month: 0, day: 0 };
     for (let index = 0; index < tokens.length; index += 1) {
-        const token = tokens[index];
+        const token = tokens[index] as string;
+        if (token !== "yyyy" && token !== "MM" && token !== "dd") {
+            if (numbers[index] !== token) return undefined;
+
+            continue;
+        }
+
         const number = Number(numbers[index]);
         if (!Number.isInteger(number)) return undefined;
         if (token === "yyyy") {
             fields.year = number;
         } else if (token === "MM") {
             fields.month = number;
-        } else if (token === "dd") {
+        } else {
             fields.day = number;
         }
     }

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { isWithinNext } from "../index.js";
 
 describe("isWithinNext", () => {
@@ -193,5 +193,41 @@ describe("isWithinNext", () => {
                 timeZone: "Mars/Base",
             }),
         ).toThrow(RangeError);
+    });
+});
+
+describe("isWithinNext system clock and invalid now", () => {
+    it("measures from the system clock when now is omitted", () => {
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date("2026-06-15T12:00:00Z"));
+        try {
+            expect(
+                isWithinNext({
+                    date: "2026-06-15T12:30:00Z",
+                    duration: { hours: 1 },
+                    timeZone: "UTC",
+                }),
+            ).toBe(true);
+            expect(
+                isWithinNext({
+                    date: "2026-06-15T13:30:00Z",
+                    duration: { hours: 1 },
+                    timeZone: "UTC",
+                }),
+            ).toBe(false);
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it("returns false when now is not a date", () => {
+        expect(
+            isWithinNext({
+                date: "2026-06-15T12:30:00Z",
+                duration: { hours: 1 },
+                now: "nope",
+                timeZone: "UTC",
+            }),
+        ).toBe(false);
     });
 });

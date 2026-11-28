@@ -57,7 +57,7 @@ export function formatRelativeTime({
 
     const reference =
         now === undefined
-            ? resolveNow({ now: undefined })
+            ? resolveNow()
             : readDateInput({ value: now, timeZone: zone });
     if (reference === undefined) return undefined;
 

@@ -129,3 +129,9 @@ describe("wrapNumber edge cases", () => {
         );
     });
 });
+
+describe("wrapNumber at the upper edge after rounding", () => {
+    it("returns the lower bound when the wrapped value rounds up to the upper bound", () => {
+        expect(wrapNumber({ value: 1 - 1e-16, lower: 1, upper: 2 })).toBe(1);
+    });
+});

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { formatRelativeCalendarDay } from "../index.js";
 
 const zone = { timeZone: "UTC", locale: "en" };
@@ -139,6 +139,35 @@ describe("formatRelativeCalendarDay", () => {
             formatRelativeCalendarDay({
                 date: "nope",
                 now: "2026-01-02T00:00:00Z",
+                timeZone: "UTC",
+            }),
+        ).toBeUndefined();
+    });
+});
+
+describe("formatRelativeCalendarDay current time and invalid now", () => {
+    it("uses the system clock when now is omitted", () => {
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date("2026-11-26T10:00:00Z"));
+        try {
+            expect(
+                formatRelativeCalendarDay({
+                    date: "2026-11-26T12:00:00Z",
+                    locale: "en",
+                    timeZone: "UTC",
+                }),
+            ).toBe("Today at 12:00 PM");
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it("returns undefined when now is not a date", () => {
+        expect(
+            formatRelativeCalendarDay({
+                date: "2026-11-26T12:00:00Z",
+                now: "nope",
+                locale: "en",
                 timeZone: "UTC",
             }),
         ).toBeUndefined();

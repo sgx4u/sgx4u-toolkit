@@ -19,3 +19,22 @@ describe("getObjectKeys", () => {
         ).toEqual(["secret"]);
     });
 });
+
+describe("getObjectKeys symbols that are not enumerable", () => {
+    it("leaves out a hidden symbol unless includeNonEnumerable is set", () => {
+        const visible = Symbol("visible");
+        const hidden = Symbol("hidden");
+        const object: Record<PropertyKey, unknown> = { [visible]: 1 };
+        Object.defineProperty(object, hidden, { value: 2, enumerable: false });
+        expect(getObjectKeys({ object, includeSymbols: true })).toEqual([
+            visible,
+        ]);
+        expect(
+            getObjectKeys({
+                object,
+                includeSymbols: true,
+                includeNonEnumerable: true,
+            }),
+        ).toEqual([visible, hidden]);
+    });
+});

@@ -115,3 +115,11 @@ describe("unicode and invalid input", () => {
         ).toThrow(RangeError);
     });
 });
+
+describe("indexOfMatch with a start inside the text", () => {
+    it("searches from the given index", () => {
+        expect(
+            indexOfMatch({ value: "abcabc", search: "c", fromIndex: 3 }),
+        ).toBe(5);
+    });
+});

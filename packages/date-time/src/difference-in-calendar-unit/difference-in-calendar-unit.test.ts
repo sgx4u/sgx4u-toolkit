@@ -120,3 +120,22 @@ describe("differenceInCalendarUnit", () => {
         ).toThrow(TypeError);
     });
 });
+
+describe("differenceInCalendarUnit invalid dates", () => {
+    it.each([
+        { scenario: "later", later: "nope", earlier: "2026-01-01T00:00:00Z" },
+        { scenario: "earlier", later: "2026-01-01T00:00:00Z", earlier: "nope" },
+    ])(
+        "returns undefined when $scenario is not a date",
+        ({ later, earlier }) => {
+            expect(
+                differenceInCalendarUnit({
+                    later,
+                    earlier,
+                    unit: "day",
+                    timeZone: "UTC",
+                }),
+            ).toBeUndefined();
+        },
+    );
+});

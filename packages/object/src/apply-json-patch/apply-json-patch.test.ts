@@ -451,3 +451,64 @@ describe("applyJSONPatch", () => {
         ).toEqual({ a: 1 });
     });
 });
+
+describe("applyJSONPatch paths through arrays that have no such child", () => {
+    it.each([
+        { scenario: "a named key on an array", pointer: "/list/name/x" },
+        { scenario: "a hole in a sparse array", pointer: "/list/1/x" },
+    ])(
+        "fails a strict patch that descends through $scenario",
+        ({ pointer }) => {
+            const list: unknown[] = [];
+            list[0] = { x: 1 };
+            list[2] = { x: 3 };
+            expect(
+                applyJSONPatch({
+                    object: { list },
+                    patch: [{ op: "remove", path: pointer }],
+                }),
+            ).toBeUndefined();
+        },
+    );
+
+    it("skips that operation when strict is false", () => {
+        const object = { list: [{ x: 1 }] };
+        expect(
+            applyJSONPatch({
+                object,
+                strict: false,
+                patch: [{ op: "remove", path: "/list/name/x" }],
+            }),
+        ).toEqual(object);
+    });
+
+    it("refuses to move a value into its own child", () => {
+        expect(
+            applyJSONPatch({
+                object: { a: { b: 1 } },
+                patch: [{ op: "move", from: "/a", path: "/a/b/c" }],
+            }),
+        ).toBeUndefined();
+    });
+
+    it("copies a value from a valid pointer", () => {
+        expect(
+            applyJSONPatch({
+                object: { a: 1 },
+                patch: [{ op: "copy", from: "/a", path: "/b" }],
+            }),
+        ).toEqual({ a: 1, b: 1 });
+    });
+});
+
+describe("applyJSONPatch strict move from a missing location", () => {
+    it("fails when strict and skips when not strict", () => {
+        const patch: JSONPatchOperationType[] = [
+            { op: "move", from: "/missing", path: "/b" },
+        ];
+        expect(applyJSONPatch({ object: { a: 1 }, patch })).toBeUndefined();
+        expect(
+            applyJSONPatch({ object: { a: 1 }, patch, strict: false }),
+        ).toEqual({ a: 1 });
+    });
+});

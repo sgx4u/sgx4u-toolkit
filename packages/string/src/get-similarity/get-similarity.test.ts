@@ -126,3 +126,12 @@ describe("unicode and invalid input", () => {
         ).toBe(true);
     });
 });
+
+describe("getSimilarity with a non-string side", () => {
+    it.each([
+        { first: 5, second: "a", scenario: "a non-string first" },
+        { first: "a", second: 5, scenario: "a non-string second" },
+    ])("returns undefined for $scenario", ({ first, second }) => {
+        expect(getSimilarity({ first, second } as never)).toBeUndefined();
+    });
+});

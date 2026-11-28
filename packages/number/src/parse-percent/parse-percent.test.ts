@@ -15,3 +15,64 @@ describe("parsePercent", () => {
         );
     });
 });
+
+describe("parsePercent symbols and invalid input", () => {
+    it.each([
+        {
+            scenario: "a percent sign at the start",
+            value: "%25",
+            locale: "en-US",
+            expected: 0.25,
+        },
+        {
+            scenario: "a spaced percent sign at the start",
+            value: "% 25",
+            locale: "en-US",
+            expected: 0.25,
+        },
+        {
+            scenario: "a plain percent sign in a locale with its own sign",
+            value: "25%",
+            locale: "ar-EG",
+            expected: 0.25,
+        },
+        {
+            scenario:
+                "a plain percent sign at the start in a locale with its own sign",
+            value: "%25",
+            locale: "ar-EG",
+            expected: 0.25,
+        },
+        {
+            scenario: "a number without a percent sign",
+            value: "25",
+            locale: "en-US",
+            expected: 0.25,
+        },
+        {
+            scenario: "text that is not a number",
+            value: "abc%",
+            locale: "en-US",
+            expected: undefined,
+        },
+        {
+            scenario: "an empty string",
+            value: "",
+            locale: "en-US",
+            expected: undefined,
+        },
+        {
+            scenario: "a magnitude that overflows",
+            value: "1e999%",
+            locale: "en-US",
+            expected: undefined,
+        },
+    ])("parses $scenario", ({ value, locale, expected }) => {
+        expect(parsePercent({ value, locale })).toBe(expected);
+    });
+
+    it("returns undefined for a value that is neither a string nor a number", () => {
+        expect(parsePercent({ value: null as never })).toBeUndefined();
+        expect(parsePercent({ value: Number.NaN })).toBeUndefined();
+    });
+});

@@ -143,10 +143,7 @@ export function parseBytesText({
         );
     if (match === null) return undefined;
 
-    const magnitudeText = match[1];
-    const unitText = match[2];
-    if (magnitudeText === undefined || unitText === undefined) return undefined;
-
+    const [, magnitudeText = "", unitText = ""] = match;
     const magnitude = Number(magnitudeText);
     const factor = byteFactor({ unit: unitText, standard });
     if (!Number.isFinite(magnitude) || factor === undefined) return undefined;
@@ -168,45 +165,52 @@ function normalizeLocaleNumber({
     let text = value.replace(formatCharacterPattern, "").trim();
     if (text.length === 0) return undefined;
 
-    const percentAtEnd =
-        text.endsWith(symbols.percentSign) || text.endsWith("%");
-    const percentAtStart =
-        text.startsWith(symbols.percentSign) || text.startsWith("%");
-    if ((percentAtEnd || percentAtStart) && !allowPercent) return undefined;
-    if (percentAtEnd) {
-        const marker = text.endsWith(symbols.percentSign)
-            ? symbols.percentSign
-            : "%";
-        text = text.slice(0, -marker.length).trim();
-    } else if (percentAtStart) {
-        const marker = text.startsWith(symbols.percentSign)
-            ? symbols.percentSign
-            : "%";
-        text = text.slice(marker.length).trim();
+    const percentAtEnd = findAffix({
+        text,
+        candidates: [symbols.percentSign, "%"],
+        position: "end",
+    });
+    const percentAtStart = findAffix({
+        text,
+        candidates: [symbols.percentSign, "%"],
+        position: "start",
+    });
+    if (
+        (percentAtEnd !== undefined || percentAtStart !== undefined) &&
+        !allowPercent
+    ) {
+        return undefined;
+    }
+    if (percentAtEnd !== undefined) {
+        text = text.slice(0, -percentAtEnd.length).trim();
+    } else if (percentAtStart !== undefined) {
+        text = text.slice(percentAtStart.length).trim();
     }
 
     let sign = "";
-    if (text.startsWith(symbols.minusSign) || text.startsWith("-")) {
+    const minusAtStart = findAffix({
+        text,
+        candidates: [symbols.minusSign, "-"],
+        position: "start",
+    });
+    const plusAtStart = findAffix({
+        text,
+        candidates: [symbols.plusSign, "+"],
+        position: "start",
+    });
+    const minusAtEnd = findAffix({
+        text,
+        candidates: [symbols.minusSign, "-"],
+        position: "end",
+    });
+    if (minusAtStart !== undefined) {
         sign = "-";
-        text = text
-            .slice(
-                text.startsWith(symbols.minusSign)
-                    ? symbols.minusSign.length
-                    : 1,
-            )
-            .trim();
-    } else if (text.startsWith(symbols.plusSign) || text.startsWith("+")) {
-        text = text
-            .slice(
-                text.startsWith(symbols.plusSign) ? symbols.plusSign.length : 1,
-            )
-            .trim();
-    } else if (text.endsWith(symbols.minusSign) || text.endsWith("-")) {
+        text = text.slice(minusAtStart.length).trim();
+    } else if (plusAtStart !== undefined) {
+        text = text.slice(plusAtStart.length).trim();
+    } else if (minusAtEnd !== undefined) {
         sign = "-";
-        const marker = text.endsWith(symbols.minusSign)
-            ? symbols.minusSign
-            : "-";
-        text = text.slice(0, -marker.length).trim();
+        text = text.slice(0, -minusAtEnd.length).trim();
     }
     text = replaceDigits({ text, digits: symbols.digits });
     text = stripGroup({ text, group: symbols.group });
@@ -224,6 +228,23 @@ function normalizeLocaleNumber({
     if (!plainDecimalPattern.test(candidate)) return undefined;
 
     return candidate;
+}
+
+/** The first candidate that `text` starts or ends with. The locale form comes first. */
+function findAffix({
+    text,
+    candidates,
+    position,
+}: {
+    text: string;
+    candidates: readonly string[];
+    position: "start" | "end";
+}): string | undefined {
+    return candidates.find((candidate) =>
+        position === "start"
+            ? text.startsWith(candidate)
+            : text.endsWith(candidate),
+    );
 }
 
 function replaceDigits({
@@ -246,8 +267,6 @@ function replaceDigits({
 }
 
 function stripGroup({ text, group }: { text: string; group: string }): string {
-    if (group.length === 0) return text;
-
     let stripped = text.split(group).join("");
     if (/^\s$/u.test(group) || group === "\u202f" || group === "\u00a0") {
         stripped = stripped.replace(/[\s\u00a0\u202f]/g, "");
@@ -273,8 +292,6 @@ function stripLooseAffixes(text: string): string {
     while (end > start && !isDecimalDigit(text.charAt(end - 1))) {
         end -= 1;
     }
-
-    if (start === 0 && end === text.length) return text;
 
     return text.slice(start, end);
 }
@@ -313,18 +330,18 @@ function currencyTokens({
         currency.toLowerCase(),
     ]);
     for (const currencyDisplay of displays) {
-        const part = getNumberFormatter({
+        const parts = getNumberFormatter({
             locale,
             options: {
                 style: "currency",
                 currency,
                 currencyDisplay,
             },
-        })
-            .formatToParts(1)
-            .find((entry) => entry.type === "currency");
-        if (part !== undefined && part.value.length > 0) {
-            tokens.add(part.value);
+        }).formatToParts(1);
+        for (const part of parts) {
+            if (part.type === "currency") {
+                tokens.add(part.value);
+            }
         }
     }
 
@@ -341,31 +358,17 @@ function byteFactor({
     const structural = /^(?:([kmgtpe])(i)?)?(byte|bit|b)s?$/i.exec(unit);
     if (structural === null) return undefined;
 
-    const prefix = structural[1];
-    const iecMarker = structural[2];
-    const kind = structural[3];
-    if (kind === undefined) return undefined;
-
-    const powers: Readonly<Record<string, number>> = {
-        k: 1,
-        m: 2,
-        g: 3,
-        t: 4,
-        p: 5,
-        e: 6,
-    };
+    const [, prefix, iecMarker, kind = ""] = structural;
     const power =
-        prefix === undefined ? 0 : (powers[prefix.toLowerCase()] ?? 0);
-    const prefixCharacter =
-        prefix === undefined ? undefined : unit.match(/[kmgtpe]/i)?.[0];
+        prefix === undefined ? 0 : "kmgtpe".indexOf(prefix.toLowerCase()) + 1;
     let base = 1000;
     if (iecMarker !== undefined) {
         base = 1024;
-    } else if (prefixCharacter === "k") {
+    } else if (prefix === "k") {
         base = 1000;
-    } else if (prefixCharacter === "K") {
+    } else if (prefix === "K") {
         base = standard === "SI" ? 1000 : 1024;
-    } else if (prefixCharacter !== undefined) {
+    } else if (prefix !== undefined) {
         base = standard === "IEC" ? 1024 : 1000;
     }
 

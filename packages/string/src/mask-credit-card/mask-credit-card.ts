@@ -73,7 +73,10 @@ function readMaskGrapheme(value: unknown): string {
         );
     }
 
-    return splitIntoUnits({ value: maskCharacter, unit: "grapheme" })[0] ?? "*";
+    return splitIntoUnits({
+        value: maskCharacter,
+        unit: "grapheme",
+    })[0] as string;
 }
 
 /** @returns The masked text, or `undefined` when there are no digits. */
@@ -87,7 +90,7 @@ function maskDigits({
     const graphemes = splitIntoUnits({ value, unit: "grapheme" });
     const digitIndexes: number[] = [];
     for (let index = 0; index < graphemes.length; index += 1) {
-        if (digitExpression.test(graphemes[index] ?? "")) {
+        if (digitExpression.test(graphemes[index] as string)) {
             digitIndexes.push(index);
         }
     }
@@ -101,7 +104,7 @@ function maskDigits({
     );
     let masked = "";
     for (let index = 0; index < graphemes.length; index += 1) {
-        const grapheme = graphemes[index] ?? "";
+        const grapheme = graphemes[index] as string;
         if (digitExpression.test(grapheme) && !visibleDigits.has(index)) {
             masked += settings.mask;
             continue;

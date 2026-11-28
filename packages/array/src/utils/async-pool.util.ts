@@ -103,10 +103,6 @@ export async function runInPool<Item, Result>({
     ) => Result | Promise<Result>;
     settle?: boolean | undefined;
 }): Promise<WorkerOutcomeType<Result>[]> {
-    if (work.signal?.aborted) {
-        throw work.signal.reason;
-    }
-
     const outcomes: WorkerOutcomeType<Result>[] = new Array(items.length);
     if (items.length === 0) return outcomes;
 
@@ -117,16 +113,12 @@ export async function runInPool<Item, Result>({
 
     return new Promise<WorkerOutcomeType<Result>[]>((resolve, reject) => {
         const onAbort = (): void => {
-            if (stopped) return;
-
             stopped = true;
             reject(work.signal?.reason);
         };
         work.signal?.addEventListener("abort", onAbort, { once: true });
 
         const finish = (): void => {
-            if (stopped) return;
-
             stopped = true;
             work.signal?.removeEventListener("abort", onAbort);
             if (settle) {
@@ -137,7 +129,7 @@ export async function runInPool<Item, Result>({
             if (!work.stopOnError) {
                 const reasons: unknown[] = [];
                 for (const outcome of outcomes) {
-                    if (outcome?.status === "rejected") {
+                    if (outcome.status === "rejected") {
                         reasons.push(outcome.reason);
                     }
                 }
@@ -158,14 +150,6 @@ export async function runInPool<Item, Result>({
         };
 
         const launch = (): void => {
-            if (stopped || work.signal?.aborted) {
-                if (work.signal?.aborted) {
-                    onAbort();
-                }
-
-                return;
-            }
-
             while (inFlight < work.concurrency && nextIndex < items.length) {
                 const index = nextIndex;
                 nextIndex += 1;
@@ -218,9 +202,7 @@ export function fulfilledValues<Result>(
 ): Result[] {
     const values: Result[] = [];
     for (const outcome of outcomes) {
-        if (outcome?.status === "fulfilled") {
-            values.push(outcome.value);
-        }
+        values.push((outcome as { value: Result }).value);
     }
 
     return values;

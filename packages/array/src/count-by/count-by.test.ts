@@ -90,3 +90,11 @@ describe("countBy", () => {
         ).toThrow(TypeError);
     });
 });
+
+describe("countBy with a symbol key", () => {
+    it("uses the symbol's own text as the record key", () => {
+        expect(countBy({ array: [1, 2], by: () => Symbol("tag") })).toEqual({
+            "Symbol(tag)": 2,
+        });
+    });
+});

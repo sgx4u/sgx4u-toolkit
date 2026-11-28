@@ -39,7 +39,7 @@ export function getPreviousCronRuns({
     const zone = resolveTimeZone({ timeZone });
     const before =
         now === undefined
-            ? resolveNow({ now: undefined, timeZone: zone }).getTime()
+            ? resolveNow().getTime()
             : readDateInput({ value: now, timeZone: zone })?.getTime();
     if (before === undefined) return undefined;
 

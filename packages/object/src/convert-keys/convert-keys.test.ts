@@ -162,3 +162,95 @@ describe("convertKeys", () => {
         expect(convertKeys({ object: [] })).toBeUndefined();
     });
 });
+
+describe("convertKeys argument validation and traversal edges", () => {
+    it.each([
+        { scenario: "a primitive", argument: 1 },
+        {
+            scenario: "an options object without object",
+            argument: { case: "snakeCase" },
+        },
+        {
+            scenario: "an options object with an unknown key",
+            argument: { object: {}, extra: true },
+        },
+    ])("returns undefined for $scenario", ({ argument }) => {
+        expect(convertKeys(argument as never)).toBeUndefined();
+    });
+
+    it.each([
+        { scenario: "exclude that is not an array", option: { exclude: "a" } },
+        {
+            scenario: "an exclude entry that is a number",
+            option: { exclude: [1] },
+        },
+        {
+            scenario: "stopPaths that is not an array",
+            option: { stopPaths: "a" },
+        },
+    ])("throws a TypeError for $scenario", ({ option }) => {
+        expect(() =>
+            convertKeys({ object: { some_key: 1 }, ...option } as never),
+        ).toThrow(TypeError);
+    });
+
+    it("throws a RangeError for a stop path that cannot be parsed", () => {
+        expect(() =>
+            convertKeys({ object: { some_key: 1 }, stopPaths: ["a..b"] }),
+        ).toThrow(RangeError);
+    });
+
+    it("returns the original object when the root path is stopped", () => {
+        const object = { some_key: { inner_key: 1 } };
+        expect(convertKeys({ object, stopPaths: [""] })).toBe(object);
+    });
+
+    it("converts a container that appears twice once and shares the result", () => {
+        const shared = { inner_key: 1 };
+        const result = convertKeys({
+            object: { first_item: shared, second_item: shared },
+        }) as { firstItem: unknown; secondItem: unknown };
+        expect(result.firstItem).toBe(result.secondItem);
+        expect(result.firstItem).toEqual({ innerKey: 1 });
+    });
+
+    it("keeps holes in arrays", () => {
+        const sparse: unknown[] = [];
+        sparse[2] = { inner_key: 1 };
+        const result = convertKeys({ object: { list_items: sparse } }) as {
+            listItems: unknown[];
+        };
+        expect(result.listItems.length).toBe(3);
+        expect(0 in result.listItems).toBe(false);
+        expect(result.listItems[2]).toEqual({ innerKey: 1 });
+    });
+
+    it.each([
+        {
+            scenario: "repeated separators",
+            key: "a__b..c--d",
+            keyCase: "camelCase",
+            expected: "aBCD",
+        },
+        {
+            scenario: "a lone uppercase letter that is preserved",
+            key: "aB",
+            keyCase: "camelCase",
+            expected: "aB",
+        },
+        {
+            scenario: "only separators",
+            key: "__",
+            keyCase: "kebabCase",
+            expected: "__",
+        },
+    ])("converts a key with $scenario", ({ key, keyCase, expected }) => {
+        expect(
+            convertKeys({
+                object: { [key]: 1 },
+                case: keyCase as KeyCaseType,
+                preserveConsecutiveUppercase: true,
+            }),
+        ).toEqual({ [expected]: 1 });
+    });
+});

@@ -155,3 +155,32 @@ describe("isSorted", () => {
         ).toBe(true);
     });
 });
+
+describe("isSorted option handling", () => {
+    it("sorts without a locale using the default comparison", () => {
+        expect(isSorted({ array: [1, 2, 3] })).toBe(true);
+        expect(isSorted({ array: [3, 1] })).toBe(false);
+    });
+
+    it("treats strings that differ only by case as tied under base sensitivity", () => {
+        expect(
+            isSorted({
+                array: ["a", "A", "b"],
+                locale: "en-US",
+                sensitivity: "base",
+            }),
+        ).toBe(true);
+    });
+
+    it("rethrows an error that is not a type or range error", () => {
+        const boom = new Error("boom");
+        expect(() =>
+            isSorted({
+                array: [1, 2],
+                get keys(): never {
+                    throw boom;
+                },
+            } as never),
+        ).toThrow(boom);
+    });
+});

@@ -21,7 +21,6 @@ export function getObjectValues(
     objectOrArguments: unknown,
 ): unknown[] | undefined {
     const resolved = resolveKeyList(objectOrArguments);
-    if (resolved === undefined) return undefined;
 
     const keys = keysOf({
         value: resolved.object,

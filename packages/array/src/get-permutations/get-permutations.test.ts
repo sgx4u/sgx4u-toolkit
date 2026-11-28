@@ -52,3 +52,13 @@ describe("getPermutations", () => {
         );
     });
 });
+
+describe("getPermutations with a missing arguments object", () => {
+    it.each([
+        { scenario: "null", input: null },
+        { scenario: "undefined", input: undefined },
+        { scenario: "a number", input: 5 },
+    ])("returns undefined for $scenario", ({ input }) => {
+        expect(getPermutations(input as never)).toBeUndefined();
+    });
+});

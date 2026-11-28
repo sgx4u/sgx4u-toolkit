@@ -32,3 +32,14 @@ describe("findClosestDateIndex", () => {
         ).toBeUndefined();
     });
 });
+
+describe("findClosestDateIndex invalid candidate", () => {
+    it("returns undefined when a candidate is not a date", () => {
+        expect(
+            findClosestDateIndex({
+                target: "2026-01-01T00:00:00Z",
+                candidates: ["2026-01-02T00:00:00Z", "nope"],
+            }),
+        ).toBeUndefined();
+    });
+});

@@ -83,3 +83,18 @@ describe("reviveISODateTimes", () => {
         expect(reviveISODateTimes("n", box)).toBe(box);
     });
 });
+
+describe("reviveISODateTimes date-only strings with an offset", () => {
+    it("keeps non-string values and date-only text unchanged", () => {
+        expect(reviveISODateTimes("created", 5)).toBe(5);
+        expect(reviveISODateTimes("created", "2026-01-01")).toBe("2026-01-01");
+    });
+});
+
+describe("reviveISODateTimes offset text without a date-time separator", () => {
+    it("keeps a space-separated date-time with an offset as text", () => {
+        expect(reviveISODateTimes("created", "2026-01-01 10:00:00+05:00")).toBe(
+            "2026-01-01 10:00:00+05:00",
+        );
+    });
+});

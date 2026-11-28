@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { escapeRegExp, escapeRegExpFallback } from "./escape-reg-exp.js";
 
 const nativeFixtures: ReadonlyArray<readonly [string, string]> = [
@@ -97,5 +97,53 @@ describe("unicode and invalid input", () => {
                 (typeof escapeRegExp("你好") === "object" &&
                     escapeRegExp("你好") !== null),
         ).toBe(true);
+    });
+});
+
+describe("escapeRegExp with a RegExp.escape implementation", () => {
+    const regExpWithEscape = RegExp as unknown as { escape?: unknown };
+    const originalDescriptor = Object.getOwnPropertyDescriptor(
+        RegExp,
+        "escape",
+    );
+
+    afterEach(() => {
+        if (originalDescriptor === undefined) {
+            delete regExpWithEscape.escape;
+        } else {
+            Object.defineProperty(RegExp, "escape", originalDescriptor);
+        }
+    });
+
+    it("returns what the native function returns", () => {
+        Object.defineProperty(RegExp, "escape", {
+            value: () => "native-result",
+            configurable: true,
+            writable: true,
+        });
+        expect(escapeRegExp("a")).toBe("native-result");
+    });
+
+    it("falls back to the ES2025 algorithm when the native function returns a non-string", () => {
+        Object.defineProperty(RegExp, "escape", {
+            value: () => 5,
+            configurable: true,
+            writable: true,
+        });
+        expect(escapeRegExp("a.b")).toBe("\\x61\\.b");
+    });
+});
+
+describe("escapeRegExpFallback line terminators", () => {
+    it.each([
+        { value: "\uFEFF", expected: "\\ufeff", scenario: "a byte order mark" },
+        { value: "\u2028", expected: "\\u2028", scenario: "a line separator" },
+        {
+            value: "\u2029",
+            expected: "\\u2029",
+            scenario: "a paragraph separator",
+        },
+    ])("escapes $scenario", ({ value, expected }) => {
+        expect(escapeRegExpFallback(value)).toBe(expected);
     });
 });

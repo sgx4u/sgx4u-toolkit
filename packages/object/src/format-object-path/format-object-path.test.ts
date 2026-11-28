@@ -156,3 +156,20 @@ describe("formatObjectPath", () => {
         ).toThrow('`pathDelimiter` must be a non-empty string; received "".');
     });
 });
+
+describe("formatObjectPath segments that cannot be written", () => {
+    it.each([
+        { scenario: "a symbol", segment: Symbol("key") },
+        { scenario: "a boolean", segment: true },
+        { scenario: "NaN", segment: Number.NaN },
+        { scenario: "Infinity", segment: Number.POSITIVE_INFINITY },
+    ])("returns undefined for $scenario in either style", ({ segment }) => {
+        const segments = ["a", segment] as never;
+        expect(
+            formatObjectPath({ segments, pathStyle: "json-pointer" }),
+        ).toBeUndefined();
+        expect(
+            formatObjectPath({ segments, pathStyle: "dot" }),
+        ).toBeUndefined();
+    });
+});

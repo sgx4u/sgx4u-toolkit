@@ -13,10 +13,7 @@ export function extractMentions(value: unknown): string[] | undefined {
     const results: string[] = [];
     const expression = /(?:^|[^\p{L}\p{N}_.+-])@([\p{L}\p{N}_]+)/gu;
     for (const match of value.matchAll(expression)) {
-        const name = match[1];
-        if (name !== undefined && name.length > 0) {
-            results.push(`@${name}`);
-        }
+        results.push(`@${match[1]}`);
     }
 
     return results;

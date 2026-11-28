@@ -59,3 +59,35 @@ describe("describeCronExpression", () => {
         ).toThrow('`hourCycle` must be "h12" or "h23"; received "h24".');
     });
 });
+
+describe("describeCronExpression clocks and weekday lists", () => {
+    it.each([
+        {
+            scenario: "one minute of every hour",
+            schedule: "5 * * * *",
+            expected: "At minute 05 of every hour",
+        },
+        {
+            scenario: "a list of minutes",
+            schedule: "*/15 * * * *",
+            expected: "At every minute",
+        },
+        {
+            scenario: "an afternoon hour",
+            schedule: "0 17 * * *",
+            expected: "At 05:00 PM",
+        },
+        {
+            scenario: "a weekday list that is not a range",
+            schedule: "0 9 * * 1,3,5",
+            expected: "At 09:00 AM, Monday and Wednesday and Friday",
+        },
+        {
+            scenario: "two consecutive weekdays",
+            schedule: "0 9 * * 1,2",
+            expected: "At 09:00 AM, Monday through Tuesday",
+        },
+    ])("describes $scenario", ({ schedule, expected }) => {
+        expect(describeCronExpression({ schedule })).toBe(expected);
+    });
+});

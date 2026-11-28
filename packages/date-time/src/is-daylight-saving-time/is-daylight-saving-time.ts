@@ -1,5 +1,4 @@
 import type { DateInputType } from "../types/date-input.type.js";
-import { getUTCOffset } from "../get-utc-offset/get-utc-offset.js";
 import { readDateInput } from "../utils/date-input.util.js";
 import {
     instantFromWallTime,
@@ -68,16 +67,18 @@ export function isDaylightSavingTime({
             disambiguation: "compatible",
         }),
     );
-    const januaryOffset = getUTCOffset({ date: january, timeZone: zone });
-    const julyOffset = getUTCOffset({ date: july, timeZone: zone });
-    const currentOffset = getUTCOffset({ date: instant, timeZone: zone });
-    if (
-        januaryOffset === undefined ||
-        julyOffset === undefined ||
-        currentOffset === undefined
-    ) {
-        return false;
-    }
+    const januaryOffset = readDateParts({
+        epochMilliseconds: january.getTime(),
+        timeZone: zone,
+    }).offsetMinutes;
+    const julyOffset = readDateParts({
+        epochMilliseconds: july.getTime(),
+        timeZone: zone,
+    }).offsetMinutes;
+    const currentOffset = readDateParts({
+        epochMilliseconds: instant.getTime(),
+        timeZone: zone,
+    }).offsetMinutes;
 
     const standard = Math.min(januaryOffset, julyOffset);
     return currentOffset > standard;

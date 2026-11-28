@@ -40,7 +40,7 @@ function hyphenatedDigits(value: string): string | undefined {
 function passesIssn(digits: string): boolean {
     let sum = 0;
     for (let index = 0; index < 8; index += 1) {
-        const character = digits[index] ?? "";
+        const character = digits[index] as string;
         const number =
             index === 7 && (character === "X" || character === "x")
                 ? 10

@@ -222,8 +222,7 @@ function writeSegments({
         return { result: value, changed: !Object.is(current, value) };
     }
 
-    const segment = segments[index];
-    if (segment === undefined) return { result: current, changed: false };
+    const segment = segments[index] as PathSegmentType;
     if (isDangerousKey(segment)) {
         if (prototypeKeys === "throw") {
             throw new RangeError(
@@ -395,25 +394,23 @@ function writeObjectKey({
     if (!child.changed) return { result: current, changed: false };
     if (Array.isArray(current)) {
         const copy = current.slice();
-        const written = writeOwnProperty({
+        writeOwnProperty({
             target: copy,
             key,
             value: child.result,
             prototypeKeys,
         });
-        if (written === "skipped") return { result: current, changed: false };
 
         return { result: copy, changed: true };
     }
 
     const copy = copyPropertyRecord({ value: current, prototypeKeys });
-    const written = writeOwnProperty({
+    writeOwnProperty({
         target: copy,
         key,
         value: child.result,
         prototypeKeys,
     });
-    if (written === "skipped") return { result: current, changed: false };
 
     return { result: copy, changed: true };
 }

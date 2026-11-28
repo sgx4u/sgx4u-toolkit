@@ -83,3 +83,33 @@ describe("evolve", () => {
         ).toBe(source);
     });
 });
+
+describe("evolve enumerable symbol keys", () => {
+    it("keeps enumerable symbol values on a changed copy and ignores accessors and hidden symbols", () => {
+        const visible = Symbol("visible");
+        const hidden = Symbol("hidden");
+        const accessor = Symbol("accessor");
+        const object: Record<PropertyKey, unknown> = {
+            count: 1,
+            [visible]: "kept",
+        };
+        Object.defineProperty(object, hidden, {
+            value: "hidden",
+            enumerable: false,
+        });
+        Object.defineProperty(object, accessor, {
+            get: () => "accessor",
+            enumerable: true,
+        });
+        const result = evolve({
+            object,
+            transformations: {
+                count: (value: unknown) => (value as number) + 1,
+            },
+        }) as Record<PropertyKey, unknown>;
+        expect(result.count).toBe(2);
+        expect(result[visible]).toBe("kept");
+        expect(Object.hasOwn(result, hidden)).toBe(false);
+        expect(Object.hasOwn(result, accessor)).toBe(false);
+    });
+});

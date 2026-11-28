@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { getRelativeTimeParts } from "../index.js";
 
 const now = "2026-01-01T00:00:00.000Z";
@@ -74,5 +74,19 @@ describe("getRelativeTimeParts", () => {
         expect(getRelativeTimeParts({ date: date, now })).toEqual(
             getRelativeTimeParts({ date: date, now, unit: "auto" }),
         );
+    });
+});
+
+describe("getRelativeTimeParts system clock", () => {
+    it("uses the system clock when now is omitted", () => {
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date("2026-01-01T00:00:00Z"));
+        try {
+            expect(
+                getRelativeTimeParts({ date: "2026-01-01T03:00:00Z" }),
+            ).toEqual({ value: 3, unit: "hour" });
+        } finally {
+            vi.useRealTimers();
+        }
     });
 });

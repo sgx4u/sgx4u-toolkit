@@ -1,5 +1,4 @@
 import type { DurationType } from "../types/duration.type.js";
-import { rangeError, typeError } from "./error.util.js";
 
 /** Duration fields, largest first. */
 export const durationFieldNames = [
@@ -100,42 +99,6 @@ export function isDurationValue(value: unknown): value is DurationType {
  */
 export function readDuration(value: unknown): DurationType | undefined {
     return isDurationValue(value) ? value : undefined;
-}
-
-/**
- * @param argumentName - The parameter name used in the error.
- * @returns The same object when it is a valid duration.
- * @throws {@link TypeError} When `value` is not a plain object.
- * @throws {@link RangeError} When a field is unknown, not finite, mixed in sign, or fractional in the wrong place.
- */
-export function assertDuration({
-    value,
-    argumentName,
-}: {
-    value: unknown;
-    argumentName: string;
-}): DurationType {
-    if (!isDurationValue(value)) {
-        if (
-            value === null ||
-            typeof value !== "object" ||
-            Array.isArray(value)
-        ) {
-            throw typeError({
-                argumentName,
-                requirement: "a duration object",
-                value,
-            });
-        }
-
-        throw rangeError({
-            argumentName,
-            requirement: "a duration whose fields share one sign",
-            value,
-        });
-    }
-
-    return value;
 }
 
 /**
