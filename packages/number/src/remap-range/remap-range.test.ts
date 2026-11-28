@@ -153,3 +153,175 @@ describe("remapRange in depth", () => {
         ).toBeUndefined();
     });
 });
+
+describe("remapRange edge cases", () => {
+    it.each([
+        {
+            scenario: "a clamped value below the source range",
+            parameters: {
+                value: -5,
+                fromStart: 0,
+                fromEnd: 10,
+                toStart: 0,
+                toEnd: 100,
+                clamp: true,
+            },
+            expected: 0,
+        },
+        {
+            scenario: "a clamped value above a reversed source range",
+            parameters: {
+                value: 50,
+                fromStart: 10,
+                fromEnd: 0,
+                toStart: 0,
+                toEnd: 100,
+                clamp: true,
+            },
+            expected: 0,
+        },
+        {
+            scenario: "an unclamped value beyond the range",
+            parameters: {
+                value: 20,
+                fromStart: 0,
+                fromEnd: 10,
+                toStart: 0,
+                toEnd: 100,
+            },
+            expected: 200,
+        },
+        {
+            scenario: "a reversed target range",
+            parameters: {
+                value: 2.5,
+                fromStart: 0,
+                fromEnd: 10,
+                toStart: 100,
+                toEnd: 0,
+            },
+            expected: 75,
+        },
+        {
+            scenario: "an empty source range at its value",
+            parameters: {
+                value: 3,
+                fromStart: 3,
+                fromEnd: 3,
+                toStart: 9,
+                toEnd: 20,
+            },
+            expected: 9,
+        },
+        {
+            scenario: "an empty source range at another value",
+            parameters: {
+                value: 4,
+                fromStart: 3,
+                fromEnd: 3,
+                toStart: 9,
+                toEnd: 20,
+            },
+            expected: undefined,
+        },
+        {
+            scenario: "a non-finite value",
+            parameters: {
+                value: Number.NaN,
+                fromStart: 0,
+                fromEnd: 1,
+                toStart: 0,
+                toEnd: 1,
+            },
+            expected: undefined,
+        },
+    ])("handles $scenario", ({ parameters, expected }) => {
+        expect(remapRange(parameters)).toBe(expected);
+    });
+});
+
+describe("remapRange edge cases", () => {
+    it.each([
+        {
+            scenario: "a clamped value below the source range",
+            parameters: {
+                value: -5,
+                fromStart: 0,
+                fromEnd: 10,
+                toStart: 0,
+                toEnd: 100,
+                clamp: true,
+            },
+            expected: 0,
+        },
+        {
+            scenario: "a clamped value above a reversed source range",
+            parameters: {
+                value: 50,
+                fromStart: 10,
+                fromEnd: 0,
+                toStart: 0,
+                toEnd: 100,
+                clamp: true,
+            },
+            expected: 0,
+        },
+        {
+            scenario: "an unclamped value beyond the range",
+            parameters: {
+                value: 20,
+                fromStart: 0,
+                fromEnd: 10,
+                toStart: 0,
+                toEnd: 100,
+            },
+            expected: 200,
+        },
+        {
+            scenario: "a reversed target range",
+            parameters: {
+                value: 2.5,
+                fromStart: 0,
+                fromEnd: 10,
+                toStart: 100,
+                toEnd: 0,
+            },
+            expected: 75,
+        },
+        {
+            scenario: "an empty source range at its value",
+            parameters: {
+                value: 3,
+                fromStart: 3,
+                fromEnd: 3,
+                toStart: 9,
+                toEnd: 20,
+            },
+            expected: 9,
+        },
+        {
+            scenario: "an empty source range at another value",
+            parameters: {
+                value: 4,
+                fromStart: 3,
+                fromEnd: 3,
+                toStart: 9,
+                toEnd: 20,
+            },
+            expected: undefined,
+        },
+        {
+            scenario: "a non-finite value",
+            parameters: {
+                value: Number.NaN,
+                fromStart: 0,
+                fromEnd: 1,
+                toStart: 0,
+                toEnd: 1,
+            },
+            expected: undefined,
+        },
+    ])("handles $scenario", ({ parameters, expected }) => {
+        expect(remapRange(parameters)).toBe(expected);
+    });
+});

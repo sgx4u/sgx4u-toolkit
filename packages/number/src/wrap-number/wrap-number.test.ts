@@ -101,3 +101,31 @@ describe("wrapNumber in depth", () => {
         ).toBeUndefined();
     });
 });
+
+describe("wrapNumber edge cases", () => {
+    it.each([
+        { scenario: "the lower bound", value: 0, expected: 0 },
+        { scenario: "the upper bound", value: 360, expected: 0 },
+        { scenario: "a value past the upper bound", value: 370, expected: 10 },
+        { scenario: "a negative value", value: -10, expected: 350 },
+        { scenario: "many turns away", value: 3645, expected: 45 },
+        {
+            scenario: "Infinity",
+            value: Number.POSITIVE_INFINITY,
+            expected: undefined,
+        },
+        { scenario: "NaN", value: Number.NaN, expected: undefined },
+    ])("wraps $scenario into [0, 360)", ({ value, expected }) => {
+        expect(wrapNumber({ value, lower: 0, upper: 360 })).toBe(expected);
+    });
+
+    it.each([
+        { scenario: "equal bounds", lower: 5, upper: 5 },
+        { scenario: "reversed bounds", lower: 5, upper: 1 },
+        { scenario: "a NaN bound", lower: Number.NaN, upper: 1 },
+    ])("throws a RangeError for $scenario", ({ lower, upper }) => {
+        expect(() => wrapNumber({ value: 1, lower, upper })).toThrow(
+            RangeError,
+        );
+    });
+});
