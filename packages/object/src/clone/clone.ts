@@ -7,6 +7,6 @@ import { cloneShallowValue } from "../utils/clone.util.js";
  * records, dates, and other containers are new instances. Nested values are
  * shared. The input is not mutated.
  */
-export function clone<T>(value: T): T {
+export function clone<Value>(value: Value): Value {
     return cloneShallowValue(value);
 }

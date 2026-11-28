@@ -49,14 +49,14 @@ export function assertFunction({
 }: {
     value: unknown;
     name: string;
-}): (...args: never[]) => unknown {
+}): (...argumentList: never[]) => unknown {
     if (typeof value !== "function") {
         throw new TypeError(
             `\`${name}\` must be a function; received ${describeReceived(value)}.`,
         );
     }
 
-    return value as (...args: never[]) => unknown;
+    return value as (...argumentList: never[]) => unknown;
 }
 
 /**
@@ -68,7 +68,7 @@ export function assertFunction({
  * @param fallback - Value used when `value` is omitted.
  * @throws {RangeError} When `value` is present and not one of `allowed`.
  */
-export function readChoice<T extends string>({
+export function readChoice<Choice extends string>({
     value,
     name,
     allowed,
@@ -76,9 +76,9 @@ export function readChoice<T extends string>({
 }: {
     value: unknown;
     name: string;
-    allowed: readonly T[];
-    fallback: T;
-}): T {
+    allowed: readonly Choice[];
+    fallback: Choice;
+}): Choice {
     if (value === undefined) return fallback;
 
     const choice =
@@ -99,15 +99,15 @@ export function readChoice<T extends string>({
  * @param fallback - Value used when `value` is omitted.
  * @returns The selected value, or `undefined` when `value` is not allowed.
  */
-export function readChoiceOrSkip<T extends string>({
+export function readChoiceOrSkip<Choice extends string>({
     value,
     allowed,
     fallback,
 }: {
     value: unknown;
-    allowed: readonly T[];
-    fallback: T;
-}): T | undefined {
+    allowed: readonly Choice[];
+    fallback: Choice;
+}): Choice | undefined {
     if (value === undefined) return fallback;
 
     return typeof value === "string"
@@ -142,12 +142,12 @@ export function readPathDelimiter({
  *
  * @returns The matching member, or `undefined` when `value` is not one.
  */
-function findChoice<T extends string>({
+function findChoice<Choice extends string>({
     allowed,
     value,
 }: {
-    allowed: readonly T[];
+    allowed: readonly Choice[];
     value: string;
-}): T | undefined {
+}): Choice | undefined {
     return allowed.find((candidate) => candidate === value);
 }

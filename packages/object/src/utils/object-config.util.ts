@@ -114,7 +114,7 @@ export function readObjectConfig(config: unknown): BoundObjectConfigType {
  * @param fallback - Value used when the option is omitted.
  * @throws {RangeError} When the own value is not allowed.
  */
-function readNamedChoice<T extends string>({
+function readNamedChoice<Choice extends string>({
     config,
     name,
     allowed,
@@ -122,9 +122,9 @@ function readNamedChoice<T extends string>({
 }: {
     config: object;
     name: string;
-    allowed: readonly T[];
-    fallback: T;
-}): T {
+    allowed: readonly Choice[];
+    fallback: Choice;
+}): Choice {
     return readChoice({
         value: ownOption({ config, key: name }),
         name,

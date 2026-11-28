@@ -13,7 +13,9 @@ import type { ObjectKeyListArgumentsType } from "./get-object-keys.type.js";
  *
  * @param object - An object, or the options object.
  */
-export function getObjectKeys<T extends object>(object: T): ObjectKeysType<T>;
+export function getObjectKeys<Source extends object>(
+    object: Source,
+): ObjectKeysType<Source>;
 export function getObjectKeys(
     getObjectKeysArguments: ObjectKeyListArgumentsType,
 ): PropertyKey[] | undefined;

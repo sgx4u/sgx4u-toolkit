@@ -719,8 +719,8 @@ function definedFields(value: object): Record<string, unknown> {
  *
  * @returns The same fields, without `undefined`.
  */
-function pickDefined<T extends object>(value: T): Partial<T> {
-    return definedFields(value) as Partial<T>;
+function pickDefined<Fields extends object>(value: Fields): Partial<Fields> {
+    return definedFields(value) as Partial<Fields>;
 }
 
 /**

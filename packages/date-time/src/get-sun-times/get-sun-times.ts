@@ -230,19 +230,22 @@ function sunPosition(julianDay: number): {
                 Math.sin(radians(apparentLongitude)),
         ),
     );
-    const y = Math.tan(radians(correctedObliquity / 2)) ** 2;
+    const tangentSquared = Math.tan(radians(correctedObliquity / 2)) ** 2;
     const longitudeRadians = radians(meanLongitude);
     const equationOfTimeMinutes =
         4 *
         degrees(
-            y * Math.sin(2 * longitudeRadians) -
+            tangentSquared * Math.sin(2 * longitudeRadians) -
                 2 * eccentricity * Math.sin(anomalyRadians) +
                 4 *
                     eccentricity *
-                    y *
+                    tangentSquared *
                     Math.sin(anomalyRadians) *
                     Math.cos(2 * longitudeRadians) -
-                0.5 * y * y * Math.sin(4 * longitudeRadians) -
+                0.5 *
+                    tangentSquared *
+                    tangentSquared *
+                    Math.sin(4 * longitudeRadians) -
                 1.25 *
                     eccentricity *
                     eccentricity *

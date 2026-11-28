@@ -46,73 +46,99 @@ export function wrapText(options: WrapTextOptionsType): string | undefined {
         return undefined;
     }
 
-    const width = resolved.options.maximumWidth;
-    const indentWidth = measureDisplayWidth({
-        value: resolved.options.indent,
-        countAnsiEscapeCodes: false,
-    });
-    const budget = Math.max(1, width - indentWidth);
-    const lines: string[] = [];
-    for (const paragraph of resolved.record.value.split(/\r\n|\n|\r/u)) {
-        let current = "";
-        for (const word of paragraph.split(/(\s+)/u)) {
-            if (word.length === 0) {
-                continue;
-            }
+    const indentWidth = measureColumns(resolved.options.indent);
+    const budget = Math.max(1, resolved.options.maximumWidth - indentWidth);
 
-            const candidate = current + word;
-            if (
-                measureDisplayWidth({
-                    value: candidate,
-                    countAnsiEscapeCodes: false,
-                }) <= budget ||
-                current.length === 0
-            ) {
-                if (
-                    measureDisplayWidth({
-                        value: word,
-                        countAnsiEscapeCodes: false,
-                    }) > budget &&
-                    resolved.options.breakLongWords &&
-                    !/^\s+$/u.test(word)
-                ) {
-                    if (current.trim().length > 0) {
-                        lines.push(current.trimEnd());
-                    }
-
-                    let piece = "";
-                    for (const grapheme of splitIntoUnits({
-                        value: word,
-                        unit: "grapheme",
-                    })) {
-                        const next = piece + grapheme;
-                        if (
-                            piece.length > 0 &&
-                            measureDisplayWidth({
-                                value: next,
-                                countAnsiEscapeCodes: false,
-                            }) > budget
-                        ) {
-                            lines.push(piece);
-                            piece = grapheme;
-                        } else {
-                            piece = next;
-                        }
-                    }
-                    current = piece;
-                } else {
-                    current = candidate;
-                }
-            } else {
-                lines.push(current.trimEnd());
-                current = word.trimStart();
-            }
-        }
-
-        lines.push(current.trimEnd());
-    }
+    const lines = resolved.record.value
+        .split(/\r\n|\n|\r/u)
+        .flatMap((paragraph) =>
+            wrapParagraph({
+                paragraph,
+                budget,
+                breakLongWords: resolved.options.breakLongWords,
+            }),
+        );
 
     return lines
         .map((line) => resolved.options.indent + line)
         .join(resolved.options.newline);
+}
+
+/** Wraps one paragraph, keeping the whitespace between words that fit. */
+function wrapParagraph({
+    paragraph,
+    budget,
+    breakLongWords,
+}: {
+    paragraph: string;
+    budget: number;
+    breakLongWords: boolean;
+}): string[] {
+    const lines: string[] = [];
+    let current = "";
+
+    for (const word of paragraph.split(/(\s+)/u)) {
+        if (word.length === 0) continue;
+
+        const candidate = current + word;
+        const fitsOnCurrentLine =
+            measureColumns(candidate) <= budget || current.length === 0;
+
+        if (!fitsOnCurrentLine) {
+            lines.push(current.trimEnd());
+            current = word.trimStart();
+            continue;
+        }
+
+        const mustBreakWord =
+            measureColumns(word) > budget &&
+            breakLongWords &&
+            !/^\s+$/u.test(word);
+
+        if (!mustBreakWord) {
+            current = candidate;
+            continue;
+        }
+
+        if (current.trim().length > 0) lines.push(current.trimEnd());
+
+        const pieces = breakWordIntoPieces({ word, budget });
+        current = pieces.pop() ?? "";
+        lines.push(...pieces);
+    }
+
+    lines.push(current.trimEnd());
+
+    return lines;
+}
+
+/** Splits `word` between graphemes so that each piece fits in `budget`. */
+function breakWordIntoPieces({
+    word,
+    budget,
+}: {
+    word: string;
+    budget: number;
+}): string[] {
+    const pieces: string[] = [];
+    let piece = "";
+
+    for (const grapheme of splitIntoUnits({ value: word, unit: "grapheme" })) {
+        const next = piece + grapheme;
+
+        if (piece.length > 0 && measureColumns(next) > budget) {
+            pieces.push(piece);
+            piece = grapheme;
+        } else {
+            piece = next;
+        }
+    }
+
+    pieces.push(piece);
+
+    return pieces;
+}
+
+function measureColumns(value: string): number {
+    return measureDisplayWidth({ value, countAnsiEscapeCodes: false });
 }

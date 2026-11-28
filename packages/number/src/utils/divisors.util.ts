@@ -103,15 +103,16 @@ function greatestCommonDivisorPair({
     left: bigint;
     right: bigint;
 }): bigint {
-    let a = left;
-    let b = right;
-    while (b !== 0n) {
-        const next = a % b;
-        a = b;
-        b = next;
+    let dividend = left;
+    let divisor = right;
+
+    while (divisor !== 0n) {
+        const remainder = dividend % divisor;
+        dividend = divisor;
+        divisor = remainder;
     }
 
-    return a;
+    return dividend;
 }
 
 function leastCommonMultiplePair({
