@@ -1,9 +1,9 @@
-import type { FoundDate } from "../types/natural-language.types.js";
-import { readDateInput, resolveNow } from "../utils/date-input.utils.js";
-import { typeError } from "../utils/error.utils.js";
-import { findEnglishDates } from "../utils/natural-language.utils.js";
-import { resolveTimeZone } from "../utils/time-zone.utils.js";
-import type { FindDatesInTextParams } from "./find-dates-in-text.types.js";
+import type { FoundDateType } from "../types/natural-language.type.js";
+import { readDateInput, resolveNow } from "../utils/date-input.util.js";
+import { typeError } from "../utils/error.util.js";
+import { findEnglishDates } from "../utils/natural-language.util.js";
+import { resolveTimeZone } from "../utils/time-zone.util.js";
+import type { FindDatesInTextParamsType } from "./find-dates-in-text.type.js";
 
 /**
  * Finds English date phrases in a longer text.
@@ -11,8 +11,6 @@ import type { FindDatesInTextParams } from "./find-dates-in-text.types.js";
  * Unrecognized text produces an empty array. Each result carries the
  * matched text, its index, and the instant. A range also carries `end`.
  *
- * @param params - `text` is required. `preferFuture` defaults to `true`.
- * @returns The matches, in the order they appear.
  * @throws {@link TypeError} When `text` is not a string.
  * @throws {@link RangeError} When `timeZone` is not a usable zone.
  * @example
@@ -27,17 +25,24 @@ export function findDatesInText({
     now,
     timeZone,
     preferFuture = true,
-}: FindDatesInTextParams): FoundDate[] {
+}: FindDatesInTextParamsType): FoundDateType[] {
     if (typeof text !== "string") {
-        throw typeError("text", "a string", text);
+        throw typeError({
+            argumentName: "text",
+            requirement: "a string",
+            value: text,
+        });
     }
-    const zone = resolveTimeZone(timeZone);
+    const zone = resolveTimeZone({ timeZone });
     const nowInstant =
         now === undefined
-            ? resolveNow(undefined).getTime()
-            : readDateInput(now, zone)?.getTime();
-    if (nowInstant === undefined) {
-        return [];
-    }
-    return findEnglishDates(text, nowInstant, zone, preferFuture);
+            ? resolveNow({ now: undefined }).getTime()
+            : readDateInput({ value: now, timeZone: zone })?.getTime();
+    if (nowInstant === undefined) return [];
+    return findEnglishDates({
+        text,
+        now: nowInstant,
+        timeZone: zone,
+        preferFuture,
+    });
 }

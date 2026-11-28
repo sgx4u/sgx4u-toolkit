@@ -1,13 +1,12 @@
-import type { Interval } from "../types/interval.types.js";
-import { readDateInput } from "../utils/date-input.utils.js";
-import type { CreateIntervalParams } from "./create-interval.types.js";
+import type { IntervalType } from "../types/interval.type.js";
+import { readDateInput } from "../utils/date-input.util.js";
+import type { CreateIntervalParamsType } from "./create-interval.type.js";
 
 /**
  * Builds a half-open interval.
  *
  * `start` equal to `end` is empty and valid.
  *
- * @param params - Inclusive `start` and exclusive `end`.
  * @returns A new interval, or `undefined` when either side is not a real date or `end` is before `start`. The inputs are not mutated.
  * @example
  * createInterval({
@@ -18,14 +17,11 @@ import type { CreateIntervalParams } from "./create-interval.types.js";
 export function createInterval({
     start,
     end,
-}: CreateIntervalParams): Interval | undefined {
-    const startDate = readDateInput(start);
-    const endDate = readDateInput(end);
-    if (startDate === undefined || endDate === undefined) {
-        return undefined;
-    }
-    if (endDate.getTime() < startDate.getTime()) {
-        return undefined;
-    }
+}: CreateIntervalParamsType): IntervalType | undefined {
+    const startDate = readDateInput({ value: start });
+    const endDate = readDateInput({ value: end });
+
+    if (startDate === undefined || endDate === undefined) return undefined;
+    if (endDate.getTime() < startDate.getTime()) return undefined;
     return { start: startDate, end: endDate };
 }

@@ -16,10 +16,15 @@ function countWords(value: string): number | undefined;
 
 ## Options
 
-| Option   | Default            | Description                                                                 |
-| -------- | ------------------ | --------------------------------------------------------------------------- |
-| `value`  |                    | Text to count. A bare string is also accepted. An empty string returns `0`. |
-| `locale` | the runtime locale | Locale used for the same word split as `splitIntoWords`.                    |
+### `value`
+
+- **Default:**
+- **Meaning:** Text to count. A bare string is also accepted. An empty string returns `0`.
+
+### `locale`
+
+- **Default:** the runtime locale
+- **Meaning:** Locale used for the same word split as `splitIntoWords`.
 
 ## Examples
 

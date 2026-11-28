@@ -12,19 +12,46 @@ import { getPreviousCronRuns } from "@sgx4u/date-time/cron";
 
 ```ts
 function getPreviousCronRuns(
-    params: GetPreviousCronRunsParams,
+    params: GetPreviousCronRunsParamsType,
 ): Date[] | undefined;
 ```
 
 ## Parameters
 
-| Name        | Type                     | Required | Default                                  | Meaning                                            |
-| ----------- | ------------------------ | -------- | ---------------------------------------- | -------------------------------------------------- |
-| `schedule`  | `string \| CronSchedule` | yes      |                                          | A cron expression or a parsed schedule.            |
-| `count`     | `number`                 | no       | `1`                                      | How many runs to return.                           |
-| `startDate` | `DateInput`              | no       |                                          | Runs at or before this instant are excluded.       |
-| `now`       | `DateInput`              | no       | `Date.now()`, read on each call.         | The instant to use instead of the current time.    |
-| `timeZone`  | `string`                 | no       | The system time zone, read on each call. | An IANA time zone name, `"UTC"`, or a fixed offset |
+### `schedule`
+
+- **Type:** `string | CronScheduleType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** A cron expression or a parsed schedule.
+
+### `count`
+
+- **Type:** `number`
+- **Required:** no
+- **Default:** `1`
+- **Meaning:** How many runs to return.
+
+### `startDate`
+
+- **Type:** `DateInputType`
+- **Required:** no
+- **Default:**
+- **Meaning:** Runs at or before this instant are excluded.
+
+### `now`
+
+- **Type:** `DateInputType`
+- **Required:** no
+- **Default:** `Date.now()`, read on each call.
+- **Meaning:** The instant to use instead of the current time.
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset
 
 ## Examples
 

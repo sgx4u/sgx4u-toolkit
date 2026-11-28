@@ -14,18 +14,27 @@ import { reduceAsync } from "@sgx4u/array/async";
 
 ```ts
 function reduceAsync<Item, Result>(
-    params: ReduceAsyncParams<Item, Result>,
+    params: ReduceAsyncParamsType<Item, Result>,
 ): Promise<Result>;
 ```
 
 ## Parameters
 
-| Name           | Description                                                         |
-| -------------- | ------------------------------------------------------------------- |
-| `array`        | Items to reduce.                                                    |
-| `reducer`      | `(accumulator, item, index, array) => next accumulator or promise`. |
-| `initialValue` | Required starting accumulator.                                      |
-| `signal`       | Checked before the start and before each item.                      |
+### `array`
+
+- **Meaning:** Items to reduce.
+
+### `reducer`
+
+- **Meaning:** `(accumulator, item, index, array) => next accumulator or promise`.
+
+### `initialValue`
+
+- **Meaning:** Required starting accumulator.
+
+### `signal`
+
+- **Meaning:** Checked before the start and before each item.
 
 ## Examples
 

@@ -1,14 +1,17 @@
-import type { EntryMapper, MapEntriesParams } from "./map-entries.types.js";
+import type {
+    EntryMapperType,
+    MapEntriesParamsType,
+} from "./map-entries.type.js";
 import {
     assertFunction,
     describeReceived,
-} from "../utils/describe-received.utils.js";
+} from "../utils/describe-received.util.js";
 import {
     createDictionary,
     writeOwnProperty,
-} from "../utils/dangerous-key.utils.js";
-import { isParameterRecord } from "../utils/parameter-record.utils.js";
-import { isPlainObjectValue } from "../utils/value-kind.utils.js";
+} from "../utils/dangerous-key.util.js";
+import { readParameterRecord } from "../utils/parameter-record.util.js";
+import { isPlainObjectValue } from "../utils/value-kind.util.js";
 
 const mapEntryFields = ["object", "mapper", "deep"] as const;
 
@@ -31,73 +34,69 @@ export const mapSkip: unique symbol = Symbol("mapSkip");
  * drops the entry. When two entries share a key, the later one wins. The
  * input is not mutated. `null`, primitives, and arrays return `undefined`.
  *
- * @param params - The object, mapper, and depth flag.
- * @returns The new object, or `undefined` when `object` is not a plain object.
  * @throws {TypeError} When `mapper` is not a function, or when it returns neither a pair nor `mapSkip`.
- * @example
- * mapEntries({
- *     object: { a: 1 },
- *     mapper: (key, value) => [key.toUpperCase(), value],
- * });
  */
 export function mapEntries(
-    params: MapEntriesParams,
+    params: MapEntriesParamsType,
 ): Record<string, unknown> | undefined {
-    if (!isParameterRecord(params, "object", mapEntryFields)) {
+    if (
+        !readParameterRecord({
+            value: params,
+            requiredKey: "object",
+            allowedKeys: mapEntryFields,
+        })
+    )
         return undefined;
-    }
-    assertFunction(params.mapper, "mapper");
-    if (!isPlainObjectValue(params.object)) {
-        return undefined;
-    }
-    return mapEntryContainer(
-        params.object,
-        params.mapper as EntryMapper,
-        params.deep === true,
-        new WeakMap(),
-    ) as Record<string, unknown>;
+    assertFunction({ value: params.mapper, name: "mapper" });
+    if (!isPlainObjectValue(params.object)) return undefined;
+    return mapEntryContainer({
+        source: params.object,
+        mapper: params.mapper as EntryMapperType,
+        deep: params.deep === true,
+        clones: new WeakMap(),
+    }) as Record<string, unknown>;
 }
 
 /**
  * Maps entries of one plain object or copies one array.
  *
- * @param source - A plain object or an array reached while mapping deeply.
- * @param mapper - The entry function.
- * @param deep - Whether nested containers are mapped.
  * @param clones - Containers already mapped during this call.
- * @returns The new container.
  */
-function mapEntryContainer(
-    source: object,
-    mapper: EntryMapper,
-    deep: boolean,
-    clones: WeakMap<object, object>,
-): object {
+function mapEntryContainer({
+    source,
+    mapper,
+    deep,
+    clones,
+}: {
+    source: object;
+    mapper: EntryMapperType;
+    deep: boolean;
+    clones: WeakMap<object, object>;
+}): object {
     const cached = clones.get(source);
-    if (cached !== undefined) {
-        return cached;
-    }
-    if (Array.isArray(source)) {
-        return mapEntryArray(source, mapper, deep, clones);
-    }
-    return mapEntryObject(source, mapper, deep, clones);
+    if (cached !== undefined) return cached;
+    if (Array.isArray(source))
+        return mapEntryArray({ source, mapper, deep, clones });
+    return mapEntryObject({ source, mapper, deep, clones });
 }
 
 /**
  * Copies an array, mapping plain objects inside it when `deep` is true.
  *
- * @param source - The array being copied.
- * @param mapper - The entry function.
- * @param deep - Whether nested containers are mapped.
  * @param clones - Containers already mapped during this call.
  * @returns A new array of the same length. Holes stay holes.
  */
-function mapEntryArray(
-    source: readonly unknown[],
-    mapper: EntryMapper,
-    deep: boolean,
-    clones: WeakMap<object, object>,
-): unknown[] {
+function mapEntryArray({
+    source,
+    mapper,
+    deep,
+    clones,
+}: {
+    source: readonly unknown[];
+    mapper: EntryMapperType;
+    deep: boolean;
+    clones: WeakMap<object, object>;
+}): unknown[] {
     const copy: unknown[] = [];
     clones.set(source, copy);
     copy.length = source.length;
@@ -105,7 +104,12 @@ function mapEntryArray(
         if (!Object.hasOwn(source, index)) {
             continue;
         }
-        copy[index] = mapEntryChild(source[index], mapper, deep, clones);
+        copy[index] = mapEntryChild({
+            value: source[index],
+            mapper,
+            deep,
+            clones,
+        });
     }
     return copy;
 }
@@ -113,27 +117,32 @@ function mapEntryArray(
 /**
  * Copies a plain object and replaces each entry.
  *
- * @param source - The object being copied.
- * @param mapper - The entry function.
- * @param deep - Whether nested containers are mapped.
  * @param clones - Containers already mapped during this call.
  * @returns A new dictionary. A null-prototype source stays null-prototype.
  * @throws {TypeError} When `mapper` returns neither a pair nor `mapSkip`.
  */
-function mapEntryObject(
-    source: object,
-    mapper: EntryMapper,
-    deep: boolean,
-    clones: WeakMap<object, object>,
-): Record<string, unknown> {
+function mapEntryObject({
+    source,
+    mapper,
+    deep,
+    clones,
+}: {
+    source: object;
+    mapper: EntryMapperType;
+    deep: boolean;
+    clones: WeakMap<object, object>;
+}): Record<string, unknown> {
     const result = createDictionary(source);
     clones.set(source, result);
-    if (!isPlainObjectValue(source)) {
-        return result;
-    }
+    if (!isPlainObjectValue(source)) return result;
     for (const key of Object.keys(source)) {
-        const prepared = mapEntryChild(source[key], mapper, deep, clones);
-        writeMappedEntry(result, mapper(key, prepared, source));
+        const prepared = mapEntryChild({
+            value: source[key],
+            mapper,
+            deep,
+            clones,
+        });
+        writeMappedEntry({ result, mapped: mapper(key, prepared, source) });
     }
     return result;
 }
@@ -141,24 +150,23 @@ function mapEntryObject(
 /**
  * Maps `value` when it is a nested container and `deep` is true.
  *
- * @param value - The property or element value.
- * @param mapper - The entry function.
- * @param deep - Whether nested containers are mapped.
  * @param clones - Containers already mapped during this call.
  * @returns The value passed to the parent mapper, or stored in an array.
  */
-function mapEntryChild(
-    value: unknown,
-    mapper: EntryMapper,
-    deep: boolean,
-    clones: WeakMap<object, object>,
-): unknown {
-    if (!deep) {
-        return value;
-    }
-    if (isPlainObjectValue(value) || Array.isArray(value)) {
-        return mapEntryContainer(value, mapper, deep, clones);
-    }
+function mapEntryChild({
+    value,
+    mapper,
+    deep,
+    clones,
+}: {
+    value: unknown;
+    mapper: EntryMapperType;
+    deep: boolean;
+    clones: WeakMap<object, object>;
+}): unknown {
+    if (!deep) return value;
+    if (isPlainObjectValue(value) || Array.isArray(value))
+        return mapEntryContainer({ source: value, mapper, deep, clones });
     return value;
 }
 
@@ -166,34 +174,39 @@ function mapEntryChild(
  * Writes one mapper result, or drops it.
  *
  * @param result - The dictionary being built. It is mutated.
- * @param mapped - The mapper return value.
  * @throws {TypeError} When `mapped` is neither a pair nor `mapSkip`.
  */
-function writeMappedEntry(result: object, mapped: unknown): void {
-    if (mapped === mapSkip) {
-        return;
-    }
+function writeMappedEntry({
+    result,
+    mapped,
+}: {
+    result: object;
+    mapped: unknown;
+}): void {
+    if (mapped === mapSkip) return;
     if (!isMappedPair(mapped)) {
         throw new TypeError(
             `\`mapper\` must return a [key, value] pair or mapSkip; received ${describeReceived(mapped)}.`,
         );
     }
     const key = mapped[0];
-    writeOwnProperty(result, key, mapped[1], "skip");
+    writeOwnProperty({
+        target: result,
+        key,
+        value: mapped[1],
+        prototypeKeys: "skip",
+    });
 }
 
 /**
  * Whether `value` is a `[key, value]` pair.
  *
- * @param value - The mapper return value.
  * @returns `true` when the first element is a property key and a second element exists.
  */
 function isMappedPair(
     value: unknown,
 ): value is readonly [PropertyKey, unknown] {
-    if (!Array.isArray(value) || value.length < 2) {
-        return false;
-    }
+    if (!Array.isArray(value) || value.length < 2) return false;
     const key = value[0];
     return (
         typeof key === "string" ||

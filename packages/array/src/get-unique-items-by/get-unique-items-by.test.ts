@@ -1,18 +1,18 @@
 import { describe, expect, it } from "vitest";
-import type { GetUniqueItemsByParams } from "./get-unique-items-by.types.js";
+import type { GetUniqueItemsByParamsType } from "./get-unique-items-by.type.js";
 import { getUniqueItemsBy } from "./get-unique-items-by.js";
 
-interface Row {
+type RowType = {
     id: number;
     name: string;
-}
+};
 
-function* generate(): Generator<Row, void, unknown> {
+function* generate(): Generator<RowType, void, unknown> {
     yield { id: 1, name: "a" };
 }
 
-function sparse(): Row[] {
-    const array: Row[] = [];
+function sparse(): RowType[] {
+    const array: RowType[] = [];
     array[0] = { id: 1, name: "a" };
     array[2] = { id: 1, name: "c" };
     return array;
@@ -20,12 +20,15 @@ function sparse(): Row[] {
 
 describe("getUniqueItemsBy", () => {
     it("keeps the first item for each key", () => {
-        const rows: Row[] = [
+        const rows: RowType[] = [
             { id: 1, name: "a" },
             { id: 2, name: "b" },
             { id: 1, name: "c" },
         ];
-        const params: GetUniqueItemsByParams<Row> = { array: rows, by: "id" };
+        const params: GetUniqueItemsByParamsType<RowType> = {
+            array: rows,
+            by: "id",
+        };
         const result = getUniqueItemsBy(params);
         expect(result).toEqual([
             { id: 1, name: "a" },
@@ -61,7 +64,7 @@ describe("getUniqueItemsBy", () => {
     });
 
     it("returns an empty array for an empty array", () => {
-        const array: Row[] = [];
+        const array: RowType[] = [];
         const result = getUniqueItemsBy({ array, by: "id" });
         expect(result).toEqual([]);
         expect(result).not.toBe(array);

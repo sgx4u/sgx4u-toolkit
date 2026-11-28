@@ -5,23 +5,42 @@ Returns the first index of `value`, searching forward from `fromIndex`. Comparis
 ## Import
 
 ```ts
-import { getIndexOf, type GetIndexOfParams } from "@sgx4u/array";
+import { getIndexOf, type GetIndexOfParamsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
-function getIndexOf<Item>(params: GetIndexOfParams<Item>): number | undefined;
+function getIndexOf<Item>(
+    params: GetIndexOfParamsType<Item>,
+): number | undefined;
 ```
 
 ## Parameters
 
-| Parameter   | Type              | Default       | Description                                                       |
-| ----------- | ----------------- | ------------- | ----------------------------------------------------------------- |
-| `array`     | `readonly Item[]` |               | The array to search. A non-array returns `undefined`.             |
-| `value`     | `Item`            |               | The value to find.                                                |
-| `equals`    | `Equals<Item>`    | SameValueZero | Compares `(item, value)`. A non-function throws.                  |
-| `fromIndex` | `number`          | `0`           | Start index. Negative values count from the end and clamp to `0`. |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Default:**
+- **Meaning:** The array to search. A non-array returns `undefined`.
+
+### `value`
+
+- **Type:** `Item`
+- **Default:**
+- **Meaning:** The value to find.
+
+### `equals`
+
+- **Type:** `EqualsType<Item>`
+- **Default:** SameValueZero
+- **Meaning:** Compares `(item, value)`. A non-function throws.
+
+### `fromIndex`
+
+- **Type:** `number`
+- **Default:** `0`
+- **Meaning:** Start index. Negative values count from the end and clamp to `0`.
 
 ## Examples
 

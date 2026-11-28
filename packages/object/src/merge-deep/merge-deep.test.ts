@@ -8,7 +8,7 @@ import {
 } from "fast-check";
 import { afterEach, describe, expect, it } from "vitest";
 import { mergeDeep } from "./merge-deep.js";
-import type { MergeDeepParams } from "./merge-deep.types.js";
+import type { MergeDeepParamsType } from "./merge-deep.type.js";
 
 afterEach(() => {
     Reflect.deleteProperty(Object.prototype, "polluted");
@@ -36,7 +36,9 @@ describe("mergeDeep", () => {
         expect(
             mergeDeep({ objects: {} as unknown as readonly unknown[] }),
         ).toBeUndefined();
-        expect(mergeDeep(null as unknown as MergeDeepParams)).toBeUndefined();
+        expect(
+            mergeDeep(null as unknown as MergeDeepParamsType),
+        ).toBeUndefined();
     });
 
     it("does not mutate inputs", () => {
@@ -102,7 +104,7 @@ describe("mergeDeep", () => {
             mergeDeep({
                 customizer: null,
                 objects: [{}],
-            } as unknown as MergeDeepParams),
+            } as unknown as MergeDeepParamsType),
         ).toThrow(TypeError);
     });
 
@@ -111,19 +113,19 @@ describe("mergeDeep", () => {
             mergeDeep({
                 arrayMerge: "nope",
                 objects: [{}],
-            } as unknown as MergeDeepParams),
+            } as unknown as MergeDeepParamsType),
         ).toThrow(RangeError);
         expect(() =>
             mergeDeep({
                 objects: [{}],
                 prototypeKeys: "nope",
-            } as unknown as MergeDeepParams),
+            } as unknown as MergeDeepParamsType),
         ).toThrow(RangeError);
         expect(() =>
             mergeDeep({
                 circular: "nope",
                 objects: [{}],
-            } as unknown as MergeDeepParams),
+            } as unknown as MergeDeepParamsType),
         ).toThrow(RangeError);
     });
 
@@ -179,12 +181,7 @@ describe("mergeDeep", () => {
     });
 });
 
-/**
- * Parses a JSON object without using the `any` return of `JSON.parse`.
- *
- * @param text - JSON text for one object.
- * @returns The parsed object.
- */
+/** Parses a JSON object without using the `any` return of `JSON.parse`. */
 function jsonObject(text: string): object {
     const value: unknown = JSON.parse(text);
     if (typeof value !== "object" || value === null) {
@@ -193,9 +190,7 @@ function jsonObject(text: string): object {
     return value;
 }
 
-/**
- * Asserts that prototype pollution did not land on `Object.prototype`.
- */
+/** Asserts that prototype pollution did not land on `Object.prototype`. */
 function expectCleanPrototype(): void {
     const carrier = {} as { polluted?: boolean };
     expect(carrier.polluted).toBeFalsy();

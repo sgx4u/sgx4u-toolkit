@@ -4,10 +4,7 @@
  * This is `String.prototype.isWellFormed`. A lone surrogate returns
  * `false`. An empty string returns `true`. The input is not changed.
  *
- * @param value - Any value. Only a string can match.
- * @returns `true` when the string is well formed.
- * @example
- * isWellFormedString("hello");
+ * @param value - Only a string can match.
  */
 export function isWellFormedString(value: unknown): boolean {
     return typeof value === "string" && value.isWellFormed();

@@ -14,20 +14,45 @@ import { isParseableBoolean } from "@sgx4u/boolean";
 
 ```ts
 function isParseableBoolean(value: unknown): boolean;
-function isParseableBoolean(input: IsParseableBooleanInput): boolean;
+function isParseableBoolean(input: IsParseableBooleanInputType): boolean;
 ```
 
 ## Options
 
-| Option          | Type                    | Default                                                |
-| --------------- | ----------------------- | ------------------------------------------------------ |
-| `locale`        | `string`                | omitted. English tokens still apply in `"extend"` mode |
-| `truthyWords`   | `readonly string[]`     | omitted                                                |
-| `falsyWords`    | `readonly string[]`     | omitted                                                |
-| `wordListMode`  | `"extend" \| "replace"` | `"extend"`                                             |
-| `caseSensitive` | `boolean`               | `false`                                                |
-| `trim`          | `boolean`               | `true`                                                 |
-| `lenient`       | `boolean`               | `false`                                                |
+### `locale`
+
+- **Type:** `string`
+- **Default:** omitted. English tokens still apply in `"extend"` mode
+
+### `truthyWords`
+
+- **Type:** `readonly string[]`
+- **Default:** omitted
+
+### `falsyWords`
+
+- **Type:** `readonly string[]`
+- **Default:** omitted
+
+### `wordListMode`
+
+- **Type:** `"extend" | "replace"`
+- **Default:** `"extend"`
+
+### `caseSensitive`
+
+- **Type:** `boolean`
+- **Default:** `false`
+
+### `trim`
+
+- **Type:** `boolean`
+- **Default:** `true`
+
+### `lenient`
+
+- **Type:** `boolean`
+- **Default:** `false`
 
 `fallback` is not an option. If a caller puts it on the object, it is checked and then ignored.
 

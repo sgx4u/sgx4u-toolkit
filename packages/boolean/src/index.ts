@@ -1,8 +1,4 @@
-/**
- * Public entry for `@sgx4u/boolean`.
- *
- * This module only re-exports. Import one name and a bundler can drop the rest.
- */
+/** Import one name and a bundler can drop the rest. */
 
 export { all } from "./all/all.js";
 export { allPass } from "./all-pass/all-pass.js";
@@ -12,17 +8,17 @@ export { areEqual } from "./are-equal/are-equal.js";
 export { countTrue } from "./count-true/count-true.js";
 export { createBoolean } from "./create-boolean/create-boolean.js";
 export type {
-    BooleanInstance,
-    ParseBooleanResult,
-} from "./create-boolean/create-boolean.types.js";
+    BooleanInstanceType,
+    ParseBooleanResultType,
+} from "./create-boolean/create-boolean.type.js";
 export { exactlyOne } from "./exactly-one/exactly-one.js";
 export { exactlyOnePass } from "./exactly-one-pass/exactly-one-pass.js";
 export { formatBoolean } from "./format-boolean/format-boolean.js";
 export { getBooleanWords } from "./get-boolean-words/get-boolean-words.js";
 export { implies } from "./implies/implies.js";
-export type { ImpliesInput } from "./implies/implies.types.js";
+export type { ImpliesInputType } from "./implies/implies.type.js";
 export { impliesPass } from "./implies-pass/implies-pass.js";
-export type { ImpliesPassInput } from "./implies-pass/implies-pass.types.js";
+export type { ImpliesPassInputType } from "./implies-pass/implies-pass.type.js";
 export { isBoolean } from "./is-boolean/is-boolean.js";
 export { isFalsy } from "./is-falsy/is-falsy.js";
 export { isMajorityTrue } from "./is-majority-true/is-majority-true.js";
@@ -40,19 +36,19 @@ export { toggle } from "./toggle/toggle.js";
 export { xnor } from "./xnor/xnor.js";
 export { xor } from "./xor/xor.js";
 
-export type { BooleanConfig } from "./types/boolean-config.types.js";
+export type { BooleanConfigType } from "./types/boolean-config.type.js";
 export type {
-    BooleanCapitalization,
-    BooleanFormatStyle,
-    FormatBooleanInput,
-} from "./types/format-options.types.js";
+    BooleanCapitalizationType,
+    BooleanFormatStyleType,
+    FormatBooleanInputType,
+} from "./types/format-options.type.js";
 export type {
-    BooleanParseOptions,
-    BooleanWordCategory,
-    BooleanWords,
-    GetBooleanWordsInput,
-    IsParseableBooleanInput,
-    ParseBooleanInput,
-    WordListMode,
-} from "./types/parse-options.types.js";
-export type { Predicate } from "./types/predicate.types.js";
+    BooleanParseOptionsType,
+    BooleanWordCategoryType,
+    BooleanWordsType,
+    GetBooleanWordsInputType,
+    IsParseableBooleanInputType,
+    ParseBooleanInputType,
+    WordListModeType,
+} from "./types/parse-options.type.js";
+export type { PredicateType } from "./types/predicate.type.js";

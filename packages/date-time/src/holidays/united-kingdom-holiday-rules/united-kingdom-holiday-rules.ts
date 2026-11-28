@@ -1,4 +1,4 @@
-import type { HolidayRule } from "../../types/holiday.types.js";
+import type { HolidayRuleType } from "../../types/holiday.type.js";
 
 /**
  * Bank holidays for England and Wales.
@@ -10,7 +10,7 @@ import type { HolidayRule } from "../../types/holiday.types.js";
  * it moves forward again, so a Saturday Christmas and a Sunday Boxing Day
  * are observed on Monday and Tuesday.
  */
-export const unitedKingdomHolidayRules: readonly HolidayRule[] = [
+export const unitedKingdomHolidayRules: readonly HolidayRuleType[] = [
     {
         name: "New Year's Day",
         type: "bank",

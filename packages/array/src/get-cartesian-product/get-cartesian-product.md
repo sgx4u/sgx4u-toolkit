@@ -14,15 +14,15 @@ import { getCartesianProduct } from "@sgx4u/array/combinatorics";
 
 ```ts
 function getCartesianProduct<Item>(
-    params: GetCartesianProductParams<Item>,
+    params: GetCartesianProductParamsType<Item>,
 ): Item[][] | undefined;
 ```
 
 ## Parameters
 
-| Name     | Description            |
-| -------- | ---------------------- |
-| `arrays` | The arrays to combine. |
+### `arrays`
+
+- **Meaning:** The arrays to combine.
 
 ## Examples
 

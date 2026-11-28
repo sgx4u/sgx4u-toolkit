@@ -1,7 +1,7 @@
-import { readDateInput, resolveNow } from "../utils/date-input.utils.js";
-import { rangeError } from "../utils/error.utils.js";
-import { assertTimeZoneName } from "../utils/time-zone.utils.js";
-import type { FormatTimeZoneNameParams } from "./format-time-zone-name.types.js";
+import { readDateInput, resolveNow } from "../utils/date-input.util.js";
+import { rangeError } from "../utils/error.util.js";
+import { assertTimeZoneName } from "../utils/time-zone.util.js";
+import type { FormatTimeZoneNameParamsType } from "./format-time-zone-name.type.js";
 
 const styles = [
     "long",
@@ -15,7 +15,6 @@ const styles = [
 /**
  * Returns the localized name of a time zone at an instant.
  *
- * @param params - `timeZone` is required. `style` defaults to `"long"` and `at` to the current time.
  * @returns Text such as `India Standard Time` or `GMT+5:30`, or `undefined` when `at` is not usable.
  * @throws {@link RangeError} When the zone or style is invalid.
  * @example
@@ -31,16 +30,20 @@ export function formatTimeZoneName({
     locale,
     style = "long",
     at,
-}: FormatTimeZoneNameParams): string | undefined {
-    const zone = assertTimeZoneName(timeZone, "timeZone");
+}: FormatTimeZoneNameParamsType): string | undefined {
+    const zone = assertTimeZoneName({ timeZone, argumentName: "timeZone" });
     if (!(styles as readonly string[]).includes(style)) {
-        throw rangeError("style", "a time zone name style", style);
+        throw rangeError({
+            argumentName: "style",
+            requirement: "a time zone name style",
+            value: style,
+        });
     }
     const instant =
-        at === undefined ? resolveNow(undefined) : readDateInput(at, zone);
-    if (instant === undefined) {
-        return undefined;
-    }
+        at === undefined
+            ? resolveNow({ now: undefined })
+            : readDateInput({ value: at, timeZone: zone });
+    if (instant === undefined) return undefined;
     const part = new Intl.DateTimeFormat(locale, {
         timeZone: zone,
         timeZoneName: style,

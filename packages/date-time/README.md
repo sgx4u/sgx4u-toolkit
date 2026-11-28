@@ -78,23 +78,65 @@ export const dateTime = createDateTime({
 });
 ```
 
-| Config field             | Default                                                                 |
-| ------------------------ | ----------------------------------------------------------------------- |
-| `timeZone`               | System zone, read on each call                                          |
-| `locale`                 | Runtime locale                                                          |
-| `weekStartsOn`           | `1` (Monday)                                                            |
-| `minimumDaysInFirstWeek` | `1`. ISO week functions always use Monday and `4`                       |
-| `workingDays`            | `[1, 2, 3, 4, 5]`                                                       |
-| `businessHours`          | `[{ start: "09:00", end: "17:00" }]`. An empty list means the whole day |
-| `disambiguation`         | `"compatible"`                                                          |
-| `now`                    | `() => new Date()`, read on each call that omits `now`                  |
-| `holidays`               | `[]`                                                                    |
-| `numeric`                | `"auto"`                                                                |
-| `overflow`               | `"constrain"`                                                           |
-| `formatPattern`          | None. `formatDate` requires `pattern` unless this is set                |
-| `fiscalYearStartMonth`   | None. Fiscal calls require it unless this is set                        |
-| `fiscalYearLabel`        | `"end-year"`                                                            |
-| `relativeTimeStyle`      | `"long"`                                                                |
+### `timeZone`
+
+- **Default:** System zone, read on each call
+
+### `locale`
+
+- **Default:** Runtime locale
+
+### `weekStartsOn`
+
+- **Default:** `1` (Monday)
+
+### `minimumDaysInFirstWeek`
+
+- **Default:** `1`. ISO week functions always use Monday and `4`
+
+### `workingDays`
+
+- **Default:** `[1, 2, 3, 4, 5]`
+
+### `businessHours`
+
+- **Default:** `[{ start: "09:00", end: "17:00" }]`. An empty list means the whole day
+
+### `disambiguation`
+
+- **Default:** `"compatible"`
+
+### `now`
+
+- **Default:** `() => new Date()`, read on each call that omits `now`
+
+### `holidays`
+
+- **Default:** `[]`
+
+### `numeric`
+
+- **Default:** `"auto"`
+
+### `overflow`
+
+- **Default:** `"constrain"`
+
+### `formatPattern`
+
+- **Default:** None. `formatDate` requires `pattern` unless this is set
+
+### `fiscalYearStartMonth`
+
+- **Default:** None. Fiscal calls require it unless this is set
+
+### `fiscalYearLabel`
+
+- **Default:** `"end-year"`
+
+### `relativeTimeStyle`
+
+- **Default:** `"long"`
 
 `holidays` entries are `{ date, name? }`. A date-only string is that calendar date in the configured time zone. `isHoliday(date)` on an instance uses the configured list. `isHoliday({ date, includeName: true })` returns `{ isHoliday, name? }`. Business-day and business-hour functions use the configured holidays. `indiaHolidays(year)`, `unitedStatesHolidays(year)`, and `unitedKingdomHolidays(year)` return the same `{ date, name }` shape.
 
@@ -335,7 +377,7 @@ The [function reference](./FUNCTIONS.md) lists every export with its subpath, pa
 
 <h2 id="inputs">📥 Inputs</h2>
 
-A `DateInput` is a `Date`, a finite Unix millisecond timestamp inside ±8.64e15, or a strict `YYYY-MM-DD` or ISO date-time string. A date-only string is midnight in the function's `timeZone`. A date-time string must carry `Z` or an explicit offset, including `+0530`. Months are 1 through 12. Weekdays are ISO numbers, Monday 1 through Sunday 7. Functions do not mutate their inputs, and a function that returns a `Date` returns a new one.
+A `DateInputType` is a `Date`, a finite Unix millisecond timestamp inside ±8.64e15, or a strict `YYYY-MM-DD` or ISO date-time string. A date-only string is midnight in the function's `timeZone`. A date-time string must carry `Z` or an explicit offset, including `+0530`. Months are 1 through 12. Weekdays are ISO numbers, Monday 1 through Sunday 7. Functions do not mutate their inputs, and a function that returns a `Date` returns a new one.
 
 <h2 id="time-zones">🌍 Time zones</h2>
 

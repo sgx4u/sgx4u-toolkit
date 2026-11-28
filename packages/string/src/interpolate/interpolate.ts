@@ -1,25 +1,23 @@
-import { isOptionsRecord, readEnum } from "../utils/assertions.utils.js";
-import { describeReceived } from "../utils/describe-received.utils.js";
+import { isOptionsRecord, readEnum } from "../utils/assertions.util.js";
+import { describeReceived } from "../utils/describe-received.util.js";
 import type {
-    InterpolateMissing,
-    InterpolateOptions,
-    InterpolatePattern,
-} from "./interpolate.types.js";
+    InterpolateMissingType,
+    InterpolateOptionsType,
+    InterpolatePatternType,
+} from "./interpolate.type.js";
 
 const patterns = ["curly", "double-curly"] as const;
 const missingModes = ["empty", "keep"] as const;
 
-/**
- * Settings after defaults and checks have been applied.
- */
-interface InterpolateSettings {
+/** Settings after defaults and checks have been applied. */
+type InterpolateSettingsType = {
     /** Placeholder style. */
-    pattern: InterpolatePattern;
+    pattern: InterpolatePatternType;
     /** Missing-key policy. */
-    missing: InterpolateMissing;
+    missing: InterpolateMissingType;
     /** Own properties copied from the caller. The object is not changed. */
     values: Record<string, unknown>;
-}
+};
 
 /**
  * Replaces `{name}` or `{{name}}` placeholders with string values.
@@ -30,42 +28,41 @@ interface InterpolateSettings {
  * Present values are stringified with `String`. The `values` object is
  * not changed.
  *
- * @param options - The template, the values, and the optional pattern.
  * @returns The filled template, or `undefined` when `template` is not a string.
  * @throws {@link TypeError} When `values` is not a non-null object.
  * @throws {@link RangeError} When `pattern` or `missing` is not a known value.
- * @example
- * interpolate({ template: "Hello {name}", values: { name: "Ada" } });
  */
-export function interpolate(options: InterpolateOptions): string | undefined {
-    if (!isOptionsRecord(options)) {
-        return undefined;
-    }
+export function interpolate(
+    options: InterpolateOptionsType,
+): string | undefined {
+    if (!isOptionsRecord(options)) return undefined;
     const settings = readInterpolateOptions(options);
-    if (typeof options.template !== "string") {
-        return undefined;
-    }
-    return fillTemplate(options.template, settings);
+    if (typeof options.template !== "string") return undefined;
+    return fillTemplate({ template: options.template, settings });
 }
 
-/**
- * @param record - The options object.
- * @returns Checked pattern, missing policy, and values.
- */
+/** @returns Checked pattern, missing policy, and values. */
 function readInterpolateOptions(
     record: Record<string, unknown>,
-): InterpolateSettings {
+): InterpolateSettingsType {
     return {
-        pattern: readEnum("pattern", record.pattern, patterns, "curly"),
-        missing: readEnum("missing", record.missing, missingModes, "empty"),
+        pattern: readEnum({
+            name: "pattern",
+            value: record.pattern,
+            allowed: patterns,
+            fallback: "curly",
+        }),
+        missing: readEnum({
+            name: "missing",
+            value: record.missing,
+            allowed: missingModes,
+            fallback: "empty",
+        }),
         values: readValues(record.values),
     };
 }
 
-/**
- * @param value - The `values` option.
- * @returns The same object when it can be read as a record.
- */
+/** @returns The same object when it can be read as a record. */
 function readValues(value: unknown): Record<string, unknown> {
     if (typeof value !== "object" || value === null || Array.isArray(value)) {
         throw new TypeError(
@@ -75,12 +72,14 @@ function readValues(value: unknown): Record<string, unknown> {
     return value as Record<string, unknown>;
 }
 
-/**
- * @param template - The template text.
- * @param settings - Checked interpolate settings.
- * @returns The template with placeholders replaced.
- */
-function fillTemplate(template: string, settings: InterpolateSettings): string {
+/** @returns The template with placeholders replaced. */
+function fillTemplate({
+    template,
+    settings,
+}: {
+    template: string;
+    settings: InterpolateSettingsType;
+}): string {
     const opener = settings.pattern === "double-curly" ? "{{" : "{";
     const closer = settings.pattern === "double-curly" ? "}}" : "}";
     let result = "";
@@ -92,7 +91,7 @@ function fillTemplate(template: string, settings: InterpolateSettings): string {
             break;
         }
         result += template.slice(index, start);
-        const keyEnd = readKeyEnd(template, start + opener.length);
+        const keyEnd = readKeyEnd({ template, start: start + opener.length });
         if (keyEnd === undefined || !template.startsWith(closer, keyEnd)) {
             result += opener;
             index = start + opener.length;
@@ -109,26 +108,23 @@ function fillTemplate(template: string, settings: InterpolateSettings): string {
     return result;
 }
 
-/**
- * @param template - The template text.
- * @param start - The first index of a possible key.
- * @returns The index after the key, or `undefined` when no key starts here.
- */
-function readKeyEnd(template: string, start: number): number | undefined {
+/** @returns The index after the key, or `undefined` when no key starts here. */
+function readKeyEnd({
+    template,
+    start,
+}: {
+    template: string;
+    start: number;
+}): number | undefined {
     let index = start;
     while (index < template.length && isKeyCharacter(template[index] ?? "")) {
         index += 1;
     }
-    if (index === start) {
-        return undefined;
-    }
+    if (index === start) return undefined;
     return index;
 }
 
-/**
- * @param character - One code unit.
- * @returns `true` for an ASCII letter, digit, or underscore.
- */
+/** @returns `true` for an ASCII letter, digit, or underscore. */
 function isKeyCharacter(character: string): boolean {
     return (
         (character >= "A" && character <= "Z") ||

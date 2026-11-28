@@ -1,7 +1,7 @@
-import { readOwnProperty } from "../utils/dangerous-key.utils.js";
-import { assertFunction } from "../utils/describe-received.utils.js";
-import { isPlainObjectValue } from "../utils/value-kind.utils.js";
-import type { FindKeyParams } from "./find-key.types.js";
+import { readOwnProperty } from "../utils/dangerous-key.util.js";
+import { assertFunction } from "../utils/describe-received.util.js";
+import { isPlainObjectValue } from "../utils/value-kind.util.js";
+import type { FindKeyParamsType } from "./find-key.type.js";
 
 /**
  * Returns the first own enumerable string key that matches `predicate`.
@@ -10,24 +10,16 @@ import type { FindKeyParams } from "./find-key.types.js";
  * A value that is not a plain object returns `undefined`. The input is not
  * mutated.
  *
- * @param params - The object and the predicate.
  * @returns The matching key, or `undefined` when none matches.
  * @throws {TypeError} When `predicate` is not a function.
- * @example
- * findKey({
- *     object: { id: 1, name: "Ada" },
- *     predicate: (value) => value === "Ada",
- * });
  */
-export function findKey(params: FindKeyParams): string | undefined {
-    assertFunction(params.predicate, "predicate");
-    if (!isPlainObjectValue(params.object)) {
-        return undefined;
-    }
+export function findKey(params: FindKeyParamsType): string | undefined {
+    assertFunction({ value: params.predicate, name: "predicate" });
+    if (!isPlainObjectValue(params.object)) return undefined;
     for (const key of Object.keys(params.object)) {
         if (
             params.predicate(
-                readOwnProperty(params.object, key),
+                readOwnProperty({ value: params.object, key }),
                 key,
                 params.object,
             )

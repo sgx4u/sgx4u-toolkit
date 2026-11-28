@@ -13,18 +13,40 @@ import { unsetPath } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function unsetPath(params: UnsetPathParams): unknown;
+function unsetPath(params: UnsetPathParamsType): unknown;
 ```
 
 ## Options
 
-| Option          | Type                             | Default  | Description                                                                                                |
-| --------------- | -------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------- |
-| `object`        | `unknown`                        |          | Object to copy. `null`, primitives, and functions return `undefined`.                                      |
-| `path`          | `ObjectPath`                     |          | Path to remove. An illegal path returns `undefined`.                                                       |
-| `pathStyle`     | `"dot"` or `"json-pointer"`      | `"dot"`  | How a string path is parsed. An unknown value raises `RangeError`.                                         |
-| `pathDelimiter` | `string`                         | `"."`    | Separator for a dot path. An empty string raises `RangeError`.                                             |
-| `prototypeKeys` | `"skip"`, `"throw"`, or `"keep"` | `"skip"` | How dangerous keys are treated. `"throw"` raises `RangeError`. `"skip"` leaves the dangerous key in place. |
+### `object`
+
+- **Type:** `unknown`
+- **Default:**
+- **Meaning:** Object to copy. `null`, primitives, and functions return `undefined`.
+
+### `path`
+
+- **Type:** `ObjectPathType`
+- **Default:**
+- **Meaning:** Path to remove. An illegal path returns `undefined`.
+
+### `pathStyle`
+
+- **Type:** `"dot"` or `"json-pointer"`
+- **Default:** `"dot"`
+- **Meaning:** How a string path is parsed. An unknown value raises `RangeError`.
+
+### `pathDelimiter`
+
+- **Type:** `string`
+- **Default:** `"."`
+- **Meaning:** Separator for a dot path. An empty string raises `RangeError`.
+
+### `prototypeKeys`
+
+- **Type:** `"skip"`, `"throw"`, or `"keep"`
+- **Default:** `"skip"`
+- **Meaning:** How dangerous keys are treated. `"throw"` raises `RangeError`. `"skip"` leaves the dangerous key in place.
 
 ## Example
 

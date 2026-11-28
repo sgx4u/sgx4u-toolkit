@@ -1,6 +1,6 @@
-import type { GetOffsetItemsParams } from "./get-offset-items.types.js";
-import { assertNonNegativeInteger } from "../utils/number.utils.js";
-import { readArray, readParams } from "../utils/params.utils.js";
+import type { GetOffsetItemsParamsType } from "./get-offset-items.type.js";
+import { assertNonNegativeInteger } from "../utils/number.util.js";
+import { readArray, readParams } from "../utils/params.util.js";
 
 /**
  * Returns a dense slice starting at `offset`.
@@ -10,31 +10,28 @@ import { readArray, readParams } from "../utils/params.utils.js";
  * hole becomes `undefined`. A value that is not a params object, or whose
  * `array` is not an array, returns `undefined`.
  *
- * @param input - {@link GetOffsetItemsParams}.
  * @returns A new array, `[]` when nothing is in range, or `undefined` when `array` is not an array.
  * @throws {@link TypeError} When `offset` or `limit` is not a number.
  * @throws {@link RangeError} When `offset` or `limit` is not a finite integer greater than or equal to 0.
- * @example
- * getOffsetItems({ array: ["a", "b", "c"], offset: 1, limit: 2 })
  */
 export function getOffsetItems<Item>(
-    params: GetOffsetItemsParams<Item>,
+    params: GetOffsetItemsParamsType<Item>,
 ): Item[] | undefined;
 export function getOffsetItems(input: unknown): unknown[] | undefined;
 export function getOffsetItems(input: unknown): unknown[] | undefined {
-    const params = readParams<GetOffsetItemsParams<unknown>>(input);
-    if (params === undefined) {
-        return undefined;
-    }
+    const params = readParams<GetOffsetItemsParamsType<unknown>>(input);
+    if (params === undefined) return undefined;
     const array = readArray(params.array);
-    if (array === undefined) {
-        return undefined;
-    }
-    const offset = assertNonNegativeInteger("offset", params.offset);
-    const limit = assertNonNegativeInteger("limit", params.limit);
-    if (limit === 0) {
-        return [];
-    }
+    if (array === undefined) return undefined;
+    const offset = assertNonNegativeInteger({
+        name: "offset",
+        value: params.offset,
+    });
+    const limit = assertNonNegativeInteger({
+        name: "limit",
+        value: params.limit,
+    });
+    if (limit === 0) return [];
     const items: unknown[] = [];
     const end = offset + limit;
     const last = end < array.length ? end : array.length;

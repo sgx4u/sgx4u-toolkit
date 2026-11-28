@@ -2132,9 +2132,7 @@ export const html5NamedCharacters: Readonly<Record<string, string>> = {
     zwnj: "‌",
 };
 
-/**
- * Names the HTML spec also accepts when the semicolon is omitted.
- */
+/** Names the HTML spec also accepts when the semicolon is omitted. */
 export const html5OptionalSemicolon: readonly string[] = [
     "AElig",
     "AMP",
@@ -2244,9 +2242,7 @@ export const html5OptionalSemicolon: readonly string[] = [
     "yuml",
 ];
 
-/**
- * Entity names defined by HTML 4.01.
- */
+/** Entity names defined by HTML 4.01. */
 export const html4EntityNames: readonly string[] = [
     "AElig",
     "Aacute",

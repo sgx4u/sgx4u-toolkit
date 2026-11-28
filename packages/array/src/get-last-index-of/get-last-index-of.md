@@ -5,25 +5,42 @@ Returns the last index of `value`, searching backward. Comparison is SameValueZe
 ## Import
 
 ```ts
-import { getLastIndexOf, type GetLastIndexOfParams } from "@sgx4u/array";
+import { getLastIndexOf, type GetLastIndexOfParamsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
 function getLastIndexOf<Item>(
-    params: GetLastIndexOfParams<Item>,
+    params: GetLastIndexOfParamsType<Item>,
 ): number | undefined;
 ```
 
 ## Parameters
 
-| Parameter   | Type              | Default        | Description                                           |
-| ----------- | ----------------- | -------------- | ----------------------------------------------------- |
-| `array`     | `readonly Item[]` |                | The array to search. A non-array returns `undefined`. |
-| `value`     | `Item`            |                | The value to find.                                    |
-| `equals`    | `Equals<Item>`    | SameValueZero  | Compares `(item, value)`. A non-function throws.      |
-| `fromIndex` | `number`          | the last index | Start of the backward search.                         |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Default:**
+- **Meaning:** The array to search. A non-array returns `undefined`.
+
+### `value`
+
+- **Type:** `Item`
+- **Default:**
+- **Meaning:** The value to find.
+
+### `equals`
+
+- **Type:** `EqualsType<Item>`
+- **Default:** SameValueZero
+- **Meaning:** Compares `(item, value)`. A non-function throws.
+
+### `fromIndex`
+
+- **Type:** `number`
+- **Default:** the last index
+- **Meaning:** Start of the backward search.
 
 ## Examples
 

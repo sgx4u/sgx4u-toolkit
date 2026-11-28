@@ -14,7 +14,7 @@ import { roundToIncrement } from "@sgx4u/number";
 function roundToIncrement(parameters: {
     value: number;
     increment: number;
-    mode?: RoundingMode;
+    mode?: RoundingModeType;
 }): number | undefined;
 ```
 

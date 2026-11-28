@@ -6,11 +6,11 @@ import {
 import {
     readChoice,
     readPathDelimiter,
-} from "../utils/describe-received.utils.js";
-import { setPathSegments } from "../utils/path-edit.utils.js";
-import { resolvePathSegments } from "../utils/path-text.utils.js";
-import { isObjectLikeValue } from "../utils/value-kind.utils.js";
-import type { SetPathParams } from "./set-path.types.js";
+} from "../utils/describe-received.util.js";
+import { setPathSegments } from "../utils/path-edit.util.js";
+import { resolvePathSegments } from "../utils/path-text.util.js";
+import { isObjectLikeValue } from "../utils/value-kind.util.js";
+import type { SetPathParamsType } from "./set-path.type.js";
 
 /**
  * Returns a copy of `object` with `value` stored at `path`.
@@ -30,36 +30,37 @@ import type { SetPathParams } from "./set-path.types.js";
  * an own data property and does not change `Object.prototype`. `"throw"`
  * raises `RangeError` and writes nothing.
  *
- * @param params - The object, path, value, and path options.
  * @returns The edited object, the same object when nothing changed, or `undefined` when the input cannot be edited.
  * @throws {RangeError} When `pathStyle` or `prototypeKeys` is unknown, `pathDelimiter` is empty, or a dangerous key is rejected.
- * @example
- * setPath({ object: { a: { b: 1 } }, path: "a.c", value: 2 });
  */
-export function setPath(params: SetPathParams): unknown {
-    const pathStyle = readChoice(
-        params.pathStyle,
-        "pathStyle",
-        pathStyleValues,
-        "dot",
-    );
-    const prototypeKeys = readChoice(
-        params.prototypeKeys,
-        "prototypeKeys",
-        prototypeKeyValues,
-        "skip",
-    );
-    const pathDelimiter = readPathDelimiter(
-        params.pathDelimiter,
-        defaultPathDelimiter,
-    );
-    if (!isObjectLikeValue(params.object)) {
-        return undefined;
-    }
-    const segments = resolvePathSegments(params.path, pathStyle, pathDelimiter);
-    if (segments === undefined) {
-        return undefined;
-    }
-    return setPathSegments(params.object, segments, params.value, prototypeKeys)
-        .result;
+export function setPath(params: SetPathParamsType): unknown {
+    const pathStyle = readChoice({
+        value: params.pathStyle,
+        name: "pathStyle",
+        allowed: pathStyleValues,
+        fallback: "dot",
+    });
+    const prototypeKeys = readChoice({
+        value: params.prototypeKeys,
+        name: "prototypeKeys",
+        allowed: prototypeKeyValues,
+        fallback: "skip",
+    });
+    const pathDelimiter = readPathDelimiter({
+        value: params.pathDelimiter,
+        fallback: defaultPathDelimiter,
+    });
+    if (!isObjectLikeValue(params.object)) return undefined;
+    const segments = resolvePathSegments({
+        path: params.path,
+        pathStyle,
+        pathDelimiter,
+    });
+    if (segments === undefined) return undefined;
+    return setPathSegments({
+        root: params.object,
+        segments,
+        value: params.value,
+        prototypeKeys,
+    }).result;
 }

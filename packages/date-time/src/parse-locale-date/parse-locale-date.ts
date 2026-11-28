@@ -1,22 +1,20 @@
-import type { LocaleOptions, TimeZoneOptions } from "../types/options.types.js";
+import type {
+    LocaleOptionsType,
+    TimeZoneOptionsType,
+} from "../types/options.type.js";
 import { getLocaleDatePattern } from "../get-locale-date-pattern/get-locale-date-pattern.js";
 import {
     instantFromWallTime,
     resolveTimeZone,
-} from "../utils/time-zone.utils.js";
-import { isRealGregorianDay } from "../utils/gregorian.utils.js";
-import { typeError } from "../utils/error.utils.js";
-import { assertLocale } from "../utils/locale.utils.js";
+} from "../utils/time-zone.util.js";
+import { isRealGregorianDay } from "../utils/gregorian.util.js";
+import { typeError } from "../utils/error.util.js";
+import { assertLocale } from "../utils/locale.util.js";
 
-/**
- * Fields for {@link parseLocaleDate}.
- */
-export interface ParseLocaleDateParams extends TimeZoneOptions, LocaleOptions {
-    /**
-     * The candidate text.
-     */
-    value: string;
-}
+export type ParseLocaleDateParamsType = TimeZoneOptionsType &
+    LocaleOptionsType & {
+        value: string;
+    };
 
 /**
  * Parses a numeric date written the way the locale writes it.
@@ -25,7 +23,6 @@ export interface ParseLocaleDateParams extends TimeZoneOptions, LocaleOptions {
  * two digits. The result is midnight in `timeZone`. An impossible day
  * returns `undefined`.
  *
- * @param params - `value` is required. `locale` defaults to the runtime locale.
  * @returns A new `Date`, or `undefined` when the text does not match.
  * @throws {@link TypeError} When `value` is not a string.
  * @throws {@link RangeError} When `locale` or `timeZone` is invalid.
@@ -36,9 +33,13 @@ export function parseLocaleDate({
     value,
     timeZone,
     locale,
-}: ParseLocaleDateParams): Date | undefined {
+}: ParseLocaleDateParamsType): Date | undefined {
     if (typeof value !== "string") {
-        throw typeError("value", "a string", value);
+        throw typeError({
+            argumentName: "value",
+            requirement: "a string",
+            value,
+        });
     }
     if (locale !== undefined) {
         assertLocale(locale);
@@ -47,45 +48,47 @@ export function parseLocaleDate({
         style: "short",
         ...(locale !== undefined ? { locale } : {}),
     });
-    const fields = readNumericDate(value, pattern);
+    const fields = readNumericDate({ value, pattern });
     if (
         fields === undefined ||
-        !isRealGregorianDay(fields.year, fields.month, fields.day)
+        !isRealGregorianDay({
+            year: fields.year,
+            month: fields.month,
+            day: fields.day,
+        })
     ) {
         return undefined;
     }
     return new Date(
-        instantFromWallTime(
-            { ...fields, hour: 0, minute: 0, second: 0, millisecond: 0 },
-            resolveTimeZone(timeZone),
-            "compatible",
-        ),
+        instantFromWallTime({
+            parts: { ...fields, hour: 0, minute: 0, second: 0, millisecond: 0 },
+            timeZone: resolveTimeZone({ timeZone }),
+            disambiguation: "compatible",
+        }),
     );
 }
 
 /**
- * @param value - The numeric text.
  * @param pattern - A pattern of `dd`, `MM`, `yyyy`, and separators.
  * @returns The calendar fields, or `undefined` when the text does not fit.
  */
-function readNumericDate(
-    value: string,
-    pattern: string,
-): { year: number; month: number; day: number } | undefined {
+function readNumericDate({
+    value,
+    pattern,
+}: {
+    value: string;
+    pattern: string;
+}): { year: number; month: number; day: number } | undefined {
     const numbers = value.trim().split(/[/.\s-]+/);
     const tokens = pattern
         .split(/[/.\s-]+/)
         .filter((token) => token.length > 0);
-    if (numbers.length !== tokens.length) {
-        return undefined;
-    }
+    if (numbers.length !== tokens.length) return undefined;
     const fields = { year: 0, month: 0, day: 0 };
     for (let index = 0; index < tokens.length; index += 1) {
         const token = tokens[index];
         const number = Number(numbers[index]);
-        if (!Number.isInteger(number)) {
-            return undefined;
-        }
+        if (!Number.isInteger(number)) return undefined;
         if (token === "yyyy") {
             fields.year = number;
         } else if (token === "MM") {
@@ -94,8 +97,6 @@ function readNumericDate(
             fields.day = number;
         }
     }
-    if (fields.year < 1000 || fields.year > 9999) {
-        return undefined;
-    }
+    if (fields.year < 1000 || fields.year > 9999) return undefined;
     return fields;
 }

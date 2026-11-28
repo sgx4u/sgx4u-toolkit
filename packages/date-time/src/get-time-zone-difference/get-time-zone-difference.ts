@@ -1,12 +1,11 @@
 import { getUTCOffset } from "../get-utc-offset/get-utc-offset.js";
-import { readDateInput, resolveNow } from "../utils/date-input.utils.js";
-import { assertTimeZoneName } from "../utils/time-zone.utils.js";
-import type { GetTimeZoneDifferenceParams } from "./get-time-zone-difference.types.js";
+import { readDateInput, resolveNow } from "../utils/date-input.util.js";
+import { assertTimeZoneName } from "../utils/time-zone.util.js";
+import type { GetTimeZoneDifferenceParamsType } from "./get-time-zone-difference.type.js";
 
 /**
  * Returns how many minutes the first zone is ahead of the second.
  *
- * @param params - `firstTimeZone` and `secondTimeZone` are required. `at` defaults to now.
  * @returns Minutes, or `undefined` when `at` is not usable. A negative number means the first zone is behind.
  * @throws {@link RangeError} When a zone is unknown.
  * @example
@@ -20,18 +19,23 @@ export function getTimeZoneDifference({
     firstTimeZone,
     secondTimeZone,
     at,
-}: GetTimeZoneDifferenceParams): number | undefined {
-    const first = assertTimeZoneName(firstTimeZone, "firstTimeZone");
-    const second = assertTimeZoneName(secondTimeZone, "secondTimeZone");
+}: GetTimeZoneDifferenceParamsType): number | undefined {
+    const first = assertTimeZoneName({
+        timeZone: firstTimeZone,
+        argumentName: "firstTimeZone",
+    });
+    const second = assertTimeZoneName({
+        timeZone: secondTimeZone,
+        argumentName: "secondTimeZone",
+    });
     const instant =
-        at === undefined ? resolveNow(undefined) : readDateInput(at);
-    if (instant === undefined) {
-        return undefined;
-    }
+        at === undefined
+            ? resolveNow({ now: undefined })
+            : readDateInput({ value: at });
+    if (instant === undefined) return undefined;
     const firstOffset = getUTCOffset({ date: instant, timeZone: first });
     const secondOffset = getUTCOffset({ date: instant, timeZone: second });
-    if (firstOffset === undefined || secondOffset === undefined) {
+    if (firstOffset === undefined || secondOffset === undefined)
         return undefined;
-    }
     return firstOffset - secondOffset;
 }

@@ -1,16 +1,16 @@
-import type { JSONValue } from "../types/json-value.types.js";
+import type { JSONValueType } from "../types/json-value.type.js";
 import {
     readOwnProperty,
     writeOwnProperty,
-} from "../utils/dangerous-key.utils.js";
-import { describeReceived } from "../utils/describe-received.utils.js";
+} from "../utils/dangerous-key.util.js";
+import { describeReceived } from "../utils/describe-received.util.js";
 import {
     cloneJSONData,
     isJSONData,
     jsonDataAreEqual,
-} from "../utils/json-data.utils.js";
-import { isPlainObjectValue } from "../utils/value-kind.utils.js";
-import type { CreateJSONMergePatchParams } from "./create-json-merge-patch.types.js";
+} from "../utils/json-data.util.js";
+import { isPlainObjectValue } from "../utils/value-kind.util.js";
+import type { CreateJSONMergePatchParamsType } from "./create-json-merge-patch.type.js";
 
 /**
  * Builds an RFC 7396 JSON Merge Patch from `first` to `second`.
@@ -30,84 +30,99 @@ import type { CreateJSONMergePatchParams } from "./create-json-merge-patch.types
  * A change that would have to copy a non-JSON value returns `undefined`.
  * The result is a clone.
  *
- * @param params - The two documents.
- * @returns The merge patch, or `undefined` when `second` is not JSON.
  * @throws {TypeError} When `params` is not a plain object.
- * @example
- * createJSONMergePatch({ first: { a: 1, b: 2 }, second: { b: 2, c: 3 } });
  */
 export function createJSONMergePatch(
-    params: CreateJSONMergePatchParams,
-): JSONValue | undefined {
+    params: CreateJSONMergePatchParamsType,
+): JSONValueType | undefined {
     if (!isPlainObjectValue(params)) {
         throw new TypeError(
             `\`params\` must be a plain object; received ${describeReceived(params)}.`,
         );
     }
-    return diffMerge(params.first, params.second);
+    return diffMerge({ first: params.first, second: params.second });
 }
 
 /**
  * Builds the merge patch for one pair.
  *
- * @param first - The current value.
- * @param second - The desired value.
  * @returns The patch, or `undefined` when it cannot be represented as JSON.
  */
-function diffMerge(first: unknown, second: unknown): JSONValue | undefined {
-    if (isPlainObjectValue(first) && isPlainObjectValue(second)) {
-        return diffObjects(first, second);
-    }
-    if (!isJSONData(second)) {
-        return undefined;
-    }
-    return cloneJSONData(second) as JSONValue;
+function diffMerge({
+    first,
+    second,
+}: {
+    first: unknown;
+    second: unknown;
+}): JSONValueType | undefined {
+    if (isPlainObjectValue(first) && isPlainObjectValue(second))
+        return diffObjects({ first, second });
+    if (!isJSONData(second)) return undefined;
+    return cloneJSONData(second) as JSONValueType;
 }
 
 /**
  * Builds the object patch for two plain objects.
  *
- * @param first - The current object.
- * @param second - The desired object.
  * @returns The patch object, or `undefined` when a changed value is not JSON.
  */
-function diffObjects(first: object, second: object): JSONValue | undefined {
-    const patch: Record<string, JSONValue> = {};
+function diffObjects({
+    first,
+    second,
+}: {
+    first: object;
+    second: object;
+}): JSONValueType | undefined {
+    const patch: Record<string, JSONValueType> = {};
     for (const key of Object.keys(first)) {
         if (!Object.hasOwn(second, key)) {
-            writeOwnProperty(patch, key, null, "keep");
+            writeOwnProperty({
+                target: patch,
+                key,
+                value: null,
+                prototypeKeys: "keep",
+            });
         }
     }
     for (const key of Object.keys(second)) {
-        const right = readOwnProperty(second, key);
+        const right = readOwnProperty({ value: second, key });
         if (!Object.hasOwn(first, key)) {
             const copied = copyJSON(right);
-            if (copied === undefined) {
-                return undefined;
-            }
-            writeOwnProperty(patch, key, copied, "keep");
+            if (copied === undefined) return undefined;
+            writeOwnProperty({
+                target: patch,
+                key,
+                value: copied,
+                prototypeKeys: "keep",
+            });
             continue;
         }
-        const left = readOwnProperty(first, key);
+        const left = readOwnProperty({ value: first, key });
         if (isPlainObjectValue(left) && isPlainObjectValue(right)) {
-            const child = diffObjects(left, right);
-            if (child === undefined) {
-                return undefined;
-            }
+            const child = diffObjects({ first: left, second: right });
+            if (child === undefined) return undefined;
             if (isPlainObjectValue(child) && Object.keys(child).length === 0) {
                 continue;
             }
-            writeOwnProperty(patch, key, child, "keep");
+            writeOwnProperty({
+                target: patch,
+                key,
+                value: child,
+                prototypeKeys: "keep",
+            });
             continue;
         }
-        if (jsonDataAreEqual(left, right)) {
+        if (jsonDataAreEqual({ first: left, second: right })) {
             continue;
         }
         const copied = copyJSON(right);
-        if (copied === undefined) {
-            return undefined;
-        }
-        writeOwnProperty(patch, key, copied, "keep");
+        if (copied === undefined) return undefined;
+        writeOwnProperty({
+            target: patch,
+            key,
+            value: copied,
+            prototypeKeys: "keep",
+        });
     }
     return patch;
 }
@@ -115,12 +130,9 @@ function diffObjects(first: object, second: object): JSONValue | undefined {
 /**
  * Clones `value` when it is JSON.
  *
- * @param value - A candidate JSON value.
  * @returns The clone, or `undefined` when `value` is not JSON.
  */
-function copyJSON(value: unknown): JSONValue | undefined {
-    if (!isJSONData(value)) {
-        return undefined;
-    }
-    return cloneJSONData(value) as JSONValue;
+function copyJSON(value: unknown): JSONValueType | undefined {
+    if (!isJSONData(value)) return undefined;
+    return cloneJSONData(value) as JSONValueType;
 }

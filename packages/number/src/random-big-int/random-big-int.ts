@@ -1,4 +1,4 @@
-import { randomBigIntBetween } from "../utils/random-source.utils.js";
+import { randomBigIntBetween } from "../utils/random-source.util.js";
 
 /**
  * Returns a bigint in the range. `includeUpper` defaults to `true`. Not cryptographically secure.
@@ -14,10 +14,10 @@ export function randomBigInt(parameters: {
     includeUpper?: boolean;
     random?: () => number;
 }): bigint {
-    return randomBigIntBetween(
-        parameters.lower,
-        parameters.upper,
-        parameters.includeUpper ?? true,
-        parameters.random ?? Math.random,
-    );
+    return randomBigIntBetween({
+        lower: parameters.lower,
+        upper: parameters.upper,
+        includeUpper: parameters.includeUpper ?? true,
+        random: parameters.random ?? Math.random,
+    });
 }

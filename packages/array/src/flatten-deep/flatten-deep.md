@@ -20,9 +20,10 @@ A non-array argument returns `undefined`.
 
 ## Parameters
 
-| Name    | Type                 | Description                                        |
-| ------- | -------------------- | -------------------------------------------------- |
-| `array` | `readonly unknown[]` | Source array. Nested arrays are opened completely. |
+### `array`
+
+- **Type:** `readonly unknown[]`
+- **Meaning:** Source array. Nested arrays are opened completely.
 
 ## Examples
 

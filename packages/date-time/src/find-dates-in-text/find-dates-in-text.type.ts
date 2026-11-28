@@ -1,0 +1,15 @@
+import type {
+    NowOptionsType,
+    TimeZoneOptionsType,
+} from "../types/options.type.js";
+
+export type FindDatesInTextParamsType = NowOptionsType &
+    TimeZoneOptionsType & {
+        text: string;
+        /**
+         * When `true`, month-day phrases without a year choose the next date.
+         *
+         * @defaultValue `true`
+         */
+        preferFuture?: boolean;
+    };

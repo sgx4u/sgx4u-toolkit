@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import type { CreateComparatorParams } from "./create-comparator.types.js";
+import type { CreateComparatorParamsType } from "./create-comparator.type.js";
 import { createComparator } from "./create-comparator.js";
 
 describe("createComparator", () => {
     it("returns -1, 0, or 1 and calls the iteratee with index 0", () => {
         const seen: Array<{ index: number; array: readonly string[] }> = [];
-        const params: CreateComparatorParams<string> = {
+        const params: CreateComparatorParamsType<string> = {
             keys: [
                 (item, index, array) => {
                     seen.push({ index, array });

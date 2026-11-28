@@ -16,11 +16,20 @@ function drop(options: { value: string; count: number }): string | undefined;
 
 ## Options
 
-| Option  | Default      | Description                                                |
-| ------- | ------------ | ---------------------------------------------------------- |
-| `value` |              | Text to read. A non-string returns `undefined`.            |
-| `count` |              | How many units to remove from the start. `0` returns `""`. |
-| `unit`  | `"grapheme"` | `"grapheme"`, `"codePoint"`, or `"codeUnit"`.              |
+### `value`
+
+- **Default:**
+- **Meaning:** Text to read. A non-string returns `undefined`.
+
+### `count`
+
+- **Default:**
+- **Meaning:** How many units to remove from the start. `0` returns `""`.
+
+### `unit`
+
+- **Default:** `"grapheme"`
+- **Meaning:** `"grapheme"`, `"codePoint"`, or `"codeUnit"`.
 
 ## Examples
 

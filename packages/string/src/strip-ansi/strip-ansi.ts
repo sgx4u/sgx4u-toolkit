@@ -1,4 +1,4 @@
-import { stripAnsiEscapes } from "../utils/ansi.utils.js";
+import { stripAnsiEscapes } from "../utils/ansi.util.js";
 
 /**
  * Removes ANSI escape sequences from `value`.
@@ -12,8 +12,6 @@ import { stripAnsiEscapes } from "../utils/ansi.utils.js";
  * stripANSI("\u001B[31mred\u001B[0m");
  */
 export function stripANSI(value: unknown): string | undefined {
-    if (typeof value !== "string") {
-        return undefined;
-    }
+    if (typeof value !== "string") return undefined;
     return stripAnsiEscapes(value);
 }

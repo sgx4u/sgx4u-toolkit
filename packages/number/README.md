@@ -151,22 +151,75 @@ The default is `"halfExpand"` (ties away from zero). `"halfEven"` is available f
 
 Word functions are not on the instance. Import a locale subpath for those. There is no `createWords` helper.
 
-| Field                 | Type                                                          | Default                                                                                      |
-| --------------------- | ------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `locale`              | `string \| readonly string[]`                                 | Runtime locale, read by `Intl` on each call                                                  |
-| `currency`            | `string`                                                      | None. `formatCurrency` throws until a call or the config provides one                        |
-| `currencyDisplay`     | `"symbol" \| "narrowSymbol" \| "code" \| "name"`              | `"symbol"`                                                                                   |
-| `roundingMode`        | `RoundingMode`                                                | `"halfExpand"`                                                                               |
-| `useGrouping`         | `boolean \| "always" \| "min2" \| "auto"`                     | `"auto"`                                                                                     |
-| `numberingSystem`     | `string`                                                      | Runtime default                                                                              |
-| `compactDisplay`      | `"short" \| "long"`                                           | `"short"`                                                                                    |
-| `signDisplay`         | `"auto" \| "always" \| "exceptZero" \| "negative" \| "never"` | `"auto"`                                                                                     |
-| `trailingZeroDisplay` | `"auto" \| "stripIfInteger"`                                  | `"auto"`                                                                                     |
-| `byteStandard`        | `"SI" \| "IEC"`                                               | `"SI"`. `formatBytes` uses it. `parseBytes` stays `"auto"` unless the config sets this field |
-| `random`              | `() => number`                                                | `Math.random`. The function must return a float in `[0, 1)`                                  |
-| `absoluteTolerance`   | `number`                                                      | `0`                                                                                          |
-| `relativeTolerance`   | `number`                                                      | `Number.EPSILON * 8`                                                                         |
-| `percentileMethod`    | `QuantileMethod`                                              | `"linear"` (Hyndman-Fan type 7). The instance `getQuartiles` uses this method                |
+### `locale`
+
+- **Type:** `string | readonly string[]`
+- **Default:** Runtime locale, read by `Intl` on each call
+
+### `currency`
+
+- **Type:** `string`
+- **Default:** None. `formatCurrency` throws until a call or the config provides one
+
+### `currencyDisplay`
+
+- **Type:** `"symbol" | "narrowSymbol" | "code" | "name"`
+- **Default:** `"symbol"`
+
+### `roundingMode`
+
+- **Type:** `RoundingModeType`
+- **Default:** `"halfExpand"`
+
+### `useGrouping`
+
+- **Type:** `boolean | "always" | "min2" | "auto"`
+- **Default:** `"auto"`
+
+### `numberingSystem`
+
+- **Type:** `string`
+- **Default:** Runtime default
+
+### `compactDisplay`
+
+- **Type:** `"short" | "long"`
+- **Default:** `"short"`
+
+### `signDisplay`
+
+- **Type:** `"auto" | "always" | "exceptZero" | "negative" | "never"`
+- **Default:** `"auto"`
+
+### `trailingZeroDisplay`
+
+- **Type:** `"auto" | "stripIfInteger"`
+- **Default:** `"auto"`
+
+### `byteStandard`
+
+- **Type:** `"SI" | "IEC"`
+- **Default:** `"SI"`. `formatBytes` uses it. `parseBytes` stays `"auto"` unless the config sets this field
+
+### `random`
+
+- **Type:** `() => number`
+- **Default:** `Math.random`. The function must return a float in `[0, 1)`
+
+### `absoluteTolerance`
+
+- **Type:** `number`
+- **Default:** `0`
+
+### `relativeTolerance`
+
+- **Type:** `number`
+- **Default:** `Number.EPSILON * 8`
+
+### `percentileMethod`
+
+- **Type:** `QuantileMethodType`
+- **Default:** `"linear"` (Hyndman-Fan type 7). The instance `getQuartiles` uses this method
 
 When the config includes `currency`, `formatCurrency` and `getCurrencySymbol` no longer require `currency` on each call.
 

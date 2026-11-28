@@ -11,14 +11,17 @@ import { negateDuration } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function negateDuration(duration: Duration): Duration | undefined;
+function negateDuration(duration: DurationType): DurationType | undefined;
 ```
 
 ## Parameters
 
-| Name       | Type       | Required | Default | Meaning                 |
-| ---------- | ---------- | -------- | ------- | ----------------------- |
-| `duration` | `Duration` | yes      |         | The duration to negate. |
+### `duration`
+
+- **Type:** `DurationType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The duration to negate.
 
 ## Examples
 

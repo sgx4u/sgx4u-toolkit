@@ -2,23 +2,23 @@ import {
     defaultPathDelimiter,
     prototypeKeyValues,
 } from "../constants/object-options.constants.js";
-import type { PrototypeKeys } from "../types/object-config.types.js";
+import type { PrototypeKeysType } from "../types/object-config.type.js";
 import {
     describeReceived,
     readChoice,
-} from "../utils/describe-received.utils.js";
+} from "../utils/describe-received.util.js";
 import {
     isDangerousKey,
     readOwnProperty,
     writeOwnProperty,
-} from "../utils/dangerous-key.utils.js";
-import { isParameterRecord } from "../utils/parameter-record.utils.js";
-import { canonicalInteger } from "../utils/path-text.utils.js";
-import { isPlainObjectValue } from "../utils/value-kind.utils.js";
+} from "../utils/dangerous-key.util.js";
+import { readParameterRecord } from "../utils/parameter-record.util.js";
+import { canonicalInteger } from "../utils/path-text.util.js";
+import { isPlainObjectValue } from "../utils/value-kind.util.js";
 import type {
-    UnflattenArrays,
-    UnflattenObjectParams,
-} from "./unflatten-object.types.js";
+    UnflattenArraysType,
+    UnflattenObjectParamsType,
+} from "./unflatten-object.type.js";
 
 const unflattenFields = [
     "object",
@@ -29,12 +29,12 @@ const unflattenFields = [
 
 const unflattenArrayValues = ["auto", "never", "always"] as const;
 
-interface UnflattenState {
+type UnflattenStateType = {
     delimiter: string;
-    arrays: UnflattenArrays;
-    prototypeKeys: PrototypeKeys;
+    arrays: UnflattenArraysType;
+    prototypeKeys: PrototypeKeysType;
     trieNodes: WeakSet<object>;
-}
+};
 
 /**
  * Rebuilds a nested object from a flat record of paths.
@@ -50,51 +50,48 @@ interface UnflattenState {
  * Leaf values are stored as-is. The input is not mutated. `null`, primitives,
  * and arrays return `undefined`.
  *
- * @param params - The flat record and unflatten options.
- * @returns The nested value, or `undefined` when `object` is not a plain object.
  * @throws {RangeError} When `delimiter`, `arrays`, or `prototypeKeys` is invalid, or a dangerous segment is rejected.
- * @example
- * unflattenObject({ object: { "user.name": "Ada" } });
  */
-export function unflattenObject(params: UnflattenObjectParams): unknown {
-    if (!isParameterRecord(params, "object", unflattenFields)) {
+export function unflattenObject(params: UnflattenObjectParamsType): unknown {
+    if (
+        !readParameterRecord({
+            value: params,
+            requiredKey: "object",
+            allowedKeys: unflattenFields,
+        })
+    )
         return undefined;
-    }
     const state = resolveUnflattenState(params);
-    if (!isPlainObjectValue(params.object)) {
-        return undefined;
-    }
+    if (!isPlainObjectValue(params.object)) return undefined;
     const root = createTrie(state);
     for (const key of Object.keys(params.object)) {
-        insertPath(root, key, params.object[key], state);
+        insertPath({ root, key, value: params.object[key], state });
     }
-    return finalizeNode(root, state);
+    return finalizeNode({ value: root, state });
 }
 
 /**
  * Reads unflatten options from a recognized parameter object.
  *
- * @param params - The options object.
- * @returns The normalized state.
  * @throws {RangeError} When `delimiter`, `arrays`, or `prototypeKeys` is invalid.
  */
 function resolveUnflattenState(
     params: Record<string, unknown>,
-): UnflattenState {
+): UnflattenStateType {
     return {
-        arrays: readChoice(
-            params.arrays,
-            "arrays",
-            unflattenArrayValues,
-            "auto",
-        ),
+        arrays: readChoice({
+            value: params.arrays,
+            name: "arrays",
+            allowed: unflattenArrayValues,
+            fallback: "auto",
+        }),
         delimiter: readDelimiter(params.delimiter),
-        prototypeKeys: readChoice(
-            params.prototypeKeys,
-            "prototypeKeys",
-            prototypeKeyValues,
-            "skip",
-        ),
+        prototypeKeys: readChoice({
+            value: params.prototypeKeys,
+            name: "prototypeKeys",
+            allowed: prototypeKeyValues,
+            fallback: "skip",
+        }),
         trieNodes: new WeakSet(),
     };
 }
@@ -102,17 +99,12 @@ function resolveUnflattenState(
 /**
  * Reads `delimiter`.
  *
- * @param value - The delimiter the caller passed.
  * @returns A non-empty string.
  * @throws {RangeError} When `value` is present and is not a non-empty string.
  */
 function readDelimiter(value: unknown): string {
-    if (value === undefined) {
-        return defaultPathDelimiter;
-    }
-    if (typeof value === "string" && value.length > 0) {
-        return value;
-    }
+    if (value === undefined) return defaultPathDelimiter;
+    if (typeof value === "string" && value.length > 0) return value;
     throw new RangeError(
         `\`delimiter\` must be a non-empty string; received ${describeReceived(value)}.`,
     );
@@ -126,7 +118,7 @@ function readDelimiter(value: unknown): string {
  * @param state - Unflatten options. The node is recorded on `trieNodes`.
  * @returns An empty dictionary.
  */
-function createTrie(state: UnflattenState): Record<string, unknown> {
+function createTrie(state: UnflattenStateType): Record<string, unknown> {
     const node = Object.create(null) as Record<string, unknown>;
     state.trieNodes.add(node);
     return node;
@@ -138,49 +130,53 @@ function createTrie(state: UnflattenState): Record<string, unknown> {
  * A later key overwrites an earlier leaf or object at the same path. A longer
  * path replaces a leaf at a shorter path.
  *
- * @param root - The root trie node.
- * @param key - One flat key.
- * @param value - The leaf value.
- * @param state - Unflatten options.
  * @throws {RangeError} When `prototypeKeys` is `"throw"` and a segment is dangerous.
  */
-function insertPath(
-    root: Record<string, unknown>,
-    key: string,
-    value: unknown,
-    state: UnflattenState,
-): void {
-    const segments = splitFlatKey(key, state.delimiter);
-    if (rejectDangerousPath(segments, state.prototypeKeys)) {
+function insertPath({
+    root,
+    key,
+    value,
+    state,
+}: {
+    root: Record<string, unknown>;
+    key: string;
+    value: unknown;
+    state: UnflattenStateType;
+}): void {
+    const segments = splitFlatKey({ key, delimiter: state.delimiter });
+    if (rejectDangerousPath({ segments, prototypeKeys: state.prototypeKeys }))
         return;
-    }
     let node = root;
     for (let index = 0; index < segments.length; index += 1) {
         const segment = segments[index];
-        if (segment === undefined) {
-            return;
-        }
+        if (segment === undefined) return;
         const last = index === segments.length - 1;
         if (last) {
-            writeOwnProperty(node, segment, value, "keep");
+            writeOwnProperty({
+                target: node,
+                key: segment,
+                value,
+                prototypeKeys: "keep",
+            });
             return;
         }
-        node = childTrie(node, segment, state);
+        node = childTrie({ node, segment, state });
     }
 }
 
 /**
  * Applies the prototype policy to every segment of one flat key.
  *
- * @param segments - The split key.
- * @param prototypeKeys - The prototype policy.
  * @returns `true` when the whole key must be dropped.
  * @throws {RangeError} When `prototypeKeys` is `"throw"` and a segment is dangerous.
  */
-function rejectDangerousPath(
-    segments: readonly string[],
-    prototypeKeys: PrototypeKeys,
-): boolean {
+function rejectDangerousPath({
+    segments,
+    prototypeKeys,
+}: {
+    segments: readonly string[];
+    prototypeKeys: PrototypeKeysType;
+}): boolean {
     for (const segment of segments) {
         if (!isDangerousKey(segment)) {
             continue;
@@ -190,9 +186,7 @@ function rejectDangerousPath(
                 `\`prototypeKeys\` blocked the dangerous key "${segment}".`,
             );
         }
-        if (prototypeKeys === "skip") {
-            return true;
-        }
+        if (prototypeKeys === "skip") return true;
     }
     return false;
 }
@@ -201,40 +195,41 @@ function rejectDangerousPath(
  * The trie child at `segment`, creating one when the current value is not a trie node.
  *
  * @param node - The parent trie node. It is mutated.
- * @param segment - The next path segment.
- * @param state - Unflatten options.
- * @returns The child trie node.
  */
-function childTrie(
-    node: Record<string, unknown>,
-    segment: string,
-    state: UnflattenState,
-): Record<string, unknown> {
-    const existing = readOwnProperty(node, segment);
-    if (isTrie(existing, state)) {
-        return existing;
-    }
+function childTrie({
+    node,
+    segment,
+    state,
+}: {
+    node: Record<string, unknown>;
+    segment: string;
+    state: UnflattenStateType;
+}): Record<string, unknown> {
+    const existing = readOwnProperty({ value: node, key: segment });
+    const existingTrie = readTrie({ value: existing, state });
+    if (existingTrie !== undefined) return existingTrie;
     const child = createTrie(state);
-    writeOwnProperty(node, segment, child, "keep");
+    writeOwnProperty({
+        target: node,
+        key: segment,
+        value: child,
+        prototypeKeys: "keep",
+    });
     return child;
 }
 
-/**
- * Whether `value` is a trie node created for this call.
- *
- * @param value - A stored value.
- * @param state - Unflatten options.
- * @returns `true` when `value` was created by {@link createTrie}.
- */
-function isTrie(
-    value: unknown,
-    state: UnflattenState,
-): value is Record<string, unknown> {
-    return (
-        typeof value === "object" &&
-        value !== null &&
-        state.trieNodes.has(value)
-    );
+/** Reads `value` when it is a trie node created for this call. */
+function readTrie({
+    value,
+    state,
+}: {
+    value: unknown;
+    state: UnflattenStateType;
+}): Record<string, unknown> | undefined {
+    if (typeof value !== "object" || value === null) return undefined;
+    return state.trieNodes.has(value)
+        ? (value as Record<string, unknown>)
+        : undefined;
 }
 
 /**
@@ -242,11 +237,15 @@ function isTrie(
  *
  * A trailing delimiter produces an empty final segment.
  *
- * @param key - One flat key.
- * @param delimiter - The separator.
  * @returns The segments. A key with no separator is one segment.
  */
-function splitFlatKey(key: string, delimiter: string): string[] {
+function splitFlatKey({
+    key,
+    delimiter,
+}: {
+    key: string;
+    delimiter: string;
+}): string[] {
     const segments: string[] = [];
     let start = 0;
     while (start <= key.length) {
@@ -265,61 +264,60 @@ function splitFlatKey(key: string, delimiter: string): string[] {
     return segments;
 }
 
-/**
- * Copies a trie node into an ordinary object or array.
- *
- * @param value - A trie node or a leaf.
- * @param state - Unflatten options.
- * @returns The value callers receive.
- */
-function finalizeNode(value: unknown, state: UnflattenState): unknown {
-    if (!isTrie(value, state)) {
-        return value;
-    }
-    const keys = Object.keys(value);
+/** Copies a trie node into an ordinary object or array. */
+function finalizeNode({
+    value,
+    state,
+}: {
+    value: unknown;
+    state: UnflattenStateType;
+}): unknown {
+    const trie = readTrie({ value, state });
+    if (trie === undefined) return value;
+    const keys = Object.keys(trie);
     const record: Record<string, unknown> = {};
     for (const key of keys) {
-        writeOwnProperty(record, key, finalizeNode(value[key], state), "keep");
+        writeOwnProperty({
+            target: record,
+            key,
+            value: finalizeNode({ value: trie[key], state }),
+            prototypeKeys: "keep",
+        });
     }
-    return coerceArray(record, keys, state.arrays);
+    return coerceArray({ record, keys, arrays: state.arrays });
 }
 
 /**
  * Turns `record` into an array when `arrays` asks for it.
  *
- * @param record - A finalized object.
  * @param keys - The own keys of `record`, in enumeration order.
- * @param arrays - The array policy.
- * @returns `record`, or an array of its values.
  */
-function coerceArray(
-    record: Record<string, unknown>,
-    keys: readonly string[],
-    arrays: UnflattenArrays,
-): Record<string, unknown> | unknown[] {
-    if (arrays === "never" || keys.length === 0) {
-        return record;
-    }
+function coerceArray({
+    record,
+    keys,
+    arrays,
+}: {
+    record: Record<string, unknown>;
+    keys: readonly string[];
+    arrays: UnflattenArraysType;
+}): Record<string, unknown> | unknown[] {
+    if (arrays === "never" || keys.length === 0) return record;
     if (arrays === "auto") {
-        if (!isDenseIndexKeys(keys)) {
-            return record;
-        }
+        if (!isDenseIndexKeys(keys)) return record;
         const dense: unknown[] = [];
         for (let index = 0; index < keys.length; index += 1) {
             dense.push(record[String(index)]);
         }
         return dense;
     }
-    if (!keys.every((key) => canonicalInteger(key) !== undefined)) {
+    if (!keys.every((key) => canonicalInteger(key) !== undefined))
         return record;
-    }
-    return sparseArray(record, keys);
+    return sparseArray({ record, keys });
 }
 
 /**
  * Whether `keys` are exactly `"0"` through `"n-1"`.
  *
- * @param keys - The keys of one node.
  * @returns `true` when the node has no holes and no extra keys.
  */
 function isDenseIndexKeys(keys: readonly string[]): boolean {
@@ -339,17 +337,14 @@ function isDenseIndexKeys(keys: readonly string[]): boolean {
     return true;
 }
 
-/**
- * Builds an array that may contain holes.
- *
- * @param record - A node whose keys are all canonical integers.
- * @param keys - Those keys.
- * @returns An array whose length is one past the largest index.
- */
-function sparseArray(
-    record: Record<string, unknown>,
-    keys: readonly string[],
-): unknown[] {
+/** Builds an array that may contain holes. */
+function sparseArray({
+    record,
+    keys,
+}: {
+    record: Record<string, unknown>;
+    keys: readonly string[];
+}): unknown[] {
     let maxIndex = 0;
     for (const key of keys) {
         const index = canonicalInteger(key);

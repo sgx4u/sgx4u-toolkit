@@ -12,16 +12,21 @@ import { removeAtIndexes } from "@sgx4u/array";
 
 ```ts
 function removeAtIndexes<Item>(
-    params: RemoveAtIndexesParams<Item>,
+    params: RemoveAtIndexesParamsType<Item>,
 ): Item[] | undefined;
 ```
 
 ## Parameters
 
-| Name      | Type                | Description                                             |
-| --------- | ------------------- | ------------------------------------------------------- |
-| `array`   | `readonly Item[]`   | Source array.                                           |
-| `indexes` | `readonly number[]` | Indexes to remove. Negative indexes count from the end. |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Meaning:** Source array.
+
+### `indexes`
+
+- **Type:** `readonly number[]`
+- **Meaning:** Indexes to remove. Negative indexes count from the end.
 
 ## Examples
 

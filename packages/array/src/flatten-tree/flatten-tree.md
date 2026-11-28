@@ -13,16 +13,30 @@ import { flattenTree } from "@sgx4u/array";
 ## Signature
 
 ```ts
-function flattenTree<Item>(params: FlattenTreeParams<Item>): Item[] | undefined;
+function flattenTree<Item>(
+    params: FlattenTreeParamsType<Item>,
+): Item[] | undefined;
 ```
 
 ## Parameters
 
-| Name          | Type                | Default      | Description                                                 |
-| ------------- | ------------------- | ------------ | ----------------------------------------------------------- |
-| `array`       | `readonly Item[]`   |              | Roots of the forest.                                        |
-| `childrenKey` | `string`            | `"children"` | Property that holds children when `getChildren` is omitted. |
-| `getChildren` | `(node) => unknown` |              | Reads children. A non-array result is a leaf.               |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Default:**
+- **Meaning:** Roots of the forest.
+
+### `childrenKey`
+
+- **Type:** `string`
+- **Default:** `"children"`
+- **Meaning:** Property that holds children when `getChildren` is omitted.
+
+### `getChildren`
+
+- **Type:** `(node) => unknown`
+- **Default:**
+- **Meaning:** Reads children. A non-array result is a leaf.
 
 ## Examples
 

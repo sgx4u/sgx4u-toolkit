@@ -24,10 +24,13 @@ function definePackageVitestConfig(options?: ViteUserConfig): ViteUserConfig;
 
 `options` defaults to an empty object.
 
-| Field              | Default                |
-| ------------------ | ---------------------- |
-| `test.environment` | `"node"`               |
-| `test.include`     | `["src/**/*.test.ts"]` |
+### `test.environment`
+
+- **Default:** `"node"`
+
+### `test.include`
+
+- **Default:** `["src/**/*.test.ts"]`
 
 Pass a plain config object to override one field. A `test` object replaces defaults one field at a time, so `environment` stays `node` unless the caller sets it. Other top-level fields are copied onto the result. `options` is left unchanged.
 

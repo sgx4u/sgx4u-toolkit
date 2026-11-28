@@ -1,8 +1,8 @@
-import type { Equals } from "../types/equals.types.js";
-import type { ReplaceItemParams } from "./replace-item.types.js";
-import { copyArray } from "../utils/array.utils.js";
-import { resolveEquals } from "../utils/equality.utils.js";
-import { readArray, readParams } from "../utils/params.utils.js";
+import type { EqualsType } from "../types/equals.type.js";
+import type { ReplaceItemParamsType } from "./replace-item.type.js";
+import { copyArray } from "../utils/array.util.js";
+import { resolveEquals } from "../utils/equality.util.js";
+import { readArray, readParams } from "../utils/params.util.js";
 
 /**
  * Replaces the first match, or every match, and returns a new array.
@@ -12,55 +12,49 @@ import { readArray, readParams } from "../utils/params.utils.js";
  * not a function throws before the source array is read. The input is not
  * mutated.
  *
- * @param params - The source array, the item to find, and the replacement.
  * @returns The new array, or `undefined` when `array` is not an array.
  * @throws {@link TypeError} When `equals` is present and is not a function.
- * @example
- * replaceItem({ array: [1, 2, 1], item: 1, replacement: 9, all: true });
  */
 export function replaceItem<Item>(
-    params: ReplaceItemParams<Item>,
+    params: ReplaceItemParamsType<Item>,
 ): Item[] | undefined {
-    const resolved = readParams<ReplaceItemParams<Item>>(params);
-    if (resolved === undefined) {
-        return undefined;
-    }
+    const resolved = readParams<ReplaceItemParamsType<Item>>(params);
+    if (resolved === undefined) return undefined;
     if (resolved.equals !== undefined) {
         resolveEquals(resolved.equals);
     }
     const array = readArray<Item>(resolved.array);
-    if (array === undefined) {
-        return undefined;
-    }
-    return replaceMatches(
+    if (array === undefined) return undefined;
+    return replaceMatches({
         array,
-        resolved.item,
-        resolved.replacement,
-        resolveEquals(resolved.equals),
-        resolved.all === true,
-    );
+        item: resolved.item,
+        replacement: resolved.replacement,
+        equals: resolveEquals(resolved.equals),
+        all: resolved.all === true,
+    });
 }
 
 /**
  * Copies `array`, replacing the first match or every match.
  *
- * @param array - The source array.
- * @param item - The item to find.
- * @param replacement - The value to write.
- * @param equals - Item equality.
- * @param all - Whether every match is replaced.
  * @returns The new array. A miss is a shallow copy.
  */
-function replaceMatches<Item>(
-    array: readonly Item[],
-    item: Item,
-    replacement: Item,
-    equals: Equals<Item>,
-    all: boolean,
-): Item[] {
+function replaceMatches<Item>({
+    array,
+    item,
+    replacement,
+    equals,
+    all,
+}: {
+    array: readonly Item[];
+    item: Item;
+    replacement: Item;
+    equals: EqualsType<Item>;
+    all: boolean;
+}): Item[] {
     const copy = copyArray(array);
     for (let index = 0; index < copy.length; index += 1) {
-        if (!equals(copy[index] as Item, item)) {
+        if (!equals({ left: copy[index] as Item, right: item })) {
             continue;
         }
         copy[index] = replacement;

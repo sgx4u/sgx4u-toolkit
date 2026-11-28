@@ -14,7 +14,7 @@ import { roundNumber } from "@sgx4u/number";
 function roundNumber(parameters: {
     value: number;
     precision?: number;
-    mode?: RoundingMode;
+    mode?: RoundingModeType;
 }): number | undefined;
 ```
 

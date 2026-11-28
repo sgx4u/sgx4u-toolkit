@@ -11,7 +11,7 @@ import { createTransliterate } from "@sgx4u/string/transliterate";
 ## Signature
 
 ```ts
-function createTransliterate(config?: StringConfig): TransliterateLibrary;
+function createTransliterate(config?: StringConfigType): TransliterateLibrary;
 ```
 
 ## Examples

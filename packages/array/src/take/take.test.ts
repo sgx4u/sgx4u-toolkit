@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { take } from "./take.js";
-import type { TakeParams } from "./take.types.js";
+import type { TakeParamsType } from "./take.type.js";
 
 function* oneNumber(): Generator<number> {
     yield 1;
@@ -9,7 +9,7 @@ function* oneNumber(): Generator<number> {
 describe("take", () => {
     it("returns the first count items", () => {
         const input = Object.freeze([1, 2, 3, 4]);
-        const params: TakeParams<number> = { array: input, count: 2 };
+        const params: TakeParamsType<number> = { array: input, count: 2 };
         const result = take(params);
 
         expect(result).toEqual([1, 2]);

@@ -1,38 +1,29 @@
-import type { DateInput } from "../types/date-input.types.js";
-import type { DatePartsInput } from "../types/time.types.js";
+import type { DateInputType } from "../types/date-input.type.js";
+import type { DatePartsInputType } from "../types/time.type.js";
 import type {
-    DisambiguationOptions,
-    Overflow,
-    TimeZoneOptions,
-} from "../types/options.types.js";
-import { setPartsOnInstant } from "../utils/arithmetic.utils.js";
-import { readDateInput } from "../utils/date-input.utils.js";
-import { rangeError, typeError } from "../utils/error.utils.js";
+    DisambiguationOptionsType,
+    OverflowType,
+    TimeZoneOptionsType,
+} from "../types/options.type.js";
+import { setPartsOnInstant } from "../utils/arithmetic.util.js";
+import { readDateInput } from "../utils/date-input.util.js";
+import { rangeError, typeError } from "../utils/error.util.js";
 import {
     resolveDisambiguation,
     resolveTimeZone,
-} from "../utils/time-zone.utils.js";
+} from "../utils/time-zone.util.js";
 
-/**
- * Fields for {@link setDateParts}.
- */
-export interface SetDatePartsParams
-    extends TimeZoneOptions, DisambiguationOptions {
-    /**
-     * The starting instant.
-     */
-    date: DateInput;
-    /**
-     * The fields to replace.
-     */
-    parts: Partial<DatePartsInput>;
-    /**
-     * What to do when the day does not exist in the resulting month.
-     *
-     * @defaultValue `"constrain"`
-     */
-    overflow?: Overflow;
-}
+export type SetDatePartsParamsType = TimeZoneOptionsType &
+    DisambiguationOptionsType & {
+        date: DateInputType;
+        parts: Partial<DatePartsInputType>;
+        /**
+         * What to do when the day does not exist in the resulting month.
+         *
+         * @defaultValue `"constrain"`
+         */
+        overflow?: OverflowType;
+    };
 
 /**
  * Returns a date with some wall-clock fields replaced.
@@ -41,7 +32,6 @@ export interface SetDatePartsParams
  * in the resulting month is clamped, or rejected when `overflow` is
  * `"reject"`.
  *
- * @param params - `date` and `parts` are required. `overflow` defaults to `"constrain"`. `disambiguation` defaults to `"compatible"`.
  * @returns A new `Date`, or `undefined` when `date` or a part is not usable.
  * @throws {@link TypeError} When `parts` is not an object.
  * @throws {@link RangeError} When `overflow` or `disambiguation` is unknown, or `"reject"` hits a missing time.
@@ -54,45 +44,46 @@ export function setDateParts({
     timeZone,
     disambiguation,
     overflow = "constrain",
-}: SetDatePartsParams): Date | undefined {
+}: SetDatePartsParamsType): Date | undefined {
     if (parts === null || typeof parts !== "object" || Array.isArray(parts)) {
-        throw typeError("parts", "an object of date fields", parts);
+        throw typeError({
+            argumentName: "parts",
+            requirement: "an object of date fields",
+            value: parts,
+        });
     }
     if (overflow !== "constrain" && overflow !== "reject") {
-        throw rangeError("overflow", `"constrain" or "reject"`, overflow);
+        throw rangeError({
+            argumentName: "overflow",
+            requirement: `"constrain" or "reject"`,
+            value: overflow,
+        });
     }
-    const zone = resolveTimeZone(timeZone);
-    const resolved = readDateInput(date, zone);
-    if (resolved === undefined) {
-        return undefined;
-    }
+    const zone = resolveTimeZone({ timeZone });
+    const resolved = readDateInput({ value: date, timeZone: zone });
+    if (resolved === undefined) return undefined;
     const checked = checkedParts(parts);
-    if (checked === undefined) {
-        return undefined;
-    }
+    if (checked === undefined) return undefined;
     return new Date(
-        setPartsOnInstant(
-            resolved.getTime(),
-            checked,
-            zone,
-            resolveDisambiguation(disambiguation),
+        setPartsOnInstant({
+            epochMilliseconds: resolved.getTime(),
+            parts: checked,
+            timeZone: zone,
+            disambiguation: resolveDisambiguation(disambiguation),
             overflow,
-        ),
+        }),
     );
 }
 
 /**
- * @param parts - The fields the caller wants to replace.
  * @returns Those fields, each checked when it was provided, or `undefined` when a field is invalid.
  */
 function checkedParts(
-    parts: Partial<DatePartsInput>,
-): Partial<DatePartsInput> | undefined {
-    const checked: Partial<DatePartsInput> = {};
+    parts: Partial<DatePartsInputType>,
+): Partial<DatePartsInputType> | undefined {
+    const checked: Partial<DatePartsInputType> = {};
     if (parts.year !== undefined) {
-        if (!Number.isInteger(parts.year)) {
-            return undefined;
-        }
+        if (!Number.isInteger(parts.year)) return undefined;
         checked.year = parts.year;
     }
     if (parts.month !== undefined) {
@@ -106,9 +97,8 @@ function checkedParts(
         checked.month = parts.month;
     }
     if (parts.day !== undefined) {
-        if (!Number.isInteger(parts.day) || parts.day < 1 || parts.day > 31) {
+        if (!Number.isInteger(parts.day) || parts.day < 1 || parts.day > 31)
             return undefined;
-        }
         checked.day = parts.day;
     }
     if (parts.hour !== undefined) {

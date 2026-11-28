@@ -11,17 +11,36 @@ import { toggleItem } from "@sgx4u/array";
 ## Signature
 
 ```ts
-function toggleItem<Item>(params: ToggleItemParams<Item>): Item[] | undefined;
+function toggleItem<Item>(
+    params: ToggleItemParamsType<Item>,
+): Item[] | undefined;
 ```
 
 ## Parameters
 
-| Name        | Type                       | Default       | Description                                          |
-| ----------- | -------------------------- | ------------- | ---------------------------------------------------- |
-| `array`     | `readonly Item[]`          |               | Source array.                                        |
-| `item`      | `Item`                     |               | Item to remove, or to insert when it is absent.      |
-| `equals`    | `(left, right) => boolean` | SameValueZero | Compares an element with `item`. `NaN` equals `NaN`. |
-| `placement` | `"start" \| "end"`         | `"end"`       | Where to insert an absent item.                      |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Default:**
+- **Meaning:** Source array.
+
+### `item`
+
+- **Type:** `Item`
+- **Default:**
+- **Meaning:** Item to remove, or to insert when it is absent.
+
+### `equals`
+
+- **Type:** `(left, right) => boolean`
+- **Default:** SameValueZero
+- **Meaning:** Compares an element with `item`. `NaN` equals `NaN`.
+
+### `placement`
+
+- **Type:** `"start" | "end"`
+- **Default:** `"end"`
+- **Meaning:** Where to insert an absent item.
 
 ## Examples
 

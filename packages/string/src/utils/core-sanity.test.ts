@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { joinCaseWords } from "./case-join.utils.js";
-import { measureDisplayWidth } from "./display-width.utils.js";
+import { joinCaseWords } from "./case-join.util.js";
+import { measureDisplayWidth } from "./display-width.util.js";
 import {
     decodeBase64Bytes,
     domainFromPunycode,
@@ -8,23 +8,27 @@ import {
     encodeBase64Bytes,
     encodeUtf8,
     decodeUtf8,
-} from "./encoding.utils.js";
-import { pluralForm, singularForm } from "./inflection.utils.js";
-import { splitIntoWords } from "./words.utils.js";
+} from "./encoding.util.js";
+import { pluralForm, singularForm } from "./inflection.util.js";
+import { splitIntoWords } from "./words.util.js";
 
 describe("core helpers", () => {
     it("round-trips base64 and punycode", () => {
         for (const sample of ["", "a", "hello", "😀", "münchen"]) {
             const bytes = encodeUtf8(sample);
-            const standard = encodeBase64Bytes(bytes, false);
-            const url = encodeBase64Bytes(bytes, true);
+            const standard = encodeBase64Bytes({ bytes, urlSafe: false });
+            const url = encodeBase64Bytes({ bytes, urlSafe: true });
             expect(
                 decodeUtf8(
-                    decodeBase64Bytes(standard, false) ?? new Uint8Array(),
+                    decodeBase64Bytes({ value: standard, urlSafe: false }) ??
+                        new Uint8Array(),
                 ),
             ).toBe(sample);
             expect(
-                decodeUtf8(decodeBase64Bytes(url, true) ?? new Uint8Array()),
+                decodeUtf8(
+                    decodeBase64Bytes({ value: url, urlSafe: true }) ??
+                        new Uint8Array(),
+                ),
             ).toBe(sample);
         }
         expect(domainToPunycode("münchen.de")).toBe("xn--mnchen-3ya.de");
@@ -33,32 +37,74 @@ describe("core helpers", () => {
 
     it("splits case words", () => {
         const split = (value: string, merge = false) =>
-            splitIntoWords(value, { mergeAmbiguousCharacters: merge });
+            splitIntoWords({
+                value,
+                options: { mergeAmbiguousCharacters: merge },
+            });
         expect(split("XMLHttpRequest")).toEqual(["XML", "Http", "Request"]);
         expect(
-            joinCaseWords(split("XMLHttpRequest"), "kebab", undefined, false),
+            joinCaseWords({
+                words: split("XMLHttpRequest"),
+                caseName: "kebab",
+                locale: undefined,
+                keepConsecutiveUppercase: false,
+            }),
         ).toBe("xml-http-request");
         expect(
-            joinCaseWords(split("XMLHttpRequest"), "pascal", undefined, false),
+            joinCaseWords({
+                words: split("XMLHttpRequest"),
+                caseName: "pascal",
+                locale: undefined,
+                keepConsecutiveUppercase: false,
+            }),
         ).toBe("XmlHttpRequest");
         expect(
-            joinCaseWords(split("XMLHttpRequest"), "pascal", undefined, true),
+            joinCaseWords({
+                words: split("XMLHttpRequest"),
+                caseName: "pascal",
+                locale: undefined,
+                keepConsecutiveUppercase: true,
+            }),
         ).toBe("XMLHttpRequest");
-        expect(joinCaseWords(split("userID"), "camel", undefined, false)).toBe(
-            "userId",
-        );
-        expect(joinCaseWords(split("userID"), "camel", undefined, true)).toBe(
-            "userID",
-        );
-        expect(joinCaseWords(split("v1.2"), "snake", undefined, false)).toBe(
-            "v_1_2",
-        );
         expect(
-            joinCaseWords(split("V1.2", true), "camel", undefined, false),
+            joinCaseWords({
+                words: split("userID"),
+                caseName: "camel",
+                locale: undefined,
+                keepConsecutiveUppercase: false,
+            }),
+        ).toBe("userId");
+        expect(
+            joinCaseWords({
+                words: split("userID"),
+                caseName: "camel",
+                locale: undefined,
+                keepConsecutiveUppercase: true,
+            }),
+        ).toBe("userID");
+        expect(
+            joinCaseWords({
+                words: split("v1.2"),
+                caseName: "snake",
+                locale: undefined,
+                keepConsecutiveUppercase: false,
+            }),
+        ).toBe("v_1_2");
+        expect(
+            joinCaseWords({
+                words: split("V1.2", true),
+                caseName: "camel",
+                locale: undefined,
+                keepConsecutiveUppercase: false,
+            }),
         ).toBe("v12");
         expect(split("__typename")).toEqual(["typename"]);
-        expect(measureDisplayWidth("あ", false)).toBe(2);
-        expect(measureDisplayWidth("👨‍👩‍👧‍👦", false)).toBe(2);
+        expect(
+            measureDisplayWidth({ value: "あ", countAnsiEscapeCodes: false }),
+        ).toBe(2);
+        expect(
+            measureDisplayWidth({ value: "👨‍👩‍👧‍👦", countAnsiEscapeCodes: false }),
+        ).toBe(2);
         expect(pluralForm("city")).toBe("cities");
         expect(singularForm("buses")).toBe("bus");
         expect(singularForm("bus")).toBe("bus");

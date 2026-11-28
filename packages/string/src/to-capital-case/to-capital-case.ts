@@ -1,43 +1,46 @@
-import { readLocale } from "../utils/locale.utils.js";
-import { readStringCall } from "../utils/read-call.utils.js";
-import { splitIntoWords, type WordSplitOptions } from "../utils/words.utils.js";
-import { joinCaseWords } from "../utils/case-join.utils.js";
-import type { ToCapitalCaseOptions } from "./to-capital-case.types.js";
+import { readLocale } from "../utils/locale.util.js";
+import { readStringCall } from "../utils/read-call.util.js";
+import {
+    splitIntoWords,
+    type WordSplitOptionsType,
+} from "../utils/words.util.js";
+import { joinCaseWords } from "../utils/case-join.util.js";
+import type { ToCapitalCaseOptionsType } from "./to-capital-case.type.js";
 
 /**
  * Converts `value` to capital case.
  *
  * Words come from `splitWords`. The input is not changed.
  *
- * @param value - The text to convert.
  * @returns The converted string, or `undefined` when `value` is not a string.
  * @throws {@link RangeError} When `locale` is empty.
- * @example
- * toCapitalCase("fooBar");
  */
 export function toCapitalCase(value: string): string | undefined;
-/**
- * @param options - `value` and an optional `locale`.
- * @returns The converted string, or `undefined` when `value` is not a string.
- */
+/** @returns The converted string, or `undefined` when `value` is not a string. */
 export function toCapitalCase(
-    options: ToCapitalCaseOptions,
+    options: ToCapitalCaseOptionsType,
 ): string | undefined;
-/**
- * @param valueOrOptions - A string, or `value` plus `locale`.
- * @returns The converted string, or `undefined` when `value` is not a string.
- */
+/** @returns The converted string, or `undefined` when `value` is not a string. */
 export function toCapitalCase(valueOrOptions: unknown): string | undefined {
-    const resolved = readStringCall(valueOrOptions, (record) => ({
-        locale: readLocale(record.locale),
-    }));
-    if (resolved === undefined) {
-        return undefined;
-    }
-    const wordOptions: WordSplitOptions = {};
+    const resolved = readStringCall({
+        valueOrOptions,
+        readOptions: (record) => ({
+            locale: readLocale(record.locale),
+        }),
+    });
+    if (resolved === undefined) return undefined;
+    const wordOptions: WordSplitOptionsType = {};
     if (resolved.options.locale !== undefined) {
         wordOptions.locale = resolved.options.locale;
     }
-    const words = splitIntoWords(resolved.value, wordOptions);
-    return joinCaseWords(words, "capital", resolved.options.locale, false);
+    const words = splitIntoWords({
+        value: resolved.value,
+        options: wordOptions,
+    });
+    return joinCaseWords({
+        words,
+        caseName: "capital",
+        locale: resolved.options.locale,
+        keepConsecutiveUppercase: false,
+    });
 }

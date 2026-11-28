@@ -1,4 +1,4 @@
-import type { TemporalInstantLike } from "../types/temporal.types.js";
+import type { TemporalInstantLikeType } from "../types/temporal.type.js";
 
 /**
  * Returns a `Date` from a Temporal instant or zoned date-time.
@@ -11,7 +11,7 @@ import type { TemporalInstantLike } from "../types/temporal.types.js";
  * @example
  * fromTemporal({ epochMilliseconds: 0 })?.toISOString(); // "1970-01-01T00:00:00.000Z"
  */
-export function fromTemporal(value: TemporalInstantLike): Date | undefined {
+export function fromTemporal(value: TemporalInstantLikeType): Date | undefined {
     if (
         value === null ||
         typeof value !== "object" ||

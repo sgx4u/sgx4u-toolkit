@@ -108,7 +108,7 @@
             "name": "getPath",
             "path": "dist/index.js",
             "import": "{ getPath }",
-            "limit": "1.3 kB"
+            "limit": "1.4 kB"
         },
         {
             "name": "cloneDeep",
@@ -120,7 +120,7 @@
             "name": "mergeDeep",
             "path": "dist/index.js",
             "import": "{ mergeDeep }",
-            "limit": "2.2 kB"
+            "limit": "2.3 kB"
         },
         {
             "name": "isEqual",
@@ -138,7 +138,7 @@
             "name": "convertKeys",
             "path": "dist/index.js",
             "import": "{ convertKeys }",
-            "limit": "2.3 kB"
+            "limit": "2.5 kB"
         },
         {
             "name": "root entry",

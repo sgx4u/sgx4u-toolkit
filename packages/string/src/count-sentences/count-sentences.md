@@ -16,10 +16,15 @@ function countSentences(value: string): number | undefined;
 
 ## Options
 
-| Option   | Default            | Description                                    |
-| -------- | ------------------ | ---------------------------------------------- |
-| `value`  |                    | Text to count. A bare string is also accepted. |
-| `locale` | the runtime locale | Locale passed to the sentence segmenter.       |
+### `value`
+
+- **Default:**
+- **Meaning:** Text to count. A bare string is also accepted.
+
+### `locale`
+
+- **Default:** the runtime locale
+- **Meaning:** Locale passed to the sentence segmenter.
 
 ## Examples
 

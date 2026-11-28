@@ -1,25 +1,17 @@
 import { parseCronExpression } from "../parse-cron-expression/parse-cron-expression.js";
-import type { ParseCronExpressionParams } from "../parse-cron-expression/parse-cron-expression.types.js";
-import { typeError } from "../utils/error.utils.js";
+import type { ParseCronExpressionParamsType } from "../parse-cron-expression/parse-cron-expression.type.js";
+import { typeError } from "../utils/error.util.js";
 
-/**
- * Fields for {@link isValidCronExpression}.
- */
-export interface IsValidCronExpressionParams extends Omit<
-    ParseCronExpressionParams,
+export type IsValidCronExpressionParamsType = Omit<
+    ParseCronExpressionParamsType,
     "expression"
-> {
-    /**
-     * The cron text.
-     */
+> & {
     expression: string;
-}
+};
 
 /**
  * Reports whether text is a cron expression.
  *
- * @param params - `expression` is required. `seconds` defaults to `"optional"`.
- * @returns `true` when `parseCronExpression` returns a schedule.
  * @throws {@link TypeError} When `expression` is not a string.
  * @throws {@link RangeError} When `seconds` is not a known mode.
  * @example
@@ -28,9 +20,13 @@ export interface IsValidCronExpressionParams extends Omit<
 export function isValidCronExpression({
     expression,
     seconds,
-}: IsValidCronExpressionParams): boolean {
+}: IsValidCronExpressionParamsType): boolean {
     if (typeof expression !== "string") {
-        throw typeError("expression", "a string", expression);
+        throw typeError({
+            argumentName: "expression",
+            requirement: "a string",
+            value: expression,
+        });
     }
     return (
         parseCronExpression({

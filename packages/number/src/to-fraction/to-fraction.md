@@ -14,7 +14,7 @@ import { toFraction } from "@sgx4u/number";
 function toFraction(parameters: {
     value: number;
     maximumDenominator?: number;
-}): Fraction | undefined;
+}): FractionType | undefined;
 ```
 
 ## Examples

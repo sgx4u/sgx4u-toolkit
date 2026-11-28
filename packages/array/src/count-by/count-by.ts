@@ -1,7 +1,7 @@
-import type { Iteratee } from "../types/iteratee.types.js";
-import type { CountByParams } from "./count-by.types.js";
-import { assertIteratee, resolveIteratee } from "../utils/iteratee.utils.js";
-import { readArray, readParams } from "../utils/params.utils.js";
+import type { IterateeType } from "../types/iteratee.type.js";
+import type { CountByParamsType } from "./count-by.type.js";
+import { assertIteratee, resolveIteratee } from "../utils/iteratee.util.js";
+import { readArray, readParams } from "../utils/params.util.js";
 
 /**
  * Counts items by a string key, in first-seen key order.
@@ -14,41 +14,35 @@ import { readArray, readParams } from "../utils/params.utils.js";
  * Integer-like keys are enumerated in numeric order by JavaScript. Every
  * other string key stays in first-seen order.
  *
- * @param params - `array` and an iteratee `by`.
  * @returns A record of counts, or `undefined` when `array` is not an array.
  * @throws {@link TypeError} When `by` is not a property key or a function.
- * @example
- * countBy({ array: ["red", "blue", "red"], by: (item) => item })
  */
 export function countBy<Item>(
-    params: CountByParams<Item>,
+    params: CountByParamsType<Item>,
 ): Record<string, number> | undefined;
 export function countBy(params: unknown): Record<string, number> | undefined;
 export function countBy(params: unknown): Record<string, number> | undefined {
-    const resolved = readParams<CountByParams<unknown>>(params);
-    if (resolved === undefined) {
-        return undefined;
-    }
-    assertIteratee("by", resolved.by);
+    const resolved = readParams<CountByParamsType<unknown>>(params);
+    if (resolved === undefined) return undefined;
+    assertIteratee({ name: "by", value: resolved.by });
     const array = readArray<unknown>(resolved.array);
-    if (array === undefined) {
-        return undefined;
-    }
-    const read = resolveIteratee(resolved.by as Iteratee<unknown>);
-    return countKeys(array, read);
+    if (array === undefined) return undefined;
+    const read = resolveIteratee(resolved.by as IterateeType<unknown>);
+    return countKeys({ array, read });
 }
 
 /**
  * Counts stringified keys.
  *
- * @param array - The source array.
- * @param read - The resolved iteratee.
  * @returns Counts in first-seen order, aside from integer-like keys.
  */
-function countKeys<Item>(
-    array: readonly Item[],
-    read: (item: Item, index: number, array: readonly Item[]) => unknown,
-): Record<string, number> {
+function countKeys<Item>({
+    array,
+    read,
+}: {
+    array: readonly Item[];
+    read: (item: Item, index: number, array: readonly Item[]) => unknown;
+}): Record<string, number> {
     const counts = new Map<string, number>();
     for (let index = 0; index < array.length; index += 1) {
         const item = array[index] as Item;
@@ -65,12 +59,9 @@ function countKeys<Item>(
 /**
  * Text used as a record key.
  *
- * @param key - The iteratee result.
  * @returns `String(key)`, or the symbol's own text when `key` is a symbol.
  */
 function stringKey(key: unknown): string {
-    if (typeof key === "symbol") {
-        return key.toString();
-    }
+    if (typeof key === "symbol") return key.toString();
     return String(key);
 }

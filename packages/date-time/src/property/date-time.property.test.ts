@@ -44,9 +44,7 @@ describe("property tests", () => {
                 fc.constantFrom(...zones),
                 (date, duration, timeZone) => {
                     const forward = addDuration({ date, duration, timeZone });
-                    if (forward === undefined) {
-                        return;
-                    }
+                    if (forward === undefined) return;
                     const back = subtractDuration({
                         date: forward,
                         duration,
@@ -65,9 +63,7 @@ describe("property tests", () => {
                 fc.array(finiteInstant, { minLength: 0, maxLength: 12 }),
                 (dates) => {
                     const sorted = sortDates({ dates });
-                    if (sorted === undefined) {
-                        return;
-                    }
+                    if (sorted === undefined) return;
                     for (let index = 1; index < sorted.length; index += 1) {
                         const previous = sorted[index - 1];
                         const current = sorted[index];
@@ -128,9 +124,7 @@ describe("property tests", () => {
                     pattern,
                     timeZone: "UTC",
                 });
-                if (text === undefined) {
-                    return;
-                }
+                if (text === undefined) return;
                 expect(
                     parseDateWithPattern({
                         value: text,
@@ -159,9 +153,7 @@ describe("property tests", () => {
                 ),
                 (intervals) => {
                     const merged = mergeIntervals({ intervals });
-                    if (merged === undefined) {
-                        return;
-                    }
+                    if (merged === undefined) return;
                     for (let index = 1; index < merged.length; index += 1) {
                         const previous = merged[index - 1];
                         const current = merged[index];
@@ -191,9 +183,7 @@ describe("property tests", () => {
                         duration: { days: 1 },
                         timeZone,
                     });
-                    if (moved === undefined) {
-                        return;
-                    }
+                    if (moved === undefined) return;
                     const temporalMoved = zoned.add({
                         days: 1,
                     }).epochMilliseconds;

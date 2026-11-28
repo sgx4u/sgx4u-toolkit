@@ -11,15 +11,24 @@ import { isDaylightSavingTime } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function isDaylightSavingTime(params: IsDaylightSavingTimeParams): boolean;
+function isDaylightSavingTime(params: IsDaylightSavingTimeParamsType): boolean;
 ```
 
 ## Parameters
 
-| Name       | Type        | Required | Default | Meaning                              |
-| ---------- | ----------- | -------- | ------- | ------------------------------------ |
-| `date`     | `DateInput` | yes      |         | The instant to test.                 |
-| `timeZone` | `string`    | no       |         | Zone used for the offset comparison. |
+### `date`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The instant to test.
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:**
+- **Meaning:** Zone used for the offset comparison.
 
 ## Examples
 

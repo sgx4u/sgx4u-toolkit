@@ -7,26 +7,48 @@ The array is assumed sorted ascending, with nullish keys and `NaN` last. `NaN` m
 ## Import
 
 ```ts
-import { binarySearch, type BinarySearchParams } from "@sgx4u/array";
+import { binarySearch, type BinarySearchParamsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
 function binarySearch<Item>(
-    params: BinarySearchParams<Item>,
+    params: BinarySearchParamsType<Item>,
 ): number | undefined;
 ```
 
 ## Parameters
 
-| Name      | Type                          | Default            | Description                                          |
-| --------- | ----------------------------- | ------------------ | ---------------------------------------------------- |
-| `array`   | `readonly Item[]`             |                    | A sorted array. It is not mutated.                   |
-| `value`   | `Item`                        |                    | The value to find.                                   |
-| `by`      | `Iteratee<Item>`              | the item           | Property key or function.                            |
-| `locale`  | `string \| readonly string[]` | the runtime locale | Use the locale the array was sorted with.            |
-| `numeric` | `boolean`                     | `false`            | When `true`, number-like strings compare as numbers. |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Default:**
+- **Meaning:** A sorted array. It is not mutated.
+
+### `value`
+
+- **Type:** `Item`
+- **Default:**
+- **Meaning:** The value to find.
+
+### `by`
+
+- **Type:** `IterateeType<Item>`
+- **Default:** the item
+- **Meaning:** Property key or function.
+
+### `locale`
+
+- **Type:** `string | readonly string[]`
+- **Default:** the runtime locale
+- **Meaning:** Use the locale the array was sorted with.
+
+### `numeric`
+
+- **Type:** `boolean`
+- **Default:** `false`
+- **Meaning:** When `true`, number-like strings compare as numbers.
 
 ## Examples
 

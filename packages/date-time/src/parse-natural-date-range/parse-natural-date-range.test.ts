@@ -12,9 +12,7 @@ function ends(
     } = now,
 ): string[] | undefined {
     const range = parseNaturalDateRange({ text, ...options });
-    if (range === undefined) {
-        return undefined;
-    }
+    if (range === undefined) return undefined;
     return [range.start.toISOString(), range.end.toISOString()];
 }
 

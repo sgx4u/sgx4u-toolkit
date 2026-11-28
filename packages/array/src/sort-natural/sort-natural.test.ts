@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { SortNaturalParams } from "./sort-natural.types.js";
+import type { SortNaturalParamsType } from "./sort-natural.type.js";
 import { sortNatural } from "./sort-natural.js";
 
 function* generate(): Generator<string, void, unknown> {
@@ -9,7 +9,7 @@ function* generate(): Generator<string, void, unknown> {
 describe("sortNatural", () => {
     it('sorts "item2" before "item10" for en-US and en-IN', () => {
         for (const locale of ["en-US", "en-IN"] as const) {
-            const params: SortNaturalParams<string> = {
+            const params: SortNaturalParamsType<string> = {
                 array: ["item10", "item2", "item1"],
                 locale,
             };

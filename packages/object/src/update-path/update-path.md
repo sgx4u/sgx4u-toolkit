@@ -13,19 +13,46 @@ import { updatePath } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function updatePath(params: UpdatePathParams): unknown;
+function updatePath(params: UpdatePathParamsType): unknown;
 ```
 
 ## Options
 
-| Option          | Type                             | Default  | Description                                                                                                          |
-| --------------- | -------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------- |
-| `object`        | `unknown`                        |          | Object to copy. A non-object returns `undefined`.                                                                    |
-| `path`          | `ObjectPath`                     |          | Path to read and write. An illegal path returns `undefined`.                                                         |
-| `updater`       | `(current: unknown) => unknown`  |          | Receives the current value, or `undefined` when the path is missing.                                                 |
-| `pathStyle`     | `"dot"` or `"json-pointer"`      | `"dot"`  | How a string path is parsed. An unknown value raises `RangeError`.                                                   |
-| `pathDelimiter` | `string`                         | `"."`    | Separator for a dot path. An empty string raises `RangeError`.                                                       |
-| `prototypeKeys` | `"skip"`, `"throw"`, or `"keep"` | `"skip"` | How dangerous keys are written. The read treats `"throw"` as `"skip"`, then the write raises if the key is rejected. |
+### `object`
+
+- **Type:** `unknown`
+- **Default:**
+- **Meaning:** Object to copy. A non-object returns `undefined`.
+
+### `path`
+
+- **Type:** `ObjectPathType`
+- **Default:**
+- **Meaning:** Path to read and write. An illegal path returns `undefined`.
+
+### `updater`
+
+- **Type:** `(current: unknown) => unknown`
+- **Default:**
+- **Meaning:** Receives the current value, or `undefined` when the path is missing.
+
+### `pathStyle`
+
+- **Type:** `"dot"` or `"json-pointer"`
+- **Default:** `"dot"`
+- **Meaning:** How a string path is parsed. An unknown value raises `RangeError`.
+
+### `pathDelimiter`
+
+- **Type:** `string`
+- **Default:** `"."`
+- **Meaning:** Separator for a dot path. An empty string raises `RangeError`.
+
+### `prototypeKeys`
+
+- **Type:** `"skip"`, `"throw"`, or `"keep"`
+- **Default:** `"skip"`
+- **Meaning:** How dangerous keys are written. The read treats `"throw"` as `"skip"`, then the write raises if the key is rejected.
 
 ## Example
 

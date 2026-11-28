@@ -1,6 +1,6 @@
-import type { Falsy } from "./compact.types.js";
-import { readItem } from "../utils/array.utils.js";
-import { readArray } from "../utils/params.utils.js";
+import type { FalsyType } from "./compact.type.js";
+import { readItem } from "../utils/array.util.js";
+import { readArray } from "../utils/params.util.js";
 
 /**
  * Returns a new array without the usual empty values.
@@ -10,35 +10,24 @@ import { readArray } from "../utils/params.utils.js";
  * is removed. `true`, non-zero numbers, non-empty strings, bigints other
  * than `0n`, and objects are kept. The input is not mutated. A non-array
  * returns `undefined`. The result is a new array.
- *
- * @param array - The array to copy from. A non-array returns `undefined`.
- * @returns The kept items, or `undefined` when `array` is not an array.
- * @example
- * compact([0, 1, "", "a", null]);
  */
 export function compact<Item>(
     array: readonly Item[],
-): Array<Exclude<Item, Falsy>> | undefined;
-/**
- * @param array - A value that is not an array.
- * @returns `undefined` when `array` is not an array.
- */
+): Array<Exclude<Item, FalsyType>> | undefined;
 export function compact(
     array:
         null | undefined | string | number | boolean | bigint | symbol | object,
 ): undefined;
 export function compact(
     array: unknown,
-): Array<Exclude<unknown, Falsy>> | undefined {
+): Array<Exclude<unknown, FalsyType>> | undefined {
     const items = readArray(array);
-    if (items === undefined) {
-        return undefined;
-    }
-    const result: Array<Exclude<unknown, Falsy>> = [];
+    if (items === undefined) return undefined;
+    const result: Array<Exclude<unknown, FalsyType>> = [];
     for (let index = 0; index < items.length; index += 1) {
-        const item = readItem(items, index);
+        const item = readItem({ array: items, index });
         if (!isRemovedByCompact(item)) {
-            result.push(item as Exclude<unknown, Falsy>);
+            result.push(item as Exclude<unknown, FalsyType>);
         }
     }
     return result;
@@ -47,7 +36,7 @@ export function compact(
 /**
  * Whether `compact` drops `item`.
  *
- * `NaN` is dropped even though it is not part of {@link Falsy}. `-0`
+ * `NaN` is dropped even though it is not part of {@link FalsyType}. `-0`
  * compares equal to `0`, so the `=== 0` check drops it.
  *
  * @param item - One array element, with a hole already read as `undefined`.

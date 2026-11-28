@@ -20,13 +20,9 @@ const maximumReferenceLength = 32;
  *
  * @param value - Text that may contain character references. A non-string returns `undefined`.
  * @returns The decoded text, or `undefined` when `value` is not a string.
- * @example
- * unescapeHTML("&lt;A&gt;");
  */
 export function unescapeHTML(value: unknown): string | undefined {
-    if (typeof value !== "string") {
-        return undefined;
-    }
+    if (typeof value !== "string") return undefined;
     let decoded = "";
     let index = 0;
     while (index < value.length) {
@@ -61,46 +57,27 @@ export function unescapeHTML(value: unknown): string | undefined {
     return decoded;
 }
 
-/**
- * @param body - The text between `&` and `;`.
- * @returns The decoded character, or `undefined` when the reference is not one this function accepts.
- */
+/** @returns The decoded character, or `undefined` when the reference is not one this function accepts. */
 function decodeReference(body: string): string | undefined {
     const named = namedCharacters[body];
-    if (named !== undefined) {
-        return named;
-    }
-    if (body.startsWith("#")) {
-        return decodeNumericReference(body.slice(1));
-    }
+    if (named !== undefined) return named;
+    if (body.startsWith("#")) return decodeNumericReference(body.slice(1));
     return undefined;
 }
 
-/**
- * @param body - The reference after `#`, which may start with `x`.
- * @returns The character, or `undefined` when the number is not a scalar value.
- */
+/** @returns The character, or `undefined` when the number is not a scalar value. */
 function decodeNumericReference(body: string): string | undefined {
     const hexadecimal = body[0] === "x" || body[0] === "X";
     const digits = hexadecimal ? body.slice(1) : body;
-    if (digits.length === 0) {
-        return undefined;
-    }
+    if (digits.length === 0) return undefined;
     const pattern = hexadecimal ? /^[0-9a-fA-F]+$/u : /^[0-9]+$/u;
-    if (!pattern.test(digits)) {
-        return undefined;
-    }
+    if (!pattern.test(digits)) return undefined;
     const codePoint = Number.parseInt(digits, hexadecimal ? 16 : 10);
-    if (!isScalarValue(codePoint)) {
-        return undefined;
-    }
+    if (!isScalarValue(codePoint)) return undefined;
     return String.fromCodePoint(codePoint);
 }
 
-/**
- * @param codePoint - A parsed reference value.
- * @returns `true` when `codePoint` can be encoded as a Unicode scalar value.
- */
+/** @returns `true` when `codePoint` can be encoded as a Unicode scalar value. */
 function isScalarValue(codePoint: number): boolean {
     return (
         Number.isInteger(codePoint) &&

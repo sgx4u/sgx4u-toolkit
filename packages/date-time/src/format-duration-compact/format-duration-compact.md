@@ -12,17 +12,32 @@ import { formatDurationCompact } from "@sgx4u/date-time";
 
 ```ts
 function formatDurationCompact(
-    params: FormatDurationCompactParams,
+    params: FormatDurationCompactParamsType,
 ): string | undefined;
 ```
 
 ## Parameters
 
-| Name               | Type                 | Required | Default | Meaning                               |
-| ------------------ | -------------------- | -------- | ------- | ------------------------------------- |
-| `duration`         | `number \| Duration` | yes      |         | A duration or a millisecond count.    |
-| `maximumUnitCount` | `number`             | no       | `2`     | The maximum number of non-zero units. |
-| `separator`        | `string`             | no       | `" "`   | The text between units.               |
+### `duration`
+
+- **Type:** `number | DurationType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** A duration or a millisecond count.
+
+### `maximumUnitCount`
+
+- **Type:** `number`
+- **Required:** no
+- **Default:** `2`
+- **Meaning:** The maximum number of non-zero units.
+
+### `separator`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** `" "`
+- **Meaning:** The text between units.
 
 ## Examples
 

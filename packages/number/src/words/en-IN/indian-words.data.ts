@@ -1,4 +1,4 @@
-import type { WordLanguage } from "../spell-number.utils.js";
+import type { WordLanguageType } from "../spell-number.util.js";
 
 /**
  * Indian English words.
@@ -6,7 +6,7 @@ import type { WordLanguage } from "../spell-number.utils.js";
  * The scale is thousand, lakh, crore, arab, kharab, nil, padma, and shankh.
  * Values below 10^19 are in range.
  */
-export const indianWords: WordLanguage = {
+export const indianWords: WordLanguageType = {
     ones: [
         "zero",
         "one",

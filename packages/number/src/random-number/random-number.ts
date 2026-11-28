@@ -1,4 +1,4 @@
-import { randomRealBetween } from "../utils/random-source.utils.js";
+import { randomRealBetween } from "../utils/random-source.util.js";
 
 /**
  * Returns a float in the range. `includeUpper` defaults to `false`. Not cryptographically secure.
@@ -14,10 +14,10 @@ export function randomNumber(parameters: {
     includeUpper?: boolean;
     random?: () => number;
 }): number {
-    return randomRealBetween(
-        parameters.lower,
-        parameters.upper,
-        parameters.includeUpper ?? false,
-        parameters.random ?? Math.random,
-    );
+    return randomRealBetween({
+        lower: parameters.lower,
+        upper: parameters.upper,
+        includeUpper: parameters.includeUpper ?? false,
+        random: parameters.random ?? Math.random,
+    });
 }

@@ -1,16 +1,16 @@
 import { applyJSONMergePatch } from "../apply-json-merge-patch/apply-json-merge-patch.js";
-import type { ApplyJSONMergePatchParams } from "../apply-json-merge-patch/apply-json-merge-patch.types.js";
+import type { ApplyJSONMergePatchParamsType } from "../apply-json-merge-patch/apply-json-merge-patch.type.js";
 import { applyJSONPatch } from "../apply-json-patch/apply-json-patch.js";
-import type { ApplyJSONPatchParams } from "../apply-json-patch/apply-json-patch.types.js";
+import type { ApplyJSONPatchParamsType } from "../apply-json-patch/apply-json-patch.type.js";
 import { createJSONMergePatch } from "../create-json-merge-patch/create-json-merge-patch.js";
 import { createJSONPatch } from "../create-json-patch/create-json-patch.js";
 import { formatJSONPointer } from "../format-json-pointer/format-json-pointer.js";
 import { isValidJSONPatch } from "../is-valid-json-patch/is-valid-json-patch.js";
 import { parseJSONPointer } from "../parse-json-pointer/parse-json-pointer.js";
-import type { ObjectConfig } from "../types/object-config.types.js";
-import { readObjectConfig } from "../utils/object-config.utils.js";
-import { isPlainObjectValue } from "../utils/value-kind.utils.js";
-import type { ObjectJSONPatch } from "./create-object-json-patch.types.js";
+import type { ObjectConfigType } from "../types/object-config.type.js";
+import { readObjectConfig } from "../utils/object-config.util.js";
+import { isPlainObjectValue } from "../utils/value-kind.util.js";
+import type { ObjectJSONPatchType } from "./create-object-json-patch.type.js";
 
 /**
  * Builds a frozen JSON Patch API with `config` bound in.
@@ -26,28 +26,25 @@ import type { ObjectJSONPatch } from "./create-object-json-patch.types.js";
  * Two instances do not affect each other.
  *
  * @param config - Defaults for the bound apply functions. Omitted means `"skip"`.
- * @returns A frozen object with the seven JSON Patch functions.
  * @throws {TypeError} When `config` is present and is not a plain object.
  * @throws {RangeError} When a checked option is invalid, including an empty `pathDelimiter`.
- * @example
- * createObjectJSONPatch({ prototypeKeys: "skip" });
  */
-export function createObjectJSONPatch(config?: ObjectConfig): ObjectJSONPatch {
+export function createObjectJSONPatch(
+    config?: ObjectConfigType,
+): ObjectJSONPatchType {
     const prototypeKeys = readObjectConfig(config).prototypeKeys;
 
-    function applyJSONPatchBound(params: ApplyJSONPatchParams): unknown {
-        if (!isPlainObjectValue(params) || params.prototypeKeys !== undefined) {
+    function applyJSONPatchBound(params: ApplyJSONPatchParamsType): unknown {
+        if (!isPlainObjectValue(params) || params.prototypeKeys !== undefined)
             return applyJSONPatch(params);
-        }
         return applyJSONPatch({ ...params, prototypeKeys });
     }
 
     function applyJSONMergePatchBound(
-        params: ApplyJSONMergePatchParams,
+        params: ApplyJSONMergePatchParamsType,
     ): unknown {
-        if (!isPlainObjectValue(params) || params.prototypeKeys !== undefined) {
+        if (!isPlainObjectValue(params) || params.prototypeKeys !== undefined)
             return applyJSONMergePatch(params);
-        }
         return applyJSONMergePatch({ ...params, prototypeKeys });
     }
 

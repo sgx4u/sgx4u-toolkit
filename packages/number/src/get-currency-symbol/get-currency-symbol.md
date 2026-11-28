@@ -14,7 +14,7 @@ import { getCurrencySymbol } from "@sgx4u/number";
 function getCurrencySymbol(parameters: {
     currency: string;
     locale?: string | readonly string[];
-    currencyDisplay?: CurrencyDisplay;
+    currencyDisplay?: CurrencyDisplayType;
 }): string | undefined;
 ```
 

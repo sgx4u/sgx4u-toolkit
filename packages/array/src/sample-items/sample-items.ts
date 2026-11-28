@@ -1,9 +1,9 @@
-import type { SampleItemsParams } from "./sample-items.types.js";
-import { copyArray } from "../utils/array.utils.js";
-import { rangeError } from "../utils/errors.utils.js";
-import { assertNonNegativeInteger } from "../utils/number.utils.js";
-import { readArray, readParams } from "../utils/params.utils.js";
-import { randomIndexBelow, resolveRandom } from "../utils/random.utils.js";
+import type { SampleItemsParamsType } from "./sample-items.type.js";
+import { copyArray } from "../utils/array.util.js";
+import { rangeError } from "../utils/errors.util.js";
+import { assertNonNegativeInteger } from "../utils/number.util.js";
+import { readArray, readParams } from "../utils/params.util.js";
+import { randomIndexBelow, resolveRandom } from "../utils/random.util.js";
 
 /**
  * Returns `count` distinct items in random order, without replacement.
@@ -16,36 +16,32 @@ import { randomIndexBelow, resolveRandom } from "../utils/random.utils.js";
  * length throws. A value that is not a params object, or whose `array` is
  * not an array, returns `undefined`.
  *
- * @param input - {@link SampleItemsParams}.
  * @returns A new array of `count` items, or `undefined` when `array` is not an array.
  * @throws {@link TypeError} When `count` is not a number, or when `random` is present and is not a function.
  * @throws {@link RangeError} When `count` is not a finite integer greater than or equal to 0, when `count` is greater than the array length, when `seed` is not finite, or when `random` returns a number outside `[0, 1)`.
- * @example
- * sampleItems({ array: [1, 2, 3, 4], count: 2, seed: 1 })
  */
 export function sampleItems<Item>(
-    params: SampleItemsParams<Item>,
+    params: SampleItemsParamsType<Item>,
 ): Item[] | undefined;
 export function sampleItems(input: unknown): unknown[] | undefined;
 export function sampleItems(input: unknown): unknown[] | undefined {
-    const params = readParams<SampleItemsParams<unknown>>(input);
-    if (params === undefined) {
-        return undefined;
-    }
+    const params = readParams<SampleItemsParamsType<unknown>>(input);
+    if (params === undefined) return undefined;
     const array = readArray(params.array);
-    if (array === undefined) {
-        return undefined;
-    }
-    const count = assertNonNegativeInteger("count", params.count);
+    if (array === undefined) return undefined;
+    const count = assertNonNegativeInteger({
+        name: "count",
+        value: params.count,
+    });
     const random = randomFrom(params);
     if (count > array.length) {
-        throw rangeError(
-            "count",
-            `less than or equal to the array length ${array.length}`,
-            count,
-        );
+        throw rangeError({
+            name: "count",
+            requirement: `less than or equal to the array length ${array.length}`,
+            received: count,
+        });
     }
-    return samplePrefix(array, count, random);
+    return samplePrefix({ array, count, random });
 }
 
 /**
@@ -56,14 +52,20 @@ export function sampleItems(input: unknown): unknown[] | undefined {
  * @param random - A source of numbers in `[0, 1)`.
  * @returns A new array of `count` distinct items.
  */
-function samplePrefix<Item>(
-    array: readonly Item[],
-    count: number,
-    random: () => number,
-): Item[] {
+function samplePrefix<Item>({
+    array,
+    count,
+    random,
+}: {
+    array: readonly Item[];
+    count: number;
+    random: () => number;
+}): Item[] {
     const copy = copyArray(array);
     for (let index = 0; index < count; index += 1) {
-        const swapIndex = index + randomIndexBelow(random, copy.length - index);
+        const swapIndex =
+            index +
+            randomIndexBelow({ random, upperExclusive: copy.length - index });
         const current = copy[index] as Item;
         copy[index] = copy[swapIndex] as Item;
         copy[swapIndex] = current;
@@ -72,7 +74,6 @@ function samplePrefix<Item>(
 }
 
 /**
- * @param params - The caller's random source and seed.
  * @returns A function that returns numbers in `[0, 1)`.
  */
 function randomFrom(params: {

@@ -12,18 +12,39 @@ import { formatTimeZoneName } from "@sgx4u/date-time";
 
 ```ts
 function formatTimeZoneName(
-    params: FormatTimeZoneNameParams,
+    params: FormatTimeZoneNameParamsType,
 ): string | undefined;
 ```
 
 ## Parameters
 
-| Name       | Type                                                                                    | Required | Default                       | Meaning                                                                       |
-| ---------- | --------------------------------------------------------------------------------------- | -------- | ----------------------------- | ----------------------------------------------------------------------------- |
-| `timeZone` | `string`                                                                                | yes      |                               | An IANA name or a fixed offset.                                               |
-| `style`    | `"long" \| "short" \| "shortOffset" \| "longOffset" \| "shortGeneric" \| "longGeneric"` | no       | `"long"`                      | The `Intl` time zone name style.                                              |
-| `at`       | `DateInput`                                                                             | no       | The current time.             | The instant at which the name is read. Names can change with daylight saving. |
-| `locale`   | `string \| readonly string[]`                                                           | no       | The runtime's default locale. | A BCP 47 language tag, or a list of tags in preference order.                 |
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** yes
+- **Default:**
+- **Meaning:** An IANA name or a fixed offset.
+
+### `style`
+
+- **Type:** `"long" | "short" | "shortOffset" | "longOffset" | "shortGeneric" | "longGeneric"`
+- **Required:** no
+- **Default:** `"long"`
+- **Meaning:** The `Intl` time zone name style.
+
+### `at`
+
+- **Type:** `DateInputType`
+- **Required:** no
+- **Default:** The current time.
+- **Meaning:** The instant at which the name is read. Names can change with daylight saving.
+
+### `locale`
+
+- **Type:** `string | readonly string[]`
+- **Required:** no
+- **Default:** The runtime's default locale.
+- **Meaning:** A BCP 47 language tag, or a list of tags in preference order.
 
 ## Examples
 

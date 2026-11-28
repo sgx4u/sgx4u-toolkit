@@ -1,6 +1,6 @@
-import type { DateInput } from "../types/date-input.types.js";
-import type { TemporalInstant } from "../types/temporal.types.js";
-import { readDateInput } from "../utils/date-input.utils.js";
+import type { DateInputType } from "../types/date-input.type.js";
+import type { TemporalInstantType } from "../types/temporal.type.js";
+import { readDateInput } from "../utils/date-input.util.js";
 
 /**
  * Returns a Temporal instant for a date.
@@ -9,22 +9,21 @@ import { readDateInput } from "../utils/date-input.utils.js";
  * that global is missing it throws. The return type is a local interface
  * so the package compiles without Temporal's types.
  *
- * @param date - The instant to convert.
  * @returns The Temporal instant, or `undefined` when `date` is not a real date.
  * @throws {@link TypeError} When `Temporal` is not on the global object.
  * @example
  * toTemporalInstant(0)?.epochMilliseconds; // 0, when Temporal is present
  */
 export function toTemporalInstant(
-    date: DateInput,
-): TemporalInstant | undefined {
+    date: DateInputType,
+): TemporalInstantType | undefined {
     const temporal = (
         globalThis as {
             Temporal?: {
                 Instant?: {
                     fromEpochMilliseconds: (
                         milliseconds: number,
-                    ) => TemporalInstant;
+                    ) => TemporalInstantType;
                 };
             };
         }
@@ -34,9 +33,7 @@ export function toTemporalInstant(
             "`Temporal` is not available on the global object; received undefined.",
         );
     }
-    const resolved = readDateInput(date);
-    if (resolved === undefined) {
-        return undefined;
-    }
+    const resolved = readDateInput({ value: date });
+    if (resolved === undefined) return undefined;
     return temporal.Instant.fromEpochMilliseconds(resolved.getTime());
 }

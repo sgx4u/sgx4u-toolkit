@@ -11,15 +11,26 @@ import { mergeIntervals } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function mergeIntervals(params: MergeIntervalsParams): Interval[] | undefined;
+function mergeIntervals(
+    params: MergeIntervalsParamsType,
+): IntervalType[] | undefined;
 ```
 
 ## Parameters
 
-| Name            | Type                  | Required | Default | Meaning                                            |
-| --------------- | --------------------- | -------- | ------- | -------------------------------------------------- |
-| `intervals`     | `readonly Interval[]` | yes      |         | The intervals to combine.                          |
-| `mergeTouching` | `boolean`             | no       | `true`  | Whether `[a, b)` and `[b, c)` become one interval. |
+### `intervals`
+
+- **Type:** `readonly IntervalType[]`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The intervals to combine.
+
+### `mergeTouching`
+
+- **Type:** `boolean`
+- **Required:** no
+- **Default:** `true`
+- **Meaning:** Whether `[a, b)` and `[b, c)` become one interval.
 
 ## Examples
 

@@ -5,11 +5,11 @@ function* generate(): Generator<number, void, unknown> {
     yield 1;
 }
 
-interface TreeNode {
+type TreeNodeType = {
     id: string;
     children?: unknown;
-    kids?: TreeNode[];
-}
+    kids?: TreeNodeType[];
+};
 
 const invalidArrays: readonly (readonly [string, unknown])[] = [
     ["null", null],
@@ -22,7 +22,7 @@ const invalidArrays: readonly (readonly [string, unknown])[] = [
 
 describe("flattenTree", () => {
     it("walks depth-first and emits a node before its children", () => {
-        const forest: TreeNode[] = [
+        const forest: TreeNodeType[] = [
             {
                 id: "a",
                 children: [{ id: "b", children: [{ id: "c" }] }, { id: "d" }],
@@ -37,7 +37,7 @@ describe("flattenTree", () => {
     });
 
     it("uses getChildren instead of childrenKey", () => {
-        const forest: TreeNode[] = [
+        const forest: TreeNodeType[] = [
             {
                 id: "root",
                 children: [{ id: "ignored" }],
@@ -66,7 +66,7 @@ describe("flattenTree", () => {
     });
 
     it("skips an object that is already on the path", () => {
-        const node: TreeNode = { id: "loop", children: [] };
+        const node: TreeNodeType = { id: "loop", children: [] };
         node.children = [node];
         const result = flattenTree({ array: [node] });
 
@@ -83,7 +83,7 @@ describe("flattenTree", () => {
     });
 
     it("returns an empty array for an empty forest", () => {
-        const array: TreeNode[] = [];
+        const array: TreeNodeType[] = [];
         const result = flattenTree({ array });
 
         expect(result).toEqual([]);
@@ -137,7 +137,7 @@ describe("flattenTree", () => {
 
     it("treats a sparse hole as undefined", () => {
         // eslint-disable-next-line no-sparse-arrays -- hole under test
-        const array = [{ id: "a" }, , { id: "c" }] as TreeNode[];
+        const array = [{ id: "a" }, , { id: "c" }] as TreeNodeType[];
         const result = flattenTree({ array });
 
         expect(result?.[1]).toBeUndefined();

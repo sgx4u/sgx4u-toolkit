@@ -12,17 +12,32 @@ import { removeDuplicateDates } from "@sgx4u/date-time";
 
 ```ts
 function removeDuplicateDates(
-    params: RemoveDuplicateDatesParams,
+    params: RemoveDuplicateDatesParamsType,
 ): Date[] | undefined;
 ```
 
 ## Parameters
 
-| Name       | Type                   | Required | Default                                  | Meaning                                                                            |
-| ---------- | ---------------------- | -------- | ---------------------------------------- | ---------------------------------------------------------------------------------- |
-| `dates`    | `readonly DateInput[]` | yes      |                                          | The dates to filter.                                                               |
-| `unit`     | `TimeUnit`             | no       | `"millisecond"`                          | Dates that share this unit are duplicates. `"millisecond"` means the same instant. |
-| `timeZone` | `string`               | no       | The system time zone, read on each call. | An IANA time zone name, `"UTC"`, or a fixed offset                                 |
+### `dates`
+
+- **Type:** `readonly DateInputType[]`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The dates to filter.
+
+### `unit`
+
+- **Type:** `TimeUnitType`
+- **Required:** no
+- **Default:** `"millisecond"`
+- **Meaning:** Dates that share this unit are duplicates. `"millisecond"` means the same instant.
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset
 
 ## Examples
 

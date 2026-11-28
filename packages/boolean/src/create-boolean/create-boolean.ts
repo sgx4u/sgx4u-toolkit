@@ -24,28 +24,28 @@ import { not } from "../not/not.js";
 import { toggle } from "../toggle/toggle.js";
 import { xnor } from "../xnor/xnor.js";
 import { xor } from "../xor/xor.js";
-import type { BooleanConfig } from "../types/boolean-config.types.js";
+import type { BooleanConfigType } from "../types/boolean-config.type.js";
 import type {
-    BooleanCapitalization,
-    BooleanFormatStyle,
-    FormatBooleanInput,
-} from "../types/format-options.types.js";
+    BooleanCapitalizationType,
+    BooleanFormatStyleType,
+    FormatBooleanInputType,
+} from "../types/format-options.type.js";
 import type {
-    GetBooleanWordsInput,
-    WordListMode,
-} from "../types/parse-options.types.js";
-import { resolveFormatOptions } from "../utils/assert-format-options.utils.js";
-import { describeReceived } from "../utils/describe-received.utils.js";
+    GetBooleanWordsInputType,
+    WordListModeType,
+} from "../types/parse-options.type.js";
+import { resolveFormatOptions } from "../utils/assert-format-options.util.js";
+import { describeReceived } from "../utils/describe-received.util.js";
 import {
     normalizeParseRequest,
-    type NormalizedParseRequest,
-} from "../utils/normalize-parse-request.utils.js";
-import { readBooleanToken } from "../utils/read-boolean-token.utils.js";
+    type NormalizedParseRequestType,
+} from "../utils/normalize-parse-request.util.js";
+import { readBooleanToken } from "../utils/read-boolean-token.util.js";
 import {
     resolveParseSettings,
-    type RawParseOptions,
-} from "../utils/resolve-parse-settings.utils.js";
-import type { BooleanInstance } from "./create-boolean.types.js";
+    type RawParseOptionsType,
+} from "../utils/resolve-parse-settings.util.js";
+import type { BooleanInstanceType } from "./create-boolean.type.js";
 
 /**
  * Returns every boolean function with `config` bound in as the defaults.
@@ -61,16 +61,14 @@ import type { BooleanInstance } from "./create-boolean.types.js";
  * `lenient` `false`, no `fallback`, `formatStyle` `"true-false"`, and
  * `formatCapitalization` `"lower"`.
  *
- * @param config - Defaults for parse, word lookup, and format. Omit it for the package defaults.
- * @returns An instance whose configurable methods close over a copy of `config`.
  * @throws {TypeError} When `config` is not an object, or an option has the wrong type.
  * @throws {RangeError} When the folded truthy and falsy words share a word.
  * @example
  * createBoolean({ locale: "fr" }).parseBoolean("oui"); // true
  */
-export function createBoolean<Config extends BooleanConfig = BooleanConfig>(
-    config?: Config,
-): BooleanInstance<Config> {
+export function createBoolean<
+    Config extends BooleanConfigType = BooleanConfigType,
+>(config?: Config): BooleanInstanceType<Config> {
     if (
         config !== undefined &&
         (typeof config !== "object" || config === null || Array.isArray(config))
@@ -80,7 +78,7 @@ export function createBoolean<Config extends BooleanConfig = BooleanConfig>(
         );
     }
 
-    const source: BooleanConfig = config ?? {};
+    const source: BooleanConfigType = config ?? {};
     const locale = source.locale ?? "en";
     resolveParseSettings({
         locale,
@@ -92,27 +90,27 @@ export function createBoolean<Config extends BooleanConfig = BooleanConfig>(
         lenient: source.lenient,
         fallback: source.fallback,
     });
-    resolveFormatOptions(
-        source.formatStyle,
+    resolveFormatOptions({
+        style: source.formatStyle,
         locale,
-        source.formatCapitalization,
-    );
+        capitalization: source.formatCapitalization,
+    });
 
     const boundTruthyWords =
         source.truthyWords === undefined ? [] : [...source.truthyWords];
     const boundFalsyWords =
         source.falsyWords === undefined ? [] : [...source.falsyWords];
-    const boundWordListMode: WordListMode = source.wordListMode ?? "extend";
+    const boundWordListMode: WordListModeType = source.wordListMode ?? "extend";
     const boundCaseSensitive = source.caseSensitive ?? false;
     const boundTrim = source.trim ?? true;
     const boundLenient = source.lenient ?? false;
     const boundFallback = source.fallback;
-    const boundFormatStyle: BooleanFormatStyle =
+    const boundFormatStyle: BooleanFormatStyleType =
         source.formatStyle ?? "true-false";
-    const boundCapitalization: BooleanCapitalization =
+    const boundCapitalization: BooleanCapitalizationType =
         source.formatCapitalization ?? "lower";
 
-    const boundOptions: RawParseOptions = {
+    const boundOptions: RawParseOptionsType = {
         locale,
         truthyWords: boundTruthyWords,
         falsyWords: boundFalsyWords,
@@ -134,22 +132,23 @@ export function createBoolean<Config extends BooleanConfig = BooleanConfig>(
         isParseableBoolean(valueOrInput: unknown): boolean {
             const request = normalizeParseRequest(valueOrInput);
             const settings = resolveParseSettings(
-                mergeParseOptions(request, boundOptions),
+                mergeParseOptions({ request, boundOptions }),
             );
-            return readBooleanToken(request.value, settings) !== undefined;
+            return (
+                readBooleanToken({ value: request.value, settings }) !==
+                undefined
+            );
         },
         parseBoolean(valueOrInput: unknown): boolean | undefined {
             const request = normalizeParseRequest(valueOrInput);
             const settings = resolveParseSettings(
-                mergeParseOptions(request, boundOptions),
+                mergeParseOptions({ request, boundOptions }),
             );
-            const parsed = readBooleanToken(request.value, settings);
-            if (parsed !== undefined) {
-                return parsed;
-            }
+            const parsed = readBooleanToken({ value: request.value, settings });
+            if (parsed !== undefined) return parsed;
             return settings.fallback;
         },
-        getBooleanWords(input?: GetBooleanWordsInput) {
+        getBooleanWords(input?: GetBooleanWordsInputType) {
             if (
                 input !== undefined &&
                 (typeof input !== "object" ||
@@ -158,16 +157,14 @@ export function createBoolean<Config extends BooleanConfig = BooleanConfig>(
             ) {
                 return getBooleanWordsRoot(input);
             }
-            if (input?.locale !== undefined) {
-                return getBooleanWordsRoot(input);
-            }
+            if (input?.locale !== undefined) return getBooleanWordsRoot(input);
             return getBooleanWordsRoot({
                 ...input,
                 locale,
             });
         },
         listBooleanLocales,
-        formatBoolean(input: FormatBooleanInput): string | undefined {
+        formatBoolean(input: FormatBooleanInputType): string | undefined {
             if (
                 typeof input !== "object" ||
                 input === null ||
@@ -177,13 +174,21 @@ export function createBoolean<Config extends BooleanConfig = BooleanConfig>(
             }
             return formatBooleanRoot({
                 value: input.value,
-                style: pickFormatOption(input, "style", boundFormatStyle),
-                locale: pickFormatOption(input, "locale", locale),
-                capitalization: pickFormatOption(
+                style: pickFormatOption({
                     input,
-                    "capitalization",
-                    boundCapitalization,
-                ),
+                    key: "style",
+                    boundValue: boundFormatStyle,
+                }),
+                locale: pickFormatOption({
+                    input,
+                    key: "locale",
+                    boundValue: locale,
+                }),
+                capitalization: pickFormatOption({
+                    input,
+                    key: "capitalization",
+                    boundValue: boundCapitalization,
+                }),
             });
         },
         not,
@@ -206,7 +211,7 @@ export function createBoolean<Config extends BooleanConfig = BooleanConfig>(
         negate,
         exactlyOnePass,
         impliesPass,
-    } as BooleanInstance<Config>;
+    } as BooleanInstanceType<Config>;
     return instance;
 }
 
@@ -215,16 +220,15 @@ export function createBoolean<Config extends BooleanConfig = BooleanConfig>(
  *
  * The stored object and its word arrays are not written to. A key whose
  * value is `undefined` is omitted, so a hole keeps the stored default.
- *
- * @param request - The call split into a value and the keys it set.
- * @param boundOptions - Defaults captured when the instance was created.
- * @returns A new option bag for `resolveParseSettings`.
  */
-function mergeParseOptions(
-    request: NormalizedParseRequest,
-    boundOptions: RawParseOptions,
-): RawParseOptions {
-    const merged: RawParseOptions = { ...boundOptions };
+function mergeParseOptions({
+    request,
+    boundOptions,
+}: {
+    request: NormalizedParseRequestType;
+    boundOptions: RawParseOptionsType;
+}): RawParseOptionsType {
+    const merged: RawParseOptionsType = { ...boundOptions };
     for (const key of request.providedKeys) {
         const value = request.options[key];
         if (value === undefined) {
@@ -240,23 +244,18 @@ function mergeParseOptions(
  *
  * `undefined` is treated as omitted so a hole does not clear the default.
  * Any other value is passed through, including a value the formatter rejects.
- *
- * @param input - The format argument.
- * @param key - `style`, `locale`, or `capitalization`.
- * @param boundValue - The stored default.
- * @returns The call's value, or `boundValue` when the call omitted it.
  */
-function pickFormatOption<Value>(
-    input: FormatBooleanInput,
-    key: "style" | "locale" | "capitalization",
-    boundValue: Value,
-): Value {
-    if (!Object.hasOwn(input, key)) {
-        return boundValue;
-    }
+function pickFormatOption<Value>({
+    input,
+    key,
+    boundValue,
+}: {
+    input: FormatBooleanInputType;
+    key: "style" | "locale" | "capitalization";
+    boundValue: Value;
+}): Value {
+    if (!Object.hasOwn(input, key)) return boundValue;
     const value = input[key];
-    if (value === undefined) {
-        return boundValue;
-    }
+    if (value === undefined) return boundValue;
     return value as Value;
 }

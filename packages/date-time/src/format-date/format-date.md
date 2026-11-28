@@ -11,17 +11,38 @@ import { formatDate } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function formatDate(params: FormatDateParams): string | undefined;
+function formatDate(params: FormatDateParamsType): string | undefined;
 ```
 
 ## Parameters
 
-| Name       | Type                          | Required | Default                                  | Meaning                                                       |
-| ---------- | ----------------------------- | -------- | ---------------------------------------- | ------------------------------------------------------------- |
-| `date`     | `DateInput`                   | yes      |                                          | The instant to format.                                        |
-| `pattern`  | `string`                      | yes      |                                          | A pattern such as `yyyy-MM-dd HH:mm`.                         |
-| `timeZone` | `string`                      | no       | The system time zone, read on each call. | An IANA time zone name, `"UTC"`, or a fixed offset            |
-| `locale`   | `string \| readonly string[]` | no       | The runtime's default locale.            | A BCP 47 language tag, or a list of tags in preference order. |
+### `date`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The instant to format.
+
+### `pattern`
+
+- **Type:** `string`
+- **Required:** yes
+- **Default:**
+- **Meaning:** A pattern such as `yyyy-MM-dd HH:mm`.
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset
+
+### `locale`
+
+- **Type:** `string | readonly string[]`
+- **Required:** no
+- **Default:** The runtime's default locale.
+- **Meaning:** A BCP 47 language tag, or a list of tags in preference order.
 
 ## Examples
 

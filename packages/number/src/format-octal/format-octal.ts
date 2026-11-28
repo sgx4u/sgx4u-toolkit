@@ -2,9 +2,6 @@ import { toBase } from "../to-base/to-base.js";
 
 /**
  * Formats an integer as octal. `prefix` defaults to `true`.
- *
- * @example
- * formatOctal({ value: 8 });
  */
 export function formatOctal(parameters: {
     value: number | bigint;

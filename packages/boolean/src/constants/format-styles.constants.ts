@@ -1,12 +1,10 @@
 import type {
-    BooleanCapitalization,
-    BooleanFormatStyle,
-} from "../types/format-options.types.js";
+    BooleanCapitalizationType,
+    BooleanFormatStyleType,
+} from "../types/format-options.type.js";
 
-/**
- * Styles `formatBoolean` accepts, in documentation order.
- */
-export const booleanFormatStyles: readonly BooleanFormatStyle[] = [
+/** Styles `formatBoolean` accepts, in documentation order. */
+export const booleanFormatStyles: readonly BooleanFormatStyleType[] = [
     "true-false",
     "yes-no",
     "on-off",
@@ -16,10 +14,8 @@ export const booleanFormatStyles: readonly BooleanFormatStyle[] = [
     "1-0",
 ];
 
-/**
- * Capitalization settings `formatBoolean` accepts.
- */
-export const booleanCapitalizations: readonly BooleanCapitalization[] = [
+/** Capitalization settings `formatBoolean` accepts. */
+export const booleanCapitalizations: readonly BooleanCapitalizationType[] = [
     "lower",
     "sentence",
     "upper",
@@ -31,7 +27,7 @@ export const booleanCapitalizations: readonly BooleanCapitalization[] = [
  * `yes-no` and `y-n` may be replaced by a locale's primary word later.
  */
 export const englishStyleWords: Readonly<
-    Record<BooleanFormatStyle, readonly [string, string]>
+    Record<BooleanFormatStyleType, readonly [string, string]>
 > = {
     "true-false": ["true", "false"],
     "yes-no": ["yes", "no"],

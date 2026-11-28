@@ -1,8 +1,5 @@
 /**
  * Returns the JavaScript remainder. A divisor of `0` or `-0` returns `undefined`.
- *
- * @example
- * getRemainder({ dividend: 5, divisor: 2 });
  */
 export function getRemainder(parameters: {
     dividend: number;

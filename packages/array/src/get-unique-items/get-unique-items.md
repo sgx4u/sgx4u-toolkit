@@ -9,8 +9,8 @@ The default equality is SameValueZero. `NaN` matches `NaN`, and `-0` matches `0`
 ```ts
 import {
     getUniqueItems,
-    type GetUniqueItemsParams,
-    type UniqueKeep,
+    type GetUniqueItemsParamsType,
+    type UniqueKeepType,
 } from "@sgx4u/array";
 ```
 
@@ -20,17 +20,29 @@ import {
 function getUniqueItems<Item>(array: readonly Item[]): Item[];
 
 function getUniqueItems<Item>(
-    params: GetUniqueItemsParams<Item>,
+    params: GetUniqueItemsParamsType<Item>,
 ): Item[] | undefined;
 ```
 
 ## Parameters
 
-| Name     | Type                | Default       | Description                                                   |
-| -------- | ------------------- | ------------- | ------------------------------------------------------------- |
-| `array`  | `readonly Item[]`   |               | Items to scan from left to right. A bare array is this value. |
-| `equals` | `Equals<Item>`      | SameValueZero | Used only by the params form.                                 |
-| `keep`   | `"first" \| "last"` | `"first"`     | Which occurrence to keep.                                     |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Default:**
+- **Meaning:** Items to scan from left to right. A bare array is this value.
+
+### `equals`
+
+- **Type:** `EqualsType<Item>`
+- **Default:** SameValueZero
+- **Meaning:** Used only by the params form.
+
+### `keep`
+
+- **Type:** `"first" | "last"`
+- **Default:** `"first"`
+- **Meaning:** Which occurrence to keep.
 
 ## Examples
 

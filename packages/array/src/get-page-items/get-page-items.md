@@ -12,17 +12,23 @@ import { getPageItems } from "@sgx4u/array";
 
 ```ts
 function getPageItems<Item>(
-    params: GetPageItemsParams<Item>,
+    params: GetPageItemsParamsType<Item>,
 ): Item[] | undefined;
 ```
 
 ## Parameters
 
-| Name       | Description                                                       |
-| ---------- | ----------------------------------------------------------------- |
-| `array`    | Items to page.                                                    |
-| `page`     | 1-based page number. A finite integer greater than or equal to 1. |
-| `pageSize` | Maximum items on a page. A positive integer.                      |
+### `array`
+
+- **Meaning:** Items to page.
+
+### `page`
+
+- **Meaning:** 1-based page number. A finite integer greater than or equal to 1.
+
+### `pageSize`
+
+- **Meaning:** Maximum items on a page. A positive integer.
 
 ## Examples
 

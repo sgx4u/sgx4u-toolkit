@@ -1,6 +1,6 @@
 # `diffObjects`
 
-Builds a structural `ObjectDiff` from one value to another. The result is always a diff. The inputs are not mutated.
+Builds a structural `ObjectDiffType` from one value to another. The result is always a diff. The inputs are not mutated.
 
 ## Import
 
@@ -11,7 +11,7 @@ import { diffObjects } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function diffObjects(params: DiffObjectsParams): ObjectDiff;
+function diffObjects(params: DiffObjectsParamsType): ObjectDiffType;
 ```
 
 ## Behavior

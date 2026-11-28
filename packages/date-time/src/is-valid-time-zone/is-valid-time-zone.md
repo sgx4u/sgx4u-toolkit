@@ -16,9 +16,12 @@ function isValidTimeZone(timeZone: unknown): boolean;
 
 ## Parameters
 
-| Name       | Type      | Required | Default | Meaning    |
-| ---------- | --------- | -------- | ------- | ---------- |
-| `timeZone` | `unknown` | yes      |         | Any value. |
+### `timeZone`
+
+- **Type:** `unknown`
+- **Required:** yes
+- **Default:**
+- **Meaning:** Any value.
 
 ## Examples
 

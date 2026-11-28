@@ -5,22 +5,34 @@ Reports whether `array` contains every item of `of`. An empty `of` is contained 
 ## Import
 
 ```ts
-import { isSuperset, type IsSupersetParams } from "@sgx4u/array";
+import { isSuperset, type IsSupersetParamsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
-function isSuperset<Item>(params: IsSupersetParams<Item>): boolean;
+function isSuperset<Item>(params: IsSupersetParamsType<Item>): boolean;
 ```
 
 ## Parameters
 
-| Name     | Type              | Default       | Description                                |
-| -------- | ----------------- | ------------- | ------------------------------------------ |
-| `array`  | `readonly Item[]` |               | The candidate superset.                    |
-| `of`     | `readonly Item[]` |               | Items that must all appear in `array`.     |
-| `equals` | `Equals<Item>`    | SameValueZero | An invalid value makes the result `false`. |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Default:**
+- **Meaning:** The candidate superset.
+
+### `of`
+
+- **Type:** `readonly Item[]`
+- **Default:**
+- **Meaning:** Items that must all appear in `array`.
+
+### `equals`
+
+- **Type:** `EqualsType<Item>`
+- **Default:** SameValueZero
+- **Meaning:** An invalid value makes the result `false`.
 
 ## Examples
 

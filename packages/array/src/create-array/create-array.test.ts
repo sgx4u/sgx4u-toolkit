@@ -6,7 +6,13 @@ import * as combinatorics from "../combinatorics.js";
 
 describe("createArray", () => {
     it("binds equals without changing the standalone function", () => {
-        const byIdentity = (left: unknown, right: unknown): boolean =>
+        const byIdentity = ({
+            left,
+            right,
+        }: {
+            left: unknown;
+            right: unknown;
+        }): boolean =>
             typeof left === "object" &&
             left !== null &&
             typeof right === "object" &&
@@ -39,7 +45,7 @@ describe("createArray", () => {
             arrays.isEqualArray({
                 first: [1],
                 second: [1],
-                equals: Object.is,
+                equals: ({ left, right }) => Object.is(left, right),
             }),
         ).toBe(true);
     });

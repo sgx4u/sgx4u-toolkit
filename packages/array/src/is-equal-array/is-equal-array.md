@@ -5,22 +5,34 @@ Reports whether two arrays have the same length and the same items in the same o
 ## Import
 
 ```ts
-import { isEqualArray, type IsEqualArrayParams } from "@sgx4u/array";
+import { isEqualArray, type IsEqualArrayParamsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
-function isEqualArray<Item>(params: IsEqualArrayParams<Item>): boolean;
+function isEqualArray<Item>(params: IsEqualArrayParamsType<Item>): boolean;
 ```
 
 ## Parameters
 
-| Name     | Type              | Default       | Description                                |
-| -------- | ----------------- | ------------- | ------------------------------------------ |
-| `first`  | `readonly Item[]` |               | The first array.                           |
-| `second` | `readonly Item[]` |               | The second array.                          |
-| `equals` | `Equals<Item>`    | SameValueZero | An invalid value makes the result `false`. |
+### `first`
+
+- **Type:** `readonly Item[]`
+- **Default:**
+- **Meaning:** The first array.
+
+### `second`
+
+- **Type:** `readonly Item[]`
+- **Default:**
+- **Meaning:** The second array.
+
+### `equals`
+
+- **Type:** `EqualsType<Item>`
+- **Default:** SameValueZero
+- **Meaning:** An invalid value makes the result `false`.
 
 ## Examples
 

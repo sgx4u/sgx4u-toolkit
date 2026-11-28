@@ -1,22 +1,28 @@
 import { describe, expect, it } from "vitest";
 import { walkObject } from "./walk-object.js";
-import type { WalkObjectParams, WalkObjectVisit } from "./walk-object.types.js";
+import type {
+    WalkObjectParamsType,
+    WalkObjectVisitType,
+} from "./walk-object.type.js";
 
-interface Seen {
+type SeenType = {
     key?: PropertyKey;
     path: readonly (string | number)[];
     value: unknown;
-}
+};
 
 function visitAll(
     object: unknown,
-    options: Partial<Omit<WalkObjectParams, "object" | "visitor">> = {},
-): Seen[] {
-    const seen: Seen[] = [];
-    const params: WalkObjectParams = {
+    options: Partial<Omit<WalkObjectParamsType, "object" | "visitor">> = {},
+): SeenType[] {
+    const seen: SeenType[] = [];
+    const params: WalkObjectParamsType = {
         object,
-        visitor: (visit: WalkObjectVisit) => {
-            const entry: Seen = { path: [...visit.path], value: visit.value };
+        visitor: (visit: WalkObjectVisitType) => {
+            const entry: SeenType = {
+                path: [...visit.path],
+                value: visit.value,
+            };
             if (visit.key !== undefined) {
                 entry.key = visit.key;
             }
@@ -45,11 +51,11 @@ describe("walkObject", () => {
 
     it("walks depth-first and reports keys, paths, and parents", () => {
         const parents: unknown[] = [];
-        const seen: Seen[] = [];
+        const seen: SeenType[] = [];
         walkObject({
             object: { a: { b: 1 }, c: 2 },
             visitor: (visit) => {
-                const entry: Seen = {
+                const entry: SeenType = {
                     path: [...visit.path],
                     value: visit.value,
                 };
@@ -168,7 +174,7 @@ describe("walkObject", () => {
         const params = {
             object: {},
             visitor: 1,
-        } as unknown as WalkObjectParams;
+        } as unknown as WalkObjectParamsType;
         expect(() => walkObject(params)).toThrow(TypeError);
     });
 });

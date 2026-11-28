@@ -5,7 +5,7 @@ Returns the first item of an array. Pass a bare array, or `{ array, defaultValue
 ## Import
 
 ```ts
-import { getFirst, type GetFirstParams } from "@sgx4u/array";
+import { getFirst, type GetFirstParamsType } from "@sgx4u/array";
 ```
 
 ## Signature
@@ -13,16 +13,23 @@ import { getFirst, type GetFirstParams } from "@sgx4u/array";
 ```ts
 function getFirst<Item>(array: readonly Item[]): Item | undefined;
 function getFirst<Item, DefaultValue>(
-    params: GetFirstParams<Item, DefaultValue> & { defaultValue: DefaultValue },
+    params: GetFirstParamsType<Item, DefaultValue> & {
+        defaultValue: DefaultValue;
+    },
 ): Item | DefaultValue;
 ```
 
 ## Parameters
 
-| Parameter      | Type              | Description                                                               |
-| -------------- | ----------------- | ------------------------------------------------------------------------- |
-| `array`        | `readonly Item[]` | The array to read. A non-array returns `undefined`.                       |
-| `defaultValue` | `DefaultValue`    | Returned when `array` is empty, including `0`. Omitted means `undefined`. |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Meaning:** The array to read. A non-array returns `undefined`.
+
+### `defaultValue`
+
+- **Type:** `DefaultValue`
+- **Meaning:** Returned when `array` is empty, including `0`. Omitted means `undefined`.
 
 ## Examples
 

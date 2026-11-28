@@ -1,12 +1,12 @@
-import { readEnum, readFiniteNumber } from "../utils/assertions.utils.js";
-import { describeReceived } from "../utils/describe-received.utils.js";
-import { readOptionsCall } from "../utils/read-call.utils.js";
+import { readEnum, readFiniteNumber } from "../utils/assertions.util.js";
+import { describeReceived } from "../utils/describe-received.util.js";
+import { readOptionsCall } from "../utils/read-call.util.js";
 import type {
-    ClosestMatch,
-    SimilarityAlgorithm,
-} from "../types/string-unit.types.js";
+    ClosestMatchType,
+    SimilarityAlgorithmType,
+} from "../types/string-unit.type.js";
 import { getSimilarity } from "../get-similarity/get-similarity.js";
-import type { FindClosestMatchOptions } from "./find-closest-match.types.js";
+import type { FindClosestMatchOptionsType } from "./find-closest-match.type.js";
 
 const similarityAlgorithms = [
     "jaro-winkler",
@@ -14,17 +14,14 @@ const similarityAlgorithms = [
     "normalized-levenshtein",
 ] as const;
 
-/**
- * Settings after checks have been applied.
- */
-interface FindClosestMatchSettings {
-    /** The ranking algorithm. */
-    algorithm: SimilarityAlgorithm;
+/** Settings after checks have been applied. */
+type FindClosestMatchSettingsType = {
+    algorithm: SimilarityAlgorithmType;
     /** Scores below this value are skipped. */
     minimumScore: number;
     /** The candidate list. Entries that are not strings are skipped. */
     candidates: readonly unknown[];
-}
+};
 
 /**
  * Returns the candidate closest to `value`.
@@ -35,51 +32,47 @@ interface FindClosestMatchSettings {
  * A non-string `value` returns `undefined`. The candidate list is not
  * changed.
  *
- * @param options - The text, the candidates, and the optional score settings.
- * @returns The winning candidate, or `undefined` when none qualifies.
  * @throws {@link TypeError} When `candidates` is not an array, or `minimumScore` is not a number.
  * @throws {@link RangeError} When `algorithm` is unknown, or `minimumScore` is not finite.
- * @example
- * findClosestMatch({ value: "cat", candidates: ["car", "dog", "cat"] });
  */
 export function findClosestMatch(
-    options: FindClosestMatchOptions,
-): ClosestMatch | undefined {
-    const resolved = readOptionsCall(options, readFindClosestMatchOptions);
-    if (resolved === undefined || typeof resolved.record.value !== "string") {
+    options: FindClosestMatchOptionsType,
+): ClosestMatchType | undefined {
+    const resolved = readOptionsCall({
+        options,
+        readOptions: readFindClosestMatchOptions,
+    });
+    if (resolved === undefined || typeof resolved.record.value !== "string")
         return undefined;
-    }
-    return selectClosest(
-        resolved.record.value,
-        resolved.options.candidates,
-        resolved.options.algorithm,
-        resolved.options.minimumScore,
-    );
+    return selectClosest({
+        value: resolved.record.value,
+        candidates: resolved.options.candidates,
+        algorithm: resolved.options.algorithm,
+        minimumScore: resolved.options.minimumScore,
+    });
 }
 
-/**
- * @param record - The options object.
- * @returns Checked search settings.
- */
+/** @returns Checked search settings. */
 function readFindClosestMatchOptions(
     record: Record<string, unknown>,
-): FindClosestMatchSettings {
+): FindClosestMatchSettingsType {
     return {
-        algorithm: readEnum(
-            "algorithm",
-            record.algorithm,
-            similarityAlgorithms,
-            "jaro-winkler",
-        ),
-        minimumScore: readFiniteNumber("minimumScore", record.minimumScore, 0),
+        algorithm: readEnum({
+            name: "algorithm",
+            value: record.algorithm,
+            allowed: similarityAlgorithms,
+            fallback: "jaro-winkler",
+        }),
+        minimumScore: readFiniteNumber({
+            name: "minimumScore",
+            value: record.minimumScore,
+            fallback: 0,
+        }),
         candidates: readCandidates(record.candidates),
     };
 }
 
-/**
- * @param value - The `candidates` option.
- * @returns The same array. It is not copied and not changed.
- */
+/** @returns The same array. It is not copied and not changed. */
 function readCandidates(value: unknown): readonly unknown[] {
     if (!Array.isArray(value)) {
         throw new TypeError(
@@ -90,19 +83,21 @@ function readCandidates(value: unknown): readonly unknown[] {
 }
 
 /**
- * @param value - The text being matched.
  * @param candidates - The candidate list, including non-strings that will be skipped.
- * @param algorithm - The score to use.
- * @param minimumScore - The lowest score that still qualifies.
  * @returns The best qualifying candidate, or `undefined`.
  */
-function selectClosest(
-    value: string,
-    candidates: readonly unknown[],
-    algorithm: SimilarityAlgorithm,
-    minimumScore: number,
-): ClosestMatch | undefined {
-    let best: ClosestMatch | undefined;
+function selectClosest({
+    value,
+    candidates,
+    algorithm,
+    minimumScore,
+}: {
+    value: string;
+    candidates: readonly unknown[];
+    algorithm: SimilarityAlgorithmType;
+    minimumScore: number;
+}): ClosestMatchType | undefined {
+    let best: ClosestMatchType | undefined;
     for (let index = 0; index < candidates.length; index += 1) {
         const candidate = candidates[index];
         if (typeof candidate !== "string") {

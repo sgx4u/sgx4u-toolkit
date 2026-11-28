@@ -1,9 +1,9 @@
-import { differenceInInstantUnit } from "../utils/arithmetic.utils.js";
-import { readDateInput } from "../utils/date-input.utils.js";
-import { rangeError } from "../utils/error.utils.js";
-import { resolveTimeZone } from "../utils/time-zone.utils.js";
-import { assertTimeUnit } from "../utils/unit.utils.js";
-import type { DifferenceInUnitParams } from "./difference-in-unit.types.js";
+import { differenceInInstantUnit } from "../utils/arithmetic.util.js";
+import { readDateInput } from "../utils/date-input.util.js";
+import { rangeError } from "../utils/error.util.js";
+import { resolveTimeZone } from "../utils/time-zone.util.js";
+import { assertTimeUnit } from "../utils/unit.util.js";
+import type { DifferenceInUnitParamsType } from "./difference-in-unit.type.js";
 
 /**
  * Counts whole units from `earlier` to `later`.
@@ -12,7 +12,6 @@ import type { DifferenceInUnitParams } from "./difference-in-unit.types.js";
  * added to `earlier`, does not pass `later`. Clock units divide the
  * elapsed milliseconds. The result is negative when `later` is earlier.
  *
- * @param params - `later`, `earlier`, and `unit` are required. `rounding` defaults to `"truncate"`.
  * @returns The signed unit count, or `undefined` when either date is not usable.
  * @throws {@link TypeError} When `unit` is not a string.
  * @throws {@link RangeError} When `unit`, `rounding`, or `timeZone` is invalid.
@@ -30,30 +29,29 @@ export function differenceInUnit({
     unit,
     timeZone,
     rounding = "truncate",
-}: DifferenceInUnitParams): number | undefined {
+}: DifferenceInUnitParamsType): number | undefined {
     if (
         rounding !== "truncate" &&
         rounding !== "floor" &&
         rounding !== "ceil" &&
         rounding !== "round"
     ) {
-        throw rangeError(
-            "rounding",
-            `"truncate", "floor", "ceil", or "round"`,
-            rounding,
-        );
+        throw rangeError({
+            argumentName: "rounding",
+            requirement: `"truncate", "floor", "ceil", or "round"`,
+            value: rounding,
+        });
     }
-    const zone = resolveTimeZone(timeZone);
-    const laterInstant = readDateInput(later, zone);
-    const earlierInstant = readDateInput(earlier, zone);
-    if (laterInstant === undefined || earlierInstant === undefined) {
+    const zone = resolveTimeZone({ timeZone });
+    const laterInstant = readDateInput({ value: later, timeZone: zone });
+    const earlierInstant = readDateInput({ value: earlier, timeZone: zone });
+    if (laterInstant === undefined || earlierInstant === undefined)
         return undefined;
-    }
-    return differenceInInstantUnit(
-        laterInstant.getTime(),
-        earlierInstant.getTime(),
-        assertTimeUnit(unit),
-        zone,
+    return differenceInInstantUnit({
+        laterEpoch: laterInstant.getTime(),
+        earlierEpoch: earlierInstant.getTime(),
+        unit: assertTimeUnit({ value: unit }),
+        timeZone: zone,
         rounding,
-    );
+    });
 }

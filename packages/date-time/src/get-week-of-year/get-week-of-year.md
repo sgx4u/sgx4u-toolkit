@@ -11,17 +11,38 @@ import { getWeekOfYear } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function getWeekOfYear(params: GetWeekOfYearParams): number | undefined;
+function getWeekOfYear(params: GetWeekOfYearParamsType): number | undefined;
 ```
 
 ## Parameters
 
-| Name                     | Type        | Required | Default                                  | Meaning                                                 |
-| ------------------------ | ----------- | -------- | ---------------------------------------- | ------------------------------------------------------- |
-| `date`                   | `DateInput` | yes      |                                          | The date to read.                                       |
-| `minimumDaysInFirstWeek` | `number`    | no       | `1`                                      | How many days of the year the first week must contain.  |
-| `timeZone`               | `string`    | no       | The system time zone, read on each call. | An IANA time zone name, `"UTC"`, or a fixed offset      |
-| `weekStartsOn`           | `Weekday`   | no       | `1`                                      | ISO weekday number that starts the week. `1` is Monday. |
+### `date`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The date to read.
+
+### `minimumDaysInFirstWeek`
+
+- **Type:** `number`
+- **Required:** no
+- **Default:** `1`
+- **Meaning:** How many days of the year the first week must contain.
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset
+
+### `weekStartsOn`
+
+- **Type:** `WeekdayType`
+- **Required:** no
+- **Default:** `1`
+- **Meaning:** ISO weekday number that starts the week. `1` is Monday.
 
 ## Examples
 

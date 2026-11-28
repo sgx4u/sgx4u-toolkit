@@ -5,22 +5,34 @@ Reports whether two arrays share no item. Empty arrays are disjoint. `[NaN]` and
 ## Import
 
 ```ts
-import { isDisjoint, type IsDisjointParams } from "@sgx4u/array";
+import { isDisjoint, type IsDisjointParamsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
-function isDisjoint<Item>(params: IsDisjointParams<Item>): boolean;
+function isDisjoint<Item>(params: IsDisjointParamsType<Item>): boolean;
 ```
 
 ## Parameters
 
-| Name     | Type              | Default       | Description                                |
-| -------- | ----------------- | ------------- | ------------------------------------------ |
-| `first`  | `readonly Item[]` |               | The first array.                           |
-| `second` | `readonly Item[]` |               | The second array.                          |
-| `equals` | `Equals<Item>`    | SameValueZero | An invalid value makes the result `false`. |
+### `first`
+
+- **Type:** `readonly Item[]`
+- **Default:**
+- **Meaning:** The first array.
+
+### `second`
+
+- **Type:** `readonly Item[]`
+- **Default:**
+- **Meaning:** The second array.
+
+### `equals`
+
+- **Type:** `EqualsType<Item>`
+- **Default:** SameValueZero
+- **Meaning:** An invalid value makes the result `false`.
 
 ## Examples
 

@@ -12,17 +12,32 @@ import { getNextRecurrenceOccurrence } from "@sgx4u/date-time/recurrence";
 
 ```ts
 function getNextRecurrenceOccurrence(
-    params: GetNextRecurrenceOccurrenceParams,
+    params: GetNextRecurrenceOccurrenceParamsType,
 ): Date | undefined;
 ```
 
 ## Parameters
 
-| Name         | Type             | Required | Default                          | Meaning                                         |
-| ------------ | ---------------- | -------- | -------------------------------- | ----------------------------------------------- |
-| `rule`       | `RecurrenceRule` | yes      |                                  | The recurrence rule.                            |
-| `includeNow` | `boolean`        | no       | `false`                          | Whether an occurrence exactly at `now` counts.  |
-| `now`        | `DateInput`      | no       | `Date.now()`, read on each call. | The instant to use instead of the current time. |
+### `rule`
+
+- **Type:** `RecurrenceRuleType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The recurrence rule.
+
+### `includeNow`
+
+- **Type:** `boolean`
+- **Required:** no
+- **Default:** `false`
+- **Meaning:** Whether an occurrence exactly at `now` counts.
+
+### `now`
+
+- **Type:** `DateInputType`
+- **Required:** no
+- **Default:** `Date.now()`, read on each call.
+- **Meaning:** The instant to use instead of the current time.
 
 ## Examples
 

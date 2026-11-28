@@ -1,27 +1,24 @@
-import type { RoundingMode } from "../types/rounding-mode.types.js";
+import type { RoundingModeType } from "../types/rounding-mode.type.js";
 import { defaultRoundingMode } from "../constants/number-defaults.constants.js";
 import {
     divideDecimal,
     multiplyDecimal,
-} from "../utils/decimal-arithmetic.utils.js";
-import { assertRoundingMode } from "../utils/round-decimal.utils.js";
+} from "../utils/decimal-arithmetic.util.js";
+import { assertRoundingMode } from "../utils/round-decimal.util.js";
 import { roundNumber } from "../round-number/round-number.js";
 
 /**
  * Rounds `value` to the nearest multiple of a positive `increment`.
  *
  * @throws {@link RangeError} When `mode` is unknown.
- *
- * @example
- * roundToIncrement({ value: 7, increment: 5 });
  */
 export function roundToIncrement(parameters: {
     value: number;
     increment: number;
-    mode?: RoundingMode;
+    mode?: RoundingModeType;
 }): number | undefined {
     const { value, increment, mode = defaultRoundingMode } = parameters;
-    assertRoundingMode(mode, "mode");
+    assertRoundingMode({ mode, argumentName: "mode" });
     if (
         !Number.isFinite(value) ||
         !Number.isFinite(increment) ||
@@ -29,13 +26,9 @@ export function roundToIncrement(parameters: {
     ) {
         return undefined;
     }
-    const scaled = divideDecimal(value, increment);
-    if (scaled === undefined) {
-        return undefined;
-    }
+    const scaled = divideDecimal({ first: value, second: increment });
+    if (scaled === undefined) return undefined;
     const rounded = roundNumber({ value: scaled, mode });
-    if (rounded === undefined) {
-        return undefined;
-    }
-    return multiplyDecimal(rounded, increment);
+    if (rounded === undefined) return undefined;
+    return multiplyDecimal({ first: rounded, second: increment });
 }

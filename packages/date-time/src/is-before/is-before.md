@@ -11,15 +11,24 @@ import { isBefore } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function isBefore(params: IsBeforeParams): boolean;
+function isBefore(params: IsBeforeParamsType): boolean;
 ```
 
 ## Parameters
 
-| Name        | Type        | Required | Default | Meaning                   |
-| ----------- | ----------- | -------- | ------- | ------------------------- |
-| `date`      | `DateInput` | yes      |         | The date to test.         |
-| `reference` | `DateInput` | yes      |         | The date to test against. |
+### `date`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The date to test.
+
+### `reference`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The date to test against.
 
 ## Examples
 

@@ -21,12 +21,25 @@ function truncateToDisplayWidth(options: {
 
 ## Options
 
-| Option         | Default  | Description                                        |
-| -------------- | -------- | -------------------------------------------------- |
-| `value`        |          | Text to shorten. A non-string returns `undefined`. |
-| `maximumWidth` |          | Maximum display columns, including the omission.   |
-| `omission`     | `\u2026` | Text that marks the cut. Its display width counts. |
-| `location`     | `"end"`  | `"end"`, `"start"`, or `"middle"`.                 |
+### `value`
+
+- **Default:**
+- **Meaning:** Text to shorten. A non-string returns `undefined`.
+
+### `maximumWidth`
+
+- **Default:**
+- **Meaning:** Maximum display columns, including the omission.
+
+### `omission`
+
+- **Default:** `\u2026`
+- **Meaning:** Text that marks the cut. Its display width counts.
+
+### `location`
+
+- **Default:** `"end"`
+- **Meaning:** `"end"`, `"start"`, or `"middle"`.
 
 ## Examples
 

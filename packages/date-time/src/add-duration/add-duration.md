@@ -11,18 +11,45 @@ import { addDuration } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function addDuration(params: AddDurationParams): Date | undefined;
+function addDuration(params: AddDurationParamsType): Date | undefined;
 ```
 
 ## Parameters
 
-| Name             | Type             | Required | Default                                  | Meaning                                                     |
-| ---------------- | ---------------- | -------- | ---------------------------------------- | ----------------------------------------------------------- |
-| `date`           | `DateInput`      | yes      |                                          | The starting instant.                                       |
-| `duration`       | `Duration`       | yes      |                                          | The length to add. Every field must share one sign.         |
-| `overflow`       | `Overflow`       | no       | `"constrain"`                            | What to do when the day does not exist in the target month. |
-| `timeZone`       | `string`         | no       | The system time zone, read on each call. | An IANA time zone name, `"UTC"`, or a fixed offset          |
-| `disambiguation` | `Disambiguation` | no       | `"compatible"`                           | Which instant to use at a daylight-saving gap or overlap.   |
+### `date`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The starting instant.
+
+### `duration`
+
+- **Type:** `DurationType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The length to add. Every field must share one sign.
+
+### `overflow`
+
+- **Type:** `OverflowType`
+- **Required:** no
+- **Default:** `"constrain"`
+- **Meaning:** What to do when the day does not exist in the target month.
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset
+
+### `disambiguation`
+
+- **Type:** `DisambiguationType`
+- **Required:** no
+- **Default:** `"compatible"`
+- **Meaning:** Which instant to use at a daylight-saving gap or overlap.
 
 ## Examples
 

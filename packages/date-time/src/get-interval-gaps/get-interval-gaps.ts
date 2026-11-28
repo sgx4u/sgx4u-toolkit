@@ -1,11 +1,11 @@
-import type { Interval } from "../types/interval.types.js";
-import { typeError } from "../utils/error.utils.js";
+import type { IntervalType } from "../types/interval.type.js";
+import { typeError } from "../utils/error.util.js";
 import {
     mergeIntervalList,
     readInterval,
     subtractIntervalList,
-} from "../utils/interval.utils.js";
-import type { GetIntervalGapsParams } from "./get-interval-gaps.types.js";
+} from "../utils/interval.util.js";
+import type { GetIntervalGapsParamsType } from "./get-interval-gaps.type.js";
 
 /**
  * Returns the uncovered time between intervals.
@@ -14,7 +14,6 @@ import type { GetIntervalGapsParams } from "./get-interval-gaps.types.js";
  * intervals do not cover. Otherwise the result is the gaps between the
  * sorted intervals.
  *
- * @param params - `intervals` are the covered ranges; `within` is optional.
  * @returns The gaps, sorted, without empty intervals, or `undefined` when an interval is not usable.
  * @throws {@link TypeError} When `intervals` is not an array.
  * @example
@@ -28,26 +27,30 @@ import type { GetIntervalGapsParams } from "./get-interval-gaps.types.js";
 export function getIntervalGaps({
     intervals,
     within,
-}: GetIntervalGapsParams): Interval[] | undefined {
+}: GetIntervalGapsParamsType): IntervalType[] | undefined {
     if (!Array.isArray(intervals)) {
-        throw typeError("intervals", "an array of intervals", intervals);
+        throw typeError({
+            argumentName: "intervals",
+            requirement: "an array of intervals",
+            value: intervals,
+        });
     }
-    let merged: Interval[];
+    let merged: IntervalType[];
     try {
-        merged = mergeIntervalList(intervals, true);
+        merged = mergeIntervalList({ intervals, mergeTouching: true });
     } catch {
         return undefined;
     }
     if (within !== undefined) {
-        let window: Interval;
+        let window: IntervalType;
         try {
-            window = readInterval(within, "within");
+            window = readInterval({ value: within, argumentName: "within" });
         } catch {
             return undefined;
         }
-        return subtractIntervalList(window, merged);
+        return subtractIntervalList({ source: window, removed: merged });
     }
-    const gaps: Interval[] = [];
+    const gaps: IntervalType[] = [];
     for (let index = 1; index < merged.length; index += 1) {
         const previous = merged[index - 1];
         const current = merged[index];

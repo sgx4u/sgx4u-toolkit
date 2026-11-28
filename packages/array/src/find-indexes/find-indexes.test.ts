@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { findIndexes } from "./find-indexes.js";
-import type { FindIndexesParams } from "./find-indexes.types.js";
+import type { FindIndexesParamsType } from "./find-indexes.type.js";
 
 function* oneNumber(): Generator<number> {
     yield 1;
@@ -8,7 +8,7 @@ function* oneNumber(): Generator<number> {
 
 describe("findIndexes", () => {
     it("returns every matching index in order", () => {
-        const params: FindIndexesParams<number> = {
+        const params: FindIndexesParamsType<number> = {
             array: [1, 2, 1],
             predicate: (item) => item === 1,
         };

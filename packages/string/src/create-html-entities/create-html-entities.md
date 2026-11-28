@@ -12,7 +12,7 @@ import { createHTMLEntities } from "@sgx4u/string/html-entities";
 
 ```ts
 function createHTMLEntities(
-    config?: StringConfig & { level?: "xml" | "html4" | "html5" },
+    config?: StringConfigType & { level?: "xml" | "html4" | "html5" },
 ): HTMLEntitiesLibrary;
 ```
 

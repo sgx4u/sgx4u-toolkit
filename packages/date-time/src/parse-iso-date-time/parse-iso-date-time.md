@@ -11,16 +11,31 @@ import { parseISODateTime } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function parseISODateTime(params: ParseISODateTimeParams): Date | undefined;
+function parseISODateTime(params: ParseISODateTimeParamsType): Date | undefined;
 ```
 
 ## Parameters
 
-| Name              | Type             | Required | Default        | Meaning                                                   |
-| ----------------- | ---------------- | -------- | -------------- | --------------------------------------------------------- |
-| `value`           | `string`         | yes      |                | The candidate text.                                       |
-| `defaultTimeZone` | `string`         | no       |                | Zone used when the text has no offset.                    |
-| `disambiguation`  | `Disambiguation` | no       | `"compatible"` | Which instant to use at a daylight-saving gap or overlap. |
+### `value`
+
+- **Type:** `string`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The candidate text.
+
+### `defaultTimeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:**
+- **Meaning:** Zone used when the text has no offset.
+
+### `disambiguation`
+
+- **Type:** `DisambiguationType`
+- **Required:** no
+- **Default:** `"compatible"`
+- **Meaning:** Which instant to use at a daylight-saving gap or overlap.
 
 ## Examples
 

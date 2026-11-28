@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getAt } from "./get-at.js";
-import type { GetAtParams } from "./get-at.types.js";
+import type { GetAtParamsType } from "./get-at.type.js";
 
 function* oneNumber(): Generator<number> {
     yield 1;
@@ -9,7 +9,7 @@ function* oneNumber(): Generator<number> {
 describe("getAt", () => {
     it("returns the item at a positive or negative index", () => {
         const item = { value: 1 };
-        const params: GetAtParams<typeof item> = {
+        const params: GetAtParamsType<typeof item> = {
             array: [item],
             index: 0,
         };

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { splitAt } from "./split-at.js";
-import type { SplitAtParams } from "./split-at.types.js";
+import type { SplitAtParamsType } from "./split-at.type.js";
 
 function* oneNumber(): Generator<number> {
     yield 1;
@@ -9,7 +9,7 @@ function* oneNumber(): Generator<number> {
 describe("splitAt", () => {
     it("splits at a clamped index", () => {
         const input = Object.freeze([1, 2, 3, 4]);
-        const params: SplitAtParams<number> = { array: input, index: 2 };
+        const params: SplitAtParamsType<number> = { array: input, index: 2 };
         const result = splitAt(params);
 
         expect(result).toEqual([

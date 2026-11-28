@@ -2,9 +2,6 @@ import { toBase } from "../to-base/to-base.js";
 
 /**
  * Formats an integer as hexadecimal. `prefix` defaults to `true` and `uppercase` defaults to `false`.
- *
- * @example
- * formatHexadecimal({ value: 255 });
  */
 export function formatHexadecimal(parameters: {
     value: number | bigint;
@@ -18,9 +15,7 @@ export function formatHexadecimal(parameters: {
         prefix: parameters.prefix ?? true,
         minimumDigits: parameters.minimumDigits ?? 1,
     });
-    if (digits === undefined || parameters.uppercase !== true) {
-        return digits;
-    }
+    if (digits === undefined || parameters.uppercase !== true) return digits;
     const negative = digits.startsWith("-");
     const body = negative ? digits.slice(1) : digits;
     const prefix = body.startsWith("0x") ? "0x" : "";

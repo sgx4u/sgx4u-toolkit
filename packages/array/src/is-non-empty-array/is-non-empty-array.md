@@ -1,6 +1,6 @@
 # `isNonEmptyArray`
 
-Reports whether a value is a real array with at least one item. A `true` result narrows the value to `NonEmptyArray<unknown>`. A hole still counts: length `1` is non-empty even when that position reads as `undefined`. The value is not mutated, and the function does not throw.
+Reports whether a value is a real array with at least one item. A `true` result narrows the value to `NonEmptyArrayType<unknown>`. A hole still counts: length `1` is non-empty even when that position reads as `undefined`. The value is not mutated, and the function does not throw.
 
 ## Import
 
@@ -11,16 +11,17 @@ import { isNonEmptyArray } from "@sgx4u/array";
 ## Signature
 
 ```ts
-function isNonEmptyArray(value: unknown): value is NonEmptyArray<unknown>;
+function isNonEmptyArray(value: unknown): value is NonEmptyArrayType<unknown>;
 ```
 
-`NonEmptyArray<Item>` is `[Item, ...Item[]]`.
+`NonEmptyArrayType<Item>` is `[Item, ...Item[]]`.
 
 ## Parameters
 
-| Parameter | Type      | Description                                                 |
-| --------- | --------- | ----------------------------------------------------------- |
-| `value`   | `unknown` | Any value. Only a real array of length `1` or more matches. |
+### `value`
+
+- **Type:** `unknown`
+- **Meaning:** Any value. Only a real array of length `1` or more matches.
 
 ## Examples
 

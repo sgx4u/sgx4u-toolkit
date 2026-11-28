@@ -13,17 +13,28 @@ import { sampleItems } from "@sgx4u/array";
 ## Signature
 
 ```ts
-function sampleItems<Item>(params: SampleItemsParams<Item>): Item[] | undefined;
+function sampleItems<Item>(
+    params: SampleItemsParamsType<Item>,
+): Item[] | undefined;
 ```
 
 ## Parameters
 
-| Name     | Description                                                                                                    |
-| -------- | -------------------------------------------------------------------------------------------------------------- |
-| `array`  | Items to draw from.                                                                                            |
-| `count`  | How many distinct items to return.                                                                             |
-| `random` | Optional function that returns a number in `[0, 1)`. Ignored when `seed` is finite. Defaults to `Math.random`. |
-| `seed`   | Optional finite number. A finite seed selects a deterministic generator.                                       |
+### `array`
+
+- **Meaning:** Items to draw from.
+
+### `count`
+
+- **Meaning:** How many distinct items to return.
+
+### `random`
+
+- **Meaning:** Optional function that returns a number in `[0, 1)`. Ignored when `seed` is finite. Defaults to `Math.random`.
+
+### `seed`
+
+- **Meaning:** Optional finite number. A finite seed selects a deterministic generator.
 
 ## Examples
 

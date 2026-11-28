@@ -11,7 +11,7 @@ import { getQuartiles } from "@sgx4u/number";
 ## Signature
 
 ```ts
-function getQuartiles(values: readonly number[]): Quartiles | undefined;
+function getQuartiles(values: readonly number[]): QuartilesType | undefined;
 ```
 
 ## Examples

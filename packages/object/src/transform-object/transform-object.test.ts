@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { transformObject } from "./transform-object.js";
-import type { TransformObjectParams } from "./transform-object.types.js";
+import type { TransformObjectParamsType } from "./transform-object.type.js";
 
 describe("transformObject", () => {
     it("reduces own enumerable string keys in insertion order", () => {
@@ -57,7 +57,7 @@ describe("transformObject", () => {
             initial: 0,
             object: {},
             transformer: "no",
-        } as unknown as TransformObjectParams<number>;
+        } as unknown as TransformObjectParamsType<number>;
         expect(() => transformObject(params)).toThrow(TypeError);
     });
 });

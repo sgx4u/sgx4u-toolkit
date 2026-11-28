@@ -12,18 +12,39 @@ import { getFiscalYearInterval } from "@sgx4u/date-time";
 
 ```ts
 function getFiscalYearInterval(
-    params: GetFiscalYearIntervalParams,
-): Interval | undefined;
+    params: GetFiscalYearIntervalParamsType,
+): IntervalType | undefined;
 ```
 
 ## Parameters
 
-| Name                   | Type                         | Required | Default                                  | Meaning                                                            |
-| ---------------------- | ---------------------------- | -------- | ---------------------------------------- | ------------------------------------------------------------------ |
-| `fiscalYear`           | `number`                     | yes      |                                          | The fiscal year label, such as 2027 for an April-to-March year.    |
-| `fiscalYearStartMonth` | `number`                     | yes      |                                          | Month the fiscal year starts, from `1` through `12`. April is `4`. |
-| `fiscalYearLabel`      | `"start-year" \| "end-year"` | no       | `"end-year"`                             | Which calendar year labels the fiscal year.                        |
-| `timeZone`             | `string`                     | no       | The system time zone, read on each call. | An IANA time zone name, `"UTC"`, or a fixed offset                 |
+### `fiscalYear`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The fiscal year label, such as 2027 for an April-to-March year.
+
+### `fiscalYearStartMonth`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** Month the fiscal year starts, from `1` through `12`. April is `4`.
+
+### `fiscalYearLabel`
+
+- **Type:** `"start-year" | "end-year"`
+- **Required:** no
+- **Default:** `"end-year"`
+- **Meaning:** Which calendar year labels the fiscal year.
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset
 
 ## Examples
 

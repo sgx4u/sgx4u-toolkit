@@ -14,7 +14,7 @@ import { getQuantile } from "@sgx4u/number";
 function getQuantile(parameters: {
     values: readonly number[];
     probability: number;
-    method?: QuantileMethod;
+    method?: QuantileMethodType;
 }): number | undefined;
 ```
 

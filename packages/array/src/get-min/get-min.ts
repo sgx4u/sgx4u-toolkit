@@ -1,7 +1,7 @@
-import type { GetMinParams } from "./get-min.types.js";
-import { assertIteratee } from "../utils/iteratee.utils.js";
-import { readFiniteNumbers } from "../utils/numbers.utils.js";
-import { readArray, readArrayParams } from "../utils/params.utils.js";
+import type { GetMinParamsType } from "./get-min.type.js";
+import { assertIteratee } from "../utils/iteratee.util.js";
+import { readFiniteNumbers } from "../utils/numbers.util.js";
+import { readArray, readArrayParams } from "../utils/params.util.js";
 
 /**
  * Returns the item that is strictly smallest.
@@ -14,7 +14,6 @@ import { readArray, readArrayParams } from "../utils/params.utils.js";
  * An empty array returns `undefined`. A value that is not an array, and a
  * params object whose `array` is not an array, returns `undefined`.
  *
- * @param input - A bare array, or {@link GetMinParams}.
  * @returns The minimum item, or `undefined` when there is nothing to compare.
  * @throws {@link TypeError} When `by` is set and is not an iteratee, or when `by` is set and an item's number is not finite.
  * @example
@@ -23,26 +22,18 @@ import { readArray, readArrayParams } from "../utils/params.utils.js";
  * getMin({ array: [{ n: 3 }, { n: 1 }], by: "n" })
  */
 export function getMin<Item>(array: readonly Item[]): Item | undefined;
-export function getMin<Item>(params: GetMinParams<Item>): Item | undefined;
+export function getMin<Item>(params: GetMinParamsType<Item>): Item | undefined;
 export function getMin(input: unknown): unknown;
 export function getMin(input: unknown): unknown {
-    const params = readArrayParams<GetMinParams<unknown>>(input);
-    if (params === undefined) {
-        return undefined;
-    }
+    const params = readArrayParams<GetMinParamsType<unknown>>(input);
+    if (params === undefined) return undefined;
     const array = readArray(params.array);
-    if (array === undefined || array.length === 0) {
-        return undefined;
-    }
-    if (params.by === undefined) {
-        return minimumItem(array);
-    }
-    assertIteratee("by", params.by);
-    const samples = readFiniteNumbers(array, params.by);
+    if (array === undefined || array.length === 0) return undefined;
+    if (params.by === undefined) return minimumItem(array);
+    assertIteratee({ name: "by", value: params.by });
+    const samples = readFiniteNumbers({ array, by: params.by });
     let champion = samples[0];
-    if (champion === undefined) {
-        return undefined;
-    }
+    if (champion === undefined) return undefined;
     for (let index = 1; index < samples.length; index += 1) {
         const candidate = samples[index];
         if (candidate !== undefined && candidate.value < champion.value) {
@@ -60,7 +51,7 @@ function minimumItem(array: readonly unknown[]): unknown {
     let champion = array[0] as unknown;
     for (let index = 1; index < array.length; index += 1) {
         const candidate = array[index] as unknown;
-        if (isLess(candidate, champion)) {
+        if (isLess({ candidate, champion })) {
             champion = candidate;
         }
     }
@@ -68,10 +59,14 @@ function minimumItem(array: readonly unknown[]): unknown {
 }
 
 /**
- * @param candidate - The later value.
- * @param champion - The current minimum.
  * @returns `true` when `candidate < champion`.
  */
-function isLess(candidate: unknown, champion: unknown): boolean {
+function isLess({
+    candidate,
+    champion,
+}: {
+    candidate: unknown;
+    champion: unknown;
+}): boolean {
     return (candidate as number) < (champion as number);
 }

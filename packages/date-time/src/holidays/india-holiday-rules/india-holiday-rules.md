@@ -12,7 +12,7 @@ import { getHolidaysInYear } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-const indiaHolidayRules: readonly HolidayRule[];
+const indiaHolidayRules: readonly HolidayRuleType[];
 ```
 
 ## Options

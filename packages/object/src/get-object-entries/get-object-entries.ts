@@ -1,6 +1,6 @@
-import type { ObjectEntries } from "../types/deep.types.js";
-import type { ObjectKeyListParams } from "../get-object-keys/get-object-keys.types.js";
-import { keysOf, resolveKeyList } from "../utils/object-keys.utils.js";
+import type { ObjectEntriesType } from "../types/deep.type.js";
+import type { ObjectKeyListParamsType } from "../get-object-keys/get-object-keys.type.js";
+import { keysOf, resolveKeyList } from "../utils/object-keys.util.js";
 
 /**
  * Lists `[key, value]` pairs for an object's selected keys.
@@ -10,15 +10,12 @@ import { keysOf, resolveKeyList } from "../utils/object-keys.utils.js";
  *
  * @param object - An object, or the options object.
  * @returns The entries, or `undefined` when the value is not object-like.
- * @example
- * getObjectEntries({ id: 1 });
  */
-export function getObjectEntries<T extends object>(object: T): ObjectEntries<T>;
-/**
- * @param params - The object and key filters.
- */
+export function getObjectEntries<T extends object>(
+    object: T,
+): ObjectEntriesType<T>;
 export function getObjectEntries(
-    params: ObjectKeyListParams,
+    params: ObjectKeyListParamsType,
 ): Array<[PropertyKey, unknown]> | undefined;
 /**
  * @param objectOrParams - An object or the options object.
@@ -27,14 +24,12 @@ export function getObjectEntries(
     objectOrParams: unknown,
 ): Array<[PropertyKey, unknown]> | undefined {
     const resolved = resolveKeyList(objectOrParams);
-    if (resolved === undefined) {
-        return undefined;
-    }
-    const keys = keysOf(
-        resolved.object,
-        resolved.includeSymbols === true,
-        resolved.includeNonEnumerable === true,
-    );
+    if (resolved === undefined) return undefined;
+    const keys = keysOf({
+        value: resolved.object,
+        includeSymbols: resolved.includeSymbols === true,
+        includeNonEnumerable: resolved.includeNonEnumerable === true,
+    });
     if (
         keys === undefined ||
         typeof resolved.object !== "object" ||

@@ -34,7 +34,7 @@ describe("diffArraysByKey", () => {
             first: [primary, duplicate, stayed],
             second: [stayed, added, nextPrimary, addedDuplicate],
             key: "id",
-            equals: (left, right) => left.name === right.name,
+            equals: ({ left, right }) => left.name === right.name,
         });
         expect(diff?.removed).toEqual([duplicate]);
         expect(diff?.added).toEqual([added, addedDuplicate]);

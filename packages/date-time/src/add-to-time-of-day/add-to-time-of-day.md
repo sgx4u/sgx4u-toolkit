@@ -12,16 +12,25 @@ import { addToTimeOfDay } from "@sgx4u/date-time";
 
 ```ts
 function addToTimeOfDay(
-    params: AddToTimeOfDayParams,
-): { time: TimeOfDay; dayOffset: number } | undefined;
+    params: AddToTimeOfDayParamsType,
+): { time: TimeOfDayType; dayOffset: number } | undefined;
 ```
 
 ## Parameters
 
-| Name       | Type        | Required | Default | Meaning                                                                 |
-| ---------- | ----------- | -------- | ------- | ----------------------------------------------------------------------- |
-| `time`     | `TimeOfDay` | yes      |         | The starting time.                                                      |
-| `duration` | `Duration`  | yes      |         | The length to add. Clock fields may be fractional in the smallest unit. |
+### `time`
+
+- **Type:** `TimeOfDayType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The starting time.
+
+### `duration`
+
+- **Type:** `DurationType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The length to add. Clock fields may be fractional in the smallest unit.
 
 ## Examples
 

@@ -1,6 +1,6 @@
 # `createObjectHash`
 
-Returns a frozen hash API after validating `ObjectConfig`. `canonicalizeJSON` and `hashObject` do not read the config. Validation still runs, so a bad config throws before the object is returned.
+Returns a frozen hash API after validating `ObjectConfigType`. `canonicalizeJSON` and `hashObject` do not read the config. Validation still runs, so a bad config throws before the object is returned.
 
 Each call checks its own config. There is no shared mutable state, so two instances do not affect each other. Changing the config object after the call does not change the instance.
 
@@ -13,11 +13,11 @@ import { createObjectHash } from "@sgx4u/object/hash";
 ## Signature
 
 ```ts
-function createObjectHash(config?: ObjectConfig): ObjectHash;
+function createObjectHash(config?: ObjectConfigType): ObjectHashType;
 ```
 
 ```ts
-interface ObjectHash {
+interface ObjectHashType {
     readonly canonicalizeJSON: typeof canonicalizeJSON;
     readonly hashObject: typeof hashObject;
 }

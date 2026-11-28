@@ -126,11 +126,6 @@ describe("unitedKingdomHolidayRules", () => {
     });
 });
 
-/**
- * @param holidays - Holidays expanded for one year.
- * @param name - The holiday name.
- * @returns The calendar date and the observed date.
- */
 function holiday(
     holidays: ReturnType<typeof getHolidaysInYear>,
     name: string,
@@ -141,8 +136,6 @@ function holiday(
       }
     | undefined {
     const match = holidays?.find((item) => item.name === name);
-    if (match === undefined) {
-        return undefined;
-    }
+    if (match === undefined) return undefined;
     return { date: match.date, observedDate: match.observedDate };
 }

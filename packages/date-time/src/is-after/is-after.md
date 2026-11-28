@@ -11,15 +11,24 @@ import { isAfter } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function isAfter(params: IsAfterParams): boolean;
+function isAfter(params: IsAfterParamsType): boolean;
 ```
 
 ## Parameters
 
-| Name        | Type        | Required | Default | Meaning                   |
-| ----------- | ----------- | -------- | ------- | ------------------------- |
-| `date`      | `DateInput` | yes      |         | The date to test.         |
-| `reference` | `DateInput` | yes      |         | The date to test against. |
+### `date`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The date to test.
+
+### `reference`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The date to test against.
 
 ## Examples
 

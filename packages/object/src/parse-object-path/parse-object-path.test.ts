@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ParseObjectPathParams } from "./parse-object-path.types.js";
+import type { ParseObjectPathParamsType } from "./parse-object-path.type.js";
 import { parseObjectPath } from "./parse-object-path.js";
 
 describe("parseObjectPath", () => {
@@ -20,7 +20,7 @@ describe("parseObjectPath", () => {
         expect(
             parseObjectPath({
                 path: 1,
-            } as unknown as ParseObjectPathParams),
+            } as unknown as ParseObjectPathParamsType),
         ).toBeUndefined();
     });
 
@@ -42,7 +42,7 @@ describe("parseObjectPath", () => {
             parseObjectPath({
                 path: "a.b",
                 pathStyle: "bad",
-            } as unknown as ParseObjectPathParams),
+            } as unknown as ParseObjectPathParamsType),
         ).toThrow(
             '`pathStyle` must be "dot" or "json-pointer"; received "bad".',
         );

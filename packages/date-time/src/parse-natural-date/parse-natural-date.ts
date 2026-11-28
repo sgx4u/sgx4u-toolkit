@@ -1,8 +1,8 @@
-import { readDateInput, resolveNow } from "../utils/date-input.utils.js";
-import { typeError } from "../utils/error.utils.js";
-import { parseEnglishDate } from "../utils/natural-language.utils.js";
-import { resolveTimeZone } from "../utils/time-zone.utils.js";
-import type { ParseNaturalDateParams } from "./parse-natural-date.types.js";
+import { readDateInput, resolveNow } from "../utils/date-input.util.js";
+import { typeError } from "../utils/error.util.js";
+import { parseEnglishDate } from "../utils/natural-language.util.js";
+import { resolveTimeZone } from "../utils/time-zone.util.js";
+import type { ParseNaturalDateParamsType } from "./parse-natural-date.type.js";
 
 /**
  * Parses an English date phrase.
@@ -12,7 +12,6 @@ import type { ParseNaturalDateParams } from "./parse-natural-date.types.js";
  * `Dec 25`, `25 December 2026`, `2026-11-26`, and times such as `5pm`,
  * `17:30`, `noon`, and `midnight`.
  *
- * @param params - `text` is required. `preferFuture` defaults to `true` and `now` to the current time.
  * @returns A new `Date`, or `undefined` when the phrase is not recognized.
  * @throws {@link TypeError} When `text` is not a string.
  * @throws {@link RangeError} When `timeZone` is invalid.
@@ -24,17 +23,19 @@ export function parseNaturalDate({
     timeZone,
     now: nowInput,
     preferFuture = true,
-}: ParseNaturalDateParams): Date | undefined {
+}: ParseNaturalDateParamsType): Date | undefined {
     if (typeof text !== "string") {
-        throw typeError("text", "a string", text);
+        throw typeError({
+            argumentName: "text",
+            requirement: "a string",
+            value: text,
+        });
     }
-    const zone = resolveTimeZone(timeZone);
+    const zone = resolveTimeZone({ timeZone });
     const now =
         nowInput === undefined
-            ? resolveNow(undefined).getTime()
-            : readDateInput(nowInput, zone)?.getTime();
-    if (now === undefined) {
-        return undefined;
-    }
-    return parseEnglishDate(text, now, zone, preferFuture);
+            ? resolveNow({ now: undefined }).getTime()
+            : readDateInput({ value: nowInput, timeZone: zone })?.getTime();
+    if (now === undefined) return undefined;
+    return parseEnglishDate({ text, now, timeZone: zone, preferFuture });
 }

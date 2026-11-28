@@ -1,7 +1,7 @@
-import type { GetItemsAtParams } from "./get-items-at.types.js";
-import { readItem, resolveIndex } from "../utils/array.utils.js";
-import { typeError } from "../utils/errors.utils.js";
-import { readArray, readParams } from "../utils/params.utils.js";
+import type { GetItemsAtParamsType } from "./get-items-at.type.js";
+import { readItem, resolveIndex } from "../utils/array.util.js";
+import { typeError } from "../utils/errors.util.js";
+import { readArray, readParams } from "../utils/params.util.js";
 
 /**
  * Returns the items at `indexes`, skipping indexes that cannot be read.
@@ -14,46 +14,38 @@ import { readArray, readParams } from "../utils/params.utils.js";
  * before `array`. A non-object argument returns `undefined`. A non-array
  * `array` returns `undefined`.
  *
- * @param params - `array` and `indexes`.
- * @returns The selected items, or `undefined` when `array` is not an array.
  * @throws {@link TypeError} When `indexes` is not an array.
- * @example
- * getItemsAt({ array: ["a", "b", "c"], indexes: [2, 0, 0] });
  */
 export function getItemsAt<Item>(
-    params: GetItemsAtParams<Item>,
+    params: GetItemsAtParamsType<Item>,
 ): Item[] | undefined;
-/**
- * @param params - A value that is not a params object.
- * @returns `undefined` when `params` is not an object.
- */
 export function getItemsAt(
     params:
         null | undefined | string | number | boolean | bigint | symbol | object,
 ): undefined;
 export function getItemsAt(params: unknown): unknown[] | undefined {
-    const parsed = readParams<GetItemsAtParams<unknown>>(params);
-    if (parsed === undefined) {
-        return undefined;
-    }
+    const parsed = readParams<GetItemsAtParamsType<unknown>>(params);
+    if (parsed === undefined) return undefined;
     if (!Array.isArray(parsed.indexes)) {
-        throw typeError("indexes", "an array", parsed.indexes);
+        throw typeError({
+            name: "indexes",
+            requirement: "an array",
+            received: parsed.indexes,
+        });
     }
     const array = readArray(parsed.array);
-    if (array === undefined) {
-        return undefined;
-    }
+    if (array === undefined) return undefined;
     const result: unknown[] = [];
     for (let position = 0; position < parsed.indexes.length; position += 1) {
-        const index = readItem(parsed.indexes, position);
+        const index = readItem({ array: parsed.indexes, index: position });
         if (typeof index !== "number") {
             continue;
         }
-        const resolvedIndex = resolveIndex(index, array.length);
+        const resolvedIndex = resolveIndex({ index, length: array.length });
         if (resolvedIndex === undefined) {
             continue;
         }
-        result.push(readItem(array, resolvedIndex));
+        result.push(readItem({ array, index: resolvedIndex }));
     }
     return result;
 }

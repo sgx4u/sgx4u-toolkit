@@ -4,7 +4,6 @@
  * Quotes, backslashes, controls, and line separators are escaped. The
  * result is the literal body, without the surrounding quotes. The input is not changed.
  *
- * @param value - The text to escape.
  * @returns The escaped body, or `undefined` when `value` is not a string.
  * @example
  * escapeJavaScriptString('a"b');

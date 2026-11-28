@@ -1,18 +1,16 @@
-import { readStringCall } from "../utils/read-call.utils.js";
-import { describeReceived } from "../utils/describe-received.utils.js";
-import type { StripHTMLTagsOptions } from "./strip-html-tags.types.js";
+import { readStringCall } from "../utils/read-call.util.js";
+import { describeReceived } from "../utils/describe-received.util.js";
+import type { StripHTMLTagsOptionsType } from "./strip-html-tags.type.js";
 
-/**
- * One tag the scanner accepted.
- */
-interface ParsedTag {
+/** One tag the scanner accepted. */
+type ParsedTagType = {
     /** The lowercase tag name, without `<` or `/`. */
     name: string;
     /** The original slice, including brackets and attributes. */
     raw: string;
     /** Index just after the closing `>`. */
     end: number;
-}
+};
 
 /**
  * Removes HTML tags with a single left-to-right scan.
@@ -29,29 +27,26 @@ interface ParsedTag {
  * changed.
  *
  * @param value - Text that may contain tags.
- * @returns The text with tags removed, aside from `allowedTags`.
- * @example
- * stripHTMLTags("<p>Hello</p>");
  */
 export function stripHTMLTags(value: string): string;
 /**
- * @param options - `value` plus tag names to keep.
  * @returns The scanned text, or `undefined` when `value` is not a string.
  * @throws {@link TypeError} When `allowedTags` is present and is not an array of strings.
  */
 export function stripHTMLTags(
-    options: StripHTMLTagsOptions,
+    options: StripHTMLTagsOptionsType,
 ): string | undefined;
-/**
- * @param valueOrOptions - A string, or one flat options object.
- * @returns The scanned text, or `undefined` when the text is not a string.
- */
+/** @returns The scanned text, or `undefined` when the text is not a string. */
 export function stripHTMLTags(valueOrOptions: unknown): string | undefined {
-    const resolved = readStringCall(valueOrOptions, readStripHTMLTagsOptions);
-    if (resolved === undefined) {
-        return undefined;
-    }
-    return scanTags(resolved.value, resolved.options.allowedTags);
+    const resolved = readStringCall({
+        valueOrOptions,
+        readOptions: readStripHTMLTagsOptions,
+    });
+    if (resolved === undefined) return undefined;
+    return scanTags({
+        value: resolved.value,
+        allowedTags: resolved.options.allowedTags,
+    });
 }
 
 /**
@@ -64,14 +59,9 @@ function readStripHTMLTagsOptions(record: Record<string, unknown>): {
     return { allowedTags: readAllowedTags(record.allowedTags) };
 }
 
-/**
- * @param value - The `allowedTags` option.
- * @returns A set of lowercase names. An omitted option is an empty set.
- */
+/** @returns A set of lowercase names. An omitted option is an empty set. */
 function readAllowedTags(value: unknown): ReadonlySet<string> {
-    if (value === undefined) {
-        return new Set();
-    }
+    if (value === undefined) return new Set();
     if (!Array.isArray(value)) {
         throw new TypeError(
             `allowedTags must be an array. Received ${describeReceived(value)}.`,
@@ -90,11 +80,16 @@ function readAllowedTags(value: unknown): ReadonlySet<string> {
 }
 
 /**
- * @param value - The source text.
  * @param allowedTags - Lowercase names to copy through.
  * @returns The scanned text.
  */
-function scanTags(value: string, allowedTags: ReadonlySet<string>): string {
+function scanTags({
+    value,
+    allowedTags,
+}: {
+    value: string;
+    allowedTags: ReadonlySet<string>;
+}): string {
     let result = "";
     let index = 0;
     while (index < value.length) {
@@ -108,7 +103,7 @@ function scanTags(value: string, allowedTags: ReadonlySet<string>): string {
             continue;
         }
         if (value[index] === "<") {
-            const tag = readTag(value, index);
+            const tag = readTag({ value, start: index });
             if (tag !== undefined) {
                 if (allowedTags.has(tag.name)) {
                     result += tag.raw;
@@ -123,20 +118,20 @@ function scanTags(value: string, allowedTags: ReadonlySet<string>): string {
     return result;
 }
 
-/**
- * @param value - The source text.
- * @param start - The index of `<`.
- * @returns The tag, or `undefined` when `<` does not open a finished tag.
- */
-function readTag(value: string, start: number): ParsedTag | undefined {
+/** @returns The tag, or `undefined` when `<` does not open a finished tag. */
+function readTag({
+    value,
+    start,
+}: {
+    value: string;
+    start: number;
+}): ParsedTagType | undefined {
     let index = start + 1;
     if (value[index] === "/") {
         index += 1;
     }
     const nameStart = index;
-    if (!isASCIILetter(value[index] ?? "")) {
-        return undefined;
-    }
+    if (!isASCIILetter(value[index] ?? "")) return undefined;
     index += 1;
     while (index < value.length && isTagNameCharacter(value[index] ?? "")) {
         index += 1;
@@ -169,10 +164,7 @@ function readTag(value: string, start: number): ParsedTag | undefined {
     return undefined;
 }
 
-/**
- * @param character - One code unit from a tag name.
- * @returns `true` for ASCII `A`–`Z` and `a`–`z`.
- */
+/** @returns `true` for ASCII `A`–`Z` and `a`–`z`. */
 function isASCIILetter(character: string): boolean {
     return (
         (character >= "A" && character <= "Z") ||
@@ -180,10 +172,7 @@ function isASCIILetter(character: string): boolean {
     );
 }
 
-/**
- * @param character - One code unit from a tag name.
- * @returns `true` for a letter, digit, hyphen, or colon.
- */
+/** @returns `true` for a letter, digit, hyphen, or colon. */
 function isTagNameCharacter(character: string): boolean {
     return (
         isASCIILetter(character) ||

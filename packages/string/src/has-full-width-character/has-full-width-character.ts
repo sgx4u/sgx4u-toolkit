@@ -1,4 +1,4 @@
-import { containsFullWidth } from "../utils/display-width.utils.js";
+import { containsFullWidth } from "../utils/display-width.util.js";
 
 /**
  * Reports whether `value` contains a wide or fullwidth character.
@@ -6,8 +6,6 @@ import { containsFullWidth } from "../utils/display-width.utils.js";
  * Emoji presentation counts, because that grapheme occupies two columns.
  * A non-string returns `false`. The input is not changed.
  *
- * @param value - Any value. Only a string can match.
- * @returns `true` when a two-column grapheme is present.
  * @example
  * hasFullWidthCharacter("あ");
  */

@@ -5,23 +5,28 @@ Splits an array into items that match a predicate and items that do not. Both bu
 ## Import
 
 ```ts
-import { partition, type PartitionParams } from "@sgx4u/array";
+import { partition, type PartitionParamsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
 function partition<Item>(
-    params: PartitionParams<Item>,
+    params: PartitionParamsType<Item>,
 ): [Item[], Item[]] | undefined;
 ```
 
 ## Parameters
 
-| Name        | Type              | Description                                         |
-| ----------- | ----------------- | --------------------------------------------------- |
-| `array`     | `readonly Item[]` | Items to split.                                     |
-| `predicate` | `Predicate<Item>` | Receives the item, its index, and the source array. |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Meaning:** Items to split.
+
+### `predicate`
+
+- **Type:** `PredicateType<Item>`
+- **Meaning:** Receives the item, its index, and the source array.
 
 ## Examples
 

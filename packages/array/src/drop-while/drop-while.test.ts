@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { dropWhile } from "./drop-while.js";
-import type { DropWhileParams } from "./drop-while.types.js";
+import type { DropWhileParamsType } from "./drop-while.type.js";
 
 function* oneNumber(): Generator<number> {
     yield 1;
@@ -9,7 +9,7 @@ function* oneNumber(): Generator<number> {
 describe("dropWhile", () => {
     it("drops the leading run", () => {
         const input = Object.freeze([1, 2, 0, 3]);
-        const params: DropWhileParams<number> = {
+        const params: DropWhileParamsType<number> = {
             array: input,
             predicate: (item) => item > 0,
         };

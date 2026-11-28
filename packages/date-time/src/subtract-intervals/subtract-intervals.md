@@ -11,16 +11,31 @@ import { subtractIntervals } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function subtractIntervals(params: SubtractIntervalsParams): Interval[];
+function subtractIntervals(params: SubtractIntervalsParamsType): IntervalType[];
 ```
 
 ## Parameters
 
-| Name      | Type                  | Required | Default | Meaning                                            |
-| --------- | --------------------- | -------- | ------- | -------------------------------------------------- |
-| `start`   | `DateInput`           | yes      |         | The inclusive start of the interval to cut.        |
-| `end`     | `DateInput`           | yes      |         | The exclusive end of the interval to cut.          |
-| `removed` | `readonly Interval[]` | yes      |         | Intervals to take away from `start` through `end`. |
+### `start`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The inclusive start of the interval to cut.
+
+### `end`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The exclusive end of the interval to cut.
+
+### `removed`
+
+- **Type:** `readonly IntervalType[]`
+- **Required:** yes
+- **Default:**
+- **Meaning:** Intervals to take away from `start` through `end`.
 
 ## Examples
 

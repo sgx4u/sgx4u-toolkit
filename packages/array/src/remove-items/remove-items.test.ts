@@ -51,7 +51,7 @@ describe("removeItems", () => {
             removeItems({
                 array: ["a", "B", "c"],
                 values: ["b"],
-                equals: (left, right) =>
+                equals: ({ left, right }) =>
                     left.toLowerCase() === right.toLowerCase(),
             }),
         ).toEqual(["a", "c"]);

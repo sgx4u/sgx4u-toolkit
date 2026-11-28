@@ -11,16 +11,30 @@ import { formatObjectPath } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function formatObjectPath(params: FormatObjectPathParams): string | undefined;
+function formatObjectPath(
+    params: FormatObjectPathParamsType,
+): string | undefined;
 ```
 
 ## Options
 
-| Option          | Type                        | Default | Description                                                         |
-| --------------- | --------------------------- | ------- | ------------------------------------------------------------------- |
-| `segments`      | `readonly PathSegment[]`    |         | Segments to format. A non-array returns `undefined`.                |
-| `pathStyle`     | `"dot"` or `"json-pointer"` | `"dot"` | How the segments are written. An unknown value raises `RangeError`. |
-| `pathDelimiter` | `string`                    | `"."`   | Separator for a dot path. An empty string raises `RangeError`.      |
+### `segments`
+
+- **Type:** `readonly PathSegmentType[]`
+- **Default:**
+- **Meaning:** Segments to format. A non-array returns `undefined`.
+
+### `pathStyle`
+
+- **Type:** `"dot"` or `"json-pointer"`
+- **Default:** `"dot"`
+- **Meaning:** How the segments are written. An unknown value raises `RangeError`.
+
+### `pathDelimiter`
+
+- **Type:** `string`
+- **Default:** `"."`
+- **Meaning:** Separator for a dot path. An empty string raises `RangeError`.
 
 ## Example
 

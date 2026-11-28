@@ -12,16 +12,19 @@ import { getRunningTotals } from "@sgx4u/array";
 
 ```ts
 function getRunningTotals<Item>(
-    params: GetRunningTotalsParams<Item>,
+    params: GetRunningTotalsParamsType<Item>,
 ): number[] | undefined;
 ```
 
 ## Parameters
 
-| Name    | Description                                                     |
-| ------- | --------------------------------------------------------------- |
-| `array` | Values to accumulate.                                           |
-| `by`    | Optional property key or function that returns a finite number. |
+### `array`
+
+- **Meaning:** Values to accumulate.
+
+### `by`
+
+- **Meaning:** Optional property key or function that returns a finite number.
 
 ## Examples
 

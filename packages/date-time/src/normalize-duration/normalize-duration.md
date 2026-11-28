@@ -12,18 +12,39 @@ import { normalizeDuration } from "@sgx4u/date-time";
 
 ```ts
 function normalizeDuration(
-    params: NormalizeDurationParams,
-): Duration | undefined;
+    params: NormalizeDurationParamsType,
+): DurationType | undefined;
 ```
 
 ## Parameters
 
-| Name          | Type        | Required | Default                                  | Meaning                                                                |
-| ------------- | ----------- | -------- | ---------------------------------------- | ---------------------------------------------------------------------- |
-| `duration`    | `Duration`  | yes      |                                          | The duration to balance.                                               |
-| `largestUnit` | `TimeUnit`  | no       | `"day"`                                  | The largest unit the clock fields may carry into. Months and years are |
-| `relativeTo`  | `DateInput` | no       |                                          | The instant used when balancing on the calendar. Without it, a day is  |
-| `timeZone`    | `string`    | no       | The system time zone, read on each call. | An IANA time zone name, `"UTC"`, or a fixed offset                     |
+### `duration`
+
+- **Type:** `DurationType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The duration to balance.
+
+### `largestUnit`
+
+- **Type:** `TimeUnitType`
+- **Required:** no
+- **Default:** `"day"`
+- **Meaning:** The largest unit the clock fields may carry into. Months and years are
+
+### `relativeTo`
+
+- **Type:** `DateInputType`
+- **Required:** no
+- **Default:**
+- **Meaning:** The instant used when balancing on the calendar. Without it, a day is
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset
 
 ## Examples
 

@@ -24,9 +24,7 @@ export const wideCodePointRanges: readonly (readonly [number, number])[] = [
     [0x20000, 0x3fffd],
 ];
 
-/**
- * Inclusive ranges whose East Asian Width is Halfwidth.
- */
+/** Inclusive ranges whose East Asian Width is Halfwidth. */
 export const halfWidthCodePointRanges: readonly (readonly [number, number])[] =
     [
         [0xff61, 0xffdc],

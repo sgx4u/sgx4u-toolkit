@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { BinarySearchParams } from "./binary-search.types.js";
+import type { BinarySearchParamsType } from "./binary-search.type.js";
 import { binarySearch } from "./binary-search.js";
 
 function* generate(): Generator<number, void, unknown> {
@@ -8,7 +8,7 @@ function* generate(): Generator<number, void, unknown> {
 
 describe("binarySearch", () => {
     it("returns the leftmost match and undefined when the value is absent", () => {
-        const params: BinarySearchParams<number> = {
+        const params: BinarySearchParamsType<number> = {
             array: [1, 2, 2, 3],
             value: 2,
             locale: "en-US",

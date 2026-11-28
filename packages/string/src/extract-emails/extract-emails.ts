@@ -8,16 +8,9 @@ import { isEmail } from "../is-email/is-email.js";
  * is left off when the shorter text is still an address. An input with no
  * address returns an empty array. A non-string returns `undefined`. The
  * input is not changed.
- *
- * @param value - Any value. Only a string is scanned.
- * @returns The addresses, an empty array when there are none, or `undefined` when `value` is not a string.
- * @example
- * extractEmails("Write user@example.com today.");
  */
 export function extractEmails(value: unknown): string[] | undefined {
-    if (typeof value !== "string") {
-        return undefined;
-    }
+    if (typeof value !== "string") return undefined;
     const results: string[] = [];
     let index = 0;
     while (index < value.length) {
@@ -34,10 +27,10 @@ export function extractEmails(value: unknown): string[] | undefined {
             end += 1;
         }
         if (start < atIndex && end > atIndex + 1) {
-            const candidate = trimTrailingPunctuation(
-                value.slice(start, end),
-                isEmail,
-            );
+            const candidate = trimTrailingPunctuation({
+                candidate: value.slice(start, end),
+                accept: isEmail,
+            });
             if (candidate !== undefined) {
                 results.push(candidate);
             }
@@ -52,9 +45,6 @@ export function extractEmails(value: unknown): string[] | undefined {
  *
  * Whitespace, `@`, and the wrapper characters end a candidate. The scan
  * walks one character at a time so a long run cannot force backtracking.
- *
- * @param character - One code unit.
- * @returns `true` when the character can belong to an address candidate.
  */
 function isAddressCharacter(character: string): boolean {
     return (
@@ -70,14 +60,15 @@ function isAddressCharacter(character: string): boolean {
 /**
  * Drops trailing punctuation while the shorter text still matches.
  *
- * @param candidate - A regex hit that may include sentence punctuation.
- * @param accept - The practical checker for one result.
  * @returns The kept text, or `undefined` when nothing matches.
  */
-function trimTrailingPunctuation(
-    candidate: string,
-    accept: (value: string) => boolean,
-): string | undefined {
+function trimTrailingPunctuation({
+    candidate,
+    accept,
+}: {
+    candidate: string;
+    accept: (value: string) => boolean;
+}): string | undefined {
     let current = candidate;
     while (current.length > 0) {
         if (accept(current)) {
@@ -89,9 +80,7 @@ function trimTrailingPunctuation(
             return current;
         }
         const last = current[current.length - 1] ?? "";
-        if (!/[.,;:!?)]/u.test(last)) {
-            return undefined;
-        }
+        if (!/[.,;:!?)]/u.test(last)) return undefined;
         current = current.slice(0, -1);
     }
     return undefined;

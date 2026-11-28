@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { GetSymmetricDifferenceParams } from "./get-symmetric-difference.types.js";
+import type { GetSymmetricDifferenceParamsType } from "./get-symmetric-difference.type.js";
 import { getSymmetricDifference } from "./get-symmetric-difference.js";
 
 function* generate(): Generator<number[], void, unknown> {
@@ -8,7 +8,7 @@ function* generate(): Generator<number[], void, unknown> {
 
 describe("getSymmetricDifference", () => {
     it("keeps items that occur in an odd number of arrays", () => {
-        const params: GetSymmetricDifferenceParams<number> = {
+        const params: GetSymmetricDifferenceParamsType<number> = {
             arrays: [
                 [1, 2, 2],
                 [2, 3],

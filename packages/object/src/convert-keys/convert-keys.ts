@@ -3,30 +3,27 @@ import {
     keyCaseValues,
     pathStyleValues,
 } from "../constants/object-options.constants.js";
-import type { KeyCase } from "../types/object-config.types.js";
+import type { KeyCaseType } from "../types/object-config.type.js";
 import type {
-    ObjectPath,
-    PathSegment,
-    PathStyle,
-} from "../types/path.types.js";
+    ObjectPathType,
+    PathSegmentType,
+    PathStyleType,
+} from "../types/path.type.js";
 import {
     describeReceived,
     readChoice,
-} from "../utils/describe-received.utils.js";
+} from "../utils/describe-received.util.js";
 import {
     createDictionary,
     writeOwnProperty,
-} from "../utils/dangerous-key.utils.js";
-import { isParameterRecord } from "../utils/parameter-record.utils.js";
+} from "../utils/dangerous-key.util.js";
+import { readParameterRecord } from "../utils/parameter-record.util.js";
 import {
     canonicalInteger,
     resolvePathSegments,
-} from "../utils/path-text.utils.js";
-import {
-    isPlainObjectValue,
-    isRegExpValue,
-} from "../utils/value-kind.utils.js";
-import type { ConvertKeysParams } from "./convert-keys.types.js";
+} from "../utils/path-text.util.js";
+import { isPlainObjectValue, isRegExpValue } from "../utils/value-kind.util.js";
+import type { ConvertKeysParamsType } from "./convert-keys.type.js";
 
 const convertFields = [
     "object",
@@ -38,13 +35,13 @@ const convertFields = [
     "pathStyle",
 ] as const;
 
-interface ConvertState {
-    keyCase: KeyCase;
+type ConvertStateType = {
+    keyCase: KeyCaseType;
     deep: boolean;
     preserveConsecutiveUppercase: boolean;
     exclude: readonly (string | RegExp)[];
     stopPaths: ReadonlySet<string>;
-}
+};
 
 /**
  * Copies a plain object with its keys converted to another case.
@@ -60,65 +57,68 @@ interface ConvertState {
  * stopped subtree keeps its original reference. The input is not mutated.
  * `null`, primitives, and arrays return `undefined`.
  *
- * @param params - The object and conversion options.
- * @returns The converted object, or `undefined` when `object` is not a plain object.
  * @throws {RangeError} When `case` or `pathStyle` is unknown, or a stop path cannot be parsed.
  * @throws {TypeError} When `exclude` or `stopPaths` is not an array, or an `exclude` entry is not a string or regular expression.
- * @example
- * convertKeys({ object: { user_id: 1 } });
  */
 export function convertKeys(
-    params: ConvertKeysParams,
+    params: ConvertKeysParamsType,
 ): Record<string, unknown> | undefined {
-    if (!isParameterRecord(params, "object", convertFields)) {
+    if (
+        !readParameterRecord({
+            value: params,
+            requiredKey: "object",
+            allowedKeys: convertFields,
+        })
+    )
         return undefined;
-    }
     const state = resolveConvertState(params);
-    if (!isPlainObjectValue(params.object)) {
-        return undefined;
-    }
-    return convertContainer(params.object, state, [], new WeakMap()) as Record<
-        string,
-        unknown
-    >;
+    if (!isPlainObjectValue(params.object)) return undefined;
+    return convertContainer({
+        source: params.object,
+        state,
+        path: [],
+        clones: new WeakMap(),
+    }) as Record<string, unknown>;
 }
 
 /**
  * Reads conversion options from a recognized parameter object.
  *
- * @param params - The options object.
- * @returns The normalized state.
  * @throws {RangeError} When `case` or `pathStyle` is unknown, or a stop path cannot be parsed.
  * @throws {TypeError} When `exclude` or `stopPaths` is not an array.
  */
-function resolveConvertState(params: Record<string, unknown>): ConvertState {
-    const pathStyle = readChoice(
-        params.pathStyle,
-        "pathStyle",
-        pathStyleValues,
-        "dot",
-    );
+function resolveConvertState(
+    params: Record<string, unknown>,
+): ConvertStateType {
+    const pathStyle = readChoice({
+        value: params.pathStyle,
+        name: "pathStyle",
+        allowed: pathStyleValues,
+        fallback: "dot",
+    });
     return {
         deep: params.deep !== false,
         exclude: readExclude(params.exclude),
-        keyCase: readChoice(params.case, "case", keyCaseValues, "camelCase"),
+        keyCase: readChoice({
+            value: params.case,
+            name: "case",
+            allowed: keyCaseValues,
+            fallback: "camelCase",
+        }),
         preserveConsecutiveUppercase:
             params.preserveConsecutiveUppercase === true,
-        stopPaths: readStopPaths(params.stopPaths, pathStyle),
+        stopPaths: readStopPaths({ value: params.stopPaths, pathStyle }),
     };
 }
 
 /**
  * Reads `exclude`.
  *
- * @param value - The option the caller passed.
  * @returns The patterns. An omitted option is an empty list.
  * @throws {TypeError} When `value` is present and is not an array of strings and regular expressions.
  */
 function readExclude(value: unknown): readonly (string | RegExp)[] {
-    if (value === undefined) {
-        return [];
-    }
+    if (value === undefined) return [];
     if (!Array.isArray(value)) {
         throw new TypeError(
             `\`exclude\` must be an array of strings and regular expressions; received ${describeReceived(value)}.`,
@@ -139,19 +139,18 @@ function readExclude(value: unknown): readonly (string | RegExp)[] {
 /**
  * Parses `stopPaths` into a set of original path identities.
  *
- * @param value - The option the caller passed.
- * @param pathStyle - How a string path is read.
  * @returns Identities produced by {@link pathIdentity}.
  * @throws {TypeError} When `value` is present and is not an array.
  * @throws {RangeError} When a path cannot be parsed.
  */
-function readStopPaths(
-    value: unknown,
-    pathStyle: PathStyle,
-): ReadonlySet<string> {
-    if (value === undefined) {
-        return new Set();
-    }
+function readStopPaths({
+    value,
+    pathStyle,
+}: {
+    value: unknown;
+    pathStyle: PathStyleType;
+}): ReadonlySet<string> {
+    if (value === undefined) return new Set();
     if (!Array.isArray(value)) {
         throw new TypeError(
             `\`stopPaths\` must be an array of paths; received ${describeReceived(value)}.`,
@@ -159,11 +158,11 @@ function readStopPaths(
     }
     const identities = new Set<string>();
     for (const path of value) {
-        const segments = resolvePathSegments(
-            path as ObjectPath,
+        const segments = resolvePathSegments({
+            path: path as ObjectPathType,
             pathStyle,
-            defaultPathDelimiter,
-        );
+            pathDelimiter: defaultPathDelimiter,
+        });
         if (segments === undefined) {
             throw new RangeError(
                 `\`stopPaths\` must be dot paths or JSON pointers; received ${describeReceived(path)}.`,
@@ -180,46 +179,45 @@ function readStopPaths(
  * A stopped path returns the original container. The clone is registered
  * before children are converted, so a cycle points at the new container.
  *
- * @param source - A plain object or an array reached while converting deeply.
- * @param state - Conversion options.
  * @param path - The original path of `source`.
  * @param clones - Containers already converted during this call.
- * @returns The converted container, or `source` when the path is stopped.
  */
-function convertContainer(
-    source: object,
-    state: ConvertState,
-    path: readonly PathSegment[],
-    clones: WeakMap<object, object>,
-): object {
-    if (isStopped(state, path)) {
-        return source;
-    }
+function convertContainer({
+    source,
+    state,
+    path,
+    clones,
+}: {
+    source: object;
+    state: ConvertStateType;
+    path: readonly PathSegmentType[];
+    clones: WeakMap<object, object>;
+}): object {
+    if (isStopped({ state, path })) return source;
     const cached = clones.get(source);
-    if (cached !== undefined) {
-        return cached;
-    }
-    if (Array.isArray(source)) {
-        return convertArray(source, state, path, clones);
-    }
-    return convertPlain(source, state, path, clones);
+    if (cached !== undefined) return cached;
+    if (Array.isArray(source))
+        return convertArray({ source, state, path, clones });
+    return convertPlain({ source, state, path, clones });
 }
 
 /**
  * Copies an array, converting plain objects inside it when `deep` is true.
  *
- * @param source - The array being copied.
- * @param state - Conversion options.
- * @param path - The original path of the array.
  * @param clones - Containers already converted during this call.
  * @returns A new array of the same length. Holes stay holes.
  */
-function convertArray(
-    source: readonly unknown[],
-    state: ConvertState,
-    path: readonly PathSegment[],
-    clones: WeakMap<object, object>,
-): unknown[] {
+function convertArray({
+    source,
+    state,
+    path,
+    clones,
+}: {
+    source: readonly unknown[];
+    state: ConvertStateType;
+    path: readonly PathSegmentType[];
+    clones: WeakMap<object, object>;
+}): unknown[] {
     const copy: unknown[] = [];
     clones.set(source, copy);
     copy.length = source.length;
@@ -227,12 +225,12 @@ function convertArray(
         if (!Object.hasOwn(source, index)) {
             continue;
         }
-        copy[index] = convertChild(
-            source[index],
+        copy[index] = convertChild({
+            value: source[index],
             state,
-            [...path, index],
+            path: [...path, index],
             clones,
-        );
+        });
     }
     return copy;
 }
@@ -240,31 +238,36 @@ function convertArray(
 /**
  * Copies a plain object and converts its keys.
  *
- * @param source - The object being copied.
- * @param state - Conversion options.
- * @param path - The original path of the object.
  * @param clones - Containers already converted during this call.
  * @returns A new dictionary. A null-prototype source stays null-prototype.
  */
-function convertPlain(
-    source: object,
-    state: ConvertState,
-    path: readonly PathSegment[],
-    clones: WeakMap<object, object>,
-): Record<string, unknown> {
+function convertPlain({
+    source,
+    state,
+    path,
+    clones,
+}: {
+    source: object;
+    state: ConvertStateType;
+    path: readonly PathSegmentType[];
+    clones: WeakMap<object, object>;
+}): Record<string, unknown> {
     const result = createDictionary(source);
     clones.set(source, result);
-    if (!isPlainObjectValue(source)) {
-        return result;
-    }
+    if (!isPlainObjectValue(source)) return result;
     for (const key of Object.keys(source)) {
-        const stored = convertChild(
-            source[key],
+        const stored = convertChild({
+            value: source[key],
             state,
-            [...path, segmentForKey(key)],
+            path: [...path, segmentForKey(key)],
             clones,
-        );
-        writeOwnProperty(result, convertedKey(key, state), stored, "skip");
+        });
+        writeOwnProperty({
+            target: result,
+            key: convertedKey({ key, state }),
+            value: stored,
+            prototypeKeys: "skip",
+        });
     }
     return result;
 }
@@ -272,35 +275,38 @@ function convertPlain(
 /**
  * Converts `value` when deep conversion is still walking.
  *
- * @param value - The property or element value.
- * @param state - Conversion options.
  * @param path - The original path of `value`.
  * @param clones - Containers already converted during this call.
- * @returns The value stored in the copy.
  */
-function convertChild(
-    value: unknown,
-    state: ConvertState,
-    path: readonly PathSegment[],
-    clones: WeakMap<object, object>,
-): unknown {
-    if (!state.deep || isStopped(state, path)) {
-        return value;
-    }
-    if (isPlainObjectValue(value) || Array.isArray(value)) {
-        return convertContainer(value, state, path, clones);
-    }
+function convertChild({
+    value,
+    state,
+    path,
+    clones,
+}: {
+    value: unknown;
+    state: ConvertStateType;
+    path: readonly PathSegmentType[];
+    clones: WeakMap<object, object>;
+}): unknown {
+    if (!state.deep || isStopped({ state, path })) return value;
+    if (isPlainObjectValue(value) || Array.isArray(value))
+        return convertContainer({ source: value, state, path, clones });
     return value;
 }
 
 /**
  * Whether `path` names a subtree whose keys stay unchanged.
  *
- * @param state - Conversion options.
- * @param path - The original path.
  * @returns `true` when the path was listed in `stopPaths`.
  */
-function isStopped(state: ConvertState, path: readonly PathSegment[]): boolean {
+function isStopped({
+    state,
+    path,
+}: {
+    state: ConvertStateType;
+    path: readonly PathSegmentType[];
+}): boolean {
     return state.stopPaths.has(pathIdentity(path));
 }
 
@@ -310,10 +316,9 @@ function isStopped(state: ConvertState, path: readonly PathSegment[]): boolean {
  * A number and a string stay distinct so a key `"0"` recorded as a canonical
  * index matches `[0]` from a parsed stop path.
  *
- * @param segments - Path segments.
  * @returns Text that compares equal for the same segments.
  */
-function pathIdentity(segments: readonly PathSegment[]): string {
+function pathIdentity(segments: readonly PathSegmentType[]): string {
     let identity = "";
     for (const segment of segments) {
         identity += `${typeof segment}:${String(segment)}\0`;
@@ -325,26 +330,29 @@ function pathIdentity(segments: readonly PathSegment[]): string {
  * The path segment for an object key.
  *
  * Canonical integers become numbers so `a.0` and `a[0]` match a key `"0"`.
- *
- * @param key - An own enumerable key, before conversion.
- * @returns The segment stored in the original path.
  */
-function segmentForKey(key: string): PathSegment {
+function segmentForKey(key: string): PathSegmentType {
     return canonicalInteger(key) ?? key;
 }
 
 /**
  * The key written for `key`.
  *
- * @param key - The original key.
- * @param state - Conversion options.
  * @returns `key` when it is excluded, otherwise the converted key.
  */
-function convertedKey(key: string, state: ConvertState): string {
-    if (isExcluded(key, state.exclude)) {
-        return key;
-    }
-    return convertCase(key, state.keyCase, state.preserveConsecutiveUppercase);
+function convertedKey({
+    key,
+    state,
+}: {
+    key: string;
+    state: ConvertStateType;
+}): string {
+    if (isExcluded({ key, exclude: state.exclude })) return key;
+    return convertCase({
+        key,
+        keyCase: state.keyCase,
+        preserveConsecutiveUppercase: state.preserveConsecutiveUppercase,
+    });
 }
 
 /**
@@ -352,26 +360,21 @@ function convertedKey(key: string, state: ConvertState): string {
  *
  * A regular expression is copied without the global flag so `lastIndex` on
  * the caller's expression stays unchanged.
- *
- * @param key - The original key.
- * @param exclude - Strings and regular expressions.
- * @returns `true` when the key should be copied unchanged.
  */
-function isExcluded(
-    key: string,
-    exclude: readonly (string | RegExp)[],
-): boolean {
+function isExcluded({
+    key,
+    exclude,
+}: {
+    key: string;
+    exclude: readonly (string | RegExp)[];
+}): boolean {
     for (const pattern of exclude) {
         if (typeof pattern === "string") {
-            if (pattern === key) {
-                return true;
-            }
+            if (pattern === key) return true;
             continue;
         }
         const flags = pattern.flags.replaceAll("g", "");
-        if (new RegExp(pattern.source, flags).test(key)) {
-            return true;
-        }
+        if (new RegExp(pattern.source, flags).test(key)) return true;
     }
     return false;
 }
@@ -379,30 +382,25 @@ function isExcluded(
 /**
  * Converts one key to `keyCase`.
  *
- * @param key - The original key.
- * @param keyCase - The target case.
- * @param preserveConsecutiveUppercase - Whether an uppercase run keeps its case in camel and pascal form.
  * @returns The converted key, including its leading `_` and `$` prefix.
  */
-function convertCase(
-    key: string,
-    keyCase: KeyCase,
-    preserveConsecutiveUppercase: boolean,
-): string {
+function convertCase({
+    key,
+    keyCase,
+    preserveConsecutiveUppercase,
+}: {
+    key: string;
+    keyCase: KeyCaseType;
+    preserveConsecutiveUppercase: boolean;
+}): string {
     const { prefix, rest } = splitPrefix(key);
-    if (keyCase === "upper" || keyCase === "lower") {
-        return prefix + applyCase(rest, keyCase);
-    }
+    if (keyCase === "upper" || keyCase === "lower")
+        return prefix + applyCase({ text: rest, keyCase });
     const words = splitCaseWords(rest);
-    return prefix + joinWords(words, keyCase, preserveConsecutiveUppercase);
+    return prefix + joinWords({ words, keyCase, preserveConsecutiveUppercase });
 }
 
-/**
- * Splits a leading run of `_` and `$` from the rest of a key.
- *
- * @param key - The original key.
- * @returns The prefix and the text that is converted.
- */
+/** Splits a leading run of `_` and `$` from the rest of a key. */
 function splitPrefix(key: string): { prefix: string; rest: string } {
     let index = 0;
     while (index < key.length) {
@@ -418,11 +416,15 @@ function splitPrefix(key: string): { prefix: string; rest: string } {
 /**
  * Uppercases or lowercases `text` without inserting separators.
  *
- * @param text - Key text after the prefix was removed.
  * @param keyCase - `"upper"` or `"lower"`.
- * @returns The cased text.
  */
-function applyCase(text: string, keyCase: "upper" | "lower"): string {
+function applyCase({
+    text,
+    keyCase,
+}: {
+    text: string;
+    keyCase: "upper" | "lower";
+}): string {
     return keyCase === "upper" ? text.toUpperCase() : text.toLowerCase();
 }
 
@@ -434,7 +436,6 @@ function applyCase(text: string, keyCase: "upper" | "lower"): string {
  * uppercase letter of a run when the next letter is lowercase (`HTTPServer`
  * becomes `HTTP` and `Server`).
  *
- * @param text - Key text after the prefix was removed.
  * @returns Words in their original case. Empty when `text` has no word characters.
  */
 function splitCaseWords(text: string): string[] {
@@ -446,38 +447,40 @@ function splitCaseWords(text: string): string[] {
             break;
         }
         if (isCaseSeparator(character)) {
-            pushWord(words, current);
+            pushWord({ words, word: current });
             current = "";
             continue;
         }
         const previous = current[current.length - 1];
         if (
             previous !== undefined &&
-            startsNewCaseWord(previous, character, text[index + 1])
+            startsNewCaseWord({ previous, character, next: text[index + 1] })
         ) {
-            pushWord(words, current);
+            pushWord({ words, word: current });
             current = character;
             continue;
         }
         current += character;
     }
-    pushWord(words, current);
+    pushWord({ words, word: current });
     return words;
 }
 
 /**
  * Whether `character` starts a word after `previous`.
  *
- * @param previous - The last character of the current word.
- * @param character - The character being read.
  * @param next - The character after `character`, when there is one.
  * @returns `true` when the current word should be closed first.
  */
-function startsNewCaseWord(
-    previous: string,
-    character: string,
-    next: string | undefined,
-): boolean {
+function startsNewCaseWord({
+    previous,
+    character,
+    next,
+}: {
+    previous: string;
+    character: string;
+    next: string | undefined;
+}): boolean {
     const previousDigit = isAsciiDigit(previous);
     const characterDigit = isAsciiDigit(character);
     const previousLetter = isAsciiLetter(previous);
@@ -488,12 +491,8 @@ function startsNewCaseWord(
     ) {
         return true;
     }
-    if (!isAsciiUpper(character)) {
-        return false;
-    }
-    if (isAsciiLower(previous)) {
-        return true;
-    }
+    if (!isAsciiUpper(character)) return false;
+    if (isAsciiLower(previous)) return true;
     return isAsciiUpper(previous) && next !== undefined && isAsciiLower(next);
 }
 
@@ -501,9 +500,8 @@ function startsNewCaseWord(
  * Appends a non-empty word.
  *
  * @param words - The collected words. It is mutated.
- * @param word - The current buffer.
  */
-function pushWord(words: string[], word: string): void {
+function pushWord({ words, word }: { words: string[]; word: string }): void {
     if (word.length > 0) {
         words.push(word);
     }
@@ -512,16 +510,18 @@ function pushWord(words: string[], word: string): void {
 /**
  * Joins words in the requested case.
  *
- * @param words - Words in their original case.
  * @param keyCase - The target case. `upper` and `lower` are handled before this call.
- * @param preserveConsecutiveUppercase - Whether an uppercase run keeps its case in camel and pascal form.
  * @returns The joined key text, without the prefix.
  */
-function joinWords(
-    words: readonly string[],
-    keyCase: KeyCase,
-    preserveConsecutiveUppercase: boolean,
-): string {
+function joinWords({
+    words,
+    keyCase,
+    preserveConsecutiveUppercase,
+}: {
+    words: readonly string[];
+    keyCase: KeyCaseType;
+    preserveConsecutiveUppercase: boolean;
+}): string {
     if (
         keyCase === "snakeCase" ||
         keyCase === "kebabCase" ||
@@ -542,12 +542,12 @@ function joinWords(
         if (word === undefined) {
             continue;
         }
-        joined += formatWord(
+        joined += formatWord({
             word,
             index,
             keyCase,
             preserveConsecutiveUppercase,
-        );
+        });
     }
     return joined;
 }
@@ -555,47 +555,38 @@ function joinWords(
 /**
  * Formats one word for camel or pascal case.
  *
- * @param word - A word in its original case.
  * @param index - The word index. The first camel word is lowercase.
  * @param keyCase - `"camelCase"` or `"pascalCase"`.
- * @param preserveConsecutiveUppercase - Whether a run of two or more uppercase letters is kept.
- * @returns The formatted word.
  */
-function formatWord(
-    word: string,
-    index: number,
-    keyCase: KeyCase,
-    preserveConsecutiveUppercase: boolean,
-): string {
-    if (preserveConsecutiveUppercase && isUpperRun(word)) {
-        return word;
-    }
+function formatWord({
+    word,
+    index,
+    keyCase,
+    preserveConsecutiveUppercase,
+}: {
+    word: string;
+    index: number;
+    keyCase: KeyCaseType;
+    preserveConsecutiveUppercase: boolean;
+}): string {
+    if (preserveConsecutiveUppercase && isUpperRun(word)) return word;
     const lower = word.toLowerCase();
     const capitalize = keyCase === "pascalCase" || index > 0;
-    if (!capitalize) {
-        return lower;
-    }
+    if (!capitalize) return lower;
     const first = lower[0];
-    if (first === undefined) {
-        return lower;
-    }
+    if (first === undefined) return lower;
     return first.toUpperCase() + lower.slice(1);
 }
 
 /**
  * Whether `word` is a run of two or more ASCII uppercase letters.
  *
- * @param word - One case word.
  * @returns `true` when every character is `A` through `Z` and there are at least two.
  */
 function isUpperRun(word: string): boolean {
-    if (word.length < 2) {
-        return false;
-    }
+    if (word.length < 2) return false;
     for (const character of word) {
-        if (!isAsciiUpper(character)) {
-            return false;
-        }
+        if (!isAsciiUpper(character)) return false;
     }
     return true;
 }
@@ -603,7 +594,6 @@ function isUpperRun(word: string): boolean {
 /**
  * Whether `character` separates case words.
  *
- * @param character - One character.
  * @returns `true` for `-`, `_`, `.`, or whitespace.
  */
 function isCaseSeparator(character: string): boolean {
@@ -618,7 +608,6 @@ function isCaseSeparator(character: string): boolean {
 /**
  * Whether `character` is `A` through `Z`.
  *
- * @param character - One character.
  * @returns `true` for an ASCII uppercase letter.
  */
 function isAsciiUpper(character: string): boolean {
@@ -628,7 +617,6 @@ function isAsciiUpper(character: string): boolean {
 /**
  * Whether `character` is `a` through `z`.
  *
- * @param character - One character.
  * @returns `true` for an ASCII lowercase letter.
  */
 function isAsciiLower(character: string): boolean {
@@ -638,7 +626,6 @@ function isAsciiLower(character: string): boolean {
 /**
  * Whether `character` is an ASCII letter.
  *
- * @param character - One character.
  * @returns `true` for `A` through `Z` or `a` through `z`.
  */
 function isAsciiLetter(character: string): boolean {
@@ -648,7 +635,6 @@ function isAsciiLetter(character: string): boolean {
 /**
  * Whether `character` is `0` through `9`.
  *
- * @param character - One character.
  * @returns `true` for an ASCII digit.
  */
 function isAsciiDigit(character: string): boolean {

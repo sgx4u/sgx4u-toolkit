@@ -1,14 +1,13 @@
-import { readDateInput } from "../utils/date-input.utils.js";
-import { rangeError } from "../utils/error.utils.js";
-import { resolveTimeZone } from "../utils/time-zone.utils.js";
-import type { FormatDateRangeParams } from "./format-date-range.types.js";
+import { readDateInput } from "../utils/date-input.util.js";
+import { rangeError } from "../utils/error.util.js";
+import { resolveTimeZone } from "../utils/time-zone.util.js";
+import type { FormatDateRangeParamsType } from "./format-date-range.type.js";
 
 /**
  * Formats two dates as a range, collapsing shared parts.
  *
  * The text comes from `Intl.DateTimeFormat.prototype.formatRange`.
  *
- * @param params - `start` and `end` are required. `dateStyle` defaults to `"medium"`.
  * @returns The localized range, or `undefined` when either date is not usable.
  * @throws {@link RangeError} When `start` is after `end`, or the zone is unusable.
  * @example
@@ -29,15 +28,17 @@ export function formatDateRange({
     calendar,
     numberingSystem,
     hourCycle,
-}: FormatDateRangeParams): string | undefined {
-    const zone = resolveTimeZone(timeZone);
-    const startDate = readDateInput(start, zone);
-    const endDate = readDateInput(end, zone);
-    if (startDate === undefined || endDate === undefined) {
-        return undefined;
-    }
+}: FormatDateRangeParamsType): string | undefined {
+    const zone = resolveTimeZone({ timeZone });
+    const startDate = readDateInput({ value: start, timeZone: zone });
+    const endDate = readDateInput({ value: end, timeZone: zone });
+    if (startDate === undefined || endDate === undefined) return undefined;
     if (startDate.getTime() > endDate.getTime()) {
-        throw rangeError("start", "a date at or before `end`", start);
+        throw rangeError({
+            argumentName: "start",
+            requirement: "a date at or before `end`",
+            value: start,
+        });
     }
     const formatOptions: Intl.DateTimeFormatOptions = { timeZone: zone };
     if (timeStyle !== undefined) {

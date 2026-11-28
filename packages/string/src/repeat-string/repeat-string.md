@@ -19,10 +19,15 @@ function repeatString(options: {
 
 ## Options
 
-| Option  | Default | Description                                                                |
-| ------- | ------- | -------------------------------------------------------------------------- |
-| `value` |         | Text to repeat. A non-string returns `undefined` after `count` is checked. |
-| `count` |         | How many copies. `0` returns `""`.                                         |
+### `value`
+
+- **Default:**
+- **Meaning:** Text to repeat. A non-string returns `undefined` after `count` is checked.
+
+### `count`
+
+- **Default:**
+- **Meaning:** How many copies. `0` returns `""`.
 
 ## Examples
 

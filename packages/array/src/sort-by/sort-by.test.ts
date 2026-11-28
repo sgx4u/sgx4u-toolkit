@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import type { SortByParams } from "./sort-by.types.js";
+import type { SortByParamsType } from "./sort-by.type.js";
 import { sortBy } from "./sort-by.js";
 
-interface Row {
+type RowType = {
     group: string;
     score: number;
     order: number;
-}
+};
 
 function* generate(): Generator<number, void, unknown> {
     yield 1;
@@ -14,13 +14,13 @@ function* generate(): Generator<number, void, unknown> {
 
 describe("sortBy", () => {
     it("sorts by later keys after earlier keys tie", () => {
-        const rows: Row[] = [
+        const rows: RowType[] = [
             { group: "b", score: 1, order: 1 },
             { group: "a", score: 2, order: 2 },
             { group: "b", score: 3, order: 3 },
             { group: "a", score: 1, order: 4 },
         ];
-        const params: SortByParams<Row> = {
+        const params: SortByParamsType<RowType> = {
             array: rows,
             keys: [
                 { by: "group", direction: "ascending" },

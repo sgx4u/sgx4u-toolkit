@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createEmptyObject } from "./create-empty-object.js";
-import type { CreateEmptyObjectParams } from "./create-empty-object.types.js";
+import type { CreateEmptyObjectParamsType } from "./create-empty-object.type.js";
 
 describe("createEmptyObject", () => {
     it("creates a null-prototype object when called with no argument", () => {
@@ -31,7 +31,7 @@ describe("createEmptyObject", () => {
     it("throws when prototype is a primitive", () => {
         const params = {
             prototype: "no",
-        } as unknown as CreateEmptyObjectParams;
+        } as unknown as CreateEmptyObjectParamsType;
         expect(() => createEmptyObject(params)).toThrow(TypeError);
         expect(() => createEmptyObject(params)).toThrow(/prototype/);
     });
@@ -40,10 +40,10 @@ describe("createEmptyObject", () => {
         const params = {
             prototype: null,
             extra: 1,
-        } as unknown as CreateEmptyObjectParams;
+        } as unknown as CreateEmptyObjectParamsType;
         expect(() => createEmptyObject(params)).toThrow(TypeError);
         expect(() =>
-            createEmptyObject(1 as unknown as CreateEmptyObjectParams),
+            createEmptyObject(1 as unknown as CreateEmptyObjectParamsType),
         ).toThrow(TypeError);
     });
 });

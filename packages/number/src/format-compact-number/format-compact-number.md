@@ -18,13 +18,13 @@ function formatCompactNumber(parameters: {
     maximumFractionDigits?: number;
     minimumSignificantDigits?: number;
     maximumSignificantDigits?: number;
-    useGrouping?: UseGrouping;
+    useGrouping?: UseGroupingType;
     numberingSystem?: string;
-    roundingMode?: RoundingMode;
-    signDisplay?: SignDisplay;
-    trailingZeroDisplay?: TrailingZeroDisplay;
-    notation?: NumberNotation;
-    compactDisplay?: CompactDisplay;
+    roundingMode?: RoundingModeType;
+    signDisplay?: SignDisplayType;
+    trailingZeroDisplay?: TrailingZeroDisplayType;
+    notation?: NumberNotationType;
+    compactDisplay?: CompactDisplayType;
 }): string | undefined;
 ```
 

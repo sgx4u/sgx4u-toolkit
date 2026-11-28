@@ -1,13 +1,11 @@
-import { extremeDate } from "../utils/compare.utils.js";
-import type { GetLatestDateParams } from "./get-latest-date.types.js";
+import { extremeDate } from "../utils/compare.util.js";
+import type { GetLatestDateParamsType } from "./get-latest-date.type.js";
 
 /**
  * Returns the latest date in a list.
  *
  * The input array is not reordered. An empty list returns `undefined`.
  *
- * @param params - `dates` is the list to search.
- * @returns A new `Date` for the latest instant, or `undefined` when `dates` is empty.
  * @throws {@link TypeError} When `dates` is not an array, or an entry has the wrong type.
  * @throws {@link RangeError} When an entry is not a real date.
  * @example
@@ -15,6 +13,6 @@ import type { GetLatestDateParams } from "./get-latest-date.types.js";
  */
 export function getLatestDate({
     dates,
-}: GetLatestDateParams): Date | undefined {
-    return extremeDate(dates, "latest");
+}: GetLatestDateParamsType): Date | undefined {
+    return extremeDate({ dates, direction: "latest" });
 }

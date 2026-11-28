@@ -1,4 +1,4 @@
-import { subtractDecimal } from "../utils/decimal-arithmetic.utils.js";
+import { subtractDecimal } from "../utils/decimal-arithmetic.util.js";
 
 /**
  * Subtracts two decimal values. Very large magnitudes or very long fractional parts can still be unrepresentable as a number.
@@ -10,5 +10,8 @@ export function subtractPrecise(parameters: {
     first: number;
     second: number;
 }): number | undefined {
-    return subtractDecimal(parameters.first, parameters.second);
+    return subtractDecimal({
+        first: parameters.first,
+        second: parameters.second,
+    });
 }

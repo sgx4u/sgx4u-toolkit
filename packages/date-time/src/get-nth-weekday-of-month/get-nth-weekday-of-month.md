@@ -12,19 +12,46 @@ import { getNthWeekdayOfMonth } from "@sgx4u/date-time";
 
 ```ts
 function getNthWeekdayOfMonth(
-    params: GetNthWeekdayOfMonthParams,
+    params: GetNthWeekdayOfMonthParamsType,
 ): Date | undefined;
 ```
 
 ## Parameters
 
-| Name         | Type      | Required | Default | Meaning                                             |
-| ------------ | --------- | -------- | ------- | --------------------------------------------------- |
-| `year`       | `number`  | yes      |         | The Gregorian year.                                 |
-| `month`      | `number`  | yes      |         | The month, from 1 through 12.                       |
-| `weekday`    | `Weekday` | yes      |         | ISO weekday, Monday `1` through Sunday `7`.         |
-| `occurrence` | `number`  | yes      |         | An integer from 1 through 5, or from -5 through -1. |
-| `timeZone`   | `string`  | no       |         | Zone used for the result instant.                   |
+### `year`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The Gregorian year.
+
+### `month`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The month, from 1 through 12.
+
+### `weekday`
+
+- **Type:** `WeekdayType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** ISO weekday, Monday `1` through Sunday `7`.
+
+### `occurrence`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** An integer from 1 through 5, or from -5 through -1.
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:**
+- **Meaning:** Zone used for the result instant.
 
 ## Examples
 

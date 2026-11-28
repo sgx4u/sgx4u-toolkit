@@ -1,18 +1,18 @@
 import { describe, expect, it } from "vitest";
-import type { IndexByParams } from "./index-by.types.js";
+import type { IndexByParamsType } from "./index-by.type.js";
 import { indexBy } from "./index-by.js";
 
-interface Row {
+type RowType = {
     id: string;
     name: string;
-}
+};
 
-function* generate(): Generator<Row, void, unknown> {
+function* generate(): Generator<RowType, void, unknown> {
     yield { id: "a", name: "one" };
 }
 
-function sparse(): Row[] {
-    const array: Row[] = [];
+function sparse(): RowType[] {
+    const array: RowType[] = [];
     array[0] = { id: "a", name: "one" };
     array[2] = { id: "a", name: "three" };
     return array;
@@ -20,12 +20,12 @@ function sparse(): Row[] {
 
 describe("indexBy", () => {
     it("keeps the last item for a key by default", () => {
-        const rows: Row[] = [
+        const rows: RowType[] = [
             { id: "a", name: "one" },
             { id: "b", name: "two" },
             { id: "a", name: "three" },
         ];
-        const params: IndexByParams<Row> = { array: rows, by: "id" };
+        const params: IndexByParamsType<RowType> = { array: rows, by: "id" };
         const result = indexBy(params);
         expect(result).toEqual({
             a: { id: "a", name: "three" },
@@ -63,7 +63,7 @@ describe("indexBy", () => {
     });
 
     it("returns an empty record for an empty array", () => {
-        const array: Row[] = [];
+        const array: RowType[] = [];
         const result = indexBy({ array, by: "id" });
         expect(result).toEqual({});
         expect(result).not.toBe(array);

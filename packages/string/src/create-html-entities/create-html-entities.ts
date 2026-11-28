@@ -3,17 +3,17 @@ import {
     readHtmlEntityLevel,
     unescapeHTMLCall,
 } from "../escape-html-entities/html-entity-codec.js";
-import { describeReceived } from "../utils/describe-received.utils.js";
-import { isOptionsRecord } from "../utils/assertions.utils.js";
+import { describeReceived } from "../utils/describe-received.util.js";
+import { isOptionsRecord } from "../utils/assertions.util.js";
 import type {
-    HTMLEntitiesConfig,
-    HTMLEntitiesToolkit,
-} from "./create-html-entities.types.js";
+    HTMLEntitiesConfigType,
+    HTMLEntitiesToolkitType,
+} from "./create-html-entities.type.js";
 
 export type {
-    HTMLEntitiesConfig,
-    HTMLEntitiesToolkit,
-} from "./create-html-entities.types.js";
+    HTMLEntitiesConfigType,
+    HTMLEntitiesToolkitType,
+} from "./create-html-entities.type.js";
 
 const stringConfigKeys = new Set<string>([
     "locale",
@@ -41,19 +41,16 @@ const stringConfigKeys = new Set<string>([
  *
  * A call can still pass `level` and override the bound value. The two
  * functions do not share mutable maps with another instance beyond the
- * module's lazy name tables. Known `StringConfig` keys are accepted and
+ * module's lazy name tables. Known `StringConfigType` keys are accepted and
  * ignored. Any other key throws `RangeError`.
  *
  * @param config - Optional `level`. Omitted means `"html5"`.
- * @returns Functions that escape and unescape at that level.
  * @throws {@link TypeError} When `config` is not an object, or `level` is not a string.
  * @throws {@link RangeError} When `level` is unknown or a key is not recognized.
- * @example
- * createHTMLEntities({ level: "html5" });
  */
 export function createHTMLEntities(
-    config: HTMLEntitiesConfig = {},
-): HTMLEntitiesToolkit {
+    config: HTMLEntitiesConfigType = {},
+): HTMLEntitiesToolkitType {
     if (!isOptionsRecord(config)) {
         throw new TypeError(
             `config must be an object. Received ${describeReceived(config)}.`,
@@ -66,13 +63,16 @@ export function createHTMLEntities(
             );
         }
     }
-    const level = readHtmlEntityLevel(config.level, "html5");
-    const toolkit: HTMLEntitiesToolkit = {
+    const level = readHtmlEntityLevel({
+        value: config.level,
+        fallback: "html5",
+    });
+    const toolkit: HTMLEntitiesToolkitType = {
         escapeHTMLEntities(valueOrOptions: unknown): string | undefined {
-            return escapeHTMLCall(valueOrOptions, level);
+            return escapeHTMLCall({ valueOrOptions, fallback: level });
         },
         unescapeHTMLEntities(valueOrOptions: unknown): string | undefined {
-            return unescapeHTMLCall(valueOrOptions, level);
+            return unescapeHTMLCall({ valueOrOptions, fallback: level });
         },
     };
     return toolkit;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { toTemporalInstant } from "../index.js";
 
-interface TemporalHost {
+type TemporalHostType = {
     Temporal?:
         | {
               Instant?: {
@@ -11,11 +11,11 @@ interface TemporalHost {
               };
           }
         | undefined;
-}
+};
 
 describe("toTemporalInstant", () => {
     it("uses Temporal.Instant when it is present", () => {
-        const host = globalThis as TemporalHost;
+        const host = globalThis as TemporalHostType;
         const original = host.Temporal;
 
         host.Temporal = {
@@ -43,7 +43,7 @@ describe("toTemporalInstant", () => {
     });
 
     it("matches a real Temporal instant when the runtime provides one", () => {
-        const host = globalThis as TemporalHost;
+        const host = globalThis as TemporalHostType;
         const fromEpoch = host.Temporal?.Instant?.fromEpochMilliseconds;
         if (fromEpoch === undefined) {
             expect(host.Temporal).toBeUndefined();
@@ -55,7 +55,7 @@ describe("toTemporalInstant", () => {
     });
 
     it("throws TypeError when Temporal is missing", () => {
-        const host = globalThis as TemporalHost;
+        const host = globalThis as TemporalHostType;
         const original = host.Temporal;
 
         host.Temporal = undefined;

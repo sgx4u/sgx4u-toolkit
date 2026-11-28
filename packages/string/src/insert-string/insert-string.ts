@@ -1,7 +1,7 @@
-import { readInteger, readRequiredString } from "../utils/assertions.utils.js";
-import { readOptionsCall } from "../utils/read-call.utils.js";
-import { clampIndex, readUnit, splitIntoUnits } from "../utils/units.utils.js";
-import type { InsertStringOptions } from "./insert-string.types.js";
+import { readInteger, readRequiredString } from "../utils/assertions.util.js";
+import { readOptionsCall } from "../utils/read-call.util.js";
+import { clampIndex, readUnit, splitIntoUnits } from "../utils/units.util.js";
+import type { InsertStringOptionsType } from "./insert-string.type.js";
 
 /**
  * Inserts `insertion` at `index` in the chosen unit.
@@ -9,27 +9,38 @@ import type { InsertStringOptions } from "./insert-string.types.js";
  * An index equal to the length appends. Out-of-range indexes are clamped
  * like `slice`. The input is not changed.
  *
- * @param options - `value`, `index`, `insertion`, and `unit`.
  * @returns The new string, or `undefined` when `value` is not a string.
  * @throws {@link RangeError} When `index` is not an integer.
- * @example
- * insertString({ value: "ac", index: 1, insertion: "b" });
  */
-export function insertString(options: InsertStringOptions): string | undefined {
-    const resolved = readOptionsCall(options, (record) => ({
-        index: readInteger(
-            "index",
-            record.index,
-            Number.MIN_SAFE_INTEGER,
-            Number.MAX_SAFE_INTEGER,
-        ),
-        insertion: readRequiredString("insertion", record.insertion),
-        unit: readUnit(record.unit),
-    }));
+export function insertString(
+    options: InsertStringOptionsType,
+): string | undefined {
+    const resolved = readOptionsCall({
+        options,
+        readOptions: (record) => ({
+            index: readInteger({
+                name: "index",
+                value: record.index,
+                minimum: Number.MIN_SAFE_INTEGER,
+                maximum: Number.MAX_SAFE_INTEGER,
+            }),
+            insertion: readRequiredString({
+                name: "insertion",
+                value: record.insertion,
+            }),
+            unit: readUnit({ value: record.unit }),
+        }),
+    });
     if (resolved === undefined || typeof resolved.record.value !== "string")
         return undefined;
-    const units = splitIntoUnits(resolved.record.value, resolved.options.unit);
-    const index = clampIndex(resolved.options.index, units.length);
+    const units = splitIntoUnits({
+        value: resolved.record.value,
+        unit: resolved.options.unit,
+    });
+    const index = clampIndex({
+        index: resolved.options.index,
+        length: units.length,
+    });
     return (
         units.slice(0, index).join("") +
         resolved.options.insertion +

@@ -15,13 +15,13 @@ function formatUnit(parameters: {
     value: number;
     unit: string;
     locale?: string | readonly string[];
-    unitDisplay?: UnitDisplay;
+    unitDisplay?: UnitDisplayType;
     minimumFractionDigits?: number;
     maximumFractionDigits?: number;
-    useGrouping?: UseGrouping;
+    useGrouping?: UseGroupingType;
     numberingSystem?: string;
-    roundingMode?: RoundingMode;
-    signDisplay?: SignDisplay;
+    roundingMode?: RoundingModeType;
+    signDisplay?: SignDisplayType;
 }): string | undefined;
 ```
 

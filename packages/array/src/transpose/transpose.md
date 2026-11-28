@@ -20,9 +20,10 @@ A non-array argument returns `undefined`.
 
 ## Parameters
 
-| Name     | Type                 | Description                        |
-| -------- | -------------------- | ---------------------------------- |
-| `matrix` | `readonly unknown[]` | Rows. Each row should be an array. |
+### `matrix`
+
+- **Type:** `readonly unknown[]`
+- **Meaning:** Rows. Each row should be an array.
 
 ## Examples
 

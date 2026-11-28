@@ -1,14 +1,9 @@
 import {
     divideDecimal,
     multiplyDecimal,
-} from "../utils/decimal-arithmetic.utils.js";
+} from "../utils/decimal-arithmetic.util.js";
 
-/**
- * Returns `value * (percent / 100)`.
- *
- * @example
- * applyPercentage({ value: 200, percent: 10 });
- */
+/** Returns `value * (percent / 100)`. */
 export function applyPercentage(parameters: {
     value: number;
     percent: number;
@@ -19,9 +14,7 @@ export function applyPercentage(parameters: {
     ) {
         return undefined;
     }
-    const ratio = divideDecimal(parameters.percent, 100);
-    if (ratio === undefined) {
-        return undefined;
-    }
-    return multiplyDecimal(parameters.value, ratio);
+    const ratio = divideDecimal({ first: parameters.percent, second: 100 });
+    if (ratio === undefined) return undefined;
+    return multiplyDecimal({ first: parameters.value, second: ratio });
 }

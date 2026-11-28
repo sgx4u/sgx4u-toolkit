@@ -1,11 +1,6 @@
-import { integerFromDigits } from "../utils/base-digits.utils.js";
+import { integerFromDigits } from "../utils/base-digits.util.js";
 
-/**
- * Parses a binary integer, with an optional `0b` prefix.
- *
- * @example
- * parseBinary("0b1010");
- */
+/** Parses a binary integer, with an optional `0b` prefix. */
 export function parseBinary(value: string): number | bigint | undefined {
-    return integerFromDigits(value, 2);
+    return integerFromDigits({ value, base: 2 });
 }

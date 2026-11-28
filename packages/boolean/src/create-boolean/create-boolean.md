@@ -13,25 +13,62 @@ import { createBoolean } from "@sgx4u/boolean";
 ## Signature
 
 ```ts
-function createBoolean<Config extends BooleanConfig = BooleanConfig>(
+function createBoolean<Config extends BooleanConfigType = BooleanConfigType>(
     config?: Config,
-): BooleanInstance<Config>;
+): BooleanInstanceType<Config>;
 ```
 
 ## Options
 
-| Option                 | Type                    | Default                                     |
-| ---------------------- | ----------------------- | ------------------------------------------- |
-| `locale`               | `string`                | `"en"`                                      |
-| `truthyWords`          | `readonly string[]`     | `[]`                                        |
-| `falsyWords`           | `readonly string[]`     | `[]`                                        |
-| `wordListMode`         | `"extend" \| "replace"` | `"extend"`                                  |
-| `caseSensitive`        | `boolean`               | `false`                                     |
-| `trim`                 | `boolean`               | `true`                                      |
-| `lenient`              | `boolean`               | `false`                                     |
-| `fallback`             | `boolean`               | omitted. `parseBoolean` returns `undefined` |
-| `formatStyle`          | `BooleanFormatStyle`    | `"true-false"`                              |
-| `formatCapitalization` | `BooleanCapitalization` | `"lower"`                                   |
+### `locale`
+
+- **Type:** `string`
+- **Default:** `"en"`
+
+### `truthyWords`
+
+- **Type:** `readonly string[]`
+- **Default:** `[]`
+
+### `falsyWords`
+
+- **Type:** `readonly string[]`
+- **Default:** `[]`
+
+### `wordListMode`
+
+- **Type:** `"extend" | "replace"`
+- **Default:** `"extend"`
+
+### `caseSensitive`
+
+- **Type:** `boolean`
+- **Default:** `false`
+
+### `trim`
+
+- **Type:** `boolean`
+- **Default:** `true`
+
+### `lenient`
+
+- **Type:** `boolean`
+- **Default:** `false`
+
+### `fallback`
+
+- **Type:** `boolean`
+- **Default:** omitted. `parseBoolean` returns `undefined`
+
+### `formatStyle`
+
+- **Type:** `BooleanFormatStyleType`
+- **Default:** `"true-false"`
+
+### `formatCapitalization`
+
+- **Type:** `BooleanCapitalizationType`
+- **Default:** `"lower"`
 
 The word lists are copied. Mutating the caller's array later does not change the instance. A field set to `undefined` on one call is treated as omitted, so the stored default stays. `isParseableBoolean` does not use `fallback`. `getBooleanWords` uses `locale` when a call omits it. `formatBoolean` uses `locale`, `formatStyle`, and `formatCapitalization`. Logic functions and predicate combinators are present and ignore the config.
 

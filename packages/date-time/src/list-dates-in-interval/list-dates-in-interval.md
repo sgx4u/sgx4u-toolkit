@@ -12,20 +12,53 @@ import { listDatesInInterval } from "@sgx4u/date-time";
 
 ```ts
 function listDatesInInterval(
-    params: ListDatesInIntervalParams,
+    params: ListDatesInIntervalParamsType,
 ): Date[] | undefined;
 ```
 
 ## Parameters
 
-| Name           | Type        | Required | Default                                  | Meaning                                                              |
-| -------------- | ----------- | -------- | ---------------------------------------- | -------------------------------------------------------------------- |
-| `start`        | `DateInput` | yes      |                                          | The inclusive start of the half-open interval.                       |
-| `end`          | `DateInput` | yes      |                                          | The exclusive end of the half-open interval.                         |
-| `step`         | `Duration`  | no       | `{ days: 1 }`                            | The distance between dates.                                          |
-| `alignToUnit`  | `TimeUnit`  | no       |                                          | When set, the first date is the first start of this unit at or after |
-| `timeZone`     | `string`    | no       | The system time zone, read on each call. | An IANA time zone name, `"UTC"`, or a fixed offset                   |
-| `weekStartsOn` | `Weekday`   | no       | `1`                                      | ISO weekday number that starts the week. `1` is Monday.              |
+### `start`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The inclusive start of the half-open interval.
+
+### `end`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The exclusive end of the half-open interval.
+
+### `step`
+
+- **Type:** `DurationType`
+- **Required:** no
+- **Default:** `{ days: 1 }`
+- **Meaning:** The distance between dates.
+
+### `alignToUnit`
+
+- **Type:** `TimeUnitType`
+- **Required:** no
+- **Default:**
+- **Meaning:** When set, the first date is the first start of this unit at or after
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset
+
+### `weekStartsOn`
+
+- **Type:** `WeekdayType`
+- **Required:** no
+- **Default:** `1`
+- **Meaning:** ISO weekday number that starts the week. `1` is Monday.
 
 ## Examples
 

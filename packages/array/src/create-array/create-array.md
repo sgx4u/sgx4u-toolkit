@@ -11,20 +11,45 @@ import { createArray } from "@sgx4u/array";
 ## Signature
 
 ```ts
-function createArray(config?: ArrayConfig): ArrayToolkit;
+function createArray(config?: ArrayConfigType): ArrayToolkitType;
 ```
 
 ## Config
 
-| Property      | Default            | Used by                                                                    |
-| ------------- | ------------------ | -------------------------------------------------------------------------- |
-| `equals`      | SameValueZero      | unique, set, search, diff, and toggle functions                            |
-| `locale`      | the runtime locale | `sortBy`, `sortNatural`, `createComparator`, and the sorted-search helpers |
-| `numeric`     | `false`            | the same sort helpers                                                      |
-| `sensitivity` | `"variant"`        | the same sort helpers                                                      |
-| `nulls`       | `"last"`           | the same sort helpers                                                      |
-| `random`      | `Math.random`      | `shuffleItems`, `sampleItem`, `sampleItems`, `sampleWeighted`              |
-| `concurrency` | `Infinity`         | validated here; read by `createAsyncArray`                                 |
+### `equals`
+
+- **Default:** SameValueZero
+- **Used by:** unique, set, search, diff, and toggle functions
+
+### `locale`
+
+- **Default:** the runtime locale
+- **Used by:** `sortBy`, `sortNatural`, `createComparator`, and the sorted-search helpers
+
+### `numeric`
+
+- **Default:** `false`
+- **Used by:** the same sort helpers
+
+### `sensitivity`
+
+- **Default:** `"variant"`
+- **Used by:** the same sort helpers
+
+### `nulls`
+
+- **Default:** `"last"`
+- **Used by:** the same sort helpers
+
+### `random`
+
+- **Default:** `Math.random`
+- **Used by:** `shuffleItems`, `sampleItem`, `sampleItems`, `sampleWeighted`
+
+### `concurrency`
+
+- **Default:** `Infinity`
+- **Used by:** validated here; read by `createAsyncArray`
 
 A per-call value replaces the bound one. A per-call `seed` wins over a bound `random`.
 

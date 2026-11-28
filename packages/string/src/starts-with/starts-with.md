@@ -21,14 +21,35 @@ function startsWith(options: {
 
 ## Options
 
-| Option       | Default            | Description                                                 |
-| ------------ | ------------------ | ----------------------------------------------------------- |
-| `value`      |                    | Text to test. A non-string returns `false`.                 |
-| `search`     |                    | Text to find at `position`. An empty search matches.        |
-| `position`   | `0`                | Start index in `unit`. A negative position is clamped to 0. |
-| `unit`       | `"grapheme"`       | `"grapheme"`, `"codePoint"`, or `"codeUnit"`.               |
-| `ignoreCase` | `false`            | Ignore case and keep accents, using sensitivity `"accent"`. |
-| `locale`     | the runtime locale | Locale for the collator and grapheme boundaries.            |
+### `value`
+
+- **Default:**
+- **Meaning:** Text to test. A non-string returns `false`.
+
+### `search`
+
+- **Default:**
+- **Meaning:** Text to find at `position`. An empty search matches.
+
+### `position`
+
+- **Default:** `0`
+- **Meaning:** Start index in `unit`. A negative position is clamped to 0.
+
+### `unit`
+
+- **Default:** `"grapheme"`
+- **Meaning:** `"grapheme"`, `"codePoint"`, or `"codeUnit"`.
+
+### `ignoreCase`
+
+- **Default:** `false`
+- **Meaning:** Ignore case and keep accents, using sensitivity `"accent"`.
+
+### `locale`
+
+- **Default:** the runtime locale
+- **Meaning:** Locale for the collator and grapheme boundaries.
 
 ## Examples
 

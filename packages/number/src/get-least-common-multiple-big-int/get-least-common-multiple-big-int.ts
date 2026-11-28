@@ -1,11 +1,6 @@
-import { leastCommonMultipleOfBigInt } from "../utils/divisors.utils.js";
+import { leastCommonMultipleOfBigInt } from "../utils/divisors.util.js";
 
-/**
- * Returns the non-negative least common multiple of two or more bigints.
- *
- * @example
- * getLeastCommonMultipleBigInt({ values: [4n, 6n] });
- */
+/** Returns the non-negative least common multiple of two or more bigints. */
 export function getLeastCommonMultipleBigInt(parameters: {
     values: readonly bigint[];
 }): bigint | undefined {

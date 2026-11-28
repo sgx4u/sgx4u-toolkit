@@ -7,26 +7,58 @@ Sorts a copy of `array` by one or more keys. The sort is stable: equal keys keep
 ## Import
 
 ```ts
-import { sortBy, type SortByParams } from "@sgx4u/array";
+import { sortBy, type SortByParamsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
-function sortBy<Item>(params: SortByParams<Item>): Item[] | undefined;
+function sortBy<Item>(params: SortByParamsType<Item>): Item[] | undefined;
 ```
 
 ## Parameters
 
-| Name          | Type                                        | Default            | Description                                                                            |
-| ------------- | ------------------------------------------- | ------------------ | -------------------------------------------------------------------------------------- |
-| `array`       | `readonly Item[]`                           |                    | Items to sort. The array is not mutated.                                               |
-| `keys`        | `readonly SortKey<Item>[]`                  |                    | Keys from left to right. An empty list keeps the original order.                       |
-| `direction`   | `"ascending" \| "descending"`               | `"ascending"`      | Default direction. A key can override it.                                              |
-| `locale`      | `string \| readonly string[]`               | the runtime locale | BCP 47 tag or list. Pass it explicitly when the order must not follow the host locale. |
-| `numeric`     | `boolean`                                   | `false`            | When `true`, `"item2"` sorts before `"item10"`.                                        |
-| `sensitivity` | `"base" \| "accent" \| "case" \| "variant"` | `"variant"`        | Collator sensitivity.                                                                  |
-| `nulls`       | `"first" \| "last"`                         | `"last"`           | Where nullish keys and `NaN` go.                                                       |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Default:**
+- **Meaning:** Items to sort. The array is not mutated.
+
+### `keys`
+
+- **Type:** `readonly SortKeyType<Item>[]`
+- **Default:**
+- **Meaning:** Keys from left to right. An empty list keeps the original order.
+
+### `direction`
+
+- **Type:** `"ascending" | "descending"`
+- **Default:** `"ascending"`
+- **Meaning:** Default direction. A key can override it.
+
+### `locale`
+
+- **Type:** `string | readonly string[]`
+- **Default:** the runtime locale
+- **Meaning:** BCP 47 tag or list. Pass it explicitly when the order must not follow the host locale.
+
+### `numeric`
+
+- **Type:** `boolean`
+- **Default:** `false`
+- **Meaning:** When `true`, `"item2"` sorts before `"item10"`.
+
+### `sensitivity`
+
+- **Type:** `"base" | "accent" | "case" | "variant"`
+- **Default:** `"variant"`
+- **Meaning:** Collator sensitivity.
+
+### `nulls`
+
+- **Type:** `"first" | "last"`
+- **Default:** `"last"`
+- **Meaning:** Where nullish keys and `NaN` go.
 
 ## Examples
 

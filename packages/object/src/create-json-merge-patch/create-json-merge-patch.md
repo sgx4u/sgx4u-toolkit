@@ -12,12 +12,12 @@ import { createJSONMergePatch } from "@sgx4u/object/json-patch";
 
 ```ts
 function createJSONMergePatch(
-    params: CreateJSONMergePatchParams,
-): JSONValue | undefined;
+    params: CreateJSONMergePatchParamsType,
+): JSONValueType | undefined;
 ```
 
 ```ts
-interface CreateJSONMergePatchParams {
+interface CreateJSONMergePatchParamsType {
     first: unknown;
     second: unknown;
 }

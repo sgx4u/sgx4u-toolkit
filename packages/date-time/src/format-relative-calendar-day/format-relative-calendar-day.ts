@@ -1,8 +1,8 @@
-import { calendarBoundariesBetween } from "../utils/arithmetic.utils.js";
-import { readDateInput, resolveNow } from "../utils/date-input.utils.js";
-import { rangeError } from "../utils/error.utils.js";
-import { resolveTimeZone } from "../utils/time-zone.utils.js";
-import type { FormatRelativeCalendarDayParams } from "./format-relative-calendar-day.types.js";
+import { calendarBoundariesBetween } from "../utils/arithmetic.util.js";
+import { readDateInput, resolveNow } from "../utils/date-input.util.js";
+import { rangeError } from "../utils/error.util.js";
+import { resolveTimeZone } from "../utils/time-zone.util.js";
+import type { FormatRelativeCalendarDayParamsType } from "./format-relative-calendar-day.type.js";
 
 /**
  * Formats a date as a nearby day plus a time, then as a full date.
@@ -12,7 +12,6 @@ import type { FormatRelativeCalendarDayParams } from "./format-relative-calendar
  * weekday name and the time. Anything further away uses a medium date and
  * the time.
  *
- * @param params - `date` is required. `timeStyle` defaults to `"short"`.
  * @returns The localized text, or `undefined` when `date` or `now` is not usable.
  * @throws {@link RangeError} When `timeStyle` or `timeZone` is invalid.
  * @example
@@ -29,29 +28,29 @@ export function formatRelativeCalendarDay({
     timeZone,
     locale,
     timeStyle = "short",
-}: FormatRelativeCalendarDayParams): string | undefined {
+}: FormatRelativeCalendarDayParamsType): string | undefined {
     if (timeStyle !== "short" && timeStyle !== "medium") {
-        throw rangeError("timeStyle", `"short" or "medium"`, timeStyle);
+        throw rangeError({
+            argumentName: "timeStyle",
+            requirement: `"short" or "medium"`,
+            value: timeStyle,
+        });
     }
-    const zone = resolveTimeZone(timeZone);
-    const instant = readDateInput(date, zone);
-    if (instant === undefined) {
-        return undefined;
-    }
+    const zone = resolveTimeZone({ timeZone });
+    const instant = readDateInput({ value: date, timeZone: zone });
+    if (instant === undefined) return undefined;
     const reference =
         now === undefined
-            ? resolveNow(undefined, zone)
-            : readDateInput(now, zone);
-    if (reference === undefined) {
-        return undefined;
-    }
-    const dayDifference = calendarBoundariesBetween(
-        instant.getTime(),
-        reference.getTime(),
-        "day",
-        zone,
-        1,
-    );
+            ? resolveNow({ now: undefined, timeZone: zone })
+            : readDateInput({ value: now, timeZone: zone });
+    if (reference === undefined) return undefined;
+    const dayDifference = calendarBoundariesBetween({
+        laterEpoch: instant.getTime(),
+        earlierEpoch: reference.getTime(),
+        unit: "day",
+        timeZone: zone,
+        weekStartsOn: 1,
+    });
     const time = new Intl.DateTimeFormat(locale, {
         timeZone: zone,
         timeStyle,
@@ -76,10 +75,6 @@ export function formatRelativeCalendarDay({
     }).format(instant);
 }
 
-/**
- * @param text - A relative day word.
- * @returns The same word with the first character uppercased.
- */
 function capitalize(text: string): string {
     const first = text.slice(0, 1).toLocaleUpperCase();
     return `${first}${text.slice(1)}`;

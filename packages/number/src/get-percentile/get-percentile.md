@@ -14,7 +14,7 @@ import { getPercentile } from "@sgx4u/number";
 function getPercentile(parameters: {
     values: readonly number[];
     percentile: number;
-    method?: QuantileMethod;
+    method?: QuantileMethodType;
 }): number | undefined;
 ```
 

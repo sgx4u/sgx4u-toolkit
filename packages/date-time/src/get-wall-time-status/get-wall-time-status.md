@@ -11,15 +11,26 @@ import { getWallTimeStatus } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function getWallTimeStatus(params: GetWallTimeStatusParams): WallTimeStatus;
+function getWallTimeStatus(
+    params: GetWallTimeStatusParamsType,
+): WallTimeStatusType;
 ```
 
 ## Parameters
 
-| Name       | Type             | Required | Default | Meaning                                                         |
-| ---------- | ---------------- | -------- | ------- | --------------------------------------------------------------- |
-| `parts`    | `DatePartsInput` | yes      |         | The wall-clock fields. Omitted fields default to their minimum. |
-| `timeZone` | `string`         | yes      |         | An IANA name or a fixed offset.                                 |
+### `parts`
+
+- **Type:** `DatePartsInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The wall-clock fields. Omitted fields default to their minimum.
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** yes
+- **Default:**
+- **Meaning:** An IANA name or a fixed offset.
 
 ## Examples
 

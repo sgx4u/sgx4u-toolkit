@@ -11,14 +11,17 @@ import { formatISODuration } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function formatISODuration(duration: Duration): string | undefined;
+function formatISODuration(duration: DurationType): string | undefined;
 ```
 
 ## Parameters
 
-| Name       | Type       | Required | Default | Meaning                 |
-| ---------- | ---------- | -------- | ------- | ----------------------- |
-| `duration` | `Duration` | yes      |         | The duration to format. |
+### `duration`
+
+- **Type:** `DurationType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The duration to format.
 
 ## Examples
 

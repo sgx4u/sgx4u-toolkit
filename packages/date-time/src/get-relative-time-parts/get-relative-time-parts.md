@@ -12,17 +12,32 @@ import { getRelativeTimeParts } from "@sgx4u/date-time";
 
 ```ts
 function getRelativeTimeParts(
-    params: GetRelativeTimePartsParams,
-): RelativeTimeParts | undefined;
+    params: GetRelativeTimePartsParamsType,
+): RelativeTimePartsType | undefined;
 ```
 
 ## Parameters
 
-| Name   | Type                 | Required | Default                          | Meaning                                                                              |
-| ------ | -------------------- | -------- | -------------------------------- | ------------------------------------------------------------------------------------ |
-| `date` | `DateInput`          | yes      |                                  | The date to describe.                                                                |
-| `unit` | `"auto" \| TimeUnit` | no       | `"auto"`                         | `"auto"` picks the unit from the elapsed time. Weeks are never chosen automatically. |
-| `now`  | `DateInput`          | no       | `Date.now()`, read on each call. | The instant to use instead of the current time.                                      |
+### `date`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The date to describe.
+
+### `unit`
+
+- **Type:** `"auto" | TimeUnitType`
+- **Required:** no
+- **Default:** `"auto"`
+- **Meaning:** `"auto"` picks the unit from the elapsed time. Weeks are never chosen automatically.
+
+### `now`
+
+- **Type:** `DateInputType`
+- **Required:** no
+- **Default:** `Date.now()`, read on each call.
+- **Meaning:** The instant to use instead of the current time.
 
 ## Examples
 

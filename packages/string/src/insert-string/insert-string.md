@@ -20,12 +20,25 @@ function insertString(options: {
 
 ## Options
 
-| Option      | Default      | Description                                                                                   |
-| ----------- | ------------ | --------------------------------------------------------------------------------------------- |
-| `value`     |              | Text to edit. A non-string returns `undefined`.                                               |
-| `index`     |              | Unit index. The length appends. Out of range is clamped. Negative indexes count from the end. |
-| `insertion` |              | Text to insert.                                                                               |
-| `unit`      | `"grapheme"` | `"grapheme"`, `"codePoint"`, or `"codeUnit"`.                                                 |
+### `value`
+
+- **Default:**
+- **Meaning:** Text to edit. A non-string returns `undefined`.
+
+### `index`
+
+- **Default:**
+- **Meaning:** Unit index. The length appends. Out of range is clamped. Negative indexes count from the end.
+
+### `insertion`
+
+- **Default:**
+- **Meaning:** Text to insert.
+
+### `unit`
+
+- **Default:** `"grapheme"`
+- **Meaning:** `"grapheme"`, `"codePoint"`, or `"codeUnit"`.
 
 ## Examples
 

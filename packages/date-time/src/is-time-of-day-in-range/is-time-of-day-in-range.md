@@ -11,16 +11,31 @@ import { isTimeOfDayInRange } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function isTimeOfDayInRange(params: IsTimeOfDayInRangeParams): boolean;
+function isTimeOfDayInRange(params: IsTimeOfDayInRangeParamsType): boolean;
 ```
 
 ## Parameters
 
-| Name         | Type        | Required | Default | Meaning                                      |
-| ------------ | ----------- | -------- | ------- | -------------------------------------------- |
-| `time`       | `TimeOfDay` | yes      |         | The time to test.                            |
-| `range`      | `TimeRange` | yes      |         | The start and end, as text or a time of day. |
-| `includeEnd` | `boolean`   | no       | `false` | Whether the end instant of the range counts. |
+### `time`
+
+- **Type:** `TimeOfDayType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The time to test.
+
+### `range`
+
+- **Type:** `TimeRangeType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The start and end, as text or a time of day.
+
+### `includeEnd`
+
+- **Type:** `boolean`
+- **Required:** no
+- **Default:** `false`
+- **Meaning:** Whether the end instant of the range counts.
 
 ## Examples
 

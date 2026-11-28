@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import type { UnsetPathParams } from "./unset-path.types.js";
+import type { UnsetPathParamsType } from "./unset-path.type.js";
 import { unsetPath } from "./unset-path.js";
 
 function sparseTriple(): number[] {
@@ -62,7 +62,7 @@ describe("unsetPath", () => {
                 },
                 path: "__proto__",
                 prototypeKeys: "throw",
-            } as unknown as UnsetPathParams),
+            } as unknown as UnsetPathParamsType),
         ).toThrow(RangeError);
         expect(({} as { polluted?: unknown }).polluted).toBeUndefined();
     });

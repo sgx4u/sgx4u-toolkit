@@ -14,19 +14,31 @@ import { flatMapAsync } from "@sgx4u/array/async";
 
 ```ts
 function flatMapAsync<Item, Result>(
-    params: FlatMapAsyncParams<Item, Result>,
+    params: FlatMapAsyncParamsType<Item, Result>,
 ): Promise<Result[]>;
 ```
 
 ## Parameters
 
-| Name          | Description                                                                         |
-| ------------- | ----------------------------------------------------------------------------------- |
-| `array`       | Items to map.                                                                       |
-| `mapper`      | Returns a result, an array of results, or a promise of either.                      |
-| `concurrency` | Maximum calls in flight. Defaults to `Infinity`.                                    |
-| `signal`      | Aborts before new work starts.                                                      |
-| `stopOnError` | Defaults to `true`. `false` rejects with `AggregateError` after every item settles. |
+### `array`
+
+- **Meaning:** Items to map.
+
+### `mapper`
+
+- **Meaning:** Returns a result, an array of results, or a promise of either.
+
+### `concurrency`
+
+- **Meaning:** Maximum calls in flight. Defaults to `Infinity`.
+
+### `signal`
+
+- **Meaning:** Aborts before new work starts.
+
+### `stopOnError`
+
+- **Meaning:** Defaults to `true`. `false` rejects with `AggregateError` after every item settles.
 
 ## Examples
 

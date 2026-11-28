@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { GetSortedInsertIndexParams } from "./get-sorted-insert-index.types.js";
+import type { GetSortedInsertIndexParamsType } from "./get-sorted-insert-index.type.js";
 import { getSortedInsertIndex } from "./get-sorted-insert-index.js";
 
 function* generate(): Generator<number, void, unknown> {
@@ -8,7 +8,7 @@ function* generate(): Generator<number, void, unknown> {
 
 describe("getSortedInsertIndex", () => {
     it("returns the lowest index that keeps ascending order", () => {
-        const params: GetSortedInsertIndexParams<number> = {
+        const params: GetSortedInsertIndexParamsType<number> = {
             array: [1, 2, 2, 3],
             value: 2,
             locale: "en-US",

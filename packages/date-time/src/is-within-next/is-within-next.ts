@@ -1,32 +1,20 @@
-import type { DateInput } from "../types/date-input.types.js";
-import type { Duration } from "../types/duration.types.js";
+import type { DateInputType } from "../types/date-input.type.js";
+import type { DurationType } from "../types/duration.type.js";
 import { addDuration } from "../add-duration/add-duration.js";
-import { readDateInput, resolveNow } from "../utils/date-input.utils.js";
-import { isNegativeDuration, readDuration } from "../utils/duration.utils.js";
-import { rangeError } from "../utils/error.utils.js";
-import { resolveTimeZone } from "../utils/time-zone.utils.js";
+import { readDateInput, resolveNow } from "../utils/date-input.util.js";
+import { isNegativeDuration, readDuration } from "../utils/duration.util.js";
+import { rangeError } from "../utils/error.util.js";
+import { resolveTimeZone } from "../utils/time-zone.util.js";
 
-/**
- * Fields for {@link isWithinNext}.
- */
-export interface IsWithinNextParams {
-    /**
-     * The date to test.
-     */
-    date: DateInput;
-    /**
-     * How far ahead to look. It must not be negative.
-     */
-    duration: Duration;
-    /**
-     * The instant to use instead of the current time.
-     */
-    now?: DateInput;
-    /**
-     * Zone used when calendar units move the window.
-     */
+export type IsWithinNextParamsType = {
+    date: DateInputType;
+    /** It must not be negative. */
+    duration: DurationType;
+    /** The instant to use instead of the current time. */
+    now?: DateInputType;
+    /** Zone used when calendar units move the window. */
     timeZone?: string;
-}
+};
 
 /**
  * Reports whether a date is between now and now plus a duration.
@@ -34,8 +22,6 @@ export interface IsWithinNextParams {
  * Both ends are included. Calendar units in the duration are applied in
  * the zone.
  *
- * @param params - `date` and `duration` are required.
- * @returns `true` when `date` is inside the window.
  * @throws {@link RangeError} When `duration` is negative.
  * @example
  * isWithinNext({
@@ -50,34 +36,30 @@ export function isWithinNext({
     duration,
     now,
     timeZone,
-}: IsWithinNextParams): boolean {
+}: IsWithinNextParamsType): boolean {
     const checked = readDuration(duration);
-    if (checked === undefined) {
-        return false;
-    }
+    if (checked === undefined) return false;
     if (isNegativeDuration(checked)) {
-        throw rangeError("duration", "a zero or positive duration", duration);
+        throw rangeError({
+            argumentName: "duration",
+            requirement: "a zero or positive duration",
+            value: duration,
+        });
     }
-    const zone = resolveTimeZone(timeZone);
-    const instant = readDateInput(date, zone);
-    if (instant === undefined) {
-        return false;
-    }
+    const zone = resolveTimeZone({ timeZone });
+    const instant = readDateInput({ value: date, timeZone: zone });
+    if (instant === undefined) return false;
     const current =
         now === undefined
-            ? resolveNow(undefined, zone)
-            : readDateInput(now, zone);
-    if (current === undefined) {
-        return false;
-    }
+            ? resolveNow({ now: undefined, timeZone: zone })
+            : readDateInput({ value: now, timeZone: zone });
+    if (current === undefined) return false;
     const later = addDuration({
         date: current,
         duration: checked,
         timeZone: zone,
     });
-    if (later === undefined) {
-        return false;
-    }
+    if (later === undefined) return false;
     const instantTime = instant.getTime();
     const nowTime = current.getTime();
     return instantTime >= nowTime && instantTime <= later.getTime();

@@ -16,9 +16,12 @@ function isValidDate(value: unknown): boolean;
 
 ## Parameters
 
-| Name    | Type      | Required | Default | Meaning                                                               |
-| ------- | --------- | -------- | ------- | --------------------------------------------------------------------- |
-| `value` | `unknown` | yes      |         | A `Date`, a millisecond timestamp, a date string, or any other value. |
+### `value`
+
+- **Type:** `unknown`
+- **Required:** yes
+- **Default:**
+- **Meaning:** A `Date`, a millisecond timestamp, a date string, or any other value.
 
 ## Examples
 

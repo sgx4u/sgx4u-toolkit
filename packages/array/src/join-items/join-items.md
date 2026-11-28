@@ -13,17 +13,34 @@ import { joinItems } from "@sgx4u/array";
 ## Signature
 
 ```ts
-function joinItems<Item>(params: JoinItemsParams<Item>): string | undefined;
+function joinItems<Item>(params: JoinItemsParamsType<Item>): string | undefined;
 ```
 
 ## Parameters
 
-| Name            | Type                      | Default     | Description                                                              |
-| --------------- | ------------------------- | ----------- | ------------------------------------------------------------------------ |
-| `array`         | `readonly Item[]`         |             | Items to format and join.                                                |
-| `separator`     | `string`                  | `", "`      | Text between items, except before the last when `lastSeparator` is set.  |
-| `lastSeparator` | `string`                  | `separator` | Text before the last item. Two items use only this value when it is set. |
-| `format`        | `(item, index) => string` | `String`    | Formats one item.                                                        |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Default:**
+- **Meaning:** Items to format and join.
+
+### `separator`
+
+- **Type:** `string`
+- **Default:** `", "`
+- **Meaning:** Text between items, except before the last when `lastSeparator` is set.
+
+### `lastSeparator`
+
+- **Type:** `string`
+- **Default:** `separator`
+- **Meaning:** Text before the last item. Two items use only this value when it is set.
+
+### `format`
+
+- **Type:** `(item, index) => string`
+- **Default:** `String`
+- **Meaning:** Formats one item.
 
 ## Examples
 

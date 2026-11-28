@@ -15,23 +15,52 @@ import { parseBoolean } from "@sgx4u/boolean";
 ```ts
 function parseBoolean(value: unknown): boolean | undefined;
 function parseBoolean(
-    input: ParseBooleanInput & { fallback: boolean },
+    input: ParseBooleanInputType & { fallback: boolean },
 ): boolean;
-function parseBoolean(input: ParseBooleanInput): boolean | undefined;
+function parseBoolean(input: ParseBooleanInputType): boolean | undefined;
 ```
 
 ## Options
 
-| Option          | Type                    | Default                                                |
-| --------------- | ----------------------- | ------------------------------------------------------ |
-| `locale`        | `string`                | omitted. English tokens still apply in `"extend"` mode |
-| `truthyWords`   | `readonly string[]`     | omitted                                                |
-| `falsyWords`    | `readonly string[]`     | omitted                                                |
-| `wordListMode`  | `"extend" \| "replace"` | `"extend"`                                             |
-| `caseSensitive` | `boolean`               | `false`                                                |
-| `trim`          | `boolean`               | `true`                                                 |
-| `lenient`       | `boolean`               | `false`                                                |
-| `fallback`      | `boolean`               | omitted. Unrecognized values return `undefined`        |
+### `locale`
+
+- **Type:** `string`
+- **Default:** omitted. English tokens still apply in `"extend"` mode
+
+### `truthyWords`
+
+- **Type:** `readonly string[]`
+- **Default:** omitted
+
+### `falsyWords`
+
+- **Type:** `readonly string[]`
+- **Default:** omitted
+
+### `wordListMode`
+
+- **Type:** `"extend" | "replace"`
+- **Default:** `"extend"`
+
+### `caseSensitive`
+
+- **Type:** `boolean`
+- **Default:** `false`
+
+### `trim`
+
+- **Type:** `boolean`
+- **Default:** `true`
+
+### `lenient`
+
+- **Type:** `boolean`
+- **Default:** `false`
+
+### `fallback`
+
+- **Type:** `boolean`
+- **Default:** omitted. Unrecognized values return `undefined`
 
 `"extend"` adds custom words to the English tokens and, when `locale` is set, that language's yes/no words. `"replace"` uses only the custom lists. Primitive `true` and `false`, and the numbers `0` and `1`, stay accepted in both modes. `-0` is `false` because `-0 === 0`. The strings `"1.0"`, `"00"`, `"+1"`, and `"0x1"` are not tokens.
 

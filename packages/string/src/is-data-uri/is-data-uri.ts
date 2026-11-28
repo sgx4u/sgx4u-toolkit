@@ -18,20 +18,14 @@ const parameterExpression =
  * isDataURI("data:text/plain;base64,SGVsbG8=");
  */
 export function isDataURI(value: unknown): boolean {
-    if (typeof value !== "string" || !/^data:/iu.test(value)) {
-        return false;
-    }
+    if (typeof value !== "string" || !/^data:/iu.test(value)) return false;
     const rest = value.slice(5);
     const commaIndex = rest.indexOf(",");
-    if (commaIndex < 0) {
-        return false;
-    }
+    if (commaIndex < 0) return false;
     const header = rest.slice(0, commaIndex);
     const payload = rest.slice(commaIndex + 1);
-    if (header.length === 0) {
-        return true;
-    }
-    return headerIsValid(header, payload);
+    if (header.length === 0) return true;
+    return headerIsValid({ header, payload });
 }
 
 /**
@@ -41,32 +35,30 @@ export function isDataURI(value: unknown): boolean {
  * @param payload - The text after the comma.
  * @returns `true` when the header parses and a Base64 payload is Base64.
  */
-function headerIsValid(header: string, payload: string): boolean {
+function headerIsValid({
+    header,
+    payload,
+}: {
+    header: string;
+    payload: string;
+}): boolean {
     const pieces = header.split(";");
     const mediaType = pieces[0] ?? "";
     let start = 0;
     if (mediaType.length > 0) {
-        if (!isMimeType(mediaType)) {
-            return false;
-        }
+        if (!isMimeType(mediaType)) return false;
         start = 1;
     }
     let base64 = false;
     for (let index = start; index < pieces.length; index += 1) {
         const piece = pieces[index] ?? "";
         if (piece.toLowerCase() === "base64") {
-            if (index !== pieces.length - 1) {
-                return false;
-            }
+            if (index !== pieces.length - 1) return false;
             base64 = true;
             continue;
         }
-        if (!parameterExpression.test(piece)) {
-            return false;
-        }
+        if (!parameterExpression.test(piece)) return false;
     }
-    if (base64) {
-        return isBase64(payload);
-    }
+    if (base64) return isBase64(payload);
     return true;
 }

@@ -1,11 +1,8 @@
-import { rangeError } from "../utils/error.utils.js";
-import { resolveWeekStartsOn } from "../utils/time-zone.utils.js";
-import type { WeekdayNameOptions } from "./get-weekday-names.types.js";
+import { rangeError } from "../utils/error.util.js";
+import { resolveWeekStartsOn } from "../utils/time-zone.util.js";
+import type { WeekdayNameOptionsType } from "./get-weekday-names.type.js";
 
-/**
- * Fields for {@link getWeekdayNames}.
- */
-export type GetWeekdayNamesParams = WeekdayNameOptions;
+export type GetWeekdayNamesParamsType = WeekdayNameOptionsType;
 
 /**
  * Returns the 7 weekday names, starting on `startsOn`.
@@ -13,16 +10,20 @@ export type GetWeekdayNamesParams = WeekdayNameOptions;
  * The names come from `Intl` for a fixed UTC week, so the result does not
  * depend on the system zone. Monday 3 January 2000 is the reference Monday.
  *
- * @param params - `width` defaults to `"long"` and `startsOn` to Monday.
- * @returns Seven names.
  * @throws {@link RangeError} When `width` or `startsOn` is invalid.
  * @example
  * getWeekdayNames({ locale: "en-US" })[0]; // "Monday"
  */
-export function getWeekdayNames(params: GetWeekdayNamesParams = {}): string[] {
+export function getWeekdayNames(
+    params: GetWeekdayNamesParamsType = {},
+): string[] {
     const width = params.width ?? "long";
     if (width !== "long" && width !== "short" && width !== "narrow") {
-        throw rangeError("width", `"long", "short", or "narrow"`, width);
+        throw rangeError({
+            argumentName: "width",
+            requirement: `"long", "short", or "narrow"`,
+            value: width,
+        });
     }
     const startsOn = resolveWeekStartsOn(params.startsOn);
     const names: string[] = [];

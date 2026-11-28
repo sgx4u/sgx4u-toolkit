@@ -11,16 +11,25 @@ import { setAt } from "@sgx4u/array";
 ## Signature
 
 ```ts
-function setAt<Item>(params: SetAtParams<Item>): Item[] | undefined;
+function setAt<Item>(params: SetAtParamsType<Item>): Item[] | undefined;
 ```
 
 ## Parameters
 
-| Name    | Type              | Description                                             |
-| ------- | ----------------- | ------------------------------------------------------- |
-| `array` | `readonly Item[]` | Source array.                                           |
-| `index` | `number`          | Index to replace. A negative index counts from the end. |
-| `value` | `Item`            | Value to store.                                         |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Meaning:** Source array.
+
+### `index`
+
+- **Type:** `number`
+- **Meaning:** Index to replace. A negative index counts from the end.
+
+### `value`
+
+- **Type:** `Item`
+- **Meaning:** Value to store.
 
 ## Examples
 

@@ -13,17 +13,34 @@ import { pickPaths } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function pickPaths(params: PickPathsParams): unknown;
+function pickPaths(params: PickPathsParamsType): unknown;
 ```
 
 ## Options
 
-| Option          | Type                        | Default | Description                                                             |
-| --------------- | --------------------------- | ------- | ----------------------------------------------------------------------- |
-| `object`        | `unknown`                   |         | Value to project. `null`, primitives, and functions return `undefined`. |
-| `paths`         | `readonly ObjectPath[]`     |         | Paths to copy. A non-array returns `undefined`.                         |
-| `pathStyle`     | `"dot"` or `"json-pointer"` | `"dot"` | How a string path is parsed. An unknown value raises `RangeError`.      |
-| `pathDelimiter` | `string`                    | `"."`   | Separator for a dot path. An empty string raises `RangeError`.          |
+### `object`
+
+- **Type:** `unknown`
+- **Default:**
+- **Meaning:** Value to project. `null`, primitives, and functions return `undefined`.
+
+### `paths`
+
+- **Type:** `readonly ObjectPathType[]`
+- **Default:**
+- **Meaning:** Paths to copy. A non-array returns `undefined`.
+
+### `pathStyle`
+
+- **Type:** `"dot"` or `"json-pointer"`
+- **Default:** `"dot"`
+- **Meaning:** How a string path is parsed. An unknown value raises `RangeError`.
+
+### `pathDelimiter`
+
+- **Type:** `string`
+- **Default:** `"."`
+- **Meaning:** Separator for a dot path. An empty string raises `RangeError`.
 
 ## Example
 

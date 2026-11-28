@@ -1,4 +1,4 @@
-import { parseCurrencyText } from "../utils/parse-text.utils.js";
+import { parseCurrencyText } from "../utils/parse-text.util.js";
 
 /**
  * Strips a locale currency symbol or code, then parses the remaining locale number.
@@ -13,9 +13,9 @@ export function parseCurrency(parameters: {
     locale?: string | readonly string[];
     currency?: string;
 }): number | undefined {
-    return parseCurrencyText(
-        parameters.value,
-        parameters.locale,
-        parameters.currency,
-    );
+    return parseCurrencyText({
+        value: parameters.value,
+        locale: parameters.locale,
+        currency: parameters.currency,
+    });
 }

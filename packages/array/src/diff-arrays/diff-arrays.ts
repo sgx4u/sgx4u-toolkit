@@ -1,10 +1,10 @@
 import type {
-    ArrayMultisetDiff,
-    DiffArraysParams,
-} from "./diff-arrays.types.js";
-import type { Equals } from "../types/equals.types.js";
-import { resolveEquals } from "../utils/equality.utils.js";
-import { readArray, readParams } from "../utils/params.utils.js";
+    ArrayMultisetDiffType,
+    DiffArraysParamsType,
+} from "./diff-arrays.type.js";
+import type { EqualsType } from "../types/equals.type.js";
+import { resolveEquals } from "../utils/equality.util.js";
+import { readArray, readParams } from "../utils/params.util.js";
 
 /**
  * Returns the multiset difference of two arrays.
@@ -16,49 +16,52 @@ import { readArray, readParams } from "../utils/params.utils.js";
  * Either side not being an array returns `undefined`. The inputs are not
  * mutated.
  *
- * @param input - {@link DiffArraysParams}.
  * @returns `{ added, removed }`, or `undefined` when either side is not an array.
  * @throws {@link TypeError} When `equals` is present and is not a function.
- * @example
- * diffArrays({ first: [1, 1, 2], second: [1, 3] })
  */
 export function diffArrays<Item>(
-    params: DiffArraysParams<Item>,
-): ArrayMultisetDiff<Item> | undefined;
+    params: DiffArraysParamsType<Item>,
+): ArrayMultisetDiffType<Item> | undefined;
 export function diffArrays(
     input: unknown,
-): ArrayMultisetDiff<unknown> | undefined;
+): ArrayMultisetDiffType<unknown> | undefined;
 export function diffArrays(
     input: unknown,
-): ArrayMultisetDiff<unknown> | undefined {
-    const params = readParams<DiffArraysParams<unknown>>(input);
-    if (params === undefined) {
-        return undefined;
-    }
+): ArrayMultisetDiffType<unknown> | undefined {
+    const params = readParams<DiffArraysParamsType<unknown>>(input);
+    if (params === undefined) return undefined;
     const first = readArray(params.first);
     const second = readArray(params.second);
-    if (first === undefined || second === undefined) {
-        return undefined;
-    }
-    return multisetDiff(first, second, resolveEquals(params.equals));
+    if (first === undefined || second === undefined) return undefined;
+    return multisetDiff({
+        first,
+        second,
+        equals: resolveEquals(params.equals),
+    });
 }
 
 /**
- * @param first - The previous array.
- * @param second - The next array.
- * @param equals - Item equality.
  * @returns Added and removed items, in appearance order.
  */
-function multisetDiff(
-    first: readonly unknown[],
-    second: readonly unknown[],
-    equals: Equals<unknown>,
-): ArrayMultisetDiff<unknown> {
+function multisetDiff({
+    first,
+    second,
+    equals,
+}: {
+    first: readonly unknown[];
+    second: readonly unknown[];
+    equals: EqualsType<unknown>;
+}): ArrayMultisetDiffType<unknown> {
     const matched = new Array<boolean>(second.length).fill(false);
     const removed: unknown[] = [];
     for (let firstIndex = 0; firstIndex < first.length; firstIndex += 1) {
         const item = first[firstIndex] as unknown;
-        const matchIndex = unmatchedIndex(second, matched, item, equals);
+        const matchIndex = unmatchedIndex({
+            array: second,
+            matched,
+            item,
+            equals,
+        });
         if (matchIndex === undefined) {
             removed.push(item);
             continue;
@@ -75,25 +78,26 @@ function multisetDiff(
 }
 
 /**
- * @param array - The array being searched.
  * @param matched - Which indexes are already consumed.
- * @param item - The item to match.
- * @param equals - Item equality.
  * @returns The first unmatched equal index, or `undefined`.
  */
-function unmatchedIndex(
-    array: readonly unknown[],
-    matched: readonly boolean[],
-    item: unknown,
-    equals: Equals<unknown>,
-): number | undefined {
+function unmatchedIndex({
+    array,
+    matched,
+    item,
+    equals,
+}: {
+    array: readonly unknown[];
+    matched: readonly boolean[];
+    item: unknown;
+    equals: EqualsType<unknown>;
+}): number | undefined {
     for (let index = 0; index < array.length; index += 1) {
         if (matched[index]) {
             continue;
         }
-        if (equals(array[index] as unknown, item)) {
+        if (equals({ left: array[index] as unknown, right: item }))
             return index;
-        }
     }
     return undefined;
 }

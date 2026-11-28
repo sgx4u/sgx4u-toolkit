@@ -1,32 +1,35 @@
 import type {
-    ArrayMerge,
-    CircularPolicy,
-    EmptyValue,
-    KeyCase,
-    PrototypeKeys,
-    PrototypePolicy,
-} from "../types/object-config.types.js";
-import type { PathStyle } from "../types/path.types.js";
+    ArrayMergeType,
+    CircularPolicyType,
+    EmptyValueType,
+    KeyCaseType,
+    PrototypeKeysType,
+    PrototypePolicyType,
+} from "../types/object-config.type.js";
+import type { PathStyleType } from "../types/path.type.js";
 
 /** Allowed `pathStyle` values, in error-message order. */
-export const pathStyleValues: readonly PathStyle[] = ["dot", "json-pointer"];
+export const pathStyleValues: readonly PathStyleType[] = [
+    "dot",
+    "json-pointer",
+];
 
 /** Allowed `arrayMerge` values, in error-message order. */
-export const arrayMergeValues: readonly ArrayMerge[] = [
+export const arrayMergeValues: readonly ArrayMergeType[] = [
     "replace",
     "concat",
     "index",
 ];
 
 /** Allowed `prototypeKeys` values, in error-message order. */
-export const prototypeKeyValues: readonly PrototypeKeys[] = [
+export const prototypeKeyValues: readonly PrototypeKeysType[] = [
     "skip",
     "throw",
     "keep",
 ];
 
 /** Allowed `circular` values, in error-message order. */
-export const circularValues: readonly CircularPolicy[] = [
+export const circularValues: readonly CircularPolicyType[] = [
     "preserve",
     "skip",
     "throw",
@@ -34,7 +37,7 @@ export const circularValues: readonly CircularPolicy[] = [
 ];
 
 /** Allowed `case` values, in error-message order. */
-export const keyCaseValues: readonly KeyCase[] = [
+export const keyCaseValues: readonly KeyCaseType[] = [
     "camelCase",
     "snakeCase",
     "kebabCase",
@@ -45,7 +48,7 @@ export const keyCaseValues: readonly KeyCase[] = [
 ];
 
 /** Allowed `emptyValues` entries, in error-message order. */
-export const emptyValueNames: readonly EmptyValue[] = [
+export const emptyValueNames: readonly EmptyValueType[] = [
     "undefined",
     "null",
     "emptyString",
@@ -55,7 +58,7 @@ export const emptyValueNames: readonly EmptyValue[] = [
 ];
 
 /** Allowed `prototypes` values, in error-message order. */
-export const prototypePolicyValues: readonly PrototypePolicy[] = [
+export const prototypePolicyValues: readonly PrototypePolicyType[] = [
     "strip",
     "keep",
 ];

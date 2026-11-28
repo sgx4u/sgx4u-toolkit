@@ -1,7 +1,7 @@
-import type { Holiday } from "../types/holiday.types.js";
-import { typeError } from "../utils/error.utils.js";
-import { holidaysInYear } from "../utils/holiday.utils.js";
-import type { GetHolidaysInYearParams } from "./get-holidays-in-year.types.js";
+import type { HolidayType } from "../types/holiday.type.js";
+import { typeError } from "../utils/error.util.js";
+import { holidaysInYear } from "../utils/holiday.util.js";
+import type { GetHolidaysInYearParamsType } from "./get-holidays-in-year.type.js";
 
 /**
  * Expands holiday rules for one Gregorian year.
@@ -10,7 +10,6 @@ import type { GetHolidaysInYearParams } from "./get-holidays-in-year.types.js";
  * entry for the year is skipped. An `"intl-calendar"` rule can match twice
  * when the calendar date occurs twice in the Gregorian year.
  *
- * @param params - `year` and `rules` name what to expand.
  * @returns `{ name, type, date, observedDate }` for each holiday, or `undefined` when `year` is not an integer.
  * @throws {@link TypeError} When `rules` is not an array.
  * @example
@@ -19,12 +18,14 @@ import type { GetHolidaysInYearParams } from "./get-holidays-in-year.types.js";
 export function getHolidaysInYear({
     year,
     rules,
-}: GetHolidaysInYearParams): Holiday[] | undefined {
-    if (typeof year !== "number" || !Number.isInteger(year)) {
-        return undefined;
-    }
+}: GetHolidaysInYearParamsType): HolidayType[] | undefined {
+    if (typeof year !== "number" || !Number.isInteger(year)) return undefined;
     if (!Array.isArray(rules)) {
-        throw typeError("rules", "an array of holiday rules", rules);
+        throw typeError({
+            argumentName: "rules",
+            requirement: "an array of holiday rules",
+            value: rules,
+        });
     }
-    return holidaysInYear(year, rules);
+    return holidaysInYear({ year, rules });
 }

@@ -30,7 +30,7 @@ describe("diffArrays", () => {
             diffArrays({
                 first: ["a", "B"],
                 second: ["A"],
-                equals: (left, right) =>
+                equals: ({ left, right }) =>
                     left.toLowerCase() === right.toLowerCase(),
             }),
         ).toEqual({ removed: ["B"], added: [] });

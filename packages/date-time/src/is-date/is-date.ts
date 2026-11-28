@@ -1,4 +1,4 @@
-import { isDateValue } from "../utils/date-value.utils.js";
+import { isDateValue } from "../utils/date-value.util.js";
 
 /**
  * Reports whether `value` is a `Date` object.
@@ -7,8 +7,6 @@ import { isDateValue } from "../utils/date-value.utils.js";
  * `isValidDate` when the instant has to be real. The function does not
  * throw.
  *
- * @param value - Any value.
- * @returns `true` when `value` is a Date object.
  * @example
  * isDate(new Date(0)); // true
  */

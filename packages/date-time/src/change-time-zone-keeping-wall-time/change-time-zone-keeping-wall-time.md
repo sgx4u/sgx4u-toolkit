@@ -12,18 +12,39 @@ import { changeTimeZoneKeepingWallTime } from "@sgx4u/date-time";
 
 ```ts
 function changeTimeZoneKeepingWallTime(
-    params: ChangeTimeZoneKeepingWallTimeParams,
+    params: ChangeTimeZoneKeepingWallTimeParamsType,
 ): Date | undefined;
 ```
 
 ## Parameters
 
-| Name             | Type             | Required | Default        | Meaning                                                   |
-| ---------------- | ---------------- | -------- | -------------- | --------------------------------------------------------- |
-| `date`           | `DateInput`      | yes      |                | The original instant.                                     |
-| `fromTimeZone`   | `string`         | yes      |                | The zone the clock reading is taken from.                 |
-| `toTimeZone`     | `string`         | yes      |                | The zone that should show the same clock reading.         |
-| `disambiguation` | `Disambiguation` | no       | `"compatible"` | Which instant to use at a daylight-saving gap or overlap. |
+### `date`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The original instant.
+
+### `fromTimeZone`
+
+- **Type:** `string`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The zone the clock reading is taken from.
+
+### `toTimeZone`
+
+- **Type:** `string`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The zone that should show the same clock reading.
+
+### `disambiguation`
+
+- **Type:** `DisambiguationType`
+- **Required:** no
+- **Default:** `"compatible"`
+- **Meaning:** Which instant to use at a daylight-saving gap or overlap.
 
 ## Examples
 

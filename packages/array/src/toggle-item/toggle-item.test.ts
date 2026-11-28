@@ -48,7 +48,7 @@ describe("toggleItem", () => {
             toggleItem({
                 array: ["a", "B"],
                 item: "b",
-                equals: (left, right) =>
+                equals: ({ left, right }) =>
                     left.toLowerCase() === right.toLowerCase(),
             }),
         ).toEqual(["a"]);

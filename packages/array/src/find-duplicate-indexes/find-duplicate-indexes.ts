@@ -1,19 +1,17 @@
-import type { Equals } from "../types/equals.types.js";
-import type { Iteratee } from "../types/iteratee.types.js";
-import type { FindDuplicateIndexesParams } from "./find-duplicate-indexes.types.js";
-import { resolveEquals, sameValueZero } from "../utils/equality.utils.js";
-import { assertIteratee, resolveIteratee } from "../utils/iteratee.utils.js";
-import { readArray, readParams } from "../utils/params.utils.js";
+import type { EqualsType } from "../types/equals.type.js";
+import type { IterateeType } from "../types/iteratee.type.js";
+import type { FindDuplicateIndexesParamsType } from "./find-duplicate-indexes.type.js";
+import { resolveEquals, sameValueZero } from "../utils/equality.util.js";
+import { assertIteratee, resolveIteratee } from "../utils/iteratee.util.js";
+import { readArray, readParams } from "../utils/params.util.js";
 
-/**
- * One way to decide that two items are the same.
- */
-type ItemComparison<Item> =
+/** One way to decide that two items are the same. */
+type ItemComparisonType<Item> =
     | {
           kind: "key";
           read: (item: Item, index: number, array: readonly Item[]) => unknown;
       }
-    | { kind: "equals"; equals: Equals<Item> };
+    | { kind: "equals"; equals: EqualsType<Item> };
 
 /**
  * Returns every index of each value that appears more than once.
@@ -21,30 +19,27 @@ type ItemComparison<Item> =
  * The first index is included. `[1, 2, 1, 3, 2]` returns `[0, 1, 2, 4]`.
  * The indexes are ascending. `by` wins over `equals`.
  *
- * @param params - `array`, and optional `by` or `equals`.
  * @returns The indexes, or `undefined` when `array` is not an array.
  * @throws {@link TypeError} When `by` is present and is not an iteratee, or when `by` is omitted and `equals` is not a function.
- * @example
- * findDuplicateIndexes({ array: [1, 2, 1, 3, 2] })
  */
 export function findDuplicateIndexes<Item>(
-    params: FindDuplicateIndexesParams<Item>,
+    params: FindDuplicateIndexesParamsType<Item>,
 ): number[] | undefined;
 export function findDuplicateIndexes(params: unknown): number[] | undefined;
 export function findDuplicateIndexes(params: unknown): number[] | undefined {
-    const resolved = readParams<FindDuplicateIndexesParams<unknown>>(params);
-    if (resolved === undefined) {
-        return undefined;
-    }
-    const comparison = readComparison<unknown>(resolved.by, resolved.equals);
+    const resolved =
+        readParams<FindDuplicateIndexesParamsType<unknown>>(params);
+    if (resolved === undefined) return undefined;
+    const comparison = readComparison<unknown>({
+        by: resolved.by,
+        equals: resolved.equals,
+    });
     const array = readArray<unknown>(resolved.array);
-    if (array === undefined) {
-        return undefined;
-    }
+    if (array === undefined) return undefined;
     const groups =
         comparison.kind === "key"
-            ? indexesByKey(array, comparison.read)
-            : indexesByEquals(array, comparison.equals);
+            ? indexesByKey({ array, read: comparison.read })
+            : indexesByEquals({ array, equals: comparison.equals });
     const result: number[] = [];
     for (const indexes of groups) {
         if (indexes.length > 1) {
@@ -60,34 +55,36 @@ export function findDuplicateIndexes(params: unknown): number[] | undefined {
 /**
  * Resolves `by` or `equals`. `by` wins.
  *
- * @param by - An optional iteratee.
  * @param equals - An optional comparer, used only when `by` is omitted.
- * @returns The comparison to use.
  * @throws {@link TypeError} When the selected option has the wrong type.
  */
-function readComparison<Item>(
-    by: unknown,
-    equals: unknown,
-): ItemComparison<Item> {
+function readComparison<Item>({
+    by,
+    equals,
+}: {
+    by: unknown;
+    equals: unknown;
+}): ItemComparisonType<Item> {
     if (by !== undefined) {
-        assertIteratee("by", by);
-        return { kind: "key", read: resolveIteratee(by as Iteratee<Item>) };
+        assertIteratee({ name: "by", value: by });
+        return { kind: "key", read: resolveIteratee(by as IterateeType<Item>) };
     }
     return {
         kind: "equals",
-        equals: resolveEquals(equals as Equals<Item> | undefined),
+        equals: resolveEquals(equals as EqualsType<Item> | undefined),
     };
 }
 
 /**
- * @param array - The source array.
- * @param read - Key reader.
  * @returns Index lists, one per first-seen key.
  */
-function indexesByKey<Item>(
-    array: readonly Item[],
-    read: (item: Item, index: number, array: readonly Item[]) => unknown,
-): number[][] {
+function indexesByKey<Item>({
+    array,
+    read,
+}: {
+    array: readonly Item[];
+    read: (item: Item, index: number, array: readonly Item[]) => unknown;
+}): number[][] {
     const groups: number[][] = [];
     const indexes = new Map<unknown, number>();
     for (let index = 0; index < array.length; index += 1) {
@@ -105,24 +102,24 @@ function indexesByKey<Item>(
 }
 
 /**
- * @param array - The source array.
- * @param equals - Item equality.
  * @returns Index lists, one per first-seen item.
  */
-function indexesByEquals<Item>(
-    array: readonly Item[],
-    equals: Equals<Item>,
-): number[][] {
-    if (equals === (sameValueZero as Equals<Item>)) {
-        return indexesByKey(array, (item) => item);
-    }
+function indexesByEquals<Item>({
+    array,
+    equals,
+}: {
+    array: readonly Item[];
+    equals: EqualsType<Item>;
+}): number[][] {
+    if (equals === sameValueZero)
+        return indexesByKey({ array, read: (item) => item });
     const items: Item[] = [];
     const groups: number[][] = [];
     for (let index = 0; index < array.length; index += 1) {
         const item = array[index] as Item;
         let groupIndex = -1;
         for (let candidate = 0; candidate < items.length; candidate += 1) {
-            if (equals(items[candidate] as Item, item)) {
+            if (equals({ left: items[candidate] as Item, right: item })) {
                 groupIndex = candidate;
                 break;
             }

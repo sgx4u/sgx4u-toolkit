@@ -7,24 +7,48 @@ A function `by` is called with the item, index `0`, and a one-element array.
 ## Import
 
 ```ts
-import { mergeSorted, type MergeSortedParams } from "@sgx4u/array";
+import { mergeSorted, type MergeSortedParamsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
-function mergeSorted<Item>(params: MergeSortedParams<Item>): Item[] | undefined;
+function mergeSorted<Item>(
+    params: MergeSortedParamsType<Item>,
+): Item[] | undefined;
 ```
 
 ## Parameters
 
-| Name      | Type                          | Default            | Description                                                |
-| --------- | ----------------------------- | ------------------ | ---------------------------------------------------------- |
-| `first`   | `readonly Item[]`             |                    | The first sorted array. On a tie, its item is taken first. |
-| `second`  | `readonly Item[]`             |                    | The second sorted array.                                   |
-| `by`      | `Iteratee<Item>`              | the item           | Property key or function.                                  |
-| `locale`  | `string \| readonly string[]` | the runtime locale | Use the locale both arrays were sorted with.               |
-| `numeric` | `boolean`                     | `false`            | When `true`, number-like strings compare as numbers.       |
+### `first`
+
+- **Type:** `readonly Item[]`
+- **Default:**
+- **Meaning:** The first sorted array. On a tie, its item is taken first.
+
+### `second`
+
+- **Type:** `readonly Item[]`
+- **Default:**
+- **Meaning:** The second sorted array.
+
+### `by`
+
+- **Type:** `IterateeType<Item>`
+- **Default:** the item
+- **Meaning:** Property key or function.
+
+### `locale`
+
+- **Type:** `string | readonly string[]`
+- **Default:** the runtime locale
+- **Meaning:** Use the locale both arrays were sorted with.
+
+### `numeric`
+
+- **Type:** `boolean`
+- **Default:** `false`
+- **Meaning:** When `true`, number-like strings compare as numbers.
 
 ## Examples
 

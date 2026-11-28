@@ -12,19 +12,46 @@ import { differenceAsDuration } from "@sgx4u/date-time";
 
 ```ts
 function differenceAsDuration(
-    params: DifferenceAsDurationParams,
-): Duration | undefined;
+    params: DifferenceAsDurationParamsType,
+): DurationType | undefined;
 ```
 
 ## Parameters
 
-| Name           | Type        | Required | Default                                  | Meaning                                                                |
-| -------------- | ----------- | -------- | ---------------------------------------- | ---------------------------------------------------------------------- |
-| `later`        | `DateInput` | yes      |                                          | The end instant.                                                       |
-| `earlier`      | `DateInput` | yes      |                                          | The start instant.                                                     |
-| `largestUnit`  | `TimeUnit`  | no       | `"year"`                                 | The largest unit in the result.                                        |
-| `smallestUnit` | `TimeUnit`  | no       | `"millisecond"`                          | The smallest unit in the result. A clock unit may be fractional so the |
-| `timeZone`     | `string`    | no       | The system time zone, read on each call. | An IANA time zone name, `"UTC"`, or a fixed offset                     |
+### `later`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The end instant.
+
+### `earlier`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The start instant.
+
+### `largestUnit`
+
+- **Type:** `TimeUnitType`
+- **Required:** no
+- **Default:** `"year"`
+- **Meaning:** The largest unit in the result.
+
+### `smallestUnit`
+
+- **Type:** `TimeUnitType`
+- **Required:** no
+- **Default:** `"millisecond"`
+- **Meaning:** The smallest unit in the result. A clock unit may be fractional so the
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset
 
 ## Examples
 

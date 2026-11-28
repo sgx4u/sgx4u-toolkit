@@ -1,6 +1,6 @@
 # `applyObjectPatch`
 
-Applies an `ObjectDiff` without mutating the input.
+Applies an `ObjectDiffType` without mutating the input.
 
 ## Import
 
@@ -11,7 +11,7 @@ import { applyObjectPatch } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function applyObjectPatch(params: ApplyObjectPatchParams): unknown;
+function applyObjectPatch(params: ApplyObjectPatchParamsType): unknown;
 ```
 
 ## Behavior

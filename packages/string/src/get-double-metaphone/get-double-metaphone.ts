@@ -1,18 +1,16 @@
-import type { DoubleMetaphoneCode } from "./get-double-metaphone.types.js";
+import type { DoubleMetaphoneCodeType } from "./get-double-metaphone.type.js";
 
 const maximumCodeLength = 4;
 
-/**
- * One step of the dual encoder.
- */
-interface DualStep {
+/** One step of the dual encoder. */
+type DualStepType = {
     /** Symbol appended to the primary code. Empty when the letter is skipped. */
     primary: string;
     /** Symbol appended to the secondary code. */
     secondary: string;
     /** How many source letters this step consumes. */
     advance: number;
-}
+};
 
 /**
  * Returns two phonetic codes for an English word.
@@ -26,38 +24,25 @@ interface DualStep {
  * Characters that are not ASCII letters are ignored. A value with nothing
  * to encode returns `undefined`. The input is not changed.
  *
- * @param value - A word. A non-string returns `undefined`.
- * @returns The two codes, or `undefined` when there is nothing to encode.
- * @example
- * getDoubleMetaphone("Smith");
+ * @param value - A non-string returns `undefined`.
  */
 export function getDoubleMetaphone(
     value: unknown,
-): DoubleMetaphoneCode | undefined {
-    if (typeof value !== "string") {
-        return undefined;
-    }
+): DoubleMetaphoneCodeType | undefined {
+    if (typeof value !== "string") return undefined;
     const letters = asciiLetters(value);
-    if (letters.length === 0) {
-        return undefined;
-    }
+    if (letters.length === 0) return undefined;
     const code = encodeDual(letters);
-    if (code.primary.length === 0 && code.secondary.length === 0) {
+    if (code.primary.length === 0 && code.secondary.length === 0)
         return undefined;
-    }
-    if (code.secondary.length === 0) {
+    if (code.secondary.length === 0)
         return { primary: code.primary, secondary: code.primary };
-    }
-    if (code.primary.length === 0) {
+    if (code.primary.length === 0)
         return { primary: code.secondary, secondary: code.secondary };
-    }
     return code;
 }
 
-/**
- * @param value - The caller's text.
- * @returns Uppercase ASCII letters. Other characters are ignored.
- */
+/** @returns Uppercase ASCII letters. Other characters are ignored. */
 function asciiLetters(value: string): string[] {
     const letters: string[] = [];
     for (const character of value.toLocaleUpperCase("en")) {
@@ -68,11 +53,8 @@ function asciiLetters(value: string): string[] {
     return letters;
 }
 
-/**
- * @param letters - Uppercase letters.
- * @returns The two codes, still possibly empty.
- */
-function encodeDual(letters: readonly string[]): DoubleMetaphoneCode {
+/** @returns The two codes, still possibly empty. */
+function encodeDual(letters: readonly string[]): DoubleMetaphoneCodeType {
     let primary = "";
     let secondary = "";
     let index = 0;
@@ -88,35 +70,38 @@ function encodeDual(letters: readonly string[]): DoubleMetaphoneCode {
             letter === "B" &&
             index === letters.length - 1 &&
             (letters[index - 1] ?? "") === "M";
-        const step = encodeDualLetter(
+        const step = encodeDualLetter({
             letter,
             next,
             afterNext,
-            index === 0,
+            isStart: index === 0,
             silentFinalB,
-        );
-        primary = appendSymbol(primary, step.primary);
-        secondary = appendSymbol(secondary, step.secondary);
+        });
+        primary = appendSymbol({ code: primary, symbol: step.primary });
+        secondary = appendSymbol({ code: secondary, symbol: step.secondary });
         index += step.advance;
     }
     return { primary, secondary };
 }
 
 /**
- * @param letter - The current letter.
- * @param next - The following letter.
- * @param afterNext - The letter after that.
  * @param isStart - `true` for the first letter.
  * @param silentFinalB - `true` when `B` follows a final `M`.
  * @returns The symbols to append and how far to move.
  */
-function encodeDualLetter(
-    letter: string,
-    next: string,
-    afterNext: string,
-    isStart: boolean,
-    silentFinalB: boolean,
-): DualStep {
+function encodeDualLetter({
+    letter,
+    next,
+    afterNext,
+    isStart,
+    silentFinalB,
+}: {
+    letter: string;
+    next: string;
+    afterNext: string;
+    isStart: boolean;
+    silentFinalB: boolean;
+}): DualStepType {
     if (isVowel(letter)) {
         return {
             primary: isStart ? "A" : "",
@@ -129,178 +114,178 @@ function encodeDualLetter(
         case "B":
             return silentFinalB
                 ? { primary: "", secondary: "", advance: 1 }
-                : both("B", 1);
+                : both({ symbol: "B", advance: 1 });
         case "C":
-            return encodeDualC(next, pair);
+            return encodeDualC({ next, pair });
         case "D":
-            if (pair === "GE" || pair === "GY" || pair === "GI") {
-                return both("J", 2);
-            }
-            return both("T", 1);
+            if (pair === "GE" || pair === "GY" || pair === "GI")
+                return both({ symbol: "J", advance: 2 });
+            return both({ symbol: "T", advance: 1 });
         case "F":
-            return both("F", 1);
+            return both({ symbol: "F", advance: 1 });
         case "G":
-            return encodeDualG(next, afterNext);
+            return encodeDualG({ next, afterNext });
         case "H":
         case "Y":
             return { primary: "", secondary: "", advance: 1 };
         case "J":
-            return both("J", 1);
+            return both({ symbol: "J", advance: 1 });
         case "K":
         case "Q":
-            return both("K", 1);
+            return both({ symbol: "K", advance: 1 });
         case "L":
-            return both("L", 1);
+            return both({ symbol: "L", advance: 1 });
         case "M":
-            return both("M", 1);
+            return both({ symbol: "M", advance: 1 });
         case "N":
-            return both("N", 1);
+            return both({ symbol: "N", advance: 1 });
         case "P":
-            return next === "H" ? both("F", 2) : both("P", 1);
+            return next === "H"
+                ? both({ symbol: "F", advance: 2 })
+                : both({ symbol: "P", advance: 1 });
         case "R":
-            return both("R", 1);
+            return both({ symbol: "R", advance: 1 });
         case "S":
-            return encodeDualS(next, afterNext, pair, isStart);
+            return encodeDualS({ next, afterNext, pair, isStart });
         case "T":
-            return encodeDualT(next, afterNext, pair);
+            return encodeDualT({ next, afterNext, pair });
         case "V":
-            return both("F", 1);
+            return both({ symbol: "F", advance: 1 });
         case "W":
-            return encodeDualW(next, isStart);
+            return encodeDualW({ next, isStart });
         case "X":
-            return isStart ? both("S", 1) : both("KS", 1);
+            return isStart
+                ? both({ symbol: "S", advance: 1 })
+                : both({ symbol: "KS", advance: 1 });
         case "Z":
-            return both("S", 1);
+            return both({ symbol: "S", advance: 1 });
         default:
             return { primary: "", secondary: "", advance: 1 };
     }
 }
 
 /**
- * @param symbol - The symbol written to both codes.
  * @param advance - How many source letters this step consumes.
  * @returns A step with the same symbol on both sides.
  */
-function both(symbol: string, advance: number): DualStep {
+function both({
+    symbol,
+    advance,
+}: {
+    symbol: string;
+    advance: number;
+}): DualStepType {
     return { primary: symbol, secondary: symbol, advance };
 }
 
-/**
- * @param next - The letter after `C`.
- * @param pair - The two letters after `C`.
- * @returns The encoding of `C`. `SCH` is handled when the `S` is seen.
- */
-function encodeDualC(next: string, pair: string): DualStep {
-    if (next === "K" || next === "H") {
-        return both(next === "H" ? "X" : "K", 2);
-    }
-    if (pair === "IA") {
-        return both("X", 1);
-    }
-    if (next === "I" || next === "E" || next === "Y") {
-        return both("S", 1);
-    }
-    return both("K", 1);
+/** @returns The encoding of `C`. `SCH` is handled when the `S` is seen. */
+function encodeDualC({
+    next,
+    pair,
+}: {
+    next: string;
+    pair: string;
+}): DualStepType {
+    if (next === "K" || next === "H")
+        return both({ symbol: next === "H" ? "X" : "K", advance: 2 });
+    if (pair === "IA") return both({ symbol: "X", advance: 1 });
+    if (next === "I" || next === "E" || next === "Y")
+        return both({ symbol: "S", advance: 1 });
+    return both({ symbol: "K", advance: 1 });
+}
+
+/** @returns The encoding of `G`. */
+function encodeDualG({
+    next,
+    afterNext,
+}: {
+    next: string;
+    afterNext: string;
+}): DualStepType {
+    if (next === "H" && afterNext.length > 0 && !isVowel(afterNext))
+        return { primary: "", secondary: "", advance: 1 };
+    if (next === "N" && afterNext.length === 0)
+        return { primary: "", secondary: "", advance: 1 };
+    if (next === "I" || next === "E" || next === "Y")
+        return both({ symbol: "J", advance: 1 });
+    return both({ symbol: "K", advance: 1 });
 }
 
 /**
- * @param next - The letter after `G`.
- * @param afterNext - The letter after that.
- * @returns The encoding of `G`.
- */
-function encodeDualG(next: string, afterNext: string): DualStep {
-    if (next === "H" && afterNext.length > 0 && !isVowel(afterNext)) {
-        return { primary: "", secondary: "", advance: 1 };
-    }
-    if (next === "N" && afterNext.length === 0) {
-        return { primary: "", secondary: "", advance: 1 };
-    }
-    if (next === "I" || next === "E" || next === "Y") {
-        return both("J", 1);
-    }
-    return both("K", 1);
-}
-
-/**
- * @param next - The letter after `S`.
- * @param afterNext - The letter after that.
- * @param pair - The two letters after `S`.
  * @param isStart - `true` when `S` is the first letter.
  * @returns The encoding of `S`. A leading plain `S` uses secondary `X`.
  */
-function encodeDualS(
-    next: string,
-    afterNext: string,
-    pair: string,
-    isStart: boolean,
-): DualStep {
-    if (next === "C" && afterNext === "H") {
+function encodeDualS({
+    next,
+    afterNext,
+    pair,
+    isStart,
+}: {
+    next: string;
+    afterNext: string;
+    pair: string;
+    isStart: boolean;
+}): DualStepType {
+    if (next === "C" && afterNext === "H")
         return { primary: "X", secondary: "S", advance: 3 };
-    }
-    if (next === "H" || pair === "IO" || pair === "IA") {
-        return both("X", next === "H" ? 2 : 1);
-    }
-    if (isStart) {
-        return { primary: "S", secondary: "X", advance: 1 };
-    }
-    return both("S", 1);
+    if (next === "H" || pair === "IO" || pair === "IA")
+        return both({ symbol: "X", advance: next === "H" ? 2 : 1 });
+    if (isStart) return { primary: "S", secondary: "X", advance: 1 };
+    return both({ symbol: "S", advance: 1 });
 }
 
-/**
- * @param next - The letter after `T`.
- * @param afterNext - The letter after that.
- * @param pair - The two letters after `T`.
- * @returns The encoding of `T`. `TH` is primary `0` and secondary `T`.
- */
-function encodeDualT(next: string, afterNext: string, pair: string): DualStep {
-    if (next === "C" && afterNext === "H") {
+/** @returns The encoding of `T`. `TH` is primary `0` and secondary `T`. */
+function encodeDualT({
+    next,
+    afterNext,
+    pair,
+}: {
+    next: string;
+    afterNext: string;
+    pair: string;
+}): DualStepType {
+    if (next === "C" && afterNext === "H")
         return { primary: "", secondary: "", advance: 1 };
-    }
-    if (pair === "IA" || pair === "IO") {
-        return both("X", 1);
-    }
-    if (next === "H") {
-        return { primary: "0", secondary: "T", advance: 2 };
-    }
-    return both("T", 1);
+    if (pair === "IA" || pair === "IO")
+        return both({ symbol: "X", advance: 1 });
+    if (next === "H") return { primary: "0", secondary: "T", advance: 2 };
+    return both({ symbol: "T", advance: 1 });
 }
 
 /**
- * @param next - The letter after `W`.
  * @param isStart - `true` when `W` is the first letter.
  * @returns The encoding of `W`.
  */
-function encodeDualW(next: string, isStart: boolean): DualStep {
-    if (isStart && next === "H") {
-        return both("W", 2);
-    }
-    if (isVowel(next)) {
-        return both("W", 1);
-    }
+function encodeDualW({
+    next,
+    isStart,
+}: {
+    next: string;
+    isStart: boolean;
+}): DualStepType {
+    if (isStart && next === "H") return both({ symbol: "W", advance: 2 });
+    if (isVowel(next)) return both({ symbol: "W", advance: 1 });
     return { primary: "", secondary: "", advance: 1 };
 }
 
 /**
  * Appends `symbol` when the code has room and the symbol is not a repeat.
  *
- * @param code - The code so far.
- * @param symbol - The symbol to append. An empty symbol appends nothing.
- * @returns The next code, still at most four characters.
+ * @param symbol - An empty symbol appends nothing.
  */
-function appendSymbol(code: string, symbol: string): string {
-    if (symbol.length === 0 || code.length >= maximumCodeLength) {
-        return code;
-    }
-    if (code.endsWith(symbol)) {
-        return code;
-    }
+function appendSymbol({
+    code,
+    symbol,
+}: {
+    code: string;
+    symbol: string;
+}): string {
+    if (symbol.length === 0 || code.length >= maximumCodeLength) return code;
+    if (code.endsWith(symbol)) return code;
     return `${code}${symbol}`.slice(0, maximumCodeLength);
 }
 
-/**
- * @param letter - One letter.
- * @returns `true` for `A`, `E`, `I`, `O`, and `U`.
- */
+/** @returns `true` for `A`, `E`, `I`, `O`, and `U`. */
 function isVowel(letter: string): boolean {
     return (
         letter === "A" ||

@@ -1,7 +1,7 @@
-import type { Extent, GetExtentParams } from "./get-extent.types.js";
-import { assertIteratee } from "../utils/iteratee.utils.js";
-import { readFiniteNumbers } from "../utils/numbers.utils.js";
-import { readArray, readParams } from "../utils/params.utils.js";
+import type { ExtentType, GetExtentParamsType } from "./get-extent.type.js";
+import { assertIteratee } from "../utils/iteratee.util.js";
+import { readFiniteNumbers } from "../utils/numbers.util.js";
+import { readArray, readParams } from "../utils/params.util.js";
 
 /**
  * Returns the first minimum item and the first maximum item.
@@ -14,34 +14,23 @@ import { readArray, readParams } from "../utils/params.utils.js";
  * An empty array returns `undefined`. A value that is not a params object,
  * or whose `array` is not an array, returns `undefined`.
  *
- * @param input - {@link GetExtentParams}.
  * @returns `{ min, max }`, or `undefined` when there is nothing to compare.
  * @throws {@link TypeError} When `by` is set and is not an iteratee, or when `by` is set and an item's number is not finite.
- * @example
- * getExtent({ array: [2, 1, 3, 1] })
  */
 export function getExtent<Item>(
-    params: GetExtentParams<Item>,
-): Extent<Item> | undefined;
-export function getExtent(input: unknown): Extent<unknown> | undefined;
-export function getExtent(input: unknown): Extent<unknown> | undefined {
-    const params = readParams<GetExtentParams<unknown>>(input);
-    if (params === undefined) {
-        return undefined;
-    }
+    params: GetExtentParamsType<Item>,
+): ExtentType<Item> | undefined;
+export function getExtent(input: unknown): ExtentType<unknown> | undefined;
+export function getExtent(input: unknown): ExtentType<unknown> | undefined {
+    const params = readParams<GetExtentParamsType<unknown>>(input);
+    if (params === undefined) return undefined;
     const array = readArray(params.array);
-    if (array === undefined || array.length === 0) {
-        return undefined;
-    }
-    if (params.by === undefined) {
-        return extentOfItems(array);
-    }
-    assertIteratee("by", params.by);
-    const samples = readFiniteNumbers(array, params.by);
+    if (array === undefined || array.length === 0) return undefined;
+    if (params.by === undefined) return extentOfItems(array);
+    assertIteratee({ name: "by", value: params.by });
+    const samples = readFiniteNumbers({ array, by: params.by });
     const first = samples[0];
-    if (first === undefined) {
-        return undefined;
-    }
+    if (first === undefined) return undefined;
     let minimum = first;
     let maximum = first;
     for (let index = 1; index < samples.length; index += 1) {
@@ -61,17 +50,16 @@ export function getExtent(input: unknown): Extent<unknown> | undefined {
 
 /**
  * @param array - A non-empty array.
- * @returns The first minimum and the first maximum under `<` and `>`.
  */
-function extentOfItems(array: readonly unknown[]): Extent<unknown> {
+function extentOfItems(array: readonly unknown[]): ExtentType<unknown> {
     let minimum = array[0] as unknown;
     let maximum = minimum;
     for (let index = 1; index < array.length; index += 1) {
         const candidate = array[index] as unknown;
-        if (isLess(candidate, minimum)) {
+        if (isLess({ candidate, champion: minimum })) {
             minimum = candidate;
         }
-        if (isGreater(candidate, maximum)) {
+        if (isGreater({ candidate, champion: maximum })) {
             maximum = candidate;
         }
     }
@@ -79,19 +67,27 @@ function extentOfItems(array: readonly unknown[]): Extent<unknown> {
 }
 
 /**
- * @param candidate - The later value.
- * @param champion - The current minimum.
  * @returns `true` when `candidate < champion`.
  */
-function isLess(candidate: unknown, champion: unknown): boolean {
+function isLess({
+    candidate,
+    champion,
+}: {
+    candidate: unknown;
+    champion: unknown;
+}): boolean {
     return (candidate as number) < (champion as number);
 }
 
 /**
- * @param candidate - The later value.
- * @param champion - The current maximum.
  * @returns `true` when `candidate > champion`.
  */
-function isGreater(candidate: unknown, champion: unknown): boolean {
+function isGreater({
+    candidate,
+    champion,
+}: {
+    candidate: unknown;
+    champion: unknown;
+}): boolean {
     return (candidate as number) > (champion as number);
 }

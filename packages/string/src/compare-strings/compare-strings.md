@@ -20,13 +20,30 @@ function compareStrings(options: {
 
 ## Options
 
-| Option        | Default            | Description                                          |
-| ------------- | ------------------ | ---------------------------------------------------- |
-| `first`       |                    | Left-hand string. A non-string returns `undefined`.  |
-| `second`      |                    | Right-hand string. A non-string returns `undefined`. |
-| `locale`      | the runtime locale | Locale passed to `Intl.Collator`.                    |
-| `numeric`     | `false`            | When true, digit runs compare by numeric value.      |
-| `sensitivity` | `"variant"`        | `"base"`, `"accent"`, `"case"`, or `"variant"`.      |
+### `first`
+
+- **Default:**
+- **Meaning:** Left-hand string. A non-string returns `undefined`.
+
+### `second`
+
+- **Default:**
+- **Meaning:** Right-hand string. A non-string returns `undefined`.
+
+### `locale`
+
+- **Default:** the runtime locale
+- **Meaning:** Locale passed to `Intl.Collator`.
+
+### `numeric`
+
+- **Default:** `false`
+- **Meaning:** When true, digit runs compare by numeric value.
+
+### `sensitivity`
+
+- **Default:** `"variant"`
+- **Meaning:** `"base"`, `"accent"`, `"case"`, or `"variant"`.
 
 ## Examples
 

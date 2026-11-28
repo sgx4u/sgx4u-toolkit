@@ -1,14 +1,14 @@
-import type { Interval } from "../types/interval.types.js";
-import type { TimeOfDay, TimeRange } from "../types/time.types.js";
+import type { IntervalType } from "../types/interval.type.js";
+import type { TimeOfDayType, TimeRangeType } from "../types/time.type.js";
 import { addDuration } from "../add-duration/add-duration.js";
 import { compareTimesOfDay } from "../compare-times-of-day/compare-times-of-day.js";
 import { doIntervalsOverlap } from "../do-intervals-overlap/do-intervals-overlap.js";
 import { parseTimeOfDay } from "../parse-time-of-day/parse-time-of-day.js";
-import { readDuration } from "../utils/duration.utils.js";
-import { rangeError } from "../utils/error.utils.js";
-import { isIntervalValue, mergeIntervalList } from "../utils/interval.utils.js";
-import { readDateParts, resolveTimeZone } from "../utils/time-zone.utils.js";
-import type { FindAvailableSlotsParams } from "./find-available-slots.types.js";
+import { readDuration } from "../utils/duration.util.js";
+import { rangeError } from "../utils/error.util.js";
+import { isIntervalValue, mergeIntervalList } from "../utils/interval.util.js";
+import { readDateParts, resolveTimeZone } from "../utils/time-zone.util.js";
+import type { FindAvailableSlotsParamsType } from "./find-available-slots.type.js";
 
 const maximumSlotCount = 100_000;
 
@@ -19,7 +19,6 @@ const maximumSlotCount = 100_000;
  * multiple of `step` and must fit entirely in free time. `dailyWindow`
  * keeps only slots that stay inside that clock range.
  *
- * @param params - `busy`, `within`, and `slotDuration` are required. `step` defaults to `slotDuration`.
  * @returns The free slots, oldest first, or `undefined` when input is not usable.
  * @throws {@link RangeError} When the step does not move forward or the result would exceed 100000 slots, or `timeZone` is unusable.
  * @example
@@ -37,29 +36,19 @@ export function findAvailableSlots({
     step,
     dailyWindow,
     timeZone,
-}: FindAvailableSlotsParams): Interval[] | undefined {
-    if (!Array.isArray(busy)) {
-        return undefined;
-    }
-    if (!isIntervalValue(within)) {
-        return undefined;
-    }
+}: FindAvailableSlotsParamsType): IntervalType[] | undefined {
+    if (!Array.isArray(busy)) return undefined;
+    if (!isIntervalValue(within)) return undefined;
     const checkedSlotDuration = readDuration(slotDuration);
-    if (checkedSlotDuration === undefined) {
-        return undefined;
-    }
+    if (checkedSlotDuration === undefined) return undefined;
     const checkedStep = readDuration(step ?? slotDuration);
-    if (checkedStep === undefined) {
-        return undefined;
-    }
-    const zone = resolveTimeZone(timeZone);
+    if (checkedStep === undefined) return undefined;
+    const zone = resolveTimeZone({ timeZone });
     const window =
         dailyWindow === undefined ? undefined : readWindow(dailyWindow);
-    if (dailyWindow !== undefined && window === undefined) {
-        return undefined;
-    }
-    const merged = mergeIntervalList(busy, true);
-    const slots: Interval[] = [];
+    if (dailyWindow !== undefined && window === undefined) return undefined;
+    const merged = mergeIntervalList({ intervals: busy, mergeTouching: true });
+    const slots: IntervalType[] = [];
     let cursor = within.start.getTime();
     const end = within.end.getTime();
     while (cursor < end) {
@@ -68,25 +57,32 @@ export function findAvailableSlots({
             duration: checkedSlotDuration,
             timeZone: zone,
         });
-        if (slotEnd === undefined) {
-            return undefined;
-        }
+        if (slotEnd === undefined) return undefined;
         const slotEndTime = slotEnd.getTime();
         if (slotEndTime <= cursor) {
-            throw rangeError(
-                "slotDuration",
-                "a duration that moves time forward",
-                slotDuration,
-            );
+            throw rangeError({
+                argumentName: "slotDuration",
+                requirement: "a duration that moves time forward",
+                value: slotDuration,
+            });
         }
         if (
             slotEndTime <= end &&
-            isFree(cursor, slotEndTime, merged) &&
-            fitsWindow(cursor, slotEndTime, window, zone)
+            isFree({ start: cursor, end: slotEndTime, busy: merged }) &&
+            fitsWindow({
+                start: cursor,
+                end: slotEndTime,
+                window,
+                timeZone: zone,
+            })
         ) {
             slots.push({ start: new Date(cursor), end: new Date(slotEndTime) });
             if (slots.length > maximumSlotCount) {
-                throw rangeError("within", "at most 100000 slots", within);
+                throw rangeError({
+                    argumentName: "within",
+                    requirement: "at most 100000 slots",
+                    value: within,
+                });
             }
         }
         const nextDate = addDuration({
@@ -94,33 +90,30 @@ export function findAvailableSlots({
             duration: checkedStep,
             timeZone: zone,
         });
-        if (nextDate === undefined) {
-            return undefined;
-        }
+        if (nextDate === undefined) return undefined;
         const next = nextDate.getTime();
         if (next <= cursor) {
-            throw rangeError(
-                "step",
-                "a duration that moves time forward",
-                step ?? slotDuration,
-            );
+            throw rangeError({
+                argumentName: "step",
+                requirement: "a duration that moves time forward",
+                value: step ?? slotDuration,
+            });
         }
         cursor = next;
     }
     return slots;
 }
 
-/**
- * @param start - The slot start.
- * @param end - The slot end.
- * @param busy - Merged busy intervals.
- * @returns `true` when the slot does not overlap any busy interval.
- */
-function isFree(
-    start: number,
-    end: number,
-    busy: readonly Interval[],
-): boolean {
+/** @returns `true` when the slot does not overlap any busy interval. */
+function isFree({
+    start,
+    end,
+    busy,
+}: {
+    start: number;
+    end: number;
+    busy: readonly IntervalType[];
+}): boolean {
     const slot = { start: new Date(start), end: new Date(end) };
     return !busy.some(
         (interval) =>
@@ -129,23 +122,22 @@ function isFree(
 }
 
 /**
- * @param start - The slot start.
- * @param end - The slot end.
  * @param window - The daily window, or `undefined` when every hour is allowed.
- * @param timeZone - The zone the window is read in.
- * @returns `true` when the whole slot stays inside the window.
  */
-function fitsWindow(
-    start: number,
-    end: number,
-    window: { start: TimeOfDay; end: TimeOfDay } | undefined,
-    timeZone: string,
-): boolean {
-    if (window === undefined) {
-        return true;
-    }
-    const startParts = readDateParts(start, timeZone);
-    const endParts = readDateParts(end, timeZone);
+function fitsWindow({
+    start,
+    end,
+    window,
+    timeZone,
+}: {
+    start: number;
+    end: number;
+    window: { start: TimeOfDayType; end: TimeOfDayType } | undefined;
+    timeZone: string;
+}): boolean {
+    if (window === undefined) return true;
+    const startParts = readDateParts({ epochMilliseconds: start, timeZone });
+    const endParts = readDateParts({ epochMilliseconds: end, timeZone });
     const startTime = clock(startParts);
     const endTime = clock(endParts);
     const sameDay =
@@ -191,16 +183,12 @@ function fitsWindow(
     return startsInside && endsInside;
 }
 
-/**
- * @param parts - Wall-clock fields.
- * @returns The time of day.
- */
 function clock(parts: {
     hour: number;
     minute: number;
     second: number;
     millisecond: number;
-}): TimeOfDay {
+}): TimeOfDayType {
     return {
         hour: parts.hour,
         minute: parts.minute,
@@ -209,13 +197,9 @@ function clock(parts: {
     };
 }
 
-/**
- * @param range - A daily window.
- * @returns Parsed bounds.
- */
 function readWindow(
-    range: TimeRange,
-): { start: TimeOfDay; end: TimeOfDay } | undefined {
+    range: TimeRangeType,
+): { start: TimeOfDayType; end: TimeOfDayType } | undefined {
     const start = parseTimeOfDay(
         typeof range.start === "string"
             ? range.start
@@ -224,16 +208,10 @@ function readWindow(
     const end = parseTimeOfDay(
         typeof range.end === "string" ? range.end : formatBound(range.end),
     );
-    if (start === undefined || end === undefined) {
-        return undefined;
-    }
+    if (start === undefined || end === undefined) return undefined;
     return { start, end };
 }
 
-/**
- * @param time - A time of day.
- * @returns Text `parseTimeOfDay` accepts.
- */
-function formatBound(time: TimeOfDay): string {
+function formatBound(time: TimeOfDayType): string {
     return `${String(time.hour).padStart(2, "0")}:${String(time.minute).padStart(2, "0")}:${String(time.second).padStart(2, "0")}.${String(time.millisecond).padStart(3, "0")}`;
 }

@@ -1,42 +1,42 @@
 import { prototypeKeyValues } from "../constants/object-options.constants.js";
-import type { PrototypeKeys } from "../types/object-config.types.js";
-import type { JSONPatchOperation } from "../types/json-patch.types.js";
-import type { PathSegment } from "../types/path.types.js";
+import type { PrototypeKeysType } from "../types/object-config.type.js";
+import type { JSONPatchOperationType } from "../types/json-patch.type.js";
+import type { PathSegmentType } from "../types/path.type.js";
 import {
     copyEnumerableProperties,
     isDangerousKey,
     readOwnProperty,
     writeOwnProperty,
-} from "../utils/dangerous-key.utils.js";
+} from "../utils/dangerous-key.util.js";
 import {
     describeReceived,
     readChoice,
-} from "../utils/describe-received.utils.js";
-import { cloneJSONData, jsonDataAreEqual } from "../utils/json-data.utils.js";
+} from "../utils/describe-received.util.js";
+import { cloneJSONData, jsonDataAreEqual } from "../utils/json-data.util.js";
 import {
     jsonPatchIssue,
     readJSONPatchOperations,
-} from "../utils/json-patch.utils.js";
+} from "../utils/json-patch.util.js";
 import {
     arrayIndexFromSegment,
     parseJSONPointerText,
-} from "../utils/path-text.utils.js";
+} from "../utils/path-text.util.js";
 import {
     isObjectLikeValue,
     isPlainObjectValue,
-} from "../utils/value-kind.utils.js";
-import type { ApplyJSONPatchParams } from "./apply-json-patch.types.js";
+} from "../utils/value-kind.util.js";
+import type { ApplyJSONPatchParamsType } from "./apply-json-patch.type.js";
 
-interface EditSuccess {
+type EditSuccessType = {
     ok: true;
     value: unknown;
-}
+};
 
-interface EditFailure {
+type EditFailureType = {
     ok: false;
-}
+};
 
-type EditResult = EditSuccess | EditFailure;
+type EditResultType = EditSuccessType | EditFailureType;
 
 /**
  * Applies an RFC 6902 JSON Patch without mutating `object`.
@@ -60,18 +60,11 @@ type EditResult = EditSuccess | EditFailure;
  * `undefined` means the patch failed. A successful result of `undefined` is
  * not distinguished from failure.
  *
- * @param params - The document, the patch, and the failure policy.
- * @returns The patched copy, or `undefined` when the patch fails.
  * @throws {TypeError} When `params` is not a plain object.
  * @throws {RangeError} When the patch is malformed, `strict` is not a boolean, or `prototypeKeys` is unknown.
  * @throws {RangeError} When `prototypeKeys` is `"throw"` and a segment is dangerous.
- * @example
- * applyJSONPatch({
- *     object: { a: 1 },
- *     patch: [{ op: "add", path: "/b", value: 2 }],
- * });
  */
-export function applyJSONPatch(params: ApplyJSONPatchParams): unknown {
+export function applyJSONPatch(params: ApplyJSONPatchParamsType): unknown {
     if (!isPlainObjectValue(params)) {
         throw new TypeError(
             `\`params\` must be a plain object; received ${describeReceived(params)}.`,
@@ -82,19 +75,22 @@ export function applyJSONPatch(params: ApplyJSONPatchParams): unknown {
         throw new RangeError(issue);
     }
     const strict = readStrict(params.strict);
-    const prototypeKeys = readChoice(
-        params.prototypeKeys,
-        "prototypeKeys",
-        prototypeKeyValues,
-        "skip",
-    );
+    const prototypeKeys = readChoice({
+        value: params.prototypeKeys,
+        name: "prototypeKeys",
+        allowed: prototypeKeyValues,
+        fallback: "skip",
+    });
     const patch = readJSONPatchOperations(params.patch);
     let current = params.object;
     for (const operation of patch) {
-        const step = applyOperation(current, operation, strict, prototypeKeys);
-        if (!step.ok) {
-            return undefined;
-        }
+        const step = applyOperation({
+            current,
+            operation,
+            strict,
+            prototypeKeys,
+        });
+        if (!step.ok) return undefined;
         current = step.value;
     }
     return current;
@@ -103,64 +99,92 @@ export function applyJSONPatch(params: ApplyJSONPatchParams): unknown {
 /**
  * Applies one operation to a copy of `current`.
  *
- * @param current - The document so far.
  * @param operation - A well-formed operation.
  * @param strict - Whether a missing target fails the patch.
  * @param prototypeKeys - How dangerous segments are written.
  * @returns The next document, or a failure.
  * @throws {RangeError} When a dangerous segment is rejected.
  */
-function applyOperation(
-    current: unknown,
-    operation: JSONPatchOperation,
-    strict: boolean,
-    prototypeKeys: PrototypeKeys,
-): EditResult {
+function applyOperation({
+    current,
+    operation,
+    strict,
+    prototypeKeys,
+}: {
+    current: unknown;
+    operation: JSONPatchOperationType;
+    strict: boolean;
+    prototypeKeys: PrototypeKeysType;
+}): EditResultType {
     const segments = parseJSONPointerText(operation.path) ?? [];
     switch (operation.op) {
         case "add":
-            return allowMissing(
-                applyAdd(current, segments, operation.value, prototypeKeys),
+            return allowMissing({
+                result: applyAdd({
+                    root: current,
+                    segments,
+                    value: operation.value,
+                    prototypeKeys,
+                }),
                 current,
                 strict,
-            );
+            });
         case "remove":
-            return allowMissing(
-                applyRemove(current, segments, prototypeKeys),
+            return allowMissing({
+                result: applyRemove({ root: current, segments, prototypeKeys }),
                 current,
                 strict,
-            );
+            });
         case "replace":
-            return allowMissing(
-                applyReplace(current, segments, operation.value, prototypeKeys),
+            return allowMissing({
+                result: applyReplace({
+                    root: current,
+                    segments,
+                    value: operation.value,
+                    prototypeKeys,
+                }),
                 current,
                 strict,
-            );
+            });
         case "move":
-            return applyMove(current, operation, strict, prototypeKeys);
+            return applyMove({
+                root: current,
+                operation,
+                strict,
+                prototypeKeys,
+            });
         case "copy":
-            return applyCopy(current, operation, strict, prototypeKeys);
+            return applyCopy({
+                root: current,
+                operation,
+                strict,
+                prototypeKeys,
+            });
         case "test":
-            return applyTest(current, segments, operation.value, prototypeKeys);
+            return applyTest({
+                root: current,
+                segments,
+                value: operation.value,
+                prototypeKeys,
+            });
     }
 }
 
 /**
  * Turns a missing-target failure into a skipped success when `strict` is false.
  *
- * @param result - The edit.
- * @param current - The document to keep when the edit is skipped.
- * @param strict - Whether a failure stays a failure.
  * @returns `result`, or `current` when a non-strict edit missed.
  */
-function allowMissing(
-    result: EditResult,
-    current: unknown,
-    strict: boolean,
-): EditResult {
-    if (result.ok || strict) {
-        return result;
-    }
+function allowMissing({
+    result,
+    current,
+    strict,
+}: {
+    result: EditResultType;
+    current: unknown;
+    strict: boolean;
+}): EditResultType {
+    if (result.ok || strict) return result;
     return succeeded(current);
 }
 
@@ -169,24 +193,35 @@ function allowMissing(
  *
  * An empty pointer replaces the document.
  *
- * @param root - The document.
- * @param segments - The target pointer.
  * @param value - The value to insert. It is cloned.
  * @param prototypeKeys - How a dangerous key is written.
  * @returns The edited document, or a failure when the parent is missing.
  */
-function applyAdd(
-    root: unknown,
-    segments: readonly PathSegment[],
-    value: unknown,
-    prototypeKeys: PrototypeKeys,
-): EditResult {
-    if (segments.length === 0) {
-        return succeeded(cloneJSONData(value));
-    }
-    return descend(root, segments, prototypeKeys, (container, segment) =>
-        editChild(container, segment, "add", value, prototypeKeys),
-    );
+function applyAdd({
+    root,
+    segments,
+    value,
+    prototypeKeys,
+}: {
+    root: unknown;
+    segments: readonly PathSegmentType[];
+    value: unknown;
+    prototypeKeys: PrototypeKeysType;
+}): EditResultType {
+    if (segments.length === 0) return succeeded(cloneJSONData(value));
+    return descend({
+        current: root,
+        segments,
+        prototypeKeys,
+        leaf: (container, segment) =>
+            editChild({
+                container,
+                segment,
+                mode: "add",
+                value,
+                prototypeKeys,
+            }),
+    });
 }
 
 /**
@@ -194,22 +229,32 @@ function applyAdd(
  *
  * Removing the document itself fails. An array index is spliced out.
  *
- * @param root - The document.
- * @param segments - The target pointer.
  * @param prototypeKeys - How a dangerous key is treated.
  * @returns The edited document, or a failure when the target is missing.
  */
-function applyRemove(
-    root: unknown,
-    segments: readonly PathSegment[],
-    prototypeKeys: PrototypeKeys,
-): EditResult {
-    if (segments.length === 0) {
-        return failed();
-    }
-    return descend(root, segments, prototypeKeys, (container, segment) =>
-        editChild(container, segment, "remove", undefined, prototypeKeys),
-    );
+function applyRemove({
+    root,
+    segments,
+    prototypeKeys,
+}: {
+    root: unknown;
+    segments: readonly PathSegmentType[];
+    prototypeKeys: PrototypeKeysType;
+}): EditResultType {
+    if (segments.length === 0) return failed();
+    return descend({
+        current: root,
+        segments,
+        prototypeKeys,
+        leaf: (container, segment) =>
+            editChild({
+                container,
+                segment,
+                mode: "remove",
+                value: undefined,
+                prototypeKeys,
+            }),
+    });
 }
 
 /**
@@ -217,24 +262,35 @@ function applyRemove(
  *
  * An empty pointer replaces the document. The target must already exist.
  *
- * @param root - The document.
- * @param segments - The target pointer.
  * @param value - The replacement. It is cloned.
  * @param prototypeKeys - How a dangerous key is written.
  * @returns The edited document, or a failure when the target is missing.
  */
-function applyReplace(
-    root: unknown,
-    segments: readonly PathSegment[],
-    value: unknown,
-    prototypeKeys: PrototypeKeys,
-): EditResult {
-    if (segments.length === 0) {
-        return succeeded(cloneJSONData(value));
-    }
-    return descend(root, segments, prototypeKeys, (container, segment) =>
-        editChild(container, segment, "replace", value, prototypeKeys),
-    );
+function applyReplace({
+    root,
+    segments,
+    value,
+    prototypeKeys,
+}: {
+    root: unknown;
+    segments: readonly PathSegmentType[];
+    value: unknown;
+    prototypeKeys: PrototypeKeysType;
+}): EditResultType {
+    if (segments.length === 0) return succeeded(cloneJSONData(value));
+    return descend({
+        current: root,
+        segments,
+        prototypeKeys,
+        leaf: (container, segment) =>
+            editChild({
+                container,
+                segment,
+                mode: "replace",
+                value,
+                prototypeKeys,
+            }),
+    });
 }
 
 /**
@@ -243,39 +299,42 @@ function applyReplace(
  * The value is removed first. `path` is then applied to that result, matching
  * RFC 6902. A `from` that is a proper prefix of `path` always fails.
  *
- * @param root - The document.
  * @param operation - The move operation. `from` was validated.
  * @param strict - Whether a missing source or target fails the patch.
  * @param prototypeKeys - How dangerous keys are written.
  * @returns The edited document, or a failure.
  */
-function applyMove(
-    root: unknown,
-    operation: JSONPatchOperation,
-    strict: boolean,
-    prototypeKeys: PrototypeKeys,
-): EditResult {
+function applyMove({
+    root,
+    operation,
+    strict,
+    prototypeKeys,
+}: {
+    root: unknown;
+    operation: JSONPatchOperationType;
+    strict: boolean;
+    prototypeKeys: PrototypeKeysType;
+}): EditResultType {
     const from = pointerSegments(operation.from);
     const path = pointerSegments(operation.path);
     if (
         from === undefined ||
         path === undefined ||
-        isProperPrefix(from, path)
+        isProperPrefix({ prefix: from, path })
     ) {
         return failed();
     }
-    const source = readPointer(root, from, prototypeKeys);
-    if (!source.ok) {
-        return strict ? failed() : succeeded(root);
-    }
-    const removed = applyRemove(root, from, prototypeKeys);
-    if (!removed.ok) {
-        return strict ? failed() : succeeded(root);
-    }
-    const added = applyAdd(removed.value, path, source.value, prototypeKeys);
-    if (!added.ok) {
-        return strict ? failed() : succeeded(root);
-    }
+    const source = readPointer({ root, segments: from, prototypeKeys });
+    if (!source.ok) return strict ? failed() : succeeded(root);
+    const removed = applyRemove({ root, segments: from, prototypeKeys });
+    if (!removed.ok) return strict ? failed() : succeeded(root);
+    const added = applyAdd({
+        root: removed.value,
+        segments: path,
+        value: source.value,
+        prototypeKeys,
+    });
+    if (!added.ok) return strict ? failed() : succeeded(root);
     return added;
 }
 
@@ -284,31 +343,34 @@ function applyMove(
  *
  * The source stays in place. The inserted value is a clone.
  *
- * @param root - The document.
  * @param operation - The copy operation. `from` was validated.
  * @param strict - Whether a missing source or target fails the patch.
  * @param prototypeKeys - How dangerous keys are written.
  * @returns The edited document, or a failure.
  */
-function applyCopy(
-    root: unknown,
-    operation: JSONPatchOperation,
-    strict: boolean,
-    prototypeKeys: PrototypeKeys,
-): EditResult {
+function applyCopy({
+    root,
+    operation,
+    strict,
+    prototypeKeys,
+}: {
+    root: unknown;
+    operation: JSONPatchOperationType;
+    strict: boolean;
+    prototypeKeys: PrototypeKeysType;
+}): EditResultType {
     const from = pointerSegments(operation.from);
     const path = pointerSegments(operation.path);
-    if (from === undefined || path === undefined) {
-        return failed();
-    }
-    const source = readPointer(root, from, prototypeKeys);
-    if (!source.ok) {
-        return strict ? failed() : succeeded(root);
-    }
-    const added = applyAdd(root, path, source.value, prototypeKeys);
-    if (!added.ok) {
-        return strict ? failed() : succeeded(root);
-    }
+    if (from === undefined || path === undefined) return failed();
+    const source = readPointer({ root, segments: from, prototypeKeys });
+    if (!source.ok) return strict ? failed() : succeeded(root);
+    const added = applyAdd({
+        root,
+        segments: path,
+        value: source.value,
+        prototypeKeys,
+    });
+    if (!added.ok) return strict ? failed() : succeeded(root);
     return added;
 }
 
@@ -317,22 +379,23 @@ function applyCopy(
  *
  * A missing path fails even when `strict` is `false`.
  *
- * @param root - The document.
- * @param segments - The target pointer.
- * @param value - The expected value.
  * @param prototypeKeys - How a dangerous key is read.
  * @returns `root` when the value matches, otherwise a failure.
  */
-function applyTest(
-    root: unknown,
-    segments: readonly PathSegment[],
-    value: unknown,
-    prototypeKeys: PrototypeKeys,
-): EditResult {
-    const found = readPointer(root, segments, prototypeKeys);
-    if (!found.ok || !jsonDataAreEqual(found.value, value)) {
+function applyTest({
+    root,
+    segments,
+    value,
+    prototypeKeys,
+}: {
+    root: unknown;
+    segments: readonly PathSegmentType[];
+    value: unknown;
+    prototypeKeys: PrototypeKeysType;
+}): EditResultType {
+    const found = readPointer({ root, segments, prototypeKeys });
+    if (!found.ok || !jsonDataAreEqual({ first: found.value, second: value }))
         return failed();
-    }
     return succeeded(root);
 }
 
@@ -342,68 +405,64 @@ function applyTest(
  * A skipped dangerous segment leaves `current` in place. A thrown dangerous
  * segment raises before the caller keeps a copy.
  *
- * @param current - The value at this level.
- * @param segments - The full pointer.
  * @param prototypeKeys - How dangerous keys are written.
- * @param leaf - Edits the parent container and the last segment.
  * @returns The edited value, or a failure when a parent is missing.
  * @throws {RangeError} When a dangerous segment is rejected.
  */
-function descend(
-    current: unknown,
-    segments: readonly PathSegment[],
-    prototypeKeys: PrototypeKeys,
-    leaf: (container: unknown, segment: PathSegment) => EditResult,
-): EditResult {
-    return descendAt(current, segments, 0, prototypeKeys, leaf);
+function descend({
+    current,
+    segments,
+    prototypeKeys,
+    leaf,
+}: {
+    current: unknown;
+    segments: readonly PathSegmentType[];
+    prototypeKeys: PrototypeKeysType;
+    leaf: (container: unknown, segment: PathSegmentType) => EditResultType;
+}): EditResultType {
+    return descendAt({ current, segments, index: 0, prototypeKeys, leaf });
 }
 
 /**
  * Edits `segments` starting at `index`.
  *
- * @param current - The value at this level.
- * @param segments - The full pointer.
- * @param index - The segment to apply.
  * @param prototypeKeys - How dangerous keys are written.
- * @param leaf - Edits the parent container and the last segment.
- * @returns The edited value.
  * @throws {RangeError} When a dangerous segment is rejected.
  */
-function descendAt(
-    current: unknown,
-    segments: readonly PathSegment[],
-    index: number,
-    prototypeKeys: PrototypeKeys,
-    leaf: (container: unknown, segment: PathSegment) => EditResult,
-): EditResult {
+function descendAt({
+    current,
+    segments,
+    index,
+    prototypeKeys,
+    leaf,
+}: {
+    current: unknown;
+    segments: readonly PathSegmentType[];
+    index: number;
+    prototypeKeys: PrototypeKeysType;
+    leaf: (container: unknown, segment: PathSegmentType) => EditResultType;
+}): EditResultType {
     const segment = segments[index];
-    if (segment === undefined) {
-        return failed();
-    }
-    if (guardSegment(segment, prototypeKeys) === "skip") {
+    if (segment === undefined) return failed();
+    if (guardSegment({ segment, prototypeKeys }) === "skip")
         return succeeded(current);
-    }
-    if (index === segments.length - 1) {
-        return leaf(current, segment);
-    }
-    const child = readChild(current, segment);
-    if (!child.ok) {
-        return failed();
-    }
-    const nested = descendAt(
-        child.value,
+    if (index === segments.length - 1) return leaf(current, segment);
+    const child = readChild({ container: current, segment });
+    if (!child.ok) return failed();
+    const nested = descendAt({
+        current: child.value,
         segments,
-        index + 1,
+        index: index + 1,
         prototypeKeys,
         leaf,
-    );
-    if (!nested.ok) {
-        return nested;
-    }
-    if (nested.value === child.value) {
-        return succeeded(current);
-    }
-    return assignChild(current, segment, nested.value);
+    });
+    if (!nested.ok) return nested;
+    if (nested.value === child.value) return succeeded(current);
+    return assignChild({
+        container: current,
+        segment,
+        childValue: nested.value,
+    });
 }
 
 /**
@@ -411,26 +470,24 @@ function descendAt(
  *
  * An empty pointer returns `root`. A skipped dangerous segment is missing.
  *
- * @param root - The document.
- * @param segments - The pointer.
  * @param prototypeKeys - How a dangerous key is read.
- * @returns The value, or a failure when a segment is missing.
  * @throws {RangeError} When a dangerous segment is rejected.
  */
-function readPointer(
-    root: unknown,
-    segments: readonly PathSegment[],
-    prototypeKeys: PrototypeKeys,
-): EditResult {
+function readPointer({
+    root,
+    segments,
+    prototypeKeys,
+}: {
+    root: unknown;
+    segments: readonly PathSegmentType[];
+    prototypeKeys: PrototypeKeysType;
+}): EditResultType {
     let current = root;
     for (const segment of segments) {
-        if (guardSegment(segment, prototypeKeys) === "skip") {
+        if (guardSegment({ segment, prototypeKeys }) === "skip")
             return failed();
-        }
-        const child = readChild(current, segment);
-        if (!child.ok) {
-            return failed();
-        }
+        const child = readChild({ container: current, segment });
+        if (!child.ok) return failed();
         current = child.value;
     }
     return succeeded(current);
@@ -439,70 +496,74 @@ function readPointer(
 /**
  * Rejects or skips a dangerous segment.
  *
- * @param segment - The segment being entered.
- * @param prototypeKeys - The prototype policy.
  * @returns `"skip"` when the segment must not be walked, otherwise `"write"`.
  * @throws {RangeError} When `prototypeKeys` is `"throw"` and `segment` is dangerous.
  */
-function guardSegment(
-    segment: PathSegment,
-    prototypeKeys: PrototypeKeys,
-): "skip" | "write" {
-    if (!isDangerousKey(segment)) {
-        return "write";
-    }
+function guardSegment({
+    segment,
+    prototypeKeys,
+}: {
+    segment: PathSegmentType;
+    prototypeKeys: PrototypeKeysType;
+}): "skip" | "write" {
+    if (!isDangerousKey(segment)) return "write";
     if (prototypeKeys === "throw") {
         throw new RangeError(
             `\`prototypeKeys\` blocked the dangerous key "${String(segment)}".`,
         );
     }
-    if (prototypeKeys === "skip") {
-        return "skip";
-    }
+    if (prototypeKeys === "skip") return "skip";
     return "write";
 }
 
 /**
  * Reads an own child. Inherited properties, including `__proto__`, do not match.
  *
- * @param container - The parent value.
- * @param segment - The child name or index.
  * @returns The child, or a failure when it is missing.
  */
-function readChild(container: unknown, segment: PathSegment): EditResult {
+function readChild({
+    container,
+    segment,
+}: {
+    container: unknown;
+    segment: PathSegmentType;
+}): EditResultType {
     if (Array.isArray(container)) {
         const index = arrayIndexFromSegment(segment);
-        if (index === undefined || !Object.hasOwn(container, index)) {
+        if (index === undefined || !Object.hasOwn(container, index))
             return failed();
-        }
         return succeeded(container[index]);
     }
-    if (!isObjectLikeValue(container) || !Object.hasOwn(container, segment)) {
+    if (!isObjectLikeValue(container) || !Object.hasOwn(container, segment))
         return failed();
-    }
-    return succeeded(readOwnProperty(container, segment));
+    return succeeded(readOwnProperty({ value: container, key: segment }));
 }
 
-/**
- * Copies `container` and stores `childValue` at `segment`.
- *
- * @param container - The parent to copy.
- * @param segment - The child that changed.
- * @param childValue - The new child.
- * @returns The copy.
- */
-function assignChild(
-    container: unknown,
-    segment: PathSegment,
-    childValue: unknown,
-): EditResult {
+/** Copies `container` and stores `childValue` at `segment`. */
+function assignChild({
+    container,
+    segment,
+    childValue,
+}: {
+    container: unknown;
+    segment: PathSegmentType;
+    childValue: unknown;
+}): EditResultType {
     if (Array.isArray(container)) {
         const copy = container.slice();
         copy[segment as number] = childValue;
         return succeeded(copy);
     }
-    const copy = copyEnumerableProperties(container as object, "keep");
-    writeOwnProperty(copy, segment, childValue, "keep");
+    const copy = copyEnumerableProperties({
+        source: container as object,
+        prototypeKeys: "keep",
+    });
+    writeOwnProperty({
+        target: copy,
+        key: segment,
+        value: childValue,
+        prototypeKeys: "keep",
+    });
     return succeeded(copy);
 }
 
@@ -513,35 +574,41 @@ function assignChild(
  * `"replace"` and `"remove"` require an existing element. An object `"add"`
  * creates or overwrites the key. The input is not mutated.
  *
- * @param container - The parent.
- * @param segment - The last pointer token.
- * @param mode - Which edit to apply.
  * @param value - The value for `"add"` and `"replace"`. Ignored by `"remove"`.
  * @param prototypeKeys - How a dangerous key is written.
  * @returns The new parent, or a failure when the child cannot be edited.
  */
-function editChild(
-    container: unknown,
-    segment: PathSegment,
-    mode: "add" | "replace" | "remove",
-    value: unknown,
-    prototypeKeys: PrototypeKeys,
-): EditResult {
-    if (Array.isArray(container)) {
-        return editArray(container, segment, mode, value);
-    }
-    if (!isObjectLikeValue(container)) {
-        return failed();
-    }
-    if (mode !== "add" && !Object.hasOwn(container, segment)) {
-        return failed();
-    }
-    const copy = copyEnumerableProperties(container, "keep");
+function editChild({
+    container,
+    segment,
+    mode,
+    value,
+    prototypeKeys,
+}: {
+    container: unknown;
+    segment: PathSegmentType;
+    mode: "add" | "replace" | "remove";
+    value: unknown;
+    prototypeKeys: PrototypeKeysType;
+}): EditResultType {
+    if (Array.isArray(container))
+        return editArray({ container, segment, mode, value });
+    if (!isObjectLikeValue(container)) return failed();
+    if (mode !== "add" && !Object.hasOwn(container, segment)) return failed();
+    const copy = copyEnumerableProperties({
+        source: container,
+        prototypeKeys: "keep",
+    });
     if (mode === "remove") {
         Reflect.deleteProperty(copy, segment);
         return succeeded(copy);
     }
-    writeOwnProperty(copy, segment, cloneJSONData(value), prototypeKeys);
+    writeOwnProperty({
+        target: copy,
+        key: segment,
+        value: cloneJSONData(value),
+        prototypeKeys,
+    });
     return succeeded(copy);
 }
 
@@ -549,17 +616,20 @@ function editChild(
  * Edits an array index or appends with `"-"`.
  *
  * @param container - The parent array. It is not mutated.
- * @param segment - The last pointer token.
- * @param mode - Which edit to apply.
  * @param value - The value for `"add"` and `"replace"`.
  * @returns The new array, or a failure when the index is illegal.
  */
-function editArray(
-    container: unknown[],
-    segment: PathSegment,
-    mode: "add" | "replace" | "remove",
-    value: unknown,
-): EditResult {
+function editArray({
+    container,
+    segment,
+    mode,
+    value,
+}: {
+    container: unknown[];
+    segment: PathSegmentType;
+    mode: "add" | "replace" | "remove";
+    value: unknown;
+}): EditResultType {
     if (mode === "add" && segment === "-") {
         const copy = container.slice();
         copy.push(cloneJSONData(value));
@@ -571,9 +641,7 @@ function editArray(
         (mode === "add"
             ? index > container.length
             : !Object.hasOwn(container, index));
-    if (missing || index === undefined) {
-        return failed();
-    }
+    if (missing || index === undefined) return failed();
     const copy = container.slice();
     if (mode === "remove") {
         copy.splice(index, 1);
@@ -589,22 +657,17 @@ function editArray(
  * Whether `prefix` names a parent of `path`.
  *
  * The empty pointer is a prefix of every longer pointer.
- *
- * @param prefix - The `from` segments.
- * @param path - The target segments.
- * @returns `true` when `from` is a proper prefix of `path`.
  */
-function isProperPrefix(
-    prefix: readonly PathSegment[],
-    path: readonly PathSegment[],
-): boolean {
-    if (prefix.length >= path.length) {
-        return false;
-    }
+function isProperPrefix({
+    prefix,
+    path,
+}: {
+    prefix: readonly PathSegmentType[];
+    path: readonly PathSegmentType[];
+}): boolean {
+    if (prefix.length >= path.length) return false;
     for (let index = 0; index < prefix.length; index += 1) {
-        if (prefix[index] !== path[index]) {
-            return false;
-        }
+        if (prefix[index] !== path[index]) return false;
     }
     return true;
 }
@@ -612,52 +675,36 @@ function isProperPrefix(
 /**
  * Parses a pointer that was already validated, or returns `undefined`.
  *
- * @param pointer - `path` or `from` text.
  * @returns The segments, or `undefined` when the text is missing or illegal.
  */
 function pointerSegments(
     pointer: string | undefined,
-): PathSegment[] | undefined {
-    if (pointer === undefined) {
-        return undefined;
-    }
+): PathSegmentType[] | undefined {
+    if (pointer === undefined) return undefined;
     return parseJSONPointerText(pointer);
 }
 
 /**
  * Reads `strict`. Omitted means `true`.
  *
- * @param value - The option the caller passed.
- * @returns The flag.
  * @throws {RangeError} When `value` is present and is not a boolean.
  */
 function readStrict(value: unknown): boolean {
-    if (value === undefined) {
-        return true;
-    }
-    if (typeof value === "boolean") {
-        return value;
-    }
+    if (value === undefined) return true;
+    if (typeof value === "boolean") return value;
     throw new RangeError(
         `\`strict\` must be a boolean; received ${describeReceived(value)}.`,
     );
 }
 
-/**
- * A successful edit.
- *
- * @param value - The next document.
- * @returns The success result.
- */
-function succeeded(value: unknown): EditSuccess {
+/** A successful edit. */
+function succeeded(value: unknown): EditSuccessType {
     return { ok: true, value };
 }
 
 /**
  * A failed edit. The caller discards any copy.
- *
- * @returns The failure result.
  */
-function failed(): EditFailure {
+function failed(): EditFailureType {
     return { ok: false };
 }

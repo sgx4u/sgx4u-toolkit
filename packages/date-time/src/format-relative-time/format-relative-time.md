@@ -12,20 +12,53 @@ import { formatRelativeTime } from "@sgx4u/date-time";
 
 ```ts
 function formatRelativeTime(
-    params: FormatRelativeTimeParams,
+    params: FormatRelativeTimeParamsType,
 ): string | undefined;
 ```
 
 ## Parameters
 
-| Name      | Type                            | Required | Default                          | Meaning                                                       |
-| --------- | ------------------------------- | -------- | -------------------------------- | ------------------------------------------------------------- |
-| `date`    | `DateInput`                     | yes      |                                  | The date to describe.                                         |
-| `unit`    | `"auto" \| TimeUnit`            | no       | `"auto"`                         | `"auto"` picks the unit from the elapsed time.                |
-| `style`   | `"long" \| "short" \| "narrow"` | no       | `"long"`                         | The length of the unit name.                                  |
-| `numeric` | `"always" \| "auto"`            | no       | `"auto"`                         | `"auto"` allows words such as "yesterday".                    |
-| `now`     | `DateInput`                     | no       | `Date.now()`, read on each call. | The instant to use instead of the current time.               |
-| `locale`  | `string \| readonly string[]`   | no       | The runtime's default locale.    | A BCP 47 language tag, or a list of tags in preference order. |
+### `date`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The date to describe.
+
+### `unit`
+
+- **Type:** `"auto" | TimeUnitType`
+- **Required:** no
+- **Default:** `"auto"`
+- **Meaning:** `"auto"` picks the unit from the elapsed time.
+
+### `style`
+
+- **Type:** `"long" | "short" | "narrow"`
+- **Required:** no
+- **Default:** `"long"`
+- **Meaning:** The length of the unit name.
+
+### `numeric`
+
+- **Type:** `"always" | "auto"`
+- **Required:** no
+- **Default:** `"auto"`
+- **Meaning:** `"auto"` allows words such as "yesterday".
+
+### `now`
+
+- **Type:** `DateInputType`
+- **Required:** no
+- **Default:** `Date.now()`, read on each call.
+- **Meaning:** The instant to use instead of the current time.
+
+### `locale`
+
+- **Type:** `string | readonly string[]`
+- **Required:** no
+- **Default:** The runtime's default locale.
+- **Meaning:** A BCP 47 language tag, or a list of tags in preference order.
 
 ## Examples
 

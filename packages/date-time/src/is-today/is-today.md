@@ -11,16 +11,31 @@ import { isToday } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function isToday(params: IsTodayParams): boolean;
+function isToday(params: IsTodayParamsType): boolean;
 ```
 
 ## Parameters
 
-| Name       | Type        | Required | Default | Meaning                                         |
-| ---------- | ----------- | -------- | ------- | ----------------------------------------------- |
-| `date`     | `DateInput` | yes      |         | The date to test.                               |
-| `now`      | `DateInput` | no       |         | The instant to use instead of the current time. |
-| `timeZone` | `string`    | no       |         | Zone used to read calendar days.                |
+### `date`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The date to test.
+
+### `now`
+
+- **Type:** `DateInputType`
+- **Required:** no
+- **Default:**
+- **Meaning:** The instant to use instead of the current time.
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:**
+- **Meaning:** Zone used to read calendar days.
 
 ## Examples
 

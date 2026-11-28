@@ -12,17 +12,32 @@ import { getTimeZoneDifference } from "@sgx4u/date-time";
 
 ```ts
 function getTimeZoneDifference(
-    params: GetTimeZoneDifferenceParams,
+    params: GetTimeZoneDifferenceParamsType,
 ): number | undefined;
 ```
 
 ## Parameters
 
-| Name             | Type        | Required | Default           | Meaning                                    |
-| ---------------- | ----------- | -------- | ----------------- | ------------------------------------------ |
-| `firstTimeZone`  | `string`    | yes      |                   | The zone being compared.                   |
-| `secondTimeZone` | `string`    | yes      |                   | The zone it is compared with.              |
-| `at`             | `DateInput` | no       | The current time. | The instant at which the offsets are read. |
+### `firstTimeZone`
+
+- **Type:** `string`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The zone being compared.
+
+### `secondTimeZone`
+
+- **Type:** `string`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The zone it is compared with.
+
+### `at`
+
+- **Type:** `DateInputType`
+- **Required:** no
+- **Default:** The current time.
+- **Meaning:** The instant at which the offsets are read.
 
 ## Examples
 

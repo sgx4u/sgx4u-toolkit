@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { takeLast } from "./take-last.js";
-import type { TakeLastParams } from "./take-last.types.js";
+import type { TakeLastParamsType } from "./take-last.type.js";
 
 function* oneNumber(): Generator<number> {
     yield 1;
@@ -9,7 +9,7 @@ function* oneNumber(): Generator<number> {
 describe("takeLast", () => {
     it("returns the last count items in their original order", () => {
         const input = Object.freeze([1, 2, 3, 4]);
-        const params: TakeLastParams<number> = { array: input, count: 2 };
+        const params: TakeLastParamsType<number> = { array: input, count: 2 };
         const result = takeLast(params);
 
         expect(result).toEqual([3, 4]);

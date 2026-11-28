@@ -20,12 +20,25 @@ function includes(options: {
 
 ## Options
 
-| Option       | Default            | Description                                 |
-| ------------ | ------------------ | ------------------------------------------- |
-| `value`      |                    | Text to test. A non-string returns `false`. |
-| `search`     |                    | Literal substring to find.                  |
-| `ignoreCase` | `false`            | Compare with locale lowercasing.            |
-| `locale`     | the runtime locale | Locale used when `ignoreCase` is true.      |
+### `value`
+
+- **Default:**
+- **Meaning:** Text to test. A non-string returns `false`.
+
+### `search`
+
+- **Default:**
+- **Meaning:** Literal substring to find.
+
+### `ignoreCase`
+
+- **Default:** `false`
+- **Meaning:** Compare with locale lowercasing.
+
+### `locale`
+
+- **Default:** the runtime locale
+- **Meaning:** Locale used when `ignoreCase` is true.
 
 ## Examples
 

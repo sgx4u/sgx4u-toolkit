@@ -13,15 +13,22 @@ import { cycleItems } from "@sgx4u/array";
 ## Signature
 
 ```ts
-function cycleItems<Item>(params: CycleItemsParams<Item>): Item[] | undefined;
+function cycleItems<Item>(
+    params: CycleItemsParamsType<Item>,
+): Item[] | undefined;
 ```
 
 ## Parameters
 
-| Name    | Type              | Description                                                                    |
-| ------- | ----------------- | ------------------------------------------------------------------------------ |
-| `array` | `readonly Item[]` | Source array. An empty array yields no items.                                  |
-| `count` | `number`          | How many items to take. Must be a finite integer greater than or equal to `0`. |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Meaning:** Source array. An empty array yields no items.
+
+### `count`
+
+- **Type:** `number`
+- **Meaning:** How many items to take. Must be a finite integer greater than or equal to `0`.
 
 ## Examples
 

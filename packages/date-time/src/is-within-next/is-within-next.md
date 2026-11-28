@@ -11,17 +11,38 @@ import { isWithinNext } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function isWithinNext(params: IsWithinNextParams): boolean;
+function isWithinNext(params: IsWithinNextParamsType): boolean;
 ```
 
 ## Parameters
 
-| Name       | Type        | Required | Default | Meaning                                         |
-| ---------- | ----------- | -------- | ------- | ----------------------------------------------- |
-| `date`     | `DateInput` | yes      |         | The date to test.                               |
-| `duration` | `Duration`  | yes      |         | How far ahead to look. It must not be negative. |
-| `now`      | `DateInput` | no       |         | The instant to use instead of the current time. |
-| `timeZone` | `string`    | no       |         | Zone used when calendar units move the window.  |
+### `date`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The date to test.
+
+### `duration`
+
+- **Type:** `DurationType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** How far ahead to look. It must not be negative.
+
+### `now`
+
+- **Type:** `DateInputType`
+- **Required:** no
+- **Default:**
+- **Meaning:** The instant to use instead of the current time.
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:**
+- **Meaning:** Zone used when calendar units move the window.
 
 ## Examples
 

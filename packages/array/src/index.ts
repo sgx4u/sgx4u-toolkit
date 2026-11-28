@@ -1,285 +1,291 @@
 /**
  * Public entry for `@sgx4u/array`. Re-exports only.
  */
-export type { Iteratee, Predicate } from "./types/iteratee.types.js";
-export type { Equals } from "./types/equals.types.js";
-export type { NonEmptyArray } from "./types/non-empty-array.types.js";
-export type { Direction, SortKey } from "./types/sort.types.js";
-export type { PageResult } from "./types/page.types.js";
-export type { ArrayPatch, KeyedArrayDiff } from "./types/patch.types.js";
-export type { HistogramBin, WindowAggregate } from "./types/aggregate.types.js";
-export type { ArrayConfig } from "./types/config.types.js";
+export type { IterateeType, PredicateType } from "./types/iteratee.type.js";
+export type { EqualsType } from "./types/equals.type.js";
+export type { NonEmptyArrayType } from "./types/non-empty-array.type.js";
+export type { DirectionType, SortKeyType } from "./types/sort.type.js";
+export type { PageResultType } from "./types/page.type.js";
+export type { ArrayPatchType, KeyedArrayDiffType } from "./types/patch.type.js";
+export type {
+    HistogramBinType,
+    WindowAggregateType,
+} from "./types/aggregate.type.js";
+export type { ArrayConfigType } from "./types/config.type.js";
 
 export { applyArrayPatch } from "./apply-array-patch/apply-array-patch.js";
-export type { ApplyArrayPatchParams } from "./apply-array-patch/apply-array-patch.types.js";
+export type { ApplyArrayPatchParamsType } from "./apply-array-patch/apply-array-patch.type.js";
 export { binarySearch } from "./binary-search/binary-search.js";
-export type { BinarySearchParams } from "./binary-search/binary-search.types.js";
+export type { BinarySearchParamsType } from "./binary-search/binary-search.type.js";
 export { binItems } from "./bin-items/bin-items.js";
-export type { BinItemsParams } from "./bin-items/bin-items.types.js";
+export type { BinItemsParamsType } from "./bin-items/bin-items.type.js";
 export { chunk } from "./chunk/chunk.js";
-export type { ChunkParams } from "./chunk/chunk.types.js";
+export type { ChunkParamsType } from "./chunk/chunk.type.js";
 export { chunkBy } from "./chunk-by/chunk-by.js";
-export type { ChunkByParams } from "./chunk-by/chunk-by.types.js";
+export type { ChunkByParamsType } from "./chunk-by/chunk-by.type.js";
 export { compact } from "./compact/compact.js";
-export type { Falsy } from "./compact/compact.types.js";
+export type { FalsyType } from "./compact/compact.type.js";
 export { compactNullish } from "./compact-nullish/compact-nullish.js";
 export { concatArrays } from "./concat-arrays/concat-arrays.js";
-export type { ConcatArraysParams } from "./concat-arrays/concat-arrays.types.js";
+export type { ConcatArraysParamsType } from "./concat-arrays/concat-arrays.type.js";
 export { countBy } from "./count-by/count-by.js";
-export type { CountByParams } from "./count-by/count-by.types.js";
+export type { CountByParamsType } from "./count-by/count-by.type.js";
 export { countOccurrences } from "./count-occurrences/count-occurrences.js";
-export type { CountOccurrencesParams } from "./count-occurrences/count-occurrences.types.js";
+export type { CountOccurrencesParamsType } from "./count-occurrences/count-occurrences.type.js";
 export { createArray } from "./create-array/create-array.js";
-export type { ArrayToolkit } from "./create-array/create-array.js";
+export type { ArrayToolkitType } from "./create-array/create-array.js";
 export { createComparator } from "./create-comparator/create-comparator.js";
-export type { CreateComparatorParams } from "./create-comparator/create-comparator.types.js";
+export type { CreateComparatorParamsType } from "./create-comparator/create-comparator.type.js";
 export { createRange } from "./create-range/create-range.js";
-export type { CreateRangeParams } from "./create-range/create-range.types.js";
+export type { CreateRangeParamsType } from "./create-range/create-range.type.js";
 export { createTimes } from "./create-times/create-times.js";
-export type { CreateTimesParams } from "./create-times/create-times.types.js";
+export type { CreateTimesParamsType } from "./create-times/create-times.type.js";
 export { createWindows } from "./create-windows/create-windows.js";
-export type { CreateWindowsParams } from "./create-windows/create-windows.types.js";
+export type { CreateWindowsParamsType } from "./create-windows/create-windows.type.js";
 export { cycleItems } from "./cycle-items/cycle-items.js";
-export type { CycleItemsParams } from "./cycle-items/cycle-items.types.js";
+export type { CycleItemsParamsType } from "./cycle-items/cycle-items.type.js";
 export { diffArrays } from "./diff-arrays/diff-arrays.js";
 export type {
-    ArrayMultisetDiff,
-    DiffArraysParams,
-} from "./diff-arrays/diff-arrays.types.js";
+    ArrayMultisetDiffType,
+    DiffArraysParamsType,
+} from "./diff-arrays/diff-arrays.type.js";
 export { diffArraysByKey } from "./diff-arrays-by-key/diff-arrays-by-key.js";
-export type { DiffArraysByKeyParams } from "./diff-arrays-by-key/diff-arrays-by-key.types.js";
+export type { DiffArraysByKeyParamsType } from "./diff-arrays-by-key/diff-arrays-by-key.type.js";
 export { diffArraySequence } from "./diff-array-sequence/diff-array-sequence.js";
-export type { DiffArraySequenceParams } from "./diff-array-sequence/diff-array-sequence.types.js";
+export type { DiffArraySequenceParamsType } from "./diff-array-sequence/diff-array-sequence.type.js";
 export { drop } from "./drop/drop.js";
-export type { DropParams } from "./drop/drop.types.js";
+export type { DropParamsType } from "./drop/drop.type.js";
 export { dropLast } from "./drop-last/drop-last.js";
-export type { DropLastParams } from "./drop-last/drop-last.types.js";
+export type { DropLastParamsType } from "./drop-last/drop-last.type.js";
 export { dropLastWhile } from "./drop-last-while/drop-last-while.js";
-export type { DropLastWhileParams } from "./drop-last-while/drop-last-while.types.js";
+export type { DropLastWhileParamsType } from "./drop-last-while/drop-last-while.type.js";
 export { dropWhile } from "./drop-while/drop-while.js";
-export type { DropWhileParams } from "./drop-while/drop-while.types.js";
+export type { DropWhileParamsType } from "./drop-while/drop-while.type.js";
 export { ensureArray } from "./ensure-array/ensure-array.js";
 export { fillRange } from "./fill-range/fill-range.js";
-export type { FillRangeParams } from "./fill-range/fill-range.types.js";
+export type { FillRangeParamsType } from "./fill-range/fill-range.type.js";
 export { findDuplicateIndexes } from "./find-duplicate-indexes/find-duplicate-indexes.js";
-export type { FindDuplicateIndexesParams } from "./find-duplicate-indexes/find-duplicate-indexes.types.js";
+export type { FindDuplicateIndexesParamsType } from "./find-duplicate-indexes/find-duplicate-indexes.type.js";
 export { findDuplicateItems } from "./find-duplicate-items/find-duplicate-items.js";
-export type { FindDuplicateItemsParams } from "./find-duplicate-items/find-duplicate-items.types.js";
+export type { FindDuplicateItemsParamsType } from "./find-duplicate-items/find-duplicate-items.type.js";
 export { findIndexes } from "./find-indexes/find-indexes.js";
-export type { FindIndexesParams } from "./find-indexes/find-indexes.types.js";
+export type { FindIndexesParamsType } from "./find-indexes/find-indexes.type.js";
 export { flatten } from "./flatten/flatten.js";
-export type { FlattenParams } from "./flatten/flatten.types.js";
+export type { FlattenParamsType } from "./flatten/flatten.type.js";
 export { flattenDeep } from "./flatten-deep/flatten-deep.js";
-export type { FlattenDeepInput } from "./flatten-deep/flatten-deep.types.js";
+export type { FlattenDeepInputType } from "./flatten-deep/flatten-deep.type.js";
 export { flattenTree } from "./flatten-tree/flatten-tree.js";
-export type { FlattenTreeParams } from "./flatten-tree/flatten-tree.types.js";
+export type { FlattenTreeParamsType } from "./flatten-tree/flatten-tree.type.js";
 export { getAt } from "./get-at/get-at.js";
-export type { GetAtParams } from "./get-at/get-at.types.js";
+export type { GetAtParamsType } from "./get-at/get-at.type.js";
 export { getBestItem } from "./get-best-item/get-best-item.js";
-export type { GetBestItemParams } from "./get-best-item/get-best-item.types.js";
+export type { GetBestItemParamsType } from "./get-best-item/get-best-item.type.js";
 export { getDifference } from "./get-difference/get-difference.js";
-export type { GetDifferenceParams } from "./get-difference/get-difference.types.js";
+export type { GetDifferenceParamsType } from "./get-difference/get-difference.type.js";
 export { getExtent } from "./get-extent/get-extent.js";
-export type { Extent, GetExtentParams } from "./get-extent/get-extent.types.js";
+export type {
+    ExtentType,
+    GetExtentParamsType,
+} from "./get-extent/get-extent.type.js";
 export { getFirst } from "./get-first/get-first.js";
-export type { GetFirstParams } from "./get-first/get-first.types.js";
+export type { GetFirstParamsType } from "./get-first/get-first.type.js";
 export { getFrequencies } from "./get-frequencies/get-frequencies.js";
 export type {
-    FrequencyEntry,
-    GetFrequenciesParams,
-} from "./get-frequencies/get-frequencies.types.js";
+    FrequencyEntryType,
+    GetFrequenciesParamsType,
+} from "./get-frequencies/get-frequencies.type.js";
 export { getIndexOf } from "./get-index-of/get-index-of.js";
-export type { GetIndexOfParams } from "./get-index-of/get-index-of.types.js";
+export type { GetIndexOfParamsType } from "./get-index-of/get-index-of.type.js";
 export { getInitial } from "./get-initial/get-initial.js";
 export { getIntersection } from "./get-intersection/get-intersection.js";
-export type { GetIntersectionParams } from "./get-intersection/get-intersection.types.js";
+export type { GetIntersectionParamsType } from "./get-intersection/get-intersection.type.js";
 export { getItemsAt } from "./get-items-at/get-items-at.js";
-export type { GetItemsAtParams } from "./get-items-at/get-items-at.types.js";
+export type { GetItemsAtParamsType } from "./get-items-at/get-items-at.type.js";
 export { getLast } from "./get-last/get-last.js";
-export type { GetLastParams } from "./get-last/get-last.types.js";
+export type { GetLastParamsType } from "./get-last/get-last.type.js";
 export { getLastIndexOf } from "./get-last-index-of/get-last-index-of.js";
-export type { GetLastIndexOfParams } from "./get-last-index-of/get-last-index-of.types.js";
+export type { GetLastIndexOfParamsType } from "./get-last-index-of/get-last-index-of.type.js";
 export { getLength } from "./get-length/get-length.js";
 export { getLongestCommonPrefix } from "./get-longest-common-prefix/get-longest-common-prefix.js";
-export type { GetLongestCommonPrefixParams } from "./get-longest-common-prefix/get-longest-common-prefix.types.js";
+export type { GetLongestCommonPrefixParamsType } from "./get-longest-common-prefix/get-longest-common-prefix.type.js";
 export { getLongestCommonSubsequence } from "./get-longest-common-subsequence/get-longest-common-subsequence.js";
-export type { GetLongestCommonSubsequenceParams } from "./get-longest-common-subsequence/get-longest-common-subsequence.types.js";
+export type { GetLongestCommonSubsequenceParamsType } from "./get-longest-common-subsequence/get-longest-common-subsequence.type.js";
 export { getLongestCommonSuffix } from "./get-longest-common-suffix/get-longest-common-suffix.js";
-export type { GetLongestCommonSuffixParams } from "./get-longest-common-suffix/get-longest-common-suffix.types.js";
+export type { GetLongestCommonSuffixParamsType } from "./get-longest-common-suffix/get-longest-common-suffix.type.js";
 export { getMax } from "./get-max/get-max.js";
-export type { GetMaxParams } from "./get-max/get-max.types.js";
+export type { GetMaxParamsType } from "./get-max/get-max.type.js";
 export { getMean } from "./get-mean/get-mean.js";
-export type { GetMeanParams } from "./get-mean/get-mean.types.js";
+export type { GetMeanParamsType } from "./get-mean/get-mean.type.js";
 export { getMedian } from "./get-median/get-median.js";
-export type { GetMedianParams } from "./get-median/get-median.types.js";
+export type { GetMedianParamsType } from "./get-median/get-median.type.js";
 export { getMin } from "./get-min/get-min.js";
-export type { GetMinParams } from "./get-min/get-min.types.js";
+export type { GetMinParamsType } from "./get-min/get-min.type.js";
 export { getMode } from "./get-mode/get-mode.js";
-export type { GetModeParams } from "./get-mode/get-mode.types.js";
+export type { GetModeParamsType } from "./get-mode/get-mode.type.js";
 export { getOffsetItems } from "./get-offset-items/get-offset-items.js";
-export type { GetOffsetItemsParams } from "./get-offset-items/get-offset-items.types.js";
+export type { GetOffsetItemsParamsType } from "./get-offset-items/get-offset-items.type.js";
 export { getPageItems } from "./get-page-items/get-page-items.js";
-export type { GetPageItemsParams } from "./get-page-items/get-page-items.types.js";
+export type { GetPageItemsParamsType } from "./get-page-items/get-page-items.type.js";
 export { getPercentile } from "./get-percentile/get-percentile.js";
 export type {
-    PercentileMethod,
-    GetPercentileParams,
-} from "./get-percentile/get-percentile.types.js";
+    PercentileMethodType,
+    GetPercentileParamsType,
+} from "./get-percentile/get-percentile.type.js";
 export { getProduct } from "./get-product/get-product.js";
-export type { GetProductParams } from "./get-product/get-product.types.js";
+export type { GetProductParamsType } from "./get-product/get-product.type.js";
 export { getRunningTotals } from "./get-running-totals/get-running-totals.js";
-export type { GetRunningTotalsParams } from "./get-running-totals/get-running-totals.types.js";
+export type { GetRunningTotalsParamsType } from "./get-running-totals/get-running-totals.type.js";
 export { getSortedInsertIndex } from "./get-sorted-insert-index/get-sorted-insert-index.js";
-export type { GetSortedInsertIndexParams } from "./get-sorted-insert-index/get-sorted-insert-index.types.js";
+export type { GetSortedInsertIndexParamsType } from "./get-sorted-insert-index/get-sorted-insert-index.type.js";
 export { getSortedLastInsertIndex } from "./get-sorted-last-insert-index/get-sorted-last-insert-index.js";
-export type { GetSortedLastInsertIndexParams } from "./get-sorted-last-insert-index/get-sorted-last-insert-index.types.js";
+export type { GetSortedLastInsertIndexParamsType } from "./get-sorted-last-insert-index/get-sorted-last-insert-index.type.js";
 export { getStandardDeviation } from "./get-standard-deviation/get-standard-deviation.js";
-export type { GetStandardDeviationParams } from "./get-standard-deviation/get-standard-deviation.types.js";
+export type { GetStandardDeviationParamsType } from "./get-standard-deviation/get-standard-deviation.type.js";
 export { getSum } from "./get-sum/get-sum.js";
-export type { GetSumParams } from "./get-sum/get-sum.types.js";
+export type { GetSumParamsType } from "./get-sum/get-sum.type.js";
 export { getSymmetricDifference } from "./get-symmetric-difference/get-symmetric-difference.js";
-export type { GetSymmetricDifferenceParams } from "./get-symmetric-difference/get-symmetric-difference.types.js";
+export type { GetSymmetricDifferenceParamsType } from "./get-symmetric-difference/get-symmetric-difference.type.js";
 export { getTail } from "./get-tail/get-tail.js";
 export { getUnion } from "./get-union/get-union.js";
-export type { GetUnionParams } from "./get-union/get-union.types.js";
+export type { GetUnionParamsType } from "./get-union/get-union.type.js";
 export { getUniqueItems } from "./get-unique-items/get-unique-items.js";
 export type {
-    UniqueKeep,
-    GetUniqueItemsParams,
-} from "./get-unique-items/get-unique-items.types.js";
+    UniqueKeepType,
+    GetUniqueItemsParamsType,
+} from "./get-unique-items/get-unique-items.type.js";
 export { getUniqueItemsBy } from "./get-unique-items-by/get-unique-items-by.js";
-export type { GetUniqueItemsByParams } from "./get-unique-items-by/get-unique-items-by.types.js";
+export type { GetUniqueItemsByParamsType } from "./get-unique-items-by/get-unique-items-by.type.js";
 export { getUniqueSorted } from "./get-unique-sorted/get-unique-sorted.js";
-export type { GetUniqueSortedParams } from "./get-unique-sorted/get-unique-sorted.types.js";
+export type { GetUniqueSortedParamsType } from "./get-unique-sorted/get-unique-sorted.type.js";
 export { getVariance } from "./get-variance/get-variance.js";
-export type { GetVarianceParams } from "./get-variance/get-variance.types.js";
+export type { GetVarianceParamsType } from "./get-variance/get-variance.type.js";
 export { getWindowAggregates } from "./get-window-aggregates/get-window-aggregates.js";
 export type {
-    WindowAggregateName,
-    GetWindowAggregatesParams,
-} from "./get-window-aggregates/get-window-aggregates.types.js";
+    WindowAggregateNameType,
+    GetWindowAggregatesParamsType,
+} from "./get-window-aggregates/get-window-aggregates.type.js";
 export { groupBy } from "./group-by/group-by.js";
-export type { GroupByParams } from "./group-by/group-by.types.js";
+export type { GroupByParamsType } from "./group-by/group-by.type.js";
 export { groupByKeys } from "./group-by-keys/group-by-keys.js";
-export type { GroupByKeysParams } from "./group-by-keys/group-by-keys.types.js";
+export type { GroupByKeysParamsType } from "./group-by-keys/group-by-keys.type.js";
 export { hasAtLeast } from "./has-at-least/has-at-least.js";
-export type { HasAtLeastParams } from "./has-at-least/has-at-least.types.js";
+export type { HasAtLeastParamsType } from "./has-at-least/has-at-least.type.js";
 export { indexBy } from "./index-by/index-by.js";
 export type {
-    IndexByConflict,
-    IndexByParams,
-} from "./index-by/index-by.types.js";
+    IndexByConflictType,
+    IndexByParamsType,
+} from "./index-by/index-by.type.js";
 export { insertItem } from "./insert-item/insert-item.js";
-export type { InsertItemParams } from "./insert-item/insert-item.types.js";
+export type { InsertItemParamsType } from "./insert-item/insert-item.type.js";
 export { insertItems } from "./insert-items/insert-items.js";
-export type { InsertItemsParams } from "./insert-items/insert-items.types.js";
+export type { InsertItemsParamsType } from "./insert-items/insert-items.type.js";
 export { insertSorted } from "./insert-sorted/insert-sorted.js";
-export type { InsertSortedParams } from "./insert-sorted/insert-sorted.types.js";
+export type { InsertSortedParamsType } from "./insert-sorted/insert-sorted.type.js";
 export { interleave } from "./interleave/interleave.js";
-export type { InterleaveParams } from "./interleave/interleave.types.js";
+export type { InterleaveParamsType } from "./interleave/interleave.type.js";
 export { intersperse } from "./intersperse/intersperse.js";
-export type { IntersperseParams } from "./intersperse/intersperse.types.js";
+export type { IntersperseParamsType } from "./intersperse/intersperse.type.js";
 export { isArrayLike } from "./is-array-like/is-array-like.js";
 export { isDisjoint } from "./is-disjoint/is-disjoint.js";
-export type { IsDisjointParams } from "./is-disjoint/is-disjoint.types.js";
+export type { IsDisjointParamsType } from "./is-disjoint/is-disjoint.type.js";
 export { isEmptyArray } from "./is-empty-array/is-empty-array.js";
 export { isEqualArray } from "./is-equal-array/is-equal-array.js";
-export type { IsEqualArrayParams } from "./is-equal-array/is-equal-array.types.js";
+export type { IsEqualArrayParamsType } from "./is-equal-array/is-equal-array.type.js";
 export { isNonEmptyArray } from "./is-non-empty-array/is-non-empty-array.js";
 export { isPermutationOf } from "./is-permutation-of/is-permutation-of.js";
-export type { IsPermutationOfParams } from "./is-permutation-of/is-permutation-of.types.js";
+export type { IsPermutationOfParamsType } from "./is-permutation-of/is-permutation-of.type.js";
 export { isSorted } from "./is-sorted/is-sorted.js";
-export type { IsSortedParams } from "./is-sorted/is-sorted.types.js";
+export type { IsSortedParamsType } from "./is-sorted/is-sorted.type.js";
 export { isSubset } from "./is-subset/is-subset.js";
-export type { IsSubsetParams } from "./is-subset/is-subset.types.js";
+export type { IsSubsetParamsType } from "./is-subset/is-subset.type.js";
 export { isSuperset } from "./is-superset/is-superset.js";
-export type { IsSupersetParams } from "./is-superset/is-superset.types.js";
+export type { IsSupersetParamsType } from "./is-superset/is-superset.type.js";
 export { isTypedArray } from "./is-typed-array/is-typed-array.js";
 export { isUnique } from "./is-unique/is-unique.js";
-export type { IsUniqueParams } from "./is-unique/is-unique.types.js";
+export type { IsUniqueParamsType } from "./is-unique/is-unique.type.js";
 export { joinItems } from "./join-items/join-items.js";
-export type { JoinItemsParams } from "./join-items/join-items.types.js";
+export type { JoinItemsParamsType } from "./join-items/join-items.type.js";
 export { mergeSorted } from "./merge-sorted/merge-sorted.js";
-export type { MergeSortedParams } from "./merge-sorted/merge-sorted.types.js";
+export type { MergeSortedParamsType } from "./merge-sorted/merge-sorted.type.js";
 export { moveItem } from "./move-item/move-item.js";
-export type { MoveItemParams } from "./move-item/move-item.types.js";
+export type { MoveItemParamsType } from "./move-item/move-item.type.js";
 export { padArrayEnd } from "./pad-array-end/pad-array-end.js";
-export type { PadArrayEndParams } from "./pad-array-end/pad-array-end.types.js";
+export type { PadArrayEndParamsType } from "./pad-array-end/pad-array-end.type.js";
 export { padArrayStart } from "./pad-array-start/pad-array-start.js";
-export type { PadArrayStartParams } from "./pad-array-start/pad-array-start.types.js";
+export type { PadArrayStartParamsType } from "./pad-array-start/pad-array-start.type.js";
 export { paginate } from "./paginate/paginate.js";
-export type { PaginateParams } from "./paginate/paginate.types.js";
+export type { PaginateParamsType } from "./paginate/paginate.type.js";
 export { partition } from "./partition/partition.js";
-export type { PartitionParams } from "./partition/partition.types.js";
+export type { PartitionParamsType } from "./partition/partition.type.js";
 export { partitionBy } from "./partition-by/partition-by.js";
-export type { PartitionByParams } from "./partition-by/partition-by.types.js";
+export type { PartitionByParamsType } from "./partition-by/partition-by.type.js";
 export { rejectItems } from "./reject-items/reject-items.js";
-export type { RejectItemsParams } from "./reject-items/reject-items.types.js";
+export type { RejectItemsParamsType } from "./reject-items/reject-items.type.js";
 export { removeAt } from "./remove-at/remove-at.js";
-export type { RemoveAtParams } from "./remove-at/remove-at.types.js";
+export type { RemoveAtParamsType } from "./remove-at/remove-at.type.js";
 export { removeAtIndexes } from "./remove-at-indexes/remove-at-indexes.js";
-export type { RemoveAtIndexesParams } from "./remove-at-indexes/remove-at-indexes.types.js";
+export type { RemoveAtIndexesParamsType } from "./remove-at-indexes/remove-at-indexes.type.js";
 export { removeItems } from "./remove-items/remove-items.js";
-export type { RemoveItemsParams } from "./remove-items/remove-items.types.js";
+export type { RemoveItemsParamsType } from "./remove-items/remove-items.type.js";
 export { repeatArray } from "./repeat-array/repeat-array.js";
-export type { RepeatArrayParams } from "./repeat-array/repeat-array.types.js";
+export type { RepeatArrayParamsType } from "./repeat-array/repeat-array.type.js";
 export { repeatItem } from "./repeat-item/repeat-item.js";
-export type { RepeatItemParams } from "./repeat-item/repeat-item.types.js";
+export type { RepeatItemParamsType } from "./repeat-item/repeat-item.type.js";
 export { replaceItem } from "./replace-item/replace-item.js";
-export type { ReplaceItemParams } from "./replace-item/replace-item.types.js";
+export type { ReplaceItemParamsType } from "./replace-item/replace-item.type.js";
 export { rotateItems } from "./rotate-items/rotate-items.js";
-export type { RotateItemsParams } from "./rotate-items/rotate-items.types.js";
+export type { RotateItemsParamsType } from "./rotate-items/rotate-items.type.js";
 export { sampleItem } from "./sample-item/sample-item.js";
-export type { SampleItemParams } from "./sample-item/sample-item.types.js";
+export type { SampleItemParamsType } from "./sample-item/sample-item.type.js";
 export { sampleItems } from "./sample-items/sample-items.js";
-export type { SampleItemsParams } from "./sample-items/sample-items.types.js";
+export type { SampleItemsParamsType } from "./sample-items/sample-items.type.js";
 export { sampleWeighted } from "./sample-weighted/sample-weighted.js";
-export type { SampleWeightedParams } from "./sample-weighted/sample-weighted.types.js";
+export type { SampleWeightedParamsType } from "./sample-weighted/sample-weighted.type.js";
 export { setAt } from "./set-at/set-at.js";
-export type { SetAtParams } from "./set-at/set-at.types.js";
+export type { SetAtParamsType } from "./set-at/set-at.type.js";
 export { shuffleItems } from "./shuffle-items/shuffle-items.js";
-export type { ShuffleItemsParams } from "./shuffle-items/shuffle-items.types.js";
+export type { ShuffleItemsParamsType } from "./shuffle-items/shuffle-items.type.js";
 export { sliceArray } from "./slice-array/slice-array.js";
-export type { SliceArrayParams } from "./slice-array/slice-array.types.js";
+export type { SliceArrayParamsType } from "./slice-array/slice-array.type.js";
 export { sortBy } from "./sort-by/sort-by.js";
-export type { SortByParams } from "./sort-by/sort-by.types.js";
+export type { SortByParamsType } from "./sort-by/sort-by.type.js";
 export { sortNatural } from "./sort-natural/sort-natural.js";
-export type { SortNaturalParams } from "./sort-natural/sort-natural.types.js";
+export type { SortNaturalParamsType } from "./sort-natural/sort-natural.type.js";
 export { splitAt } from "./split-at/split-at.js";
-export type { SplitAtParams } from "./split-at/split-at.types.js";
+export type { SplitAtParamsType } from "./split-at/split-at.type.js";
 export { splitWhen } from "./split-when/split-when.js";
-export type { SplitWhenParams } from "./split-when/split-when.types.js";
+export type { SplitWhenParamsType } from "./split-when/split-when.type.js";
 export { swapItems } from "./swap-items/swap-items.js";
-export type { SwapItemsParams } from "./swap-items/swap-items.types.js";
+export type { SwapItemsParamsType } from "./swap-items/swap-items.type.js";
 export { take } from "./take/take.js";
-export type { TakeParams } from "./take/take.types.js";
+export type { TakeParamsType } from "./take/take.type.js";
 export { takeLast } from "./take-last/take-last.js";
-export type { TakeLastParams } from "./take-last/take-last.types.js";
+export type { TakeLastParamsType } from "./take-last/take-last.type.js";
 export { takeLastWhile } from "./take-last-while/take-last-while.js";
-export type { TakeLastWhileParams } from "./take-last-while/take-last-while.types.js";
+export type { TakeLastWhileParamsType } from "./take-last-while/take-last-while.type.js";
 export { takeWhile } from "./take-while/take-while.js";
-export type { TakeWhileParams } from "./take-while/take-while.types.js";
+export type { TakeWhileParamsType } from "./take-while/take-while.type.js";
 export { toArray } from "./to-array/to-array.js";
 export { toggleItem } from "./toggle-item/toggle-item.js";
 export type {
-    TogglePlacement,
-    ToggleItemParams,
-} from "./toggle-item/toggle-item.types.js";
+    TogglePlacementType,
+    ToggleItemParamsType,
+} from "./toggle-item/toggle-item.type.js";
 export { transpose } from "./transpose/transpose.js";
-export type { TransposeMatrix } from "./transpose/transpose.types.js";
+export type { TransposeMatrixType } from "./transpose/transpose.type.js";
 export { unzip } from "./unzip/unzip.js";
-export type { UnzipRows } from "./unzip/unzip.types.js";
+export type { UnzipRowsType } from "./unzip/unzip.type.js";
 export { unzipWith } from "./unzip-with/unzip-with.js";
-export type { UnzipWithParams } from "./unzip-with/unzip-with.types.js";
+export type { UnzipWithParamsType } from "./unzip-with/unzip-with.type.js";
 export { updateAt } from "./update-at/update-at.js";
-export type { UpdateAtParams } from "./update-at/update-at.types.js";
+export type { UpdateAtParamsType } from "./update-at/update-at.type.js";
 export { updateWhere } from "./update-where/update-where.js";
-export type { UpdateWhereParams } from "./update-where/update-where.types.js";
+export type { UpdateWhereParamsType } from "./update-where/update-where.type.js";
 export { withoutValues } from "./without-values/without-values.js";
-export type { WithoutValuesParams } from "./without-values/without-values.types.js";
+export type { WithoutValuesParamsType } from "./without-values/without-values.type.js";
 export { zip } from "./zip/zip.js";
-export type { ZipMode, ZipParams } from "./zip/zip.types.js";
+export type { ZipModeType, ZipParamsType } from "./zip/zip.type.js";
 export { zipToObject } from "./zip-to-object/zip-to-object.js";
-export type { ZipToObjectParams } from "./zip-to-object/zip-to-object.types.js";
+export type { ZipToObjectParamsType } from "./zip-to-object/zip-to-object.type.js";
 export { zipWith } from "./zip-with/zip-with.js";
-export type { ZipWithParams } from "./zip-with/zip-with.types.js";
+export type { ZipWithParamsType } from "./zip-with/zip-with.type.js";

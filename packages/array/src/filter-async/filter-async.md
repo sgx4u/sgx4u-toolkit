@@ -13,18 +13,32 @@ import { filterAsync } from "@sgx4u/array/async";
 ## Signature
 
 ```ts
-function filterAsync<Item>(params: FilterAsyncParams<Item>): Promise<Item[]>;
+function filterAsync<Item>(
+    params: FilterAsyncParamsType<Item>,
+): Promise<Item[]>;
 ```
 
 ## Parameters
 
-| Name          | Description                                                                                                                       |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `array`       | Items to test.                                                                                                                    |
-| `predicate`   | `(item, index, array) => boolean or promise`.                                                                                     |
-| `concurrency` | Maximum calls in flight. Defaults to `Infinity`.                                                                                  |
-| `signal`      | Aborts before new work starts.                                                                                                    |
-| `stopOnError` | When `true` (the default), the first failure rejects the promise. When `false`, failures reject with `AggregateError` at the end. |
+### `array`
+
+- **Meaning:** Items to test.
+
+### `predicate`
+
+- **Meaning:** `(item, index, array) => boolean or promise`.
+
+### `concurrency`
+
+- **Meaning:** Maximum calls in flight. Defaults to `Infinity`.
+
+### `signal`
+
+- **Meaning:** Aborts before new work starts.
+
+### `stopOnError`
+
+- **Meaning:** When `true` (the default), the first failure rejects the promise. When `false`, failures reject with `AggregateError` at the end.
 
 ## Examples
 

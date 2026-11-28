@@ -76,7 +76,7 @@ const packageRuntimes = ["universal", "edge", "node"];
 
 /**
  * @param {string} runtime
- * @returns {asserts runtime is import("./index.js").PackageRuntime}
+ * @returns {asserts runtime is import("./index.js").PackageRuntimeType}
  */
 function assertPackageRuntime(runtime) {
     if (!packageRuntimes.includes(runtime)) {
@@ -108,7 +108,7 @@ function assertRootDirectory(rootDirectory) {
  * built-ins. Edge also rejects Workers stub modules. The Node runtime uses
  * the deep-import ban on its own.
  *
- * @param {import("./index.js").PackageRuntime} runtime
+ * @param {import("./index.js").PackageRuntimeType} runtime
  * @returns {{ pattern: string, message: string }[]}
  */
 function importBansForRuntime(runtime) {
@@ -135,7 +135,7 @@ function importBansForRuntime(runtime) {
  * `no-restricted-imports` entry for static `import` and `export` declarations,
  * including `import name = require(...)`.
  *
- * @param {import("./index.js").PackageRuntime} runtime
+ * @param {import("./index.js").PackageRuntimeType} runtime
  * @returns {import("eslint").Linter.RuleEntry}
  */
 function restrictedImportsForRuntime(runtime) {
@@ -160,7 +160,7 @@ function restrictedImportsForRuntime(runtime) {
  * same patterns are applied here. Slashes in the pattern are escaped because
  * the selector stores the expression between `/` delimiters.
  *
- * @param {import("./index.js").PackageRuntime} runtime
+ * @param {import("./index.js").PackageRuntimeType} runtime
  * @returns {import("eslint").Linter.RuleEntry}
  */
 function restrictedSyntaxForRuntime(runtime) {
@@ -188,12 +188,10 @@ function restrictedSyntaxForRuntime(runtime) {
  * Edge adds worker globals plus the Node globals Workers actually provide
  * under nodejs_compat. Node keeps the full Node global set.
  *
- * @param {import("./index.js").PackageRuntime} runtime
+ * @param {import("./index.js").PackageRuntimeType} runtime
  */
 function globalsForRuntime(runtime) {
-    if (runtime === "universal") {
-        return globals["shared-node-browser"];
-    }
+    if (runtime === "universal") return globals["shared-node-browser"];
     if (runtime === "edge") {
         return {
             ...globals.worker,
@@ -229,9 +227,7 @@ function globalsForRuntime(runtime) {
  */
 function applyTsconfigRootDirectory(configs, rootDirectory) {
     const configsWithRootDirectory = configs.map((config) => {
-        if (config.languageOptions == null) {
-            return config;
-        }
+        if (config.languageOptions == null) return config;
 
         return {
             ...config,
@@ -273,7 +269,7 @@ function applyTsconfigRootDirectory(configs, rootDirectory) {
  * Node bans. The bans cover a static `import` or `export`, `import()`,
  * `require()`, and `import name = require(...)`.
  *
- * @param {import("./index.js").PackageLintOptions} options - `runtime` selects the globals and import bans. `rootDir` is the absolute directory of the calling config file.
+ * @param {import("./index.js").PackageLintOptionsType} options - `runtime` selects the globals and import bans. `rootDir` is the absolute directory of the calling config file.
  * @returns {import("eslint").Linter.Config[]} A new array of config objects.
  * @throws {TypeError} When `runtime` is not `"universal"`, `"edge"`, or `"node"`, or when `rootDir` is missing or not absolute.
  * @example
@@ -348,7 +344,7 @@ export function definePackageConfig(options) {
  * `parserOptions.tsconfigRootDir` the same way as `definePackageConfig`.
  * Does not modify `options`.
  *
- * @param {import("./index.js").RootLintOptions} options - `rootDir` is the absolute repository directory. Pass `import.meta.dirname`.
+ * @param {import("./index.js").RootLintOptionsType} options - `rootDir` is the absolute repository directory. Pass `import.meta.dirname`.
  * @returns {import("eslint").Linter.Config[]} A new array of config objects.
  * @throws {TypeError} When `rootDir` is missing or not absolute.
  * @example
@@ -366,9 +362,8 @@ export function defineRootConfig(options) {
         const keysBesidesName = Object.keys(config).filter(
             (key) => key !== "name",
         );
-        if (keysBesidesName.length !== 1 || keysBesidesName[0] !== "ignores") {
+        if (keysBesidesName.length !== 1 || keysBesidesName[0] !== "ignores")
             return config;
-        }
         return {
             ...config,
             ignores: [...(config.ignores ?? []), "packages/**"],

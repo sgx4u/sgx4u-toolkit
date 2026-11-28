@@ -1,10 +1,10 @@
-import { readBoolean } from "../utils/assertions.utils.js";
-import { describeReceived } from "../utils/describe-received.utils.js";
-import { readStringCall } from "../utils/read-call.utils.js";
-import type { UUIDVersion } from "../types/string-unit.types.js";
-import type { IsUUIDOptions } from "./is-uuid.types.js";
+import { readBoolean } from "../utils/assertions.util.js";
+import { describeReceived } from "../utils/describe-received.util.js";
+import { readStringCall } from "../utils/read-call.util.js";
+import type { UUIDVersionType } from "../types/string-unit.type.js";
+import type { IsUUIDOptionsType } from "./is-uuid.type.js";
 
-export type { IsUUIDOptions, UUIDVersion } from "./is-uuid.types.js";
+export type { IsUUIDOptionsType, UUIDVersionType } from "./is-uuid.type.js";
 
 const nilUuid = "00000000-0000-0000-0000-000000000000";
 const maxUuid = "ffffffff-ffff-ffff-ffff-ffffffffffff";
@@ -12,15 +12,13 @@ const uuidExpression =
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
 const urnPrefix = "urn:uuid:";
 
-/**
- * Resolved UUID options after defaults are applied.
- */
-interface UUIDCheckOptions {
+/** Resolved UUID options after defaults are applied. */
+type UUIDCheckOptionsType = {
     /** Version selector, including `"any"`, `"nil"`, and `"max"`. */
-    version: UUIDVersion;
+    version: UUIDVersionType;
     /** Whether `urn:uuid:` may appear in front of the identifier. */
     allowURN: boolean;
-}
+};
 
 /**
  * Reports whether `value` is an RFC 9562 UUID.
@@ -32,68 +30,56 @@ interface UUIDCheckOptions {
  * values. Braces are rejected. A non-string returns `false`. The input
  * is not changed.
  *
- * @param value - Any value. Only a string can match.
- * @returns `true` when `value` is a UUID of the selected kind.
  * @throws {@link TypeError} When an option has the wrong type.
  * @throws {@link RangeError} When `version` is not 1 through 8, `"any"`, `"nil"`, or `"max"`. Version `0` throws.
- * @example
- * isUUID("123e4567-e89b-42d3-a456-426614174000");
  */
 export function isUUID(value: unknown): boolean;
-/**
- * @param options - `value`, `version`, and `allowURN`.
- * @returns `true` when `value` is a UUID of the selected kind.
- */
-export function isUUID(options: IsUUIDOptions): boolean;
-/**
- * @param valueOrOptions - A string, or `value` plus options.
- * @returns `true` when `value` is a UUID of the selected kind.
- */
+export function isUUID(options: IsUUIDOptionsType): boolean;
 export function isUUID(valueOrOptions: unknown): boolean {
-    const resolved = readStringCall(valueOrOptions, readUUIDOptions);
-    if (resolved === undefined) {
-        return false;
-    }
-    return matchesUUID(resolved.value, resolved.options);
+    const resolved = readStringCall({
+        valueOrOptions,
+        readOptions: readUUIDOptions,
+    });
+    if (resolved === undefined) return false;
+    return matchesUUID({ value: resolved.value, options: resolved.options });
 }
 
 /**
  * Reads UUID options and applies the defaults.
  *
  * @param record - The flat options object, or an empty object for a bare string.
- * @returns Options with `version` and `allowURN` set.
  * @throws {@link TypeError} When an option has the wrong type.
  * @throws {@link RangeError} When `version` is not a supported value.
  */
-function readUUIDOptions(record: Record<string, unknown>): UUIDCheckOptions {
+function readUUIDOptions(
+    record: Record<string, unknown>,
+): UUIDCheckOptionsType {
     return {
         version: readUUIDVersion(record.version),
-        allowURN: readBoolean("allowURN", record.allowURN, false),
+        allowURN: readBoolean({
+            name: "allowURN",
+            value: record.allowURN,
+            fallback: false,
+        }),
     };
 }
 
 /**
  * Reads the `version` option.
  *
- * @param value - The option value.
- * @returns A supported version selector.
  * @throws {@link TypeError} When `value` is present and is not a number or a string.
  * @throws {@link RangeError} When the version is not supported. `0` and `9` throw.
  */
-function readUUIDVersion(value: unknown): UUIDVersion {
-    if (value === undefined || value === "any") {
-        return "any";
-    }
-    if (value === "nil" || value === "max") {
-        return value;
-    }
+function readUUIDVersion(value: unknown): UUIDVersionType {
+    if (value === undefined || value === "any") return "any";
+    if (value === "nil" || value === "max") return value;
     if (
         typeof value === "number" &&
         Number.isInteger(value) &&
         value >= 1 &&
         value <= 8
     ) {
-        return value as UUIDVersion;
+        return value as UUIDVersionType;
     }
     if (typeof value === "number" || typeof value === "string") {
         throw new RangeError(
@@ -108,46 +94,49 @@ function readUUIDVersion(value: unknown): UUIDVersion {
 /**
  * Whether `value` is a UUID for `options`.
  *
- * @param value - Candidate text.
  * @param options - Version and URN flag.
- * @returns `true` when the text matches.
  */
-function matchesUUID(value: string, options: UUIDCheckOptions): boolean {
-    const identifier = stripUUIDPrefix(value, options.allowURN);
-    if (identifier === undefined) {
-        return false;
-    }
+function matchesUUID({
+    value,
+    options,
+}: {
+    value: string;
+    options: UUIDCheckOptionsType;
+}): boolean {
+    const identifier = stripUUIDPrefix({ value, allowURN: options.allowURN });
+    if (identifier === undefined) return false;
     const normalized = identifier.toLowerCase();
-    if (!uuidExpression.test(normalized)) {
-        return false;
-    }
-    if (options.version === "nil") {
-        return normalized === nilUuid;
-    }
-    if (options.version === "max") {
-        return normalized === maxUuid;
-    }
+    if (!uuidExpression.test(normalized)) return false;
+    if (options.version === "nil") return normalized === nilUuid;
+    if (options.version === "max") return normalized === maxUuid;
     if (options.version === "any") {
-        if (normalized === nilUuid || normalized === maxUuid) {
-            return true;
-        }
-        return hasVersion(normalized, undefined) && hasVariant(normalized);
+        if (normalized === nilUuid || normalized === maxUuid) return true;
+        return (
+            hasVersion({ identifier: normalized, version: undefined }) &&
+            hasVariant(normalized)
+        );
     }
-    return hasVersion(normalized, options.version) && hasVariant(normalized);
+    return (
+        hasVersion({ identifier: normalized, version: options.version }) &&
+        hasVariant(normalized)
+    );
 }
 
 /**
  * Removes an optional `urn:uuid:` prefix.
  *
- * @param value - Candidate text.
  * @param allowURN - Whether the prefix is accepted.
  * @returns The identifier, or `undefined` when a prefix is present and forbidden.
  */
-function stripUUIDPrefix(value: string, allowURN: boolean): string | undefined {
+function stripUUIDPrefix({
+    value,
+    allowURN,
+}: {
+    value: string;
+    allowURN: boolean;
+}): string | undefined {
     if (value.toLowerCase().startsWith(urnPrefix)) {
-        if (!allowURN) {
-            return undefined;
-        }
+        if (!allowURN) return undefined;
         return value.slice(urnPrefix.length);
     }
     return value;
@@ -156,24 +145,21 @@ function stripUUIDPrefix(value: string, allowURN: boolean): string | undefined {
 /**
  * Whether the version nibble matches.
  *
- * @param identifier - A lowercase UUID.
  * @param version - The required nibble, or `undefined` to allow 1 through 8.
- * @returns `true` when the nibble at index 14 matches.
  */
-function hasVersion(identifier: string, version: number | undefined): boolean {
+function hasVersion({
+    identifier,
+    version,
+}: {
+    identifier: string;
+    version: number | undefined;
+}): boolean {
     const nibble = identifier.charAt(14);
-    if (version === undefined) {
-        return nibble >= "1" && nibble <= "8";
-    }
+    if (version === undefined) return nibble >= "1" && nibble <= "8";
     return nibble === String(version);
 }
 
-/**
- * Whether the variant nibble is the RFC 9562 value `8`, `9`, `a`, or `b`.
- *
- * @param identifier - A lowercase UUID.
- * @returns `true` when the nibble at index 19 is a variant nibble.
- */
+/** Whether the variant nibble is the RFC 9562 value `8`, `9`, `a`, or `b`. */
 function hasVariant(identifier: string): boolean {
     const nibble = identifier.charAt(19);
     return nibble === "8" || nibble === "9" || nibble === "a" || nibble === "b";

@@ -1,20 +1,14 @@
-import type { BusinessCalendar } from "../types/business.types.js";
-import type { DateInput } from "../types/date-input.types.js";
-import { readDateInput } from "../utils/date-input.utils.js";
+import type { BusinessCalendarType } from "../types/business.type.js";
+import type { DateInputType } from "../types/date-input.type.js";
+import { readDateInput } from "../utils/date-input.util.js";
 import {
     isBusinessInstant,
     resolveBusinessCalendar,
-} from "../utils/business.utils.js";
+} from "../utils/business.util.js";
 
-/**
- * Fields for {@link isBusinessDay}.
- */
-export interface IsBusinessDayParams extends BusinessCalendar {
-    /**
-     * The date to test.
-     */
-    date: DateInput;
-}
+export type IsBusinessDayParamsType = BusinessCalendarType & {
+    date: DateInputType;
+};
 
 /**
  * Reports whether a date falls on a business day.
@@ -22,8 +16,6 @@ export interface IsBusinessDayParams extends BusinessCalendar {
  * A business day is a day whose ISO weekday is in `workingDays` and that
  * `holidays` does not match. The default working week is Monday through Friday.
  *
- * @param params - `date` is required. `workingDays`, `businessHours`, `holidays`, and `timeZone` use business defaults.
- * @returns `true` when the calendar day is a business day.
  * @throws {@link TypeError} When `workingDays` or `businessHours` has the wrong type.
  * @throws {@link RangeError} When `timeZone` is not usable.
  * @example
@@ -35,16 +27,17 @@ export function isBusinessDay({
     businessHours,
     holidays,
     timeZone,
-}: IsBusinessDayParams): boolean {
+}: IsBusinessDayParamsType): boolean {
     const resolved = resolveBusinessCalendar({
         workingDays,
         businessHours,
         holidays,
         timeZone,
     });
-    const instant = readDateInput(date, resolved.timeZone);
-    if (instant === undefined) {
-        return false;
-    }
-    return isBusinessInstant(instant.getTime(), resolved);
+    const instant = readDateInput({ value: date, timeZone: resolved.timeZone });
+    if (instant === undefined) return false;
+    return isBusinessInstant({
+        epochMilliseconds: instant.getTime(),
+        calendar: resolved,
+    });
 }

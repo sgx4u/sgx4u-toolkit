@@ -11,26 +11,62 @@ import { createObject } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function createObject(config?: ObjectConfig): ObjectInstance;
+function createObject(config?: ObjectConfigType): ObjectInstanceType;
 ```
 
 ## Config
 
-| Field                          | Default when omitted                                                                         |
-| ------------------------------ | -------------------------------------------------------------------------------------------- |
-| `pathStyle`                    | `"dot"`                                                                                      |
-| `pathDelimiter`                | `"."`                                                                                        |
-| `arrayMerge`                   | `"replace"`                                                                                  |
-| `prototypeKeys`                | `"skip"`                                                                                     |
-| `circular`                     | Each function keeps its own default until this is set. `stringifyJSON` ignores `"preserve"`. |
-| `keyCase`                      | `"camelCase"`, applied as `convertKeys` `case`                                               |
-| `includeSymbols`               | `false`                                                                                      |
-| `includeNonEnumerable`         | `false`                                                                                      |
-| `emptyValues`                  | `["undefined"]`                                                                              |
-| `locale`                       | The runtime locale                                                                           |
-| `preserveConsecutiveUppercase` | `false`                                                                                      |
-| `prototypes`                   | `"strip"`                                                                                    |
-| `maxDepth`                     | `Infinity`                                                                                   |
+### `pathStyle`
+
+- **Default:** `"dot"`
+
+### `pathDelimiter`
+
+- **Default:** `"."`
+
+### `arrayMerge`
+
+- **Default:** `"replace"`
+
+### `prototypeKeys`
+
+- **Default:** `"skip"`
+
+### `circular`
+
+- **Default:** Each function keeps its own default until this is set. `stringifyJSON` ignores `"preserve"`.
+
+### `keyCase`
+
+- **Default:** `"camelCase"`, applied as `convertKeys` `case`
+
+### `includeSymbols`
+
+- **Default:** `false`
+
+### `includeNonEnumerable`
+
+- **Default:** `false`
+
+### `emptyValues`
+
+- **Default:** `["undefined"]`
+
+### `locale`
+
+- **Default:** The runtime locale
+
+### `preserveConsecutiveUppercase`
+
+- **Default:** `false`
+
+### `prototypes`
+
+- **Default:** `"strip"`
+
+### `maxDepth`
+
+- **Default:** `Infinity`
 
 `pathDelimiter` is also the default `delimiter` for `flattenObject`.
 

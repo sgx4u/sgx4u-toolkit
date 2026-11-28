@@ -5,23 +5,28 @@ Splits an array at the first item that satisfies `predicate`. That item starts t
 ## Import
 
 ```ts
-import { splitWhen, type SplitWhenParams } from "@sgx4u/array";
+import { splitWhen, type SplitWhenParamsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
 function splitWhen<Item>(
-    params: SplitWhenParams<Item>,
+    params: SplitWhenParamsType<Item>,
 ): [Item[], Item[]] | undefined;
 ```
 
 ## Parameters
 
-| Parameter   | Type              | Description                                                                       |
-| ----------- | ----------------- | --------------------------------------------------------------------------------- |
-| `array`     | `readonly Item[]` | The array to split. A non-array returns `undefined`.                              |
-| `predicate` | `Predicate<Item>` | Called as `predicate(item, index, array)`. The first match starts the right side. |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Meaning:** The array to split. A non-array returns `undefined`.
+
+### `predicate`
+
+- **Type:** `PredicateType<Item>`
+- **Meaning:** Called as `predicate(item, index, array)`. The first match starts the right side.
 
 ## Examples
 

@@ -1,12 +1,12 @@
-import { addDurationToInstant } from "../utils/arithmetic.utils.js";
-import { readDateInput } from "../utils/date-input.utils.js";
-import { readDuration } from "../utils/duration.utils.js";
-import { rangeError } from "../utils/error.utils.js";
+import { addDurationToInstant } from "../utils/arithmetic.util.js";
+import { readDateInput } from "../utils/date-input.util.js";
+import { readDuration } from "../utils/duration.util.js";
+import { rangeError } from "../utils/error.util.js";
 import {
     resolveDisambiguation,
     resolveTimeZone,
-} from "../utils/time-zone.utils.js";
-import type { AddDurationParams } from "./add-duration.types.js";
+} from "../utils/time-zone.util.js";
+import type { AddDurationParamsType } from "./add-duration.type.js";
 
 /**
  * Adds a duration to a date.
@@ -16,7 +16,6 @@ import type { AddDurationParams } from "./add-duration.types.js";
  * are elapsed time, so 24 hours and one day differ across a daylight-saving
  * change. The input date is not mutated.
  *
- * @param params - `date` is the starting instant and `duration` is the length to add. Every duration field must share one sign. `timeZone` defaults to the system zone, `disambiguation` to `"compatible"`, and `overflow` to `"constrain"`.
  * @returns A new `Date`, or `undefined` when `date` or `duration` is not usable.
  * @throws {@link RangeError} When `timeZone` is not a usable zone, `disambiguation` or `overflow` is not a known mode, the day does not exist and `overflow` is `"reject"`, or `"reject"` hits a gap or overlap.
  * @example
@@ -28,26 +27,29 @@ export function addDuration({
     timeZone,
     disambiguation,
     overflow = "constrain",
-}: AddDurationParams): Date | undefined {
+}: AddDurationParamsType): Date | undefined {
     const checked = readDuration(duration);
-    if (checked === undefined) {
-        return undefined;
-    }
+    if (checked === undefined) return undefined;
+
     if (overflow !== "constrain" && overflow !== "reject") {
-        throw rangeError("overflow", `"constrain" or "reject"`, overflow);
+        throw rangeError({
+            argumentName: "overflow",
+            requirement: `"constrain" or "reject"`,
+            value: overflow,
+        });
     }
-    const zone = resolveTimeZone(timeZone);
-    const resolved = readDateInput(date, zone);
-    if (resolved === undefined) {
-        return undefined;
-    }
+
+    const zone = resolveTimeZone({ timeZone });
+    const resolved = readDateInput({ value: date, timeZone: zone });
+    if (resolved === undefined) return undefined;
+
     return new Date(
-        addDurationToInstant(
-            resolved.getTime(),
-            checked,
-            zone,
-            resolveDisambiguation(disambiguation),
+        addDurationToInstant({
+            epochMilliseconds: resolved.getTime(),
+            duration: checked,
+            timeZone: zone,
+            disambiguation: resolveDisambiguation(disambiguation),
             overflow,
-        ),
+        }),
     );
 }

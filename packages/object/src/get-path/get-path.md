@@ -2,7 +2,7 @@
 
 Reads the value at `path`. An empty path returns `object` itself. A missing path, a sparse array hole, and an illegal path return `defaultValue`, or `undefined` when that argument is omitted. A present value of `undefined` does not select the default. The input is not mutated.
 
-A literal path on a typed object is typed as `PathValue` united with the default. A wide string resolves to `unknown`. A bracket string such as `"a[0].b"` stays wide because `PathValue` matches a dot before a bracket.
+A literal path on a typed object is typed as `PathValueType` united with the default. A wide string resolves to `unknown`. A bracket string such as `"a[0].b"` stays wide because `PathValueType` matches a dot before a bracket.
 
 ## Import
 
@@ -15,23 +15,50 @@ import { getPath } from "@sgx4u/object";
 ```ts
 function getPath<
     ObjectType,
-    const Path extends ObjectPath,
+    const Path extends ObjectPathType,
     const DefaultValue = undefined,
 >(
-    params: GetPathParams<ObjectType, Path, DefaultValue>,
-): GetPathResult<ObjectType, Path, DefaultValue>;
+    params: GetPathParamsType<ObjectType, Path, DefaultValue>,
+): GetPathResultType<ObjectType, Path, DefaultValue>;
 ```
 
 ## Options
 
-| Option          | Type                             | Default     | Description                                                                                                          |
-| --------------- | -------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------- |
-| `object`        | `unknown`                        |             | Value to read. An empty path returns it, including `null` and primitives.                                            |
-| `path`          | `ObjectPath`                     |             | Dot path, JSON Pointer, number, or segment array.                                                                    |
-| `defaultValue`  | `unknown`                        | `undefined` | Used when the path is missing or illegal.                                                                            |
-| `pathStyle`     | `"dot"` or `"json-pointer"`      | `"dot"`     | How a string path is parsed. An unknown value raises `RangeError`.                                                   |
-| `pathDelimiter` | `string`                         | `"."`       | Separator for a dot path. An empty string raises `RangeError`.                                                       |
-| `prototypeKeys` | `"skip"`, `"throw"`, or `"keep"` | `"skip"`    | How dangerous keys are read. `"throw"` is read as `"skip"` and does not raise. An unknown value raises `RangeError`. |
+### `object`
+
+- **Type:** `unknown`
+- **Default:**
+- **Meaning:** Value to read. An empty path returns it, including `null` and primitives.
+
+### `path`
+
+- **Type:** `ObjectPathType`
+- **Default:**
+- **Meaning:** Dot path, JSON Pointer, number, or segment array.
+
+### `defaultValue`
+
+- **Type:** `unknown`
+- **Default:** `undefined`
+- **Meaning:** Used when the path is missing or illegal.
+
+### `pathStyle`
+
+- **Type:** `"dot"` or `"json-pointer"`
+- **Default:** `"dot"`
+- **Meaning:** How a string path is parsed. An unknown value raises `RangeError`.
+
+### `pathDelimiter`
+
+- **Type:** `string`
+- **Default:** `"."`
+- **Meaning:** Separator for a dot path. An empty string raises `RangeError`.
+
+### `prototypeKeys`
+
+- **Type:** `"skip"`, `"throw"`, or `"keep"`
+- **Default:** `"skip"`
+- **Meaning:** How dangerous keys are read. `"throw"` is read as `"skip"` and does not raise. An unknown value raises `RangeError`.
 
 ## Example
 

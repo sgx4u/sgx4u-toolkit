@@ -14,19 +14,25 @@ import { diffArrays } from "@sgx4u/array";
 
 ```ts
 function diffArrays<Item>(
-    params: DiffArraysParams<Item>,
-): ArrayMultisetDiff<Item> | undefined;
+    params: DiffArraysParamsType<Item>,
+): ArrayMultisetDiffType<Item> | undefined;
 ```
 
-`ArrayMultisetDiff` is `{ added, removed }`.
+`ArrayMultisetDiffType` is `{ added, removed }`.
 
 ## Parameters
 
-| Name     | Description                                   |
-| -------- | --------------------------------------------- |
-| `first`  | The previous array.                           |
-| `second` | The next array.                               |
-| `equals` | Optional comparer. Defaults to SameValueZero. |
+### `first`
+
+- **Meaning:** The previous array.
+
+### `second`
+
+- **Meaning:** The next array.
+
+### `equals`
+
+- **Meaning:** Optional comparer. Defaults to SameValueZero.
 
 ## Examples
 

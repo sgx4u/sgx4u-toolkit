@@ -13,16 +13,30 @@ import { zip } from "@sgx4u/array";
 ## Signature
 
 ```ts
-function zip<Item>(params: ZipParams<Item>): (Item | undefined)[][] | undefined;
+function zip<Item>(
+    params: ZipParamsType<Item>,
+): (Item | undefined)[][] | undefined;
 ```
 
 ## Parameters
 
-| Name        | Type                                  | Default     | Description                                         |
-| ----------- | ------------------------------------- | ----------- | --------------------------------------------------- |
-| `arrays`    | `readonly (readonly Item[])[]`        |             | Arrays to combine. Every slot must be an array.     |
-| `mode`      | `"longest" \| "shortest" \| "strict"` | `"longest"` | How many tuples to build.                           |
-| `fillValue` | `Item`                                | `undefined` | Value used for a missing entry in `"longest"` mode. |
+### `arrays`
+
+- **Type:** `readonly (readonly Item[])[]`
+- **Default:**
+- **Meaning:** Arrays to combine. Every slot must be an array.
+
+### `mode`
+
+- **Type:** `"longest" | "shortest" | "strict"`
+- **Default:** `"longest"`
+- **Meaning:** How many tuples to build.
+
+### `fillValue`
+
+- **Type:** `Item`
+- **Default:** `undefined`
+- **Meaning:** Value used for a missing entry in `"longest"` mode.
 
 ## Examples
 

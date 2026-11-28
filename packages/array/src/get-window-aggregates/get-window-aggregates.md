@@ -16,19 +16,31 @@ import { getWindowAggregates } from "@sgx4u/array";
 
 ```ts
 function getWindowAggregates<Item, Result>(
-    params: GetWindowAggregatesParams<Item, Result>,
-): WindowAggregate<Item, Result>[] | undefined;
+    params: GetWindowAggregatesParamsType<Item, Result>,
+): WindowAggregateType<Item, Result>[] | undefined;
 ```
 
 ## Parameters
 
-| Name        | Description                                                  |
-| ----------- | ------------------------------------------------------------ |
-| `array`     | Items to window.                                             |
-| `size`      | Maximum items in one window. A positive integer.             |
-| `step`      | Distance between window starts. Defaults to `1`.             |
-| `aggregate` | `"sum"`, `"mean"`, `"min"`, `"max"`, or `(items) => result`. |
-| `partial`   | Keep a short trailing window. Defaults to `true`.            |
+### `array`
+
+- **Meaning:** Items to window.
+
+### `size`
+
+- **Meaning:** Maximum items in one window. A positive integer.
+
+### `step`
+
+- **Meaning:** Distance between window starts. Defaults to `1`.
+
+### `aggregate`
+
+- **Meaning:** `"sum"`, `"mean"`, `"min"`, `"max"`, or `(items) => result`.
+
+### `partial`
+
+- **Meaning:** Keep a short trailing window. Defaults to `true`.
 
 ## Examples
 

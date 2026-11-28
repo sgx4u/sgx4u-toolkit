@@ -16,20 +16,29 @@ import { diffArraysByKey } from "@sgx4u/array";
 
 ```ts
 function diffArraysByKey<Item>(
-    params: DiffArraysByKeyParams<Item>,
-): KeyedArrayDiff<Item> | undefined;
+    params: DiffArraysByKeyParamsType<Item>,
+): KeyedArrayDiffType<Item> | undefined;
 ```
 
-`KeyedArrayDiff` is `{ added, removed, updated, moved, unchanged }`.
+`KeyedArrayDiffType` is `{ added, removed, updated, moved, unchanged }`.
 
 ## Parameters
 
-| Name     | Description                                                                      |
-| -------- | -------------------------------------------------------------------------------- |
-| `first`  | The previous array.                                                              |
-| `second` | The next array.                                                                  |
-| `key`    | A property key or a function. Keys use SameValueZero.                            |
-| `equals` | Optional comparer for the two items that share a key. Defaults to SameValueZero. |
+### `first`
+
+- **Meaning:** The previous array.
+
+### `second`
+
+- **Meaning:** The next array.
+
+### `key`
+
+- **Meaning:** A property key or a function. Keys use SameValueZero.
+
+### `equals`
+
+- **Meaning:** Optional comparer for the two items that share a key. Defaults to SameValueZero.
 
 ## Examples
 
@@ -38,7 +47,7 @@ diffArraysByKey({
     first: [{ id: 1, name: "a" }],
     second: [{ id: 1, name: "b" }],
     key: "id",
-    equals: (left, right) => left.name === right.name,
+    equals: ({ left, right }) => left.name === right.name,
 });
 // updated: [{ previous: { id: 1, name: "a" }, next: { id: 1, name: "b" } }]
 ```

@@ -1,8 +1,8 @@
-import { longestCommonSubsequence } from "../utils/distance.utils.js";
-import { readOptionsCall } from "../utils/read-call.utils.js";
-import { readUnit, splitIntoUnits } from "../utils/units.utils.js";
-import type { StringUnit } from "../types/string-unit.types.js";
-import type { GetLongestCommonSubsequenceOptions } from "./get-longest-common-subsequence.types.js";
+import { longestCommonSubsequence } from "../utils/distance.util.js";
+import { readOptionsCall } from "../utils/read-call.util.js";
+import { readUnit, splitIntoUnits } from "../utils/units.util.js";
+import type { StringUnitType } from "../types/string-unit.type.js";
+import type { GetLongestCommonSubsequenceOptionsType } from "./get-longest-common-subsequence.type.js";
 
 /**
  * Returns the longest common subsequence of two strings.
@@ -12,37 +12,30 @@ import type { GetLongestCommonSubsequenceOptions } from "./get-longest-common-su
  * kept. Two empty strings return `""`. A non-string input returns
  * `undefined`. The inputs are not changed.
  *
- * @param options - The two strings and an optional unit.
- * @returns The subsequence, or `undefined` when either input is not a string.
  * @throws {@link RangeError} When `unit` is not a known unit.
  * @throws {@link TypeError} When `unit` is present and is not a string.
- * @example
- * getLongestCommonSubsequence({ first: "abcde", second: "ace" });
  */
 export function getLongestCommonSubsequence(
-    options: GetLongestCommonSubsequenceOptions,
+    options: GetLongestCommonSubsequenceOptionsType,
 ): string | undefined {
-    const resolved = readOptionsCall(options, readDistanceOptions);
-    if (resolved === undefined) {
-        return undefined;
-    }
+    const resolved = readOptionsCall({
+        options,
+        readOptions: readDistanceOptions,
+    });
+    if (resolved === undefined) return undefined;
     const first = resolved.record.first;
     const second = resolved.record.second;
-    if (typeof first !== "string" || typeof second !== "string") {
+    if (typeof first !== "string" || typeof second !== "string")
         return undefined;
-    }
-    return longestCommonSubsequence(
-        splitIntoUnits(first, resolved.options.unit),
-        splitIntoUnits(second, resolved.options.unit),
-    );
+    return longestCommonSubsequence({
+        left: splitIntoUnits({ value: first, unit: resolved.options.unit }),
+        right: splitIntoUnits({ value: second, unit: resolved.options.unit }),
+    });
 }
 
-/**
- * @param record - The options object.
- * @returns The checked unit.
- */
+/** @returns The checked unit. */
 function readDistanceOptions(record: Record<string, unknown>): {
-    unit: StringUnit;
+    unit: StringUnitType;
 } {
-    return { unit: readUnit(record.unit) };
+    return { unit: readUnit({ value: record.unit }) };
 }

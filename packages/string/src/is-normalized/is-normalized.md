@@ -20,10 +20,15 @@ function isNormalized(options: {
 
 ## Options
 
-| Option  | Default | Meaning                                         |
-| ------- | ------- | ----------------------------------------------- |
-| `value` |         | The text to test. A non-string returns `false`. |
-| `form`  | `"NFC"` | `NFC`, `NFD`, `NFKC`, or `NFKD`.                |
+### `value`
+
+- **Default:**
+- **Meaning:** The text to test. A non-string returns `false`.
+
+### `form`
+
+- **Default:** `"NFC"`
+- **Meaning:** `NFC`, `NFD`, `NFKC`, or `NFKD`.
 
 ## Examples
 

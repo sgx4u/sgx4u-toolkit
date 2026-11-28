@@ -11,15 +11,20 @@ import { repeatItem } from "@sgx4u/array";
 ## Signature
 
 ```ts
-function repeatItem<Item>(params: RepeatItemParams<Item>): Item[];
+function repeatItem<Item>(params: RepeatItemParamsType<Item>): Item[];
 ```
 
 ## Parameters
 
-| Name    | Type     | Description                                                                      |
-| ------- | -------- | -------------------------------------------------------------------------------- |
-| `item`  | `Item`   | Value stored in every slot. The same reference is reused.                        |
-| `count` | `number` | How many copies to store. Must be a finite integer greater than or equal to `0`. |
+### `item`
+
+- **Type:** `Item`
+- **Meaning:** Value stored in every slot. The same reference is reused.
+
+### `count`
+
+- **Type:** `number`
+- **Meaning:** How many copies to store. Must be a finite integer greater than or equal to `0`.
 
 ## Examples
 

@@ -11,15 +11,18 @@ import { getMean } from "@sgx4u/array";
 ## Signature
 
 ```ts
-function getMean<Item>(params: GetMeanParams<Item>): number | undefined;
+function getMean<Item>(params: GetMeanParamsType<Item>): number | undefined;
 ```
 
 ## Parameters
 
-| Name    | Description                                                     |
-| ------- | --------------------------------------------------------------- |
-| `array` | Values to average.                                              |
-| `by`    | Optional property key or function that returns a finite number. |
+### `array`
+
+- **Meaning:** Values to average.
+
+### `by`
+
+- **Meaning:** Optional property key or function that returns a finite number.
 
 ## Examples
 

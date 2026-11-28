@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import type { OmitByParams } from "./omit-by.types.js";
+import type { OmitByParamsType } from "./omit-by.type.js";
 import { omitBy } from "./omit-by.js";
 
 function sparseTriple(): number[] {
@@ -61,7 +61,7 @@ describe("omitBy", () => {
             omitBy({
                 object: { a: 1 },
                 predicate: undefined,
-            } as unknown as OmitByParams),
+            } as unknown as OmitByParamsType),
         ).toThrow("`predicate` must be a function; received undefined.");
     });
 

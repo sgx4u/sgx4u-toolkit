@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { MILLISECONDS_PER_DAY } from "../constants/time.constant.js";
 import { createInterval } from "../index.js";
 
 describe("createInterval", () => {
@@ -25,7 +26,7 @@ describe("createInterval", () => {
         expect(intoMarch).toBeDefined();
         expect(
             (intoMarch?.end.getTime() ?? 0) - (intoMarch?.start.getTime() ?? 0),
-        ).toBe(86_400_000);
+        ).toBe(MILLISECONDS_PER_DAY);
         const yearBoundary = createInterval({
             start: "2024-12-31T00:00:00Z",
             end: "2025-01-01T00:00:00Z",

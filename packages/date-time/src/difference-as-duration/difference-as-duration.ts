@@ -1,9 +1,9 @@
-import type { Duration } from "../types/duration.types.js";
-import { durationBetweenInstants } from "../utils/arithmetic.utils.js";
-import { readDateInput } from "../utils/date-input.utils.js";
-import { resolveTimeZone } from "../utils/time-zone.utils.js";
-import { assertTimeUnit } from "../utils/unit.utils.js";
-import type { DifferenceAsDurationParams } from "./difference-as-duration.types.js";
+import type { DurationType } from "../types/duration.type.js";
+import { durationBetweenInstants } from "../utils/arithmetic.util.js";
+import { readDateInput } from "../utils/date-input.util.js";
+import { resolveTimeZone } from "../utils/time-zone.util.js";
+import { assertTimeUnit } from "../utils/unit.util.js";
+import type { DifferenceAsDurationParamsType } from "./difference-as-duration.type.js";
 
 /**
  * Breaks the distance from `earlier` to `later` into a duration.
@@ -12,7 +12,6 @@ import type { DifferenceAsDurationParams } from "./difference-as-duration.types.
  * returns `later` when `smallestUnit` is `"millisecond"`. A smaller clock
  * unit may be fractional so the elapsed time still matches.
  *
- * @param params - `later` and `earlier` are the two instants. `largestUnit` defaults to `"year"` and `smallestUnit` to `"millisecond"`.
  * @returns The broken-down duration. Zero fields are omitted, or `undefined` when either date is not usable.
  * @throws {@link TypeError} When a unit is not a string.
  * @throws {@link RangeError} When a unit is unknown, or `smallestUnit` is larger than `largestUnit`.
@@ -29,18 +28,19 @@ export function differenceAsDuration({
     timeZone,
     largestUnit = "year",
     smallestUnit = "millisecond",
-}: DifferenceAsDurationParams): Duration | undefined {
-    const zone = resolveTimeZone(timeZone);
-    const laterInstant = readDateInput(later, zone);
-    const earlierInstant = readDateInput(earlier, zone);
-    if (laterInstant === undefined || earlierInstant === undefined) {
+}: DifferenceAsDurationParamsType): DurationType | undefined {
+    const zone = resolveTimeZone({ timeZone });
+    const laterInstant = readDateInput({ value: later, timeZone: zone });
+    const earlierInstant = readDateInput({ value: earlier, timeZone: zone });
+
+    if (laterInstant === undefined || earlierInstant === undefined)
         return undefined;
-    }
-    return durationBetweenInstants(
-        laterInstant.getTime(),
-        earlierInstant.getTime(),
-        zone,
-        assertTimeUnit(largestUnit),
-        assertTimeUnit(smallestUnit),
-    );
+
+    return durationBetweenInstants({
+        laterEpoch: laterInstant.getTime(),
+        earlierEpoch: earlierInstant.getTime(),
+        timeZone: zone,
+        largestUnit: assertTimeUnit({ value: largestUnit }),
+        smallestUnit: assertTimeUnit({ value: smallestUnit }),
+    });
 }

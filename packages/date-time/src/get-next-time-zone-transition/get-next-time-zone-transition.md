@@ -12,16 +12,25 @@ import { getNextTimeZoneTransition } from "@sgx4u/date-time";
 
 ```ts
 function getNextTimeZoneTransition(
-    params: GetNextTimeZoneTransitionParams,
-): TimeZoneTransition | undefined;
+    params: GetNextTimeZoneTransitionParamsType,
+): TimeZoneTransitionType | undefined;
 ```
 
 ## Parameters
 
-| Name       | Type        | Required | Default | Meaning                                                                         |
-| ---------- | ----------- | -------- | ------- | ------------------------------------------------------------------------------- |
-| `date`     | `DateInput` | yes      |         | The instant to search from. A transition at this exact instant is not returned. |
-| `timeZone` | `string`    | yes      |         | An IANA name or a fixed offset.                                                 |
+### `date`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The instant to search from. A transition at this exact instant is not returned.
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** yes
+- **Default:**
+- **Meaning:** An IANA name or a fixed offset.
 
 ## Examples
 

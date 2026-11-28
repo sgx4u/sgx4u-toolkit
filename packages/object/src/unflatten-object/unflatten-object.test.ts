@@ -24,9 +24,7 @@ function nestedValue(maxDepth: number): Arbitrary<unknown> {
         integer({ min: -10, max: 10 }),
         string({ maxLength: 8 }),
     );
-    if (maxDepth <= 0) {
-        return leaf;
-    }
+    if (maxDepth <= 0) return leaf;
     return oneof(
         leaf,
         array(nestedValue(maxDepth - 1), { maxLength: 3 }),

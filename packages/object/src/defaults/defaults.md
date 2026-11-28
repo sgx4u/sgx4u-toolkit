@@ -13,7 +13,9 @@ import { defaults } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function defaults(params: DefaultsParams): Record<string, unknown> | undefined;
+function defaults(
+    params: DefaultsParamsType,
+): Record<string, unknown> | undefined;
 ```
 
 ## Options

@@ -5,21 +5,28 @@ Returns the items for which `predicate` is false. An item is kept when `predicat
 ## Import
 
 ```ts
-import { rejectItems, type RejectItemsParams } from "@sgx4u/array";
+import { rejectItems, type RejectItemsParamsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
-function rejectItems<Item>(params: RejectItemsParams<Item>): Item[] | undefined;
+function rejectItems<Item>(
+    params: RejectItemsParamsType<Item>,
+): Item[] | undefined;
 ```
 
 ## Parameters
 
-| Parameter   | Type              | Description                                                                |
-| ----------- | ----------------- | -------------------------------------------------------------------------- |
-| `array`     | `readonly Item[]` | The array to copy from. A non-array returns `undefined`.                   |
-| `predicate` | `Predicate<Item>` | Called as `predicate(item, index, array)`. A truthy result drops the item. |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Meaning:** The array to copy from. A non-array returns `undefined`.
+
+### `predicate`
+
+- **Type:** `PredicateType<Item>`
+- **Meaning:** Called as `predicate(item, index, array)`. A truthy result drops the item.
 
 ## Examples
 

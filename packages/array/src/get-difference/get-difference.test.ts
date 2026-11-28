@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { GetDifferenceParams } from "./get-difference.types.js";
+import type { GetDifferenceParamsType } from "./get-difference.type.js";
 import { getDifference } from "./get-difference.js";
 
 function* generate(): Generator<number[], void, unknown> {
@@ -8,7 +8,7 @@ function* generate(): Generator<number[], void, unknown> {
 
 describe("getDifference", () => {
     it("keeps unique items that appear in none of the other arrays", () => {
-        const params: GetDifferenceParams<number> = {
+        const params: GetDifferenceParamsType<number> = {
             array: [1, 2, 2, 3, 1],
             others: [[2], [4]],
         };

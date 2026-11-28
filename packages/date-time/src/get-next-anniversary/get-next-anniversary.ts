@@ -1,12 +1,12 @@
-import { anniversaryDate } from "../utils/anniversary.utils.js";
-import { readDateInput, resolveNow } from "../utils/date-input.utils.js";
+import { anniversaryDate } from "../utils/anniversary.util.js";
+import { readDateInput, resolveNow } from "../utils/date-input.util.js";
 import {
     instantFromWallTime,
     readDateParts,
     resolveTimeZone,
-} from "../utils/time-zone.utils.js";
+} from "../utils/time-zone.util.js";
 import { readLeapDayPolicy } from "../get-age/get-age.js";
-import type { GetNextAnniversaryParams } from "./get-next-anniversary.types.js";
+import type { GetNextAnniversaryParamsType } from "./get-next-anniversary.type.js";
 
 /**
  * Returns the start of the next anniversary of a date.
@@ -14,7 +14,6 @@ import type { GetNextAnniversaryParams } from "./get-next-anniversary.types.js";
  * When today is the anniversary and `includeToday` is `true`, the result
  * is the start of today. A February 29 date uses the common-year policy.
  *
- * @param params - `date` is required. `includeToday` defaults to `true`.
  * @returns A new `Date` at the start of the anniversary day, or `undefined` when `date` is not usable.
  * @throws {@link RangeError} When `timeZone` or leap-day policy options are invalid.
  * @example
@@ -30,24 +29,30 @@ export function getNextAnniversary({
     timeZone,
     leapDayBirthdayInCommonYears,
     includeToday = true,
-}: GetNextAnniversaryParams): Date | undefined {
-    const zone = resolveTimeZone(timeZone);
-    const instant = readDateInput(date, zone);
-    if (instant === undefined) {
-        return undefined;
-    }
+}: GetNextAnniversaryParamsType): Date | undefined {
+    const zone = resolveTimeZone({ timeZone });
+    const instant = readDateInput({ value: date, timeZone: zone });
+    if (instant === undefined) return undefined;
     const reference =
         now === undefined
-            ? resolveNow(undefined, zone)
-            : readDateInput(now, zone);
-    if (reference === undefined) {
-        return undefined;
-    }
+            ? resolveNow({ now: undefined, timeZone: zone })
+            : readDateInput({ value: now, timeZone: zone });
+    if (reference === undefined) return undefined;
     const policy = readLeapDayPolicy(leapDayBirthdayInCommonYears);
-    const original = readDateParts(instant.getTime(), zone);
-    const today = readDateParts(reference.getTime(), zone);
+    const original = readDateParts({
+        epochMilliseconds: instant.getTime(),
+        timeZone: zone,
+    });
+    const today = readDateParts({
+        epochMilliseconds: reference.getTime(),
+        timeZone: zone,
+    });
     let year = today.year;
-    let anniversary = anniversaryDate(original, year, policy);
+    let anniversary = anniversaryDate({
+        birth: original,
+        year,
+        leapDayBirthday: policy,
+    });
     const todayKey = today.year * 10_000 + today.month * 100 + today.day;
     const anniversaryKey =
         anniversary.year * 10_000 + anniversary.month * 100 + anniversary.day;
@@ -56,11 +61,15 @@ export function getNextAnniversary({
         (anniversaryKey === todayKey && !includeToday)
     ) {
         year += 1;
-        anniversary = anniversaryDate(original, year, policy);
+        anniversary = anniversaryDate({
+            birth: original,
+            year,
+            leapDayBirthday: policy,
+        });
     }
     return new Date(
-        instantFromWallTime(
-            {
+        instantFromWallTime({
+            parts: {
                 year: anniversary.year,
                 month: anniversary.month,
                 day: anniversary.day,
@@ -69,8 +78,8 @@ export function getNextAnniversary({
                 second: 0,
                 millisecond: 0,
             },
-            zone,
-            "compatible",
-        ),
+            timeZone: zone,
+            disambiguation: "compatible",
+        }),
     );
 }

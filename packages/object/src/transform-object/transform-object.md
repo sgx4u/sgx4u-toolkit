@@ -11,7 +11,9 @@ import { transformObject } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function transformObject<A>(params: TransformObjectParams<A>): A | undefined;
+function transformObject<A>(
+    params: TransformObjectParamsType<A>,
+): A | undefined;
 ```
 
 `transformer` is called as `transformer(accumulator, value, key, object)`.

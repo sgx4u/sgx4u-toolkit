@@ -9,9 +9,7 @@ const hexadecimalPunctuation: ReadonlySet<number> = new Set([
     0x3e, 0x40, 0x60, 0x7e,
 ]);
 
-/**
- * Syntax characters, plus `/`, that are escaped with a single backslash.
- */
+/** Syntax characters, plus `/`, that are escaped with a single backslash. */
 const syntaxCharacters: ReadonlySet<number> = new Set([
     0x24, 0x28, 0x29, 0x2a, 0x2b, 0x2e, 0x2f, 0x3f, 0x5b, 0x5c, 0x5d, 0x5e,
     0x7b, 0x7c, 0x7d,
@@ -32,20 +30,11 @@ const controlEscapes: Readonly<Record<number, string>> = {
  * the ES2025 algorithm in {@link escapeRegExpFallback} is used. A
  * non-string returns `undefined` and does not throw. The input is not
  * changed.
- *
- * @param value - Literal text to escape. A non-string returns `undefined`.
- * @returns The escaped pattern text, or `undefined` when `value` is not a string.
- * @example
- * escapeRegExp("foo.bar");
  */
 export function escapeRegExp(value: unknown): string | undefined {
-    if (typeof value !== "string") {
-        return undefined;
-    }
+    if (typeof value !== "string") return undefined;
     const native = readNativeRegExpEscape();
-    if (native !== undefined) {
-        return native(value);
-    }
+    if (native !== undefined) return native(value);
     return escapeRegExpFallback(value);
 }
 
@@ -62,15 +51,16 @@ export function escapeRegExp(value: unknown): string | undefined {
  * and `r`.
  *
  * @param value - Literal text. The caller has already checked that it is a string.
- * @returns The escaped pattern text.
- * @example
- * escapeRegExpFallback("foo.bar");
  */
 export function escapeRegExpFallback(value: string): string {
     let escaped = "";
     for (const character of value) {
         const codePoint = character.codePointAt(0) ?? 0;
-        escaped += escapeCodePoint(character, codePoint, escaped.length === 0);
+        escaped += escapeCodePoint({
+            character,
+            codePoint,
+            isLeading: escaped.length === 0,
+        });
     }
     return escaped;
 }
@@ -80,9 +70,7 @@ export function escapeRegExpFallback(value: string): string {
  */
 function readNativeRegExpEscape(): ((text: string) => string) | undefined {
     const candidate: unknown = Reflect.get(RegExp, "escape");
-    if (typeof candidate !== "function") {
-        return undefined;
-    }
+    if (typeof candidate !== "function") return undefined;
     return (text: string): string => {
         const escaped: unknown = Reflect.apply(candidate, RegExp, [text]);
         return typeof escaped === "string"
@@ -92,44 +80,35 @@ function readNativeRegExpEscape(): ((text: string) => string) | undefined {
 }
 
 /**
- * @param character - The code point as a string. A non-BMP character is one string of two code units.
- * @param codePoint - The numeric code point.
+ * @param character - A non-BMP character is one string of two code units.
  * @param isLeading - `true` while the escaped output is still empty.
  * @returns The escaped form of this code point.
  */
-function escapeCodePoint(
-    character: string,
-    codePoint: number,
-    isLeading: boolean,
-): string {
-    if (isLeading && (isDecimalDigit(codePoint) || isASCIILetter(codePoint))) {
-        return formatHexadecimalEscape(codePoint, 2);
-    }
-    if (syntaxCharacters.has(codePoint)) {
-        return `\\${character}`;
-    }
+function escapeCodePoint({
+    character,
+    codePoint,
+    isLeading,
+}: {
+    character: string;
+    codePoint: number;
+    isLeading: boolean;
+}): string {
+    if (isLeading && (isDecimalDigit(codePoint) || isASCIILetter(codePoint)))
+        return formatHexadecimalEscape({ codePoint, width: 2 });
+    if (syntaxCharacters.has(codePoint)) return `\\${character}`;
     const controlEscape = controlEscapes[codePoint];
-    if (controlEscape !== undefined) {
-        return controlEscape;
-    }
-    if (needsHexadecimalEscape(codePoint)) {
-        return encodeForRegExpEscape(character, codePoint);
-    }
+    if (controlEscape !== undefined) return controlEscape;
+    if (needsHexadecimalEscape(codePoint))
+        return encodeForRegExpEscape({ character, codePoint });
     return character;
 }
 
-/**
- * @param codePoint - A Unicode code point.
- * @returns `true` for ASCII `0` through `9`.
- */
+/** @returns `true` for ASCII `0` through `9`. */
 function isDecimalDigit(codePoint: number): boolean {
     return codePoint >= 0x30 && codePoint <= 0x39;
 }
 
-/**
- * @param codePoint - A Unicode code point.
- * @returns `true` for ASCII `A`–`Z` and `a`–`z`.
- */
+/** @returns `true` for ASCII `A`–`Z` and `a`–`z`. */
 function isASCIILetter(codePoint: number): boolean {
     return (
         (codePoint >= 0x41 && codePoint <= 0x5a) ||
@@ -137,10 +116,7 @@ function isASCIILetter(codePoint: number): boolean {
     );
 }
 
-/**
- * @param codePoint - A Unicode code point.
- * @returns `true` when the code point uses a hexadecimal escape.
- */
+/** @returns `true` when the code point uses a hexadecimal escape. */
 function needsHexadecimalEscape(codePoint: number): boolean {
     return (
         hexadecimalPunctuation.has(codePoint) ||
@@ -149,49 +125,49 @@ function needsHexadecimalEscape(codePoint: number): boolean {
     );
 }
 
-/**
- * White space and line terminators that are not already control escapes.
- *
- * @param codePoint - A Unicode code point.
- * @returns `true` for `Zs`, `U+FEFF`, `U+2028`, and `U+2029`.
- */
+/** White space and line terminators that are not already control escapes. */
 function isPatternWhiteSpace(codePoint: number): boolean {
-    if (codePoint === 0xfeff || codePoint === 0x2028 || codePoint === 0x2029) {
+    if (codePoint === 0xfeff || codePoint === 0x2028 || codePoint === 0x2029)
         return true;
-    }
     return /^\p{Zs}$/u.test(String.fromCodePoint(codePoint));
 }
 
-/**
- * @param codePoint - A Unicode code point.
- * @returns `true` for a UTF-16 surrogate code point.
- */
+/** @returns `true` for a UTF-16 surrogate code point. */
 function isSurrogate(codePoint: number): boolean {
     return codePoint >= 0xd800 && codePoint <= 0xdfff;
 }
 
-/**
- * @param character - The original character, used when it has more than one code unit.
- * @param codePoint - The numeric code point.
- * @returns `\xHH` at or below `U+00FF`, otherwise `\uHHHH` for each code unit.
- */
-function encodeForRegExpEscape(character: string, codePoint: number): string {
-    if (codePoint <= 0xff) {
-        return formatHexadecimalEscape(codePoint, 2);
-    }
+/** @returns `\xHH` at or below `U+00FF`, otherwise `\uHHHH` for each code unit. */
+function encodeForRegExpEscape({
+    character,
+    codePoint,
+}: {
+    character: string;
+    codePoint: number;
+}): string {
+    if (codePoint <= 0xff)
+        return formatHexadecimalEscape({ codePoint, width: 2 });
     let encoded = "";
     for (let index = 0; index < character.length; index += 1) {
-        encoded += formatHexadecimalEscape(character.charCodeAt(index), 4);
+        encoded += formatHexadecimalEscape({
+            codePoint: character.charCodeAt(index),
+            width: 4,
+        });
     }
     return encoded;
 }
 
 /**
- * @param codePoint - The number to write.
  * @param width - `2` for `\x`, `4` for `\u`.
  * @returns A lowercase hexadecimal escape.
  */
-function formatHexadecimalEscape(codePoint: number, width: number): string {
+function formatHexadecimalEscape({
+    codePoint,
+    width,
+}: {
+    codePoint: number;
+    width: number;
+}): string {
     const digits = codePoint.toString(16).padStart(width, "0");
     return width === 2 ? `\\x${digits}` : `\\u${digits}`;
 }

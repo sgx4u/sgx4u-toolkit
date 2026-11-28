@@ -13,19 +13,32 @@ import { cloneContinue, cloneDeepWith } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function cloneDeepWith(params: CloneDeepWithParams): unknown;
+function cloneDeepWith(params: CloneDeepWithParamsType): unknown;
 
 const cloneContinue: unique symbol;
 ```
 
 ## Options
 
-| Option       | Default      | Meaning                                            |
-| ------------ | ------------ | -------------------------------------------------- |
-| `value`      |              | The value to copy.                                 |
-| `customizer` |              | `(details: CloneVisit) => unknown`. Required.      |
-| `circular`   | `"preserve"` | `"preserve"`, `"skip"`, `"throw"`, or `"replace"`. |
-| `prototypes` | `"strip"`    | `"strip"` or `"keep"`.                             |
+### `value`
+
+- **Default:**
+- **Meaning:** The value to copy.
+
+### `customizer`
+
+- **Default:**
+- **Meaning:** `(details: CloneVisitType) => unknown`. Required.
+
+### `circular`
+
+- **Default:** `"preserve"`
+- **Meaning:** `"preserve"`, `"skip"`, `"throw"`, or `"replace"`.
+
+### `prototypes`
+
+- **Default:** `"strip"`
+- **Meaning:** `"strip"` or `"keep"`.
 
 A `customizer` that is not a function throws `TypeError`. Unknown `circular` or `prototypes` throws `RangeError`.
 

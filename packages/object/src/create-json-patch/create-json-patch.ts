@@ -1,15 +1,15 @@
-import type { JSONPatchOperation } from "../types/json-patch.types.js";
-import type { PathSegment } from "../types/path.types.js";
-import { describeReceived } from "../utils/describe-received.utils.js";
+import type { JSONPatchOperationType } from "../types/json-patch.type.js";
+import type { PathSegmentType } from "../types/path.type.js";
+import { describeReceived } from "../utils/describe-received.util.js";
 import {
     cloneJSONData,
     containsCycle,
     jsonDataAreEqual,
-} from "../utils/json-data.utils.js";
-import { readOwnProperty } from "../utils/dangerous-key.utils.js";
-import { formatJSONPointerText } from "../utils/path-text.utils.js";
-import { isPlainObjectValue } from "../utils/value-kind.utils.js";
-import type { CreateJSONPatchParams } from "./create-json-patch.types.js";
+} from "../utils/json-data.util.js";
+import { readOwnProperty } from "../utils/dangerous-key.util.js";
+import { formatJSONPointerText } from "../utils/path-text.util.js";
+import { isPlainObjectValue } from "../utils/value-kind.util.js";
+import type { CreateJSONPatchParamsType } from "./create-json-patch.type.js";
 
 /**
  * Builds an RFC 6902 patch that turns `first` into `second`.
@@ -25,57 +25,53 @@ import type { CreateJSONPatchParams } from "./create-json-patch.types.js";
  * `""`, because a pointer walk cannot name the cycle. The patch stores clones
  * of the inserted values.
  *
- * @param params - The two documents.
  * @returns Operations that turn `first` into `second`.
  * @throws {TypeError} When `params` is not a plain object.
- * @example
- * createJSONPatch({ first: { a: 1 }, second: { a: 2, b: 3 } });
  */
 export function createJSONPatch(
-    params: CreateJSONPatchParams,
-): JSONPatchOperation[] {
+    params: CreateJSONPatchParamsType,
+): JSONPatchOperationType[] {
     if (!isPlainObjectValue(params)) {
         throw new TypeError(
             `\`params\` must be a plain object; received ${describeReceived(params)}.`,
         );
     }
-    if (jsonDataAreEqual(params.first, params.second)) {
+    if (jsonDataAreEqual({ first: params.first, second: params.second }))
         return [];
-    }
-    if (containsCycle(params.first) || containsCycle(params.second)) {
-        return [replaceOperation([], params.second)];
-    }
-    const operations: JSONPatchOperation[] = [];
-    diffNode(params.first, params.second, [], operations);
+    if (containsCycle(params.first) || containsCycle(params.second))
+        return [replaceOperation({ segments: [], value: params.second })];
+    const operations: JSONPatchOperationType[] = [];
+    diffNode({
+        first: params.first,
+        second: params.second,
+        segments: [],
+        operations,
+    });
     return operations;
 }
 
-/**
- * Appends the patch from `first` to `second` at `segments`.
- *
- * @param first - The current value.
- * @param second - The desired value.
- * @param segments - The pointer to this pair.
- * @param operations - The patch being built.
- */
-function diffNode(
-    first: unknown,
-    second: unknown,
-    segments: PathSegment[],
-    operations: JSONPatchOperation[],
-): void {
-    if (jsonDataAreEqual(first, second)) {
-        return;
-    }
+/** Appends the patch from `first` to `second` at `segments`. */
+function diffNode({
+    first,
+    second,
+    segments,
+    operations,
+}: {
+    first: unknown;
+    second: unknown;
+    segments: PathSegmentType[];
+    operations: JSONPatchOperationType[];
+}): void {
+    if (jsonDataAreEqual({ first, second })) return;
     if (Array.isArray(first) && Array.isArray(second)) {
-        diffArray(first, second, segments, operations);
+        diffArray({ first, second, segments, operations });
         return;
     }
     if (isPlainObjectValue(first) && isPlainObjectValue(second)) {
-        diffObject(first, second, segments, operations);
+        diffObject({ first, second, segments, operations });
         return;
     }
-    operations.push(replaceOperation(segments, second));
+    operations.push(replaceOperation({ segments, value: second }));
 }
 
 /**
@@ -84,27 +80,37 @@ function diffNode(
  * Removes are emitted from the last extra index backward so earlier indexes
  * stay valid when the patch is applied. Adds use the index after those
  * removes.
- *
- * @param first - The current array.
- * @param second - The desired array.
- * @param segments - The pointer to this array.
- * @param operations - The patch being built.
  */
-function diffArray(
-    first: readonly unknown[],
-    second: readonly unknown[],
-    segments: readonly PathSegment[],
-    operations: JSONPatchOperation[],
-): void {
+function diffArray({
+    first,
+    second,
+    segments,
+    operations,
+}: {
+    first: readonly unknown[];
+    second: readonly unknown[];
+    segments: readonly PathSegmentType[];
+    operations: JSONPatchOperationType[];
+}): void {
     const shared = Math.min(first.length, second.length);
     for (let index = 0; index < shared; index += 1) {
-        diffNode(first[index], second[index], [...segments, index], operations);
+        diffNode({
+            first: first[index],
+            second: second[index],
+            segments: [...segments, index],
+            operations,
+        });
     }
     for (let index = first.length - 1; index >= second.length; index -= 1) {
         operations.push(removeOperation([...segments, index]));
     }
     for (let index = first.length; index < second.length; index += 1) {
-        operations.push(addOperation([...segments, index], second[index]));
+        operations.push(
+            addOperation({
+                segments: [...segments, index],
+                value: second[index],
+            }),
+        );
     }
 }
 
@@ -113,36 +119,39 @@ function diffArray(
  *
  * Keys only in `first` are removed. Keys only in `second` are added. Keys
  * in both are compared. Dangerous keys are read as own data.
- *
- * @param first - The current object.
- * @param second - The desired object.
- * @param segments - The pointer to this object.
- * @param operations - The patch being built.
  */
-function diffObject(
-    first: object,
-    second: object,
-    segments: readonly PathSegment[],
-    operations: JSONPatchOperation[],
-): void {
+function diffObject({
+    first,
+    second,
+    segments,
+    operations,
+}: {
+    first: object;
+    second: object;
+    segments: readonly PathSegmentType[];
+    operations: JSONPatchOperationType[];
+}): void {
     for (const key of Object.keys(first)) {
         if (!Object.hasOwn(second, key)) {
             operations.push(removeOperation([...segments, key]));
             continue;
         }
-        diffNode(
-            readOwnProperty(first, key),
-            readOwnProperty(second, key),
-            [...segments, key],
+        diffNode({
+            first: readOwnProperty({ value: first, key }),
+            second: readOwnProperty({ value: second, key }),
+            segments: [...segments, key],
             operations,
-        );
+        });
     }
     for (const key of Object.keys(second)) {
         if (Object.hasOwn(first, key)) {
             continue;
         }
         operations.push(
-            addOperation([...segments, key], readOwnProperty(second, key)),
+            addOperation({
+                segments: [...segments, key],
+                value: readOwnProperty({ value: second, key }),
+            }),
         );
     }
 }
@@ -150,14 +159,15 @@ function diffObject(
 /**
  * A `"replace"` operation at `segments`.
  *
- * @param segments - The pointer segments.
  * @param value - The replacement value. A clone is stored.
- * @returns The operation.
  */
-function replaceOperation(
-    segments: readonly PathSegment[],
-    value: unknown,
-): JSONPatchOperation {
+function replaceOperation({
+    segments,
+    value,
+}: {
+    segments: readonly PathSegmentType[];
+    value: unknown;
+}): JSONPatchOperationType {
     return {
         op: "replace",
         path: pointerFrom(segments),
@@ -168,14 +178,15 @@ function replaceOperation(
 /**
  * An `"add"` operation at `segments`.
  *
- * @param segments - The pointer segments.
  * @param value - The value to add. A clone is stored.
- * @returns The operation.
  */
-function addOperation(
-    segments: readonly PathSegment[],
-    value: unknown,
-): JSONPatchOperation {
+function addOperation({
+    segments,
+    value,
+}: {
+    segments: readonly PathSegmentType[];
+    value: unknown;
+}): JSONPatchOperationType {
     return {
         op: "add",
         path: pointerFrom(segments),
@@ -183,13 +194,10 @@ function addOperation(
     };
 }
 
-/**
- * A `"remove"` operation at `segments`.
- *
- * @param segments - The pointer segments.
- * @returns The operation.
- */
-function removeOperation(segments: readonly PathSegment[]): JSONPatchOperation {
+/** A `"remove"` operation at `segments`. */
+function removeOperation(
+    segments: readonly PathSegmentType[],
+): JSONPatchOperationType {
     return { op: "remove", path: pointerFrom(segments) };
 }
 
@@ -199,10 +207,7 @@ function removeOperation(segments: readonly PathSegment[]): JSONPatchOperation {
  * The segments this file builds are strings and safe indexes, which always
  * format. The empty string is a fallback for a segment that cannot be
  * formatted.
- *
- * @param segments - Path segments.
- * @returns The pointer text.
  */
-function pointerFrom(segments: readonly PathSegment[]): string {
+function pointerFrom(segments: readonly PathSegmentType[]): string {
     return formatJSONPointerText(segments) ?? "";
 }

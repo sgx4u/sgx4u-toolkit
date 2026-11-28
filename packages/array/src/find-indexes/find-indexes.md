@@ -5,23 +5,28 @@ Returns every index whose item satisfies `predicate`, in order. An empty array, 
 ## Import
 
 ```ts
-import { findIndexes, type FindIndexesParams } from "@sgx4u/array";
+import { findIndexes, type FindIndexesParamsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
 function findIndexes<Item>(
-    params: FindIndexesParams<Item>,
+    params: FindIndexesParamsType<Item>,
 ): number[] | undefined;
 ```
 
 ## Parameters
 
-| Parameter   | Type              | Description                                                                      |
-| ----------- | ----------------- | -------------------------------------------------------------------------------- |
-| `array`     | `readonly Item[]` | The array to scan. A non-array returns `undefined` after `predicate` is checked. |
-| `predicate` | `Predicate<Item>` | Called as `predicate(item, index, array)`. A non-function throws.                |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Meaning:** The array to scan. A non-array returns `undefined` after `predicate` is checked.
+
+### `predicate`
+
+- **Type:** `PredicateType<Item>`
+- **Meaning:** Called as `predicate(item, index, array)`. A non-function throws.
 
 ## Examples
 

@@ -5,25 +5,42 @@ Copies windows that start at `0`, `step`, `2 * step`, and so on. `step` defaults
 ## Import
 
 ```ts
-import { createWindows, type CreateWindowsParams } from "@sgx4u/array";
+import { createWindows, type CreateWindowsParamsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
 function createWindows<Item>(
-    params: CreateWindowsParams<Item>,
+    params: CreateWindowsParamsType<Item>,
 ): Item[][] | undefined;
 ```
 
 ## Parameters
 
-| Name      | Type              | Default | Description                                                        |
-| --------- | ----------------- | ------- | ------------------------------------------------------------------ |
-| `array`   | `readonly Item[]` |         | Items the windows are copied from.                                 |
-| `size`    | `number`          |         | Length of a full window. Must be a positive finite integer.        |
-| `step`    | `number`          | `1`     | Distance between window starts. Must be a positive finite integer. |
-| `partial` | `boolean`         | `true`  | When `false`, a short trailing window is dropped.                  |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Default:**
+- **Meaning:** Items the windows are copied from.
+
+### `size`
+
+- **Type:** `number`
+- **Default:**
+- **Meaning:** Length of a full window. Must be a positive finite integer.
+
+### `step`
+
+- **Type:** `number`
+- **Default:** `1`
+- **Meaning:** Distance between window starts. Must be a positive finite integer.
+
+### `partial`
+
+- **Type:** `boolean`
+- **Default:** `true`
+- **Meaning:** When `false`, a short trailing window is dropped.
 
 ## Examples
 

@@ -1,7 +1,7 @@
-import type { SplitAtParams } from "./split-at.types.js";
-import { copyArray } from "../utils/array.utils.js";
-import { assertFiniteNumber } from "../utils/number.utils.js";
-import { readArray, readParams } from "../utils/params.utils.js";
+import type { SplitAtParamsType } from "./split-at.type.js";
+import { copyArray } from "../utils/array.util.js";
+import { assertFiniteNumber } from "../utils/number.util.js";
+import { readArray, readParams } from "../utils/params.util.js";
 
 /**
  * Splits an array into the items before `index` and the items from
@@ -15,35 +15,25 @@ import { readArray, readParams } from "../utils/params.utils.js";
  * non-array `array` returns `undefined`. A non-object argument returns
  * `undefined`. `index` is checked before `array`.
  *
- * @param params - `array` and `index`.
- * @returns A pair of new arrays, or `undefined` when `array` is not an array.
  * @throws {@link TypeError} When `index` is not a number.
  * @throws {@link RangeError} When `index` is `NaN` or an infinity.
- * @example
- * splitAt({ array: [1, 2, 3, 4], index: 2 });
  */
 export function splitAt<Item>(
-    params: SplitAtParams<Item>,
+    params: SplitAtParamsType<Item>,
 ): [Item[], Item[]] | undefined;
-/**
- * @param params - A value that is not a params object.
- * @returns `undefined` when `params` is not an object.
- */
 export function splitAt(
     params:
         null | undefined | string | number | boolean | bigint | symbol | object,
 ): undefined;
 export function splitAt(params: unknown): [unknown[], unknown[]] | undefined {
-    const parsed = readParams<SplitAtParams<unknown>>(params);
-    if (parsed === undefined) {
-        return undefined;
-    }
-    const index = Math.trunc(assertFiniteNumber("index", parsed.index));
+    const parsed = readParams<SplitAtParamsType<unknown>>(params);
+    if (parsed === undefined) return undefined;
+    const index = Math.trunc(
+        assertFiniteNumber({ name: "index", value: parsed.index }),
+    );
     const array = readArray(parsed.array);
-    if (array === undefined) {
-        return undefined;
-    }
-    const splitIndex = clampSplitIndex(index, array.length);
+    if (array === undefined) return undefined;
+    const splitIndex = clampSplitIndex({ index, length: array.length });
     const copy = copyArray(array);
     return [copy.slice(0, splitIndex), copy.slice(splitIndex)];
 }
@@ -54,16 +44,17 @@ export function splitAt(params: unknown): [unknown[], unknown[]] | undefined {
  * A negative index counts from the end before the clamp.
  *
  * @param index - A finite integer, already truncated toward zero.
- * @param length - The array length.
  * @returns An index from `0` through `length`.
  */
-function clampSplitIndex(index: number, length: number): number {
+function clampSplitIndex({
+    index,
+    length,
+}: {
+    index: number;
+    length: number;
+}): number {
     const resolved = index < 0 ? length + index : index;
-    if (resolved < 0) {
-        return 0;
-    }
-    if (resolved > length) {
-        return length;
-    }
+    if (resolved < 0) return 0;
+    if (resolved > length) return length;
     return resolved;
 }

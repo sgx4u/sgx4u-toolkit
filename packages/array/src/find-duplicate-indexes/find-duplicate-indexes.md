@@ -7,7 +7,7 @@ Returns every index of each value that appears more than once, including the fir
 ```ts
 import {
     findDuplicateIndexes,
-    type FindDuplicateIndexesParams,
+    type FindDuplicateIndexesParamsType,
 } from "@sgx4u/array";
 ```
 
@@ -15,17 +15,29 @@ import {
 
 ```ts
 function findDuplicateIndexes<Item>(
-    params: FindDuplicateIndexesParams<Item>,
+    params: FindDuplicateIndexesParamsType<Item>,
 ): number[] | undefined;
 ```
 
 ## Parameters
 
-| Name     | Type              | Default       | Description                                         |
-| -------- | ----------------- | ------------- | --------------------------------------------------- |
-| `array`  | `readonly Item[]` |               | Items to scan from left to right.                   |
-| `by`     | `Iteratee<Item>`  |               | When set, duplicates use SameValueZero on this key. |
-| `equals` | `Equals<Item>`    | SameValueZero | Used only when `by` is omitted.                     |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Default:**
+- **Meaning:** Items to scan from left to right.
+
+### `by`
+
+- **Type:** `IterateeType<Item>`
+- **Default:**
+- **Meaning:** When set, duplicates use SameValueZero on this key.
+
+### `equals`
+
+- **Type:** `EqualsType<Item>`
+- **Default:** SameValueZero
+- **Meaning:** Used only when `by` is omitted.
 
 ## Examples
 

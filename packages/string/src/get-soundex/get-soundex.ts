@@ -28,21 +28,12 @@ const soundexDigits: Readonly<Record<string, string>> = {
  * letters. Vowels and `Y` do. Characters that are not ASCII letters are
  * ignored, so a string of digits has nothing to encode and returns
  * `undefined`. A non-string returns `undefined`. The input is not changed.
- *
- * @param value - A name. A non-string returns `undefined`.
- * @returns The four-character code, or `undefined` when there is no letter to encode.
- * @example
- * getSoundex("Robert");
  */
 export function getSoundex(value: unknown): string | undefined {
-    if (typeof value !== "string") {
-        return undefined;
-    }
+    if (typeof value !== "string") return undefined;
     const letters = asciiLetters(value);
     const first = letters[0];
-    if (first === undefined) {
-        return undefined;
-    }
+    if (first === undefined) return undefined;
     let code = first;
     let previousDigit = soundexDigits[first] ?? "";
     for (let index = 1; index < letters.length && code.length < 4; index += 1) {
@@ -62,10 +53,7 @@ export function getSoundex(value: unknown): string | undefined {
     return `${code}000`.slice(0, 4);
 }
 
-/**
- * @param value - The caller's text.
- * @returns Uppercase ASCII letters, in order. Other characters are ignored.
- */
+/** @returns Uppercase ASCII letters, in order. Other characters are ignored. */
 function asciiLetters(value: string): string[] {
     const letters: string[] = [];
     for (const character of value.toLocaleUpperCase("en")) {
@@ -76,10 +64,7 @@ function asciiLetters(value: string): string[] {
     return letters;
 }
 
-/**
- * @param letter - One uppercase letter.
- * @returns `true` for a vowel or `Y`, which separate Soundex digits.
- */
+/** @returns `true` for a vowel or `Y`, which separate Soundex digits. */
 function isVowelSeparator(letter: string): boolean {
     return (
         letter === "A" ||

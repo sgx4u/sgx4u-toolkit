@@ -3,20 +3,18 @@ import {
     readCount,
     readEnglishLocale,
     singularForm,
-} from "../utils/inflection.utils.js";
-import { readStringCall } from "../utils/read-call.utils.js";
-import type { LocaleArgument } from "../utils/locale.utils.js";
-import type { PluralizeOptions } from "./pluralize.types.js";
+} from "../utils/inflection.util.js";
+import { readStringCall } from "../utils/read-call.util.js";
+import type { LocaleArgumentType } from "../utils/locale.util.js";
+import type { PluralizeOptionsType } from "./pluralize.type.js";
 
-/**
- * Settings after defaults and checks have been applied.
- */
-interface PluralizeSettings {
+/** Settings after defaults and checks have been applied. */
+type PluralizeSettingsType = {
     /** A finite count. `1` selects the singular. */
     count: number;
     /** An English locale. It is checked and then unused, because the rules are English. */
-    locale: LocaleArgument;
-}
+    locale: LocaleArgumentType;
+};
 
 /**
  * Returns the English singular or plural of a noun.
@@ -27,9 +25,6 @@ interface PluralizeSettings {
  * The input is not changed. Rule tables are not changed.
  *
  * @param value - An English noun. The count is `2`.
- * @returns The plural form.
- * @example
- * pluralize("city");
  */
 export function pluralize(value: string): string;
 /**
@@ -38,22 +33,16 @@ export function pluralize(value: string): string;
  * @throws {@link TypeError} When `count` is present and is not a number.
  * @throws {@link RangeError} When `count` is not finite, or `locale` is not English.
  */
-export function pluralize(options: PluralizeOptions): string | undefined;
-/**
- * @param valueOrOptions - A string, or one flat options object.
- * @returns The inflected noun, or `undefined` when the text is not a string.
- */
+export function pluralize(options: PluralizeOptionsType): string | undefined;
+/** @returns The inflected noun, or `undefined` when the text is not a string. */
 export function pluralize(valueOrOptions: unknown): string | undefined {
-    const resolved = readStringCall(valueOrOptions, readPluralizeOptions);
-    if (resolved === undefined) {
-        return undefined;
-    }
-    if (resolved.value.length === 0) {
-        return "";
-    }
-    if (resolved.options.count === 1) {
-        return singularForm(resolved.value);
-    }
+    const resolved = readStringCall({
+        valueOrOptions,
+        readOptions: readPluralizeOptions,
+    });
+    if (resolved === undefined) return undefined;
+    if (resolved.value.length === 0) return "";
+    if (resolved.options.count === 1) return singularForm(resolved.value);
     return pluralForm(resolved.value);
 }
 
@@ -63,9 +52,9 @@ export function pluralize(valueOrOptions: unknown): string | undefined {
  */
 function readPluralizeOptions(
     record: Record<string, unknown>,
-): PluralizeSettings {
+): PluralizeSettingsType {
     return {
-        count: readCount(record.count, 2),
+        count: readCount({ value: record.count, fallback: 2 }),
         locale: readEnglishLocale(record.locale),
     };
 }

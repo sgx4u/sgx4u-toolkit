@@ -13,18 +13,35 @@ import { mergeDeep } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function mergeDeep(params: MergeDeepParams): object | undefined;
+function mergeDeep(params: MergeDeepParamsType): object | undefined;
 ```
 
 ## Options
 
-| Option          | Default      | Meaning                                                                 |
-| --------------- | ------------ | ----------------------------------------------------------------------- |
-| `objects`       |              | Sources from left to right. A non-array returns `undefined`.            |
-| `arrayMerge`    | `"replace"`  | `"replace"`, `"concat"`, or `"index"`.                                  |
-| `customizer`    | omitted      | `(details: MergeVisit) => unknown`. `undefined` keeps the default rule. |
-| `prototypeKeys` | `"skip"`     | `"skip"`, `"throw"`, or `"keep"` for dangerous keys.                    |
-| `circular`      | `"preserve"` | `"preserve"`, `"skip"`, `"throw"`, or `"replace"`.                      |
+### `objects`
+
+- **Default:**
+- **Meaning:** Sources from left to right. A non-array returns `undefined`.
+
+### `arrayMerge`
+
+- **Default:** `"replace"`
+- **Meaning:** `"replace"`, `"concat"`, or `"index"`.
+
+### `customizer`
+
+- **Default:** omitted
+- **Meaning:** `(details: MergeVisitType) => unknown`. `undefined` keeps the default rule.
+
+### `prototypeKeys`
+
+- **Default:** `"skip"`
+- **Meaning:** `"skip"`, `"throw"`, or `"keep"` for dangerous keys.
+
+### `circular`
+
+- **Default:** `"preserve"`
+- **Meaning:** `"preserve"`, `"skip"`, `"throw"`, or `"replace"`.
 
 Unknown `arrayMerge`, `prototypeKeys`, or `circular` throws `RangeError`. A present `customizer` that is not a function throws `TypeError`. `circular: "throw"` throws `RangeError` when a source cycle is found; that error comes from the merge.
 

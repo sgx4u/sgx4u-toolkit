@@ -5,13 +5,15 @@ Copies a plain object and replaces each key with `mapper(key, value, object)`. `
 ## Import
 
 ```ts
-import { mapKeys, type MapKeysParams } from "@sgx4u/object";
+import { mapKeys, type MapKeysParamsType } from "@sgx4u/object";
 ```
 
 ## Signature
 
 ```ts
-function mapKeys(params: MapKeysParams): Record<string, unknown> | undefined;
+function mapKeys(
+    params: MapKeysParamsType,
+): Record<string, unknown> | undefined;
 ```
 
 `deep` defaults to `false`. When it is true, nested plain objects and objects inside arrays are mapped too. Array indexes are not passed to `mapper`.

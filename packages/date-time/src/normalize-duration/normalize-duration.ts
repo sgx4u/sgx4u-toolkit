@@ -1,17 +1,17 @@
-import type { Duration } from "../types/duration.types.js";
+import type { DurationType } from "../types/duration.type.js";
 import {
     addDurationToInstant,
     durationBetweenInstants,
-} from "../utils/arithmetic.utils.js";
-import { readDateInput } from "../utils/date-input.utils.js";
-import { durationFieldNames, readDuration } from "../utils/duration.utils.js";
-import { rangeError } from "../utils/error.utils.js";
-import { resolveTimeZone } from "../utils/time-zone.utils.js";
-import { isTimeUnit } from "../utils/unit.utils.js";
-import type { NormalizeDurationParams } from "./normalize-duration.types.js";
+} from "../utils/arithmetic.util.js";
+import { readDateInput } from "../utils/date-input.util.js";
+import { durationFieldNames, readDuration } from "../utils/duration.util.js";
+import { rangeError } from "../utils/error.util.js";
+import { resolveTimeZone } from "../utils/time-zone.util.js";
+import { isTimeUnit } from "../utils/unit.util.js";
+import type { NormalizeDurationParamsType } from "./normalize-duration.type.js";
 
 const carryInto: Readonly<
-    Record<string, { unit: keyof Duration; size: number }>
+    Record<string, { unit: keyof DurationType; size: number }>
 > = {
     milliseconds: { unit: "seconds", size: 1_000 },
     seconds: { unit: "minutes", size: 60 },
@@ -39,7 +39,6 @@ const rank: Readonly<Record<string, number>> = {
  * With `relativeTo`, the duration is added to that instant and read back, so
  * months and years balance on the calendar in the zone.
  *
- * @param params - `duration` is required. `largestUnit` defaults to `"day"`.
  * @returns A new duration. Zero fields are omitted, or `undefined` when `duration` or `relativeTo` is not usable.
  * @throws {@link RangeError} When `largestUnit` is unknown or `timeZone` is invalid.
  * @example
@@ -50,34 +49,34 @@ export function normalizeDuration({
     largestUnit: largestUnitInput = "day",
     relativeTo,
     timeZone,
-}: NormalizeDurationParams): Duration | undefined {
+}: NormalizeDurationParamsType): DurationType | undefined {
     const checked = readDuration(duration);
-    if (checked === undefined) {
-        return undefined;
-    }
+    if (checked === undefined) return undefined;
     if (!isTimeUnit(largestUnitInput)) {
-        throw rangeError("largestUnit", "a time unit", largestUnitInput);
+        throw rangeError({
+            argumentName: "largestUnit",
+            requirement: "a time unit",
+            value: largestUnitInput,
+        });
     }
     if (relativeTo !== undefined) {
-        const zone = resolveTimeZone(timeZone);
-        const start = readDateInput(relativeTo, zone);
-        if (start === undefined) {
-            return undefined;
-        }
-        const end = addDurationToInstant(
-            start.getTime(),
-            checked,
-            zone,
-            "compatible",
-            "constrain",
-        );
-        return durationBetweenInstants(
-            end,
-            start.getTime(),
-            zone,
-            largestUnitInput,
-            "millisecond",
-        );
+        const zone = resolveTimeZone({ timeZone });
+        const start = readDateInput({ value: relativeTo, timeZone: zone });
+        if (start === undefined) return undefined;
+        const end = addDurationToInstant({
+            epochMilliseconds: start.getTime(),
+            duration: checked,
+            timeZone: zone,
+            disambiguation: "compatible",
+            overflow: "constrain",
+        });
+        return durationBetweenInstants({
+            laterEpoch: end,
+            earlierEpoch: start.getTime(),
+            timeZone: zone,
+            largestUnit: largestUnitInput,
+            smallestUnit: "millisecond",
+        });
     }
     const balanced: Record<string, number> = {};
     for (const fieldName of durationFieldNames) {
@@ -102,7 +101,7 @@ export function normalizeDuration({
         balanced[fieldName] = value - whole * carry.size;
         balanced[carry.unit] = (balanced[carry.unit] ?? 0) + whole;
     }
-    const result: Duration = {};
+    const result: DurationType = {};
     for (const fieldName of durationFieldNames) {
         const value = balanced[fieldName] ?? 0;
         if (value !== 0) {

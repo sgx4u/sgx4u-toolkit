@@ -5,25 +5,16 @@
  * the fourth character is optional. Spaces are ignored. The weighted sum
  * uses weights 8 through 1 and must be divisible by 11. A non-string
  * returns `false`. The input is not changed.
- *
- * @param value - Any value. Only a string can match.
- * @returns `true` when `value` is an ISSN.
- * @example
- * isISSN("0378-5955");
  */
 export function isISSN(value: unknown): boolean {
-    if (typeof value !== "string") {
-        return false;
-    }
+    if (typeof value !== "string") return false;
     const compact = value.replace(/ /gu, "");
     const digits = compact.includes("-")
         ? hyphenatedDigits(compact)
         : /^[0-9]{7}[0-9Xx]$/u.test(compact)
           ? compact
           : undefined;
-    if (digits === undefined) {
-        return false;
-    }
+    if (digits === undefined) return false;
     return passesIssn(digits);
 }
 
@@ -34,9 +25,7 @@ export function isISSN(value: unknown): boolean {
  * @returns The eight characters, or `undefined` when the hyphen is somewhere else.
  */
 function hyphenatedDigits(value: string): string | undefined {
-    if (!/^[0-9]{4}-[0-9]{3}[0-9Xx]$/u.test(value)) {
-        return undefined;
-    }
+    if (!/^[0-9]{4}-[0-9]{3}[0-9Xx]$/u.test(value)) return undefined;
     return value.slice(0, 4) + value.slice(5);
 }
 
@@ -44,7 +33,6 @@ function hyphenatedDigits(value: string): string | undefined {
  * Whether `digits` passes the ISSN mod-11 check.
  *
  * @param digits - Eight characters. The last may be `X`.
- * @returns `true` when the weighted sum is divisible by 11.
  */
 function passesIssn(digits: string): boolean {
     let sum = 0;

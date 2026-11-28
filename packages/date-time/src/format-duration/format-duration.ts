@@ -1,7 +1,7 @@
-import { durationFieldNames, readDuration } from "../utils/duration.utils.js";
-import { rangeError } from "../utils/error.utils.js";
-import { formatClockText } from "../utils/duration-text.utils.js";
-import type { FormatDurationParams } from "./format-duration.types.js";
+import { durationFieldNames, readDuration } from "../utils/duration.util.js";
+import { rangeError } from "../utils/error.util.js";
+import { formatClockText } from "../utils/duration-text.util.js";
+import type { FormatDurationParamsType } from "./format-duration.type.js";
 
 const singularUnit: Readonly<Record<string, string>> = {
     years: "year",
@@ -22,7 +22,6 @@ const singularUnit: Readonly<Record<string, string>> = {
  * `"digital"` falls back to `formatDurationAsClock` when `DurationFormat`
  * is missing.
  *
- * @param params - `duration` is required. `style` defaults to `"long"`.
  * @returns The localized text, or `undefined` when `duration` is not usable.
  * @throws {@link RangeError} When `style` is invalid.
  * @example
@@ -32,22 +31,20 @@ export function formatDuration({
     duration,
     style = "long",
     locale,
-}: FormatDurationParams): string | undefined {
+}: FormatDurationParamsType): string | undefined {
     const checked = readDuration(duration);
-    if (checked === undefined) {
-        return undefined;
-    }
+    if (checked === undefined) return undefined;
     if (
         style !== "long" &&
         style !== "short" &&
         style !== "narrow" &&
         style !== "digital"
     ) {
-        throw rangeError(
-            "style",
-            `"long", "short", "narrow", or "digital"`,
-            style,
-        );
+        throw rangeError({
+            argumentName: "style",
+            requirement: `"long", "short", "narrow", or "digital"`,
+            value: style,
+        });
     }
     const DurationFormat = (
         Intl as unknown as {
@@ -61,14 +58,20 @@ export function formatDuration({
         try {
             return new DurationFormat(locale, { style }).format(checked);
         } catch {
-            if (style === "digital") {
-                return formatClockText(checked, true, false);
-            }
+            if (style === "digital")
+                return formatClockText({
+                    duration: checked,
+                    alwaysShowHours: true,
+                    showMilliseconds: false,
+                });
         }
     }
-    if (style === "digital") {
-        return formatClockText(checked, true, false);
-    }
+    if (style === "digital")
+        return formatClockText({
+            duration: checked,
+            alwaysShowHours: true,
+            showMilliseconds: false,
+        });
     const parts: string[] = [];
     for (const fieldName of durationFieldNames) {
         const fieldValue = checked[fieldName];

@@ -12,18 +12,24 @@ import { sampleItem } from "@sgx4u/array";
 
 ```ts
 function sampleItem<Item>(array: readonly Item[]): Item | undefined;
-function sampleItem<Item>(params: SampleItemParams<Item>): Item | undefined;
+function sampleItem<Item>(params: SampleItemParamsType<Item>): Item | undefined;
 ```
 
-`SampleItemParams` is `{ array, random?, seed? }`. A bare array is the same as `{ array }`.
+`SampleItemParamsType` is `{ array, random?, seed? }`. A bare array is the same as `{ array }`.
 
 ## Parameters
 
-| Name     | Description                                                                                                    |
-| -------- | -------------------------------------------------------------------------------------------------------------- |
-| `array`  | Items to draw from.                                                                                            |
-| `random` | Optional function that returns a number in `[0, 1)`. Ignored when `seed` is finite. Defaults to `Math.random`. |
-| `seed`   | Optional finite number. A finite seed selects a deterministic generator.                                       |
+### `array`
+
+- **Meaning:** Items to draw from.
+
+### `random`
+
+- **Meaning:** Optional function that returns a number in `[0, 1)`. Ignored when `seed` is finite. Defaults to `Math.random`.
+
+### `seed`
+
+- **Meaning:** Optional finite number. A finite seed selects a deterministic generator.
 
 ## Examples
 

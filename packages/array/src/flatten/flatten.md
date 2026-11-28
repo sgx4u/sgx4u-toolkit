@@ -14,15 +14,22 @@ import { flatten } from "@sgx4u/array";
 
 ```ts
 function flatten(array: readonly unknown[]): unknown[];
-function flatten(params: FlattenParams): unknown[] | undefined;
+function flatten(params: FlattenParamsType): unknown[] | undefined;
 ```
 
 ## Parameters
 
-| Name    | Type                 | Default | Description                                              |
-| ------- | -------------------- | ------- | -------------------------------------------------------- |
-| `array` | `readonly unknown[]` |         | Source array. A bare array uses depth `1`.               |
-| `depth` | `number`             | `1`     | How many levels of arrays to open. `0` copies the array. |
+### `array`
+
+- **Type:** `readonly unknown[]`
+- **Default:**
+- **Meaning:** Source array. A bare array uses depth `1`.
+
+### `depth`
+
+- **Type:** `number`
+- **Default:** `1`
+- **Meaning:** How many levels of arrays to open. `0` copies the array.
 
 ## Examples
 

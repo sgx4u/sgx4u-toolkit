@@ -67,7 +67,7 @@ test("a pack preview rejects tests and function guides", () => {
         false,
     );
     assert.equal(
-        isDeniedPackPath("src/package-identifier/package-identifier.types.ts"),
+        isDeniedPackPath("src/package-identifier/package-identifier.type.ts"),
         false,
     );
     assert.equal(isDeniedPackPath("dist/index.d.ts"), false);

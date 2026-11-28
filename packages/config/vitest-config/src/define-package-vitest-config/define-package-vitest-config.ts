@@ -12,9 +12,6 @@ import { defineConfig, type ViteUserConfig } from "vitest/config";
  * sets it. Other top-level fields are copied onto the result. `options` is
  * left unchanged.
  *
- * @param options - Fields to copy through. An empty object keeps the Node environment and the `src` test glob.
- * @defaultValue {}
- * @returns A new config object.
  * @throws {@link TypeError} When `options` is `null`, an array, a function, or a promise. Those values would skip the defaults if they were returned unchanged.
  * @example
  * definePackageVitestConfig({ test: { include: ["other.test.ts"] } })

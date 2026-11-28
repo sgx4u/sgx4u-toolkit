@@ -1,9 +1,6 @@
-import {
-    englishArticle,
-    readEnglishLocale,
-} from "../utils/inflection.utils.js";
-import { readStringCall } from "../utils/read-call.utils.js";
-import type { GetIndefiniteArticleOptions } from "./get-indefinite-article.types.js";
+import { englishArticle, readEnglishLocale } from "../utils/inflection.util.js";
+import { readStringCall } from "../utils/read-call.util.js";
+import type { GetIndefiniteArticleOptionsType } from "./get-indefinite-article.type.js";
 
 /**
  * Returns the English indefinite article for a word.
@@ -13,8 +10,6 @@ import type { GetIndefiniteArticleOptions } from "./get-indefinite-article.types
  * takes `an`. `FBI` takes `an` because the letter name starts with a vowel
  * sound. The input is not changed.
  *
- * @param value - The following word.
- * @returns `"a"` or `"an"`.
  * @example
  * getIndefiniteArticle("honour");
  */
@@ -26,22 +21,17 @@ export function getIndefiniteArticle(value: string): string;
  * @throws {@link TypeError} When `locale` is present and is not a string or a list of strings.
  */
 export function getIndefiniteArticle(
-    options: GetIndefiniteArticleOptions,
+    options: GetIndefiniteArticleOptionsType,
 ): string | undefined;
-/**
- * @param valueOrOptions - A string, or one flat options object.
- * @returns The article, or `undefined` when the text is not a string.
- */
+/** @returns The article, or `undefined` when the text is not a string. */
 export function getIndefiniteArticle(
     valueOrOptions: unknown,
 ): string | undefined {
-    const resolved = readStringCall(
+    const resolved = readStringCall({
         valueOrOptions,
-        readIndefiniteArticleOptions,
-    );
-    if (resolved === undefined) {
-        return undefined;
-    }
+        readOptions: readIndefiniteArticleOptions,
+    });
+    if (resolved === undefined) return undefined;
     return englishArticle(resolved.value);
 }
 

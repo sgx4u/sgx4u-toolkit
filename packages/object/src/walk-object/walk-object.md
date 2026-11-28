@@ -11,7 +11,7 @@ import { walkObject } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function walkObject(params: WalkObjectParams): void;
+function walkObject(params: WalkObjectParamsType): void;
 ```
 
 `visitor` receives `{ value, key?, path, parent?, skip }`. `key` and `parent` are omitted at the root. `path` is empty there. `skip()` drops the children of the current node and does not affect siblings. Call it before the visitor returns.

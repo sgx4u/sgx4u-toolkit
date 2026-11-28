@@ -3,7 +3,7 @@ import {
     isArrayLikeValue,
     isIterableValue,
     isTypedArrayValue,
-} from "../utils/array.utils.js";
+} from "../utils/array.util.js";
 
 /**
  * Copies an array-like or iterable value into a new dense array.
@@ -15,26 +15,17 @@ import {
  * and plain objects that are not array-like return `undefined`. The input
  * is not mutated, and a copied array is a new array.
  *
- * @param value - Any value.
  * @returns A new dense array, or `undefined` when `value` cannot be copied.
  * @example
  * toArray("text");
  */
 export function toArray(value: unknown): unknown[] | undefined {
-    if (value === null || value === undefined || typeof value === "function") {
+    if (value === null || value === undefined || typeof value === "function")
         return undefined;
-    }
-    if (Array.isArray(value)) {
-        return copyArray(value);
-    }
-    if (typeof value === "string") {
-        return Array.from(value);
-    }
-    if (isTypedArrayValue(value) || isIterableValue(value)) {
+    if (Array.isArray(value)) return copyArray(value);
+    if (typeof value === "string") return Array.from(value);
+    if (isTypedArrayValue(value) || isIterableValue(value))
         return Array.from(value as Iterable<unknown>);
-    }
-    if (isArrayLikeValue(value)) {
-        return Array.from(value);
-    }
+    if (isArrayLikeValue(value)) return Array.from(value);
     return undefined;
 }

@@ -11,14 +11,17 @@ import { describeRecurrenceRule } from "@sgx4u/date-time/recurrence";
 ## Signature
 
 ```ts
-function describeRecurrenceRule(rule: RecurrenceRule): string;
+function describeRecurrenceRule(rule: RecurrenceRuleType): string;
 ```
 
 ## Parameters
 
-| Name   | Type             | Required | Default | Meaning               |
-| ------ | ---------------- | -------- | ------- | --------------------- |
-| `rule` | `RecurrenceRule` | yes      |         | The rule to describe. |
+### `rule`
+
+- **Type:** `RecurrenceRuleType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The rule to describe.
 
 ## Examples
 

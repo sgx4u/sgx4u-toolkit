@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { preventExtensionsDeep } from "./prevent-extensions-deep.js";
-import type { PreventExtensionsDeepParams } from "./prevent-extensions-deep.types.js";
+import type { PreventExtensionsDeepParamsType } from "./prevent-extensions-deep.type.js";
 
 describe("preventExtensionsDeep", () => {
     it("prevents extensions and leaves properties configurable", () => {
@@ -51,7 +51,7 @@ describe("preventExtensionsDeep", () => {
             preventExtensionsDeep({
                 circular: "nope",
                 value: inner,
-            } as unknown as PreventExtensionsDeepParams),
+            } as unknown as PreventExtensionsDeepParamsType),
         ).toThrow(RangeError);
         expect(Object.isExtensible(inner)).toBe(true);
     });

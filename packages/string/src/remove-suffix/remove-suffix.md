@@ -19,10 +19,15 @@ function removeSuffix(options: {
 
 ## Options
 
-| Option   | Default | Description                                     |
-| -------- | ------- | ----------------------------------------------- |
-| `value`  |         | Text to edit. A non-string returns `undefined`. |
-| `suffix` |         | Removed once when `value` ends with it.         |
+### `value`
+
+- **Default:**
+- **Meaning:** Text to edit. A non-string returns `undefined`.
+
+### `suffix`
+
+- **Default:**
+- **Meaning:** Removed once when `value` ends with it.
 
 ## Examples
 

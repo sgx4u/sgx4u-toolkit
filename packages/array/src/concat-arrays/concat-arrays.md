@@ -14,16 +14,23 @@ import { concatArrays } from "@sgx4u/array";
 
 ```ts
 function concatArrays<Item>(
-    params: ConcatArraysParams<Item>,
+    params: ConcatArraysParamsType<Item>,
 ): Item[] | undefined;
 ```
 
 ## Parameters
 
-| Name        | Type                           | Default | Description                                         |
-| ----------- | ------------------------------ | ------- | --------------------------------------------------- |
-| `arrays`    | `readonly (readonly Item[])[]` |         | Arrays to concatenate. Every slot must be an array. |
-| `skipEmpty` | `boolean`                      | `false` | Ignore arrays whose length is `0`.                  |
+### `arrays`
+
+- **Type:** `readonly (readonly Item[])[]`
+- **Default:**
+- **Meaning:** Arrays to concatenate. Every slot must be an array.
+
+### `skipEmpty`
+
+- **Type:** `boolean`
+- **Default:** `false`
+- **Meaning:** Ignore arrays whose length is `0`.
 
 ## Examples
 

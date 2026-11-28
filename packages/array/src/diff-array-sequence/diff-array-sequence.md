@@ -12,19 +12,25 @@ import { diffArraySequence } from "@sgx4u/array";
 
 ```ts
 function diffArraySequence<Item>(
-    params: DiffArraySequenceParams<Item>,
-): ArrayPatch<Item>[] | undefined;
+    params: DiffArraySequenceParamsType<Item>,
+): ArrayPatchType<Item>[] | undefined;
 ```
 
-`ArrayPatch` is `{ type: "keep" | "insert" | "remove"; items: Item[] }`.
+`ArrayPatchType` is `{ type: "keep" | "insert" | "remove"; items: Item[] }`.
 
 ## Parameters
 
-| Name     | Description                                   |
-| -------- | --------------------------------------------- |
-| `first`  | The previous sequence.                        |
-| `second` | The next sequence.                            |
-| `equals` | Optional comparer. Defaults to SameValueZero. |
+### `first`
+
+- **Meaning:** The previous sequence.
+
+### `second`
+
+- **Meaning:** The next sequence.
+
+### `equals`
+
+- **Meaning:** Optional comparer. Defaults to SameValueZero.
 
 ## Examples
 

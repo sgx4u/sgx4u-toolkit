@@ -12,15 +12,20 @@ import { createTimes } from "@sgx4u/array";
 
 ```ts
 function createTimes(params: { count: number }): number[];
-function createTimes<Item>(params: CreateTimesParams<Item>): Item[];
+function createTimes<Item>(params: CreateTimesParamsType<Item>): Item[];
 ```
 
 ## Parameters
 
-| Name     | Type                      | Description                                                                      |
-| -------- | ------------------------- | -------------------------------------------------------------------------------- |
-| `count`  | `number`                  | How many values to build. Must be a finite integer greater than or equal to `0`. |
-| `mapper` | `(index: number) => Item` | Maps an index. When omitted, the result is the indexes.                          |
+### `count`
+
+- **Type:** `number`
+- **Meaning:** How many values to build. Must be a finite integer greater than or equal to `0`.
+
+### `mapper`
+
+- **Type:** `(index: number) => Item`
+- **Meaning:** Maps an index. When omitted, the result is the indexes.
 
 ## Examples
 

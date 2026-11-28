@@ -1,10 +1,10 @@
-import { partsFromSerial } from "../utils/excel.utils.js";
+import { partsFromSerial } from "../utils/excel.util.js";
 import {
     instantFromWallTime,
     resolveTimeZone,
-} from "../utils/time-zone.utils.js";
+} from "../utils/time-zone.util.js";
 import { readDateSystem } from "../to-excel-serial-date/to-excel-serial-date.js";
-import type { FromExcelSerialDateParams } from "./from-excel-serial-date.types.js";
+import type { FromExcelSerialDateParamsType } from "./from-excel-serial-date.type.js";
 
 /**
  * Returns the date named by a spreadsheet serial number.
@@ -12,7 +12,6 @@ import type { FromExcelSerialDateParams } from "./from-excel-serial-date.types.j
  * In the 1900 system, serial 1 is 1900-01-01 and both 60 and 61 are
  * 1900-03-01. The fraction is the time of day in `timeZone`.
  *
- * @param params - `serial` is the spreadsheet value; `dateSystem` defaults to `1900`.
  * @returns A new `Date`, or `undefined` when `serial` is not usable.
  * @throws {@link RangeError} When `dateSystem` is not `1900` or `1904`, or `timeZone` is not usable.
  * @example
@@ -22,19 +21,18 @@ export function fromExcelSerialDate({
     serial,
     timeZone,
     dateSystem,
-}: FromExcelSerialDateParams): Date | undefined {
-    if (typeof serial !== "number" || !Number.isFinite(serial)) {
+}: FromExcelSerialDateParamsType): Date | undefined {
+    if (typeof serial !== "number" || !Number.isFinite(serial))
         return undefined;
-    }
     const system = readDateSystem(dateSystem);
-    if (system === 1900 && serial < 1) {
-        return undefined;
-    }
-    if (system === 1904 && serial < 0) {
-        return undefined;
-    }
-    const parts = partsFromSerial(serial, system);
+    if (system === 1900 && serial < 1) return undefined;
+    if (system === 1904 && serial < 0) return undefined;
+    const parts = partsFromSerial({ serial, dateSystem: system });
     return new Date(
-        instantFromWallTime(parts, resolveTimeZone(timeZone), "compatible"),
+        instantFromWallTime({
+            parts,
+            timeZone: resolveTimeZone({ timeZone }),
+            disambiguation: "compatible",
+        }),
     );
 }

@@ -1,4 +1,4 @@
-import { createNumericSequence } from "../utils/sequence.utils.js";
+import { createNumericSequence } from "../utils/sequence.util.js";
 
 /**
  * Creates the half-open sequence `[start, end)`. `start` defaults to 0 and `step` defaults to 1. Decimal steps use decimal arithmetic, so a step of `0.1` does not drift.
@@ -15,5 +15,10 @@ export function createRange(parameters: {
 }): number[] {
     const start = parameters.start ?? 0;
     const step = parameters.step ?? 1;
-    return createNumericSequence(start, parameters.end, step, false);
+    return createNumericSequence({
+        start,
+        end: parameters.end,
+        step,
+        includeEnd: false,
+    });
 }

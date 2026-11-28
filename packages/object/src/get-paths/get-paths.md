@@ -13,18 +13,40 @@ import { getPaths } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function getPaths(params: GetPathsParams): unknown[] | undefined;
+function getPaths(params: GetPathsParamsType): unknown[] | undefined;
 ```
 
 ## Options
 
-| Option          | Type                        | Default     | Description                                                        |
-| --------------- | --------------------------- | ----------- | ------------------------------------------------------------------ |
-| `object`        | `unknown`                   |             | Value to read. A non-object returns `undefined`.                   |
-| `paths`         | `readonly ObjectPath[]`     |             | Paths to read. A non-array returns `undefined`.                    |
-| `defaultValue`  | `unknown`                   | `undefined` | Used for a path that cannot be read.                               |
-| `pathStyle`     | `"dot"` or `"json-pointer"` | `"dot"`     | How a string path is parsed. An unknown value raises `RangeError`. |
-| `pathDelimiter` | `string`                    | `"."`       | Separator for a dot path. An empty string raises `RangeError`.     |
+### `object`
+
+- **Type:** `unknown`
+- **Default:**
+- **Meaning:** Value to read. A non-object returns `undefined`.
+
+### `paths`
+
+- **Type:** `readonly ObjectPathType[]`
+- **Default:**
+- **Meaning:** Paths to read. A non-array returns `undefined`.
+
+### `defaultValue`
+
+- **Type:** `unknown`
+- **Default:** `undefined`
+- **Meaning:** Used for a path that cannot be read.
+
+### `pathStyle`
+
+- **Type:** `"dot"` or `"json-pointer"`
+- **Default:** `"dot"`
+- **Meaning:** How a string path is parsed. An unknown value raises `RangeError`.
+
+### `pathDelimiter`
+
+- **Type:** `string`
+- **Default:** `"."`
+- **Meaning:** Separator for a dot path. An empty string raises `RangeError`.
 
 ## Example
 

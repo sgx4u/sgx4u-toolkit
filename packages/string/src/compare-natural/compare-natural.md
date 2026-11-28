@@ -19,12 +19,25 @@ function compareNatural(options: {
 
 ## Options
 
-| Option        | Default            | Description                                            |
-| ------------- | ------------------ | ------------------------------------------------------ |
-| `first`       |                    | Left-hand string. A non-string returns `undefined`.    |
-| `second`      |                    | Right-hand string. A non-string returns `undefined`.   |
-| `locale`      | the runtime locale | Locale passed to a numeric collator.                   |
-| `sensitivity` | `"variant"`        | Collator sensitivity. Numeric comparison is always on. |
+### `first`
+
+- **Default:**
+- **Meaning:** Left-hand string. A non-string returns `undefined`.
+
+### `second`
+
+- **Default:**
+- **Meaning:** Right-hand string. A non-string returns `undefined`.
+
+### `locale`
+
+- **Default:** the runtime locale
+- **Meaning:** Locale passed to a numeric collator.
+
+### `sensitivity`
+
+- **Default:** `"variant"`
+- **Meaning:** Collator sensitivity. Numeric comparison is always on.
 
 ## Examples
 

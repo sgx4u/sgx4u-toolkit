@@ -20,10 +20,15 @@ function sealDeep(value: unknown): unknown;
 
 ## Options
 
-| Option     | Default      | Meaning                                                                    |
-| ---------- | ------------ | -------------------------------------------------------------------------- |
-| `value`    |              | The value to seal when the argument is options.                            |
-| `circular` | `"preserve"` | An own `circular` key selects the options form. `"throw"` rejects a cycle. |
+### `value`
+
+- **Default:**
+- **Meaning:** The value to seal when the argument is options.
+
+### `circular`
+
+- **Default:** `"preserve"`
+- **Meaning:** An own `circular` key selects the options form. `"throw"` rejects a cycle.
 
 Unknown `circular` throws `RangeError`.
 

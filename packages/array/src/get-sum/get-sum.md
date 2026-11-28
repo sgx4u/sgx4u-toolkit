@@ -11,15 +11,18 @@ import { getSum } from "@sgx4u/array";
 ## Signature
 
 ```ts
-function getSum<Item>(params: GetSumParams<Item>): number | undefined;
+function getSum<Item>(params: GetSumParamsType<Item>): number | undefined;
 ```
 
 ## Parameters
 
-| Name    | Description                                                                                                          |
-| ------- | -------------------------------------------------------------------------------------------------------------------- |
-| `array` | Values to add.                                                                                                       |
-| `by`    | Optional property key or function that returns the number to add. Omit it when the items are already finite numbers. |
+### `array`
+
+- **Meaning:** Values to add.
+
+### `by`
+
+- **Meaning:** Optional property key or function that returns the number to add. Omit it when the items are already finite numbers.
 
 ## Examples
 

@@ -11,18 +11,45 @@ import { roundToUnit } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function roundToUnit(params: RoundToUnitParams): Date | undefined;
+function roundToUnit(params: RoundToUnitParamsType): Date | undefined;
 ```
 
 ## Parameters
 
-| Name        | Type                          | Required | Default                                  | Meaning                                                                     |
-| ----------- | ----------------------------- | -------- | ---------------------------------------- | --------------------------------------------------------------------------- |
-| `date`      | `DateInput`                   | yes      |                                          | The instant to round.                                                       |
-| `unit`      | `TimeUnit \| "decade"`        | yes      |                                          | The unit to round to.                                                       |
-| `increment` | `number`                      | no       | `1`                                      | How many units form one step. For minutes, `15` rounds to the quarter hour. |
-| `mode`      | `"nearest" \| "down" \| "up"` | no       | `"nearest"`                              | Which boundary to choose. `"nearest"` at the halfway point moves later.     |
-| `timeZone`  | `string`                      | no       | The system time zone, read on each call. | An IANA time zone name, `"UTC"`, or a fixed offset                          |
+### `date`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The instant to round.
+
+### `unit`
+
+- **Type:** `TimeUnitType | "decade"`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The unit to round to.
+
+### `increment`
+
+- **Type:** `number`
+- **Required:** no
+- **Default:** `1`
+- **Meaning:** How many units form one step. For minutes, `15` rounds to the quarter hour.
+
+### `mode`
+
+- **Type:** `"nearest" | "down" | "up"`
+- **Required:** no
+- **Default:** `"nearest"`
+- **Meaning:** Which boundary to choose. `"nearest"` at the halfway point moves later.
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset
 
 ## Examples
 

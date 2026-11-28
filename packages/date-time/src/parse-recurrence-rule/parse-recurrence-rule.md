@@ -11,14 +11,17 @@ import { parseRecurrenceRule } from "@sgx4u/date-time/recurrence";
 ## Signature
 
 ```ts
-function parseRecurrenceRule(value: string): RecurrenceRule | undefined;
+function parseRecurrenceRule(value: string): RecurrenceRuleType | undefined;
 ```
 
 ## Parameters
 
-| Name    | Type     | Required | Default | Meaning        |
-| ------- | -------- | -------- | ------- | -------------- |
-| `value` | `string` | yes      |         | The rule text. |
+### `value`
+
+- **Type:** `string`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The rule text.
 
 ## Examples
 

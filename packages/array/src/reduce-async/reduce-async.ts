@@ -1,6 +1,6 @@
-import type { ReduceAsyncParams } from "./reduce-async.types.js";
-import { typeError } from "../utils/errors.utils.js";
-import { assertFunction } from "../utils/iteratee.utils.js";
+import type { ReduceAsyncParamsType } from "./reduce-async.type.js";
+import { typeError } from "../utils/errors.util.js";
+import { assertFunction } from "../utils/iteratee.util.js";
 
 /**
  * Reduces the array from left to right, waiting for each step.
@@ -10,30 +10,34 @@ import { assertFunction } from "../utils/iteratee.utils.js";
  * an array, when `reducer` is not a function, when `initialValue` is
  * missing, or when `signal` is aborted before the start or before an item.
  *
- * @param params - {@link ReduceAsyncParams}.
- * @returns The final accumulator.
  * @throws {@link TypeError} When `array` is not an array, `reducer` is not a function, or `initialValue` is missing.
- * @example
- * await reduceAsync({
- *   array: [1, 2, 3],
- *   initialValue: 0,
- *   reducer: async (total, item) => total + item,
- * })
  */
 export async function reduceAsync<Item, Result>(
-    params: ReduceAsyncParams<Item, Result>,
+    params: ReduceAsyncParamsType<Item, Result>,
 ): Promise<Result> {
     if (params === undefined || params === null) {
-        throw typeError("array", "an array", undefined);
+        throw typeError({
+            name: "array",
+            requirement: "an array",
+            received: undefined,
+        });
     }
     const received = params;
     const array = received.array;
     if (!Array.isArray(array)) {
-        throw typeError("array", "an array", array);
+        throw typeError({
+            name: "array",
+            requirement: "an array",
+            received: array,
+        });
     }
-    assertFunction("reducer", received.reducer);
+    assertFunction({ name: "reducer", value: received.reducer });
     if (received.initialValue === undefined) {
-        throw typeError("initialValue", "provided", undefined);
+        throw typeError({
+            name: "initialValue",
+            requirement: "provided",
+            received: undefined,
+        });
     }
     const reducer = received.reducer;
     const signal = received.signal;

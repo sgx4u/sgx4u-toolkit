@@ -11,14 +11,17 @@ import { indiaHolidays } from "@sgx4u/date-time/holidays/india";
 ## Signature
 
 ```ts
-function indiaHolidays(year: number): ConfiguredHoliday[] | undefined;
+function indiaHolidays(year: number): ConfiguredHolidayType[] | undefined;
 ```
 
 ## Parameters
 
-| Name   | Type     | Required | Default | Meaning             |
-| ------ | -------- | -------- | ------- | ------------------- |
-| `year` | `number` | yes      |         | The Gregorian year. |
+### `year`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The Gregorian year.
 
 ## Examples
 

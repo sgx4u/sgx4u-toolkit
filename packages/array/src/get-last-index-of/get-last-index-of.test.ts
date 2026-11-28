@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getLastIndexOf } from "./get-last-index-of.js";
-import type { GetLastIndexOfParams } from "./get-last-index-of.types.js";
+import type { GetLastIndexOfParamsType } from "./get-last-index-of.type.js";
 
 function* oneNumber(): Generator<number> {
     yield 1;
@@ -8,7 +8,7 @@ function* oneNumber(): Generator<number> {
 
 describe("getLastIndexOf", () => {
     it("returns the last matching index", () => {
-        const params: GetLastIndexOfParams<number> = {
+        const params: GetLastIndexOfParamsType<number> = {
             array: [1, 2, 1, 2],
             value: 1,
         };
@@ -27,7 +27,11 @@ describe("getLastIndexOf", () => {
         ).toBe(2);
         expect(getLastIndexOf({ array: [1, 0, -0], value: 0 })).toBe(2);
         expect(
-            getLastIndexOf({ array: [-0], value: 0, equals: Object.is }),
+            getLastIndexOf({
+                array: [-0],
+                value: 0,
+                equals: ({ left, right }) => Object.is(left, right),
+            }),
         ).toBeUndefined();
     });
 

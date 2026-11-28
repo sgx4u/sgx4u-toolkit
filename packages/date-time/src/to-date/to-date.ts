@@ -1,17 +1,12 @@
-import type { DateInput } from "../types/date-input.types.js";
-import type { TimeZoneOptions } from "../types/options.types.js";
-import { readDateInput } from "../utils/date-input.utils.js";
-import { resolveTimeZone } from "../utils/time-zone.utils.js";
+import type { DateInputType } from "../types/date-input.type.js";
+import type { TimeZoneOptionsType } from "../types/options.type.js";
+import { readDateInput } from "../utils/date-input.util.js";
+import { resolveTimeZone } from "../utils/time-zone.util.js";
 
-/**
- * Fields for {@link toDate}.
- */
-export interface ToDateParams extends TimeZoneOptions {
-    /**
-     * A `Date`, a millisecond timestamp, or a strict date string.
-     */
-    date: DateInput;
-}
+export type ToDateParamsType = TimeZoneOptionsType & {
+    /** A `Date`, a millisecond timestamp, or a strict date string. */
+    date: DateInputType;
+};
 
 /**
  * Returns a new `Date` for `date`.
@@ -22,17 +17,14 @@ export interface ToDateParams extends TimeZoneOptions {
  * an offset is that exact instant. The input is never mutated, and the
  * result is always a new object.
  *
- * @param params - `date` is required. `timeZone` applies to a date-only string.
  * @returns A new `Date`, or `undefined` when `date` is not a real date.
  * @throws {@link RangeError} When `timeZone` is not a usable zone.
  * @example
  * toDate({ date: "2026-11-26", timeZone: "Asia/Kolkata" })?.toISOString(); // "2026-11-25T18:30:00.000Z"
  */
-export function toDate({ date, timeZone }: ToDateParams): Date | undefined {
-    const zone = resolveTimeZone(timeZone);
-    const resolved = readDateInput(date, zone);
-    if (resolved === undefined) {
-        return undefined;
-    }
+export function toDate({ date, timeZone }: ToDateParamsType): Date | undefined {
+    const zone = resolveTimeZone({ timeZone });
+    const resolved = readDateInput({ value: date, timeZone: zone });
+    if (resolved === undefined) return undefined;
     return new Date(resolved.getTime());
 }

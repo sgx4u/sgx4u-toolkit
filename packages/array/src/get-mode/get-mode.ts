@@ -1,7 +1,7 @@
-import type { GetModeParams } from "./get-mode.types.js";
-import type { Iteratee } from "../types/iteratee.types.js";
-import { assertIteratee, resolveIteratee } from "../utils/iteratee.utils.js";
-import { readArray, readParams } from "../utils/params.utils.js";
+import type { GetModeParamsType } from "./get-mode.type.js";
+import type { IterateeType } from "../types/iteratee.type.js";
+import { assertIteratee, resolveIteratee } from "../utils/iteratee.util.js";
+import { readArray, readParams } from "../utils/params.util.js";
 
 /**
  * Returns every item whose frequency is maximal, in first-seen order.
@@ -13,30 +13,23 @@ import { readArray, readParams } from "../utils/params.utils.js";
  * An empty array returns `undefined`. A value that is not a params object,
  * or whose `array` is not an array, returns `undefined`.
  *
- * @param input - {@link GetModeParams}.
  * @returns The modal items, or `undefined` when there is nothing to count.
  * @throws {@link TypeError} When `by` is set and is not an iteratee.
- * @example
- * getMode({ array: ["a", "b", "a"] })
  */
-export function getMode<Item>(params: GetModeParams<Item>): Item[] | undefined;
+export function getMode<Item>(
+    params: GetModeParamsType<Item>,
+): Item[] | undefined;
 export function getMode(input: unknown): unknown[] | undefined;
 export function getMode(input: unknown): unknown[] | undefined {
-    const params = readParams<GetModeParams<unknown>>(input);
-    if (params === undefined) {
-        return undefined;
-    }
+    const params = readParams<GetModeParamsType<unknown>>(input);
+    if (params === undefined) return undefined;
     const array = readArray(params.array);
-    if (array === undefined) {
-        return undefined;
-    }
+    if (array === undefined) return undefined;
     if (params.by !== undefined) {
-        assertIteratee("by", params.by);
+        assertIteratee({ name: "by", value: params.by });
     }
-    if (array.length === 0) {
-        return undefined;
-    }
-    const groups = groupItems(array, params.by);
+    if (array.length === 0) return undefined;
+    const groups = groupItems({ array, by: params.by });
     let highest = 0;
     for (const group of groups) {
         if (group.count > highest) {
@@ -52,22 +45,24 @@ export function getMode(input: unknown): unknown[] | undefined {
     return modes;
 }
 
-interface FrequencyGroup {
+type FrequencyGroupType = {
     item: unknown;
     count: number;
-}
+};
 
 /**
- * @param array - The source array.
  * @param by - An optional iteratee. Already checked when present.
  * @returns First-seen groups and their counts.
  */
-function groupItems(
-    array: readonly unknown[],
-    by: Iteratee<unknown> | undefined,
-): FrequencyGroup[] {
+function groupItems({
+    array,
+    by,
+}: {
+    array: readonly unknown[];
+    by: IterateeType<unknown> | undefined;
+}): FrequencyGroupType[] {
     const read = by === undefined ? undefined : resolveIteratee(by);
-    const groups: FrequencyGroup[] = [];
+    const groups: FrequencyGroupType[] = [];
     const indexByKey = new Map<unknown, number>();
     for (let index = 0; index < array.length; index += 1) {
         const item = array[index] as unknown;
@@ -78,7 +73,7 @@ function groupItems(
             groups.push({ item, count: 1 });
             continue;
         }
-        const group = groups[existing] as FrequencyGroup;
+        const group = groups[existing] as FrequencyGroupType;
         group.count += 1;
     }
     return groups;

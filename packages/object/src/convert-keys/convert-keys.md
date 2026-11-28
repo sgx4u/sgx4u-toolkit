@@ -5,14 +5,14 @@ Copies a plain object and converts its keys to another case. Nested plain object
 ## Import
 
 ```ts
-import { convertKeys, type ConvertKeysParams } from "@sgx4u/object";
+import { convertKeys, type ConvertKeysParamsType } from "@sgx4u/object";
 ```
 
 ## Signature
 
 ```ts
 function convertKeys(
-    params: ConvertKeysParams,
+    params: ConvertKeysParamsType,
 ): Record<string, unknown> | undefined;
 ```
 

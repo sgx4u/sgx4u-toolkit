@@ -5,9 +5,9 @@
  */
 export { canonicalizeJSON } from "./canonicalize-json/canonicalize-json.js";
 export { createObjectHash } from "./create-object-hash/create-object-hash.js";
-export type { ObjectHash } from "./create-object-hash/create-object-hash.types.js";
+export type { ObjectHashType } from "./create-object-hash/create-object-hash.type.js";
 export { hashObject } from "./hash-object/hash-object.js";
 export type {
-    HashAlgorithm,
-    HashObjectParams,
-} from "./hash-object/hash-object.types.js";
+    HashAlgorithmType,
+    HashObjectParamsType,
+} from "./hash-object/hash-object.type.js";

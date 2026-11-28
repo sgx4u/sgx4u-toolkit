@@ -1,4 +1,4 @@
-import { createUniqueIntegerSource } from "../utils/random-source.utils.js";
+import { createUniqueIntegerSource } from "../utils/random-source.util.js";
 
 /**
  * Returns a function that yields each integer in the range once, then starts again. Not cryptographically secure.
@@ -14,10 +14,10 @@ export function createUniqueRandomInteger(parameters: {
     includeUpper?: boolean;
     random?: () => number;
 }): () => number {
-    return createUniqueIntegerSource(
-        parameters.lower,
-        parameters.upper,
-        parameters.includeUpper ?? true,
-        parameters.random ?? Math.random,
-    );
+    return createUniqueIntegerSource({
+        lower: parameters.lower,
+        upper: parameters.upper,
+        includeUpper: parameters.includeUpper ?? true,
+        random: parameters.random ?? Math.random,
+    });
 }

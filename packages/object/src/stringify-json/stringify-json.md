@@ -12,7 +12,7 @@ import { stringifyJSON } from "@sgx4u/object";
 
 ```ts
 function stringifyJSON(value: unknown): string | undefined;
-function stringifyJSON(params: StringifyJSONParams): string | undefined;
+function stringifyJSON(params: StringifyJSONParamsType): string | undefined;
 ```
 
 The options object is recognized when it is a plain object, owns `value`, and owns no string key other than `value`, `space`, `stable`, and `circular`.

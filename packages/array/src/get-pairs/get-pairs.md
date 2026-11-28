@@ -18,9 +18,9 @@ A value that is not an array returns `undefined`.
 
 ## Parameters
 
-| Name    | Description                                                   |
-| ------- | ------------------------------------------------------------- |
-| `array` | The source array. Pass the array itself, not a params object. |
+### `array`
+
+- **Meaning:** The source array. Pass the array itself, not a params object.
 
 ## Examples
 

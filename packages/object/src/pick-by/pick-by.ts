@@ -1,11 +1,11 @@
-import { assertFunction } from "../utils/describe-received.utils.js";
+import { assertFunction } from "../utils/describe-received.util.js";
 import {
     createDictionary,
     readOwnProperty,
     writeOwnProperty,
-} from "../utils/dangerous-key.utils.js";
-import { isPlainObjectValue } from "../utils/value-kind.utils.js";
-import type { PickByParams } from "./pick-by.types.js";
+} from "../utils/dangerous-key.util.js";
+import { isPlainObjectValue } from "../utils/value-kind.util.js";
+import type { PickByParamsType } from "./pick-by.type.js";
 
 /**
  * Copies the own enumerable string keys selected by `predicate`.
@@ -21,30 +21,19 @@ import type { PickByParams } from "./pick-by.types.js";
  * `null`, and other non-plain values return `undefined` and the predicate
  * is not called. A predicate that is not a function raises `TypeError`
  * before that check.
- *
- * @param params - The plain object and the predicate.
- * @returns The new object, or `undefined` when `object` is not a plain object.
- * @throws {TypeError} When `predicate` is not a function.
- * @example
- * pickBy({
- *     object: { id: 1, name: "Ada" },
- *     predicate: (value) => typeof value === "number",
- * });
  */
 export function pickBy(
-    params: PickByParams,
+    params: PickByParamsType,
 ): Record<string, unknown> | undefined {
-    assertFunction(params.predicate, "predicate");
-    if (!isPlainObjectValue(params.object)) {
-        return undefined;
-    }
+    assertFunction({ value: params.predicate, name: "predicate" });
+    if (!isPlainObjectValue(params.object)) return undefined;
     const result = createDictionary(params.object);
     for (const key of Object.keys(params.object)) {
-        const value = readOwnProperty(params.object, key);
+        const value = readOwnProperty({ value: params.object, key });
         if (!params.predicate(value, key, params.object)) {
             continue;
         }
-        writeOwnProperty(result, key, value, "keep");
+        writeOwnProperty({ target: result, key, value, prototypeKeys: "keep" });
     }
     return result;
 }

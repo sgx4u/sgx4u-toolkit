@@ -1,8 +1,6 @@
 import { defineConfig } from "tsdown";
 
 /**
- * Build config for this preset.
- *
  * This package cannot import its own `defineLibraryConfig`, so the options
  * are written out here. Workspace tooling is only loaded through `import`,
  * so the format is ESM and CommonJS is omitted. `platform` is `"node"`

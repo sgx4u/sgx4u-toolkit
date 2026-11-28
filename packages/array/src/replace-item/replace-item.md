@@ -11,18 +11,42 @@ import { replaceItem } from "@sgx4u/array";
 ## Signature
 
 ```ts
-function replaceItem<Item>(params: ReplaceItemParams<Item>): Item[] | undefined;
+function replaceItem<Item>(
+    params: ReplaceItemParamsType<Item>,
+): Item[] | undefined;
 ```
 
 ## Parameters
 
-| Name          | Type                       | Default       | Description                                          |
-| ------------- | -------------------------- | ------------- | ---------------------------------------------------- |
-| `array`       | `readonly Item[]`          |               | Source array.                                        |
-| `item`        | `Item`                     |               | Item to find.                                        |
-| `replacement` | `Item`                     |               | Value written in place of a match.                   |
-| `equals`      | `(left, right) => boolean` | SameValueZero | Compares an element with `item`. `NaN` equals `NaN`. |
-| `all`         | `boolean`                  | `false`       | Replace every match instead of the first.            |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Default:**
+- **Meaning:** Source array.
+
+### `item`
+
+- **Type:** `Item`
+- **Default:**
+- **Meaning:** Item to find.
+
+### `replacement`
+
+- **Type:** `Item`
+- **Default:**
+- **Meaning:** Value written in place of a match.
+
+### `equals`
+
+- **Type:** `(left, right) => boolean`
+- **Default:** SameValueZero
+- **Meaning:** Compares an element with `item`. `NaN` equals `NaN`.
+
+### `all`
+
+- **Type:** `boolean`
+- **Default:** `false`
+- **Meaning:** Replace every match instead of the first.
 
 ## Examples
 

@@ -5,24 +5,36 @@ Keeps items from the first array that appear in every later array. The result is
 ## Import
 
 ```ts
-import { getIntersection, type GetIntersectionParams } from "@sgx4u/array";
+import { getIntersection, type GetIntersectionParamsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
 function getIntersection<Item>(
-    params: GetIntersectionParams<Item>,
+    params: GetIntersectionParamsType<Item>,
 ): Item[] | undefined;
 ```
 
 ## Parameters
 
-| Name     | Type                           | Default       | Description                                        |
-| -------- | ------------------------------ | ------------- | -------------------------------------------------- |
-| `arrays` | `readonly (readonly Item[])[]` |               | The first array supplies the result.               |
-| `by`     | `Iteratee<Item>`               |               | When set, presence uses SameValueZero on this key. |
-| `equals` | `Equals<Item>`                 | SameValueZero | Used only when `by` is omitted.                    |
+### `arrays`
+
+- **Type:** `readonly (readonly Item[])[]`
+- **Default:**
+- **Meaning:** The first array supplies the result.
+
+### `by`
+
+- **Type:** `IterateeType<Item>`
+- **Default:**
+- **Meaning:** When set, presence uses SameValueZero on this key.
+
+### `equals`
+
+- **Type:** `EqualsType<Item>`
+- **Default:** SameValueZero
+- **Meaning:** Used only when `by` is omitted.
 
 ## Examples
 

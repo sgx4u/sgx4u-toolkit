@@ -13,15 +13,22 @@ import { repeatArray } from "@sgx4u/array";
 ## Signature
 
 ```ts
-function repeatArray<Item>(params: RepeatArrayParams<Item>): Item[] | undefined;
+function repeatArray<Item>(
+    params: RepeatArrayParamsType<Item>,
+): Item[] | undefined;
 ```
 
 ## Parameters
 
-| Name    | Type              | Description                                                                                    |
-| ------- | ----------------- | ---------------------------------------------------------------------------------------------- |
-| `array` | `readonly Item[]` | Array to repeat.                                                                               |
-| `count` | `number`          | How many shallow copies to concatenate. Must be a finite integer greater than or equal to `0`. |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Meaning:** Array to repeat.
+
+### `count`
+
+- **Type:** `number`
+- **Meaning:** How many shallow copies to concatenate. Must be a finite integer greater than or equal to `0`.
 
 ## Examples
 

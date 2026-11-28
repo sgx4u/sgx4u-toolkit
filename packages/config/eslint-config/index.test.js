@@ -427,9 +427,7 @@ function listLintedSourceFiles(directory) {
 function eslintConfigPath(directory) {
     for (const fileName of ["eslint.config.js", "eslint.config.mjs"]) {
         const configPath = path.join(directory, fileName);
-        if (existsSync(configPath)) {
-            return configPath;
-        }
+        if (existsSync(configPath)) return configPath;
     }
     return undefined;
 }

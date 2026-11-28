@@ -1,19 +1,17 @@
-import type { Equals } from "../types/equals.types.js";
-import type { Iteratee } from "../types/iteratee.types.js";
-import type { GetUnionParams } from "./get-union.types.js";
-import { createMembership, resolveEquals } from "../utils/equality.utils.js";
-import { assertIteratee, resolveIteratee } from "../utils/iteratee.utils.js";
-import { readArrayList, readParams } from "../utils/params.utils.js";
+import type { EqualsType } from "../types/equals.type.js";
+import type { IterateeType } from "../types/iteratee.type.js";
+import type { GetUnionParamsType } from "./get-union.type.js";
+import { createMembership, resolveEquals } from "../utils/equality.util.js";
+import { assertIteratee, resolveIteratee } from "../utils/iteratee.util.js";
+import { readArrayList, readParams } from "../utils/params.util.js";
 
-/**
- * One way to decide that two items are the same.
- */
-type ItemComparison<Item> =
+/** One way to decide that two items are the same. */
+type ItemComparisonType<Item> =
     | {
           kind: "key";
           read: (item: Item, index: number, array: readonly Item[]) => unknown;
       }
-    | { kind: "equals"; equals: Equals<Item> };
+    | { kind: "equals"; equals: EqualsType<Item> };
 
 /**
  * Keeps the first-seen item from every array.
@@ -23,63 +21,60 @@ type ItemComparison<Item> =
  * wins over `equals`: the key is compared with SameValueZero, and the
  * stored value is the original item. An empty list returns `[]`.
  *
- * @param params - `arrays`, and optional `by` or `equals`.
  * @returns The union, or `undefined` when `arrays` is not an array of arrays.
  * @throws {@link TypeError} When `by` is present and is not an iteratee, or when `by` is omitted and `equals` is not a function.
- * @example
- * getUnion({ arrays: [[1, 2], [2, 3]] })
  */
 export function getUnion<Item>(
-    params: GetUnionParams<Item>,
+    params: GetUnionParamsType<Item>,
 ): Item[] | undefined;
 export function getUnion(params: unknown): unknown[] | undefined;
 export function getUnion(params: unknown): unknown[] | undefined {
-    const resolved = readParams<GetUnionParams<unknown>>(params);
-    if (resolved === undefined) {
-        return undefined;
-    }
-    const comparison = readComparison<unknown>(resolved.by, resolved.equals);
+    const resolved = readParams<GetUnionParamsType<unknown>>(params);
+    if (resolved === undefined) return undefined;
+    const comparison = readComparison<unknown>({
+        by: resolved.by,
+        equals: resolved.equals,
+    });
     const arrays = readArrayList<unknown>(resolved.arrays);
-    if (arrays === undefined) {
-        return undefined;
-    }
-    if (comparison.kind === "key") {
-        return unionByKey(arrays, comparison.read);
-    }
-    return unionByEquals(arrays, comparison.equals);
+    if (arrays === undefined) return undefined;
+    if (comparison.kind === "key")
+        return unionByKey({ arrays, read: comparison.read });
+    return unionByEquals({ arrays, equals: comparison.equals });
 }
 
 /**
  * Resolves `by` or `equals`. `by` wins.
  *
- * @param by - An optional iteratee.
  * @param equals - An optional comparer, used only when `by` is omitted.
- * @returns The comparison to use.
  * @throws {@link TypeError} When the selected option has the wrong type.
  */
-function readComparison<Item>(
-    by: unknown,
-    equals: unknown,
-): ItemComparison<Item> {
+function readComparison<Item>({
+    by,
+    equals,
+}: {
+    by: unknown;
+    equals: unknown;
+}): ItemComparisonType<Item> {
     if (by !== undefined) {
-        assertIteratee("by", by);
-        return { kind: "key", read: resolveIteratee(by as Iteratee<Item>) };
+        assertIteratee({ name: "by", value: by });
+        return { kind: "key", read: resolveIteratee(by as IterateeType<Item>) };
     }
     return {
         kind: "equals",
-        equals: resolveEquals(equals as Equals<Item> | undefined),
+        equals: resolveEquals(equals as EqualsType<Item> | undefined),
     };
 }
 
 /**
- * @param arrays - Arrays of items.
- * @param read - Key reader.
  * @returns First-seen items.
  */
-function unionByKey<Item>(
-    arrays: readonly (readonly Item[])[],
-    read: (item: Item, index: number, array: readonly Item[]) => unknown,
-): Item[] {
+function unionByKey<Item>({
+    arrays,
+    read,
+}: {
+    arrays: readonly (readonly Item[])[];
+    read: (item: Item, index: number, array: readonly Item[]) => unknown;
+}): Item[] {
     const seen = new Set<unknown>();
     const result: Item[] = [];
     for (let arrayIndex = 0; arrayIndex < arrays.length; arrayIndex += 1) {
@@ -98,14 +93,15 @@ function unionByKey<Item>(
 }
 
 /**
- * @param arrays - Arrays of items.
- * @param equals - Item equality.
  * @returns First-seen items.
  */
-function unionByEquals<Item>(
-    arrays: readonly (readonly Item[])[],
-    equals: Equals<Item>,
-): Item[] {
+function unionByEquals<Item>({
+    arrays,
+    equals,
+}: {
+    arrays: readonly (readonly Item[])[];
+    equals: EqualsType<Item>;
+}): Item[] {
     const membership = createMembership(equals);
     const result: Item[] = [];
     for (let arrayIndex = 0; arrayIndex < arrays.length; arrayIndex += 1) {

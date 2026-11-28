@@ -5,8 +5,6 @@
  * `typeof value === "boolean"`, which stays valid across realms. The
  * function never throws.
  *
- * @param value - Any value. Only `true` and `false` match.
- * @returns `true` when `value` is a primitive boolean.
  * @example
  * isBoolean(false); // false is a boolean, so the result is true
  */

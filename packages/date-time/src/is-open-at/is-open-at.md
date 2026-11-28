@@ -11,16 +11,31 @@ import { isOpenAt } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function isOpenAt(params: IsOpenAtParams): boolean;
+function isOpenAt(params: IsOpenAtParamsType): boolean;
 ```
 
 ## Parameters
 
-| Name       | Type             | Required | Default | Meaning                             |
-| ---------- | ---------------- | -------- | ------- | ----------------------------------- |
-| `date`     | `DateInput`      | yes      |         | The instant to test.                |
-| `schedule` | `WeeklySchedule` | yes      |         | Weekly hours and optional closures. |
-| `timeZone` | `string`         | no       |         | Zone used to read the schedule.     |
+### `date`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The instant to test.
+
+### `schedule`
+
+- **Type:** `WeeklyScheduleType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** Weekly hours and optional closures.
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:**
+- **Meaning:** Zone used to read the schedule.
 
 ## Examples
 
@@ -51,7 +66,7 @@ isOpenAt({
 
 ## Edge cases
 
-The end of a range is excluded. A range whose end is not after its start continues past midnight. A closure removes that calendar day and the overnight range that starts on it. Weekday `4` is Thursday. A value that is not a real date returns `undefined`.
+The end of a range is excluded. A range whose end is not after its start continues past midnight. A closure removes that calendar day and the overnight range that starts on it. WeekdayType `4` is Thursday. A value that is not a real date returns `undefined`.
 
 ## Related
 

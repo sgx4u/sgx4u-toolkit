@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { IsPermutationOfParams } from "./is-permutation-of.types.js";
+import type { IsPermutationOfParamsType } from "./is-permutation-of.type.js";
 import { isPermutationOf } from "./is-permutation-of.js";
 
 function* generate(): Generator<number, void, unknown> {
@@ -8,7 +8,7 @@ function* generate(): Generator<number, void, unknown> {
 
 describe("isPermutationOf", () => {
     it("matches the same items and multiplicities in any order", () => {
-        const params: IsPermutationOfParams<number> = {
+        const params: IsPermutationOfParamsType<number> = {
             array: [1, 2, 1],
             other: [1, 1, 2],
         };
@@ -39,7 +39,7 @@ describe("isPermutationOf", () => {
             isPermutationOf({
                 array: ["a", "B", "b"],
                 other: ["A", "b", "b"],
-                equals: (left, right) =>
+                equals: ({ left, right }) =>
                     left.toLowerCase() === right.toLowerCase(),
             }),
         ).toBe(true);

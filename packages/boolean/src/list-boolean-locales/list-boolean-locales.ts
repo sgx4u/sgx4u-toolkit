@@ -7,7 +7,6 @@ import { localeWordsByLanguage } from "../data/locale-words.data.js";
  * so the caller can sort or push without changing later calls. The function
  * never throws.
  *
- * @returns A new array of language subtags.
  * @example
  * listBooleanLocales().includes("hi"); // true
  */

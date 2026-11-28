@@ -12,16 +12,25 @@ import { compareTimesOfDay } from "@sgx4u/date-time";
 
 ```ts
 function compareTimesOfDay(
-    params: CompareTimesOfDayParams,
+    params: CompareTimesOfDayParamsType,
 ): -1 | 0 | 1 | undefined;
 ```
 
 ## Parameters
 
-| Name     | Type        | Required | Default | Meaning                 |
-| -------- | ----------- | -------- | ------- | ----------------------- |
-| `first`  | `TimeOfDay` | yes      |         | The first time of day.  |
-| `second` | `TimeOfDay` | yes      |         | The second time of day. |
+### `first`
+
+- **Type:** `TimeOfDayType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The first time of day.
+
+### `second`
+
+- **Type:** `TimeOfDayType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The second time of day.
 
 ## Examples
 

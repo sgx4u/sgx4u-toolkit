@@ -6,16 +6,16 @@ import {
     createDictionary,
     readOwnProperty,
     writeOwnProperty,
-} from "../utils/dangerous-key.utils.js";
+} from "../utils/dangerous-key.util.js";
 import {
     readChoice,
     readPathDelimiter,
-} from "../utils/describe-received.utils.js";
+} from "../utils/describe-received.util.js";
 import {
     arrayIndexFromSegment,
     canonicalInteger,
     resolvePathSegments,
-} from "../utils/path-text.utils.js";
+} from "../utils/path-text.util.js";
 import {
     isBinaryContainer,
     isMapValue,
@@ -24,9 +24,9 @@ import {
     isSetValue,
     isWeakMapValue,
     isWeakSetValue,
-} from "../utils/value-kind.utils.js";
-import type { PathSegment } from "../types/path.types.js";
-import type { OmitPathsParams } from "./omit-paths.types.js";
+} from "../utils/value-kind.util.js";
+import type { PathSegmentType } from "../types/path.type.js";
+import type { OmitPathsParamsType } from "./omit-paths.type.js";
 
 /**
  * A removal at one node.
@@ -34,11 +34,11 @@ import type { OmitPathsParams } from "./omit-paths.types.js";
  * `drop` is true when a plain object became empty and its parent should
  * leave the key out.
  */
-interface PathRemoval {
+type PathRemovalType = {
     result: unknown;
     changed: boolean;
     drop: boolean;
-}
+};
 
 /**
  * Returns a copy of `object` with the given paths removed.
@@ -58,35 +58,34 @@ interface PathRemoval {
  * stay on a copied object are written with `Object.defineProperty`. `null`,
  * primitives, and functions return `undefined`.
  *
- * @param params - The object, the paths, and the path options.
- * @returns The edited object, the same object when nothing was removed, or `undefined` when the input is not valid.
  * @throws {RangeError} When `pathStyle` is unknown or `pathDelimiter` is empty.
- * @example
- * omitPaths({ object: { a: { b: 1 }, c: 2 }, paths: ["a.b"] });
  */
-export function omitPaths(params: OmitPathsParams): unknown {
-    if (!isObjectLikeValue(params.object) || !Array.isArray(params.paths)) {
+export function omitPaths(params: OmitPathsParamsType): unknown {
+    if (!isObjectLikeValue(params.object) || !Array.isArray(params.paths))
         return undefined;
-    }
-    const pathStyle = readChoice(
-        params.pathStyle,
-        "pathStyle",
-        pathStyleValues,
-        "dot",
-    );
-    const pathDelimiter = readPathDelimiter(
-        params.pathDelimiter,
-        defaultPathDelimiter,
-    );
-    const parsed: PathSegment[][] = [];
+    const pathStyle = readChoice({
+        value: params.pathStyle,
+        name: "pathStyle",
+        allowed: pathStyleValues,
+        fallback: "dot",
+    });
+    const pathDelimiter = readPathDelimiter({
+        value: params.pathDelimiter,
+        fallback: defaultPathDelimiter,
+    });
+    const parsed: PathSegmentType[][] = [];
     for (const path of params.paths) {
-        const segments = resolvePathSegments(path, pathStyle, pathDelimiter);
+        const segments = resolvePathSegments({
+            path,
+            pathStyle,
+            pathDelimiter,
+        });
         if (segments === undefined || segments.length === 0) {
             continue;
         }
         parsed.push(segments);
     }
-    return removePaths(params.object, parsed).result;
+    return removePaths({ value: params.object, paths: parsed }).result;
 }
 
 /**
@@ -95,23 +94,20 @@ export function omitPaths(params: OmitPathsParams): unknown {
  * An empty path list returns `value`. Maps, sets, and binary containers are
  * left unchanged because a path key is not one of their entries.
  *
- * @param value - The current node.
- * @param paths - Paths relative to this node. Each path is non-empty.
+ * @param paths - PathsType relative to this node. Each path is non-empty.
  * @returns The edited node, and whether a parent should drop it.
  */
-function removePaths(
-    value: unknown,
-    paths: readonly (readonly PathSegment[])[],
-): PathRemoval {
-    if (paths.length === 0) {
+function removePaths({
+    value,
+    paths,
+}: {
+    value: unknown;
+    paths: readonly (readonly PathSegmentType[])[];
+}): PathRemovalType {
+    if (paths.length === 0)
         return { result: value, changed: false, drop: false };
-    }
-    if (Array.isArray(value)) {
-        return removeFromArray(value, paths);
-    }
-    if (isPropertyContainer(value)) {
-        return removeFromRecord(value, paths);
-    }
+    if (Array.isArray(value)) return removeFromArray({ value, paths });
+    if (isPropertyContainer(value)) return removeFromRecord({ value, paths });
     return { result: value, changed: false, drop: false };
 }
 
@@ -123,13 +119,15 @@ function removePaths(
  * copied onto the result when the array itself changes.
  *
  * @param value - The source array. It is not mutated.
- * @param paths - Paths relative to this array.
  * @returns The edited array. `drop` is always false.
  */
-function removeFromArray(
-    value: readonly unknown[],
-    paths: readonly (readonly PathSegment[])[],
-): PathRemoval {
+function removeFromArray({
+    value,
+    paths,
+}: {
+    value: readonly unknown[];
+    paths: readonly (readonly PathSegmentType[])[];
+}): PathRemovalType {
     const grouped = groupArrayPaths(paths);
     const copy = value.slice();
     let changed = false;
@@ -146,7 +144,7 @@ function removeFromArray(
         if (!Object.hasOwn(copy, index)) {
             continue;
         }
-        const child = removePaths(copy[index], nested);
+        const child = removePaths({ value: copy[index], paths: nested });
         if (child.drop) {
             copy.splice(index, 1);
             changed = true;
@@ -157,10 +155,13 @@ function removeFromArray(
             changed = true;
         }
     }
-    const extrasChanged = applyArrayExtras(value, copy, grouped.keys);
-    if (!changed && !extrasChanged) {
+    const extrasChanged = applyArrayExtras({
+        source: value,
+        target: copy,
+        keys: grouped.keys,
+    });
+    if (!changed && !extrasChanged)
         return { result: value, changed: false, drop: false };
-    }
     return { result: copy, changed: true, drop: false };
 }
 
@@ -168,53 +169,67 @@ function removeFromArray(
  * Removes paths from a property record.
  *
  * @param value - The source object. It is not mutated.
- * @param paths - Paths relative to this object.
  * @returns The edited object. `drop` is true when a plain object is left empty.
  */
-function removeFromRecord(
-    value: object,
-    paths: readonly (readonly PathSegment[])[],
-): PathRemoval {
+function removeFromRecord({
+    value,
+    paths,
+}: {
+    value: object;
+    paths: readonly (readonly PathSegmentType[])[];
+}): PathRemovalType {
     const grouped = groupRecordPaths(paths);
     let changed = false;
     const target = createDictionary(value);
     for (const key of Object.keys(value)) {
-        const current = readOwnProperty(value, key);
+        const current = readOwnProperty({ value, key });
         const nested = grouped.get(key);
         if (nested === undefined) {
-            writeOwnProperty(target, key, current, "keep");
+            writeOwnProperty({
+                target,
+                key,
+                value: current,
+                prototypeKeys: "keep",
+            });
             continue;
         }
         if (removesWholeValue(nested)) {
             changed = true;
             continue;
         }
-        const child = removePaths(current, nested);
+        const child = removePaths({ value: current, paths: nested });
         if (child.drop) {
             changed = true;
             continue;
         }
         if (child.changed) {
             changed = true;
-            writeOwnProperty(target, key, child.result, "keep");
+            writeOwnProperty({
+                target,
+                key,
+                value: child.result,
+                prototypeKeys: "keep",
+            });
             continue;
         }
-        writeOwnProperty(target, key, current, "keep");
+        writeOwnProperty({
+            target,
+            key,
+            value: current,
+            prototypeKeys: "keep",
+        });
     }
-    if (!changed) {
-        return { result: value, changed: false, drop: false };
-    }
+    if (!changed) return { result: value, changed: false, drop: false };
     return {
         result: target,
         changed: true,
-        drop: becameEmptyPlainObject(value, target),
+        drop: becameEmptyPlainObject({ source: value, target }),
     };
 }
 
 /**
  * Whether `value` stores string keys that a path can remove.
  *
- * @param value - Any value.
  * @returns `true` for a plain object, a class instance, or a date.
  */
 function isPropertyContainer(value: unknown): value is object {
@@ -229,18 +244,13 @@ function isPropertyContainer(value: unknown): value is object {
     );
 }
 
-/**
- * Groups array paths by an index or by a named property.
- *
- * @param paths - Paths whose first segment selects the child.
- * @returns Index groups and named-property groups. The rest of each path is kept.
- */
-function groupArrayPaths(paths: readonly (readonly PathSegment[])[]): {
-    indexes: Map<number, PathSegment[][]>;
-    keys: Map<string, PathSegment[][]>;
+/** Groups array paths by an index or by a named property. */
+function groupArrayPaths(paths: readonly (readonly PathSegmentType[])[]): {
+    indexes: Map<number, PathSegmentType[][]>;
+    keys: Map<string, PathSegmentType[][]>;
 } {
-    const indexes: Map<number, PathSegment[][]> = new Map();
-    const keys: Map<string, PathSegment[][]> = new Map();
+    const indexes: Map<number, PathSegmentType[][]> = new Map();
+    const keys: Map<string, PathSegmentType[][]> = new Map();
     for (const path of paths) {
         const head = path[0];
         if (head === undefined) {
@@ -249,10 +259,10 @@ function groupArrayPaths(paths: readonly (readonly PathSegment[])[]): {
         const rest = path.slice(1);
         const index = arrayIndexFromSegment(head);
         if (index !== undefined) {
-            pushGrouped(indexes, index, rest);
+            pushGrouped({ grouped: indexes, key: index, rest });
             continue;
         }
-        pushGrouped(keys, String(head), rest);
+        pushGrouped({ grouped: keys, key: String(head), rest });
     }
     return { indexes, keys };
 }
@@ -260,17 +270,16 @@ function groupArrayPaths(paths: readonly (readonly PathSegment[])[]): {
 /**
  * Lists map keys from the highest number to the lowest.
  *
- * @param indexes - Index groups.
  * @returns The indexes, highest first.
  */
 function indexesDescending(
-    indexes: ReadonlyMap<number, PathSegment[][]>,
+    indexes: ReadonlyMap<number, PathSegmentType[][]>,
 ): number[] {
     const values: number[] = [];
     for (const index of indexes.keys()) {
         values.push(index);
     }
-    values.sort(compareIndexDescending);
+    values.sort((left, right) => compareIndexDescending({ left, right }));
     return values;
 }
 
@@ -278,15 +287,12 @@ function indexesDescending(
  * Whether one of the remaining paths removes this node.
  *
  * @param rests - Path tails. An empty tail removes the node.
- * @returns `true` when the node itself should be removed.
  */
 function removesWholeValue(
-    rests: readonly (readonly PathSegment[])[],
+    rests: readonly (readonly PathSegmentType[])[],
 ): boolean {
     for (const rest of rests) {
-        if (rest.length === 0) {
-            return true;
-        }
+        if (rest.length === 0) return true;
     }
     return false;
 }
@@ -297,62 +303,74 @@ function removesWholeValue(
  * Index keys below `source.length` are left to the index walk. The target
  * is a copy and receives the properties that remain.
  *
- * @param source - The original array.
  * @param target - The array copy. It is mutated.
- * @param keys - Named paths grouped by property.
  * @returns `true` when a named property was removed or edited.
  */
-function applyArrayExtras(
-    source: readonly unknown[],
-    target: unknown[],
-    keys: ReadonlyMap<string, PathSegment[][]>,
-): boolean {
+function applyArrayExtras({
+    source,
+    target,
+    keys,
+}: {
+    source: readonly unknown[];
+    target: unknown[];
+    keys: ReadonlyMap<string, PathSegmentType[][]>;
+}): boolean {
     let changed = false;
     for (const key of Object.keys(source)) {
-        if (isArrayIndexKey(key, source.length)) {
+        if (isArrayIndexKey({ key, length: source.length })) {
             continue;
         }
-        const current = readOwnProperty(source, key);
+        const current = readOwnProperty({ value: source, key });
         const nested = keys.get(key);
         if (nested === undefined) {
-            writeOwnProperty(target, key, current, "keep");
+            writeOwnProperty({
+                target,
+                key,
+                value: current,
+                prototypeKeys: "keep",
+            });
             continue;
         }
         if (removesWholeValue(nested)) {
             changed = true;
             continue;
         }
-        const child = removePaths(current, nested);
+        const child = removePaths({ value: current, paths: nested });
         if (child.drop) {
             changed = true;
             continue;
         }
         if (child.changed) {
             changed = true;
-            writeOwnProperty(target, key, child.result, "keep");
+            writeOwnProperty({
+                target,
+                key,
+                value: child.result,
+                prototypeKeys: "keep",
+            });
             continue;
         }
-        writeOwnProperty(target, key, current, "keep");
+        writeOwnProperty({
+            target,
+            key,
+            value: current,
+            prototypeKeys: "keep",
+        });
     }
     return changed;
 }
 
-/**
- * Groups object paths by the string form of the first segment.
- *
- * @param paths - Paths whose first segment selects the child.
- * @returns The remaining segments for each key.
- */
+/** Groups object paths by the string form of the first segment. */
 function groupRecordPaths(
-    paths: readonly (readonly PathSegment[])[],
-): Map<string, PathSegment[][]> {
-    const grouped: Map<string, PathSegment[][]> = new Map();
+    paths: readonly (readonly PathSegmentType[])[],
+): Map<string, PathSegmentType[][]> {
+    const grouped: Map<string, PathSegmentType[][]> = new Map();
     for (const path of paths) {
         const head = path[0];
         if (head === undefined) {
             continue;
         }
-        pushGrouped(grouped, String(head), path.slice(1));
+        pushGrouped({ grouped, key: String(head), rest: path.slice(1) });
     }
     return grouped;
 }
@@ -362,26 +380,28 @@ function groupRecordPaths(
  *
  * A class instance is not dropped. The root caller ignores `drop`.
  *
- * @param source - The object before the removal.
- * @param target - The copied object.
  * @returns `true` when the parent should omit this object.
  */
-function becameEmptyPlainObject(source: object, target: object): boolean {
+function becameEmptyPlainObject({
+    source,
+    target,
+}: {
+    source: object;
+    target: object;
+}): boolean {
     return isPlainObjectValue(source) && Object.keys(target).length === 0;
 }
 
-/**
- * Appends a path tail to a group, creating the group when needed.
- *
- * @param grouped - Groups keyed by the first segment.
- * @param key - The first segment.
- * @param rest - The segments after `key`.
- */
-function pushGrouped<Key>(
-    grouped: Map<Key, PathSegment[][]>,
-    key: Key,
-    rest: PathSegment[],
-): void {
+/** Appends a path tail to a group, creating the group when needed. */
+function pushGrouped<Key>({
+    grouped,
+    key,
+    rest,
+}: {
+    grouped: Map<Key, PathSegmentType[][]>;
+    key: Key;
+    rest: PathSegmentType[];
+}): void {
     const existing = grouped.get(key);
     if (existing === undefined) {
         grouped.set(key, [rest]);
@@ -390,25 +410,25 @@ function pushGrouped<Key>(
     existing.push(rest);
 }
 
-/**
- * Compares indexes so the larger one sorts first.
- *
- * @param left - An array index.
- * @param right - An array index.
- * @returns A sort delta.
- */
-function compareIndexDescending(left: number, right: number): number {
+/** Compares indexes so the larger one sorts first. */
+function compareIndexDescending({
+    left,
+    right,
+}: {
+    left: number;
+    right: number;
+}): number {
     return right - left;
 }
 
-/**
- * Whether `key` is an index that the array walk already covers.
- *
- * @param key - An own enumerable name.
- * @param length - The array length before edits.
- * @returns `true` when `key` is a canonical index below `length`.
- */
-function isArrayIndexKey(key: string, length: number): boolean {
+/** Whether `key` is an index that the array walk already covers. */
+function isArrayIndexKey({
+    key,
+    length,
+}: {
+    key: string;
+    length: number;
+}): boolean {
     const index = canonicalInteger(key);
     return index !== undefined && index < length;
 }

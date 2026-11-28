@@ -11,14 +11,17 @@ import { isValidInterval } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function isValidInterval(value: unknown): value is Interval;
+function isValidInterval(value: unknown): value is IntervalType;
 ```
 
 ## Parameters
 
-| Name    | Type      | Required | Default | Meaning    |
-| ------- | --------- | -------- | ------- | ---------- |
-| `value` | `unknown` | yes      |         | Any value. |
+### `value`
+
+- **Type:** `unknown`
+- **Required:** yes
+- **Default:**
+- **Meaning:** Any value.
 
 ## Examples
 

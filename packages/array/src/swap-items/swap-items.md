@@ -11,16 +11,25 @@ import { swapItems } from "@sgx4u/array";
 ## Signature
 
 ```ts
-function swapItems<Item>(params: SwapItemsParams<Item>): Item[] | undefined;
+function swapItems<Item>(params: SwapItemsParamsType<Item>): Item[] | undefined;
 ```
 
 ## Parameters
 
-| Name     | Type              | Description                                         |
-| -------- | ----------------- | --------------------------------------------------- |
-| `array`  | `readonly Item[]` | Source array.                                       |
-| `first`  | `number`          | First index. A negative index counts from the end.  |
-| `second` | `number`          | Second index. A negative index counts from the end. |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Meaning:** Source array.
+
+### `first`
+
+- **Type:** `number`
+- **Meaning:** First index. A negative index counts from the end.
+
+### `second`
+
+- **Type:** `number`
+- **Meaning:** Second index. A negative index counts from the end.
 
 ## Examples
 

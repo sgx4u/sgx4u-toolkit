@@ -5,21 +5,26 @@ Splits an array where the `by` result changes. Consecutive items whose keys matc
 ## Import
 
 ```ts
-import { chunkBy, type ChunkByParams } from "@sgx4u/array";
+import { chunkBy, type ChunkByParamsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
-function chunkBy<Item>(params: ChunkByParams<Item>): Item[][] | undefined;
+function chunkBy<Item>(params: ChunkByParamsType<Item>): Item[][] | undefined;
 ```
 
 ## Parameters
 
-| Name    | Type              | Description                                                          |
-| ------- | ----------------- | -------------------------------------------------------------------- |
-| `array` | `readonly Item[]` | Items to split.                                                      |
-| `by`    | `Iteratee<Item>`  | Property key or function. `NaN` matches `NaN`, and `-0` matches `0`. |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Meaning:** Items to split.
+
+### `by`
+
+- **Type:** `IterateeType<Item>`
+- **Meaning:** Property key or function. `NaN` matches `NaN`, and `-0` matches `0`.
 
 `by` receives the item, its index, and the source array. A property key reads that property. `null` and `undefined` items produce `undefined` instead of throwing.
 

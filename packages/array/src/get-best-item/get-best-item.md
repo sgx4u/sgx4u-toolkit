@@ -11,15 +11,20 @@ import { getBestItem } from "@sgx4u/array";
 ## Signature
 
 ```ts
-function getBestItem<Item>(params: GetBestItemParams<Item>): Item | undefined;
+function getBestItem<Item>(
+    params: GetBestItemParamsType<Item>,
+): Item | undefined;
 ```
 
 ## Parameters
 
-| Name       | Description                                  |
-| ---------- | -------------------------------------------- |
-| `array`    | Items to compare.                            |
-| `isBetter` | Function `(candidate, champion) => boolean`. |
+### `array`
+
+- **Meaning:** Items to compare.
+
+### `isBetter`
+
+- **Meaning:** Function `(candidate, champion) => boolean`.
 
 ## Examples
 

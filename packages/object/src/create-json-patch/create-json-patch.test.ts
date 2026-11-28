@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { applyJSONPatch } from "../apply-json-patch/apply-json-patch.js";
-import { jsonDataAreEqual } from "../utils/json-data.utils.js";
+import { jsonDataAreEqual } from "../utils/json-data.util.js";
 import { createJSONPatch } from "./create-json-patch.js";
 
 const roundTrips: readonly (readonly [unknown, unknown])[] = [
@@ -53,7 +53,7 @@ describe("createJSONPatch", () => {
                 true,
             );
             const applied = applyJSONPatch({ object: first, patch });
-            expect(jsonDataAreEqual(applied, second)).toBe(true);
+            expect(jsonDataAreEqual({ first: applied, second })).toBe(true);
         }
     });
 

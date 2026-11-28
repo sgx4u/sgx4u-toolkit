@@ -11,14 +11,17 @@ import { fromTemporal } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function fromTemporal(value: TemporalInstantLike): Date | undefined;
+function fromTemporal(value: TemporalInstantLikeType): Date | undefined;
 ```
 
 ## Parameters
 
-| Name    | Type                  | Required | Default | Meaning                             |
-| ------- | --------------------- | -------- | ------- | ----------------------------------- |
-| `value` | `TemporalInstantLike` | yes      |         | An object with `epochMilliseconds`. |
+### `value`
+
+- **Type:** `TemporalInstantLikeType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** An object with `epochMilliseconds`.
 
 ## Examples
 

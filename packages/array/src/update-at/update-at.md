@@ -13,16 +13,25 @@ import { updateAt } from "@sgx4u/array";
 ## Signature
 
 ```ts
-function updateAt<Item>(params: UpdateAtParams<Item>): Item[] | undefined;
+function updateAt<Item>(params: UpdateAtParamsType<Item>): Item[] | undefined;
 ```
 
 ## Parameters
 
-| Name      | Type                            | Description                                                            |
-| --------- | ------------------------------- | ---------------------------------------------------------------------- |
-| `array`   | `readonly Item[]`               | Source array.                                                          |
-| `index`   | `number`                        | Index to update. A negative index counts from the end.                 |
-| `updater` | `Item \| (item, index) => Item` | Next item, or a function that returns it. A function is always called. |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Meaning:** Source array.
+
+### `index`
+
+- **Type:** `number`
+- **Meaning:** Index to update. A negative index counts from the end.
+
+### `updater`
+
+- **Type:** `Item | (item, index) => Item`
+- **Meaning:** Next item, or a function that returns it. A function is always called.
 
 ## Examples
 

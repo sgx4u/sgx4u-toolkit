@@ -20,29 +20,19 @@
  * letters are ignored. A value with nothing to encode returns
  * `undefined`. The input is not changed.
  *
- * @param value - A word. A non-string returns `undefined`.
- * @returns The Metaphone code, or `undefined` when there is nothing to encode.
- * @example
- * getMetaphone("Smith");
+ * @param value - A non-string returns `undefined`.
  */
 export function getMetaphone(value: unknown): string | undefined {
-    if (typeof value !== "string") {
-        return undefined;
-    }
+    if (typeof value !== "string") return undefined;
     const prepared = dropLeadingPair(
         dropAdjacentDuplicates(asciiLetters(value)),
     );
-    if (prepared.length === 0) {
-        return undefined;
-    }
+    if (prepared.length === 0) return undefined;
     const code = encodeMetaphone(prepared);
     return code.length === 0 ? undefined : code;
 }
 
-/**
- * @param value - The caller's text.
- * @returns Uppercase ASCII letters. Other characters are ignored.
- */
+/** @returns Uppercase ASCII letters. Other characters are ignored. */
 function asciiLetters(value: string): string[] {
     const letters: string[] = [];
     for (const character of value.toLocaleUpperCase("en")) {
@@ -56,7 +46,7 @@ function asciiLetters(value: string): string[] {
 /**
  * Drops adjacent duplicate letters, keeping both letters of `CC`.
  *
- * @param letters - Uppercase letters. The array is not changed.
+ * @param letters - The array is not changed.
  * @returns A new array.
  */
 function dropAdjacentDuplicates(letters: readonly string[]): string[] {
@@ -74,7 +64,7 @@ function dropAdjacentDuplicates(letters: readonly string[]): string[] {
 /**
  * Drops the first letter of a leading `KN`, `GN`, `PN`, `AE`, or `WR`.
  *
- * @param letters - Uppercase letters. The array is not changed.
+ * @param letters - The array is not changed.
  * @returns A new array.
  */
 function dropLeadingPair(letters: readonly string[]): string[] {
@@ -93,10 +83,7 @@ function dropLeadingPair(letters: readonly string[]): string[] {
     return [...letters];
 }
 
-/**
- * @param letters - Prepared uppercase letters.
- * @returns The Metaphone code. It may be empty when every letter is dropped.
- */
+/** @returns The Metaphone code. It may be empty when every letter is dropped. */
 function encodeMetaphone(letters: readonly string[]): string {
     let code = "";
     let index = 0;
@@ -105,44 +92,45 @@ function encodeMetaphone(letters: readonly string[]): string {
         const next = letters[index + 1] ?? "";
         const afterNext = letters[index + 2] ?? "";
         const previous = index === 0 ? "" : (letters[index - 1] ?? "");
-        const step = encodeLetter(
+        const step = encodeLetter({
             letter,
             next,
             afterNext,
             previous,
-            index === 0,
-        );
+            isStart: index === 0,
+        });
         code += step.text;
         index += step.advance;
     }
     return code;
 }
 
-/**
- * How one letter contributes to the code.
- */
-interface EncodedLetter {
+/** How one letter contributes to the code. */
+type EncodedLetterType = {
     /** Text to append. It may be empty when the letter is dropped. */
     text: string;
     /** How many source letters this step consumes. */
     advance: number;
-}
+};
 
 /**
- * @param letter - The current letter.
  * @param next - The following letter, or `""` at the end.
- * @param afterNext - The letter after `next`, or `""`.
- * @param previous - The previous letter, or `""` at the start.
  * @param isStart - `true` for the first letter of the prepared word.
  * @returns The text to append and how far to move.
  */
-function encodeLetter(
-    letter: string,
-    next: string,
-    afterNext: string,
-    previous: string,
-    isStart: boolean,
-): EncodedLetter {
+function encodeLetter({
+    letter,
+    next,
+    afterNext,
+    previous,
+    isStart,
+}: {
+    letter: string;
+    next: string;
+    afterNext: string;
+    previous: string;
+    isStart: boolean;
+}): EncodedLetterType {
     const pair = `${next}${afterNext}`;
     switch (letter) {
         case "A":
@@ -157,23 +145,21 @@ function encodeLetter(
                 advance: 1,
             };
         case "C":
-            return encodeC(next, previous, pair);
+            return encodeC({ next, previous, pair });
         case "D":
-            if (pair === "GE" || pair === "GY" || pair === "GI") {
+            if (pair === "GE" || pair === "GY" || pair === "GI")
                 return { text: "J", advance: 2 };
-            }
             return { text: "T", advance: 1 };
         case "G":
-            return encodeG(
+            return encodeG({
                 next,
                 afterNext,
                 previous,
-                lettersEnd(next, afterNext),
-            );
+                atFinalN: lettersEnd({ next, afterNext }),
+            });
         case "H":
-            if (isVowel(previous) && !isVowel(next)) {
+            if (isVowel(previous) && !isVowel(next))
                 return { text: "", advance: 1 };
-            }
             return { text: "H", advance: 1 };
         case "P":
             return next === "H"
@@ -182,16 +168,15 @@ function encodeLetter(
         case "Q":
             return { text: "K", advance: 1 };
         case "S":
-            if (next === "H" || pair === "IO" || pair === "IA") {
+            if (next === "H" || pair === "IO" || pair === "IA")
                 return { text: "X", advance: next === "H" ? 2 : 1 };
-            }
             return { text: "S", advance: 1 };
         case "T":
-            return encodeT(next, afterNext, pair);
+            return encodeT({ next, afterNext, pair });
         case "V":
             return { text: "F", advance: 1 };
         case "W":
-            return encodeW(next, isStart);
+            return encodeW({ next, isStart });
         case "X":
             return { text: isStart ? "S" : "KS", advance: 1 };
         case "Y":
@@ -206,92 +191,96 @@ function encodeLetter(
 }
 
 /**
- * @param next - The letter after `C`.
- * @param afterNext - The letter after that.
- * @param previous - The letter before `C`.
  * @param pair - `next` and `afterNext` joined.
  * @returns The encoding of `C`.
  */
-function encodeC(next: string, previous: string, pair: string): EncodedLetter {
-    if (next === "K") {
-        return { text: "K", advance: 2 };
-    }
-    if (previous === "S" && next === "H") {
-        return { text: "K", advance: 2 };
-    }
-    if (next === "H" || pair === "IA") {
+function encodeC({
+    next,
+    previous,
+    pair,
+}: {
+    next: string;
+    previous: string;
+    pair: string;
+}): EncodedLetterType {
+    if (next === "K") return { text: "K", advance: 2 };
+    if (previous === "S" && next === "H") return { text: "K", advance: 2 };
+    if (next === "H" || pair === "IA")
         return { text: "X", advance: next === "H" ? 2 : 1 };
-    }
-    if (next === "I" || next === "E" || next === "Y") {
+    if (next === "I" || next === "E" || next === "Y")
         return { text: "S", advance: 1 };
-    }
     return { text: "K", advance: 1 };
 }
 
 /**
- * @param next - The letter after `G`.
- * @param afterNext - The letter after that.
- * @param previous - The letter before `G`.
  * @param atFinalN - `true` when `N` is the last letter.
  * @returns The encoding of `G`.
  */
-function encodeG(
-    next: string,
-    afterNext: string,
-    previous: string,
-    atFinalN: boolean,
-): EncodedLetter {
-    if (next === "H" && afterNext.length > 0 && !isVowel(afterNext)) {
+function encodeG({
+    next,
+    afterNext,
+    previous,
+    atFinalN,
+}: {
+    next: string;
+    afterNext: string;
+    previous: string;
+    atFinalN: boolean;
+}): EncodedLetterType {
+    if (next === "H" && afterNext.length > 0 && !isVowel(afterNext))
         return { text: "", advance: 1 };
-    }
-    if (next === "N" && atFinalN) {
-        return { text: "", advance: 1 };
-    }
+    if (next === "N" && atFinalN) return { text: "", advance: 1 };
     const soft =
         (next === "I" || next === "E" || next === "Y") && previous !== "G";
     return { text: soft ? "J" : "K", advance: 1 };
 }
 
 /**
- * @param next - The letter after `T`.
- * @param afterNext - The letter after that.
  * @param pair - `next` and `afterNext` joined.
  * @returns The encoding of `T`.
  */
-function encodeT(next: string, afterNext: string, pair: string): EncodedLetter {
-    if (next === "C" && afterNext === "H") {
-        return { text: "", advance: 1 };
-    }
-    if (pair === "IA" || pair === "IO") {
-        return { text: "X", advance: 1 };
-    }
-    if (next === "H") {
-        return { text: "0", advance: 2 };
-    }
+function encodeT({
+    next,
+    afterNext,
+    pair,
+}: {
+    next: string;
+    afterNext: string;
+    pair: string;
+}): EncodedLetterType {
+    if (next === "C" && afterNext === "H") return { text: "", advance: 1 };
+    if (pair === "IA" || pair === "IO") return { text: "X", advance: 1 };
+    if (next === "H") return { text: "0", advance: 2 };
     return { text: "T", advance: 1 };
 }
 
 /**
- * @param next - The letter after `W`.
  * @param isStart - `true` when `W` is the first prepared letter.
  * @returns The encoding of `W`.
  */
-function encodeW(next: string, isStart: boolean): EncodedLetter {
-    if (isStart && next === "H") {
-        return { text: "W", advance: 2 };
-    }
-    if (!isVowel(next)) {
-        return { text: "", advance: 1 };
-    }
+function encodeW({
+    next,
+    isStart,
+}: {
+    next: string;
+    isStart: boolean;
+}): EncodedLetterType {
+    if (isStart && next === "H") return { text: "W", advance: 2 };
+    if (!isVowel(next)) return { text: "", advance: 1 };
     return { text: "W", advance: 1 };
 }
 
 /**
- * @param next - The letter after `G`.
- * @param afterNext - The letter after that. An empty `afterNext` with `next === "N"` means `N` is final.
+ * @param afterNext - An empty `afterNext` with `next === "N"` means `N` is final.
  * @returns `true` when `G` is followed by a final `N`.
  */
-function lettersEnd(next: string, afterNext: string): boolean {
+function lettersEnd({
+    next,
+    afterNext,
+}: {
+    next: string;
+    afterNext: string;
+}): boolean {
     return next === "N" && afterNext.length === 0;
 }
 

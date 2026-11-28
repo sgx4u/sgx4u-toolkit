@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { CreateWindowsParams } from "./create-windows.types.js";
+import type { CreateWindowsParamsType } from "./create-windows.type.js";
 import { createWindows } from "./create-windows.js";
 
 function* generate(): Generator<number, void, unknown> {
@@ -15,7 +15,7 @@ function sparse(): number[] {
 
 describe("createWindows", () => {
     it("slides by step and keeps a short tail by default", () => {
-        const params: CreateWindowsParams<number> = {
+        const params: CreateWindowsParamsType<number> = {
             array: [1, 2, 3, 4, 5],
             size: 3,
             step: 2,

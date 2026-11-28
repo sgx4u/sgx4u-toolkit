@@ -12,19 +12,42 @@ import { isHoliday } from "@sgx4u/date-time";
 
 ```ts
 function isHoliday(
-    params: IsHolidayParams & { includeName: true },
-): HolidayCheck;
-function isHoliday(params: IsHolidayParams & { includeName?: false }): boolean;
+    params: IsHolidayParamsType & { includeName: true },
+): HolidayCheckType;
+function isHoliday(
+    params: IsHolidayParamsType & { includeName?: false },
+): boolean;
 ```
 
 ## Parameters
 
-| Name          | Type                                          | Required | Default               | Meaning                                                                 |
-| ------------- | --------------------------------------------- | -------- | --------------------- | ----------------------------------------------------------------------- |
-| `date`        | `DateInput`                                   | yes      |                       | The date to test.                                                       |
-| `holidays`    | `readonly (ConfiguredHoliday \| DateInput)[]` | no       | `[]`                  | Holidays to match. A bare date has no name. Omit it for none.           |
-| `timeZone`    | `string`                                      | no       | The system time zone. | Zone used to read the calendar day.                                     |
-| `includeName` | `boolean`                                     | no       | `false`               | When `true`, the result is `{ isHoliday, name? }` instead of a boolean. |
+### `date`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The date to test.
+
+### `holidays`
+
+- **Type:** `readonly (ConfiguredHolidayType | DateInputType)[]`
+- **Required:** no
+- **Default:** `[]`
+- **Meaning:** Holidays to match. A bare date has no name. Omit it for none.
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone.
+- **Meaning:** Zone used to read the calendar day.
+
+### `includeName`
+
+- **Type:** `boolean`
+- **Required:** no
+- **Default:** `false`
+- **Meaning:** When `true`, the result is `{ isHoliday, name? }` instead of a boolean.
 
 ## Examples
 

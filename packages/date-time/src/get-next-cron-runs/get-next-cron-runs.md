@@ -11,18 +11,45 @@ import { getNextCronRuns } from "@sgx4u/date-time/cron";
 ## Signature
 
 ```ts
-function getNextCronRuns(params: GetNextCronRunsParams): Date[] | undefined;
+function getNextCronRuns(params: GetNextCronRunsParamsType): Date[] | undefined;
 ```
 
 ## Parameters
 
-| Name       | Type                     | Required | Default                                  | Meaning                                                           |
-| ---------- | ------------------------ | -------- | ---------------------------------------- | ----------------------------------------------------------------- |
-| `schedule` | `string \| CronSchedule` | yes      |                                          | A cron expression or a parsed schedule.                           |
-| `count`    | `number`                 | no       | `1`                                      | How many runs to return.                                          |
-| `endDate`  | `DateInput`              | no       |                                          | The search stops at this instant. A run at `endDate` is excluded. |
-| `now`      | `DateInput`              | no       | `Date.now()`, read on each call.         | The instant to use instead of the current time.                   |
-| `timeZone` | `string`                 | no       | The system time zone, read on each call. | An IANA time zone name, `"UTC"`, or a fixed offset                |
+### `schedule`
+
+- **Type:** `string | CronScheduleType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** A cron expression or a parsed schedule.
+
+### `count`
+
+- **Type:** `number`
+- **Required:** no
+- **Default:** `1`
+- **Meaning:** How many runs to return.
+
+### `endDate`
+
+- **Type:** `DateInputType`
+- **Required:** no
+- **Default:**
+- **Meaning:** The search stops at this instant. A run at `endDate` is excluded.
+
+### `now`
+
+- **Type:** `DateInputType`
+- **Required:** no
+- **Default:** `Date.now()`, read on each call.
+- **Meaning:** The instant to use instead of the current time.
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset
 
 ## Examples
 

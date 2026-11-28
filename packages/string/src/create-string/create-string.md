@@ -11,7 +11,7 @@ import { createString } from "@sgx4u/string";
 ## Signature
 
 ```ts
-function createString(config?: StringConfig): StringLibrary;
+function createString(config?: StringConfigType): StringLibraryType;
 ```
 
 ## Examples

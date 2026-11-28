@@ -1,4 +1,4 @@
-import { stripDiacritics } from "../utils/diacritics.utils.js";
+import { stripDiacritics } from "../utils/diacritics.util.js";
 
 /**
  * Removes diacritics and maps a few Latin letters to ASCII.
@@ -13,8 +13,6 @@ import { stripDiacritics } from "../utils/diacritics.utils.js";
  * removeDiacritics("Café");
  */
 export function removeDiacritics(value: unknown): string | undefined {
-    if (typeof value !== "string") {
-        return undefined;
-    }
+    if (typeof value !== "string") return undefined;
     return stripDiacritics(value);
 }

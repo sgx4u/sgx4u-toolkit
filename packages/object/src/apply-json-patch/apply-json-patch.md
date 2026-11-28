@@ -13,13 +13,13 @@ import { applyJSONPatch } from "@sgx4u/object/json-patch";
 ## Signature
 
 ```ts
-function applyJSONPatch(params: ApplyJSONPatchParams): unknown;
+function applyJSONPatch(params: ApplyJSONPatchParamsType): unknown;
 ```
 
 ```ts
-interface ApplyJSONPatchParams {
+interface ApplyJSONPatchParamsType {
     object: unknown;
-    patch: readonly JSONPatchOperation[];
+    patch: readonly JSONPatchOperationType[];
     strict?: boolean; // default true
     prototypeKeys?: "skip" | "throw" | "keep"; // default "skip"
 }

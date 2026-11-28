@@ -14,16 +14,19 @@ import { getCombinations } from "@sgx4u/array/combinatorics";
 
 ```ts
 function getCombinations<Item>(
-    params: GetCombinationsParams<Item>,
+    params: GetCombinationsParamsType<Item>,
 ): Item[][] | undefined;
 ```
 
 ## Parameters
 
-| Name    | Description                                                                          |
-| ------- | ------------------------------------------------------------------------------------ |
-| `array` | Items to choose from.                                                                |
-| `size`  | How many items are in each combination. A finite integer greater than or equal to 0. |
+### `array`
+
+- **Meaning:** Items to choose from.
+
+### `size`
+
+- **Meaning:** How many items are in each combination. A finite integer greater than or equal to 0.
 
 ## Examples
 

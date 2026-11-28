@@ -11,18 +11,47 @@ import { getNextAnniversary } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function getNextAnniversary(params: GetNextAnniversaryParams): Date | undefined;
+function getNextAnniversary(
+    params: GetNextAnniversaryParamsType,
+): Date | undefined;
 ```
 
 ## Parameters
 
-| Name                           | Type              | Required | Default                                  | Meaning                                                   |
-| ------------------------------ | ----------------- | -------- | ---------------------------------------- | --------------------------------------------------------- |
-| `date`                         | `DateInput`       | yes      |                                          | The original date.                                        |
-| `includeToday`                 | `boolean`         | no       | `true`                                   | Whether today's anniversary counts as the next one.       |
-| `leapDayBirthdayInCommonYears` | `LeapDayBirthday` | no       | `"march-1"`                              | Where a February 29 birthday is reached in a common year. |
-| `now`                          | `DateInput`       | no       | `Date.now()`, read on each call.         | The instant to use instead of the current time.           |
-| `timeZone`                     | `string`          | no       | The system time zone, read on each call. | An IANA time zone name, `"UTC"`, or a fixed offset        |
+### `date`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The original date.
+
+### `includeToday`
+
+- **Type:** `boolean`
+- **Required:** no
+- **Default:** `true`
+- **Meaning:** Whether today's anniversary counts as the next one.
+
+### `leapDayBirthdayInCommonYears`
+
+- **Type:** `LeapDayBirthdayType`
+- **Required:** no
+- **Default:** `"march-1"`
+- **Meaning:** Where a February 29 birthday is reached in a common year.
+
+### `now`
+
+- **Type:** `DateInputType`
+- **Required:** no
+- **Default:** `Date.now()`, read on each call.
+- **Meaning:** The instant to use instead of the current time.
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset
 
 ## Examples
 

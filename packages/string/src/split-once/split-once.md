@@ -20,11 +20,20 @@ function splitOnce(options: {
 
 ## Options
 
-| Option      | Default   | Description                                                |
-| ----------- | --------- | ---------------------------------------------------------- |
-| `value`     |           | Text to split. A non-string returns `undefined`.           |
-| `separator` |           | Literal separator. An empty separator throws `RangeError`. |
-| `from`      | `"start"` | `"start"` uses the first match. `"end"` uses the last.     |
+### `value`
+
+- **Default:**
+- **Meaning:** Text to split. A non-string returns `undefined`.
+
+### `separator`
+
+- **Default:**
+- **Meaning:** Literal separator. An empty separator throws `RangeError`.
+
+### `from`
+
+- **Default:** `"start"`
+- **Meaning:** `"start"` uses the first match. `"end"` uses the last.
 
 ## Examples
 

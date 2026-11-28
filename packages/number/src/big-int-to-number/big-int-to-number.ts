@@ -1,9 +1,4 @@
-/**
- * Converts a bigint to a number when it is inside the safe integer range.
- *
- * @example
- * bigIntToNumber(12n);
- */
+/** Converts a bigint to a number when it is inside the safe integer range. */
 export function bigIntToNumber(value: bigint): number | undefined {
     if (
         value > BigInt(Number.MAX_SAFE_INTEGER) ||

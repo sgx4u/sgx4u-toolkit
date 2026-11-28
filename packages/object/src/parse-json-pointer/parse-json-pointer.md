@@ -11,10 +11,10 @@ import { parseJSONPointer } from "@sgx4u/object/json-patch";
 ## Signature
 
 ```ts
-function parseJSONPointer(pointer: unknown): PathSegment[] | undefined;
+function parseJSONPointer(pointer: unknown): PathSegmentType[] | undefined;
 ```
 
-`PathSegment` is `string | number`. A canonical array index such as `"0"` or `"12"` becomes a number. `"01"`, `"-1"`, and the append token `"-"` stay strings.
+`PathSegmentType` is `string | number`. A canonical array index such as `"0"` or `"12"` becomes a number. `"01"`, `"-1"`, and the append token `"-"` stay strings.
 
 ## Text rules
 

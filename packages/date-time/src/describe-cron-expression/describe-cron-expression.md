@@ -11,15 +11,26 @@ import { describeCronExpression } from "@sgx4u/date-time/cron";
 ## Signature
 
 ```ts
-function describeCronExpression(params: DescribeCronExpressionParams): string;
+function describeCronExpression(
+    params: DescribeCronExpressionParamsType,
+): string;
 ```
 
 ## Parameters
 
-| Name        | Type                     | Required | Default | Meaning                                                            |
-| ----------- | ------------------------ | -------- | ------- | ------------------------------------------------------------------ |
-| `schedule`  | `string \| CronSchedule` | yes      |         | A cron expression or a parsed schedule.                            |
-| `hourCycle` | `"h12" \| "h23"`         | no       | `"h12"` | `"h12"` writes AM and PM. `"h23"` writes hours from 00 through 23. |
+### `schedule`
+
+- **Type:** `string | CronScheduleType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** A cron expression or a parsed schedule.
+
+### `hourCycle`
+
+- **Type:** `"h12" | "h23"`
+- **Required:** no
+- **Default:** `"h12"`
+- **Meaning:** `"h12"` writes AM and PM. `"h23"` writes hours from 00 through 23.
 
 ## Examples
 
@@ -39,7 +50,7 @@ describeCronExpression({ schedule: "0 0 * * 0" });
 
 ## Edge cases
 
-Text that does not parse, including an empty string, returns `""`. An unknown `hourCycle` throws `RangeError`. A parsed `CronSchedule` is described the same way as its expression.
+Text that does not parse, including an empty string, returns `""`. An unknown `hourCycle` throws `RangeError`. A parsed `CronScheduleType` is described the same way as its expression.
 
 ## Related
 

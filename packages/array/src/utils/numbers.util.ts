@@ -1,0 +1,57 @@
+import type { IterateeType } from "../types/iteratee.type.js";
+import { typeError } from "./errors.util.js";
+import { assertIteratee, resolveIteratee } from "./iteratee.util.js";
+
+/** One finite number and the item it came from. */
+export type NumericSampleType<Item> = {
+    item: Item;
+    value: number;
+};
+
+/**
+ * Reads a finite number from each item.
+ *
+ * When `by` is omitted, the item itself must be a finite number. When `by`
+ * is set, its result must be a finite number.
+ *
+ * @param functionName - Used when the message should name the function. The argument name stays `by` or `items`.
+ * @throws {@link TypeError} When a value is not a finite number, or `by` is not an iteratee.
+ */
+export function readFiniteNumbers<Item>({
+    array,
+    by,
+}: {
+    array: readonly Item[];
+    by: IterateeType<Item, number> | undefined;
+}): NumericSampleType<Item>[] {
+    const samples: NumericSampleType<Item>[] = [];
+    if (by === undefined) {
+        for (let index = 0; index < array.length; index += 1) {
+            const item = array[index] as Item;
+            if (typeof item !== "number" || !Number.isFinite(item)) {
+                throw typeError({
+                    name: "items",
+                    requirement: "finite numbers when `by` is omitted",
+                    received: item,
+                });
+            }
+            samples.push({ item, value: item });
+        }
+        return samples;
+    }
+    assertIteratee({ name: "by", value: by });
+    const read = resolveIteratee(by);
+    for (let index = 0; index < array.length; index += 1) {
+        const item = array[index] as Item;
+        const value = read(item, index, array);
+        if (typeof value !== "number" || !Number.isFinite(value)) {
+            throw typeError({
+                name: "by",
+                requirement: "a function or key that returns a finite number",
+                received: value,
+            });
+        }
+        samples.push({ item, value });
+    }
+    return samples;
+}

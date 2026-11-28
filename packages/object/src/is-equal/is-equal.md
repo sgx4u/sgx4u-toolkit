@@ -13,17 +13,30 @@ import { isEqual } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function isEqual(params: IsEqualParams): boolean;
+function isEqual(params: IsEqualParamsType): boolean;
 ```
 
 ## Options
 
-| Option                 | Default | Meaning                                                                             |
-| ---------------------- | ------- | ----------------------------------------------------------------------------------- |
-| `first`, `second`      |         | The values to compare.                                                              |
-| `includeSymbols`       | `false` | Compare enumerable symbol keys.                                                     |
-| `includeNonEnumerable` | `false` | Compare non-enumerable string keys.                                                 |
-| `circular`             | ignored | Present only so a caller can pass it. It never changes the result and never throws. |
+### `first`, `second`
+
+- **Default:**
+- **Meaning:** The values to compare.
+
+### `includeSymbols`
+
+- **Default:** `false`
+- **Meaning:** Compare enumerable symbol keys.
+
+### `includeNonEnumerable`
+
+- **Default:** `false`
+- **Meaning:** Compare non-enumerable string keys.
+
+### `circular`
+
+- **Default:** ignored
+- **Meaning:** Present only so a caller can pass it. It never changes the result and never throws.
 
 ## Example
 

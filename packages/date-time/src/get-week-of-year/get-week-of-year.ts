@@ -1,12 +1,12 @@
-import { assertIntegerInRange } from "../utils/assert.utils.js";
-import { readDateInput } from "../utils/date-input.utils.js";
+import { assertIntegerInRange } from "../utils/assert.util.js";
+import { readDateInput } from "../utils/date-input.util.js";
 import {
     readDateParts,
     resolveTimeZone,
     resolveWeekStartsOn,
-} from "../utils/time-zone.utils.js";
-import { weekOfDate } from "../utils/week.utils.js";
-import type { GetWeekOfYearParams } from "./get-week-of-year.types.js";
+} from "../utils/time-zone.util.js";
+import { weekOfDate } from "../utils/week.util.js";
+import type { GetWeekOfYearParamsType } from "./get-week-of-year.type.js";
 
 /**
  * Returns a locale-style week number.
@@ -15,7 +15,6 @@ import type { GetWeekOfYearParams } from "./get-week-of-year.types.js";
  * least `minimumDaysInFirstWeek` days of the year. Monday and `4` match
  * the ISO week.
  *
- * @param params - `date` is required. `weekStartsOn` defaults to Monday and `minimumDaysInFirstWeek` to `1`.
  * @returns The week number, or `undefined` when `date` is not usable.
  * @throws {@link RangeError} When `minimumDaysInFirstWeek` is outside 1 through 7.
  * @example
@@ -31,24 +30,25 @@ export function getWeekOfYear({
     timeZone,
     weekStartsOn,
     minimumDaysInFirstWeek,
-}: GetWeekOfYearParams): number | undefined {
-    const minimumDays = assertIntegerInRange(
-        minimumDaysInFirstWeek ?? 1,
-        "minimumDaysInFirstWeek",
-        1,
-        7,
-    );
-    const zone = resolveTimeZone(timeZone);
-    const instant = readDateInput(date, zone);
-    if (instant === undefined) {
-        return undefined;
-    }
-    const parts = readDateParts(instant.getTime(), zone);
-    return weekOfDate(
-        parts.year,
-        parts.month,
-        parts.day,
-        resolveWeekStartsOn(weekStartsOn),
-        minimumDays,
-    ).week;
+}: GetWeekOfYearParamsType): number | undefined {
+    const minimumDays = assertIntegerInRange({
+        value: minimumDaysInFirstWeek ?? 1,
+        argumentName: "minimumDaysInFirstWeek",
+        minimum: 1,
+        maximum: 7,
+    });
+    const zone = resolveTimeZone({ timeZone });
+    const instant = readDateInput({ value: date, timeZone: zone });
+    if (instant === undefined) return undefined;
+    const parts = readDateParts({
+        epochMilliseconds: instant.getTime(),
+        timeZone: zone,
+    });
+    return weekOfDate({
+        year: parts.year,
+        month: parts.month,
+        day: parts.day,
+        weekStartsOn: resolveWeekStartsOn(weekStartsOn),
+        minimumDaysInFirstWeek: minimumDays,
+    }).week;
 }

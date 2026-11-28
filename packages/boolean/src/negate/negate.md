@@ -11,7 +11,7 @@ import { negate } from "@sgx4u/boolean";
 ## Signature
 
 ```ts
-function negate<Value>(predicate: Predicate<Value>): Predicate<Value>;
+function negate<Value>(predicate: PredicateType<Value>): PredicateType<Value>;
 ```
 
 ## Examples

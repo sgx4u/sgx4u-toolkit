@@ -7,23 +7,28 @@ Integer-like keys are enumerated in numeric order by JavaScript. Every other str
 ## Import
 
 ```ts
-import { countBy, type CountByParams } from "@sgx4u/array";
+import { countBy, type CountByParamsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
 function countBy<Item>(
-    params: CountByParams<Item>,
+    params: CountByParamsType<Item>,
 ): Record<string, number> | undefined;
 ```
 
 ## Parameters
 
-| Name    | Type              | Description                                       |
-| ------- | ----------------- | ------------------------------------------------- |
-| `array` | `readonly Item[]` | Items to count.                                   |
-| `by`    | `Iteratee<Item>`  | Property key or function that chooses the bucket. |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Meaning:** Items to count.
+
+### `by`
+
+- **Type:** `IterateeType<Item>`
+- **Meaning:** Property key or function that chooses the bucket.
 
 ## Examples
 

@@ -11,17 +11,38 @@ import { getHoliday } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function getHoliday(params: GetHolidayParams): Holiday | undefined;
+function getHoliday(params: GetHolidayParamsType): HolidayType | undefined;
 ```
 
 ## Parameters
 
-| Name                | Type                     | Required | Default                                  | Meaning                                                                        |
-| ------------------- | ------------------------ | -------- | ---------------------------------------- | ------------------------------------------------------------------------------ |
-| `date`              | `DateInput`              | yes      |                                          | The date to test.                                                              |
-| `rules`             | `readonly HolidayRule[]` | yes      |                                          | The holiday rules.                                                             |
-| `matchObservedDate` | `boolean`                | no       | `true`                                   | Match the observed substitute day. When false, only the original date matches. |
-| `timeZone`          | `string`                 | no       | The system time zone, read on each call. | An IANA time zone name, `"UTC"`, or a fixed offset                             |
+### `date`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The date to test.
+
+### `rules`
+
+- **Type:** `readonly HolidayRuleType[]`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The holiday rules.
+
+### `matchObservedDate`
+
+- **Type:** `boolean`
+- **Required:** no
+- **Default:** `true`
+- **Meaning:** Match the observed substitute day. When false, only the original date matches.
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset
 
 ## Examples
 

@@ -1,9 +1,10 @@
-import type { DateInput } from "../types/date-input.types.js";
-import type { SunTimes } from "../types/astronomy.types.js";
-import { readDateInput } from "../utils/date-input.utils.js";
-import { rangeError, typeError } from "../utils/error.utils.js";
-import { UTCEpochMilliseconds } from "../utils/gregorian.utils.js";
-import { readDateParts, resolveTimeZone } from "../utils/time-zone.utils.js";
+import type { DateInputType } from "../types/date-input.type.js";
+import type { SunTimesType } from "../types/astronomy.type.js";
+import { MILLISECONDS_PER_DAY } from "../constants/time.constant.js";
+import { readDateInput } from "../utils/date-input.util.js";
+import { rangeError, typeError } from "../utils/error.util.js";
+import { UTCEpochMilliseconds } from "../utils/gregorian.util.js";
+import { readDateParts, resolveTimeZone } from "../utils/time-zone.util.js";
 
 const officialZenith = 90.833;
 const civilZenith = 96;
@@ -11,19 +12,16 @@ const civilZenith = 96;
 /**
  * A place on Earth. Latitude and longitude are degrees. North and east are positive.
  */
-export interface SunLocation {
+export type SunLocationType = {
     latitude: number;
     longitude: number;
-}
+};
 
-/**
- * Fields for {@link getSunTimes}.
- */
-export interface GetSunTimesParams {
-    date: DateInput;
-    location: SunLocation;
+export type GetSunTimesParamsType = {
+    date: DateInputType;
+    location: SunLocationType;
     timeZone?: string;
-}
+};
 
 /**
  * Returns sunrise, sunset, solar noon, and civil twilight for one day.
@@ -35,7 +33,6 @@ export interface GetSunTimesParams {
  * March equinox that instant is near 06:04 UTC, because of the equation of
  * time and the 0.833° sunrise zenith, not 06:00.
  *
- * @param params - `date` and `location` are required. `timeZone` defaults to the system zone.
  * @returns The sun events for that day, or `undefined` when `date` is not usable.
  * @throws {@link TypeError} When the location is not an object of numbers.
  * @throws {@link RangeError} When a coordinate is outside its range or `timeZone` is invalid.
@@ -50,57 +47,81 @@ export function getSunTimes({
     date,
     location,
     timeZone,
-}: GetSunTimesParams): SunTimes | undefined {
+}: GetSunTimesParamsType): SunTimesType | undefined {
     if (
         location === null ||
         typeof location !== "object" ||
         !Number.isFinite(location.latitude) ||
         !Number.isFinite(location.longitude)
     ) {
-        throw typeError(
-            "location",
-            "an object with latitude and longitude",
-            location,
-        );
+        throw typeError({
+            argumentName: "location",
+            requirement: "an object with latitude and longitude",
+            value: location,
+        });
     }
     if (location.latitude < -90 || location.latitude > 90) {
-        throw rangeError(
-            "location.latitude",
-            "a number from -90 to 90",
-            location.latitude,
-        );
+        throw rangeError({
+            argumentName: "location.latitude",
+            requirement: "a number from -90 to 90",
+            value: location.latitude,
+        });
     }
     if (location.longitude < -180 || location.longitude > 180) {
-        throw rangeError(
-            "location.longitude",
-            "a number from -180 to 180",
-            location.longitude,
-        );
+        throw rangeError({
+            argumentName: "location.longitude",
+            requirement: "a number from -180 to 180",
+            value: location.longitude,
+        });
     }
-    const zone = resolveTimeZone(timeZone);
-    const instant = readDateInput(date, zone);
-    if (instant === undefined) {
-        return undefined;
-    }
-    const parts = readDateParts(instant.getTime(), zone);
-    const noonUTC = UTCEpochMilliseconds(
-        parts.year,
-        parts.month - 1,
-        parts.day,
-        12,
-        0,
-        0,
-        0,
-    );
-    const result: SunTimes = {
+    const zone = resolveTimeZone({ timeZone });
+    const instant = readDateInput({ value: date, timeZone: zone });
+    if (instant === undefined) return undefined;
+    const parts = readDateParts({
+        epochMilliseconds: instant.getTime(),
+        timeZone: zone,
+    });
+    const noonUTC = UTCEpochMilliseconds({
+        year: parts.year,
+        monthIndex: parts.month - 1,
+        day: parts.day,
+        hour: 12,
+        minute: 0,
+        second: 0,
+        millisecond: 0,
+    });
+    const result: SunTimesType = {
         solarNoon:
-            refinedEvent(noonUTC, location, 0) ??
-            dateFromMinutes(noonUTC, 720 - 4 * location.longitude),
+            refinedEvent({ noonUTC, location, side: 0 }) ??
+            dateFromMinutes({
+                noonUTC,
+                minutesFromUTCMidnight: 720 - 4 * location.longitude,
+            }),
     };
-    const sunrise = refinedEvent(noonUTC, location, -1, officialZenith);
-    const sunset = refinedEvent(noonUTC, location, 1, officialZenith);
-    const civilDawn = refinedEvent(noonUTC, location, -1, civilZenith);
-    const civilDusk = refinedEvent(noonUTC, location, 1, civilZenith);
+    const sunrise = refinedEvent({
+        noonUTC,
+        location,
+        side: -1,
+        zenith: officialZenith,
+    });
+    const sunset = refinedEvent({
+        noonUTC,
+        location,
+        side: 1,
+        zenith: officialZenith,
+    });
+    const civilDawn = refinedEvent({
+        noonUTC,
+        location,
+        side: -1,
+        zenith: civilZenith,
+    });
+    const civilDusk = refinedEvent({
+        noonUTC,
+        location,
+        side: 1,
+        zenith: civilZenith,
+    });
     if (sunrise !== undefined) {
         result.sunrise = sunrise;
     }
@@ -122,21 +143,26 @@ export function getSunTimes({
  * `side` is `-1` before noon, `1` after noon, and `0` for solar noon.
  *
  * @param noonUTC - UTC noon of the civil day.
- * @param location - Latitude and longitude.
  * @param side - Which side of noon to solve.
  * @param zenith - The zenith angle. Omit it for solar noon.
  * @returns The event, or `undefined` when the sun does not cross `zenith`.
  */
-function refinedEvent(
-    noonUTC: number,
-    location: SunLocation,
-    side: -1 | 0 | 1,
-    zenith?: number,
-): Date | undefined {
+function refinedEvent({
+    noonUTC,
+    location,
+    side,
+    zenith,
+}: {
+    noonUTC: number;
+    location: SunLocationType;
+    side: -1 | 0 | 1;
+    zenith?: number | undefined;
+}): Date | undefined {
     let minutes = 720 - 4 * location.longitude;
     for (let iteration = 0; iteration < 3; iteration += 1) {
         const position = sunPosition(
-            (noonUTC - 12 * 3_600_000 + minutes * 60_000) / 86_400_000 +
+            (noonUTC - 12 * 3_600_000 + minutes * 60_000) /
+                MILLISECONDS_PER_DAY +
                 2_440_587.5,
         );
         const solarNoonMinutes =
@@ -145,23 +171,17 @@ function refinedEvent(
             minutes = solarNoonMinutes;
             continue;
         }
-        const angle = hourAngle(
-            location.latitude,
-            position.declinationDegrees,
+        const angle = hourAngle({
+            latitude: location.latitude,
+            declination: position.declinationDegrees,
             zenith,
-        );
-        if (angle === undefined) {
-            return undefined;
-        }
+        });
+        if (angle === undefined) return undefined;
         minutes = solarNoonMinutes + side * angle * 4;
     }
-    return dateFromMinutes(noonUTC, minutes);
+    return dateFromMinutes({ noonUTC, minutesFromUTCMidnight: minutes });
 }
 
-/**
- * @param julianDay - The Julian day number.
- * @returns The sun's declination and the equation of time in minutes.
- */
 function sunPosition(julianDay: number): {
     declinationDegrees: number;
     equationOfTimeMinutes: number;
@@ -226,56 +246,51 @@ function sunPosition(julianDay: number): {
  * @param zenith - The zenith angle in degrees.
  * @returns The hour angle in degrees, or `undefined` when the sun does not cross that zenith.
  */
-function hourAngle(
-    latitude: number,
-    declination: number,
-    zenith: number,
-): number | undefined {
+function hourAngle({
+    latitude,
+    declination,
+    zenith,
+}: {
+    latitude: number;
+    declination: number;
+    zenith: number;
+}): number | undefined {
     const latitudeRadians = radians(latitude);
     const declinationRadians = radians(declination);
     const cosine =
         Math.cos(radians(zenith)) /
             (Math.cos(latitudeRadians) * Math.cos(declinationRadians)) -
         Math.tan(latitudeRadians) * Math.tan(declinationRadians);
-    if (cosine > 1 || cosine < -1) {
-        return undefined;
-    }
+    if (cosine > 1 || cosine < -1) return undefined;
     return degrees(Math.acos(cosine));
 }
 
 /**
  * @param noonUTC - UTC noon of the civil day, used as the day anchor.
  * @param minutesFromUTCMidnight - Minutes from 00:00 UTC, which may fall outside 0 through 1440.
- * @returns The instant.
  */
-function dateFromMinutes(
-    noonUTC: number,
-    minutesFromUTCMidnight: number,
-): Date {
+function dateFromMinutes({
+    noonUTC,
+    minutesFromUTCMidnight,
+}: {
+    noonUTC: number;
+    minutesFromUTCMidnight: number;
+}): Date {
     const UTCMidnight = noonUTC - 12 * 3_600_000;
     return new Date(UTCMidnight + minutesFromUTCMidnight * 60_000);
 }
 
-/**
- * @param degreesValue - An angle in degrees.
- * @returns The same angle in radians.
- */
+/** @param degreesValue - An angle in degrees. */
 function radians(degreesValue: number): number {
     return (degreesValue * Math.PI) / 180;
 }
 
-/**
- * @param radiansValue - An angle in radians.
- * @returns The same angle in degrees.
- */
+/** @param radiansValue - An angle in radians. */
 function degrees(radiansValue: number): number {
     return (radiansValue * 180) / Math.PI;
 }
 
-/**
- * @param degreesValue - An angle that may fall outside 0 through 360.
- * @returns The angle wrapped into `[0, 360)`.
- */
+/** @param degreesValue - An angle that may fall outside 0 through 360. */
 function wrap360(degreesValue: number): number {
     const wrapped = degreesValue % 360;
     return wrapped < 0 ? wrapped + 360 : wrapped;

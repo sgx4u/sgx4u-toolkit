@@ -1,27 +1,23 @@
-import type { Equals } from "../types/equals.types.js";
-import type { Iteratee } from "../types/iteratee.types.js";
-import type { GetSymmetricDifferenceParams } from "./get-symmetric-difference.types.js";
-import { resolveEquals, sameValueZero } from "../utils/equality.utils.js";
-import { assertIteratee, resolveIteratee } from "../utils/iteratee.utils.js";
-import { readArrayList, readParams } from "../utils/params.utils.js";
+import type { EqualsType } from "../types/equals.type.js";
+import type { IterateeType } from "../types/iteratee.type.js";
+import type { GetSymmetricDifferenceParamsType } from "./get-symmetric-difference.type.js";
+import { resolveEquals, sameValueZero } from "../utils/equality.util.js";
+import { assertIteratee, resolveIteratee } from "../utils/iteratee.util.js";
+import { readArrayList, readParams } from "../utils/params.util.js";
 
-/**
- * One way to decide that two items are the same.
- */
-type ItemComparison<Item> =
+/** One way to decide that two items are the same. */
+type ItemComparisonType<Item> =
     | {
           kind: "key";
           read: (item: Item, index: number, array: readonly Item[]) => unknown;
       }
-    | { kind: "equals"; equals: Equals<Item> };
+    | { kind: "equals"; equals: EqualsType<Item> };
 
-/**
- * One first-seen item and how many arrays contain it.
- */
-interface Presence<Item> {
+/** One first-seen item and how many arrays contain it. */
+type PresenceType<Item> = {
     item: Item;
     count: number;
-}
+};
 
 /**
  * Keeps items that occur in an odd number of input arrays.
@@ -32,30 +28,27 @@ interface Presence<Item> {
  * list returns `[]`. `by` wins over `equals`. The stored value is the first
  * item that produced the key.
  *
- * @param params - `arrays`, and optional `by` or `equals`.
  * @returns The symmetric difference, or `undefined` when `arrays` is not an array of arrays.
  * @throws {@link TypeError} When `by` is present and is not an iteratee, or when `by` is omitted and `equals` is not a function.
- * @example
- * getSymmetricDifference({ arrays: [[1, 2, 2], [2, 3]] })
  */
 export function getSymmetricDifference<Item>(
-    params: GetSymmetricDifferenceParams<Item>,
+    params: GetSymmetricDifferenceParamsType<Item>,
 ): Item[] | undefined;
 export function getSymmetricDifference(params: unknown): unknown[] | undefined;
 export function getSymmetricDifference(params: unknown): unknown[] | undefined {
-    const resolved = readParams<GetSymmetricDifferenceParams<unknown>>(params);
-    if (resolved === undefined) {
-        return undefined;
-    }
-    const comparison = readComparison<unknown>(resolved.by, resolved.equals);
+    const resolved =
+        readParams<GetSymmetricDifferenceParamsType<unknown>>(params);
+    if (resolved === undefined) return undefined;
+    const comparison = readComparison<unknown>({
+        by: resolved.by,
+        equals: resolved.equals,
+    });
     const arrays = readArrayList<unknown>(resolved.arrays);
-    if (arrays === undefined) {
-        return undefined;
-    }
+    if (arrays === undefined) return undefined;
     const presences =
         comparison.kind === "key"
-            ? presencesByKey(arrays, comparison.read)
-            : presencesByEquals(arrays, comparison.equals);
+            ? presencesByKey({ arrays, read: comparison.read })
+            : presencesByEquals({ arrays, equals: comparison.equals });
     const result: unknown[] = [];
     for (const presence of presences) {
         if (presence.count % 2 === 1) {
@@ -68,35 +61,37 @@ export function getSymmetricDifference(params: unknown): unknown[] | undefined {
 /**
  * Resolves `by` or `equals`. `by` wins.
  *
- * @param by - An optional iteratee.
  * @param equals - An optional comparer, used only when `by` is omitted.
- * @returns The comparison to use.
  * @throws {@link TypeError} When the selected option has the wrong type.
  */
-function readComparison<Item>(
-    by: unknown,
-    equals: unknown,
-): ItemComparison<Item> {
+function readComparison<Item>({
+    by,
+    equals,
+}: {
+    by: unknown;
+    equals: unknown;
+}): ItemComparisonType<Item> {
     if (by !== undefined) {
-        assertIteratee("by", by);
-        return { kind: "key", read: resolveIteratee(by as Iteratee<Item>) };
+        assertIteratee({ name: "by", value: by });
+        return { kind: "key", read: resolveIteratee(by as IterateeType<Item>) };
     }
     return {
         kind: "equals",
-        equals: resolveEquals(equals as Equals<Item> | undefined),
+        equals: resolveEquals(equals as EqualsType<Item> | undefined),
     };
 }
 
 /**
- * @param arrays - Arrays of items.
- * @param read - Key reader.
  * @returns First-seen items and how many arrays contain each key.
  */
-function presencesByKey<Item>(
-    arrays: readonly (readonly Item[])[],
-    read: (item: Item, index: number, array: readonly Item[]) => unknown,
-): Presence<Item>[] {
-    const presences: Presence<Item>[] = [];
+function presencesByKey<Item>({
+    arrays,
+    read,
+}: {
+    arrays: readonly (readonly Item[])[];
+    read: (item: Item, index: number, array: readonly Item[]) => unknown;
+}): PresenceType<Item>[] {
+    const presences: PresenceType<Item>[] = [];
     const indexes = new Map<unknown, number>();
     for (let arrayIndex = 0; arrayIndex < arrays.length; arrayIndex += 1) {
         const array = arrays[arrayIndex] as readonly Item[];
@@ -114,7 +109,7 @@ function presencesByKey<Item>(
                 presences.push({ item, count: 1 });
                 continue;
             }
-            const presence = presences[groupIndex] as Presence<Item>;
+            const presence = presences[groupIndex] as PresenceType<Item>;
             presence.count += 1;
         }
     }
@@ -122,29 +117,33 @@ function presencesByKey<Item>(
 }
 
 /**
- * @param arrays - Arrays of items.
- * @param equals - Item equality.
  * @returns First-seen items and how many arrays contain each item.
  */
-function presencesByEquals<Item>(
-    arrays: readonly (readonly Item[])[],
-    equals: Equals<Item>,
-): Presence<Item>[] {
-    if (equals === (sameValueZero as Equals<Item>)) {
-        return presencesByKey(arrays, (item) => item);
-    }
-    const presences: Presence<Item>[] = [];
+function presencesByEquals<Item>({
+    arrays,
+    equals,
+}: {
+    arrays: readonly (readonly Item[])[];
+    equals: EqualsType<Item>;
+}): PresenceType<Item>[] {
+    if (equals === sameValueZero)
+        return presencesByKey({ arrays, read: (item) => item });
+    const presences: PresenceType<Item>[] = [];
     for (let arrayIndex = 0; arrayIndex < arrays.length; arrayIndex += 1) {
         const array = arrays[arrayIndex] as readonly Item[];
         const seenHere: Item[] = [];
         for (let index = 0; index < array.length; index += 1) {
             const item = array[index] as Item;
-            if (seenHere.some((candidate) => equals(candidate, item))) {
+            if (
+                seenHere.some((candidate) =>
+                    equals({ left: candidate, right: item }),
+                )
+            ) {
                 continue;
             }
             seenHere.push(item);
             const presence = presences.find((candidate) =>
-                equals(candidate.item, item),
+                equals({ left: candidate.item, right: item }),
             );
             if (presence === undefined) {
                 presences.push({ item, count: 1 });

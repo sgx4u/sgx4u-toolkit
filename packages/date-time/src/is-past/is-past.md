@@ -11,15 +11,24 @@ import { isPast } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function isPast(params: IsPastParams): boolean;
+function isPast(params: IsPastParamsType): boolean;
 ```
 
 ## Parameters
 
-| Name   | Type        | Required | Default | Meaning                                         |
-| ------ | ----------- | -------- | ------- | ----------------------------------------------- |
-| `date` | `DateInput` | yes      |         | The date to test.                               |
-| `now`  | `DateInput` | no       |         | The instant to use instead of the current time. |
+### `date`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The date to test.
+
+### `now`
+
+- **Type:** `DateInputType`
+- **Required:** no
+- **Default:**
+- **Meaning:** The instant to use instead of the current time.
 
 ## Examples
 

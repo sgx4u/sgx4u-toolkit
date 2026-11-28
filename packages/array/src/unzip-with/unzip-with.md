@@ -14,16 +14,21 @@ import { unzipWith } from "@sgx4u/array";
 
 ```ts
 function unzipWith<Result>(
-    params: UnzipWithParams<Result>,
+    params: UnzipWithParamsType<Result>,
 ): Result[] | undefined;
 ```
 
 ## Parameters
 
-| Name      | Type                         | Description                             |
-| --------- | ---------------------------- | --------------------------------------- |
-| `array`   | `readonly unknown[]`         | Rows. A non-array slot is an empty row. |
-| `combine` | `(...columnItems) => Result` | Called once per column.                 |
+### `array`
+
+- **Type:** `readonly unknown[]`
+- **Meaning:** Rows. A non-array slot is an empty row.
+
+### `combine`
+
+- **Type:** `(...columnItems) => Result`
+- **Meaning:** Called once per column.
 
 ## Examples
 

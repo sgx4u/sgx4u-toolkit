@@ -1,0 +1,14 @@
+import type { DateInputType } from "../types/date-input.type.js";
+import type {
+    TimeZoneOptionsType,
+    WeekOptionsType,
+} from "../types/options.type.js";
+import type { CalendarUnitType } from "../types/time.type.js";
+
+export type DifferenceInCalendarUnitParamsType = TimeZoneOptionsType &
+    WeekOptionsType & {
+        later: DateInputType;
+        earlier: DateInputType;
+        /** `"year"`, `"quarter"`, `"month"`, `"week"`, or `"day"`. */
+        unit: CalendarUnitType;
+    };

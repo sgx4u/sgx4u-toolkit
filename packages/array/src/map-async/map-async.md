@@ -14,19 +14,31 @@ import { mapAsync } from "@sgx4u/array/async";
 
 ```ts
 function mapAsync<Item, Result>(
-    params: MapAsyncParams<Item, Result>,
+    params: MapAsyncParamsType<Item, Result>,
 ): Promise<Result[]>;
 ```
 
 ## Parameters
 
-| Name          | Description                                                                                                                                           |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `array`       | Items to map.                                                                                                                                         |
-| `mapper`      | `(item, index, array) => result or promise`.                                                                                                          |
-| `concurrency` | Maximum calls in flight. A positive integer or `Infinity`. Defaults to `Infinity`.                                                                    |
-| `signal`      | Aborts before new work starts. An already-aborted signal rejects with `signal.reason`.                                                                |
-| `stopOnError` | When `true` (the default), the first failure rejects the promise. When `false`, failures are collected and the promise rejects with `AggregateError`. |
+### `array`
+
+- **Meaning:** Items to map.
+
+### `mapper`
+
+- **Meaning:** `(item, index, array) => result or promise`.
+
+### `concurrency`
+
+- **Meaning:** Maximum calls in flight. A positive integer or `Infinity`. Defaults to `Infinity`.
+
+### `signal`
+
+- **Meaning:** Aborts before new work starts. An already-aborted signal rejects with `signal.reason`.
+
+### `stopOnError`
+
+- **Meaning:** When `true` (the default), the first failure rejects the promise. When `false`, failures are collected and the promise rejects with `AggregateError`.
 
 ## Examples
 

@@ -1,13 +1,11 @@
-import { extremeDate } from "../utils/compare.utils.js";
-import type { GetEarliestDateParams } from "./get-earliest-date.types.js";
+import { extremeDate } from "../utils/compare.util.js";
+import type { GetEarliestDateParamsType } from "./get-earliest-date.type.js";
 
 /**
  * Returns the earliest date in a list.
  *
  * The input array is not reordered. An empty list returns `undefined`.
  *
- * @param params - `dates` is the list to search.
- * @returns A new `Date` for the earliest instant, or `undefined` when `dates` is empty.
  * @throws {@link TypeError} When `dates` is not an array, or an entry has the wrong type.
  * @throws {@link RangeError} When an entry is not a real date.
  * @example
@@ -15,6 +13,6 @@ import type { GetEarliestDateParams } from "./get-earliest-date.types.js";
  */
 export function getEarliestDate({
     dates,
-}: GetEarliestDateParams): Date | undefined {
-    return extremeDate(dates, "earliest");
+}: GetEarliestDateParamsType): Date | undefined {
+    return extremeDate({ dates, direction: "earliest" });
 }

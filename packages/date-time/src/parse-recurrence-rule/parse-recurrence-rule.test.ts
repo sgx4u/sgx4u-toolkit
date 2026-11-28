@@ -20,9 +20,7 @@ describe("recurrence", () => {
         expect(isValidRecurrenceRule(weekly)).toBe(true);
         const rule = parseRecurrenceRule(weekly);
         expect(rule).toBeDefined();
-        if (rule === undefined) {
-            return;
-        }
+        if (rule === undefined) return;
         expect(describeRecurrenceRule(rule)).toBe(
             "Every 2 weeks on Monday and Friday",
         );

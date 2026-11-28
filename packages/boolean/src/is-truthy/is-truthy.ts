@@ -6,8 +6,6 @@ import { isFalsy } from "../is-falsy/is-falsy.js";
  * This is the opposite of `isFalsy`. The string `"false"`, a non-empty
  * array, and `new Boolean(false)` are truthy. The function never throws.
  *
- * @param value - Any value. Every value has a truthiness.
- * @returns `true` when `value` is truthy.
  * @example
  * isTruthy("false"); // true
  */

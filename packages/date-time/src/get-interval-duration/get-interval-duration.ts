@@ -1,10 +1,10 @@
-import type { Duration } from "../types/duration.types.js";
-import type { Interval } from "../types/interval.types.js";
-import { durationBetweenInstants } from "../utils/arithmetic.utils.js";
-import { readInterval } from "../utils/interval.utils.js";
-import { resolveTimeZone } from "../utils/time-zone.utils.js";
-import { assertTimeUnit } from "../utils/unit.utils.js";
-import type { GetIntervalDurationParams } from "./get-interval-duration.types.js";
+import type { DurationType } from "../types/duration.type.js";
+import type { IntervalType } from "../types/interval.type.js";
+import { durationBetweenInstants } from "../utils/arithmetic.util.js";
+import { readInterval } from "../utils/interval.util.js";
+import { resolveTimeZone } from "../utils/time-zone.util.js";
+import { assertTimeUnit } from "../utils/unit.util.js";
+import type { GetIntervalDurationParamsType } from "./get-interval-duration.type.js";
 
 /**
  * Returns the length of an interval as a duration.
@@ -12,7 +12,6 @@ import type { GetIntervalDurationParams } from "./get-interval-duration.types.js
  * Adding the result to `start` with `addDuration` in the same zone gives
  * `end` when the smallest unit is a millisecond.
  *
- * @param params - `largestUnit` defaults to `"day"`.
  * @returns The duration, or `undefined` when the interval is not usable.
  * @throws {@link RangeError} When `largestUnit` is unknown or `timeZone` is not usable.
  * @example
@@ -22,28 +21,26 @@ export function getIntervalDuration({
     interval,
     timeZone,
     largestUnit = "day",
-}: GetIntervalDurationParams): Duration | undefined {
+}: GetIntervalDurationParamsType): DurationType | undefined {
     const checked = checkedInterval(interval);
-    if (checked === undefined) {
-        return undefined;
-    }
-    const largest = assertTimeUnit(largestUnit, "largestUnit");
-    return durationBetweenInstants(
-        checked.end.getTime(),
-        checked.start.getTime(),
-        resolveTimeZone(timeZone),
-        largest,
-        "millisecond",
-    );
+    if (checked === undefined) return undefined;
+    const largest = assertTimeUnit({
+        value: largestUnit,
+        argumentName: "largestUnit",
+    });
+    return durationBetweenInstants({
+        laterEpoch: checked.end.getTime(),
+        earlierEpoch: checked.start.getTime(),
+        timeZone: resolveTimeZone({ timeZone }),
+        largestUnit: largest,
+        smallestUnit: "millisecond",
+    });
 }
 
-/**
- * @param value - A candidate interval.
- * @returns A checked interval, or `undefined` when it is not usable.
- */
-function checkedInterval(value: unknown): Interval | undefined {
+/** @returns A checked interval, or `undefined` when it is not usable. */
+function checkedInterval(value: unknown): IntervalType | undefined {
     try {
-        return readInterval(value);
+        return readInterval({ value });
     } catch {
         return undefined;
     }

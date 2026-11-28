@@ -20,12 +20,25 @@ function cloneDeep(value: unknown): unknown;
 
 ## Options
 
-| Option          | Default      | Meaning                                                                               |
-| --------------- | ------------ | ------------------------------------------------------------------------------------- |
-| `value`         |              | The value to copy. Required on the options object.                                    |
-| `circular`      | `"preserve"` | `"preserve"`, `"skip"`, `"throw"`, or `"replace"`.                                    |
-| `prototypes`    | `"strip"`    | `"strip"` copies a class instance onto a plain object. `"keep"` reuses its prototype. |
-| `prototypeKeys` | `"skip"`     | `"skip"`, `"throw"`, or `"keep"` for dangerous keys.                                  |
+### `value`
+
+- **Default:**
+- **Meaning:** The value to copy. Required on the options object.
+
+### `circular`
+
+- **Default:** `"preserve"`
+- **Meaning:** `"preserve"`, `"skip"`, `"throw"`, or `"replace"`.
+
+### `prototypes`
+
+- **Default:** `"strip"`
+- **Meaning:** `"strip"` copies a class instance onto a plain object. `"keep"` reuses its prototype.
+
+### `prototypeKeys`
+
+- **Default:** `"skip"`
+- **Meaning:** `"skip"`, `"throw"`, or `"keep"` for dangerous keys.
 
 Unknown `circular`, `prototypes`, or `prototypeKeys` throws `RangeError`.
 

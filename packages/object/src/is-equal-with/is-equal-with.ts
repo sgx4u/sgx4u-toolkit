@@ -1,18 +1,16 @@
-import { valuesAreEqualWith } from "../utils/equal.utils.js";
-import type { EqualVisit } from "../utils/equal.utils.js";
-import { assertFunction } from "../utils/describe-received.utils.js";
-import { isObjectLikeValue } from "../utils/value-kind.utils.js";
-import type { IsEqualWithParams } from "./is-equal-with.types.js";
+import { valuesAreEqualWith } from "../utils/equal.util.js";
+import type { EqualVisitType } from "../utils/equal.util.js";
+import { assertFunction } from "../utils/describe-received.util.js";
+import { isObjectLikeValue } from "../utils/value-kind.util.js";
+import type { IsEqualWithParamsType } from "./is-equal-with.type.js";
 
 /**
  * Reports whether two values match, with a comparator at each pair.
  *
- * Calls `valuesAreEqualWith`. `undefined` from `comparator` keeps the
- * default rule. Symbol keys are compared only when `includeSymbols` is
- * `true`. Non-enumerable string keys stay out of the comparison.
+ * `undefined` from `comparator` keeps the default rule. Symbol keys are
+ * compared only when `includeSymbols` is `true`. Non-enumerable string keys
+ * stay out of the comparison.
  *
- * @param params - The two values, the comparator, and the symbol-key flag.
- * @returns `true` when the values match.
  * @throws {TypeError} When `comparator` is not a function.
  * @example
  * isEqualWith({
@@ -24,30 +22,29 @@ import type { IsEqualWithParams } from "./is-equal-with.types.js";
  *             : undefined,
  * });
  */
-export function isEqualWith(params: IsEqualWithParams): boolean {
+export function isEqualWith(params: IsEqualWithParamsType): boolean {
     const record = isObjectLikeValue(params) ? params : undefined;
     const comparator = readComparator(record?.comparator);
-    return valuesAreEqualWith(
-        record?.first,
-        record?.second,
-        {
+    return valuesAreEqualWith({
+        first: record?.first,
+        second: record?.second,
+        options: {
             includeNonEnumerable: false,
             includeSymbols: record?.includeSymbols === true,
         },
         comparator,
-    );
+    });
 }
 
 /**
  * Requires `comparator` to be a function.
  *
  * @param value - The `comparator` field.
- * @returns The comparator passed to `valuesAreEqualWith`.
  * @throws {TypeError} When `value` is not a function.
  */
 function readComparator(
     value: unknown,
-): (details: EqualVisit) => boolean | undefined {
-    assertFunction(value, "comparator");
-    return value as (details: EqualVisit) => boolean | undefined;
+): (details: EqualVisitType) => boolean | undefined {
+    assertFunction({ value, name: "comparator" });
+    return value as (details: EqualVisitType) => boolean | undefined;
 }

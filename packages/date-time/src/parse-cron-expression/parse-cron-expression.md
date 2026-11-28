@@ -12,16 +12,25 @@ import { parseCronExpression } from "@sgx4u/date-time/cron";
 
 ```ts
 function parseCronExpression(
-    params: ParseCronExpressionParams,
-): CronSchedule | undefined;
+    params: ParseCronExpressionParamsType,
+): CronScheduleType | undefined;
 ```
 
 ## Parameters
 
-| Name         | Type                                 | Required | Default      | Meaning                                                            |
-| ------------ | ------------------------------------ | -------- | ------------ | ------------------------------------------------------------------ |
-| `expression` | `string`                             | yes      |              | The cron text.                                                     |
-| `seconds`    | `"none" \| "optional" \| "required"` | no       | `"optional"` | `"optional"` accepts five or six fields. `"required"` accepts six. |
+### `expression`
+
+- **Type:** `string`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The cron text.
+
+### `seconds`
+
+- **Type:** `"none" | "optional" | "required"`
+- **Required:** no
+- **Default:** `"optional"`
+- **Meaning:** `"optional"` accepts five or six fields. `"required"` accepts six.
 
 ## Examples
 

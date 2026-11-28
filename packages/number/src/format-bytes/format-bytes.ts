@@ -1,16 +1,13 @@
-import type { ByteStandard } from "../types/byte-standard.types.js";
-import { formatByteSize } from "../utils/format-bytes.utils.js";
+import type { ByteStandardType } from "../types/byte-standard.type.js";
+import { formatByteSize } from "../utils/format-bytes.util.js";
 
 /**
  * Formats a byte count, or a bit count when `bits` is true. SI steps by 1000 and IEC by 1024. A unit the runtime cannot name falls back to an English symbol such as `KiB`.
- *
- * @example
- * formatBytes({ value: 1340 });
  */
 export function formatBytes(parameters: {
     value: number;
     locale?: string | readonly string[];
-    standard?: ByteStandard;
+    standard?: ByteStandardType;
     bits?: boolean;
     signed?: boolean;
     maximumFractionDigits?: number;

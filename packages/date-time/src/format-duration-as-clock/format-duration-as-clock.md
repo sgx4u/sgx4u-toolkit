@@ -12,17 +12,32 @@ import { formatDurationAsClock } from "@sgx4u/date-time";
 
 ```ts
 function formatDurationAsClock(
-    params: FormatDurationAsClockParams,
+    params: FormatDurationAsClockParamsType,
 ): string | undefined;
 ```
 
 ## Parameters
 
-| Name               | Type                 | Required | Default | Meaning                            |
-| ------------------ | -------------------- | -------- | ------- | ---------------------------------- |
-| `duration`         | `number \| Duration` | yes      |         | A duration or a millisecond count. |
-| `alwaysShowHours`  | `boolean`            | no       | `true`  | Whether a zero hour field is kept. |
-| `showMilliseconds` | `boolean`            | no       | `false` | Whether milliseconds are appended. |
+### `duration`
+
+- **Type:** `number | DurationType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** A duration or a millisecond count.
+
+### `alwaysShowHours`
+
+- **Type:** `boolean`
+- **Required:** no
+- **Default:** `true`
+- **Meaning:** Whether a zero hour field is kept.
+
+### `showMilliseconds`
+
+- **Type:** `boolean`
+- **Required:** no
+- **Default:** `false`
+- **Meaning:** Whether milliseconds are appended.
 
 ## Examples
 

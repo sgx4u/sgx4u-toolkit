@@ -5,21 +5,26 @@ Drops the leading run of items that satisfy `predicate`. The first item that doe
 ## Import
 
 ```ts
-import { dropWhile, type DropWhileParams } from "@sgx4u/array";
+import { dropWhile, type DropWhileParamsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
-function dropWhile<Item>(params: DropWhileParams<Item>): Item[] | undefined;
+function dropWhile<Item>(params: DropWhileParamsType<Item>): Item[] | undefined;
 ```
 
 ## Parameters
 
-| Parameter   | Type              | Description                                                                              |
-| ----------- | ----------------- | ---------------------------------------------------------------------------------------- |
-| `array`     | `readonly Item[]` | The array to copy from. A non-array returns `undefined`.                                 |
-| `predicate` | `Predicate<Item>` | Called as `predicate(item, index, array)`. A hole is `undefined`. A non-function throws. |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Meaning:** The array to copy from. A non-array returns `undefined`.
+
+### `predicate`
+
+- **Type:** `PredicateType<Item>`
+- **Meaning:** Called as `predicate(item, index, array)`. A hole is `undefined`. A non-function throws.
 
 ## Examples
 

@@ -23,14 +23,35 @@ function truncate(options: {
 
 ## Options
 
-| Option          | Default      | Description                                                                                                |
-| --------------- | ------------ | ---------------------------------------------------------------------------------------------------------- |
-| `value`         |              | Text to shorten. A non-string returns `undefined`.                                                         |
-| `maximumLength` |              | Maximum length of the result, in `unit`. The omission counts.                                              |
-| `omission`      | `\u2026`     | Text that marks the cut.                                                                                   |
-| `location`      | `"end"`      | `"end"`, `"start"`, or `"middle"`.                                                                         |
-| `unit`          | `"grapheme"` | `"grapheme"`, `"codePoint"`, or `"codeUnit"`.                                                              |
-| `separator`     |              | When `location` is `"end"`, trim back to the last match. A string is literal. A `RegExp` uses its pattern. |
+### `value`
+
+- **Default:**
+- **Meaning:** Text to shorten. A non-string returns `undefined`.
+
+### `maximumLength`
+
+- **Default:**
+- **Meaning:** Maximum length of the result, in `unit`. The omission counts.
+
+### `omission`
+
+- **Default:** `\u2026`
+- **Meaning:** Text that marks the cut.
+
+### `location`
+
+- **Default:** `"end"`
+- **Meaning:** `"end"`, `"start"`, or `"middle"`.
+
+### `unit`
+
+- **Default:** `"grapheme"`
+- **Meaning:** `"grapheme"`, `"codePoint"`, or `"codeUnit"`.
+
+### `separator`
+
+- **Default:**
+- **Meaning:** When `location` is `"end"`, trim back to the last match. A string is literal. A `RegExp` uses its pattern.
 
 ## Examples
 

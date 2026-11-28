@@ -11,14 +11,17 @@ import { parseISODuration } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function parseISODuration(value: string): Duration | undefined;
+function parseISODuration(value: string): DurationType | undefined;
 ```
 
 ## Parameters
 
-| Name    | Type     | Required | Default | Meaning             |
-| ------- | -------- | -------- | ------- | ------------------- |
-| `value` | `string` | yes      |         | The candidate text. |
+### `value`
+
+- **Type:** `string`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The candidate text.
 
 ## Examples
 

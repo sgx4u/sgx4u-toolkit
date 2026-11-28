@@ -5,21 +5,26 @@ Returns the last `count` items, in their original order, or fewer when the array
 ## Import
 
 ```ts
-import { takeLast, type TakeLastParams } from "@sgx4u/array";
+import { takeLast, type TakeLastParamsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
-function takeLast<Item>(params: TakeLastParams<Item>): Item[] | undefined;
+function takeLast<Item>(params: TakeLastParamsType<Item>): Item[] | undefined;
 ```
 
 ## Parameters
 
-| Parameter | Type              | Description                                                                     |
-| --------- | ----------------- | ------------------------------------------------------------------------------- |
-| `array`   | `readonly Item[]` | The array to copy from. A non-array returns `undefined`.                        |
-| `count`   | `number`          | How many trailing items to keep. A finite integer greater than or equal to `0`. |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Meaning:** The array to copy from. A non-array returns `undefined`.
+
+### `count`
+
+- **Type:** `number`
+- **Meaning:** How many trailing items to keep. A finite integer greater than or equal to `0`.
 
 ## Examples
 

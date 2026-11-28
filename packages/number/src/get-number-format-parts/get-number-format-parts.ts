@@ -1,20 +1,17 @@
 import type {
-    CompactDisplay,
-    NumberNotation,
-    SignDisplay,
-    TrailingZeroDisplay,
-    UseGrouping,
-} from "../types/format-display.types.js";
-import type { RoundingMode } from "../types/rounding-mode.types.js";
-import { formatFiniteParts } from "../utils/format-number.utils.js";
+    CompactDisplayType,
+    NumberNotationType,
+    SignDisplayType,
+    TrailingZeroDisplayType,
+    UseGroupingType,
+} from "../types/format-display.type.js";
+import type { RoundingModeType } from "../types/rounding-mode.type.js";
+import { formatFiniteParts } from "../utils/format-number.util.js";
 
 /**
  * Returns the `Intl.NumberFormatPart` list for a finite number.
  *
  * @throws {@link RangeError} When `locale`, `numberingSystem`, or `roundingMode` is invalid.
- *
- * @example
- * getNumberFormatParts({ value: 1.5, locale: "en-US" });
  */
 export function getNumberFormatParts(parameters: {
     value: number;
@@ -23,14 +20,14 @@ export function getNumberFormatParts(parameters: {
     maximumFractionDigits?: number;
     minimumSignificantDigits?: number;
     maximumSignificantDigits?: number;
-    useGrouping?: UseGrouping;
+    useGrouping?: UseGroupingType;
     numberingSystem?: string;
-    roundingMode?: RoundingMode;
-    signDisplay?: SignDisplay;
-    trailingZeroDisplay?: TrailingZeroDisplay;
-    notation?: NumberNotation;
-    compactDisplay?: CompactDisplay;
+    roundingMode?: RoundingModeType;
+    signDisplay?: SignDisplayType;
+    trailingZeroDisplay?: TrailingZeroDisplayType;
+    notation?: NumberNotationType;
+    compactDisplay?: CompactDisplayType;
 }): Intl.NumberFormatPart[] | undefined {
     const { value, ...request } = parameters;
-    return formatFiniteParts(value, request);
+    return formatFiniteParts({ value, request });
 }

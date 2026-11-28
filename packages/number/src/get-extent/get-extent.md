@@ -11,7 +11,7 @@ import { getExtent } from "@sgx4u/number";
 ## Signature
 
 ```ts
-function getExtent(values: readonly number[]): NumberExtent | undefined;
+function getExtent(values: readonly number[]): NumberExtentType | undefined;
 ```
 
 ## Examples

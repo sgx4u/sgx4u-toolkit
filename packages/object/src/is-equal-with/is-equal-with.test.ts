@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { isEqualWith } from "./is-equal-with.js";
-import type { IsEqualWithParams } from "./is-equal-with.types.js";
+import type { IsEqualWithParamsType } from "./is-equal-with.type.js";
 
 describe("isEqualWith", () => {
     it("uses the default rule when the comparator returns undefined", () => {
@@ -49,13 +49,14 @@ describe("isEqualWith", () => {
     it("throws TypeError when comparator is not a function", () => {
         expect(() =>
             isEqualWith({
-                comparator: null as unknown as IsEqualWithParams["comparator"],
+                comparator:
+                    null as unknown as IsEqualWithParamsType["comparator"],
                 first: 1,
                 second: 1,
             }),
         ).toThrow(TypeError);
-        expect(() => isEqualWith(null as unknown as IsEqualWithParams)).toThrow(
-            TypeError,
-        );
+        expect(() =>
+            isEqualWith(null as unknown as IsEqualWithParamsType),
+        ).toThrow(TypeError);
     });
 });

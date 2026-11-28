@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { takeWhile } from "./take-while.js";
-import type { TakeWhileParams } from "./take-while.types.js";
+import type { TakeWhileParamsType } from "./take-while.type.js";
 
 function* oneNumber(): Generator<number> {
     yield 1;
@@ -9,7 +9,7 @@ function* oneNumber(): Generator<number> {
 describe("takeWhile", () => {
     it("returns the leading run", () => {
         const input = Object.freeze([1, 2, 0, 3]);
-        const params: TakeWhileParams<number> = {
+        const params: TakeWhileParamsType<number> = {
             array: input,
             predicate: (item) => item > 0,
         };

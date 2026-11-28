@@ -1,0 +1,411 @@
+import type { DirectionType, SortKeyType } from "../types/sort.type.js";
+import type { IterateeType } from "../types/iteratee.type.js";
+import { assertChoice, typeError } from "./errors.util.js";
+import { assertIteratee, resolveIteratee } from "./iteratee.util.js";
+import {
+    assertLocale,
+    createCollator,
+    sortDirections,
+    sortNullPlacements,
+    sortSensitivities,
+} from "./locale.util.js";
+
+export { sortDirections, sortNullPlacements, sortSensitivities };
+
+/** Locale and numeric options shared by sort and search. */
+export type SortDefaultsType = {
+    locale?: string | readonly string[] | undefined;
+    numeric?: boolean | undefined;
+    sensitivity?: "base" | "accent" | "case" | "variant" | undefined;
+    nulls?: "first" | "last" | undefined;
+    direction?: DirectionType | undefined;
+};
+
+/**
+ * One key after defaults are filled in.
+ *
+ * `read` is called with the item, its index in the source array, and that
+ * array. `createComparator` has no source array, so it passes index `0` and
+ * a one-element array.
+ */
+export type PreparedSortKeyType<Item> = {
+    read: (item: Item, index: number, array: readonly Item[]) => unknown;
+    direction: DirectionType;
+    nulls: "first" | "last";
+    collator: Intl.Collator;
+};
+
+/**
+ * Whether a sort key has no order of its own.
+ *
+ * `null`, `undefined`, and `NaN` use the `nulls` placement. `NaN` is
+ * included because it does not compare as less than or greater than any
+ * number.
+ */
+function isUnorderedKey(value: unknown): boolean {
+    return (
+        value === null ||
+        value === undefined ||
+        (typeof value === "number" && Number.isNaN(value))
+    );
+}
+
+/**
+ * Validates call-level sort options and returns them unchanged when valid.
+ *
+ * @throws {@link RangeError} When a named option is not one of the allowed values.
+ * @throws {@link TypeError} When `numeric` is not a boolean or `locale` has the wrong type.
+ */
+export function assertSortDefaults(
+    defaults: SortDefaultsType,
+): SortDefaultsType {
+    assertChoice({
+        name: "direction",
+        value: defaults.direction,
+        choices: sortDirections,
+    });
+    assertChoice({
+        name: "sensitivity",
+        value: defaults.sensitivity,
+        choices: sortSensitivities,
+    });
+    assertChoice({
+        name: "nulls",
+        value: defaults.nulls,
+        choices: sortNullPlacements,
+    });
+    if (
+        defaults.numeric !== undefined &&
+        typeof defaults.numeric !== "boolean"
+    ) {
+        throw typeError({
+            name: "numeric",
+            requirement: "a boolean",
+            received: defaults.numeric,
+        });
+    }
+    assertLocale(defaults.locale);
+    return defaults;
+}
+
+/**
+ * Compares two keys that are already known to be ordered.
+ *
+ * Numbers and bigints use numeric order. Booleans use `false` then `true`.
+ * Everything else is compared as text through `collator`.
+ */
+function compareOrdered({
+    left,
+    right,
+    collator,
+}: {
+    left: unknown;
+    right: unknown;
+    collator: Intl.Collator;
+}): -1 | 0 | 1 {
+    if (typeof left === "number" && typeof right === "number") {
+        if (left < right) return -1;
+        if (left > right) return 1;
+        return 0;
+    }
+    if (typeof left === "bigint" && typeof right === "bigint") {
+        if (left < right) return -1;
+        if (left > right) return 1;
+        return 0;
+    }
+    if (typeof left === "boolean" && typeof right === "boolean") {
+        if (left === right) return 0;
+        return left ? 1 : -1;
+    }
+    const result = collator.compare(String(left), String(right));
+    if (result < 0) return -1;
+    if (result > 0) return 1;
+    return 0;
+}
+
+/**
+ * Compares two keys, applying null placement and direction.
+ *
+ * Direction flips ordered keys only. Null placement stays the same in both
+ * directions, so `nulls: "last"` keeps nullish keys at the end of a
+ * descending sort.
+ *
+ * @param direction - `"ascending"` or `"descending"`.
+ */
+export function compareSortKeys({
+    left,
+    right,
+    direction,
+    nulls,
+    collator,
+}: {
+    left: unknown;
+    right: unknown;
+    direction: DirectionType;
+    nulls: "first" | "last";
+    collator: Intl.Collator;
+}): -1 | 0 | 1 {
+    const leftUnordered = isUnorderedKey(left);
+    const rightUnordered = isUnorderedKey(right);
+    if (leftUnordered || rightUnordered) {
+        if (leftUnordered && rightUnordered) return 0;
+        if (leftUnordered) return nulls === "first" ? -1 : 1;
+        return nulls === "first" ? 1 : -1;
+    }
+    const comparison = compareOrdered({ left, right, collator });
+    if (direction === "ascending" || comparison === 0) return comparison;
+    return comparison === -1 ? 1 : -1;
+}
+
+/**
+ * Turns public sort keys into readers and collators.
+ *
+ * An empty key list is valid. A bare property key or function inherits the
+ * call-level options.
+ *
+ * @param defaults - Call-level options, already validated.
+ * @throws {@link TypeError} When `keys` is not an array or a key is not an iteratee.
+ * @throws {@link RangeError} When a key names an unknown option.
+ */
+export function normalizeSortKeys<Item>({
+    keys,
+    defaults,
+}: {
+    keys: readonly SortKeyType<Item>[];
+    defaults: SortDefaultsType;
+}): PreparedSortKeyType<Item>[] {
+    if (!Array.isArray(keys)) {
+        throw typeError({
+            name: "keys",
+            requirement: "an array",
+            received: keys,
+        });
+    }
+    return keys.map((key) => normalizeOneKey({ key, defaults }));
+}
+
+function normalizeOneKey<Item>({
+    key,
+    defaults,
+}: {
+    key: SortKeyType<Item>;
+    defaults: SortDefaultsType;
+}): PreparedSortKeyType<Item> {
+    if (isBareIteratee(key)) {
+        return {
+            read: resolveIteratee(key),
+            direction: defaults.direction ?? "ascending",
+            nulls: defaults.nulls ?? "last",
+            collator: createCollator({
+                locale: defaults.locale,
+                numeric: defaults.numeric === true,
+                sensitivity: defaults.sensitivity ?? "variant",
+            }),
+        };
+    }
+    if (key === null || typeof key !== "object") {
+        throw typeError({
+            name: "keys",
+            requirement: "an array of property keys, functions, or key objects",
+            received: key,
+        });
+    }
+    const keyObject = key as {
+        by?: unknown;
+        direction?: unknown;
+        locale?: unknown;
+        numeric?: unknown;
+        sensitivity?: unknown;
+        nulls?: unknown;
+    };
+    assertIteratee({ name: "by", value: keyObject.by });
+    assertChoice({
+        name: "direction",
+        value: keyObject.direction,
+        choices: sortDirections,
+    });
+    assertChoice({
+        name: "sensitivity",
+        value: keyObject.sensitivity,
+        choices: sortSensitivities,
+    });
+    assertChoice({
+        name: "nulls",
+        value: keyObject.nulls,
+        choices: sortNullPlacements,
+    });
+    if (
+        keyObject.numeric !== undefined &&
+        typeof keyObject.numeric !== "boolean"
+    ) {
+        throw typeError({
+            name: "numeric",
+            requirement: "a boolean",
+            received: keyObject.numeric,
+        });
+    }
+    const locale = resolveKeyLocale({
+        keyLocale: keyObject.locale,
+        defaultLocale: defaults.locale,
+    });
+    const numeric = keyObject.numeric ?? defaults.numeric === true;
+    const sensitivity =
+        (keyObject.sensitivity as SortDefaultsType["sensitivity"]) ??
+        defaults.sensitivity ??
+        "variant";
+    return {
+        read: resolveIteratee(keyObject.by as IterateeType<Item>),
+        direction:
+            (keyObject.direction as DirectionType | undefined) ??
+            defaults.direction ??
+            "ascending",
+        nulls:
+            (keyObject.nulls as "first" | "last" | undefined) ??
+            defaults.nulls ??
+            "last",
+        collator: createCollator({
+            locale,
+            numeric: numeric === true,
+            sensitivity,
+        }),
+    };
+}
+
+/**
+ * A bare iteratee is a key or a function. An object is a key descriptor.
+ *
+ * A function is also an object in JavaScript, so functions are tested first.
+ */
+function isBareIteratee<Item>(
+    key: SortKeyType<Item>,
+): key is IterateeType<Item> {
+    if (
+        typeof key === "function" ||
+        typeof key === "string" ||
+        typeof key === "symbol"
+    ) {
+        return true;
+    }
+    if (typeof key === "number") return true;
+    return false;
+}
+
+/**
+ * @param keyLocale - Locale on the key, when the caller set it.
+ */
+function resolveKeyLocale({
+    keyLocale,
+    defaultLocale,
+}: {
+    keyLocale: unknown;
+    defaultLocale: string | readonly string[] | undefined;
+}): string | readonly string[] | undefined {
+    if (keyLocale === undefined) return defaultLocale;
+    if (typeof keyLocale === "string") return keyLocale;
+    if (
+        Array.isArray(keyLocale) &&
+        keyLocale.every((tag) => typeof tag === "string")
+    ) {
+        return keyLocale as readonly string[];
+    }
+    throw typeError({
+        name: "locale",
+        requirement: "a BCP 47 language tag or a list of tags",
+        received: keyLocale,
+    });
+}
+
+/**
+ * Compares two items by normalized keys, left to right.
+ *
+ * Later keys are consulted only when earlier keys compare equal. The
+ * iteratee receives the item, index `0`, and a one-element array, because a
+ * pairwise comparator does not know the source array.
+ */
+export function comparatorForKeys<Item>(
+    keys: readonly PreparedSortKeyType<Item>[],
+): (left: Item, right: Item) => -1 | 0 | 1 {
+    return (left: Item, right: Item) => {
+        for (const key of keys) {
+            const leftValue = key.read(left, 0, [left]);
+            const rightValue = key.read(right, 0, [right]);
+            const comparison = compareSortKeys({
+                left: leftValue,
+                right: rightValue,
+                direction: key.direction,
+                nulls: key.nulls,
+                collator: key.collator,
+            });
+            if (comparison !== 0) return comparison;
+        }
+        return 0;
+    };
+}
+
+/**
+ * Reads one search key from an item.
+ *
+ * When `by` is omitted, the item itself is the key. Index `0` and a
+ * one-element array are passed to a function iteratee.
+ */
+export function searchKeyReader<Item>(
+    by: IterateeType<Item> | undefined,
+): (item: Item) => unknown {
+    if (by === undefined) return (item: Item) => item;
+    assertIteratee({ name: "by", value: by });
+    const read = resolveIteratee(by);
+    return (item: Item) => read(item, 0, [item]);
+}
+
+/** A collator and null placement for search and natural sort of one key. */
+/** Compares two items at known indexes. */
+export function comparePreparedItems<Item>({
+    left,
+    leftIndex,
+    right,
+    rightIndex,
+    array,
+    keys,
+}: {
+    left: Item;
+    leftIndex: number;
+    right: Item;
+    rightIndex: number;
+    array: readonly Item[];
+    keys: readonly PreparedSortKeyType<Item>[];
+}): -1 | 0 | 1 {
+    for (const key of keys) {
+        const comparison = compareSortKeys({
+            left: key.read(left, leftIndex, array),
+            right: key.read(right, rightIndex, array),
+            direction: key.direction,
+            nulls: key.nulls,
+            collator: key.collator,
+        });
+        if (comparison !== 0) return comparison;
+    }
+    return 0;
+}
+
+export function searchComparison({
+    defaults,
+    numeric,
+}: {
+    defaults: SortDefaultsType;
+    numeric: boolean;
+}): {
+    collator: Intl.Collator;
+    nulls: "first" | "last";
+    direction: DirectionType;
+} {
+    const validated = assertSortDefaults(defaults);
+    return {
+        collator: createCollator({
+            locale: validated.locale,
+            numeric,
+            sensitivity: validated.sensitivity ?? "variant",
+        }),
+        nulls: validated.nulls ?? "last",
+        direction: validated.direction ?? "ascending",
+    };
+}

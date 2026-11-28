@@ -1,7 +1,7 @@
-import type { IsParseableBooleanInput } from "../types/parse-options.types.js";
-import { normalizeParseRequest } from "../utils/normalize-parse-request.utils.js";
-import { readBooleanToken } from "../utils/read-boolean-token.utils.js";
-import { resolveParseSettings } from "../utils/resolve-parse-settings.utils.js";
+import type { IsParseableBooleanInputType } from "../types/parse-options.type.js";
+import { normalizeParseRequest } from "../utils/normalize-parse-request.util.js";
+import { readBooleanToken } from "../utils/read-boolean-token.util.js";
+import { resolveParseSettings } from "../utils/resolve-parse-settings.util.js";
 
 /**
  * Reports whether `parseBoolean` would return `true` or `false` for this
@@ -13,21 +13,16 @@ import { resolveParseSettings } from "../utils/resolve-parse-settings.utils.js";
  * returns `false`. The value under test never causes a throw. A bad option
  * still does.
  *
- * @param value - A candidate token.
- * @returns `true` when the value is a recognized boolean token.
  * @throws {TypeError} When an option has the wrong type.
  * @throws {RangeError} When the folded truthy and falsy words share a word.
  * @example
  * isParseableBoolean("maybe"); // false
  */
-export function isParseableBoolean(input: IsParseableBooleanInput): boolean;
-/**
- * @param value - A candidate token, with default parse options.
- * @returns `true` when the value is a recognized boolean token.
- */
+export function isParseableBoolean(input: IsParseableBooleanInputType): boolean;
+/** @param value - A candidate token, with default parse options. */
 export function isParseableBoolean(value: unknown): boolean;
 export function isParseableBoolean(valueOrInput: unknown): boolean {
     const request = normalizeParseRequest(valueOrInput);
     const settings = resolveParseSettings(request.options);
-    return readBooleanToken(request.value, settings) !== undefined;
+    return readBooleanToken({ value: request.value, settings }) !== undefined;
 }

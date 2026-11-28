@@ -12,18 +12,24 @@ import { shuffleItems } from "@sgx4u/array";
 
 ```ts
 function shuffleItems<Item>(array: readonly Item[]): Item[];
-function shuffleItems<Item>(params: ShuffleItemsParams<Item>): Item[];
+function shuffleItems<Item>(params: ShuffleItemsParamsType<Item>): Item[];
 ```
 
-`ShuffleItemsParams` is `{ array, random?, seed? }`. A bare array is the same as `{ array }`.
+`ShuffleItemsParamsType` is `{ array, random?, seed? }`. A bare array is the same as `{ array }`.
 
 ## Parameters
 
-| Name     | Description                                                                                                    |
-| -------- | -------------------------------------------------------------------------------------------------------------- |
-| `array`  | Items to reorder.                                                                                              |
-| `random` | Optional function that returns a number in `[0, 1)`. Ignored when `seed` is finite. Defaults to `Math.random`. |
-| `seed`   | Optional finite number. A finite seed selects a deterministic generator.                                       |
+### `array`
+
+- **Meaning:** Items to reorder.
+
+### `random`
+
+- **Meaning:** Optional function that returns a number in `[0, 1)`. Ignored when `seed` is finite. Defaults to `Math.random`.
+
+### `seed`
+
+- **Meaning:** Optional finite number. A finite seed selects a deterministic generator.
 
 ## Examples
 

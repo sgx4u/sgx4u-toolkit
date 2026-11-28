@@ -1,14 +1,11 @@
-import type { Interval } from "../types/interval.types.js";
-import { readDateInput, resolveNow } from "../utils/date-input.utils.js";
-import { typeError } from "../utils/error.utils.js";
-import { parseEnglishRange } from "../utils/natural-language.utils.js";
-import { resolveTimeZone } from "../utils/time-zone.utils.js";
-import type { ParseNaturalDateParams } from "../parse-natural-date/parse-natural-date.types.js";
+import type { IntervalType } from "../types/interval.type.js";
+import { readDateInput, resolveNow } from "../utils/date-input.util.js";
+import { typeError } from "../utils/error.util.js";
+import { parseEnglishRange } from "../utils/natural-language.util.js";
+import { resolveTimeZone } from "../utils/time-zone.util.js";
+import type { ParseNaturalDateParamsType } from "../parse-natural-date/parse-natural-date.type.js";
 
-/**
- * Fields for {@link parseNaturalDateRange}.
- */
-export type ParseNaturalDateRangeParams = ParseNaturalDateParams;
+export type ParseNaturalDateRangeParamsType = ParseNaturalDateParamsType;
 
 /**
  * Parses an English date range.
@@ -17,7 +14,6 @@ export type ParseNaturalDateRangeParams = ParseNaturalDateParams;
  * `this weekend`, and `next week`. The result is half-open and includes
  * the last named day.
  *
- * @param params - `text` is required. `preferFuture` defaults to `true`.
  * @returns The interval, or `undefined` when the phrase is not a range.
  * @throws {@link TypeError} When `text` is not a string.
  * @throws {@link RangeError} When `timeZone` is invalid.
@@ -29,21 +25,26 @@ export function parseNaturalDateRange({
     timeZone,
     now: nowInput,
     preferFuture = true,
-}: ParseNaturalDateRangeParams): Interval | undefined {
+}: ParseNaturalDateRangeParamsType): IntervalType | undefined {
     if (typeof text !== "string") {
-        throw typeError("text", "a string", text);
+        throw typeError({
+            argumentName: "text",
+            requirement: "a string",
+            value: text,
+        });
     }
-    const zone = resolveTimeZone(timeZone);
+    const zone = resolveTimeZone({ timeZone });
     const now =
         nowInput === undefined
-            ? resolveNow(undefined).getTime()
-            : readDateInput(nowInput, zone)?.getTime();
-    if (now === undefined) {
-        return undefined;
-    }
-    const parsed = parseEnglishRange(text, now, zone, preferFuture);
-    if (parsed?.end === undefined) {
-        return undefined;
-    }
+            ? resolveNow({ now: undefined }).getTime()
+            : readDateInput({ value: nowInput, timeZone: zone })?.getTime();
+    if (now === undefined) return undefined;
+    const parsed = parseEnglishRange({
+        text,
+        now,
+        timeZone: zone,
+        preferFuture,
+    });
+    if (parsed?.end === undefined) return undefined;
     return { start: parsed.date, end: parsed.end };
 }

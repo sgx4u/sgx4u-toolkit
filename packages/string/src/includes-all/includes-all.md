@@ -19,12 +19,25 @@ function includesAll(options: {
 
 ## Options
 
-| Option       | Default            | Description                                                                                       |
-| ------------ | ------------------ | ------------------------------------------------------------------------------------------------- |
-| `value`      |                    | Text to test. A non-string returns `false`.                                                       |
-| `searches`   |                    | Strings that must all occur. An empty list returns `true`. A non-string entry throws `TypeError`. |
-| `ignoreCase` | `false`            | Passed through to each search.                                                                    |
-| `locale`     | the runtime locale | Locale used when `ignoreCase` is true.                                                            |
+### `value`
+
+- **Default:**
+- **Meaning:** Text to test. A non-string returns `false`.
+
+### `searches`
+
+- **Default:**
+- **Meaning:** Strings that must all occur. An empty list returns `true`. A non-string entry throws `TypeError`.
+
+### `ignoreCase`
+
+- **Default:** `false`
+- **Meaning:** Passed through to each search.
+
+### `locale`
+
+- **Default:** the runtime locale
+- **Meaning:** Locale used when `ignoreCase` is true.
 
 ## Examples
 

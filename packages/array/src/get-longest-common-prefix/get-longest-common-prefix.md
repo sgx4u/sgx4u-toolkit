@@ -12,17 +12,23 @@ import { getLongestCommonPrefix } from "@sgx4u/array";
 
 ```ts
 function getLongestCommonPrefix<Item>(
-    params: GetLongestCommonPrefixParams<Item>,
+    params: GetLongestCommonPrefixParamsType<Item>,
 ): Item[] | undefined;
 ```
 
 ## Parameters
 
-| Name     | Description                                      |
-| -------- | ------------------------------------------------ |
-| `first`  | The first sequence. Result items come from here. |
-| `second` | The second sequence.                             |
-| `equals` | Optional comparer. Defaults to SameValueZero.    |
+### `first`
+
+- **Meaning:** The first sequence. Result items come from here.
+
+### `second`
+
+- **Meaning:** The second sequence.
+
+### `equals`
+
+- **Meaning:** Optional comparer. Defaults to SameValueZero.
 
 ## Examples
 

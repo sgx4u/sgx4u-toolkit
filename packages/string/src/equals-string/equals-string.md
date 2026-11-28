@@ -20,12 +20,25 @@ function equalsString(options: {
 
 ## Options
 
-| Option        | Default            | Description                                      |
-| ------------- | ------------------ | ------------------------------------------------ |
-| `first`       |                    | Left-hand string. A non-string returns `false`.  |
-| `second`      |                    | Right-hand string. A non-string returns `false`. |
-| `sensitivity` | `"variant"`        | `"base"`, `"accent"`, `"case"`, or `"variant"`.  |
-| `locale`      | the runtime locale | Locale passed to `Intl.Collator`.                |
+### `first`
+
+- **Default:**
+- **Meaning:** Left-hand string. A non-string returns `false`.
+
+### `second`
+
+- **Default:**
+- **Meaning:** Right-hand string. A non-string returns `false`.
+
+### `sensitivity`
+
+- **Default:** `"variant"`
+- **Meaning:** `"base"`, `"accent"`, `"case"`, or `"variant"`.
+
+### `locale`
+
+- **Default:** the runtime locale
+- **Meaning:** Locale passed to `Intl.Collator`.
 
 ## Examples
 

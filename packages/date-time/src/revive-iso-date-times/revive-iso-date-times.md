@@ -16,10 +16,19 @@ function reviveISODateTimes(_key: string, value: unknown): unknown;
 
 ## Parameters
 
-| Name    | Type      | Required | Default | Meaning                                                  |
-| ------- | --------- | -------- | ------- | -------------------------------------------------------- |
-| `_key`  | `string`  | yes      |         | The object key `JSON.parse` is visiting. It is not used. |
-| `value` | `unknown` | yes      |         | The value at that key.                                   |
+### `_key`
+
+- **Type:** `string`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The object key `JSON.parse` is visiting. It is not used.
+
+### `value`
+
+- **Type:** `unknown`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The value at that key.
 
 ## Examples
 

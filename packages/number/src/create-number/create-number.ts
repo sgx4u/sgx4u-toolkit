@@ -1,15 +1,15 @@
-import type { ByteStandard } from "../types/byte-standard.types.js";
+import type { ByteStandardType } from "../types/byte-standard.type.js";
 import type {
-    CompactDisplay,
-    CurrencyDisplay,
-    SignDisplay,
-    TrailingZeroDisplay,
-    UseGrouping,
-} from "../types/format-display.types.js";
-import type { NumberConfig } from "../types/number-config.types.js";
-import type { QuantileMethod } from "../types/quantile-method.types.js";
-import type { RoundingMode } from "../types/rounding-mode.types.js";
-import type { NumberInstance } from "./create-number.types.js";
+    CompactDisplayType,
+    CurrencyDisplayType,
+    SignDisplayType,
+    TrailingZeroDisplayType,
+    UseGroupingType,
+} from "../types/format-display.type.js";
+import type { NumberConfigType } from "../types/number-config.type.js";
+import type { QuantileMethodType } from "../types/quantile-method.type.js";
+import type { RoundingModeType } from "../types/rounding-mode.type.js";
+import type { NumberInstanceType } from "./create-number.type.js";
 import { defaultRelativeTolerance } from "../constants/number-defaults.constants.js";
 import { quantileMethods } from "../constants/quantile-methods.constants.js";
 import { roundingModes } from "../constants/rounding-modes.constants.js";
@@ -17,7 +17,7 @@ import {
     assertCurrency,
     assertLocale,
     assertNumberingSystem,
-} from "../utils/intl-locale.utils.js";
+} from "../utils/intl-locale.util.js";
 import { addPrecise } from "../add-precise/add-precise.js";
 import { applyPercentage } from "../apply-percentage/apply-percentage.js";
 import { areAlmostEqual } from "../are-almost-equal/are-almost-equal.js";
@@ -149,23 +149,23 @@ import { toSignificantDigits } from "../to-significant-digits/to-significant-dig
 import { truncateNumber } from "../truncate-number/truncate-number.js";
 import { wrapNumber } from "../wrap-number/wrap-number.js";
 
-interface BoundConfig {
+type BoundConfigType = {
     locale?: string | readonly string[];
     currency?: string;
-    currencyDisplay: CurrencyDisplay;
-    roundingMode: RoundingMode;
-    useGrouping: UseGrouping;
+    currencyDisplay: CurrencyDisplayType;
+    roundingMode: RoundingModeType;
+    useGrouping: UseGroupingType;
     numberingSystem?: string;
-    compactDisplay: CompactDisplay;
-    signDisplay: SignDisplay;
-    trailingZeroDisplay: TrailingZeroDisplay;
-    byteStandard: ByteStandard;
+    compactDisplay: CompactDisplayType;
+    signDisplay: SignDisplayType;
+    trailingZeroDisplay: TrailingZeroDisplayType;
+    byteStandard: ByteStandardType;
     byteStandardExplicit: boolean;
     random: () => number;
     absoluteTolerance: number;
     relativeTolerance: number;
-    percentileMethod: QuantileMethod;
-}
+    percentileMethod: QuantileMethodType;
+};
 
 const currencyDisplays = new Set(["symbol", "narrowSymbol", "code", "name"]);
 const signDisplays = new Set([
@@ -188,18 +188,14 @@ const quantileMethodValues = new Set<string>(quantileMethods);
  * Per-call properties override the bound values. Instances do not share
  * user-visible state. Word-list helpers are not included.
  *
- * @param config - Defaults used when a call omits them.
- * @returns A frozen instance.
  * @throws {@link RangeError} When a locale, currency, numbering system, or option value is invalid.
  * @throws {@link TypeError} When `random` is not a function.
- * @example
- * const numbers = createNumber({ locale: "en-IN", currency: "INR" });
  */
-export function createNumber<Config extends NumberConfig = NumberConfig>(
-    config: Config = {} as Config,
-): NumberInstance<Config> {
+export function createNumber<
+    Config extends NumberConfigType = NumberConfigType,
+>(config: Config = {} as Config): NumberInstanceType<Config> {
     validateConfig(config);
-    const bound: BoundConfig = {
+    const bound: BoundConfigType = {
         currencyDisplay: config.currencyDisplay ?? "symbol",
         roundingMode: config.roundingMode ?? "halfExpand",
         useGrouping: config.useGrouping ?? "auto",
@@ -233,10 +229,13 @@ export function createNumber<Config extends NumberConfig = NumberConfig>(
             parameters: Parameters<typeof areAlmostEqual>[0],
         ): ReturnType<typeof areAlmostEqual> =>
             areAlmostEqual(
-                merge(parameters, {
-                    absoluteTolerance: bound.absoluteTolerance,
-                    relativeTolerance: bound.relativeTolerance,
-                } as Partial<Parameters<typeof areAlmostEqual>[0]>),
+                merge({
+                    parameters,
+                    defaults: {
+                        absoluteTolerance: bound.absoluteTolerance,
+                        relativeTolerance: bound.relativeTolerance,
+                    } as Partial<Parameters<typeof areAlmostEqual>[0]>,
+                }),
             ),
         bigIntToNumber,
         ceilNumber,
@@ -251,9 +250,12 @@ export function createNumber<Config extends NumberConfig = NumberConfig>(
             parameters: Parameters<typeof createUniqueRandomInteger>[0],
         ): ReturnType<typeof createUniqueRandomInteger> =>
             createUniqueRandomInteger(
-                merge(parameters, { random: bound.random } as Partial<
-                    Parameters<typeof createUniqueRandomInteger>[0]
-                >),
+                merge({
+                    parameters,
+                    defaults: { random: bound.random } as Partial<
+                        Parameters<typeof createUniqueRandomInteger>[0]
+                    >,
+                }),
             ),
         damp,
         decreaseByPercentage,
@@ -264,21 +266,24 @@ export function createNumber<Config extends NumberConfig = NumberConfig>(
             parameters: Parameters<typeof formatBytes>[0],
         ): ReturnType<typeof formatBytes> =>
             formatBytes(
-                merge(parameters, {
-                    locale: bound.locale,
-                    standard: bound.byteStandard,
-                } as Partial<Parameters<typeof formatBytes>[0]>),
+                merge({
+                    parameters,
+                    defaults: {
+                        locale: bound.locale,
+                        standard: bound.byteStandard,
+                    } as Partial<Parameters<typeof formatBytes>[0]>,
+                }),
             ),
         formatCompactNumber: (
             parameters: Parameters<typeof formatCompactNumber>[0],
         ): ReturnType<typeof formatCompactNumber> =>
             formatCompactNumber(
-                merge(
+                merge({
                     parameters,
-                    formatDefaults(bound) as Partial<
+                    defaults: formatDefaults(bound) as Partial<
                         Parameters<typeof formatCompactNumber>[0]
                     >,
-                ),
+                }),
             ),
         formatCurrency: (
             parameters: Omit<
@@ -293,81 +298,93 @@ export function createNumber<Config extends NumberConfig = NumberConfig>(
                 );
             }
             return formatCurrency(
-                merge({ ...parameters, currency }, {
-                    ...formatDefaults(bound),
-                    currencyDisplay: bound.currencyDisplay,
-                } as Partial<Parameters<typeof formatCurrency>[0]>),
+                merge({
+                    parameters: { ...parameters, currency },
+                    defaults: {
+                        ...formatDefaults(bound),
+                        currencyDisplay: bound.currencyDisplay,
+                    } as Partial<Parameters<typeof formatCurrency>[0]>,
+                }),
             );
         },
         formatEngineeringNotation: (
             parameters: Parameters<typeof formatEngineeringNotation>[0],
         ): ReturnType<typeof formatEngineeringNotation> =>
             formatEngineeringNotation(
-                merge(parameters, { locale: bound.locale } as Partial<
-                    Parameters<typeof formatEngineeringNotation>[0]
-                >),
+                merge({
+                    parameters,
+                    defaults: { locale: bound.locale } as Partial<
+                        Parameters<typeof formatEngineeringNotation>[0]
+                    >,
+                }),
             ),
         formatHexadecimal,
         formatNumber: (
             parameters: Parameters<typeof formatNumber>[0],
         ): ReturnType<typeof formatNumber> =>
             formatNumber(
-                merge(
+                merge({
                     parameters,
-                    formatDefaults(bound) as Partial<
+                    defaults: formatDefaults(bound) as Partial<
                         Parameters<typeof formatNumber>[0]
                     >,
-                ),
+                }),
             ),
         formatNumberRange: (
             parameters: Parameters<typeof formatNumberRange>[0],
         ): ReturnType<typeof formatNumberRange> =>
             formatNumberRange(
-                merge(
+                merge({
                     parameters,
-                    formatDefaults(bound) as Partial<
+                    defaults: formatDefaults(bound) as Partial<
                         Parameters<typeof formatNumberRange>[0]
                     >,
-                ),
+                }),
             ),
         formatOctal,
         formatOrdinal: (
             parameters: Parameters<typeof formatOrdinal>[0],
         ): ReturnType<typeof formatOrdinal> =>
             formatOrdinal(
-                merge(parameters, { locale: bound.locale } as Partial<
-                    Parameters<typeof formatOrdinal>[0]
-                >),
+                merge({
+                    parameters,
+                    defaults: { locale: bound.locale } as Partial<
+                        Parameters<typeof formatOrdinal>[0]
+                    >,
+                }),
             ),
         formatPercent: (
             parameters: Parameters<typeof formatPercent>[0],
         ): ReturnType<typeof formatPercent> =>
             formatPercent(
-                merge(
+                merge({
                     parameters,
-                    formatDefaults(bound) as Partial<
+                    defaults: formatDefaults(bound) as Partial<
                         Parameters<typeof formatPercent>[0]
                     >,
-                ),
+                }),
             ),
         formatScientificNotation: (
             parameters: Parameters<typeof formatScientificNotation>[0],
         ): ReturnType<typeof formatScientificNotation> =>
             formatScientificNotation(
-                merge(parameters, { locale: bound.locale } as Partial<
-                    Parameters<typeof formatScientificNotation>[0]
-                >),
+                merge({
+                    parameters,
+                    defaults: { locale: bound.locale } as Partial<
+                        Parameters<typeof formatScientificNotation>[0]
+                    >,
+                }),
             ),
         formatUnit: (
             parameters: Parameters<typeof formatUnit>[0],
         ): ReturnType<typeof formatUnit> =>
             formatUnit(
-                merge(
+                merge({
                     parameters,
-                    formatDefaults(bound) as Partial<
+                    defaults: formatDefaults(bound) as Partial<
                         Parameters<typeof formatUnit>[0]
                     >,
-                ),
+                }),
             ),
         fromBase,
         fromFraction,
@@ -386,15 +403,15 @@ export function createNumber<Config extends NumberConfig = NumberConfig>(
                 );
             }
             return getCurrencySymbol(
-                merge(
-                    { ...parameters, currency },
-                    {
+                merge({
+                    parameters: { ...parameters, currency },
+                    defaults: {
                         currencyDisplay: bound.currencyDisplay,
                         ...(bound.locale === undefined
                             ? {}
                             : { locale: bound.locale }),
                     },
-                ),
+                }),
             );
         },
         getExtent,
@@ -409,9 +426,12 @@ export function createNumber<Config extends NumberConfig = NumberConfig>(
             parameters: Parameters<typeof getLocaleNumberSymbols>[0],
         ): ReturnType<typeof getLocaleNumberSymbols> =>
             getLocaleNumberSymbols(
-                merge(parameters, { locale: bound.locale } as Partial<
-                    Parameters<typeof getLocaleNumberSymbols>[0]
-                >),
+                merge({
+                    parameters,
+                    defaults: { locale: bound.locale } as Partial<
+                        Parameters<typeof getLocaleNumberSymbols>[0]
+                    >,
+                }),
             ),
         getMaximum,
         getMaximumBigInt,
@@ -425,12 +445,12 @@ export function createNumber<Config extends NumberConfig = NumberConfig>(
             parameters: Parameters<typeof getNumberFormatParts>[0],
         ): ReturnType<typeof getNumberFormatParts> =>
             getNumberFormatParts(
-                merge(
+                merge({
                     parameters,
-                    formatDefaults(bound) as Partial<
+                    defaults: formatDefaults(bound) as Partial<
                         Parameters<typeof getNumberFormatParts>[0]
                     >,
-                ),
+                }),
             ),
         getPercentage,
         getPercentageChange,
@@ -438,17 +458,23 @@ export function createNumber<Config extends NumberConfig = NumberConfig>(
             parameters: Parameters<typeof getPercentile>[0],
         ): ReturnType<typeof getPercentile> =>
             getPercentile(
-                merge(parameters, { method: bound.percentileMethod } as Partial<
-                    Parameters<typeof getPercentile>[0]
-                >),
+                merge({
+                    parameters,
+                    defaults: { method: bound.percentileMethod } as Partial<
+                        Parameters<typeof getPercentile>[0]
+                    >,
+                }),
             ),
         getQuantile: (
             parameters: Parameters<typeof getQuantile>[0],
         ): ReturnType<typeof getQuantile> =>
             getQuantile(
-                merge(parameters, { method: bound.percentileMethod } as Partial<
-                    Parameters<typeof getQuantile>[0]
-                >),
+                merge({
+                    parameters,
+                    defaults: { method: bound.percentileMethod } as Partial<
+                        Parameters<typeof getQuantile>[0]
+                    >,
+                }),
             ),
         getQuartiles: (
             values: Parameters<typeof getQuartiles>[0],
@@ -519,21 +545,24 @@ export function createNumber<Config extends NumberConfig = NumberConfig>(
             parameters: Parameters<typeof parseBytes>[0],
         ): ReturnType<typeof parseBytes> =>
             parseBytes(
-                merge(
+                merge({
                     parameters,
-                    bound.byteStandardExplicit
+                    defaults: bound.byteStandardExplicit
                         ? { standard: bound.byteStandard }
                         : ({} as Partial<Parameters<typeof parseBytes>[0]>),
-                ),
+                }),
             ),
         parseCurrency: (
             parameters: Parameters<typeof parseCurrency>[0],
         ): ReturnType<typeof parseCurrency> =>
             parseCurrency(
-                merge(parameters, {
-                    locale: bound.locale,
-                    currency: bound.currency,
-                } as Partial<Parameters<typeof parseCurrency>[0]>),
+                merge({
+                    parameters,
+                    defaults: {
+                        locale: bound.locale,
+                        currency: bound.currency,
+                    } as Partial<Parameters<typeof parseCurrency>[0]>,
+                }),
             ),
         parseFiniteNumber,
         parseHexadecimal,
@@ -542,9 +571,12 @@ export function createNumber<Config extends NumberConfig = NumberConfig>(
             parameters: Parameters<typeof parseLocaleNumber>[0],
         ): ReturnType<typeof parseLocaleNumber> =>
             parseLocaleNumber(
-                merge(parameters, { locale: bound.locale } as Partial<
-                    Parameters<typeof parseLocaleNumber>[0]
-                >),
+                merge({
+                    parameters,
+                    defaults: { locale: bound.locale } as Partial<
+                        Parameters<typeof parseLocaleNumber>[0]
+                    >,
+                }),
             ),
         parseNumber,
         parseOctal,
@@ -552,43 +584,58 @@ export function createNumber<Config extends NumberConfig = NumberConfig>(
             parameters: Parameters<typeof parsePercent>[0],
         ): ReturnType<typeof parsePercent> =>
             parsePercent(
-                merge(parameters, { locale: bound.locale } as Partial<
-                    Parameters<typeof parsePercent>[0]
-                >),
+                merge({
+                    parameters,
+                    defaults: { locale: bound.locale } as Partial<
+                        Parameters<typeof parsePercent>[0]
+                    >,
+                }),
             ),
         product,
         randomBigInt: (
             parameters: Parameters<typeof randomBigInt>[0],
         ): ReturnType<typeof randomBigInt> =>
             randomBigInt(
-                merge(parameters, { random: bound.random } as Partial<
-                    Parameters<typeof randomBigInt>[0]
-                >),
+                merge({
+                    parameters,
+                    defaults: { random: bound.random } as Partial<
+                        Parameters<typeof randomBigInt>[0]
+                    >,
+                }),
             ),
         randomGaussian: (
             parameters: Parameters<typeof randomGaussian>[0],
         ): ReturnType<typeof randomGaussian> =>
             randomGaussian(
-                merge(parameters, { random: bound.random } as Partial<
-                    Parameters<typeof randomGaussian>[0]
-                >),
+                merge({
+                    parameters,
+                    defaults: { random: bound.random } as Partial<
+                        Parameters<typeof randomGaussian>[0]
+                    >,
+                }),
             ),
         randomInteger: (
             parameters: Parameters<typeof randomInteger>[0],
         ): ReturnType<typeof randomInteger> =>
             randomInteger(
-                merge(parameters, { random: bound.random } as Partial<
-                    Parameters<typeof randomInteger>[0]
-                >),
+                merge({
+                    parameters,
+                    defaults: { random: bound.random } as Partial<
+                        Parameters<typeof randomInteger>[0]
+                    >,
+                }),
             ),
         randomIntegerSecure,
         randomNumber: (
             parameters: Parameters<typeof randomNumber>[0],
         ): ReturnType<typeof randomNumber> =>
             randomNumber(
-                merge(parameters, { random: bound.random } as Partial<
-                    Parameters<typeof randomNumber>[0]
-                >),
+                merge({
+                    parameters,
+                    defaults: { random: bound.random } as Partial<
+                        Parameters<typeof randomNumber>[0]
+                    >,
+                }),
             ),
         randomNumberSecure,
         remapRange,
@@ -596,17 +643,23 @@ export function createNumber<Config extends NumberConfig = NumberConfig>(
             parameters: Parameters<typeof roundNumber>[0],
         ): ReturnType<typeof roundNumber> =>
             roundNumber(
-                merge(parameters, { mode: bound.roundingMode } as Partial<
-                    Parameters<typeof roundNumber>[0]
-                >),
+                merge({
+                    parameters,
+                    defaults: { mode: bound.roundingMode } as Partial<
+                        Parameters<typeof roundNumber>[0]
+                    >,
+                }),
             ),
         roundToIncrement: (
             parameters: Parameters<typeof roundToIncrement>[0],
         ): ReturnType<typeof roundToIncrement> =>
             roundToIncrement(
-                merge(parameters, { mode: bound.roundingMode } as Partial<
-                    Parameters<typeof roundToIncrement>[0]
-                >),
+                merge({
+                    parameters,
+                    defaults: { mode: bound.roundingMode } as Partial<
+                        Parameters<typeof roundToIncrement>[0]
+                    >,
+                }),
             ),
         stripImpreciseRemainder,
         subtractPrecise,
@@ -624,24 +677,27 @@ export function createNumber<Config extends NumberConfig = NumberConfig>(
             parameters: Parameters<typeof toSignificantDigits>[0],
         ): ReturnType<typeof toSignificantDigits> =>
             toSignificantDigits(
-                merge(parameters, { mode: bound.roundingMode } as Partial<
-                    Parameters<typeof toSignificantDigits>[0]
-                >),
+                merge({
+                    parameters,
+                    defaults: { mode: bound.roundingMode } as Partial<
+                        Parameters<typeof toSignificantDigits>[0]
+                    >,
+                }),
             ),
         truncateNumber,
         wrapNumber,
     };
-    return Object.freeze(instance) as NumberInstance<Config>;
+    return Object.freeze(instance) as NumberInstanceType<Config>;
 }
 
-function formatDefaults(bound: BoundConfig): {
+function formatDefaults(bound: BoundConfigType): {
     locale?: string | readonly string[];
-    roundingMode: RoundingMode;
-    useGrouping: UseGrouping;
+    roundingMode: RoundingModeType;
+    useGrouping: UseGroupingType;
     numberingSystem?: string;
-    compactDisplay: CompactDisplay;
-    signDisplay: SignDisplay;
-    trailingZeroDisplay: TrailingZeroDisplay;
+    compactDisplay: CompactDisplayType;
+    signDisplay: SignDisplayType;
+    trailingZeroDisplay: TrailingZeroDisplayType;
 } {
     return {
         roundingMode: bound.roundingMode,
@@ -656,10 +712,13 @@ function formatDefaults(bound: BoundConfig): {
     };
 }
 
-function merge<Parameters extends object>(
-    parameters: Parameters,
-    defaults: Partial<Parameters>,
-): Parameters {
+function merge<Parameters extends object>({
+    parameters,
+    defaults,
+}: {
+    parameters: Parameters;
+    defaults: Partial<Parameters>;
+}): Parameters {
     const merged: Record<string, unknown> = {};
     for (const [key, value] of Object.entries(defaults)) {
         if (value !== undefined) {
@@ -674,31 +733,51 @@ function merge<Parameters extends object>(
     return merged as Parameters;
 }
 
-function validateConfig(config: NumberConfig): void {
+function validateConfig(config: NumberConfigType): void {
     if (config.locale !== undefined) {
-        assertLocale(config.locale);
+        assertLocale({ locale: config.locale });
     }
     if (config.currency !== undefined) {
-        assertCurrency(config.currency, config.locale);
+        assertCurrency({ currency: config.currency, locale: config.locale });
     }
     if (config.numberingSystem !== undefined) {
-        assertNumberingSystem(config.numberingSystem);
+        assertNumberingSystem({ numberingSystem: config.numberingSystem });
     }
-    assertMember(config.roundingMode, roundingModeValues, "roundingMode");
-    assertMember(config.currencyDisplay, currencyDisplays, "currencyDisplay");
-    assertMember(config.signDisplay, signDisplays, "signDisplay");
-    assertMember(
-        config.trailingZeroDisplay,
-        trailingZeroDisplays,
-        "trailingZeroDisplay",
-    );
-    assertMember(config.compactDisplay, compactDisplays, "compactDisplay");
-    assertMember(config.byteStandard, byteStandards, "byteStandard");
-    assertMember(
-        config.percentileMethod,
-        quantileMethodValues,
-        "percentileMethod",
-    );
+    assertMember({
+        value: config.roundingMode,
+        allowed: roundingModeValues,
+        argumentName: "roundingMode",
+    });
+    assertMember({
+        value: config.currencyDisplay,
+        allowed: currencyDisplays,
+        argumentName: "currencyDisplay",
+    });
+    assertMember({
+        value: config.signDisplay,
+        allowed: signDisplays,
+        argumentName: "signDisplay",
+    });
+    assertMember({
+        value: config.trailingZeroDisplay,
+        allowed: trailingZeroDisplays,
+        argumentName: "trailingZeroDisplay",
+    });
+    assertMember({
+        value: config.compactDisplay,
+        allowed: compactDisplays,
+        argumentName: "compactDisplay",
+    });
+    assertMember({
+        value: config.byteStandard,
+        allowed: byteStandards,
+        argumentName: "byteStandard",
+    });
+    assertMember({
+        value: config.percentileMethod,
+        allowed: quantileMethodValues,
+        argumentName: "percentileMethod",
+    });
     if (
         config.useGrouping !== undefined &&
         typeof config.useGrouping !== "boolean" &&
@@ -713,15 +792,25 @@ function validateConfig(config: NumberConfig): void {
             `random must be a function. Received ${typeof config.random}.`,
         );
     }
-    assertTolerance(config.absoluteTolerance, "absoluteTolerance");
-    assertTolerance(config.relativeTolerance, "relativeTolerance");
+    assertTolerance({
+        value: config.absoluteTolerance,
+        argumentName: "absoluteTolerance",
+    });
+    assertTolerance({
+        value: config.relativeTolerance,
+        argumentName: "relativeTolerance",
+    });
 }
 
-function assertMember(
-    value: string | undefined,
-    allowed: ReadonlySet<string>,
-    argumentName: string,
-): void {
+function assertMember({
+    value,
+    allowed,
+    argumentName,
+}: {
+    value: string | undefined;
+    allowed: ReadonlySet<string>;
+    argumentName: string;
+}): void {
     if (value !== undefined && !allowed.has(value)) {
         throw new RangeError(
             `${argumentName} is invalid. Received ${JSON.stringify(value)}.`,
@@ -729,10 +818,13 @@ function assertMember(
     }
 }
 
-function assertTolerance(
-    value: number | undefined,
-    argumentName: string,
-): void {
+function assertTolerance({
+    value,
+    argumentName,
+}: {
+    value: number | undefined;
+    argumentName: string;
+}): void {
     if (value !== undefined && (!Number.isFinite(value) || value < 0)) {
         throw new RangeError(
             `${argumentName} must be a finite number of at least 0. Received ${String(value)}.`,

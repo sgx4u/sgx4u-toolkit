@@ -11,15 +11,20 @@ import { implies } from "@sgx4u/boolean";
 ## Signature
 
 ```ts
-function implies(input: ImpliesInput): boolean | undefined;
+function implies(input: ImpliesInputType): boolean | undefined;
 ```
 
 ## Options
 
-| Option       | Type      | Default  |
-| ------------ | --------- | -------- |
-| `antecedent` | `unknown` | required |
-| `consequent` | `unknown` | required |
+### `antecedent`
+
+- **Type:** `unknown`
+- **Default:** required
+
+### `consequent`
+
+- **Type:** `unknown`
+- **Default:** required
 
 ## Examples
 

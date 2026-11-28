@@ -1,8 +1,8 @@
-import { readInterval } from "../utils/interval.utils.js";
-import { assertInteger } from "../utils/assert.utils.js";
-import { rangeError } from "../utils/error.utils.js";
-import { occurrencesBetween } from "../utils/recurrence.utils.js";
-import type { ListRecurrenceOccurrencesParams } from "./list-recurrence-occurrences.types.js";
+import { readInterval } from "../utils/interval.util.js";
+import { assertInteger } from "../utils/assert.util.js";
+import { rangeError } from "../utils/error.util.js";
+import { occurrencesBetween } from "../utils/recurrence.util.js";
+import type { ListRecurrenceOccurrencesParamsType } from "./list-recurrence-occurrences.type.js";
 
 /**
  * Lists occurrences inside an interval.
@@ -11,7 +11,6 @@ import type { ListRecurrenceOccurrencesParams } from "./list-recurrence-occurren
  * resolved with `disambiguation: "compatible"`. A day that does not exist,
  * such as 30 February, is skipped. A floating rule is evaluated in UTC.
  *
- * @param params - `rule`, `start`, and `end` are required. `limit` defaults to 1000.
  * @returns The occurrences, oldest first.
  * @throws {@link RangeError} When more than `limit` occurrences fall in the interval.
  * @example
@@ -26,16 +25,26 @@ export function listRecurrenceOccurrences({
     start,
     end,
     limit: limitInput,
-}: ListRecurrenceOccurrencesParams): Date[] {
-    const interval = readInterval({ start, end }, "interval");
-    const limit = assertInteger(limitInput ?? 1000, "limit");
+}: ListRecurrenceOccurrencesParamsType): Date[] {
+    const interval = readInterval({
+        value: { start, end },
+        argumentName: "interval",
+    });
+    const limit = assertInteger({
+        value: limitInput ?? 1000,
+        argumentName: "limit",
+    });
     if (limit < 1) {
-        throw rangeError("limit", "a positive integer", limit);
+        throw rangeError({
+            argumentName: "limit",
+            requirement: "a positive integer",
+            value: limit,
+        });
     }
-    return occurrencesBetween(
+    return occurrencesBetween({
         rule,
-        interval.start.getTime(),
-        interval.end.getTime(),
+        start: interval.start.getTime(),
+        end: interval.end.getTime(),
         limit,
-    );
+    });
 }

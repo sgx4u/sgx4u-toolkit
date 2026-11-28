@@ -12,17 +12,26 @@ import { padArrayStart } from "@sgx4u/array";
 
 ```ts
 function padArrayStart<Item>(
-    params: PadArrayStartParams<Item>,
+    params: PadArrayStartParamsType<Item>,
 ): Item[] | undefined;
 ```
 
 ## Parameters
 
-| Name     | Type              | Description                                                                 |
-| -------- | ----------------- | --------------------------------------------------------------------------- |
-| `array`  | `readonly Item[]` | Source array.                                                               |
-| `length` | `number`          | Length of the result. Must be a finite integer greater than or equal to 0.  |
-| `value`  | `Item`            | Value repeated at the start. The same reference is stored in each pad slot. |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Meaning:** Source array.
+
+### `length`
+
+- **Type:** `number`
+- **Meaning:** Length of the result. Must be a finite integer greater than or equal to 0.
+
+### `value`
+
+- **Type:** `Item`
+- **Meaning:** Value repeated at the start. The same reference is stored in each pad slot.
 
 ## Examples
 

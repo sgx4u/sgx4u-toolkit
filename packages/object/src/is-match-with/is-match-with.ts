@@ -1,8 +1,8 @@
 import { matchesSpecification } from "../is-match/is-match.js";
-import type { MatchVisit } from "../is-match/is-match.types.js";
-import { assertFunction } from "../utils/describe-received.utils.js";
-import { isObjectLikeValue } from "../utils/value-kind.utils.js";
-import type { IsMatchWithParams } from "./is-match-with.types.js";
+import type { MatchVisitType } from "../is-match/is-match.type.js";
+import { assertFunction } from "../utils/describe-received.util.js";
+import { isObjectLikeValue } from "../utils/value-kind.util.js";
+import type { IsMatchWithParamsType } from "./is-match-with.type.js";
 
 /**
  * Reports whether `object` matches `specification`, with a comparator.
@@ -10,8 +10,6 @@ import type { IsMatchWithParams } from "./is-match-with.types.js";
  * `undefined` from `comparator` keeps the default `isMatch` rule for that
  * step. A boolean decides the step.
  *
- * @param params - The value, the required structure, and the comparator.
- * @returns `true` when `object` satisfies `specification`.
  * @throws {TypeError} When `comparator` is not a function.
  * @example
  * isMatchWith({
@@ -23,26 +21,25 @@ import type { IsMatchWithParams } from "./is-match-with.types.js";
  *             : undefined,
  * });
  */
-export function isMatchWith(params: IsMatchWithParams): boolean {
+export function isMatchWith(params: IsMatchWithParamsType): boolean {
     const record = isObjectLikeValue(params) ? params : undefined;
     const comparator = readComparator(record?.comparator);
-    return matchesSpecification(
-        record?.object,
-        record?.specification,
+    return matchesSpecification({
+        object: record?.object,
+        specification: record?.specification,
         comparator,
-    );
+    });
 }
 
 /**
  * Requires `comparator` to be a function.
  *
  * @param value - The `comparator` field.
- * @returns The comparator passed through the partial match.
  * @throws {TypeError} When `value` is not a function.
  */
 function readComparator(
     value: unknown,
-): (details: MatchVisit) => boolean | undefined {
-    assertFunction(value, "comparator");
-    return value as (details: MatchVisit) => boolean | undefined;
+): (details: MatchVisitType) => boolean | undefined {
+    assertFunction({ value, name: "comparator" });
+    return value as (details: MatchVisitType) => boolean | undefined;
 }

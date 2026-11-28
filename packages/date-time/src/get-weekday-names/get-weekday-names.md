@@ -11,16 +11,31 @@ import { getWeekdayNames } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function getWeekdayNames(params: GetWeekdayNamesParams = {}): string[];
+function getWeekdayNames(params: GetWeekdayNamesParamsType = {}): string[];
 ```
 
 ## Parameters
 
-| Name       | Type                            | Required | Default                       | Meaning                                                       |
-| ---------- | ------------------------------- | -------- | ----------------------------- | ------------------------------------------------------------- |
-| `width`    | `"long" \| "short" \| "narrow"` | no       | `"long"`                      | The name length.                                              |
-| `startsOn` | `Weekday`                       | no       | `1`                           | The ISO weekday that comes first.                             |
-| `locale`   | `string \| readonly string[]`   | no       | The runtime's default locale. | A BCP 47 language tag, or a list of tags in preference order. |
+### `width`
+
+- **Type:** `"long" | "short" | "narrow"`
+- **Required:** no
+- **Default:** `"long"`
+- **Meaning:** The name length.
+
+### `startsOn`
+
+- **Type:** `WeekdayType`
+- **Required:** no
+- **Default:** `1`
+- **Meaning:** The ISO weekday that comes first.
+
+### `locale`
+
+- **Type:** `string | readonly string[]`
+- **Required:** no
+- **Default:** The runtime's default locale.
+- **Meaning:** A BCP 47 language tag, or a list of tags in preference order.
 
 ## Examples
 

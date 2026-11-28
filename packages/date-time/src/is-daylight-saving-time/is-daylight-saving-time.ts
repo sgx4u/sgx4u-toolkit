@@ -1,25 +1,17 @@
-import type { DateInput } from "../types/date-input.types.js";
+import type { DateInputType } from "../types/date-input.type.js";
 import { getUTCOffset } from "../get-utc-offset/get-utc-offset.js";
-import { readDateInput } from "../utils/date-input.utils.js";
+import { readDateInput } from "../utils/date-input.util.js";
 import {
     instantFromWallTime,
     readDateParts,
     resolveTimeZone,
-} from "../utils/time-zone.utils.js";
+} from "../utils/time-zone.util.js";
 
-/**
- * Fields for {@link isDaylightSavingTime}.
- */
-export interface IsDaylightSavingTimeParams {
-    /**
-     * The instant to test.
-     */
-    date: DateInput;
-    /**
-     * Zone used for the offset comparison.
-     */
+export type IsDaylightSavingTimeParamsType = {
+    date: DateInputType;
+    /** Zone used for the offset comparison. */
     timeZone?: string;
-}
+};
 
 /**
  * Reports whether an instant is in daylight saving time.
@@ -27,8 +19,6 @@ export interface IsDaylightSavingTimeParams {
  * Daylight saving means the offset is greater than the smaller of the
  * offsets on 1 January and 1 July of that year in the zone.
  *
- * @param params - `date` is required. `timeZone` defaults to the system zone.
- * @returns `true` when the offset is above the year's standard offset.
  * @throws {@link RangeError} When `timeZone` is unknown.
  * @example
  * isDaylightSavingTime({
@@ -39,16 +29,17 @@ export interface IsDaylightSavingTimeParams {
 export function isDaylightSavingTime({
     date,
     timeZone,
-}: IsDaylightSavingTimeParams): boolean {
-    const zone = resolveTimeZone(timeZone);
-    const instant = readDateInput(date, zone);
-    if (instant === undefined) {
-        return false;
-    }
-    const year = readDateParts(instant.getTime(), zone).year;
+}: IsDaylightSavingTimeParamsType): boolean {
+    const zone = resolveTimeZone({ timeZone });
+    const instant = readDateInput({ value: date, timeZone: zone });
+    if (instant === undefined) return false;
+    const year = readDateParts({
+        epochMilliseconds: instant.getTime(),
+        timeZone: zone,
+    }).year;
     const january = new Date(
-        instantFromWallTime(
-            {
+        instantFromWallTime({
+            parts: {
                 year,
                 month: 1,
                 day: 1,
@@ -57,13 +48,13 @@ export function isDaylightSavingTime({
                 second: 0,
                 millisecond: 0,
             },
-            zone,
-            "compatible",
-        ),
+            timeZone: zone,
+            disambiguation: "compatible",
+        }),
     );
     const july = new Date(
-        instantFromWallTime(
-            {
+        instantFromWallTime({
+            parts: {
                 year,
                 month: 7,
                 day: 1,
@@ -72,9 +63,9 @@ export function isDaylightSavingTime({
                 second: 0,
                 millisecond: 0,
             },
-            zone,
-            "compatible",
-        ),
+            timeZone: zone,
+            disambiguation: "compatible",
+        }),
     );
     const januaryOffset = getUTCOffset({ date: january, timeZone: zone });
     const julyOffset = getUTCOffset({ date: july, timeZone: zone });

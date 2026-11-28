@@ -12,16 +12,25 @@ import { getHolidaysInYear } from "@sgx4u/date-time";
 
 ```ts
 function getHolidaysInYear(
-    params: GetHolidaysInYearParams,
-): Holiday[] | undefined;
+    params: GetHolidaysInYearParamsType,
+): HolidayType[] | undefined;
 ```
 
 ## Parameters
 
-| Name    | Type                     | Required | Default | Meaning              |
-| ------- | ------------------------ | -------- | ------- | -------------------- |
-| `year`  | `number`                 | yes      |         | The Gregorian year.  |
-| `rules` | `readonly HolidayRule[]` | yes      |         | The rules to expand. |
+### `year`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The Gregorian year.
+
+### `rules`
+
+- **Type:** `readonly HolidayRuleType[]`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The rules to expand.
 
 ## Examples
 

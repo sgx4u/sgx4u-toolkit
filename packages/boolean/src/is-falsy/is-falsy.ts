@@ -7,8 +7,6 @@
  * special-case `document.all`; a host that treats that object as falsy
  * already makes `!value` true.
  *
- * @param value - Any value. Every value has a truthiness.
- * @returns `true` when `value` is falsy.
  * @example
  * isFalsy(0); // true
  */

@@ -14,7 +14,7 @@ import { getQuotientAndRemainder } from "@sgx4u/number";
 function getQuotientAndRemainder(parameters: {
     dividend: number;
     divisor: number;
-}): QuotientAndRemainder | undefined;
+}): QuotientAndRemainderType | undefined;
 ```
 
 ## Examples

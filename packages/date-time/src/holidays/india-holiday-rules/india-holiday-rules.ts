@@ -1,15 +1,20 @@
-import type { HolidayRule } from "../../types/holiday.types.js";
-import type { CalendarDate } from "../../types/time.types.js";
+import type { HolidayRuleType } from "../../types/holiday.type.js";
+import type { CalendarDateType } from "../../types/time.type.js";
 
 /**
  * A published calendar date used by a year table.
  *
- * @param year - The Gregorian year.
  * @param month - The month, from 1.
- * @param day - The day.
- * @returns The calendar date.
  */
-function published(year: number, month: number, day: number): CalendarDate {
+function published({
+    year,
+    month,
+    day,
+}: {
+    year: number;
+    month: number;
+    day: number;
+}): CalendarDateType {
     return { year, month, day };
 }
 
@@ -20,13 +25,13 @@ function published(year: number, month: number, day: number): CalendarDate {
  * calendar. 2027 is DoPT F. No. 12/2/2023-JCA. 2028–2030 are expected New
  * Delhi dates and can move when the gazette is published.
  */
-const holi: Readonly<Record<number, CalendarDate>> = {
-    2025: published(2025, 3, 14),
-    2026: published(2026, 3, 4),
-    2027: published(2027, 3, 23),
-    2028: published(2028, 3, 11),
-    2029: published(2029, 3, 1),
-    2030: published(2030, 3, 20),
+const holi: Readonly<Record<number, CalendarDateType>> = {
+    2025: published({ year: 2025, month: 3, day: 14 }),
+    2026: published({ year: 2026, month: 3, day: 4 }),
+    2027: published({ year: 2027, month: 3, day: 23 }),
+    2028: published({ year: 2028, month: 3, day: 11 }),
+    2029: published({ year: 2029, month: 3, day: 1 }),
+    2030: published({ year: 2030, month: 3, day: 20 }),
 };
 
 /**
@@ -34,37 +39,37 @@ const holi: Readonly<Record<number, CalendarDate>> = {
  *
  * 2027 is 29 October in the DoPT office memorandum. 2028–2030 are expected.
  */
-const diwali: Readonly<Record<number, CalendarDate>> = {
-    2025: published(2025, 10, 20),
-    2026: published(2026, 11, 8),
-    2027: published(2027, 10, 29),
-    2028: published(2028, 10, 17),
-    2029: published(2029, 11, 5),
-    2030: published(2030, 10, 26),
+const diwali: Readonly<Record<number, CalendarDateType>> = {
+    2025: published({ year: 2025, month: 10, day: 20 }),
+    2026: published({ year: 2026, month: 11, day: 8 }),
+    2027: published({ year: 2027, month: 10, day: 29 }),
+    2028: published({ year: 2028, month: 10, day: 17 }),
+    2029: published({ year: 2029, month: 11, day: 5 }),
+    2030: published({ year: 2030, month: 10, day: 26 }),
 };
 
 /**
  * Id-ul-Fitr. 2028–2030 follow the expected moon and can change.
  */
-const eidAlFitr: Readonly<Record<number, CalendarDate>> = {
-    2025: published(2025, 3, 31),
-    2026: published(2026, 3, 21),
-    2027: published(2027, 3, 10),
-    2028: published(2028, 2, 27),
-    2029: published(2029, 2, 15),
-    2030: published(2030, 2, 5),
+const eidAlFitr: Readonly<Record<number, CalendarDateType>> = {
+    2025: published({ year: 2025, month: 3, day: 31 }),
+    2026: published({ year: 2026, month: 3, day: 21 }),
+    2027: published({ year: 2027, month: 3, day: 10 }),
+    2028: published({ year: 2028, month: 2, day: 27 }),
+    2029: published({ year: 2029, month: 2, day: 15 }),
+    2030: published({ year: 2030, month: 2, day: 5 }),
 };
 
 /**
  * Id-ul-Zuha (Eid al-Adha). 2028–2030 are expected.
  */
-const eidAlAdha: Readonly<Record<number, CalendarDate>> = {
-    2025: published(2025, 6, 7),
-    2026: published(2026, 5, 27),
-    2027: published(2027, 5, 17),
-    2028: published(2028, 5, 6),
-    2029: published(2029, 4, 25),
-    2030: published(2030, 4, 14),
+const eidAlAdha: Readonly<Record<number, CalendarDateType>> = {
+    2025: published({ year: 2025, month: 6, day: 7 }),
+    2026: published({ year: 2026, month: 5, day: 27 }),
+    2027: published({ year: 2027, month: 5, day: 17 }),
+    2028: published({ year: 2028, month: 5, day: 6 }),
+    2029: published({ year: 2029, month: 4, day: 25 }),
+    2030: published({ year: 2030, month: 4, day: 14 }),
 };
 
 /**
@@ -79,7 +84,7 @@ const eidAlAdha: Readonly<Record<number, CalendarDate>> = {
  * gazette for that year is published. A year missing from a table produces
  * no holiday.
  */
-export const indiaHolidayRules: readonly HolidayRule[] = [
+export const indiaHolidayRules: readonly HolidayRuleType[] = [
     { name: "Republic Day", date: { kind: "fixed", month: 1, day: 26 } },
     { name: "Holi", date: { kind: "year-table", dates: holi } },
     { name: "Eid al-Fitr", date: { kind: "year-table", dates: eidAlFitr } },

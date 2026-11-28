@@ -1,4 +1,4 @@
-import { readSystemTimeZone } from "../utils/time-zone.utils.js";
+import { readSystemTimeZone } from "../utils/time-zone.util.js";
 
 /**
  * Returns the system's IANA time zone.
@@ -6,7 +6,6 @@ import { readSystemTimeZone } from "../utils/time-zone.utils.js";
  * The name is read on each call. It is not cached, so a process that
  * changes its zone sees the new name on the next call.
  *
- * @returns The zone `Intl` reports for the runtime.
  * @example
  * getLocalTimeZone(); // "UTC" when the process zone is UTC
  */

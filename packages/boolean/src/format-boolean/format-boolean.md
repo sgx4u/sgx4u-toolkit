@@ -13,17 +13,30 @@ import { formatBoolean } from "@sgx4u/boolean";
 ## Signature
 
 ```ts
-function formatBoolean(input: FormatBooleanInput): string | undefined;
+function formatBoolean(input: FormatBooleanInputType): string | undefined;
 ```
 
 ## Options
 
-| Option           | Type                               | Default        |
-| ---------------- | ---------------------------------- | -------------- |
-| `value`          | `unknown`                          | required       |
-| `style`          | `BooleanFormatStyle`               | `"true-false"` |
-| `locale`         | `string`                           | `"en"`         |
-| `capitalization` | `"lower" \| "sentence" \| "upper"` | `"lower"`      |
+### `value`
+
+- **Type:** `unknown`
+- **Default:** required
+
+### `style`
+
+- **Type:** `BooleanFormatStyleType`
+- **Default:** `"true-false"`
+
+### `locale`
+
+- **Type:** `string`
+- **Default:** `"en"`
+
+### `capitalization`
+
+- **Type:** `"lower" | "sentence" | "upper"`
+- **Default:** `"lower"`
 
 | Style              | `true`    | `false`    |
 | ------------------ | --------- | ---------- |

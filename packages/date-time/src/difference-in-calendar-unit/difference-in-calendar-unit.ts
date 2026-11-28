@@ -1,11 +1,11 @@
-import { calendarBoundariesBetween } from "../utils/arithmetic.utils.js";
-import { readDateInput } from "../utils/date-input.utils.js";
-import { rangeError, typeError } from "../utils/error.utils.js";
+import { calendarBoundariesBetween } from "../utils/arithmetic.util.js";
+import { readDateInput } from "../utils/date-input.util.js";
+import { rangeError, typeError } from "../utils/error.util.js";
 import {
     resolveTimeZone,
     resolveWeekStartsOn,
-} from "../utils/time-zone.utils.js";
-import type { DifferenceInCalendarUnitParams } from "./difference-in-calendar-unit.types.js";
+} from "../utils/time-zone.util.js";
+import type { DifferenceInCalendarUnitParamsType } from "./difference-in-calendar-unit.type.js";
 
 const calendarUnitNames = ["year", "quarter", "month", "week", "day"] as const;
 
@@ -14,7 +14,6 @@ const calendarUnitNames = ["year", "quarter", "month", "week", "day"] as const;
  *
  * December 31 to January 1 is one year. A week uses `weekStartsOn`.
  *
- * @param params - `later`, `earlier`, and `unit` are required. `weekStartsOn` defaults to Monday.
  * @returns The signed number of boundaries, or `undefined` when either date is not usable.
  * @throws {@link TypeError} When `unit` is not a string.
  * @throws {@link RangeError} When `unit` is not a calendar unit, `weekStartsOn` is invalid, or `timeZone` is unusable.
@@ -32,24 +31,34 @@ export function differenceInCalendarUnit({
     unit,
     timeZone,
     weekStartsOn,
-}: DifferenceInCalendarUnitParams): number | undefined {
+}: DifferenceInCalendarUnitParamsType): number | undefined {
     if (typeof unit !== "string") {
-        throw typeError("unit", "a calendar unit", unit);
+        throw typeError({
+            argumentName: "unit",
+            requirement: "a calendar unit",
+            value: unit,
+        });
     }
     if (!(calendarUnitNames as readonly string[]).includes(unit)) {
-        throw rangeError("unit", "a calendar unit", unit);
+        throw rangeError({
+            argumentName: "unit",
+            requirement: "a calendar unit",
+            value: unit,
+        });
     }
-    const zone = resolveTimeZone(timeZone);
-    const laterInstant = readDateInput(later, zone);
-    const earlierInstant = readDateInput(earlier, zone);
-    if (laterInstant === undefined || earlierInstant === undefined) {
+
+    const zone = resolveTimeZone({ timeZone });
+    const laterInstant = readDateInput({ value: later, timeZone: zone });
+    const earlierInstant = readDateInput({ value: earlier, timeZone: zone });
+
+    if (laterInstant === undefined || earlierInstant === undefined)
         return undefined;
-    }
-    return calendarBoundariesBetween(
-        laterInstant.getTime(),
-        earlierInstant.getTime(),
+
+    return calendarBoundariesBetween({
+        laterEpoch: laterInstant.getTime(),
+        earlierEpoch: earlierInstant.getTime(),
         unit,
-        zone,
-        resolveWeekStartsOn(weekStartsOn),
-    );
+        timeZone: zone,
+        weekStartsOn: resolveWeekStartsOn(weekStartsOn),
+    });
 }

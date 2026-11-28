@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { measureDisplayWidth } from "../utils/display-width.utils.js";
+import { measureDisplayWidth } from "../utils/display-width.util.js";
 import { truncateToDisplayWidth } from "./truncate-to-display-width.js";
 describe("truncateToDisplayWidth", () => {
     it("stays within the column budget", () => {
@@ -7,7 +7,12 @@ describe("truncateToDisplayWidth", () => {
             value: "hello world",
             maximumWidth: 6,
         });
-        expect(measureDisplayWidth(result ?? "", false)).toBeLessThanOrEqual(6);
+        expect(
+            measureDisplayWidth({
+                value: result ?? "",
+                countAnsiEscapeCodes: false,
+            }),
+        ).toBeLessThanOrEqual(6);
         expect(truncateToDisplayWidth({ value: "hi", maximumWidth: 5 })).toBe(
             "hi",
         );

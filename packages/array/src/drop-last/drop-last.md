@@ -5,21 +5,26 @@ Returns the items before the last `count` items. Skipping more items than the ar
 ## Import
 
 ```ts
-import { dropLast, type DropLastParams } from "@sgx4u/array";
+import { dropLast, type DropLastParamsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
-function dropLast<Item>(params: DropLastParams<Item>): Item[] | undefined;
+function dropLast<Item>(params: DropLastParamsType<Item>): Item[] | undefined;
 ```
 
 ## Parameters
 
-| Parameter | Type              | Description                                                                     |
-| --------- | ----------------- | ------------------------------------------------------------------------------- |
-| `array`   | `readonly Item[]` | The array to copy from. A non-array returns `undefined`.                        |
-| `count`   | `number`          | How many trailing items to skip. A finite integer greater than or equal to `0`. |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Meaning:** The array to copy from. A non-array returns `undefined`.
+
+### `count`
+
+- **Type:** `number`
+- **Meaning:** How many trailing items to skip. A finite integer greater than or equal to `0`.
 
 ## Examples
 

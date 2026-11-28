@@ -1,4 +1,4 @@
-import { isTypedArrayValue } from "../utils/array.utils.js";
+import { isTypedArrayValue } from "../utils/array.util.js";
 
 /**
  * Reports whether `value` is a typed array.
@@ -7,8 +7,6 @@ import { isTypedArrayValue } from "../utils/array.utils.js";
  * arrays, array-like objects, and iterables are not typed arrays. The
  * value is not mutated. This function does not throw.
  *
- * @param value - Any value.
- * @returns `true` for a typed array such as `Uint8Array` or `Float64Array`.
  * @example
  * isTypedArray(new Uint8Array([1]));
  */

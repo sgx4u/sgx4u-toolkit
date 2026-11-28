@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { isMatchWith } from "./is-match-with.js";
-import type { IsMatchWithParams } from "./is-match-with.types.js";
+import type { IsMatchWithParamsType } from "./is-match-with.type.js";
 
 describe("isMatchWith", () => {
     it("uses the default partial rule when the comparator returns undefined", () => {
@@ -45,13 +45,14 @@ describe("isMatchWith", () => {
     it("throws TypeError when comparator is not a function", () => {
         expect(() =>
             isMatchWith({
-                comparator: null as unknown as IsMatchWithParams["comparator"],
+                comparator:
+                    null as unknown as IsMatchWithParamsType["comparator"],
                 object: {},
                 specification: {},
             }),
         ).toThrow(TypeError);
-        expect(() => isMatchWith(null as unknown as IsMatchWithParams)).toThrow(
-            TypeError,
-        );
+        expect(() =>
+            isMatchWith(null as unknown as IsMatchWithParamsType),
+        ).toThrow(TypeError);
     });
 });

@@ -4,13 +4,13 @@ import {
 } from "../constants/default-tokens.constants.js";
 import { localeWordsByLanguage } from "../data/locale-words.data.js";
 import type {
-    BooleanWordCategory,
-    BooleanWords,
-    GetBooleanWordsInput,
-} from "../types/parse-options.types.js";
-import { describeReceived } from "../utils/describe-received.utils.js";
-import { languageSubtag } from "../utils/language-subtag.utils.js";
-import { uniqueStrings } from "../utils/unique-strings.utils.js";
+    BooleanWordCategoryType,
+    BooleanWordsType,
+    GetBooleanWordsInputType,
+} from "../types/parse-options.type.js";
+import { describeReceived } from "../utils/describe-received.util.js";
+import { languageSubtag } from "../utils/language-subtag.util.js";
+import { uniqueStrings } from "../utils/unique-strings.util.js";
 
 const booleanWordCategories = ["truthy", "falsy", "all"] as const;
 
@@ -23,36 +23,27 @@ const booleanWordCategories = ["truthy", "falsy", "all"] as const;
  * the English lists alone. `category` clears the side that was not asked
  * for. The stored table is not mutated.
  *
- * @param input - Optional locale and category. Omit the argument for English and both sides.
- * @returns New `truthy` and `falsy` arrays.
  * @throws {TypeError} When `input` is not an object, `locale` is not a string, or `category` is not `"truthy"`, `"falsy"`, or `"all"`.
  * @example
  * getBooleanWords({ locale: "fr", category: "truthy" }).truthy.at(-1); // "oui"
  */
-export function getBooleanWords(input?: GetBooleanWordsInput): BooleanWords {
+export function getBooleanWords(
+    input?: GetBooleanWordsInputType,
+): BooleanWordsType {
     assertWordInput(input);
     const locale = readWordLocale(input?.locale);
     const category = readCategory(input?.category);
     const words = wordsForLocale(locale);
-    if (category === "truthy") {
-        return { truthy: words.truthy, falsy: [] };
-    }
-    if (category === "falsy") {
-        return { truthy: [], falsy: words.falsy };
-    }
+    if (category === "truthy") return { truthy: words.truthy, falsy: [] };
+    if (category === "falsy") return { truthy: [], falsy: words.falsy };
     return words;
 }
 
-/**
- * @param input - The argument, or `undefined` when the caller passed nothing.
- * @throws {TypeError} When `input` is not a non-array object.
- */
+/** @throws {TypeError} When `input` is not a non-array object. */
 function assertWordInput(
-    input: GetBooleanWordsInput | undefined,
-): asserts input is GetBooleanWordsInput | undefined {
-    if (input === undefined) {
-        return;
-    }
+    input: GetBooleanWordsInputType | undefined,
+): asserts input is GetBooleanWordsInputType | undefined {
+    if (input === undefined) return;
     if (typeof input !== "object" || input === null || Array.isArray(input)) {
         throw new TypeError(
             `getBooleanWords requires an object. Received ${describeReceived(input)}.`,
@@ -61,14 +52,11 @@ function assertWordInput(
 }
 
 /**
- * @param locale - The provided locale, or `undefined` when omitted.
  * @returns `"en"` when omitted.
  * @throws {TypeError} When `locale` is not a string.
  */
 function readWordLocale(locale: unknown): string {
-    if (locale === undefined) {
-        return "en";
-    }
+    if (locale === undefined) return "en";
     if (typeof locale !== "string") {
         throw new TypeError(
             `locale must be a string. Received ${describeReceived(locale)}.`,
@@ -78,17 +66,13 @@ function readWordLocale(locale: unknown): string {
 }
 
 /**
- * @param category - The provided category, or `undefined` when omitted.
  * @returns `"all"` when omitted.
  * @throws {TypeError} When `category` is not a known value.
  */
-function readCategory(category: unknown): BooleanWordCategory {
-    if (category === undefined) {
-        return "all";
-    }
-    if (category === "truthy" || category === "falsy" || category === "all") {
+function readCategory(category: unknown): BooleanWordCategoryType {
+    if (category === undefined) return "all";
+    if (category === "truthy" || category === "falsy" || category === "all")
         return category;
-    }
     throw new TypeError(
         `category must be one of ${booleanWordCategories
             .map((name) => JSON.stringify(name))
@@ -96,11 +80,8 @@ function readCategory(category: unknown): BooleanWordCategory {
     );
 }
 
-/**
- * @param locale - A BCP 47 tag. The language subtag is looked up.
- * @returns New arrays. English tokens come before locale yes/no words.
- */
-function wordsForLocale(locale: string): BooleanWords {
+/** @returns New arrays. English tokens come before locale yes/no words. */
+function wordsForLocale(locale: string): BooleanWordsType {
     const entry = localeWordsByLanguage[languageSubtag(locale)];
     return {
         truthy: uniqueStrings([

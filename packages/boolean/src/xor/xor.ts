@@ -1,4 +1,4 @@
-import { countBooleanValues } from "../utils/count-boolean-values.utils.js";
+import { countBooleanValues } from "../utils/count-boolean-values.util.js";
 
 /**
  * Reports whether an odd number of entries are `true`.
@@ -8,16 +8,12 @@ import { countBooleanValues } from "../utils/count-boolean-values.utils.js";
  * even count, so the result is `false`. A non-boolean entry returns
  * `undefined`. The array is left unchanged.
  *
- * @param values - Entries to test.
- * @returns `true` when the number of `true` entries is odd, or `undefined` when an entry is not a primitive boolean.
  * @throws {TypeError} When `values` is not an array.
  * @example
  * xor([true, true, true]); // true
  */
 export function xor(values: readonly unknown[]): boolean | undefined {
-    const counts = countBooleanValues(values, "xor");
-    if (counts === undefined) {
-        return undefined;
-    }
+    const counts = countBooleanValues({ values, functionName: "xor" });
+    if (counts === undefined) return undefined;
     return counts.trueCount % 2 === 1;
 }

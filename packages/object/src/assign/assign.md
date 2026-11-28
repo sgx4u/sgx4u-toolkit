@@ -11,7 +11,7 @@ import { assign } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function assign(params: AssignParams): Record<string, unknown> | undefined;
+function assign(params: AssignParamsType): Record<string, unknown> | undefined;
 ```
 
 ## Options

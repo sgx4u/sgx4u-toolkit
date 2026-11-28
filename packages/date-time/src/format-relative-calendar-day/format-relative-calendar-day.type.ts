@@ -1,0 +1,19 @@
+import type { DateInputType } from "../types/date-input.type.js";
+import type {
+    LocaleOptionsType,
+    NowOptionsType,
+    TimeZoneOptionsType,
+} from "../types/options.type.js";
+
+/** How a nearby calendar day is written. */
+export type FormatRelativeCalendarDayOptionsType = NowOptionsType &
+    TimeZoneOptionsType &
+    LocaleOptionsType & {
+        /** @defaultValue `"short"` */
+        timeStyle?: "short" | "medium";
+    };
+
+export type FormatRelativeCalendarDayParamsType =
+    FormatRelativeCalendarDayOptionsType & {
+        date: DateInputType;
+    };

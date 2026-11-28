@@ -1,10 +1,11 @@
-import type { CountdownParts } from "../types/relative-time.types.js";
-import { readDateInput } from "../utils/date-input.utils.js";
-import { rangeError } from "../utils/error.utils.js";
-import type { GetCountdownPartsParams } from "./get-countdown-parts.types.js";
+import type { CountdownPartsType } from "../types/relative-time.type.js";
+import { MILLISECONDS_PER_DAY } from "../constants/time.constant.js";
+import { readDateInput } from "../utils/date-input.util.js";
+import { rangeError } from "../utils/error.util.js";
+import type { GetCountdownPartsParamsType } from "./get-countdown-parts.type.js";
 
 const unitMilliseconds = {
-    day: 86_400_000,
+    day: MILLISECONDS_PER_DAY,
     hour: 3_600_000,
     minute: 60_000,
     second: 1_000,
@@ -19,7 +20,6 @@ const unitOrder = ["day", "hour", "minute", "second"] as const;
  * after `now`. The parts are never negative. Days are exact 24-hour
  * stretches because a countdown has no time zone.
  *
- * @param params - `target` is the instant being counted down to; `largestUnit` defaults to `"day"`.
  * @returns The remaining parts and the total milliseconds, or `undefined` when `target` or `now` is not usable.
  * @throws {@link RangeError} When `largestUnit` is unknown.
  * @example
@@ -29,24 +29,23 @@ export function getCountdownParts({
     target,
     now,
     largestUnit = "day",
-}: GetCountdownPartsParams): CountdownParts | undefined {
+}: GetCountdownPartsParamsType): CountdownPartsType | undefined {
     if (
         largestUnit !== "day" &&
         largestUnit !== "hour" &&
         largestUnit !== "minute" &&
         largestUnit !== "second"
     ) {
-        throw rangeError(
-            "largestUnit",
-            `"day", "hour", "minute", or "second"`,
-            largestUnit,
-        );
+        throw rangeError({
+            argumentName: "largestUnit",
+            requirement: `"day", "hour", "minute", or "second"`,
+            value: largestUnit,
+        });
     }
-    const targetInstant = readDateInput(target);
+    const targetInstant = readDateInput({ value: target });
     const reference = readNow(now);
-    if (targetInstant === undefined || reference === undefined) {
+    if (targetInstant === undefined || reference === undefined)
         return undefined;
-    }
     const totalMilliseconds = targetInstant.getTime() - reference.getTime();
     if (totalMilliseconds <= 0) {
         return {
@@ -82,13 +81,7 @@ export function getCountdownParts({
     };
 }
 
-/**
- * @param now - An optional override for the current instant.
- * @returns The reference instant.
- */
 function readNow(now: unknown): Date | undefined {
-    if (now === undefined) {
-        return new Date(Date.now());
-    }
-    return readDateInput(now);
+    if (now === undefined) return new Date(Date.now());
+    return readDateInput({ value: now });
 }

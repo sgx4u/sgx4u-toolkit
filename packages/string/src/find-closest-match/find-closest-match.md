@@ -15,7 +15,7 @@ function findClosestMatch(options: {
     value: string;
     candidates: readonly string[];
     minimumScore?: number;
-}): ClosestMatch | undefined;
+}): ClosestMatchType | undefined;
 ```
 
 ## Examples

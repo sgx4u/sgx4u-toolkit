@@ -11,16 +11,31 @@ import { matchesDatePattern } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function matchesDatePattern(params: MatchesDatePatternParams): boolean;
+function matchesDatePattern(params: MatchesDatePatternParamsType): boolean;
 ```
 
 ## Parameters
 
-| Name      | Type                          | Required | Default                       | Meaning                                                       |
-| --------- | ----------------------------- | -------- | ----------------------------- | ------------------------------------------------------------- |
-| `value`   | `string`                      | yes      |                               | The text to test.                                             |
-| `pattern` | `string`                      | yes      |                               | The CLDR-style pattern.                                       |
-| `locale`  | `string \| readonly string[]` | no       | The runtime's default locale. | A BCP 47 language tag, or a list of tags in preference order. |
+### `value`
+
+- **Type:** `string`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The text to test.
+
+### `pattern`
+
+- **Type:** `string`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The CLDR-style pattern.
+
+### `locale`
+
+- **Type:** `string | readonly string[]`
+- **Required:** no
+- **Default:** The runtime's default locale.
+- **Meaning:** A BCP 47 language tag, or a list of tags in preference order.
 
 ## Examples
 

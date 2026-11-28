@@ -14,18 +14,27 @@ import { getPercentile } from "@sgx4u/array";
 
 ```ts
 function getPercentile<Item>(
-    params: GetPercentileParams<Item>,
+    params: GetPercentileParamsType<Item>,
 ): number | undefined;
 ```
 
 ## Parameters
 
-| Name         | Description                                                     |
-| ------------ | --------------------------------------------------------------- |
-| `array`      | Values to rank.                                                 |
-| `percentile` | A finite number from 0 through 100, inclusive.                  |
-| `by`         | Optional property key or function that returns a finite number. |
-| `method`     | `"linear"` or `"nearest"`. Defaults to `"linear"`.              |
+### `array`
+
+- **Meaning:** Values to rank.
+
+### `percentile`
+
+- **Meaning:** A finite number from 0 through 100, inclusive.
+
+### `by`
+
+- **Meaning:** Optional property key or function that returns a finite number.
+
+### `method`
+
+- **Meaning:** `"linear"` or `"nearest"`. Defaults to `"linear"`.
 
 ## Examples
 

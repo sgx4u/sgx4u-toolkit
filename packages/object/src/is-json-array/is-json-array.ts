@@ -1,4 +1,4 @@
-import type { JSONArray } from "../types/json-value.types.js";
+import type { JSONArrayType } from "../types/json-value.type.js";
 import { isJSONValue } from "../is-json-value/is-json-value.js";
 
 /**
@@ -6,12 +6,7 @@ import { isJSONValue } from "../is-json-value/is-json-value.js";
  *
  * Holes, `undefined` elements, and cycles return `false`. The function does
  * not throw.
- *
- * @param value - Any value.
- * @returns `true` when `value` is a JSON array.
- * @example
- * isJSONArray([1, "a", null]);
  */
-export function isJSONArray(value: unknown): value is JSONArray {
+export function isJSONArray(value: unknown): value is JSONArrayType {
     return Array.isArray(value) && isJSONValue(value);
 }

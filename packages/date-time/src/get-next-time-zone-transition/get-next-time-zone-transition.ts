@@ -1,29 +1,22 @@
-import type { DateInput } from "../types/date-input.types.js";
-import type { TimeZoneTransition } from "../types/time-zone.types.js";
-import { resolveDateInput } from "../utils/date-input.utils.js";
-import { assertTimeZoneName } from "../utils/time-zone.utils.js";
-import { transitionsBetween } from "../utils/transition.utils.js";
+import type { DateInputType } from "../types/date-input.type.js";
+import type { TimeZoneTransitionType } from "../types/time-zone.type.js";
+import { MILLISECONDS_PER_DAY } from "../constants/time.constant.js";
+import { resolveDateInput } from "../utils/date-input.util.js";
+import { assertTimeZoneName } from "../utils/time-zone.util.js";
+import { transitionsBetween } from "../utils/transition.util.js";
 
-const searchWindow = 2 * 365.25 * 86_400_000;
+const searchWindow = 2 * 365.25 * MILLISECONDS_PER_DAY;
 
-/**
- * Fields for {@link getNextTimeZoneTransition}.
- */
-export interface GetNextTimeZoneTransitionParams {
-    /**
-     * The instant to search from. A transition at this exact instant is not returned.
-     */
-    date: DateInput;
-    /**
-     * An IANA name or a fixed offset.
-     */
+export type GetNextTimeZoneTransitionParamsType = {
+    /** A transition at this exact instant is not returned. */
+    date: DateInputType;
+    /** An IANA name or a fixed offset. */
     timeZone: string;
-}
+};
 
 /**
  * Returns the next offset change, searching up to two years ahead.
  *
- * @param params - `date` and `timeZone` are required.
  * @returns The transition, or `undefined` when none occurs within two years.
  * @throws {@link RangeError} When the zone is unknown or `date` is not a real date.
  * @example
@@ -35,8 +28,15 @@ export interface GetNextTimeZoneTransitionParams {
 export function getNextTimeZoneTransition({
     date,
     timeZone,
-}: GetNextTimeZoneTransitionParams): TimeZoneTransition | undefined {
-    const zone = assertTimeZoneName(timeZone, "timeZone");
-    const start = resolveDateInput(date, "date").getTime();
-    return transitionsBetween(start + 1, start + searchWindow, zone)[0];
+}: GetNextTimeZoneTransitionParamsType): TimeZoneTransitionType | undefined {
+    const zone = assertTimeZoneName({ timeZone, argumentName: "timeZone" });
+    const start = resolveDateInput({
+        value: date,
+        argumentName: "date",
+    }).getTime();
+    return transitionsBetween({
+        start: start + 1,
+        end: start + searchWindow,
+        timeZone: zone,
+    })[0];
 }

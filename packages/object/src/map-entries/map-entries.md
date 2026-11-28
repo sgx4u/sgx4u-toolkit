@@ -5,14 +5,14 @@ Copies a plain object and replaces each entry. The mapper is called as `mapper(k
 ## Import
 
 ```ts
-import { mapEntries, mapSkip, type MapEntriesParams } from "@sgx4u/object";
+import { mapEntries, mapSkip, type MapEntriesParamsType } from "@sgx4u/object";
 ```
 
 ## Signature
 
 ```ts
 function mapEntries(
-    params: MapEntriesParams,
+    params: MapEntriesParamsType,
 ): Record<string, unknown> | undefined;
 const mapSkip: unique symbol;
 ```

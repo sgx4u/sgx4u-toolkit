@@ -16,9 +16,10 @@ function getLength(value: unknown): number | undefined;
 
 ## Parameters
 
-| Parameter | Type      | Description                                                 |
-| --------- | --------- | ----------------------------------------------------------- |
-| `value`   | `unknown` | An array, a typed array, a string, or an array-like object. |
+### `value`
+
+- **Type:** `unknown`
+- **Meaning:** An array, a typed array, a string, or an array-like object.
 
 ## Examples
 

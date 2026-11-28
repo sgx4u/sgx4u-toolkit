@@ -13,16 +13,24 @@ import { getVariance } from "@sgx4u/array";
 ## Signature
 
 ```ts
-function getVariance<Item>(params: GetVarianceParams<Item>): number | undefined;
+function getVariance<Item>(
+    params: GetVarianceParamsType<Item>,
+): number | undefined;
 ```
 
 ## Parameters
 
-| Name     | Description                                                     |
-| -------- | --------------------------------------------------------------- |
-| `array`  | Values to measure.                                              |
-| `by`     | Optional property key or function that returns a finite number. |
-| `sample` | When `true`, divide by `n - 1`. Defaults to `false`.            |
+### `array`
+
+- **Meaning:** Values to measure.
+
+### `by`
+
+- **Meaning:** Optional property key or function that returns a finite number.
+
+### `sample`
+
+- **Meaning:** When `true`, divide by `n - 1`. Defaults to `false`.
 
 ## Examples
 

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { zipObject } from "./zip-object.js";
-import type { ZipObjectParams } from "./zip-object.types.js";
+import type { ZipObjectParamsType } from "./zip-object.type.js";
 
 afterEach(() => {
     Reflect.deleteProperty(Object.prototype, "polluted");
@@ -38,7 +38,9 @@ describe("zipObject", () => {
         expect(
             zipObject({ keys: "ab" as unknown as readonly unknown[] }),
         ).toBeUndefined();
-        expect(zipObject(null as unknown as ZipObjectParams)).toBeUndefined();
+        expect(
+            zipObject(null as unknown as ZipObjectParamsType),
+        ).toBeUndefined();
     });
 
     it("skips dangerous keys and non-property entries", () => {
@@ -72,9 +74,7 @@ describe("zipObject", () => {
     });
 });
 
-/**
- * Asserts that prototype pollution did not land on `Object.prototype`.
- */
+/** Asserts that prototype pollution did not land on `Object.prototype`. */
 function expectCleanPrototype(): void {
     const carrier = {} as { polluted?: boolean };
     expect(carrier.polluted).toBeFalsy();

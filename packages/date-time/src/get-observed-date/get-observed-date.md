@@ -11,16 +11,31 @@ import { getObservedDate } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function getObservedDate(params: GetObservedDateParams): CalendarDate;
+function getObservedDate(params: GetObservedDateParamsType): CalendarDateType;
 ```
 
 ## Parameters
 
-| Name          | Type                 | Required | Default           | Meaning                                                            |
-| ------------- | -------------------- | -------- | ----------------- | ------------------------------------------------------------------ |
-| `date`        | `CalendarDate`       | yes      |                   | The holiday's calendar date.                                       |
-| `policy`      | `ObservancePolicy`   | yes      |                   | How a weekend holiday moves.                                       |
-| `workingDays` | `readonly Weekday[]` | no       | `[1, 2, 3, 4, 5]` | ISO weekdays that are open. Non-working days count as the weekend. |
+### `date`
+
+- **Type:** `CalendarDateType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The holiday's calendar date.
+
+### `policy`
+
+- **Type:** `ObservancePolicyType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** How a weekend holiday moves.
+
+### `workingDays`
+
+- **Type:** `readonly WeekdayType[]`
+- **Required:** no
+- **Default:** `[1, 2, 3, 4, 5]`
+- **Meaning:** ISO weekdays that are open. Non-working days count as the weekend.
 
 ## Examples
 

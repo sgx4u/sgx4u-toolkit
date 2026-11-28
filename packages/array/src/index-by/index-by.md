@@ -7,8 +7,8 @@ Keeps one item for each string key. The key is `String(by(item))`, so distinct o
 ```ts
 import {
     indexBy,
-    type IndexByParams,
-    type IndexByConflict,
+    type IndexByParamsType,
+    type IndexByConflictType,
 } from "@sgx4u/array";
 ```
 
@@ -16,17 +16,29 @@ import {
 
 ```ts
 function indexBy<Item>(
-    params: IndexByParams<Item>,
+    params: IndexByParamsType<Item>,
 ): Record<string, Item> | undefined;
 ```
 
 ## Parameters
 
-| Name         | Type                           | Default  | Description               |
-| ------------ | ------------------------------ | -------- | ------------------------- |
-| `array`      | `readonly Item[]`              |          | Items to index.           |
-| `by`         | `Iteratee<Item>`               |          | Property key or function. |
-| `onConflict` | `"first" \| "last" \| "throw"` | `"last"` | Which duplicate to keep.  |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Default:**
+- **Meaning:** Items to index.
+
+### `by`
+
+- **Type:** `IterateeType<Item>`
+- **Default:**
+- **Meaning:** Property key or function.
+
+### `onConflict`
+
+- **Type:** `"first" | "last" | "throw"`
+- **Default:** `"last"`
+- **Meaning:** Which duplicate to keep.
 
 ## Examples
 

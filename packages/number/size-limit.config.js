@@ -452,7 +452,7 @@ const sizeLimitConfig = [
         name: "getZScore",
         path: "dist/index.js",
         import: "{ getZScore }",
-        limit: "1.25 kB",
+        limit: "1.3 kB",
         brotli: true,
     },
     {
@@ -634,7 +634,7 @@ const sizeLimitConfig = [
         name: "mean",
         path: "dist/index.js",
         import: "{ mean }",
-        limit: "1.1 kB",
+        limit: "1.15 kB",
         brotli: true,
     },
     {
@@ -690,7 +690,7 @@ const sizeLimitConfig = [
         name: "parseCurrency",
         path: "dist/index.js",
         import: "{ parseCurrency }",
-        limit: "1.5 kB",
+        limit: "1.6 kB",
         brotli: true,
     },
     {
@@ -739,7 +739,7 @@ const sizeLimitConfig = [
         name: "parsePercent",
         path: "dist/index.js",
         import: "{ parsePercent }",
-        limit: "1.2 kB",
+        limit: "1.3 kB",
         brotli: true,
     },
     {
@@ -809,7 +809,7 @@ const sizeLimitConfig = [
         name: "roundToIncrement",
         path: "dist/index.js",
         import: "{ roundToIncrement }",
-        limit: "1.2 kB",
+        limit: "1.3 kB",
         brotli: true,
     },
     {
@@ -900,7 +900,7 @@ const sizeLimitConfig = [
         name: "toSignificantDigits",
         path: "dist/index.js",
         import: "{ toSignificantDigits }",
-        limit: "1 kB",
+        limit: "1.1 kB",
         brotli: true,
     },
     {

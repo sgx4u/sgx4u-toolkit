@@ -2,17 +2,16 @@ import { definePackageVitestConfig } from "@sgx4u/vitest-config";
 import type { ViteUserConfig } from "vitest/config";
 
 /**
- * Vitest config for this package.
- *
  * The binding is annotated so `isolatedDeclarations` can type the default
- * export. The preset runs tests on Node and includes every test file under `src`.
+ * export.
  */
 const vitestConfig: ViteUserConfig = definePackageVitestConfig({
     test: {
+        include: ["src/**/*.test.ts", "tests/**/*.test.ts"],
         coverage: {
             provider: "v8",
             include: ["src/**/*.ts"],
-            exclude: ["src/**/*.test.ts", "src/**/*.types.ts", "src/**/*.md"],
+            exclude: ["src/**/*.test.ts", "src/**/*.type.ts", "src/**/*.md"],
             reporter: ["text", "json-summary"],
             thresholds: {
                 lines: 90,

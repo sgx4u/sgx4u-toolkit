@@ -1,4 +1,4 @@
-import { splitIntoUnits } from "../utils/units.utils.js";
+import { splitIntoUnits } from "../utils/units.util.js";
 
 /**
  * Returns the longest shared grapheme prefix of `values`.
@@ -6,24 +6,15 @@ import { splitIntoUnits } from "../utils/units.utils.js";
  * An empty list, or a list with a non-string, returns `undefined`.
  * No shared prefix returns `""`. A prefix never ends inside a grapheme.
  * The input array is not changed.
- *
- * @param values - The strings to compare.
- * @returns The prefix, `""`, or `undefined`.
- * @example
- * getLongestCommonPrefix(["flower", "flow"]);
  */
 export function getLongestCommonPrefix(
     values: readonly string[],
 ): string | undefined {
-    if (!Array.isArray(values) || values.length === 0) {
-        return undefined;
-    }
+    if (!Array.isArray(values) || values.length === 0) return undefined;
     const lists: string[][] = [];
     for (const value of values) {
-        if (typeof value !== "string") {
-            return undefined;
-        }
-        lists.push(splitIntoUnits(value, "grapheme"));
+        if (typeof value !== "string") return undefined;
+        lists.push(splitIntoUnits({ value, unit: "grapheme" }));
     }
     const first = lists[0] ?? [];
     let count = first.length;

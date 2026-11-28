@@ -1,6 +1,6 @@
-import { readOptionsCall } from "../utils/read-call.utils.js";
-import { splitIntoUnits } from "../utils/units.utils.js";
-import type { GetLongestCommonSubstringOptions } from "./get-longest-common-substring.types.js";
+import { readOptionsCall } from "../utils/read-call.util.js";
+import { splitIntoUnits } from "../utils/units.util.js";
+import type { GetLongestCommonSubstringOptionsType } from "./get-longest-common-substring.type.js";
 
 /**
  * Returns the longest contiguous shared substring.
@@ -8,16 +8,11 @@ import type { GetLongestCommonSubstringOptions } from "./get-longest-common-subs
  * The substring is a run of whole graphemes. Ties keep the first
  * occurrence in `first`. No shared substring returns `""`. A non-string
  * returns `undefined`. The inputs are not changed.
- *
- * @param options - `first` and `second`.
- * @returns The substring, `""`, or `undefined`.
- * @example
- * getLongestCommonSubstring({ first: "abcd", second: "bc" });
  */
 export function getLongestCommonSubstring(
-    options: GetLongestCommonSubstringOptions,
+    options: GetLongestCommonSubstringOptionsType,
 ): string | undefined {
-    const resolved = readOptionsCall(options, () => ({}));
+    const resolved = readOptionsCall({ options, readOptions: () => ({}) });
     if (
         resolved === undefined ||
         typeof resolved.record.first !== "string" ||
@@ -25,15 +20,21 @@ export function getLongestCommonSubstring(
     ) {
         return undefined;
     }
-    const firstUnits = splitIntoUnits(resolved.record.first, "grapheme");
-    const secondUnits = splitIntoUnits(resolved.record.second, "grapheme");
+    const firstUnits = splitIntoUnits({
+        value: resolved.record.first,
+        unit: "grapheme",
+    });
+    const secondUnits = splitIntoUnits({
+        value: resolved.record.second,
+        unit: "grapheme",
+    });
     let bestStart = 0;
     let bestLength = 0;
     for (let start = 0; start < firstUnits.length; start += 1) {
         const room = firstUnits.length - start;
         for (let length = bestLength + 1; length <= room; length += 1) {
             const candidate = firstUnits.slice(start, start + length);
-            if (!containsUnits(secondUnits, candidate)) {
+            if (!containsUnits({ units: secondUnits, candidate })) {
                 break;
             }
             bestStart = start;
@@ -47,16 +48,15 @@ export function getLongestCommonSubstring(
  * Whether `units` contains `candidate` as a contiguous run.
  *
  * @param units - The text to search, already split into graphemes.
- * @param candidate - The graphemes to find.
- * @returns `true` when the run occurs.
  */
-function containsUnits(
-    units: readonly string[],
-    candidate: readonly string[],
-): boolean {
-    if (candidate.length === 0) {
-        return true;
-    }
+function containsUnits({
+    units,
+    candidate,
+}: {
+    units: readonly string[];
+    candidate: readonly string[];
+}): boolean {
+    if (candidate.length === 0) return true;
     const lastStart = units.length - candidate.length;
     for (let index = 0; index <= lastStart; index += 1) {
         let matches = true;
@@ -66,9 +66,7 @@ function containsUnits(
                 break;
             }
         }
-        if (matches) {
-            return true;
-        }
+        if (matches) return true;
     }
     return false;
 }

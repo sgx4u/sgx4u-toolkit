@@ -1,38 +1,22 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { splitIntoUnits } from "../utils/units.utils.js";
+import { splitIntoUnits } from "../utils/units.util.js";
 import { truncate } from "./truncate.js";
 
 const family = "👨‍👩‍👧‍👦";
 
-/**
- * Whether `text` is a join of a prefix of `units`.
- *
- * @param units - Graphemes of the source.
- * @param text - The candidate prefix.
- * @returns `true` when some leading slice joins to `text`.
- */
+/** Whether `text` is a join of a prefix of `units`. */
 function isGraphemePrefix(units: readonly string[], text: string): boolean {
     for (let count = 0; count <= units.length; count += 1) {
-        if (units.slice(0, count).join("") === text) {
-            return true;
-        }
+        if (units.slice(0, count).join("") === text) return true;
     }
     return false;
 }
 
-/**
- * Whether `text` is a join of a suffix of `units`.
- *
- * @param units - Graphemes of the source.
- * @param text - The candidate suffix.
- * @returns `true` when some trailing slice joins to `text`.
- */
+/** Whether `text` is a join of a suffix of `units`. */
 function isGraphemeSuffix(units: readonly string[], text: string): boolean {
     for (let count = 0; count <= units.length; count += 1) {
-        if (units.slice(count).join("") === text) {
-            return true;
-        }
+        if (units.slice(count).join("") === text) return true;
     }
     return false;
 }
@@ -124,16 +108,20 @@ describe("truncate", () => {
                             location,
                             omission: "",
                         }) ?? "";
-                    const units = splitIntoUnits(value, "grapheme");
+                    const units = splitIntoUnits({ value, unit: "grapheme" });
                     expect(
-                        splitIntoUnits(result, "grapheme").length,
+                        splitIntoUnits({ value: result, unit: "grapheme" })
+                            .length,
                     ).toBeLessThanOrEqual(maximumLength);
                     if (location === "end") {
                         expect(isGraphemePrefix(units, result)).toBe(true);
                     } else if (location === "start") {
                         expect(isGraphemeSuffix(units, result)).toBe(true);
                     } else {
-                        const resultUnits = splitIntoUnits(result, "grapheme");
+                        const resultUnits = splitIntoUnits({
+                            value: result,
+                            unit: "grapheme",
+                        });
                         let matched = false;
                         for (
                             let head = 0;

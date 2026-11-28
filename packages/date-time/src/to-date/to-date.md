@@ -11,15 +11,24 @@ import { toDate } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function toDate(params: ToDateParams): Date | undefined;
+function toDate(params: ToDateParamsType): Date | undefined;
 ```
 
 ## Parameters
 
-| Name       | Type        | Required | Default                                  | Meaning                                                     |
-| ---------- | ----------- | -------- | ---------------------------------------- | ----------------------------------------------------------- |
-| `date`     | `DateInput` | yes      |                                          | A `Date`, a millisecond timestamp, or a strict date string. |
-| `timeZone` | `string`    | no       | The system time zone, read on each call. | An IANA time zone name, `"UTC"`, or a fixed offset          |
+### `date`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** A `Date`, a millisecond timestamp, or a strict date string.
+
+### `timeZone`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** The system time zone, read on each call.
+- **Meaning:** An IANA time zone name, `"UTC"`, or a fixed offset
 
 ## Examples
 

@@ -9,28 +9,40 @@ JavaScript enumerates integer-like record keys in numeric order. Every other str
 ## Import
 
 ```ts
-import { groupBy, type GroupByParams } from "@sgx4u/array";
+import { groupBy, type GroupByParamsType } from "@sgx4u/array";
 ```
 
 ## Signature
 
 ```ts
 function groupBy<Item>(
-    params: GroupByParams<Item> & { asMap: true },
+    params: GroupByParamsType<Item> & { asMap: true },
 ): Map<unknown, Item[]> | undefined;
 
 function groupBy<Item>(
-    params: GroupByParams<Item>,
+    params: GroupByParamsType<Item>,
 ): Record<string, Item[]> | undefined;
 ```
 
 ## Parameters
 
-| Name    | Type              | Default | Description                                  |
-| ------- | ----------------- | ------- | -------------------------------------------- |
-| `array` | `readonly Item[]` |         | Items to group.                              |
-| `by`    | `Iteratee<Item>`  |         | Property key or function.                    |
-| `asMap` | `boolean`         | `false` | `true` returns a `Map` of the original keys. |
+### `array`
+
+- **Type:** `readonly Item[]`
+- **Default:**
+- **Meaning:** Items to group.
+
+### `by`
+
+- **Type:** `IterateeType<Item>`
+- **Default:**
+- **Meaning:** Property key or function.
+
+### `asMap`
+
+- **Type:** `boolean`
+- **Default:** `false`
+- **Meaning:** `true` returns a `Map` of the original keys.
 
 ## Examples
 

@@ -1,53 +1,50 @@
 import { describeCronExpression } from "./describe-cron-expression/describe-cron-expression.js";
-import type { DescribeCronExpressionParams } from "./describe-cron-expression/describe-cron-expression.types.js";
+import type { DescribeCronExpressionParamsType } from "./describe-cron-expression/describe-cron-expression.type.js";
 import { doesCronMatch } from "./does-cron-match/does-cron-match.js";
-import type { DoesCronMatchParams } from "./does-cron-match/does-cron-match.types.js";
+import type { DoesCronMatchParamsType } from "./does-cron-match/does-cron-match.type.js";
 import { getNextCronRuns } from "./get-next-cron-runs/get-next-cron-runs.js";
-import type { GetNextCronRunsParams } from "./get-next-cron-runs/get-next-cron-runs.types.js";
+import type { GetNextCronRunsParamsType } from "./get-next-cron-runs/get-next-cron-runs.type.js";
 import { getPreviousCronRuns } from "./get-previous-cron-runs/get-previous-cron-runs.js";
-import type { GetPreviousCronRunsParams } from "./get-previous-cron-runs/get-previous-cron-runs.types.js";
+import type { GetPreviousCronRunsParamsType } from "./get-previous-cron-runs/get-previous-cron-runs.type.js";
 import { isValidCronExpression } from "./is-valid-cron-expression/is-valid-cron-expression.js";
-import type { IsValidCronExpressionParams } from "./is-valid-cron-expression/is-valid-cron-expression.js";
+import type { IsValidCronExpressionParamsType } from "./is-valid-cron-expression/is-valid-cron-expression.js";
 import { parseCronExpression } from "./parse-cron-expression/parse-cron-expression.js";
-import type { ParseCronExpressionParams } from "./parse-cron-expression/parse-cron-expression.types.js";
+import type { ParseCronExpressionParamsType } from "./parse-cron-expression/parse-cron-expression.type.js";
 import type {
-    DateTimeConfig,
-    WithConfig,
-} from "./types/date-time-config.types.js";
+    DateTimeConfigType,
+    WithConfigType,
+} from "./types/date-time-config.type.js";
 import {
     applyDateTimeConfig,
     freezeDateTimeConfig,
-} from "./utils/config.utils.js";
+} from "./utils/config.util.js";
 
-/**
- * Cron functions with one config's defaults already applied.
- */
-export interface CronInstance<Config extends DateTimeConfig> {
+/** Cron functions with one config's defaults already applied. */
+export type CronInstanceType<Config extends DateTimeConfigType> = {
     describeCronExpression(
-        params: WithConfig<DescribeCronExpressionParams, Config>,
+        params: WithConfigType<DescribeCronExpressionParamsType, Config>,
     ): ReturnType<typeof describeCronExpression>;
     doesCronMatch(
-        params: WithConfig<DoesCronMatchParams, Config>,
+        params: WithConfigType<DoesCronMatchParamsType, Config>,
     ): ReturnType<typeof doesCronMatch>;
     getNextCronRuns(
-        params: WithConfig<GetNextCronRunsParams, Config>,
+        params: WithConfigType<GetNextCronRunsParamsType, Config>,
     ): ReturnType<typeof getNextCronRuns>;
     getPreviousCronRuns(
-        params: WithConfig<GetPreviousCronRunsParams, Config>,
+        params: WithConfigType<GetPreviousCronRunsParamsType, Config>,
     ): ReturnType<typeof getPreviousCronRuns>;
     isValidCronExpression(
-        params: WithConfig<IsValidCronExpressionParams, Config>,
+        params: WithConfigType<IsValidCronExpressionParamsType, Config>,
     ): ReturnType<typeof isValidCronExpression>;
     parseCronExpression(
-        params: WithConfig<ParseCronExpressionParams, Config>,
+        params: WithConfigType<ParseCronExpressionParamsType, Config>,
     ): ReturnType<typeof parseCronExpression>;
-}
+};
 
 /**
  * Builds cron functions with the same config as `createDateTime`.
  *
  * @param config - Defaults for every call. Omit it to keep the built-in defaults.
- * @returns The cron functions with those defaults applied.
  * @throws {@link TypeError} When a config field has the wrong type.
  * @throws {@link RangeError} When a zone, locale, weekday, or other setting is unusable.
  * @example
@@ -55,50 +52,56 @@ export interface CronInstance<Config extends DateTimeConfig> {
  * cron.getNextCronRuns({ schedule: "0 9 * * *", now: "2026-11-26T08:00:00Z" });
  */
 export function createCron<
-    const Config extends DateTimeConfig = DateTimeConfig,
->(config?: Config): CronInstance<Config> {
+    const Config extends DateTimeConfigType = DateTimeConfigType,
+>(config?: Config): CronInstanceType<Config> {
     const frozen = freezeDateTimeConfig(config);
     return {
         describeCronExpression(params) {
             return describeCronExpression(
-                applyDateTimeConfig(
-                    frozen,
+                applyDateTimeConfig({
+                    config: frozen,
                     params,
-                ) as DescribeCronExpressionParams,
+                }) as DescribeCronExpressionParamsType,
             );
         },
         doesCronMatch(params) {
             return doesCronMatch(
-                applyDateTimeConfig(frozen, params) as DoesCronMatchParams,
+                applyDateTimeConfig({
+                    config: frozen,
+                    params,
+                }) as DoesCronMatchParamsType,
             );
         },
         getNextCronRuns(params) {
             return getNextCronRuns(
-                applyDateTimeConfig(frozen, params) as GetNextCronRunsParams,
+                applyDateTimeConfig({
+                    config: frozen,
+                    params,
+                }) as GetNextCronRunsParamsType,
             );
         },
         getPreviousCronRuns(params) {
             return getPreviousCronRuns(
-                applyDateTimeConfig(
-                    frozen,
+                applyDateTimeConfig({
+                    config: frozen,
                     params,
-                ) as GetPreviousCronRunsParams,
+                }) as GetPreviousCronRunsParamsType,
             );
         },
         isValidCronExpression(params) {
             return isValidCronExpression(
-                applyDateTimeConfig(
-                    frozen,
+                applyDateTimeConfig({
+                    config: frozen,
                     params,
-                ) as IsValidCronExpressionParams,
+                }) as IsValidCronExpressionParamsType,
             );
         },
         parseCronExpression(params) {
             return parseCronExpression(
-                applyDateTimeConfig(
-                    frozen,
+                applyDateTimeConfig({
+                    config: frozen,
                     params,
-                ) as ParseCronExpressionParams,
+                }) as ParseCronExpressionParamsType,
             );
         },
     };

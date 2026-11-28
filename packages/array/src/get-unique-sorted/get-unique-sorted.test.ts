@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { GetUniqueSortedParams } from "./get-unique-sorted.types.js";
+import type { GetUniqueSortedParamsType } from "./get-unique-sorted.type.js";
 import { getUniqueSorted } from "./get-unique-sorted.js";
 
 function* generate(): Generator<number, void, unknown> {
@@ -9,7 +9,7 @@ function* generate(): Generator<number, void, unknown> {
 describe("getUniqueSorted", () => {
     it("drops only adjacent duplicates", () => {
         const array = [1, 1, 2, 2, 3, 1];
-        const params: GetUniqueSortedParams<number> = { array };
+        const params: GetUniqueSortedParamsType<number> = { array };
         const result = getUniqueSorted(params);
         expect(result).toEqual([1, 2, 3, 1]);
         expect(result).not.toBe(array);

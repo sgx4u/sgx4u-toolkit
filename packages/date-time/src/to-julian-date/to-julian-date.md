@@ -11,14 +11,17 @@ import { toJulianDate } from "@sgx4u/date-time";
 ## Signature
 
 ```ts
-function toJulianDate(date: DateInput): number | undefined;
+function toJulianDate(date: DateInputType): number | undefined;
 ```
 
 ## Parameters
 
-| Name   | Type        | Required | Default | Meaning                 |
-| ------ | ----------- | -------- | ------- | ----------------------- |
-| `date` | `DateInput` | yes      |         | The instant to convert. |
+### `date`
+
+- **Type:** `DateInputType`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The instant to convert.
 
 ## Examples
 
