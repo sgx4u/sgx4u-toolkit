@@ -61,3 +61,26 @@ describe("isDisjoint", () => {
         expect(isDisjoint({ first: sparse, second: [1] })).toBe(true);
     });
 });
+
+function caseInsensitiveEquals({
+    left,
+    right,
+}: {
+    left: string;
+    right: string;
+}): boolean {
+    return left.toLowerCase() === right.toLowerCase();
+}
+
+describe("isDisjoint with a custom equals", () => {
+    it("matches case-insensitively with a custom equals", () => {
+        expect(
+            isDisjoint({
+                first: ["a"],
+                second: ["A"],
+                equals: caseInsensitiveEquals,
+            }),
+        ).toEqual(false);
+        expect(isDisjoint({ first: ["a"], second: ["A"] })).toEqual(true);
+    });
+});

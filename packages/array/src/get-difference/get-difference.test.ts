@@ -99,3 +99,31 @@ describe("getDifference", () => {
         ).toThrow(TypeError);
     });
 });
+
+function caseInsensitiveEquals({
+    left,
+    right,
+}: {
+    left: string;
+    right: string;
+}): boolean {
+    return left.toLowerCase() === right.toLowerCase();
+}
+
+describe("getDifference with a custom equals", () => {
+    it("matches case-insensitively with a custom equals", () => {
+        expect(
+            getDifference({
+                array: ["a", "b", "C"],
+                others: [["A"], ["c"]],
+                equals: caseInsensitiveEquals,
+            }),
+        ).toEqual(["b"]);
+        expect(
+            getDifference({
+                array: ["a", "b", "C"],
+                others: [["A"], ["c"]],
+            }),
+        ).toEqual(["a", "b", "C"]);
+    });
+});

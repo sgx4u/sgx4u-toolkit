@@ -157,7 +157,9 @@ describe("cloneDeep", () => {
     });
 
     it("keeps array holes and a null prototype", () => {
-        const sparse = [1, , 3];
+        const sparse: unknown[] = [1];
+        sparse.length = 3;
+        sparse[2] = 3;
         const nullPrototype = Object.assign(Object.create(null), { a: 1 });
         const clonedSparse = cloneDeep(sparse) as unknown[];
         const clonedNullPrototype = cloneDeep(nullPrototype) as object;

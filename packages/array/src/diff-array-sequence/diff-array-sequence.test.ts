@@ -25,3 +25,39 @@ describe("diffArraySequence", () => {
         expect(diffArraySequence({ first: [], second: [] })).toEqual([]);
     });
 });
+
+function caseInsensitiveEquals({
+    left,
+    right,
+}: {
+    left: string;
+    right: string;
+}): boolean {
+    return left.toLowerCase() === right.toLowerCase();
+}
+
+describe("diffArraySequence with a custom equals", () => {
+    it("matches case-insensitively with a custom equals", () => {
+        expect(
+            diffArraySequence({
+                first: ["a", "b", "c"],
+                second: ["A", "c"],
+                equals: caseInsensitiveEquals,
+            }),
+        ).toEqual([
+            { type: "keep", items: ["A"] },
+            { type: "remove", items: ["b"] },
+            { type: "keep", items: ["c"] },
+        ]);
+        expect(
+            diffArraySequence({
+                first: ["a", "b", "c"],
+                second: ["A", "c"],
+            }),
+        ).toEqual([
+            { type: "insert", items: ["A"] },
+            { type: "remove", items: ["a", "b"] },
+            { type: "keep", items: ["c"] },
+        ]);
+    });
+});

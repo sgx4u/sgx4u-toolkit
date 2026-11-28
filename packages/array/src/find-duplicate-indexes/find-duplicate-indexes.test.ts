@@ -84,3 +84,27 @@ describe("findDuplicateIndexes", () => {
         ).toThrow(TypeError);
     });
 });
+
+function caseInsensitiveEquals({
+    left,
+    right,
+}: {
+    left: string;
+    right: string;
+}): boolean {
+    return left.toLowerCase() === right.toLowerCase();
+}
+
+describe("findDuplicateIndexes with a custom equals", () => {
+    it("matches case-insensitively with a custom equals", () => {
+        expect(
+            findDuplicateIndexes({
+                array: ["a", "A", "b", "B", "c"],
+                equals: caseInsensitiveEquals,
+            }),
+        ).toEqual([0, 1, 2, 3]);
+        expect(
+            findDuplicateIndexes({ array: ["a", "A", "b", "B", "c"] }),
+        ).toEqual([]);
+    });
+});

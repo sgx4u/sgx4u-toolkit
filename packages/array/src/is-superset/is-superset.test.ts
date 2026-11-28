@@ -59,3 +59,26 @@ describe("isSuperset", () => {
         expect(isSuperset({ array: sparse, of: [undefined, 2] })).toBe(true);
     });
 });
+
+function caseInsensitiveEquals({
+    left,
+    right,
+}: {
+    left: string;
+    right: string;
+}): boolean {
+    return left.toLowerCase() === right.toLowerCase();
+}
+
+describe("isSuperset with a custom equals", () => {
+    it("matches case-insensitively with a custom equals", () => {
+        expect(
+            isSuperset({
+                array: ["A", "b"],
+                of: ["a"],
+                equals: caseInsensitiveEquals,
+            }),
+        ).toEqual(true);
+        expect(isSuperset({ array: ["A", "b"], of: ["a"] })).toEqual(false);
+    });
+});

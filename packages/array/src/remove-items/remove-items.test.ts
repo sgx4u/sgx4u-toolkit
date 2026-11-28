@@ -143,3 +143,28 @@ describe("removeItems", () => {
         expect(1 in array).toBe(false);
     });
 });
+
+function caseInsensitiveEquals({
+    left,
+    right,
+}: {
+    left: string;
+    right: string;
+}): boolean {
+    return left.toLowerCase() === right.toLowerCase();
+}
+
+describe("removeItems with a custom equals", () => {
+    it("matches case-insensitively with a custom equals", () => {
+        expect(
+            removeItems({
+                array: ["a", "B", "c"],
+                values: ["A", "b"],
+                equals: caseInsensitiveEquals,
+            }),
+        ).toEqual(["c"]);
+        expect(
+            removeItems({ array: ["a", "B", "c"], values: ["A", "b"] }),
+        ).toEqual(["a", "B", "c"]);
+    });
+});

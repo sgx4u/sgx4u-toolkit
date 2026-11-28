@@ -77,3 +77,26 @@ describe("isSubset", () => {
         expect(isSubset({ array: sparse(), of: [1] })).toBe(false);
     });
 });
+
+function caseInsensitiveEquals({
+    left,
+    right,
+}: {
+    left: string;
+    right: string;
+}): boolean {
+    return left.toLowerCase() === right.toLowerCase();
+}
+
+describe("isSubset with a custom equals", () => {
+    it("matches case-insensitively with a custom equals", () => {
+        expect(
+            isSubset({
+                array: ["a"],
+                of: ["A", "b"],
+                equals: caseInsensitiveEquals,
+            }),
+        ).toEqual(true);
+        expect(isSubset({ array: ["a"], of: ["A", "b"] })).toEqual(false);
+    });
+});

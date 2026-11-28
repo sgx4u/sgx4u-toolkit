@@ -71,3 +71,30 @@ describe("diffArraysByKey", () => {
         ).toThrow(TypeError);
     });
 });
+
+describe("diffArraysByKey with a custom equals", () => {
+    it("uses equals to tell a changed item from an unchanged one", () => {
+        type RecordType = { id: string; value: string };
+        const equalsByValue = ({
+            left,
+            right,
+        }: {
+            left: RecordType;
+            right: RecordType;
+        }): boolean => left.value.toLowerCase() === right.value.toLowerCase();
+        const first = [{ id: "a", value: "X" }];
+        const second = [{ id: "a", value: "x" }];
+
+        expect(
+            diffArraysByKey({
+                first,
+                second,
+                key: (item) => item.id,
+                equals: equalsByValue,
+            })?.unchanged,
+        ).toHaveLength(1);
+        expect(
+            diffArraysByKey({ first, second, key: (item) => item.id })?.updated,
+        ).toHaveLength(1);
+    });
+});

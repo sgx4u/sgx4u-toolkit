@@ -29,3 +29,133 @@ describe("relative time", () => {
         expect(yesterday?.startsWith("Yesterday at ")).toBe(true);
     });
 });
+
+describe("formatRelativeTime", () => {
+    const now = "2026-01-15T12:00:00Z";
+
+    it.each([
+        {
+            scenario: "30 seconds ahead",
+            date: "2026-01-15T12:00:30Z",
+            expected: "in 30 seconds",
+        },
+        { scenario: "the same instant", date: now, expected: "now" },
+        {
+            scenario: "3 minutes ago",
+            date: "2026-01-15T11:57:00Z",
+            expected: "3 minutes ago",
+        },
+        {
+            scenario: "3 hours ahead",
+            date: "2026-01-15T15:00:00Z",
+            expected: "in 3 hours",
+        },
+        {
+            scenario: "exactly one day ahead",
+            date: "2026-01-16T12:00:00Z",
+            expected: "tomorrow",
+        },
+        {
+            scenario: "two weeks ahead",
+            date: "2026-01-29T12:00:00Z",
+            expected: "in 14 days",
+        },
+        {
+            scenario: "three months ahead",
+            date: "2026-04-15T12:00:00Z",
+            expected: "in 3 months",
+        },
+        {
+            scenario: "two years ago",
+            date: "2024-01-15T12:00:00Z",
+            expected: "2 years ago",
+        },
+    ])("picks the unit for $scenario", ({ date, expected }) => {
+        expect(formatRelativeTime({ date, now, locale: "en" })).toBe(expected);
+    });
+
+    it("writes numbers instead of words when numeric is always", () => {
+        expect(
+            formatRelativeTime({
+                date: "2026-01-14T12:00:00Z",
+                now,
+                locale: "en",
+                numeric: "always",
+            }),
+        ).toBe("1 day ago");
+    });
+
+    it.each([
+        { style: "long" as const, expected: "in 3 days" },
+        { style: "short" as const, expected: "in 3 days" },
+        { style: "narrow" as const, expected: "in 3d" },
+    ])(
+        "formats three days ahead in the $style style",
+        ({ style, expected }) => {
+            expect(
+                formatRelativeTime({
+                    date: "2026-01-18T12:00:00Z",
+                    now,
+                    locale: "en",
+                    style,
+                }),
+            ).toBe(expected);
+        },
+    );
+
+    it("forces the unit and does not roll it up", () => {
+        expect(
+            formatRelativeTime({
+                date: "2026-01-16T12:00:00Z",
+                now,
+                locale: "en",
+                unit: "hour",
+            }),
+        ).toBe("in 24 hours");
+    });
+
+    it("formats milliseconds as a unit value because relative time has no millisecond unit", () => {
+        expect(
+            formatRelativeTime({
+                date: "2026-01-15T12:00:00.500Z",
+                now,
+                locale: "en",
+                unit: "millisecond",
+            }),
+        ).toBe("500 milliseconds");
+        expect(
+            formatRelativeTime({
+                date: "2026-01-15T12:00:00.500Z",
+                now,
+                locale: "en",
+                unit: "millisecond",
+                style: "short",
+            }),
+        ).toBe("500 ms");
+    });
+
+    it("follows the locale", () => {
+        expect(
+            formatRelativeTime({
+                date: "2026-01-18T12:00:00Z",
+                now,
+                locale: "de",
+            }),
+        ).toBe("in 3 Tagen");
+    });
+
+    it("returns undefined for an unusable date or now", () => {
+        expect(formatRelativeTime({ date: "nope", now })).toBeUndefined();
+        expect(formatRelativeTime({ date: now, now: "nope" })).toBeUndefined();
+    });
+
+    it.each([
+        { scenario: "style", options: { style: "wide" } },
+        { scenario: "numeric", options: { numeric: "sometimes" } },
+        { scenario: "unit", options: { unit: "fortnight" } },
+    ])("throws a RangeError for an unknown $scenario", ({ options }) => {
+        expect(() =>
+            formatRelativeTime({ date: now, now, ...options } as never),
+        ).toThrow(RangeError);
+    });
+});

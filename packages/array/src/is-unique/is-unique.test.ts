@@ -79,3 +79,22 @@ describe("isUnique", () => {
         expect(isUnique({ array: repeated })).toBe(false);
     });
 });
+
+function caseInsensitiveEquals({
+    left,
+    right,
+}: {
+    left: string;
+    right: string;
+}): boolean {
+    return left.toLowerCase() === right.toLowerCase();
+}
+
+describe("isUnique with a custom equals", () => {
+    it("matches case-insensitively with a custom equals", () => {
+        expect(
+            isUnique({ array: ["a", "A"], equals: caseInsensitiveEquals }),
+        ).toEqual(false);
+        expect(isUnique({ array: ["a", "A"] })).toEqual(true);
+    });
+});

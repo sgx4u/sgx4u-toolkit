@@ -3,9 +3,9 @@ import type { WallTimeStatusType } from "../types/time-zone.type.js";
 import { rangeError } from "../utils/error.util.js";
 import {
     assertTimeZoneName,
-    completeDateParts,
     instantFromWallTime,
 } from "../utils/time-zone.util.js";
+import { readValidatedParts } from "../utils/validated-parts.util.js";
 
 export type GetWallTimeStatusArgumentsType = {
     /**
@@ -31,7 +31,15 @@ export function getWallTimeStatus({
     timeZone,
 }: GetWallTimeStatusArgumentsType): WallTimeStatusType {
     const zone = assertTimeZoneName({ timeZone, argumentName: "timeZone" });
-    const complete = completeDateParts(parts);
+    const complete = readValidatedParts(parts);
+    if (complete === undefined) {
+        throw rangeError({
+            argumentName: "parts",
+            requirement: "a real wall time",
+            value: parts,
+        });
+    }
+
     try {
         instantFromWallTime({
             parts: complete,

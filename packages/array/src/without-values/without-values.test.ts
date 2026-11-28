@@ -93,3 +93,28 @@ describe("withoutValues", () => {
         ).toThrow(TypeError);
     });
 });
+
+function caseInsensitiveEquals({
+    left,
+    right,
+}: {
+    left: string;
+    right: string;
+}): boolean {
+    return left.toLowerCase() === right.toLowerCase();
+}
+
+describe("withoutValues with a custom equals", () => {
+    it("matches case-insensitively with a custom equals", () => {
+        expect(
+            withoutValues({
+                array: ["a", "B", "c"],
+                values: ["b"],
+                equals: caseInsensitiveEquals,
+            }),
+        ).toEqual(["a", "c"]);
+        expect(
+            withoutValues({ array: ["a", "B", "c"], values: ["b"] }),
+        ).toEqual(["a", "B", "c"]);
+    });
+});

@@ -98,3 +98,30 @@ describe("toggleItem", () => {
         expect(1 in array).toBe(false);
     });
 });
+
+function caseInsensitiveEquals({
+    left,
+    right,
+}: {
+    left: string;
+    right: string;
+}): boolean {
+    return left.toLowerCase() === right.toLowerCase();
+}
+
+describe("toggleItem with a custom equals", () => {
+    it("matches case-insensitively with a custom equals (removing a case-insensitive match)", () => {
+        expect(
+            toggleItem({
+                array: ["a", "b"],
+                item: "A",
+                equals: caseInsensitiveEquals,
+            }),
+        ).toEqual(["b"]);
+        expect(toggleItem({ array: ["a", "b"], item: "A" })).toEqual([
+            "a",
+            "b",
+            "A",
+        ]);
+    });
+});

@@ -217,3 +217,83 @@ describe("isWithinBusinessHours", () => {
         ).toThrow(RangeError);
     });
 });
+
+const lunchBreakHours = [
+    { start: "09:00", end: "12:00" },
+    { start: "13:00", end: "17:00" },
+];
+
+describe("isWithinBusinessHours calendar rules", () => {
+    it.each([
+        {
+            scenario: "one second before opening",
+            date: "2026-11-26T08:59:59Z",
+            expected: false,
+        },
+        {
+            scenario: "exactly at opening",
+            date: "2026-11-26T09:00:00Z",
+            expected: true,
+        },
+        {
+            scenario: "one second before closing",
+            date: "2026-11-26T16:59:59Z",
+            expected: true,
+        },
+        {
+            scenario: "exactly at closing",
+            date: "2026-11-26T17:00:00Z",
+            expected: false,
+        },
+        {
+            scenario: "a Saturday",
+            date: "2026-11-28T12:00:00Z",
+            expected: false,
+        },
+    ])("is $expected $scenario", ({ date, expected }) => {
+        expect(isWithinBusinessHours({ date, timeZone: "UTC" })).toBe(expected);
+    });
+
+    it("is closed during a lunch break and open on either side of it", () => {
+        const check = (date: string): boolean | undefined =>
+            isWithinBusinessHours({
+                date,
+                businessHours: lunchBreakHours,
+                timeZone: "UTC",
+            });
+
+        expect(check("2026-11-26T11:59:59Z")).toBe(true);
+        expect(check("2026-11-26T12:30:00Z")).toBe(false);
+        expect(check("2026-11-26T13:00:00Z")).toBe(true);
+    });
+
+    it("is closed on a holiday, however it is written", () => {
+        expect(
+            isWithinBusinessHours({
+                date: "2026-11-27T12:00:00Z",
+                holidays: ["2026-11-27"],
+                timeZone: "UTC",
+            }),
+        ).toBe(false);
+        expect(
+            isWithinBusinessHours({
+                date: "2026-11-27T12:00:00Z",
+                holidays: [{ date: "2026-11-27", name: "Holiday" }],
+                timeZone: "UTC",
+            }),
+        ).toBe(false);
+    });
+
+    it("is open on a custom working day and false for a bad date", () => {
+        expect(
+            isWithinBusinessHours({
+                date: "2026-11-29T12:00:00Z",
+                workingDays: [7],
+                timeZone: "UTC",
+            }),
+        ).toBe(true);
+        expect(isWithinBusinessHours({ date: "nope", timeZone: "UTC" })).toBe(
+            false,
+        );
+    });
+});

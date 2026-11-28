@@ -121,3 +121,35 @@ describe("getUnion", () => {
         );
     });
 });
+
+function caseInsensitiveEquals({
+    left,
+    right,
+}: {
+    left: string;
+    right: string;
+}): boolean {
+    return left.toLowerCase() === right.toLowerCase();
+}
+
+describe("getUnion with a custom equals", () => {
+    it("matches case-insensitively with a custom equals", () => {
+        expect(
+            getUnion({
+                arrays: [
+                    ["a", "b"],
+                    ["A", "c"],
+                ],
+                equals: caseInsensitiveEquals,
+            }),
+        ).toEqual(["a", "b", "c"]);
+        expect(
+            getUnion({
+                arrays: [
+                    ["a", "b"],
+                    ["A", "c"],
+                ],
+            }),
+        ).toEqual(["a", "b", "A", "c"]);
+    });
+});

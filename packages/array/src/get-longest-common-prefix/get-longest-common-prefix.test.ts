@@ -23,3 +23,31 @@ describe("getLongestCommonPrefix", () => {
         ).toEqual([]);
     });
 });
+
+function caseInsensitiveEquals({
+    left,
+    right,
+}: {
+    left: string;
+    right: string;
+}): boolean {
+    return left.toLowerCase() === right.toLowerCase();
+}
+
+describe("getLongestCommonPrefix with a custom equals", () => {
+    it("matches case-insensitively with a custom equals", () => {
+        expect(
+            getLongestCommonPrefix({
+                first: ["a", "B", "x"],
+                second: ["A", "b", "y"],
+                equals: caseInsensitiveEquals,
+            }),
+        ).toEqual(["a", "B"]);
+        expect(
+            getLongestCommonPrefix({
+                first: ["a", "B", "x"],
+                second: ["A", "b", "y"],
+            }),
+        ).toEqual([]);
+    });
+});

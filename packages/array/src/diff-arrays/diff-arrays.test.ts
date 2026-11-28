@@ -42,3 +42,29 @@ describe("diffArrays", () => {
         ).toThrow(TypeError);
     });
 });
+
+function caseInsensitiveEquals({
+    left,
+    right,
+}: {
+    left: string;
+    right: string;
+}): boolean {
+    return left.toLowerCase() === right.toLowerCase();
+}
+
+describe("diffArrays with a custom equals", () => {
+    it("matches case-insensitively with a custom equals", () => {
+        expect(
+            diffArrays({
+                first: ["a", "b"],
+                second: ["A", "c"],
+                equals: caseInsensitiveEquals,
+            }),
+        ).toEqual({ added: ["c"], removed: ["b"] });
+        expect(diffArrays({ first: ["a", "b"], second: ["A", "c"] })).toEqual({
+            added: ["A", "c"],
+            removed: ["a", "b"],
+        });
+    });
+});

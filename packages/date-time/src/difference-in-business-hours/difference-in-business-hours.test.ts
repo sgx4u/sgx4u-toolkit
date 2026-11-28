@@ -80,3 +80,65 @@ describe("differenceInBusinessHours", () => {
         ).toThrow(RangeError);
     });
 });
+
+const lunchBreakHours = [
+    { start: "09:00", end: "12:00" },
+    { start: "13:00", end: "17:00" },
+];
+
+describe("differenceInBusinessHours calendar rules", () => {
+    it.each([
+        {
+            scenario: "from Friday afternoon to Monday morning",
+            later: "2026-11-30T10:00:00Z",
+            earlier: "2026-11-27T16:00:00Z",
+            options: {},
+            expected: 2,
+        },
+        {
+            scenario: "with the Friday as a holiday",
+            later: "2026-11-30T10:00:00Z",
+            earlier: "2026-11-27T16:00:00Z",
+            options: { holidays: ["2026-11-27"] },
+            expected: 1,
+        },
+        {
+            scenario: "across a lunch break",
+            later: "2026-11-26T14:00:00Z",
+            earlier: "2026-11-26T10:00:00Z",
+            options: { businessHours: lunchBreakHours },
+            expected: 3,
+        },
+        {
+            scenario: "for identical instants",
+            later: "2026-11-26T12:00:00Z",
+            earlier: "2026-11-26T12:00:00Z",
+            options: {},
+            expected: 0,
+        },
+        {
+            scenario: "from Thursday noon to Monday noon",
+            later: "2026-11-30T12:00:00Z",
+            earlier: "2026-11-26T12:00:00Z",
+            options: {},
+            expected: 16,
+        },
+    ])("counts $scenario", ({ later, earlier, options, expected }) => {
+        expect(
+            differenceInBusinessHours({
+                later,
+                earlier,
+                timeZone: "UTC",
+                ...options,
+            }),
+        ).toBe(expected);
+        expect(
+            differenceInBusinessHours({
+                later: earlier,
+                earlier: later,
+                timeZone: "UTC",
+                ...options,
+            }),
+        ).toBe(expected === 0 ? 0 : -expected);
+    });
+});

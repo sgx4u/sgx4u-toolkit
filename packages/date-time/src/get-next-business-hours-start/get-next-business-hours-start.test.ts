@@ -107,3 +107,30 @@ describe("getNextBusinessHoursStart", () => {
         ).toThrow("3660 consecutive non-business days");
     });
 });
+
+const lunchBreakHours = [
+    { start: "09:00", end: "12:00" },
+    { start: "13:00", end: "17:00" },
+];
+
+describe("getNextBusinessHoursStart calendar rules", () => {
+    it("moves from a lunch break to the afternoon range", () => {
+        expect(
+            getNextBusinessHoursStart({
+                date: "2026-11-26T12:30:00Z",
+                businessHours: lunchBreakHours,
+                timeZone: "UTC",
+            })?.toISOString(),
+        ).toBe("2026-11-26T13:00:00.000Z");
+    });
+
+    it("skips a holiday after the weekend", () => {
+        expect(
+            getNextBusinessHoursStart({
+                date: "2026-11-27T20:00:00Z",
+                holidays: ["2026-11-30"],
+                timeZone: "UTC",
+            })?.toISOString(),
+        ).toBe("2026-12-01T09:00:00.000Z");
+    });
+});

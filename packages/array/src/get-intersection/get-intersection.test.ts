@@ -87,3 +87,35 @@ describe("getIntersection", () => {
         ).toThrow(TypeError);
     });
 });
+
+function caseInsensitiveEquals({
+    left,
+    right,
+}: {
+    left: string;
+    right: string;
+}): boolean {
+    return left.toLowerCase() === right.toLowerCase();
+}
+
+describe("getIntersection with a custom equals", () => {
+    it("matches case-insensitively with a custom equals", () => {
+        expect(
+            getIntersection({
+                arrays: [
+                    ["a", "B", "c"],
+                    ["A", "b"],
+                ],
+                equals: caseInsensitiveEquals,
+            }),
+        ).toEqual(["a", "B"]);
+        expect(
+            getIntersection({
+                arrays: [
+                    ["a", "B", "c"],
+                    ["A", "b"],
+                ],
+            }),
+        ).toEqual([]);
+    });
+});

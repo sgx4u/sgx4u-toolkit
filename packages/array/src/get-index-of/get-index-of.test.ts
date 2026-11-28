@@ -119,3 +119,28 @@ describe("getIndexOf", () => {
         expect(input).toEqual([1, 2, 1]);
     });
 });
+
+function caseInsensitiveEquals({
+    left,
+    right,
+}: {
+    left: string;
+    right: string;
+}): boolean {
+    return left.toLowerCase() === right.toLowerCase();
+}
+
+describe("getIndexOf with a custom equals", () => {
+    it("matches case-insensitively with a custom equals", () => {
+        expect(
+            getIndexOf({
+                array: ["a", "B", "c"],
+                value: "b",
+                equals: caseInsensitiveEquals,
+            }),
+        ).toEqual(1);
+        expect(getIndexOf({ array: ["a", "B", "c"], value: "b" })).toEqual(
+            undefined,
+        );
+    });
+});

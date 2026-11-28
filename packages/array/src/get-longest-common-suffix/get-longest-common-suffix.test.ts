@@ -23,3 +23,31 @@ describe("getLongestCommonSuffix", () => {
         ).toEqual([]);
     });
 });
+
+function caseInsensitiveEquals({
+    left,
+    right,
+}: {
+    left: string;
+    right: string;
+}): boolean {
+    return left.toLowerCase() === right.toLowerCase();
+}
+
+describe("getLongestCommonSuffix with a custom equals", () => {
+    it("matches case-insensitively with a custom equals", () => {
+        expect(
+            getLongestCommonSuffix({
+                first: ["x", "B", "c"],
+                second: ["y", "b", "C"],
+                equals: caseInsensitiveEquals,
+            }),
+        ).toEqual(["B", "c"]);
+        expect(
+            getLongestCommonSuffix({
+                first: ["x", "B", "c"],
+                second: ["y", "b", "C"],
+            }),
+        ).toEqual([]);
+    });
+});
