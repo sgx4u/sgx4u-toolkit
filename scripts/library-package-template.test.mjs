@@ -93,7 +93,7 @@ test("a generated library scaffolds one folder per function", () => {
     );
     assert.match(
         indexTemplate,
-        /export type \{ PackageIdentifier \} from "\.\/package-identifier\/package-identifier\.types\.js";/,
+        /export type \{ PackageIdentifier \} from "\.\/package-identifier\/package-identifier\.type\.js";/,
     );
 
     const implementation = readTemplate(
