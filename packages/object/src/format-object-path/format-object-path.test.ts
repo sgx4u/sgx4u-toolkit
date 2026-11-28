@@ -41,6 +41,93 @@ describe("formatObjectPath", () => {
         expect(parseObjectPath("a.b[0]")).toEqual(["a", "b", 0]);
     });
 
+    it.each([
+        { scenario: "an empty list", segments: [], expected: "" },
+        { scenario: "a leading number", segments: [0, "a"], expected: "[0].a" },
+        {
+            scenario: "consecutive numbers",
+            segments: ["a", 0, 1],
+            expected: "a[0][1]",
+        },
+        {
+            scenario: "a key with the delimiter",
+            segments: ["a.b", "c"],
+            expected: "a\\.b.c",
+        },
+        {
+            scenario: "a key with brackets",
+            segments: ["a[0]"],
+            expected: "a\\[0\\]",
+        },
+        {
+            scenario: "a key with a backslash",
+            segments: ["a\\b"],
+            expected: "a\\\\b",
+        },
+        { scenario: "a numeric-looking key", segments: ["10"], expected: "10" },
+        {
+            scenario: "a negative number",
+            segments: ["a", -1],
+            expected: "a[-1]",
+        },
+    ])("formats $scenario", ({ segments, expected }) => {
+        expect(formatObjectPath({ segments })).toBe(expected);
+    });
+
+    it("escapes a custom multi-character delimiter", () => {
+        expect(
+            formatObjectPath({ segments: ["a::b", "c"], pathDelimiter: "::" }),
+        ).toBe("a\\::b::c");
+    });
+
+    it.each([
+        { scenario: "a plain list", segments: ["a", "b", 3, "c"] },
+        {
+            scenario: "keys that need escaping",
+            segments: ["a.b", "c[0]", "d\\e"],
+        },
+        {
+            scenario: "leading and consecutive indexes",
+            segments: [0, 1, "a", 2],
+        },
+        {
+            scenario: "a key that looks like an index with padding",
+            segments: ["a", "01"],
+        },
+        { scenario: "unicode keys", segments: ["héllo", "日本", "😀"] },
+    ])("parses back what it formats for $scenario", ({ segments }) => {
+        const text = formatObjectPath({ segments });
+
+        expect(parseObjectPath(text ?? "")).toEqual(segments);
+    });
+
+    it("does not change the segments it receives", () => {
+        const segments = ["a", 0];
+
+        formatObjectPath({ segments });
+
+        expect(segments).toEqual(["a", 0]);
+    });
+
+    it("returns undefined when a segment is a symbol or an infinite number", () => {
+        expect(
+            formatObjectPath({
+                segments: [
+                    Symbol("a"),
+                ] as unknown as FormatObjectPathArgumentsType["segments"],
+            }),
+        ).toBeUndefined();
+        expect(
+            formatObjectPath({ segments: [Number.POSITIVE_INFINITY] }),
+        ).toBeUndefined();
+        expect(
+            formatObjectPath({
+                segments: [Number.NEGATIVE_INFINITY],
+                pathStyle: "json-pointer",
+            }),
+        ).toBeUndefined();
+    });
+
     it("returns undefined when segments is not an array or a segment is invalid", () => {
         expect(
             formatObjectPath({

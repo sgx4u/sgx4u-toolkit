@@ -398,7 +398,15 @@ function cloneError({
     frame: CloneFrameType;
 }): Error {
     const cloned = new Error(value.message);
-    cloned.name = value.name;
+
+    // A subclass name comes from its prototype, so it stays hidden like the original.
+    Object.defineProperty(cloned, "name", {
+        value: value.name,
+        enumerable: false,
+        writable: true,
+        configurable: true,
+    });
+
     if (typeof value.stack === "string") {
         cloned.stack = value.stack;
     }
@@ -406,12 +414,20 @@ function cloneError({
     frame.clones.set(value, cloned);
     frame.ancestors.add(value);
     if (Object.hasOwn(value, "cause")) {
-        cloned.cause = cloneChild({
-            child: (value as { cause?: unknown }).cause,
-            key: "cause",
-            parent: value,
-            options,
-            frame,
+        Object.defineProperty(cloned, "cause", {
+            value: cloneChild({
+                child: (value as { cause?: unknown }).cause,
+                key: "cause",
+                parent: value,
+                options,
+                frame,
+            }),
+            enumerable: Object.prototype.propertyIsEnumerable.call(
+                value,
+                "cause",
+            ),
+            writable: true,
+            configurable: true,
         });
     }
 

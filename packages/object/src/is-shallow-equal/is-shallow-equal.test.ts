@@ -42,6 +42,126 @@ describe("isShallowEqual", () => {
         ).toBe(false);
     });
 
+    it.each([
+        {
+            scenario: "dates with the same time",
+            first: new Date(5),
+            second: new Date(5),
+            expected: true,
+        },
+        {
+            scenario: "dates with different times",
+            first: new Date(5),
+            second: new Date(6),
+            expected: false,
+        },
+        {
+            scenario: "regular expressions with the same source and flags",
+            first: /a/g,
+            second: /a/g,
+            expected: true,
+        },
+        {
+            scenario: "regular expressions with different flags",
+            first: /a/g,
+            second: /a/i,
+            expected: false,
+        },
+        {
+            scenario: "array buffers with the same bytes",
+            first: new Uint8Array([1, 2]).buffer,
+            second: new Uint8Array([1, 2]).buffer,
+            expected: true,
+        },
+        {
+            scenario: "array buffers with different bytes",
+            first: new Uint8Array([1, 2]).buffer,
+            second: new Uint8Array([1, 3]).buffer,
+            expected: false,
+        },
+        {
+            scenario: "typed arrays with the same values",
+            first: new Uint16Array([1, 2]),
+            second: new Uint16Array([1, 2]),
+            expected: true,
+        },
+        {
+            scenario: "typed arrays with different values",
+            first: new Uint16Array([1, 2]),
+            second: new Uint16Array([1, 3]),
+            expected: false,
+        },
+        {
+            scenario: "maps with the same entries",
+            first: new Map([["a", 1]]),
+            second: new Map([["a", 1]]),
+            expected: true,
+        },
+        {
+            scenario: "maps with different values",
+            first: new Map([["a", 1]]),
+            second: new Map([["a", 2]]),
+            expected: false,
+        },
+        {
+            scenario: "maps with different sizes",
+            first: new Map([["a", 1]]),
+            second: new Map(),
+            expected: false,
+        },
+        {
+            scenario: "maps whose object values are different references",
+            first: new Map([["a", { b: 1 }]]),
+            second: new Map([["a", { b: 1 }]]),
+            expected: false,
+        },
+        {
+            scenario: "sets with the same members in another order",
+            first: new Set([1, 2]),
+            second: new Set([2, 1]),
+            expected: true,
+        },
+        {
+            scenario: "sets with different members",
+            first: new Set([1, 2]),
+            second: new Set([1, 3]),
+            expected: false,
+        },
+        {
+            scenario: "a date and a regular expression",
+            first: new Date(0),
+            second: /a/,
+            expected: false,
+        },
+        {
+            scenario: "arrays with the same items",
+            first: [1, 2, 3],
+            second: [1, 2, 3],
+            expected: true,
+        },
+        {
+            scenario: "arrays with different lengths",
+            first: [1, 2],
+            second: [1, 2, 3],
+            expected: false,
+        },
+        {
+            scenario: "objects with different keys",
+            first: { a: 1 },
+            second: { b: 1 },
+            expected: false,
+        },
+        {
+            scenario: "two empty objects",
+            first: {},
+            second: {},
+            expected: true,
+        },
+    ])("compares $scenario", ({ first, second, expected }) => {
+        expect(isShallowEqual({ first, second })).toBe(expected);
+        expect(isShallowEqual({ first: second, second: first })).toBe(expected);
+    });
+
     it("returns false for a non-object argument and does not throw", () => {
         expect(
             isShallowEqual(null as unknown as IsShallowEqualArgumentsType),

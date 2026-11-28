@@ -110,6 +110,244 @@ describe("isEqual", () => {
         );
     });
 
+    it.each([
+        {
+            scenario: "regular expressions with the same source and flags",
+            first: /a+/gi,
+            second: /a+/gi,
+            expected: true,
+        },
+        {
+            scenario: "regular expressions with different flags",
+            first: /a+/g,
+            second: /a+/i,
+            expected: false,
+        },
+        {
+            scenario: "regular expressions with different sources",
+            first: /a+/,
+            second: /b+/,
+            expected: false,
+        },
+        {
+            scenario: "URLs with the same href",
+            first: new URL("https://example.com/a?b=1"),
+            second: new URL("https://example.com/a?b=1"),
+            expected: true,
+        },
+        {
+            scenario: "URLs with different hrefs",
+            first: new URL("https://example.com/a"),
+            second: new URL("https://example.com/b"),
+            expected: false,
+        },
+        {
+            scenario: "URLSearchParams with the same entries",
+            first: new URLSearchParams("a=1&b=2"),
+            second: new URLSearchParams("a=1&b=2"),
+            expected: true,
+        },
+        {
+            scenario: "URLSearchParams with different entries",
+            first: new URLSearchParams("a=1"),
+            second: new URLSearchParams("a=2"),
+            expected: false,
+        },
+        {
+            scenario: "maps with the same entries in the same order",
+            first: new Map([["a", 1]]),
+            second: new Map([["a", 1]]),
+            expected: true,
+        },
+        {
+            scenario: "maps with a different value for one key",
+            first: new Map([["a", 1]]),
+            second: new Map([["a", 2]]),
+            expected: false,
+        },
+        {
+            scenario: "maps with different sizes",
+            first: new Map([["a", 1]]),
+            second: new Map([
+                ["a", 1],
+                ["b", 2],
+            ]),
+            expected: false,
+        },
+        {
+            scenario: "maps whose object values are deeply equal",
+            first: new Map([["a", { nested: [1, 2] }]]),
+            second: new Map([["a", { nested: [1, 2] }]]),
+            expected: true,
+        },
+        {
+            scenario: "sets with the same members",
+            first: new Set([1, 2]),
+            second: new Set([2, 1]),
+            expected: true,
+        },
+        {
+            scenario: "sets with different members",
+            first: new Set([1, 2]),
+            second: new Set([1, 3]),
+            expected: false,
+        },
+        {
+            scenario: "sets with different sizes",
+            first: new Set([1]),
+            second: new Set([1, 2]),
+            expected: false,
+        },
+        {
+            scenario: "sets whose object members are deeply equal",
+            first: new Set([{ a: 1 }]),
+            second: new Set([{ a: 1 }]),
+            expected: true,
+        },
+        {
+            scenario: "array buffers with the same bytes",
+            first: new Uint8Array([1, 2, 3]).buffer,
+            second: new Uint8Array([1, 2, 3]).buffer,
+            expected: true,
+        },
+        {
+            scenario: "array buffers with different bytes",
+            first: new Uint8Array([1, 2, 3]).buffer,
+            second: new Uint8Array([1, 2, 4]).buffer,
+            expected: false,
+        },
+        {
+            scenario: "typed arrays with the same values",
+            first: new Float32Array([1.5, 2.5]),
+            second: new Float32Array([1.5, 2.5]),
+            expected: true,
+        },
+        {
+            scenario: "typed arrays with different values",
+            first: new Uint8Array([1, 2]),
+            second: new Uint8Array([1, 3]),
+            expected: false,
+        },
+        {
+            scenario: "typed arrays of different types",
+            first: new Uint8Array([1, 2]),
+            second: new Int8Array([1, 2]),
+            expected: false,
+        },
+        {
+            scenario: "data views over the same bytes",
+            first: new DataView(new Uint8Array([1, 2]).buffer),
+            second: new DataView(new Uint8Array([1, 2]).buffer),
+            expected: true,
+        },
+        {
+            scenario: "data views over different bytes",
+            first: new DataView(new Uint8Array([1, 2]).buffer),
+            second: new DataView(new Uint8Array([1, 9]).buffer),
+            expected: false,
+        },
+        {
+            scenario: "errors with the same name and message",
+            first: new Error("boom"),
+            second: new Error("boom"),
+            expected: true,
+        },
+        {
+            scenario: "errors with different messages",
+            first: new Error("boom"),
+            second: new Error("bang"),
+            expected: false,
+        },
+        {
+            scenario: "errors of different classes",
+            first: new Error("boom"),
+            second: new TypeError("boom"),
+            expected: false,
+        },
+        {
+            scenario: "errors with different causes",
+            first: new Error("boom", { cause: "a" }),
+            second: new Error("boom", { cause: "b" }),
+            expected: false,
+        },
+        {
+            scenario: "errors with equal causes",
+            first: new Error("boom", { cause: "a" }),
+            second: new Error("boom", { cause: "a" }),
+            expected: true,
+        },
+        {
+            scenario: "two different weak maps",
+            first: new WeakMap(),
+            second: new WeakMap(),
+            expected: false,
+        },
+        {
+            scenario: "two different weak sets",
+            first: new WeakSet(),
+            second: new WeakSet(),
+            expected: false,
+        },
+        {
+            scenario: "an array and an object with the same keys",
+            first: [1, 2],
+            second: { 0: 1, 1: 2, length: 2 },
+            expected: false,
+        },
+        {
+            scenario: "a date and a number with the same time value",
+            first: new Date(5),
+            second: 5,
+            expected: false,
+        },
+        {
+            scenario: "deeply nested arrays that match",
+            first: [1, [2, [3, { a: [4] }]]],
+            second: [1, [2, [3, { a: [4] }]]],
+            expected: true,
+        },
+        {
+            scenario: "deeply nested arrays that differ at the deepest value",
+            first: [1, [2, [3, { a: [4] }]]],
+            second: [1, [2, [3, { a: [5] }]]],
+            expected: false,
+        },
+        {
+            scenario: "objects with the same size but different keys",
+            first: { a: 1 },
+            second: { b: 1 },
+            expected: false,
+        },
+        {
+            scenario: "null and an empty object",
+            first: null,
+            second: {},
+            expected: false,
+        },
+        {
+            scenario: "two empty arrays",
+            first: [],
+            second: [],
+            expected: true,
+        },
+    ])("compares $scenario", ({ first, second, expected }) => {
+        expect(isEqual({ first, second })).toBe(expected);
+        expect(isEqual({ first: second, second: first })).toBe(expected);
+    });
+
+    it("does not change either argument", () => {
+        const first = { list: [1, { a: 2 }], map: new Map([["k", 1]]) };
+        const second = { list: [1, { a: 2 }], map: new Map([["k", 1]]) };
+
+        isEqual({ first, second });
+
+        expect(first).toEqual({
+            list: [1, { a: 2 }],
+            map: new Map([["k", 1]]),
+        });
+        expect(second).toEqual(first);
+    });
+
     it("returns false for a non-object argument and does not throw", () => {
         expect(isEqual(null as unknown as IsEqualArgumentsType)).toBe(false);
         expect(isEqual(undefined as unknown as IsEqualArgumentsType)).toBe(
