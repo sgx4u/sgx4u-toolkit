@@ -38,20 +38,47 @@ export function getEasterSunday({
  * @param year - A year from 1583 through 9999.
  */
 function westernEaster(year: number): CalendarDateType {
-    const a = year % 19;
-    const b = Math.floor(year / 100);
-    const c = year % 100;
-    const d = Math.floor(b / 4);
-    const e = b % 4;
-    const f = Math.floor((b + 8) / 25);
-    const g = Math.floor((b - f + 1) / 3);
-    const h = (19 * a + b - d - g + 15) % 30;
-    const i = Math.floor(c / 4);
-    const k = c % 4;
-    const l = (32 + 2 * e + 2 * i - h - k) % 7;
-    const m = Math.floor((a + 11 * h + 22 * l) / 451);
-    const month = Math.floor((h + l - 7 * m + 114) / 31);
-    const day = ((h + l - 7 * m + 114) % 31) + 1;
+    const goldenCycleYear = year % 19;
+    const century = Math.floor(year / 100);
+    const yearInCentury = year % 100;
+    const centuryQuarter = Math.floor(century / 4);
+    const centuryRemainder = century % 4;
+    const moonCorrectionCycle = Math.floor((century + 8) / 25);
+    const moonCorrection = Math.floor((century - moonCorrectionCycle + 1) / 3);
+    const daysToPaschalFullMoon =
+        (19 * goldenCycleYear +
+            century -
+            centuryQuarter -
+            moonCorrection +
+            15) %
+        30;
+    const leapYearQuarter = Math.floor(yearInCentury / 4);
+    const leapYearRemainder = yearInCentury % 4;
+    const daysToSunday =
+        (32 +
+            2 * centuryRemainder +
+            2 * leapYearQuarter -
+            daysToPaschalFullMoon -
+            leapYearRemainder) %
+        7;
+    const lateFullMoonCorrection = Math.floor(
+        (goldenCycleYear + 11 * daysToPaschalFullMoon + 22 * daysToSunday) /
+            451,
+    );
+    const month = Math.floor(
+        (daysToPaschalFullMoon +
+            daysToSunday -
+            7 * lateFullMoonCorrection +
+            114) /
+            31,
+    );
+    const day =
+        ((daysToPaschalFullMoon +
+            daysToSunday -
+            7 * lateFullMoonCorrection +
+            114) %
+            31) +
+        1;
 
     return { year, month, day };
 }
@@ -62,13 +89,15 @@ function westernEaster(year: number): CalendarDateType {
  * @param year - A year from 1583 through 9999.
  */
 function orthodoxEaster(year: number): CalendarDateType {
-    const a = year % 4;
-    const b = year % 7;
-    const c = year % 19;
-    const d = (19 * c + 15) % 30;
-    const e = (2 * a + 4 * b - d + 34) % 7;
-    const month = Math.floor((d + e + 114) / 31);
-    const day = ((d + e + 114) % 31) + 1;
+    const leapCycleYear = year % 4;
+    const weekCycleYear = year % 7;
+    const goldenCycleYear = year % 19;
+    const daysToPaschalFullMoon = (19 * goldenCycleYear + 15) % 30;
+    const daysToSunday =
+        (2 * leapCycleYear + 4 * weekCycleYear - daysToPaschalFullMoon + 34) %
+        7;
+    const month = Math.floor((daysToPaschalFullMoon + daysToSunday + 114) / 31);
+    const day = ((daysToPaschalFullMoon + daysToSunday + 114) % 31) + 1;
     const difference = Math.floor(year / 100) - Math.floor(year / 400) - 2;
 
     return addGregorianDays({ year, month, day, dayCount: difference });

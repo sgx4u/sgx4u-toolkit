@@ -10,12 +10,12 @@ import type { TransformObjectArgumentsType } from "./transform-object.type.js";
  * A value that is not a plain object returns `undefined`. The input object
  * is not mutated.
  *
- * @typeParam A - The accumulator type.
+ * @typeParam Accumulator - The accumulator type.
  * @throws {TypeError} When `transformer` is not a function.
  */
-export function transformObject<A>(
-    transformObjectArguments: TransformObjectArgumentsType<A>,
-): A | undefined {
+export function transformObject<Accumulator>(
+    transformObjectArguments: TransformObjectArgumentsType<Accumulator>,
+): Accumulator | undefined {
     assertFunction({
         value: transformObjectArguments.transformer,
         name: "transformer",

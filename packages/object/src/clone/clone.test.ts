@@ -7,8 +7,8 @@ describe("clone", () => {
         expect(clone("a")).toBe("a");
         expect(clone(null)).toBeNull();
         expect(clone(undefined)).toBeUndefined();
-        const fn = (): number => 1;
-        expect(clone(fn)).toBe(fn);
+        const numberFunction = (): number => 1;
+        expect(clone(numberFunction)).toBe(numberFunction);
     });
 
     it("copies one level and shares nested values", () => {

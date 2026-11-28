@@ -62,7 +62,7 @@ type CloneFrameType = {
  * Containers are new instances. Nested values are shared. Dangerous own keys
  * are copied with `Object.defineProperty`.
  */
-export function cloneShallowValue<T>(value: T): T {
+export function cloneShallowValue<Value>(value: Value): Value {
     if (
         !isObjectLikeValue(value) ||
         isWeakMapValue(value) ||
@@ -71,10 +71,10 @@ export function cloneShallowValue<T>(value: T): T {
         return value;
     }
 
-    if (Array.isArray(value)) return value.slice() as T;
+    if (Array.isArray(value)) return value.slice() as Value;
 
     const leaf = cloneLeaf(value);
-    if (leaf !== undefined) return leaf as T;
+    if (leaf !== undefined) return leaf as Value;
 
     const target = createDictionary(value);
     for (const key of Object.keys(value)) {
@@ -86,7 +86,7 @@ export function cloneShallowValue<T>(value: T): T {
         });
     }
 
-    return target as T;
+    return target as Value;
 }
 
 /**

@@ -1,4 +1,5 @@
 import type { CronScheduleType } from "../types/cron.type.js";
+import type { DatePartsType } from "../types/time.type.js";
 import { MILLISECONDS_PER_DAY } from "../constants/time.constant.js";
 import { addDurationToInstant, startOfInstant } from "./arithmetic.util.js";
 import { daysInGregorianMonth } from "./gregorian.util.js";
@@ -90,43 +91,17 @@ export function parseCronText({
     if (trimmed.toLowerCase() === "@reboot") return undefined;
 
     const expanded = nicknames[trimmed.toLowerCase()] ?? trimmed;
-    const fields = expanded.split(" ");
-    let secondText: string | undefined = "0";
-    let minuteText: string | undefined;
-    let hourText: string | undefined;
-    let dayOfMonthText: string | undefined;
-    let monthText: string | undefined;
-    let dayOfWeekText: string | undefined;
-    if (fields.length === 5) {
-        if (seconds === "required") return undefined;
+    const fieldTexts = splitCronFields({ expanded, seconds });
+    if (fieldTexts === undefined) return undefined;
 
-        [minuteText, hourText, dayOfMonthText, monthText, dayOfWeekText] =
-            fields;
-    } else if (fields.length === 6) {
-        if (seconds === "none") return undefined;
-
-        [
-            secondText,
-            minuteText,
-            hourText,
-            dayOfMonthText,
-            monthText,
-            dayOfWeekText,
-        ] = fields;
-    } else {
-        return undefined;
-    }
-
-    if (
-        secondText === undefined ||
-        minuteText === undefined ||
-        hourText === undefined ||
-        dayOfMonthText === undefined ||
-        monthText === undefined ||
-        dayOfWeekText === undefined
-    ) {
-        return undefined;
-    }
+    const {
+        secondText,
+        minuteText,
+        hourText,
+        dayOfMonthText,
+        monthText,
+        dayOfWeekText,
+    } = fieldTexts;
 
     const secondValues = parseNumberField({
         text: secondText,
@@ -192,6 +167,66 @@ export function parseCronText({
         ...(dayOfWeek.lastOfWeekday.length > 0
             ? { lastWeekdayOfWeekInMonth: dayOfWeek.lastOfWeekday }
             : {}),
+    };
+}
+
+type CronFieldTextsType = {
+    secondText: string;
+    minuteText: string;
+    hourText: string;
+    dayOfMonthText: string;
+    monthText: string;
+    dayOfWeekText: string;
+};
+
+/**
+ * Splits an expanded expression into its six fields.
+ *
+ * @returns `undefined` when the field count does not match the `seconds`
+ * mode. A five-field expression gets `"0"` as its seconds field.
+ */
+function splitCronFields({
+    expanded,
+    seconds,
+}: {
+    expanded: string;
+    seconds: "optional" | "required" | "none";
+}): CronFieldTextsType | undefined {
+    const fields = expanded.split(" ");
+
+    if (fields.length === 5 && seconds !== "required") {
+        fields.unshift("0");
+    } else if (fields.length !== 6 || seconds === "none") {
+        return undefined;
+    }
+
+    const [
+        secondText,
+        minuteText,
+        hourText,
+        dayOfMonthText,
+        monthText,
+        dayOfWeekText,
+    ] = fields;
+
+    if (
+        secondText === undefined ||
+        minuteText === undefined ||
+        hourText === undefined ||
+        dayOfMonthText === undefined ||
+        monthText === undefined ||
+        dayOfWeekText === undefined
+    ) {
+        return undefined;
+    }
+
+    return {
+        secondText,
+        minuteText,
+        hourText,
+        dayOfMonthText,
+        monthText,
+        dayOfWeekText,
     };
 }
 
@@ -353,54 +388,72 @@ function instantsOnDay({
     }
 
     const instants: number[] = [];
-    const seconds =
-        schedule.seconds.length === 1 && schedule.seconds[0] === 0
-            ? [0]
-            : schedule.seconds;
+
     for (const hour of schedule.hours) {
         for (const minute of schedule.minutes) {
-            for (const second of seconds) {
-                try {
-                    const instant = instantFromWallTime({
-                        parts: {
-                            ...parts,
-                            hour,
-                            minute,
-                            second,
-                            millisecond: 0,
-                        },
-                        timeZone,
-                        disambiguation: "earlier",
-                    });
-                    const resolved = readDateParts({
-                        epochMilliseconds: instant,
-                        timeZone,
-                    });
-                    if (
-                        resolved.hour === hour &&
-                        resolved.minute === minute &&
-                        resolved.second === second &&
-                        resolved.day === parts.day &&
-                        cronMatches({
-                            schedule,
-                            epochMilliseconds: instant,
-                            timeZone,
-                        }) &&
-                        !isLaterRepeatedInstant({
-                            epochMilliseconds: instant,
-                            timeZone,
-                        })
-                    ) {
-                        instants.push(instant);
-                    }
-                } catch {
-                    continue;
-                }
+            for (const second of schedule.seconds) {
+                const instant = readScheduledInstant({
+                    parts: { ...parts, hour, minute, second },
+                    schedule,
+                    timeZone,
+                });
+                if (instant !== undefined) instants.push(instant);
             }
         }
     }
 
     return instants;
+}
+
+/**
+ * Converts one candidate wall time to an instant.
+ *
+ * @returns `undefined` when a zone transition skips or shifts the wall time,
+ * when the schedule does not match the resolved instant, or when the instant
+ * is the later repeat of a clock hour.
+ */
+function readScheduledInstant({
+    parts,
+    schedule,
+    timeZone,
+}: {
+    parts: DatePartsType;
+    schedule: CronScheduleType;
+    timeZone: string;
+}): number | undefined {
+    try {
+        const instant = instantFromWallTime({
+            parts: { ...parts, millisecond: 0 },
+            timeZone,
+            disambiguation: "earlier",
+        });
+        const resolved = readDateParts({
+            epochMilliseconds: instant,
+            timeZone,
+        });
+
+        const readsBackUnchanged =
+            resolved.hour === parts.hour &&
+            resolved.minute === parts.minute &&
+            resolved.second === parts.second &&
+            resolved.day === parts.day;
+        if (!readsBackUnchanged) return undefined;
+
+        const isScheduled = cronMatches({
+            schedule,
+            epochMilliseconds: instant,
+            timeZone,
+        });
+        if (!isScheduled) return undefined;
+
+        if (isLaterRepeatedInstant({ epochMilliseconds: instant, timeZone })) {
+            return undefined;
+        }
+
+        return instant;
+    } catch {
+        return undefined;
+    }
 }
 
 /**

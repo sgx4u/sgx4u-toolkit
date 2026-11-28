@@ -1,15 +1,15 @@
 import type { ObjectPathType, PathSegmentType } from "./path.type.js";
 
-/** String keys of `T`, as an array type. */
-export type ObjectKeysType<T> = Extract<keyof T, string>[];
+/** String keys of `Value`, as an array type. */
+export type ObjectKeysType<Value> = Extract<keyof Value, string>[];
 
-/** Values of the string keys of `T`, as an array type. */
-export type ObjectValuesType<T> = T[Extract<keyof T, string>][];
+/** Values of the string keys of `Value`, as an array type. */
+export type ObjectValuesType<Value> = Value[Extract<keyof Value, string>][];
 
-/** Entries of the string keys of `T`. */
-export type ObjectEntriesType<T> = {
-    [Key in Extract<keyof T, string>]: [Key, T[Key]];
-}[Extract<keyof T, string>][];
+/** Entries of the string keys of `Value`. */
+export type ObjectEntriesType<Value> = {
+    [Key in Extract<keyof Value, string>]: [Key, Value[Key]];
+}[Extract<keyof Value, string>][];
 
 /** Built-ins that stay leaves in the deep mapped types. */
 type DeepLeafType =
@@ -25,49 +25,49 @@ type DeepLeafType =
     | ArrayBuffer
     | DataView
     | Promise<unknown>
-    | ((...args: never[]) => unknown);
+    | ((...argumentList: never[]) => unknown);
 
 /**
  * `Partial` applied at every plain-object level. Arrays are mapped.
  */
-export type PartialDeepType<T> = T extends DeepLeafType
-    ? T
-    : T extends readonly (infer Element)[]
+export type PartialDeepType<Value> = Value extends DeepLeafType
+    ? Value
+    : Value extends readonly (infer Element)[]
       ? PartialDeepType<Element>[]
-      : T extends object
-        ? { [Key in keyof T]?: PartialDeepType<T[Key]> }
-        : T;
+      : Value extends object
+        ? { [Key in keyof Value]?: PartialDeepType<Value[Key]> }
+        : Value;
 
 /**
  * `Required` applied at every plain-object level. Arrays are mapped.
  */
-export type RequiredDeepType<T> = T extends DeepLeafType
-    ? T
-    : T extends readonly (infer Element)[]
+export type RequiredDeepType<Value> = Value extends DeepLeafType
+    ? Value
+    : Value extends readonly (infer Element)[]
       ? RequiredDeepType<Element>[]
-      : T extends object
-        ? { [Key in keyof T]-?: RequiredDeepType<T[Key]> }
-        : T;
+      : Value extends object
+        ? { [Key in keyof Value]-?: RequiredDeepType<Value[Key]> }
+        : Value;
 
 /**
  * `Readonly` applied at every plain-object level. Arrays become readonly.
  */
-export type ReadonlyDeepType<T> = T extends DeepLeafType
-    ? T
-    : T extends readonly (infer Element)[]
+export type ReadonlyDeepType<Value> = Value extends DeepLeafType
+    ? Value
+    : Value extends readonly (infer Element)[]
       ? readonly ReadonlyDeepType<Element>[]
-      : T extends object
-        ? { readonly [Key in keyof T]: ReadonlyDeepType<T[Key]> }
-        : T;
+      : Value extends object
+        ? { readonly [Key in keyof Value]: ReadonlyDeepType<Value[Key]> }
+        : Value;
 
 /** Removes `readonly` at every plain-object level. */
-export type WritableDeepType<T> = T extends DeepLeafType
-    ? T
-    : T extends readonly (infer Element)[]
+export type WritableDeepType<Value> = Value extends DeepLeafType
+    ? Value
+    : Value extends readonly (infer Element)[]
       ? WritableDeepType<Element>[]
-      : T extends object
-        ? { -readonly [Key in keyof T]: WritableDeepType<T[Key]> }
-        : T;
+      : Value extends object
+        ? { -readonly [Key in keyof Value]: WritableDeepType<Value[Key]> }
+        : Value;
 
 /**
  * Deep merge of `Left` and `Right`. Arrays are replaced by the right side.
@@ -92,90 +92,96 @@ type JoinPathType<Left extends string, Right extends string> = Right extends ""
     ? Left
     : `${Left}.${Right}`;
 
-/** Dot paths of `T`, limited to five levels so the union stays finite. */
-export type PathsType<T, Depth extends number = 4> = Depth extends 0
+/** Dot paths of `Value`, limited to five levels so the union stays finite. */
+export type PathsType<Value, Depth extends number = 4> = Depth extends 0
     ? never
-    : T extends DeepLeafType
+    : Value extends DeepLeafType
       ? never
-      : T extends readonly (infer Element)[]
+      : Value extends readonly (infer Element)[]
         ? PathsType<Element, DepthStepType[Depth]> extends infer Nested
             ? Nested extends string
                 ? number | `${number}` | JoinPathType<`${number}`, Nested>
                 : number | `${number}`
             : never
-        : T extends object
+        : Value extends object
           ? {
-                [Key in Extract<keyof T, string>]: PathsType<
-                    T[Key],
+                [Key in Extract<keyof Value, string>]: PathsType<
+                    Value[Key],
                     DepthStepType[Depth]
                 > extends infer Nested
                     ? Nested extends string
                         ? Key | JoinPathType<Key, Nested>
                         : Key
                     : Key;
-            }[Extract<keyof T, string>]
+            }[Extract<keyof Value, string>]
           : never;
 
 type IndexAtType<
-    T,
+    Value,
     Key extends string | number,
-> = T extends readonly (infer Element)[]
+> = Value extends readonly (infer Element)[]
     ? Key extends number
         ? Element
         : Key extends `${number}`
           ? Element
           : unknown
-    : Key extends keyof T
-      ? T[Key]
+    : Key extends keyof Value
+      ? Value[Key]
       : unknown;
 
 type SegmentsValueType<
-    T,
+    Value,
     Segments extends readonly PathSegmentType[],
 > = Segments extends readonly [infer Head, ...infer Rest]
     ? Rest extends readonly PathSegmentType[]
         ? Head extends string | number
-            ? SegmentsValueType<IndexAtType<T, Head>, Rest>
+            ? SegmentsValueType<IndexAtType<Value, Head>, Rest>
             : unknown
         : unknown
-    : T;
+    : Value;
 
-type StringValueType<T, Path extends string> = string extends Path
+type StringValueType<Value, Path extends string> = string extends Path
     ? unknown
     : Path extends `${infer Head}.${infer Rest}`
-      ? StringValueType<IndexAtType<T, Head>, Rest>
+      ? StringValueType<IndexAtType<Value, Head>, Rest>
       : Path extends `${infer Head}[${infer Index}]${infer Rest}`
         ? Rest extends `.${infer After}`
-            ? StringValueType<IndexAtType<IndexAtType<T, Head>, Index>, After>
+            ? StringValueType<
+                  IndexAtType<IndexAtType<Value, Head>, Index>,
+                  After
+              >
             : Rest extends ""
-              ? IndexAtType<IndexAtType<T, Head>, Index>
-              : StringValueType<IndexAtType<IndexAtType<T, Head>, Index>, Rest>
-        : IndexAtType<T, Path>;
+              ? IndexAtType<IndexAtType<Value, Head>, Index>
+              : StringValueType<
+                    IndexAtType<IndexAtType<Value, Head>, Index>,
+                    Rest
+                >
+        : IndexAtType<Value, Path>;
 
 /**
- * The type at `Path` in `T`.
+ * The type at `Path` in `Value`.
  *
  * A wide `string` or `number` path resolves to `unknown`. A literal dot path
  * such as `"a.b"` or `"a[0].b"` resolves to the property type.
  */
 export type PathValueType<
-    T,
+    Value,
     Path extends string | readonly PathSegmentType[],
 > = Path extends readonly PathSegmentType[]
-    ? SegmentsValueType<T, Path>
+    ? SegmentsValueType<Value, Path>
     : Path extends string
-      ? StringValueType<T, Path>
+      ? StringValueType<Value, Path>
       : unknown;
 
-type BuildFromPathType<T, Path extends string> = string extends Path
-    ? PartialDeepType<T>
+type BuildFromPathType<Value, Path extends string> = string extends Path
+    ? PartialDeepType<Value>
     : Path extends `${infer Head}.${infer Rest}`
-      ? Head extends keyof T
-          ? { [Key in Head]: BuildFromPathType<T[Head], Rest> }
-          : PartialDeepType<T>
-      : Path extends keyof T
-        ? { [Key in Path]: T[Path] }
-        : PartialDeepType<T>;
+      ? Head extends keyof Value
+          ? { [Key in Head]: BuildFromPathType<Value[Head], Rest> }
+          : PartialDeepType<Value>
+      : Path extends keyof Value
+        ? { [Key in Path]: Value[Path] }
+        : PartialDeepType<Value>;
 
 type UnionToIntersectionType<Union> = (
     Union extends unknown ? (value: Union) => void : never
@@ -184,24 +190,26 @@ type UnionToIntersectionType<Union> = (
     : never;
 
 /**
- * `T` narrowed to the given string paths.
+ * `Value` narrowed to the given string paths.
  *
- * Non-string paths fall back to a deep partial of `T`.
+ * Non-string paths fall back to a deep partial of `Value`.
  */
-export type PickDeepType<T, PathsList extends readonly ObjectPathType[]> =
+export type PickDeepType<Value, PathsList extends readonly ObjectPathType[]> =
     Extract<PathsList[number], string> extends never
-        ? PartialDeepType<T>
+        ? PartialDeepType<Value>
         : UnionToIntersectionType<
-              BuildFromPathType<T, Extract<PathsList[number], string>>
+              BuildFromPathType<Value, Extract<PathsList[number], string>>
           >;
 
 /**
- * `T` with the given string paths removed at the type level.
+ * `Value` with the given string paths removed at the type level.
  *
  * The runtime `omitPaths` result is wider than this helper can always express,
  * so the type is a deep partial when a path is not a plain string.
  */
 export type OmitDeepType<
-    T,
+    Value,
     PathsList extends readonly ObjectPathType[],
-> = PathsList extends readonly ObjectPathType[] ? PartialDeepType<T> : never;
+> = PathsList extends readonly ObjectPathType[]
+    ? PartialDeepType<Value>
+    : never;
