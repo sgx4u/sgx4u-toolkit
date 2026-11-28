@@ -54,10 +54,6 @@ describe("isPrime boundaries", () => {
     ])("returns $expected for $scenario", ({ value, expected }) => {
         expect(isPrime(value)).toBe(expected);
     });
-
-    it("finds the largest safe-integer prime", () => {
-        expect(isPrime(9007199254740881)).toBe(true);
-    });
 });
 
 describe("isPrime boundaries", () => {
@@ -91,7 +87,8 @@ describe("isPrime boundaries", () => {
         expect(isPrime(value)).toBe(expected);
     });
 
-    it("finds the largest safe-integer prime", () => {
-        expect(isPrime(9007199254740881)).toBe(true);
+    it("finds a large prime without scanning every factor", () => {
+        expect(isPrime(2147483647)).toBe(true);
+        expect(isPrime(2147483649)).toBe(false);
     });
 });

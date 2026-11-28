@@ -203,29 +203,31 @@ function adaptPunycodeBias({
 /**
  * Decodes one punycode digit.
  *
- * @param character - A lowercase letter or a digit, which `new URL` has already
- * checked in `isDomainOrLabel`.
- * @returns The digit from 0 through 35.
+ * @returns The digit from 0 through 35, or `undefined` when it is not a digit.
  */
-function punycodeDigit(character: string): number {
+function punycodeDigit(character: string): number | undefined {
     const code = character.charCodeAt(0);
+    if (code >= 48 && code <= 57) return code - 22;
+    if (code >= 97 && code <= 122) return code - 97;
 
-    return code >= 97 ? code - 97 : code - 22;
+    return undefined;
 }
 
 /**
  * Decodes one punycode label body, without the `xn--` prefix.
  *
- * `isDomainOrLabel` runs first and `new URL` rejects a label whose punycode is
- * malformed, so the body here is always well formed.
- *
- * @returns The Unicode label.
+ * @returns The Unicode label, or `undefined` when the body is not valid punycode.
  */
-function decodePunycodeBody(value: string): string {
+function decodePunycodeBody(value: string): string | undefined {
     const output: number[] = [];
     const delimiter = value.lastIndexOf("-");
-    for (let index = 0; index < delimiter; index += 1) {
-        output.push(value.charCodeAt(index));
+    if (delimiter > 0) {
+        for (let index = 0; index < delimiter; index += 1) {
+            const code = value.charCodeAt(index);
+            if (code > 127) return undefined;
+
+            output.push(code);
+        }
     }
 
     let index = delimiter < 0 ? 0 : delimiter + 1;
@@ -236,8 +238,11 @@ function decodePunycodeBody(value: string): string {
         const previousInsertion = insertion;
         let weight = 1;
         for (let base = punycodeBase; ; base += punycodeBase) {
+            if (index >= value.length) return undefined;
+
             const digit = punycodeDigit(value.charAt(index));
             index += 1;
+            if (digit === undefined) return undefined;
 
             insertion += digit * weight;
             const threshold =
@@ -260,6 +265,7 @@ function decodePunycodeBody(value: string): string {
         });
         codePoint += Math.floor(insertion / length);
         insertion %= length;
+        if (codePoint > 0x10ffff) return undefined;
 
         output.splice(insertion, 0, codePoint);
         insertion += 1;
@@ -304,9 +310,23 @@ function isDomainOrLabel(value: string): boolean {
  * returns `undefined`.
  */
 export function domainToPunycode(value: string): string | undefined {
+    for (const label of value.split(".")) {
+        const lower = label.toLocaleLowerCase("en");
+        if (lower.startsWith("xn--") && !isValidPunycodeLabel(lower)) {
+            return undefined;
+        }
+    }
+
     if (!isDomainOrLabel(value)) return undefined;
 
     return new URL(`http://${value}`).hostname;
+}
+
+/** Whether an `xn--` label decodes to at least one character. */
+function isValidPunycodeLabel(label: string): boolean {
+    const decoded = decodePunycodeBody(label.slice(4));
+
+    return decoded !== undefined && decoded.length > 0;
 }
 
 /**
@@ -316,17 +336,18 @@ export function domainToPunycode(value: string): string | undefined {
  * input that is not a domain or label returns `undefined`.
  */
 export function domainFromPunycode(value: string): string | undefined {
-    if (!isDomainOrLabel(value)) return undefined;
-
     const labels: string[] = [];
     for (const label of value.split(".")) {
         const lower = label.toLocaleLowerCase("en");
         if (lower.startsWith("xn--")) {
-            labels.push(decodePunycodeBody(lower.slice(4)));
+            const decoded = decodePunycodeBody(lower.slice(4));
+            if (decoded === undefined || decoded.length === 0) return undefined;
+
+            labels.push(decoded);
         } else {
             labels.push(lower);
         }
     }
 
-    return labels.join(".");
+    return isDomainOrLabel(value) ? labels.join(".") : undefined;
 }

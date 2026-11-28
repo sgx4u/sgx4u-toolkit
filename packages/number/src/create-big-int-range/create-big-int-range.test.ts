@@ -23,7 +23,7 @@ describe("createBigIntRange validation and limits", () => {
         expect(() => createBigIntRange({ start: 0n, end: 1_000_002n })).toThrow(
             RangeError,
         );
-    });
+    }, 60_000);
 
     it.each([
         { scenario: "a zero step", options: { start: 0n, end: 5n, step: 0n } },

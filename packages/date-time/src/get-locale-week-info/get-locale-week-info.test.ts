@@ -46,6 +46,21 @@ describe("getLocaleWeekInfo with runtime week data in other shapes", () => {
         };
     }
 
+    function replaceWeekInfoProperty(info: unknown): () => void {
+        const restoreMethod = replaceLocaleProperty("getWeekInfo", {
+            value: undefined,
+            writable: true,
+        });
+        const restoreProperty = replaceLocaleProperty("weekInfo", {
+            get: () => info,
+        });
+
+        return () => {
+            restoreProperty();
+            restoreMethod();
+        };
+    }
+
     it("reads week data from a getWeekInfo method", () => {
         const restore = replaceLocaleProperty("getWeekInfo", {
             value: () => ({ firstDay: 7, weekend: [6, 7], minimalDays: 1 }),
@@ -82,7 +97,7 @@ describe("getLocaleWeekInfo with runtime week data in other shapes", () => {
             },
         },
     ])("normalizes $scenario", ({ info, expected }) => {
-        const restore = replaceLocaleProperty("weekInfo", { get: () => info });
+        const restore = replaceWeekInfoProperty(info);
         try {
             expect(getLocaleWeekInfo("en-US")).toEqual(expected);
         } finally {
@@ -108,9 +123,7 @@ describe("getLocaleWeekInfo with runtime week data in other shapes", () => {
     ])(
         "falls back to the ISO week when the week data is $scenario",
         ({ info }) => {
-            const restore = replaceLocaleProperty("weekInfo", {
-                get: () => info,
-            });
+            const restore = replaceWeekInfoProperty(info);
             try {
                 expect(getLocaleWeekInfo("en-US")).toEqual({
                     firstDay: 1,
