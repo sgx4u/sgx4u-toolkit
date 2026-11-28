@@ -69,12 +69,12 @@ describe("createNumber bound helpers", () => {
     it("uses the bound currency for the currency symbol", () => {
         const number = createNumber({ locale: "en-US", currency: "USD" });
 
-        expect(number.getCurrencySymbol({})).toBe("$");
+        expect(number.getCurrencySymbol({} as never)).toBe("$");
         expect(number.getCurrencySymbol({ currency: "EUR" })).toBe("€");
     });
 
     it("throws a RangeError for a currency symbol without any currency", () => {
-        expect(() => createNumber({}).getCurrencySymbol({})).toThrow(
+        expect(() => createNumber({}).getCurrencySymbol({} as never)).toThrow(
             RangeError,
         );
     });
