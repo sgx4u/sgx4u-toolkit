@@ -200,46 +200,13 @@ function removeFromRecord({
     let changed = false;
     const target = createDictionary(value);
     for (const key of Object.keys(value)) {
-        const current = readOwnProperty({ value, key });
-        const nested = grouped.get(key);
-        if (nested === undefined) {
-            writeOwnProperty({
-                target,
-                key,
-                value: current,
-                prototypeKeys: "keep",
-            });
-            continue;
-        }
-
-        if (removesWholeValue(nested)) {
-            changed = true;
-            continue;
-        }
-
-        const child = removePaths({ value: current, paths: nested });
-        if (child.drop) {
-            changed = true;
-            continue;
-        }
-
-        if (child.changed) {
-            changed = true;
-            writeOwnProperty({
-                target,
-                key,
-                value: child.result,
-                prototypeKeys: "keep",
-            });
-            continue;
-        }
-
-        writeOwnProperty({
+        const removed = copyPropertyWithRemovals({
+            source: value,
             target,
             key,
-            value: current,
-            prototypeKeys: "keep",
+            nestedPaths: grouped.get(key),
         });
+        if (removed) changed = true;
     }
 
     if (!changed) return { result: value, changed: false, drop: false };
@@ -350,49 +317,60 @@ function applyArrayExtras({
             continue;
         }
 
-        const current = readOwnProperty({ value: source, key });
-        const nested = keys.get(key);
-        if (nested === undefined) {
-            writeOwnProperty({
-                target,
-                key,
-                value: current,
-                prototypeKeys: "keep",
-            });
-            continue;
-        }
+        const removed = copyPropertyWithRemovals({
+            source,
+            target,
+            key,
+            nestedPaths: keys.get(key),
+        });
+        if (removed) changed = true;
+    }
 
-        if (removesWholeValue(nested)) {
-            changed = true;
-            continue;
-        }
+    return changed;
+}
 
-        const child = removePaths({ value: current, paths: nested });
-        if (child.drop) {
-            changed = true;
-            continue;
-        }
+/**
+ * Copies one property of `source` onto `target` unless a path removes it.
+ *
+ * @param nestedPaths - Paths below this key, or `undefined` when no path starts here.
+ * @returns `true` when the property was removed or its value changed.
+ */
+function copyPropertyWithRemovals({
+    source,
+    target,
+    key,
+    nestedPaths,
+}: {
+    source: object;
+    target: object;
+    key: string;
+    nestedPaths: PathSegmentType[][] | undefined;
+}): boolean {
+    const current = readOwnProperty({ value: source, key });
 
-        if (child.changed) {
-            changed = true;
-            writeOwnProperty({
-                target,
-                key,
-                value: child.result,
-                prototypeKeys: "keep",
-            });
-            continue;
-        }
-
+    if (nestedPaths === undefined) {
         writeOwnProperty({
             target,
             key,
             value: current,
             prototypeKeys: "keep",
         });
+        return false;
     }
 
-    return changed;
+    if (removesWholeValue(nestedPaths)) return true;
+
+    const child = removePaths({ value: current, paths: nestedPaths });
+    if (child.drop) return true;
+
+    writeOwnProperty({
+        target,
+        key,
+        value: child.changed ? child.result : current,
+        prototypeKeys: "keep",
+    });
+
+    return child.changed;
 }
 
 /** Groups object paths by the string form of the first segment. */

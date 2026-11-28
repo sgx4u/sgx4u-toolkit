@@ -4,11 +4,11 @@ import type { FreezeDeepArgumentsType } from "./freeze-deep.type.js";
 
 describe("freezeDeep", () => {
     it("returns primitives and functions as-is", () => {
-        const fn = (): number => 1;
+        const numberFunction = (): number => 1;
 
         expect(freezeDeep(1)).toBe(1);
         expect(freezeDeep(null)).toBeNull();
-        expect(freezeDeep(fn)).toBe(fn);
+        expect(freezeDeep(numberFunction)).toBe(numberFunction);
     });
 
     it("freezes nested objects, arrays, maps, and sets in place", () => {

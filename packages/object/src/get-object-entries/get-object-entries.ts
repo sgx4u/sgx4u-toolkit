@@ -11,9 +11,9 @@ import { keysOf, resolveKeyList } from "../utils/object-keys.util.js";
  * @param object - An object, or the options object.
  * @returns The entries, or `undefined` when the value is not object-like.
  */
-export function getObjectEntries<T extends object>(
-    object: T,
-): ObjectEntriesType<T>;
+export function getObjectEntries<Source extends object>(
+    object: Source,
+): ObjectEntriesType<Source>;
 export function getObjectEntries(
     getObjectEntriesArguments: ObjectKeyListArgumentsType,
 ): Array<[PropertyKey, unknown]> | undefined;

@@ -1,12 +1,5 @@
 import type { CaseConversionOptionsType } from "../types/case-conversion.type.js";
-import { readBoolean } from "../utils/assertions.util.js";
-import { joinCaseWords } from "../utils/case-join.util.js";
-import { readLocale } from "../utils/locale.util.js";
-import { readStringCall } from "../utils/read-call.util.js";
-import {
-    splitIntoWords,
-    type WordSplitOptionsType,
-} from "../utils/words.util.js";
+import { convertCase } from "../utils/convert-case.util.js";
 
 /**
  * Converts `value` to pascal case (`FooBar`).
@@ -34,39 +27,5 @@ export function toPascalCase(
 ): string | undefined;
 /** @returns The converted string, or `undefined` when `value` is not a string. */
 export function toPascalCase(valueOrOptions: unknown): string | undefined {
-    const resolved = readStringCall({
-        valueOrOptions,
-        readOptions: (record) => ({
-            locale: readLocale(record.locale),
-            keepConsecutiveUppercase: readBoolean({
-                name: "keepConsecutiveUppercase",
-                value: record.keepConsecutiveUppercase,
-                fallback: false,
-            }),
-            mergeAmbiguousCharacters: readBoolean({
-                name: "mergeAmbiguousCharacters",
-                value: record.mergeAmbiguousCharacters,
-                fallback: false,
-            }),
-        }),
-    });
-    if (resolved === undefined) return undefined;
-
-    const wordOptions: WordSplitOptionsType = {
-        mergeAmbiguousCharacters: resolved.options.mergeAmbiguousCharacters,
-    };
-    if (resolved.options.locale !== undefined) {
-        wordOptions.locale = resolved.options.locale;
-    }
-
-    const words = splitIntoWords({
-        value: resolved.value,
-        options: wordOptions,
-    });
-    return joinCaseWords({
-        words,
-        caseName: "pascal",
-        locale: resolved.options.locale,
-        keepConsecutiveUppercase: resolved.options.keepConsecutiveUppercase,
-    });
+    return convertCase({ valueOrOptions, caseName: "pascal" });
 }

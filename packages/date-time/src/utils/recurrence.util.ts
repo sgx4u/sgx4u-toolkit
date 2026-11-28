@@ -383,67 +383,85 @@ function expandPeriod({
     const minutes = rule.byMinute ?? [parts.minute];
     const seconds = rule.bySecond ?? [parts.second];
     const days = daysInPeriod({ parts, rule });
+    const timesOfDay = hours.flatMap((hour) =>
+        minutes.flatMap((minute) =>
+            seconds.map((second) => ({ hour, minute, second })),
+        ),
+    );
     const instants: number[] = [];
+
     for (const day of days) {
-        if (rule.byMonth !== undefined && !rule.byMonth.includes(day.month)) {
-            continue;
-        }
+        if (!isDayAllowed({ day, rule })) continue;
 
-        if (
-            rule.byYearDay !== undefined &&
-            !rule.byYearDay.includes(
-                dayOfYear({ year: day.year, month: day.month, day: day.day }),
-            )
-        ) {
-            continue;
-        }
-
-        for (const hour of hours) {
-            for (const minute of minutes) {
-                for (const second of seconds) {
-                    if (
-                        day.day >
-                        daysInGregorianMonth({
-                            year: day.year,
-                            month: day.month,
-                        })
-                    ) {
-                        continue;
-                    }
-
-                    try {
-                        const instant = instantFromWallTime({
-                            parts: {
-                                year: day.year,
-                                month: day.month,
-                                day: day.day,
-                                hour,
-                                minute,
-                                second,
-                                millisecond: 0,
-                            },
-                            timeZone,
-                            disambiguation: "compatible",
-                        });
-                        const resolved = readDateParts({
-                            epochMilliseconds: instant,
-                            timeZone,
-                        });
-                        if (
-                            resolved.day === day.day &&
-                            resolved.hour === hour
-                        ) {
-                            instants.push(instant);
-                        }
-                    } catch {
-                        continue;
-                    }
-                }
-            }
+        for (const time of timesOfDay) {
+            const instant = readWallTimeInstant({ day, time, timeZone });
+            if (instant !== undefined) instants.push(instant);
         }
     }
 
     return [...new Set(instants)].sort((first, second) => first - second);
+}
+
+/** Applies the month, year-day, and month-length filters of `rule`. */
+function isDayAllowed({
+    day,
+    rule,
+}: {
+    day: { year: number; month: number; day: number };
+    rule: RecurrenceRuleType;
+}): boolean {
+    if (rule.byMonth !== undefined && !rule.byMonth.includes(day.month)) {
+        return false;
+    }
+
+    if (
+        rule.byYearDay !== undefined &&
+        !rule.byYearDay.includes(
+            dayOfYear({ year: day.year, month: day.month, day: day.day }),
+        )
+    ) {
+        return false;
+    }
+
+    return (
+        day.day <= daysInGregorianMonth({ year: day.year, month: day.month })
+    );
+}
+
+/**
+ * Converts a wall time to an instant.
+ *
+ * @returns `undefined` when the wall time is skipped by a zone transition or
+ * does not read back as the same day and hour.
+ */
+function readWallTimeInstant({
+    day,
+    time,
+    timeZone,
+}: {
+    day: { year: number; month: number; day: number };
+    time: { hour: number; minute: number; second: number };
+    timeZone: string;
+}): number | undefined {
+    try {
+        const instant = instantFromWallTime({
+            parts: { ...day, ...time, millisecond: 0 },
+            timeZone,
+            disambiguation: "compatible",
+        });
+        const resolved = readDateParts({
+            epochMilliseconds: instant,
+            timeZone,
+        });
+
+        if (resolved.day === day.day && resolved.hour === time.hour) {
+            return instant;
+        }
+    } catch {
+        return undefined;
+    }
+
+    return undefined;
 }
 
 function daysInPeriod({

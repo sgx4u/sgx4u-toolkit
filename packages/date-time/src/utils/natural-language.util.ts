@@ -1,3 +1,4 @@
+import type { WeekdayType } from "../types/time.type.js";
 import { addDurationToInstant, startOfInstant } from "./arithmetic.util.js";
 import { instantFromWallTime, readDateParts } from "./time-zone.util.js";
 
@@ -235,48 +236,78 @@ function parseDayPhrase({
     timeZone: string;
     preferFuture: boolean;
 }): number | undefined {
-    if (text === "" || text === "today") {
-        return startOfInstant({
-            epochMilliseconds: now,
-            unit: "day",
-            timeZone,
-            weekStartsOn: 1,
-        });
-    }
+    const keywordDay = parseKeywordDay({ text, now, timeZone });
+    if (keywordDay !== undefined) return keywordDay;
 
+    const relativeDay = parseRelativeDay({ text, now, timeZone });
+    if (relativeDay !== undefined) return relativeDay;
+
+    const weekdayDay = parseWeekdayDay({ text, now, timeZone, preferFuture });
+    if (weekdayDay !== undefined) return weekdayDay;
+
+    const isoDay = parseIsoDay({ text, timeZone });
+    if (isoDay !== undefined) return isoDay;
+
+    return parseMonthDay({ text, now, timeZone, preferFuture });
+}
+
+function startOfToday({
+    now,
+    timeZone,
+}: {
+    now: number;
+    timeZone: string;
+}): number {
+    return startOfInstant({
+        epochMilliseconds: now,
+        unit: "day",
+        timeZone,
+        weekStartsOn: 1,
+    });
+}
+
+function addDaysToInstant({
+    epochMilliseconds,
+    dayCount,
+    timeZone,
+}: {
+    epochMilliseconds: number;
+    dayCount: number;
+    timeZone: string;
+}): number {
+    return addDurationToInstant({
+        epochMilliseconds,
+        duration: { days: dayCount },
+        timeZone,
+        disambiguation: "compatible",
+        overflow: "constrain",
+    });
+}
+
+/** Handles `today`, `now`, `tomorrow`, `yesterday`, `tonight`, and the empty phrase. */
+function parseKeywordDay({
+    text,
+    now,
+    timeZone,
+}: {
+    text: string;
+    now: number;
+    timeZone: string;
+}): number | undefined {
+    if (text === "" || text === "today") return startOfToday({ now, timeZone });
     if (text === "now") return now;
-    if (text === "tomorrow") {
-        return addDurationToInstant({
-            epochMilliseconds: startOfInstant({
-                epochMilliseconds: now,
-                unit: "day",
-                timeZone,
-                weekStartsOn: 1,
-            }),
-            duration: { days: 1 },
-            timeZone,
-            disambiguation: "compatible",
-            overflow: "constrain",
-        });
-    }
 
-    if (text === "yesterday") {
-        return addDurationToInstant({
-            epochMilliseconds: startOfInstant({
-                epochMilliseconds: now,
-                unit: "day",
-                timeZone,
-                weekStartsOn: 1,
-            }),
-            duration: { days: -1 },
+    if (text === "tomorrow" || text === "yesterday") {
+        return addDaysToInstant({
+            epochMilliseconds: startOfToday({ now, timeZone }),
+            dayCount: text === "tomorrow" ? 1 : -1,
             timeZone,
-            disambiguation: "compatible",
-            overflow: "constrain",
         });
     }
 
     if (text === "tonight") {
         const parts = readDateParts({ epochMilliseconds: now, timeZone });
+
         return instantFromWallTime({
             parts: { ...parts, hour: 18, minute: 0, second: 0, millisecond: 0 },
             timeZone,
@@ -284,104 +315,129 @@ function parseDayPhrase({
         });
     }
 
+    return undefined;
+}
+
+/** Handles `in 3 days`, `2 weeks ago`, and `a month from now`. */
+function parseRelativeDay({
+    text,
+    now,
+    timeZone,
+}: {
+    text: string;
+    now: number;
+    timeZone: string;
+}): number | undefined {
     const relative =
         /^(?:in )?(\d+|a|an) (day|week|month|year)s?( ago| from now)?$/.exec(
             text,
         );
-    if (relative?.[1] !== undefined && relative[2] !== undefined) {
-        const amount =
-            relative[1] === "a" || relative[1] === "an"
-                ? 1
-                : Number(relative[1]);
-        const sign = relative[3] === " ago" ? -1 : 1;
-        const unit = `${relative[2]}s` as "days" | "weeks" | "months" | "years";
-
-        return addDurationToInstant({
-            epochMilliseconds: now,
-            duration: { [unit]: sign * amount },
-            timeZone,
-            disambiguation: "compatible",
-            overflow: "constrain",
-        });
+    if (relative?.[1] === undefined || relative[2] === undefined) {
+        return undefined;
     }
 
-    const weekday =
+    const amount =
+        relative[1] === "a" || relative[1] === "an" ? 1 : Number(relative[1]);
+    const sign = relative[3] === " ago" ? -1 : 1;
+    const unit = `${relative[2]}s` as "days" | "weeks" | "months" | "years";
+
+    return addDurationToInstant({
+        epochMilliseconds: now,
+        duration: { [unit]: sign * amount },
+        timeZone,
+        disambiguation: "compatible",
+        overflow: "constrain",
+    });
+}
+
+/** Handles `monday`, `this friday`, `next tuesday`, and `last sunday`. */
+function parseWeekdayDay({
+    text,
+    now,
+    timeZone,
+    preferFuture,
+}: {
+    text: string;
+    now: number;
+    timeZone: string;
+    preferFuture: boolean;
+}): number | undefined {
+    const qualified =
         /^(this|next|last) (monday|tuesday|wednesday|thursday|friday|saturday|sunday)$/.exec(
             text,
         );
-    if (weekday?.[1] !== undefined && weekday[2] !== undefined) {
-        const target = weekdays.indexOf(weekday[2]) + 1;
+    if (qualified?.[1] !== undefined && qualified[2] !== undefined) {
         const weekOffset =
-            weekday[1] === "next" ? 1 : weekday[1] === "last" ? -1 : 0;
+            qualified[1] === "next" ? 1 : qualified[1] === "last" ? -1 : 0;
 
         return weekdayInWeek({
             now,
-            weekday: target as 1 | 2 | 3 | 4 | 5 | 6 | 7,
+            weekday: (weekdays.indexOf(qualified[2]) + 1) as WeekdayType,
             timeZone,
             weekOffset,
         });
     }
 
     const bareWeekday = weekdays.indexOf(text);
-    if (bareWeekday >= 0) {
-        const target = (bareWeekday + 1) as 1 | 2 | 3 | 4 | 5 | 6 | 7;
-        const thisWeek = weekdayInWeek({
-            now,
-            weekday: target,
-            timeZone,
-            weekOffset: 0,
-        });
-        const today = startOfInstant({
-            epochMilliseconds: now,
-            unit: "day",
-            timeZone,
-            weekStartsOn: 1,
-        });
-        if (preferFuture && thisWeek < today) {
-            return addDurationToInstant({
-                epochMilliseconds: thisWeek,
-                duration: { days: 7 },
-                timeZone,
-                disambiguation: "compatible",
-                overflow: "constrain",
-            });
-        }
+    if (bareWeekday < 0) return undefined;
 
-        if (!preferFuture && thisWeek > today) {
-            return addDurationToInstant({
-                epochMilliseconds: thisWeek,
-                duration: { days: -7 },
-                timeZone,
-                disambiguation: "compatible",
-                overflow: "constrain",
-            });
-        }
+    const thisWeek = weekdayInWeek({
+        now,
+        weekday: (bareWeekday + 1) as WeekdayType,
+        timeZone,
+        weekOffset: 0,
+    });
+    const today = startOfToday({ now, timeZone });
 
-        return thisWeek;
+    if (preferFuture && thisWeek < today) {
+        return addDaysToInstant({
+            epochMilliseconds: thisWeek,
+            dayCount: 7,
+            timeZone,
+        });
     }
 
+    if (!preferFuture && thisWeek > today) {
+        return addDaysToInstant({
+            epochMilliseconds: thisWeek,
+            dayCount: -7,
+            timeZone,
+        });
+    }
+
+    return thisWeek;
+}
+
+/** Handles `2026-11-28`. */
+function parseIsoDay({
+    text,
+    timeZone,
+}: {
+    text: string;
+    timeZone: string;
+}): number | undefined {
     const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
     if (
-        iso?.[1] !== undefined &&
-        iso[2] !== undefined &&
-        iso[3] !== undefined
+        iso?.[1] === undefined ||
+        iso[2] === undefined ||
+        iso[3] === undefined
     ) {
-        return instantFromWallTime({
-            parts: {
-                year: Number(iso[1]),
-                month: Number(iso[2]),
-                day: Number(iso[3]),
-                hour: 0,
-                minute: 0,
-                second: 0,
-                millisecond: 0,
-            },
-            timeZone,
-            disambiguation: "compatible",
-        });
+        return undefined;
     }
 
-    return parseMonthDay({ text, now, timeZone, preferFuture });
+    return instantFromWallTime({
+        parts: {
+            year: Number(iso[1]),
+            month: Number(iso[2]),
+            day: Number(iso[3]),
+            hour: 0,
+            minute: 0,
+            second: 0,
+            millisecond: 0,
+        },
+        timeZone,
+        disambiguation: "compatible",
+    });
 }
 
 function parseMonthDay({

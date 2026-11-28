@@ -58,7 +58,7 @@ export function matchesSpecification({
         comparator,
         path: [],
         key: undefined,
-        specStack: new Set(),
+        specificationStack: new Set(),
     });
 }
 
@@ -73,14 +73,14 @@ function matchNode({
     comparator,
     path,
     key,
-    specStack,
+    specificationStack,
 }: {
     object: unknown;
     specification: unknown;
     comparator: ((details: MatchVisitType) => boolean | undefined) | undefined;
     path: PathSegmentType[];
     key: PropertyKey | undefined;
-    specStack: Set<object>;
+    specificationStack: Set<object>;
 }): boolean {
     if (comparator !== undefined) {
         const compared = comparator(
@@ -96,7 +96,7 @@ function matchNode({
             specification,
             comparator,
             path,
-            specStack,
+            specificationStack,
         });
     }
 
@@ -106,7 +106,7 @@ function matchNode({
             specification,
             comparator,
             path,
-            specStack,
+            specificationStack,
         });
     }
 
@@ -148,20 +148,20 @@ function matchArray({
     specification,
     comparator,
     path,
-    specStack,
+    specificationStack,
 }: {
     object: unknown;
     specification: unknown[];
     comparator: ((details: MatchVisitType) => boolean | undefined) | undefined;
     path: PathSegmentType[];
-    specStack: Set<object>;
+    specificationStack: Set<object>;
 }): boolean {
-    if (specStack.has(specification)) return true;
+    if (specificationStack.has(specification)) return true;
     if (!Array.isArray(object) || object.length < specification.length) {
         return false;
     }
 
-    specStack.add(specification);
+    specificationStack.add(specification);
     let matched = true;
     for (let index = 0; index < specification.length; index += 1) {
         if (!Object.hasOwn(specification, index)) {
@@ -174,7 +174,7 @@ function matchArray({
             comparator,
             path: [...path, index],
             key: index,
-            specStack,
+            specificationStack,
         });
         if (!childMatches) {
             matched = false;
@@ -182,7 +182,7 @@ function matchArray({
         }
     }
 
-    specStack.delete(specification);
+    specificationStack.delete(specification);
     return matched;
 }
 
@@ -196,20 +196,20 @@ function matchRecord({
     specification,
     comparator,
     path,
-    specStack,
+    specificationStack,
 }: {
     object: unknown;
     specification: Record<string, unknown>;
     comparator: ((details: MatchVisitType) => boolean | undefined) | undefined;
     path: PathSegmentType[];
-    specStack: Set<object>;
+    specificationStack: Set<object>;
 }): boolean {
-    if (specStack.has(specification)) return true;
+    if (specificationStack.has(specification)) return true;
 
     const keys = Object.keys(specification);
     if (!isObjectLikeValue(object)) return keys.length === 0;
 
-    specStack.add(specification);
+    specificationStack.add(specification);
     let matched = true;
     for (const key of keys) {
         const objectValue = Object.hasOwn(object, key)
@@ -221,7 +221,7 @@ function matchRecord({
             comparator,
             path: [...path, key],
             key,
-            specStack,
+            specificationStack,
         });
         if (!childMatches) {
             matched = false;
@@ -229,6 +229,6 @@ function matchRecord({
         }
     }
 
-    specStack.delete(specification);
+    specificationStack.delete(specification);
     return matched;
 }

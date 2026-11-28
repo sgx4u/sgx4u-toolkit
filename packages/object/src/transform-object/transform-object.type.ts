@@ -1,5 +1,5 @@
-/** @typeParam A - The accumulator type. */
-export type TransformObjectArgumentsType<A> = {
+/** @typeParam Accumulator - The accumulator type. */
+export type TransformObjectArgumentsType<Accumulator> = {
     /**
      * The value to reduce.
      *
@@ -13,11 +13,11 @@ export type TransformObjectArgumentsType<A> = {
      * order. The caller owns `accumulator`; this function does not copy it.
      */
     transformer: (
-        accumulator: A,
+        accumulator: Accumulator,
         value: unknown,
         key: string,
         object: Record<string, unknown>,
-    ) => A;
+    ) => Accumulator;
     /** The accumulator passed to the first key. */
-    initial: A;
+    initial: Accumulator;
 };

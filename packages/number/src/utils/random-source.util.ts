@@ -21,21 +21,18 @@ export function readUnitSample(random: RandomSourceType): number {
 }
 
 /**
- * Uniform integer in the inclusive or half-open range.
+ * Counts the integers from `lower` through `upper`, or up to `upper - 1`.
  *
- * Not cryptographically secure. Throws `RangeError` when the bounds are not
- * integers, the range is empty, or the span is not a safe integer.
+ * @throws {@link RangeError} When a bound is not an integer, the range is empty, or the span is not a safe integer.
  */
-export function randomIntegerBetween({
+function readIntegerSpan({
     lower,
     upper,
     includeUpper,
-    random,
 }: {
     lower: number;
     upper: number;
     includeUpper: boolean;
-    random: RandomSourceType;
 }): number {
     if (!Number.isInteger(lower) || !Number.isInteger(upper)) {
         throw new RangeError(
@@ -56,6 +53,28 @@ export function randomIntegerBetween({
             `the integer span must be a safe integer. Received span ${String(span)}.`,
         );
     }
+
+    return span;
+}
+
+/**
+ * Uniform integer in the inclusive or half-open range.
+ *
+ * Not cryptographically secure. Throws `RangeError` when the bounds are not
+ * integers, the range is empty, or the span is not a safe integer.
+ */
+export function randomIntegerBetween({
+    lower,
+    upper,
+    includeUpper,
+    random,
+}: {
+    lower: number;
+    upper: number;
+    includeUpper: boolean;
+    random: RandomSourceType;
+}): number {
+    const span = readIntegerSpan({ lower, upper, includeUpper });
 
     return lower + Math.floor(readUnitSample(random) * span);
 }
@@ -115,25 +134,7 @@ export function randomIntegerSecureBetween({
     upper: number;
     includeUpper: boolean;
 }): number {
-    if (!Number.isInteger(lower) || !Number.isInteger(upper)) {
-        throw new RangeError(
-            `lower and upper must be integers. Received lower ${String(lower)}, upper ${String(upper)}.`,
-        );
-    }
-
-    const maximum = includeUpper ? upper : upper - 1;
-    if (lower > maximum) {
-        throw new RangeError(
-            `lower must not be greater than upper. Received lower ${String(lower)}, upper ${String(upper)}.`,
-        );
-    }
-
-    const span = maximum - lower + 1;
-    if (!Number.isSafeInteger(span)) {
-        throw new RangeError(
-            `the integer span must be a safe integer. Received span ${String(span)}.`,
-        );
-    }
+    const span = readIntegerSpan({ lower, upper, includeUpper });
 
     return lower + randomBelow(span);
 }
