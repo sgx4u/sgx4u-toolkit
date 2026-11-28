@@ -94,3 +94,27 @@ describe("findDuplicateItems", () => {
         ).toThrow(TypeError);
     });
 });
+
+function caseInsensitiveEquals({
+    left,
+    right,
+}: {
+    left: string;
+    right: string;
+}): boolean {
+    return left.toLowerCase() === right.toLowerCase();
+}
+
+describe("findDuplicateItems with a custom equals", () => {
+    it("matches case-insensitively with a custom equals", () => {
+        expect(
+            findDuplicateItems({
+                array: ["a", "A", "b", "B", "c"],
+                equals: caseInsensitiveEquals,
+            }),
+        ).toEqual(["a", "b"]);
+        expect(
+            findDuplicateItems({ array: ["a", "A", "b", "B", "c"] }),
+        ).toEqual([]);
+    });
+});

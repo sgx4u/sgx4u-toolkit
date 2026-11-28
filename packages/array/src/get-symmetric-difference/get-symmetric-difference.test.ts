@@ -113,3 +113,35 @@ describe("getSymmetricDifference", () => {
         ).toThrow(TypeError);
     });
 });
+
+function caseInsensitiveEquals({
+    left,
+    right,
+}: {
+    left: string;
+    right: string;
+}): boolean {
+    return left.toLowerCase() === right.toLowerCase();
+}
+
+describe("getSymmetricDifference with a custom equals", () => {
+    it("matches case-insensitively with a custom equals", () => {
+        expect(
+            getSymmetricDifference({
+                arrays: [
+                    ["a", "b"],
+                    ["A", "c"],
+                ],
+                equals: caseInsensitiveEquals,
+            }),
+        ).toEqual(["b", "c"]);
+        expect(
+            getSymmetricDifference({
+                arrays: [
+                    ["a", "b"],
+                    ["A", "c"],
+                ],
+            }),
+        ).toEqual(["a", "b", "A", "c"]);
+    });
+});

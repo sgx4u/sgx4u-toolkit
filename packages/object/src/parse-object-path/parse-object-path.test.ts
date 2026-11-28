@@ -24,6 +24,91 @@ describe("parseObjectPath", () => {
         ).toBeUndefined();
     });
 
+    it.each([
+        {
+            scenario: "an escaped delimiter",
+            path: "a\\.b.c",
+            expected: ["a.b", "c"],
+        },
+        {
+            scenario: "an escaped backslash",
+            path: "a\\\\b",
+            expected: ["a\\b"],
+        },
+        { scenario: "escaped brackets", path: "a\\[0\\]", expected: ["a[0]"] },
+        {
+            scenario: "a bracket segment with text",
+            path: "a[b c].d",
+            expected: ["a", "b c", "d"],
+        },
+        {
+            scenario: "an escaped bracket inside brackets",
+            path: "a[b\\]c]",
+            expected: ["a", "b]c"],
+        },
+        {
+            scenario: "a bracket at the start",
+            path: "[0].a",
+            expected: [0, "a"],
+        },
+        {
+            scenario: "consecutive brackets",
+            path: "[0][1][2]",
+            expected: [0, 1, 2],
+        },
+        { scenario: "a canonical index", path: "a.10", expected: ["a", 10] },
+        {
+            scenario: "a zero-padded index kept as text",
+            path: "a.01",
+            expected: ["a", "01"],
+        },
+        {
+            scenario: "a negative index kept as text",
+            path: "a.-1",
+            expected: ["a", "-1"],
+        },
+        {
+            scenario: "an unsafe integer kept as text",
+            path: "a.9007199254740993",
+            expected: ["a", "9007199254740993"],
+        },
+        { scenario: "a single key", path: "a", expected: ["a"] },
+    ])("parses $scenario", ({ path, expected }) => {
+        expect(parseObjectPath(path)).toEqual(expected);
+    });
+
+    it.each([
+        { scenario: "a trailing delimiter", path: "a." },
+        { scenario: "a leading delimiter", path: ".a" },
+        { scenario: "a trailing backslash", path: "a\\" },
+        { scenario: "an unclosed bracket", path: "a[0" },
+        { scenario: "an unopened closing bracket", path: "a]" },
+        { scenario: "a trailing backslash inside brackets", path: "a[b\\" },
+        {
+            scenario: "a delimiter after a bracket-less empty segment",
+            path: "a[0]..b",
+        },
+        {
+            scenario: "a lone bracket pair at the end followed by a delimiter",
+            path: "a[0].",
+        },
+    ])("returns undefined for $scenario", ({ path }) => {
+        expect(parseObjectPath(path)).toBeUndefined();
+    });
+
+    it("uses a custom delimiter and treats the dot as ordinary text", () => {
+        expect(parseObjectPath({ path: "a.b/c", pathDelimiter: "/" })).toEqual([
+            "a.b",
+            "c",
+        ]);
+        expect(
+            parseObjectPath({ path: "a::b::c", pathDelimiter: "::" }),
+        ).toEqual(["a", "b", "c"]);
+        expect(
+            parseObjectPath({ path: "a\\::b", pathDelimiter: "::" }),
+        ).toEqual(["a::b"]);
+    });
+
     it("parses the options form with a pointer or a delimiter", () => {
         expect(
             parseObjectPath({

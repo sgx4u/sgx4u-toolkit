@@ -8,3 +8,46 @@ describe("normalize", () => {
         expect(normalize({ value: 3, start: 2, end: 2 })).toBeUndefined();
     });
 });
+
+describe("normalize in depth", () => {
+    it.each([
+        { scenario: "the start", value: 0, start: 0, end: 10, expected: 0 },
+        { scenario: "the end", value: 10, start: 0, end: 10, expected: 1 },
+        {
+            scenario: "a value below the start, without clamping",
+            value: -5,
+            start: 0,
+            end: 10,
+            expected: -0.5,
+        },
+        {
+            scenario: "a value above the end, without clamping",
+            value: 20,
+            start: 0,
+            end: 10,
+            expected: 2,
+        },
+        {
+            scenario: "a reversed range",
+            value: 2,
+            start: 10,
+            end: 0,
+            expected: 0.8,
+        },
+        {
+            scenario: "a negative range",
+            value: -15,
+            start: -20,
+            end: -10,
+            expected: 0.5,
+        },
+    ])("maps $scenario", ({ value, start, end, expected }) => {
+        expect(normalize({ value, start, end })).toBeCloseTo(expected, 12);
+    });
+
+    it("returns undefined for a non-finite value", () => {
+        expect(
+            normalize({ value: Number.NaN, start: 0, end: 1 }),
+        ).toBeUndefined();
+    });
+});

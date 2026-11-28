@@ -102,3 +102,78 @@ describe("replaceItem", () => {
         expect(1 in array).toBe(false);
     });
 });
+
+function caseInsensitiveEquals({
+    left,
+    right,
+}: {
+    left: string;
+    right: string;
+}): boolean {
+    return left.toLowerCase() === right.toLowerCase();
+}
+
+describe("replaceItem with a custom equals", () => {
+    it("matches case-insensitively with a custom equals (for the first match)", () => {
+        expect(
+            replaceItem({
+                array: ["a", "A", "b"],
+                item: "A",
+                replacement: "z",
+                equals: caseInsensitiveEquals,
+            }),
+        ).toEqual(["z", "A", "b"]);
+        expect(
+            replaceItem({
+                array: ["a", "A", "b"],
+                item: "A",
+                replacement: "z",
+            }),
+        ).toEqual(["a", "z", "b"]);
+    });
+});
+
+describe("replaceItem with a custom equals", () => {
+    it("matches case-insensitively with a custom equals (for every match)", () => {
+        expect(
+            replaceItem({
+                array: ["a", "A", "b"],
+                item: "A",
+                replacement: "z",
+                equals: caseInsensitiveEquals,
+                all: true,
+            }),
+        ).toEqual(["z", "z", "b"]);
+        expect(
+            replaceItem({
+                array: ["a", "A", "b"],
+                item: "A",
+                replacement: "z",
+                all: true,
+            }),
+        ).toEqual(["a", "z", "b"]);
+    });
+});
+
+describe("replaceItem equals argument order", () => {
+    it("calls equals with the stored item on the left and the searched item on the right", () => {
+        const calls: [string, string][] = [];
+
+        replaceItem({
+            array: ["a", "b"],
+            item: "b",
+            replacement: "z",
+            equals: ({ left, right }) => {
+                calls.push([left, right]);
+
+                return left === right;
+            },
+        });
+
+        expect(calls.length).toBeGreaterThan(0);
+        for (const [left, right] of calls) {
+            expect(["a", "b"]).toContain(left);
+            expect(right).toBe("b");
+        }
+    });
+});

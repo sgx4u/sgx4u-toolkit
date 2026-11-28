@@ -103,3 +103,44 @@ describe("getUniqueItems", () => {
         );
     });
 });
+
+function caseInsensitiveEquals({
+    left,
+    right,
+}: {
+    left: string;
+    right: string;
+}): boolean {
+    return left.toLowerCase() === right.toLowerCase();
+}
+
+describe("getUniqueItems with a custom equals", () => {
+    it("matches case-insensitively with a custom equals (keeping the first)", () => {
+        expect(
+            getUniqueItems({
+                array: ["a", "A", "b"],
+                equals: caseInsensitiveEquals,
+            }),
+        ).toEqual(["a", "b"]);
+        expect(getUniqueItems({ array: ["a", "A", "b"] })).toEqual([
+            "a",
+            "A",
+            "b",
+        ]);
+    });
+});
+
+describe("getUniqueItems with a custom equals", () => {
+    it("matches case-insensitively with a custom equals (keeping the last)", () => {
+        expect(
+            getUniqueItems({
+                array: ["a", "A", "b"],
+                equals: caseInsensitiveEquals,
+                keep: "last",
+            }),
+        ).toEqual(["A", "b"]);
+        expect(
+            getUniqueItems({ array: ["a", "A", "b"], keep: "last" }),
+        ).toEqual(["a", "A", "b"]);
+    });
+});

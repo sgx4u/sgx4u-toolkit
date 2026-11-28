@@ -22,3 +22,43 @@ describe("sumPrecise", () => {
         }
     });
 });
+
+describe("sumPrecise in depth", () => {
+    it.each([
+        {
+            scenario: "three decimals that drift in plain addition",
+            values: [0.1, 0.2, 0.3],
+            expected: 0.6,
+        },
+        {
+            scenario: "a huge value cancelling out",
+            values: [1e100, 1, -1e100],
+            expected: 1,
+        },
+        { scenario: "one value", values: [5], expected: 5 },
+        { scenario: "integers", values: [1, 2, 3], expected: 6 },
+        { scenario: "negative values", values: [-1.5, -2.5], expected: -4 },
+        { scenario: "values that cancel", values: [3, -3], expected: 0 },
+    ])("sums $scenario", ({ values, expected }) => {
+        expect(sumPrecise(values)).toBe(expected);
+    });
+
+    it.each([
+        { scenario: "Infinity", values: [1, Number.POSITIVE_INFINITY] },
+        {
+            scenario: "negative Infinity",
+            values: [Number.NEGATIVE_INFINITY, 1],
+        },
+        { scenario: "NaN in the middle", values: [1, Number.NaN, 2] },
+    ])("returns undefined for $scenario", ({ values }) => {
+        expect(sumPrecise(values)).toBeUndefined();
+    });
+
+    it("does not change the list it receives", () => {
+        const values = Object.freeze([0.1, 0.2]);
+
+        sumPrecise(values);
+
+        expect(values).toEqual([0.1, 0.2]);
+    });
+});

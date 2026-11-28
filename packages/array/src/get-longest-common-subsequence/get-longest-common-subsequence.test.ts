@@ -27,3 +27,31 @@ describe("getLongestCommonSubsequence", () => {
         );
     });
 });
+
+function caseInsensitiveEquals({
+    left,
+    right,
+}: {
+    left: string;
+    right: string;
+}): boolean {
+    return left.toLowerCase() === right.toLowerCase();
+}
+
+describe("getLongestCommonSubsequence with a custom equals", () => {
+    it("matches case-insensitively with a custom equals", () => {
+        expect(
+            getLongestCommonSubsequence({
+                first: ["a", "b", "c"],
+                second: ["A", "c"],
+                equals: caseInsensitiveEquals,
+            }),
+        ).toEqual(["a", "c"]);
+        expect(
+            getLongestCommonSubsequence({
+                first: ["a", "b", "c"],
+                second: ["A", "c"],
+            }),
+        ).toEqual(["c"]);
+    });
+});

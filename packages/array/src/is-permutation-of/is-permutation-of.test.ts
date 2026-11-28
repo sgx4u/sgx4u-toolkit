@@ -83,3 +83,28 @@ describe("isPermutationOf", () => {
         ).toBe(true);
     });
 });
+
+function caseInsensitiveEquals({
+    left,
+    right,
+}: {
+    left: string;
+    right: string;
+}): boolean {
+    return left.toLowerCase() === right.toLowerCase();
+}
+
+describe("isPermutationOf with a custom equals", () => {
+    it("matches case-insensitively with a custom equals", () => {
+        expect(
+            isPermutationOf({
+                array: ["a", "b"],
+                other: ["B", "A"],
+                equals: caseInsensitiveEquals,
+            }),
+        ).toEqual(true);
+        expect(
+            isPermutationOf({ array: ["a", "b"], other: ["B", "A"] }),
+        ).toEqual(false);
+    });
+});

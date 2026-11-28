@@ -94,3 +94,28 @@ describe("getLastIndexOf", () => {
         expect(input).toEqual([1, 2, 1]);
     });
 });
+
+function caseInsensitiveEquals({
+    left,
+    right,
+}: {
+    left: string;
+    right: string;
+}): boolean {
+    return left.toLowerCase() === right.toLowerCase();
+}
+
+describe("getLastIndexOf with a custom equals", () => {
+    it("matches case-insensitively with a custom equals", () => {
+        expect(
+            getLastIndexOf({
+                array: ["a", "B", "b"],
+                value: "B",
+                equals: caseInsensitiveEquals,
+            }),
+        ).toEqual(2);
+        expect(getLastIndexOf({ array: ["a", "B", "b"], value: "B" })).toEqual(
+            1,
+        );
+    });
+});

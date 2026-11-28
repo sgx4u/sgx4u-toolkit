@@ -74,3 +74,28 @@ describe("isEqualArray", () => {
         expect(isEqualArray({ first: sparse, second: [1, 3] })).toBe(false);
     });
 });
+
+function caseInsensitiveEquals({
+    left,
+    right,
+}: {
+    left: string;
+    right: string;
+}): boolean {
+    return left.toLowerCase() === right.toLowerCase();
+}
+
+describe("isEqualArray with a custom equals", () => {
+    it("matches case-insensitively with a custom equals", () => {
+        expect(
+            isEqualArray({
+                first: ["a", "b"],
+                second: ["A", "B"],
+                equals: caseInsensitiveEquals,
+            }),
+        ).toEqual(true);
+        expect(isEqualArray({ first: ["a", "b"], second: ["A", "B"] })).toEqual(
+            false,
+        );
+    });
+});

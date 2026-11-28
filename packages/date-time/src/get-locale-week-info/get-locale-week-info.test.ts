@@ -12,7 +12,10 @@ describe("getLocaleWeekInfo", () => {
     });
 
     it("uses the runtime locale when the argument is omitted", () => {
-        expect(getLocaleWeekInfo()).toEqual(getLocaleWeekInfo("en-US"));
+        const runtimeLocale = new Intl.DateTimeFormat().resolvedOptions()
+            .locale;
+
+        expect(getLocaleWeekInfo()).toEqual(getLocaleWeekInfo(runtimeLocale));
     });
 
     it("throws when the locale tag is invalid", () => {

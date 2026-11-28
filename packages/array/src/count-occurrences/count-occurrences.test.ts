@@ -93,3 +93,28 @@ describe("countOccurrences", () => {
         ).toThrow(TypeError);
     });
 });
+
+function caseInsensitiveEquals({
+    left,
+    right,
+}: {
+    left: string;
+    right: string;
+}): boolean {
+    return left.toLowerCase() === right.toLowerCase();
+}
+
+describe("countOccurrences with a custom equals", () => {
+    it("matches case-insensitively with a custom equals", () => {
+        expect(
+            countOccurrences({
+                array: ["a", "A", "b"],
+                value: "a",
+                equals: caseInsensitiveEquals,
+            }),
+        ).toEqual(2);
+        expect(
+            countOccurrences({ array: ["a", "A", "b"], value: "a" }),
+        ).toEqual(1);
+    });
+});

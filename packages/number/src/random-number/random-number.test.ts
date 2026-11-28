@@ -31,3 +31,57 @@ describe("randomNumber", () => {
         expect(nearUpper).toBeLessThan(upper);
     });
 });
+
+describe("randomNumber sources", () => {
+    it("uses Math.random when no source is given", () => {
+        for (let attempt = 0; attempt < 50; attempt += 1) {
+            const result = randomNumber({ lower: 2, upper: 3 });
+
+            expect(result).toBeGreaterThanOrEqual(2);
+            expect(result).toBeLessThan(3);
+        }
+    });
+
+    it("can reach the upper bound only when includeUpper is true", () => {
+        const highest = () => 1 - Number.EPSILON / 2;
+
+        expect(
+            randomNumber({ lower: 0, upper: 1, random: highest }),
+        ).toBeLessThan(1);
+        expect(
+            randomNumber({
+                lower: 0,
+                upper: 1,
+                includeUpper: true,
+                random: highest,
+            }),
+        ).toBeLessThanOrEqual(1);
+    });
+});
+
+describe("randomNumber sources", () => {
+    it("uses Math.random when no source is given", () => {
+        for (let attempt = 0; attempt < 50; attempt += 1) {
+            const result = randomNumber({ lower: 2, upper: 3 });
+
+            expect(result).toBeGreaterThanOrEqual(2);
+            expect(result).toBeLessThan(3);
+        }
+    });
+
+    it("can reach the upper bound only when includeUpper is true", () => {
+        const highest = () => 1 - Number.EPSILON / 2;
+
+        expect(
+            randomNumber({ lower: 0, upper: 1, random: highest }),
+        ).toBeLessThan(1);
+        expect(
+            randomNumber({
+                lower: 0,
+                upper: 1,
+                includeUpper: true,
+                random: highest,
+            }),
+        ).toBeLessThanOrEqual(1);
+    });
+});

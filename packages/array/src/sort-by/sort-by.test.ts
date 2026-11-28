@@ -113,6 +113,117 @@ describe("sortBy", () => {
         ).toEqual(["item10", "item2"]);
     });
 
+    it.each([
+        {
+            scenario: "bigints beyond the safe integer range",
+            array: [10n ** 20n, -(10n ** 20n), 5n],
+            expected: [-(10n ** 20n), 5n, 10n ** 20n],
+        },
+        {
+            scenario: "booleans with false before true",
+            array: [true, false, true, false],
+            expected: [false, false, true, true],
+        },
+        {
+            scenario: "negative, zero and fractional numbers",
+            array: [0.5, -1, 0, -0.5, 2],
+            expected: [-1, -0.5, 0, 0.5, 2],
+        },
+        {
+            scenario: "strings by locale order",
+            array: ["b", "a", "C"],
+            expected: ["a", "b", "C"],
+        },
+        {
+            scenario: "numbers sorted as numbers, not as text",
+            array: [10, 9, 100, 1],
+            expected: [1, 9, 10, 100],
+        },
+    ])("sorts $scenario", ({ array, expected }) => {
+        expect(sortBy({ array, keys: [(item: unknown) => item] })).toEqual(
+            expected,
+        );
+    });
+
+    it("treats case differences as ties only under base sensitivity", () => {
+        const array = ["A", "a"];
+        const keys = [(item: string) => item];
+
+        expect(
+            sortBy({ array, keys, sensitivity: "base", locale: "en-US" }),
+        ).toEqual(["A", "a"]);
+        expect(
+            sortBy({ array, keys, sensitivity: "variant", locale: "en-US" }),
+        ).toEqual(["a", "A"]);
+    });
+
+    it("lets a key object override the direction, locale and nulls of the call", () => {
+        const rows = [
+            { name: "b", rank: 2 },
+            { name: "a", rank: 2 },
+            { name: "c", rank: undefined },
+            { name: "d", rank: 1 },
+        ];
+
+        expect(
+            sortBy({
+                array: rows,
+                keys: [
+                    { by: "rank", direction: "descending", nulls: "first" },
+                    { by: "name", direction: "ascending" },
+                ],
+            })?.map((row) => row.name),
+        ).toEqual(["c", "a", "b", "d"]);
+        expect(
+            sortBy({
+                array: rows,
+                keys: ["rank", { by: "name", direction: "descending" }],
+                nulls: "last",
+            })?.map((row) => row.name),
+        ).toEqual(["d", "b", "a", "c"]);
+    });
+
+    it("accepts a list of locale tags on a key", () => {
+        expect(
+            sortBy({
+                array: ["b", "a"],
+                keys: [{ by: (item: string) => item, locale: ["de", "en"] }],
+            }),
+        ).toEqual(["a", "b"]);
+        expect(() =>
+            sortBy({
+                array: ["b", "a"],
+                keys: [
+                    {
+                        by: (item: string) => item,
+                        locale: [1] as unknown as string[],
+                    },
+                ],
+            }),
+        ).toThrow(TypeError);
+        expect(() =>
+            sortBy({
+                array: ["b", "a"],
+                keys: [
+                    {
+                        by: (item: string) => item,
+                        locale: "not_a_locale!!",
+                    },
+                ],
+            }),
+        ).toThrow(RangeError);
+    });
+
+    it.each([
+        { scenario: "null", key: null },
+        { scenario: "a boolean", key: true },
+        { scenario: "an object without by", key: {} },
+    ])("throws a TypeError for a key that is $scenario", ({ key }) => {
+        expect(() => sortBy({ array: [2, 1], keys: [key as never] })).toThrow(
+            TypeError,
+        );
+    });
+
     it("returns a shallow copy when keys is empty", () => {
         const array = [{ name: "b" }, { name: "a" }];
         const result = sortBy({ array, keys: [], locale: "en-US" });
