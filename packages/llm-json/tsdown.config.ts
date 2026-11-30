@@ -8,6 +8,13 @@ import type { UserConfig } from "tsdown";
  * export. Universal and edge libraries keep the neutral platform. A Node
  * library sets `platform` to `"node"`.
  */
-const libraryConfig: UserConfig = defineLibraryConfig();
+const libraryConfig: UserConfig = defineLibraryConfig({
+    entry: {
+        index: "src/index.ts",
+        stream: "src/stream.ts",
+    },
+    // Keep the stream entry out of a root import.
+    unbundle: true,
+});
 
 export default libraryConfig;
