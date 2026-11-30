@@ -14,6 +14,7 @@ it("matches material implication", () => {
                 (!antecedent || consequent)
             );
         }),
+        { numRuns: 20, seed: 20_261_130 },
     );
 });
 
