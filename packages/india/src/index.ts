@@ -1,14 +1,24 @@
-/**
- * Public entry. Re-exports only.
- *
- * Re-export each function and its public types from that function's file.
- * The folder is kebab-case and holds `<name>.ts`, `<name>.type.ts`,
- * `<name>.test.ts`, and `<name>.md`. It has no `index.ts`. Add
- * `constants/*.constants.ts`, `data/*.data.ts`, or `utils/*.util.ts` only
- * when more than one function uses that shared code. Drop `<name>.type.ts`
- * and its re-export when the function has no public type. `FUNCTIONS.md`
- * lists every export. The guide's first sentence, the JSDoc summary, and
- * that row's description say the same thing.
- */
-export { packageIdentifier } from "./package-identifier/package-identifier.js";
-export type { PackageIdentifier } from "./package-identifier/package-identifier.type.js";
+/** Import one name and a bundler can drop the rest. */
+
+export { getPINCodeRegion } from "./get-pin-code-region/get-pin-code-region.js";
+export type { PINCodeRegionType } from "./get-pin-code-region/get-pin-code-region.type.js";
+export { isAadhaar } from "./is-aadhaar/is-aadhaar.js";
+export { isGSTIN } from "./is-gstin/is-gstin.js";
+export { isIFSC } from "./is-ifsc/is-ifsc.js";
+export { isIndianMobileNumber } from "./is-indian-mobile-number/is-indian-mobile-number.js";
+export { isPAN } from "./is-pan/is-pan.js";
+export { isPINCode } from "./is-pin-code/is-pin-code.js";
+export { isUPIID } from "./is-upi-id/is-upi-id.js";
+export { maskAadhaar } from "./mask-aadhaar/mask-aadhaar.js";
+export { maskPAN } from "./mask-pan/mask-pan.js";
+export { normalizeIndianMobileNumber } from "./normalize-indian-mobile-number/normalize-indian-mobile-number.js";
+export { parseGSTIN } from "./parse-gstin/parse-gstin.js";
+export type { ParsedGSTINType } from "./parse-gstin/parse-gstin.type.js";
+export { parseIFSC } from "./parse-ifsc/parse-ifsc.js";
+export type { ParsedIFSCType } from "./parse-ifsc/parse-ifsc.type.js";
+export { parsePAN } from "./parse-pan/parse-pan.js";
+export type {
+    PANHolderType,
+    PANHolderTypeCode,
+    ParsedPANType,
+} from "./parse-pan/parse-pan.type.js";

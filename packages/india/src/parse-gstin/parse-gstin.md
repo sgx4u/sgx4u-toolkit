@@ -1,0 +1,47 @@
+# `parseGSTIN`
+
+Reads a GSTIN into its state, PAN, entity number, and check character.
+
+## Import
+
+```ts
+import { parseGSTIN } from "@sgx4u/india";
+```
+
+## Signature
+
+```ts
+function parseGSTIN(value: unknown): ParsedGSTINType | undefined;
+```
+
+## Parameters
+
+### `value`
+
+- **Type:** `unknown`
+- **Required:** yes
+- **Default:**
+- **Meaning:** A candidate GSTIN. Fifteen characters: state code, PAN, entity number, `Z`, and a check character.
+
+## Examples
+
+```ts
+parseGSTIN("27abcpd1234f1zc");
+// { GSTIN: "27ABCPD1234F1ZC", stateCode: "27", stateName: "Maharashtra", PAN: "ABCPD1234F", entityNumber: "1", checkCharacter: "C" }
+
+parseGSTIN("27ABCPD1234F1ZD");
+// undefined
+```
+
+## Edge cases
+
+The value is trimmed and uppercased. The PAN in the middle must pass `parsePAN`. The entity number is `1` to `9` or `A` to `Z`. The fourteenth character is `Z`. The check character is base 36: weights alternate 1 and 2 over the first 14 characters, each product contributes its quotient and remainder by 36, and the check is `(36 - sum mod 36) mod 36`. A wrong check character returns `undefined`.
+
+State codes were checked on 30 Nov 2026 against the GSTN e-invoice master codes (https://einvoice1.gst.gov.in/Others/MasterCodes) and the e-way bill state list (https://docs.ewaybillgst.gov.in/apidocs/state-code.html). Codes `01` to `38` are accepted except `28`, which was undivided Andhra Pradesh and is now `37`. Code `26` is the canonical code for Dadra and Nagar Haveli and Daman and Diu. Code `25` is a legacy code; the e-invoice list still names it Daman and Diu, and `stateName` uses the merged union territory for both `25` and `26`. Code `97` is Other Territory. The two lists disagree on `96` versus `99` for other countries, so v0 accepts neither. Code `21` is Odisha here; the e-way bill list still says Orissa.
+
+UIN, non-resident, TDS, and TCS shapes are not accepted. A value that does not match this regular pattern returns `undefined`. A non-string returns `undefined`. `parseGSTIN` does not throw. On a successful parse `stateName` is the mapped name. The type still includes `undefined`.
+
+## Related
+
+- [`isGSTIN`](../is-gstin/is-gstin.md) reports whether this function would return a value.
+- [`parsePAN`](../parse-pan/parse-pan.md) is the PAN check used for characters 3 to 12.
