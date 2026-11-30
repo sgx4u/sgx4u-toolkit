@@ -57,13 +57,22 @@ export function oklchFromSrgb(color: RGBColor): OklchColor {
     const red = linearizeSrgbChannel(color.red);
     const green = linearizeSrgbChannel(color.green);
     const blue = linearizeSrgbChannel(color.blue);
-    const longCone = Math.cbrt(dot(linearSrgbToCone.long, red, green, blue));
-    const mediumCone = Math.cbrt(
-        dot(linearSrgbToCone.medium, red, green, blue),
+    const longCone = Math.cbrt(
+        dotProduct(linearSrgbToCone.long, red, green, blue),
     );
-    const shortCone = Math.cbrt(dot(linearSrgbToCone.short, red, green, blue));
-    const greenRed = dot(coneToOklab.greenRed, longCone, mediumCone, shortCone);
-    const blueYellow = dot(
+    const mediumCone = Math.cbrt(
+        dotProduct(linearSrgbToCone.medium, red, green, blue),
+    );
+    const shortCone = Math.cbrt(
+        dotProduct(linearSrgbToCone.short, red, green, blue),
+    );
+    const greenRed = dotProduct(
+        coneToOklab.greenRed,
+        longCone,
+        mediumCone,
+        shortCone,
+    );
+    const blueYellow = dotProduct(
         coneToOklab.blueYellow,
         longCone,
         mediumCone,
@@ -75,7 +84,7 @@ export function oklchFromSrgb(color: RGBColor): OklchColor {
 
     return {
         lightness: clampUnitInterval(
-            dot(coneToOklab.lightness, longCone, mediumCone, shortCone),
+            dotProduct(coneToOklab.lightness, longCone, mediumCone, shortCone),
         ),
         chroma: chroma < neutralChromaLimit ? 0 : chroma,
         hue,
@@ -153,14 +162,24 @@ function linearSrgbFromOklch(
     const shortResponse = shortCone ** 3;
 
     return [
-        dot(coneToLinearSrgb.red, longResponse, mediumResponse, shortResponse),
-        dot(
+        dotProduct(
+            coneToLinearSrgb.red,
+            longResponse,
+            mediumResponse,
+            shortResponse,
+        ),
+        dotProduct(
             coneToLinearSrgb.green,
             longResponse,
             mediumResponse,
             shortResponse,
         ),
-        dot(coneToLinearSrgb.blue, longResponse, mediumResponse, shortResponse),
+        dotProduct(
+            coneToLinearSrgb.blue,
+            longResponse,
+            mediumResponse,
+            shortResponse,
+        ),
     ];
 }
 
@@ -175,7 +194,7 @@ function encodeSrgbChannel(linear: number): number {
     return Math.round(encoded * 255);
 }
 
-function dot(
+function dotProduct(
     coefficients: readonly [number, number, number],
     first: number,
     second: number,
