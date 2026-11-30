@@ -25,6 +25,24 @@ describe("isEqual", () => {
         ).toBe(true);
     });
 
+    it("compares the wrapped value of a boxed primitive", () => {
+        const withExtra = Object(1) as number & { extra: boolean };
+        withExtra.extra = true;
+        const differentExtra = Object(1) as number & { extra: boolean };
+        differentExtra.extra = false;
+
+        expect(isEqual({ first: Object(1), second: Object(1) })).toBe(true);
+        expect(isEqual({ first: Object(1), second: Object(2) })).toBe(false);
+        expect(isEqual({ first: Object("a"), second: Object("a") })).toBe(true);
+        expect(isEqual({ first: Object(true), second: Object(false) })).toBe(
+            false,
+        );
+        expect(isEqual({ first: Object(1n), second: Object(1n) })).toBe(true);
+        expect(isEqual({ first: withExtra, second: differentExtra })).toBe(
+            false,
+        );
+    });
+
     it("treats invalid dates as equal", () => {
         expect(
             isEqual({

@@ -85,6 +85,55 @@ describe("defaultsDeep", () => {
         ).toThrow(RangeError);
     });
 
+    it("preserves a cycle instead of overflowing the stack", () => {
+        const object: { self?: unknown } = {};
+        object.self = object;
+        const defaults: { extra: number; self?: unknown } = { extra: 1 };
+        defaults.self = defaults;
+
+        const result = defaultsDeep({ defaults, object }) as {
+            extra: number;
+            self: unknown;
+        };
+
+        expect(result.extra).toBe(1);
+        expect(result.self).toBe(result);
+        expect(object.self).toBe(object);
+        expect(defaults.self).toBe(defaults);
+    });
+
+    it("fills a nested object when only the source cycles", () => {
+        const source: { name: string; self?: unknown } = { name: "a" };
+        source.self = source;
+
+        const result = defaultsDeep({
+            defaults: source,
+            object: { self: { extra: 1 } },
+        }) as { name: string; self: { extra: number; name: string } };
+
+        expect(result.name).toBe("a");
+        expect(result.self.extra).toBe(1);
+        expect(result.self.name).toBe("a");
+        expect(source.self).toBe(source);
+    });
+
+    it("preserves an array cycle when arrayMerge is index", () => {
+        const object: unknown[] = [{ keep: 1 }];
+        object.push(object);
+        const defaults: unknown[] = [{ extra: 2 }];
+        defaults.push(defaults);
+
+        const result = defaultsDeep({
+            arrayMerge: "index",
+            defaults,
+            object,
+        }) as [Record<string, number>, unknown];
+
+        expect(result[0]).toEqual({ extra: 2, keep: 1 });
+        expect(result[1]).toBe(result);
+        expect(object[1]).toBe(object);
+    });
+
     it("does not mutate inputs", () => {
         const object = { a: { b: 1 } };
         const source = { a: { c: 2 }, d: 3 };

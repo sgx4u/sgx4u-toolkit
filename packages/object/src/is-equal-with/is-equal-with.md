@@ -11,9 +11,7 @@ import { isEqualWith } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function isEqualWith(
-    isEqualWithArguments: IsEqualWithArgumentsType,
-): boolean;
+function isEqualWith(isEqualWithArguments: IsEqualWithArgumentsType): boolean;
 ```
 
 ## Parameters
@@ -65,6 +63,7 @@ isEqualWith({
 `undefined` from `comparator` keeps the default rule. Symbol keys are compared only when `includeSymbols` is `true`. Non-enumerable string keys stay out of the comparison.
 
 Returns `undefined`: Default deep equality for that pair.
+`Map` or `Set` entries: The comparator runs on each entry.
 Returns `false` for equal numbers: `false`.
 Not a function, or the argument is not an object: `TypeError`.
 

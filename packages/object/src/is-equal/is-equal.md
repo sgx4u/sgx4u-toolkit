@@ -63,6 +63,7 @@ isEqual({ first: { a: Number.NaN }, second: { a: Number.NaN } });
 `NaN` equals `NaN`, `+0` equals `-0`, and invalid dates are equal. Cycles are always tolerated: `circular` is ignored, and the function does not throw.
 
 `NaN` and `NaN`: `true`.
+`Object(1)` and `Object(2)`: `false`. The wrapped values differ.
 `+0` and `-0`: `true`.
 Two invalid `Date`s: `true`.
 `[1, , 3]` and `[1, undefined, 3]`: `false`. A hole is not a stored `undefined`.
