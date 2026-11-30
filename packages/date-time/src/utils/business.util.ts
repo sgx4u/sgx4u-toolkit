@@ -112,6 +112,7 @@ export function addBusinessInstant({
 }): number {
     if (amount === 0) return epochMilliseconds;
 
+    throwIfCalendarNeverOpens(calendar);
     const direction = amount > 0 ? 1 : -1;
     let remaining = Math.abs(amount);
     let cursor = epochMilliseconds;
@@ -206,6 +207,7 @@ export function adjacentBusinessDayStart({
     direction: 1 | -1;
     calendar: ResolvedBusinessCalendarType;
 }): number {
+    throwIfCalendarNeverOpens(calendar);
     let cursor = startOfInstant({
         epochMilliseconds,
         unit: "day",
@@ -309,6 +311,7 @@ export function nextBusinessOpening({
     epochMilliseconds: number;
     calendar: ResolvedBusinessCalendarType;
 }): number {
+    throwIfCalendarNeverOpens(calendar);
     if (isInsideWorkingHours({ epochMilliseconds, calendar })) {
         return epochMilliseconds;
     }
@@ -502,6 +505,7 @@ function previousWorkingSegment({
     epochMilliseconds: number;
     calendar: ResolvedBusinessCalendarType;
 }): { start: number; end: number } {
+    throwIfCalendarNeverOpens(calendar);
     let day = startOfInstant({
         epochMilliseconds,
         unit: "day",
@@ -604,6 +608,20 @@ function closedCalendarError(): RangeError {
     return new RangeError(
         "`calendar` must contain a business day; received 3660 consecutive non-business days.",
     );
+}
+
+/**
+ * A calendar whose every weekday is closed never contains a business day.
+ *
+ * A search for one would walk the 3660-day safety cap and throw this
+ * same error at the end.
+ */
+function throwIfCalendarNeverOpens(
+    calendar: ResolvedBusinessCalendarType,
+): void {
+    if (calendar.weekendDays.length === 7) {
+        throw closedCalendarError();
+    }
 }
 
 /**

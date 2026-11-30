@@ -11,3 +11,17 @@ Added: `addDuration` and every other function that needs several values takes on
 Added: `indiaHolidays`, `unitedStatesHolidays`, and `unitedKingdomHolidays` return `{ date, name }` entries for one year. Business-day functions use a `holidays` list in that shape.
 
 Fixed: `getNextRecurrenceOccurrence` returns the next occurrence without building every later candidate through the following 20 years.
+
+Fixed: `addBusinessHours` rejects a calendar with no working day without scanning 3660 closed days.
+
+Fixed: `addBusinessDays` rejects a calendar with no working day without scanning 3660 closed days.
+
+Fixed: `getNextBusinessDay` rejects a calendar with no working day without scanning 3660 closed days.
+
+Fixed: `getPreviousBusinessDay` rejects a calendar with no working day without scanning 3660 closed days.
+
+Fixed: `getNextBusinessHoursStart` rejects a calendar with no working day without scanning 3660 closed days.
+
+Fixed: `differenceInBusinessHours` rejects a calendar with no working day without scanning 3660 closed days.
+
+Fixed: `listBusinessDaysInInterval` rejects an interval of more than 100000 business days without visiting each day.
