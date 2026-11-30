@@ -563,3 +563,20 @@ describe("parseHTMLFragment properties", () => {
         );
     });
 });
+
+describe("parseHTMLFragment guide examples", () => {
+    it("returns the trees shown in the guide", () => {
+        expect(describeHTML('<ul><li>One<li><a href="/two">Two</a></ul>')).toBe(
+            'ul(li("One") li(a[href=/two]("Two")))',
+        );
+        expect(
+            describeTree(
+                parseHTMLFragment({
+                    value: "<b><b>deep</b></b>",
+                    maximumDepth: 1,
+                }),
+            ),
+        ).toBe('b("deep")');
+        expect(parseHTMLFragment("<p>a<p>b").children).toHaveLength(2);
+    });
+});

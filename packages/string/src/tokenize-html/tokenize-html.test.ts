@@ -969,3 +969,64 @@ describe("tokenizeHTML caller changes to yielded tokens", () => {
         expect(types).toEqual(["start-tag", "text", "end-tag"]);
     });
 });
+
+describe("tokenizeHTML guide examples", () => {
+    it("returns the tokens shown in the guide", () => {
+        expect([...tokenizeHTML('<a href="?x=1&amp;y=2">Hi</a>')]).toEqual([
+            {
+                type: "start-tag",
+                name: "a",
+                attributes: [{ name: "href", value: "?x=1&y=2" }],
+                selfClosing: false,
+                start: 0,
+                end: 23,
+            },
+            { type: "text", text: "Hi", start: 23, end: 25 },
+            { type: "end-tag", name: "a", start: 25, end: 29 },
+        ]);
+        expect(
+            [...tokenizeHTML("<script>a</b></script>")].map(
+                (token) => token.type,
+            ),
+        ).toEqual(["start-tag", "text", "end-tag"]);
+    });
+});
+
+describe("tokenizeHTML name and determinism properties", () => {
+    it("returns the same tokens for the same input", () => {
+        fc.assert(
+            fc.property(markupArbitrary, (html) => {
+                expect([...tokenizeHTML(html)]).toEqual([
+                    ...tokenizeHTML(html),
+                ]);
+            }),
+            propertyParameters,
+        );
+    });
+
+    it("never returns ASCII uppercase letters or U+0000 in tag and attribute names", () => {
+        fc.assert(
+            fc.property(markupArbitrary, (html) => {
+                for (const token of tokenizeHTML(html)) {
+                    if (
+                        token.type !== "start-tag" &&
+                        token.type !== "end-tag"
+                    ) {
+                        continue;
+                    }
+
+                    expect(token.name).not.toMatch(/[A-Z\0]/u);
+                    if (token.type === "end-tag") continue;
+
+                    const names = token.attributes.map(
+                        (attribute) => attribute.name,
+                    );
+                    expect(new Set(names).size).toBe(names.length);
+                    for (const name of names)
+                        expect(name).not.toMatch(/[A-Z\0]/u);
+                }
+            }),
+            propertyParameters,
+        );
+    });
+});
