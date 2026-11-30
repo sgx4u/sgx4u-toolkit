@@ -46,4 +46,3 @@ The patterns are practical shapes, not a complete official database.
 - [`listPostalCodeCountries`](../list-postal-code-countries/list-postal-code-countries.md) Lists the countries that check knows.
 - [`isVAT`](../is-vat/is-vat.md) Checks one VAT number.
 - [`listVATCountries`](../list-vat-countries/list-vat-countries.md) Lists the VAT prefixes that check knows.
-

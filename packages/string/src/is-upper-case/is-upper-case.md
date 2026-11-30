@@ -40,4 +40,3 @@ An empty string and a digit string return `false`.
 - [`toUpperCase`](../to-upper-case/to-upper-case.md) Uppercases the whole string.
 - [`isLowerCase`](../is-lower-case/is-lower-case.md) Reports whether the string is already lower case.
 - [`swapCase`](../swap-case/swap-case.md) Swaps the case of every cased character.
-

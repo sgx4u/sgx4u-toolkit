@@ -26,7 +26,7 @@ function isMap(value: unknown): value is Map<unknown, unknown>;
 ## Examples
 
 ```ts
-isMap(new Map())
+isMap(new Map());
 // true
 ```
 

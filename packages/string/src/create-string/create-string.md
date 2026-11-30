@@ -157,4 +157,3 @@ An unknown config key throws `RangeError`.
 
 - [`createTransliterate`](../create-transliterate/create-transliterate.md) Binds defaults for transliteration.
 - [`createHTMLEntities`](../create-html-entities/create-html-entities.md) Binds one entity level.
-

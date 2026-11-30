@@ -72,4 +72,3 @@ A non-string returns `false`.
 ## Related
 
 - [`startsWith`](../starts-with/starts-with.md) Checks the start.
-

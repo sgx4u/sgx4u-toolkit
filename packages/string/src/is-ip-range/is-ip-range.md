@@ -39,4 +39,3 @@ A non-string returns `false`.
 - [`isIP`](../is-ip/is-ip.md) Checks either IP version.
 - [`isIPv4`](../is-ipv4/is-ipv4.md) Checks a dotted IPv4 address.
 - [`isIPv6`](../is-ipv6/is-ipv6.md) Checks an IPv6 address.
-

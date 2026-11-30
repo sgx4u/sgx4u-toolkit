@@ -63,4 +63,3 @@ A missing marker returns `""` or the whole string.
 - [`getSubstringAfterLast`](../get-substring-after-last/get-substring-after-last.md) Returns the text after the last separator.
 - [`getSubstringBefore`](../get-substring-before/get-substring-before.md) Returns the text before the first separator.
 - [`getSubstringBeforeLast`](../get-substring-before-last/get-substring-before-last.md) Returns the text before the last separator.
-

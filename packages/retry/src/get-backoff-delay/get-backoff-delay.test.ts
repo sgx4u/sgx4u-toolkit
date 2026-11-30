@@ -2,6 +2,60 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { getBackoffDelay } from "../index.js";
 
+/** A function whose `name` is empty, so error text says `a function`. */
+function createAnonymousFunction(): () => undefined {
+    return function () {
+        return undefined;
+    };
+}
+
+function createTaggedObject(tag: string): object {
+    const value = Object.create(Object.create(null)) as {
+        [Symbol.toStringTag]?: string;
+    };
+    value[Symbol.toStringTag] = tag;
+    return value;
+}
+
+function createFunctionWithThrowingName(): object {
+    return new Proxy(
+        function parse() {
+            return undefined;
+        },
+        {
+            get(target, property, receiver) {
+                if (property === "name") {
+                    throw new Error("no");
+                }
+
+                return Reflect.get(target, property, receiver);
+            },
+        },
+    );
+}
+
+function createArrayWithThrowingLength(): unknown[] {
+    return new Proxy([1, 2, 3], {
+        get(target, property, receiver) {
+            if (property === "length") {
+                throw new Error("no");
+            }
+
+            return Reflect.get(target, property, receiver);
+        },
+    });
+}
+
+function createObjectWithThrowingTag(): object {
+    const value = Object.create(Object.create(null));
+    Object.defineProperty(value, Symbol.toStringTag, {
+        get() {
+            throw new Error("no");
+        },
+    });
+    return value;
+}
+
 describe("getBackoffDelay", () => {
     it("returns 0 before the first attempt", () => {
         expect(getBackoffDelay({ attempt: 1, jitter: "none" })).toBe(0);
@@ -178,11 +232,22 @@ describe("getBackoffDelay", () => {
     it.each([
         { options: 1n, received: "1n", scenario: "a bigint" },
         {
-            options: () => undefined,
-            received: "[object Function]",
-            scenario: "a function",
+            options: createAnonymousFunction(),
+            received: "a function",
+            scenario: "an anonymous function",
         },
-        { options: [2], received: "[object Array]", scenario: "an array" },
+        {
+            options: function parse() {
+                return undefined;
+            },
+            received: "a function named parse",
+            scenario: "a named function",
+        },
+        {
+            options: [2],
+            received: "an array of length 1",
+            scenario: "an array",
+        },
     ])(
         "names $scenario as the received options value",
         ({ options, received }) => {
@@ -197,22 +262,38 @@ describe("getBackoffDelay", () => {
     it.each([
         { attempt: 1n, received: "1n", scenario: "a bigint" },
         {
-            attempt: () => undefined,
-            received: "[object Function]",
-            scenario: "a function",
+            attempt: createAnonymousFunction(),
+            received: "a function",
+            scenario: "an anonymous function",
         },
-        { attempt: [], received: "[object Array]", scenario: "an array" },
+        {
+            attempt: function parse() {
+                return undefined;
+            },
+            received: "a function named parse",
+            scenario: "a named function",
+        },
+        {
+            attempt: [],
+            received: "an array of length 0",
+            scenario: "an empty array",
+        },
         {
             attempt: {},
-            received: "[object Object]",
+            received: "an object",
             scenario: "a plain object",
         },
         {
             attempt: new Date("2026-01-15T00:00:00.000Z"),
-            received: "[object Date]",
+            received: "a Date",
             scenario: "a Date",
         },
-        { attempt: new Map(), received: "[object Map]", scenario: "a Map" },
+        { attempt: new Map(), received: "a Map", scenario: "a Map" },
+        {
+            attempt: new Error("no"),
+            received: "an Error",
+            scenario: "an Error",
+        },
     ])(
         "names $scenario as the received attempt value",
         ({ attempt, received }) => {
@@ -295,11 +376,11 @@ describe("getBackoffDelay", () => {
             /Symbol/,
         );
         expect(() => getBackoffDelay({ attempt: [] as never })).toThrow(
-            /\[object Array\]/,
+            /an array of length 0/,
         );
         expect(() =>
             getBackoffDelay({ attempt: 2, minimumDelay: {} as never }),
-        ).toThrow(/Object/);
+        ).toThrow(/an object/);
         expect(() =>
             getBackoffDelay({
                 attempt: 2,
@@ -372,5 +453,51 @@ describe("getBackoffDelay", () => {
         expect(() =>
             getBackoffDelay({ attempt: 2, jitter: "decorrelated" as never }),
         ).toThrow(/"decorrelated"/);
+    });
+});
+
+describe("getBackoffDelay received-value wording", () => {
+    it.each([
+        {
+            value: new Uint8Array(2),
+            received: "an Uint8Array",
+            scenario: "a Uint8Array",
+        },
+        {
+            value: createTaggedObject("Module"),
+            received: "a Module",
+            scenario: "a tagged object",
+        },
+        {
+            value: createTaggedObject("URL"),
+            received: "an URL",
+            scenario: "a vowel-tagged object",
+        },
+        {
+            value: Object.create(Object.create(null)),
+            received: "an object",
+            scenario: "a nameless object",
+        },
+        {
+            value: createArrayWithThrowingLength(),
+            received: "an object",
+            scenario: "an array whose length throws",
+        },
+        {
+            value: createFunctionWithThrowingName(),
+            received: "a function",
+            scenario: "a function whose name throws",
+        },
+        {
+            value: createObjectWithThrowingTag(),
+            received: "an object",
+            scenario: "an object whose tag throws",
+        },
+    ])("names $scenario in the error message", ({ value, received }) => {
+        expect(() => getBackoffDelay({ attempt: value as never })).toThrow(
+            new TypeError(
+                `\`attempt\` must be a finite integer greater than or equal to 1; received ${received}.`,
+            ),
+        );
     });
 });

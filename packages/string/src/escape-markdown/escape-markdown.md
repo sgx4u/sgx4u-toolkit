@@ -33,4 +33,3 @@ escapeMarkdown("*hi*");
 ## Edge cases
 
 Letters and digits are left unchanged.
-

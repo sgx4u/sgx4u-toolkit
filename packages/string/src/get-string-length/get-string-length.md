@@ -11,7 +11,9 @@ import { getStringLength } from "@sgx4u/string";
 ## Signature
 
 ```ts
-function getStringLength(options: GetStringLengthOptionsType): number | undefined;
+function getStringLength(
+    options: GetStringLengthOptionsType,
+): number | undefined;
 ```
 
 ## Parameters
@@ -57,4 +59,3 @@ A family emoji is one grapheme. An unknown `unit` throws `RangeError`.
 - [`splitWords`](../split-words/split-words.md) Returns the words.
 - [`splitLines`](../split-lines/split-lines.md) Returns the lines.
 - [`splitSentences`](../split-sentences/split-sentences.md) Returns the sentences.
-

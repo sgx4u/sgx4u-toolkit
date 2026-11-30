@@ -26,7 +26,7 @@ function isDeepFrozen(value: unknown): boolean;
 ## Examples
 
 ```ts
-isDeepFrozen(1)
+isDeepFrozen(1);
 // true
 ```
 

@@ -43,4 +43,3 @@ getReadingTime("one two");
 ## Edge cases
 
 A non-positive rate throws `RangeError`.
-

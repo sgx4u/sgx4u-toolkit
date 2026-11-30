@@ -33,4 +33,3 @@ collapseWhitespace("  a   b  ");
 ## Edge cases
 
 A non-string returns `undefined`.
-

@@ -1,6 +1,50 @@
 import { describe, expect, it } from "vitest";
 import { rulesCheckedAt, toToolSchema } from "../index.js";
 
+/** A function whose `name` is empty, so error text says `a function`. */
+function createAnonymousFunction(): () => undefined {
+    return function () {
+        return undefined;
+    };
+}
+
+function createTaggedObject(tag: string): object {
+    const value = Object.create(Object.create(null)) as {
+        [Symbol.toStringTag]?: string;
+    };
+    value[Symbol.toStringTag] = tag;
+    return value;
+}
+
+function createFunctionWithThrowingName(): object {
+    return new Proxy(
+        function parse() {
+            return undefined;
+        },
+        {
+            get(target, property, receiver) {
+                if (property === "name") {
+                    throw new Error("no");
+                }
+
+                return Reflect.get(target, property, receiver);
+            },
+        },
+    );
+}
+
+function createArrayWithThrowingLength(): unknown[] {
+    return new Proxy([1, 2, 3], {
+        get(target, property, receiver) {
+            if (property === "length") {
+                throw new Error("no");
+            }
+
+            return Reflect.get(target, property, receiver);
+        },
+    });
+}
+
 const citySchema = {
     type: "object",
     properties: {
@@ -278,6 +322,38 @@ describe("toToolSchema", () => {
         );
     });
 
+    it.each([
+        { options: undefined, received: "undefined", scenario: "undefined" },
+        { options: null, received: "null", scenario: "null" },
+        {
+            options: createAnonymousFunction(),
+            received: "a function",
+            scenario: "an anonymous function",
+        },
+        {
+            options: function parse() {
+                return undefined;
+            },
+            received: "a function named parse",
+            scenario: "a named function",
+        },
+        {
+            options: [1, 2, 3],
+            received: "an array of length 3",
+            scenario: "an array",
+        },
+        { options: new Date(), received: "a Date", scenario: "a Date" },
+        {
+            options: new Error("no"),
+            received: "an Error",
+            scenario: "an Error",
+        },
+    ])("names $scenario as the received options", ({ options, received }) => {
+        expect(() => toToolSchema(options as never)).toThrow(
+            new TypeError(`options must be an object. Received ${received}.`),
+        );
+    });
+
     it("describes Anthropic limits and rewrites oneOf", () => {
         const result = toToolSchema({
             schema: {
@@ -455,5 +531,44 @@ describe("toToolSchema", () => {
             result?.jsonSchema?.properties as { id: { format?: string } }
         ).id;
         expect(id.format).toBeUndefined();
+    });
+});
+
+describe("toToolSchema received-value wording", () => {
+    it.each([
+        {
+            value: new Uint8Array(2),
+            received: "an Uint8Array",
+            scenario: "a Uint8Array",
+        },
+        {
+            value: createTaggedObject("Module"),
+            received: "a Module",
+            scenario: "a tagged object",
+        },
+        {
+            value: createTaggedObject("URL"),
+            received: "an URL",
+            scenario: "a vowel-tagged object",
+        },
+        {
+            value: Object.create(Object.create(null)),
+            received: "an object",
+            scenario: "a nameless object",
+        },
+        {
+            value: createArrayWithThrowingLength(),
+            received: "an object",
+            scenario: "an array whose length throws",
+        },
+        {
+            value: createFunctionWithThrowingName(),
+            received: "a function",
+            scenario: "a function whose name throws",
+        },
+    ])("names $scenario in the error message", ({ value, received }) => {
+        expect(() => toToolSchema(value as never)).toThrow(
+            new TypeError(`options must be an object. Received ${received}.`),
+        );
     });
 });

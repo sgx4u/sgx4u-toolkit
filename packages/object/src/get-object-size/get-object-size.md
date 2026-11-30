@@ -45,7 +45,7 @@ Pass the value directly, or pass one object with these fields.
 ## Examples
 
 ```ts
-getObjectSize({ a: { b: 1 } })
+getObjectSize({ a: { b: 1 } });
 // 1
 ```
 

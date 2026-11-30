@@ -63,4 +63,3 @@ A non-string returns `undefined`. An empty `locale` throws `RangeError`.
 - [`toSnakeCase`](../to-snake-case/to-snake-case.md) Converts to snake case.
 - [`toKebabCase`](../to-kebab-case/to-kebab-case.md) Converts to kebab case.
 - [`convertCase`](../convert-case/convert-case.md) Converts to a case chosen by name.
-

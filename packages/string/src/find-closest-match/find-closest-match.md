@@ -60,4 +60,3 @@ An empty candidate list returns `undefined`.
 ## Related
 
 - [`findClosestMatches`](../find-closest-matches/find-closest-matches.md) Returns several candidates, best first.
-

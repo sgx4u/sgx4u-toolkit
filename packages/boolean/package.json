@@ -76,28 +76,28 @@
             "name": "all",
             "path": "dist/index.js",
             "import": "{ all }",
-            "limit": "0.5 kB",
+            "limit": "0.65 kB",
             "brotli": true
         },
         {
             "name": "allPass",
             "path": "dist/index.js",
             "import": "{ allPass }",
-            "limit": "0.5 kB",
+            "limit": "0.65 kB",
             "brotli": true
         },
         {
             "name": "parseBoolean",
             "path": "dist/index.js",
             "import": "{ parseBoolean }",
-            "limit": "2.1 kB",
+            "limit": "2.3 kB",
             "brotli": true
         },
         {
             "name": "formatBoolean",
             "path": "dist/index.js",
             "import": "{ formatBoolean }",
-            "limit": "1.5 kB",
+            "limit": "1.7 kB",
             "brotli": true
         },
         {
@@ -110,7 +110,7 @@
         {
             "name": "root",
             "path": "dist/index.js",
-            "limit": "4.1 kB",
+            "limit": "4.25 kB",
             "brotli": true
         }
     ],

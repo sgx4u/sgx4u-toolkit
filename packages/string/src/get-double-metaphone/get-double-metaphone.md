@@ -11,7 +11,9 @@ import { getDoubleMetaphone } from "@sgx4u/string";
 ## Signature
 
 ```ts
-function getDoubleMetaphone(value: unknown): DoubleMetaphoneCodeType | undefined;
+function getDoubleMetaphone(
+    value: unknown,
+): DoubleMetaphoneCodeType | undefined;
 ```
 
 ## Parameters
@@ -39,4 +41,3 @@ When there is no alternate pronunciation, `secondary` equals `primary`.
 - [`getSoundex`](../get-soundex/get-soundex.md) Returns an American Soundex code.
 - [`getMetaphone`](../get-metaphone/get-metaphone.md) Returns an original Metaphone code.
 - [`soundsAlike`](../sounds-alike/sounds-alike.md) Compares two phonetic codes.
-

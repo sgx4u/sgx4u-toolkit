@@ -37,4 +37,3 @@ A combining sequence is more than one code point. A non-string returns `undefine
 ## Related
 
 - [`splitGraphemes`](../split-graphemes/split-graphemes.md) Splits into grapheme clusters.
-

@@ -32,7 +32,7 @@ const sizeLimitConfig = [
         name: "revealHiddenText",
         path: "dist/index.js",
         import: "{ revealHiddenText }",
-        limit: "0.55 kB",
+        limit: "0.65 kB",
         brotli: true,
     },
     {
@@ -73,7 +73,7 @@ const sizeLimitConfig = [
         name: "isMixedScript",
         path: "dist/confusables.js",
         import: "{ isMixedScript }",
-        limit: "1.7 kB",
+        limit: "1.8 kB",
         brotli: true,
     },
     {

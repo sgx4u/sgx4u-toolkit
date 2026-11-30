@@ -38,4 +38,3 @@ A non-string returns `undefined`. Blank lines do not change the common indent.
 
 - [`stripIndent`](../strip-indent/strip-indent.md) Removes the common indent and keeps a first line that has none.
 - [`indent`](../indent/indent.md) Adds an indent to every non-empty line.
-

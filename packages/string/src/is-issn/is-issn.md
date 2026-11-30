@@ -33,4 +33,3 @@ isISSN("value");
 ## Edge cases
 
 A non-string returns `false`.
-

@@ -54,4 +54,3 @@ formatList({ values: ["a", "b"] });
 ## Edge cases
 
 A non-string element throws `TypeError`.
-

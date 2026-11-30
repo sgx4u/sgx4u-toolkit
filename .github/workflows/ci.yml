@@ -63,6 +63,9 @@ jobs:
             - name: Lint repository scripts
               run: pnpm exec eslint . --max-warnings 0
 
+            - name: Check formatting
+              run: pnpm format:check
+
             - name: Check package boundaries
               run: pnpm exec turbo boundaries
 

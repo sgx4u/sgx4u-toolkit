@@ -39,4 +39,3 @@ A non-string returns `undefined`.
 - [`slugify`](../slugify/slugify.md) Builds a slug without the transliteration tables.
 - [`slugifyTransliterated`](../slugify-transliterated/slugify-transliterated.md) Builds a slug after transliteration.
 - [`transliterate`](../transliterate-text/transliterate.md) Maps letters to Latin and does not build a slug.
-

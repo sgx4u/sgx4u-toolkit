@@ -53,4 +53,3 @@ A non-string returns `false`. Double Metaphone matches when any of the two codes
 - [`getSoundex`](../get-soundex/get-soundex.md) Returns an American Soundex code.
 - [`getMetaphone`](../get-metaphone/get-metaphone.md) Returns an original Metaphone code.
 - [`getDoubleMetaphone`](../get-double-metaphone/get-double-metaphone.md) Returns a primary and an alternate code.
-
