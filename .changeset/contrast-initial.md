@@ -2,6 +2,6 @@
 "@sgx4u/contrast": minor
 ---
 
-Summary: First release of @sgx4u/contrast.
+Summary: First release of @sgx4u/contrast, for WCAG 2.2 contrast between CSS colors.
 
-Added: `packageIdentifier` returns the public package name `@sgx4u/contrast`.
+Added: `parseColor` parses a CSS sRGB color into channels from 0 to 255 and an alpha from 0 to 1. An unrecognized color returns `undefined`.

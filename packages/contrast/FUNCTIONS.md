@@ -1,7 +1,13 @@
 # Function reference
 
-Every export of `@sgx4u/contrast`. A function that takes one value takes that value directly. A function that takes several takes one flat object. Optional fields show their default in the parameters column.
+Every export of `@sgx4u/contrast`. Guides for each function are linked from the [package README](./README.md).
 
-| Function                                                                      | Parameters | Returns             | Description                                                |
-| ----------------------------------------------------------------------------- | ---------- | ------------------- | ---------------------------------------------------------- |
-| [`packageIdentifier`](./src/package-identifier/package-identifier.md)         | none       | `PackageIdentifier` | Returns the public package name `@sgx4u/contrast`. |
+A function that takes one value takes it directly. A function that takes several named values takes one flat object. Optional fields show their default in the parameters column.
+
+## Parsing
+
+| Function                                         | Parameters      | Returns                                       | Description                                                                   |
+| ------------------------------------------------ | --------------- | --------------------------------------------- | ----------------------------------------------------------------------------- |
+| [`parseColor`](./src/parse-color/parse-color.md) | `value: string` | `(RGBColor & { alpha: number }) \| undefined` | Parses a CSS sRGB color into channels from 0 to 255 and an alpha from 0 to 1. |
+
+`RGBColor` is `{ red: number; green: number; blue: number; alpha?: number }`. `alpha` defaults to `1` when a contrast function reads a color object.
