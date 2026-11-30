@@ -113,6 +113,27 @@ describe("createJSONStream", () => {
         expect(updates.at(-1)).toEqual({ value: { a: 1 }, complete: true });
     });
 
+    it("surfaces a read failure instead of ending the iteration", async () => {
+        const source = {
+            getReader() {
+                return {
+                    async read(): Promise<{ done: boolean; value?: string }> {
+                        throw new Error("broken stream");
+                    },
+                    async cancel() {
+                        return undefined;
+                    },
+                    releaseLock() {
+                        return undefined;
+                    },
+                };
+            },
+        };
+        await expect(
+            collect(createJSONStream().read(source as ReadableStream<string>)),
+        ).rejects.toThrow("broken stream");
+    });
+
     it("throws when emit or the source is invalid", () => {
         expect(() => createJSONStream({ emit: "always" as "changes" })).toThrow(
             TypeError,

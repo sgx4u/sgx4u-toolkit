@@ -70,10 +70,11 @@ function readerIterator(
             let result: { done: boolean; value?: JSONStreamChunk };
             try {
                 result = await reader.read();
-            } catch {
-                // A failed pending read means the caller cancelled the stream.
+            } catch (error) {
+                // Release the lock, then surface the failure. Cancellation
+                // resolves the pending read instead of rejecting it.
                 await release(true);
-                return { done: true, value: undefined };
+                throw error;
             }
             if (result.done) {
                 await release(false);
