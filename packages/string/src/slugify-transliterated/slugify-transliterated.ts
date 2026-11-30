@@ -7,6 +7,8 @@ import type { SlugifyTransliteratedOptionsType } from "./slugify-transliterated.
 
 export type { SlugifyTransliteratedOptionsType } from "./slugify-transliterated.type.js";
 
+const letterOrDigitExpression = /^[\p{L}\p{N}]$/u;
+
 /** Slug options after defaults are applied. */
 type SlugOptionsType = {
     /** Locale for transliteration and lowercase. */
@@ -100,7 +102,7 @@ function slugifyText({
     const runs: string[] = [];
     let current = "";
     for (const character of cased) {
-        if (/^[\p{L}\p{N}]$/u.test(character)) {
+        if (letterOrDigitExpression.test(character)) {
             current += character;
             continue;
         }
