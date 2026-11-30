@@ -35,7 +35,7 @@ generator.randomInteger({ lower: 4, upper: 4 });
 
 ## Edge cases
 
-A call throws a `RangeError` when `seed` is not a finite number or a string, or a later range is invalid.
+A call throws a `RangeError` when `seed` is not a finite number or a string, or a later range is invalid. `randomInteger` on a span wider than 2^52 reads the generator more than once per value.
 
 ## Related
 
