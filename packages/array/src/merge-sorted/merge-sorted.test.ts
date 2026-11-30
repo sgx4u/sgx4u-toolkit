@@ -1,6 +1,10 @@
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import type { MergeSortedArgumentsType } from "./merge-sorted.type.js";
 import { mergeSorted } from "./merge-sorted.js";
+import { isPermutationOf } from "../is-permutation-of/is-permutation-of.js";
+import { isSorted } from "../is-sorted/is-sorted.js";
+import { sortBy } from "../sort-by/sort-by.js";
 
 function* generate(): Generator<number, void, unknown> {
     yield 1;
@@ -126,5 +130,28 @@ describe("mergeSorted", () => {
                 by: null as never,
             }),
         ).toThrow(TypeError);
+    });
+
+    it("is a sorted permutation of the two inputs", () => {
+        fc.assert(
+            fc.property(
+                fc.array(fc.integer(), { maxLength: 12 }),
+                fc.array(fc.integer(), { maxLength: 12 }),
+                (left, right) => {
+                    const keys = [(item: number) => item];
+                    const first = sortBy({ array: left, keys }) ?? [];
+                    const second = sortBy({ array: right, keys }) ?? [];
+                    const merged = mergeSorted({ first, second });
+                    expect(isSorted({ array: merged ?? [] })).toBe(true);
+                    expect(
+                        isPermutationOf({
+                            array: merged ?? [],
+                            other: [...first, ...second],
+                        }),
+                    ).toBe(true);
+                },
+            ),
+            { numRuns: 25, seed: 1 },
+        );
     });
 });

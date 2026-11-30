@@ -1,6 +1,8 @@
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import type { GetSymmetricDifferenceArgumentsType } from "./get-symmetric-difference.type.js";
 import { getSymmetricDifference } from "./get-symmetric-difference.js";
+import { getDifference } from "../get-difference/get-difference.js";
 
 function* generate(): Generator<number[], void, unknown> {
     yield [1];
@@ -111,6 +113,32 @@ describe("getSymmetricDifference", () => {
         expect(() =>
             getSymmetricDifference({ arrays: [[1]], equals: "nope" as never }),
         ).toThrow(TypeError);
+    });
+
+    it("matches the union of the two directed differences", () => {
+        fc.assert(
+            fc.property(
+                fc.array(fc.integer(), { maxLength: 12 }),
+                fc.array(fc.integer(), { maxLength: 12 }),
+                (first, second) => {
+                    const symmetric = getSymmetricDifference({
+                        arrays: [first, second],
+                    });
+                    const left = getDifference({
+                        array: first,
+                        others: [second],
+                    });
+                    const right = getDifference({
+                        array: second,
+                        others: [first],
+                    });
+                    expect(new Set(symmetric)).toEqual(
+                        new Set([...(left ?? []), ...(right ?? [])]),
+                    );
+                },
+            ),
+            { numRuns: 25, seed: 1 },
+        );
     });
 });
 
