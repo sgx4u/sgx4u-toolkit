@@ -69,7 +69,7 @@ export function describeDroppedKeyword(
         return "Property names must match the declared patterns.";
     }
     if (keyword === "default") {
-        return `The default value is ${JSON.stringify(value) ?? "unknown"}.`;
+        return `The default value is ${defaultValueText(value)}.`;
     }
     if (keyword === "oneOf") {
         return "Must match exactly one branch.";
@@ -81,4 +81,18 @@ export function describeDroppedKeyword(
 function finiteNumber(value: unknown): string | undefined {
     if (typeof value !== "number" || !Number.isFinite(value)) return undefined;
     return String(value);
+}
+
+/**
+ * JSON text of a default value, or `"unknown"`.
+ *
+ * `JSON.stringify` throws on a cyclic object or a bigint. A sentence must
+ * never stop the conversion, so those fall back to `"unknown"`.
+ */
+function defaultValueText(value: unknown): string {
+    try {
+        return JSON.stringify(value) ?? "unknown";
+    } catch {
+        return "unknown";
+    }
 }

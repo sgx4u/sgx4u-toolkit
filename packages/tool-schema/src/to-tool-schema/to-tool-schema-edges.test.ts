@@ -449,3 +449,88 @@ describe("edge cases", () => {
         ).toBe(true);
     });
 });
+
+describe("cyclic JavaScript input", () => {
+    it("copies a cyclic MCP schema instead of overflowing the stack", () => {
+        const cyclic: Record<string, unknown> = { type: "object" };
+        cyclic.properties = { self: cyclic };
+
+        const result = toToolSchema({ schema: cyclic, provider: "mcp" });
+        const schema = result?.jsonSchema as {
+            type: string;
+            properties: { self: unknown };
+        };
+
+        expect(schema.type).toBe("object");
+        expect(schema.properties.self).toBe(schema);
+        expect(schema).not.toBe(cyclic);
+    });
+
+    it("keeps a cyclic default for Anthropic without throwing", () => {
+        const fallback: Record<string, unknown> = { city: "Pune" };
+        fallback.again = fallback;
+
+        const result = toToolSchema({
+            schema: {
+                type: "object",
+                properties: { place: { type: "object", default: fallback } },
+            },
+            provider: "anthropic",
+        });
+        const place = (
+            result?.jsonSchema?.properties as {
+                place: { default: Record<string, unknown> };
+            }
+        ).place;
+
+        expect(place.default.city).toBe("Pune");
+        expect(place.default.again).toBe(place.default);
+        expect(place.default).not.toBe(fallback);
+    });
+
+    it("describes a cyclic default as unknown for Gemini", () => {
+        const fallback: Record<string, unknown> = { city: "Pune" };
+        fallback.again = fallback;
+
+        const result = toToolSchema({
+            schema: {
+                type: "object",
+                properties: { place: { type: "object", default: fallback } },
+            },
+            provider: "gemini",
+            lossy: "describe",
+        });
+        const place = (
+            result?.jsonSchema?.properties as {
+                place: { description?: string };
+            }
+        ).place;
+
+        expect(place.description).toBe("The default value is unknown.");
+    });
+
+    it("copies a self-referencing array inside a kept keyword", () => {
+        const values: unknown[] = ["a"];
+        values.push(values);
+
+        const result = toToolSchema({
+            schema: { type: "object", properties: {}, examples: values },
+            provider: "mcp",
+        });
+        const examples = result?.jsonSchema?.examples as unknown[];
+
+        expect(examples[0]).toBe("a");
+        expect(examples[1]).toBe(examples);
+        expect(examples).not.toBe(values);
+    });
+
+    it("leaves the cyclic input unchanged", () => {
+        const cyclic: Record<string, unknown> = { type: "object" };
+        cyclic.properties = { self: cyclic };
+
+        toToolSchema({ schema: cyclic, provider: "mcp" });
+
+        expect(Object.keys(cyclic)).toEqual(["type", "properties"]);
+        expect((cyclic.properties as { self: unknown }).self).toBe(cyclic);
+    });
+});
