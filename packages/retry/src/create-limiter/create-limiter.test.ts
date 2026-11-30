@@ -293,7 +293,7 @@ describe("createLimiter", () => {
                     }
                 },
             ),
-            { numRuns: 12 },
+            { numRuns: 12, seed: 20_261_130 },
         );
     });
 

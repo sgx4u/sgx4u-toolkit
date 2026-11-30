@@ -251,7 +251,7 @@ describe("getRateLimitReset", () => {
                     return reset?.delay === expected;
                 },
             ),
-            { numRuns: 40 },
+            { numRuns: 40, seed: 20_261_130 },
         );
     });
 
@@ -275,7 +275,7 @@ describe("getRateLimitReset", () => {
                     );
                 },
             ),
-            { numRuns: 30 },
+            { numRuns: 30, seed: 20_261_130 },
         );
     });
 

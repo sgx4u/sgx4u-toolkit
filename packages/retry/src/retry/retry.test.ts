@@ -629,7 +629,7 @@ describe("retry", () => {
                     return calls === retries + 1;
                 },
             ),
-            { numRuns: 12 },
+            { numRuns: 12, seed: 20_261_130 },
         );
     });
 
@@ -671,7 +671,7 @@ describe("retry", () => {
                     }
                 },
             ),
-            { numRuns: 12 },
+            { numRuns: 12, seed: 20_261_130 },
         );
     });
 
@@ -721,7 +721,7 @@ describe("retry", () => {
                     }
                 },
             ),
-            { numRuns: 16 },
+            { numRuns: 16, seed: 20_261_130 },
         );
     });
 

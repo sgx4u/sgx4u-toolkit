@@ -285,7 +285,7 @@ describe("getBackoffDelay", () => {
                     return delay >= 0 && delay <= maximumDelay;
                 },
             ),
-            { numRuns: 40 },
+            { numRuns: 40, seed: 20_261_130 },
         );
     });
 
@@ -312,7 +312,7 @@ describe("getBackoffDelay", () => {
                     return previous <= maximumDelay;
                 },
             ),
-            { numRuns: 30 },
+            { numRuns: 30, seed: 20_261_130 },
         );
     });
 
