@@ -37,4 +37,3 @@ An empty string returns an empty array. A non-string returns `undefined`.
 ## Related
 
 - [`splitCodePoints`](../split-code-points/split-code-points.md) Splits into Unicode code points.
-

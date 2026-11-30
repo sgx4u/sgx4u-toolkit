@@ -48,7 +48,7 @@ Pass the value directly, or pass one object with these fields.
 ## Examples
 
 ```ts
-getObjectKeys({ id: 1 })
+getObjectKeys({ id: 1 });
 // ["id"]
 ```
 

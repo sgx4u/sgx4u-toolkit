@@ -54,9 +54,9 @@ applyJSONMergePatch({
 });
 // { a: { b: 3, keep: true } }
 
-applyJSONMergePatch({ object: { a: 1 }, patch: [1, 2] })
+applyJSONMergePatch({ object: { a: 1 }, patch: [1, 2] });
 // [1, 2]
-applyJSONMergePatch({ object: [1], patch: { a: 1 } })
+applyJSONMergePatch({ object: [1], patch: { a: 1 } });
 // { a: 1 }
 ```
 
@@ -69,7 +69,6 @@ A patch that is not a plain object replaces the document with a clone of the pat
 A plain-object patch clones a plain-object target. Any other target is treated as `{}` before the keys are applied:
 
 `null` removes the key. A plain object merges into that key. Any other value is stored as a clone.
-
 
 `__proto__`, `prototype`, and `constructor` follow `prototypeKeys`. `"skip"` does not write them and does not set `({}).polluted`. `"throw"` raises `RangeError`. `"keep"` writes an own data property.
 

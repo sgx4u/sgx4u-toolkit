@@ -32,4 +32,3 @@ escapeRegExp("a.b"); // "\\x61\\.b" on a runtime with RegExp.escape
 ## Edge cases
 
 A non-string returns `undefined`. The first character, when it is a digit or an ASCII letter, is written as `\xHH` so the result stays literal after `\0` or `\c`.
-

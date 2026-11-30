@@ -38,7 +38,7 @@ Pass the value directly, or pass one object with these fields.
 ## Examples
 
 ```ts
-sanitizeObject({ id: 1 })
+sanitizeObject({ id: 1 });
 // { id: 1 }
 
 sanitizeObject({ deep: false, object: { id: 1, nested: { ok: 2 } } });

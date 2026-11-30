@@ -48,4 +48,3 @@ isNumericString("42");
 ## Edge cases
 
 A sign or decimal is rejected unless the matching flag is true.
-

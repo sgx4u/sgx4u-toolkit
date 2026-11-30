@@ -66,4 +66,3 @@ A string that is already long enough is unchanged. A negative `maximumLength` th
 
 - [`padStart`](../pad-start/pad-start.md) Pads the start only.
 - [`padEnd`](../pad-end/pad-end.md) Pads the end only.
-

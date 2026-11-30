@@ -26,7 +26,7 @@ function isPlainObject(value: unknown): value is PlainObjectType;
 ## Examples
 
 ```ts
-isPlainObject({ id: 1 })
+isPlainObject({ id: 1 });
 // true
 ```
 

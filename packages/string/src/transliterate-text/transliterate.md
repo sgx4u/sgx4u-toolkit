@@ -46,4 +46,3 @@ A non-string returns `undefined`. Characters outside the shipped tables are kept
 - [`slugify`](../slugify/slugify.md) Builds a slug without the transliteration tables.
 - [`slugifyTransliterated`](../slugify-transliterated/slugify-transliterated.md) Builds a slug after transliteration.
 - [`removeDiacritics`](../remove-diacritics/remove-diacritics.md) Removes marks and maps a few Latin letters.
-

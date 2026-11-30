@@ -26,15 +26,15 @@ function formatJSONPointer(segments: unknown): string | undefined;
 ## Examples
 
 ```ts
-formatJSONPointer([])
+formatJSONPointer([]);
 // ""
-formatJSONPointer(["a/b", 0])
+formatJSONPointer(["a/b", 0]);
 // "/a~1b/0"
-formatJSONPointer(["m~n"])
+formatJSONPointer(["m~n"]);
 // "/m~0n"
-formatJSONPointer("a")
+formatJSONPointer("a");
 // undefined
-formatJSONPointer([Number.NaN])
+formatJSONPointer([Number.NaN]);
 // undefined
 ```
 

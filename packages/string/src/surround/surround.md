@@ -47,4 +47,3 @@ surround({ value: "a", prefix: "*" });
 ## Edge cases
 
 A non-string returns `undefined`.
-

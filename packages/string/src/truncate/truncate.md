@@ -74,4 +74,3 @@ If the omission is longer than `maximumLength`, a unit-sliced omission is return
 - [`truncateToBytes`](../truncate-to-bytes/truncate-to-bytes.md) Shortens by UTF-8 bytes.
 - [`truncateToDisplayWidth`](../truncate-to-display-width/truncate-to-display-width.md) Shortens by display columns.
 - [`getExcerpt`](../get-excerpt/get-excerpt.md) Shortens to an excerpt around the start of the text.
-

@@ -33,4 +33,3 @@ escapeJavaScriptString('a"b');
 ## Edge cases
 
 Line separators U+2028 and U+2029 are written as unicode escapes.
-

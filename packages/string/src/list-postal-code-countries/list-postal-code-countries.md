@@ -30,4 +30,3 @@ The list is a new array on every call.
 - [`isPostalCode`](../is-postal-code/is-postal-code.md) Checks one postal code.
 - [`isVAT`](../is-vat/is-vat.md) Checks one VAT number.
 - [`listVATCountries`](../list-vat-countries/list-vat-countries.md) Lists the VAT prefixes that check knows.
-

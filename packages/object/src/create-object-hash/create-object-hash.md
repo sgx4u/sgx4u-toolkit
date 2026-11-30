@@ -16,16 +16,14 @@ function createObjectHash(config?: ObjectConfigType): ObjectHashType;
 
 ## Parameters
 
-
-
 ## Examples
 
 ```ts
 const api = createObjectHash({ pathDelimiter: "." });
 
-api.canonicalizeJSON({ b: 1, a: 2 })
+api.canonicalizeJSON({ b: 1, a: 2 });
 // '{"a":2,"b":1}'
-api.hashObject({ value: null })
+api.hashObject({ value: null });
 // "5b9bc4ba528108e4"
 ```
 

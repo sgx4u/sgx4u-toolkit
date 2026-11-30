@@ -41,4 +41,3 @@ escapeCSV("a,b");
 ## Edge cases
 
 A plain field is returned unchanged.
-

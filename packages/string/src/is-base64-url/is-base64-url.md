@@ -41,4 +41,3 @@ A non-string returns `false`.
 - [`encodeBase64URL`](../encode-base64-url/encode-base64-url.md) Encodes URL-safe Base64 without padding.
 - [`decodeBase64URL`](../decode-base64-url/decode-base64-url.md) Decodes URL-safe Base64.
 - [`isBase64`](../is-base64/is-base64.md) Checks standard Base64 text.
-

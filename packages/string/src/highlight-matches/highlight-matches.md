@@ -12,7 +12,9 @@ import { highlightMatches } from "@sgx4u/string";
 
 ```ts
 function highlightMatches(value: string): string | undefined;
-function highlightMatches(options: HighlightMatchesOptionsType): string | undefined;
+function highlightMatches(
+    options: HighlightMatchesOptionsType,
+): string | undefined;
 ```
 
 ## Parameters
@@ -69,4 +71,3 @@ highlightMatches({ value: "hello", query: "ell" });
 ## Edge cases
 
 The default prefix is `<mark>` and the default suffix is `</mark>`.
-

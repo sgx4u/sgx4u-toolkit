@@ -33,4 +33,3 @@ hasFullWidthCharacter("あ");
 ## Edge cases
 
 ASCII text returns `false`. A non-string returns `false`.
-

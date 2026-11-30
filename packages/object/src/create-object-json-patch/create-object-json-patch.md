@@ -11,14 +11,10 @@ import { createObjectJSONPatch } from "@sgx4u/object/json-patch";
 ## Signature
 
 ```ts
-function createObjectJSONPatch(
-    config?: ObjectConfigType,
-): ObjectJSONPatchType;
+function createObjectJSONPatch(config?: ObjectConfigType): ObjectJSONPatchType;
 ```
 
 ## Parameters
-
-
 
 ## Examples
 

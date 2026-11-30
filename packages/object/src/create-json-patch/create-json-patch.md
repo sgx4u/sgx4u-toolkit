@@ -41,7 +41,7 @@ createJSONPatch({ first: { a: 1 }, second: { a: 2, b: 3 } });
 //   { op: "add", path: "/b", value: 3 },
 // ]
 
-createJSONPatch({ first: { a: 1 }, second: { a: 1 } })
+createJSONPatch({ first: { a: 1 }, second: { a: 1 } });
 // []
 
 createJSONPatch({ first: { a: 1 }, second: [1] });

@@ -48,4 +48,3 @@ A non-string returns `undefined`. An empty locale throws `RangeError`.
 - [`isLowerCase`](../is-lower-case/is-lower-case.md) Reports whether the string is already lower case.
 - [`isUpperCase`](../is-upper-case/is-upper-case.md) Reports whether the string is already upper case.
 - [`swapCase`](../swap-case/swap-case.md) Swaps the case of every cased character.
-
