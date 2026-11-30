@@ -29,8 +29,8 @@ const fakeSecrets = {
     openAILegacy: join("sk-", "A".repeat(20), openAIMarker, "B".repeat(20)),
     anthropic: join("sk-ant-", "api03-", "a".repeat(93), "AA"),
     anthropicAdmin: join("sk-ant-", "admin01-", "a".repeat(93), "AA"),
-    // AWS's documented example key ID, assembled.
-    AWS: join("AKIA", "IOSFODNN7", "EXAMPLE"),
+    // Made up, base 32, and above the entropy threshold.
+    AWS: join("AKIA", "Q3MZ7TBX", "WK2RNV5D"),
     GitHubPersonal: join("ghp", "_", "a".repeat(36)),
     GitHubFineGrained: join("github", "_pat_", "a".repeat(82)),
     stripe: join("sk", "_test_", "a".repeat(24)),
@@ -255,6 +255,74 @@ describe("secret detectors", () => {
         const footer = join("-----", "END PRIVATE KEY-----");
         const block = `${header}\n${"A".repeat(16_384)}\n${footer}`;
         expect(findValues(privateKeyDetector, block)).toEqual([]);
+    });
+
+    describe("AWSAccessKeyIDDetector", () => {
+        it.each([
+            {
+                scenario: "a long-term key (AKIA)",
+                value: join("AKIA", "Q3MZ7TBX", "WK2RNV5D"),
+            },
+            {
+                scenario: "a temporary STS key (ASIA)",
+                value: join("ASIA", "J7PQ2XRT", "M4VZ6KWB"),
+            },
+            {
+                scenario: "an STS service bearer token (ABIA)",
+                value: join("ABIA", "T5RW3NQX", "Z7MK2PVJ"),
+            },
+            {
+                scenario: "a context-specific credential (ACCA)",
+                value: join("ACCA", "X2KV7MRQ", "B5TZ3WNP"),
+            },
+        ])("finds $scenario", ({ value }) => {
+            expect(findValues(AWSAccessKeyIDDetector, `key=${value};`)).toEqual(
+                [value],
+            );
+        });
+
+        it.each([
+            {
+                scenario: "AWS's documented example ID",
+                value: join("AKIA", "IOSFODNN7", "EXAMPLE"),
+            },
+            {
+                scenario: "an ID with EXAMPLE inside",
+                value: join("ASIA", "EXAMPLE", "Q3MZ7TBXW"),
+            },
+            {
+                scenario: "one repeated character",
+                value: join("AKIA", "A".repeat(16)),
+            },
+            {
+                scenario: "two alternating characters",
+                value: join("AKIA", "AB".repeat(8)),
+            },
+            {
+                scenario: "a repeated block of four",
+                value: join("ASIA", "WXYZ".repeat(4)),
+            },
+            {
+                scenario: "the undocumented A3T prefix",
+                value: join("A3TX", "Q3MZ7TBX", "WK2RNV5D"),
+            },
+            {
+                scenario: "an unknown prefix",
+                value: join("AIDA", "Q3MZ7TBX", "WK2RNV5D"),
+            },
+            {
+                scenario: "lowercase letters",
+                value: join("AKIA", "q3mz7tbx", "wk2rnv5d"),
+            },
+            {
+                scenario: "one character too many",
+                value: join("AKIA", "Q3MZ7TBX", "WK2RNV5DQ"),
+            },
+        ])("ignores $scenario", ({ value }) => {
+            expect(findValues(AWSAccessKeyIDDetector, `key=${value};`)).toEqual(
+                [],
+            );
+        });
     });
 
     it("gives each rule its entity type in redact", () => {

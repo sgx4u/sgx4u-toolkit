@@ -3,6 +3,7 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
     aadhaarDetector,
+    AWSAccessKeyIDDetector,
     creditCardDetector,
     createRedactor,
     emailDetector,
@@ -347,6 +348,16 @@ describe("invariants", () => {
                         "a".repeat(43),
                     ].join("."),
                 ),
+        ],
+        [
+            "an AWS example or low-entropy key ID",
+            AWSAccessKeyIDDetector,
+            fc.constantFrom(
+                join("AKIA", "IOSFODNN7", "EXAMPLE"),
+                join("ASIA", "EXAMPLE", "Q3MZ7TBXW"),
+                join("AKIA", "A".repeat(16)),
+                join("ABIA", "AB".repeat(8)),
+            ),
         ],
         [
             "an Indian mobile number that starts with 5",
