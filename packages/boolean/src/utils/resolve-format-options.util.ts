@@ -6,7 +6,7 @@ import type {
     BooleanCapitalizationType,
     BooleanFormatStyleType,
 } from "../format-boolean/format-boolean.type.js";
-import { describeReceived } from "./describe-received.util.js";
+import { describeReceived } from "@sgx4u/internal";
 
 /** Style, locale, and capitalization after validation. */
 export type ResolvedFormatOptionsType = {

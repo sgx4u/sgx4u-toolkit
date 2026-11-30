@@ -1,5 +1,6 @@
 import { readEnum } from "../utils/assertions.util.js";
-import { describeReceived } from "../utils/describe-received.util.js";
+import { describeReceived } from "@sgx4u/internal";
+
 import { joinTitleCase } from "../utils/case-join.util.js";
 import { readLocale } from "../utils/locale.util.js";
 import { readStringCall } from "../utils/read-call.util.js";

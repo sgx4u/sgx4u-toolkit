@@ -10,7 +10,8 @@ import {
     guardCountTokens,
 } from "../utils/resolve-chunk-options.util.js";
 import { createTextSegmenters } from "../utils/text-segmenters.util.js";
-import { describeReceived } from "../utils/describe-received.util.js";
+import { describeReceived } from "@sgx4u/internal";
+
 import type {
     TruncateMarkdownToTokensArgumentsType,
     TruncateMarkdownToTokensResultType,

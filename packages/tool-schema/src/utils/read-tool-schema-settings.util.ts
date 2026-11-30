@@ -4,7 +4,7 @@ import type {
     ToolSchemaLossyModeType,
     ToolSchemaProviderType,
 } from "../types/tool-schema-provider.type.js";
-import { describeReceivedValue } from "./describe-received-value.util.js";
+import { describeReceived } from "@sgx4u/internal";
 
 /** Normalized options for one conversion. */
 export interface ToolSchemaSettingsType {
@@ -44,7 +44,7 @@ export function readToolSchemaSettings(
 ): ToolSchemaSettingsType {
     if (!isPlainObject(options)) {
         throw new TypeError(
-            `options must be an object. Received ${describeReceivedValue(options)}.`,
+            `options must be an object. Received ${describeReceived(options)}.`,
         );
     }
     if (!Object.hasOwn(options, "schema") || options.schema === undefined) {
@@ -54,21 +54,21 @@ export function readToolSchemaSettings(
     const provider = boundProvider ?? options.provider;
     if (!isProvider(provider)) {
         throw new TypeError(
-            `provider must be "openai", "anthropic", "gemini", or "mcp". Received ${describeReceivedValue(provider)}.`,
+            `provider must be "openai", "anthropic", "gemini", or "mcp". Received ${describeReceived(provider)}.`,
         );
     }
 
     const lossy = options.lossy === undefined ? "describe" : options.lossy;
     if (!isLossyMode(lossy)) {
         throw new TypeError(
-            `lossy must be "drop", "describe", or "error". Received ${describeReceivedValue(options.lossy)}.`,
+            `lossy must be "drop", "describe", or "error". Received ${describeReceived(options.lossy)}.`,
         );
     }
 
     const io = options.io === undefined ? "input" : options.io;
     if (!isIo(io)) {
         throw new TypeError(
-            `io must be "input" or "output". Received ${describeReceivedValue(options.io)}.`,
+            `io must be "input" or "output". Received ${describeReceived(options.io)}.`,
         );
     }
 
@@ -76,7 +76,7 @@ export function readToolSchemaSettings(
         options.fineTuned === undefined ? false : options.fineTuned;
     if (typeof fineTuned !== "boolean") {
         throw new TypeError(
-            `fineTuned must be a boolean. Received ${describeReceivedValue(options.fineTuned)}.`,
+            `fineTuned must be a boolean. Received ${describeReceived(options.fineTuned)}.`,
         );
     }
 

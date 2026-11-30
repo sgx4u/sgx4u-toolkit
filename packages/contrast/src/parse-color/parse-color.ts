@@ -1,6 +1,6 @@
 import type { RGBColor } from "./parse-color.type.js";
 import { namedColorByName } from "./named-colors.js";
-import { describeReceived } from "../utils/describe-received.util.js";
+import { describeReceived } from "@sgx4u/internal";
 
 const hexColorPattern = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/iu;
 const colorFunctionPattern = /^(rgb|rgba|hsl|hsla)\((.*)\)$/isu;

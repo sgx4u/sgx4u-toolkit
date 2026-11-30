@@ -1,0 +1,7 @@
+{
+    "extends": "@sgx4u/tsconfig/library.json",
+    "compilerOptions": {
+        "noEmit": true
+    },
+    "include": ["src/**/*.ts", "*.config.ts"]
+}

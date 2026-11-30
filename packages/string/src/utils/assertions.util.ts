@@ -1,4 +1,4 @@
-import { describeReceived } from "./describe-received.util.js";
+import { describeReceived } from "@sgx4u/internal";
 
 /** Whether `value` is a non-null object that is not an array. */
 export function isOptionsRecord(

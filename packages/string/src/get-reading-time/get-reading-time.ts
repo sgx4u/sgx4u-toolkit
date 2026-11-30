@@ -1,6 +1,7 @@
 import type { ReadingTimeType } from "../types/string-unit.type.js";
 import { readFiniteNumber } from "../utils/assertions.util.js";
-import { describeReceived } from "../utils/describe-received.util.js";
+import { describeReceived } from "@sgx4u/internal";
+
 import { readStringCall } from "../utils/read-call.util.js";
 import { splitIntoWords } from "../utils/words.util.js";
 import type { GetReadingTimeOptionsType } from "./get-reading-time.type.js";

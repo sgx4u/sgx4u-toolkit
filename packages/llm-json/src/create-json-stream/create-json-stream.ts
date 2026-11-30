@@ -6,7 +6,8 @@ import {
     assertSchema,
     validateWithSchema,
 } from "../utils/assert-json-options.util.js";
-import { describeReceived } from "../utils/describe-received.util.js";
+import { describeReceived } from "@sgx4u/internal";
+
 import {
     assertJSONStreamSource,
     createStreamDecoder,

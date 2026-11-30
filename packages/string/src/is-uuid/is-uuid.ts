@@ -1,5 +1,6 @@
 import { readBoolean } from "../utils/assertions.util.js";
-import { describeReceived } from "../utils/describe-received.util.js";
+import { describeReceived } from "@sgx4u/internal";
+
 import { readStringCall } from "../utils/read-call.util.js";
 import type { UUIDVersionType } from "../types/string-unit.type.js";
 import type { IsUUIDOptionsType } from "./is-uuid.type.js";

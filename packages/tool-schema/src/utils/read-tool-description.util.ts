@@ -1,7 +1,7 @@
 import { isPlainObject } from "@sgx4u/object";
 import type { OpenAIToolFormatType } from "../to-tool/to-tool.type.js";
 import type { ToolSchemaProviderType } from "../types/tool-schema-provider.type.js";
-import { describeReceivedValue } from "./describe-received-value.util.js";
+import { describeReceived } from "@sgx4u/internal";
 
 /**
  * Tool description, when the caller provided a string.
@@ -20,7 +20,7 @@ export function readToolDescription(
     }
     if (typeof options.description !== "string") {
         throw new TypeError(
-            `description must be a string. Received ${describeReceivedValue(options.description)}.`,
+            `description must be a string. Received ${describeReceived(options.description)}.`,
         );
     }
     return options.description;
@@ -42,12 +42,12 @@ export function readOpenAIToolFormat(
     }
     if (provider !== "openai") {
         throw new TypeError(
-            `format is only valid for provider "openai". Received ${describeReceivedValue(format)}.`,
+            `format is only valid for provider "openai". Received ${describeReceived(format)}.`,
         );
     }
     if (format !== "responses" && format !== "chat-completions") {
         throw new TypeError(
-            `format must be "responses" or "chat-completions". Received ${describeReceivedValue(format)}.`,
+            `format must be "responses" or "chat-completions". Received ${describeReceived(format)}.`,
         );
     }
     return format;
@@ -57,7 +57,7 @@ export function readOpenAIToolFormat(
 export function asOptionsRecord(options: unknown): Record<string, unknown> {
     if (!isPlainObject(options)) {
         throw new TypeError(
-            `options must be an object. Received ${describeReceivedValue(options)}.`,
+            `options must be an object. Received ${describeReceived(options)}.`,
         );
     }
     return options;

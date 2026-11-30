@@ -1,4 +1,5 @@
-import { describeReceived } from "../utils/describe-received.util.js";
+import { describeReceived } from "@sgx4u/internal";
+
 import { isPlainObjectValue } from "../utils/value-kind.util.js";
 import { canonicalizeJSON } from "../canonicalize-json/canonicalize-json.js";
 import type { HashObjectArgumentsType } from "./hash-object.type.js";

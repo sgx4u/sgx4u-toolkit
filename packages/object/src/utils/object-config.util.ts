@@ -9,11 +9,9 @@ import {
 import type { PrototypeKeysType } from "../types/object-config.type.js";
 import type { PathStyleType } from "../types/path.type.js";
 import { readOwnProperty } from "./dangerous-key.util.js";
-import {
-    describeReceived,
-    readChoice,
-    readPathDelimiter,
-} from "./describe-received.util.js";
+import { describeReceived } from "@sgx4u/internal";
+import { readChoice, readPathDelimiter } from "./describe-received.util.js";
+
 import { isPlainObjectValue } from "./value-kind.util.js";
 
 /**

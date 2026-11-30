@@ -35,7 +35,8 @@ import type {
 } from "../get-boolean-words/get-boolean-words.type.js";
 import type { WordListModeType } from "../parse-boolean/parse-boolean.type.js";
 import { resolveFormatOptions } from "../utils/resolve-format-options.util.js";
-import { describeReceived } from "../utils/describe-received.util.js";
+import { describeReceived } from "@sgx4u/internal";
+
 import {
     normalizeParseRequest,
     type NormalizedParseRequestType,

@@ -87,6 +87,7 @@
     "devDependencies": {
         "@arethetypeswrong/cli": "catalog:",
         "@sgx4u/eslint-config": "workspace:*",
+        "@sgx4u/internal": "workspace:*",
         "@sgx4u/tsconfig": "workspace:*",
         "@sgx4u/tsdown-config": "workspace:*",
         "@sgx4u/vitest-config": "workspace:*",

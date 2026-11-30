@@ -3,7 +3,8 @@ import {
     defaultTruthyTokens,
 } from "../constants/default-tokens.constants.js";
 import { localeWordsByLanguage } from "../data/locale-words.data.js";
-import { describeReceived } from "../utils/describe-received.util.js";
+import { describeReceived } from "@sgx4u/internal";
+
 import { languageSubtag } from "../utils/language-subtag.util.js";
 import type {
     BooleanWordCategoryType,

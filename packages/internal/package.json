@@ -1,0 +1,38 @@
+{
+    "name": "@sgx4u/internal",
+    "version": "0.0.0",
+    "private": true,
+    "description": "Private workspace helpers inlined into published @sgx4u packages. Not published.",
+    "license": "MIT",
+    "author": "Subhajit Ghosh",
+    "type": "module",
+    "sideEffects": false,
+    "exports": {
+        ".": {
+            "@sgx4u/source": "./src/index.ts",
+            "types": "./src/index.ts",
+            "import": "./src/index.ts",
+            "default": "./src/index.ts"
+        }
+    },
+    "scripts": {
+        "typecheck": "tsc --noEmit",
+        "test": "vitest run --coverage",
+        "lint": "eslint . --max-warnings 0"
+    },
+    "devDependencies": {
+        "@sgx4u/eslint-config": "workspace:*",
+        "@sgx4u/tsconfig": "workspace:*",
+        "@sgx4u/vitest-config": "workspace:*",
+        "@vitest/coverage-v8": "catalog:",
+        "eslint": "catalog:",
+        "fast-check": "catalog:",
+        "typescript": "catalog:",
+        "vitest": "catalog:"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/sgx4u/sgx4u-toolkit.git",
+        "directory": "packages/internal"
+    }
+}

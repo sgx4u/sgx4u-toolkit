@@ -1,9 +1,8 @@
 import { emptyValueNames } from "../constants/object-options.constants.js";
 import type { EmptyValueType } from "../types/object-config.type.js";
-import {
-    describeReceived,
-    formatAllowedList,
-} from "../utils/describe-received.util.js";
+import { describeReceived } from "@sgx4u/internal";
+import { formatAllowedList } from "../utils/describe-received.util.js";
+
 import {
     createDictionary,
     writeOwnProperty,

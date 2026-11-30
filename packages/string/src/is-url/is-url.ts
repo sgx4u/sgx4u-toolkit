@@ -1,7 +1,8 @@
 import { matchesIPv4 } from "../is-ipv4/is-ipv4.js";
 import { matchesIPv6 } from "../is-ipv6/is-ipv6.js";
 import { readBoolean } from "../utils/assertions.util.js";
-import { describeReceived } from "../utils/describe-received.util.js";
+import { describeReceived } from "@sgx4u/internal";
+
 import { readStringCall } from "../utils/read-call.util.js";
 import type { IsURLOptionsType } from "./is-url.type.js";
 

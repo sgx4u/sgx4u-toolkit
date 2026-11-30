@@ -4,7 +4,7 @@ import type {
     GuardTextOptions,
     KeepPolicy,
 } from "../guard-text/guard-text.type.js";
-import { describeReceived } from "./describe-received.util.js";
+import { describeReceived } from "@sgx4u/internal";
 
 export interface ResolvedKeepPolicy {
     emojiSequences: boolean;

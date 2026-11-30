@@ -1,4 +1,5 @@
-import { describeReceived } from "../utils/describe-received.util.js";
+import { describeReceived } from "@sgx4u/internal";
+
 import { readParameterRecord } from "../utils/parameter-record.util.js";
 import type { CreateEmptyObjectArgumentsType } from "./create-empty-object.type.js";
 

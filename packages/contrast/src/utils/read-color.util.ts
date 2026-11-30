@@ -1,6 +1,6 @@
 import type { RGBColor } from "../parse-color/parse-color.type.js";
 import { parseColor } from "../parse-color/parse-color.js";
-import { describeReceived } from "./describe-received.util.js";
+import { describeReceived } from "@sgx4u/internal";
 
 /**
  * Reads a CSS color string or an RGB color object.

@@ -2,7 +2,7 @@ import type {
     WCAGContrastLevelType,
     WCAGContrastUsageType,
 } from "../types/wcag-contrast.type.js";
-import { describeReceived } from "./describe-received.util.js";
+import { describeReceived } from "@sgx4u/internal";
 
 /** `level` from a contrast call, or `"AA"` when it was omitted. */
 export function readContrastLevel(

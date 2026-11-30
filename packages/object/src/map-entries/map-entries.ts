@@ -2,10 +2,9 @@ import type {
     EntryMapperType,
     MapEntriesArgumentsType,
 } from "./map-entries.type.js";
-import {
-    assertFunction,
-    describeReceived,
-} from "../utils/describe-received.util.js";
+import { describeReceived } from "@sgx4u/internal";
+import { assertFunction } from "../utils/describe-received.util.js";
+
 import {
     createDictionary,
     writeOwnProperty,

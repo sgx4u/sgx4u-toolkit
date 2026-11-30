@@ -1,6 +1,7 @@
 import type { IterateeType } from "../types/iteratee.type.js";
 import type { IndexByArgumentsType } from "./index-by.type.js";
-import { assertChoice, describeReceived } from "../utils/errors.util.js";
+import { describeReceived } from "@sgx4u/internal";
+import { assertChoice } from "../utils/errors.util.js";
 import { assertIteratee, resolveIteratee } from "../utils/iteratee.util.js";
 import { assignOwnProperty } from "../utils/record.util.js";
 import {

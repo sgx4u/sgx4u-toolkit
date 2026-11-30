@@ -1,6 +1,6 @@
 import { defaultMaximumDepth } from "../constants/default-maximum-depth.constants.js";
 import type { StandardSchemaV1 } from "../types/standard-schema.type.js";
-import { describeReceived } from "./describe-received.util.js";
+import { describeReceived } from "@sgx4u/internal";
 
 /** Reads `maximumDepth`, or the package default when the field is omitted. */
 export function assertMaximumDepth(maximumDepth: unknown): number {

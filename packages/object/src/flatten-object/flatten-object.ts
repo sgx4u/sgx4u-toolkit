@@ -3,10 +3,9 @@ import {
     defaultPathDelimiter,
 } from "../constants/object-options.constants.js";
 import type { CircularPolicyType } from "../types/object-config.type.js";
-import {
-    describeReceived,
-    readChoice,
-} from "../utils/describe-received.util.js";
+import { describeReceived } from "@sgx4u/internal";
+import { readChoice } from "../utils/describe-received.util.js";
+
 import {
     isDangerousKey,
     writeOwnProperty,

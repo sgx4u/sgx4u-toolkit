@@ -1,4 +1,4 @@
-import { describeReceived } from "./describe-received.util.js";
+import { describeReceived } from "@sgx4u/internal";
 
 /** One chunk from a JSON byte or text stream. */
 export type JSONStreamChunk = string | Uint8Array;

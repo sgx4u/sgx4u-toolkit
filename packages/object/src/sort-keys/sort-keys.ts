@@ -3,11 +3,9 @@ import type {
     SortKeysArgumentsType,
     SortOrderType,
 } from "./sort-keys.type.js";
-import {
-    assertFunction,
-    describeReceived,
-    readChoice,
-} from "../utils/describe-received.util.js";
+import { describeReceived } from "@sgx4u/internal";
+import { assertFunction, readChoice } from "../utils/describe-received.util.js";
+
 import {
     createDictionary,
     writeOwnProperty,

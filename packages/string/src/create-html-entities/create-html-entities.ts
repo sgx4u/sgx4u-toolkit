@@ -3,7 +3,8 @@ import {
     readHtmlEntityLevel,
     unescapeHTMLCall,
 } from "../utils/html-entity-codec.util.js";
-import { describeReceived } from "../utils/describe-received.util.js";
+import { describeReceived } from "@sgx4u/internal";
+
 import { isOptionsRecord } from "../utils/assertions.util.js";
 import type {
     HTMLEntitiesConfigType,

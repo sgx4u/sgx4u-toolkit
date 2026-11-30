@@ -1,8 +1,7 @@
 import { readArgumentRecord } from "../utils/argument-record.util.js";
-import {
-    assertFunction,
-    describeReceived,
-} from "../utils/describe-received.util.js";
+import { describeReceived } from "@sgx4u/internal";
+import { assertFunction } from "../utils/describe-received.util.js";
+
 import {
     createDictionary,
     readOwnProperty,
