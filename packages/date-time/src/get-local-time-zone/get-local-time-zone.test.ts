@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getLocalTimeZone } from "../index.js";
+import { getLocalTimeZone, isValidTimeZone } from "../index.js";
 
 describe("getLocalTimeZone", () => {
     it("returns the zone Intl reports on this call", () => {
@@ -8,7 +8,9 @@ describe("getLocalTimeZone", () => {
         );
     });
 
-    it("returns a non-empty string", () => {
-        expect(getLocalTimeZone().length).toBeGreaterThan(0);
+    it("returns a non-empty IANA name this process can use", () => {
+        const timeZone = getLocalTimeZone();
+        expect(timeZone.length).toBeGreaterThan(0);
+        expect(isValidTimeZone(timeZone)).toBe(true);
     });
 });
