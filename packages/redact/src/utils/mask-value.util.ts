@@ -13,10 +13,3 @@ export function maskValue(value: string): string {
         value.length >= shortestValueWithVisibleEnd ? visibleEndLength : 0;
     return maskString({ value, unmaskedEndLength }) ?? "*".repeat(value.length);
 }
-
-/** Runs a validator's mask and falls back to {@link maskValue} when it declines. */
-export function maskWith(
-    maskValidValue: (value: string) => string | undefined,
-): (value: string) => string {
-    return (value) => maskValidValue(value) ?? maskValue(value);
-}

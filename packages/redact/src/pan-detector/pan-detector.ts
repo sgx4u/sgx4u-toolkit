@@ -1,7 +1,7 @@
 import type { RedactionDetectorType } from "../types/redaction-detector.type.js";
 import { isPAN, maskPAN } from "@sgx4u/india";
 import { createPatternDetector } from "../utils/pattern-detector.util.js";
-import { maskWith } from "../utils/mask-value.util.js";
+import { maskWith } from "../utils/validated-mask.util.js";
 
 // Uppercase only. `isPAN` accepts lowercase, but in running text a
 // lowercase word such as `hello1234w` is far more often not a PAN.

@@ -1,7 +1,7 @@
 import type { RedactionDetectorType } from "../types/redaction-detector.type.js";
 import { isEmail, maskEmail } from "@sgx4u/string";
 import { createPatternDetector } from "../utils/pattern-detector.util.js";
-import { maskWith } from "../utils/mask-value.util.js";
+import { maskWith } from "../utils/validated-mask.util.js";
 
 // ASCII atoms of RFC 5322, then dotted domain labels. The lookaheads cap
 // the local part at 64 characters and the domain at 253, so no candidate,

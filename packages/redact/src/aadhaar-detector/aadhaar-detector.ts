@@ -1,7 +1,7 @@
 import type { RedactionDetectorType } from "../types/redaction-detector.type.js";
 import { isAadhaar, maskAadhaar } from "@sgx4u/india";
 import { createPatternDetector } from "../utils/pattern-detector.util.js";
-import { maskWith } from "../utils/mask-value.util.js";
+import { maskWith } from "../utils/validated-mask.util.js";
 
 // Twelve digits, written together or as 4-4-4 with one kind of separator.
 const aadhaarPattern =

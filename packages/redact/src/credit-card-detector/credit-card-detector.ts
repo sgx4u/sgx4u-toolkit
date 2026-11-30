@@ -1,7 +1,7 @@
 import type { RedactionDetectorType } from "../types/redaction-detector.type.js";
 import { isCreditCard, maskCreditCard } from "@sgx4u/string";
 import { createPatternDetector } from "../utils/pattern-detector.util.js";
-import { maskWith } from "../utils/mask-value.util.js";
+import { maskWith } from "../utils/validated-mask.util.js";
 
 // 13 to 19 digits with at most one space or hyphen between digits. The
 // lookarounds reject a run that continues into more digits, so the digits
