@@ -13,4 +13,4 @@ Added: `QuoteStyleType`, `UnquoteStringOptionsType`, `CountSentencesOptionsType`
 Added: `HTMLEntitiesConfigType`, `HTMLEntitiesToolkitType`, `HtmlEntityLevelType`, and `UnescapeHTMLEntitiesOptionsType` are exported from `@sgx4u/string/html-entities`.
 Added: `TransliterateToolkitType` is exported from `@sgx4u/string/transliterate`.
 Fixed: `countSentences` and `getInitials` accept a locale list, which the functions already honored at runtime.
-Changed: the published package includes `FUNCTIONS.md`.
+Changed: `FUNCTIONS.md` ships in the published package.
