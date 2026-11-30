@@ -1,8 +1,10 @@
 /**
  * English words that mean `true`, in match order.
  *
- * Comparison uses `toLowerCase()` unless `caseSensitive` is set. These are
- * identifiers and CLI tokens, not translations of "yes".
+ * Comparison uses canonical composition and `toLowerCase()` unless
+ * `caseSensitive` is set. Dotted capital `İ` is folded to `i` first, so a
+ * Turkish uppercase form still matches. These are identifiers and CLI
+ * tokens, not translations of "yes".
  */
 export const defaultTruthyTokens: readonly string[] = [
     "true",

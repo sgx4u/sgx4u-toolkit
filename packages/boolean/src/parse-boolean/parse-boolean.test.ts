@@ -1,6 +1,12 @@
 import fc from "fast-check";
 import { describe, expect, expectTypeOf, it } from "vitest";
-import { formatBoolean, listBooleanLocales, parseBoolean } from "../index.js";
+import {
+    formatBoolean,
+    getBooleanWords,
+    isParseableBoolean,
+    listBooleanLocales,
+    parseBoolean,
+} from "../index.js";
 
 const truthyTokens = ["true", "t", "yes", "y", "on", "1", "enable", "enabled"];
 const falsyTokens = [
@@ -290,6 +296,90 @@ describe("locales", () => {
         expect(parseBoolean({ value: "nei", locale: "no-NO" })).toBe(false);
         expect(parseBoolean({ value: "nei", locale: "nb" })).toBe(false);
     });
+
+    it("matches a spelling that differs only by canonical composition", () => {
+        expect(
+            parseBoolean({ value: "sí".normalize("NFD"), locale: "es" }),
+        ).toBe(true);
+        expect(
+            parseBoolean({
+                value: "sí".normalize("NFD"),
+                locale: "es",
+                caseSensitive: true,
+            }),
+        ).toBe(true);
+        expect(
+            isParseableBoolean({ value: "não".normalize("NFD"), locale: "pt" }),
+        ).toBe(true);
+        expect(
+            parseBoolean({ value: "không".normalize("NFD"), locale: "vi" }),
+        ).toBe(false);
+        expect(
+            parseBoolean({ value: "네".normalize("NFD"), locale: "ko" }),
+        ).toBe(true);
+        expect(parseBoolean({ value: "si\u0301", truthyWords: ["sí"] })).toBe(
+            true,
+        );
+        expect(() =>
+            parseBoolean({
+                value: "x",
+                truthyWords: ["si\u0301"],
+                falsyWords: ["sí"],
+            }),
+        ).toThrow(RangeError);
+    });
+
+    it("accepts the Turkish uppercase of an English token", () => {
+        const disabled = formatBoolean({
+            value: false,
+            style: "enabled-disabled",
+            locale: "tr",
+            capitalization: "upper",
+        });
+        expect(parseBoolean(disabled)).toBe(false);
+        expect(parseBoolean({ value: disabled, locale: "tr" })).toBe(false);
+        expect(parseBoolean("DI\u0307SABLED")).toBe(false);
+        expect(parseBoolean({ value: "DISABLED", locale: "tr" })).toBe(false);
+        expect(
+            parseBoolean(
+                formatBoolean({
+                    value: false,
+                    style: "enabled-disabled",
+                    locale: "az",
+                    capitalization: "upper",
+                }),
+            ),
+        ).toBe(false);
+    });
+
+    it("accepts Greek όχι after uppercase drops the tonos", () => {
+        expect(parseBoolean({ value: "όχι", locale: "el" })).toBe(false);
+        expect(parseBoolean({ value: "οχι", locale: "el" })).toBe(false);
+        expect(parseBoolean({ value: "ΟΧΙ", locale: "el" })).toBe(false);
+        expect(getBooleanWords({ locale: "el" }).falsy).toContain("οχι");
+        expect(
+            parseBoolean({
+                value: formatBoolean({
+                    value: false,
+                    style: "yes-no",
+                    locale: "el",
+                    capitalization: "upper",
+                }),
+                locale: "el",
+            }),
+        ).toBe(false);
+        expect(
+            parseBoolean({
+                value: formatBoolean({
+                    value: false,
+                    style: "yes-no",
+                    locale: "el",
+                    capitalization: "sentence",
+                }),
+                locale: "el",
+            }),
+        ).toBe(false);
+    });
 });
 
 describe("lenient", () => {
@@ -329,6 +419,16 @@ describe("lenient", () => {
         ).toBeUndefined();
         expect(parseBoolean({ value: "on", lenient: true })).toBe(true);
     });
+
+    it("rejects a letter that does not share an edge or a corner", () => {
+        expect(parseBoolean({ value: "jes", lenient: true })).toBeUndefined();
+        expect(parseBoolean({ value: "yfs", lenient: true })).toBeUndefined();
+        expect(parseBoolean({ value: "yeq", lenient: true })).toBeUndefined();
+        expect(parseBoolean({ value: "yec", lenient: true })).toBeUndefined();
+        expect(parseBoolean({ value: "go", lenient: true })).toBeUndefined();
+        expect(parseBoolean({ value: "yrs", lenient: true })).toBe(true);
+        expect(parseBoolean({ value: "ues", lenient: true })).toBe(true);
+    });
 });
 
 describe("round trip", () => {
@@ -352,6 +452,38 @@ describe("round trip", () => {
                 },
             ),
         );
+    });
+
+    it("parses formatted words for every locale, style, and capitalization", () => {
+        const styles = [
+            "true-false",
+            "yes-no",
+            "on-off",
+            "enabled-disabled",
+            "y-n",
+            "t-f",
+            "1-0",
+        ] as const;
+        const capitalizations = ["lower", "sentence", "upper"] as const;
+
+        for (const locale of listBooleanLocales()) {
+            for (const style of styles) {
+                for (const capitalization of capitalizations) {
+                    for (const value of [true, false]) {
+                        const formatted = formatBoolean({
+                            value,
+                            style,
+                            locale,
+                            capitalization,
+                        });
+                        expect(
+                            parseBoolean({ value: formatted, locale }),
+                            `${locale} ${style} ${capitalization} ${String(value)} ${formatted}`,
+                        ).toBe(value);
+                    }
+                }
+            }
+        }
     });
 
     it("parses every locale yes/no word back when the same locale is set", () => {
