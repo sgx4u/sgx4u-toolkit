@@ -83,13 +83,6 @@ export function parseMarkdownBlocks(markdown: string): MarkdownBlockType[] {
             continue;
         }
 
-        const setextHeading = readSetextHeading(lines, index);
-        if (setextHeading !== undefined) {
-            rawBlocks.push(setextHeading.block);
-            index = setextHeading.nextIndex;
-            continue;
-        }
-
         const table = readTable(lines, index);
         if (table !== undefined) {
             rawBlocks.push(table.block);
@@ -239,34 +232,6 @@ function readAtxHeading(
     };
 }
 
-function readSetextHeading(
-    lines: readonly MarkdownLineType[],
-    index: number,
-): { block: RawMarkdownBlockType; nextIndex: number } | undefined {
-    const textLine = lines[index];
-    const underline = lines[index + 1];
-    if (textLine === undefined || underline === undefined) return undefined;
-    if (isBlankLine(textLine.text)) return undefined;
-    if (readFenceOpening(textLine.text) !== undefined) return undefined;
-    if (readAtxHeading(textLine) !== undefined) return undefined;
-    if (listMarkerIndent(textLine.text) !== undefined) return undefined;
-    if (isBlockquoteLine(textLine.text)) return undefined;
-
-    const match = /^( {0,3})(=+|-+)[ \t]*$/.exec(underline.text);
-    if (match === null) return undefined;
-    const marks = match[2];
-    if (marks === undefined) return undefined;
-
-    return {
-        block: {
-            ...rawBlock("heading", [textLine, underline]),
-            headingLevel: marks.startsWith("=") ? 1 : 2,
-            headingText: textLine.text.trim(),
-        },
-        nextIndex: index + 2,
-    };
-}
-
 function readTable(
     lines: readonly MarkdownLineType[],
     index: number,
@@ -352,18 +317,48 @@ function readBlockquote(
     };
 }
 
+/**
+ * Reads a paragraph, or a setext heading when a setext underline ends it.
+ *
+ * As in CommonMark, every line of the paragraph becomes the heading text, and
+ * the underline is checked before `startsNewBlock` so `---` under text is a
+ * heading rather than a thematic break.
+ */
 function readParagraph(
     lines: readonly MarkdownLineType[],
     index: number,
 ): { block: RawMarkdownBlockType; nextIndex: number } {
     let nextIndex = index + 1;
-    while (nextIndex < lines.length && !startsNewBlock(lines, nextIndex)) {
+    while (nextIndex < lines.length) {
+        const current = lines[nextIndex] as MarkdownLineType;
+        const headingLevel = setextUnderlineLevel(current.text);
+        if (headingLevel !== undefined) {
+            const textLines = lines.slice(index, nextIndex);
+            return {
+                block: {
+                    ...rawBlock("heading", [...textLines, current]),
+                    headingLevel,
+                    headingText: textLines
+                        .map((line) => line.text.trim())
+                        .join(" "),
+                },
+                nextIndex: nextIndex + 1,
+            };
+        }
+        if (startsNewBlock(lines, nextIndex)) break;
         nextIndex += 1;
     }
     return {
         block: rawBlock("paragraph", lines.slice(index, nextIndex)),
         nextIndex,
     };
+}
+
+/** Heading level a setext underline gives, or `undefined` for another line. */
+function setextUnderlineLevel(text: string): number | undefined {
+    const match = /^ {0,3}(=+|-+)[ \t]*$/.exec(text);
+    if (match === null) return undefined;
+    return match[1]?.startsWith("=") === true ? 1 : 2;
 }
 
 function placeBlocks(

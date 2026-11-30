@@ -241,6 +241,43 @@ describe("chunkMarkdown", () => {
         expect(chunks.every((chunk) => chunk.tokenCount <= 6)).toBe(true);
     });
 
+    it.each([
+        {
+            scenario: "an = underline as level one",
+            text: "This is a paragraph\nthat wraps.\n=======\n\nBody.\n\n## Child\n\nMore.",
+            paths: [
+                ["This is a paragraph that wraps."],
+                ["This is a paragraph that wraps.", "Child"],
+            ],
+        },
+        {
+            scenario: "a - underline as level two",
+            text: "# Top\n\nhello\nworld\n---\n\nAfter",
+            paths: [["Top"], ["Top", "hello world"]],
+        },
+    ])(
+        "reads a wrapped paragraph above $scenario setext heading",
+        ({ text, paths }) => {
+            const chunks = chunkMarkdown({
+                text,
+                maxTokens: 4,
+                overlapTokens: 0,
+                countTokens: countWords,
+            });
+            const seen = chunks.map((chunk) => chunk.headingPath);
+            for (const path of paths) expect(seen).toContainEqual(path);
+        },
+    );
+
+    it("keeps --- after a blank line as a thematic break, not a heading", () => {
+        const chunks = chunkMarkdown({
+            text: "hello\nworld\n\n---\n\nAfter",
+            maxTokens: 100,
+            overlapTokens: 0,
+        });
+        expect(chunks[0]?.headingPath).toEqual([]);
+    });
+
     it("reopens a fence that exceeds maxTokens and points at the original lines", () => {
         const text = ["```js", "alpha", "beta", "gamma", "delta", "```"].join(
             "\n",
