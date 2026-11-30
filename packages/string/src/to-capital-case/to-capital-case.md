@@ -40,5 +40,4 @@ toCapitalCase("fooBar");
 
 ## Edge cases
 
-A non-string returns `undefined`.
-
+A non-string returns `undefined`. A `locale` of the wrong type throws `TypeError`. An empty `locale` throws `RangeError`.

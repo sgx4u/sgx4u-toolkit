@@ -47,5 +47,4 @@ toFilename("a/b?.txt");
 
 ## Edge cases
 
-`CON` becomes `CON_`. An empty result becomes `_`.
-
+`CON` becomes `CON_`. An empty result becomes `_`. An option with the wrong type throws `TypeError`. A `maximumLength` below 1 or not an integer throws `RangeError`.

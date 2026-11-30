@@ -46,5 +46,4 @@ splitOnce({ value: "a-b-c", separator: "-" });
 
 ## Edge cases
 
-An empty separator throws `RangeError`.
-
+An empty separator or an unknown `from` throws `RangeError`. An option with the wrong type throws `TypeError`.

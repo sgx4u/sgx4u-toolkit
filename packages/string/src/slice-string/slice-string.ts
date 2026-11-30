@@ -10,6 +10,7 @@ import type { SliceStringOptionsType } from "./slice-string.type.js";
  * The result may be empty. The input is not changed.
  *
  * @returns The slice, or `undefined` when `value` is not a string.
+ * @throws {@link TypeError} When an option has the wrong type.
  * @throws {@link RangeError} When an index is not an integer or `unit` is unknown.
  */
 export function sliceString(

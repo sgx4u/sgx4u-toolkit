@@ -53,5 +53,4 @@ insertString({ value: "ac", index: 1, insertion: "b" });
 
 ## Edge cases
 
-An index equal to the length appends.
-
+An index equal to the length appends. An option with the wrong type throws `TypeError`. A non-integer `index` or an unknown `unit` throws `RangeError`.

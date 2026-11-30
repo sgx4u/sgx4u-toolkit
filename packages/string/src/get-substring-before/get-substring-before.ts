@@ -3,7 +3,7 @@ import { readOptionsCall } from "../utils/read-call.util.js";
 import type { GetSubstringBeforeOptionsType } from "./get-substring-before.type.js";
 
 /**
- * Returns the text around `separator`.
+ * Returns the text before the first `separator`.
  *
  * `missing: "empty"` returns `""` when the separator is absent.
  * `missing: "whole"` returns `value`. The input is not changed.

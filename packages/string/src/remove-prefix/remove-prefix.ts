@@ -3,7 +3,7 @@ import { readOptionsCall } from "../utils/read-call.util.js";
 import type { RemovePrefixOptionsType } from "./remove-prefix.type.js";
 
 /**
- * Returns `value` with `prefix` applied once.
+ * Removes `prefix` from the start of `value` when it is present.
  *
  * The input is not changed.
  *

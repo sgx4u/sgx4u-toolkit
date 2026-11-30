@@ -42,5 +42,4 @@ getIndefiniteArticle("apple");
 
 ## Edge cases
 
-An unsupported locale throws `RangeError`.
-
+An unsupported locale throws `RangeError`. A `locale` of the wrong type throws `TypeError`.

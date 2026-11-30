@@ -4,6 +4,8 @@ export type TrimOptionsType = {
     value: string;
     /**
      * Graphemes to remove. Omit to remove Unicode whitespace.
+     *
+     * @defaultValue Unicode whitespace.
      */
     characters?: string;
 };

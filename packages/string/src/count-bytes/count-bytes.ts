@@ -5,7 +5,7 @@
  *
  * @returns The byte length, or `undefined` when `value` is not a string.
  * @example
- * countBytes("é");
+ * countBytes("é"); // 2
  */
 export function countBytes(value: unknown): number | undefined {
     if (typeof value !== "string") return undefined;

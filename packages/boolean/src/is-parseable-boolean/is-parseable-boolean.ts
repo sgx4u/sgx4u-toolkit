@@ -12,8 +12,8 @@ import { resolveParseSettings } from "../utils/resolve-parse-settings.util.js";
  * returns `false`. The value under test never causes a throw. A bad option
  * still does.
  *
- * @throws {TypeError} When an option has the wrong type.
- * @throws {RangeError} When the folded truthy and falsy words share a word.
+ * @throws {@link TypeError} When an option has the wrong type.
+ * @throws {@link RangeError} When the folded truthy and falsy words share a word. The message names that word.
  * @example
  * isParseableBoolean("maybe"); // false
  */

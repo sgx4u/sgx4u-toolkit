@@ -40,10 +40,9 @@ uncapitalize("Hello");
 
 ## Edge cases
 
-Turkish `I` with `locale: "tr-TR"` becomes `ı`.
+Turkish `I` with `locale: "tr-TR"` becomes `ı`. A `locale` of the wrong type throws `TypeError`. An empty `locale` throws `RangeError`.
 
 ## Related
 
 - [`capitalize`](../capitalize/capitalize.md) Uppercases the first grapheme.
 - [`isCapitalized`](../is-capitalized/is-capitalized.md) Reports whether the first grapheme is uppercase.
-

@@ -11,7 +11,7 @@ import { isURL } from "../is-url/is-url.js";
  * The input is not changed.
  *
  * @example
- * extractURLs("See https://example.com/docs.");
+ * extractURLs("See https://example.com/docs."); // ["https://example.com/docs"]
  */
 export function extractURLs(value: unknown): string[] | undefined {
     if (typeof value !== "string") return undefined;

@@ -40,7 +40,7 @@ isPlural("cats");
 
 ## Edge cases
 
-An empty string returns `false`.
+An empty string returns `false`. A `locale` of the wrong type throws `TypeError`. A locale that is not English throws `RangeError`.
 
 ## Related
 
@@ -48,4 +48,3 @@ An empty string returns `false`.
 - [`singularize`](../singularize/singularize.md) Returns the singular.
 - [`isSingular`](../is-singular/is-singular.md) Reports whether a noun is singular.
 - [`getPluralCategory`](../get-plural-category/get-plural-category.md) Returns the `Intl.PluralRules` category.
-

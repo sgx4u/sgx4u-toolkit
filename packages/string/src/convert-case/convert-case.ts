@@ -49,7 +49,8 @@ const titleStyles = ["capitalize-every-word", "apa", "chicago"] as const;
  * The input is not changed.
  *
  * @returns The converted string, or `undefined` when `value` is not a string.
- * @throws {@link RangeError} When `case` is not a known name.
+ * @throws {@link TypeError} When an option has the wrong type.
+ * @throws {@link RangeError} When `case` or `style` is not a known value, or `locale` is empty.
  */
 export function convertCase(
     options: ConvertCaseOptionsType,

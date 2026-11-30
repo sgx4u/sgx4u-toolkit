@@ -9,6 +9,8 @@ import type { CountOccurrencesOptionsType } from "./count-occurrences.type.js";
  *
  * An empty search returns 0. `overlap` allows matches to share characters.
  * A non-string returns `undefined`. The input is not changed.
+ * @throws {@link TypeError} When an option has the wrong type.
+ * @throws {@link RangeError} When `locale` is empty.
  */
 export function countOccurrences(
     options: CountOccurrencesOptionsType,

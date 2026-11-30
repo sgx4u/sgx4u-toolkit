@@ -8,7 +8,7 @@ import { describeReceived } from "./describe-received.util.js";
  * same functions. A bad entry throws here, not when that predicate runs.
  *
  * @param functionName - Public name written into the type error.
- * @throws {TypeError} When `predicates` is not an array, or any entry is not a function.
+ * @throws {@link TypeError} When `predicates` is not an array, or any entry is not a function.
  */
 export function assertPredicates({
     predicates,

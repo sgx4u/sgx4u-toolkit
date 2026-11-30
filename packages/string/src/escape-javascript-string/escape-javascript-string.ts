@@ -18,7 +18,7 @@ const namedEscapes: Readonly<Record<string, string>> = {
  *
  * @returns The escaped body, or `undefined` when `value` is not a string.
  * @example
- * escapeJavaScriptString('a"b');
+ * escapeJavaScriptString('a"b'); // "a\\\"b"
  */
 export function escapeJavaScriptString(value: unknown): string | undefined {
     if (typeof value !== "string") return undefined;

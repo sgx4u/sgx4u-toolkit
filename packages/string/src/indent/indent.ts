@@ -8,6 +8,7 @@ import type { IndentOptionsType } from "./indent.type.js";
  * Empty lines stay empty. The input is not changed.
  *
  * @returns The indented string, or `undefined` when `value` is not a string.
+ * @throws {@link TypeError} When an option has the wrong type.
  * @throws {@link RangeError} When `count` is negative or not an integer.
  */
 export function indent(options: IndentOptionsType): string | undefined {

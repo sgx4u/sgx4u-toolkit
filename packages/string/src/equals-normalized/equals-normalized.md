@@ -46,7 +46,7 @@ equalsNormalized({ first: "é", second: "e\u0301" });
 
 ## Edge cases
 
-A non-string returns `false`.
+A non-string returns `false`. A non-string `form` throws `TypeError`. An unknown `form` throws `RangeError`.
 
 ## Related
 
@@ -54,4 +54,3 @@ A non-string returns `false`.
 - [`compareNatural`](../compare-natural/compare-natural.md) Compares with numeric collation.
 - [`equalsString`](../equals-string/equals-string.md) Reports equality under `Intl.Collator`.
 - [`equalsIgnoreCase`](../equals-ignore-case/equals-ignore-case.md) Reports equality after case folding.
-

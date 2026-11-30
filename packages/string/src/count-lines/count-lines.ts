@@ -7,6 +7,7 @@ import type { SplitLinesOptionsType } from "../split-lines/split-lines.type.js";
  * The input is not changed.
  *
  * @returns The line count, or `undefined` when `value` is not a string.
+ * @throws {@link TypeError} When `omitEmpty` is not a boolean.
  */
 export function countLines(value: string): number | undefined;
 /** @param options - `value` and `omitEmpty`. */

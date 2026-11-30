@@ -8,6 +8,7 @@ import type { RepeatStringOptionsType } from "./repeat-string.type.js";
  * A count of 0 returns an empty string. The input is not changed.
  *
  * @returns The repeated string, or `undefined` when `value` is not a string.
+ * @throws {@link TypeError} When `count` is present and is not a number.
  * @throws {@link RangeError} When `count` is negative or not an integer.
  */
 export function repeatString(
