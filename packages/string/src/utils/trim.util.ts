@@ -38,20 +38,20 @@ export function readTrimCall(
 /**
  * Whether `grapheme` should be trimmed.
  *
- * @param characters - Graphemes to remove, or `undefined` for whitespace.
+ * @param charactersToTrim - Graphemes to remove, or `undefined` for whitespace.
  */
 function isTrimGrapheme({
     grapheme,
-    characters,
+    charactersToTrim,
 }: {
     grapheme: string;
-    characters: string | undefined;
+    charactersToTrim: ReadonlySet<string> | undefined;
 }): boolean {
-    if (characters === undefined) return /^\p{White_Space}+$/u.test(grapheme);
+    if (charactersToTrim === undefined) {
+        return /^\p{White_Space}+$/u.test(grapheme);
+    }
 
-    return new Set(splitIntoUnits({ value: characters, unit: "grapheme" })).has(
-        grapheme,
-    );
+    return charactersToTrim.has(grapheme);
 }
 
 /**
@@ -73,12 +73,19 @@ export function trimUnits({
     trimAtEnd: boolean;
 }): string {
     const graphemes = splitIntoUnits({ value, unit: "grapheme" });
+    const charactersToTrim =
+        characters === undefined
+            ? undefined
+            : new Set(splitIntoUnits({ value: characters, unit: "grapheme" }));
     let start = 0;
     let end = graphemes.length;
     if (trimAtStart) {
         while (
             start < end &&
-            isTrimGrapheme({ grapheme: graphemes[start] as string, characters })
+            isTrimGrapheme({
+                grapheme: graphemes[start] as string,
+                charactersToTrim,
+            })
         ) {
             start += 1;
         }
@@ -89,7 +96,7 @@ export function trimUnits({
             end > start &&
             isTrimGrapheme({
                 grapheme: graphemes[end - 1] as string,
-                characters,
+                charactersToTrim,
             })
         ) {
             end -= 1;

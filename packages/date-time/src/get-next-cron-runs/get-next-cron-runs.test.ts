@@ -177,6 +177,17 @@ describe("getNextCronRuns system clock and invalid now", () => {
             }),
         ).toBeUndefined();
     });
+
+    it("returns undefined when endDate is not a date", () => {
+        expect(
+            getNextCronRuns({
+                schedule: "0 9 * * *",
+                now: "2026-06-15T08:00:00Z",
+                endDate: "nope",
+                timeZone: "UTC",
+            }),
+        ).toBeUndefined();
+    });
 });
 
 describe("getNextCronRuns boundaries, repeated hours, and unreachable schedules", () => {
