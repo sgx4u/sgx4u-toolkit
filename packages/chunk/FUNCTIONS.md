@@ -64,4 +64,4 @@ Returns chunking functions with `config` bound in as the defaults.
 - **Type:** `ChunkPresetType`
 - **Default:** `"default"`
 
-`ChunkerType.truncateMarkdownToTokens` may omit `maxTokens`. The stored ceiling is used.
+A defined field on a later call replaces the stored default. An omitted field, or one set to `undefined`, keeps the stored default. `ChunkerType.truncateMarkdownToTokens` may omit `maxTokens`. The stored ceiling is used.

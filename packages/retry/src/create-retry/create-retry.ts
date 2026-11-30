@@ -9,9 +9,11 @@ import { typeError } from "../utils/errors.util.js";
 /**
  * Returns `retry` with `options` bound in as the defaults.
  *
- * A field on a later call replaces the stored one for that call. Two
- * instances do not share option objects, and nothing is written to module
- * state. The package `retry` keeps its own defaults. Validation runs now:
+ * A defined field on a later call replaces the stored default for that
+ * call. An omitted field, or one set to `undefined`, keeps the stored
+ * default. Two instances do not share option objects, and nothing is
+ * written to module state. The package `retry` keeps its own defaults.
+ * Validation runs now:
  * a bad option throws before the instance is returned. `run` is not bound;
  * each call supplies it.
  *

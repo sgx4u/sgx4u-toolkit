@@ -203,8 +203,9 @@ export type RetryInstanceType = {
     /**
      * Runs `options.run` with the bound defaults.
      *
-     * A field on `options` replaces the bound value for that call. Two
-     * instances do not share option objects.
+     * A defined field on `options` replaces the bound value for that call.
+     * An omitted field, or one set to `undefined`, keeps the bound value.
+     * Two instances do not share option objects.
      */
     retry: <Value>(options: RetryOptionsType<Value>) => Promise<Value>;
 };

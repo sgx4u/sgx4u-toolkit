@@ -7,14 +7,16 @@ import type { StandardSchemaV1 } from "../types/standard-schema.type.js";
 /**
  * Defaults stored by `createLLMJSON`.
  *
- * A value on a later call replaces the stored one. Instances do not share
- * objects, and nothing is written to module state.
+ * A defined field on a later call replaces the stored default for that
+ * call. An omitted field, or one set to `undefined`, keeps the stored
+ * default. Instances do not share objects, and nothing is written to
+ * module state.
  */
 export interface CreateLLMJSONOptions<Output> {
     /**
      * Standard Schema checked after a value is read.
      *
-     * @defaultValue undefined
+     * @defaultValue omitted
      */
     schema?: StandardSchemaV1<unknown, Output>;
 
@@ -27,6 +29,10 @@ export interface CreateLLMJSONOptions<Output> {
 
     /**
      * Drop a lexically complete number that still touches the end of the text.
+     *
+     * This applies while repairing. With `repair: false`, a partial value is
+     * read only when this is `true`; otherwise truncated text returns
+     * `undefined`.
      *
      * @defaultValue false
      */

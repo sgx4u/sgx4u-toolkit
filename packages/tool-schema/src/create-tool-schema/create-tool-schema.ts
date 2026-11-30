@@ -15,9 +15,11 @@ import type {
 /**
  * Returns tool schema helpers with provider, lossy mode, and io bound as defaults.
  *
- * A field on one call replaces the stored default for that call. `provider`
- * stays bound. Two instances do not share option objects, and the package
- * functions keep their own defaults. Nothing is written to module state.
+ * A defined field on one call replaces the stored default for that call.
+ * An omitted field, or one set to `undefined`, keeps the stored default.
+ * `provider` stays bound. Two instances do not share option objects, and
+ * the package functions keep their own defaults. Nothing is written to
+ * module state.
  *
  * @throws {TypeError} When `options` is not an object, or `provider`, `lossy`, `io`, or `fineTuned` has the wrong type.
  * @example

@@ -9,8 +9,7 @@ export interface StandardSchemaV1<Input = unknown, Output = Input> {
     readonly "~standard": StandardSchemaV1.Props<Input, Output>;
 }
 
-// The Standard Schema spec publishes these types as a namespace merged with the interface.
-// eslint-disable-next-line @typescript-eslint/no-namespace
+// eslint-disable-next-line @typescript-eslint/no-namespace -- the Standard Schema spec publishes these types as a namespace merged with the interface.
 export namespace StandardSchemaV1 {
     /** The Standard Schema properties interface. */
     export interface Props<Input = unknown, Output = Input> {
