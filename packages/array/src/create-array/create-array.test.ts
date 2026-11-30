@@ -68,6 +68,18 @@ describe("createArray", () => {
         expect(seeded).toEqual(seededAgain);
     });
 
+    it("applies a bound collator sensitivity to natural sort", () => {
+        const arrays = createArray({ locale: "en", sensitivity: "base" });
+        const array = ["b", "A", "a"];
+
+        expect(arrays.sortNatural({ array })).toEqual(["A", "a", "b"]);
+        expect(arrays.sortNatural({ array, sensitivity: "variant" })).toEqual([
+            "a",
+            "A",
+            "b",
+        ]);
+    });
+
     it("keeps two instances isolated", () => {
         const numeric = createArray({ numeric: true, locale: "en-US" });
         const text = createArray({ numeric: false, locale: "en-US" });

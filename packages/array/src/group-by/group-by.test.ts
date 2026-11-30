@@ -14,6 +14,18 @@ function sparse(): string[] {
 }
 
 describe("groupBy", () => {
+    it("stores a __proto__ key as an own property", () => {
+        const result = groupBy({
+            array: ["__proto__"],
+            by: (item: string) => item,
+        });
+
+        expect(Object.getPrototypeOf(result)).toBe(Object.prototype);
+        expect(
+            Object.getOwnPropertyDescriptor(result, "__proto__")?.value,
+        ).toEqual(["__proto__"]);
+    });
+
     it("builds a record in first-seen key order", () => {
         const groupByArguments: GroupByArgumentsType<string> = {
             array: ["b", "a", "b"],

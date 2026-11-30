@@ -6,7 +6,7 @@ import { localeWordsByLanguage } from "../data/locale-words.data.js";
 import type { WordListModeType } from "../parse-boolean/parse-boolean.type.js";
 import { describeReceived } from "./describe-received.util.js";
 import { languageSubtag } from "./language-subtag.util.js";
-import { localeLowerCase } from "./locale-case.util.js";
+import { foldEnglishToken, foldLocaleToken } from "./locale-case.util.js";
 
 /**
  * Option bag before validation. Absent fields use the parse defaults.
@@ -115,22 +115,26 @@ export function resolveParseSettings(
             });
         }
     };
-    const foldEnglishToken = (token: string): string =>
-        foldEnglish({ token, caseSensitive });
-    const foldLocalizedToken = (token: string): string =>
-        foldLocalized({ token, caseSensitive, trim, locale });
+    // English tokens have no surrounding whitespace. Locale and custom words
+    // are trimmed when that option is on, then folded like the candidate.
+    const foldEnglishWord = (token: string): string =>
+        foldEnglishToken({ token, caseSensitive });
+    const foldLocalizedWord = (token: string): string => {
+        const trimmed = trim ? token.trim() : token;
+        return foldLocaleToken({ token: trimmed, caseSensitive, locale });
+    };
 
     if (wordListMode === "extend") {
         addWords({
             side: "truthy",
             tokens: defaultTruthyTokens,
-            fold: foldEnglishToken,
+            fold: foldEnglishWord,
             bucket: truthy,
         });
         addWords({
             side: "falsy",
             tokens: defaultFalsyTokens,
-            fold: foldEnglishToken,
+            fold: foldEnglishWord,
             bucket: falsy,
         });
 
@@ -143,13 +147,13 @@ export function resolveParseSettings(
             addWords({
                 side: "truthy",
                 tokens: localeEntry.truthy,
-                fold: foldLocalizedToken,
+                fold: foldLocalizedWord,
                 bucket: localeTruthy,
             });
             addWords({
                 side: "falsy",
                 tokens: localeEntry.falsy,
-                fold: foldLocalizedToken,
+                fold: foldLocalizedWord,
                 bucket: localeFalsy,
             });
         }
@@ -158,13 +162,13 @@ export function resolveParseSettings(
     addWords({
         side: "truthy",
         tokens: customTruthyWords,
-        fold: foldLocalizedToken,
+        fold: foldLocalizedWord,
         bucket: customTruthy,
     });
     addWords({
         side: "falsy",
         tokens: customFalsyWords,
-        fold: foldLocalizedToken,
+        fold: foldLocalizedWord,
         bucket: customFalsy,
     });
 
@@ -218,41 +222,6 @@ function addWord({
 
     sameSide.add(word);
     bucket.add(word);
-}
-
-/** @param token - A default English token. It has no surrounding whitespace. */
-function foldEnglish({
-    token,
-    caseSensitive,
-}: {
-    token: string;
-    caseSensitive: boolean;
-}): string {
-    if (caseSensitive) return token;
-    return token.toLowerCase();
-}
-
-/**
- * @param caseSensitive - When `true`, only trim is applied.
- * @param locale - Full BCP 47 tag when the caller set one.
- */
-function foldLocalized({
-    token,
-    caseSensitive,
-    trim,
-    locale,
-}: {
-    token: string;
-    caseSensitive: boolean;
-    trim: boolean;
-    locale: string | undefined;
-}): string {
-    const trimmed = trim ? token.trim() : token;
-
-    if (caseSensitive) return trimmed;
-    if (locale !== undefined) return localeLowerCase({ text: trimmed, locale });
-
-    return trimmed.toLowerCase();
 }
 
 /**

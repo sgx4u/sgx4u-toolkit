@@ -13,7 +13,7 @@ export type CurrencyUnitNamesType = {
     minorPlural: string;
 };
 
-/** Word lists and grouping for one number-word locale. */
+/** Word lists for one number-word locale. Scales carry the grouping. */
 export type WordLanguageType = {
     ones: readonly string[];
     ordinalOnes: readonly string[];
@@ -22,7 +22,6 @@ export type WordLanguageType = {
     hundred: string;
     hundredOrdinal: string;
     scales: readonly WordScaleType[];
-    grouping: "international" | "indian";
     currencies: Readonly<Record<string, CurrencyUnitNamesType>>;
     chequeMajor: Readonly<Record<string, string>>;
 };

@@ -11,7 +11,7 @@ export function median(values: readonly number[]): number | undefined {
     const upper = sorted[middle];
     if (upper === undefined || sorted.length % 2 === 1) return upper;
 
-    const [lower = upper] = sorted.slice(middle - 1);
+    const lower = sorted[middle - 1] ?? upper;
 
     return (lower + upper) / 2;
 }

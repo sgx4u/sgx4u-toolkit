@@ -76,7 +76,9 @@ export function valuesAreEqual({
  * Primitives use SameValueZero. Objects must share a tag. One level of own
  * enumerable keys is compared, and nested objects are compared by reference.
  * Dates compare by time value. Regular expressions compare by source and flags.
- * Maps and sets compare their entries by SameValueZero.
+ * Array buffers, typed arrays, and data views compare by bytes. URLs compare
+ * by href. Maps and sets compare their entries by SameValueZero. Boxed
+ * primitives compare the wrapped value before their own keys.
  */
 export function valuesAreShallowEqual({
     first,
@@ -125,6 +127,23 @@ export function valuesAreShallowEqual({
             second: [...second].map((entry) => [entry, true]),
         });
     }
+
+    if (isDataViewValue(first) && isDataViewValue(second)) {
+        return bytesEqual({
+            first: viewBytes(first),
+            second: viewBytes(second),
+        });
+    }
+
+    if (isURLValue(first) && isURLValue(second)) {
+        return first.href === second.href;
+    }
+
+    if (isURLSearchParamsValue(first) && isURLSearchParamsValue(second)) {
+        return first.toString() === second.toString();
+    }
+
+    if (!boxedPrimitivesMatch({ first, second })) return false;
 
     return keysMatch({
         first,
@@ -271,11 +290,25 @@ function equalNodeWith({
     }
 
     if (isMapValue(first) && isMapValue(second)) {
-        return mapsEqual({ first, second, options, seen, path });
+        return mapsEqual({
+            first,
+            second,
+            options,
+            seen,
+            path,
+            comparator,
+        });
     }
 
     if (isSetValue(first) && isSetValue(second)) {
-        return setsEqual({ first, second, options, seen, path });
+        return setsEqual({
+            first,
+            second,
+            options,
+            seen,
+            path,
+            comparator,
+        });
     }
 
     if (isErrorValue(first) && isErrorValue(second)) {
@@ -305,6 +338,8 @@ function equalNodeWith({
     ) {
         return false;
     }
+
+    if (!boxedPrimitivesMatch({ first, second })) return false;
 
     return keysMatch({
         first,
@@ -414,32 +449,39 @@ function mapsEqual({
     options,
     seen,
     path,
+    comparator,
 }: {
     first: Map<unknown, unknown>;
     second: Map<unknown, unknown>;
     options: EqualOptionsType;
     seen: WeakMap<object, WeakMap<object, true>>;
     path: PathSegmentType[];
+    comparator: (details: EqualVisitType) => boolean | undefined;
 }): boolean {
     if (first.size !== second.size) return false;
 
     const unused = [...second.entries()];
     for (const [key, value] of first) {
+        const valueLocation = locationForKey({ path, key });
         const matchIndex = unused.findIndex(
             ([otherKey, otherValue]) =>
-                equalNode({
+                equalNodeWith({
                     first: key,
                     second: otherKey,
                     options,
+                    comparator,
                     seen,
                     path,
+                    key: undefined,
                 }) &&
-                equalNode({
+                equalNodeWith({
                     first: value,
                     second: otherValue,
                     options,
+                    comparator,
                     seen,
-                    path,
+                    path: valueLocation.path,
+                    key: valueLocation.key,
                 }),
         );
         if (matchIndex < 0) return false;
@@ -461,19 +503,29 @@ function setsEqual({
     options,
     seen,
     path,
+    comparator,
 }: {
     first: Set<unknown>;
     second: Set<unknown>;
     options: EqualOptionsType;
     seen: WeakMap<object, WeakMap<object, true>>;
     path: PathSegmentType[];
+    comparator: (details: EqualVisitType) => boolean | undefined;
 }): boolean {
     if (first.size !== second.size) return false;
 
     const unused = [...second];
     for (const value of first) {
         const matchIndex = unused.findIndex((other) =>
-            equalNode({ first: value, second: other, options, seen, path }),
+            equalNodeWith({
+                first: value,
+                second: other,
+                options,
+                comparator,
+                seen,
+                path,
+                key: undefined,
+            }),
         );
         if (matchIndex < 0) return false;
 
@@ -481,6 +533,71 @@ function setsEqual({
     }
 
     return true;
+}
+
+/**
+ * Path and key passed to a comparator for a map value.
+ *
+ * String and number keys extend the path. A symbol is the key only. An
+ * object map key is not a property key, so the path stays put.
+ */
+function locationForKey({
+    path,
+    key,
+}: {
+    path: PathSegmentType[];
+    key: unknown;
+}): { path: PathSegmentType[]; key: PropertyKey | undefined } {
+    if (typeof key === "string" || typeof key === "number") {
+        return { key, path: [...path, key] };
+    }
+
+    if (typeof key === "symbol") return { key, path };
+
+    return { key: undefined, path };
+}
+
+/**
+ * Whether two boxed primitives wrap the same value.
+ *
+ * A pair that is not boxed returns `true` so the caller can keep comparing
+ * keys. `Object(1)` and `Object(2)` have no own keys, so key comparison
+ * alone would call them equal.
+ */
+function boxedPrimitivesMatch({
+    first,
+    second,
+}: {
+    first: object;
+    second: object;
+}): boolean {
+    const firstBoxed = readBoxedPrimitive(first);
+    const secondBoxed = readBoxedPrimitive(second);
+    if (firstBoxed === undefined || secondBoxed === undefined) return true;
+
+    return sameValueZero({
+        first: firstBoxed.value,
+        second: secondBoxed.value,
+    });
+}
+
+/**
+ * The primitive inside a boxed boolean, number, string, or bigint.
+ *
+ * @returns The wrapped value, or `undefined` when `value` is not boxed.
+ */
+function readBoxedPrimitive(value: object): { value: unknown } | undefined {
+    const tag = valueTag(value);
+    if (
+        tag !== "[object Boolean]" &&
+        tag !== "[object Number]" &&
+        tag !== "[object String]" &&
+        tag !== "[object BigInt]"
+    ) {
+        return undefined;
+    }
+
+    return { value: (value as { valueOf: () => unknown }).valueOf() };
 }
 
 /** Whether two lists of pairs match under SameValueZero, order ignored. */

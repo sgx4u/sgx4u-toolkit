@@ -20,6 +20,8 @@ export function wrapNumber(
     if (!Number.isFinite(value)) return undefined;
 
     const width = upper - lower;
+    if (!Number.isFinite(width)) return undefined;
+
     const offset = value - lower;
     const wrapped = lower + (((offset % width) + width) % width);
     return wrapped === upper ? lower : wrapped;

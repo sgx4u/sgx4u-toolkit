@@ -32,12 +32,17 @@ export function getMonthNames(
         });
     }
 
+    const formatter = new Intl.DateTimeFormat(
+        getMonthNamesArguments.locale,
+        context === "standalone"
+            ? { month: width, timeZone: "UTC" }
+            : { day: "numeric", month: width, timeZone: "UTC" },
+    );
     const names: string[] = [];
     for (let month = 0; month < 12; month += 1) {
         names.push(
             monthName({
-                locale: getMonthNamesArguments.locale,
-                width,
+                formatter,
                 context,
                 date: new Date(Date.UTC(2000, month, 15)),
             }),
@@ -47,32 +52,21 @@ export function getMonthNames(
     return names;
 }
 
-/**
- * The month name for one reference date.
- */
+/** The month name for one reference date. */
 function monthName({
-    locale,
-    width,
+    formatter,
     context,
     date,
 }: {
-    locale: GetMonthNamesArgumentsType["locale"];
-    width: "long" | "short" | "narrow";
+    formatter: Intl.DateTimeFormat;
     context: "format" | "standalone";
     date: Date;
 }): string {
     if (context === "standalone") {
-        return new Intl.DateTimeFormat(locale, {
-            month: width,
-            timeZone: "UTC",
-        }).format(date);
+        return formatter.format(date);
     }
 
-    const monthPart = new Intl.DateTimeFormat(locale, {
-        day: "numeric",
-        month: width,
-        timeZone: "UTC",
-    })
+    const monthPart = formatter
         .formatToParts(date)
         .find((part) => part.type === "month");
     if (monthPart === undefined) {

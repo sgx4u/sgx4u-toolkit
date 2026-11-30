@@ -58,10 +58,27 @@ function readIntegerSpan({
 }
 
 /**
+ * `Math.floor(sample * span)` is uniform enough at this width. Above it, the
+ * product is rounded in float64 and integers near `2^53` disappear.
+ */
+const directIntegerSpanLimit = 0x10_0000_0000_0000;
+
+/** Inclusive count of the 53-bit integers a unit sample can name. */
+const uniformIntegerSpace = 0x20_0000_0000_0000;
+
+/**
+ * Draws to discard before returning `sample % span`. A uniform source almost
+ * never needs one. A constant source that always lands in the leftover still
+ * returns an integer in range.
+ */
+const maximumUniformDrawAttempts = 8;
+
+/**
  * Uniform integer in the inclusive or half-open range.
  *
  * Not cryptographically secure. Throws `RangeError` when the bounds are not
- * integers, the range is empty, or the span is not a safe integer.
+ * integers, the range is empty, or the span is not a safe integer. A span
+ * wider than 2^52 may read `random` more than once.
  */
 export function randomIntegerBetween({
     lower,
@@ -76,7 +93,40 @@ export function randomIntegerBetween({
 }): number {
     const span = readIntegerSpan({ lower, upper, includeUpper });
 
-    return lower + Math.floor(readUnitSample(random) * span);
+    return lower + integerBelowSpan({ span, random });
+}
+
+/** Integer in `[0, span)`. */
+function integerBelowSpan({
+    span,
+    random,
+}: {
+    span: number;
+    random: RandomSourceType;
+}): number {
+    if (span <= directIntegerSpanLimit) {
+        return Math.floor(readUnitSample(random) * span);
+    }
+
+    const acceptanceLimit = uniformIntegerSpace - (uniformIntegerSpace % span);
+    let sample = read53BitSample(random);
+    for (
+        let attempt = 0;
+        attempt < maximumUniformDrawAttempts && sample >= acceptanceLimit;
+        attempt += 1
+    ) {
+        sample = read53BitSample(random);
+    }
+
+    return sample % span;
+}
+
+/** Integer in `[0, 2^53)` from two unit samples. */
+function read53BitSample(random: RandomSourceType): number {
+    const high = Math.floor(readUnitSample(random) * 0x1_0000_0000);
+    const low = Math.floor(readUnitSample(random) * 0x1_0000_0000);
+
+    return (high & 0x1f_ffff) * 0x1_0000_0000 + low;
 }
 
 /**

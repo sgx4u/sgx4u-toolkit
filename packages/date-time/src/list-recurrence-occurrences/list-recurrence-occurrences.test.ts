@@ -427,6 +427,70 @@ describe("listRecurrenceOccurrences period expansion", () => {
         ]);
     });
 
+    it("uses weekStart to choose the week of a biweekly rule", () => {
+        const window = {
+            start: new Date("1997-08-01T00:00:00Z"),
+            end: new Date("1997-09-15T00:00:00Z"),
+        };
+        const rule = {
+            start: new Date("1997-08-05T09:00:00Z"),
+            frequency: "weekly" as const,
+            interval: 2,
+            count: 4,
+            byWeekday: [{ weekday: 2 as const }, { weekday: 7 as const }],
+        };
+
+        expect(
+            iso(
+                listRecurrenceOccurrences({
+                    rule: { ...rule, weekStart: 7 },
+                    ...window,
+                }),
+            ),
+        ).toEqual([
+            "1997-08-05T09:00:00.000Z",
+            "1997-08-17T09:00:00.000Z",
+            "1997-08-19T09:00:00.000Z",
+            "1997-08-31T09:00:00.000Z",
+        ]);
+        expect(
+            iso(
+                listRecurrenceOccurrences({
+                    rule: { ...rule, weekStart: 1 },
+                    ...window,
+                }),
+            ),
+        ).toEqual([
+            "1997-08-05T09:00:00.000Z",
+            "1997-08-10T09:00:00.000Z",
+            "1997-08-19T09:00:00.000Z",
+            "1997-08-24T09:00:00.000Z",
+        ]);
+    });
+
+    it("keeps a weekly rule in years 0 through 99", () => {
+        const start = new Date(Date.UTC(99, 7, 5, 9));
+        start.setUTCFullYear(99, 7, 5);
+        start.setUTCHours(9, 0, 0, 0);
+        const end = new Date(start.getTime());
+        end.setUTCDate(end.getUTCDate() + 14);
+
+        expect(
+            iso(
+                listRecurrenceOccurrences({
+                    rule: {
+                        start,
+                        frequency: "weekly",
+                        byWeekday: [{ weekday: 3 }],
+                        count: 2,
+                    },
+                    start,
+                    end,
+                }),
+            ),
+        ).toEqual(["0099-08-05T09:00:00.000Z", "0099-08-12T09:00:00.000Z"]);
+    });
+
     it.each([
         {
             scenario: "the last position",

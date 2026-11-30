@@ -27,7 +27,8 @@ export const localeWordsByLanguage: Readonly<
     cs: { truthy: ["ano"], falsy: ["ne"] },
     da: { truthy: ["ja"], falsy: ["nej"] },
     de: { truthy: ["ja"], falsy: ["nein"] },
-    el: { truthy: ["ναι"], falsy: ["όχι"] },
+    // Uppercase drops the tonos, so όχι comes back as οχι.
+    el: { truthy: ["ναι"], falsy: ["όχι", "οχι"] },
     en: { truthy: ["yes", "y"], falsy: ["no", "n"] },
     es: { truthy: ["sí", "si"], falsy: ["no"] },
     fi: { truthy: ["kyllä"], falsy: ["ei"] },

@@ -100,6 +100,29 @@ describe("wrapNumber in depth", () => {
             wrapNumber({ value: Number.POSITIVE_INFINITY, lower: 0, upper: 1 }),
         ).toBeUndefined();
     });
+
+    it.each([
+        {
+            scenario: "an infinite upper bound",
+            value: 5,
+            lower: 0,
+            upper: Number.POSITIVE_INFINITY,
+        },
+        {
+            scenario: "an infinite lower bound",
+            value: 1,
+            lower: Number.NEGATIVE_INFINITY,
+            upper: 0,
+        },
+        {
+            scenario: "finite bounds whose difference overflows",
+            value: 0,
+            lower: -1e308,
+            upper: 1e308,
+        },
+    ])("returns undefined for $scenario", ({ value, lower, upper }) => {
+        expect(wrapNumber({ value, lower, upper })).toBeUndefined();
+    });
 });
 
 describe("wrapNumber edge cases", () => {

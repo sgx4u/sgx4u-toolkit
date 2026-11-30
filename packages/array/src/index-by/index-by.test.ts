@@ -19,6 +19,18 @@ function sparse(): RowType[] {
 }
 
 describe("indexBy", () => {
+    it("stores a __proto__ key as an own property", () => {
+        const result = indexBy({
+            array: ["__proto__"],
+            by: (item: string) => item,
+        });
+
+        expect(Object.getPrototypeOf(result)).toBe(Object.prototype);
+        expect(
+            Object.getOwnPropertyDescriptor(result, "__proto__")?.value,
+        ).toBe("__proto__");
+    });
+
     it("keeps the last item for a key by default", () => {
         const rows: RowType[] = [
             { id: "a", name: "one" },
