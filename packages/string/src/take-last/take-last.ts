@@ -4,7 +4,7 @@ import { readUnit, splitIntoUnits } from "../utils/units.util.js";
 import type { TakeLastOptionsType } from "./take-last.type.js";
 
 /**
- * Returns part of `value` measured in `unit`.
+ * Returns the last `count` units of `value`, measured in `unit`.
  *
  * `count` of 0 returns an empty string. The input is not changed.
  *

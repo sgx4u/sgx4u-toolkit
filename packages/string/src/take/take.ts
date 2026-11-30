@@ -4,7 +4,7 @@ import { readUnit, splitIntoUnits } from "../utils/units.util.js";
 import type { TakeOptionsType } from "./take.type.js";
 
 /**
- * Returns part of `value` measured in `unit`.
+ * Returns the first `count` units of `value`, measured in `unit`.
  *
  * `count` of 0 returns an empty string. The input is not changed.
  *

@@ -1,6 +1,6 @@
 # `take`
 
-Returns part of `value` measured in `unit`.
+Returns the first `count` units of `value`, measured in `unit`.
 
 ## Import
 
@@ -53,4 +53,3 @@ A negative count throws `RangeError`.
 - [`drop`](../drop/drop.md) Removes units from the start.
 - [`dropLast`](../drop-last/drop-last.md) Removes units from the end.
 - [`takeLast`](../take-last/take-last.md) Keeps units from the end.
-
