@@ -8,7 +8,7 @@ import { readJSONValue } from "../utils/read-json-value.util.js";
  *
  * Already-valid JSON is returned unchanged, aside from surrounding whitespace,
  * so `JSON.parse` sees the same value. Everything else is extracted, repaired,
- * and serialized.
+ * and serialized. Text with no object or array is repaired as one primitive.
  *
  * @param text - Model output, possibly wrapped in prose or a code fence.
  * @returns Strict JSON text, or `undefined` when no value can be repaired.
@@ -25,11 +25,11 @@ export function repairJSON(text: string): string | undefined {
     if (trimmedText.length === 0) return undefined;
     if (isStrictJSON(trimmedText)) return trimmedText;
 
-    const extracted = extractJSON(text);
-    if (extracted === undefined) return undefined;
-    const trimmed = trimOuterWhitespace(extracted);
+    // With no object or array to extract, the whole text may still be one
+    // repairable primitive, such as `True` or `'hello'`.
+    const source = extractJSON(text) ?? trimmedText;
 
-    const read = readJSONValue(trimmed, {
+    const read = readJSONValue(source, {
         mode: "repair",
         maximumDepth: repairMaximumDepth,
         truncatedNumber: "keep",

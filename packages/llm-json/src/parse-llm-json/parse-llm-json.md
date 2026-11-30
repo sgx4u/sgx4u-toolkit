@@ -65,7 +65,7 @@ await parseLLMJSON({ text: '{"a": 12', partial: true });
 
 ## Edge cases
 
-`undefined` when no object or array can be read. `complete` is true only when the extracted value was already finished, not merely closed by repair. `value` is `Output` when `complete` is true and `issues` is empty. Otherwise it is a deep partial of `Output`. A bad option throws `TypeError`. A bad `maximumDepth` throws `RangeError`. The function does not throw because the model text is invalid.
+Text with no object or array is read as one root primitive, so `42`, `""`, and, with repair, `True` or `None` are values. `undefined` when no JSON value can be read. `complete` is true only when the extracted value was already finished, not merely closed by repair. `value` is `Output` when `complete` is true and `issues` is empty. Otherwise it is a deep partial of `Output`. A bad option throws `TypeError`. A bad `maximumDepth` throws `RangeError`. The function does not throw because the model text is invalid.
 
 ## Related
 

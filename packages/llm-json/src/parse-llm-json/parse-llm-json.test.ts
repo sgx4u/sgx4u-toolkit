@@ -107,10 +107,41 @@ describe("parseLLMJSON", () => {
         });
     });
 
-    it("returns undefined when the text has no object or array", async () => {
+    it("returns undefined when the text holds no JSON value", async () => {
         await expect(
             parseLLMJSON({ text: "no json" }),
         ).resolves.toBeUndefined();
+        await expect(
+            parseLLMJSON({ text: "True", repair: false }),
+        ).resolves.toBeUndefined();
+    });
+
+    it.each([
+        { text: "true", expected: true, scenario: "a strict literal" },
+        { text: " 42 ", expected: 42, scenario: "a number with whitespace" },
+        { text: '""', expected: "", scenario: "an empty string" },
+        { text: "True", expected: true, scenario: "a Python True" },
+        { text: "None", expected: null, scenario: "a Python None" },
+        {
+            text: "'hello'",
+            expected: "hello",
+            scenario: "a single-quoted string",
+        },
+    ])(
+        "reads $scenario when there is no object or array",
+        async ({ text, expected }) => {
+            await expect(parseLLMJSON({ text })).resolves.toEqual({
+                value: expected,
+                complete: true,
+                issues: [],
+            });
+        },
+    );
+
+    it("reads a strict root primitive with repair off", async () => {
+        await expect(
+            parseLLMJSON({ text: "42", repair: false }),
+        ).resolves.toEqual({ value: 42, complete: true, issues: [] });
     });
 
     it("throws when an option has the wrong type", async () => {

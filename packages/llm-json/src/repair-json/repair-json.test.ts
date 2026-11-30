@@ -21,6 +21,17 @@ describe("repairJSON", () => {
         expect(parsePartialJSON(text)).toEqual({ value: [0], complete: true });
     });
 
+    it("repairs a root primitive when there is no object or array", () => {
+        expect(repairJSON("True")).toBe("true");
+        expect(repairJSON("  False \n")).toBe("false");
+        expect(repairJSON("None")).toBe("null");
+        expect(repairJSON("NaN")).toBe("null");
+        expect(repairJSON("'hello'")).toBe('"hello"');
+        expect(repairJSON('"cut off')).toBe('"cut off"');
+        expect(repairJSON("hello world")).toBeUndefined();
+        expect(repairJSON("42 is the answer")).toBeUndefined();
+    });
+
     it("returns valid JSON unchanged aside from outer whitespace", () => {
         expect(repairJSON('  {"a":1,"b":[true,null]}  ')).toBe(
             '{"a":1,"b":[true,null]}',

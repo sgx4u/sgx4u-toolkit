@@ -38,8 +38,9 @@ export async function parseLLMJSON<Output = unknown>(
     const repair = options.repair ?? true;
     const partial = options.partial ?? false;
 
-    const extracted = extractJSON(options.text);
-    if (extracted === undefined) return undefined;
+    // Text with no object or array is read whole, so a root primitive such
+    // as `42` or `True` is still a value.
+    const extracted = extractJSON(options.text) ?? options.text;
 
     const read = readJSONValue(extracted, {
         mode: repair ? "repair" : "strict",
