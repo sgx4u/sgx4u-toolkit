@@ -17,6 +17,14 @@ const jsonValue = fc.jsonValue({ maxDepth: 3 });
  */
 const propertySeed = 20_261_130;
 
+/**
+ * The two prefix properties parse every prefix of each generated document,
+ * about 7,000 coverage-instrumented parses per run. That stays under a second
+ * alone but passed 5 s on CI, where turbo runs every package's tests at once
+ * on a two-core runner, so they get their own budget instead of fewer inputs.
+ */
+const prefixPropertyTimeout = 30_000;
+
 async function collect<Value>(source: AsyncIterable<Value>): Promise<Value[]> {
     const values: Value[] = [];
     for await (const value of source) values.push(value);
@@ -69,62 +77,89 @@ describe("JSON invariants", () => {
         );
     });
 
-    it("keeps every prefix of an object or array defined until the full text", () => {
-        fc.assert(
-            fc.property(
-                fc.oneof(
-                    fc.array(jsonValue, { maxLength: 4 }),
-                    fc.dictionary(
-                        fc.string({ minLength: 1, maxLength: 6 }),
-                        jsonValue,
-                        { maxKeys: 4 },
+    it(
+        "keeps every prefix of an object or array defined until the full text",
+        { timeout: prefixPropertyTimeout },
+        () => {
+            fc.assert(
+                fc.property(
+                    fc.oneof(
+                        fc.array(jsonValue, { maxLength: 4 }),
+                        fc.dictionary(
+                            fc.string({ minLength: 1, maxLength: 6 }),
+                            jsonValue,
+                            { maxKeys: 4 },
+                        ),
                     ),
+                    (value) => {
+                        const text = JSON.stringify(value);
+                        const wrongPrefixes: number[] = [];
+                        for (
+                            let length = 1;
+                            length <= text.length;
+                            length += 1
+                        ) {
+                            const parsed = parsePartialJSON(
+                                text.slice(0, length),
+                            );
+                            if (parsed?.complete !== (length === text.length)) {
+                                wrongPrefixes.push(length);
+                            }
+                        }
+                        expect(wrongPrefixes).toEqual([]);
+                    },
                 ),
-                (value) => {
-                    const text = JSON.stringify(value);
-                    for (let length = 1; length <= text.length; length += 1) {
-                        const parsed = parsePartialJSON(text.slice(0, length));
-                        expect(parsed).toBeDefined();
-                        expect(parsed?.complete).toBe(length === text.length);
-                    }
-                },
-            ),
-            { numRuns: 30, seed: propertySeed },
-        );
-    });
+                { numRuns: 30, seed: propertySeed },
+            );
+        },
+    );
 
-    it("only extends a dropped partial as more of the text arrives", () => {
-        fc.assert(
-            fc.property(
-                fc.oneof(
-                    fc.array(jsonValue, { maxLength: 4 }),
-                    fc.dictionary(
-                        fc.string({ minLength: 1, maxLength: 6 }),
-                        jsonValue,
-                        { maxKeys: 4 },
+    it(
+        "only extends a dropped partial as more of the text arrives",
+        { timeout: prefixPropertyTimeout },
+        () => {
+            fc.assert(
+                fc.property(
+                    fc.oneof(
+                        fc.array(jsonValue, { maxLength: 4 }),
+                        fc.dictionary(
+                            fc.string({ minLength: 1, maxLength: 6 }),
+                            jsonValue,
+                            { maxKeys: 4 },
+                        ),
                     ),
-                ),
-                (value) => {
-                    const text = JSON.stringify(value);
-                    let previous: unknown;
-                    let hasPrevious = false;
-                    for (let length = 1; length <= text.length; length += 1) {
-                        const parsed = parsePartialJSON(text.slice(0, length), {
-                            truncatedNumber: "drop",
-                        });
-                        if (!hasPrevious) {
+                    (value) => {
+                        const text = JSON.stringify(value);
+                        let previous: unknown;
+                        let hasPrevious = false;
+                        const shrinkingPrefixes: number[] = [];
+                        for (
+                            let length = 1;
+                            length <= text.length;
+                            length += 1
+                        ) {
+                            const parsed = parsePartialJSON(
+                                text.slice(0, length),
+                                {
+                                    truncatedNumber: "drop",
+                                },
+                            );
+                            if (
+                                hasPrevious &&
+                                !isExtension(previous, parsed?.value)
+                            ) {
+                                shrinkingPrefixes.push(length);
+                            }
                             previous = parsed?.value;
                             hasPrevious = true;
-                            continue;
                         }
-                        expect(isExtension(previous, parsed?.value)).toBe(true);
-                        previous = parsed?.value;
-                    }
-                },
-            ),
-            { numRuns: 25, seed: propertySeed },
-        );
-    });
+                        expect(shrinkingPrefixes).toEqual([]);
+                    },
+                ),
+                { numRuns: 25, seed: propertySeed },
+            );
+        },
+    );
 
     it("repairs valid JSON to the same value and always returns parseable text", () => {
         fc.assert(
