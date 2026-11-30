@@ -11,7 +11,7 @@ const sizeLimitConfig = [
         name: "getBackoffDelay",
         path: "dist/index.js",
         import: "{ getBackoffDelay }",
-        limit: "0.95 kB",
+        limit: "0.98 kB",
         brotli: true,
     },
     {
@@ -32,7 +32,7 @@ const sizeLimitConfig = [
         name: "createLimiter",
         path: "dist/index.js",
         import: "{ createLimiter }",
-        limit: "1.5 kB",
+        limit: "1.55 kB",
         brotli: true,
     },
     {

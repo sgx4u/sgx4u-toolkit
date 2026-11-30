@@ -26,7 +26,7 @@ export function chunkBy(chunkByArguments: unknown): unknown[][] | undefined {
         readArgumentRecord<ChunkByArgumentsType<unknown>>(chunkByArguments);
     if (resolved === undefined) return undefined;
 
-    assertIteratee({ name: "by", value: resolved.by });
+    assertIteratee({ functionName: "chunkBy", name: "by", value: resolved.by });
     const array = readArray<unknown>(resolved.array);
     if (array === undefined) return undefined;
 

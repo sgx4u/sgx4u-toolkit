@@ -32,6 +32,7 @@ export function dropLast(dropLastArguments: unknown): unknown[] | undefined {
     if (parsed === undefined) return undefined;
 
     const count = assertNonNegativeInteger({
+        functionName: "dropLast",
         name: "count",
         value: parsed.count,
     });

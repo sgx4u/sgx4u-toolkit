@@ -36,6 +36,7 @@ export function getItemsAt(
     if (parsed === undefined) return undefined;
     if (!Array.isArray(parsed.indexes)) {
         throw typeError({
+            functionName: "getItemsAt",
             name: "indexes",
             requirement: "an array",
             received: parsed.indexes,

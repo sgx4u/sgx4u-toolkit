@@ -38,7 +38,7 @@ export function groupBy(
         readArgumentRecord<GroupByArgumentsType<unknown>>(groupByArguments);
     if (resolved === undefined) return undefined;
 
-    assertIteratee({ name: "by", value: resolved.by });
+    assertIteratee({ functionName: "groupBy", name: "by", value: resolved.by });
     const array = readArray<unknown>(resolved.array);
     if (array === undefined) return undefined;
 

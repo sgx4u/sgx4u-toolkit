@@ -28,14 +28,22 @@ export function createComparator<Item>(
     );
     if (resolved === undefined) {
         throw typeError({
+            functionName: "createComparator",
             name: "keys",
             requirement: "an array",
             received: createComparatorArguments,
         });
     }
 
-    const defaults = assertSortDefaults(sortDefaultsFrom(resolved));
-    const keys = normalizeSortKeys({ keys: resolved.keys, defaults });
+    const defaults = assertSortDefaults(
+        sortDefaultsFrom(resolved),
+        "createComparator",
+    );
+    const keys = normalizeSortKeys({
+        functionName: "createComparator",
+        keys: resolved.keys,
+        defaults,
+    });
     return comparatorForKeys(keys);
 }
 

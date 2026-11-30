@@ -24,6 +24,7 @@ export function getRetryAfter(
         options?.now === undefined
             ? Date.now()
             : assertFiniteNumber({
+                  functionName: "getRetryAfter",
                   name: "now",
                   value: options.now,
               });

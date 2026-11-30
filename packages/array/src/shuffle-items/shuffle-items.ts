@@ -83,5 +83,5 @@ function randomFrom(shuffleItemsArguments: {
         options.seed = shuffleItemsArguments.seed;
     }
 
-    return resolveRandom(options);
+    return resolveRandom({ functionName: "shuffleItems", ...options });
 }

@@ -50,5 +50,5 @@ When duplicate indexes, the result is the item is repeated. When a negative inde
 `{}`, a typed array, a `Set`, and a generator throw because `indexes` is missing. A bad `indexes` throws even when `array` is not an array.
 
 ```text
-`indexes` must be an array; received "no".
+getItemsAt: expected "indexes" to be an array, but received "no".
 ```

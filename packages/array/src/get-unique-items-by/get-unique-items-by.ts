@@ -37,8 +37,17 @@ export function getUniqueItemsBy(
     );
     if (resolved === undefined) return undefined;
 
-    assertIteratee({ name: "by", value: resolved.by });
-    assertChoice({ name: "keep", value: resolved.keep, choices: keepNames });
+    assertIteratee({
+        functionName: "getUniqueItemsBy",
+        name: "by",
+        value: resolved.by,
+    });
+    assertChoice({
+        functionName: "getUniqueItemsBy",
+        name: "keep",
+        value: resolved.keep,
+        choices: keepNames,
+    });
     const array = readArray<unknown>(resolved.array);
     if (array === undefined) return undefined;
 

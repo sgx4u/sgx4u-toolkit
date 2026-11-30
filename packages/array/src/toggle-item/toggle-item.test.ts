@@ -63,7 +63,7 @@ describe("toggleItem", () => {
             toggleItem({ array: [1], item: 1, placement: "middle" as never }),
         ).toThrow(RangeError);
         expect(() => toggleItem({ placement: "middle" } as never)).toThrow(
-            '`placement` must be "start" or "end"; received "middle".',
+            'toggleItem: expected "placement" to be "start" or "end", but received "middle".',
         );
     });
 

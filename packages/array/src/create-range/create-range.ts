@@ -28,7 +28,11 @@ export function createRange(input: unknown): number[] {
     if (typeof input === "number") {
         return buildRange({
             start: 0,
-            end: assertFiniteNumber({ name: "end", value: input }),
+            end: assertFiniteNumber({
+                functionName: "createRange",
+                name: "end",
+                value: input,
+            }),
             step: 1,
             inclusive: false,
         });
@@ -36,6 +40,7 @@ export function createRange(input: unknown): number[] {
 
     if (input === null || typeof input !== "object" || Array.isArray(input)) {
         throw typeError({
+            functionName: "createRange",
             name: "end",
             requirement: "a finite number",
             received: input,
@@ -47,10 +52,12 @@ export function createRange(input: unknown): number[] {
         createRangeArguments.start === undefined
             ? 0
             : assertFiniteNumber({
+                  functionName: "createRange",
                   name: "start",
                   value: createRangeArguments.start,
               });
     const end = assertFiniteNumber({
+        functionName: "createRange",
         name: "end",
         value: createRangeArguments.end,
     });
@@ -58,11 +65,13 @@ export function createRange(input: unknown): number[] {
         createRangeArguments.step === undefined
             ? 1
             : assertFiniteNumber({
+                  functionName: "createRange",
                   name: "step",
                   value: createRangeArguments.step,
               });
     if (step === 0) {
         throw rangeError({
+            functionName: "createRange",
             name: "step",
             requirement: "a non-zero finite number",
             received: step,

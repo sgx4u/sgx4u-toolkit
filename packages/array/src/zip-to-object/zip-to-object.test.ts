@@ -72,7 +72,7 @@ describe("zipToObject", () => {
     it("throws when keys is not an array", () => {
         expect(() => zipToObject({} as never)).toThrow(TypeError);
         expect(() => zipToObject({ keys: "a", values: [1] } as never)).toThrow(
-            '`keys` must be an array; received "a".',
+            'zipToObject: expected "keys" to be an array, but received "a".',
         );
         expect(() => zipToObject({ values: [1] } as never)).toThrow(TypeError);
         expect(() => zipToObject(new Uint8Array() as never)).toThrow(TypeError);
@@ -83,7 +83,9 @@ describe("zipToObject", () => {
     it("throws when values is neither an array nor a function", () => {
         expect(() =>
             zipToObject({ keys: ["a"], values: "no" as never }),
-        ).toThrow('`values` must be an array or a function; received "no".');
+        ).toThrow(
+            'zipToObject: expected "values" to be an array or a function, but received "no".',
+        );
         expect(() => zipToObject({ keys: ["a"] } as never)).toThrow(TypeError);
     });
 

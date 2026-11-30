@@ -30,6 +30,7 @@ export function partition(
     if (resolved === undefined) return undefined;
 
     const predicate = assertPredicate<unknown>({
+        functionName: "partition",
         name: "predicate",
         predicate: resolved.predicate,
     });

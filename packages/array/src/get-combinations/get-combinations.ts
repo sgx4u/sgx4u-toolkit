@@ -33,6 +33,7 @@ export function getCombinations(input: unknown): unknown[][] | undefined {
     if (array === undefined) return undefined;
 
     const size = assertNonNegativeInteger({
+        functionName: "getCombinations",
         name: "size",
         value: getCombinationsArguments.size,
     });

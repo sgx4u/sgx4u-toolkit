@@ -26,6 +26,7 @@ export function insertItems<Item>(
     if (resolved === undefined) return undefined;
     if (!Array.isArray(resolved.items)) {
         throw typeError({
+            functionName: "insertItems",
             name: "items",
             requirement: "an array",
             received: resolved.items,

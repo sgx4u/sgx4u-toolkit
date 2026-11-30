@@ -37,6 +37,7 @@ export function joinItems(joinItemsArguments: unknown): string | undefined {
         typeof resolved.format !== "function"
     ) {
         throw typeError({
+            functionName: "joinItems",
             name: "format",
             requirement: "a function",
             received: resolved.format,

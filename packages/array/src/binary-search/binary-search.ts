@@ -23,7 +23,10 @@ export function binarySearch(
 export function binarySearch(
     binarySearchArguments: unknown,
 ): number | undefined {
-    const plan = readSortedSearch<unknown>(binarySearchArguments);
+    const plan = readSortedSearch<unknown>(
+        binarySearchArguments,
+        "binarySearch",
+    );
     if (plan === undefined) return undefined;
 
     const index = bisectLeft(plan);

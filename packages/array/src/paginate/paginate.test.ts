@@ -94,7 +94,7 @@ describe("paginate", () => {
         expect(() =>
             paginate({ array: letters, page: 0, pageSize: 1 }),
         ).toThrow(
-            "`page` must be a finite integer greater than or equal to 1; received 0.",
+            'paginate: expected "page" to be a finite integer greater than or equal to 1, but received 0.',
         );
         expect(() =>
             paginate({ array: letters, page: 1.5, pageSize: 1 }),

@@ -52,5 +52,5 @@ An empty array, and an array with no match, return a new empty array. A hole is 
 When no matches, the result is a new `[]`. When an empty array, the result is a new `[]`. When a hole, when the predicate accepts `undefined`, the result is that index. When `null`, `"text"`, the result is `undefined`. When a non-array with a valid predicate, the result is `undefined`. When `{}`, a typed array, a `Set`, a generator, the function throws `TypeError`. When `predicate` that is not a function, the function throws throws, even when `array` is not an array.
 
 ```text
-`predicate` must be a function; received "no".
+findIndexes: expected "predicate" to be a function, but received "no".
 ```

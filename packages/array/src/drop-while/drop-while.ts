@@ -31,6 +31,7 @@ export function dropWhile(dropWhileArguments: unknown): unknown[] | undefined {
     if (parsed === undefined) return undefined;
 
     const predicate = assertPredicate({
+        functionName: "dropWhile",
         name: "predicate",
         predicate: parsed.predicate,
     });

@@ -59,5 +59,5 @@ When omitted `start` and `end`, the result is a new dense copy. When `start` pas
 A bad bound throws even when `array` is not an array.
 
 ```text
-`end` must be a finite number; received Infinity.
+sliceArray: expected "end" to be a finite number, but received Infinity.
 ```

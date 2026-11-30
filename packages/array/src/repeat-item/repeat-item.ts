@@ -21,6 +21,7 @@ export function repeatItem(repeatItemArguments: unknown): unknown[] {
         Array.isArray(repeatItemArguments)
     ) {
         throw typeError({
+            functionName: "repeatItem",
             name: "count",
             requirement: "a finite integer greater than or equal to 0",
             received: repeatItemArguments,
@@ -29,6 +30,7 @@ export function repeatItem(repeatItemArguments: unknown): unknown[] {
 
     const resolved = repeatItemArguments as RepeatItemArgumentsType<unknown>;
     const count = assertNonNegativeInteger({
+        functionName: "repeatItem",
         name: "count",
         value: resolved.count,
     });

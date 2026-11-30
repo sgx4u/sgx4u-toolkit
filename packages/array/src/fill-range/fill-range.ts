@@ -50,7 +50,11 @@ function readBound({
 }): number | undefined {
     if (bound === undefined) return undefined;
 
-    return assertFiniteNumber({ name, value: bound });
+    return assertFiniteNumber({
+        functionName: "fillRange",
+        name,
+        value: bound,
+    });
 }
 
 /**

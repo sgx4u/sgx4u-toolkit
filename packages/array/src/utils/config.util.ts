@@ -35,6 +35,7 @@ export type ResolvedArrayConfigType = {
  */
 export function resolveArrayConfig(
     config: ArrayConfigType | undefined,
+    functionName: string,
 ): ResolvedArrayConfigType {
     if (config === undefined) return Object.freeze({});
     if (
@@ -43,27 +44,35 @@ export function resolveArrayConfig(
         Array.isArray(config)
     ) {
         throw typeError({
+            functionName: functionName,
             name: "config",
             requirement: "an object",
             received: config,
         });
     }
 
-    const equals = readEquals(config.equals);
-    const locale = readLocale(config.locale);
-    const numeric = readBoolean({ name: "numeric", value: config.numeric });
+    const equals = readEquals(config.equals, functionName);
+    const locale = readLocale(config.locale, functionName);
+    const numeric = readBoolean({
+        functionName,
+        name: "config.numeric",
+        value: config.numeric,
+    });
     assertChoice({
+        functionName: functionName,
         name: "sensitivity",
         value: config.sensitivity,
         choices: sortSensitivities,
     });
     assertChoice({
+        functionName: functionName,
         name: "nulls",
         value: config.nulls,
         choices: sortNullPlacements,
     });
-    const random = readRandom(config.random);
+    const random = readRandom(config.random, functionName);
     const concurrency = assertConcurrency({
+        functionName: functionName,
         name: "concurrency",
         value: config.concurrency,
     });
@@ -111,11 +120,15 @@ export function resolveArrayConfig(
 /**
  * @returns The comparer, or `undefined` when it was omitted.
  */
-function readEquals(equals: unknown): EqualsType<unknown> | undefined {
+function readEquals(
+    equals: unknown,
+    functionName: string,
+): EqualsType<unknown> | undefined {
     if (equals === undefined) return undefined;
     if (typeof equals !== "function") {
         throw typeError({
-            name: "equals",
+            functionName: functionName,
+            name: "config.equals",
             requirement: "a function",
             received: equals,
         });
@@ -127,10 +140,13 @@ function readEquals(equals: unknown): EqualsType<unknown> | undefined {
 /**
  * @returns A string, a frozen copy of a tag list, or `undefined`.
  */
-function readLocale(locale: unknown): string | readonly string[] | undefined {
+function readLocale(
+    locale: unknown,
+    functionName: string,
+): string | readonly string[] | undefined {
     if (locale === undefined) return undefined;
 
-    assertLocale(locale as string | readonly string[]);
+    assertLocale(locale as string | readonly string[], functionName);
     if (typeof locale === "string") return locale;
 
     return Object.freeze([...(locale as readonly string[])]);
@@ -140,15 +156,22 @@ function readLocale(locale: unknown): string | readonly string[] | undefined {
  * @returns The boolean, or `undefined` when it was omitted.
  */
 function readBoolean({
+    functionName,
     name,
     value,
 }: {
+    functionName: string;
     name: string;
     value: unknown;
 }): boolean | undefined {
     if (value === undefined) return undefined;
     if (typeof value !== "boolean") {
-        throw typeError({ name, requirement: "a boolean", received: value });
+        throw typeError({
+            functionName: functionName,
+            name,
+            requirement: "a boolean",
+            received: value,
+        });
     }
 
     return value;
@@ -157,11 +180,15 @@ function readBoolean({
 /**
  * @returns The function, or `undefined` when it was omitted.
  */
-function readRandom(random: unknown): (() => number) | undefined {
+function readRandom(
+    random: unknown,
+    functionName: string,
+): (() => number) | undefined {
     if (random === undefined) return undefined;
     if (typeof random !== "function") {
         throw typeError({
-            name: "random",
+            functionName: functionName,
+            name: "config.random",
             requirement: "a function",
             received: random,
         });

@@ -32,6 +32,7 @@ export function withoutValues(
 
     const equals = resolveEquals(
         resolved.equals as EqualsType<unknown> | undefined,
+        "withoutValues",
     );
     const array = readArray<unknown>(resolved.array);
     const values = readArray<unknown>(resolved.values);

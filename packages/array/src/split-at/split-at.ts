@@ -36,7 +36,11 @@ export function splitAt(
     if (parsed === undefined) return undefined;
 
     const index = Math.trunc(
-        assertFiniteNumber({ name: "index", value: parsed.index }),
+        assertFiniteNumber({
+            functionName: "splitAt",
+            name: "index",
+            value: parsed.index,
+        }),
     );
     const array = readArray(parsed.array);
     if (array === undefined) return undefined;

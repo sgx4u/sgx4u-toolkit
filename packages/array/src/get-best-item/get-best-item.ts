@@ -28,7 +28,11 @@ export function getBestItem(input: unknown): unknown {
     const array = readArray(getBestItemArguments.array);
     if (array === undefined) return undefined;
 
-    assertFunction({ name: "isBetter", value: getBestItemArguments.isBetter });
+    assertFunction({
+        functionName: "getBestItem",
+        name: "isBetter",
+        value: getBestItemArguments.isBetter,
+    });
     if (array.length === 0) return undefined;
 
     const isBetter = getBestItemArguments.isBetter as (

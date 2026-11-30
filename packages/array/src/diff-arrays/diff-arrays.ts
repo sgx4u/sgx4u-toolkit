@@ -42,7 +42,7 @@ export function diffArrays(
     return multisetDiff({
         first,
         second,
-        equals: resolveEquals(diffArraysArguments.equals),
+        equals: resolveEquals(diffArraysArguments.equals, "diffArrays"),
     });
 }
 

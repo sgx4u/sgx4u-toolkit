@@ -38,6 +38,10 @@ export function unzipWith(unzipWithArguments: unknown): unknown[] | undefined {
  * @throws {@link TypeError} When `combine` is not a function.
  */
 function readCombine(combine: unknown): (...items: unknown[]) => unknown {
-    assertFunction({ name: "combine", value: combine });
+    assertFunction({
+        functionName: "unzipWith",
+        name: "combine",
+        value: combine,
+    });
     return combine as (...items: unknown[]) => unknown;
 }

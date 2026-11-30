@@ -102,7 +102,7 @@ describe("take", () => {
         expect(() => take(new Set([1]))).toThrow(TypeError);
         expect(() => take(oneNumber())).toThrow(TypeError);
         expect(() => take({ array: [1], count: -1 })).toThrow(
-            "`count` must be a finite integer greater than or equal to 0; received -1.",
+            'take: expected "count" to be a finite integer greater than or equal to 0, but received -1.',
         );
         expect(() => take({ array: [1], count: 1.5 })).toThrow(RangeError);
         expect(() =>
@@ -146,7 +146,7 @@ describe("take", () => {
     ])("names $scenario as the received count", ({ count, received }) => {
         expect(() => take({ array: [1], count: count as never })).toThrow(
             new TypeError(
-                `\`count\` must be a finite integer greater than or equal to 0; received ${received}.`,
+                `take: expected "count" to be a finite integer greater than or equal to 0, but received ${received}.`,
             ),
         );
     });
@@ -209,7 +209,7 @@ describe("take received-value wording", () => {
     ])("names $scenario in the error message", ({ value, received }) => {
         expect(() => take({ array: [1], count: value as never })).toThrow(
             new TypeError(
-                `\`count\` must be a finite integer greater than or equal to 0; received ${received}.`,
+                `take: expected "count" to be a finite integer greater than or equal to 0, but received ${received}.`,
             ),
         );
     });

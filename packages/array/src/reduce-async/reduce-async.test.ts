@@ -31,7 +31,7 @@ describe("reduceAsync", () => {
                 reducer: async (accumulator: number) => accumulator,
             } as never),
         ).rejects.toThrow(
-            "`initialValue` must be provided; received undefined.",
+            'reduceAsync: expected "initialValue" to be provided, but received undefined.',
         );
     });
 

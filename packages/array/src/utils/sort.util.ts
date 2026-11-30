@@ -58,18 +58,22 @@ function isUnorderedKey(value: unknown): boolean {
  */
 export function assertSortDefaults(
     defaults: SortDefaultsType,
+    functionName: string,
 ): SortDefaultsType {
     assertChoice({
+        functionName: functionName,
         name: "direction",
         value: defaults.direction,
         choices: sortDirections,
     });
     assertChoice({
+        functionName: functionName,
         name: "sensitivity",
         value: defaults.sensitivity,
         choices: sortSensitivities,
     });
     assertChoice({
+        functionName: functionName,
         name: "nulls",
         value: defaults.nulls,
         choices: sortNullPlacements,
@@ -79,13 +83,14 @@ export function assertSortDefaults(
         typeof defaults.numeric !== "boolean"
     ) {
         throw typeError({
+            functionName: functionName,
             name: "numeric",
             requirement: "a boolean",
             received: defaults.numeric,
         });
     }
 
-    assertLocale(defaults.locale);
+    assertLocale(defaults.locale, functionName);
     return defaults;
 }
 
@@ -179,27 +184,32 @@ export function compareSortKeys({
  * @throws {@link RangeError} When a key names an unknown option.
  */
 export function normalizeSortKeys<Item>({
+    functionName,
     keys,
     defaults,
 }: {
+    functionName: string;
     keys: readonly SortKeyType<Item>[];
     defaults: SortDefaultsType;
 }): PreparedSortKeyType<Item>[] {
     if (!Array.isArray(keys)) {
         throw typeError({
+            functionName: functionName,
             name: "keys",
             requirement: "an array",
             received: keys,
         });
     }
 
-    return keys.map((key) => normalizeOneKey({ key, defaults }));
+    return keys.map((key) => normalizeOneKey({ functionName, key, defaults }));
 }
 
 function normalizeOneKey<Item>({
+    functionName,
     key,
     defaults,
 }: {
+    functionName: string;
     key: SortKeyType<Item>;
     defaults: SortDefaultsType;
 }): PreparedSortKeyType<Item> {
@@ -209,6 +219,7 @@ function normalizeOneKey<Item>({
             direction: defaults.direction ?? "ascending",
             nulls: defaults.nulls ?? "last",
             collator: createCollator({
+                functionName: functionName,
                 locale: defaults.locale,
                 numeric: defaults.numeric === true,
                 sensitivity: defaults.sensitivity ?? "variant",
@@ -218,6 +229,7 @@ function normalizeOneKey<Item>({
 
     if (key === null || typeof key !== "object") {
         throw typeError({
+            functionName: functionName,
             name: "keys",
             requirement: "an array of property keys, functions, or key objects",
             received: key,
@@ -232,18 +244,25 @@ function normalizeOneKey<Item>({
         sensitivity?: unknown;
         nulls?: unknown;
     };
-    assertIteratee({ name: "by", value: keyObject.by });
+    assertIteratee({
+        functionName: functionName,
+        name: "by",
+        value: keyObject.by,
+    });
     assertChoice({
+        functionName: functionName,
         name: "direction",
         value: keyObject.direction,
         choices: sortDirections,
     });
     assertChoice({
+        functionName: functionName,
         name: "sensitivity",
         value: keyObject.sensitivity,
         choices: sortSensitivities,
     });
     assertChoice({
+        functionName: functionName,
         name: "nulls",
         value: keyObject.nulls,
         choices: sortNullPlacements,
@@ -253,6 +272,7 @@ function normalizeOneKey<Item>({
         typeof keyObject.numeric !== "boolean"
     ) {
         throw typeError({
+            functionName: functionName,
             name: "numeric",
             requirement: "a boolean",
             received: keyObject.numeric,
@@ -260,6 +280,7 @@ function normalizeOneKey<Item>({
     }
 
     const locale = resolveKeyLocale({
+        functionName,
         keyLocale: keyObject.locale,
         defaultLocale: defaults.locale,
     });
@@ -279,6 +300,7 @@ function normalizeOneKey<Item>({
             defaults.nulls ??
             "last",
         collator: createCollator({
+            functionName: functionName,
             locale,
             numeric: numeric === true,
             sensitivity,
@@ -311,9 +333,11 @@ function isBareIteratee<Item>(
  * @param keyLocale - Locale on the key, when the caller set it.
  */
 function resolveKeyLocale({
+    functionName,
     keyLocale,
     defaultLocale,
 }: {
+    functionName: string;
     keyLocale: unknown;
     defaultLocale: string | readonly string[] | undefined;
 }): string | readonly string[] | undefined {
@@ -327,6 +351,7 @@ function resolveKeyLocale({
     }
 
     throw typeError({
+        functionName: functionName,
         name: "locale",
         requirement: "a BCP 47 language tag or a list of tags",
         received: keyLocale,
@@ -369,10 +394,11 @@ export function comparatorForKeys<Item>(
  */
 export function searchKeyReader<Item>(
     by: IterateeType<Item> | undefined,
+    functionName: string,
 ): (item: Item) => unknown {
     if (by === undefined) return (item: Item) => item;
 
-    assertIteratee({ name: "by", value: by });
+    assertIteratee({ functionName: functionName, name: "by", value: by });
     const read = resolveIteratee(by);
     return (item: Item) => read(item, 0, [item]);
 }
@@ -409,9 +435,11 @@ export function comparePreparedItems<Item>({
 }
 
 export function searchComparison({
+    functionName,
     defaults,
     numeric,
 }: {
+    functionName: string;
     defaults: SortDefaultsType;
     numeric: boolean;
 }): {
@@ -419,9 +447,10 @@ export function searchComparison({
     nulls: "first" | "last";
     direction: DirectionType;
 } {
-    const validated = assertSortDefaults(defaults);
+    const validated = assertSortDefaults(defaults, functionName);
     return {
         collator: createCollator({
+            functionName: functionName,
             locale: validated.locale,
             numeric,
             sensitivity: validated.sensitivity ?? "variant",

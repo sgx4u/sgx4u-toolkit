@@ -7,14 +7,17 @@ import { rangeError, typeError } from "./errors.util.js";
  * @throws {@link RangeError} When `value` is negative, fractional, or not finite.
  */
 export function assertNonNegativeInteger({
+    functionName,
     name,
     value,
 }: {
+    functionName: string;
     name: string;
     value: unknown;
 }): number {
     if (typeof value !== "number") {
         throw typeError({
+            functionName: functionName,
             name,
             requirement: "a finite integer greater than or equal to 0",
             received: value,
@@ -23,6 +26,7 @@ export function assertNonNegativeInteger({
 
     if (!Number.isInteger(value) || value < 0) {
         throw rangeError({
+            functionName: functionName,
             name,
             requirement: "a finite integer greater than or equal to 0",
             received: value,
@@ -39,14 +43,17 @@ export function assertNonNegativeInteger({
  * @throws {@link RangeError} When `value` is less than 1, fractional, or not finite.
  */
 export function assertPositiveInteger({
+    functionName,
     name,
     value,
 }: {
+    functionName: string;
     name: string;
     value: unknown;
 }): number {
     if (typeof value !== "number") {
         throw typeError({
+            functionName: functionName,
             name,
             requirement: "a finite integer greater than or equal to 1",
             received: value,
@@ -55,6 +62,7 @@ export function assertPositiveInteger({
 
     if (!Number.isInteger(value) || value < 1) {
         throw rangeError({
+            functionName: functionName,
             name,
             requirement: "a finite integer greater than or equal to 1",
             received: value,
@@ -71,14 +79,17 @@ export function assertPositiveInteger({
  * @throws {@link RangeError} When `value` is negative or not finite.
  */
 export function assertNonNegativeNumber({
+    functionName,
     name,
     value,
 }: {
+    functionName: string;
     name: string;
     value: unknown;
 }): number {
     if (typeof value !== "number") {
         throw typeError({
+            functionName: functionName,
             name,
             requirement: "a finite number greater than or equal to 0",
             received: value,
@@ -87,6 +98,7 @@ export function assertNonNegativeNumber({
 
     if (!Number.isFinite(value) || value < 0) {
         throw rangeError({
+            functionName: functionName,
             name,
             requirement: "a finite number greater than or equal to 0",
             received: value,
@@ -103,14 +115,17 @@ export function assertNonNegativeNumber({
  * @throws {@link RangeError} When `value` is not finite.
  */
 export function assertFiniteNumber({
+    functionName,
     name,
     value,
 }: {
+    functionName: string;
     name: string;
     value: unknown;
 }): number {
     if (typeof value !== "number") {
         throw typeError({
+            functionName: functionName,
             name,
             requirement: "a finite number",
             received: value,
@@ -119,6 +134,7 @@ export function assertFiniteNumber({
 
     if (!Number.isFinite(value)) {
         throw rangeError({
+            functionName: functionName,
             name,
             requirement: "a finite number",
             received: value,
@@ -135,14 +151,17 @@ export function assertFiniteNumber({
  * @throws {@link RangeError} When `value` is not finite or is less than or equal to 0.
  */
 export function assertPositiveNumber({
+    functionName,
     name,
     value,
 }: {
+    functionName: string;
     name: string;
     value: unknown;
 }): number {
     if (typeof value !== "number") {
         throw typeError({
+            functionName: functionName,
             name,
             requirement: "a finite number greater than 0",
             received: value,
@@ -151,6 +170,7 @@ export function assertPositiveNumber({
 
     if (!Number.isFinite(value) || value <= 0) {
         throw rangeError({
+            functionName: functionName,
             name,
             requirement: "a finite number greater than 0",
             received: value,
@@ -169,15 +189,18 @@ export function assertPositiveNumber({
  * @throws {@link RangeError} When `minimumDelay` is greater than `maximumDelay`.
  */
 export function assertDelayRange({
+    functionName,
     minimumDelay,
     maximumDelay,
 }: {
+    functionName: string;
     minimumDelay: number;
     maximumDelay: number;
 }): void {
     if (minimumDelay <= maximumDelay) return;
 
     throw rangeError({
+        functionName: functionName,
         name: "minimumDelay",
         requirement: `less than or equal to \`maximumDelay\` (${maximumDelay})`,
         received: minimumDelay,

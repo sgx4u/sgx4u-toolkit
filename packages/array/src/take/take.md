@@ -50,5 +50,5 @@ When `count` of `0`, the result is a new `[]`. When `count` past the end, the re
 `{}`, a typed array, a `Set`, and a generator are objects without `count`, so they throw. `count` is checked even when `array` is not an array.
 
 ```text
-`count` must be a finite integer greater than or equal to 0; received -1.
+take: expected "count" to be a finite integer greater than or equal to 0, but received -1.
 ```

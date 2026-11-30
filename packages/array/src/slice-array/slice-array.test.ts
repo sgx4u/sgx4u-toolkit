@@ -62,7 +62,9 @@ describe("sliceArray", () => {
         );
         expect(() =>
             sliceArray({ array: [1], end: Number.POSITIVE_INFINITY }),
-        ).toThrow("`end` must be a finite number; received Infinity.");
+        ).toThrow(
+            'sliceArray: expected "end" to be a finite number, but received Infinity.',
+        );
         expect(() =>
             sliceArray({ array: [1], start: "1" as unknown as number }),
         ).toThrow(TypeError);

@@ -225,7 +225,7 @@ describe("getBackoffDelay", () => {
         expect(() => getBackoffDelay(null as never)).toThrow(TypeError);
         expect(() => getBackoffDelay("2" as never)).toThrow(TypeError);
         expect(() => getBackoffDelay([2] as never)).toThrow(
-            "`options` must be an object; received",
+            'getBackoffDelay: expected "options" to be an object, but received',
         );
     });
 
@@ -253,7 +253,7 @@ describe("getBackoffDelay", () => {
         ({ options, received }) => {
             expect(() => getBackoffDelay(options as never)).toThrow(
                 new TypeError(
-                    `\`options\` must be an object; received ${received}.`,
+                    `getBackoffDelay: expected "options" to be an object, but received ${received}.`,
                 ),
             );
         },
@@ -301,7 +301,7 @@ describe("getBackoffDelay", () => {
                 getBackoffDelay({ attempt: attempt as never }),
             ).toThrow(
                 new TypeError(
-                    `\`attempt\` must be a finite integer greater than or equal to 1; received ${received}.`,
+                    `getBackoffDelay: expected "attempt" to be a finite integer greater than or equal to 1, but received ${received}.`,
                 ),
             );
         },
@@ -327,7 +327,7 @@ describe("getBackoffDelay", () => {
                 maximumDelay: 500,
             }),
         ).toThrow(
-            "`minimumDelay` must be less than or equal to `maximumDelay` (500); received 600.",
+            'getBackoffDelay: expected "minimumDelay" to be less than or equal to `maximumDelay` (500), but received 600.',
         );
         expect(() =>
             getBackoffDelay({ attempt: 2, minimumDelay: 40_000 }),
@@ -496,7 +496,7 @@ describe("getBackoffDelay received-value wording", () => {
     ])("names $scenario in the error message", ({ value, received }) => {
         expect(() => getBackoffDelay({ attempt: value as never })).toThrow(
             new TypeError(
-                `\`attempt\` must be a finite integer greater than or equal to 1; received ${received}.`,
+                `getBackoffDelay: expected "attempt" to be a finite integer greater than or equal to 1, but received ${received}.`,
             ),
         );
     });

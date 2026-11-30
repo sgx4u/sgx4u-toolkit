@@ -20,7 +20,7 @@ import { getPowerSet } from "../get-power-set/get-power-set.js";
 export function createCombinatorics(
     config?: ArrayConfigType,
 ): CombinatoricsToolkitType {
-    resolveArrayConfig(config);
+    resolveArrayConfig(config, "createCombinatorics");
     const toolkit: CombinatoricsToolkitType = {
         getCartesianProduct,
         getCombinations,

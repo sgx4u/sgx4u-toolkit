@@ -29,7 +29,11 @@ export function rotateItems<Item>(
         );
     if (resolved === undefined) return undefined;
 
-    const count = assertInteger({ name: "count", value: resolved.count });
+    const count = assertInteger({
+        functionName: "rotateItems",
+        name: "count",
+        value: resolved.count,
+    });
     const array = readArray<Item>(resolved.array);
     if (array === undefined) return undefined;
 

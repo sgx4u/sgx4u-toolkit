@@ -442,12 +442,12 @@ describe("retry", () => {
     it("throws when options are not usable", async () => {
         expect(() => retry(null as never)).toThrow(TypeError);
         expect(() => retry([() => "done"] as never)).toThrow(
-            "`options` must be an object; received",
+            'retry: expected "options" to be an object, but received',
         );
         expect(() =>
             retry({ run: () => "done", minimumDelay: 600, maximumDelay: 500 }),
         ).toThrow(
-            "`minimumDelay` must be less than or equal to `maximumDelay` (500); received 600.",
+            'retry: expected "minimumDelay" to be less than or equal to `maximumDelay` (500), but received 600.',
         );
         expect(() =>
             retry({ run: () => "done", minimumDelay: 40_000 }),

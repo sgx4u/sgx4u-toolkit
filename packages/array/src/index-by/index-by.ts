@@ -37,8 +37,9 @@ export function indexBy(
         readArgumentRecord<IndexByArgumentsType<unknown>>(indexByArguments);
     if (resolved === undefined) return undefined;
 
-    assertIteratee({ name: "by", value: resolved.by });
+    assertIteratee({ functionName: "indexBy", name: "by", value: resolved.by });
     assertChoice({
+        functionName: "indexBy",
         name: "onConflict",
         value: resolved.onConflict,
         choices: conflictNames,
@@ -73,7 +74,7 @@ function indexItems<Item>({
         if (seen.has(key)) {
             if (onConflict === "throw") {
                 throw new RangeError(
-                    `\`by\` produced a duplicate key ${describeReceived(String(key))} while \`onConflict\` is "throw".`,
+                    `indexBy: expected "by" not to produce a duplicate key while "onConflict" is "throw", but received ${describeReceived(String(key))}.`,
                 );
             }
 

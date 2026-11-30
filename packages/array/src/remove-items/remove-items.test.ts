@@ -86,13 +86,13 @@ describe("removeItems", () => {
 
     it("throws when neither predicate nor values is provided", () => {
         expect(() => removeItems({} as never)).toThrow(
-            "`removeItems` requires `predicate` or `values`.",
+            'removeItems: expected "predicate" or "values" to be provided, but received neither.',
         );
         expect(() => removeItems({ array: [1] })).toThrow(
-            "`removeItems` requires `predicate` or `values`.",
+            'removeItems: expected "predicate" or "values" to be provided, but received neither.',
         );
         expect(() => removeItems({ array: "no" } as never)).toThrow(
-            "`removeItems` requires `predicate` or `values`.",
+            'removeItems: expected "predicate" or "values" to be provided, but received neither.',
         );
     });
 
@@ -106,7 +106,9 @@ describe("removeItems", () => {
     it("throws when values is present and is not an array", () => {
         expect(() =>
             removeItems({ array: [1], values: "no" as never }),
-        ).toThrow('`values` must be an array; received "no".');
+        ).toThrow(
+            'removeItems: expected "values" to be an array, but received "no".',
+        );
     });
 
     it("throws when equals is present and is not a function", () => {

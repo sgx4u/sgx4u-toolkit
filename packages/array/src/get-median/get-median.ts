@@ -45,10 +45,16 @@ function finiteValues(input: unknown): number[] | undefined {
     const array = readArray(getMedianArguments.array);
     if (array === undefined) return undefined;
     if (getMedianArguments.by !== undefined) {
-        assertIteratee({ name: "by", value: getMedianArguments.by });
+        assertIteratee({
+            functionName: "getMedian",
+            name: "by",
+            value: getMedianArguments.by,
+        });
     }
 
-    return readFiniteNumbers({ array, by: getMedianArguments.by }).map(
-        (sample) => sample.value,
-    );
+    return readFiniteNumbers({
+        functionName: "getMedian",
+        array,
+        by: getMedianArguments.by,
+    }).map((sample) => sample.value);
 }

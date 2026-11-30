@@ -33,7 +33,12 @@ export function zipWith(zipWithArguments: unknown): unknown[] | undefined {
     if (resolved === undefined) return undefined;
 
     const combine = readCombine(resolved.combine);
-    assertChoice({ name: "mode", value: resolved.mode, choices: zipModes });
+    assertChoice({
+        functionName: "zipWith",
+        name: "mode",
+        value: resolved.mode,
+        choices: zipModes,
+    });
     const arrays = readArrayList<unknown>(resolved.arrays);
     if (arrays === undefined) return undefined;
 
@@ -51,7 +56,11 @@ export function zipWith(zipWithArguments: unknown): unknown[] | undefined {
  * @throws {@link TypeError} When `combine` is not a function.
  */
 function readCombine(combine: unknown): (...items: unknown[]) => unknown {
-    assertFunction({ name: "combine", value: combine });
+    assertFunction({
+        functionName: "zipWith",
+        name: "combine",
+        value: combine,
+    });
     return combine as (...items: unknown[]) => unknown;
 }
 
@@ -74,7 +83,7 @@ function tupleCount({
 
     if (mode === "strict" && lengths.some((length) => length !== lengths[0])) {
         throw new RangeError(
-            `\`arrays\` must have the same length when \`mode\` is "strict"; received ${lengths}.`,
+            `zipWith: expected "arrays" to have the same length when "mode" is "strict", but received ${lengths}.`,
         );
     }
 

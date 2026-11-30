@@ -31,11 +31,13 @@ export function getPageItems(input: unknown): unknown[] | undefined {
     if (array === undefined) return undefined;
 
     const page = assertInteger({
+        functionName: "getPageItems",
         name: "page",
         value: getPageItemsArguments.page,
     });
     if (page < 1) {
         throw rangeError({
+            functionName: "getPageItems",
             name: "page",
             requirement: "a finite integer greater than or equal to 1",
             received: page,
@@ -43,6 +45,7 @@ export function getPageItems(input: unknown): unknown[] | undefined {
     }
 
     const pageSize = assertPositiveInteger({
+        functionName: "getPageItems",
         name: "pageSize",
         value: getPageItemsArguments.pageSize,
     });

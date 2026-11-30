@@ -34,6 +34,7 @@ export function cycleItems(
     if (resolved === undefined) return undefined;
 
     const count = assertNonNegativeInteger({
+        functionName: "cycleItems",
         name: "count",
         value: resolved.count,
     });

@@ -27,6 +27,7 @@ export function padArrayEnd<Item>(
     if (resolved === undefined) return undefined;
 
     const length = assertNonNegativeInteger({
+        functionName: "padArrayEnd",
         name: "length",
         value: resolved.length,
     });

@@ -70,6 +70,6 @@ await reduceAsync({
 
 Reduces the array from left to right. Each step waits for the previous step. There is no concurrency limit.
 
-When empty array, the result is Resolves to `initialValue`. When `array` is not an array, the result is Rejects with `TypeError`. When `reducer` is not a function, the result is Rejects with `TypeError`. When `initialValue` is missing, the result is Rejects with `TypeError`: `` `initialValue` must be provided; received undefined. ``. When `signal` is already aborted, including on an empty array, the result is Rejects with `signal.reason`. When `signal` aborts during an item, the result is the next item rejects with `signal.reason`.
+When empty array, the result is Resolves to `initialValue`. When `array` is not an array, the result is Rejects with `TypeError`. When `reducer` is not a function, the result is Rejects with `TypeError`. When `initialValue` is missing, the result is Rejects with `TypeError`: `reduceAsync: expected "initialValue" to be provided, but received undefined.`. When `signal` is already aborted, including on an empty array, the result is Rejects with `signal.reason`. When `signal` aborts during an item, the result is the next item rejects with `signal.reason`.
 
 The input array is not mutated.

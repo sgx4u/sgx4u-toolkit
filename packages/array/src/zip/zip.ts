@@ -31,7 +31,12 @@ export function zip(zipArguments: unknown): unknown[][] | undefined {
         readArgumentRecord<ZipArgumentsType<unknown>>(zipArguments);
     if (resolved === undefined) return undefined;
 
-    assertChoice({ name: "mode", value: resolved.mode, choices: zipModes });
+    assertChoice({
+        functionName: "zip",
+        name: "mode",
+        value: resolved.mode,
+        choices: zipModes,
+    });
     const arrays = readArrayList<unknown>(resolved.arrays);
     if (arrays === undefined) return undefined;
 
@@ -62,7 +67,7 @@ function tupleCount({
 
     if (mode === "strict" && lengths.some((length) => length !== lengths[0])) {
         throw new RangeError(
-            `\`arrays\` must have the same length when \`mode\` is "strict"; received ${lengths}.`,
+            `zip: expected "arrays" to have the same length when "mode" is "strict", but received ${lengths}.`,
         );
     }
 

@@ -31,7 +31,11 @@ export function getMode(input: unknown): unknown[] | undefined {
     const array = readArray(getModeArguments.array);
     if (array === undefined) return undefined;
     if (getModeArguments.by !== undefined) {
-        assertIteratee({ name: "by", value: getModeArguments.by });
+        assertIteratee({
+            functionName: "getMode",
+            name: "by",
+            value: getModeArguments.by,
+        });
     }
 
     if (array.length === 0) return undefined;

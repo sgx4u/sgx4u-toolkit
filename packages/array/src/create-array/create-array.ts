@@ -150,7 +150,7 @@ import { zipWith } from "../zip-with/zip-with.js";
  * @throws {@link RangeError} When a field is the right type but not usable, including `concurrency` of `0`.
  */
 export function createArray(config?: ArrayConfigType): ArrayToolkitType {
-    const resolved = resolveArrayConfig(config);
+    const resolved = resolveArrayConfig(config, "createArray");
     const toolkit: ArrayToolkitType = {
         applyArrayPatch: applyArrayPatch,
         binItems: binItems,

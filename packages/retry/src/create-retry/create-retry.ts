@@ -32,13 +32,14 @@ export function createRetry(
         Array.isArray(options)
     ) {
         throw typeError({
+            functionName: "createRetry",
             name: "options",
             requirement: "an object",
             received: options,
         });
     }
 
-    validateRetryOptions(options);
+    validateRetryOptions(options, "createRetry");
     const bound = copyRetryOptions(options);
 
     return {

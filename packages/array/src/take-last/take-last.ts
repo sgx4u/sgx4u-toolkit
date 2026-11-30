@@ -31,6 +31,7 @@ export function takeLast(takeLastArguments: unknown): unknown[] | undefined {
     if (parsed === undefined) return undefined;
 
     const count = assertNonNegativeInteger({
+        functionName: "takeLast",
         name: "count",
         value: parsed.count,
     });

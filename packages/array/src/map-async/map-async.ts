@@ -24,6 +24,7 @@ export async function mapAsync<Item, Result>(
     mapAsyncArguments: MapAsyncArgumentsType<Item, Result>,
 ): Promise<Result[]> {
     const { items, work } = prepareAsyncWork<Item>({
+        functionName: "mapAsync",
         array: mapAsyncArguments?.array,
         workerName: "mapper",
         worker: mapAsyncArguments?.mapper,

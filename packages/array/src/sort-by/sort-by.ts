@@ -45,8 +45,12 @@ export function sortBy(sortByArguments: unknown): unknown[] | undefined {
         readArgumentRecord<SortByArgumentsType<unknown>>(sortByArguments);
     if (resolved === undefined) return undefined;
 
-    const defaults = assertSortDefaults(sortDefaultsFrom(resolved));
-    const keys = normalizeSortKeys({ keys: resolved.keys, defaults });
+    const defaults = assertSortDefaults(sortDefaultsFrom(resolved), "sortBy");
+    const keys = normalizeSortKeys({
+        functionName: "sortBy",
+        keys: resolved.keys,
+        defaults,
+    });
     const array = readArray<unknown>(resolved.array);
     if (array === undefined) return undefined;
 

@@ -34,6 +34,7 @@ export function repeatArray(
     if (resolved === undefined) return undefined;
 
     const count = assertNonNegativeInteger({
+        functionName: "repeatArray",
         name: "count",
         value: resolved.count,
     });

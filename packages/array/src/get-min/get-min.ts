@@ -41,8 +41,16 @@ export function getMin(input: unknown): unknown {
     if (array === undefined || array.length === 0) return undefined;
     if (getMinArguments.by === undefined) return minimumItem(array);
 
-    assertIteratee({ name: "by", value: getMinArguments.by });
-    const samples = readFiniteNumbers({ array, by: getMinArguments.by });
+    assertIteratee({
+        functionName: "getMin",
+        name: "by",
+        value: getMinArguments.by,
+    });
+    const samples = readFiniteNumbers({
+        functionName: "getMin",
+        array,
+        by: getMinArguments.by,
+    });
     let champion = samples[0] as NumericSampleType<unknown>;
 
     for (let index = 1; index < samples.length; index += 1) {

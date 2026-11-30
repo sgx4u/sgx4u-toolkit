@@ -36,6 +36,7 @@ export function getPermutations(input: unknown): unknown[][] | undefined {
         getPermutationsArguments.size === undefined
             ? array.length
             : assertNonNegativeInteger({
+                  functionName: "getPermutations",
                   name: "size",
                   value: getPermutationsArguments.size,
               });

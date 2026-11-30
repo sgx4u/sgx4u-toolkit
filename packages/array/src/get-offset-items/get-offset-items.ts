@@ -30,10 +30,12 @@ export function getOffsetItems(input: unknown): unknown[] | undefined {
     if (array === undefined) return undefined;
 
     const offset = assertNonNegativeInteger({
+        functionName: "getOffsetItems",
         name: "offset",
         value: getOffsetItemsArguments.offset,
     });
     const limit = assertNonNegativeInteger({
+        functionName: "getOffsetItems",
         name: "limit",
         value: getOffsetItemsArguments.limit,
     });

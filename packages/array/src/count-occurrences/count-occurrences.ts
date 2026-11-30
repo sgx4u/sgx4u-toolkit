@@ -32,6 +32,7 @@ export function countOccurrences(
 
     const equals = resolveEquals(
         resolved.equals as EqualsType<unknown> | undefined,
+        "countOccurrences",
     );
     const array = readArray<unknown>(resolved.array);
     if (array === undefined) return undefined;

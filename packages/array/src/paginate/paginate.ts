@@ -37,6 +37,7 @@ export function paginate(input: unknown): PageResultType<unknown> | undefined {
 
     const page = readPage(paginateArguments.page);
     const pageSize = assertPositiveInteger({
+        functionName: "paginate",
         name: "pageSize",
         value: paginateArguments.pageSize,
     });
@@ -44,9 +45,14 @@ export function paginate(input: unknown): PageResultType<unknown> | undefined {
 }
 
 function readPage(page: unknown): number {
-    const integer = assertInteger({ name: "page", value: page });
+    const integer = assertInteger({
+        functionName: "paginate",
+        name: "page",
+        value: page,
+    });
     if (integer < 1) {
         throw rangeError({
+            functionName: "paginate",
             name: "page",
             requirement: "a finite integer greater than or equal to 1",
             received: integer,

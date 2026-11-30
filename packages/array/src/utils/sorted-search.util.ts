@@ -36,16 +36,21 @@ type SortedSearchArgumentsType<Item> = {
  */
 export function readSortedSearch<Item>(
     searchArguments: unknown,
+    functionName: string,
 ): SortedSearchPlanType<Item> | undefined {
     const resolved =
         readArgumentRecord<SortedSearchArgumentsType<Item>>(searchArguments);
     if (resolved === undefined) return undefined;
 
     const search = searchComparison({
+        functionName: functionName,
         defaults: sortDefaultsFrom(resolved),
         numeric: resolved.numeric === true,
     });
-    const read = searchKeyReader(resolved.by as IterateeType<Item> | undefined);
+    const read = searchKeyReader(
+        resolved.by as IterateeType<Item> | undefined,
+        functionName,
+    );
     const array = readArray<Item>(resolved.array);
     if (array === undefined) return undefined;
 

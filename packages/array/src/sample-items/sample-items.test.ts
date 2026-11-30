@@ -50,7 +50,7 @@ describe("sampleItems", () => {
             RangeError,
         );
         expect(() => sampleItems({ array: [1, 2], count: 3 })).toThrow(
-            "`count` must be less than or equal to the array length 2; received 3.",
+            'sampleItems: expected "count" to be less than or equal to the array length 2, but received 3.',
         );
     });
 

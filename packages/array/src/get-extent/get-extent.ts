@@ -36,8 +36,16 @@ export function getExtent(input: unknown): ExtentType<unknown> | undefined {
     if (array === undefined || array.length === 0) return undefined;
     if (getExtentArguments.by === undefined) return extentOfItems(array);
 
-    assertIteratee({ name: "by", value: getExtentArguments.by });
-    const samples = readFiniteNumbers({ array, by: getExtentArguments.by });
+    assertIteratee({
+        functionName: "getExtent",
+        name: "by",
+        value: getExtentArguments.by,
+    });
+    const samples = readFiniteNumbers({
+        functionName: "getExtent",
+        array,
+        by: getExtentArguments.by,
+    });
     const first = samples[0] as NumericSampleType<unknown>;
 
     let minimum = first;

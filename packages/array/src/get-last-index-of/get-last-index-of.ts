@@ -35,7 +35,7 @@ export function getLastIndexOf(
     );
     if (parsed === undefined) return undefined;
 
-    const equals = resolveEquals(parsed.equals);
+    const equals = resolveEquals(parsed.equals, "getLastIndexOf");
     const array = readArray(parsed.array);
     if (array === undefined) return undefined;
 

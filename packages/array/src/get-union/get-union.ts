@@ -63,13 +63,16 @@ function readComparison<Item>({
     equals: unknown;
 }): ItemComparisonType<Item> {
     if (by !== undefined) {
-        assertIteratee({ name: "by", value: by });
+        assertIteratee({ functionName: "getUnion", name: "by", value: by });
         return { kind: "key", read: resolveIteratee(by as IterateeType<Item>) };
     }
 
     return {
         kind: "equals",
-        equals: resolveEquals(equals as EqualsType<Item> | undefined),
+        equals: resolveEquals(
+            equals as EqualsType<Item> | undefined,
+            "getUnion",
+        ),
     };
 }
 

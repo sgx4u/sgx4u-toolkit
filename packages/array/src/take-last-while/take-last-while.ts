@@ -34,6 +34,7 @@ export function takeLastWhile(
     if (parsed === undefined) return undefined;
 
     const predicate = assertPredicate({
+        functionName: "takeLastWhile",
         name: "predicate",
         predicate: parsed.predicate,
     });

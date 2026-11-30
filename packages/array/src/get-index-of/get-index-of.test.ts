@@ -110,7 +110,9 @@ describe("getIndexOf", () => {
                     right: number,
                 ) => boolean,
             }),
-        ).toThrow('`equals` must be a function; received "no".');
+        ).toThrow(
+            'getIndexOf: expected "equals" to be a function, but received "no".',
+        );
     });
 
     it("does not mutate a frozen array", () => {

@@ -25,6 +25,7 @@ export async function flatMapAsync<Item, Result>(
     flatMapAsyncArguments: FlatMapAsyncArgumentsType<Item, Result>,
 ): Promise<Result[]> {
     const { items, work } = prepareAsyncWork<Item>({
+        functionName: "flatMapAsync",
         array: flatMapAsyncArguments?.array,
         workerName: "mapper",
         worker: flatMapAsyncArguments?.mapper,

@@ -71,7 +71,7 @@ describe("removeAtIndexes", () => {
             removeAtIndexes({ array: [1], indexes: "no" as never }),
         ).toThrow(TypeError);
         expect(() => removeAtIndexes({ indexes: 1 } as never)).toThrow(
-            "`indexes` must be an array; received 1.",
+            'removeAtIndexes: expected "indexes" to be an array, but received 1.',
         );
         expect(() => removeAtIndexes({ array: [1] } as never)).toThrow(
             TypeError,

@@ -59,7 +59,9 @@ describe("joinItems", () => {
     it("throws when format is present and is not a function", () => {
         expect(() =>
             joinItems({ array: ["A"], format: "no" as never }),
-        ).toThrow('`format` must be a function; received "no".');
+        ).toThrow(
+            'joinItems: expected "format" to be a function, but received "no".',
+        );
         expect(() => joinItems({ format: 1 } as never)).toThrow(TypeError);
     });
 
