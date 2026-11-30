@@ -23,6 +23,8 @@ import type {
 /**
  * Returns the guard functions with `options` bound as the defaults.
  *
+ * A defined field on a later call replaces the bound value for that call.
+ * An omitted field, or one set to `undefined`, keeps the bound value.
  * Two instances do not share option objects. Creating one does not change
  * the package functions. Validation runs now.
  *

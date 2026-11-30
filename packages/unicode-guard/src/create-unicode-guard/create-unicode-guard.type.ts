@@ -33,10 +33,11 @@ export interface UnicodeGuardOptions {
  *
  * `mode` applies to `guardText`. `stripHiddenCharacters` always strips.
  * `findHiddenCharacters` and `hasHiddenCharacters` always detect.
- * A value passed on a call replaces the bound value for that call.
+ * A defined field on a call replaces the bound value for that call.
+ * An omitted field, or one set to `undefined`, keeps the bound value.
  */
 export interface UnicodeGuard {
-    /** `guardText` with the bound defaults. A call replaces any bound field. */
+    /** `guardText` with the bound defaults. A defined call field replaces the bound value. */
     guardText: (text: string, options?: GuardTextOptions) => GuardTextResult;
     /** Lists hidden characters. Always uses detect mode. */
     findHiddenCharacters: (

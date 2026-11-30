@@ -46,7 +46,7 @@ createUnicodeGuard({ mode: "escape" }).guardText("a\u200Bb").text;
 
 ## Edge cases
 
-A call can replace any bound field. `stripHiddenCharacters` still strips when the bound mode is `"detect"`. `revealHiddenText` takes no options. Two instances do not share option objects, and the package functions stay on their own defaults. A non-object `options`, or an option of the wrong type, throws `TypeError` when the instance is created. A bad option on a later call throws `TypeError` from that call.
+A defined field on a later call replaces the bound value. An omitted field, or one set to `undefined`, keeps the bound value. `stripHiddenCharacters` still strips when the bound mode is `"detect"`. `revealHiddenText` takes no options. Two instances do not share option objects, and the package functions stay on their own defaults. A non-object `options`, or an option of the wrong type, throws `TypeError` when the instance is created. A bad option on a later call throws `TypeError` from that call.
 
 ## Related
 
