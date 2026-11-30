@@ -1,5 +1,11 @@
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { guardText, type HiddenCharacterReason } from "../index.js";
+import {
+    guardText,
+    hasHiddenCharacters,
+    stripHiddenCharacters,
+    type HiddenCharacterReason,
+} from "../index.js";
 
 const englandFlag =
     "\u{1F3F4}\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}";
@@ -213,6 +219,44 @@ describe("guardText", () => {
         expect(() => guardText(1n as unknown as string)).toThrow(/1n/);
         expect(() => guardText(Symbol("mark") as unknown as string)).toThrow(
             /Symbol\(mark\)/,
+        );
+    });
+
+    it("keeps every RGI emoji sequence in the fixture list", () => {
+        const sequences = [
+            "👨‍👩‍👧‍👦",
+            "👨‍❤️‍👨",
+            "\u{1F468}\u{1F3FB}\u200D\u2764\uFE0F\u200D\u{1F468}\u{1F3FB}",
+            "\u{1F3F4}\u200D\u2620\uFE0F",
+            "❤️",
+            "2️⃣",
+            englandFlag,
+            scotlandFlag,
+            walesFlag,
+        ];
+        for (const sequence of sequences) {
+            expect(stripHiddenCharacters(sequence)).toBe(sequence);
+        }
+    });
+
+    it("holds the strip, detect, and no-throw invariants for any string", () => {
+        fc.assert(
+            fc.property(fc.string({ maxLength: 24 }), (text) => {
+                expect(() => guardText(text)).not.toThrow();
+                expect(() => guardText(`${text}\uD800\uDFFF`)).not.toThrow();
+
+                const stripped = stripHiddenCharacters(text);
+                expect(stripHiddenCharacters(stripped)).toBe(stripped);
+                expect(guardText(stripped).removed).toEqual([]);
+
+                if (!hasHiddenCharacters(text)) {
+                    expect(stripped).toBe(text);
+                }
+
+                const detected = guardText(text, { mode: "detect" });
+                expect(detected.text).toBe(text);
+                expect(detected.removed).toEqual(guardText(text).removed);
+            }),
         );
     });
 });

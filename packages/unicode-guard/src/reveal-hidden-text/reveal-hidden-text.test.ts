@@ -1,3 +1,4 @@
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { revealHiddenText } from "../index.js";
 
@@ -40,6 +41,26 @@ describe("revealHiddenText", () => {
     it("throws TypeError when text is not a string", () => {
         expect(() => revealHiddenText(1 as unknown as string)).toThrow(
             TypeError,
+        );
+    });
+
+    it("round-trips any ASCII string encoded as tag characters", () => {
+        const ascii = fc
+            .array(fc.integer({ min: 0x20, max: 0x7e }), {
+                minLength: 1,
+                maxLength: 24,
+            })
+            .map((codePoints) => String.fromCharCode(...codePoints));
+
+        fc.assert(
+            fc.property(ascii, (message) => {
+                expect(revealHiddenText(encodeTagMessage(message))).toBe(
+                    message,
+                );
+                expect(() =>
+                    revealHiddenText(`\uD800${message}`),
+                ).not.toThrow();
+            }),
         );
     });
 });
