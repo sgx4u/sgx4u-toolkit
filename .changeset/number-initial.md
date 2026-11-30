@@ -18,6 +18,12 @@ Changed: `randomIntegerSecure` and `randomNumberSecure` throw `TypeError` when `
 
 Added: `ClampArgumentsType` and the other object-argument types are exported from the same entry as the function. Each object parameter is named for that function, such as `clampArguments`. A call still passes one object.
 
+Fixed: `wrapNumber` returns `undefined` when the interval width is not finite. An infinite bound, or a finite pair whose difference overflows, used to return `NaN`.
+
+Fixed: `toFraction` approximates a non-zero value smaller than `1e-12` when `maximumDenominator` can represent it. Those values used to become `0`.
+
+Fixed: `randomInteger` can return every integer in a span wider than `2^52`. Multiplying one sample by that span had dropped about half of the integers next to the safe-integer limit. A span that wide may read `random` more than once. A narrower span still uses one sample. `createSeededRandom` uses the same draw.
+
 Breaking: `formatCompactNumber` no longer accepts `notation`.
 
 ```js

@@ -33,6 +33,64 @@ describe("randomInteger default random source", () => {
     });
 });
 
+describe("randomInteger wide spans", () => {
+    it("returns an even integer where multiplying the sample used to return only odds", () => {
+        const result = randomInteger({
+            lower: 0,
+            upper: Number.MAX_SAFE_INTEGER - 1,
+            random: () => 0.5,
+        });
+
+        expect(result).toBe(2 ** 31);
+    });
+
+    it("reads the source once at a span of 2^52 and again above that", () => {
+        let narrowReads = 0;
+        const narrow = randomInteger({
+            lower: 0,
+            upper: 2 ** 52 - 1,
+            random: () => {
+                narrowReads += 1;
+                return 0.5;
+            },
+        });
+
+        expect(narrowReads).toBe(1);
+        expect(narrow).toBe(2 ** 51);
+
+        let wideReads = 0;
+        randomInteger({
+            lower: 0,
+            upper: 2 ** 52,
+            random: () => {
+                wideReads += 1;
+                return 0;
+            },
+        });
+
+        expect(wideReads).toBe(2);
+    });
+
+    it("still returns an integer when every draw is rejected", () => {
+        const highUnit = 0x1f_ffff / 0x1_0000_0000;
+        const lowUnit = (0x1_0000_0000 - 1) / 0x1_0000_0000;
+        let index = 0;
+        const samples = [highUnit, lowUnit];
+        const result = randomInteger({
+            lower: 0,
+            upper: Number.MAX_SAFE_INTEGER - 1,
+            random: () => {
+                const sample = samples[index % samples.length] ?? 0;
+                index += 1;
+                return sample;
+            },
+        });
+
+        expect(result).toBe(0);
+        expect(index).toBeGreaterThan(2);
+    });
+});
+
 describe("randomInteger range validation", () => {
     it("throws a RangeError for an integer span beyond the safe range", () => {
         expect(() =>

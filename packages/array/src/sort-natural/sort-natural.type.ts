@@ -24,4 +24,9 @@ export type SortNaturalArgumentsType<Item> = {
      * @defaultValue "last"
      */
     nulls?: "first" | "last";
+    /**
+     * Collator sensitivity. `"base"` ignores case and accents.
+     * @defaultValue "variant"
+     */
+    sensitivity?: "base" | "accent" | "case" | "variant";
 };

@@ -174,8 +174,10 @@ function escapeRegularExpression(value) {
 /**
  * True when `relativePath` matches one npm `files` pattern.
  *
- * `**` crosses directories. A single `*` stays inside one path segment.
- * A pattern with no star matches that path and everything under it.
+ * `**` matches zero or more directories, so a file directly in the named
+ * directory matches as well as a file in a nested directory. A single `*`
+ * stays inside one path segment. A pattern with no star matches that path
+ * and everything under it.
  *
  * @param {string} relativePath
  * @param {string} pattern
@@ -189,12 +191,28 @@ function fileMatchesPattern(relativePath, pattern) {
             relativePath.startsWith(`${normalized}/`)
         );
     }
-    const expression = normalized
-        .split("**")
-        .map((part) =>
-            part.split("*").map(escapeRegularExpression).join("[^/]*"),
-        )
-        .join(".*");
+
+    let expression = "";
+    let index = 0;
+    while (index < normalized.length) {
+        if (normalized.startsWith("**/", index)) {
+            expression += "(?:.*/)?";
+            index += 3;
+            continue;
+        }
+        if (normalized.startsWith("**", index)) {
+            expression += ".*";
+            index += 2;
+            continue;
+        }
+        if (normalized[index] === "*") {
+            expression += "[^/]*";
+            index += 1;
+            continue;
+        }
+        expression += escapeRegularExpression(normalized[index]);
+        index += 1;
+    }
     return new RegExp(`^${expression}$`).test(relativePath);
 }
 

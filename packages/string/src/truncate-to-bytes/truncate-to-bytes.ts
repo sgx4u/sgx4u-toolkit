@@ -69,18 +69,21 @@ function fitBytes({
     if (maximumBytes <= 0) return "";
 
     let kept = "";
+    let keptBytes = 0;
     for (const grapheme of splitIntoUnits({ value, unit: "grapheme" })) {
-        const nextGrapheme = kept + grapheme;
-        if (encodeUtf8(nextGrapheme).length <= maximumBytes) {
-            kept = nextGrapheme;
+        const graphemeBytes = encodeUtf8(grapheme).length;
+        if (keptBytes + graphemeBytes <= maximumBytes) {
+            kept += grapheme;
+            keptBytes += graphemeBytes;
             continue;
         }
 
         for (const character of grapheme) {
-            const nextCharacter = kept + character;
-            if (encodeUtf8(nextCharacter).length > maximumBytes) break;
+            const characterBytes = encodeUtf8(character).length;
+            if (keptBytes + characterBytes > maximumBytes) break;
 
-            kept = nextCharacter;
+            kept += character;
+            keptBytes += characterBytes;
         }
 
         break;

@@ -25,6 +25,24 @@ describe("updateWhere", () => {
         ).toEqual([1, 20, 3, 4]);
     });
 
+    it("gives the predicate the source array while every match is updated", () => {
+        const array = [1, 2, 3];
+        const received: Array<readonly number[]> = [];
+        const result = updateWhere({
+            array,
+            all: true,
+            predicate: (_item, _index, source) => {
+                received.push(source);
+                return source[0] === 1;
+            },
+            updater: (item) => item + 10,
+        });
+
+        expect(result).toEqual([11, 12, 13]);
+        expect(received).toEqual([array, array, array]);
+        expect(array).toEqual([1, 2, 3]);
+    });
+
     it("updates every match when all is true", () => {
         expect(
             updateWhere({

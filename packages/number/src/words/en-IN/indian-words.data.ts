@@ -77,7 +77,6 @@ export const indianWords: WordLanguageType = {
     ],
     hundred: "hundred",
     hundredOrdinal: "hundredth",
-    grouping: "indian",
     scales: [
         { value: 1000n, name: "thousand", ordinal: "thousandth" },
         { value: 100_000n, name: "lakh", ordinal: "lakhth" },

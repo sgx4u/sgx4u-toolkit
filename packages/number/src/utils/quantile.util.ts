@@ -104,7 +104,5 @@ function valueAt({
     sorted: readonly number[];
     index: number;
 }): number {
-    const [value = Number.NaN] = sorted.slice(index);
-
-    return value;
+    return sorted[index] ?? Number.NaN;
 }

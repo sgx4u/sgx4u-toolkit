@@ -48,7 +48,7 @@ wrapNumber({ value: 370, lower: 0, upper: 360 });
 
 ## Edge cases
 
-A call throws a `RangeError` when `lower` is greater than or equal to `upper`. Input the function cannot use returns `undefined`.
+A call throws a `RangeError` when `lower` is greater than or equal to `upper`. A non-finite width returns `undefined`. That includes an infinite bound and a finite pair whose difference overflows.
 
 ## Related
 

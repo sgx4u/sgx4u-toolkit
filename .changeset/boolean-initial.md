@@ -10,6 +10,14 @@ Added: `isTruthy` and `isFalsy` report JavaScript truthiness. They always return
 
 Added: `parseBoolean` recognizes primitive booleans, the numbers `0` and `1`, English tokens, and locale yes/no words. `no` uses the Norwegian Bokmål words. A structurally invalid `locale` adds no words and does not throw. Unrecognized values return `undefined`, or `fallback` when one is set.
 
+Fixed: `parseBoolean` treats canonically equivalent spellings as the same token, so a decomposed `sí` matches locale `es` and Hangul jamo matches the composed syllable.
+
+Fixed: `parseBoolean` accepts an English token whose `i` was uppercased as `İ`, including `DİSABLED` from `formatBoolean` with locale `tr` or `az`.
+
+Fixed: `parseBoolean` accepts unaccented `οχι` for locale `el`. Greek uppercase of `όχι` drops the tonos, and `getBooleanWords` includes that spelling.
+
+Fixed: `parseBoolean` with `lenient` counts a key as neighboring only when the two keys share an edge or a corner. `jes` and `go` do not match `yes` or `no`.
+
 Added: `isParseableBoolean` reports whether `parseBoolean` would return a boolean for the same value, ignoring `fallback`.
 
 Added: `getBooleanWords` returns the built-in truthy and falsy words. `listBooleanLocales` lists the supported language subtags.
