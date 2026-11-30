@@ -165,6 +165,7 @@ function diffRecords({
         const diff = diffKey({ first, second, key, includeSymbols, stack });
         if (diff.kind !== "unchanged") {
             writeOwnProperty({
+                functionName: "diffObjects",
                 target: properties,
                 key,
                 value: diff,

@@ -43,6 +43,7 @@ export function cloneDeep(value: unknown): unknown {
     return cloneDeepValue({
         value,
         options: {
+            functionName: "cloneDeep",
             circular: "preserve",
             prototypeKeys: "skip",
             prototypes: "strip",
@@ -59,19 +60,23 @@ function readCloneOptions(
     cloneDeepArguments: Record<string, unknown>,
 ): CloneDeepOptionsType {
     return {
+        functionName: "cloneDeep",
         circular: readChoice({
+            functionName: "cloneDeep",
             value: cloneDeepArguments.circular,
             name: "circular",
             allowed: circularValues,
             fallback: "preserve",
         }),
         prototypeKeys: readChoice({
+            functionName: "cloneDeep",
             value: cloneDeepArguments.prototypeKeys,
             name: "prototypeKeys",
             allowed: prototypeKeyValues,
             fallback: "skip",
         }),
         prototypes: readChoice({
+            functionName: "cloneDeep",
             value: cloneDeepArguments.prototypes,
             name: "prototypes",
             allowed: prototypePolicyValues,

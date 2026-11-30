@@ -9,7 +9,7 @@ import type {
     PathSegmentType,
     PathStyleType,
 } from "../types/path.type.js";
-import { describeReceived } from "@sgx4u/internal";
+import { describeReceived, formatExpectedError } from "@sgx4u/internal";
 import { readChoice } from "../utils/describe-received.util.js";
 
 import {
@@ -91,6 +91,7 @@ function resolveConvertState(
     convertKeysArguments: Record<string, unknown>,
 ): ConvertStateType {
     const pathStyle = readChoice({
+        functionName: "convertKeys",
         value: convertKeysArguments.pathStyle,
         name: "pathStyle",
         allowed: pathStyleValues,
@@ -101,6 +102,7 @@ function resolveConvertState(
         deep: convertKeysArguments.deep !== false,
         exclude: readExclude(convertKeysArguments.exclude),
         keyCase: readChoice({
+            functionName: "convertKeys",
             value: convertKeysArguments.case,
             name: "case",
             allowed: keyCaseValues,
@@ -125,7 +127,12 @@ function readExclude(value: unknown): readonly (string | RegExp)[] {
     if (value === undefined) return [];
     if (!Array.isArray(value)) {
         throw new TypeError(
-            `\`exclude\` must be an array of strings and regular expressions; received ${describeReceived(value)}.`,
+            formatExpectedError(
+                "convertKeys",
+                "exclude",
+                "an array of strings and regular expressions",
+                value,
+            ),
         );
     }
 
@@ -160,7 +167,12 @@ function readStopPaths({
     if (value === undefined) return new Set();
     if (!Array.isArray(value)) {
         throw new TypeError(
-            `\`stopPaths\` must be an array of paths; received ${describeReceived(value)}.`,
+            formatExpectedError(
+                "convertKeys",
+                "stopPaths",
+                "an array of paths",
+                value,
+            ),
         );
     }
 
@@ -173,7 +185,12 @@ function readStopPaths({
         });
         if (segments === undefined) {
             throw new RangeError(
-                `\`stopPaths\` must be dot paths or JSON pointers; received ${describeReceived(path)}.`,
+                formatExpectedError(
+                    "convertKeys",
+                    "stopPaths",
+                    "dot paths or JSON pointers",
+                    path,
+                ),
             );
         }
 
@@ -281,6 +298,7 @@ function convertPlain({
             clones,
         });
         writeOwnProperty({
+            functionName: "convertKeys",
             target: result,
             key: convertedKey({ key, state }),
             value: stored,

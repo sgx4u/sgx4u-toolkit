@@ -36,7 +36,9 @@ export function cloneDeepWith(
     return cloneDeepValue({
         value: record?.value,
         options: {
+            functionName: "cloneDeepWith",
             circular: readChoice({
+                functionName: "cloneDeepWith",
                 value: record?.circular,
                 name: "circular",
                 allowed: circularValues,
@@ -46,6 +48,7 @@ export function cloneDeepWith(
             customizer,
             prototypeKeys: "skip",
             prototypes: readChoice({
+                functionName: "cloneDeepWith",
                 value: record?.prototypes,
                 name: "prototypes",
                 allowed: prototypePolicyValues,
@@ -62,6 +65,10 @@ export function cloneDeepWith(
  * @throws {@link TypeError} When `value` is not a function.
  */
 function readCustomizer(value: unknown): (details: CloneVisitType) => unknown {
-    assertFunction({ value, name: "customizer" });
+    assertFunction({
+        functionName: "cloneDeepWith",
+        value,
+        name: "customizer",
+    });
     return value as (details: CloneVisitType) => unknown;
 }

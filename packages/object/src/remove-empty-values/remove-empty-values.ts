@@ -1,6 +1,6 @@
 import { emptyValueNames } from "../constants/object-options.constants.js";
 import type { EmptyValueType } from "../types/object-config.type.js";
-import { describeReceived } from "@sgx4u/internal";
+import { describeReceived, formatExpectedError } from "@sgx4u/internal";
 import { formatAllowedList } from "../utils/describe-received.util.js";
 
 import {
@@ -81,7 +81,12 @@ function readEmptyValues(value: unknown): readonly EmptyValueType[] {
     if (value === undefined) return ["undefined"];
     if (!Array.isArray(value)) {
         throw new RangeError(
-            `\`emptyValues\` must be an array of ${formatAllowedList(emptyValueNames)}; received ${describeReceived(value)}.`,
+            formatExpectedError(
+                "removeEmptyValues",
+                "emptyValues",
+                "an array of ${formatAllowedList(emptyValueNames)}",
+                value,
+            ),
         );
     }
 
@@ -193,6 +198,7 @@ function cleanObject({
         }
 
         writeOwnProperty({
+            functionName: "removeEmptyValues",
             target: result,
             key,
             value: cleaned,

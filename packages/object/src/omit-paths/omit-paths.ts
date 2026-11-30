@@ -73,12 +73,14 @@ export function omitPaths(omitPathsArguments: OmitPathsArgumentsType): unknown {
     }
 
     const pathStyle = readChoice({
+        functionName: "omitPaths",
         value: resolved.pathStyle,
         name: "pathStyle",
         allowed: pathStyleValues,
         fallback: "dot",
     });
     const pathDelimiter = readPathDelimiter({
+        functionName: "omitPaths",
         value: resolved.pathDelimiter,
         fallback: defaultPathDelimiter,
     });
@@ -351,6 +353,7 @@ function copyPropertyWithRemovals({
 
     if (nestedPaths === undefined) {
         writeOwnProperty({
+            functionName: "omitPaths",
             target,
             key,
             value: current,
@@ -365,6 +368,7 @@ function copyPropertyWithRemovals({
     if (child.drop) return true;
 
     writeOwnProperty({
+        functionName: "omitPaths",
         target,
         key,
         value: child.changed ? child.result : current,

@@ -33,13 +33,16 @@ export function defaultsDeep(
     if (sources === undefined) return undefined;
 
     const options: DefaultsOptionsType = {
+        functionName: "defaultsDeep",
         arrayMerge: readChoice({
+            functionName: "defaultsDeep",
             value: defaultsDeepArguments.arrayMerge,
             name: "arrayMerge",
             allowed: arrayMergeValues,
             fallback: "replace",
         }),
         prototypeKeys: readChoice({
+            functionName: "defaultsDeep",
             value: defaultsDeepArguments.prototypeKeys,
             name: "prototypeKeys",
             allowed: prototypeKeyValues,

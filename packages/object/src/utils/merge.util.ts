@@ -25,6 +25,8 @@ export type MergeVisitType = {
 };
 
 export type MergeOptionsType = {
+    /** Public function whose options produced this merge. */
+    functionName: string;
     /** How arrays combine. */
     arrayMerge: ArrayMergeType;
     /** How dangerous keys are written. */
@@ -39,6 +41,8 @@ export type MergeOptionsType = {
 };
 
 export type DefaultsOptionsType = {
+    /** Public function whose options produced this fill. */
+    functionName: string;
     /** How arrays combine when both sides are arrays. */
     arrayMerge: ArrayMergeType;
     /** How dangerous keys are written. */
@@ -156,6 +160,7 @@ function mergePair({
         return cloneDeepValue({
             value: source,
             options: {
+                functionName: options.functionName,
                 circular: options.circular,
                 prototypeKeys: options.prototypeKeys,
                 prototypes: "strip",
@@ -166,7 +171,7 @@ function mergePair({
     if (seen.has(source)) {
         if (options.circular === "throw") {
             throw new RangeError(
-                "`circular` blocked a cycle while merging. The source points at an ancestor.",
+                `${options.functionName}: expected no cycle when "circular" is "throw", but received a source that points at an ancestor.`,
             );
         }
 
@@ -187,6 +192,7 @@ function mergePair({
         const hasSource = Object.hasOwn(source, key);
         if (!hasSource) {
             writeOwnProperty({
+                functionName: options.functionName,
                 target: merged,
                 key,
                 value: target[key],
@@ -207,6 +213,7 @@ function mergePair({
             });
             if (custom !== undefined) {
                 writeOwnProperty({
+                    functionName: options.functionName,
                     target: merged,
                     key,
                     value: custom,
@@ -227,12 +234,14 @@ function mergePair({
             : cloneDeepValue({
                   value: sourceValue,
                   options: {
+                      functionName: options.functionName,
                       circular: options.circular,
                       prototypeKeys: options.prototypeKeys,
                       prototypes: "strip",
                   },
               });
         writeOwnProperty({
+            functionName: options.functionName,
             target: merged,
             key,
             value: child,
@@ -272,6 +281,7 @@ function mergeArrays({
         return cloneDeepValue({
             value: source,
             options: {
+                functionName: options.functionName,
                 circular: options.circular,
                 prototypeKeys: options.prototypeKeys,
                 prototypes: "strip",
@@ -283,6 +293,7 @@ function mergeArrays({
         const appended = cloneDeepValue({
             value: source,
             options: {
+                functionName: options.functionName,
                 circular: options.circular,
                 prototypeKeys: options.prototypeKeys,
                 prototypes: "strip",
@@ -308,6 +319,7 @@ function mergeArrays({
             merged[index] = cloneDeepValue({
                 value: source[index],
                 options: {
+                    functionName: options.functionName,
                     circular: options.circular,
                     prototypeKeys: options.prototypeKeys,
                     prototypes: "strip",
@@ -373,6 +385,7 @@ function fillPair({
     stack.push({ target, source, filled });
     for (const key of Object.keys(target)) {
         writeOwnProperty({
+            functionName: options.functionName,
             target: filled,
             key,
             value: copiedTargetValue({
@@ -400,6 +413,7 @@ function fillPair({
         });
         if (activeChild !== undefined) {
             writeOwnProperty({
+                functionName: options.functionName,
                 target: filled,
                 key,
                 value: activeChild,
@@ -410,11 +424,13 @@ function fillPair({
 
         if (!hasTarget || targetValue === undefined) {
             writeOwnProperty({
+                functionName: options.functionName,
                 target: filled,
                 key,
                 value: cloneDeepValue({
                     value: source[key],
                     options: {
+                        functionName: options.functionName,
                         circular: "preserve",
                         prototypeKeys: options.prototypeKeys,
                         prototypes: "strip",
@@ -430,6 +446,7 @@ function fillPair({
             isPlainObjectValue(source[key])
         ) {
             writeOwnProperty({
+                functionName: options.functionName,
                 target: filled,
                 key,
                 value: fillPair({
@@ -447,6 +464,7 @@ function fillPair({
 
         if (Array.isArray(logicalTarget) && Array.isArray(source[key])) {
             writeOwnProperty({
+                functionName: options.functionName,
                 target: filled,
                 key,
                 value: fillArrays({
@@ -573,6 +591,7 @@ function fillArrays({
         const appended = cloneDeepValue({
             value: source,
             options: {
+                functionName: options.functionName,
                 circular: "preserve",
                 prototypeKeys: options.prototypeKeys,
                 prototypes: "strip",
@@ -639,6 +658,7 @@ function fillArrays({
             filled[index] = cloneDeepValue({
                 value: source[index],
                 options: {
+                    functionName: options.functionName,
                     circular: "preserve",
                     prototypeKeys: options.prototypeKeys,
                     prototypes: "strip",

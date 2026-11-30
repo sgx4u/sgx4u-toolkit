@@ -103,7 +103,7 @@ import type {
     PrototypePolicyType,
 } from "../types/object-config.type.js";
 import type { PathStyleType } from "../types/path.type.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 import {
     readChoice,
     readPathDelimiter,
@@ -523,15 +523,21 @@ function readBoundConfig(
     if (config === undefined) return {};
     if (!isPlainObjectValue(config)) {
         throw new TypeError(
-            `\`config\` must be a plain object; received ${describeReceived(config)}.`,
+            formatExpectedError(
+                "createObject",
+                "config",
+                "a plain object",
+                config,
+            ),
         );
     }
 
     const bound: BoundConfigType = {};
     if (Object.hasOwn(config, "pathStyle")) {
         bound.pathStyle = readChoice({
+            functionName: "createObject",
             value: readOwnProperty({ value: config, key: "pathStyle" }),
-            name: "pathStyle",
+            name: "config.pathStyle",
             allowed: pathStyleValues,
             fallback: "dot",
         });
@@ -539,6 +545,8 @@ function readBoundConfig(
 
     if (Object.hasOwn(config, "pathDelimiter")) {
         bound.pathDelimiter = readPathDelimiter({
+            functionName: "createObject",
+            name: "config.pathDelimiter",
             value: readOwnProperty({ value: config, key: "pathDelimiter" }),
             fallback: ".",
         });
@@ -546,8 +554,9 @@ function readBoundConfig(
 
     if (Object.hasOwn(config, "arrayMerge")) {
         bound.arrayMerge = readChoice({
+            functionName: "createObject",
             value: readOwnProperty({ value: config, key: "arrayMerge" }),
-            name: "arrayMerge",
+            name: "config.arrayMerge",
             allowed: arrayMergeValues,
             fallback: "replace",
         });
@@ -555,8 +564,9 @@ function readBoundConfig(
 
     if (Object.hasOwn(config, "prototypeKeys")) {
         bound.prototypeKeys = readChoice({
+            functionName: "createObject",
             value: readOwnProperty({ value: config, key: "prototypeKeys" }),
-            name: "prototypeKeys",
+            name: "config.prototypeKeys",
             allowed: prototypeKeyValues,
             fallback: "skip",
         });
@@ -564,8 +574,9 @@ function readBoundConfig(
 
     if (Object.hasOwn(config, "circular")) {
         bound.circular = readChoice({
+            functionName: "createObject",
             value: readOwnProperty({ value: config, key: "circular" }),
-            name: "circular",
+            name: "config.circular",
             allowed: circularValues,
             fallback: "preserve",
         });
@@ -573,8 +584,9 @@ function readBoundConfig(
 
     if (Object.hasOwn(config, "keyCase")) {
         bound.keyCase = readChoice({
+            functionName: "createObject",
             value: readOwnProperty({ value: config, key: "keyCase" }),
-            name: "keyCase",
+            name: "config.keyCase",
             allowed: keyCaseValues,
             fallback: "camelCase",
         });
@@ -582,18 +594,20 @@ function readBoundConfig(
 
     if (Object.hasOwn(config, "includeSymbols")) {
         bound.includeSymbols = readBoolean({
+            functionName: "createObject",
             value: readOwnProperty({ value: config, key: "includeSymbols" }),
-            name: "includeSymbols",
+            name: "config.includeSymbols",
         });
     }
 
     if (Object.hasOwn(config, "includeNonEnumerable")) {
         bound.includeNonEnumerable = readBoolean({
+            functionName: "createObject",
             value: readOwnProperty({
                 value: config,
                 key: "includeNonEnumerable",
             }),
-            name: "includeNonEnumerable",
+            name: "config.includeNonEnumerable",
         });
     }
 
@@ -611,18 +625,20 @@ function readBoundConfig(
 
     if (Object.hasOwn(config, "preserveConsecutiveUppercase")) {
         bound.preserveConsecutiveUppercase = readBoolean({
+            functionName: "createObject",
             value: readOwnProperty({
                 value: config,
                 key: "preserveConsecutiveUppercase",
             }),
-            name: "preserveConsecutiveUppercase",
+            name: "config.preserveConsecutiveUppercase",
         });
     }
 
     if (Object.hasOwn(config, "prototypes")) {
         bound.prototypes = readChoice({
+            functionName: "createObject",
             value: readOwnProperty({ value: config, key: "prototypes" }),
-            name: "prototypes",
+            name: "config.prototypes",
             allowed: prototypePolicyValues,
             fallback: "strip",
         });
@@ -653,7 +669,12 @@ function mergeConfig({
     if (next === undefined) return config;
     if (!isPlainObjectValue(next)) {
         throw new TypeError(
-            `\`config\` must be a plain object; received ${describeReceived(next)}.`,
+            formatExpectedError(
+                "createObject",
+                "config",
+                "a plain object",
+                next,
+            ),
         );
     }
 
@@ -732,14 +753,16 @@ function pickDefined<Fields extends object>(value: Fields): Partial<Fields> {
 function readBoolean({
     value,
     name,
+    functionName,
 }: {
     value: unknown;
     name: string;
+    functionName: string;
 }): boolean {
     if (typeof value === "boolean") return value;
 
     throw new RangeError(
-        `\`${name}\` must be a boolean; received ${describeReceived(value)}.`,
+        formatExpectedError(functionName, name, "a boolean", value),
     );
 }
 
@@ -751,7 +774,12 @@ function readBoolean({
 function readEmptyValues(value: unknown): readonly EmptyValueType[] {
     if (!Array.isArray(value)) {
         throw new RangeError(
-            `\`emptyValues\` must be an array of empty-value names; received ${describeReceived(value)}.`,
+            formatExpectedError(
+                "createObject",
+                "config.emptyValues",
+                "an array of empty-value names",
+                value,
+            ),
         );
     }
 
@@ -759,8 +787,9 @@ function readEmptyValues(value: unknown): readonly EmptyValueType[] {
     for (const entry of value) {
         names.push(
             readChoice({
+                functionName: "createObject",
                 value: entry,
-                name: "emptyValues",
+                name: "config.emptyValues",
                 allowed: emptyValueNames,
                 fallback: "undefined",
             }),
@@ -785,7 +814,12 @@ function readLocale(value: unknown): string | readonly string[] {
     }
 
     throw new RangeError(
-        `\`locale\` must be a string or a list of strings; received ${describeReceived(value)}.`,
+        formatExpectedError(
+            "createObject",
+            "config.locale",
+            "a string or a list of strings",
+            value,
+        ),
     );
 }
 
@@ -805,6 +839,11 @@ function readMaxDepth(value: unknown): number {
     }
 
     throw new RangeError(
-        `\`maxDepth\` must be a non-negative number; received ${describeReceived(value)}.`,
+        formatExpectedError(
+            "createObject",
+            "config.maxDepth",
+            "a non-negative number",
+            value,
+        ),
     );
 }

@@ -56,7 +56,7 @@ describe("getPaths", () => {
                 pathStyle: "bad",
             } as unknown as GetPathsArgumentsType),
         ).toThrow(
-            '`pathStyle` must be "dot" or "json-pointer"; received "bad".',
+            'getPaths: expected "pathStyle" to be "dot" or "json-pointer", but received "bad".',
         );
     });
 

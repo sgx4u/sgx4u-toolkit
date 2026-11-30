@@ -5,7 +5,7 @@ import {
     readOwnProperty,
     writeOwnProperty,
 } from "../utils/dangerous-key.util.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 import { readChoice } from "../utils/describe-received.util.js";
 
 import { cloneJSONData } from "../utils/json-data.util.js";
@@ -31,11 +31,17 @@ export function applyJSONMergePatch(
 ): unknown {
     if (!isPlainObjectValue(applyJSONMergePatchArguments)) {
         throw new TypeError(
-            `\`applyJSONMergePatchArguments\` must be a plain object; received ${describeReceived(applyJSONMergePatchArguments)}.`,
+            formatExpectedError(
+                "applyJSONMergePatch",
+                "applyJSONMergePatchArguments",
+                "a plain object",
+                applyJSONMergePatchArguments,
+            ),
         );
     }
 
     const prototypeKeys = readChoice({
+        functionName: "applyJSONMergePatch",
         value: applyJSONMergePatchArguments.prototypeKeys,
         name: "prototypeKeys",
         allowed: prototypeKeyValues,
@@ -72,7 +78,7 @@ function mergeValue({
         if (isDangerousKey(key)) {
             if (prototypeKeys === "throw") {
                 throw new RangeError(
-                    `\`prototypeKeys\` blocked the dangerous key "${key}".`,
+                    `applyJSONMergePatch: expected no dangerous key when "prototypeKeys" is "throw", but received "${key}."`,
                 );
             }
 
@@ -92,6 +98,7 @@ function mergeValue({
                 ? readOwnProperty({ value: result, key })
                 : undefined;
             writeOwnProperty({
+                functionName: "applyJSONMergePatch",
                 target: result,
                 key,
                 value: mergeValue({
@@ -105,6 +112,7 @@ function mergeValue({
         }
 
         writeOwnProperty({
+            functionName: "applyJSONMergePatch",
             target: result,
             key,
             value: cloneJSONData(value),

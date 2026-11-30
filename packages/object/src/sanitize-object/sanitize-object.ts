@@ -41,6 +41,7 @@ export function sanitizeObject(objectOrArguments: unknown): object | undefined {
     return cloneDeepValue({
         value: resolved.object,
         options: {
+            functionName: "sanitizeObject",
             circular: "preserve",
             prototypeKeys: "skip",
             prototypes: "strip",
@@ -83,6 +84,7 @@ function sanitizeShallow(value: object): object {
     const target = createDictionary(source);
     for (const key of Object.keys(value)) {
         writeOwnProperty({
+            functionName: "sanitizeObject",
             target,
             key,
             value: readOwnProperty({ value, key }),

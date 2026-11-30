@@ -88,7 +88,9 @@ describe("pickBy", () => {
                 object: null,
                 predicate: "no",
             } as unknown as PickByArgumentsType),
-        ).toThrow('`predicate` must be a function; received "no".');
+        ).toThrow(
+            'pickBy: expected "predicate" to be a function, but received "no".',
+        );
     });
 
     it("copies a JSON __proto__ key without polluting Object.prototype", () => {

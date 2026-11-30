@@ -1,5 +1,5 @@
 import type { JSONPatchOperationType } from "../types/json-patch.type.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 import { isPlainObjectValue } from "./value-kind.util.js";
 import { parseJSONPointerText } from "./path-text.util.js";
@@ -21,14 +21,27 @@ const patchOperations = [
  * @param value - The candidate patch.
  * @returns An error message, or `undefined` when every operation is well formed.
  */
-export function jsonPatchIssue(value: unknown): string | undefined {
+export function jsonPatchIssue(
+    value: unknown,
+    functionName: string,
+): string | undefined {
     if (!Array.isArray(value)) {
-        return `\`patch\` is not an RFC 6902 patch; received ${describeReceived(value)}.`;
+        return formatExpectedError(
+            functionName,
+            "patch",
+            "an RFC 6902 patch",
+            value,
+        );
     }
 
     for (let index = 0; index < value.length; index += 1) {
         if (!isOperation(value[index])) {
-            return `\`patch[${index}]\` is not an RFC 6902 operation; received ${describeReceived(value[index])}.`;
+            return formatExpectedError(
+                functionName,
+                `patch[${index}]`,
+                "an RFC 6902 operation",
+                value[index],
+            );
         }
     }
 

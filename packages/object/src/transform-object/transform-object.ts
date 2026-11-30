@@ -1,6 +1,6 @@
 import { readArgumentRecord } from "../utils/argument-record.util.js";
 import { readOwnProperty } from "../utils/dangerous-key.util.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 import { assertFunction } from "../utils/describe-received.util.js";
 
 import { isPlainObjectValue } from "../utils/value-kind.util.js";
@@ -26,11 +26,17 @@ export function transformObject<Accumulator>(
     >(transformObjectArguments);
     if (resolved === undefined) {
         throw new TypeError(
-            `\`transformObjectArguments\` must be a plain object; received ${describeReceived(transformObjectArguments)}.`,
+            formatExpectedError(
+                "transformObject",
+                "transformObjectArguments",
+                "a plain object",
+                transformObjectArguments,
+            ),
         );
     }
 
     assertFunction({
+        functionName: "transformObject",
         value: resolved.transformer,
         name: "transformer",
     });

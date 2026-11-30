@@ -62,7 +62,9 @@ describe("omitBy", () => {
                 object: { a: 1 },
                 predicate: undefined,
             } as unknown as OmitByArgumentsType),
-        ).toThrow("`predicate` must be a function; received undefined.");
+        ).toThrow(
+            `omitBy: expected "predicate" to be a function, but received undefined.`,
+        );
     });
 
     it("drops a safe key from a JSON payload without polluting Object.prototype", () => {
