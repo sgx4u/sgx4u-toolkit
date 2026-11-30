@@ -39,19 +39,19 @@ describe("getWeekdayNames", () => {
             RangeError,
         );
         expect(() => getWeekdayNames({ width: "wide" as never })).toThrow(
-            "`width`",
+            '"width"',
         );
         expect(() => getWeekdayNames({ startsOn: 0 as never })).toThrow(
             RangeError,
         );
         expect(() => getWeekdayNames({ startsOn: 0 as never })).toThrow(
-            "`weekStartsOn`",
+            '"weekStartsOn"',
         );
         expect(() => getWeekdayNames({ startsOn: "Monday" as never })).toThrow(
             TypeError,
         );
         expect(() => getWeekdayNames({ startsOn: "Monday" as never })).toThrow(
-            "`weekStartsOn`",
+            '"weekStartsOn"',
         );
     });
 

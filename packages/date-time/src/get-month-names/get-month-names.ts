@@ -19,6 +19,7 @@ export function getMonthNames(
     const context = getMonthNamesArguments.context ?? "standalone";
     if (width !== "long" && width !== "short" && width !== "narrow") {
         throw rangeError({
+            functionName: "getMonthNames",
             argumentName: "width",
             requirement: `"long", "short", or "narrow"`,
             value: width,
@@ -26,6 +27,7 @@ export function getMonthNames(
     }
     if (context !== "format" && context !== "standalone") {
         throw rangeError({
+            functionName: "getMonthNames",
             argumentName: "context",
             requirement: `"format" or "standalone"`,
             value: context,
@@ -42,6 +44,7 @@ export function getMonthNames(
     for (let month = 0; month < 12; month += 1) {
         names.push(
             monthName({
+                functionName: "getMonthNames",
                 formatter,
                 context,
                 date: new Date(Date.UTC(2000, month, 15)),
@@ -57,7 +60,9 @@ function monthName({
     formatter,
     context,
     date,
+    functionName,
 }: {
+    functionName: string;
     formatter: Intl.DateTimeFormat;
     context: "format" | "standalone";
     date: Date;
@@ -71,7 +76,7 @@ function monthName({
         .find((part) => part.type === "month");
     if (monthPart === undefined) {
         throw new TypeError(
-            `Intl did not return a month name for context "${context}".`,
+            `${functionName}: expected Intl to return a month name for context "${context}", but received undefined.`,
         );
     }
 

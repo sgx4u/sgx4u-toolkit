@@ -26,13 +26,18 @@ export function getIntervalDuration({
     if (checked === undefined) return undefined;
 
     const largest = assertTimeUnit({
+        functionName: "getIntervalDuration",
         value: largestUnit,
         argumentName: "largestUnit",
     });
     return durationBetweenInstants({
+        functionName: "getIntervalDuration",
         laterEpoch: checked.end.getTime(),
         earlierEpoch: checked.start.getTime(),
-        timeZone: resolveTimeZone({ timeZone }),
+        timeZone: resolveTimeZone({
+            functionName: "getIntervalDuration",
+            timeZone,
+        }),
         largestUnit: largest,
         smallestUnit: "millisecond",
     });
@@ -41,7 +46,7 @@ export function getIntervalDuration({
 /** @returns A checked interval, or `undefined` when it is not usable. */
 function checkedInterval(value: unknown): IntervalType | undefined {
     try {
-        return readInterval({ value });
+        return readInterval({ functionName: "getIntervalDuration", value });
     } catch {
         return undefined;
     }

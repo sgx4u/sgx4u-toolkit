@@ -17,6 +17,7 @@ export function matchesDatePattern({
 }: MatchesDatePatternArgumentsType): boolean {
     if (typeof value !== "string") {
         throw typeError({
+            functionName: "matchesDatePattern",
             argumentName: "value",
             requirement: "a string",
             value,
@@ -25,6 +26,7 @@ export function matchesDatePattern({
 
     if (typeof pattern !== "string") {
         throw typeError({
+            functionName: "matchesDatePattern",
             argumentName: "pattern",
             requirement: "a string",
             value: pattern,

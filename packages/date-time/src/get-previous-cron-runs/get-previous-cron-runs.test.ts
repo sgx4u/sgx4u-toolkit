@@ -74,14 +74,14 @@ describe("getPreviousCronRuns", () => {
                 now: "2026-11-26T10:00:00Z",
                 count: 0,
             }),
-        ).toThrow("`count`");
+        ).toThrow('"count"');
         expect(() =>
             getPreviousCronRuns({
                 schedule: "0 9 * * *",
                 now: "2026-11-26T10:00:00Z",
                 count: 1001,
             }),
-        ).toThrow("`count`");
+        ).toThrow('"count"');
         expect(() =>
             getPreviousCronRuns({
                 schedule: "0 9 * * *",
@@ -95,7 +95,7 @@ describe("getPreviousCronRuns", () => {
                 now: "2026-11-26T10:00:00Z",
                 count: "1" as never,
             }),
-        ).toThrow("`count`");
+        ).toThrow('"count"');
     });
 
     it("defaults count to 1 and timeZone to the system zone", () => {

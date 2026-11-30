@@ -30,20 +30,36 @@ export function isSameUnit({
     timeZone,
     weekStartsOn,
 }: IsSameUnitArgumentsType): boolean {
-    const zone = resolveTimeZone({ timeZone });
-    const checkedWeekStartsOn = resolveWeekStartsOn(weekStartsOn);
-    const checkedUnit = assertTimeUnit({ value: unit });
-    const firstInstant = readDateInput({ value: first, timeZone: zone });
-    const secondInstant = readDateInput({ value: second, timeZone: zone });
+    const zone = resolveTimeZone({ functionName: "isSameUnit", timeZone });
+    const checkedWeekStartsOn = resolveWeekStartsOn({
+        weekStartsOn: weekStartsOn,
+        functionName: "isSameUnit",
+    });
+    const checkedUnit = assertTimeUnit({
+        functionName: "isSameUnit",
+        value: unit,
+    });
+    const firstInstant = readDateInput({
+        functionName: "isSameUnit",
+        value: first,
+        timeZone: zone,
+    });
+    const secondInstant = readDateInput({
+        functionName: "isSameUnit",
+        value: second,
+        timeZone: zone,
+    });
     if (firstInstant === undefined || secondInstant === undefined) return false;
 
     const firstStart = startOfInstant({
+        functionName: "isSameUnit",
         epochMilliseconds: firstInstant.getTime(),
         unit: checkedUnit,
         timeZone: zone,
         weekStartsOn: checkedWeekStartsOn,
     });
     const secondStart = startOfInstant({
+        functionName: "isSameUnit",
         epochMilliseconds: secondInstant.getTime(),
         unit: checkedUnit,
         timeZone: zone,

@@ -29,6 +29,7 @@ export function formatRelativeTime({
 }: FormatRelativeTimeArgumentsType): string | undefined {
     if (style !== "long" && style !== "short" && style !== "narrow") {
         throw rangeError({
+            functionName: "formatRelativeTime",
             argumentName: "style",
             requirement: `"long", "short", or "narrow"`,
             value: style,
@@ -37,6 +38,7 @@ export function formatRelativeTime({
 
     if (numeric !== "always" && numeric !== "auto") {
         throw rangeError({
+            functionName: "formatRelativeTime",
             argumentName: "numeric",
             requirement: `"always" or "auto"`,
             value: numeric,
@@ -45,23 +47,36 @@ export function formatRelativeTime({
 
     if (unit !== "auto" && !isTimeUnit(unit)) {
         throw rangeError({
+            functionName: "formatRelativeTime",
             argumentName: "unit",
             requirement: 'a time unit or "auto"',
             value: unit,
         });
     }
 
-    const zone = resolveTimeZone({ timeZone: undefined });
-    const instant = readDateInput({ value: date, timeZone: zone });
+    const zone = resolveTimeZone({
+        functionName: "formatRelativeTime",
+        timeZone: undefined,
+    });
+    const instant = readDateInput({
+        functionName: "formatRelativeTime",
+        value: date,
+        timeZone: zone,
+    });
     if (instant === undefined) return undefined;
 
     const reference =
         now === undefined
             ? resolveNow()
-            : readDateInput({ value: now, timeZone: zone });
+            : readDateInput({
+                  functionName: "formatRelativeTime",
+                  value: now,
+                  timeZone: zone,
+              });
     if (reference === undefined) return undefined;
 
     const parts = chooseRelativeTime({
+        functionName: "formatRelativeTime",
         laterEpoch: instant.getTime(),
         earlierEpoch: reference.getTime(),
         timeZone: zone,

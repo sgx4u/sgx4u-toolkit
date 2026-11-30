@@ -23,6 +23,7 @@ export function formatUTCOffset({
 
     if (style !== "extended" && style !== "basic" && style !== "short") {
         throw rangeError({
+            functionName: "formatUTCOffset",
             argumentName: "style",
             requirement: `"extended", "basic", or "short"`,
             value: style,

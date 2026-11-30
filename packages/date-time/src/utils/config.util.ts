@@ -53,9 +53,13 @@ export type FrozenDateTimeConfigType = {
  * @throws {@link TypeError} When a field has the wrong type.
  * @throws {@link RangeError} When a zone, locale, weekday, or other setting is unusable.
  */
-export function freezeDateTimeConfig(
-    config?: DateTimeConfigType,
-): FrozenDateTimeConfigType {
+export function freezeDateTimeConfig({
+    config,
+    functionName,
+}: {
+    config?: DateTimeConfigType | undefined;
+    functionName: string;
+}): FrozenDateTimeConfigType {
     const source = config ?? {};
     const frozen: {
         -readonly [
@@ -64,11 +68,19 @@ export function freezeDateTimeConfig(
     } = {};
 
     if (source.timeZone !== undefined) {
-        frozen.timeZone = assertTimeZoneName({ timeZone: source.timeZone });
+        frozen.timeZone = assertTimeZoneName({
+            functionName,
+            timeZone: source.timeZone,
+            argumentName: "config.timeZone",
+        });
     }
 
     if (source.locale !== undefined) {
-        assertLocale(source.locale);
+        assertLocale({
+            locale: source.locale,
+            functionName,
+            parameterPath: "config.locale",
+        });
         frozen.locale = Object.freeze(
             typeof source.locale === "string"
                 ? source.locale
@@ -77,13 +89,18 @@ export function freezeDateTimeConfig(
     }
 
     if (source.weekStartsOn !== undefined) {
-        frozen.weekStartsOn = resolveWeekStartsOn(source.weekStartsOn);
+        frozen.weekStartsOn = resolveWeekStartsOn({
+            weekStartsOn: source.weekStartsOn,
+            functionName,
+            parameterPath: "config.weekStartsOn",
+        });
     }
 
     if (source.minimumDaysInFirstWeek !== undefined) {
         frozen.minimumDaysInFirstWeek = assertIntegerInRange({
+            functionName,
             value: source.minimumDaysInFirstWeek,
-            argumentName: "minimumDaysInFirstWeek",
+            argumentName: "config.minimumDaysInFirstWeek",
             minimum: 1,
             maximum: 7,
         });
@@ -91,26 +108,39 @@ export function freezeDateTimeConfig(
 
     if (source.workingDays !== undefined) {
         frozen.workingDays = Object.freeze([
-            ...assertWorkingDays(source.workingDays),
+            ...assertWorkingDays({
+                workingDays: source.workingDays,
+                functionName,
+                parameterPath: "config.workingDays",
+            }),
         ]);
     }
 
     if (source.businessHours !== undefined) {
         frozen.businessHours = Object.freeze(
-            assertBusinessHours(source.businessHours).map((range) => ({
+            assertBusinessHours({
+                businessHours: source.businessHours,
+                functionName,
+                parameterPath: "config.businessHours",
+            }).map((range) => ({
                 ...range,
             })),
         );
     }
 
     if (source.disambiguation !== undefined) {
-        frozen.disambiguation = resolveDisambiguation(source.disambiguation);
+        frozen.disambiguation = resolveDisambiguation({
+            value: source.disambiguation,
+            functionName,
+            parameterPath: "config.disambiguation",
+        });
     }
 
     if (source.now !== undefined) {
         if (typeof source.now !== "function") {
             throw typeError({
-                argumentName: "now",
+                functionName,
+                argumentName: "config.now",
                 requirement: "a function that returns the current date",
                 value: source.now,
             });
@@ -123,22 +153,26 @@ export function freezeDateTimeConfig(
             assertHolidays({
                 holidays: source.holidays,
                 timeZone: frozen.timeZone,
+                parameterPath: "config.holidays",
+                functionName,
             }),
         );
     }
 
     if (source.numeric !== undefined) {
         frozen.numeric = assertEnum({
+            functionName,
             value: source.numeric,
-            argumentName: "numeric",
+            argumentName: "config.numeric",
             allowed: ["always", "auto"] as const,
         });
     }
 
     if (source.overflow !== undefined) {
         frozen.overflow = assertEnum({
+            functionName,
             value: source.overflow,
-            argumentName: "overflow",
+            argumentName: "config.overflow",
             allowed: ["constrain", "reject"] as const,
         });
     }
@@ -146,7 +180,8 @@ export function freezeDateTimeConfig(
     if (source.formatPattern !== undefined) {
         if (typeof source.formatPattern !== "string") {
             throw typeError({
-                argumentName: "formatPattern",
+                functionName,
+                argumentName: "config.formatPattern",
                 requirement: "a string",
                 value: source.formatPattern,
             });
@@ -156,8 +191,9 @@ export function freezeDateTimeConfig(
 
     if (source.fiscalYearStartMonth !== undefined) {
         frozen.fiscalYearStartMonth = assertIntegerInRange({
+            functionName,
             value: source.fiscalYearStartMonth,
-            argumentName: "fiscalYearStartMonth",
+            argumentName: "config.fiscalYearStartMonth",
             minimum: 1,
             maximum: 12,
         });
@@ -165,16 +201,18 @@ export function freezeDateTimeConfig(
 
     if (source.fiscalYearLabel !== undefined) {
         frozen.fiscalYearLabel = assertEnum({
+            functionName,
             value: source.fiscalYearLabel,
-            argumentName: "fiscalYearLabel",
+            argumentName: "config.fiscalYearLabel",
             allowed: ["start-year", "end-year"] as const,
         });
     }
 
     if (source.relativeTimeStyle !== undefined) {
         frozen.relativeTimeStyle = assertEnum({
+            functionName,
             value: source.relativeTimeStyle,
-            argumentName: "relativeTimeStyle",
+            argumentName: "config.relativeTimeStyle",
             allowed: ["long", "short", "narrow"] as const,
         });
     }
@@ -304,24 +342,33 @@ function copyDefined({
 function assertHolidays({
     holidays,
     timeZone,
+    functionName,
+    parameterPath = "holidays",
 }: {
+    functionName: string;
     holidays: readonly ConfiguredHolidayType[];
     timeZone: string | undefined;
+    parameterPath?: string | undefined;
 }): ConfiguredHolidayType[] {
     if (!Array.isArray(holidays)) {
         throw typeError({
-            argumentName: "holidays",
+            functionName,
+            argumentName: parameterPath,
             requirement: "an array of { date, name? }",
             value: holidays,
         });
     }
 
     return holidays.map((holiday, index) => {
-        const argumentName = `holidays[${String(index)}]`;
-        const entry = normalizeHoliday({ holiday, argumentName });
+        const argumentName = `${parameterPath}[${String(index)}]`;
+        const entry = normalizeHoliday({ holiday, argumentName, functionName });
 
-        if (readDateInput({ value: entry.date, timeZone }) === undefined) {
+        if (
+            readDateInput({ functionName, value: entry.date, timeZone }) ===
+            undefined
+        ) {
             throw rangeError({
+                functionName,
                 argumentName: `${argumentName}.date`,
                 requirement: "a real date",
                 value: entry.date,
@@ -340,7 +387,9 @@ function assertHolidays({
 function normalizeHoliday({
     holiday,
     argumentName,
+    functionName,
 }: {
+    functionName: string;
     holiday: ConfiguredHolidayType | DateInputType;
     argumentName: string;
 }): ConfiguredHolidayType {
@@ -358,6 +407,7 @@ function normalizeHoliday({
         !("date" in holiday)
     ) {
         throw typeError({
+            functionName,
             argumentName,
             requirement: "{ date, name? }",
             value: holiday,
@@ -371,6 +421,7 @@ function normalizeHoliday({
         typeof date !== "number"
     ) {
         throw typeError({
+            functionName,
             argumentName: `${argumentName}.date`,
             requirement: "a date",
             value: date,
@@ -379,6 +430,7 @@ function normalizeHoliday({
 
     if (holiday.name !== undefined && typeof holiday.name !== "string") {
         throw typeError({
+            functionName,
             argumentName: `${argumentName}.name`,
             requirement: "a string",
             value: holiday.name,
@@ -398,13 +450,16 @@ function assertEnum<Value extends string>({
     value,
     argumentName,
     allowed,
+    functionName,
 }: {
+    functionName: string;
     value: unknown;
     argumentName: string;
     allowed: readonly Value[];
 }): Value {
     if (typeof value !== "string" || !allowed.includes(value as Value)) {
         throw rangeError({
+            functionName,
             argumentName,
             requirement: allowed.join(" or "),
             value,

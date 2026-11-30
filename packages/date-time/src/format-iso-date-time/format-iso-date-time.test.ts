@@ -94,7 +94,7 @@ describe("formatISODateTime", () => {
                 precision: "hour" as "minute",
             }),
         ).toThrow(
-            '`precision` must be "minute", "second", or "millisecond"; received "hour".',
+            'formatISODateTime: expected "precision" to be "minute", "second", or "millisecond", but received "hour".',
         );
         expect(
             formatISODateTime({ date: "nope", timeZone: "UTC" }),

@@ -45,6 +45,7 @@ export function formatDuration({
         style !== "digital"
     ) {
         throw rangeError({
+            functionName: "formatDuration",
             argumentName: "style",
             requirement: `"long", "short", "narrow", or "digital"`,
             value: style,

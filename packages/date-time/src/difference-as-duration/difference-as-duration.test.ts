@@ -68,7 +68,7 @@ describe("differenceAsDuration", () => {
                 timeZone: "UTC",
             }),
         ).toThrow(
-            '`smallestUnit` must be a unit no larger than `day`; received "year".',
+            'differenceAsDuration: expected "smallestUnit" to be a unit no larger than "day", but received "year".',
         );
         expect(
             differenceAsDuration({

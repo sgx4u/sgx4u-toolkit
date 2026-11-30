@@ -30,12 +30,16 @@ export function isHoliday(
 export function isHoliday(
     isHolidayArguments: IsHolidayArgumentsType,
 ): boolean | HolidayCheckType {
-    const zone = resolveTimeZone({ timeZone: isHolidayArguments.timeZone });
+    const zone = resolveTimeZone({
+        functionName: "isHoliday",
+        timeZone: isHolidayArguments.timeZone,
+    });
     if (
         isHolidayArguments.holidays !== undefined &&
         !Array.isArray(isHolidayArguments.holidays)
     ) {
         throw typeError({
+            functionName: "isHoliday",
             argumentName: "holidays",
             requirement: "an array of { date, name? }",
             value: isHolidayArguments.holidays,
@@ -43,6 +47,7 @@ export function isHoliday(
     }
 
     const resolved = readDateInput({
+        functionName: "isHoliday",
         value: isHolidayArguments.date,
         timeZone: zone,
     });
@@ -80,7 +85,11 @@ function findHoliday({
     });
     for (const holiday of holidays) {
         const entry = holidayEntry(holiday);
-        const holidayDate = readDateInput({ value: entry.date, timeZone });
+        const holidayDate = readDateInput({
+            functionName: "isHoliday",
+            value: entry.date,
+            timeZone,
+        });
         if (holidayDate === undefined) {
             continue;
         }

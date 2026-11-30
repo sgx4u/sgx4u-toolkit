@@ -24,7 +24,10 @@ import type { AstronomyInstanceType } from "./create-astronomy.type.js";
 export function createAstronomy<
     const Config extends DateTimeConfigType = DateTimeConfigType,
 >(config?: Config): AstronomyInstanceType<Config> {
-    const frozen = freezeDateTimeConfig(config);
+    const frozen = freezeDateTimeConfig({
+        config,
+        functionName: "createAstronomy",
+    });
     return {
         getMoonPhase,
         getSunTimes(getSunTimesArguments) {

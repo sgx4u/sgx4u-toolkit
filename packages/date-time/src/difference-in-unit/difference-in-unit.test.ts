@@ -130,7 +130,7 @@ describe("differenceInUnit", () => {
                 rounding: "up" as "truncate",
             }),
         ).toThrow(
-            '`rounding` must be "truncate", "floor", "ceil", or "round"; received "up".',
+            'differenceInUnit: expected "rounding" to be "truncate", "floor", "ceil", or "round", but received "up".',
         );
         expect(
             differenceInUnit({

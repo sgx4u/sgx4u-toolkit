@@ -24,15 +24,21 @@ export function isWithinBusinessHours({
     timeZone,
 }: IsWithinBusinessHoursArgumentsType): boolean {
     const resolved = resolveBusinessCalendar({
+        functionName: "isWithinBusinessHours",
         workingDays,
         businessHours,
         holidays,
         timeZone,
     });
-    const instant = readDateInput({ value: date, timeZone: resolved.timeZone });
+    const instant = readDateInput({
+        functionName: "isWithinBusinessHours",
+        value: date,
+        timeZone: resolved.timeZone,
+    });
     if (instant === undefined) return false;
 
     return isInsideWorkingHours({
+        functionName: "isWithinBusinessHours",
         epochMilliseconds: instant.getTime(),
         calendar: resolved,
     });

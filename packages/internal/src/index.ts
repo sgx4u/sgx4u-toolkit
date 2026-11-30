@@ -38,6 +38,22 @@ function describeObject(value: object): string {
     }
 
     try {
+        if (Object.prototype.toString.call(value) === "[object Date]") {
+            try {
+                if (Number.isNaN((value as Date).getTime())) {
+                    return "Invalid Date";
+                }
+            } catch {
+                return "Invalid Date";
+            }
+
+            return "a Date";
+        }
+    } catch {
+        // A throwing `toString` must not break the error message.
+    }
+
+    try {
         const prototype = Object.getPrototypeOf(value);
         if (prototype === null || prototype === Object.prototype) {
             return "an object";

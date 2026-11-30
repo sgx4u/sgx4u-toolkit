@@ -95,7 +95,18 @@ describe("getNextClosingTime", () => {
                 schedule: thursday,
                 timeZone: "UTC",
             }),
-        ).toThrow('`date` must be a valid date; received "nope".');
+        ).toThrow(
+            'getNextClosingTime: expected "date" to be a valid date, but received "nope".',
+        );
+        expect(() =>
+            getNextClosingTime({
+                date: new Date(Number.NaN),
+                schedule: thursday,
+                timeZone: "UTC",
+            }),
+        ).toThrow(
+            'getNextClosingTime: expected "date" to be a valid date, but received Invalid Date.',
+        );
         expect(() =>
             getNextClosingTime({
                 date: "2026-11-26T12:00:00Z",
@@ -109,6 +120,8 @@ describe("getNextClosingTime", () => {
                 schedule: { hours: { 4: [{ start: "25:00", end: "17:00" }] } },
                 timeZone: "UTC",
             }),
-        ).toThrow("`schedule.hours` must be time ranges");
+        ).toThrow(
+            'getNextClosingTime: expected "schedule.hours" to be time ranges',
+        );
     });
 });

@@ -11,27 +11,39 @@ import { rangeError, typeError } from "./error.util.js";
  * @throws {@link RangeError} When an end is before its start or a side is not a real date.
  */
 export function readInterval({
+    functionName,
     value,
     argumentName = "interval",
 }: {
     value: unknown;
     argumentName?: string | undefined;
+    functionName: string;
 }): IntervalType {
     if (value === null || typeof value !== "object") {
-        throw typeError({ argumentName, requirement: "an interval", value });
+        throw typeError({
+            functionName,
+
+            argumentName,
+            requirement: "an interval",
+            value,
+        });
     }
 
     const record = value as { start?: unknown; end?: unknown };
     const start = resolveDateInput({
+        functionName,
         value: record.start,
         argumentName: `${argumentName}.start`,
     });
     const end = resolveDateInput({
+        functionName,
         value: record.end,
         argumentName: `${argumentName}.end`,
     });
     if (end.getTime() < start.getTime()) {
         throw rangeError({
+            functionName,
+
             argumentName,
             requirement: "an interval whose end is not before its start",
             value,
@@ -54,10 +66,12 @@ export function isIntervalValue(value: unknown): value is IntervalType {
         const start = resolveDateInput({
             value: record.start,
             argumentName: "start",
+            functionName: "isIntervalValue",
         });
         const end = resolveDateInput({
             value: record.end,
             argumentName: "end",
+            functionName: "isIntervalValue",
         });
 
         return end.getTime() >= start.getTime();
@@ -73,15 +87,18 @@ export function isIntervalValue(value: unknown): value is IntervalType {
  * @param mergeTouching - Whether `[a, b)` and `[b, c)` become one interval.
  */
 export function mergeIntervalList({
+    functionName,
     intervals,
     mergeTouching,
 }: {
     intervals: readonly IntervalType[];
     mergeTouching: boolean;
+    functionName: string;
 }): IntervalType[] {
     const sorted = intervals
         .map((interval, index) =>
             readInterval({
+                functionName,
                 value: interval,
                 argumentName: `intervals[${String(index)}]`,
             }),
@@ -161,11 +178,17 @@ export function intervalsOverlap({
 export function subtractIntervalList({
     source,
     removed,
+    functionName,
 }: {
+    functionName: string;
     source: IntervalType;
     removed: readonly IntervalType[];
 }): IntervalType[] {
-    const cuts = mergeIntervalList({ intervals: removed, mergeTouching: true });
+    const cuts = mergeIntervalList({
+        functionName,
+        intervals: removed,
+        mergeTouching: true,
+    });
     const pieces: IntervalType[] = [];
     let cursor = source.start.getTime();
     const end = source.end.getTime();

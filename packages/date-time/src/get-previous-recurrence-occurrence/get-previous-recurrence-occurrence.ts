@@ -23,12 +23,14 @@ export function getPreviousRecurrenceOccurrence({
         now === undefined
             ? resolveNow().getTime()
             : resolveDateInput({
+                  functionName: "getPreviousRecurrenceOccurrence",
                   value: now,
                   argumentName: "now",
                   timeZone,
               }).getTime();
 
     return adjacentOccurrence({
+        functionName: "getPreviousRecurrenceOccurrence",
         rule,
         now: reference,
         direction: -1,

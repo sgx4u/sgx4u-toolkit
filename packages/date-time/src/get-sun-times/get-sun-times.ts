@@ -44,6 +44,7 @@ export function getSunTimes({
         !Number.isFinite(location.longitude)
     ) {
         throw typeError({
+            functionName: "getSunTimes",
             argumentName: "location",
             requirement: "an object with latitude and longitude",
             value: location,
@@ -52,6 +53,7 @@ export function getSunTimes({
 
     if (location.latitude < -90 || location.latitude > 90) {
         throw rangeError({
+            functionName: "getSunTimes",
             argumentName: "location.latitude",
             requirement: "a number from -90 to 90",
             value: location.latitude,
@@ -60,14 +62,19 @@ export function getSunTimes({
 
     if (location.longitude < -180 || location.longitude > 180) {
         throw rangeError({
+            functionName: "getSunTimes",
             argumentName: "location.longitude",
             requirement: "a number from -180 to 180",
             value: location.longitude,
         });
     }
 
-    const zone = resolveTimeZone({ timeZone });
-    const instant = readDateInput({ value: date, timeZone: zone });
+    const zone = resolveTimeZone({ functionName: "getSunTimes", timeZone });
+    const instant = readDateInput({
+        functionName: "getSunTimes",
+        value: date,
+        timeZone: zone,
+    });
     if (instant === undefined) return undefined;
 
     const parts = readDateParts({

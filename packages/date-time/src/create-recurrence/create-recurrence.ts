@@ -26,7 +26,10 @@ import type { RecurrenceInstanceType } from "./create-recurrence.type.js";
 export function createRecurrence<
     const Config extends DateTimeConfigType = DateTimeConfigType,
 >(config?: Config): RecurrenceInstanceType<Config> {
-    const frozen = freezeDateTimeConfig(config);
+    const frozen = freezeDateTimeConfig({
+        config,
+        functionName: "createRecurrence",
+    });
     return {
         describeRecurrenceRule,
         formatRecurrenceRule,

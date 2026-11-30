@@ -32,13 +32,18 @@ export function getWeekOfYear({
     minimumDaysInFirstWeek,
 }: GetWeekOfYearArgumentsType): number | undefined {
     const minimumDays = assertIntegerInRange({
+        functionName: "getWeekOfYear",
         value: minimumDaysInFirstWeek ?? 1,
         argumentName: "minimumDaysInFirstWeek",
         minimum: 1,
         maximum: 7,
     });
-    const zone = resolveTimeZone({ timeZone });
-    const instant = readDateInput({ value: date, timeZone: zone });
+    const zone = resolveTimeZone({ functionName: "getWeekOfYear", timeZone });
+    const instant = readDateInput({
+        functionName: "getWeekOfYear",
+        value: date,
+        timeZone: zone,
+    });
     if (instant === undefined) return undefined;
 
     const parts = readDateParts({
@@ -49,7 +54,10 @@ export function getWeekOfYear({
         year: parts.year,
         month: parts.month,
         day: parts.day,
-        weekStartsOn: resolveWeekStartsOn(weekStartsOn),
+        weekStartsOn: resolveWeekStartsOn({
+            weekStartsOn: weekStartsOn,
+            functionName: "getWeekOfYear",
+        }),
         minimumDaysInFirstWeek: minimumDays,
     }).week;
 }

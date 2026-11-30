@@ -245,7 +245,9 @@ export function upcomingCronRuns({
     count,
     end,
     timeZone,
+    functionName,
 }: {
+    functionName: string;
     schedule: CronScheduleType;
     start: number;
     count: number;
@@ -255,7 +257,11 @@ export function upcomingCronRuns({
     const runs: Date[] = [];
     if (
         cronMatches({ schedule, epochMilliseconds: start, timeZone }) &&
-        !isLaterRepeatedInstant({ epochMilliseconds: start, timeZone }) &&
+        !isLaterRepeatedInstant({
+            functionName: functionName,
+            epochMilliseconds: start,
+            timeZone,
+        }) &&
         (end === undefined || start < end)
     ) {
         runs.push(new Date(start));
@@ -265,7 +271,12 @@ export function upcomingCronRuns({
     const limit = start + 366 * MILLISECONDS_PER_DAY;
     let steps = 0;
     while (runs.length < count && steps < 400_000) {
-        const next = nextCandidate({ after: cursor, schedule, timeZone });
+        const next = nextCandidate({
+            functionName: functionName,
+            after: cursor,
+            schedule,
+            timeZone,
+        });
         if (
             next === undefined ||
             next > limit ||
@@ -293,7 +304,9 @@ export function earlierCronRuns({
     before,
     count,
     timeZone,
+    functionName,
 }: {
+    functionName: string;
     schedule: CronScheduleType;
     before: number;
     count: number;
@@ -301,13 +314,19 @@ export function earlierCronRuns({
 }): Date[] {
     const runs: Date[] = [];
     let dayStart = startOfInstant({
+        functionName: functionName,
         epochMilliseconds: before - 1,
         unit: "day",
         timeZone,
         weekStartsOn: 1,
     });
     for (let day = 0; day < 400 && runs.length < count; day += 1) {
-        const matches = instantsOnDay({ dayStart, schedule, timeZone })
+        const matches = instantsOnDay({
+            functionName: functionName,
+            dayStart,
+            schedule,
+            timeZone,
+        })
             .filter((instant) => instant < before)
             .reverse();
         for (const instant of matches) {
@@ -317,6 +336,7 @@ export function earlierCronRuns({
             }
         }
         dayStart = addDurationToInstant({
+            functionName: functionName,
             epochMilliseconds: dayStart,
             duration: { days: -1 },
             timeZone,
@@ -333,7 +353,9 @@ function instantsOnDay({
     dayStart,
     schedule,
     timeZone,
+    functionName,
 }: {
+    functionName: string;
     dayStart: number;
     schedule: CronScheduleType;
     timeZone: string;
@@ -352,6 +374,7 @@ function instantsOnDay({
         for (const minute of schedule.minutes) {
             for (const second of schedule.seconds) {
                 const instant = readScheduledInstant({
+                    functionName: functionName,
                     parts: { ...parts, hour, minute, second },
                     timeZone,
                 });
@@ -373,11 +396,14 @@ function instantsOnDay({
 function readScheduledInstant({
     parts,
     timeZone,
+    functionName,
 }: {
+    functionName: string;
     parts: DatePartsType;
     timeZone: string;
 }): number | undefined {
     const instant = instantFromWallTime({
+        functionName: functionName,
         parts: { ...parts, millisecond: 0 },
         timeZone,
         disambiguation: "earlier",
@@ -817,7 +843,9 @@ function nextCandidate({
     after,
     schedule,
     timeZone,
+    functionName,
 }: {
+    functionName: string;
     after: number;
     schedule: CronScheduleType;
     timeZone: string;
@@ -827,6 +855,7 @@ function nextCandidate({
         const parts = readDateParts({ epochMilliseconds: cursor, timeZone });
         if (!schedule.months.includes(parts.month)) {
             cursor = firstOfNextListedMonth({
+                functionName: functionName,
                 year: parts.year,
                 month: parts.month,
                 schedule,
@@ -836,12 +865,17 @@ function nextCandidate({
         }
 
         if (!dayMatches({ schedule, parts })) {
-            cursor = nextDayStart({ epochMilliseconds: cursor, timeZone });
+            cursor = nextDayStart({
+                functionName: functionName,
+                epochMilliseconds: cursor,
+                timeZone,
+            });
             continue;
         }
 
         if (!schedule.hours.includes(parts.hour)) {
             cursor = nextListedHour({
+                functionName: functionName,
                 epochMilliseconds: cursor,
                 hour: parts.hour,
                 schedule,
@@ -852,6 +886,7 @@ function nextCandidate({
 
         if (!schedule.minutes.includes(parts.minute)) {
             cursor = nextListedMinute({
+                functionName: functionName,
                 epochMilliseconds: cursor,
                 minute: parts.minute,
                 schedule,
@@ -865,7 +900,13 @@ function nextCandidate({
             continue;
         }
 
-        if (isLaterRepeatedInstant({ epochMilliseconds: cursor, timeZone })) {
+        if (
+            isLaterRepeatedInstant({
+                functionName: functionName,
+                epochMilliseconds: cursor,
+                timeZone,
+            })
+        ) {
             // Every instant of a repeated hour is skipped, so move a minute at a time.
             cursor = (Math.floor(cursor / 60_000) + 1) * 60_000;
             continue;
@@ -933,7 +974,9 @@ function firstOfNextListedMonth({
     month,
     schedule,
     timeZone,
+    functionName,
 }: {
+    functionName: string;
     year: number;
     month: number;
     schedule: CronScheduleType;
@@ -944,6 +987,7 @@ function firstOfNextListedMonth({
         const nextYear = year + Math.floor((month - 1 + offset) / 12);
         if (schedule.months.includes(nextMonth)) {
             return instantFromWallTime({
+                functionName: functionName,
                 parts: {
                     year: nextYear,
                     month: nextMonth,
@@ -960,6 +1004,7 @@ function firstOfNextListedMonth({
     }
 
     return instantFromWallTime({
+        functionName: functionName,
         parts: {
             year: year + 1,
             month: 1,
@@ -977,11 +1022,14 @@ function firstOfNextListedMonth({
 function nextDayStart({
     epochMilliseconds,
     timeZone,
+    functionName,
 }: {
+    functionName: string;
     epochMilliseconds: number;
     timeZone: string;
 }): number {
     const start = startOfInstant({
+        functionName: functionName,
         epochMilliseconds,
         unit: "day",
         timeZone,
@@ -989,6 +1037,7 @@ function nextDayStart({
     });
 
     return addDurationToInstant({
+        functionName: functionName,
         epochMilliseconds: start,
         duration: { days: 1 },
         timeZone,
@@ -1003,7 +1052,9 @@ function nextListedHour({
     hour,
     schedule,
     timeZone,
+    functionName,
 }: {
+    functionName: string;
     epochMilliseconds: number;
     hour: number;
     schedule: CronScheduleType;
@@ -1012,10 +1063,15 @@ function nextListedHour({
     const nextHour = schedule.hours.find((value) => value > hour);
     const parts = readDateParts({ epochMilliseconds, timeZone });
     if (nextHour === undefined) {
-        return nextDayStart({ epochMilliseconds, timeZone });
+        return nextDayStart({
+            functionName: functionName,
+            epochMilliseconds,
+            timeZone,
+        });
     }
 
     return wallInstantNotBefore({
+        functionName: functionName,
         parts: {
             ...parts,
             hour: nextHour,
@@ -1034,7 +1090,9 @@ function nextListedMinute({
     minute,
     schedule,
     timeZone,
+    functionName,
 }: {
+    functionName: string;
     epochMilliseconds: number;
     minute: number;
     schedule: CronScheduleType;
@@ -1044,6 +1102,7 @@ function nextListedMinute({
     const parts = readDateParts({ epochMilliseconds, timeZone });
     if (nextMinute === undefined) {
         return nextListedHour({
+            functionName: functionName,
             epochMilliseconds,
             hour: parts.hour,
             schedule: {
@@ -1055,6 +1114,7 @@ function nextListedMinute({
     }
 
     return wallInstantNotBefore({
+        functionName: functionName,
         parts: { ...parts, minute: nextMinute, second: 0, millisecond: 0 },
         timeZone,
         epochMilliseconds,
@@ -1072,30 +1132,41 @@ function wallInstantNotBefore({
     parts,
     timeZone,
     epochMilliseconds,
+    functionName,
 }: {
+    functionName: string;
     parts: Required<DatePartsInputType>;
     timeZone: string;
     epochMilliseconds: number;
 }): number {
     const compatible = instantFromWallTime({
+        functionName: functionName,
         parts,
         timeZone,
         disambiguation: "compatible",
     });
     if (compatible >= epochMilliseconds) return compatible;
 
-    return instantFromWallTime({ parts, timeZone, disambiguation: "later" });
+    return instantFromWallTime({
+        functionName: functionName,
+        parts,
+        timeZone,
+        disambiguation: "later",
+    });
 }
 
 function isLaterRepeatedInstant({
     epochMilliseconds,
     timeZone,
+    functionName,
 }: {
+    functionName: string;
     epochMilliseconds: number;
     timeZone: string;
 }): boolean {
     const parts = readDateParts({ epochMilliseconds, timeZone });
     const earlier = instantFromWallTime({
+        functionName: functionName,
         parts,
         timeZone,
         disambiguation: "earlier",

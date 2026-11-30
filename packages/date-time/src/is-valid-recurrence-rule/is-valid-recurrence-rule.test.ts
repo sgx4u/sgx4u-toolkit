@@ -50,7 +50,7 @@ describe("isValidRecurrenceRule", () => {
             TypeError,
         );
         expect(() => isValidRecurrenceRule(null as unknown as string)).toThrow(
-            "`value` must be a string; received null.",
+            'isValidRecurrenceRule: expected "value" to be a string, but received null.',
         );
     });
 

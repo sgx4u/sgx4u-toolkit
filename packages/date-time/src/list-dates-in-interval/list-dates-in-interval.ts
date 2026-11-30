@@ -46,15 +46,25 @@ export function listDatesInInterval({
     weekStartsOn,
     alignToUnit,
 }: ListDatesInIntervalArgumentsType): Date[] | undefined {
-    const checked = readInterval({ value: { start, end } });
+    const checked = readInterval({
+        functionName: "listDatesInInterval",
+        value: { start, end },
+    });
     const step = readDuration(stepInput ?? { days: 1 });
     if (step === undefined) return undefined;
 
-    const zone = resolveTimeZone({ timeZone });
-    const weekStart = resolveWeekStartsOn(weekStartsOn);
+    const zone = resolveTimeZone({
+        functionName: "listDatesInInterval",
+        timeZone,
+    });
+    const weekStart = resolveWeekStartsOn({
+        weekStartsOn: weekStartsOn,
+        functionName: "listDatesInInterval",
+    });
     let cursor = checked.start.getTime();
     if (alignToUnit !== undefined) {
         const unit = assertTimeUnit({
+            functionName: "listDatesInInterval",
             value: alignToUnit,
             argumentName: "alignToUnit",
         });
@@ -72,6 +82,7 @@ export function listDatesInInterval({
         dates.push(new Date(cursor));
         if (dates.length > maximumResultCount) {
             throw rangeError({
+                functionName: "listDatesInInterval",
                 argumentName: "interval",
                 requirement: "at most 100000 dates",
                 value: {
@@ -83,6 +94,7 @@ export function listDatesInInterval({
 
         const next = Math.trunc(
             addDurationToInstant({
+                functionName: "listDatesInInterval",
                 epochMilliseconds: cursor,
                 duration: step,
                 timeZone: zone,
@@ -92,6 +104,7 @@ export function listDatesInInterval({
         );
         if (next <= cursor) {
             throw rangeError({
+                functionName: "listDatesInInterval",
                 argumentName: "step",
                 requirement: "a duration that moves time forward",
                 value: step,
@@ -119,6 +132,7 @@ function firstUnitStartAtOrAfter({
     weekStartsOn: ReturnType<typeof resolveWeekStartsOn>;
 }): number {
     const aligned = startOfInstant({
+        functionName: "listDatesInInterval",
         epochMilliseconds,
         unit,
         timeZone,
@@ -128,6 +142,7 @@ function firstUnitStartAtOrAfter({
 
     return Math.trunc(
         addDurationToInstant({
+            functionName: "listDatesInInterval",
             epochMilliseconds: aligned,
             duration: oneUnit[unit],
             timeZone,

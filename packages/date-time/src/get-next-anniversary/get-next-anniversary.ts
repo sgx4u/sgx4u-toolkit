@@ -30,14 +30,25 @@ export function getNextAnniversary({
     leapDayBirthdayInCommonYears,
     includeToday = true,
 }: GetNextAnniversaryArgumentsType): Date | undefined {
-    const zone = resolveTimeZone({ timeZone });
-    const instant = readDateInput({ value: date, timeZone: zone });
+    const zone = resolveTimeZone({
+        functionName: "getNextAnniversary",
+        timeZone,
+    });
+    const instant = readDateInput({
+        functionName: "getNextAnniversary",
+        value: date,
+        timeZone: zone,
+    });
     if (instant === undefined) return undefined;
 
     const reference =
         now === undefined
             ? resolveNow()
-            : readDateInput({ value: now, timeZone: zone });
+            : readDateInput({
+                  functionName: "getNextAnniversary",
+                  value: now,
+                  timeZone: zone,
+              });
     if (reference === undefined) return undefined;
 
     const policy = readLeapDayPolicy(leapDayBirthdayInCommonYears);
@@ -72,6 +83,7 @@ export function getNextAnniversary({
 
     return new Date(
         instantFromWallTime({
+            functionName: "getNextAnniversary",
             parts: {
                 year: anniversary.year,
                 month: anniversary.month,

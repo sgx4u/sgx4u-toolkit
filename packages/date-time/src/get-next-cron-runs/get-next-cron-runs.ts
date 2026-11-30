@@ -35,25 +35,35 @@ export function getNextCronRuns({
     if (parsed === undefined) return [];
 
     const count = assertIntegerInRange({
+        functionName: "getNextCronRuns",
         value: requestedCount ?? 1,
         argumentName: "count",
         minimum: 1,
         maximum: 1_000,
     });
-    const zone = resolveTimeZone({ timeZone });
+    const zone = resolveTimeZone({ functionName: "getNextCronRuns", timeZone });
     const start =
         now === undefined
             ? resolveNow().getTime()
-            : readDateInput({ value: now, timeZone: zone })?.getTime();
+            : readDateInput({
+                  functionName: "getNextCronRuns",
+                  value: now,
+                  timeZone: zone,
+              })?.getTime();
     if (start === undefined) return undefined;
 
     const end =
         endDate === undefined
             ? undefined
-            : readDateInput({ value: endDate, timeZone: zone })?.getTime();
+            : readDateInput({
+                  functionName: "getNextCronRuns",
+                  value: endDate,
+                  timeZone: zone,
+              })?.getTime();
     if (endDate !== undefined && end === undefined) return undefined;
 
     return upcomingCronRuns({
+        functionName: "getNextCronRuns",
         schedule: parsed,
         start,
         count,

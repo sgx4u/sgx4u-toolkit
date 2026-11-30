@@ -15,8 +15,14 @@ export function compareDates({
     first,
     second,
 }: CompareDatesArgumentsType): -1 | 0 | 1 | undefined {
-    const firstTime = readDateInput({ value: first })?.getTime();
-    const secondTime = readDateInput({ value: second })?.getTime();
+    const firstTime = readDateInput({
+        functionName: "compareDates",
+        value: first,
+    })?.getTime();
+    const secondTime = readDateInput({
+        functionName: "compareDates",
+        value: second,
+    })?.getTime();
     if (firstTime === undefined || secondTime === undefined) return undefined;
 
     if (firstTime < secondTime) return -1;

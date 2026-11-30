@@ -11,11 +11,13 @@ import type { IsPastArgumentsType } from "./is-past.type.js";
  * isPast({ date: "2020-01-01T00:00:00Z", now: "2026-01-01T00:00:00Z" }); // true
  */
 export function isPast({ date, now }: IsPastArgumentsType): boolean {
-    const instant = readDateInput({ value: date });
+    const instant = readDateInput({ functionName: "isPast", value: date });
     if (instant === undefined) return false;
 
     const reference =
-        now === undefined ? resolveNow() : readDateInput({ value: now });
+        now === undefined
+            ? resolveNow()
+            : readDateInput({ functionName: "isPast", value: now });
     if (reference === undefined) return false;
 
     return instant.getTime() < reference.getTime();

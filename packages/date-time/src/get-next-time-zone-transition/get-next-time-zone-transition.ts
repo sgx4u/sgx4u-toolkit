@@ -22,8 +22,13 @@ export function getNextTimeZoneTransition({
     date,
     timeZone,
 }: GetNextTimeZoneTransitionArgumentsType): TimeZoneTransitionType | undefined {
-    const zone = assertTimeZoneName({ timeZone, argumentName: "timeZone" });
+    const zone = assertTimeZoneName({
+        functionName: "getNextTimeZoneTransition",
+        timeZone,
+        argumentName: "timeZone",
+    });
     const start = resolveDateInput({
+        functionName: "getNextTimeZoneTransition",
         value: date,
         argumentName: "date",
     }).getTime();

@@ -75,7 +75,7 @@ describe("findDatesInText", () => {
             TypeError,
         );
         expect(() => findDatesInText({ text: 1 as unknown as string })).toThrow(
-            "`text` must be a string; received 1.",
+            'findDatesInText: expected "text" to be a string, but received 1.',
         );
         expect(
             findDatesInText({ text: "tomorrow", now: "nope", timeZone: "UTC" }),

@@ -24,7 +24,10 @@ import type { NaturalLanguageInstanceType } from "./create-natural-language.type
 export function createNaturalLanguage<
     const Config extends DateTimeConfigType = DateTimeConfigType,
 >(config?: Config): NaturalLanguageInstanceType<Config> {
-    const frozen = freezeDateTimeConfig(config);
+    const frozen = freezeDateTimeConfig({
+        config,
+        functionName: "createNaturalLanguage",
+    });
     return {
         findDatesInText(findDatesInTextArguments) {
             return findDatesInText(

@@ -109,7 +109,9 @@ describe("differenceInCalendarUnit", () => {
                 unit: "hour" as "day",
                 timeZone: "UTC",
             }),
-        ).toThrow('`unit` must be a calendar unit; received "hour".');
+        ).toThrow(
+            'differenceInCalendarUnit: expected "unit" to be a calendar unit, but received "hour".',
+        );
         expect(() =>
             differenceInCalendarUnit({
                 later: "2026-01-02T00:00:00Z",

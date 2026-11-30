@@ -33,22 +33,31 @@ export function addDuration({
 
     if (overflow !== "constrain" && overflow !== "reject") {
         throw rangeError({
+            functionName: "addDuration",
             argumentName: "overflow",
             requirement: `"constrain" or "reject"`,
             value: overflow,
         });
     }
 
-    const zone = resolveTimeZone({ timeZone });
-    const resolved = readDateInput({ value: date, timeZone: zone });
+    const zone = resolveTimeZone({ functionName: "addDuration", timeZone });
+    const resolved = readDateInput({
+        functionName: "addDuration",
+        value: date,
+        timeZone: zone,
+    });
     if (resolved === undefined) return undefined;
 
     return new Date(
         addDurationToInstant({
+            functionName: "addDuration",
             epochMilliseconds: resolved.getTime(),
             duration: checked,
             timeZone: zone,
-            disambiguation: resolveDisambiguation(disambiguation),
+            disambiguation: resolveDisambiguation({
+                value: disambiguation,
+                functionName: "addDuration",
+            }),
             overflow,
         }),
     );

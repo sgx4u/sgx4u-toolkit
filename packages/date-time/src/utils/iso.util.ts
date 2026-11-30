@@ -164,7 +164,9 @@ export function instantFromLenientISO({
     parsed,
     defaultTimeZone,
     disambiguation,
+    functionName,
 }: {
+    functionName: string;
     parsed: LenientISODateTimeType;
     defaultTimeZone: string | undefined;
     disambiguation: "compatible" | "earlier" | "later" | "reject";
@@ -210,6 +212,7 @@ export function instantFromLenientISO({
     if (zone === undefined) return undefined;
     try {
         return instantFromWallTime({
+            functionName: functionName,
             parts: wall,
             timeZone: zone,
             disambiguation,

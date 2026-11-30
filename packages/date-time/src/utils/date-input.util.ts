@@ -19,6 +19,7 @@ const maximumTimeValue = 8_640_000_000_000_000;
  * @throws {@link RangeError} When `value` is not a real date, or the zone is not usable.
  */
 export function resolveDateInput({
+    functionName,
     value,
     argumentName,
     timeZone,
@@ -26,35 +27,53 @@ export function resolveDateInput({
     value: unknown;
     argumentName: string;
     timeZone?: string | undefined;
+    functionName: string;
 }): Date {
     if (isDateValue(value)) {
         const timeValue = readTimeValue(value);
         if (!Number.isFinite(timeValue)) {
-            throw new RangeError(
-                `\`${argumentName}\` must be a valid date; received Invalid Date.`,
-            );
-        }
-
-        return dateFromTimeValue({ timeValue, argumentName });
-    }
-
-    if (typeof value === "number") {
-        if (!Number.isFinite(value)) {
             throw rangeError({
+                functionName,
+
                 argumentName,
                 requirement: "a valid date",
                 value,
             });
         }
 
-        return dateFromTimeValue({ timeValue: value, argumentName });
+        return dateFromTimeValue({ timeValue, argumentName, functionName });
+    }
+
+    if (typeof value === "number") {
+        if (!Number.isFinite(value)) {
+            throw rangeError({
+                functionName,
+
+                argumentName,
+                requirement: "a valid date",
+                value,
+            });
+        }
+
+        return dateFromTimeValue({
+            timeValue: value,
+            argumentName,
+            functionName,
+        });
     }
 
     if (typeof value === "string") {
-        return dateFromStrictString({ value, argumentName, timeZone });
+        return dateFromStrictString({
+            value,
+            argumentName,
+            timeZone,
+            functionName,
+        });
     }
 
     throw typeError({
+        functionName,
+
         argumentName,
         requirement: "a Date, a millisecond timestamp, or a date string",
         value,
@@ -77,16 +96,22 @@ export function resolveNow(): Date {
  * @throws {@link TypeError} When `timeZone` is not a string.
  */
 export function readDateInput({
+    functionName,
     value,
     timeZone,
 }: {
     value: unknown;
     timeZone?: string | undefined;
+    functionName: string;
 }): Date | undefined {
     if (isDateValue(value)) return storedDate(readTimeValue(value));
     if (typeof value === "number") return storedDate(value);
     if (typeof value === "string") {
-        return dateFromStrictStringOrUndefined({ value, timeZone });
+        return dateFromStrictStringOrUndefined({
+            value,
+            timeZone,
+            functionName,
+        });
     }
 
     return undefined;
@@ -148,9 +173,11 @@ function storedDate(timeValue: number): Date | undefined {
 function dateFromStrictStringOrUndefined({
     value,
     timeZone,
+    functionName,
 }: {
     value: string;
     timeZone: string | undefined;
+    functionName: string;
 }): Date | undefined {
     const parsed = parseStrictDateString(value);
     if (parsed === undefined) return undefined;
@@ -168,9 +195,10 @@ function dateFromStrictStringOrUndefined({
         return storedDate(epochMilliseconds - parsed.offsetMinutes * 60_000);
     }
 
-    const zone = resolveTimeZone({ timeZone });
+    const zone = resolveTimeZone({ functionName, timeZone });
     return new Date(
         instantFromWallTime({
+            functionName: functionName,
             parts: {
                 year: parsed.year,
                 month: parsed.month,
@@ -189,12 +217,16 @@ function dateFromStrictStringOrUndefined({
 function dateFromTimeValue({
     timeValue,
     argumentName,
+    functionName,
 }: {
     timeValue: number;
     argumentName: string;
+    functionName: string;
 }): Date {
     if (!Number.isFinite(timeValue) || Math.abs(timeValue) > maximumTimeValue) {
         throw rangeError({
+            functionName,
+
             argumentName,
             requirement: "a valid date",
             value: timeValue,
@@ -212,14 +244,22 @@ function dateFromStrictString({
     value,
     argumentName,
     timeZone,
+    functionName,
 }: {
     value: string;
     argumentName: string;
     timeZone: string | undefined;
+    functionName: string;
 }): Date {
     const parsed = parseStrictDateString(value);
     if (parsed === undefined) {
-        throw rangeError({ argumentName, requirement: "a valid date", value });
+        throw rangeError({
+            functionName,
+
+            argumentName,
+            requirement: "a valid date",
+            value,
+        });
     }
 
     if (parsed.offsetMinutes !== undefined) {
@@ -236,12 +276,14 @@ function dateFromStrictString({
         return dateFromTimeValue({
             timeValue: UTCEpoch - parsed.offsetMinutes * 60_000,
             argumentName,
+            functionName,
         });
     }
 
-    const zone = resolveTimeZone({ timeZone });
+    const zone = resolveTimeZone({ functionName, timeZone });
     return new Date(
         instantFromWallTime({
+            functionName: functionName,
             parts: {
                 year: parsed.year,
                 month: parsed.month,

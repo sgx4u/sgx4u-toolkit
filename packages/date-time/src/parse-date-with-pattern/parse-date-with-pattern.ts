@@ -34,6 +34,7 @@ export function parseDateWithPattern({
 }: ParseDateWithPatternArgumentsType): Date | undefined {
     if (typeof value !== "string") {
         throw typeError({
+            functionName: "parseDateWithPattern",
             argumentName: "value",
             requirement: "a string",
             value,
@@ -42,6 +43,7 @@ export function parseDateWithPattern({
 
     if (typeof pattern !== "string") {
         throw typeError({
+            functionName: "parseDateWithPattern",
             argumentName: "pattern",
             requirement: "a string",
             value: pattern,
@@ -49,14 +51,21 @@ export function parseDateWithPattern({
     }
 
     if (locale !== undefined) {
-        assertLocale(locale);
+        assertLocale({ locale: locale, functionName: "parseDateWithPattern" });
     }
 
-    const zone = resolveTimeZone({ timeZone });
+    const zone = resolveTimeZone({
+        functionName: "parseDateWithPattern",
+        timeZone,
+    });
     const referenceInstant =
         referenceDate === undefined
             ? resolveNow()
-            : readDateInput({ value: referenceDate, timeZone: zone });
+            : readDateInput({
+                  functionName: "parseDateWithPattern",
+                  value: referenceDate,
+                  timeZone: zone,
+              });
     if (referenceInstant === undefined) return undefined;
 
     const reference = readDateParts({
@@ -64,6 +73,7 @@ export function parseDateWithPattern({
         timeZone: zone,
     });
     const fields = parseNumericPattern({
+        functionName: "parseDateWithPattern",
         value,
         pattern,
         reference,
@@ -75,9 +85,13 @@ export function parseDateWithPattern({
     try {
         return new Date(
             instantFromWallTime({
+                functionName: "parseDateWithPattern",
                 parts: fields,
                 timeZone: zone,
-                disambiguation: resolveDisambiguation(disambiguation),
+                disambiguation: resolveDisambiguation({
+                    value: disambiguation,
+                    functionName: "parseDateWithPattern",
+                }),
             }),
         );
     } catch {

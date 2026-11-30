@@ -76,7 +76,7 @@ describe("getObservedDate", () => {
         ).toThrow(TypeError);
         expect(() =>
             getObservedDate({ date: null as never, policy: "none" }),
-        ).toThrow("`date`");
+        ).toThrow('"date"');
     });
 
     it("throws when next-weekday has no open weekday", () => {
@@ -93,7 +93,7 @@ describe("getObservedDate", () => {
                 policy: "next-weekday",
                 workingDays: [],
             }),
-        ).toThrow("`workingDays`");
+        ).toThrow('"workingDays"');
         expect(
             getObservedDate({
                 date: independenceDay,

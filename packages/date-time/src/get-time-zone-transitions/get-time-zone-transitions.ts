@@ -26,12 +26,20 @@ export function getTimeZoneTransitions({
     interval,
     timeZone,
 }: GetTimeZoneTransitionsArgumentsType): TimeZoneTransitionType[] {
-    const zone = assertTimeZoneName({ timeZone, argumentName: "timeZone" });
-    const checked = readInterval({ value: interval });
+    const zone = assertTimeZoneName({
+        functionName: "getTimeZoneTransitions",
+        timeZone,
+        argumentName: "timeZone",
+    });
+    const checked = readInterval({
+        functionName: "getTimeZoneTransitions",
+        value: interval,
+    });
     const start = checked.start.getTime();
     const end = checked.end.getTime();
     if (end - start > maximumSpan) {
         throw rangeError({
+            functionName: "getTimeZoneTransitions",
             argumentName: "interval",
             requirement: "at most 50 years",
             value: interval,

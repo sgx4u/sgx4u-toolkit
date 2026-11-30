@@ -23,8 +23,13 @@ export function getPreviousTimeZoneTransition({
     timeZone,
 }: GetPreviousTimeZoneTransitionArgumentsType):
     TimeZoneTransitionType | undefined {
-    const zone = assertTimeZoneName({ timeZone, argumentName: "timeZone" });
+    const zone = assertTimeZoneName({
+        functionName: "getPreviousTimeZoneTransition",
+        timeZone,
+        argumentName: "timeZone",
+    });
     const end = resolveDateInput({
+        functionName: "getPreviousTimeZoneTransition",
         value: date,
         argumentName: "date",
     }).getTime();

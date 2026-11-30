@@ -32,24 +32,29 @@ export function splitInterval({
     step: stepInput,
     timeZone,
 }: SplitIntervalArgumentsType): IntervalType[] | undefined {
-    const checked = readInterval({ value: { start, end } });
+    const checked = readInterval({
+        functionName: "splitInterval",
+        value: { start, end },
+    });
     const duration = readDuration(stepInput);
     if (duration === undefined) return undefined;
     if (!isPositiveStep(duration)) {
         throw rangeError({
+            functionName: "splitInterval",
             argumentName: "step",
             requirement: "a positive duration",
             value: stepInput,
         });
     }
 
-    const zone = resolveTimeZone({ timeZone });
+    const zone = resolveTimeZone({ functionName: "splitInterval", timeZone });
     const pieces: IntervalType[] = [];
     let cursor = checked.start.getTime();
     const intervalEnd = checked.end.getTime();
     while (cursor < intervalEnd) {
         const next = Math.trunc(
             addDurationToInstant({
+                functionName: "splitInterval",
                 epochMilliseconds: cursor,
                 duration,
                 timeZone: zone,
@@ -59,6 +64,7 @@ export function splitInterval({
         );
         if (next <= cursor) {
             throw rangeError({
+                functionName: "splitInterval",
                 argumentName: "step",
                 requirement: "a duration that moves time forward",
                 value: stepInput,
@@ -71,6 +77,7 @@ export function splitInterval({
         });
         if (pieces.length > maximumPieceCount) {
             throw rangeError({
+                functionName: "splitInterval",
                 argumentName: "interval",
                 requirement: "at most 100000 pieces",
                 value: {

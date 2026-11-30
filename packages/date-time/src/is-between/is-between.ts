@@ -18,9 +18,12 @@ export function isBetween({
     includeStart = true,
     includeEnd = true,
 }: IsBetweenArgumentsType): boolean {
-    const instant = readDateInput({ value: date });
-    const startInstant = readDateInput({ value: start });
-    const endInstant = readDateInput({ value: end });
+    const instant = readDateInput({ functionName: "isBetween", value: date });
+    const startInstant = readDateInput({
+        functionName: "isBetween",
+        value: start,
+    });
+    const endInstant = readDateInput({ functionName: "isBetween", value: end });
     if (
         instant === undefined ||
         startInstant === undefined ||

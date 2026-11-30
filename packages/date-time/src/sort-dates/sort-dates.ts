@@ -20,6 +20,7 @@ export function sortDates({
     if (!Array.isArray(dates)) return undefined;
     if (order !== "ascending" && order !== "descending") {
         throw rangeError({
+            functionName: "sortDates",
             argumentName: "order",
             requirement: `"ascending" or "descending"`,
             value: order,
@@ -29,7 +30,7 @@ export function sortDates({
     const direction = order === "ascending" ? 1 : -1;
     const resolved: { date: Date; index: number }[] = [];
     for (const [index, value] of dates.entries()) {
-        const date = readDateInput({ value });
+        const date = readDateInput({ functionName: "sortDates", value });
         if (date === undefined) return undefined;
 
         resolved.push({ date, index });

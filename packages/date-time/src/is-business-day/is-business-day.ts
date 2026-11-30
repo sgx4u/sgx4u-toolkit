@@ -25,15 +25,21 @@ export function isBusinessDay({
     timeZone,
 }: IsBusinessDayArgumentsType): boolean {
     const resolved = resolveBusinessCalendar({
+        functionName: "isBusinessDay",
         workingDays,
         businessHours,
         holidays,
         timeZone,
     });
-    const instant = readDateInput({ value: date, timeZone: resolved.timeZone });
+    const instant = readDateInput({
+        functionName: "isBusinessDay",
+        value: date,
+        timeZone: resolved.timeZone,
+    });
     if (instant === undefined) return false;
 
     return isBusinessInstant({
+        functionName: "isBusinessDay",
         epochMilliseconds: instant.getTime(),
         calendar: resolved,
     });

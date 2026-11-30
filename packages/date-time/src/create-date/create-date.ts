@@ -46,11 +46,15 @@ export function createDate({
     });
     if (completed === undefined) return undefined;
 
-    const zone = resolveTimeZone({ timeZone });
-    const resolvedDisambiguation = resolveDisambiguation(disambiguation);
+    const zone = resolveTimeZone({ functionName: "createDate", timeZone });
+    const resolvedDisambiguation = resolveDisambiguation({
+        value: disambiguation,
+        functionName: "createDate",
+    });
 
     return new Date(
         instantFromWallTime({
+            functionName: "createDate",
             parts: completed,
             timeZone: zone,
             disambiguation: resolvedDisambiguation,

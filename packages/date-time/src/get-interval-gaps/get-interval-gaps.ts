@@ -30,6 +30,7 @@ export function getIntervalGaps({
 }: GetIntervalGapsArgumentsType): IntervalType[] | undefined {
     if (!Array.isArray(intervals)) {
         throw typeError({
+            functionName: "getIntervalGaps",
             argumentName: "intervals",
             requirement: "an array of intervals",
             value: intervals,
@@ -38,7 +39,11 @@ export function getIntervalGaps({
 
     let merged: IntervalType[];
     try {
-        merged = mergeIntervalList({ intervals, mergeTouching: true });
+        merged = mergeIntervalList({
+            functionName: "getIntervalGaps",
+            intervals,
+            mergeTouching: true,
+        });
     } catch {
         return undefined;
     }
@@ -46,12 +51,20 @@ export function getIntervalGaps({
     if (within !== undefined) {
         let window: IntervalType;
         try {
-            window = readInterval({ value: within, argumentName: "within" });
+            window = readInterval({
+                functionName: "getIntervalGaps",
+                value: within,
+                argumentName: "within",
+            });
         } catch {
             return undefined;
         }
 
-        return subtractIntervalList({ source: window, removed: merged });
+        return subtractIntervalList({
+            functionName: "getIntervalGaps",
+            source: window,
+            removed: merged,
+        });
     }
 
     const gaps: IntervalType[] = [];

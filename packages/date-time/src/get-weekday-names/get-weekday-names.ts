@@ -18,13 +18,17 @@ export function getWeekdayNames(
     const width = getWeekdayNamesArguments.width ?? "long";
     if (width !== "long" && width !== "short" && width !== "narrow") {
         throw rangeError({
+            functionName: "getWeekdayNames",
             argumentName: "width",
             requirement: `"long", "short", or "narrow"`,
             value: width,
         });
     }
 
-    const startsOn = resolveWeekStartsOn(getWeekdayNamesArguments.startsOn);
+    const startsOn = resolveWeekStartsOn({
+        weekStartsOn: getWeekdayNamesArguments.startsOn,
+        functionName: "getWeekdayNames",
+    });
     const formatter = new Intl.DateTimeFormat(getWeekdayNamesArguments.locale, {
         weekday: width,
         timeZone: "UTC",

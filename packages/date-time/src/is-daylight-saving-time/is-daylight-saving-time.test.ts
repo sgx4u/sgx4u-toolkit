@@ -62,7 +62,7 @@ describe("isDaylightSavingTime", () => {
                 date: "2026-07-15T00:00:00Z",
                 timeZone: "Mars/Base",
             }),
-        ).toThrow("`timeZone`");
+        ).toThrow('"timeZone"');
     });
 
     it("uses the system zone when timeZone is omitted", () => {

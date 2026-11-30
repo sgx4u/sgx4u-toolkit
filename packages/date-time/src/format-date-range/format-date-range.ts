@@ -29,14 +29,23 @@ export function formatDateRange({
     numberingSystem,
     hourCycle,
 }: FormatDateRangeArgumentsType): string | undefined {
-    const zone = resolveTimeZone({ timeZone });
-    const startDate = readDateInput({ value: start, timeZone: zone });
-    const endDate = readDateInput({ value: end, timeZone: zone });
+    const zone = resolveTimeZone({ functionName: "formatDateRange", timeZone });
+    const startDate = readDateInput({
+        functionName: "formatDateRange",
+        value: start,
+        timeZone: zone,
+    });
+    const endDate = readDateInput({
+        functionName: "formatDateRange",
+        value: end,
+        timeZone: zone,
+    });
     if (startDate === undefined || endDate === undefined) return undefined;
     if (startDate.getTime() > endDate.getTime()) {
         throw rangeError({
+            functionName: "formatDateRange",
             argumentName: "start",
-            requirement: "a date at or before `end`",
+            requirement: 'a date at or before "end"',
             value: start,
         });
     }

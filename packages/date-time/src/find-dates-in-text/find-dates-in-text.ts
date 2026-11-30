@@ -29,20 +29,26 @@ export function findDatesInText({
 }: FindDatesInTextArgumentsType): FoundDateType[] {
     if (typeof text !== "string") {
         throw typeError({
+            functionName: "findDatesInText",
             argumentName: "text",
             requirement: "a string",
             value: text,
         });
     }
 
-    const zone = resolveTimeZone({ timeZone });
+    const zone = resolveTimeZone({ functionName: "findDatesInText", timeZone });
     const nowInstant =
         now === undefined
             ? resolveNow().getTime()
-            : readDateInput({ value: now, timeZone: zone })?.getTime();
+            : readDateInput({
+                  functionName: "findDatesInText",
+                  value: now,
+                  timeZone: zone,
+              })?.getTime();
     if (nowInstant === undefined) return [];
 
     return findEnglishDates({
+        functionName: "findDatesInText",
         text,
         now: nowInstant,
         timeZone: zone,

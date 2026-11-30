@@ -15,6 +15,6 @@ import { localeWeekInfo } from "../utils/week.util.js";
  * getLocaleWeekInfo("en-US").firstDay; // 7
  */
 export function getLocaleWeekInfo(locale?: string): LocaleWeekInfoType {
-    assertLocale(locale);
+    assertLocale({ locale: locale, functionName: "getLocaleWeekInfo" });
     return localeWeekInfo(locale);
 }

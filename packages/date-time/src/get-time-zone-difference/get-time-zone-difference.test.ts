@@ -57,14 +57,14 @@ describe("getTimeZoneDifference", () => {
                 secondTimeZone: "UTC",
                 at: "2026-01-15T00:00:00Z",
             }),
-        ).toThrow("`firstTimeZone`");
+        ).toThrow('"firstTimeZone"');
         expect(() =>
             getTimeZoneDifference({
                 firstTimeZone: "UTC",
                 secondTimeZone: "Mars/Base",
                 at: "2026-01-15T00:00:00Z",
             }),
-        ).toThrow("`secondTimeZone`");
+        ).toThrow('"secondTimeZone"');
         expect(() =>
             getTimeZoneDifference({
                 firstTimeZone: 5 as never,
@@ -76,7 +76,7 @@ describe("getTimeZoneDifference", () => {
                 firstTimeZone: 5 as never,
                 secondTimeZone: "UTC",
             }),
-        ).toThrow("`firstTimeZone`");
+        ).toThrow('"firstTimeZone"');
         expect(
             getTimeZoneDifference({
                 firstTimeZone: "UTC",

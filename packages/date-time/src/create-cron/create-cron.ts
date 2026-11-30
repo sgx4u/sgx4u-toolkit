@@ -30,7 +30,7 @@ import type { CronInstanceType } from "./create-cron.type.js";
 export function createCron<
     const Config extends DateTimeConfigType = DateTimeConfigType,
 >(config?: Config): CronInstanceType<Config> {
-    const frozen = freezeDateTimeConfig(config);
+    const frozen = freezeDateTimeConfig({ config, functionName: "createCron" });
     return {
         describeCronExpression(describeCronExpressionArguments) {
             return describeCronExpression(

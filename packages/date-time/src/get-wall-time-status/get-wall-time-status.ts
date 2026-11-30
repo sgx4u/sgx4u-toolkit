@@ -21,10 +21,15 @@ export function getWallTimeStatus({
     parts,
     timeZone,
 }: GetWallTimeStatusArgumentsType): WallTimeStatusType {
-    const zone = assertTimeZoneName({ timeZone, argumentName: "timeZone" });
+    const zone = assertTimeZoneName({
+        functionName: "getWallTimeStatus",
+        timeZone,
+        argumentName: "timeZone",
+    });
     const complete = readValidatedParts(parts);
     if (complete === undefined) {
         throw rangeError({
+            functionName: "getWallTimeStatus",
             argumentName: "parts",
             requirement: "a real wall time",
             value: parts,
@@ -33,6 +38,7 @@ export function getWallTimeStatus({
 
     try {
         instantFromWallTime({
+            functionName: "getWallTimeStatus",
             parts: complete,
             timeZone: zone,
             disambiguation: "reject",
@@ -45,6 +51,7 @@ export function getWallTimeStatus({
         if (message.includes("skipped")) return "skipped";
 
         throw rangeError({
+            functionName: "getWallTimeStatus",
             argumentName: "parts",
             requirement: "a real wall time",
             value: parts,

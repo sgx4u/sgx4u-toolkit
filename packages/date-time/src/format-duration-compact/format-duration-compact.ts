@@ -27,6 +27,7 @@ export function formatDurationCompact({
 
     if (maximumUnitCount < 1) {
         throw rangeError({
+            functionName: "formatDurationCompact",
             argumentName: "maximumUnitCount",
             requirement: "a positive integer",
             value: maximumUnitCount,

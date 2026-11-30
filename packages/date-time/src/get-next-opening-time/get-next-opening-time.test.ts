@@ -78,7 +78,7 @@ describe("getNextOpeningTime", () => {
                 schedule: thursdayHours,
                 timeZone: "UTC",
             }),
-        ).toThrow("`date`");
+        ).toThrow('"date"');
         expect(() =>
             getNextOpeningTime({
                 date: null as never,
@@ -92,14 +92,14 @@ describe("getNextOpeningTime", () => {
                 schedule: thursdayHours,
                 timeZone: "UTC",
             }),
-        ).toThrow("`date`");
+        ).toThrow('"date"');
         expect(() =>
             getNextOpeningTime({
                 date: "2026-11-26T08:00:00Z",
                 schedule: { hours: { 4: [{ start: "25:00", end: "26:00" }] } },
                 timeZone: "UTC",
             }),
-        ).toThrow("`schedule.hours`");
+        ).toThrow('"schedule.hours"');
     });
 
     it("uses the system zone when timeZone is omitted", () => {

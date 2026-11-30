@@ -31,6 +31,7 @@ export function setDateParts({
 }: SetDatePartsArgumentsType): Date | undefined {
     if (parts === null || typeof parts !== "object" || Array.isArray(parts)) {
         throw typeError({
+            functionName: "setDateParts",
             argumentName: "parts",
             requirement: "an object of date fields",
             value: parts,
@@ -39,14 +40,19 @@ export function setDateParts({
 
     if (overflow !== "constrain" && overflow !== "reject") {
         throw rangeError({
+            functionName: "setDateParts",
             argumentName: "overflow",
             requirement: `"constrain" or "reject"`,
             value: overflow,
         });
     }
 
-    const zone = resolveTimeZone({ timeZone });
-    const resolved = readDateInput({ value: date, timeZone: zone });
+    const zone = resolveTimeZone({ functionName: "setDateParts", timeZone });
+    const resolved = readDateInput({
+        functionName: "setDateParts",
+        value: date,
+        timeZone: zone,
+    });
     if (resolved === undefined) return undefined;
 
     const checked = checkedParts(parts);
@@ -54,10 +60,14 @@ export function setDateParts({
 
     return new Date(
         setPartsOnInstant({
+            functionName: "setDateParts",
             epochMilliseconds: resolved.getTime(),
             parts: checked,
             timeZone: zone,
-            disambiguation: resolveDisambiguation(disambiguation),
+            disambiguation: resolveDisambiguation({
+                value: disambiguation,
+                functionName: "setDateParts",
+            }),
             overflow,
         }),
     );

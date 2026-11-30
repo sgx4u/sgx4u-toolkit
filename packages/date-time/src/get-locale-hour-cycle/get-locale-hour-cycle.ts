@@ -12,7 +12,7 @@ import { assertLocale } from "../utils/locale.util.js";
 export function getLocaleHourCycle(
     locale?: string,
 ): "h11" | "h12" | "h23" | "h24" {
-    assertLocale(locale);
+    assertLocale({ locale: locale, functionName: "getLocaleHourCycle" });
     return new Intl.DateTimeFormat(locale, {
         hour: "numeric",
     }).resolvedOptions().hourCycle as "h11" | "h12" | "h23" | "h24";

@@ -33,8 +33,12 @@ export function fromExcelSerialDate({
     const parts = partsFromSerial({ serial, dateSystem: system });
     return new Date(
         instantFromWallTime({
+            functionName: "fromExcelSerialDate",
             parts,
-            timeZone: resolveTimeZone({ timeZone }),
+            timeZone: resolveTimeZone({
+                functionName: "fromExcelSerialDate",
+                timeZone,
+            }),
             disambiguation: "compatible",
         }),
     );

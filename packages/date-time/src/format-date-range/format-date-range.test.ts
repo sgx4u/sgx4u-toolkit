@@ -68,7 +68,7 @@ describe("formatDateRange", () => {
                 timeZone: "UTC",
             }),
         ).toThrow(
-            '`start` must be a date at or before `end`; received "2026-01-05T00:00:00Z".',
+            'formatDateRange: expected "start" to be a date at or before "end", but received "2026-01-05T00:00:00Z".',
         );
         expect(
             formatDateRange({

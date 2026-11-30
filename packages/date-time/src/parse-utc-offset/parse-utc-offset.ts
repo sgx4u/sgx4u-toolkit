@@ -14,6 +14,7 @@ import { parseFixedOffsetMinutes } from "../utils/time-zone.util.js";
 export function parseUTCOffset(value: string): number | undefined {
     if (typeof value !== "string") {
         throw typeError({
+            functionName: "parseUTCOffset",
             argumentName: "value",
             requirement: "a string",
             value,

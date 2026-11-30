@@ -34,24 +34,34 @@ export function isWithinLast({
     if (checked === undefined) return false;
     if (isNegativeDuration(checked)) {
         throw rangeError({
+            functionName: "isWithinLast",
             argumentName: "duration",
             requirement: "a zero or positive duration",
             value: duration,
         });
     }
 
-    const zone = resolveTimeZone({ timeZone });
-    const instant = readDateInput({ value: date, timeZone: zone });
+    const zone = resolveTimeZone({ functionName: "isWithinLast", timeZone });
+    const instant = readDateInput({
+        functionName: "isWithinLast",
+        value: date,
+        timeZone: zone,
+    });
     if (instant === undefined) return false;
 
     const current =
         now === undefined
             ? resolveNow()
-            : readDateInput({ value: now, timeZone: zone });
+            : readDateInput({
+                  functionName: "isWithinLast",
+                  value: now,
+                  timeZone: zone,
+              });
     if (current === undefined) return false;
 
     const earlierTime = Math.trunc(
         addDurationToInstant({
+            functionName: "isWithinLast",
             epochMilliseconds: current.getTime(),
             duration: negatedDuration(checked),
             timeZone: zone,

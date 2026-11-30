@@ -28,6 +28,7 @@ export function parseISODateTime({
 }: ParseISODateTimeArgumentsType): Date | undefined {
     if (typeof value !== "string") {
         throw typeError({
+            functionName: "parseISODateTime",
             argumentName: "value",
             requirement: "a string",
             value,
@@ -37,8 +38,12 @@ export function parseISODateTime({
     const parsed = parseLenientISODateTime(value);
     if (parsed === undefined) return undefined;
 
-    const resolvedDisambiguation = resolveDisambiguation(disambiguation);
+    const resolvedDisambiguation = resolveDisambiguation({
+        value: disambiguation,
+        functionName: "parseISODateTime",
+    });
     const instant = instantFromLenientISO({
+        functionName: "parseISODateTime",
         parsed,
         defaultTimeZone,
         disambiguation: resolvedDisambiguation,

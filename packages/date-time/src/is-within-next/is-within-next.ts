@@ -30,24 +30,34 @@ export function isWithinNext({
     if (checked === undefined) return false;
     if (isNegativeDuration(checked)) {
         throw rangeError({
+            functionName: "isWithinNext",
             argumentName: "duration",
             requirement: "a zero or positive duration",
             value: duration,
         });
     }
 
-    const zone = resolveTimeZone({ timeZone });
-    const instant = readDateInput({ value: date, timeZone: zone });
+    const zone = resolveTimeZone({ functionName: "isWithinNext", timeZone });
+    const instant = readDateInput({
+        functionName: "isWithinNext",
+        value: date,
+        timeZone: zone,
+    });
     if (instant === undefined) return false;
 
     const current =
         now === undefined
             ? resolveNow()
-            : readDateInput({ value: now, timeZone: zone });
+            : readDateInput({
+                  functionName: "isWithinNext",
+                  value: now,
+                  timeZone: zone,
+              });
     if (current === undefined) return false;
 
     const laterTime = Math.trunc(
         addDurationToInstant({
+            functionName: "isWithinNext",
             epochMilliseconds: current.getTime(),
             duration: checked,
             timeZone: zone,

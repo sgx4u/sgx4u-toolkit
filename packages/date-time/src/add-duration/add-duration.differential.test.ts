@@ -56,6 +56,7 @@ describe("arithmetic against Temporal", () => {
                 ).toBeCloseTo(zoned.offsetNanoseconds / 60_000_000_000, 6);
 
                 const added = addDurationToInstant({
+                    functionName: "addDuration",
                     epochMilliseconds: instant,
                     duration: { months: 1, days: 1, hours: 3 },
                     timeZone,
@@ -70,6 +71,7 @@ describe("arithmetic against Temporal", () => {
                 expect(added).toBe(temporalAdded);
 
                 const started = startOfInstant({
+                    functionName: "addDuration",
                     epochMilliseconds: instant,
                     unit: "day",
                     timeZone,
@@ -78,6 +80,7 @@ describe("arithmetic against Temporal", () => {
                 expect(started).toBe(zoned.startOfDay().epochMilliseconds);
 
                 const monthStart = startOfInstant({
+                    functionName: "addDuration",
                     epochMilliseconds: instant,
                     unit: "month",
                     timeZone,
@@ -101,6 +104,7 @@ describe("arithmetic against Temporal", () => {
         const later = Date.UTC(2026, 2, 10, 7, 30, 0, 0);
         for (const timeZone of zones) {
             const duration = durationBetweenInstants({
+                functionName: "addDuration",
                 laterEpoch: later,
                 earlierEpoch: earlier,
                 timeZone,
@@ -108,6 +112,7 @@ describe("arithmetic against Temporal", () => {
                 smallestUnit: "millisecond",
             });
             const added = addDurationToInstant({
+                functionName: "addDuration",
                 epochMilliseconds: earlier,
                 duration,
                 timeZone,
@@ -117,6 +122,7 @@ describe("arithmetic against Temporal", () => {
             expect(added).toBe(later);
             expect(
                 differenceInInstantUnit({
+                    functionName: "addDuration",
                     laterEpoch: later,
                     earlierEpoch: earlier,
                     unit: "hour",
@@ -131,6 +137,7 @@ describe("arithmetic against Temporal", () => {
         const instant = Date.UTC(2024, 5, 15, 10, 7, 30);
         expect(
             roundInstant({
+                functionName: "addDuration",
                 epochMilliseconds: instant,
                 unit: "minute",
                 timeZone: "UTC",
@@ -141,6 +148,7 @@ describe("arithmetic against Temporal", () => {
         ).toBe(Date.UTC(2024, 5, 15, 10, 15, 0));
         expect(
             roundInstant({
+                functionName: "addDuration",
                 epochMilliseconds: instant,
                 unit: "minute",
                 timeZone: "UTC",

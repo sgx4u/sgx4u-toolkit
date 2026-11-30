@@ -71,7 +71,7 @@ describe("parseRFC2822Date", () => {
             TypeError,
         );
         expect(() => parseRFC2822Date(false as unknown as string)).toThrow(
-            "`value` must be a string; received false.",
+            'parseRFC2822Date: expected "value" to be a string, but received false.',
         );
     });
 });

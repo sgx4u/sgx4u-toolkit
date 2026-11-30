@@ -17,10 +17,18 @@ export function getUTCOffset({
     date,
     timeZone,
 }: GetUTCOffsetArgumentsType): number | undefined {
-    const instant = readDateInput({ value: date, timeZone });
+    const instant = readDateInput({
+        functionName: "getUTCOffset",
+        value: date,
+        timeZone,
+    });
     if (instant === undefined) return undefined;
 
-    const zone = assertTimeZoneName({ timeZone, argumentName: "timeZone" });
+    const zone = assertTimeZoneName({
+        functionName: "getUTCOffset",
+        timeZone,
+        argumentName: "timeZone",
+    });
     return readDateParts({
         epochMilliseconds: instant.getTime(),
         timeZone: zone,

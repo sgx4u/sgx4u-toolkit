@@ -41,12 +41,16 @@ export function listBusinessDaysInInterval({
     timeZone,
 }: ListBusinessDaysInIntervalArgumentsType): Date[] {
     const resolved = resolveBusinessCalendar({
+        functionName: "listBusinessDaysInInterval",
         ...(workingDays !== undefined ? { workingDays } : {}),
         ...(businessHours !== undefined ? { businessHours } : {}),
         ...(holidays !== undefined ? { holidays } : {}),
         ...(timeZone !== undefined ? { timeZone } : {}),
     });
-    const checked = readInterval({ value: { start, end } });
+    const checked = readInterval({
+        functionName: "listBusinessDaysInInterval",
+        value: { start, end },
+    });
     if (resolved.weekendDays.length === 7) return [];
 
     const businessDayCount = businessDayCountInFixedLengthZone({
@@ -59,6 +63,7 @@ export function listBusinessDaysInInterval({
         businessDayCount > maximumResultCount
     ) {
         throw rangeError({
+            functionName: "listBusinessDaysInInterval",
             argumentName: "interval",
             requirement: "at most 100000 business days",
             value: {
@@ -69,6 +74,7 @@ export function listBusinessDaysInInterval({
     }
 
     let cursor = startOfInstant({
+        functionName: "listBusinessDaysInInterval",
         epochMilliseconds: checked.start.getTime(),
         unit: "day",
         timeZone: resolved.timeZone,
@@ -77,6 +83,7 @@ export function listBusinessDaysInInterval({
     const dates: Date[] = [];
     while (cursor < checked.end.getTime()) {
         const next = addDurationToInstant({
+            functionName: "listBusinessDaysInInterval",
             epochMilliseconds: cursor,
             duration: { days: 1 },
             timeZone: resolved.timeZone,
@@ -85,11 +92,16 @@ export function listBusinessDaysInInterval({
         });
         if (
             next > checked.start.getTime() &&
-            isBusinessInstant({ epochMilliseconds: cursor, calendar: resolved })
+            isBusinessInstant({
+                functionName: "listBusinessDaysInInterval",
+                epochMilliseconds: cursor,
+                calendar: resolved,
+            })
         ) {
             dates.push(new Date(cursor));
             if (dates.length > maximumResultCount) {
                 throw rangeError({
+                    functionName: "listBusinessDaysInInterval",
                     argumentName: "interval",
                     requirement: "at most 100000 business days",
                     value: {
@@ -128,6 +140,7 @@ function businessDayCountInFixedLengthZone({
     if (calendar.holidays.length > 0) return undefined;
 
     const firstDayStart = startOfInstant({
+        functionName: "listBusinessDaysInInterval",
         epochMilliseconds: startEpochMilliseconds,
         unit: "day",
         timeZone: calendar.timeZone,
@@ -140,6 +153,7 @@ function businessDayCountInFixedLengthZone({
         timeZone: calendar.timeZone,
     });
     const endDayStart = startOfInstant({
+        functionName: "listBusinessDaysInInterval",
         epochMilliseconds: endEpochMilliseconds,
         unit: "day",
         timeZone: calendar.timeZone,
@@ -176,6 +190,7 @@ function businessDayCountInFixedLengthZone({
     if (dayCount <= 0) return 0;
 
     const dayAfterLastStart = addDurationToInstant({
+        functionName: "listBusinessDaysInInterval",
         epochMilliseconds: firstDayStart,
         duration: { days: dayCount },
         timeZone: calendar.timeZone,

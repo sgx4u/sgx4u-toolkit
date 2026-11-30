@@ -33,7 +33,10 @@ const phaseNames: readonly MoonPhaseNameType[] = [
  * getMoonPhase("2000-01-06T18:14:00.000Z")?.name; // "new-moon"
  */
 export function getMoonPhase(date: DateInputType): MoonPhaseType | undefined {
-    const instant = readDateInput({ value: date });
+    const instant = readDateInput({
+        functionName: "getMoonPhase",
+        value: date,
+    });
     if (instant === undefined) return undefined;
 
     const elapsedDays =

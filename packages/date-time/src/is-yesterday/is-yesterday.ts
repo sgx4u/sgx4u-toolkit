@@ -17,14 +17,22 @@ export function isYesterday({
     now,
     timeZone,
 }: IsYesterdayArgumentsType): boolean {
-    const zone = resolveTimeZone({ timeZone });
-    const resolved = readDateInput({ value: date, timeZone: zone });
+    const zone = resolveTimeZone({ functionName: "isYesterday", timeZone });
+    const resolved = readDateInput({
+        functionName: "isYesterday",
+        value: date,
+        timeZone: zone,
+    });
     if (resolved === undefined) return false;
 
     const reference =
         now === undefined
             ? resolveNow()
-            : readDateInput({ value: now, timeZone: zone });
+            : readDateInput({
+                  functionName: "isYesterday",
+                  value: now,
+                  timeZone: zone,
+              });
     if (reference === undefined) return false;
 
     const today = readDateParts({

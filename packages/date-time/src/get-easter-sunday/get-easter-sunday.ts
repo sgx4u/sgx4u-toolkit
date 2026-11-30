@@ -21,6 +21,7 @@ export function getEasterSunday({
     if (year < 1583 || year > 9999) return undefined;
     if (tradition !== "western" && tradition !== "orthodox") {
         throw rangeError({
+            functionName: "getEasterSunday",
             argumentName: "tradition",
             requirement: `"western" or "orthodox"`,
             value: tradition,

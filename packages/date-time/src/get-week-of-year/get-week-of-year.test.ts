@@ -44,14 +44,14 @@ describe("getWeekOfYear", () => {
                 timeZone: "UTC",
                 minimumDaysInFirstWeek: 0,
             }),
-        ).toThrow("`minimumDaysInFirstWeek`");
+        ).toThrow('"minimumDaysInFirstWeek"');
         expect(() =>
             getWeekOfYear({
                 date: "2026-01-01T00:00:00Z",
                 timeZone: "UTC",
                 minimumDaysInFirstWeek: 8,
             }),
-        ).toThrow("`minimumDaysInFirstWeek`");
+        ).toThrow('"minimumDaysInFirstWeek"');
         expect(
             getWeekOfYear({ date: "nope", timeZone: "UTC" }),
         ).toBeUndefined();
@@ -64,7 +64,7 @@ describe("getWeekOfYear", () => {
                 timeZone: "UTC",
                 weekStartsOn: 0 as never,
             }),
-        ).toThrow("`weekStartsOn`");
+        ).toThrow('"weekStartsOn"');
     });
 
     it("defaults the week start to Monday and the first week to one day", () => {

@@ -40,6 +40,7 @@ export function addBusinessHours({
 
     if (hasCalendarUnits(checked)) {
         throw rangeError({
+            functionName: "addBusinessHours",
             argumentName: "duration",
             requirement: "clock units only",
             value: duration,
@@ -47,17 +48,23 @@ export function addBusinessHours({
     }
 
     const resolved = resolveBusinessCalendar({
+        functionName: "addBusinessHours",
         workingDays,
         businessHours,
         holidays,
         timeZone,
     });
 
-    const start = readDateInput({ value: date, timeZone: resolved.timeZone });
+    const start = readDateInput({
+        functionName: "addBusinessHours",
+        value: date,
+        timeZone: resolved.timeZone,
+    });
     if (start === undefined) return undefined;
 
     return new Date(
         addBusinessMilliseconds({
+            functionName: "addBusinessHours",
             epochMilliseconds: start.getTime(),
             milliseconds: clockMilliseconds(checked),
             calendar: resolved,

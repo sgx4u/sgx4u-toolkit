@@ -20,5 +20,6 @@ export function findClosestDate({
     target,
     candidates,
 }: FindClosestDateArgumentsType): Date | undefined {
-    return closestDate({ target, candidates })?.date;
+    return closestDate({ functionName: "findClosestDate", target, candidates })
+        ?.date;
 }

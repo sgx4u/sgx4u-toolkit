@@ -36,14 +36,19 @@ export function parseNumericPattern({
     reference,
     dateFieldPresent,
     locale,
+    functionName,
 }: {
+    functionName: string;
     value: string;
     pattern: string;
     reference: DatePartsType;
     dateFieldPresent: boolean;
     locale?: string | readonly string[] | undefined;
 }): Required<DatePartsInputType> | undefined {
-    const pieces = readPattern(pattern);
+    const pieces = readPattern({
+        pattern: pattern,
+        functionName: functionName,
+    });
     const found: ParsedFieldsType = {};
     let index = 0;
     let sawDate = false;

@@ -52,6 +52,7 @@ export function millisecondsToDuration({
     const smallestIndex = order.indexOf(smallest);
     if (largestIndex < 0) {
         throw rangeError({
+            functionName: "millisecondsToDuration",
             argumentName: "largestUnit",
             requirement: "week, day, or a clock unit",
             value: largest,
@@ -60,6 +61,7 @@ export function millisecondsToDuration({
 
     if (smallestIndex < 0) {
         throw rangeError({
+            functionName: "millisecondsToDuration",
             argumentName: "smallestUnit",
             requirement: "a clock unit",
             value: smallest,
@@ -68,8 +70,9 @@ export function millisecondsToDuration({
 
     if (smallestIndex < largestIndex) {
         throw rangeError({
+            functionName: "millisecondsToDuration",
             argumentName: "smallestUnit",
-            requirement: `a unit no larger than \`${largest}\``,
+            requirement: `a unit no larger than "${largest}"`,
             value: smallest,
         });
     }

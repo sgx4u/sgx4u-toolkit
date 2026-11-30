@@ -30,14 +30,20 @@ export function scheduleIsOpen({
     epochMilliseconds,
     schedule,
     timeZone,
+    functionName,
 }: {
     epochMilliseconds: number;
     schedule: WeeklyScheduleType;
     timeZone: string;
+    functionName: string;
 }): boolean {
     return (
-        segmentContaining({ epochMilliseconds, schedule, timeZone }) !==
-        undefined
+        segmentContaining({
+            epochMilliseconds,
+            schedule,
+            timeZone,
+            functionName,
+        }) !== undefined
     );
 }
 
@@ -50,12 +56,15 @@ export function nextOpening({
     epochMilliseconds,
     schedule,
     timeZone,
+    functionName,
 }: {
     epochMilliseconds: number;
     schedule: WeeklyScheduleType;
     timeZone: string;
+    functionName: string;
 }): number | undefined {
-    return nextSegment({ epochMilliseconds, schedule, timeZone })?.start;
+    return nextSegment({ epochMilliseconds, schedule, timeZone, functionName })
+        ?.start;
 }
 
 /**
@@ -70,37 +79,45 @@ export function nextClosing({
     epochMilliseconds,
     schedule,
     timeZone,
+    functionName,
 }: {
     epochMilliseconds: number;
     schedule: WeeklyScheduleType;
     timeZone: string;
+    functionName: string;
 }): number | undefined {
     const current = segmentContaining({
         epochMilliseconds,
         schedule,
         timeZone,
+        functionName,
     });
     if (current !== undefined) return current.end;
 
-    return nextSegment({ epochMilliseconds, schedule, timeZone })?.end;
+    return nextSegment({ epochMilliseconds, schedule, timeZone, functionName })
+        ?.end;
 }
 
 function segmentContaining({
     epochMilliseconds,
     schedule,
     timeZone,
+    functionName,
 }: {
     epochMilliseconds: number;
     schedule: WeeklyScheduleType;
     timeZone: string;
+    functionName: string;
 }): OpenSegmentType | undefined {
     const day = startOfInstant({
+        functionName: functionName,
         epochMilliseconds,
         unit: "day",
         timeZone,
         weekStartsOn: 1,
     });
     const previous = addDurationToInstant({
+        functionName: functionName,
         epochMilliseconds: day,
         duration: { days: -1 },
         timeZone,
@@ -108,10 +125,18 @@ function segmentContaining({
         overflow: "constrain",
     });
     for (const segment of segmentsStartingOn({
+        functionName,
         dayStart: day,
         schedule,
         timeZone,
-    }).concat(segmentsStartingOn({ dayStart: previous, schedule, timeZone }))) {
+    }).concat(
+        segmentsStartingOn({
+            functionName,
+            dayStart: previous,
+            schedule,
+            timeZone,
+        }),
+    )) {
         if (
             epochMilliseconds >= segment.start &&
             epochMilliseconds < segment.end
@@ -128,12 +153,15 @@ function nextSegment({
     epochMilliseconds,
     schedule,
     timeZone,
+    functionName,
 }: {
     epochMilliseconds: number;
     schedule: WeeklyScheduleType;
     timeZone: string;
+    functionName: string;
 }): OpenSegmentType | undefined {
     let day = startOfInstant({
+        functionName: functionName,
         epochMilliseconds,
         unit: "day",
         timeZone,
@@ -142,6 +170,7 @@ function nextSegment({
     let earliest: OpenSegmentType | undefined;
     for (let step = 0; step <= searchDays; step += 1) {
         for (const segment of segmentsStartingOn({
+            functionName,
             dayStart: day,
             schedule,
             timeZone,
@@ -161,6 +190,7 @@ function nextSegment({
         )
             return earliest;
         day = addDurationToInstant({
+            functionName: functionName,
             epochMilliseconds: day,
             duration: { days: 1 },
             timeZone,
@@ -182,16 +212,19 @@ function segmentsStartingOn({
     dayStart,
     schedule,
     timeZone,
+    functionName,
 }: {
     dayStart: number;
     schedule: WeeklyScheduleType;
     timeZone: string;
+    functionName: string;
 }): OpenSegmentType[] {
     const parts = readDateParts({ epochMilliseconds: dayStart, timeZone });
     if (isClosure({ date: parts, closures: schedule.closures })) return [];
 
     const ranges = schedule.hours[parts.weekday] ?? [];
     const nextDay = addDurationToInstant({
+        functionName: functionName,
         epochMilliseconds: dayStart,
         duration: { days: 1 },
         timeZone,
@@ -200,8 +233,13 @@ function segmentsStartingOn({
     });
     const segments: OpenSegmentType[] = [];
     for (const range of ranges) {
-        const bounds = readRange(range);
-        const start = timeOnDay({ dayStart, time: bounds.start, timeZone });
+        const bounds = readRange({ range, functionName });
+        const start = timeOnDay({
+            functionName: functionName,
+            dayStart,
+            time: bounds.start,
+            timeZone,
+        });
         const compared = compareTimesOfDay({
             first: bounds.end,
             second: bounds.start,
@@ -209,7 +247,12 @@ function segmentsStartingOn({
         if (compared !== undefined && compared > 0) {
             segments.push({
                 start,
-                end: timeOnDay({ dayStart, time: bounds.end, timeZone }),
+                end: timeOnDay({
+                    functionName: functionName,
+                    dayStart,
+                    time: bounds.end,
+                    timeZone,
+                }),
             });
         } else {
             const nextParts = readDateParts({
@@ -222,6 +265,7 @@ function segmentsStartingOn({
                 segments.push({
                     start,
                     end: timeOnDay({
+                        functionName: functionName,
                         dayStart: nextDay,
                         time: bounds.end,
                         timeZone,
@@ -250,7 +294,13 @@ function isClosure({
     );
 }
 
-function readRange(range: TimeRangeType): {
+function readRange({
+    range,
+    functionName,
+}: {
+    range: TimeRangeType;
+    functionName: string;
+}): {
     start: TimeOfDayType;
     end: TimeOfDayType;
 } {
@@ -258,6 +308,7 @@ function readRange(range: TimeRangeType): {
     const end = parseTimeOfDay(boundText(range.end));
     if (start === undefined || end === undefined) {
         throw rangeError({
+            functionName,
             argumentName: "schedule.hours",
             requirement: "time ranges",
             value: range,
@@ -277,13 +328,16 @@ function timeOnDay({
     dayStart,
     time,
     timeZone,
+    functionName,
 }: {
+    functionName: string;
     dayStart: number;
     time: TimeOfDayType;
     timeZone: string;
 }): number {
     const parts = readDateParts({ epochMilliseconds: dayStart, timeZone });
     return instantFromWallTime({
+        functionName: functionName,
         parts: {
             year: parts.year,
             month: parts.month,

@@ -57,7 +57,7 @@ describe("formatDuration", () => {
         expect(() =>
             formatDuration({ duration: { hours: 1 }, style: "wide" as "long" }),
         ).toThrow(
-            '`style` must be "long", "short", "narrow", or "digital"; received "wide".',
+            'formatDuration: expected "style" to be "long", "short", "narrow", or "digital", but received "wide".',
         );
         expect(formatDuration({ duration: null as never })).toBeUndefined();
         expect(

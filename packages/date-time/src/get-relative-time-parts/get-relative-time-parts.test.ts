@@ -59,7 +59,7 @@ describe("getRelativeTimeParts", () => {
                 now,
                 unit: "fortnight" as never,
             }),
-        ).toThrow("`unit`");
+        ).toThrow('"unit"');
         expect(getRelativeTimeParts({ date: "nope", now })).toBeUndefined();
         expect(
             getRelativeTimeParts({ date: null as never, now }),

@@ -38,21 +38,28 @@ export type ResolvedBusinessCalendarType = {
 };
 
 /** @param calendar - The caller's calendar, or `undefined` for the defaults. */
-export function resolveBusinessCalendar(
-    calendar: BusinessCalendarType | undefined,
-): ResolvedBusinessCalendarType {
-    const workingDays =
-        calendar?.workingDays === undefined
+export function resolveBusinessCalendar({
+    workingDays,
+    businessHours,
+    holidays,
+    timeZone,
+    functionName,
+}: BusinessCalendarType & {
+    functionName: string;
+}): ResolvedBusinessCalendarType {
+    const resolvedWorkingDays =
+        workingDays === undefined
             ? defaultWorkingDays
-            : assertWorkingDays(calendar.workingDays);
+            : assertWorkingDays({ workingDays, functionName });
 
     return {
-        weekendDays: weekendFromWorkingDays(workingDays),
-        holidays: calendar?.holidays ?? [],
-        workingHours: assertBusinessHours(
-            calendar?.businessHours ?? defaultWorkingHours,
-        ),
-        timeZone: resolveTimeZone({ timeZone: calendar?.timeZone }),
+        weekendDays: weekendFromWorkingDays(resolvedWorkingDays),
+        holidays: holidays ?? [],
+        workingHours: assertBusinessHours({
+            functionName,
+            businessHours: businessHours ?? defaultWorkingHours,
+        }),
+        timeZone: resolveTimeZone({ functionName, timeZone }),
     };
 }
 
@@ -78,7 +85,9 @@ function weekendFromWorkingDays(
 export function isBusinessInstant({
     epochMilliseconds,
     calendar,
+    functionName,
 }: {
+    functionName: string;
     epochMilliseconds: number;
     calendar: ResolvedBusinessCalendarType;
 }): boolean {
@@ -88,7 +97,7 @@ export function isBusinessInstant({
     });
     if (calendar.weekendDays.includes(parts.weekday)) return false;
 
-    return !matchesHoliday({ parts, calendar });
+    return !matchesHoliday({ parts, calendar, functionName });
 }
 
 /**
@@ -105,27 +114,36 @@ export function addBusinessInstant({
     epochMilliseconds,
     amount,
     calendar,
+    functionName,
 }: {
+    functionName: string;
     epochMilliseconds: number;
     amount: number;
     calendar: ResolvedBusinessCalendarType;
 }): number {
     if (amount === 0) return epochMilliseconds;
 
-    throwIfCalendarNeverOpens(calendar);
+    throwIfCalendarNeverOpens({ calendar, functionName });
     const direction = amount > 0 ? 1 : -1;
     let remaining = Math.abs(amount);
     let cursor = epochMilliseconds;
     let closedRun = 0;
     while (remaining > 0) {
         cursor = addDurationToInstant({
+            functionName: functionName,
             epochMilliseconds: cursor,
             duration: { days: direction },
             timeZone: calendar.timeZone,
             disambiguation: "compatible",
             overflow: "constrain",
         });
-        if (isBusinessInstant({ epochMilliseconds: cursor, calendar })) {
+        if (
+            isBusinessInstant({
+                epochMilliseconds: cursor,
+                calendar,
+                functionName,
+            })
+        ) {
             remaining -= 1;
             closedRun = 0;
             continue;
@@ -133,7 +151,7 @@ export function addBusinessInstant({
         closedRun += 1;
         if (closedRun > maximumClosedDays) {
             throw new RangeError(
-                "`calendar` must contain a business day; received 3660 consecutive non-business days.",
+                `${functionName}: expected "calendar" to contain a business day, but received 3660 consecutive non-business days.`,
             );
         }
     }
@@ -144,13 +162,16 @@ export function addBusinessInstant({
 function matchesHoliday({
     parts,
     calendar,
+    functionName,
 }: {
+    functionName: string;
     parts: { year: number; month: number; day: number };
     calendar: ResolvedBusinessCalendarType;
 }): boolean {
     const holidays = calendar.holidays;
     if (!Array.isArray(holidays)) {
         throw typeError({
+            functionName,
             argumentName: "holidays",
             requirement: "an array of { date, name? }",
             value: holidays,
@@ -160,6 +181,7 @@ function matchesHoliday({
     for (const holiday of holidays) {
         const holidayParts = readDateParts({
             epochMilliseconds: resolveDateInput({
+                functionName,
                 value: holidayDate(holiday),
                 argumentName: "holidays",
                 timeZone: calendar.timeZone,
@@ -202,13 +224,16 @@ export function adjacentBusinessDayStart({
     epochMilliseconds,
     direction,
     calendar,
+    functionName,
 }: {
+    functionName: string;
     epochMilliseconds: number;
     direction: 1 | -1;
     calendar: ResolvedBusinessCalendarType;
 }): number {
-    throwIfCalendarNeverOpens(calendar);
+    throwIfCalendarNeverOpens({ calendar, functionName });
     let cursor = startOfInstant({
+        functionName: functionName,
         epochMilliseconds,
         unit: "day",
         timeZone: calendar.timeZone,
@@ -217,19 +242,26 @@ export function adjacentBusinessDayStart({
     let closedRun = 0;
     while (closedRun <= maximumClosedDays) {
         cursor = addDurationToInstant({
+            functionName: functionName,
             epochMilliseconds: cursor,
             duration: { days: direction },
             timeZone: calendar.timeZone,
             disambiguation: "compatible",
             overflow: "constrain",
         });
-        if (isBusinessInstant({ epochMilliseconds: cursor, calendar })) {
+        if (
+            isBusinessInstant({
+                epochMilliseconds: cursor,
+                calendar,
+                functionName,
+            })
+        ) {
             return cursor;
         }
         closedRun += 1;
     }
 
-    throw closedCalendarError();
+    throw closedCalendarError(functionName);
 }
 
 /**
@@ -241,19 +273,23 @@ export function businessDaysBetween({
     laterEpoch,
     earlierEpoch,
     calendar,
+    functionName,
 }: {
+    functionName: string;
     laterEpoch: number;
     earlierEpoch: number;
     calendar: ResolvedBusinessCalendarType;
 }): number {
     const sign = laterEpoch >= earlierEpoch ? 1 : -1;
     const start = startOfInstant({
+        functionName: functionName,
         epochMilliseconds: Math.min(laterEpoch, earlierEpoch),
         unit: "day",
         timeZone: calendar.timeZone,
         weekStartsOn: 1,
     });
     const end = startOfInstant({
+        functionName: functionName,
         epochMilliseconds: Math.max(laterEpoch, earlierEpoch),
         unit: "day",
         timeZone: calendar.timeZone,
@@ -263,16 +299,23 @@ export function businessDaysBetween({
     let count = 0;
     let closedRun = 0;
     while (cursor < end) {
-        if (isBusinessInstant({ epochMilliseconds: cursor, calendar })) {
+        if (
+            isBusinessInstant({
+                epochMilliseconds: cursor,
+                calendar,
+                functionName,
+            })
+        ) {
             count += 1;
             closedRun = 0;
         } else {
             closedRun += 1;
             if (closedRun > maximumClosedDays) {
-                throw closedCalendarError();
+                throw closedCalendarError(functionName);
             }
         }
         cursor = addDurationToInstant({
+            functionName: functionName,
             epochMilliseconds: cursor,
             duration: { days: 1 },
             timeZone: calendar.timeZone,
@@ -292,11 +335,16 @@ export function businessDaysBetween({
 export function isInsideWorkingHours({
     epochMilliseconds,
     calendar,
+    functionName,
 }: {
     epochMilliseconds: number;
     calendar: ResolvedBusinessCalendarType;
+    functionName: string;
 }): boolean {
-    return workingSegment({ epochMilliseconds, calendar }) !== undefined;
+    return (
+        workingSegment({ epochMilliseconds, calendar, functionName }) !==
+        undefined
+    );
 }
 
 /**
@@ -307,24 +355,34 @@ export function isInsideWorkingHours({
 export function nextBusinessOpening({
     epochMilliseconds,
     calendar,
+    functionName,
 }: {
+    functionName: string;
     epochMilliseconds: number;
     calendar: ResolvedBusinessCalendarType;
 }): number {
-    throwIfCalendarNeverOpens(calendar);
-    if (isInsideWorkingHours({ epochMilliseconds, calendar })) {
+    throwIfCalendarNeverOpens({ calendar, functionName });
+    if (isInsideWorkingHours({ epochMilliseconds, calendar, functionName })) {
         return epochMilliseconds;
     }
 
     let day = startOfInstant({
+        functionName: functionName,
         epochMilliseconds,
         unit: "day",
         timeZone: calendar.timeZone,
         weekStartsOn: 1,
     });
     for (let step = 0; step <= maximumClosedDays; step += 1) {
-        if (isBusinessInstant({ epochMilliseconds: day, calendar })) {
+        if (
+            isBusinessInstant({
+                epochMilliseconds: day,
+                calendar,
+                functionName,
+            })
+        ) {
             const opening = earliestOpeningOnOrAfter({
+                functionName: functionName,
                 dayStart: day,
                 earliest: epochMilliseconds,
                 calendar,
@@ -332,6 +390,7 @@ export function nextBusinessOpening({
             if (opening !== undefined) return opening;
         }
         day = addDurationToInstant({
+            functionName: functionName,
             epochMilliseconds: day,
             duration: { days: 1 },
             timeZone: calendar.timeZone,
@@ -340,7 +399,7 @@ export function nextBusinessOpening({
         });
     }
 
-    throw closedCalendarError();
+    throw closedCalendarError(functionName);
 }
 
 /**
@@ -353,14 +412,17 @@ export function addBusinessMilliseconds({
     epochMilliseconds,
     milliseconds,
     calendar,
+    functionName,
 }: {
     epochMilliseconds: number;
     milliseconds: number;
     calendar: ResolvedBusinessCalendarType;
+    functionName: string;
 }): number {
     if (milliseconds === 0) return epochMilliseconds;
     if (milliseconds > 0) {
         return moveForwardThroughBusinessHours({
+            functionName,
             epochMilliseconds,
             milliseconds,
             calendar,
@@ -368,6 +430,7 @@ export function addBusinessMilliseconds({
     }
 
     return moveBackwardThroughBusinessHours({
+        functionName,
         epochMilliseconds,
         milliseconds: -milliseconds,
         calendar,
@@ -383,7 +446,9 @@ export function businessHoursBetween({
     laterEpoch,
     earlierEpoch,
     calendar,
+    functionName,
 }: {
+    functionName: string;
     laterEpoch: number;
     earlierEpoch: number;
     calendar: ResolvedBusinessCalendarType;
@@ -396,6 +461,7 @@ export function businessHoursBetween({
     let steps = 0;
     while (cursor < end) {
         const opening = nextBusinessOpening({
+            functionName: functionName,
             epochMilliseconds: cursor,
             calendar,
         });
@@ -404,6 +470,7 @@ export function businessHoursBetween({
         }
 
         const segment = workingSegment({
+            functionName,
             epochMilliseconds: opening,
             calendar,
         }) as { start: number; end: number };
@@ -412,7 +479,7 @@ export function businessHoursBetween({
         cursor = segment.end;
         steps += 1;
         if (steps > maximumClosedDays) {
-            throw closedCalendarError();
+            throw closedCalendarError(functionName);
         }
     }
 
@@ -424,16 +491,23 @@ function moveForwardThroughBusinessHours({
     epochMilliseconds,
     milliseconds,
     calendar,
+    functionName,
 }: {
+    functionName: string;
     epochMilliseconds: number;
     milliseconds: number;
     calendar: ResolvedBusinessCalendarType;
 }): number {
     let remaining = milliseconds;
-    let cursor = nextBusinessOpening({ epochMilliseconds, calendar });
+    let cursor = nextBusinessOpening({
+        functionName: functionName,
+        epochMilliseconds,
+        calendar,
+    });
     let steps = 0;
     for (;;) {
         const segment = workingSegment({
+            functionName,
             epochMilliseconds: cursor,
             calendar,
         }) as { start: number; end: number };
@@ -442,12 +516,13 @@ function moveForwardThroughBusinessHours({
 
         remaining -= available;
         cursor = nextBusinessOpening({
+            functionName: functionName,
             epochMilliseconds: segment.end,
             calendar,
         });
         steps += 1;
         if (steps > maximumClosedDays) {
-            throw closedCalendarError();
+            throw closedCalendarError(functionName);
         }
     }
 }
@@ -457,7 +532,9 @@ function moveBackwardThroughBusinessHours({
     epochMilliseconds,
     milliseconds,
     calendar,
+    functionName,
 }: {
+    functionName: string;
     epochMilliseconds: number;
     milliseconds: number;
     calendar: ResolvedBusinessCalendarType;
@@ -466,7 +543,11 @@ function moveBackwardThroughBusinessHours({
     let cursor = epochMilliseconds;
     let steps = 0;
     for (;;) {
-        const segment = workingSegment({ epochMilliseconds: cursor, calendar });
+        const segment = workingSegment({
+            epochMilliseconds: cursor,
+            calendar,
+            functionName,
+        });
         if (segment !== undefined && cursor > segment.start) {
             const available = cursor - segment.start;
             if (remaining <= available) return cursor - remaining;
@@ -477,6 +558,7 @@ function moveBackwardThroughBusinessHours({
         }
 
         const previous = previousWorkingSegment({
+            functionName,
             epochMilliseconds: cursor,
             calendar,
         });
@@ -487,7 +569,7 @@ function moveBackwardThroughBusinessHours({
         cursor = previous.start;
         steps += 1;
         if (steps > maximumClosedDays) {
-            throw closedCalendarError();
+            throw closedCalendarError(functionName);
         }
     }
 }
@@ -501,19 +583,26 @@ function moveBackwardThroughBusinessHours({
 function previousWorkingSegment({
     epochMilliseconds,
     calendar,
+    functionName,
 }: {
+    functionName: string;
     epochMilliseconds: number;
     calendar: ResolvedBusinessCalendarType;
 }): { start: number; end: number } {
-    throwIfCalendarNeverOpens(calendar);
+    throwIfCalendarNeverOpens({ calendar, functionName });
     let day = startOfInstant({
+        functionName: functionName,
         epochMilliseconds,
         unit: "day",
         timeZone: calendar.timeZone,
         weekStartsOn: 1,
     });
     for (let step = 0; step <= maximumClosedDays; step += 1) {
-        const segments = segmentsTouchingDay({ dayStart: day, calendar });
+        const segments = segmentsTouchingDay({
+            dayStart: day,
+            calendar,
+            functionName,
+        });
         let best: { start: number; end: number } | undefined;
         for (const segment of segments) {
             if (
@@ -529,6 +618,7 @@ function previousWorkingSegment({
         if (best !== undefined) return best;
 
         day = addDurationToInstant({
+            functionName: functionName,
             epochMilliseconds: day,
             duration: { days: -1 },
             timeZone: calendar.timeZone,
@@ -537,7 +627,7 @@ function previousWorkingSegment({
         });
     }
 
-    throw closedCalendarError();
+    throw closedCalendarError(functionName);
 }
 
 /**
@@ -547,11 +637,14 @@ function previousWorkingSegment({
 function segmentsTouchingDay({
     dayStart,
     calendar,
+    functionName,
 }: {
+    functionName: string;
     dayStart: number;
     calendar: ResolvedBusinessCalendarType;
 }): { start: number; end: number }[] {
     const nextDay = addDurationToInstant({
+        functionName: functionName,
         epochMilliseconds: dayStart,
         duration: { days: 1 },
         timeZone: calendar.timeZone,
@@ -560,42 +653,81 @@ function segmentsTouchingDay({
     });
     const segments: { start: number; end: number }[] = [];
     if (calendar.workingHours.length === 0) {
-        if (isBusinessInstant({ epochMilliseconds: dayStart, calendar })) {
+        if (
+            isBusinessInstant({
+                epochMilliseconds: dayStart,
+                calendar,
+                functionName,
+            })
+        ) {
             segments.push({ start: dayStart, end: nextDay });
         }
 
         return segments;
     }
 
-    if (isBusinessInstant({ epochMilliseconds: dayStart, calendar })) {
+    if (
+        isBusinessInstant({
+            epochMilliseconds: dayStart,
+            calendar,
+            functionName,
+        })
+    ) {
         for (const range of readRanges(calendar)) {
             if (range.overnight) {
                 segments.push({
-                    start: timeOnDay({ dayStart, time: range.start, calendar }),
+                    start: timeOnDay({
+                        functionName: functionName,
+                        dayStart,
+                        time: range.start,
+                        calendar,
+                    }),
                     end: nextDay,
                 });
             } else {
                 segments.push({
-                    start: timeOnDay({ dayStart, time: range.start, calendar }),
-                    end: timeOnDay({ dayStart, time: range.end, calendar }),
+                    start: timeOnDay({
+                        functionName: functionName,
+                        dayStart,
+                        time: range.start,
+                        calendar,
+                    }),
+                    end: timeOnDay({
+                        functionName: functionName,
+                        dayStart,
+                        time: range.end,
+                        calendar,
+                    }),
                 });
             }
         }
     }
 
     const previousDay = addDurationToInstant({
+        functionName: functionName,
         epochMilliseconds: dayStart,
         duration: { days: -1 },
         timeZone: calendar.timeZone,
         disambiguation: "compatible",
         overflow: "constrain",
     });
-    if (isBusinessInstant({ epochMilliseconds: previousDay, calendar })) {
+    if (
+        isBusinessInstant({
+            epochMilliseconds: previousDay,
+            calendar,
+            functionName,
+        })
+    ) {
         for (const range of readRanges(calendar)) {
             if (range.overnight) {
                 segments.push({
                     start: dayStart,
-                    end: timeOnDay({ dayStart, time: range.end, calendar }),
+                    end: timeOnDay({
+                        functionName: functionName,
+                        dayStart,
+                        time: range.end,
+                        calendar,
+                    }),
                 });
             }
         }
@@ -604,9 +736,9 @@ function segmentsTouchingDay({
     return segments;
 }
 
-function closedCalendarError(): RangeError {
+function closedCalendarError(functionName: string): RangeError {
     return new RangeError(
-        "`calendar` must contain a business day; received 3660 consecutive non-business days.",
+        `${functionName}: expected "calendar" to contain a business day, but received 3660 consecutive non-business days.`,
     );
 }
 
@@ -616,11 +748,15 @@ function closedCalendarError(): RangeError {
  * A search for one would walk the 3660-day safety cap and throw this
  * same error at the end.
  */
-function throwIfCalendarNeverOpens(
-    calendar: ResolvedBusinessCalendarType,
-): void {
+function throwIfCalendarNeverOpens({
+    calendar,
+    functionName,
+}: {
+    calendar: ResolvedBusinessCalendarType;
+    functionName: string;
+}): void {
     if (calendar.weekendDays.length === 7) {
-        throw closedCalendarError();
+        throw closedCalendarError(functionName);
     }
 }
 
@@ -632,17 +768,21 @@ function throwIfCalendarNeverOpens(
 function workingSegment({
     epochMilliseconds,
     calendar,
+    functionName,
 }: {
+    functionName: string;
     epochMilliseconds: number;
     calendar: ResolvedBusinessCalendarType;
 }): { start: number; end: number } | undefined {
     const day = startOfInstant({
+        functionName: functionName,
         epochMilliseconds,
         unit: "day",
         timeZone: calendar.timeZone,
         weekStartsOn: 1,
     });
     const nextDay = addDurationToInstant({
+        functionName: functionName,
         epochMilliseconds: day,
         duration: { days: 1 },
         timeZone: calendar.timeZone,
@@ -650,22 +790,24 @@ function workingSegment({
         overflow: "constrain",
     });
     if (calendar.workingHours.length === 0) {
-        return isBusinessInstant({ epochMilliseconds, calendar })
+        return isBusinessInstant({ epochMilliseconds, calendar, functionName })
             ? { start: day, end: nextDay }
             : undefined;
     }
 
     const time = timeOn({ epochMilliseconds, calendar });
-    if (isBusinessInstant({ epochMilliseconds, calendar })) {
+    if (isBusinessInstant({ epochMilliseconds, calendar, functionName })) {
         for (const range of readRanges(calendar)) {
             if (!range.overnight && containsDaytime({ time, range })) {
                 return {
                     start: timeOnDay({
+                        functionName: functionName,
                         dayStart: day,
                         time: range.start,
                         calendar,
                     }),
                     end: timeOnDay({
+                        functionName: functionName,
                         dayStart: day,
                         time: range.end,
                         calendar,
@@ -679,6 +821,7 @@ function workingSegment({
             ) {
                 return {
                     start: timeOnDay({
+                        functionName: functionName,
                         dayStart: day,
                         time: range.start,
                         calendar,
@@ -690,13 +833,20 @@ function workingSegment({
     }
 
     const previousDay = addDurationToInstant({
+        functionName: functionName,
         epochMilliseconds: day,
         duration: { days: -1 },
         timeZone: calendar.timeZone,
         disambiguation: "compatible",
         overflow: "constrain",
     });
-    if (isBusinessInstant({ epochMilliseconds: previousDay, calendar })) {
+    if (
+        isBusinessInstant({
+            epochMilliseconds: previousDay,
+            calendar,
+            functionName,
+        })
+    ) {
         for (const range of readRanges(calendar)) {
             if (
                 range.overnight &&
@@ -705,6 +855,7 @@ function workingSegment({
                 return {
                     start: day,
                     end: timeOnDay({
+                        functionName: functionName,
                         dayStart: day,
                         time: range.end,
                         calendar,
@@ -722,7 +873,9 @@ function earliestOpeningOnOrAfter({
     dayStart,
     earliest,
     calendar,
+    functionName,
 }: {
+    functionName: string;
     dayStart: number;
     earliest: number;
     calendar: ResolvedBusinessCalendarType;
@@ -731,7 +884,12 @@ function earliestOpeningOnOrAfter({
 
     let earliestOpening: number | undefined;
     for (const range of readRanges(calendar)) {
-        const opening = timeOnDay({ dayStart, time: range.start, calendar });
+        const opening = timeOnDay({
+            functionName: functionName,
+            dayStart,
+            time: range.start,
+            calendar,
+        });
         if (
             opening >= earliest &&
             (earliestOpening === undefined || opening < earliestOpening)
@@ -807,7 +965,9 @@ function timeOnDay({
     dayStart,
     time,
     calendar,
+    functionName,
 }: {
+    functionName: string;
     dayStart: number;
     time: TimeOfDayType;
     calendar: ResolvedBusinessCalendarType;
@@ -818,6 +978,7 @@ function timeOnDay({
     });
 
     return instantFromWallTime({
+        functionName: functionName,
         parts: {
             year: parts.year,
             month: parts.month,

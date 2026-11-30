@@ -18,8 +18,12 @@ export function formatISODate({
     date,
     timeZone,
 }: FormatISODateArgumentsType): string | undefined {
-    const zone = resolveTimeZone({ timeZone });
-    const resolved = readDateInput({ value: date, timeZone: zone });
+    const zone = resolveTimeZone({ functionName: "formatISODate", timeZone });
+    const resolved = readDateInput({
+        functionName: "formatISODate",
+        value: date,
+        timeZone: zone,
+    });
     if (resolved === undefined) return undefined;
 
     const parts = readDateParts({

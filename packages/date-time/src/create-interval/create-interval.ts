@@ -18,8 +18,14 @@ export function createInterval({
     start,
     end,
 }: CreateIntervalArgumentsType): IntervalType | undefined {
-    const startDate = readDateInput({ value: start });
-    const endDate = readDateInput({ value: end });
+    const startDate = readDateInput({
+        functionName: "createInterval",
+        value: start,
+    });
+    const endDate = readDateInput({
+        functionName: "createInterval",
+        value: end,
+    });
 
     if (startDate === undefined || endDate === undefined) return undefined;
     if (endDate.getTime() < startDate.getTime()) return undefined;

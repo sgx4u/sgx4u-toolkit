@@ -23,6 +23,7 @@ export function subtractIntervals({
 }: SubtractIntervalsArgumentsType): IntervalType[] {
     if (!Array.isArray(removed)) {
         throw typeError({
+            functionName: "subtractIntervals",
             argumentName: "removed",
             requirement: "an array of intervals",
             value: removed,
@@ -30,12 +31,15 @@ export function subtractIntervals({
     }
 
     return subtractIntervalList({
+        functionName: "subtractIntervals",
         source: readInterval({
+            functionName: "subtractIntervals",
             value: { start, end },
             argumentName: "interval",
         }),
         removed: removed.map((interval, index) =>
             readInterval({
+                functionName: "subtractIntervals",
                 value: interval,
                 argumentName: `removed[${String(index)}]`,
             }),

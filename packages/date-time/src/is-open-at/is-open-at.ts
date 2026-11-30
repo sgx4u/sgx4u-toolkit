@@ -23,11 +23,16 @@ export function isOpenAt({
     schedule,
     timeZone,
 }: IsOpenAtArgumentsType): boolean {
-    const zone = resolveTimeZone({ timeZone });
-    const instant = readDateInput({ value: date, timeZone: zone });
+    const zone = resolveTimeZone({ functionName: "isOpenAt", timeZone });
+    const instant = readDateInput({
+        functionName: "isOpenAt",
+        value: date,
+        timeZone: zone,
+    });
     if (instant === undefined) return false;
 
     return scheduleIsOpen({
+        functionName: "isOpenAt",
         epochMilliseconds: instant.getTime(),
         schedule,
         timeZone: zone,

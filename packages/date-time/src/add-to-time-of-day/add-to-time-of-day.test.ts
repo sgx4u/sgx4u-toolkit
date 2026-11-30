@@ -53,7 +53,7 @@ describe("addToTimeOfDay", () => {
                 duration: { years: 1 },
             }),
         ).toThrow(
-            "`duration` must be free of months and years; received [object Object].",
+            'addToTimeOfDay: expected "duration" to be free of months and years, but received an object.',
         );
         expect(
             addToTimeOfDay({ time: null as never, duration: { hours: 1 } }),

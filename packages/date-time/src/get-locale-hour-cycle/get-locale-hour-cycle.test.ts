@@ -16,7 +16,7 @@ describe("getLocaleHourCycle", () => {
     it("throws when the locale tag is invalid", () => {
         expect(() => getLocaleHourCycle("not a locale")).toThrow(RangeError);
         expect(() => getLocaleHourCycle("not a locale")).toThrow(
-            '`locale` must be a BCP 47 language tag; received "not a locale".',
+            'getLocaleHourCycle: expected "locale" to be a BCP 47 language tag, but received "not a locale".',
         );
     });
 });

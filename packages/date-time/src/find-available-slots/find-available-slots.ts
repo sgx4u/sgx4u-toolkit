@@ -45,18 +45,26 @@ export function findAvailableSlots({
     const checkedStep = readDuration(step ?? slotDuration);
     if (checkedStep === undefined) return undefined;
 
-    const zone = resolveTimeZone({ timeZone });
+    const zone = resolveTimeZone({
+        functionName: "findAvailableSlots",
+        timeZone,
+    });
     const window =
         dailyWindow === undefined ? undefined : readWindow(dailyWindow);
     if (dailyWindow !== undefined && window === undefined) return undefined;
 
-    const merged = mergeIntervalList({ intervals: busy, mergeTouching: true });
+    const merged = mergeIntervalList({
+        functionName: "findAvailableSlots",
+        intervals: busy,
+        mergeTouching: true,
+    });
     const slots: IntervalType[] = [];
     let cursor = within.start.getTime();
     const end = within.end.getTime();
     while (cursor < end) {
         const slotEndTime = Math.trunc(
             addDurationToInstant({
+                functionName: "findAvailableSlots",
                 epochMilliseconds: cursor,
                 duration: checkedSlotDuration,
                 timeZone: zone,
@@ -66,6 +74,7 @@ export function findAvailableSlots({
         );
         if (slotEndTime <= cursor) {
             throw rangeError({
+                functionName: "findAvailableSlots",
                 argumentName: "slotDuration",
                 requirement: "a duration that moves time forward",
                 value: slotDuration,
@@ -85,6 +94,7 @@ export function findAvailableSlots({
             slots.push({ start: new Date(cursor), end: new Date(slotEndTime) });
             if (slots.length > maximumSlotCount) {
                 throw rangeError({
+                    functionName: "findAvailableSlots",
                     argumentName: "within",
                     requirement: "at most 100000 slots",
                     value: within,
@@ -94,6 +104,7 @@ export function findAvailableSlots({
 
         const next = Math.trunc(
             addDurationToInstant({
+                functionName: "findAvailableSlots",
                 epochMilliseconds: cursor,
                 duration: checkedStep,
                 timeZone: zone,
@@ -103,6 +114,7 @@ export function findAvailableSlots({
         );
         if (next <= cursor) {
             throw rangeError({
+                functionName: "findAvailableSlots",
                 argumentName: "step",
                 requirement: "a duration that moves time forward",
                 value: step,

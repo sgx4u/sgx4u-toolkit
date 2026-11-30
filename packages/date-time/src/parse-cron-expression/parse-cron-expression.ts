@@ -24,6 +24,7 @@ export function parseCronExpression({
 }: ParseCronExpressionArgumentsType): CronScheduleType | undefined {
     if (typeof expression !== "string") {
         throw typeError({
+            functionName: "parseCronExpression",
             argumentName: "expression",
             requirement: "a string",
             value: expression,
@@ -36,6 +37,7 @@ export function parseCronExpression({
         seconds !== "none"
     ) {
         throw rangeError({
+            functionName: "parseCronExpression",
             argumentName: "seconds",
             requirement: `"optional", "required", or "none"`,
             value: seconds,

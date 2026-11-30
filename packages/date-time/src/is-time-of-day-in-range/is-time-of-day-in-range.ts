@@ -54,6 +54,7 @@ function readBound({
         const parsed = parseTimeOfDay(bound);
         if (parsed === undefined) {
             throw typeError({
+                functionName: "isTimeOfDayInRange",
                 argumentName,
                 requirement: "a time of day",
                 value: bound,

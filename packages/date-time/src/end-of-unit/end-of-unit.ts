@@ -28,16 +28,27 @@ export function endOfUnit({
     timeZone,
     weekStartsOn,
 }: EndOfUnitArgumentsType): Date | undefined {
-    const zone = resolveTimeZone({ timeZone });
-    const resolved = readDateInput({ value: date, timeZone: zone });
+    const zone = resolveTimeZone({ functionName: "endOfUnit", timeZone });
+    const resolved = readDateInput({
+        functionName: "endOfUnit",
+        value: date,
+        timeZone: zone,
+    });
     if (resolved === undefined) return undefined;
 
     return new Date(
         endOfInstant({
+            functionName: "endOfUnit",
             epochMilliseconds: resolved.getTime(),
-            unit: assertBoundaryUnit({ value: unit }),
+            unit: assertBoundaryUnit({
+                functionName: "endOfUnit",
+                value: unit,
+            }),
             timeZone: zone,
-            weekStartsOn: resolveWeekStartsOn(weekStartsOn),
+            weekStartsOn: resolveWeekStartsOn({
+                weekStartsOn: weekStartsOn,
+                functionName: "endOfUnit",
+            }),
         }),
     );
 }

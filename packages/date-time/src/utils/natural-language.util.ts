@@ -44,13 +44,21 @@ export function parseEnglishDate({
     now,
     timeZone,
     preferFuture,
+    functionName,
 }: {
+    functionName: string;
     text: string;
     now: number;
     timeZone: string;
     preferFuture: boolean;
 }): Date | undefined {
-    const parsed = parseEnglishRange({ text, now, timeZone, preferFuture });
+    const parsed = parseEnglishRange({
+        functionName: functionName,
+        text,
+        now,
+        timeZone,
+        preferFuture,
+    });
     return parsed?.date;
 }
 
@@ -65,7 +73,9 @@ export function parseEnglishRange({
     now,
     timeZone,
     preferFuture,
+    functionName,
 }: {
+    functionName: string;
     text: string;
     now: number;
     timeZone: string;
@@ -79,6 +89,7 @@ export function parseEnglishRange({
     if (normalized.length === 0) return undefined;
 
     const range = parseRangePhrase({
+        functionName: functionName,
         text: normalized,
         now,
         timeZone,
@@ -87,7 +98,13 @@ export function parseEnglishRange({
     if (range !== undefined) return range;
 
     const { dateText, time } = splitTime(normalized);
-    const day = parseDayPhrase({ text: dateText, now, timeZone, preferFuture });
+    const day = parseDayPhrase({
+        functionName: functionName,
+        text: dateText,
+        now,
+        timeZone,
+        preferFuture,
+    });
     if (day === undefined) return undefined;
     if (time === undefined) return { date: new Date(day) };
 
@@ -95,6 +112,7 @@ export function parseEnglishRange({
     return {
         date: new Date(
             instantFromWallTime({
+                functionName: functionName,
                 parts: { ...parts, ...time },
                 timeZone,
                 disambiguation: "compatible",
@@ -113,7 +131,9 @@ export function findEnglishDates({
     now,
     timeZone,
     preferFuture,
+    functionName,
 }: {
+    functionName: string;
     text: string;
     now: number;
     timeZone: string;
@@ -127,6 +147,7 @@ export function findEnglishDates({
         const phrase = match[0];
         const index = match.index;
         const parsed = parseEnglishRange({
+            functionName: functionName,
             text: phrase,
             now,
             timeZone,
@@ -151,7 +172,9 @@ function parseRangePhrase({
     now,
     timeZone,
     preferFuture,
+    functionName,
 }: {
+    functionName: string;
     text: string;
     now: number;
     timeZone: string;
@@ -160,12 +183,14 @@ function parseRangePhrase({
     const fromTo = splitFromTo(text);
     if (fromTo !== undefined) {
         const start = parseDayPhrase({
+            functionName: functionName,
             text: fromTo.start,
             now,
             timeZone,
             preferFuture,
         });
         const endDay = parseDayPhrase({
+            functionName: functionName,
             text: fromTo.end,
             now,
             timeZone,
@@ -174,6 +199,7 @@ function parseRangePhrase({
         if (start === undefined || endDay === undefined) return undefined;
 
         const end = addDurationToInstant({
+            functionName: functionName,
             epochMilliseconds: endDay,
             duration: { days: 1 },
             timeZone,
@@ -185,12 +211,14 @@ function parseRangePhrase({
 
     if (text === "this weekend" || text === "next weekend") {
         const saturday = weekdayInWeek({
+            functionName: functionName,
             now,
             weekday: 6,
             timeZone,
             weekOffset: text.startsWith("next") ? 1 : 0,
         });
         const end = addDurationToInstant({
+            functionName: functionName,
             epochMilliseconds: saturday,
             duration: { days: 2 },
             timeZone,
@@ -203,12 +231,14 @@ function parseRangePhrase({
 
     if (text === "this week" || text === "next week") {
         const monday = weekdayInWeek({
+            functionName: functionName,
             now,
             weekday: 1,
             timeZone,
             weekOffset: text.startsWith("next") ? 1 : 0,
         });
         const end = addDurationToInstant({
+            functionName: functionName,
             epochMilliseconds: monday,
             duration: { weeks: 1 },
             timeZone,
@@ -219,7 +249,13 @@ function parseRangePhrase({
         return { date: new Date(monday), end: new Date(end) };
     }
 
-    const monthSpan = parseMonthSpan({ text, now, timeZone, preferFuture });
+    const monthSpan = parseMonthSpan({
+        functionName: functionName,
+        text,
+        now,
+        timeZone,
+        preferFuture,
+    });
     if (monthSpan !== undefined) return monthSpan;
 
     return undefined;
@@ -230,35 +266,62 @@ function parseDayPhrase({
     now,
     timeZone,
     preferFuture,
+    functionName,
 }: {
+    functionName: string;
     text: string;
     now: number;
     timeZone: string;
     preferFuture: boolean;
 }): number | undefined {
-    const keywordDay = parseKeywordDay({ text, now, timeZone });
+    const keywordDay = parseKeywordDay({
+        functionName: functionName,
+        text,
+        now,
+        timeZone,
+    });
     if (keywordDay !== undefined) return keywordDay;
 
-    const relativeDay = parseRelativeDay({ text, now, timeZone });
+    const relativeDay = parseRelativeDay({
+        functionName: functionName,
+        text,
+        now,
+        timeZone,
+    });
     if (relativeDay !== undefined) return relativeDay;
 
-    const weekdayDay = parseWeekdayDay({ text, now, timeZone, preferFuture });
+    const weekdayDay = parseWeekdayDay({
+        functionName: functionName,
+        text,
+        now,
+        timeZone,
+        preferFuture,
+    });
     if (weekdayDay !== undefined) return weekdayDay;
 
-    const isoDay = parseIsoDay({ text, timeZone });
+    const isoDay = parseIsoDay({ functionName: functionName, text, timeZone });
     if (isoDay !== undefined) return isoDay;
 
-    return parseMonthDay({ text, now, timeZone, preferFuture });
+    return parseMonthDay({
+        functionName: functionName,
+        text,
+        now,
+        timeZone,
+        preferFuture,
+    });
 }
 
 function startOfToday({
     now,
     timeZone,
+    functionName,
 }: {
+    functionName: string;
     now: number;
     timeZone: string;
 }): number {
     return startOfInstant({
+        functionName: functionName,
         epochMilliseconds: now,
         unit: "day",
         timeZone,
@@ -270,12 +333,15 @@ function addDaysToInstant({
     epochMilliseconds,
     dayCount,
     timeZone,
+    functionName,
 }: {
+    functionName: string;
     epochMilliseconds: number;
     dayCount: number;
     timeZone: string;
 }): number {
     return addDurationToInstant({
+        functionName: functionName,
         epochMilliseconds,
         duration: { days: dayCount },
         timeZone,
@@ -289,17 +355,25 @@ function parseKeywordDay({
     text,
     now,
     timeZone,
+    functionName,
 }: {
+    functionName: string;
     text: string;
     now: number;
     timeZone: string;
 }): number | undefined {
-    if (text === "" || text === "today") return startOfToday({ now, timeZone });
+    if (text === "" || text === "today")
+        return startOfToday({ functionName: functionName, now, timeZone });
     if (text === "now") return now;
 
     if (text === "tomorrow" || text === "yesterday") {
         return addDaysToInstant({
-            epochMilliseconds: startOfToday({ now, timeZone }),
+            functionName: functionName,
+            epochMilliseconds: startOfToday({
+                functionName: functionName,
+                now,
+                timeZone,
+            }),
             dayCount: text === "tomorrow" ? 1 : -1,
             timeZone,
         });
@@ -309,6 +383,7 @@ function parseKeywordDay({
         const parts = readDateParts({ epochMilliseconds: now, timeZone });
 
         return instantFromWallTime({
+            functionName: functionName,
             parts: { ...parts, hour: 18, minute: 0, second: 0, millisecond: 0 },
             timeZone,
             disambiguation: "compatible",
@@ -323,7 +398,9 @@ function parseRelativeDay({
     text,
     now,
     timeZone,
+    functionName,
 }: {
+    functionName: string;
     text: string;
     now: number;
     timeZone: string;
@@ -342,6 +419,7 @@ function parseRelativeDay({
     const unit = `${relative[2]}s` as "days" | "weeks" | "months" | "years";
 
     return addDurationToInstant({
+        functionName: functionName,
         epochMilliseconds: now,
         duration: { [unit]: sign * amount },
         timeZone,
@@ -356,7 +434,9 @@ function parseWeekdayDay({
     now,
     timeZone,
     preferFuture,
+    functionName,
 }: {
+    functionName: string;
     text: string;
     now: number;
     timeZone: string;
@@ -371,6 +451,7 @@ function parseWeekdayDay({
             qualified[1] === "next" ? 1 : qualified[1] === "last" ? -1 : 0;
 
         return weekdayInWeek({
+            functionName: functionName,
             now,
             weekday: (weekdays.indexOf(qualified[2]) + 1) as WeekdayType,
             timeZone,
@@ -382,15 +463,17 @@ function parseWeekdayDay({
     if (bareWeekday < 0) return undefined;
 
     const thisWeek = weekdayInWeek({
+        functionName: functionName,
         now,
         weekday: (bareWeekday + 1) as WeekdayType,
         timeZone,
         weekOffset: 0,
     });
-    const today = startOfToday({ now, timeZone });
+    const today = startOfToday({ functionName: functionName, now, timeZone });
 
     if (preferFuture && thisWeek < today) {
         return addDaysToInstant({
+            functionName: functionName,
             epochMilliseconds: thisWeek,
             dayCount: 7,
             timeZone,
@@ -399,6 +482,7 @@ function parseWeekdayDay({
 
     if (!preferFuture && thisWeek > today) {
         return addDaysToInstant({
+            functionName: functionName,
             epochMilliseconds: thisWeek,
             dayCount: -7,
             timeZone,
@@ -412,7 +496,9 @@ function parseWeekdayDay({
 function parseIsoDay({
     text,
     timeZone,
+    functionName,
 }: {
+    functionName: string;
     text: string;
     timeZone: string;
 }): number | undefined {
@@ -426,6 +512,7 @@ function parseIsoDay({
     }
 
     return instantFromWallTime({
+        functionName: functionName,
         parts: {
             year: Number(iso[1]),
             month: Number(iso[2]),
@@ -445,7 +532,9 @@ function parseMonthDay({
     now,
     timeZone,
     preferFuture,
+    functionName,
 }: {
+    functionName: string;
     text: string;
     now: number;
     timeZone: string;
@@ -481,6 +570,7 @@ function parseMonthDay({
             : Number(yearText);
     try {
         return instantFromWallTime({
+            functionName: functionName,
             parts: {
                 year,
                 month,
@@ -507,7 +597,9 @@ function parseMonthSpan({
     now,
     timeZone,
     preferFuture,
+    functionName,
 }: {
+    functionName: string;
     text: string;
     now: number;
     timeZone: string;
@@ -526,12 +618,14 @@ function parseMonthSpan({
     }
 
     const start = parseMonthDay({
+        functionName: functionName,
         text: `${match[1]} ${match[2]}${match[4] ? ` ${match[4]}` : ""}`,
         now,
         timeZone,
         preferFuture,
     });
     const endDay = parseMonthDay({
+        functionName: functionName,
         text: `${match[1]} ${match[3]}${match[4] ? ` ${match[4]}` : ""}`,
         now,
         timeZone,
@@ -543,6 +637,7 @@ function parseMonthSpan({
         date: new Date(start),
         end: new Date(
             addDurationToInstant({
+                functionName: functionName,
                 epochMilliseconds: endDay,
                 duration: { days: 1 },
                 timeZone,
@@ -777,14 +872,18 @@ function weekdayInWeek({
     weekday,
     timeZone,
     weekOffset,
+    functionName,
 }: {
+    functionName: string;
     now: number;
     weekday: 1 | 2 | 3 | 4 | 5 | 6 | 7;
     timeZone: string;
     weekOffset: number;
 }): number {
     const weekStart = startOfInstant({
+        functionName,
         epochMilliseconds: addDurationToInstant({
+            functionName: functionName,
             epochMilliseconds: now,
             duration: { weeks: weekOffset },
             timeZone,
@@ -802,6 +901,7 @@ function weekdayInWeek({
     const delta = weekday - current;
 
     return addDurationToInstant({
+        functionName: functionName,
         epochMilliseconds: weekStart,
         duration: { days: delta },
         timeZone,

@@ -36,14 +36,22 @@ export function formatISODateTime({
         precision !== "millisecond"
     ) {
         throw rangeError({
+            functionName: "formatISODateTime",
             argumentName: "precision",
             requirement: `"minute", "second", or "millisecond"`,
             value: precision,
         });
     }
 
-    const zone = resolveTimeZone({ timeZone });
-    const resolved = readDateInput({ value: date, timeZone: zone });
+    const zone = resolveTimeZone({
+        functionName: "formatISODateTime",
+        timeZone,
+    });
+    const resolved = readDateInput({
+        functionName: "formatISODateTime",
+        value: date,
+        timeZone: zone,
+    });
     if (resolved === undefined) return undefined;
 
     const parts = readDateParts({

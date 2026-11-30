@@ -76,7 +76,13 @@ type PatternPieceType =
  *
  * @throws {@link RangeError} When a letter run is not a supported token.
  */
-export function readPattern(pattern: string): PatternPieceType[] {
+export function readPattern({
+    pattern,
+    functionName,
+}: {
+    pattern: string;
+    functionName: string;
+}): PatternPieceType[] {
     const pieces: PatternPieceType[] = [];
     let index = 0;
     while (index < pattern.length) {
@@ -97,7 +103,7 @@ export function readPattern(pattern: string): PatternPieceType[] {
             const token = pattern.slice(index, end);
             if (!supportedTokens.has(token)) {
                 throw new RangeError(
-                    `\`pattern\` must use a supported token; received ${JSON.stringify(token)}.`,
+                    `${functionName}: expected "pattern" to use a supported token, but received ${JSON.stringify(token)}.`,
                 );
             }
 
@@ -138,7 +144,9 @@ export function formatWithPattern({
     locale,
     timeZone,
     instant,
+    functionName,
 }: {
+    functionName: string;
     parts: DatePartsType;
     pattern: string;
     locale: string | readonly string[] | undefined;
@@ -146,7 +154,10 @@ export function formatWithPattern({
     instant: number;
 }): string {
     let text = "";
-    for (const piece of readPattern(pattern)) {
+    for (const piece of readPattern({
+        pattern: pattern,
+        functionName: functionName,
+    })) {
         text +=
             piece.kind === "literal"
                 ? piece.text

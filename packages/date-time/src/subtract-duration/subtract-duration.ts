@@ -25,6 +25,7 @@ export function subtractDuration({
     if (checked === undefined) return undefined;
     if (overflow !== "constrain" && overflow !== "reject") {
         throw rangeError({
+            functionName: "subtractDuration",
             argumentName: "overflow",
             requirement: `"constrain" or "reject"`,
             value: overflow,

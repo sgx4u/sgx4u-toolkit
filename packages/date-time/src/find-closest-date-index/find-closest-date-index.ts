@@ -19,5 +19,11 @@ export function findClosestDateIndex({
     target,
     candidates,
 }: FindClosestDateIndexArgumentsType): number {
-    return closestDate({ target, candidates })?.index ?? -1;
+    return (
+        closestDate({
+            functionName: "findClosestDateIndex",
+            target,
+            candidates,
+        })?.index ?? -1
+    );
 }

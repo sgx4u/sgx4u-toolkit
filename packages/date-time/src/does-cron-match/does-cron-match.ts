@@ -30,8 +30,12 @@ export function doesCronMatch({
             : schedule;
     if (parsed === undefined) return false;
 
-    const zone = resolveTimeZone({ timeZone });
-    const instant = readDateInput({ value: date, timeZone: zone });
+    const zone = resolveTimeZone({ functionName: "doesCronMatch", timeZone });
+    const instant = readDateInput({
+        functionName: "doesCronMatch",
+        value: date,
+        timeZone: zone,
+    });
     if (instant === undefined) return false;
 
     return cronMatches({

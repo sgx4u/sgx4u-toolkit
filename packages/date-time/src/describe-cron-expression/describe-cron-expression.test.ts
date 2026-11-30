@@ -56,7 +56,9 @@ describe("describeCronExpression", () => {
                 schedule: "0 9 * * *",
                 hourCycle: "h24" as "h12",
             }),
-        ).toThrow('`hourCycle` must be "h12" or "h23"; received "h24".');
+        ).toThrow(
+            'describeCronExpression: expected "hourCycle" to be "h12" or "h23", but received "h24".',
+        );
     });
 });
 

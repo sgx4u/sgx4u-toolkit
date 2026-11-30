@@ -62,7 +62,7 @@ describe("toTemporalInstant", () => {
         try {
             expect(() => toTemporalInstant(0)).toThrow(TypeError);
             expect(() => toTemporalInstant(0)).toThrow(
-                "`Temporal` is not available on the global object; received undefined.",
+                'toTemporalInstant: expected "Temporal" to be available on the global object, but received undefined.',
             );
             expect(() => toTemporalInstant("not-a-date")).toThrow(TypeError);
         } finally {

@@ -29,19 +29,37 @@ export function differenceAsDuration({
     largestUnit = "year",
     smallestUnit = "millisecond",
 }: DifferenceAsDurationArgumentsType): DurationType | undefined {
-    const zone = resolveTimeZone({ timeZone });
-    const laterInstant = readDateInput({ value: later, timeZone: zone });
-    const earlierInstant = readDateInput({ value: earlier, timeZone: zone });
+    const zone = resolveTimeZone({
+        functionName: "differenceAsDuration",
+        timeZone,
+    });
+    const laterInstant = readDateInput({
+        functionName: "differenceAsDuration",
+        value: later,
+        timeZone: zone,
+    });
+    const earlierInstant = readDateInput({
+        functionName: "differenceAsDuration",
+        value: earlier,
+        timeZone: zone,
+    });
 
     if (laterInstant === undefined || earlierInstant === undefined) {
         return undefined;
     }
 
     return durationBetweenInstants({
+        functionName: "differenceAsDuration",
         laterEpoch: laterInstant.getTime(),
         earlierEpoch: earlierInstant.getTime(),
         timeZone: zone,
-        largestUnit: assertTimeUnit({ value: largestUnit }),
-        smallestUnit: assertTimeUnit({ value: smallestUnit }),
+        largestUnit: assertTimeUnit({
+            functionName: "differenceAsDuration",
+            value: largestUnit,
+        }),
+        smallestUnit: assertTimeUnit({
+            functionName: "differenceAsDuration",
+            value: smallestUnit,
+        }),
     });
 }

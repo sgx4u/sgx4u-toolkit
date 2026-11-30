@@ -37,13 +37,17 @@ export function getCountdownParts({
         largestUnit !== "second"
     ) {
         throw rangeError({
+            functionName: "getCountdownParts",
             argumentName: "largestUnit",
             requirement: `"day", "hour", "minute", or "second"`,
             value: largestUnit,
         });
     }
 
-    const targetInstant = readDateInput({ value: target });
+    const targetInstant = readDateInput({
+        functionName: "getCountdownParts",
+        value: target,
+    });
     const reference = readNow(now);
     if (targetInstant === undefined || reference === undefined) {
         return undefined;
@@ -88,5 +92,5 @@ export function getCountdownParts({
 function readNow(now: unknown): Date | undefined {
     if (now === undefined) return new Date(Date.now());
 
-    return readDateInput({ value: now });
+    return readDateInput({ functionName: "getCountdownParts", value: now });
 }

@@ -25,7 +25,9 @@ export function chooseRelativeTime({
     earlierEpoch,
     timeZone,
     unit,
+    functionName,
 }: {
+    functionName: string;
     laterEpoch: number;
     earlierEpoch: number;
     timeZone: string;
@@ -34,6 +36,7 @@ export function chooseRelativeTime({
     if (unit !== "auto") {
         return {
             value: differenceInInstantUnit({
+                functionName: functionName,
                 laterEpoch,
                 earlierEpoch,
                 unit,
@@ -66,6 +69,7 @@ export function chooseRelativeTime({
     }
 
     const months = differenceInInstantUnit({
+        functionName: functionName,
         laterEpoch,
         earlierEpoch,
         unit: "month",
@@ -76,6 +80,7 @@ export function chooseRelativeTime({
 
     return {
         value: differenceInInstantUnit({
+            functionName: functionName,
             laterEpoch,
             earlierEpoch,
             unit: "year",

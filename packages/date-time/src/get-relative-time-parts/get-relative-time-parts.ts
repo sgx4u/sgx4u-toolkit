@@ -26,21 +26,34 @@ export function getRelativeTimeParts({
 }: GetRelativeTimePartsArgumentsType): RelativeTimePartsType | undefined {
     if (unit !== "auto" && !isTimeUnit(unit)) {
         throw rangeError({
+            functionName: "getRelativeTimeParts",
             argumentName: "unit",
             requirement: 'a time unit or "auto"',
             value: unit,
         });
     }
 
-    const timeZone = resolveTimeZone({ timeZone: undefined });
-    const instant = readDateInput({ value: date });
+    const timeZone = resolveTimeZone({
+        functionName: "getRelativeTimeParts",
+        timeZone: undefined,
+    });
+    const instant = readDateInput({
+        functionName: "getRelativeTimeParts",
+        value: date,
+    });
     if (instant === undefined) return undefined;
 
     const reference =
-        now === undefined ? resolveNow() : readDateInput({ value: now });
+        now === undefined
+            ? resolveNow()
+            : readDateInput({
+                  functionName: "getRelativeTimeParts",
+                  value: now,
+              });
     if (reference === undefined) return undefined;
 
     return chooseRelativeTime({
+        functionName: "getRelativeTimeParts",
         laterEpoch: instant.getTime(),
         earlierEpoch: reference.getTime(),
         timeZone,
