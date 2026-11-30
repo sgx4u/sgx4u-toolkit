@@ -158,6 +158,25 @@ describe("defaultsDeep", () => {
         expect(result.polluted).toBeFalsy();
         expectCleanPrototype();
     });
+
+    it("returns a WeakMap or WeakSet target as-is because it cannot be copied", () => {
+        const weakMap = new WeakMap();
+        const weakSet = new WeakSet();
+
+        expect(defaultsDeep({ defaults: { a: 1 }, object: weakMap })).toBe(
+            weakMap,
+        );
+        expect(defaultsDeep({ defaults: { a: 1 }, object: weakSet })).toBe(
+            weakSet,
+        );
+    });
+
+    it("returns undefined when the target is a function", () => {
+        const targetFunction = (): number => 1;
+        expect(
+            defaultsDeep({ defaults: { a: 1 }, object: targetFunction }),
+        ).toBeUndefined();
+    });
 });
 
 /** Parses a JSON object without using the `any` return of `JSON.parse`. */
