@@ -130,9 +130,7 @@ describe("toFraction scenarios", () => {
 
 describe("toFraction below an absolute cutoff", () => {
     it("keeps a tiny value when the denominator limit can represent it", () => {
-        expect(
-            toFraction({ value: 5e-13, maximumDenominator: 1e15 }),
-        ).toEqual({
+        expect(toFraction({ value: 5e-13, maximumDenominator: 1e15 })).toEqual({
             numerator: 1,
             denominator: 2_000_000_000_000,
         });
