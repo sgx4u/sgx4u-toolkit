@@ -2,6 +2,8 @@
 
 export { getContrastRatio } from "./get-contrast-ratio/get-contrast-ratio.js";
 export type { GetContrastRatioArgumentsType } from "./get-contrast-ratio/get-contrast-ratio.type.js";
+export { getNearestPassingColor } from "./get-nearest-passing-color/get-nearest-passing-color.js";
+export type { GetNearestPassingColorArgumentsType } from "./get-nearest-passing-color/get-nearest-passing-color.type.js";
 export { getRelativeLuminance } from "./get-relative-luminance/get-relative-luminance.js";
 export { getWCAGContrastLevel } from "./get-wcag-contrast-level/get-wcag-contrast-level.js";
 export type { GetWCAGContrastLevelArgumentsType } from "./get-wcag-contrast-level/get-wcag-contrast-level.type.js";

@@ -105,6 +105,13 @@
             "brotli": true
         },
         {
+            "name": "getNearestPassingColor",
+            "path": "dist/index.js",
+            "import": "{ getNearestPassingColor }",
+            "limit": "8 kB",
+            "brotli": true
+        },
+        {
             "name": "root",
             "path": "dist/index.js",
             "limit": "8 kB",

@@ -63,3 +63,4 @@ getWCAGContrastLevel({
 ## Related
 
 - [`meetsWCAGContrast`](../meets-wcag-contrast/meets-wcag-contrast.md) answers whether one chosen level passes.
+- [`getNearestPassingColor`](../get-nearest-passing-color/get-nearest-passing-color.md) finds a foreground that reaches the threshold.
