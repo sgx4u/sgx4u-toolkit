@@ -66,7 +66,7 @@ isToday({
 
 ## Edge cases
 
-The calendar day is the day in `timeZone`. The same two instants can be the same UTC day and different local days. `now` defaults to the current time. A value that is not a real date returns `undefined`.
+The calendar day is the day in `timeZone`. The same two instants can be the same UTC day and different local days. `now` defaults to the current time. A value that is not a real date returns `false`.
 
 ## Related
 

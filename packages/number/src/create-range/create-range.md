@@ -46,7 +46,7 @@ createRange({ end: 3 });
 
 ## Edge cases
 
-A call throws a `RangeError` when `step` is 0, has the wrong sign, is not finite, or the sequence is longer than 1000000.
+A call throws a `RangeError` when `start`, `end`, or `step` is not finite, `step` is 0 or has the wrong sign, or the sequence is longer than 1000000.
 
 ## Related
 

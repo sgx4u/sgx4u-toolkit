@@ -92,7 +92,7 @@ differenceInUnit({
 
 ## Edge cases
 
-A date that is not usable returns `undefined`. Calendar units use the largest count that, added to `earlier`, does not pass `later`. Clock units divide the elapsed milliseconds. The result is negative when `later` is before `earlier`. An unknown `rounding` An unknown `unit`, `rounding`, or `timeZone` throws `RangeError`. 28 February 2024 to 1 March 2024 is two calendar days because 2024 is a leap year.
+A date that is not usable returns `undefined`. Calendar units use the largest count that, added to `earlier`, does not pass `later`. Clock units divide the elapsed milliseconds. The result is negative when `later` is before `earlier`. An unknown `unit`, `rounding`, or `timeZone` throws `RangeError`. 28 February 2024 to 1 March 2024 is two calendar days because 2024 is a leap year.
 
 ## Related
 
