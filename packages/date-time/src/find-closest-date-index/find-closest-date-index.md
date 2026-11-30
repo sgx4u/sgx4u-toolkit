@@ -13,7 +13,7 @@ import { findClosestDateIndex } from "@sgx4u/date-time";
 ```ts
 function findClosestDateIndex(
     findClosestDateIndexArguments: FindClosestDateIndexArgumentsType,
-): number | undefined;
+): number;
 ```
 
 ## Parameters
@@ -47,7 +47,7 @@ findClosestDateIndex({ target: "2024-01-01T00:00:00Z", candidates: [] });
 
 ## Edge cases
 
-On a tie the earlier candidate wins. Equal candidates keep the first index. An empty list returns `-1`. A value that is not a real date returns `undefined`. A value of `candidates` that is not an array returns `undefined`.
+On a tie the earlier candidate wins. Equal candidates keep the first index. An empty list returns `-1`. A `target` or candidate that is not a real date throws `RangeError`. A value of `candidates` that is not an array throws `TypeError`.
 
 ## Related
 
