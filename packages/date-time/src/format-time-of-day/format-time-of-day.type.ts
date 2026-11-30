@@ -12,5 +12,6 @@ export type FormatTimeOfDayOptionsType = LocaleOptionsType & {
 };
 
 export type FormatTimeOfDayArgumentsType = FormatTimeOfDayOptionsType & {
+    /** The time to format. */
     time: TimeOfDayType;
 };

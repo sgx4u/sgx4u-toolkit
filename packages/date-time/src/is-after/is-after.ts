@@ -1,10 +1,5 @@
-import type { DateInputType } from "../types/date-input.type.js";
 import { readDateInput } from "../utils/date-input.util.js";
-
-export type IsAfterArgumentsType = {
-    date: DateInputType;
-    reference: DateInputType;
-};
+import type { IsAfterArgumentsType } from "./is-after.type.js";
 
 /**
  * Reports whether `date` is strictly later than `reference`.

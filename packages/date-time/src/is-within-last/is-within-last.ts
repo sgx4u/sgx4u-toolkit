@@ -1,5 +1,3 @@
-import type { DateInputType } from "../types/date-input.type.js";
-import type { DurationType } from "../types/duration.type.js";
 import { addDurationToInstant } from "../utils/arithmetic.util.js";
 import { readDateInput, resolveNow } from "../utils/date-input.util.js";
 import {
@@ -9,16 +7,7 @@ import {
 } from "../utils/duration.util.js";
 import { rangeError } from "../utils/error.util.js";
 import { resolveTimeZone } from "../utils/time-zone.util.js";
-
-export type IsWithinLastArgumentsType = {
-    date: DateInputType;
-    /** It must not be negative. */
-    duration: DurationType;
-    /** The instant to use instead of the current time. */
-    now?: DateInputType;
-    /** Zone used when calendar units move the window. */
-    timeZone?: string;
-};
+import type { IsWithinLastArgumentsType } from "./is-within-last.type.js";
 
 /**
  * Reports whether a date is between now minus a duration and now.

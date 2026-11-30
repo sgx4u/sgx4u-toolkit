@@ -31,4 +31,21 @@ describe("getMonthNames invalid width", () => {
             getMonthNames({ locale: "en-US", width: "wide" as never }),
         ).toThrow(RangeError);
     });
+
+    it("throws a RangeError for an unknown context", () => {
+        expect(() =>
+            getMonthNames({ locale: "en-US", context: "genitive" as never }),
+        ).toThrow(RangeError);
+    });
+});
+
+describe("getMonthNames context", () => {
+    it("returns the format month name when context is format", () => {
+        expect(getMonthNames({ locale: "cs", context: "standalone" })[0]).toBe(
+            "leden",
+        );
+        expect(getMonthNames({ locale: "cs", context: "format" })[0]).toBe(
+            "ledna",
+        );
+    });
 });

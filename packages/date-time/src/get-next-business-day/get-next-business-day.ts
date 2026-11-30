@@ -1,14 +1,9 @@
-import type { BusinessCalendarType } from "../types/business.type.js";
-import type { DateInputType } from "../types/date-input.type.js";
 import { readDateInput } from "../utils/date-input.util.js";
 import {
     adjacentBusinessDayStart,
     resolveBusinessCalendar,
 } from "../utils/business.util.js";
-
-export type GetNextBusinessDayArgumentsType = BusinessCalendarType & {
-    date: DateInputType;
-};
+import type { GetNextBusinessDayArgumentsType } from "./get-next-business-day.type.js";
 
 /**
  * Returns the start of the next business day.

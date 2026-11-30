@@ -1,4 +1,3 @@
-import type { WeekdayType } from "../types/time.type.js";
 import { assertInteger, assertIntegerInRange } from "../utils/assert.util.js";
 import {
     addGregorianDays,
@@ -10,17 +9,7 @@ import {
     instantFromWallTime,
     resolveTimeZone,
 } from "../utils/time-zone.util.js";
-
-export type GetNthWeekdayOfMonthArgumentsType = {
-    year: number;
-    /** The month, from 1 through 12. */
-    month: number;
-    /** ISO weekday, Monday `1` through Sunday `7`. */
-    weekday: WeekdayType;
-    /** An integer from 1 through 5, or from -5 through -1. */
-    occurrence: number;
-    timeZone?: string;
-};
+import type { GetNthWeekdayOfMonthArgumentsType } from "./get-nth-weekday-of-month.type.js";
 
 /**
  * Returns the start of the nth weekday in a month.
