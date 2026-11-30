@@ -4,8 +4,9 @@ import { readItem } from "../utils/array.util.js";
  * Flattens nested arrays until none remain.
  *
  * Only arrays are opened. A `Set`, a string, a typed array, or another
- * iterable stays as one item. The input is not mutated. A non-array
- * returns `undefined`.
+ * iterable stays as one item. The input is not mutated. An array that is
+ * already an ancestor is not opened again, so a cycle does not loop. That
+ * back-reference is omitted. A non-array returns `undefined`.
  *
  * @param array - The source array. Pass the array itself, not an arguments object.
  */
@@ -30,9 +31,14 @@ function flattenUntilDone(array: readonly unknown[]): unknown[] {
     const stack: Array<{ source: readonly unknown[]; index: number }> = [
         { source: array, index: 0 },
     ];
+    const ancestors = new Set<readonly unknown[]>([array]);
     while (stack.length > 0) {
-        const current = stack[stack.length - 1];
-        if (current === undefined || current.index >= current.source.length) {
+        const current = stack[stack.length - 1] as {
+            source: readonly unknown[];
+            index: number;
+        };
+        if (current.index >= current.source.length) {
+            ancestors.delete(current.source);
             stack.pop();
             continue;
         }
@@ -40,7 +46,10 @@ function flattenUntilDone(array: readonly unknown[]): unknown[] {
         const item = readItem({ array: current.source, index: current.index });
         current.index += 1;
         if (Array.isArray(item)) {
-            stack.push({ source: item, index: 0 });
+            if (!ancestors.has(item)) {
+                ancestors.add(item);
+                stack.push({ source: item, index: 0 });
+            }
             continue;
         }
 
