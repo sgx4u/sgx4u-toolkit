@@ -69,7 +69,7 @@ french.formatBoolean({ value: false }); // "non"
 
 <h2 id="parsing">🔎 Parsing</h2>
 
-`parseBoolean` accepts a primitive boolean, the numbers `0` and `1` (including `-0`, because `-0 === 0`), and these English tokens after trim and case-folding:
+`parseBoolean` accepts a primitive boolean, the numbers `0` and `1` (including `-0`, because `-0 === 0`), and these English tokens after trim and case-folding. Canonically equivalent spellings match, and dotted capital `İ` matches `i`:
 
 | Meaning | Tokens                                                     |
 | ------- | ---------------------------------------------------------- |
@@ -82,7 +82,7 @@ french.formatBoolean({ value: false }); // "non"
 
 `locale` is a BCP 47 tag. The language subtag is used (`hi-IN` selects `hi`). `no` selects the Norwegian Bokmål words stored under `nb`. Locale words are yes and no, not translations of the identifiers `true` and `false`. An unknown language adds no words. A structurally invalid tag, such as `""` or `fr_FR`, does the same and does not throw. Pass `wahr` / `falsch` through `truthyWords` / `falsyWords` when you need them.
 
-`lenient: true` accepts English `yes` or `no` with one character replaced by a neighboring key. It does not typo-match other words. `"yss"` is `true`. `"mo"` is `false`. `"yess"`, `"yep"`, and `"tue"` are unrecognized.
+`lenient: true` accepts English `yes` or `no` with one character replaced by a key that shares an edge or a corner. It does not typo-match other words. `"yss"` is `true`. `"mo"` is `false`. `"jes"` is unrecognized, because `j` is not next to `y`. `"yess"`, `"yep"`, and `"tue"` are unrecognized.
 
 `xor` is parity: true when an odd number of entries are `true`. For two values that is "different". For three or more it is not "exactly one". `exactlyOne` is that question.
 

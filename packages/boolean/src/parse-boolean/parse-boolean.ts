@@ -11,9 +11,14 @@ import { resolveParseSettings } from "../utils/resolve-parse-settings.util.js";
  * `false` are returned as themselves. The numbers `0` and `1` are accepted,
  * and `-0` is `false` because `-0 === 0`. Strings match the English tokens
  * (`true`, `t`, `yes`, `y`, `on`, `1`, `enable`, `enabled`, and the false
- * counterparts) after trim and case-folding. A `locale` adds that
- * language's yes/no words in `"extend"` mode. `lenient` then allows
- * English `yes` or `no` with one neighboring-key typo.
+ * counterparts) after trim and case-folding. Folding uses canonical
+ * composition, so a decomposed spelling matches the composed word, and an
+ * English token still matches when `i` was uppercased as `İ`. A `locale`
+ * adds that language's yes/no words in `"extend"` mode. Greek `οχι` is
+ * accepted because uppercase drops the tonos from `όχι`. `lenient` then
+ * allows English `yes` or `no` with one neighboring-key typo. The
+ * replacement must share an edge or a corner with the intended key, so
+ * `jes` does not match `yes`.
  *
  * `null`, `""`, `"maybe"`, `"2"`, `"1.0"`, `NaN`, objects, and arrays are
  * not tokens. They return `fallback` when one was given, otherwise

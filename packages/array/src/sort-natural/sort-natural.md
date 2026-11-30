@@ -53,6 +53,13 @@ function sortNatural<Item>(
 - **Default:** `"last"`
 - **Meaning:** Where `null`, `undefined`, and `NaN` go.
 
+### `sensitivity`
+
+- **Type:** `"base" | "accent" | "case" | "variant"`
+- **Required:** no
+- **Default:** `"variant"`
+- **Meaning:** Collator sensitivity. `"base"` ignores case and accents. A `createArray` sensitivity is used when the call omits this.
+
 ## Examples
 
 ```ts
@@ -66,4 +73,4 @@ A function `by` is called once per item, with the item, its original index, and 
 
 Strings use a collator with `numeric: true`, so `"item2"` comes before `"item10"` for both `en-US` and `en-IN`. Real numbers still compare as numbers. `direction` defaults to `"ascending"`. `nulls` defaults to `"last"` and does not flip when the direction is descending. The sort is stable.
 
-A non-object, including `{}`, a `Uint8Array`, a `Set`, and a generator, returns `undefined`. A non-array `array` returns `undefined` when `by`, `direction`, `locale`, and `nulls` are valid. An unknown `direction` or `nulls` throws `RangeError`. An invalid `by` throws `TypeError`. Both are checked before `array`. Holes are `undefined` and follow `nulls`. The result is a new array.
+A non-object, including `{}`, a `Uint8Array`, a `Set`, and a generator, returns `undefined`. A non-array `array` returns `undefined` when `by`, `direction`, `locale`, `nulls`, and `sensitivity` are valid. An unknown `direction`, `nulls`, or `sensitivity` throws `RangeError`. An invalid `by` throws `TypeError`. Both are checked before `array`. Holes are `undefined` and follow `nulls`. The result is a new array. `sensitivity` defaults to `"variant"`. `"base"` treats `"a"` and `"A"` as equal and keeps their input order.

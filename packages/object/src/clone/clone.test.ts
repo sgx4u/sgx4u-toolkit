@@ -23,6 +23,38 @@ describe("clone", () => {
         expect(source).toEqual({ a: nested, list: [nested] });
     });
 
+    it("copies a map, a set, and an error as new instances", () => {
+        const nested = { a: 1 };
+        const map = new Map<string, { a: number }>([["key", nested]]);
+        const copiedMap = clone(map);
+
+        expect(copiedMap).toBeInstanceOf(Map);
+        expect(copiedMap).not.toBe(map);
+        expect(copiedMap.get("key")).toBe(nested);
+        expect(map.get("key")).toBe(nested);
+
+        const set = new Set<{ a: number }>([nested]);
+        const copiedSet = clone(set);
+
+        expect(copiedSet).toBeInstanceOf(Set);
+        expect(copiedSet).not.toBe(set);
+        expect([...copiedSet]).toEqual([nested]);
+
+        const error = new TypeError("boom", { cause: nested });
+        const described = error as TypeError & { code?: number };
+        described.code = 7;
+        const copiedError = clone(error) as TypeError & { code?: number };
+
+        expect(copiedError).toBeInstanceOf(Error);
+        expect(copiedError).not.toBe(error);
+        expect(copiedError.name).toBe("TypeError");
+        expect(copiedError.message).toBe("boom");
+        expect(copiedError.cause).toBe(nested);
+        expect(copiedError.code).toBe(7);
+        expect(error.message).toBe("boom");
+        expect(described.code).toBe(7);
+    });
+
     it("copies a date and an array as new instances", () => {
         const date = new Date(0);
         const copied = clone(date);

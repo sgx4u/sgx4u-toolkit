@@ -11,7 +11,8 @@ import {
  * Updates the first matching item, or every match, and returns a new array.
  *
  * `all` defaults to false. When nothing matches, the result is a shallow
- * copy. `updater` is a function `(item, index) => item`. A present predicate
+ * copy. The predicate receives the source array, so an earlier update is
+ * not visible to a later call. `updater` is a function `(item, index) => item`. A present predicate
  * or updater that is not a function throws before the source array is read.
  * The input is not mutated.
  *
@@ -72,11 +73,12 @@ function replaceMatches<Item>({
     all: boolean;
 }): Item[] {
     const copy = copyArray(array);
-    for (let index = 0; index < copy.length; index += 1) {
-        const item = copy[index] as Item;
-        if (!predicate(item, index, copy)) {
+    for (let index = 0; index < array.length; index += 1) {
+        const item = array[index] as Item;
+        if (!predicate(item, index, array)) {
             continue;
         }
+
         copy[index] = updater(item, index);
         if (!all) {
             break;

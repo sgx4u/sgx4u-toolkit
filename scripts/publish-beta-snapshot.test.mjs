@@ -1,8 +1,15 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, readFileSync } from "node:fs";
+import {
+    globSync,
+    mkdtempSync,
+    mkdirSync,
+    readFileSync,
+    statSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import {
     assertBetaSnapshotBranch,
     packagesWithChangedVersions,
@@ -67,19 +74,60 @@ test("snapshot versions stay 0.0.0 prereleases and are not committed by Changese
 });
 
 test("the repository versions can be read without publishing", () => {
-    const versions = readPackageVersions(
-        new URL("..", import.meta.url).pathname,
+    const rootDirectory = fileURLToPath(new URL("..", import.meta.url));
+    const versions = readPackageVersions(rootDirectory);
+    const expectedPackageNames = libraryNamesFromManifests(rootDirectory);
+
+    assert.deepEqual(
+        [...versions.keys()].sort(),
+        [...expectedPackageNames].sort(),
     );
     for (const [packageName, version] of versions) {
         assert.equal(version, "0.0.0", packageName);
     }
     assert.equal(versions.has("@sgx4u/eslint-config"), false);
     assert.equal(versions.has("@sgx4u/tsconfig"), false);
-    assert.equal(versions.get("@sgx4u/array"), "0.0.0");
-    assert.equal(versions.get("@sgx4u/boolean"), "0.0.0");
-    assert.equal(versions.get("@sgx4u/date-time"), "0.0.0");
-    assert.equal(versions.get("@sgx4u/number"), "0.0.0");
-    assert.equal(versions.get("@sgx4u/object"), "0.0.0");
-    assert.equal(versions.get("@sgx4u/string"), "0.0.0");
-    assert.equal(versions.size, 6);
 });
+
+/**
+ * Publishable library names, discovered without `readPackageVersions`.
+ *
+ * The glob stays one directory deep, so nested presets under
+ * `packages/config` are not included, and a direct child named `config` is
+ * skipped as well. A manifest that is not a regular file, a package with
+ * `private: true`, and a manifest whose `name` is not a string are skipped.
+ * Those filters match the publish script. The directory walk does not, so
+ * this expected set still fails when that reader drifts.
+ *
+ * @param {string} rootDirectory Repository root.
+ * @returns {Set<string>} Package `name` values a snapshot publish would see.
+ */
+function libraryNamesFromManifests(rootDirectory) {
+    /** @type {Set<string>} */
+    const packageNames = new Set();
+
+    for (const relativeManifestPath of globSync("packages/*/package.json", {
+        cwd: rootDirectory,
+    })) {
+        if (path.basename(path.dirname(relativeManifestPath)) === "config") {
+            continue;
+        }
+
+        const manifestPath = path.join(rootDirectory, relativeManifestPath);
+        if (!statSync(manifestPath).isFile()) {
+            continue;
+        }
+
+        const packageManifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+        if (
+            packageManifest.private === true ||
+            typeof packageManifest.name !== "string"
+        ) {
+            continue;
+        }
+
+        packageNames.add(packageManifest.name);
+    }
+
+    return packageNames;
+}

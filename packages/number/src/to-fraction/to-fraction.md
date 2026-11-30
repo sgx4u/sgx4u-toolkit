@@ -41,7 +41,7 @@ toFraction({ value: 0.5 });
 
 ## Edge cases
 
-Input the function cannot use returns `undefined`.
+Input the function cannot use returns `undefined`. A non-zero value smaller than `1e-12` is still approximated when `maximumDenominator` can represent it. The default limit of `10000` is too small for those values, so they stay `0/1`.
 
 ## Related
 

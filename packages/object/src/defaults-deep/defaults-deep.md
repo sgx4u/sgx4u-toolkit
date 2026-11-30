@@ -61,6 +61,7 @@ defaultsDeep({
 `object` wins, including a present `null`, `0`, or `""`. Later defaults fill the remaining gaps. An array `defaults` is a list of sources. The inputs are not mutated. Dangerous keys are skipped unless `prototypeKeys` says otherwise.
 
 Present `null`, `0`, or `""`: Kept, including inside nested objects.
+A plain object that points at itself: A new object that points at the result. The call does not overflow.
 `arrayMerge: "replace"` on an array that exists: That array reference is kept. Its elements are not replaced.
 JSON `__proto__` payload: Skipped. `({}).polluted` stays falsy.
 `object` is not object-like: `undefined`.

@@ -37,6 +37,8 @@ const copied = clone({ a: nested });
 A function, `WeakMap`, or `WeakSet`: The same reference.
 A plain object or array: A new container. Nested objects and arrays are shared.
 A `Date`: A new `Date` with the same time value.
+A `Map` or `Set`: A new collection. Entries stay shared.
+An `Error`: A new `Error` with the same name, message, and cause.
 
 ## Related
 

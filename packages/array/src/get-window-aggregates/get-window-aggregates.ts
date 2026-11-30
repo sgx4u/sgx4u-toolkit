@@ -3,7 +3,12 @@ import type {
     WindowAggregateNameType,
 } from "./get-window-aggregates.type.js";
 import type { WindowAggregateType } from "../types/aggregate.type.js";
-import { assertChoice, typeError } from "../utils/errors.util.js";
+import {
+    assertChoice,
+    choiceList,
+    rangeError,
+    typeError,
+} from "../utils/errors.util.js";
 import { assertPositiveInteger } from "../utils/number.util.js";
 import { readFiniteNumbers } from "../utils/numbers.util.js";
 import {
@@ -88,6 +93,14 @@ function readAggregate(
 ): WindowAggregateNameType | ((items: unknown[]) => unknown) {
     if (typeof aggregate === "function") {
         return aggregate as (items: unknown[]) => unknown;
+    }
+
+    if (aggregate === undefined) {
+        throw rangeError({
+            name: "aggregate",
+            requirement: `${choiceList(windowAggregateNames)}, or a function`,
+            received: aggregate,
+        });
     }
 
     assertChoice({
