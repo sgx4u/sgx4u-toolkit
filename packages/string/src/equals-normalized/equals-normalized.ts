@@ -9,9 +9,10 @@ const forms = ["NFC", "NFD", "NFKC", "NFKD"] as const;
  *
  * The default form is NFC. A non-string returns `false`. The inputs are not changed.
  *
+ * @throws {@link TypeError} When `form` is present and is not a string.
  * @throws {@link RangeError} When `form` is unknown.
  * @example
- * equalsNormalized({ first: "é", second: "e\u0301" });
+ * equalsNormalized({ first: "é", second: "e\u0301" }); // true
  */
 export function equalsNormalized(
     options: EqualsNormalizedOptionsType,

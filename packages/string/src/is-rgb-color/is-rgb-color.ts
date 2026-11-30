@@ -9,7 +9,7 @@
  * is ignored. A non-string returns `false`. The input is not changed.
  *
  * @example
- * isRGBColor("rgb(255 0 0 / 0.5)");
+ * isRGBColor("rgb(255 0 0 / 0.5)"); // true
  */
 export function isRGBColor(value: unknown): boolean {
     if (typeof value !== "string") return false;

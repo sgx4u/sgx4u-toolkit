@@ -40,7 +40,7 @@ singularize("cities");
 
 ## Edge cases
 
-An unsupported locale throws `RangeError`.
+An unsupported locale throws `RangeError`. A `locale` of the wrong type throws `TypeError`.
 
 ## Related
 
@@ -48,4 +48,3 @@ An unsupported locale throws `RangeError`.
 - [`isPlural`](../is-plural/is-plural.md) Reports whether a noun is plural.
 - [`isSingular`](../is-singular/is-singular.md) Reports whether a noun is singular.
 - [`getPluralCategory`](../get-plural-category/get-plural-category.md) Returns the `Intl.PluralRules` category.
-

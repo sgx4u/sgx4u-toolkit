@@ -8,7 +8,7 @@ import { countBooleanValues } from "../utils/count-boolean-values.util.js";
  * even count, so the result is `false`. A non-boolean entry returns
  * `undefined`. The array is left unchanged.
  *
- * @throws {TypeError} When `values` is not an array.
+ * @throws {@link TypeError} When `values` is not an array.
  * @example
  * xor([true, true, true]); // true
  */

@@ -15,6 +15,7 @@ import type { WrapTextOptionsType } from "./wrap-text.type.js";
  * on its own line. `indent` is prefixed to every line. The input is not changed.
  *
  * @returns The wrapped string, or `undefined` when `value` is not a string.
+ * @throws {@link TypeError} When an option has the wrong type.
  * @throws {@link RangeError} When `maximumWidth` is less than 1.
  */
 export function wrapText(options: WrapTextOptionsType): string | undefined {

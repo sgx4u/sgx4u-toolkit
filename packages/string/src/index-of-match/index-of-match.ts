@@ -18,8 +18,8 @@ import type { IndexOfMatchOptionsType } from "./index-of-match.type.js";
  * `String.prototype.indexOf`. A non-string `value` returns `undefined`,
  * not -1. The input is not changed.
  *
- * @throws {@link RangeError} When `fromIndex` is not an integer or `unit` is unknown.
- * @throws {@link TypeError} When `search` is not a string.
+ * @throws {@link TypeError} When an option has the wrong type.
+ * @throws {@link RangeError} When `fromIndex` is not an integer, `unit` is unknown, or `locale` is empty.
  */
 export function indexOfMatch(
     options: IndexOfMatchOptionsType,

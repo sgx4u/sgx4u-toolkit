@@ -12,6 +12,7 @@ import type { IncludesAnyOptionsType } from "./includes-any.type.js";
  * `false`. A non-string entry throws. The input is not changed.
  *
  * @throws {@link TypeError} When `searches` is not an array of strings.
+ * @throws {@link RangeError} When `locale` is empty.
  */
 export function includesAny(options: IncludesAnyOptionsType): boolean {
     const resolved = readOptionsCall({

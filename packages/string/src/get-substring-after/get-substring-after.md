@@ -1,6 +1,6 @@
 # `getSubstringAfter`
 
-Returns the text around `separator`.
+Returns the text after the first `separator`.
 
 ## Import
 
@@ -11,7 +11,9 @@ import { getSubstringAfter } from "@sgx4u/string";
 ## Signature
 
 ```ts
-function getSubstringAfter(options: GetSubstringAfterOptionsType): string | undefined;
+function getSubstringAfter(
+    options: GetSubstringAfterOptionsType,
+): string | undefined;
 ```
 
 ## Parameters
@@ -54,4 +56,3 @@ getSubstringAfter({ value: "a-b", separator: "-" });
 - [`getSubstringBefore`](../get-substring-before/get-substring-before.md) Returns the text before the first separator.
 - [`getSubstringBeforeLast`](../get-substring-before-last/get-substring-before-last.md) Returns the text before the last separator.
 - [`getSubstringBetween`](../get-substring-between/get-substring-between.md) Returns the text between two separators.
-

@@ -10,12 +10,14 @@ import {
  * Maps every item and flattens the results one level.
  *
  * A non-array result is one item. An array result contributes its elements
- * and is not flattened further. The returned promise rejects when `array`
- * is not an array, when `mapper` is not a function, when `concurrency` is
- * unusable, or when `signal` is already aborted. `stopOnError` defaults to
- * true. Order matches the input.
+ * and is not flattened further. The returned promise rejects when `array` is
+ * not an array, when `mapper` is not a function, when `concurrency` is
+ * unusable, or when `signal` aborts before every item settles. An abort
+ * rejects with `signal.reason`. `stopOnError` defaults to true, so the first
+ * mapper failure rejects the promise with that failure. Order matches the
+ * input.
  *
- * @throws {@link TypeError} When `array` is not an array, `mapper` is not a function, or `stopOnError` is not a boolean.
+ * @throws {@link TypeError} When `array` is not an array, `mapper` is not a function, `concurrency` is not a number, or `stopOnError` is not a boolean.
  * @throws {@link RangeError} When `concurrency` is not a positive integer or `Infinity`.
  * @throws {AggregateError} When `stopOnError` is false and at least one mapper fails.
  */

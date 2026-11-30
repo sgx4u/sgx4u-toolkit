@@ -13,7 +13,7 @@ const unicodeForms = ["NFC", "NFD", "NFKC", "NFKD"] as const;
  * @throws {@link RangeError} When `form` is not `NFC`, `NFD`, `NFKC`, or `NFKD`.
  * @throws {@link TypeError} When `form` is present and is not a string.
  * @example
- * isNormalized("é");
+ * isNormalized("é"); // true
  */
 export function isNormalized(value: string): boolean;
 export function isNormalized(options: IsNormalizedOptionsType): boolean;

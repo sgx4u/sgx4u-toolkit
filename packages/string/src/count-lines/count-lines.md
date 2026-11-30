@@ -40,7 +40,7 @@ countLines("a\nb");
 
 ## Edge cases
 
-`omitEmpty` drops empty lines before counting.
+`omitEmpty` drops empty lines before counting. A non-boolean `omitEmpty` throws `TypeError`.
 
 ## Related
 
@@ -51,4 +51,3 @@ countLines("a\nb");
 - [`splitWords`](../split-words/split-words.md) Returns the words.
 - [`splitLines`](../split-lines/split-lines.md) Returns the lines.
 - [`splitSentences`](../split-sentences/split-sentences.md) Returns the sentences.
-

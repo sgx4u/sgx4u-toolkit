@@ -17,9 +17,8 @@ export type MapAsyncArgumentsType<Item, Result> = {
      */
     concurrency?: number;
     /**
-     * Aborts before new work starts.
-     *
-     * An already-aborted signal rejects with `signal.reason`.
+     * Aborts before new work starts. Work already in flight is not cancelled.
+     * An abort rejects with `signal.reason`.
      */
     signal?: AbortSignal;
     /**

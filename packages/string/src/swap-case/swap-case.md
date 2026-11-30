@@ -40,7 +40,7 @@ swapCase("Hello");
 
 ## Edge cases
 
-Digits stay as they are. A non-string returns `undefined`.
+Digits stay as they are. A non-string returns `undefined`. A `locale` of the wrong type throws `TypeError`. An empty `locale` throws `RangeError`.
 
 ## Related
 
@@ -48,4 +48,3 @@ Digits stay as they are. A non-string returns `undefined`.
 - [`toUpperCase`](../to-upper-case/to-upper-case.md) Uppercases the whole string.
 - [`isLowerCase`](../is-lower-case/is-lower-case.md) Reports whether the string is already lower case.
 - [`isUpperCase`](../is-upper-case/is-upper-case.md) Reports whether the string is already upper case.
-

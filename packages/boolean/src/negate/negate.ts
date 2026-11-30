@@ -7,7 +7,7 @@ import { describeReceived } from "../utils/describe-received.util.js";
  * The original function is not mutated. If `predicate` throws, that
  * exception propagates.
  *
- * @throws {TypeError} When `predicate` is not a function.
+ * @throws {@link TypeError} When `predicate` is not a function.
  * @example
  * negate((value: number) => value > 0)(-1); // true
  */

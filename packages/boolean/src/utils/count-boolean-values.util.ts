@@ -16,7 +16,7 @@ export type BooleanCountsType = {
  * not report a boolean result for a mixed list.
  *
  * @param functionName - Public name written into the type error.
- * @throws {TypeError} When `values` is not an array.
+ * @throws {@link TypeError} When `values` is not an array.
  */
 export function countBooleanValues({
     values,

@@ -50,6 +50,8 @@ export type StringConfigType = {
     /**
      * Small words kept lowercase by `toTitleCase`, compared
      * case-insensitively. When omitted, the list for `titleCaseStyle` is used.
+     *
+     * @defaultValue The small-word list for `titleCaseStyle`.
      */
     smallWords?: readonly string[];
     /**

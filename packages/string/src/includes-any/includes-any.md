@@ -53,7 +53,7 @@ includesAny({ value: "hello", searches: ["x", "ell"] });
 
 ## Edge cases
 
-An empty search list returns `false`.
+An empty search list returns `false`. A non-string search throws `TypeError`. An empty `locale` throws `RangeError`.
 
 ## Related
 
@@ -62,4 +62,3 @@ An empty search list returns `false`.
 - [`indexOfMatch`](../index-of-match/index-of-match.md) Returns the first unit index.
 - [`lastIndexOfMatch`](../last-index-of-match/last-index-of-match.md) Returns the last unit index.
 - [`countOccurrences`](../count-occurrences/count-occurrences.md) Counts non-overlapping matches.
-

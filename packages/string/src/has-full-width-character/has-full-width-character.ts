@@ -7,7 +7,7 @@ import { containsFullWidth } from "../utils/display-width.util.js";
  * A non-string returns `false`. The input is not changed.
  *
  * @example
- * hasFullWidthCharacter("あ");
+ * hasFullWidthCharacter("あ"); // true
  */
 export function hasFullWidthCharacter(value: unknown): boolean {
     return typeof value === "string" && containsFullWidth(value);

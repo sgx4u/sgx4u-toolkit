@@ -25,7 +25,7 @@ const quoteCharacters: Record<QuoteStyleType, string> = {
  * @throws {@link RangeError} When `style` is unknown.
  * @throws {@link TypeError} When `style` is present and is not a string.
  * @example
- * unquoteString('"a"');
+ * unquoteString('"a"'); // "a"
  */
 export function unquoteString(value: string): string | undefined;
 /** @returns The unquoted string, or `undefined` when `value` is not a string. */

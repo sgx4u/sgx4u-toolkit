@@ -46,11 +46,10 @@ dropLast({ value: "hello", count: 2 });
 
 ## Edge cases
 
-A negative count throws `RangeError`.
+A negative or non-integer `count`, or an unknown `unit`, throws `RangeError`. An option with the wrong type throws `TypeError`.
 
 ## Related
 
 - [`drop`](../drop/drop.md) Removes units from the start.
 - [`take`](../take/take.md) Keeps units from the start.
 - [`takeLast`](../take-last/take-last.md) Keeps units from the end.
-

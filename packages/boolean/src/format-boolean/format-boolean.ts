@@ -20,7 +20,7 @@ import type {
  * `toLocaleUpperCase(locale)`. `"1-0"` has no letters, so capitalization
  * leaves it unchanged. The call takes one flat object.
  *
- * @throws {TypeError} When `input` is not an object, `style` or `capitalization` is not a known value, or `locale` is not a string.
+ * @throws {@link TypeError} When `input` is not an object, `style` or `capitalization` is not a known value, or `locale` is not a string.
  * @example
  * formatBoolean({ value: true, style: "yes-no", capitalization: "sentence" }); // "Yes"
  */

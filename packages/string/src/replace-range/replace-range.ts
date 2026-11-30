@@ -10,7 +10,8 @@ import type { ReplaceRangeOptionsType } from "./replace-range.type.js";
  * resolution, throws `RangeError`. The input is not changed.
  *
  * @returns The new string, or `undefined` when `value` is not a string.
- * @throws {@link RangeError} When `start` is after `end`.
+ * @throws {@link TypeError} When an option has the wrong type.
+ * @throws {@link RangeError} When `start` is after `end`, an index is not an integer, or `unit` is not a known unit.
  */
 export function replaceRange(
     options: ReplaceRangeOptionsType,

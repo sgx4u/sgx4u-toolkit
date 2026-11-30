@@ -6,7 +6,7 @@
  *
  * @returns The code points, or `undefined` when `value` is not a string.
  * @example
- * splitCodePoints("😀");
+ * splitCodePoints("😀"); // ["😀"]
  */
 export function splitCodePoints(value: unknown): string[] | undefined {
     if (typeof value !== "string") return undefined;
