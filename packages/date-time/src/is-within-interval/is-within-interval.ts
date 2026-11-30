@@ -5,7 +5,9 @@ import type { IsWithinIntervalArgumentsType } from "./is-within-interval.type.js
 /**
  * Reports whether a date is inside a half-open interval.
  *
- * The start is included and the end is excluded.
+ * The start is included and the end is excluded. An interval that is not
+ * usable, including one whose end is before its start, returns `false`.
+ * A value that is not a real date returns `false`.
  *
  * @example
  * isWithinInterval({

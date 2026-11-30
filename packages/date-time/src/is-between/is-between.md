@@ -81,7 +81,7 @@ isBetween({
 
 ## Edge cases
 
-Both ends are included unless the matching option is `false`. When `start` is after `end`, no instant is inside the range. A value that is not a real date returns `undefined`.
+Both ends are included unless the matching option is `false`. When `start` is after `end`, no instant is inside the range. A value that is not a real date returns `false`.
 
 ## Related
 

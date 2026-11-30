@@ -87,7 +87,7 @@ differenceInBusinessHours({
 
 ## Edge cases
 
-Only time inside working hours counts. Time before the window, after it, or on a weekend is zero. The result is fractional and is negative when `later` is before `earlier`. 3660 consecutive days with no business day throws `RangeError`. An invalid date throws `RangeError`.
+Only time inside working hours counts. Time before the window, after it, or on a weekend is zero. The result is fractional and is negative when `later` is before `earlier`. 3660 consecutive days with no business day throws `RangeError`. A date that is not usable returns `undefined`.
 
 ## Related
 

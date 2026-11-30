@@ -73,7 +73,7 @@ isWithinBusinessHours({ date: "2026-11-28T12:00:00Z", timeZone: "UTC" });
 
 ## Edge cases
 
-The default window is 09:00–17:00. The start is included and the end is excluded. Weekends and holidays are closed even during those clock hours. A value that is not a real date returns `undefined`.
+The default window is 09:00–17:00. The start is included and the end is excluded. Weekends and holidays are closed even during those clock hours. A value that is not a real date returns `false`.
 
 ## Related
 
