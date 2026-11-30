@@ -1,4 +1,4 @@
-import type { QuotientAndRemainderType } from "../types/quotient-and-remainder.type.js";
+import type { QuotientAndRemainderType } from "./get-quotient-and-remainder.type.js";
 
 /**
  * Returns toward-zero quotient and the JavaScript remainder. A divisor of zero returns `undefined`.

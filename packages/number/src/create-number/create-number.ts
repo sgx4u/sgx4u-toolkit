@@ -6,10 +6,12 @@ import type {
     TrailingZeroDisplayType,
     UseGroupingType,
 } from "../types/format-display.type.js";
-import type { NumberConfigType } from "../types/number-config.type.js";
 import type { QuantileMethodType } from "../types/quantile-method.type.js";
 import type { RoundingModeType } from "../types/rounding-mode.type.js";
-import type { NumberInstanceType } from "./create-number.type.js";
+import type {
+    NumberConfigType,
+    NumberInstanceType,
+} from "./create-number.type.js";
 import { defaultRelativeTolerance } from "../constants/number-defaults.constants.js";
 import { quantileMethods } from "../constants/quantile-methods.constants.js";
 import { roundingModes } from "../constants/rounding-modes.constants.js";

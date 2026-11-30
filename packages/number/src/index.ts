@@ -135,7 +135,10 @@ export { toSignificantDigits } from "./to-significant-digits/to-significant-digi
 export { truncateNumber } from "./truncate-number/truncate-number.js";
 export { wrapNumber } from "./wrap-number/wrap-number.js";
 export { createNumber } from "./create-number/create-number.js";
-export type { NumberInstanceType } from "./create-number/create-number.type.js";
+export type {
+    NumberConfigType,
+    NumberInstanceType,
+} from "./create-number/create-number.type.js";
 export type {
     ByteStandardType,
     ByteStandardSettingType,
@@ -150,12 +153,11 @@ export type {
     UnitDisplayType,
     UseGroupingType,
 } from "./types/format-display.type.js";
-export type { FractionType } from "./types/fraction.type.js";
+export type { FractionType } from "./to-fraction/to-fraction.type.js";
 export type { LocaleNumberSymbolsType } from "./types/locale-number-symbols.type.js";
-export type { NumberConfigType } from "./types/number-config.type.js";
-export type { NumberExtentType } from "./types/number-extent.type.js";
+export type { NumberExtentType } from "./get-extent/get-extent.type.js";
 export type { NumberFormatFieldsType } from "./types/number-format-fields.type.js";
-export type { QuartilesType } from "./types/quartiles.type.js";
+export type { QuartilesType } from "./get-quartiles/get-quartiles.type.js";
 export type { QuantileMethodType } from "./types/quantile-method.type.js";
-export type { QuotientAndRemainderType } from "./types/quotient-and-remainder.type.js";
+export type { QuotientAndRemainderType } from "./get-quotient-and-remainder/get-quotient-and-remainder.type.js";
 export type { RoundingModeType } from "./types/rounding-mode.type.js";
