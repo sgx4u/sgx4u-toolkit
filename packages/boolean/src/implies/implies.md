@@ -1,6 +1,6 @@
 # `implies`
 
-Reports material implication: `!antecedent || consequent`. Either value not being a primitive boolean returns `undefined`. The call takes one flat object.
+Reports whether `antecedent` implies `consequent`.
 
 ## Import
 
@@ -14,30 +14,36 @@ import { implies } from "@sgx4u/boolean";
 function implies(input: ImpliesInputType): boolean | undefined;
 ```
 
-## Options
+## Parameters
 
 ### `antecedent`
 
 - **Type:** `unknown`
-- **Default:** required
+- **Required:** yes
+- **Default:**
+- **Meaning:** The condition. When this is `false`, the implication is `true`. A non-boolean returns `undefined`.
 
 ### `consequent`
 
 - **Type:** `unknown`
-- **Default:** required
+- **Required:** yes
+- **Default:**
+- **Meaning:** The result required when `antecedent` is `true`. A non-boolean returns `undefined`.
 
 ## Examples
 
 ```ts
-implies({ antecedent: false, consequent: false }); // true
-implies({ antecedent: true, consequent: false }); // false
+implies({ antecedent: false, consequent: false });
+// true
+
+implies({ antecedent: true, consequent: false });
+// false
 ```
 
 ## Edge cases
 
-| Call                                        | Result                                                        |
-| ------------------------------------------- | ------------------------------------------------------------- |
-| `antecedent: false`, any boolean consequent | `true`                                                        |
-| `antecedent: 1` or a missing consequent     | `undefined`                                                   |
-| `implies(null)` or `implies(true)`          | throws `TypeError`                                            |
-| `implies([])`                               | `undefined`. An array is an object and the fields are missing |
+The result is `!antecedent || consequent` when both values are primitive booleans. A false antecedent makes the result `true` for either boolean consequent. A missing field, or a value such as `1`, returns `undefined`. `implies` throws `TypeError` when the argument is not a non-null object, including `null` and a primitive. An array is an object whose fields are missing, so `implies([])` returns `undefined` instead of throwing.
+
+## Related
+
+- [`impliesPass`](../implies-pass/implies-pass.md) is the same relation for two predicates, and it skips `consequent` when `antecedent` is false.
