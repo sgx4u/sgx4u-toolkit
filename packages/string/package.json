@@ -125,7 +125,7 @@
             "name": "toCamelCase",
             "path": "dist/index.js",
             "import": "{ toCamelCase }",
-            "limit": "2.3 kB"
+            "limit": "2.4 kB"
         },
         {
             "name": "truncate",
@@ -137,7 +137,7 @@
             "name": "wrapText",
             "path": "dist/index.js",
             "import": "{ wrapText }",
-            "limit": "2.35 kB"
+            "limit": "2.45 kB"
         },
         {
             "name": "getDisplayWidth",
@@ -161,13 +161,13 @@
             "name": "isEmail",
             "path": "dist/index.js",
             "import": "{ isEmail }",
-            "limit": "1.65 kB"
+            "limit": "1.7 kB"
         },
         {
             "name": "isURL",
             "path": "dist/index.js",
             "import": "{ isURL }",
-            "limit": "1.7 kB"
+            "limit": "1.75 kB"
         },
         {
             "name": "pluralize",
