@@ -5,8 +5,10 @@
 # Dependency review and pkg.pr.new run only on pull_request. Their permissions
 # stay on those jobs. npm trusted publishing stays in release.yml.
 #
-# Required check names: ci / lint, ci / typecheck, ci / test, ci / build, ci / package-checks.
-# Optional: ci / test-node-22, ci / dependency-review, ci / pkg-pr-new.
+# Required checks (protect-develop ruleset, by job name): lint, typecheck,
+# test, build, package-checks. They show as ci / <name> in the UI. Renaming
+# one of these jobs blocks every pull request until the ruleset is updated.
+# Optional: test-node-22, test-time-zones, dependency-review, pkg-pr-new.
 name: ci
 
 on:

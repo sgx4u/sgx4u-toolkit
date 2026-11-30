@@ -6,7 +6,7 @@ inputs:
         required: false
         default: "24"
     cache:
-        description: Use the pnpm store cache. Release publishes pass false.
+        description: Use the pnpm store cache. release.yml passes false so publishing jobs install from the registry, not from a restored cache.
         required: false
         default: "true"
 runs:

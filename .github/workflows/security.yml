@@ -1,6 +1,12 @@
 # CodeQL and gitleaks. Separate from ci.yml because CodeQL needs
 # security-events: write, and the weekly schedule should not rerun lint,
-# tests, and package builds. Pull requests into beta run this workflow too.
+# tests, and package builds.
+#
+# Do not rename this file or the analyze job, and do not set a CodeQL
+# category. Code scanning keys each configuration by the workflow path, the
+# job id (.github/workflows/security.yml:analyze), and the category. A new key
+# leaves the old results on develop as an orphaned configuration, and every
+# pull request then shows "1 configuration not found" until it is deleted.
 #
 # Optional check names: security / analyze, security / secrets.
 name: security
@@ -35,8 +41,11 @@ jobs:
         runs-on: ubuntu-latest
         timeout-minutes: 20
         permissions:
+            # CodeQL reads workflow run details. Only private repositories need it;
+            # kept so the scan keeps working if this repository goes private.
             actions: read
             contents: read
+            # Upload the SARIF results to code scanning.
             security-events: write
         steps:
             - name: Check out repository
@@ -58,6 +67,7 @@ jobs:
         timeout-minutes: 15
         permissions:
             contents: read
+            # gitleaks-action lists the pull request's commits to scan only those.
             pull-requests: read
         steps:
             - name: Check out repository
