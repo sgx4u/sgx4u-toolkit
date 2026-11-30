@@ -4,7 +4,7 @@
 
 Summary: First release of @sgx4u/unicode-guard, for finding, revealing, and stripping hidden Unicode characters and for detecting confusable and mixed-script text.
 
-Added: `guardText` reports hidden characters and strips, detects, or escapes them. The default strip keeps emoji ZWJ sequences, the England, Scotland, and Wales flag tag sequences, valid emoji presentation selectors, registered ideographic variation sequences, and ZWJ or ZWNJ in the UTS #39 joiner contexts. LRM, RLM, and ALM stay only when the text contains a right-to-left script.
+Added: `guardText` reports hidden characters and strips, detects, or escapes them. The default strip keeps emoji ZWJ sequences, the England, Scotland, and Wales flag tag sequences, valid emoji presentation selectors, registered ideographic variation sequences, and ZWJ or ZWNJ in the UTS #39 joiner contexts. LRM, RLM, and ALM stay only when the text contains a right-to-left letter.
 
 Added: `findHiddenCharacters` lists hidden characters without changing the text. `stripHiddenCharacters` returns the text with hidden characters removed. `hasHiddenCharacters` reports whether a hidden character is present.
 

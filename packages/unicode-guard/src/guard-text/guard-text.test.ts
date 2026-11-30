@@ -130,6 +130,43 @@ describe("guardText", () => {
         ).toBe("\u0645\u0631");
     });
 
+    it.each([
+        {
+            text: "a\u061Cb",
+            expected: "ab",
+            scenario: "Latin text with ALM",
+        },
+        {
+            text: "a\u061C\u200Eb",
+            expected: "ab",
+            scenario: "Latin text with ALM and LRM",
+        },
+        {
+            text: "a\u0600\u200Eb",
+            expected: "a\u0600b",
+            scenario: "Latin text with an Arabic number sign",
+        },
+        {
+            text: "a\u070F\u200Fb",
+            expected: "a\u070Fb",
+            scenario: "Latin text with the Syriac abbreviation mark",
+        },
+    ])(
+        "strips directional marks from $scenario, which has no right-to-left letter",
+        ({ text, expected }) => {
+            expect(guardText(text).text).toBe(expected);
+        },
+    );
+
+    it("keeps ALM and LRM next to Arabic and Hebrew letters", () => {
+        expect(guardText("\u0627\u061C\u200E\u0628").text).toBe(
+            "\u0627\u061C\u200E\u0628",
+        );
+        expect(guardText("x \u05E9\u05DC\u05D5\u05DD\u200E").text).toBe(
+            "x \u05E9\u05DC\u05D5\u05DD\u200E",
+        );
+    });
+
     it("keeps ZWNJ and ZWJ that scripts need and strips them elsewhere", () => {
         expect(guardText(persian).text).toBe(persian);
         expect(guardText(devanagari).text).toBe(devanagari);

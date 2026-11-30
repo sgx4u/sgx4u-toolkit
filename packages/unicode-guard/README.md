@@ -25,7 +25,7 @@
 
 `@sgx4u/unicode-guard` finds characters that hide text from people: Unicode tag smuggling, bidi overrides used by Trojan Source, default-ignorables, controls, private-use characters, and noncharacters. It can strip them, report them, or replace them with a visible `<U+XXXX>` marker. It also detects look-alike characters and mixed-script text.
 
-The default strip does not break emoji or ordinary right-to-left text. ZWJ inside an emoji ZWJ sequence stays. The flag emoji for England, Scotland, and Wales stay, because they are built from tag characters. ZWJ and ZWNJ that Arabic, Persian, and Indic words need stay. LRM, RLM, and ALM stay only when the text already contains a right-to-left script.
+The default strip does not break emoji or ordinary right-to-left text. ZWJ inside an emoji ZWJ sequence stays. The flag emoji for England, Scotland, and Wales stay, because they are built from tag characters. ZWJ and ZWNJ that Arabic, Persian, and Indic words need stay. LRM, RLM, and ALM stay only when the text already contains a right-to-left letter.
 
 Confusable skeletons and script checks live on `@sgx4u/unicode-guard/confusables`, so a caller who only strips hidden characters does not download the confusable table.
 
@@ -80,7 +80,7 @@ Removed by default:
 | -------------------------------------------------------------------------------------------------------------- | -------------------- |
 | Tag characters U+E0000..U+E007F outside an RGI flag tag sequence                                               | `tag`                |
 | Bidi embedding, override, and isolate controls U+202A..U+202E and U+2066..U+2069                               | `bidi-control`       |
-| LRM, RLM, and ALM when the text has no right-to-left script                                                    | `directional-mark`   |
+| LRM, RLM, and ALM when the text has no right-to-left letter                                                    | `directional-mark`   |
 | U+200B, and U+200C or U+200D outside the contexts below                                                        | `zero-width`         |
 | Variation selectors outside a valid emoji presentation sequence or a registered ideographic variation sequence | `variation-selector` |
 | C0 and C1 controls, and DELETE, except tab, line feed, and carriage return                                     | `control`            |
@@ -93,7 +93,7 @@ Kept by default:
 - Emoji ZWJ sequences (`element (U+200D element)+`, UTS #51), emoji keycaps, and emoji presentation sequences listed in the Unicode emoji variation sequences. The element is an emoji character, an emoji presentation sequence, an emoji modifier sequence, a regional-indicator flag, a keycap, or an RGI flag tag sequence.
 - The RGI flag tag sequences only: England, Scotland, and Wales. A well-formed tag sequence with any other base is the smuggling wrapper (an emoji, hidden tags, and U+E007F), so those tag characters are stripped and `revealHiddenText` decodes them.
 - ZWNJ in UTS #39 §3.1.1 rule A1 (`$LJ $T* ZWNJ $RJ`) and rule A2 (`$L $M* $V $M1* ZWNJ $M1* $L`), and ZWJ in rule B (`$L $M* $V $M1* ZWJ` not followed by a dependent vowel). The matched characters must share one script. The identifier-profile rule that the same span must already be in NFC is not applied: this function scans arbitrary text, and requiring NFC would drop a joiner from text that is only unnormalized. Joining types come from Unicode 17.0.0 `ArabicShaping.txt`, with the standard default that unlisted marks and format characters are transparent. `Joining_Type` is not a JavaScript property escape.
-- LRM (U+200E), RLM (U+200F), and ALM (U+061C) when any character has a right-to-left script.
+- LRM (U+200E), RLM (U+200F), and ALM (U+061C) when the text contains a right-to-left letter. Format characters such as ALM and the Arabic number signs carry an Arabic script value but are not letters, so they do not count.
 - A leading U+FEFF.
 - Ideographic variation sequences registered in the Ideographic Variation Database of 2026-08-03.
 
