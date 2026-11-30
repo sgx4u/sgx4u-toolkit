@@ -26,6 +26,7 @@
         "@sgx4u/vitest-config": "workspace:*",
         "@vitest/coverage-v8": "catalog:",
         "eslint": "catalog:",
+        "fast-check": "catalog:",
         "typescript": "catalog:",
         "vitest": "catalog:"
     },

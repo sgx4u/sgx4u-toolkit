@@ -1,5 +1,62 @@
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { describeReceived } from "./index.js";
+
+/** A function whose `name` is empty, so the label is `a function`. */
+function createAnonymousFunction(): () => undefined {
+    return function () {
+        return undefined;
+    };
+}
+
+function createTaggedObject(tag: string): object {
+    const value = Object.create(Object.create(null)) as {
+        [Symbol.toStringTag]?: string;
+    };
+    value[Symbol.toStringTag] = tag;
+    return value;
+}
+
+function createFunctionWithThrowingName(): object {
+    return new Proxy(
+        function parse() {
+            return undefined;
+        },
+        {
+            get(target, property, receiver) {
+                if (property === "name") {
+                    throw new Error("no");
+                }
+
+                return Reflect.get(target, property, receiver);
+            },
+        },
+    );
+}
+
+function createArrayWithThrowingLength(): unknown[] {
+    return new Proxy([1, 2, 3], {
+        get(target, property, receiver) {
+            if (property === "length") {
+                throw new Error("no");
+            }
+
+            return Reflect.get(target, property, receiver);
+        },
+    });
+}
+
+function createObjectWithThrowingTag(): object {
+    const value = Object.create(Object.create(null));
+    Object.defineProperty(value, Symbol.toStringTag, {
+        get() {
+            throw new Error("no");
+        },
+    });
+    return value;
+}
+
+class Widget {}
 
 describe("describeReceived", () => {
     it.each([
@@ -41,72 +98,148 @@ describe("describeReceived", () => {
             expected: "Symbol(id)",
             scenario: "a registered symbol",
         },
-    ])("writes $scenario as $expected", ({ value, expected }) => {
-        expect(describeReceived(value)).toBe(expected);
-    });
-
-    it.each([
         {
-            value: function foo() {},
-            expected: "[object Function]",
-            scenario: "a function",
+            value: createAnonymousFunction(),
+            expected: "a function",
+            scenario: "an anonymous function",
         },
         {
-            value: () => undefined,
-            expected: "[object Function]",
-            scenario: "an arrow function",
+            value: function parse() {
+                return undefined;
+            },
+            expected: "a function named parse",
+            scenario: "a named function",
         },
-        { value: [], expected: "[object Array]", scenario: "an empty array" },
-        { value: [1, 2], expected: "[object Array]", scenario: "an array" },
         {
-            value: { a: 1 },
-            expected: "[object Object]",
-            scenario: "a plain object",
+            value: Widget,
+            expected: "a function named Widget",
+            scenario: "a class constructor",
+        },
+        {
+            value: createFunctionWithThrowingName(),
+            expected: "a function",
+            scenario: "a function whose name throws",
+        },
+        {
+            value: [],
+            expected: "an array of length 0",
+            scenario: "an empty array",
+        },
+        {
+            value: [1, 2, 3],
+            expected: "an array of length 3",
+            scenario: "an array of length 3",
+        },
+        {
+            value: createArrayWithThrowingLength(),
+            expected: "an object",
+            scenario: "an array whose length throws",
+        },
+        { value: {}, expected: "an object", scenario: "a plain object" },
+        {
+            value: Object.create(null),
+            expected: "an object",
+            scenario: "a null-prototype object",
+        },
+        {
+            value: Object.create(Object.create(null)),
+            expected: "an object",
+            scenario: "an object with no constructor name",
         },
         {
             value: new Date("2026-01-15T00:00:00.000Z"),
-            expected: "[object Date]",
+            expected: "a Date",
             scenario: "a Date",
         },
         {
             value: new Date(Number.NaN),
-            expected: "[object Date]",
+            expected: "a Date",
             scenario: "an Invalid Date",
         },
-        { value: new Map(), expected: "[object Map]", scenario: "a Map" },
-        { value: new Set(), expected: "[object Set]", scenario: "a Set" },
+        { value: new Map(), expected: "a Map", scenario: "a Map" },
+        { value: new Set(), expected: "a Set", scenario: "a Set" },
         {
             value: Promise.resolve(1),
-            expected: "[object Promise]",
+            expected: "a Promise",
             scenario: "a Promise",
         },
-        { value: /x/, expected: "[object RegExp]", scenario: "a RegExp" },
+        { value: /x/, expected: "a RegExp", scenario: "a RegExp" },
         {
             value: new Error("e"),
-            expected: "[object Error]",
+            expected: "an Error",
             scenario: "an Error",
         },
         {
+            value: new TypeError("e"),
+            expected: "a TypeError",
+            scenario: "a TypeError",
+        },
+        {
+            value: new Widget(),
+            expected: "a Widget",
+            scenario: "a class instance",
+        },
+        {
             value: new Number(1),
-            expected: "[object Number]",
+            expected: "a Number",
             scenario: "a boxed number",
         },
         {
             value: new String("hi"),
-            expected: "[object String]",
+            expected: "a String",
             scenario: "a boxed string",
         },
         {
             value: new Uint8Array(1),
-            expected: "[object Uint8Array]",
+            expected: "an Uint8Array",
             scenario: "a Uint8Array",
         },
         {
             value: new ArrayBuffer(8),
-            expected: "[object ArrayBuffer]",
+            expected: "an ArrayBuffer",
             scenario: "an ArrayBuffer",
+        },
+        {
+            value: createTaggedObject("Module"),
+            expected: "a Module",
+            scenario: "an object with a toStringTag",
+        },
+        {
+            value: createTaggedObject("URL"),
+            expected: "an URL",
+            scenario: "an object with a vowel toStringTag",
+        },
+        {
+            value: createObjectWithThrowingTag(),
+            expected: "an object",
+            scenario: "an object whose toStringTag throws",
         },
     ])("writes $scenario as $expected", ({ value, expected }) => {
         expect(describeReceived(value)).toBe(expected);
+    });
+
+    it("falls back to an object when a proxy throws", () => {
+        const { proxy, revoke } = Proxy.revocable(
+            {},
+            {
+                getPrototypeOf() {
+                    throw new Error("revoked");
+                },
+                get() {
+                    throw new Error("revoked");
+                },
+            },
+        );
+        revoke();
+        expect(describeReceived(proxy)).toBe("an object");
+    });
+
+    it("never throws and always returns a non-empty string", () => {
+        fc.assert(
+            fc.property(fc.anything(), (value) => {
+                const label = describeReceived(value);
+                return typeof label === "string" && label.length > 0;
+            }),
+        );
     });
 });
