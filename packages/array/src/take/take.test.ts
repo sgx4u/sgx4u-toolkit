@@ -57,6 +57,29 @@ describe("take", () => {
         expect(() => take({ array: "no", count: -1 })).toThrow(RangeError);
     });
 
+    it.each([
+        { count: 1n, received: "1n", scenario: "a bigint" },
+        {
+            count: () => undefined,
+            received: "[object Function]",
+            scenario: "a function",
+        },
+        { count: [], received: "[object Array]", scenario: "an array" },
+        { count: {}, received: "[object Object]", scenario: "a plain object" },
+        {
+            count: new Date("2026-01-15T00:00:00.000Z"),
+            received: "[object Date]",
+            scenario: "a Date",
+        },
+        { count: new Map(), received: "[object Map]", scenario: "a Map" },
+    ])("names $scenario as the received count", ({ count, received }) => {
+        expect(() => take({ array: [1], count: count as never })).toThrow(
+            new TypeError(
+                `\`count\` must be a finite integer greater than or equal to 0; received ${received}.`,
+            ),
+        );
+    });
+
     it("concatenates with drop to recover the original items", () => {
         fc.assert(
             fc.property(

@@ -175,6 +175,57 @@ describe("getBackoffDelay", () => {
         );
     });
 
+    it.each([
+        { options: 1n, received: "1n", scenario: "a bigint" },
+        {
+            options: () => undefined,
+            received: "[object Function]",
+            scenario: "a function",
+        },
+        { options: [2], received: "[object Array]", scenario: "an array" },
+    ])(
+        "names $scenario as the received options value",
+        ({ options, received }) => {
+            expect(() => getBackoffDelay(options as never)).toThrow(
+                new TypeError(
+                    `\`options\` must be an object; received ${received}.`,
+                ),
+            );
+        },
+    );
+
+    it.each([
+        { attempt: 1n, received: "1n", scenario: "a bigint" },
+        {
+            attempt: () => undefined,
+            received: "[object Function]",
+            scenario: "a function",
+        },
+        { attempt: [], received: "[object Array]", scenario: "an array" },
+        {
+            attempt: {},
+            received: "[object Object]",
+            scenario: "a plain object",
+        },
+        {
+            attempt: new Date("2026-01-15T00:00:00.000Z"),
+            received: "[object Date]",
+            scenario: "a Date",
+        },
+        { attempt: new Map(), received: "[object Map]", scenario: "a Map" },
+    ])(
+        "names $scenario as the received attempt value",
+        ({ attempt, received }) => {
+            expect(() =>
+                getBackoffDelay({ attempt: attempt as never }),
+            ).toThrow(
+                new TypeError(
+                    `\`attempt\` must be a finite integer greater than or equal to 1; received ${received}.`,
+                ),
+            );
+        },
+    );
+
     it("throws when attempt is not a positive integer", () => {
         expect(() => getBackoffDelay({ attempt: 0 })).toThrow(RangeError);
         expect(() => getBackoffDelay({ attempt: 1.5 })).toThrow(RangeError);
@@ -244,7 +295,7 @@ describe("getBackoffDelay", () => {
             /Symbol/,
         );
         expect(() => getBackoffDelay({ attempt: [] as never })).toThrow(
-            /array/,
+            /\[object Array\]/,
         );
         expect(() =>
             getBackoffDelay({ attempt: 2, minimumDelay: {} as never }),

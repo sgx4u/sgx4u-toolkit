@@ -41,14 +41,29 @@ describe("getOrdinal invalid options description", () => {
         { options: "a", received: '"a"', scenario: "a string" },
         { options: 1, received: "1", scenario: "a number" },
         { options: true, received: "true", scenario: "a boolean" },
-        { options: 1n, received: "1", scenario: "a bigint" },
+        { options: 1n, received: "1n", scenario: "a bigint" },
         { options: Symbol("s"), received: "Symbol(s)", scenario: "a symbol" },
         {
             options: () => undefined,
-            received: "a function",
+            received: "[object Function]",
             scenario: "a function",
         },
-        { options: [], received: "an array", scenario: "an array" },
+        { options: [], received: "[object Array]", scenario: "an array" },
+        {
+            options: { count: {} },
+            received: "[object Object]",
+            scenario: "a plain object count",
+        },
+        {
+            options: { count: new Date("2026-01-15T00:00:00.000Z") },
+            received: "[object Date]",
+            scenario: "a Date count",
+        },
+        {
+            options: { count: new Map() },
+            received: "[object Map]",
+            scenario: "a Map count",
+        },
     ])("names $scenario in the error message", ({ options, received }) => {
         expect(() => getOrdinal(options as never)).toThrow(
             new TypeError(`count must be a number. Received ${received}.`),

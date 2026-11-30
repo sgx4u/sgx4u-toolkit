@@ -132,7 +132,7 @@ describe("toLowerCase locale argument", () => {
             locale: {},
             errorClass: TypeError,
             message:
-                "locale must be a string or a list of strings. Received an object.",
+                "locale must be a string or a list of strings. Received [object Object].",
             scenario: "an object",
         },
     ])("throws for $scenario", ({ locale, errorClass, message }) => {
