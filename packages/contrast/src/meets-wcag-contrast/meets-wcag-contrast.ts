@@ -9,6 +9,14 @@ import { wcagContrastThreshold } from "../utils/wcag-contrast-threshold.util.js"
 
 /**
  * Reports whether a foreground and background meet a WCAG 2.2 contrast threshold.
+ *
+ * The ratio is not rounded, so 4.499 fails AA normal text. Non-text has no
+ * AAA criterion, so `level: "AAA"` with `usage: "non-text"` uses 3:1.
+ *
+ * @returns `undefined` when a color is unrecognized or the background is translucent.
+ * @throws {TypeError} When the argument is not an object, a color has the wrong type, or `level` or `usage` is not a known value.
+ * @example
+ * meetsWCAGContrast({ foreground: "red", background: "white" }); // false
  */
 export function meetsWCAGContrast(
     options: MeetsWCAGContrastArgumentsType,

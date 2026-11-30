@@ -7,6 +7,13 @@ import { wcagContrastThreshold } from "../utils/wcag-contrast-threshold.util.js"
 
 /**
  * Returns the strongest WCAG 2.2 contrast level a foreground and background meet.
+ *
+ * Non-text uses 3:1 for both levels, so a passing non-text pair is `"AAA"`.
+ *
+ * @returns `"fail"` when the ratio is below AA, or `undefined` when a color is unrecognized or the background is translucent.
+ * @throws {TypeError} When the argument is not an object, a color has the wrong type, or `usage` is not a known value.
+ * @example
+ * getWCAGContrastLevel({ foreground: "black", background: "white" }); // "AAA"
  */
 export function getWCAGContrastLevel(
     options: GetWCAGContrastLevelArgumentsType,

@@ -1,6 +1,7 @@
 import type { RGBColor } from "../parse-color/parse-color.type.js";
 import { relativeLuminance } from "./relative-luminance.util.js";
 
+/** WCAG adds 0.05 so the ratio stays defined when one luminance is 0. */
 const contrastOffset = 0.05;
 
 /**

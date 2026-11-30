@@ -19,6 +19,15 @@ type ColorFunctionParts = {
 
 /**
  * Parses a CSS sRGB color into channels from 0 to 255 and an alpha from 0 to 1.
+ *
+ * Channels are not rounded. A component past the sRGB range is clamped to
+ * the color CSS displays. Hue wraps. `currentcolor`, system colors, and
+ * other color spaces are not sRGB colors.
+ *
+ * @returns `undefined` when `value` is not a supported sRGB color.
+ * @throws {TypeError} When `value` is not a string. The message names `value` and the received value.
+ * @example
+ * parseColor("#f00"); // { red: 255, green: 0, blue: 0, alpha: 1 }
  */
 export function parseColor(value: string): ParsedColor | undefined {
     if (typeof value !== "string") {

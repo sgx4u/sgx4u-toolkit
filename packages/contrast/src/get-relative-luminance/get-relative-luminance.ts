@@ -4,6 +4,14 @@ import type { RGBColor } from "../parse-color/parse-color.type.js";
 
 /**
  * Returns the WCAG 2.2 relative luminance of an sRGB color.
+ *
+ * Alpha is ignored, so `transparent` has the luminance of black. The
+ * result is not rounded.
+ *
+ * @returns `undefined` when `color` is not a supported color, or a channel is outside 0 to 255.
+ * @throws {TypeError} When `color` is not a string or an RGB color, or a channel or `alpha` is not a number.
+ * @example
+ * getRelativeLuminance("#ffffff"); // 1
  */
 export function getRelativeLuminance(
     color: string | RGBColor,

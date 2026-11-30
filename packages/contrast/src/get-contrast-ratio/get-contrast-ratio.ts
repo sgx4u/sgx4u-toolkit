@@ -4,6 +4,14 @@ import { contrastRatio } from "../utils/contrast-ratio.util.js";
 
 /**
  * Returns the WCAG 2.2 contrast ratio between a foreground and a background.
+ *
+ * The ratio is not rounded. A translucent foreground is composited over
+ * the background first. For opaque colors the ratio is symmetric.
+ *
+ * @returns `undefined` when a color is unrecognized or the background is translucent.
+ * @throws {TypeError} When the argument is not an object, or a color has the wrong type.
+ * @example
+ * getContrastRatio({ foreground: "black", background: "white" }); // 21
  */
 export function getContrastRatio(
     options: GetContrastRatioArgumentsType,

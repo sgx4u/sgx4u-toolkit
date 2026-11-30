@@ -17,6 +17,7 @@ import {
 } from "../utils/read-wcag-options.util.js";
 import { wcagContrastThreshold } from "../utils/wcag-contrast-threshold.util.js";
 
+/** Enough bisections to settle an 8-bit sRGB channel. */
 const lightnessSearchStepCount = 24;
 
 type PassingCandidate = {
@@ -26,6 +27,14 @@ type PassingCandidate = {
 
 /**
  * Returns the nearest sRGB color whose contrast against the background meets the WCAG threshold.
+ *
+ * The result is a lowercase `#rrggbb`. Lightness is searched in OKLCH,
+ * keeping the hue, and chroma is reduced until the color is inside sRGB.
+ *
+ * @returns The normalized foreground when it already passes, or `undefined` when neither black nor white can reach the threshold.
+ * @throws {TypeError} When the argument is not an object, a color has the wrong type, or `level` or `usage` is not a known value.
+ * @example
+ * getNearestPassingColor({ foreground: "red", background: "white" }); // "#ee0000"
  */
 export function getNearestPassingColor(
     options: GetNearestPassingColorArgumentsType,
@@ -132,6 +141,7 @@ function chooseNearerCandidate(
         return towardBlack.hex;
     }
 
+    // An equal lightness move prefers the lighter color so the choice is stable.
     return towardWhite.hex;
 }
 

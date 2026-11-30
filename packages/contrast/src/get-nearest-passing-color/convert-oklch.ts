@@ -9,7 +9,10 @@ import { linearizeSrgbChannel } from "../utils/relative-luminance.util.js";
  */
 const neutralChromaLimit = 1e-6;
 
+/** Lets a channel that is on the gamut boundary survive float error. */
 const gamutEpsilon = 1e-6;
+
+/** Enough bisections to get chroma under the gamut epsilon. */
 const chromaSearchStepCount = 24;
 
 /** CSS Color 4 linear-sRGB to OKLab, then the cube root. */
