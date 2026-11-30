@@ -16,3 +16,4 @@ Fixed: `indexBy` stores a `__proto__` key as an own property.
 Fixed: `zipToObject` stores a `__proto__` key as an own property.
 Fixed: `updateWhere` passes the source array to `predicate`.
 Fixed: `getWindowAggregates` throws `RangeError` when `aggregate` is omitted.
+Fixed: `sortNatural` uses a call or `createArray` collator `sensitivity` instead of always comparing with `"variant"`.
