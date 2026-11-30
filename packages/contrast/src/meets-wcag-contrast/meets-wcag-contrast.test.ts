@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import fc from "fast-check";
 import { getContrastRatio, meetsWCAGContrast } from "../index.js";
 
 describe("meetsWCAGContrast", () => {
@@ -168,5 +169,63 @@ describe("meetsWCAGContrast", () => {
                 level: 1 as never,
             }),
         ).toThrow(/level must be "AA" or "AAA"\. Received 1\./);
+    });
+});
+
+const opaqueChannel = fc.integer({ min: 0, max: 255 });
+const opaqueColor = fc.record({
+    red: opaqueChannel,
+    green: opaqueChannel,
+    blue: opaqueChannel,
+    alpha: fc.constant(1),
+});
+const contrastLevel = fc.constantFrom("AA" as const, "AAA" as const);
+const contrastUsage = fc.constantFrom(
+    "normal-text" as const,
+    "large-text" as const,
+    "non-text" as const,
+);
+
+describe("meetsWCAGContrast properties", () => {
+    it("agrees with the unrounded ratio and the threshold", () => {
+        const thresholds = {
+            "normal-text": { AA: 4.5, AAA: 7 },
+            "large-text": { AA: 3, AAA: 4.5 },
+            "non-text": { AA: 3, AAA: 3 },
+        };
+        fc.assert(
+            fc.property(
+                opaqueColor,
+                opaqueColor,
+                contrastLevel,
+                contrastUsage,
+                (foreground, background, level, usage) => {
+                    const ratio = getContrastRatio({ foreground, background });
+                    const passes = meetsWCAGContrast({
+                        foreground,
+                        background,
+                        level,
+                        usage,
+                    });
+                    if (ratio === undefined) return passes === undefined;
+                    return passes === ratio >= thresholds[usage][level];
+                },
+            ),
+            { numRuns: 40 },
+        );
+    });
+
+    it("does not throw for any string", () => {
+        fc.assert(
+            fc.property(
+                fc.string({ maxLength: 24 }),
+                fc.string({ maxLength: 24 }),
+                (foreground, background) => {
+                    meetsWCAGContrast({ foreground, background });
+                    return true;
+                },
+            ),
+            { numRuns: 40 },
+        );
     });
 });

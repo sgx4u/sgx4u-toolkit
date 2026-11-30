@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import fc from "fast-check";
 import { parseColor } from "../index.js";
 
 const namedColorExpectations = `
@@ -577,6 +578,51 @@ describe("parseColor", () => {
         );
         expect(() => parseColor((() => undefined) as never)).toThrow(
             /Received \[object Function\]/,
+        );
+    });
+});
+
+describe("parseColor properties", () => {
+    it("round-trips every generated #rrggbb", () => {
+        fc.assert(
+            fc.property(
+                fc.integer({ min: 0, max: 255 }),
+                fc.integer({ min: 0, max: 255 }),
+                fc.integer({ min: 0, max: 255 }),
+                (red, green, blue) => {
+                    const hex = `#${[red, green, blue]
+                        .map((channel) => channel.toString(16).padStart(2, "0"))
+                        .join("")}`;
+                    const parsed = parseColor(hex);
+                    const formatted = `#${[
+                        parsed?.red,
+                        parsed?.green,
+                        parsed?.blue,
+                    ]
+                        .map((channel) =>
+                            (channel ?? 0).toString(16).padStart(2, "0"),
+                        )
+                        .join("")}`;
+                    return (
+                        parsed?.red === red &&
+                        parsed.green === green &&
+                        parsed.blue === blue &&
+                        parsed.alpha === 1 &&
+                        formatted === hex
+                    );
+                },
+            ),
+            { numRuns: 40 },
+        );
+    });
+
+    it("does not throw for any string", () => {
+        fc.assert(
+            fc.property(fc.string({ maxLength: 24 }), (value) => {
+                parseColor(value);
+                return true;
+            }),
+            { numRuns: 40 },
         );
     });
 });

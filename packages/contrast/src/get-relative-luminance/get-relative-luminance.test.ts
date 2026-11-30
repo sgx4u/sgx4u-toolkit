@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import fc from "fast-check";
 import { getRelativeLuminance } from "../index.js";
 
 describe("getRelativeLuminance", () => {
@@ -123,5 +124,103 @@ describe("getRelativeLuminance", () => {
                 alpha: "1",
             } as never),
         ).toThrow(/alpha must be a number\. Received "1"\./);
+    });
+});
+
+const opaqueChannel = fc.integer({ min: 0, max: 255 });
+
+describe("getRelativeLuminance properties", () => {
+    it("stays inside 0 to 1", () => {
+        fc.assert(
+            fc.property(
+                opaqueChannel,
+                opaqueChannel,
+                opaqueChannel,
+                (red, green, blue) => {
+                    const luminance = getRelativeLuminance({
+                        red,
+                        green,
+                        blue,
+                        alpha: 1,
+                    });
+                    return (
+                        luminance !== undefined &&
+                        luminance >= 0 &&
+                        luminance <= 1
+                    );
+                },
+            ),
+            { numRuns: 40 },
+        );
+    });
+
+    it("is monotonic in each channel", () => {
+        fc.assert(
+            fc.property(
+                fc.integer({ min: 0, max: 254 }),
+                opaqueChannel,
+                opaqueChannel,
+                (channel, other, another) => {
+                    const redLower = getRelativeLuminance({
+                        red: channel,
+                        green: other,
+                        blue: another,
+                        alpha: 1,
+                    });
+                    const redHigher = getRelativeLuminance({
+                        red: channel + 1,
+                        green: other,
+                        blue: another,
+                        alpha: 1,
+                    });
+                    const greenLower = getRelativeLuminance({
+                        red: other,
+                        green: channel,
+                        blue: another,
+                        alpha: 1,
+                    });
+                    const greenHigher = getRelativeLuminance({
+                        red: other,
+                        green: channel + 1,
+                        blue: another,
+                        alpha: 1,
+                    });
+                    const blueLower = getRelativeLuminance({
+                        red: other,
+                        green: another,
+                        blue: channel,
+                        alpha: 1,
+                    });
+                    const blueHigher = getRelativeLuminance({
+                        red: other,
+                        green: another,
+                        blue: channel + 1,
+                        alpha: 1,
+                    });
+                    return (
+                        redLower !== undefined &&
+                        redHigher !== undefined &&
+                        greenLower !== undefined &&
+                        greenHigher !== undefined &&
+                        blueLower !== undefined &&
+                        blueHigher !== undefined &&
+                        redHigher >= redLower &&
+                        greenHigher >= greenLower &&
+                        blueHigher >= blueLower
+                    );
+                },
+            ),
+            { numRuns: 40 },
+        );
+    });
+
+    it("does not throw for any string", () => {
+        fc.assert(
+            fc.property(fc.string({ maxLength: 24 }), (value) => {
+                getRelativeLuminance(value);
+                return true;
+            }),
+            { numRuns: 40 },
+        );
     });
 });

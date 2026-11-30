@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { getWCAGContrastLevel } from "../index.js";
+import fc from "fast-check";
+import { getWCAGContrastLevel, meetsWCAGContrast } from "../index.js";
 
 describe("getWCAGContrastLevel", () => {
     it("reports AAA for black on white and fail for a color on itself", () => {
@@ -60,6 +61,73 @@ describe("getWCAGContrastLevel", () => {
             }),
         ).toThrow(
             /getWCAGContrastLevel usage must be "normal-text", "large-text", or "non-text"\. Received "body"\./,
+        );
+    });
+});
+
+const opaqueChannel = fc.integer({ min: 0, max: 255 });
+const opaqueColor = fc.record({
+    red: opaqueChannel,
+    green: opaqueChannel,
+    blue: opaqueChannel,
+    alpha: fc.constant(1),
+});
+const contrastUsage = fc.constantFrom(
+    "normal-text" as const,
+    "large-text" as const,
+    "non-text" as const,
+);
+
+describe("getWCAGContrastLevel properties", () => {
+    it("matches the strongest threshold the ratio meets", () => {
+        fc.assert(
+            fc.property(
+                opaqueColor,
+                opaqueColor,
+                contrastUsage,
+                (foreground, background, usage) => {
+                    const rating = getWCAGContrastLevel({
+                        foreground,
+                        background,
+                        usage,
+                    });
+                    const meetsAaa = meetsWCAGContrast({
+                        foreground,
+                        background,
+                        level: "AAA",
+                        usage,
+                    });
+                    const meetsAa = meetsWCAGContrast({
+                        foreground,
+                        background,
+                        level: "AA",
+                        usage,
+                    });
+                    if (rating === undefined) {
+                        return meetsAaa === undefined && meetsAa === undefined;
+                    }
+                    if (rating === "AAA") return meetsAaa === true;
+                    if (rating === "AA") {
+                        return meetsAa === true && meetsAaa === false;
+                    }
+                    return meetsAa === false;
+                },
+            ),
+            { numRuns: 40 },
+        );
+    });
+
+    it("does not throw for any string", () => {
+        fc.assert(
+            fc.property(
+                fc.string({ maxLength: 24 }),
+                fc.string({ maxLength: 24 }),
+                (foreground, background) => {
+                    getWCAGContrastLevel({ foreground, background });
+                    return true;
+                },
+            ),
+            { numRuns: 40 },
         );
     });
 });

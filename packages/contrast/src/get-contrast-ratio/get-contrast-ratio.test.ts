@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { getContrastRatio, getRelativeLuminance } from "../index.js";
+import fc from "fast-check";
+import {
+    getContrastRatio,
+    getRelativeLuminance,
+    parseColor,
+} from "../index.js";
 
 describe("getContrastRatio", () => {
     it("is 21 for black and white and 1 for a color on itself", () => {
@@ -141,5 +146,111 @@ describe("getContrastRatio", () => {
                 background: "👨‍👩‍👧",
             }),
         ).not.toThrow();
+    });
+});
+
+const opaqueChannel = fc.integer({ min: 0, max: 255 });
+const opaqueColor = fc.record({
+    red: opaqueChannel,
+    green: opaqueChannel,
+    blue: opaqueChannel,
+    alpha: fc.constant(1),
+});
+
+describe("getContrastRatio properties", () => {
+    it("is symmetric and stays inside 1 to 21 for opaque colors", () => {
+        fc.assert(
+            fc.property(opaqueColor, opaqueColor, (foreground, background) => {
+                const forward = getContrastRatio({ foreground, background });
+                const backward = getContrastRatio({
+                    foreground: background,
+                    background: foreground,
+                });
+                return (
+                    forward === backward &&
+                    forward !== undefined &&
+                    forward >= 1 &&
+                    forward <= 21
+                );
+            }),
+            { numRuns: 40 },
+        );
+    });
+
+    it("is 1 for any opaque color on itself and 21 for black on white", () => {
+        expect(
+            getContrastRatio({ foreground: "black", background: "white" }),
+        ).toBe(21);
+        fc.assert(
+            fc.property(opaqueColor, (color) => {
+                return (
+                    getContrastRatio({
+                        foreground: color,
+                        background: color,
+                    }) === 1
+                );
+            }),
+            { numRuns: 40 },
+        );
+    });
+
+    it("gives the same ratio for hex, rgb(), and hsl() spellings", () => {
+        fc.assert(
+            fc.property(
+                opaqueChannel,
+                opaqueChannel,
+                opaqueChannel,
+                (red, green, blue) => {
+                    const hex = `#${[red, green, blue]
+                        .map((channel) => channel.toString(16).padStart(2, "0"))
+                        .join("")}`;
+                    const rgb = `rgb(${red}, ${green}, ${blue})`;
+                    const background = "#123456";
+                    return (
+                        getContrastRatio({ foreground: hex, background }) ===
+                        getContrastRatio({ foreground: rgb, background })
+                    );
+                },
+            ),
+            { numRuns: 40 },
+        );
+        fc.assert(
+            fc.property(
+                fc.integer({ min: 0, max: 359 }),
+                fc.integer({ min: 0, max: 100 }),
+                fc.integer({ min: 0, max: 100 }),
+                (hue, saturation, lightness) => {
+                    const hsl = `hsl(${hue}, ${saturation}%, ${lightness}%)`;
+                    const parsed = parseColor(hsl);
+                    if (parsed === undefined) return false;
+                    const rgb = `rgb(${parsed.red}, ${parsed.green}, ${parsed.blue})`;
+                    return (
+                        getContrastRatio({
+                            foreground: hsl,
+                            background: "white",
+                        }) ===
+                        getContrastRatio({
+                            foreground: rgb,
+                            background: "white",
+                        })
+                    );
+                },
+            ),
+            { numRuns: 40 },
+        );
+    });
+
+    it("does not throw for any string", () => {
+        fc.assert(
+            fc.property(
+                fc.string({ maxLength: 24 }),
+                fc.string({ maxLength: 24 }),
+                (foreground, background) => {
+                    getContrastRatio({ foreground, background });
+                    return true;
+                },
+            ),
+            { numRuns: 40 },
+        );
     });
 });

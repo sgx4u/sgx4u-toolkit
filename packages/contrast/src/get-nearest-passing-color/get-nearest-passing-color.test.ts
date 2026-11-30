@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import fc from "fast-check";
 import {
     getNearestPassingColor,
     meetsWCAGContrast,
@@ -237,5 +238,95 @@ describe("getNearestPassingColor", () => {
                 usage: false as never,
             }),
         ).toThrow(/usage must be "normal-text", "large-text", or "non-text"/);
+    });
+});
+
+const opaqueChannel = fc.integer({ min: 0, max: 255 });
+const opaqueColor = fc.record({
+    red: opaqueChannel,
+    green: opaqueChannel,
+    blue: opaqueChannel,
+    alpha: fc.constant(1),
+});
+const contrastLevel = fc.constantFrom("AA" as const, "AAA" as const);
+const contrastUsage = fc.constantFrom(
+    "normal-text" as const,
+    "large-text" as const,
+    "non-text" as const,
+);
+
+describe("getNearestPassingColor properties", () => {
+    it("passes the same options whenever it returns a color", () => {
+        fc.assert(
+            fc.property(
+                opaqueColor,
+                opaqueColor,
+                contrastLevel,
+                contrastUsage,
+                (foreground, background, level, usage) => {
+                    const result = getNearestPassingColor({
+                        foreground,
+                        background,
+                        level,
+                        usage,
+                    });
+                    if (result === undefined) return true;
+                    const parsed = parseColor(result);
+                    const roundTrip = `#${[
+                        parsed?.red,
+                        parsed?.green,
+                        parsed?.blue,
+                    ]
+                        .map((channel) =>
+                            (channel ?? 0).toString(16).padStart(2, "0"),
+                        )
+                        .join("")}`;
+                    return (
+                        /^#[0-9a-f]{6}$/.test(result) &&
+                        roundTrip === result &&
+                        meetsWCAGContrast({
+                            foreground: result,
+                            background,
+                            level,
+                            usage,
+                        }) === true
+                    );
+                },
+            ),
+            { numRuns: 20 },
+        );
+    });
+
+    it("returns the same color for the same input", () => {
+        fc.assert(
+            fc.property(
+                opaqueColor,
+                opaqueColor,
+                contrastLevel,
+                contrastUsage,
+                (foreground, background, level, usage) => {
+                    const options = { foreground, background, level, usage };
+                    return (
+                        getNearestPassingColor(options) ===
+                        getNearestPassingColor(options)
+                    );
+                },
+            ),
+            { numRuns: 15 },
+        );
+    });
+
+    it("does not throw for any string", () => {
+        fc.assert(
+            fc.property(
+                fc.string({ maxLength: 16 }),
+                fc.string({ maxLength: 16 }),
+                (foreground, background) => {
+                    getNearestPassingColor({ foreground, background });
+                    return true;
+                },
+            ),
+            { numRuns: 20 },
+        );
     });
 });
