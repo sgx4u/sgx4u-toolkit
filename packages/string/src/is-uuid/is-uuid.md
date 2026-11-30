@@ -55,4 +55,3 @@ Braces are rejected. `urn:uuid:` is accepted only when `allowURN` is true. Versi
 - [`isCUID`](../is-cuid/is-cuid.md) Checks a CUID.
 - [`isCUID2`](../is-cuid2/is-cuid2.md) Checks a CUID2.
 - [`isNanoID`](../is-nano-id/is-nano-id.md) Checks a NanoID.
-

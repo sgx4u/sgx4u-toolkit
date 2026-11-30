@@ -33,4 +33,3 @@ isASCII("abc");
 ## Edge cases
 
 An empty string returns `true`. A character above 127 returns `false`.
-

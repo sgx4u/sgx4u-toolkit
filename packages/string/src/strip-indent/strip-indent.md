@@ -38,4 +38,3 @@ A non-string returns `undefined`.
 
 - [`dedent`](../dedent/dedent.md) Removes the common indent and one surrounding newline.
 - [`indent`](../indent/indent.md) Adds an indent to every non-empty line.
-

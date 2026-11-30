@@ -26,7 +26,7 @@ function isJSONValue(value: unknown): value is JSONValueType;
 ## Examples
 
 ```ts
-isJSONValue({ ok: true })
+isJSONValue({ ok: true });
 // true
 ```
 

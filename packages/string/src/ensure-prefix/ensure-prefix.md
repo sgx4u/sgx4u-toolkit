@@ -46,4 +46,3 @@ A non-string returns `undefined`.
 - [`ensureSuffix`](../ensure-suffix/ensure-suffix.md) Adds a suffix once.
 - [`removePrefix`](../remove-prefix/remove-prefix.md) Removes a prefix once.
 - [`removeSuffix`](../remove-suffix/remove-suffix.md) Removes a suffix once.
-

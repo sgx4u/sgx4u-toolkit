@@ -54,4 +54,3 @@ interpolate({ template: "Hi {name}", values: { name: "Ada" } });
 ## Edge cases
 
 A missing key becomes an empty string, or stays as the placeholder when `missing` is `keep`.
-

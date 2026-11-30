@@ -11,7 +11,9 @@ import { compareNatural } from "@sgx4u/string";
 ## Signature
 
 ```ts
-function compareNatural(options: CompareStringsOptionsType): -1 | 0 | 1 | undefined;
+function compareNatural(
+    options: CompareStringsOptionsType,
+): -1 | 0 | 1 | undefined;
 ```
 
 ## Parameters
@@ -68,4 +70,3 @@ A non-string returns `undefined`.
 - [`equalsString`](../equals-string/equals-string.md) Reports equality under `Intl.Collator`.
 - [`equalsIgnoreCase`](../equals-ignore-case/equals-ignore-case.md) Reports equality after case folding.
 - [`equalsNormalized`](../equals-normalized/equals-normalized.md) Reports equality after Unicode normalization.
-

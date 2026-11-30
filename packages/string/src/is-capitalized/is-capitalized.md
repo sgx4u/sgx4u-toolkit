@@ -38,4 +38,3 @@ An empty string and a string that starts with a digit return `false`.
 
 - [`capitalize`](../capitalize/capitalize.md) Uppercases the first grapheme.
 - [`uncapitalize`](../uncapitalize/uncapitalize.md) Lowercases the first grapheme.
-

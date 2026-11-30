@@ -51,4 +51,3 @@ splitLines("a\nb");
 - [`getStringLength`](../get-string-length/get-string-length.md) Counts a chosen unit.
 - [`splitWords`](../split-words/split-words.md) Returns the words.
 - [`splitSentences`](../split-sentences/split-sentences.md) Returns the sentences.
-

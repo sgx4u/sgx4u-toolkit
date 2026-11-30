@@ -74,7 +74,6 @@ Operations are checked before any edit, so a malformed operation throws `RangeEr
 
 `"add"` on `""` replaces the document. On an array, `"-"` appends and an index inserts, shifting later items. An index greater than `length` fails. On an object, the member is added or overwritten. `"remove"` deletes an object member. An array index is spliced out. Removing `""` fails. `"replace"` overwrites an existing value, including `""`. It does not insert an array element. `"move"` removes `from`, then adds that value at `path`. Indexes in `path` are read after the removal. `from` must not be a proper prefix of `path`. That move returns `undefined` even when `strict` is `false`. `"copy"` adds a clone of `from` at `path`. The source stays. `"test"` compares the value with JSON equality: key order does not matter, array order does, `NaN` equals `NaN`. A missing path fails even when `strict` is `false`.
 
-
 `strict: false` skips a missing target for `"add"`, `"remove"`, `"replace"`, `"move"`, and `"copy"`, then continues. It does not skip a failed test or a move into a child.
 
 `__proto__`, `prototype`, and `constructor` follow `prototypeKeys`. `"skip"` does not read or write them and does not walk `Object.prototype`, so a pointer such as `/__proto__/polluted` cannot set `({}).polluted`. `"throw"` raises `RangeError`. `"keep"` writes an own data property with `Object.defineProperty`.

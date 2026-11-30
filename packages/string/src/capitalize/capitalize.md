@@ -53,4 +53,3 @@ An empty string stays empty. The first grapheme of an emoji string is the emoji.
 
 - [`uncapitalize`](../uncapitalize/uncapitalize.md) Lowercases the first grapheme.
 - [`isCapitalized`](../is-capitalized/is-capitalized.md) Reports whether the first grapheme is uppercase.
-

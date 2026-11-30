@@ -41,4 +41,3 @@ An empty string and a non-string return `false`.
 - [`isKebabCase`](../is-kebab-case/is-kebab-case.md) Reports whether the string is already kebab case.
 - [`isConstantCase`](../is-constant-case/is-constant-case.md) Reports whether the string is already constant case.
 - [`isTrainCase`](../is-train-case/is-train-case.md) Reports whether the string is already train case.
-

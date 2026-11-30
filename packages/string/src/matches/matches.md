@@ -40,4 +40,3 @@ matches({ value: "hello", pattern: "ell" });
 ## Edge cases
 
 The caller's `RegExp` `lastIndex` is restored.
-

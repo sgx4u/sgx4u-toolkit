@@ -47,4 +47,3 @@ An unknown explicit country throws `RangeError`. A prefix that is not a known VA
 - [`isPostalCode`](../is-postal-code/is-postal-code.md) Checks one postal code.
 - [`listPostalCodeCountries`](../list-postal-code-countries/list-postal-code-countries.md) Lists the countries that check knows.
 - [`listVATCountries`](../list-vat-countries/list-vat-countries.md) Lists the VAT prefixes that check knows.
-

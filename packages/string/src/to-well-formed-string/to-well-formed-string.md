@@ -33,4 +33,3 @@ toWellFormedString("ok");
 ## Edge cases
 
 A lone surrogate is replaced. A non-string returns `undefined`.
-

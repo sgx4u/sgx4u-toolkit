@@ -26,7 +26,7 @@ function isSet(value: unknown): value is Set<unknown>;
 ## Examples
 
 ```ts
-isSet(new Set())
+isSet(new Set());
 // true
 ```
 

@@ -50,9 +50,9 @@ createJSONMergePatch({
 createJSONMergePatch({ first: { a: [1, 2] }, second: { a: [1] } });
 // { a: [1] }
 
-createJSONMergePatch({ first: { a: 1 }, second: null })
+createJSONMergePatch({ first: { a: 1 }, second: null });
 // null
-createJSONMergePatch({ first: 1, second: undefined })
+createJSONMergePatch({ first: 1, second: undefined });
 // undefined
 ```
 
@@ -63,7 +63,6 @@ When both values are plain objects, the result is an object. Keys only in `first
 When both values are plain objects, the result is an object:
 
 A key only in `first` becomes `null`. A key only in `second` is copied. A key in both whose values are both plain objects is compared again. An empty nested patch is omitted. Any other changed value is the second value. Unchanged keys are omitted. Nothing changed returns `{}`.
-
 
 Arrays are not merged. If the two values are not both plain objects, the result is `second` when `second` is JSON, and `undefined` otherwise.
 

@@ -33,4 +33,3 @@ isWellFormedString("hello");
 ## Edge cases
 
 A lone surrogate returns `false`. An empty string returns `true`.
-

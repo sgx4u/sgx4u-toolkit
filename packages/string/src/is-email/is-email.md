@@ -67,4 +67,3 @@ isEmail("user@example.com");
 
 - [`extractEmails`](../extract-emails/extract-emails.md) Finds addresses inside a larger string.
 - [`maskEmail`](../mask-email/mask-email.md) Hides part of an address.
-

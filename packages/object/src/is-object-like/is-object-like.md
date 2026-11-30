@@ -26,7 +26,7 @@ function isObjectLike(value: unknown): value is object;
 ## Examples
 
 ```ts
-isObjectLike([])
+isObjectLike([]);
 // true
 ```
 

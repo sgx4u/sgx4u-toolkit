@@ -26,15 +26,15 @@ function canonicalizeJSON(value: unknown): string | undefined;
 ## Examples
 
 ```ts
-canonicalizeJSON({ b: 1, a: 2 })
+canonicalizeJSON({ b: 1, a: 2 });
 // '{"a":2,"b":1}'
-canonicalizeJSON(-0)
+canonicalizeJSON(-0);
 // "0"
-canonicalizeJSON([true, null, "a"])
+canonicalizeJSON([true, null, "a"]);
 // '[true,null,"a"]'
-canonicalizeJSON(Number.NaN)
+canonicalizeJSON(Number.NaN);
 // undefined
-canonicalizeJSON({ a: undefined })
+canonicalizeJSON({ a: undefined });
 // undefined
 ```
 

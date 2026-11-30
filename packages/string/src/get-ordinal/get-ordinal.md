@@ -40,4 +40,3 @@ getOrdinal({ count: 1 });
 ## Edge cases
 
 11, 12, and 13 use `th`. An unsupported locale throws `RangeError`.
-

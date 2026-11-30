@@ -26,7 +26,7 @@ function isWeakMap(value: unknown): value is WeakMap<object, unknown>;
 ## Examples
 
 ```ts
-isWeakMap(new WeakMap())
+isWeakMap(new WeakMap());
 // true
 ```
 

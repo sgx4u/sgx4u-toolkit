@@ -33,4 +33,3 @@ hasHalfWidthCharacter("ｱ");
 ## Edge cases
 
 ASCII and fullwidth hiragana return `false`.
-
