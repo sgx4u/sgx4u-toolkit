@@ -10,9 +10,6 @@ export const tagSpecStart = 0xe0020;
 /** Last tag character that encodes an ASCII character (U+007E). */
 export const tagSpecEnd = 0xe007e;
 
-/** U+E007F CANCEL TAG, the end of an emoji tag sequence. */
-export const cancelTag = 0xe007f;
-
 export const zeroWidthSpace = 0x200b;
 export const zeroWidthNonJoiner = 0x200c;
 export const zeroWidthJoiner = 0x200d;
