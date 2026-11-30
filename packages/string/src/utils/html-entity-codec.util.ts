@@ -3,9 +3,9 @@ import {
     html5NamedCharacters,
     html5OptionalSemicolon,
 } from "../data/html-named-characters.data.js";
-import { readEnum } from "../utils/assertions.util.js";
-import { readStringCall } from "../utils/read-call.util.js";
-import type { HtmlEntityLevelType } from "./escape-html-entities.type.js";
+import type { HtmlEntityLevelType } from "../escape-html-entities/escape-html-entities.type.js";
+import { readEnum } from "./assertions.util.js";
+import { readStringCall } from "./read-call.util.js";
 
 const htmlEntityLevels = ["xml", "html4", "html5"] as const;
 

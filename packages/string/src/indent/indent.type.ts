@@ -1,4 +1,5 @@
 export type IndentOptionsType = {
+    /** The text this function reads. */
     value: string;
     /**
      * How many times to repeat `character`.

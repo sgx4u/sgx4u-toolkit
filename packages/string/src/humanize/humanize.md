@@ -1,6 +1,6 @@
 # `humanize`
 
-Turns `foo_bar` into `Foo bar`.
+Turns a token into a short sentence-style phrase.
 
 ## Import
 
@@ -14,12 +14,23 @@ import { humanize } from "@sgx4u/string";
 function humanize(value: unknown): string | undefined;
 ```
 
+## Parameters
+
+### `value`
+
+- **Type:** `unknown`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The text this function reads.
+
 ## Examples
 
 ```ts
 humanize("foo_bar");
+// "Foo bar"
 ```
 
 ## Edge cases
 
 A non-string returns `undefined`.
+

@@ -1,6 +1,6 @@
 # `escapeMarkdown`
 
-Escapes ASCII punctuation that CommonMark treats as markup, so the text renders literally.
+Escapes ASCII punctuation so CommonMark renders the text literally.
 
 ## Import
 
@@ -14,12 +14,23 @@ import { escapeMarkdown } from "@sgx4u/string";
 function escapeMarkdown(value: unknown): string | undefined;
 ```
 
+## Parameters
+
+### `value`
+
+- **Type:** `unknown`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The text this function reads.
+
 ## Examples
 
 ```ts
 escapeMarkdown("*hi*");
+// "\\*hi\\*"
 ```
 
 ## Edge cases
 
 Letters and digits are left unchanged.
+

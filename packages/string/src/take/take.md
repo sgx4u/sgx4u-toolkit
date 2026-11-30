@@ -1,6 +1,6 @@
 # `take`
 
-Returns part of a string measured in graphemes by default. A count of 0 returns an empty string.
+Returns part of `value` measured in `unit`.
 
 ## Import
 
@@ -11,23 +11,29 @@ import { take } from "@sgx4u/string";
 ## Signature
 
 ```ts
-function take(options: { value: string; count: number }): string | undefined;
+function take(options: TakeOptionsType): string | undefined;
 ```
 
-## Options
+## Parameters
 
 ### `value`
 
+- **Type:** `string`
+- **Required:** yes
 - **Default:**
 - **Meaning:** Text to read. A non-string returns `undefined`.
 
 ### `count`
 
+- **Type:** `number`
+- **Required:** yes
 - **Default:**
-- **Meaning:** How many units to keep from the start. `0` returns `""`.
+- **Meaning:** How many units to take or drop.
 
 ### `unit`
 
+- **Type:** `StringUnitType`
+- **Required:** no
 - **Default:** `"grapheme"`
 - **Meaning:** `"grapheme"`, `"codePoint"`, or `"codeUnit"`.
 
@@ -35,8 +41,16 @@ function take(options: { value: string; count: number }): string | undefined;
 
 ```ts
 take({ value: "hello", count: 2 });
+// "he"
 ```
 
 ## Edge cases
 
 A negative count throws `RangeError`.
+
+## Related
+
+- [`drop`](../drop/drop.md) Removes units from the start.
+- [`dropLast`](../drop-last/drop-last.md) Removes units from the end.
+- [`takeLast`](../take-last/take-last.md) Keeps units from the end.
+

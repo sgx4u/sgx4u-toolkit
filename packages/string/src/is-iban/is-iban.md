@@ -1,6 +1,6 @@
 # `isIBAN`
 
-Reports whether a string is an IBAN: known country length and MOD-97 checksum 1. An unknown country returns `false`.
+Reports whether `value` is an IBAN.
 
 ## Import
 
@@ -14,12 +14,27 @@ import { isIBAN } from "@sgx4u/string";
 function isIBAN(value: unknown): boolean;
 ```
 
+## Parameters
+
+### `value`
+
+- **Type:** `unknown`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The text this function reads.
+
 ## Examples
 
 ```ts
 isIBAN("value");
+// false
 ```
 
 ## Edge cases
 
 A non-string returns `false`.
+
+## Related
+
+- [`formatIBAN`](../format-iban/format-iban.md) Groups an IBAN into fours.
+

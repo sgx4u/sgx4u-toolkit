@@ -1,4 +1,5 @@
 export type IsNumericStringOptionsType = {
+    /** The text this function reads. */
     value: string;
     /**
      * Accept a leading `+` or `-`.

@@ -1,4 +1,5 @@
 export type HighlightMatchesOptionsType = {
+    /** The text this function reads. */
     value: string;
     /**
      * The text to wrap. An empty query leaves the text unchanged.

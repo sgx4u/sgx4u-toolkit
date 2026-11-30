@@ -1,6 +1,6 @@
 # `isLocaleIdentifier`
 
-Reports whether a string is a well-formed BCP 47 language tag.
+Reports whether `value` is a locale identifier `Intl` accepts.
 
 ## Import
 
@@ -14,12 +14,23 @@ import { isLocaleIdentifier } from "@sgx4u/string";
 function isLocaleIdentifier(value: unknown): boolean;
 ```
 
+## Parameters
+
+### `value`
+
+- **Type:** `unknown`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The text this function reads.
+
 ## Examples
 
 ```ts
 isLocaleIdentifier("value");
+// true
 ```
 
 ## Edge cases
 
 A non-string returns `false`.
+

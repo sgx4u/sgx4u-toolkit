@@ -1,6 +1,6 @@
 # `getReadingTime`
 
-Estimates reading time. The default rate is 200 words per minute.
+Estimates how long `value` takes to read.
 
 ## Import
 
@@ -11,17 +11,36 @@ import { getReadingTime } from "@sgx4u/string";
 ## Signature
 
 ```ts
+function getReadingTime(value: string): ReadingTimeType | undefined;
 function getReadingTime(
-    value: string,
-): { words: number; minutes: number } | undefined;
+    options: GetReadingTimeOptionsType,
+): ReadingTimeType | undefined;
 ```
+
+## Parameters
+
+### `value`
+
+- **Type:** `string`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The text this function reads.
+
+### `wordsPerMinute`
+
+- **Type:** `number`
+- **Required:** no
+- **Default:** 200
+- **Meaning:** Words read in one minute.
 
 ## Examples
 
 ```ts
 getReadingTime("one two");
+// {"words":2,"minutes":0.01}
 ```
 
 ## Edge cases
 
 A non-positive rate throws `RangeError`.
+

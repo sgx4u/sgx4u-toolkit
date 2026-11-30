@@ -1,4 +1,4 @@
-import { unescapeHTMLCall } from "../escape-html-entities/html-entity-codec.js";
+import { unescapeHTMLCall } from "../utils/html-entity-codec.util.js";
 import type { UnescapeHTMLEntitiesOptionsType } from "./unescape-html-entities.type.js";
 
 export type {

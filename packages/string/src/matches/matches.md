@@ -1,6 +1,6 @@
 # `matches`
 
-Reports whether a string contains a literal or matches a regular expression. A non-string returns `false` and does not throw.
+Reports whether `value` matches `pattern`.
 
 ## Import
 
@@ -11,18 +11,22 @@ import { matches } from "@sgx4u/string";
 ## Signature
 
 ```ts
-function matches(options: { value: string; pattern: string | RegExp }): boolean;
+function matches(options: MatchesOptionsType): boolean;
 ```
 
-## Options
+## Parameters
 
 ### `value`
 
+- **Type:** `string`
+- **Required:** yes
 - **Default:**
 - **Meaning:** Text to test. A non-string returns `false` and does not throw.
 
 ### `pattern`
 
+- **Type:** `string | RegExp`
+- **Required:** yes
 - **Default:**
 - **Meaning:** A string is a literal substring. A `RegExp` is tested on a copy so `lastIndex` stays put.
 
@@ -30,8 +34,10 @@ function matches(options: { value: string; pattern: string | RegExp }): boolean;
 
 ```ts
 matches({ value: "hello", pattern: "ell" });
+// true
 ```
 
 ## Edge cases
 
 The caller's `RegExp` `lastIndex` is restored.
+

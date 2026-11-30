@@ -2,7 +2,9 @@ import type { SimilarityAlgorithmType } from "../types/string-unit.type.js";
 
 /** Scores are from 0 to 1 and use graphemes. */
 export type GetSimilarityOptionsType = {
+    /** The first string. */
     first: string;
+    /** The second string. */
     second: string;
     /**
      * Which score to return.

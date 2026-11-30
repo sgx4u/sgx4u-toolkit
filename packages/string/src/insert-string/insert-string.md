@@ -1,6 +1,6 @@
 # `insertString`
 
-Inserts text at a unit index. The index is clamped like `slice`.
+Inserts `insertion` at `index` in the chosen unit.
 
 ## Import
 
@@ -11,32 +11,36 @@ import { insertString } from "@sgx4u/string";
 ## Signature
 
 ```ts
-function insertString(options: {
-    value: string;
-    index: number;
-    insertion: string;
-}): string | undefined;
+function insertString(options: InsertStringOptionsType): string | undefined;
 ```
 
-## Options
+## Parameters
 
 ### `value`
 
+- **Type:** `string`
+- **Required:** yes
 - **Default:**
 - **Meaning:** Text to edit. A non-string returns `undefined`.
 
 ### `index`
 
+- **Type:** `number`
+- **Required:** yes
 - **Default:**
 - **Meaning:** Unit index. The length appends. Out of range is clamped. Negative indexes count from the end.
 
 ### `insertion`
 
+- **Type:** `string`
+- **Required:** yes
 - **Default:**
 - **Meaning:** Text to insert.
 
 ### `unit`
 
+- **Type:** `StringUnitType`
+- **Required:** no
 - **Default:** `"grapheme"`
 - **Meaning:** `"grapheme"`, `"codePoint"`, or `"codeUnit"`.
 
@@ -44,8 +48,10 @@ function insertString(options: {
 
 ```ts
 insertString({ value: "ac", index: 1, insertion: "b" });
+// "abc"
 ```
 
 ## Edge cases
 
 An index equal to the length appends.
+

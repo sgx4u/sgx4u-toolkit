@@ -1,6 +1,6 @@
 # `normalizeUnicode`
 
-Returns a string in NFC, NFD, NFKC, or NFKD. The default is NFC. Normalizing twice does not change the result.
+Returns `value` in the requested Unicode normalization form.
 
 ## Import
 
@@ -12,14 +12,33 @@ import { normalizeUnicode } from "@sgx4u/string";
 
 ```ts
 function normalizeUnicode(value: string): string | undefined;
+function normalizeUnicode(options: NormalizeUnicodeOptionsType): string | undefined;
 ```
+
+## Parameters
+
+### `value`
+
+- **Type:** `string`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The text this function reads.
+
+### `form`
+
+- **Type:** `UnicodeFormType`
+- **Required:** no
+- **Default:** `"NFC"`
+- **Meaning:** Normalization form.
 
 ## Examples
 
 ```ts
 normalizeUnicode("e\u0301");
+// "é"
 ```
 
 ## Edge cases
 
 An unknown `form` throws `RangeError`. A non-string returns `undefined`.
+

@@ -1,6 +1,6 @@
 # `extractMentions`
 
-Extracts mentions of `@` plus letters, digits, and underscore.
+Finds
 
 ## Import
 
@@ -14,12 +14,23 @@ import { extractMentions } from "@sgx4u/string";
 function extractMentions(value: unknown): string[] | undefined;
 ```
 
+## Parameters
+
+### `value`
+
+- **Type:** `unknown`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The text this function reads.
+
 ## Examples
 
 ```ts
 extractMentions("hi @ada");
+// ["@ada"]
 ```
 
 ## Edge cases
 
 No matches returns an empty array.
+
