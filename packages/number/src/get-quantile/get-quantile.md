@@ -11,23 +11,45 @@ import { getQuantile } from "@sgx4u/number";
 ## Signature
 
 ```ts
-function getQuantile(parameters: {
-    values: readonly number[];
-    probability: number;
-    method?: QuantileMethodType;
-}): number | undefined;
+function getQuantile(
+    getQuantileArguments: GetQuantileArgumentsType,
+): number | undefined;
 ```
+
+## Parameters
+
+### `values`
+
+- **Type:** `readonly number[]`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The sample. A non-finite value returns `undefined`.
+
+### `probability`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** Probability from 0 to 1.
+
+### `method`
+
+- **Type:** `QuantileMethodType`
+- **Required:** no
+- **Default:** `"linear"`
+- **Meaning:** How the quantile is chosen from the ordered sample.
 
 ## Examples
 
 ```ts
 getQuantile({ values: [1, 2, 3, 4], probability: 0.5 });
+// 2.5
 ```
 
 ## Edge cases
 
-- Invalid input returns `undefined` or `false`, and does not throw, unless this guide says otherwise.
+A call throws a `RangeError` when `probability` is outside 0 to 1 or `method` is unknown. Input the function cannot use returns `undefined`.
 
 ## Related
 
-- `getPercentile`
+- [`getPercentile`](../get-percentile/get-percentile.md) Returns a percentile from 0 to 100.

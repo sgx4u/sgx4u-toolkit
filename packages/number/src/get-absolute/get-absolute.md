@@ -14,16 +14,26 @@ import { getAbsolute } from "@sgx4u/number";
 function getAbsolute(value: number): number | undefined;
 ```
 
+## Parameters
+
+### `value`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The value to read.
+
 ## Examples
 
 ```ts
 getAbsolute(-4);
+// 4
 ```
 
 ## Edge cases
 
-- Invalid input returns `undefined` or `false`, and does not throw, unless this guide says otherwise.
+Input the function cannot use returns `undefined`.
 
 ## Related
 
-- `getSign`
+- [`getSign`](../get-sign/get-sign.md) Returns the sign of a finite number, including `-0`.

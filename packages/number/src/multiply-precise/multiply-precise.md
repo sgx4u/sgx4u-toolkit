@@ -11,23 +11,39 @@ import { multiplyPrecise } from "@sgx4u/number";
 ## Signature
 
 ```ts
-function multiplyPrecise(parameters: {
-    first: number;
-    second: number;
-}): number | undefined;
+function multiplyPrecise(
+    multiplyPreciseArguments: MultiplyPreciseArgumentsType,
+): number | undefined;
 ```
+
+## Parameters
+
+### `first`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The first decimal value.
+
+### `second`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The second decimal value.
 
 ## Examples
 
 ```ts
 multiplyPrecise({ first: 0.1, second: 0.2 });
+// 0.02
 ```
 
 ## Edge cases
 
-- Invalid input returns `undefined` or `false`, and does not throw, unless this guide says otherwise.
+Input the function cannot use returns `undefined`.
 
 ## Related
 
-- `sumPrecise`
-- `dividePrecise`
+- [`sumPrecise`](../sum-precise/sum-precise.md) Returns the correctly rounded sum of the exact double values.
+- [`dividePrecise`](../divide-precise/divide-precise.md) Divides two decimal values.

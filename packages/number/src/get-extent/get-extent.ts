@@ -1,4 +1,4 @@
-import type { NumberExtentType } from "../types/number-extent.type.js";
+import type { NumberExtentType } from "./get-extent.type.js";
 import { getMaximum } from "../get-maximum/get-maximum.js";
 import { getMinimum } from "../get-minimum/get-minimum.js";
 

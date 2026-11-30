@@ -1,3 +1,4 @@
+import type { ParseLocaleNumberArgumentsType } from "./parse-locale-number.type.js";
 import { parseLocaleNumberText } from "../utils/parse-text.util.js";
 
 /**
@@ -8,12 +9,11 @@ import { parseLocaleNumberText } from "../utils/parse-text.util.js";
  * @example
  * parseLocaleNumber({ value: "1.234,56", locale: "de-DE" });
  */
-export function parseLocaleNumber(parameters: {
-    value: string;
-    locale?: string | readonly string[];
-}): number | undefined {
+export function parseLocaleNumber(
+    parseLocaleNumberArguments: ParseLocaleNumberArgumentsType,
+): number | undefined {
     return parseLocaleNumberText({
-        value: parameters.value,
-        locale: parameters.locale,
+        value: parseLocaleNumberArguments.value,
+        locale: parseLocaleNumberArguments.locale,
     });
 }

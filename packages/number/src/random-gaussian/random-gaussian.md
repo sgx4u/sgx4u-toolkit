@@ -11,24 +11,45 @@ import { randomGaussian } from "@sgx4u/number";
 ## Signature
 
 ```ts
-function randomGaussian(parameters: {
-    mean?: number;
-    standardDeviation?: number;
-    random?: () => number;
-}): number | undefined;
+function randomGaussian(
+    randomGaussianArguments: RandomGaussianArgumentsType,
+): number | undefined;
 ```
+
+## Parameters
+
+### `mean`
+
+- **Type:** `number`
+- **Required:** no
+- **Default:** `0`
+- **Meaning:** Center of the normal distribution.
+
+### `standardDeviation`
+
+- **Type:** `number`
+- **Required:** no
+- **Default:** `1`
+- **Meaning:** Spread of the normal distribution. A non-positive value returns `undefined`.
+
+### `random`
+
+- **Type:** `() => number`
+- **Required:** no
+- **Default:** `Math.random`
+- **Meaning:** Source of a float in `[0, 1)`.
 
 ## Examples
 
 ```ts
-randomGaussian({ mean: 0, standardDeviation: 1, random: () => 0.5 });
+randomGaussian({ mean: 10, standardDeviation: 0 });
+// undefined
 ```
 
 ## Edge cases
 
-- Not cryptographically secure.
-- Each call reads two samples.
+The function does not throw for the inputs described above.
 
 ## Related
 
-- `randomNumber`
+- [`randomNumber`](../random-number/random-number.md) Returns a float in the range.

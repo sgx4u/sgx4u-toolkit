@@ -1,6 +1,6 @@
 # `createNumber`
 
-Returns a frozen set of the root number helpers with defaults bound in. A call can still override any bound field. Two instances do not share user-visible state. Word helpers stay on their locale subpaths.
+Returns a frozen set of root number helpers with `config` bound in. Per-call properties override the bound values. Instances do not share user-visible state. Word-list helpers are not included.
 
 ## Import
 
@@ -16,114 +16,120 @@ function createNumber<Config extends NumberConfigType = NumberConfigType>(
 ): NumberInstanceType<Config>;
 ```
 
-## Options
+## Parameters
 
 ### `locale`
 
 - **Type:** `string | readonly string[]`
-- **Default:** Runtime locale
-- **Meaning:** Locale passed to `Intl` when a call omits `locale`.
+- **Required:** no
+- **Default:** The runtime locale.
+- **Meaning:** Locale or locale list passed to `Intl` when a call omits `locale`.
 
 ### `currency`
 
 - **Type:** `string`
-- **Default:** None
-- **Meaning:** Currency used when a call omits `currency`.
+- **Required:** no
+- **Default:** None.
+- **Meaning:** Currency code used when a call omits `currency`. Currency formatting still throws when neither the call nor the config provides one.
 
 ### `currencyDisplay`
 
-- **Type:** `"symbol" | "narrowSymbol" | "code" | "name"`
+- **Type:** `CurrencyDisplayType`
+- **Required:** no
 - **Default:** `"symbol"`
-- **Meaning:** How a currency is shown.
+- **Meaning:** How a currency amount shows its unit.
 
 ### `roundingMode`
 
 - **Type:** `RoundingModeType`
+- **Required:** no
 - **Default:** `"halfExpand"`
-- **Meaning:** Rounding mode when a call omits one.
+- **Meaning:** Rounding mode used when a call omits one.
 
 ### `useGrouping`
 
-- **Type:** `boolean | "always" | "min2" | "auto"`
+- **Type:** `UseGroupingType`
+- **Required:** no
 - **Default:** `"auto"`
-- **Meaning:** Digit grouping.
+- **Meaning:** When grouping separators are shown.
 
 ### `numberingSystem`
 
 - **Type:** `string`
-- **Default:** Runtime default
-- **Meaning:** Numbering system passed to `Intl`.
+- **Required:** no
+- **Default:** The locale default.
+- **Meaning:** Numbering system passed to `Intl` when a call omits one.
 
 ### `compactDisplay`
 
-- **Type:** `"short" | "long"`
+- **Type:** `CompactDisplayType`
+- **Required:** no
 - **Default:** `"short"`
 - **Meaning:** Compact suffix length.
 
 ### `signDisplay`
 
-- **Type:** `"auto" | "always" | "exceptZero" | "negative" | "never"`
+- **Type:** `SignDisplayType`
+- **Required:** no
 - **Default:** `"auto"`
 - **Meaning:** Which signs to show.
 
 ### `trailingZeroDisplay`
 
-- **Type:** `"auto" | "stripIfInteger"`
+- **Type:** `TrailingZeroDisplayType`
+- **Required:** no
 - **Default:** `"auto"`
-- **Meaning:** Trailing zeros on integers.
+- **Meaning:** Whether trailing zeros stay on integers.
 
 ### `byteStandard`
 
-- **Type:** `"SI" | "IEC"`
+- **Type:** `ByteStandardType`
+- **Required:** no
 - **Default:** `"SI"`
-- **Meaning:** Byte scale for `formatBytes`. `parseBytes` keeps `"auto"` unless this field is set.
+- **Meaning:** Byte scale used by byte helpers on the instance.
 
 ### `random`
 
 - **Type:** `() => number`
+- **Required:** no
 - **Default:** `Math.random`
-- **Meaning:** Float in `[0, 1)` for non-secure random helpers.
+- **Meaning:** Generator for non-secure random helpers. Must return a number in `[0, 1)`.
 
 ### `absoluteTolerance`
 
 - **Type:** `number`
+- **Required:** no
 - **Default:** `0`
 - **Meaning:** Absolute difference that still counts as equal.
 
 ### `relativeTolerance`
 
 - **Type:** `number`
+- **Required:** no
 - **Default:** `Number.EPSILON * 8`
-- **Meaning:** Relative difference that still counts as equal.
+- **Meaning:** Relative difference that still counts as equal, scaled by the larger magnitude.
 
 ### `percentileMethod`
 
 - **Type:** `QuantileMethodType`
+- **Required:** no
 - **Default:** `"linear"`
-- **Meaning:** Method for percentiles, quantiles, and the instance quartiles.
+- **Meaning:** Quantile method used when a call omits `method`.
 
 ## Examples
 
 ```ts
-const numbers = createNumber({
-    locale: "en-IN",
-    currency: "INR",
-    roundingMode: "halfEven",
-});
-numbers.formatCurrency({ value: 100000 });
-numbers.roundNumber({ value: 2.5 }); // 2
-numbers.formatCurrency({ value: 1, currency: "USD" });
+const numbers = createNumber({ locale: "en-US", currency: "USD" });
+numbers.formatCurrency({ value: 12 });
+// "$12.00"
 ```
 
 ## Edge cases
 
-- An invalid locale, currency, numbering system, or option throws `RangeError`.
-- `random` must be a function. Anything else throws `TypeError`.
-- `formatCurrency` throws when neither the call nor the config provides `currency`.
-- The instance is frozen. There is no module-level mutable locale or generator.
+A call throws a `RangeError` when a locale, currency, numbering system, or option value is invalid. A call throws a `TypeError` when `random` is not a function.
 
 ## Related
 
-- `formatCurrency`
-- `roundNumber`
-- `areAlmostEqual`
+- [`formatCurrency`](../format-currency/format-currency.md) Formats a finite amount as currency.
+- [`roundNumber`](../round-number/round-number.md) Rounds `value` to `precision` decimal places.
+- [`areAlmostEqual`](../are-almost-equal/are-almost-equal.md) Reports whether two finite numbers are within the absolute or relative tolerance.

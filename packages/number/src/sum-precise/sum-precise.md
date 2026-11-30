@@ -14,18 +14,27 @@ import { sumPrecise } from "@sgx4u/number";
 function sumPrecise(values: readonly number[]): number | undefined;
 ```
 
+## Parameters
+
+### `values`
+
+- **Type:** `readonly number[]`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The numbers to combine. The list is not mutated.
+
 ## Examples
 
 ```ts
-sumPrecise([1e20, 0.1, -1e20]);
+sumPrecise([]);
+// 0
 ```
 
 ## Edge cases
 
-- `sumPrecise([0.1, 0.2])` is the IEEE sum, not the decimal `0.3`. Use `addPrecise` for decimal addition.
-- An empty list returns `0`.
+Input the function cannot use returns `undefined`.
 
 ## Related
 
-- `sum`
-- `addPrecise`
+- [`sum`](../sum/sum.md) Sums finite numbers with `sumPrecise`.
+- [`addPrecise`](../add-precise/add-precise.md) Adds two decimal values so that `0.1 + 0.2` is `0.3`.

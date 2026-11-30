@@ -10,3 +10,15 @@ export type QuotientAndRemainderType = {
     /** What is left after that count. Zero when the division is exact. */
     remainder: number;
 };
+
+/** Arguments for `getQuotientAndRemainder`. */
+export type GetQuotientAndRemainderArgumentsType = {
+    /**
+     * The number being divided.
+     */
+    dividend: number;
+    /**
+     * The divisor. Zero returns `undefined`.
+     */
+    divisor: number;
+};

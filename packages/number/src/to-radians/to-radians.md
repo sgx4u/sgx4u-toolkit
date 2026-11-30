@@ -14,16 +14,26 @@ import { toRadians } from "@sgx4u/number";
 function toRadians(degrees: number): number | undefined;
 ```
 
+## Parameters
+
+### `degrees`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The angle in degrees.
+
 ## Examples
 
 ```ts
 toRadians(180);
+// Math.PI
 ```
 
 ## Edge cases
 
-- Invalid input returns `undefined` or `false`, and does not throw, unless this guide says otherwise.
+The function does not throw for the inputs described above.
 
 ## Related
 
-- `toDegrees`
+- [`toDegrees`](../to-degrees/to-degrees.md) Converts radians to degrees.

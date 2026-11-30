@@ -1,3 +1,4 @@
+import type { FormatOrdinalArgumentsType } from "./format-ordinal.type.js";
 import { formatOrdinalText } from "../utils/format-number.util.js";
 
 /**
@@ -5,12 +6,11 @@ import { formatOrdinalText } from "../utils/format-number.util.js";
  *
  * @throws {@link RangeError} When `locale` is invalid.
  */
-export function formatOrdinal(parameters: {
-    value: number;
-    locale?: string | readonly string[];
-}): string | undefined {
+export function formatOrdinal(
+    formatOrdinalArguments: FormatOrdinalArgumentsType,
+): string | undefined {
     return formatOrdinalText({
-        value: parameters.value,
-        locale: parameters.locale,
+        value: formatOrdinalArguments.value,
+        locale: formatOrdinalArguments.locale,
     });
 }

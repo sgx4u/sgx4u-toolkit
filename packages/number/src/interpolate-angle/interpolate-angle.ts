@@ -1,3 +1,4 @@
+import type { InterpolateAngleArgumentsType } from "./interpolate-angle.type.js";
 /**
  * Interpolates the shortest path around a circle. `unit` is `radians` by default, or `degrees`.
  *
@@ -6,13 +7,10 @@
  * @example
  * interpolateAngle({ start: 350, end: 10, amount: 0.5, unit: "degrees" });
  */
-export function interpolateAngle(parameters: {
-    start: number;
-    end: number;
-    amount: number;
-    unit?: "radians" | "degrees";
-}): number | undefined {
-    const { start, end, amount, unit = "radians" } = parameters;
+export function interpolateAngle(
+    interpolateAngleArguments: InterpolateAngleArgumentsType,
+): number | undefined {
+    const { start, end, amount, unit = "radians" } = interpolateAngleArguments;
     if (unit !== "radians" && unit !== "degrees") {
         throw new RangeError(
             `unit must be "radians" or "degrees". Received ${JSON.stringify(unit)}.`,

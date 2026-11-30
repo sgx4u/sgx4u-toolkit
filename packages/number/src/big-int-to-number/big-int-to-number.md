@@ -14,17 +14,27 @@ import { bigIntToNumber } from "@sgx4u/number";
 function bigIntToNumber(value: bigint): number | undefined;
 ```
 
+## Parameters
+
+### `value`
+
+- **Type:** `bigint`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The value to read.
+
 ## Examples
 
 ```ts
 bigIntToNumber(12n);
+// 12
 ```
 
 ## Edge cases
 
-- Invalid input returns `undefined` or `false`, and does not throw, unless this guide says otherwise.
+Input the function cannot use returns `undefined`.
 
 ## Related
 
-- `toBigInt`
-- `isSafeNumberBigInt`
+- [`toBigInt`](../to-big-int/to-big-int.md) Converts a safe integer, an integer string, or a bigint to a bigint.
+- [`isSafeNumberBigInt`](../is-safe-number-big-int/is-safe-number-big-int.md) Reports whether a bigint is inside the safe integer range.

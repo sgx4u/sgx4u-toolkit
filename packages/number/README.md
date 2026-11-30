@@ -77,7 +77,7 @@ toWords({ value: 100000 }); // "one lakh"
 
 A function that takes one value takes that value directly: `isFiniteNumber(value)`, `mean(values)`, `toDegrees(radians)`.
 
-A function that takes several values takes one flat object. Options are fields on that same object. `clamp({ value, lower, upper })`. `formatCurrency({ value, currency, locale })`.
+A function that takes several values takes one flat object. Options are fields on that same object. `clamp({ value, lower, upper })`. `formatCurrency({ value, currency, locale })`. The object type is exported beside the function, for example `ClampArgumentsType`, and the parameter name is `clampArguments`.
 
 The same names are used throughout: `value`, `values`, `first` / `second`, `lower` / `upper`, `start` / `end`, `locale`, `currency`, `roundingMode`, `precision`, and `iteratee`.
 
@@ -103,7 +103,7 @@ These functions throw. The message names the argument and the value received.
 | `roundNumber`, `ceilNumber`, `floorNumber`, `truncateNumber`                                                              | `precision` is not an integer from -308 to 308. `roundNumber` also throws for an unknown `mode`.                                        |
 | `roundToIncrement`, `toSignificantDigits`                                                                                 | `mode` is unknown. `toSignificantDigits` also throws when `digits` is not a positive integer.                                           |
 | `randomInteger`, `randomNumber`, `randomIntegerSecure`, `randomNumberSecure`, `randomBigInt`, `createUniqueRandomInteger` | The range is empty or the bounds are not valid. `random` returned a number outside `[0, 1)`.                                            |
-| `randomIntegerSecure`, `randomNumberSecure`                                                                               | `crypto.getRandomValues` is missing.                                                                                                    |
+| `randomIntegerSecure`, `randomNumberSecure`                                                                               | `crypto.getRandomValues` is missing. That throws `TypeError`.                                                                           |
 | `createSeededRandom`                                                                                                      | `seed` is not a finite number or a string.                                                                                              |
 | `getPercentile`, `getQuantile`                                                                                            | The percentile is outside 0 to 100, the probability is outside 0 to 1, or `method` is unknown.                                          |
 | `formatNumber` and the other formatters, `getNumberFormatParts`, `getLocaleNumberSymbols`, `getCurrencySymbol`            | `locale`, `numberingSystem`, `roundingMode`, `currency`, or `unit` is invalid. `formatCurrency` also throws when `currency` is missing. |

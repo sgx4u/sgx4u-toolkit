@@ -11,22 +11,38 @@ import { getModulo } from "@sgx4u/number";
 ## Signature
 
 ```ts
-function getModulo(parameters: {
-    dividend: number;
-    divisor: number;
-}): number | undefined;
+function getModulo(
+    getModuloArguments: GetModuloArgumentsType,
+): number | undefined;
 ```
+
+## Parameters
+
+### `dividend`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The number being divided.
+
+### `divisor`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The divisor. Zero returns `undefined`.
 
 ## Examples
 
 ```ts
 getModulo({ dividend: -5, divisor: 2 });
+// 1
 ```
 
 ## Edge cases
 
-- Invalid input returns `undefined` or `false`, and does not throw, unless this guide says otherwise.
+The function does not throw for the inputs described above.
 
 ## Related
 
-- `getRemainder`
+- [`getRemainder`](../get-remainder/get-remainder.md) Returns the JavaScript remainder.

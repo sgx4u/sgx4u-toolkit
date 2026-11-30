@@ -1,3 +1,4 @@
+import type { ParseCurrencyArgumentsType } from "./parse-currency.type.js";
 import { parseCurrencyText } from "../utils/parse-text.util.js";
 
 /**
@@ -8,14 +9,12 @@ import { parseCurrencyText } from "../utils/parse-text.util.js";
  * @example
  * parseCurrency({ value: "₹1,00,000", locale: "en-IN", currency: "INR" });
  */
-export function parseCurrency(parameters: {
-    value: string;
-    locale?: string | readonly string[];
-    currency?: string;
-}): number | undefined {
+export function parseCurrency(
+    parseCurrencyArguments: ParseCurrencyArgumentsType,
+): number | undefined {
     return parseCurrencyText({
-        value: parameters.value,
-        locale: parameters.locale,
-        currency: parameters.currency,
+        value: parseCurrencyArguments.value,
+        locale: parseCurrencyArguments.locale,
+        currency: parseCurrencyArguments.currency,
     });
 }

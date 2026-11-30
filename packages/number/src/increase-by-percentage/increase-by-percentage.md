@@ -11,23 +11,39 @@ import { increaseByPercentage } from "@sgx4u/number";
 ## Signature
 
 ```ts
-function increaseByPercentage(parameters: {
-    value: number;
-    percent: number;
-}): number | undefined;
+function increaseByPercentage(
+    increaseByPercentageArguments: IncreaseByPercentageArgumentsType,
+): number | undefined;
 ```
+
+## Parameters
+
+### `value`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The number to increase.
+
+### `percent`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** Percentage points. `25` means 25 percent.
 
 ## Examples
 
 ```ts
 increaseByPercentage({ value: 200, percent: 10 });
+// 220
 ```
 
 ## Edge cases
 
-- Invalid input returns `undefined` or `false`, and does not throw, unless this guide says otherwise.
+Input the function cannot use returns `undefined`.
 
 ## Related
 
-- `applyPercentage`
-- `decreaseByPercentage`
+- [`applyPercentage`](../apply-percentage/apply-percentage.md) Returns `value * (percent / 100)`.
+- [`decreaseByPercentage`](../decrease-by-percentage/decrease-by-percentage.md) Subtracts a percentage of `value` from `value`.

@@ -1,11 +1,11 @@
+import type { CompareNumbersArgumentsType } from "./compare-numbers.type.js";
 /**
  * Compares two numbers. Returns `-1`, `0`, or `1`. `NaN` and non-numbers return `undefined`. `-0` and `0` compare equal.
  */
-export function compareNumbers(parameters: {
-    first: number;
-    second: number;
-}): -1 | 0 | 1 | undefined {
-    const { first, second } = parameters;
+export function compareNumbers(
+    compareNumbersArguments: CompareNumbersArgumentsType,
+): -1 | 0 | 1 | undefined {
+    const { first, second } = compareNumbersArguments;
     if (typeof first !== "number" || typeof second !== "number") {
         return undefined;
     }

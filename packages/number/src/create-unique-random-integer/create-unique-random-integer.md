@@ -11,25 +11,57 @@ import { createUniqueRandomInteger } from "@sgx4u/number";
 ## Signature
 
 ```ts
-function createUniqueRandomInteger(parameters: {
-    lower: number;
-    upper: number;
-    includeUpper?: boolean;
-    random?: () => number;
-}): () => number;
+function createUniqueRandomInteger(
+    createUniqueRandomIntegerArguments: CreateUniqueRandomIntegerArgumentsType,
+): () => number;
 ```
+
+## Parameters
+
+### `lower`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** Inclusive lower bound.
+
+### `upper`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** Upper bound. Included when `includeUpper` is true.
+
+### `includeUpper`
+
+- **Type:** `boolean`
+- **Required:** no
+- **Default:** `true`
+- **Meaning:** Whether `upper` is a possible result.
+
+### `random`
+
+- **Type:** `() => number`
+- **Required:** no
+- **Default:** `Math.random`
+- **Meaning:** Source of a float in `[0, 1)`.
 
 ## Examples
 
 ```ts
-const next = createUniqueRandomInteger({ lower: 1, upper: 2, random: () => 0 });
+const nextInteger = createUniqueRandomInteger({
+    lower: 1,
+    upper: 1,
+    random: () => 0,
+});
+nextInteger();
+// 1
 ```
 
 ## Edge cases
 
-- Not cryptographically secure.
-- A span above 1000000 throws `RangeError`.
+A call throws a `RangeError` when the range is invalid or longer than 1000000.
 
 ## Related
 
-- `randomInteger`
+- [`randomInteger`](../random-integer/random-integer.md) Returns an integer in the range.

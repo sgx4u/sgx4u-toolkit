@@ -11,23 +11,39 @@ import { floorNumber } from "@sgx4u/number";
 ## Signature
 
 ```ts
-function floorNumber(parameters: {
-    value: number;
-    precision?: number;
-}): number | undefined;
+function floorNumber(
+    floorNumberArguments: FloorNumberArgumentsType,
+): number | undefined;
 ```
+
+## Parameters
+
+### `value`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The finite number to round toward negative infinity.
+
+### `precision`
+
+- **Type:** `number`
+- **Required:** no
+- **Default:** `0`
+- **Meaning:** Digits after the decimal point. A negative value rounds to tens and hundreds.
 
 ## Examples
 
 ```ts
 floorNumber({ value: 1.8 });
+// 1
 ```
 
 ## Edge cases
 
-- Invalid input returns `undefined` or `false`, and does not throw, unless this guide says otherwise.
+A call throws a `RangeError` when `precision` is not an integer from -308 to 308. Input the function cannot use returns `undefined`.
 
 ## Related
 
-- `roundNumber`
-- `ceilNumber`
+- [`roundNumber`](../round-number/round-number.md) Rounds `value` to `precision` decimal places.
+- [`ceilNumber`](../ceil-number/ceil-number.md) Rounds `value` toward positive infinity at `precision` decimal places.

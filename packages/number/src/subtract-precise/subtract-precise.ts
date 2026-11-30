@@ -1,3 +1,4 @@
+import type { SubtractPreciseArgumentsType } from "./subtract-precise.type.js";
 import { subtractDecimal } from "../utils/decimal-arithmetic.util.js";
 
 /**
@@ -6,12 +7,11 @@ import { subtractDecimal } from "../utils/decimal-arithmetic.util.js";
  * @example
  * subtractPrecise({ first: 0.3, second: 0.1 });
  */
-export function subtractPrecise(parameters: {
-    first: number;
-    second: number;
-}): number | undefined {
+export function subtractPrecise(
+    subtractPreciseArguments: SubtractPreciseArgumentsType,
+): number | undefined {
     return subtractDecimal({
-        first: parameters.first,
-        second: parameters.second,
+        first: subtractPreciseArguments.first,
+        second: subtractPreciseArguments.second,
     });
 }

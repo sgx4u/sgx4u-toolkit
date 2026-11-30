@@ -1,13 +1,9 @@
+import type { DampArgumentsType } from "./damp.type.js";
 /**
  * Frame-rate independent exponential smoothing. `smoothing` is the time constant in the same unit as `deltaTime`. After one time constant, about 37% of the gap remains. A smoothing of `0` snaps to `target`.
  */
-export function damp(parameters: {
-    current: number;
-    target: number;
-    smoothing: number;
-    deltaTime: number;
-}): number | undefined {
-    const { current, target, smoothing, deltaTime } = parameters;
+export function damp(dampArguments: DampArgumentsType): number | undefined {
+    const { current, target, smoothing, deltaTime } = dampArguments;
     if (
         !Number.isFinite(current) ||
         !Number.isFinite(target) ||

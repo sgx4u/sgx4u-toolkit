@@ -1,3 +1,4 @@
+import type { FloorNumberArgumentsType } from "./floor-number.type.js";
 import { roundNumber } from "../round-number/round-number.js";
 
 /**
@@ -5,13 +6,12 @@ import { roundNumber } from "../round-number/round-number.js";
  *
  * @throws {@link RangeError} When `precision` is not an integer from -308 to 308.
  */
-export function floorNumber(parameters: {
-    value: number;
-    precision?: number;
-}): number | undefined {
+export function floorNumber(
+    floorNumberArguments: FloorNumberArgumentsType,
+): number | undefined {
     return roundNumber({
-        value: parameters.value,
-        precision: parameters.precision ?? 0,
+        value: floorNumberArguments.value,
+        precision: floorNumberArguments.precision ?? 0,
         mode: "floor",
     });
 }

@@ -11,24 +11,46 @@ import { interpolateSmoothstep } from "@sgx4u/number";
 ## Signature
 
 ```ts
-function interpolateSmoothstep(parameters: {
-    start: number;
-    end: number;
-    amount: number;
-}): number | undefined;
+function interpolateSmoothstep(
+    interpolateSmoothstepArguments: InterpolateSmoothstepArgumentsType,
+): number | undefined;
 ```
+
+## Parameters
+
+### `start`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** Start of the interval.
+
+### `end`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** End of the interval.
+
+### `amount`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** How far to travel from `start` toward `end`. `0` is `start` and `1` is `end`.
 
 ## Examples
 
 ```ts
-interpolateSmoothstep({ start: 0, end: 10, amount: 0.5 });
+interpolateSmoothstep({ start: 0, end: 10, amount: 0 });
+// 0
 ```
 
 ## Edge cases
 
-- Invalid input returns `undefined` or `false`, and does not throw, unless this guide says otherwise.
+Input the function cannot use returns `undefined`.
 
 ## Related
 
-- `interpolateSmootherstep`
-- `interpolateLinear`
+- [`interpolateSmootherstep`](../interpolate-smootherstep/interpolate-smootherstep.md) Interpolates with the Ken Perlin smootherstep curve after clamping `amount` to `[0, 1]`.
+- [`interpolateLinear`](../interpolate-linear/interpolate-linear.md) Returns `start + (end - start) * amount`.

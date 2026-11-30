@@ -1,8 +1,4 @@
-import type {
-    SignDisplayType,
-    UseGroupingType,
-} from "../types/format-display.type.js";
-import type { RoundingModeType } from "../types/rounding-mode.type.js";
+import type { FormatNumberRangeArgumentsType } from "./format-number-range.type.js";
 import { formatFiniteRange } from "../utils/format-number.util.js";
 
 /**
@@ -10,17 +6,9 @@ import { formatFiniteRange } from "../utils/format-number.util.js";
  *
  * @throws {@link RangeError} When `locale`, `numberingSystem`, or `roundingMode` is invalid.
  */
-export function formatNumberRange(parameters: {
-    start: number;
-    end: number;
-    locale?: string | readonly string[];
-    minimumFractionDigits?: number;
-    maximumFractionDigits?: number;
-    useGrouping?: UseGroupingType;
-    numberingSystem?: string;
-    roundingMode?: RoundingModeType;
-    signDisplay?: SignDisplayType;
-}): string | undefined {
-    const { start, end, ...request } = parameters;
+export function formatNumberRange(
+    formatNumberRangeArguments: FormatNumberRangeArgumentsType,
+): string | undefined {
+    const { start, end, ...request } = formatNumberRangeArguments;
     return formatFiniteRange({ start, end, request });
 }

@@ -1,6 +1,6 @@
 # `getStandardDeviation`
 
-Returns the square root of {@link getVariance}.
+Returns the square root of `getVariance`.
 
 ## Import
 
@@ -11,23 +11,40 @@ import { getStandardDeviation } from "@sgx4u/number";
 ## Signature
 
 ```ts
-function getStandardDeviation(parameters: {
-    values: readonly number[];
-    sample?: boolean;
-}): number | undefined;
+function getStandardDeviation(
+    getStandardDeviationArguments: GetStandardDeviationArgumentsType,
+): number | undefined;
 ```
+
+## Parameters
+
+### `values`
+
+- **Type:** `readonly number[]`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The numbers to combine. The list is not mutated.
+
+### `sample`
+
+- **Type:** `boolean`
+- **Required:** no
+- **Default:** `true`
+- **Meaning:** Whether to divide by `n - 1` instead of `n`.
 
 ## Examples
 
 ```ts
-getStandardDeviation({ values: [1, 2, 3] });
+getStandardDeviation({ values: [1, 2, 3], sample: false });
+// Math.sqrt(2 / 3)
 ```
 
 ## Edge cases
 
-- Invalid input returns `undefined` or `false`, and does not throw, unless this guide says otherwise.
+Input the function cannot use returns `undefined`.
 
 ## Related
 
-- `getVariance`
-- `getZScore`
+- [`getVariance`](../get-variance/get-variance.md) Returns the variance.
+- [`getZScore`](../get-z-score/get-z-score.md) Returns the z-score from `values`, or from `mean` and `standardDeviation`.
+- [`mean`](../mean/mean.md) Returns the arithmetic mean.

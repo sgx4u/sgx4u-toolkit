@@ -14,17 +14,27 @@ import { isBigInt } from "@sgx4u/number";
 function isBigInt(value: unknown): value is bigint;
 ```
 
+## Parameters
+
+### `value`
+
+- **Type:** `unknown`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The value to read.
+
 ## Examples
 
 ```ts
 isBigInt(1n);
+// true
 ```
 
 ## Edge cases
 
-- Invalid input returns `undefined` or `false`, and does not throw, unless this guide says otherwise.
+A value that fails the check returns `false`.
 
 ## Related
 
-- `toBigInt`
-- `isNumber`
+- [`toBigInt`](../to-big-int/to-big-int.md) Converts a safe integer, an integer string, or a bigint to a bigint.
+- [`isNumber`](../is-number/is-number.md) Reports whether `value` is a number.

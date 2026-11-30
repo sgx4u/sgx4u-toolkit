@@ -1,3 +1,4 @@
+import type { ToRomanNumeralArgumentsType } from "./to-roman-numeral.type.js";
 import { romanFromInteger } from "../utils/roman-numeral.util.js";
 
 /**
@@ -5,16 +6,15 @@ import { romanFromInteger } from "../utils/roman-numeral.util.js";
  *
  * @throws {@link RangeError} When `style` is unknown.
  */
-export function toRomanNumeral(parameters: {
-    value: number;
-    style?: "standard" | "extended";
-}): string | undefined {
-    const style = parameters.style ?? "standard";
+export function toRomanNumeral(
+    toRomanNumeralArguments: ToRomanNumeralArgumentsType,
+): string | undefined {
+    const style = toRomanNumeralArguments.style ?? "standard";
     if (style !== "standard" && style !== "extended") {
         throw new RangeError(
             `style must be "standard" or "extended". Received ${JSON.stringify(style)}.`,
         );
     }
 
-    return romanFromInteger({ value: parameters.value, style });
+    return romanFromInteger({ value: toRomanNumeralArguments.value, style });
 }

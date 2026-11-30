@@ -1,4 +1,4 @@
-import type { RoundingModeType } from "../types/rounding-mode.type.js";
+import type { ToSignificantDigitsArgumentsType } from "./to-significant-digits.type.js";
 import { defaultRoundingMode } from "../constants/number-defaults.constants.js";
 import { assertRoundingMode } from "../utils/round-decimal.util.js";
 import { roundNumber } from "../round-number/round-number.js";
@@ -8,12 +8,14 @@ import { roundNumber } from "../round-number/round-number.js";
  *
  * @throws {@link RangeError} When `digits` is not a positive integer or `mode` is unknown.
  */
-export function toSignificantDigits(parameters: {
-    value: number;
-    digits: number;
-    mode?: RoundingModeType;
-}): number | undefined {
-    const { value, digits, mode = defaultRoundingMode } = parameters;
+export function toSignificantDigits(
+    toSignificantDigitsArguments: ToSignificantDigitsArgumentsType,
+): number | undefined {
+    const {
+        value,
+        digits,
+        mode = defaultRoundingMode,
+    } = toSignificantDigitsArguments;
     assertRoundingMode({ mode, argumentName: "mode" });
     if (!Number.isInteger(digits) || digits < 1) {
         throw new RangeError(

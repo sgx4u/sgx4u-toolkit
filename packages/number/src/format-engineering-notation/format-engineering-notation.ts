@@ -1,3 +1,4 @@
+import type { FormatEngineeringNotationArgumentsType } from "./format-engineering-notation.type.js";
 import { formatFiniteNumber } from "../utils/format-number.util.js";
 
 /**
@@ -5,19 +6,19 @@ import { formatFiniteNumber } from "../utils/format-number.util.js";
  *
  * @throws {@link RangeError} When `locale` is invalid.
  */
-export function formatEngineeringNotation(parameters: {
-    value: number;
-    locale?: string | readonly string[];
-    maximumSignificantDigits?: number;
-}): string | undefined {
+export function formatEngineeringNotation(
+    formatEngineeringNotationArguments: FormatEngineeringNotationArgumentsType,
+): string | undefined {
     return formatFiniteNumber({
-        value: parameters.value,
+        value: formatEngineeringNotationArguments.value,
         request: {
             notation: "engineering",
-            maximumSignificantDigits: parameters.maximumSignificantDigits ?? 3,
-            ...(parameters.locale === undefined
+            maximumSignificantDigits:
+                formatEngineeringNotationArguments.maximumSignificantDigits ??
+                3,
+            ...(formatEngineeringNotationArguments.locale === undefined
                 ? {}
-                : { locale: parameters.locale }),
+                : { locale: formatEngineeringNotationArguments.locale }),
         },
     });
 }

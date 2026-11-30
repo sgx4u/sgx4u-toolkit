@@ -14,17 +14,27 @@ import { mean } from "@sgx4u/number";
 function mean(values: readonly number[]): number | undefined;
 ```
 
+## Parameters
+
+### `values`
+
+- **Type:** `readonly number[]`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The numbers to combine. The list is not mutated.
+
 ## Examples
 
 ```ts
 mean([1, 2, 3]);
+// 2
 ```
 
 ## Edge cases
 
-- Invalid input returns `undefined` or `false`, and does not throw, unless this guide says otherwise.
+The function does not throw for the inputs described above.
 
 ## Related
 
-- `median`
-- `sum`
+- [`median`](../median/median.md) Returns the median of a copy of `values`.
+- [`sum`](../sum/sum.md) Sums finite numbers with `sumPrecise`.

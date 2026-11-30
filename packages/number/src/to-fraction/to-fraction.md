@@ -11,22 +11,38 @@ import { toFraction } from "@sgx4u/number";
 ## Signature
 
 ```ts
-function toFraction(parameters: {
-    value: number;
-    maximumDenominator?: number;
-}): FractionType | undefined;
+function toFraction(
+    toFractionArguments: ToFractionArgumentsType,
+): FractionType | undefined;
 ```
+
+## Parameters
+
+### `value`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The finite number to approximate.
+
+### `maximumDenominator`
+
+- **Type:** `number`
+- **Required:** no
+- **Default:** `10000`
+- **Meaning:** Largest allowed denominator.
 
 ## Examples
 
 ```ts
 toFraction({ value: 0.5 });
+// { numerator: 1, denominator: 2, }
 ```
 
 ## Edge cases
 
-- Invalid input returns `undefined` or `false`, and does not throw, unless this guide says otherwise.
+Input the function cannot use returns `undefined`.
 
 ## Related
 
-- `fromFraction`
+- [`fromFraction`](../from-fraction/from-fraction.md) Divides a numerator by a denominator.

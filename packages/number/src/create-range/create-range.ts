@@ -1,3 +1,4 @@
+import type { CreateRangeArgumentsType } from "./create-range.type.js";
 import { createNumericSequence } from "../utils/sequence.util.js";
 
 /**
@@ -8,16 +9,14 @@ import { createNumericSequence } from "../utils/sequence.util.js";
  * @example
  * createRange({ end: 3 });
  */
-export function createRange(parameters: {
-    start?: number;
-    end: number;
-    step?: number;
-}): number[] {
-    const start = parameters.start ?? 0;
-    const step = parameters.step ?? 1;
+export function createRange(
+    createRangeArguments: CreateRangeArgumentsType,
+): number[] {
+    const start = createRangeArguments.start ?? 0;
+    const step = createRangeArguments.step ?? 1;
     return createNumericSequence({
         start,
-        end: parameters.end,
+        end: createRangeArguments.end,
         step,
         includeEnd: false,
     });

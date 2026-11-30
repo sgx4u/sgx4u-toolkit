@@ -1,13 +1,13 @@
+import type { SumByArgumentsType } from "./sum-by.type.js";
 import { sum } from "../sum/sum.js";
 
 /** Sums the finite numbers returned by `iteratee`. */
-export function sumBy<Item>(parameters: {
-    values: readonly Item[];
-    iteratee: (item: Item, index: number) => number;
-}): number | undefined {
+export function sumBy<Item>(
+    sumByArguments: SumByArgumentsType<Item>,
+): number | undefined {
     return sum(
-        parameters.values.map((item, index) =>
-            parameters.iteratee(item, index),
+        sumByArguments.values.map((item, index) =>
+            sumByArguments.iteratee(item, index),
         ),
     );
 }

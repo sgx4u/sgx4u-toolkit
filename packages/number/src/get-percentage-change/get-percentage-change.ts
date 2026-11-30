@@ -1,3 +1,4 @@
+import type { GetPercentageChangeArgumentsType } from "./get-percentage-change.type.js";
 import {
     divideDecimal,
     multiplyDecimal,
@@ -7,18 +8,20 @@ import {
 /**
  * Returns `100 * (to - from) / from`. A `from` of zero returns `undefined`.
  */
-export function getPercentageChange(parameters: {
-    from: number;
-    to: number;
-}): number | undefined {
+export function getPercentageChange(
+    getPercentageChangeArguments: GetPercentageChangeArgumentsType,
+): number | undefined {
     const difference = subtractDecimal({
-        first: parameters.to,
-        second: parameters.from,
+        first: getPercentageChangeArguments.to,
+        second: getPercentageChangeArguments.from,
     });
     if (difference === undefined) return undefined;
 
     const scaled = multiplyDecimal({ first: difference, second: 100 });
     if (scaled === undefined) return undefined;
 
-    return divideDecimal({ first: scaled, second: parameters.from });
+    return divideDecimal({
+        first: scaled,
+        second: getPercentageChangeArguments.from,
+    });
 }

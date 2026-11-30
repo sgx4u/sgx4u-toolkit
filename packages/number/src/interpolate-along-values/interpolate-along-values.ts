@@ -1,11 +1,11 @@
+import type { InterpolateAlongValuesArgumentsType } from "./interpolate-along-values.type.js";
 /**
  * Walks a piecewise-linear path through `values` as `amount` goes from 0 to 1. Amounts outside that interval extrapolate from the first or last segment.
  */
-export function interpolateAlongValues(parameters: {
-    values: readonly number[];
-    amount: number;
-}): number | undefined {
-    const { values, amount } = parameters;
+export function interpolateAlongValues(
+    interpolateAlongValuesArguments: InterpolateAlongValuesArgumentsType,
+): number | undefined {
+    const { values, amount } = interpolateAlongValuesArguments;
     if (!Number.isFinite(amount) || values.length < 2) return undefined;
 
     for (const value of values) {

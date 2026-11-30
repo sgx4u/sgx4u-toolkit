@@ -11,21 +11,31 @@ import { getGreatestCommonDivisor } from "@sgx4u/number";
 ## Signature
 
 ```ts
-function getGreatestCommonDivisor(parameters: {
-    values: readonly number[];
-}): number | undefined;
+function getGreatestCommonDivisor(
+    getGreatestCommonDivisorArguments: GetGreatestCommonDivisorArgumentsType,
+): number | undefined;
 ```
+
+## Parameters
+
+### `values`
+
+- **Type:** `readonly number[]`
+- **Required:** yes
+- **Default:**
+- **Meaning:** Two or more safe integers.
 
 ## Examples
 
 ```ts
 getGreatestCommonDivisor({ values: [12, 18, 30] });
+// 6
 ```
 
 ## Edge cases
 
-- Invalid input returns `undefined` or `false`, and does not throw, unless this guide says otherwise.
+Input the function cannot use returns `undefined`.
 
 ## Related
 
-- `getLeastCommonMultiple`
+- [`getLeastCommonMultiple`](../get-least-common-multiple/get-least-common-multiple.md) Returns the non-negative least common multiple of two or more safe integers.

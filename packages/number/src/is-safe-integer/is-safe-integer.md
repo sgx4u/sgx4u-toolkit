@@ -1,6 +1,6 @@
 # `isSafeInteger`
 
-Reports whether a value is a safe integer.
+Reports whether `value` is a safe integer. Safe integers are exactly representable from `Number.MIN_SAFE_INTEGER` through `Number.MAX_SAFE_INTEGER`.
 
 ## Import
 
@@ -14,19 +14,27 @@ import { isSafeInteger } from "@sgx4u/number";
 function isSafeInteger(value: unknown): value is number;
 ```
 
+## Parameters
+
+### `value`
+
+- **Type:** `unknown`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The value to read.
+
 ## Examples
 
 ```ts
-isSafeInteger(Number.MAX_SAFE_INTEGER); // true
-isSafeInteger(1.5); // false
+isSafeInteger(0);
+// true
 ```
 
 ## Edge cases
 
-- Values outside the safe integer range return `false`.
-- Bigints return `false`.
+A value that fails the check returns `false`.
 
 ## Related
 
-- `isInteger`
-- `isSafeNumberBigInt`
+- [`isInteger`](../is-integer/is-integer.md) Reports whether `value` is an integer number.
+- [`isSafeNumberBigInt`](../is-safe-number-big-int/is-safe-number-big-int.md) Reports whether a bigint is inside the safe integer range.

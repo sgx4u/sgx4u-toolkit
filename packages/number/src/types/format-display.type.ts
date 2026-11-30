@@ -1,3 +1,4 @@
+/** How a currency amount shows its unit. */
 export type CurrencyDisplayType = "symbol" | "narrowSymbol" | "code" | "name";
 
 /** Which sign characters a formatted number includes. */

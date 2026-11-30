@@ -11,23 +11,45 @@ import { interpolateSmootherstep } from "@sgx4u/number";
 ## Signature
 
 ```ts
-function interpolateSmootherstep(parameters: {
-    start: number;
-    end: number;
-    amount: number;
-}): number | undefined;
+function interpolateSmootherstep(
+    interpolateSmootherstepArguments: InterpolateSmootherstepArgumentsType,
+): number | undefined;
 ```
+
+## Parameters
+
+### `start`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** Start of the interval.
+
+### `end`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** End of the interval.
+
+### `amount`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** How far to travel from `start` toward `end`. `0` is `start` and `1` is `end`.
 
 ## Examples
 
 ```ts
-interpolateSmootherstep({ start: 0, end: 10, amount: 0.5 });
+interpolateSmootherstep({ start: 0, end: 10, amount: 0 });
+// 0
 ```
 
 ## Edge cases
 
-- Invalid input returns `undefined` or `false`, and does not throw, unless this guide says otherwise.
+Input the function cannot use returns `undefined`.
 
 ## Related
 
-- `interpolateSmoothstep`
+- [`interpolateSmoothstep`](../interpolate-smoothstep/interpolate-smoothstep.md) Interpolates with the Hermite smoothstep curve after clamping `amount` to `[0, 1]`.

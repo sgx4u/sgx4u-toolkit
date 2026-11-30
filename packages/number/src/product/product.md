@@ -14,16 +14,26 @@ import { product } from "@sgx4u/number";
 function product(values: readonly number[]): number | undefined;
 ```
 
+## Parameters
+
+### `values`
+
+- **Type:** `readonly number[]`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The numbers to combine. The list is not mutated.
+
 ## Examples
 
 ```ts
-product([2, 3, 4]);
+product([]);
+// 1
 ```
 
 ## Edge cases
 
-- Invalid input returns `undefined` or `false`, and does not throw, unless this guide says otherwise.
+Input the function cannot use returns `undefined`.
 
 ## Related
 
-- `sum`
+- [`sum`](../sum/sum.md) Sums finite numbers with `sumPrecise`.

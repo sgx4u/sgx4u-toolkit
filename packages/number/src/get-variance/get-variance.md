@@ -11,23 +11,39 @@ import { getVariance } from "@sgx4u/number";
 ## Signature
 
 ```ts
-function getVariance(parameters: {
-    values: readonly number[];
-    sample?: boolean;
-}): number | undefined;
+function getVariance(
+    getVarianceArguments: GetVarianceArgumentsType,
+): number | undefined;
 ```
+
+## Parameters
+
+### `values`
+
+- **Type:** `readonly number[]`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The numbers to combine. The list is not mutated.
+
+### `sample`
+
+- **Type:** `boolean`
+- **Required:** no
+- **Default:** `true`
+- **Meaning:** Whether to divide by `n - 1` instead of `n`.
 
 ## Examples
 
 ```ts
-getVariance({ values: [1, 2, 3] });
+getVariance({ values: [1, 2, 3], sample: false });
+// 2 / 3
 ```
 
 ## Edge cases
 
-- Invalid input returns `undefined` or `false`, and does not throw, unless this guide says otherwise.
+The function does not throw for the inputs described above.
 
 ## Related
 
-- `getStandardDeviation`
-- `mean`
+- [`getStandardDeviation`](../get-standard-deviation/get-standard-deviation.md) Returns the square root of `getVariance`.
+- [`mean`](../mean/mean.md) Returns the arithmetic mean.

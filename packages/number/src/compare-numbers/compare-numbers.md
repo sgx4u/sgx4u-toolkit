@@ -11,23 +11,39 @@ import { compareNumbers } from "@sgx4u/number";
 ## Signature
 
 ```ts
-function compareNumbers(parameters: {
-    first: number;
-    second: number;
-}): -1 | 0 | 1 | undefined;
+function compareNumbers(
+    compareNumbersArguments: CompareNumbersArgumentsType,
+): -1 | 0 | 1 | undefined;
 ```
+
+## Parameters
+
+### `first`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The first number.
+
+### `second`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The second number.
 
 ## Examples
 
 ```ts
 compareNumbers({ first: 1, second: 2 });
+// -1
 ```
 
 ## Edge cases
 
-- Invalid input returns `undefined` or `false`, and does not throw, unless this guide says otherwise.
+The function does not throw for the inputs described above.
 
 ## Related
 
-- `getMinimum`
-- `getMaximum`
+- [`getMinimum`](../get-minimum/get-minimum.md) Returns the smallest finite number in `values`.
+- [`getMaximum`](../get-maximum/get-maximum.md) Returns the largest finite number in `values`.
