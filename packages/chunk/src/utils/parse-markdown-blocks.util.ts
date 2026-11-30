@@ -217,19 +217,48 @@ function readFence(
     };
 }
 
+/**
+ * Reads an ATX heading with a linear scan.
+ *
+ * Regexes for the optional closing `#` run backtrack quadratically on long
+ * runs of spaces or tabs, and this text is untrusted.
+ */
 function readAtxHeading(
     line: MarkdownLineType,
 ): RawMarkdownBlockType | undefined {
-    const match = /^( {0,3})(#{1,6})(?:[ \t]+(.*)|[ \t]*)$/.exec(line.text);
-    if (match === null) return undefined;
-    const marks = match[2];
-    if (marks === undefined) return undefined;
-    const title = (match[3] ?? "").replace(/[ \t]+#+\s*$/, "").trim();
+    const text = line.text;
+    let cursor = 0;
+    while (cursor < 3 && text[cursor] === " ") cursor += 1;
+
+    const marksStart = cursor;
+    while (text[cursor] === "#") cursor += 1;
+    const headingLevel = cursor - marksStart;
+    if (headingLevel < 1 || headingLevel > 6) return undefined;
+    if (cursor < text.length && !isSpaceOrTab(text[cursor])) return undefined;
+
     return {
         ...rawBlock("heading", [line]),
-        headingLevel: marks.length,
-        headingText: title,
+        headingLevel,
+        headingText: stripClosingSequence(text.slice(cursor)),
     };
+}
+
+/** Removes trailing whitespace and a closing `#` run that follows a space. */
+function stripClosingSequence(content: string): string {
+    let end = content.length;
+    while (end > 0 && isSpaceOrTab(content[end - 1])) end -= 1;
+
+    let hashStart = end;
+    while (hashStart > 0 && content[hashStart - 1] === "#") hashStart -= 1;
+    const closesHeading =
+        hashStart < end &&
+        (hashStart === 0 || isSpaceOrTab(content[hashStart - 1]));
+
+    return content.slice(0, closesHeading ? hashStart : end).trim();
+}
+
+function isSpaceOrTab(character: string | undefined): boolean {
+    return character === " " || character === "\t";
 }
 
 function readTable(
@@ -244,7 +273,7 @@ function readTable(
         if (!current.text.includes("|")) break;
         if (readFenceOpening(current.text) !== undefined) break;
         if (isThematicBreak(current.text)) break;
-        if (/^( {0,3})#{1,6}(?:\s|$)/.test(current.text)) break;
+        if (readAtxHeading(current) !== undefined) break;
         nextIndex += 1;
     }
     return {

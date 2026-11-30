@@ -269,6 +269,71 @@ describe("chunkMarkdown", () => {
         },
     );
 
+    it.each([
+        { scenario: "a closing # run", line: "# Title #", path: ["Title"] },
+        {
+            scenario: "a closing run and trailing spaces",
+            line: "## Title ##   ",
+            path: ["Title"],
+        },
+        {
+            scenario: "a # glued to the title",
+            line: "# Title#",
+            path: ["Title#"],
+        },
+        { scenario: "only a closing run", line: "### ###", path: [""] },
+        {
+            scenario: "a tab after the marks",
+            line: "#\tTabbed",
+            path: ["Tabbed"],
+        },
+        {
+            scenario: "three leading spaces",
+            line: "   # Indented",
+            path: ["Indented"],
+        },
+        { scenario: "six marks", line: "###### Six", path: ["Six"] },
+    ])("reads an ATX heading with $scenario", ({ line, path }) => {
+        const chunks = chunkMarkdown({
+            text: `${line}\n\nBody.`,
+            maxTokens: 100,
+            overlapTokens: 0,
+        });
+        expect(chunks[0]?.headingPath).toEqual(path);
+    });
+
+    it.each([
+        { scenario: "seven marks", line: "####### Seven" },
+        { scenario: "no space after the marks", line: "#5 bolt" },
+        { scenario: "four leading spaces", line: "    # Code" },
+    ])("does not read $scenario as an ATX heading", ({ line }) => {
+        const chunks = chunkMarkdown({
+            text: `${line}\n\nBody.`,
+            maxTokens: 100,
+            overlapTokens: 0,
+        });
+        expect(chunks[0]?.headingPath).toEqual([]);
+    });
+
+    it("parses ATX headings with long tab runs in linear time", () => {
+        const tabs = "\t".repeat(100_000);
+        const startedAt = performance.now();
+        const opening = chunkMarkdown({
+            text: `#${tabs}x\n\nBody.`,
+            maxTokens: 1_000_000,
+            overlapTokens: 0,
+        });
+        const inner = chunkMarkdown({
+            text: `# a${tabs}b\n\nBody.`,
+            maxTokens: 1_000_000,
+            overlapTokens: 0,
+        });
+        const elapsed = performance.now() - startedAt;
+        expect(opening[0]?.headingPath).toEqual(["x"]);
+        expect(inner[0]?.headingPath).toEqual([`a${tabs}b`]);
+        expect(elapsed).toBeLessThan(1000);
+    });
+
     it("keeps --- after a blank line as a thematic break, not a heading", () => {
         const chunks = chunkMarkdown({
             text: "hello\nworld\n\n---\n\nAfter",
