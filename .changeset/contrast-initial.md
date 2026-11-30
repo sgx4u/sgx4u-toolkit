@@ -15,3 +15,5 @@ Added: `meetsWCAGContrast` reports whether a foreground and background meet a WC
 Added: `getWCAGContrastLevel` returns `"AAA"`, `"AA"`, or `"fail"` for the strongest WCAG 2.2 level the pair meets.
 
 Added: `getNearestPassingColor` returns the nearest lowercase `#rrggbb` whose contrast meets the same threshold. It searches OKLCH lightness and reduces chroma to stay inside sRGB. When neither black nor white can reach the threshold, it returns `undefined`.
+
+Added: `RGBColor`, `WCAGContrastLevelType`, `WCAGContrastUsageType`, and `WCAGContrastRatingType` describe a color and the WCAG level, usage, and rating.

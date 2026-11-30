@@ -73,48 +73,48 @@
             "name": "parseColor",
             "path": "dist/index.js",
             "import": "{ parseColor }",
-            "limit": "8 kB",
+            "limit": "2.6 kB",
             "brotli": true
         },
         {
             "name": "getRelativeLuminance",
             "path": "dist/index.js",
             "import": "{ getRelativeLuminance }",
-            "limit": "8 kB",
+            "limit": "2.9 kB",
             "brotli": true
         },
         {
             "name": "getContrastRatio",
             "path": "dist/index.js",
             "import": "{ getContrastRatio }",
-            "limit": "8 kB",
+            "limit": "3.1 kB",
             "brotli": true
         },
         {
             "name": "meetsWCAGContrast",
             "path": "dist/index.js",
             "import": "{ meetsWCAGContrast }",
-            "limit": "8 kB",
+            "limit": "3.3 kB",
             "brotli": true
         },
         {
             "name": "getWCAGContrastLevel",
             "path": "dist/index.js",
             "import": "{ getWCAGContrastLevel }",
-            "limit": "8 kB",
+            "limit": "3.3 kB",
             "brotli": true
         },
         {
             "name": "getNearestPassingColor",
             "path": "dist/index.js",
             "import": "{ getNearestPassingColor }",
-            "limit": "8 kB",
+            "limit": "4.35 kB",
             "brotli": true
         },
         {
             "name": "root",
             "path": "dist/index.js",
-            "limit": "8 kB",
+            "limit": "4.55 kB",
             "brotli": true
         }
     ]
