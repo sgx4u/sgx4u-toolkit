@@ -54,7 +54,7 @@
 
 <h2 id="about">💫 About</h2>
 
-Libraries live in `packages/<name>`. A published library declares `"node": ">=22.12"`. It builds with tsdown and ships ESM and CommonJS. `import` resolves `dist/*.js` with `dist/*.d.ts`. `require` resolves `dist/*.cjs` with `dist/*.d.cts`. The `@sgx4u/source` export condition points at TypeScript source (`src/index.ts`). This workspace resolves it through `customConditions`. A published install uses `dist`.
+Libraries live in `packages/<name>`. A published library declares `"node": ">=22.12"`. It builds with tsdown and ships ESM and CommonJS. `import` resolves `dist/*.js` with `dist/*.d.ts`. `require` resolves `dist/*.cjs` with `dist/*.d.cts`. The `@sgx4u/source` export condition points at TypeScript source (`src/index.ts`). This workspace resolves it through `customConditions`. A published install uses `dist`. `@sgx4u/source` is workspace-only. [`@sgx4u/internal`](./packages/internal/README.md) is a private workspace package, never published. Libraries depend on it only as a `devDependency`. tsdown inlines it into `dist`, so a published install has no runtime dependency on it.
 
 Inside this repo, a runtime dependency on another toolkit package uses `workspace:^`. Dev dependencies use `workspace:*`. Third-party versions live in the pnpm catalog in `pnpm-workspace.yaml`. Add a catalog entry when a package needs that dependency.
 
@@ -82,6 +82,7 @@ Libraries live in `packages/<name>`.
 - [`@sgx4u/string`](./packages/string/README.md) provides grapheme-safe string helpers for case, width, validation, encoding, and formatting.
 - [`@sgx4u/tool-schema`](./packages/tool-schema/README.md) turns a JSON Schema into a provider-correct tool schema for OpenAI, Anthropic, Gemini, and MCP, and reports every lossy change.
 - [`@sgx4u/unicode-guard`](./packages/unicode-guard/README.md) finds, reveals, and strips hidden Unicode characters, and detects confusable and mixed-script text.
+- [`@sgx4u/internal`](./packages/internal/README.md) is a private workspace package. It is not published. Libraries import it as a `devDependency`, and tsdown inlines it at build time.
 - 💠 Run `pnpm exec turbo gen package`. The generator asks for the package name, the kind, the runtime, and the owner. It writes the package files for that runtime, including the TypeScript, build, and test config. Each function is a folder under `src` with `<name>.ts`, `<name>.type.ts` when the function has a public type, `<name>.test.ts`, and `<name>.md`. The guide headings, in order, are Import, Signature, Parameters, Examples, and Edge cases. There is no per-function `index.ts`. `src/index.ts` re-exports the function and its public types, and `FUNCTIONS.md` lists every export. The generated Vitest config fails the test run below 90 percent lines or 84 percent branches. A published library also budgets the scaffold import with `size-limit`. Replace the scaffold, and describe the library in its README, before the first release.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
@@ -220,6 +221,8 @@ Pull requests run the `pkg-pr-new` job, which publishes preview tarballs. Those 
 
 ```text
 packages/<name>      published libraries
+packages/internal    private helpers, inlined at build, not published
+packages/config      private tooling presets
 turbo/generators     pnpm exec turbo gen package
 scripts              checks and publish scripts
 ```

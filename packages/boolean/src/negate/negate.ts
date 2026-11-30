@@ -1,5 +1,5 @@
 import type { PredicateType } from "../types/predicate.type.js";
-import { describeReceived } from "../utils/describe-received.util.js";
+import { describeReceived } from "@sgx4u/internal";
 
 /**
  * Returns a predicate that negates `predicate`.

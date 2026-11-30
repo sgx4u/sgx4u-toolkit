@@ -2,7 +2,8 @@ import type { CaseNameType } from "../types/case-name.type.js";
 import type { CaseConversionOptionsType } from "../types/case-conversion.type.js";
 import type { TitleCaseStyleType } from "../types/string-unit.type.js";
 import { readBoolean, readEnum } from "../utils/assertions.util.js";
-import { describeReceived } from "../utils/describe-received.util.js";
+import { describeReceived } from "@sgx4u/internal";
+
 import { readLocale, type LocaleArgumentType } from "../utils/locale.util.js";
 import { readOptionsCall } from "../utils/read-call.util.js";
 import { toCamelCase } from "../to-camel-case/to-camel-case.js";

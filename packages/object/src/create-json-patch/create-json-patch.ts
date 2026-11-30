@@ -1,6 +1,7 @@
 import type { JSONPatchOperationType } from "../types/json-patch.type.js";
 import type { PathSegmentType } from "../types/path.type.js";
-import { describeReceived } from "../utils/describe-received.util.js";
+import { describeReceived } from "@sgx4u/internal";
+
 import {
     cloneJSONData,
     containsCycle,

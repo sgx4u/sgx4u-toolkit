@@ -1,26 +1,4 @@
-/**
- * A short rendering of `value` for an error message.
- *
- * Strings are JSON-quoted. Everything else uses a compact literal or the
- * object tag, so the message names what the caller passed.
- *
- * @returns Text that can follow `received`.
- */
-export function describeReceived(value: unknown): string {
-    if (typeof value === "string") return JSON.stringify(value);
-    if (typeof value === "bigint") return `${value}n`;
-    if (typeof value === "symbol") return value.toString();
-    if (
-        value === undefined ||
-        value === null ||
-        typeof value === "number" ||
-        typeof value === "boolean"
-    ) {
-        return String(value);
-    }
-
-    return Object.prototype.toString.call(value);
-}
+import { describeReceived } from "@sgx4u/internal";
 
 /**
  * Formats allowed string values the way option errors list them.

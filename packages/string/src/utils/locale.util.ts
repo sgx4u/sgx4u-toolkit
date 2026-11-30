@@ -1,4 +1,4 @@
-import { describeReceived } from "./describe-received.util.js";
+import { describeReceived } from "@sgx4u/internal";
 
 /** A locale argument accepted by `Intl`. */
 export type LocaleArgumentType = string | readonly string[];

@@ -65,6 +65,7 @@
     "devDependencies": {
         "@arethetypeswrong/cli": "catalog:",
         "@sgx4u/eslint-config": "workspace:*",
+        "@sgx4u/internal": "workspace:*",
         "@sgx4u/tsconfig": "workspace:*",
         "@sgx4u/tsdown-config": "workspace:*",
         "@sgx4u/vitest-config": "workspace:*",
@@ -108,7 +109,7 @@
             "name": "getPath",
             "path": "dist/index.js",
             "import": "{ getPath }",
-            "limit": "1.4 kB"
+            "limit": "1.55 kB"
         },
         {
             "name": "cloneDeep",
@@ -120,7 +121,7 @@
             "name": "mergeDeep",
             "path": "dist/index.js",
             "import": "{ mergeDeep }",
-            "limit": "2.3 kB"
+            "limit": "2.5 kB"
         },
         {
             "name": "isEqual",
@@ -138,7 +139,7 @@
             "name": "convertKeys",
             "path": "dist/index.js",
             "import": "{ convertKeys }",
-            "limit": "2.5 kB"
+            "limit": "2.6 kB"
         },
         {
             "name": "root entry",
@@ -154,7 +155,7 @@
         {
             "name": "json-patch",
             "path": "dist/json-patch.js",
-            "limit": "4 kB"
+            "limit": "4.1 kB"
         },
         {
             "name": "hash",

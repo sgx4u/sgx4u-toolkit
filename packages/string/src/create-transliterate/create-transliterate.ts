@@ -8,7 +8,8 @@ import {
     readBoolean,
     readOptionalString,
 } from "../utils/assertions.util.js";
-import { describeReceived } from "../utils/describe-received.util.js";
+import { describeReceived } from "@sgx4u/internal";
+
 import type { LocaleArgumentType } from "../utils/locale.util.js";
 import { readLocale } from "../utils/locale.util.js";
 import type { TransliterateToolkitType } from "./create-transliterate.type.js";

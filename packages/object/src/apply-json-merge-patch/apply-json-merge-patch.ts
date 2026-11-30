@@ -5,10 +5,9 @@ import {
     readOwnProperty,
     writeOwnProperty,
 } from "../utils/dangerous-key.util.js";
-import {
-    describeReceived,
-    readChoice,
-} from "../utils/describe-received.util.js";
+import { describeReceived } from "@sgx4u/internal";
+import { readChoice } from "../utils/describe-received.util.js";
+
 import { cloneJSONData } from "../utils/json-data.util.js";
 import { isPlainObjectValue } from "../utils/value-kind.util.js";
 import type { ApplyJSONMergePatchArgumentsType } from "./apply-json-merge-patch.type.js";

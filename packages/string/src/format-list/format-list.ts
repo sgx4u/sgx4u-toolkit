@@ -1,5 +1,6 @@
 import { readEnum } from "../utils/assertions.util.js";
-import { describeReceived } from "../utils/describe-received.util.js";
+import { describeReceived } from "@sgx4u/internal";
+
 import { getListFormat } from "../utils/intl-cache.util.js";
 import { readLocale } from "../utils/locale.util.js";
 import { readOptionsCall } from "../utils/read-call.util.js";

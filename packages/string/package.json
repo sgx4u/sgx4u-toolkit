@@ -87,6 +87,7 @@
     "devDependencies": {
         "@arethetypeswrong/cli": "catalog:",
         "@sgx4u/eslint-config": "workspace:*",
+        "@sgx4u/internal": "workspace:*",
         "@sgx4u/tsconfig": "workspace:*",
         "@sgx4u/tsdown-config": "workspace:*",
         "@sgx4u/vitest-config": "workspace:*",
@@ -124,7 +125,7 @@
             "name": "toCamelCase",
             "path": "dist/index.js",
             "import": "{ toCamelCase }",
-            "limit": "2.2 kB"
+            "limit": "2.3 kB"
         },
         {
             "name": "truncate",
@@ -136,7 +137,7 @@
             "name": "wrapText",
             "path": "dist/index.js",
             "import": "{ wrapText }",
-            "limit": "2.2 kB"
+            "limit": "2.35 kB"
         },
         {
             "name": "getDisplayWidth",
@@ -160,13 +161,13 @@
             "name": "isEmail",
             "path": "dist/index.js",
             "import": "{ isEmail }",
-            "limit": "1.5 kB"
+            "limit": "1.65 kB"
         },
         {
             "name": "isURL",
             "path": "dist/index.js",
             "import": "{ isURL }",
-            "limit": "1.5 kB"
+            "limit": "1.7 kB"
         },
         {
             "name": "pluralize",
@@ -178,7 +179,7 @@
             "name": "createString",
             "path": "dist/index.js",
             "import": "{ createString }",
-            "limit": "25.35 kB"
+            "limit": "25.45 kB"
         },
         {
             "name": "Root entry",
@@ -193,7 +194,7 @@
         {
             "name": "html entities",
             "path": "dist/html-entities.js",
-            "limit": "12.25 kB"
+            "limit": "12.45 kB"
         },
         {
             "name": "html parser",

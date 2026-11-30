@@ -9,7 +9,8 @@ import {
     contrastRatio,
     compositeForeground,
 } from "../utils/contrast-ratio.util.js";
-import { describeReceived } from "../utils/describe-received.util.js";
+import { describeReceived } from "@sgx4u/internal";
+
 import { readColorPair } from "../utils/read-color.util.js";
 import {
     readContrastLevel,

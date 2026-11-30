@@ -1,5 +1,6 @@
 import type { JSONPatchOperationType } from "../types/json-patch.type.js";
-import { describeReceived } from "./describe-received.util.js";
+import { describeReceived } from "@sgx4u/internal";
+
 import { isPlainObjectValue } from "./value-kind.util.js";
 import { parseJSONPointerText } from "./path-text.util.js";
 

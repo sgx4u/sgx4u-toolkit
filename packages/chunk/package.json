@@ -42,6 +42,7 @@
     "devDependencies": {
         "@arethetypeswrong/cli": "catalog:",
         "@sgx4u/eslint-config": "workspace:*",
+        "@sgx4u/internal": "workspace:*",
         "@sgx4u/tsconfig": "workspace:*",
         "@sgx4u/tsdown-config": "workspace:*",
         "@sgx4u/vitest-config": "workspace:*",
@@ -73,14 +74,14 @@
             "name": "estimateTokenCount",
             "path": "dist/index.js",
             "import": "{ estimateTokenCount }",
-            "limit": "0.35 kB",
+            "limit": "0.45 kB",
             "brotli": true
         },
         {
             "name": "chunkText",
             "path": "dist/index.js",
             "import": "{ chunkText }",
-            "limit": "1.85 kB",
+            "limit": "1.9 kB",
             "brotli": true
         },
         {

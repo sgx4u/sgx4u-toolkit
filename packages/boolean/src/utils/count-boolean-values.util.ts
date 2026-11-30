@@ -1,4 +1,4 @@
-import { describeReceived } from "./describe-received.util.js";
+import { describeReceived } from "@sgx4u/internal";
 
 /** How many entries were `true` and how many were `false`. */
 export type BooleanCountsType = {

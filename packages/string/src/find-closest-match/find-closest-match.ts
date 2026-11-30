@@ -1,5 +1,6 @@
 import { readEnum, readFiniteNumber } from "../utils/assertions.util.js";
-import { describeReceived } from "../utils/describe-received.util.js";
+import { describeReceived } from "@sgx4u/internal";
+
 import { readOptionsCall } from "../utils/read-call.util.js";
 import type {
     ClosestMatchType,

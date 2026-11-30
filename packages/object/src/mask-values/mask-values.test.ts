@@ -1,6 +1,60 @@
 import { describe, expect, it } from "vitest";
 import { maskValues } from "./mask-values.js";
 
+/** A function whose `name` is empty, so error text says `a function`. */
+function createAnonymousFunction(): () => undefined {
+    return function () {
+        return undefined;
+    };
+}
+
+function createTaggedObject(tag: string): object {
+    const value = Object.create(Object.create(null)) as {
+        [Symbol.toStringTag]?: string;
+    };
+    value[Symbol.toStringTag] = tag;
+    return value;
+}
+
+function createFunctionWithThrowingName(): object {
+    return new Proxy(
+        function parse() {
+            return undefined;
+        },
+        {
+            get(target, property, receiver) {
+                if (property === "name") {
+                    throw new Error("no");
+                }
+
+                return Reflect.get(target, property, receiver);
+            },
+        },
+    );
+}
+
+function createArrayWithThrowingLength(): unknown[] {
+    return new Proxy([1, 2, 3], {
+        get(target, property, receiver) {
+            if (property === "length") {
+                throw new Error("no");
+            }
+
+            return Reflect.get(target, property, receiver);
+        },
+    });
+}
+
+function createObjectWithThrowingTag(): object {
+    const value = Object.create(Object.create(null));
+    Object.defineProperty(value, Symbol.toStringTag, {
+        get() {
+            throw new Error("no");
+        },
+    });
+    return value;
+}
+
 describe("maskValues", () => {
     it("replaces a found path and keeps the rest by reference", () => {
         const shared = { id: 1 };
@@ -90,7 +144,34 @@ describe("maskValues option errors name what was received", () => {
         {
             scenario: "an object",
             pathDelimiter: {},
-            expectedText: "received [object Object]",
+            expectedText: "received an object",
+        },
+        {
+            scenario: "a Date",
+            pathDelimiter: new Date(),
+            expectedText: "received a Date",
+        },
+        {
+            scenario: "an Error",
+            pathDelimiter: new Error("no"),
+            expectedText: "received an Error",
+        },
+        {
+            scenario: "an array",
+            pathDelimiter: [1, 2, 3],
+            expectedText: "received an array of length 3",
+        },
+        {
+            scenario: "a named function",
+            pathDelimiter: function parse() {
+                return undefined;
+            },
+            expectedText: "received a function named parse",
+        },
+        {
+            scenario: "an anonymous function",
+            pathDelimiter: createAnonymousFunction(),
+            expectedText: "received a function",
         },
     ])(
         "throws a RangeError for $scenario as pathDelimiter",
@@ -119,6 +200,58 @@ describe("maskValues option errors name what was received", () => {
         ).toThrow(
             new RangeError(
                 '`pathStyle` must be "dot" or "json-pointer"; received 1.',
+            ),
+        );
+    });
+});
+
+describe("maskValues received-value wording", () => {
+    it.each([
+        {
+            value: new Uint8Array(2),
+            received: "an Uint8Array",
+            scenario: "a Uint8Array",
+        },
+        {
+            value: createTaggedObject("Module"),
+            received: "a Module",
+            scenario: "a tagged object",
+        },
+        {
+            value: createTaggedObject("URL"),
+            received: "an URL",
+            scenario: "a vowel-tagged object",
+        },
+        {
+            value: Object.create(Object.create(null)),
+            received: "an object",
+            scenario: "a nameless object",
+        },
+        {
+            value: createArrayWithThrowingLength(),
+            received: "an object",
+            scenario: "an array whose length throws",
+        },
+        {
+            value: createFunctionWithThrowingName(),
+            received: "a function",
+            scenario: "a function whose name throws",
+        },
+        {
+            value: createObjectWithThrowingTag(),
+            received: "an object",
+            scenario: "an object whose tag throws",
+        },
+    ])("names $scenario in the error message", ({ value, received }) => {
+        expect(() =>
+            maskValues({
+                object: { a: 1 },
+                paths: ["a"],
+                pathDelimiter: value as never,
+            }),
+        ).toThrow(
+            new RangeError(
+                `\`pathDelimiter\` must be a non-empty string; received ${received}.`,
             ),
         );
     });
