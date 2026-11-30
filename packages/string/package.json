@@ -43,6 +43,17 @@
                 "default": "./dist/html-entities.cjs"
             }
         },
+        "./html-parser": {
+            "@sgx4u/source": "./src/html-parser.ts",
+            "import": {
+                "types": "./dist/html-parser.d.ts",
+                "default": "./dist/html-parser.js"
+            },
+            "require": {
+                "types": "./dist/html-parser.d.cts",
+                "default": "./dist/html-parser.cjs"
+            }
+        },
         "./validators/locale": {
             "@sgx4u/source": "./src/validators/locale.ts",
             "import": {
@@ -183,6 +194,11 @@
             "name": "html entities",
             "path": "dist/html-entities.js",
             "limit": "12.25 kB"
+        },
+        {
+            "name": "html parser",
+            "path": "dist/html-parser.js",
+            "limit": "15.5 kB"
         },
         {
             "name": "locale validators",

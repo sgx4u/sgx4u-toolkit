@@ -28,6 +28,7 @@ let html5Names: Map<string, string> | undefined;
 let html4Names: Map<string, string> | undefined;
 let html4NameSet: Set<string> | undefined;
 let optionalSemicolon: Set<string> | undefined;
+let longestOptionalNameLength: number | undefined;
 
 /**
  * Reads a `level` option.
@@ -148,18 +149,27 @@ export function unescapeHTMLCall({
  * Decodes character references in `value` at `level`.
  *
  * Named references may omit the semicolon when the name is in the HTML
- * optional-semicolon list and the level allows that name. Decimal and
- * hexadecimal numeric references may omit the semicolon. An unknown
+ * optional-semicolon list and the level allows that name. When the letters
+ * before a semicolon are not a name, the longest such legacy name at their
+ * start is used, so `&notit;` becomes `¬it;`. Decimal and hexadecimal
+ * numeric references may omit the semicolon and are decoded as browsers
+ * decode them: zero, a surrogate, or a value above `U+10FFFF` becomes
+ * `U+FFFD`, and `0x80` to `0x9F` are read as Windows-1252. An unknown
  * reference is left in place.
  *
  * @param level - Which names are recognized.
+ * @param isAttributeValue - Applies the HTML attribute-value rule: a name
+ * without its semicolon stays as text when `=` or an ASCII letter or digit
+ * follows it, so `?a=1&copy=2` keeps `&copy`.
  */
 export function unescapeHTMLText({
     value,
     level,
+    isAttributeValue = false,
 }: {
     value: string;
     level: HtmlEntityLevelType;
+    isAttributeValue?: boolean;
 }): string {
     let decoded = "";
     for (let index = 0; index < value.length;) {
@@ -169,7 +179,12 @@ export function unescapeHTMLText({
             continue;
         }
 
-        const reference = readReference({ value, index, level });
+        const reference = readReference({
+            value,
+            index,
+            level,
+            isAttributeValue,
+        });
         if (reference === undefined) {
             decoded += "&";
             index += 1;
@@ -261,16 +276,19 @@ type DecodedReferenceType = {
  * Reads one character reference that starts at `index`.
  *
  * @param level - Which names are recognized.
+ * @param isAttributeValue - Whether the attribute-value rule applies.
  * @returns The reference, or `undefined` when the text is not one.
  */
 function readReference({
     value,
     index,
     level,
+    isAttributeValue,
 }: {
     value: string;
     index: number;
     level: HtmlEntityLevelType;
+    isAttributeValue: boolean;
 }): DecodedReferenceType | undefined {
     const rest = value.slice(index + 1);
     const numeric = readNumericReference(rest);
@@ -281,7 +299,7 @@ function readReference({
         };
     }
 
-    return readNamedReference({ rest, index, level });
+    return readNamedReference({ rest, index, level, isAttributeValue });
 }
 
 /** A numeric reference and how many characters of the body it consumed. */
@@ -298,72 +316,94 @@ type NumericReferenceType = {
  * @returns The character, or `undefined` when the text is not numeric.
  */
 function readNumericReference(rest: string): NumericReferenceType | undefined {
-    const hex = /^#x([0-9A-Fa-f]+);?/iu.exec(rest);
-    if (hex !== null) {
-        const codePoint = Number.parseInt(hex[1] as string, 16);
-        if (!isUnicodeScalar(codePoint)) return undefined;
+    const match = /^#(?:[xX]([0-9A-Fa-f]+)|([0-9]+));?/u.exec(rest);
+    if (match === null) return undefined;
 
-        return {
-            text: String.fromCodePoint(codePoint),
-            consumed: hex[0].length,
-        };
-    }
-
-    const decimal = /^#([0-9]+);?/u.exec(rest);
-    if (decimal === null) return undefined;
-
-    const codePoint = Number(decimal[1]);
-    if (!isUnicodeScalar(codePoint)) return undefined;
+    const [reference, hexadecimal, decimal] = match;
+    const codePoint =
+        hexadecimal === undefined
+            ? Number(decimal)
+            : Number.parseInt(hexadecimal, 16);
 
     return {
-        text: String.fromCodePoint(codePoint),
-        consumed: decimal[0].length,
+        text: numericCharacter(codePoint),
+        consumed: reference.length,
     };
 }
 
 /**
- * Whether `codePoint` can be encoded as one Unicode scalar value.
- *
- * @param codePoint - A parsed number, which may be `NaN`.
+ * Windows-1252 characters for the C1 code points `0x80` to `0x9F`, as the
+ * HTML specification remaps them. A gap leaves the code point unchanged.
  */
-function isUnicodeScalar(codePoint: number): boolean {
-    return (
-        Number.isInteger(codePoint) &&
-        codePoint > 0 &&
-        codePoint <= 0x10ffff &&
-        (codePoint < 0xd800 || codePoint > 0xdfff)
-    );
+const windows1252Characters =
+    "\u20ac\u0081\u201a\u0192\u201e\u2026\u2020\u2021\u02c6\u2030\u0160\u2039\u0152\u008d\u017d\u008f" +
+    "\u0090\u2018\u2019\u201c\u201d\u2022\u2013\u2014\u02dc\u2122\u0161\u203a\u0153\u009d\u017e\u0178";
+
+/**
+ * The character a numeric reference to `codePoint` stands for.
+ *
+ * Follows the numeric character reference end state of the HTML
+ * specification: zero, a surrogate, or a value above `U+10FFFF` becomes
+ * `U+FFFD`, and `0x80` to `0x9F` are read as Windows-1252. Noncharacters
+ * and other controls are kept.
+ *
+ * @param codePoint - A non-negative integer, possibly past the safe range.
+ */
+function numericCharacter(codePoint: number): string {
+    if (
+        codePoint === 0 ||
+        codePoint > 0x10ffff ||
+        (codePoint >= 0xd800 && codePoint <= 0xdfff)
+    ) {
+        return "\ufffd";
+    }
+    if (codePoint >= 0x80 && codePoint <= 0x9f) {
+        return windows1252Characters.charAt(codePoint - 0x80);
+    }
+
+    return String.fromCodePoint(codePoint);
 }
 
 /**
  * Reads a named character reference.
  *
  * @param level - Which names are recognized.
+ * @param isAttributeValue - Whether a name without its semicolon is kept
+ * as text when `=` or an ASCII letter or digit follows it.
  * @returns The reference, or `undefined` when the name is not allowed.
  */
 function readNamedReference({
     rest,
     index,
     level,
+    isAttributeValue,
 }: {
     rest: string;
     index: number;
     level: HtmlEntityLevelType;
+    isAttributeValue: boolean;
 }): DecodedReferenceType | undefined {
     const matched = /^([A-Za-z][A-Za-z0-9]*)/u.exec(rest);
     if (matched === null) return undefined;
 
     const raw = matched[1] as string;
-    const semicolon = rest.charAt(raw.length) === ";";
-    if (semicolon) {
+    if (rest.charAt(raw.length) === ";") {
         const text = replacementFor({ name: raw, level });
-        if (text === undefined) return undefined;
-
-        return { text, nextIndex: index + 1 + raw.length + 1 };
+        if (text !== undefined) {
+            return { text, nextIndex: index + 1 + raw.length + 1 };
+        }
     }
 
+    // A full name was not matched, so HTML falls back to the longest
+    // legacy name at the start: `&notit;` reads as `&not` then `it;`.
     const optional = longestOptionalReference({ raw, level });
     if (optional === undefined) return undefined;
+    if (
+        isAttributeValue &&
+        /^[=A-Za-z0-9]/u.test(rest.charAt(optional.name.length))
+    ) {
+        return undefined;
+    }
 
     return { text: optional.text, nextIndex: index + 1 + optional.name.length };
 }
@@ -382,7 +422,13 @@ function longestOptionalReference({
     level: HtmlEntityLevelType;
 }): { name: string; text: string } | undefined {
     const optional = optionalSemicolonNames();
-    for (let length = raw.length; length > 0; length -= 1) {
+    // No legacy name is longer than six letters, so a long run of letters
+    // only needs its first few prefixes checked, not one per letter.
+    longestOptionalNameLength ??= Math.max(
+        ...html5OptionalSemicolon.map((name) => name.length),
+    );
+    const longestLength = Math.min(raw.length, longestOptionalNameLength);
+    for (let length = longestLength; length > 0; length -= 1) {
         const prefix = raw.slice(0, length);
         if (!optional.has(prefix)) continue;
 
