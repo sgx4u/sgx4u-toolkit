@@ -1,0 +1,191 @@
+import type { RedactionDetectorType } from "../types/redaction-detector.type.js";
+import { describeValue } from "../utils/describe-value.util.js";
+import { hasPendingStart } from "../utils/pending-match.util.js";
+import {
+    type CandidateType,
+    findCandidates,
+    replaceFindings,
+    selectFindings,
+} from "../utils/redaction-engine.util.js";
+import {
+    readRedactionSettings,
+    type RedactionSettingsType,
+} from "../utils/redaction-settings.util.js";
+import { createVaultState, type VaultStateType } from "../utils/vault.util.js";
+import type {
+    CreateRedactionStreamArgumentsType,
+    RedactionStreamType,
+} from "./create-redaction-stream.type.js";
+
+// Room for lookarounds: a pattern reads at most two characters before its
+// start and two after its end.
+const contextLength = 8;
+const undeclaredMaximumLength = 256;
+
+/**
+ * Returns a `TransformStream` that redacts text as it flows, catching values split across chunks.
+ *
+ * Text is held back until no match can still change, then written out.
+ * For any split of the input, the joined output and the vault equal what
+ * `redact` returns for the whole text, except that a placeholder is only
+ * kept clear of text the stream has already received.
+ *
+ * @throws {@link TypeError} When an option or the vault has the wrong type.
+ * @throws {@link RangeError} When a detector name or `style` is unknown, or `holdBack` is not a non-negative integer.
+ */
+export function createRedactionStream(
+    argumentsObject: CreateRedactionStreamArgumentsType = {},
+): RedactionStreamType {
+    const settings = readRedactionSettings(argumentsObject);
+    const state = createVaultState(argumentsObject.vault);
+    const holdBack = readHoldBack(argumentsObject.holdBack, settings.detectors);
+    const redactor = new StreamRedactor({ settings, state, holdBack });
+
+    const stream = new TransformStream<string, string>({
+        transform: (chunk, controller) => {
+            if (typeof chunk !== "string") {
+                throw new TypeError(
+                    `Each chunk must be a string. Received ${describeValue(chunk)}.`,
+                );
+            }
+            const output = redactor.write(chunk);
+            if (output.length > 0) controller.enqueue(output);
+        },
+        flush: (controller) => {
+            const output = redactor.end();
+            if (output.length > 0) controller.enqueue(output);
+        },
+    });
+
+    return { stream, vault: state.vault };
+}
+
+function readHoldBack(
+    value: unknown,
+    detectors: readonly RedactionDetectorType[],
+): number {
+    if (value === undefined) {
+        let longest = 0;
+        for (const detector of detectors) {
+            if (hasPendingStart(detector)) continue;
+            longest = Math.max(
+                longest,
+                detector.maximumLength ?? undeclaredMaximumLength,
+            );
+        }
+        return longest + contextLength;
+    }
+
+    if (Number.isSafeInteger(value) && (value as number) >= 0) {
+        return value as number;
+    }
+    throw new RangeError(
+        `holdBack must be a non-negative integer. Received ${describeValue(value)}.`,
+    );
+}
+
+/**
+ * Buffers text and writes out the part whose findings are settled.
+ *
+ * The buffer keeps a few characters of text already written, so
+ * lookbehinds see the same characters as in the whole text. A cut is moved
+ * back until no candidate crosses it; every candidate before the cut then
+ * belongs to a group of overlapping candidates that more text cannot
+ * change.
+ */
+class StreamRedactor {
+    readonly #settings: RedactionSettingsType;
+    readonly #state: VaultStateType;
+    readonly #holdBack: number;
+    #context = "";
+    #pending = "";
+    #receivedText = "";
+    #position = 0;
+
+    constructor({
+        settings,
+        state,
+        holdBack,
+    }: {
+        settings: RedactionSettingsType;
+        state: VaultStateType;
+        holdBack: number;
+    }) {
+        this.#settings = settings;
+        this.#state = state;
+        this.#holdBack = holdBack;
+    }
+
+    write(chunk: string): string {
+        this.#pending += chunk;
+        this.#receivedText += chunk;
+        return this.#emit(false);
+    }
+
+    end(): string {
+        return this.#emit(true);
+    }
+
+    #emit(isFinal: boolean): string {
+        const buffer = this.#context + this.#pending;
+        const offset = this.#context.length;
+        const candidates = findCandidates({
+            text: buffer,
+            detectors: this.#settings.detectors,
+        }).filter((candidate) => candidate.start >= offset);
+
+        const cut = isFinal
+            ? buffer.length
+            : this.#findCut({ buffer, offset, candidates });
+        if (cut <= offset) return "";
+
+        const settled = candidates.filter((candidate) => candidate.end <= cut);
+        const replaced = replaceFindings({
+            text: buffer,
+            segmentStart: offset,
+            segmentEnd: cut,
+            positionOffset: this.#position - offset,
+            findings: selectFindings(settled),
+            settings: this.#settings,
+            state: this.#state,
+            collisionText: this.#receivedText,
+        });
+
+        const written = buffer.slice(offset, cut);
+        this.#position += written.length;
+        this.#pending = buffer.slice(cut);
+        this.#context = buffer.slice(Math.max(0, cut - contextLength), cut);
+        return replaced.text;
+    }
+
+    #findCut({
+        buffer,
+        offset,
+        candidates,
+    }: {
+        buffer: string;
+        offset: number;
+        candidates: readonly CandidateType[];
+    }): number {
+        let cut = buffer.length - this.#holdBack;
+        for (const detector of this.#settings.detectors) {
+            if (hasPendingStart(detector)) {
+                cut = Math.min(cut, detector.findPendingStart(buffer));
+            }
+        }
+
+        // Moving the cut back can make another candidate cross it, so
+        // repeat until none does.
+        let moved = true;
+        while (moved && cut > offset) {
+            moved = false;
+            for (const candidate of candidates) {
+                if (candidate.start < cut && candidate.end > cut) {
+                    cut = candidate.start;
+                    moved = true;
+                }
+            }
+        }
+        return cut;
+    }
+}
