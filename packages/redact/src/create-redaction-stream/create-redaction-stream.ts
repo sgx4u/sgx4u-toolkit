@@ -33,6 +33,10 @@ const undeclaredMaximumLength = 256;
  *
  * @throws {@link TypeError} When an option or the vault has the wrong type.
  * @throws {@link RangeError} When a detector name or `style` is unknown, or `holdBack` is not a non-negative integer.
+ * @example
+ * const { stream, vault } = createRedactionStream();
+ * const redacted = textStream.pipeThrough(stream);
+ * // "Mail jane@exa" + "mple.com" comes out as "Mail <EMAIL_ADDRESS_1>".
  */
 export function createRedactionStream(
     argumentsObject: CreateRedactionStreamArgumentsType = {},

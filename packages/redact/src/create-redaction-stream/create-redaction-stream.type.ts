@@ -38,7 +38,7 @@ export interface CreateRedactionStreamArgumentsType {
      * Characters held back at the end of the text received so far, so a
      * value split across chunks is still found.
      *
-     * @defaultValue The longest `maximumLength` of the detectors plus 8, which is 329 for the built-in detectors. A custom detector without `maximumLength` counts as 256. JWTs and PEM private key blocks are held back until they end, up to 16 400 characters.
+     * @defaultValue The longest `maximumLength` of the detectors plus 8, which is 329 for the built-in detectors. A custom detector without `maximumLength` counts as 256. Text that could still become a JWT, and an open PEM private key block, are held back until they can no longer change, up to 16 400 characters.
      */
     holdBack?: number;
 }

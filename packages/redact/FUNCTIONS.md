@@ -67,20 +67,22 @@ Every phone detector has the entity type `PHONE_NUMBER`.
 
 ## Types
 
-| Type                                   | Description                                                                                        |
-| -------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `RedactArgumentsType`                  | Arguments of `redact`.                                                                             |
-| `RedactResultType`                     | `{ text, vault, findings }` from `redact`.                                                         |
-| `RestoreArgumentsType`                 | Arguments of `restore`.                                                                            |
-| `CreateRedactorArgumentsType`          | Defaults stored by `createRedactor`.                                                               |
-| `RedactorType`                         | `{ redact, restore }` from `createRedactor`.                                                       |
-| `RedactionDetectorType`                | `{ entityType, find, mask?, maximumLength? }`, the shape of a built-in or custom detector.         |
-| `RedactionMatchType`                   | `{ start, end }`, one match a detector found.                                                      |
-| `RedactionDetectorNameType`            | `"secrets" \| "email" \| "creditCard" \| "aadhaar" \| "PAN" \| "UPIID" \| "phone" \| "ipAddress"`. |
-| `RedactionVaultType`                   | `{ originalValuesByPlaceholder, lastIndexByEntityType }`, a JSON-serializable vault.               |
-| `RedactionFindingType`                 | `{ entityType, start, end, placeholder }`, one redacted value. It carries no original value.       |
-| `RedactionStyleType`                   | `"placeholder" \| "mask"`.                                                                         |
-| `FormatPlaceholderType`                | `(entityType, index) => string`.                                                                   |
-| `CreateRedactionStreamArgumentsType`   | Arguments of `createRedactionStream`, from `@sgx4u/redact/stream`.                                 |
-| `RedactionStreamType`                  | `{ stream, vault }` from `createRedactionStream`, from `@sgx4u/redact/stream`.                     |
-| `CreateRestorationStreamArgumentsType` | Arguments of `createRestorationStream`, from `@sgx4u/redact/stream`.                               |
+Types for the stream functions come from `@sgx4u/redact/stream`; the rest from `@sgx4u/redact`.
+
+| Type                                   | Shape                                                                                             | Description                                                                       |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `RedactArgumentsType`                  | `{ text, detectors?, style?, vault?, formatPlaceholder? }`                                        | Arguments of `redact`.                                                            |
+| `RedactResultType`                     | `{ text, vault, findings }`                                                                       | Result of `redact`.                                                               |
+| `RestoreArgumentsType`                 | `{ text, vault }`                                                                                 | Arguments of `restore`.                                                           |
+| `CreateRedactorArgumentsType`          | `{ detectors?, style?, formatPlaceholder? }`                                                      | Defaults stored by `createRedactor`.                                              |
+| `RedactorType`                         | `{ redact, restore }`                                                                             | `redact` and `restore` with a redactor's defaults applied.                        |
+| `RedactionDetectorType`                | `{ entityType, find, mask?, maximumLength? }`                                                     | Finds one kind of value in text.                                                  |
+| `RedactionMatchType`                   | `{ start, end }`                                                                                  | One match a detector found, as UTF-16 offsets into the scanned text.              |
+| `RedactionDetectorNameType`            | `"secrets" \| "email" \| "creditCard" \| "aadhaar" \| "PAN" \| "UPIID" \| "phone" \| "ipAddress"` | Name of a built-in detector group.                                                |
+| `RedactionVaultType`                   | `{ originalValuesByPlaceholder, lastIndexByEntityType }`                                          | Placeholders and the original values they replace.                                |
+| `RedactionFindingType`                 | `{ entityType, start, end, placeholder }`                                                         | One redacted value, located in the original text.                                 |
+| `RedactionStyleType`                   | `"placeholder" \| "mask"`                                                                         | How a found value is replaced.                                                    |
+| `FormatPlaceholderType`                | `(entityType, index) => string`                                                                   | Builds the placeholder for the `index`-th value of `entityType`, counting from 1. |
+| `CreateRedactionStreamArgumentsType`   | `{ detectors?, style?, vault?, formatPlaceholder?, holdBack? }`                                   | Arguments of `createRedactionStream`.                                             |
+| `RedactionStreamType`                  | `{ stream, vault }`                                                                               | What `createRedactionStream` returns.                                             |
+| `CreateRestorationStreamArgumentsType` | `{ vault }`                                                                                       | Arguments of `createRestorationStream`.                                           |

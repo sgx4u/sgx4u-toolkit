@@ -16,6 +16,9 @@ import type { CreateRestorationStreamArgumentsType } from "./create-restoration-
  * joined output equals `restore` on the whole text.
  *
  * @throws {@link TypeError} When `vault` is not a vault.
+ * @example
+ * const restored = modelReply.pipeThrough(createRestorationStream({ vault }));
+ * // "Hello <EMA" + "IL_ADDRESS_1>!" comes out as "Hello jane@example.com!".
  */
 export function createRestorationStream(
     argumentsObject: CreateRestorationStreamArgumentsType,

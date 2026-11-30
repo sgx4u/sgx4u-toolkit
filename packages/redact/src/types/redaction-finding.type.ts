@@ -15,6 +15,8 @@ export interface RedactionFindingType {
 }
 
 /**
+ * How a found value is replaced.
+ *
  * `"placeholder"` swaps each value for a reversible placeholder recorded in
  * the vault. `"mask"` swaps it for a short hint and records nothing.
  */
