@@ -27,6 +27,8 @@ import type {
  * does not raise while reading; it is treated as `"skip"`. An unknown
  * `pathStyle` or `prototypeKeys`, or an empty `pathDelimiter`, raises
  * `RangeError`.
+ *
+ * @throws {@link RangeError} When `pathStyle` or `prototypeKeys` is unknown, or when `pathDelimiter` is empty.
  */
 export function getPath<
     ObjectType,
