@@ -15,60 +15,34 @@ describe("unicode and invalid input", () => {
     it("returns the invalid-input result for null", () => {
         expect(uncapitalize(null as never)).toBeUndefined();
     });
-    it("accepts an empty string", () => {
-        expect(
-            uncapitalize("") === undefined ||
-                typeof uncapitalize("") === "string" ||
-                typeof uncapitalize("") === "boolean" ||
-                typeof uncapitalize("") === "number" ||
-                Array.isArray(uncapitalize("")) ||
-                (typeof uncapitalize("") === "object" &&
-                    uncapitalize("") !== null),
-        ).toBe(true);
-    });
-    it("accepts a family emoji grapheme", () => {
-        expect(
-            uncapitalize("👨‍👩‍👧") === undefined ||
-                typeof uncapitalize("👨‍👩‍👧") === "string" ||
-                typeof uncapitalize("👨‍👩‍👧") === "boolean" ||
-                typeof uncapitalize("👨‍👩‍👧") === "number" ||
-                Array.isArray(uncapitalize("👨‍👩‍👧")) ||
-                (typeof uncapitalize("👨‍👩‍👧") === "object" &&
-                    uncapitalize("👨‍👩‍👧") !== null),
-        ).toBe(true);
-    });
-    it("accepts a combining mark", () => {
-        expect(
-            uncapitalize("e\u0301") === undefined ||
-                typeof uncapitalize("e\u0301") === "string" ||
-                typeof uncapitalize("e\u0301") === "boolean" ||
-                typeof uncapitalize("e\u0301") === "number" ||
-                Array.isArray(uncapitalize("e\u0301")) ||
-                (typeof uncapitalize("e\u0301") === "object" &&
-                    uncapitalize("e\u0301") !== null),
-        ).toBe(true);
-    });
-    it("accepts Arabic text", () => {
-        expect(
-            uncapitalize("مرحبا") === undefined ||
-                typeof uncapitalize("مرحبا") === "string" ||
-                typeof uncapitalize("مرحبا") === "boolean" ||
-                typeof uncapitalize("مرحبا") === "number" ||
-                Array.isArray(uncapitalize("مرحبا")) ||
-                (typeof uncapitalize("مرحبا") === "object" &&
-                    uncapitalize("مرحبا") !== null),
-        ).toBe(true);
-    });
-    it("accepts CJK text", () => {
-        expect(
-            uncapitalize("你好") === undefined ||
-                typeof uncapitalize("你好") === "string" ||
-                typeof uncapitalize("你好") === "boolean" ||
-                typeof uncapitalize("你好") === "number" ||
-                Array.isArray(uncapitalize("你好")) ||
-                (typeof uncapitalize("你好") === "object" &&
-                    uncapitalize("你好") !== null),
-        ).toBe(true);
+    it.each([
+        {
+            input: "",
+            expected: "",
+            scenario: "an empty string",
+        },
+        {
+            input: "👨‍👩‍👧",
+            expected: "👨\u200d👩\u200d👧",
+            scenario: "a family emoji grapheme",
+        },
+        {
+            input: "e\u0301",
+            expected: "e\u0301",
+            scenario: "a combining mark",
+        },
+        {
+            input: "مرحبا",
+            expected: "مرحبا",
+            scenario: "Arabic text",
+        },
+        {
+            input: "你好",
+            expected: "你好",
+            scenario: "CJK text",
+        },
+    ])("returns the exact result for $scenario", ({ input, expected }) => {
+        expect(uncapitalize(input)).toEqual(expected);
     });
     it("throws when locale is empty or not text", () => {
         expect(() => uncapitalize({ value: "a", locale: "" })).toThrow(

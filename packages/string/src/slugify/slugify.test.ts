@@ -63,7 +63,7 @@ describe("slugify", () => {
                 const once = slugify(value);
                 expect(slugify(once)).toBe(once);
             }),
-            { numRuns: 30 },
+            { numRuns: 30, seed: 20_261_130 },
         );
     });
 });
@@ -72,20 +72,34 @@ describe("unicode and invalid input", () => {
     it("returns the invalid-input result for null", () => {
         expect(slugify(null as never)).toBeUndefined();
     });
-    it("accepts an empty string", () => {
-        expect(typeof slugify("")).toBe("string");
-    });
-    it("accepts a family emoji grapheme", () => {
-        expect(typeof slugify("👨‍👩‍👧")).toBe("string");
-    });
-    it("accepts a combining mark", () => {
-        expect(typeof slugify("e\u0301")).toBe("string");
-    });
-    it("accepts Arabic text", () => {
-        expect(typeof slugify("مرحبا")).toBe("string");
-    });
-    it("accepts CJK text", () => {
-        expect(typeof slugify("你好")).toBe("string");
+    it.each([
+        {
+            input: "",
+            expected: "",
+            scenario: "an empty string",
+        },
+        {
+            input: "👨‍👩‍👧",
+            expected: "",
+            scenario: "a family emoji grapheme",
+        },
+        {
+            input: "e\u0301",
+            expected: "e",
+            scenario: "a combining mark",
+        },
+        {
+            input: "مرحبا",
+            expected: "مرحبا",
+            scenario: "Arabic text",
+        },
+        {
+            input: "你好",
+            expected: "你好",
+            scenario: "CJK text",
+        },
+    ])("returns the exact result for $scenario", ({ input, expected }) => {
+        expect(slugify(input)).toEqual(expected);
     });
     it("throws when maximumLength is negative", () => {
         expect(() => slugify({ value: "a", maximumLength: -1 })).toThrow(

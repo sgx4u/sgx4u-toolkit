@@ -27,50 +27,54 @@ describe("unicode and invalid input", () => {
     it("returns the invalid-input result for null", () => {
         expect(maskString(null as never)).toBeUndefined();
     });
-    it("accepts an empty string", () => {
-        expect(
-            typeof maskString({
+    it.each([
+        {
+            input: {
                 value: "",
                 unmaskedStartLength: 1,
                 unmaskedEndLength: 1,
-            }),
-        ).toBe("string");
-    });
-    it("accepts a family emoji grapheme", () => {
-        expect(
-            typeof maskString({
+            },
+            expected: "",
+            scenario: "an empty string",
+        },
+        {
+            input: {
                 value: "👨‍👩‍👧",
                 unmaskedStartLength: 1,
                 unmaskedEndLength: 1,
-            }),
-        ).toBe("string");
-    });
-    it("accepts a combining mark", () => {
-        expect(
-            typeof maskString({
+            },
+            expected: "👨\u200d👩\u200d👧",
+            scenario: "a family emoji grapheme",
+        },
+        {
+            input: {
                 value: "e\u0301",
                 unmaskedStartLength: 1,
                 unmaskedEndLength: 1,
-            }),
-        ).toBe("string");
-    });
-    it("accepts Arabic text", () => {
-        expect(
-            typeof maskString({
+            },
+            expected: "e\u0301",
+            scenario: "a combining mark",
+        },
+        {
+            input: {
                 value: "مرحبا",
                 unmaskedStartLength: 1,
                 unmaskedEndLength: 1,
-            }),
-        ).toBe("string");
-    });
-    it("accepts CJK text", () => {
-        expect(
-            typeof maskString({
+            },
+            expected: "م***ا",
+            scenario: "Arabic text",
+        },
+        {
+            input: {
                 value: "你好",
                 unmaskedStartLength: 1,
                 unmaskedEndLength: 1,
-            }),
-        ).toBe("string");
+            },
+            expected: "你好",
+            scenario: "CJK text",
+        },
+    ])("returns the exact result for $scenario", ({ input, expected }) => {
+        expect(maskString(input)).toEqual(expected);
     });
     it("throws when unit is unknown", () => {
         expect(() =>

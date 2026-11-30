@@ -14,34 +14,33 @@ describe("unicode and invalid input", () => {
     it("returns the invalid-input result for null", () => {
         expect(splitCodePoints(null as never)).toBeUndefined();
     });
-    it("accepts an empty string", () => {
-        expect(
-            splitCodePoints("") === undefined ||
-                Array.isArray(splitCodePoints("")),
-        ).toBe(true);
-    });
-    it("accepts a family emoji grapheme", () => {
-        expect(
-            splitCodePoints("👨‍👩‍👧") === undefined ||
-                Array.isArray(splitCodePoints("👨‍👩‍👧")),
-        ).toBe(true);
-    });
-    it("accepts a combining mark", () => {
-        expect(
-            splitCodePoints("e\u0301") === undefined ||
-                Array.isArray(splitCodePoints("e\u0301")),
-        ).toBe(true);
-    });
-    it("accepts Arabic text", () => {
-        expect(
-            splitCodePoints("مرحبا") === undefined ||
-                Array.isArray(splitCodePoints("مرحبا")),
-        ).toBe(true);
-    });
-    it("accepts CJK text", () => {
-        expect(
-            splitCodePoints("你好") === undefined ||
-                Array.isArray(splitCodePoints("你好")),
-        ).toBe(true);
+    it.each([
+        {
+            input: "",
+            expected: [],
+            scenario: "an empty string",
+        },
+        {
+            input: "👨‍👩‍👧",
+            expected: ["👨", "\u200d", "👩", "\u200d", "👧"],
+            scenario: "a family emoji grapheme",
+        },
+        {
+            input: "e\u0301",
+            expected: ["e", "\u0301"],
+            scenario: "a combining mark",
+        },
+        {
+            input: "مرحبا",
+            expected: ["م", "ر", "ح", "ب", "ا"],
+            scenario: "Arabic text",
+        },
+        {
+            input: "你好",
+            expected: ["你", "好"],
+            scenario: "CJK text",
+        },
+    ])("returns the exact result for $scenario", ({ input, expected }) => {
+        expect(splitCodePoints(input)).toEqual(expected);
     });
 });

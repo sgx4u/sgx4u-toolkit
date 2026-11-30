@@ -57,60 +57,34 @@ describe("unicode and invalid input", () => {
     it("returns the invalid-input result for null", () => {
         expect(toCamelCase(null as never)).toBeUndefined();
     });
-    it("accepts an empty string", () => {
-        expect(
-            toCamelCase("") === undefined ||
-                typeof toCamelCase("") === "string" ||
-                typeof toCamelCase("") === "boolean" ||
-                typeof toCamelCase("") === "number" ||
-                Array.isArray(toCamelCase("")) ||
-                (typeof toCamelCase("") === "object" &&
-                    toCamelCase("") !== null),
-        ).toBe(true);
-    });
-    it("accepts a family emoji grapheme", () => {
-        expect(
-            toCamelCase("👨‍👩‍👧") === undefined ||
-                typeof toCamelCase("👨‍👩‍👧") === "string" ||
-                typeof toCamelCase("👨‍👩‍👧") === "boolean" ||
-                typeof toCamelCase("👨‍👩‍👧") === "number" ||
-                Array.isArray(toCamelCase("👨‍👩‍👧")) ||
-                (typeof toCamelCase("👨‍👩‍👧") === "object" &&
-                    toCamelCase("👨‍👩‍👧") !== null),
-        ).toBe(true);
-    });
-    it("accepts a combining mark", () => {
-        expect(
-            toCamelCase("e\u0301") === undefined ||
-                typeof toCamelCase("e\u0301") === "string" ||
-                typeof toCamelCase("e\u0301") === "boolean" ||
-                typeof toCamelCase("e\u0301") === "number" ||
-                Array.isArray(toCamelCase("e\u0301")) ||
-                (typeof toCamelCase("e\u0301") === "object" &&
-                    toCamelCase("e\u0301") !== null),
-        ).toBe(true);
-    });
-    it("accepts Arabic text", () => {
-        expect(
-            toCamelCase("مرحبا") === undefined ||
-                typeof toCamelCase("مرحبا") === "string" ||
-                typeof toCamelCase("مرحبا") === "boolean" ||
-                typeof toCamelCase("مرحبا") === "number" ||
-                Array.isArray(toCamelCase("مرحبا")) ||
-                (typeof toCamelCase("مرحبا") === "object" &&
-                    toCamelCase("مرحبا") !== null),
-        ).toBe(true);
-    });
-    it("accepts CJK text", () => {
-        expect(
-            toCamelCase("你好") === undefined ||
-                typeof toCamelCase("你好") === "string" ||
-                typeof toCamelCase("你好") === "boolean" ||
-                typeof toCamelCase("你好") === "number" ||
-                Array.isArray(toCamelCase("你好")) ||
-                (typeof toCamelCase("你好") === "object" &&
-                    toCamelCase("你好") !== null),
-        ).toBe(true);
+    it.each([
+        {
+            input: "",
+            expected: "",
+            scenario: "an empty string",
+        },
+        {
+            input: "👨‍👩‍👧",
+            expected: "👨\u200d👩\u200d👧",
+            scenario: "a family emoji grapheme",
+        },
+        {
+            input: "e\u0301",
+            expected: "e\u0301",
+            scenario: "a combining mark",
+        },
+        {
+            input: "مرحبا",
+            expected: "مرحبا",
+            scenario: "Arabic text",
+        },
+        {
+            input: "你好",
+            expected: "你好",
+            scenario: "CJK text",
+        },
+    ])("returns the exact result for $scenario", ({ input, expected }) => {
+        expect(toCamelCase(input)).toEqual(expected);
     });
     it("throws when locale is empty or not text", () => {
         expect(() => toCamelCase({ value: "a", locale: "" })).toThrow(
@@ -143,7 +117,7 @@ describe("unicode and invalid input", () => {
                     expect(toCamelCase(snake)).toBe(camel);
                 },
             ),
-            { numRuns: 20 },
+            { numRuns: 20, seed: 20_261_130 },
         );
     });
 });

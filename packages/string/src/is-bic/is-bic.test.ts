@@ -12,19 +12,33 @@ describe("unicode and invalid input", () => {
     it("returns the invalid-input result for null", () => {
         expect(isBIC(null as never)).toBe(false);
     });
-    it("accepts an empty string", () => {
-        expect(typeof isBIC("")).toBe("boolean");
-    });
-    it("accepts a family emoji grapheme", () => {
-        expect(typeof isBIC("👨‍👩‍👧")).toBe("boolean");
-    });
-    it("accepts a combining mark", () => {
-        expect(typeof isBIC("e\u0301")).toBe("boolean");
-    });
-    it("accepts Arabic text", () => {
-        expect(typeof isBIC("مرحبا")).toBe("boolean");
-    });
-    it("accepts CJK text", () => {
-        expect(typeof isBIC("你好")).toBe("boolean");
+    it.each([
+        {
+            input: "",
+            expected: false,
+            scenario: "an empty string",
+        },
+        {
+            input: "👨‍👩‍👧",
+            expected: false,
+            scenario: "a family emoji grapheme",
+        },
+        {
+            input: "e\u0301",
+            expected: false,
+            scenario: "a combining mark",
+        },
+        {
+            input: "مرحبا",
+            expected: false,
+            scenario: "Arabic text",
+        },
+        {
+            input: "你好",
+            expected: false,
+            scenario: "CJK text",
+        },
+    ])("returns the exact result for $scenario", ({ input, expected }) => {
+        expect(isBIC(input)).toEqual(expected);
     });
 });

@@ -13,59 +13,33 @@ describe("unicode and invalid input", () => {
     it("returns the invalid-input result for null", () => {
         expect(getReadingTime(null as never)).toBeUndefined();
     });
-    it("accepts an empty string", () => {
-        expect(
-            getReadingTime("") === undefined ||
-                typeof getReadingTime("") === "string" ||
-                typeof getReadingTime("") === "boolean" ||
-                typeof getReadingTime("") === "number" ||
-                Array.isArray(getReadingTime("")) ||
-                (typeof getReadingTime("") === "object" &&
-                    getReadingTime("") !== null),
-        ).toBe(true);
-    });
-    it("accepts a family emoji grapheme", () => {
-        expect(
-            getReadingTime("👨‍👩‍👧") === undefined ||
-                typeof getReadingTime("👨‍👩‍👧") === "string" ||
-                typeof getReadingTime("👨‍👩‍👧") === "boolean" ||
-                typeof getReadingTime("👨‍👩‍👧") === "number" ||
-                Array.isArray(getReadingTime("👨‍👩‍👧")) ||
-                (typeof getReadingTime("👨‍👩‍👧") === "object" &&
-                    getReadingTime("👨‍👩‍👧") !== null),
-        ).toBe(true);
-    });
-    it("accepts a combining mark", () => {
-        expect(
-            getReadingTime("e\u0301") === undefined ||
-                typeof getReadingTime("e\u0301") === "string" ||
-                typeof getReadingTime("e\u0301") === "boolean" ||
-                typeof getReadingTime("e\u0301") === "number" ||
-                Array.isArray(getReadingTime("e\u0301")) ||
-                (typeof getReadingTime("e\u0301") === "object" &&
-                    getReadingTime("e\u0301") !== null),
-        ).toBe(true);
-    });
-    it("accepts Arabic text", () => {
-        expect(
-            getReadingTime("مرحبا") === undefined ||
-                typeof getReadingTime("مرحبا") === "string" ||
-                typeof getReadingTime("مرحبا") === "boolean" ||
-                typeof getReadingTime("مرحبا") === "number" ||
-                Array.isArray(getReadingTime("مرحبا")) ||
-                (typeof getReadingTime("مرحبا") === "object" &&
-                    getReadingTime("مرحبا") !== null),
-        ).toBe(true);
-    });
-    it("accepts CJK text", () => {
-        expect(
-            getReadingTime("你好") === undefined ||
-                typeof getReadingTime("你好") === "string" ||
-                typeof getReadingTime("你好") === "boolean" ||
-                typeof getReadingTime("你好") === "number" ||
-                Array.isArray(getReadingTime("你好")) ||
-                (typeof getReadingTime("你好") === "object" &&
-                    getReadingTime("你好") !== null),
-        ).toBe(true);
+    it.each([
+        {
+            input: "",
+            expected: { words: 0, minutes: 0 },
+            scenario: "an empty string",
+        },
+        {
+            input: "👨‍👩‍👧",
+            expected: { words: 1, minutes: 0.005 },
+            scenario: "a family emoji grapheme",
+        },
+        {
+            input: "e\u0301",
+            expected: { words: 1, minutes: 0.005 },
+            scenario: "a combining mark",
+        },
+        {
+            input: "مرحبا",
+            expected: { words: 1, minutes: 0.005 },
+            scenario: "Arabic text",
+        },
+        {
+            input: "你好",
+            expected: { words: 1, minutes: 0.005 },
+            scenario: "CJK text",
+        },
+    ])("returns the exact result for $scenario", ({ input, expected }) => {
+        expect(getReadingTime(input)).toEqual(expected);
     });
 });
