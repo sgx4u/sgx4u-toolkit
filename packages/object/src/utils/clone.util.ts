@@ -73,6 +73,8 @@ export function cloneShallowValue<Value>(value: Value): Value {
     }
 
     if (Array.isArray(value)) return value.slice() as Value;
+    if (isMapValue(value)) return new Map(value) as Value;
+    if (isSetValue(value)) return new Set(value) as Value;
 
     const leaf = cloneLeaf(value);
     if (leaf !== undefined) return leaf as Value;
