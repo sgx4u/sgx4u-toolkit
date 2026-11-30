@@ -61,7 +61,7 @@ anthropic.toToolSchema({
 
 ## Edge cases
 
-A call's `lossy`, `io`, or `fineTuned` replaces the stored value for that call only. Two instances do not share option objects. The package functions keep their own defaults. A non-object `options`, or a bad `provider`, `lossy`, `io`, or `fineTuned`, throws `TypeError` at creation.
+A defined `lossy`, `io`, or `fineTuned` on a later call replaces the stored value for that call only. An omitted field, or one set to `undefined`, keeps the stored default. Two instances do not share option objects. The package functions keep their own defaults. A non-object `options`, or a bad `provider`, `lossy`, `io`, or `fineTuned`, throws `TypeError` at creation.
 
 ## Related
 
