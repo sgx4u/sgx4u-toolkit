@@ -28,6 +28,14 @@ test("an in-repo file specifier is allowed", () => {
         ),
         true,
     );
+    assert.equal(
+        linkSpecifierEscapesRepository(
+            "link:../../..inside",
+            packageDirectory,
+            rootDirectory,
+        ),
+        false,
+    );
 });
 
 test("package manifests cannot link outside the repository", () => {

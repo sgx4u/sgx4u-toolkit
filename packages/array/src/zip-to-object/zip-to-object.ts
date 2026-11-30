@@ -2,6 +2,7 @@ import type { ZipToObjectArgumentsType } from "./zip-to-object.type.js";
 import { readItem } from "../utils/array.util.js";
 import { typeError } from "../utils/errors.util.js";
 import { readArgumentRecord } from "../utils/argument-record.util.js";
+import { assignOwnProperty } from "../utils/record.util.js";
 
 /**
  * Builds a record from keys and values.
@@ -81,7 +82,11 @@ function assignRecord({
     for (let index = 0; index < keys.length; index += 1) {
         const key = readItem({ array: keys, index });
         const property = String(key);
-        record[property] = readValue({ values, key, index });
+        assignOwnProperty({
+            target: record,
+            key: property,
+            value: readValue({ values, key, index }),
+        });
     }
 
     return record;

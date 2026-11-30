@@ -72,7 +72,6 @@ export const englishWords: WordLanguageType = {
     ],
     hundred: "hundred",
     hundredOrdinal: "hundredth",
-    grouping: "international",
     scales: [
         { value: 1000n, name: "thousand", ordinal: "thousandth" },
         { value: 1_000_000n, name: "million", ordinal: "millionth" },

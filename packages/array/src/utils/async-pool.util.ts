@@ -103,6 +103,10 @@ export async function runInPool<Item, Result>({
     ) => Result | Promise<Result>;
     settle?: boolean | undefined;
 }): Promise<WorkerOutcomeType<Result>[]> {
+    if (work.signal?.aborted) {
+        throw work.signal.reason;
+    }
+
     const outcomes: WorkerOutcomeType<Result>[] = new Array(items.length);
     if (items.length === 0) return outcomes;
 

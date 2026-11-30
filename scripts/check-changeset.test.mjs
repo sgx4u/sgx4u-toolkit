@@ -86,6 +86,52 @@ test("docs, tests, and dev-only manifest edits are not release notes", () => {
     assert.equal(hasNoChangesetLabel("documentation"), false);
 });
 
+test("a globstar files pattern includes a file directly inside the directory", () => {
+    const rootJsonManifest = {
+        name: "@sgx4u/example",
+        private: false,
+        files: ["**/*.json"],
+    };
+    assert.equal(
+        userVisibleChangeReason(
+            "table.json",
+            rootJsonManifest,
+            rootJsonManifest,
+        ),
+        "published file",
+    );
+
+    const nestedJsonManifest = {
+        name: "@sgx4u/example",
+        private: false,
+        files: ["data/**/*.json"],
+    };
+    assert.equal(
+        userVisibleChangeReason(
+            "data/table.json",
+            nestedJsonManifest,
+            nestedJsonManifest,
+        ),
+        "published file",
+    );
+    assert.equal(
+        userVisibleChangeReason(
+            "data/nested/table.json",
+            nestedJsonManifest,
+            nestedJsonManifest,
+        ),
+        "published file",
+    );
+    assert.equal(
+        userVisibleChangeReason(
+            "other/table.json",
+            nestedJsonManifest,
+            nestedJsonManifest,
+        ),
+        null,
+    );
+});
+
 test("a published source change needs a changeset and a tooling change does not", () => {
     const rootDirectory = createRepository();
     writeLibrary(rootDirectory);

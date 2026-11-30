@@ -105,6 +105,11 @@ export function defaultsDeepValues({
     options: DefaultsOptionsType;
 }): object {
     let result: object = cloneShallowValue(object);
+    // A shallow copy points a cycle back at the input. `replaced` lets the
+    // fill treat that input as the copy being built.
+    const replaced = new WeakMap<object, object>();
+    if (result !== object) replaced.set(object, result);
+
     for (const source of sources) {
         if (!isObjectLikeValue(source)) {
             continue;
@@ -116,6 +121,8 @@ export function defaultsDeepValues({
             source,
             options,
             path: [],
+            stack: [],
+            replaced,
         }) as object;
     }
 
@@ -320,8 +327,21 @@ function mergeArrays({
     return merged;
 }
 
+/** One `target`/`source` pair currently being filled, including its result. */
+type FillFrameType = {
+    target: object;
+    source: object;
+    filled: object;
+};
+
+/** Objects replaced by the shallow copy that `defaultsDeep` fills. */
+type ReplacedTargetsType = WeakMap<object, object>;
+
 /**
  * Fills `target` from `source` without overwriting defined values.
+ *
+ * `stack` stops a cycle. A repeated pair returns the object already being
+ * built, so a circular plain object does not recurse forever.
  *
  * @param path - The path of `target`.
  */
@@ -330,14 +350,18 @@ function fillPair({
     source,
     options,
     path,
+    stack,
+    replaced,
 }: {
     target: unknown;
     source: unknown;
     options: DefaultsOptionsType;
     path: PathSegmentType[];
+    stack: FillFrameType[];
+    replaced: ReplacedTargetsType;
 }): unknown {
     if (Array.isArray(target) && Array.isArray(source)) {
-        return fillArrays({ target, source, options, path });
+        return fillArrays({ target, source, options, path, stack, replaced });
     }
 
     if (!isPlainObjectValue(target) || !isPlainObjectValue(source)) {
@@ -345,12 +369,21 @@ function fillPair({
         return target;
     }
 
+    const active = fillInProgress({ stack, target, source });
+    if (active !== undefined) return active;
+
     const filled = createDictionary(target);
+    stack.push({ target, source, filled });
     for (const key of Object.keys(target)) {
         writeOwnProperty({
             target: filled,
             key,
-            value: target[key],
+            value: copiedTargetValue({
+                value: target[key],
+                target,
+                filled,
+                replaced,
+            }),
             prototypeKeys: options.prototypeKeys,
         });
     }
@@ -362,6 +395,22 @@ function fillPair({
 
         const hasTarget = Object.hasOwn(target, key);
         const targetValue = hasTarget ? target[key] : undefined;
+        const logicalTarget = replacedTarget({ value: targetValue, replaced });
+        const activeChild = activeFill({
+            stack,
+            target: logicalTarget,
+            source: source[key],
+        });
+        if (activeChild !== undefined) {
+            writeOwnProperty({
+                target: filled,
+                key,
+                value: activeChild,
+                prototypeKeys: options.prototypeKeys,
+            });
+            continue;
+        }
+
         if (!hasTarget || targetValue === undefined) {
             writeOwnProperty({
                 target: filled,
@@ -380,39 +429,122 @@ function fillPair({
         }
 
         if (
-            isPlainObjectValue(targetValue) &&
+            isPlainObjectValue(logicalTarget) &&
             isPlainObjectValue(source[key])
         ) {
             writeOwnProperty({
                 target: filled,
                 key,
                 value: fillPair({
-                    target: targetValue,
+                    target: logicalTarget,
                     source: source[key],
                     options,
                     path: [...path, key],
+                    stack,
+                    replaced,
                 }),
                 prototypeKeys: options.prototypeKeys,
             });
             continue;
         }
 
-        if (Array.isArray(targetValue) && Array.isArray(source[key])) {
+        if (Array.isArray(logicalTarget) && Array.isArray(source[key])) {
             writeOwnProperty({
                 target: filled,
                 key,
                 value: fillArrays({
-                    target: targetValue,
+                    target: logicalTarget,
                     source: source[key],
                     options,
                     path: [...path, key],
+                    stack,
+                    replaced,
                 }),
                 prototypeKeys: options.prototypeKeys,
             });
         }
     }
 
+    stack.pop();
     return filled;
+}
+
+/**
+ * The object a shallow-copied cycle still points at, or `value` itself.
+ *
+ * @param replaced - Input objects mapped to the copy that stands in for them.
+ */
+function replacedTarget({
+    value,
+    replaced,
+}: {
+    value: unknown;
+    replaced: ReplacedTargetsType;
+}): unknown {
+    if (!isObjectLikeValue(value)) return value;
+
+    return replaced.get(value) ?? value;
+}
+
+/**
+ * A target value stored on the copy.
+ *
+ * A back-edge to the input object becomes the copy being built. Every other
+ * value stays shared.
+ */
+function copiedTargetValue({
+    value,
+    target,
+    filled,
+    replaced,
+}: {
+    value: unknown;
+    target: object;
+    filled: object;
+    replaced: ReplacedTargetsType;
+}): unknown {
+    if (replacedTarget({ value, replaced }) === target) return filled;
+
+    return value;
+}
+
+/**
+ * The in-progress fill for this pair, when `target` is an object already on the stack.
+ *
+ * @returns The copy being built, or `undefined` when this pair is new.
+ */
+function activeFill({
+    stack,
+    target,
+    source,
+}: {
+    stack: readonly FillFrameType[];
+    target: unknown;
+    source: unknown;
+}): object | undefined {
+    if (!isObjectLikeValue(target) || !isObjectLikeValue(source)) {
+        return undefined;
+    }
+
+    return fillInProgress({ stack, target, source });
+}
+
+function fillInProgress({
+    stack,
+    target,
+    source,
+}: {
+    stack: readonly FillFrameType[];
+    target: object;
+    source: object;
+}): object | undefined {
+    for (const frame of stack) {
+        if (frame.target === target && frame.source === source) {
+            return frame.filled;
+        }
+    }
+
+    return undefined;
 }
 
 /**
@@ -429,11 +561,15 @@ function fillArrays({
     source,
     options,
     path,
+    stack,
+    replaced,
 }: {
     target: unknown[];
     source: unknown[];
     options: DefaultsOptionsType;
     path: PathSegmentType[];
+    stack: FillFrameType[];
+    replaced: ReplacedTargetsType;
 }): unknown[] {
     if (options.arrayMerge === "replace") return target;
     if (options.arrayMerge === "concat") {
@@ -449,33 +585,52 @@ function fillArrays({
         return target.concat(appended as unknown[]);
     }
 
+    const active = fillInProgress({ stack, target, source });
+    if (active !== undefined) return active as unknown[];
+
     const length = Math.max(target.length, source.length);
     const filled: unknown[] = [];
+    stack.push({ target, source, filled });
     for (let index = 0; index < length; index += 1) {
         const hasTarget = index < target.length && Object.hasOwn(target, index);
         const hasSource = index < source.length && Object.hasOwn(source, index);
         const targetValue = hasTarget ? target[index] : undefined;
+        const logicalTarget = replacedTarget({ value: targetValue, replaced });
         if (hasTarget && targetValue !== undefined && hasSource) {
             const sourceValue = source[index];
+            const activeChild = activeFill({
+                stack,
+                target: logicalTarget,
+                source: sourceValue,
+            });
+            if (activeChild !== undefined) {
+                filled[index] = activeChild;
+                continue;
+            }
+
             if (
-                isPlainObjectValue(targetValue) &&
+                isPlainObjectValue(logicalTarget) &&
                 isPlainObjectValue(sourceValue)
             ) {
                 filled[index] = fillPair({
-                    target: targetValue,
+                    target: logicalTarget,
                     source: sourceValue,
                     options,
                     path: [...path, index],
+                    stack,
+                    replaced,
                 });
                 continue;
             }
 
-            if (Array.isArray(targetValue) && Array.isArray(sourceValue)) {
+            if (Array.isArray(logicalTarget) && Array.isArray(sourceValue)) {
                 filled[index] = fillArrays({
-                    target: targetValue,
+                    target: logicalTarget,
                     source: sourceValue,
                     options,
                     path: [...path, index],
+                    stack,
+                    replaced,
                 });
                 continue;
             }
@@ -498,5 +653,6 @@ function fillArrays({
         }
     }
 
+    stack.pop();
     return filled;
 }

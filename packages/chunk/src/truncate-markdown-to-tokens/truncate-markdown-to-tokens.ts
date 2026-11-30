@@ -1,0 +1,384 @@
+import { defaultMinimumCodeLines } from "../constants/chunk-defaults.constants.js";
+import { estimateTokenCount } from "../estimate-token-count/estimate-token-count.js";
+import type { CountTokensType } from "../chunk-text/chunk-text.type.js";
+import {
+    parseMarkdownBlocks,
+    type MarkdownBlockType,
+} from "../utils/parse-markdown-blocks.util.js";
+import {
+    assertOptionsRecord,
+    guardCountTokens,
+} from "../utils/resolve-chunk-options.util.js";
+import { createTextSegmenters } from "../utils/text-segmenters.util.js";
+import { describeReceived } from "../utils/describe-received.util.js";
+import type {
+    TruncateMarkdownToTokensArgumentsType,
+    TruncateMarkdownToTokensResultType,
+    TruncationMarkerType,
+    TruncationOmittedType,
+} from "./truncate-markdown-to-tokens.type.js";
+
+interface TruncationStopType {
+    sourceEnd: number;
+    body: string;
+    reconstructed: boolean;
+}
+
+/**
+ * Keeps a token-bounded prefix of Markdown and appends one omission marker.
+ *
+ * Whole blocks are added in order. The first block that does not fit is
+ * split once, and nothing after it is kept. A table splits on rows, a fence
+ * on lines, and a paragraph, list item, or blockquote on sentences. The
+ * result does not end on a heading. When the input already fits, it is
+ * returned unchanged.
+ *
+ * @returns `truncated: false` and the original string when the input already fits.
+ * @throws {TypeError} When the options are not an object, `markdown` is not a string, or `countTokens` or `marker` has the wrong type.
+ * @throws {RangeError} When `maxTokens` or `minimumCodeLines` is not a positive integer, `countTokens` returns a bad number, or the marker cannot fit in `maxTokens`.
+ * @example
+ * truncateMarkdownToTokens({ markdown: "", maxTokens: 10 }).truncated;
+ * // false
+ */
+export function truncateMarkdownToTokens(
+    truncateArguments: TruncateMarkdownToTokensArgumentsType,
+): TruncateMarkdownToTokensResultType {
+    return truncateMarkdownToTokensWithLocale(truncateArguments, "en");
+}
+
+/**
+ * Same as `truncateMarkdownToTokens`, with `locale` for sentence boundaries.
+ *
+ * The package entry always uses `"en"`. `createChunker` passes the locale
+ * stored on the chunker. Sentence splits are the only place it applies.
+ */
+export function truncateMarkdownToTokensWithLocale(
+    truncateArguments: TruncateMarkdownToTokensArgumentsType,
+    locale: string,
+): TruncateMarkdownToTokensResultType {
+    assertOptionsRecord(truncateArguments, "options");
+    const markdown = readMarkdown(truncateArguments.markdown);
+    const maxTokens = readPositiveInteger(
+        truncateArguments.maxTokens,
+        "maxTokens",
+    );
+    const minimumCodeLines = readPositiveInteger(
+        truncateArguments.minimumCodeLines ?? defaultMinimumCodeLines,
+        "minimumCodeLines",
+    );
+    const countTokens = guardCountTokens(
+        readCountTokens(truncateArguments.countTokens),
+    );
+    const marker = readMarker(truncateArguments.marker);
+
+    if (countTokens(markdown) <= maxTokens) {
+        return {
+            markdown,
+            truncated: false,
+            omittedBlocks: 0,
+            estimatedTokens: countTokens(markdown),
+        };
+    }
+
+    const blocks = parseMarkdownBlocks(markdown);
+    const segmenter = createTextSegmenters(locale).sentence;
+    const stops = buildStops(markdown, blocks, minimumCodeLines, segmenter);
+    const selected = selectStop({
+        stops,
+        blocks,
+        markdown,
+        maxTokens,
+        countTokens,
+        marker,
+    });
+    const truncated = selected.markdown !== markdown;
+    return {
+        markdown: selected.markdown,
+        truncated,
+        omittedBlocks: truncated ? selected.omittedBlocks : 0,
+        estimatedTokens: selected.estimatedTokens,
+    };
+}
+
+function buildStops(
+    markdown: string,
+    blocks: readonly MarkdownBlockType[],
+    minimumCodeLines: number,
+    sentenceSegmenter: Intl.Segmenter,
+): TruncationStopType[] {
+    const stops: TruncationStopType[] = [
+        { sourceEnd: 0, body: "", reconstructed: false },
+    ];
+
+    if (blocks.length === 0) {
+        pushGraphemeStops(stops, markdown);
+        return stops;
+    }
+
+    for (const block of blocks) {
+        if (
+            block.kind === "paragraph" ||
+            block.kind === "list-item" ||
+            block.kind === "blockquote"
+        ) {
+            pushSentenceStops(stops, markdown, block, sentenceSegmenter);
+        } else if (block.kind === "code-fence") {
+            pushFenceStops(stops, markdown, block, minimumCodeLines);
+        } else if (block.kind === "table") {
+            pushTableStops(stops, markdown, block);
+        }
+        pushStop(stops, {
+            sourceEnd: block.end,
+            body: markdown.slice(0, block.end),
+            reconstructed: false,
+        });
+    }
+
+    return stops;
+}
+
+function pushSentenceStops(
+    stops: TruncationStopType[],
+    markdown: string,
+    block: MarkdownBlockType,
+    sentenceSegmenter: Intl.Segmenter,
+): void {
+    const slice = markdown.slice(block.start, block.end);
+    for (const segment of sentenceSegmenter.segment(slice)) {
+        const sourceEnd = block.start + segment.index + segment.segment.length;
+        if (sourceEnd <= block.start || sourceEnd >= block.end) continue;
+        pushStop(stops, {
+            sourceEnd,
+            body: markdown.slice(0, sourceEnd),
+            reconstructed: false,
+        });
+    }
+}
+
+function pushFenceStops(
+    stops: TruncationStopType[],
+    markdown: string,
+    block: Extract<MarkdownBlockType, { kind: "code-fence" }>,
+    minimumCodeLines: number,
+): void {
+    const interior = block.hasClosingFence
+        ? block.lineSpans.slice(1, -1)
+        : block.lineSpans.slice(1);
+    if (interior.length < minimumCodeLines) return;
+
+    for (let count = minimumCodeLines; count <= interior.length; count += 1) {
+        const lastLine = interior[count - 1];
+        if (lastLine === undefined) continue;
+        const sourceEnd = lastLine.end;
+        if (sourceEnd >= block.end) continue;
+        const prefix = markdown.slice(0, sourceEnd);
+        const closer = prefix.endsWith("\n")
+            ? `${block.fenceMarker}\n`
+            : `\n${block.fenceMarker}\n`;
+        pushStop(stops, {
+            sourceEnd,
+            body: `${prefix}${closer}`,
+            reconstructed: true,
+        });
+    }
+}
+
+function pushTableStops(
+    stops: TruncationStopType[],
+    markdown: string,
+    block: Extract<MarkdownBlockType, { kind: "table" }>,
+): void {
+    const bodyRows = block.lineSpans.slice(2);
+    for (let count = 1; count <= bodyRows.length; count += 1) {
+        const row = bodyRows[count - 1];
+        if (row === undefined) continue;
+        if (row.end >= block.end) continue;
+        pushStop(stops, {
+            sourceEnd: row.end,
+            body: markdown.slice(0, row.end),
+            reconstructed: false,
+        });
+    }
+}
+
+function pushGraphemeStops(
+    stops: TruncationStopType[],
+    markdown: string,
+): void {
+    const segmenter = new Intl.Segmenter("en", { granularity: "grapheme" });
+    for (const segment of segmenter.segment(markdown)) {
+        const sourceEnd = segment.index + segment.segment.length;
+        if (sourceEnd <= 0 || sourceEnd >= markdown.length) continue;
+        pushStop(stops, {
+            sourceEnd,
+            body: markdown.slice(0, sourceEnd),
+            reconstructed: false,
+        });
+    }
+    pushStop(stops, {
+        sourceEnd: markdown.length,
+        body: markdown,
+        reconstructed: false,
+    });
+}
+
+function pushStop(stops: TruncationStopType[], stop: TruncationStopType): void {
+    stops.push(stop);
+}
+
+function selectStop(selection: {
+    stops: readonly TruncationStopType[];
+    blocks: readonly MarkdownBlockType[];
+    markdown: string;
+    maxTokens: number;
+    countTokens: CountTokensType;
+    marker: TruncationMarkerType | null;
+}): { markdown: string; omittedBlocks: number; estimatedTokens: number } {
+    const { stops, blocks, markdown, maxTokens, countTokens, marker } =
+        selection;
+    let best:
+        | {
+              sourceEnd: number;
+              reconstructed: boolean;
+              markdown: string;
+              omittedBlocks: number;
+              estimatedTokens: number;
+          }
+        | undefined;
+
+    for (const stop of stops) {
+        if (isOrphanHeadingStop(stop, blocks, markdown.length)) continue;
+        const omittedBlocks = countOmittedBlocks(blocks, stop.sourceEnd);
+        const omittedTokens = countTokens(markdown.slice(stop.sourceEnd));
+        const markerText =
+            stop.body === markdown
+                ? ""
+                : renderMarker(marker, {
+                      blocks: omittedBlocks,
+                      tokens: omittedTokens,
+                  });
+        const combined = joinBodyAndMarker(stop.body, markerText);
+        const estimatedTokens = countTokens(combined);
+        if (estimatedTokens > maxTokens) continue;
+        if (
+            best === undefined ||
+            stop.sourceEnd > best.sourceEnd ||
+            (stop.sourceEnd === best.sourceEnd &&
+                !stop.reconstructed &&
+                best.reconstructed)
+        ) {
+            best = {
+                sourceEnd: stop.sourceEnd,
+                reconstructed: stop.reconstructed,
+                markdown: combined,
+                omittedBlocks,
+                estimatedTokens,
+            };
+        }
+    }
+
+    if (best !== undefined) return best;
+
+    const markerOnly = renderMarker(marker, {
+        blocks: blocks.length,
+        tokens: countTokens(markdown),
+    });
+    const markerTokens = countTokens(markerOnly);
+    throw new RangeError(
+        `marker must fit within maxTokens. Received marker token count ${markerTokens} and maxTokens ${maxTokens}.`,
+    );
+}
+
+function isOrphanHeadingStop(
+    stop: TruncationStopType,
+    blocks: readonly MarkdownBlockType[],
+    markdownLength: number,
+): boolean {
+    if (stop.sourceEnd <= 0 || stop.sourceEnd >= markdownLength) return false;
+    let lastIncluded: MarkdownBlockType | undefined;
+    for (const block of blocks) {
+        if (block.end <= stop.sourceEnd) lastIncluded = block;
+        else break;
+    }
+    return (
+        lastIncluded !== undefined &&
+        lastIncluded.kind === "heading" &&
+        lastIncluded.end === stop.sourceEnd
+    );
+}
+
+function countOmittedBlocks(
+    blocks: readonly MarkdownBlockType[],
+    sourceEnd: number,
+): number {
+    let included = 0;
+    for (const block of blocks) {
+        if (block.end <= sourceEnd) included += 1;
+        else break;
+    }
+    return blocks.length - included;
+}
+
+function renderMarker(
+    marker: TruncationMarkerType | null,
+    omitted: TruncationOmittedType,
+): string {
+    if (marker === null) return "";
+    const text = marker(omitted);
+    if (typeof text !== "string") {
+        throw new TypeError(
+            `marker must return a string. Received ${describeReceived(text)}.`,
+        );
+    }
+    return text;
+}
+
+function joinBodyAndMarker(body: string, marker: string): string {
+    if (marker.length === 0) return body;
+    if (body.length === 0) return marker;
+    if (body.endsWith("\n")) return `${body}${marker}`;
+    return `${body}\n${marker}`;
+}
+
+function defaultTruncationMarker(omitted: TruncationOmittedType): string {
+    return `<!-- truncated: ${omitted.blocks} blocks, ~${omitted.tokens} tokens omitted -->`;
+}
+
+function readMarkdown(value: unknown): string {
+    if (typeof value !== "string") {
+        throw new TypeError(
+            `markdown must be a string. Received ${describeReceived(value)}.`,
+        );
+    }
+    return value;
+}
+
+function readPositiveInteger(value: unknown, parameterName: string): number {
+    if (typeof value === "number" && Number.isInteger(value) && value > 0) {
+        return value;
+    }
+    throw new RangeError(
+        `${parameterName} must be a positive integer. Received ${describeReceived(value)}.`,
+    );
+}
+
+function readCountTokens(value: unknown): CountTokensType {
+    if (value === undefined) return estimateTokenCount;
+    if (typeof value !== "function") {
+        throw new TypeError(
+            `countTokens must be a function. Received ${describeReceived(value)}.`,
+        );
+    }
+    return value as CountTokensType;
+}
+
+function readMarker(value: unknown): TruncationMarkerType | null {
+    if (value === undefined) return defaultTruncationMarker;
+    if (value === null) return null;
+    if (typeof value !== "function") {
+        throw new TypeError(
+            `marker must be a function or null. Received ${describeReceived(value)}.`,
+        );
+    }
+    return value as TruncationMarkerType;
+}

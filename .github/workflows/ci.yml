@@ -143,13 +143,13 @@ jobs:
               if: github.event_name == 'pull_request'
               run: git fetch origin "${{ github.base_ref }}" --filter=blob:none
 
-            # Published packages declare node >=22.12. The root toolchain still requires Node 24,
-            # so this job turns engine-strict off only for the install.
+            # Published packages declare node >=22.12. The workspace engines range
+            # includes the current Node 22 release, so this job installs with
+            # engineStrict left on.
             - name: Set up Node.js 22
               uses: ./.github/actions/setup
               with:
                   node-version: "22"
-                  install-args: "--config.engine-strict=false"
               env:
                   TURBO_TOKEN_INPUT: ${{ secrets.TURBO_TOKEN }}
                   TURBO_TEAM_INPUT: ${{ vars.TURBO_TEAM }}

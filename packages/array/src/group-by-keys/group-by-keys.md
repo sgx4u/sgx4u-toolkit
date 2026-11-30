@@ -51,4 +51,4 @@ Record keys are `String(key)`, so distinct objects share `"[object Object]"`. A 
 
 The deepest value is an `Item[]`. An empty `keys` list returns a shallow copy of the array. The return type is `unknown` because the depth follows `keys`.
 
-A non-object returns `undefined`. A non-array `array` returns `undefined` when every key is an iteratee. `keys` must be an array. Any other value throws `TypeError`, including when `array` is also invalid. An entry that is not a property key or a function throws `TypeError`. `keys: []` returns a new array. Holes in that copy are `undefined`. The input is not mutated.
+A non-object returns `undefined`. A non-array `array` returns `undefined` when every key is an iteratee. `keys` must be an array. Any other value throws `TypeError`, including when `array` is also invalid. An entry that is not a property key or a function throws `TypeError`. `keys: []` returns a new array. Holes in that copy are `undefined`. The input is not mutated. The key `__proto__` is stored as an own property. It does not replace the object's prototype.

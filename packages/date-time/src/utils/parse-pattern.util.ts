@@ -288,13 +288,17 @@ function nameLabels({
                   ? "long"
                   : "short";
 
+        const formatter = new Intl.DateTimeFormat(locale, {
+            month: width,
+            timeZone: "UTC",
+        });
+
         return numberedLabels({
             count: 12,
             textAt: (month) =>
-                formatPart({
+                partText({
+                    formatter,
                     epochMilliseconds: Date.UTC(2000, month - 1, 15),
-                    locale,
-                    options: { month: width },
                     type: "month",
                 }),
             fieldsAt: (month) => ({ month }),
@@ -309,13 +313,17 @@ function nameLabels({
     ) {
         const width =
             token === "EEEE" ? "long" : token === "EEEEE" ? "narrow" : "short";
+        const formatter = new Intl.DateTimeFormat(locale, {
+            weekday: width,
+            timeZone: "UTC",
+        });
+
         return numberedLabels({
             count: 7,
             textAt: (weekday) =>
-                formatPart({
+                partText({
+                    formatter,
                     epochMilliseconds: Date.UTC(2000, 0, 2 + weekday),
-                    locale,
-                    options: { weekday: width },
                     type: "weekday",
                 }),
             fieldsAt: (weekday) => ({ weekday }),
@@ -385,6 +393,22 @@ function numberedLabels({
     return labels;
 }
 
+function partText({
+    formatter,
+    epochMilliseconds,
+    type,
+}: {
+    formatter: Intl.DateTimeFormat;
+    epochMilliseconds: number;
+    type: Intl.DateTimeFormatPartTypes;
+}): string {
+    return (
+        formatter
+            .formatToParts(new Date(epochMilliseconds))
+            .find((part) => part.type === type) as Intl.DateTimeFormatPart
+    ).value;
+}
+
 function formatPart({
     epochMilliseconds,
     locale,
@@ -396,9 +420,12 @@ function formatPart({
     options: Intl.DateTimeFormatOptions;
     type: Intl.DateTimeFormatPartTypes;
 }): string {
-    return (
-        new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" })
-            .formatToParts(new Date(epochMilliseconds))
-            .find((part) => part.type === type) as Intl.DateTimeFormatPart
-    ).value;
+    return partText({
+        formatter: new Intl.DateTimeFormat(locale, {
+            ...options,
+            timeZone: "UTC",
+        }),
+        epochMilliseconds,
+        type,
+    });
 }

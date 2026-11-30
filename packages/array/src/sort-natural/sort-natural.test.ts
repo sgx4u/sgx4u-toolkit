@@ -39,6 +39,23 @@ describe("sortNatural", () => {
         ).toEqual([2, 3, 1]);
     });
 
+    it("uses collator sensitivity instead of always comparing variants", () => {
+        expect(
+            sortNatural({
+                array: ["b", "A", "a"],
+                locale: "en",
+                sensitivity: "base",
+            }),
+        ).toEqual(["A", "a", "b"]);
+        expect(
+            sortNatural({
+                array: ["b", "A", "a"],
+                locale: "en",
+                sensitivity: "variant",
+            }),
+        ).toEqual(["a", "A", "b"]);
+    });
+
     it("reverses direction and keeps nulls at the requested end", () => {
         expect(
             sortNatural({
