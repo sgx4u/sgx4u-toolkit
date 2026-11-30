@@ -393,42 +393,84 @@ function encodeDomainLabel(label: string): string {
 }
 
 const domainLabelExpression =
-    /^(?:[\p{L}\p{N}](?:[\p{L}\p{N}-]{0,61}[\p{L}\p{N}])?)$/u;
+    /^[\p{L}\p{N}](?:[\p{L}\p{N}\p{M}-]*[\p{L}\p{N}\p{M}])?$/u;
+
+const maxAsciiLabelLength = 63;
+const maxAsciiDomainLength = 253;
 
 /**
- * Whether `value` is a single domain name or one label.
+ * Maps a domain the way UTS #46 does, as closely as a small helper can.
  *
- * Validation uses the label shape only, so a numeric label is not treated
- * as IPv4 the way a URL hostname would be.
+ * NFKC plus English lowercasing composes NFD input and folds compatibility
+ * characters such as fullwidth letters. It does not strip default-ignorable
+ * characters or treat U+3002 as a dot; those inputs fail validation. It
+ * also does not apply the Bidi Rule. `ß` and `ς` stay as themselves, which
+ * matches the URL parser's non-transitional processing.
  */
-function isDomainOrLabel(value: string): boolean {
-    if (value.length === 0 || value.length > 253 || value.includes("..")) {
+function mapDomainInput(value: string): string {
+    return value.normalize("NFKC").toLocaleLowerCase("en").normalize("NFKC");
+}
+
+/**
+ * Whether one mapped label has the letters, marks, numbers, and hyphens
+ * of a domain label.
+ *
+ * Numeric labels are allowed, so they are not treated as IPv4 the way a
+ * URL hostname would be. Encoded length is checked separately.
+ */
+function isDomainLabel(label: string): boolean {
+    return (
+        label.length > 0 &&
+        !label.startsWith("-") &&
+        !label.endsWith("-") &&
+        domainLabelExpression.test(label)
+    );
+}
+
+/** Whether the ASCII labels stay within the DNS length limits. */
+function isValidEncodedDomain(labels: readonly string[]): boolean {
+    let total = labels.length - 1;
+    if (total > maxAsciiDomainLength) {
         return false;
     }
 
-    return value.split(".").every((label) => domainLabelExpression.test(label));
+    for (const label of labels) {
+        if (label.length > maxAsciiLabelLength) {
+            return false;
+        }
+
+        total += label.length;
+        if (total > maxAsciiDomainLength) {
+            return false;
+        }
+    }
+
+    return true;
 }
 
 /**
  * Converts a domain or label to its ASCII punycode form.
  *
- * Each label is encoded directly. An input that is not a domain or label
- * returns `undefined`.
+ * Each label is mapped, then encoded directly. An input that is not a
+ * domain or label, or that is too long once encoded, returns `undefined`.
  */
 export function domainToPunycode(value: string): string | undefined {
-    for (const label of value.split(".")) {
-        const lower = label.toLocaleLowerCase("en");
-        if (lower.startsWith("xn--") && !isValidPunycodeLabel(lower)) {
-            return undefined;
-        }
+    const mapped = mapDomainInput(value);
+    if (mapped.length === 0 || mapped.includes("..")) {
+        return undefined;
     }
 
-    if (!isDomainOrLabel(value)) return undefined;
+    const encoded: string[] = [];
+    for (const label of mapped.split(".")) {
+        if (!isDomainLabel(label)) return undefined;
+        if (label.startsWith("xn--") && !isValidPunycodeLabel(label)) {
+            return undefined;
+        }
 
-    return value
-        .split(".")
-        .map((label) => encodeDomainLabel(label))
-        .join(".");
+        encoded.push(encodeDomainLabel(label));
+    }
+
+    return isValidEncodedDomain(encoded) ? encoded.join(".") : undefined;
 }
 
 /** Whether an `xn--` label decodes to at least one character. */
@@ -441,22 +483,34 @@ function isValidPunycodeLabel(label: string): boolean {
 /**
  * Converts a punycode domain or label to Unicode.
  *
- * Labels that start with `xn--` are decoded. Other labels are kept. An
- * input that is not a domain or label returns `undefined`.
+ * The input is mapped the same way as {@link domainToPunycode}. Labels
+ * that start with `xn--` are decoded. Other labels are kept. An input
+ * that is not a domain or label, or that is too long once encoded,
+ * returns `undefined`.
  */
 export function domainFromPunycode(value: string): string | undefined {
-    const labels: string[] = [];
-    for (const label of value.split(".")) {
-        const lower = label.toLocaleLowerCase("en");
-        if (lower.startsWith("xn--")) {
-            const decoded = decodePunycodeBody(lower.slice(4));
-            if (decoded === undefined || decoded.length === 0) return undefined;
+    const mapped = mapDomainInput(value);
+    if (mapped.length === 0 || mapped.includes("..")) {
+        return undefined;
+    }
 
-            labels.push(decoded);
+    const decoded: string[] = [];
+    const encoded: string[] = [];
+    for (const label of mapped.split(".")) {
+        if (!isDomainLabel(label)) return undefined;
+        if (label.startsWith("xn--")) {
+            const unicode = decodePunycodeBody(label.slice(4));
+            if (unicode === undefined || unicode.length === 0) {
+                return undefined;
+            }
+
+            decoded.push(unicode);
+            encoded.push(label);
         } else {
-            labels.push(lower);
+            decoded.push(label);
+            encoded.push(encodeDomainLabel(label));
         }
     }
 
-    return isDomainOrLabel(value) ? labels.join(".") : undefined;
+    return isValidEncodedDomain(encoded) ? decoded.join(".") : undefined;
 }

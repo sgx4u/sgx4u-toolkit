@@ -1,3 +1,4 @@
+import fc from "fast-check";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { toPunycode } from "./to-punycode.js";
 describe("toPunycode", () => {
@@ -95,8 +96,8 @@ describe("unicode and invalid input", () => {
         },
         {
             input: "e\u0301",
-            expected: undefined,
-            scenario: "a combining mark",
+            expected: "xn--9ca",
+            scenario: "a decomposed acute accent",
         },
         {
             input: "مرحبا",
@@ -131,6 +132,7 @@ describe("toPunycode encoding", () => {
 
     it.each([
         { value: "xn--z", scenario: "an encoded part that ends early" },
+        { value: "xn--é", scenario: "an encoded part with a non-ASCII digit" },
         { value: "XN--", scenario: "an empty encoded part" },
         { value: "ok.xn--!", scenario: "a second label with a bad digit" },
     ])("returns undefined for $scenario", ({ value }) => {
@@ -173,5 +175,173 @@ describe("toPunycode without the platform URL parser", () => {
         expect(toPunycode("3")).toBe("3");
         expect(toPunycode("münchen")).toBe("xn--mnchen-3ya");
         expect(toPunycode("bücher.example")).toBe("xn--bcher-kva.example");
+    });
+});
+
+describe("toPunycode Unicode mapping and length", () => {
+    it.each([
+        {
+            value: "mu\u0308nchen",
+            expected: "xn--mnchen-3ya",
+            scenario: "an NFD label",
+        },
+        {
+            value: "ｅｘａｍｐｌｅ",
+            expected: "example",
+            scenario: "a fullwidth ASCII label",
+        },
+        {
+            value: "ß",
+            expected: "xn--zca",
+            scenario: "sharp s, not ss",
+        },
+        {
+            value: "ς",
+            expected: "xn--3xa",
+            scenario: "final sigma, not sigma",
+        },
+        {
+            value: "σ",
+            expected: "xn--4xa",
+            scenario: "sigma",
+        },
+        {
+            value: "ü".repeat(57),
+            expected:
+                "xn--tdaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            scenario: "an encoded label of 63 characters",
+        },
+    ])("returns $expected for $scenario", ({ value, expected }) => {
+        expect(toPunycode(value)).toBe(expected);
+    });
+
+    it.each([
+        {
+            value: "ü".repeat(60),
+            scenario: "an encoded label longer than 63 characters",
+        },
+        {
+            value: "ü".repeat(58),
+            scenario: "an encoded label of 64 characters",
+        },
+        {
+            value: [
+                "a".repeat(63),
+                "a".repeat(63),
+                "a".repeat(63),
+                "a".repeat(62),
+            ].join("."),
+            scenario: "an encoded domain longer than 253 characters",
+        },
+        {
+            value: `${"a.".repeat(254)}a`,
+            scenario: "a domain with more than 253 dots-and-labels in ASCII",
+        },
+        {
+            value: "ex\u00ADample",
+            scenario: "a soft hyphen, which NFKC does not strip",
+        },
+        {
+            value: "ex\u200Bample",
+            scenario: "a zero-width space, which NFKC does not strip",
+        },
+        {
+            value: "a\u3002b",
+            scenario:
+                "an ideographic full stop, which NFKC does not map to a dot",
+        },
+    ])("returns undefined for $scenario", ({ value }) => {
+        expect(toPunycode(value)).toBeUndefined();
+    });
+
+    it("accepts an encoded domain of exactly 253 characters", () => {
+        const value = [
+            "a".repeat(63),
+            "a".repeat(63),
+            "a".repeat(63),
+            "a".repeat(61),
+        ].join(".");
+        expect(value.length).toBe(253);
+        expect(toPunycode(value)).toBe(value);
+    });
+
+    it("encodes a mixed Arabic and Latin label that the URL parser rejects", () => {
+        expect(toPunycode("مa")).toBe("xn--a-ooc");
+    });
+});
+
+const propertyParameters = { numRuns: 40, seed: 20_261_130 };
+const differentialAlphabet =
+    "abcdefghijklmnopqrstuvwxyzüéßςσ你مｅｘＡu\u0308e\u0301" as const;
+
+function isIpv4Like(value: string): boolean {
+    const mapped = value
+        .normalize("NFKC")
+        .toLocaleLowerCase("en")
+        .normalize("NFKC");
+    return (
+        mapped.length > 0 &&
+        mapped
+            .split(".")
+            .every(
+                (label) => /^\d+$/u.test(label) || /^0x[0-9a-f]+$/u.test(label),
+            )
+    );
+}
+
+function urlHostname(value: string): string | undefined {
+    try {
+        const url = new URL(`http://${value}`);
+        if (
+            url.pathname !== "/" ||
+            url.username !== "" ||
+            url.password !== "" ||
+            url.search !== "" ||
+            url.hash !== "" ||
+            url.port !== ""
+        ) {
+            return undefined;
+        }
+
+        return url.hostname;
+    } catch {
+        return undefined;
+    }
+}
+
+function hasOverlongHostname(hostname: string): boolean {
+    return (
+        hostname.length > 253 ||
+        hostname.split(".").some((label) => label.length > 63)
+    );
+}
+
+describe("toPunycode versus the platform URL parser", () => {
+    it("matches URL hostname for Unicode labels that are not IPv4-like", () => {
+        fc.assert(
+            fc.property(
+                fc.string({
+                    unit: fc.constantFrom(...differentialAlphabet),
+                    minLength: 1,
+                    maxLength: 16,
+                }),
+                (value) => {
+                    if (isIpv4Like(value)) return;
+                    const hostname = urlHostname(value);
+                    // The URL parser also applies UTS #46 checks we do
+                    // not, such as the Bidi Rule, so a rejected host is
+                    // not a required undefined here.
+                    if (
+                        hostname === undefined ||
+                        hasOverlongHostname(hostname)
+                    ) {
+                        return;
+                    }
+
+                    expect(toPunycode(value)).toBe(hostname);
+                },
+            ),
+            propertyParameters,
+        );
     });
 });
