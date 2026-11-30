@@ -1,3 +1,4 @@
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { areConfusable } from "../index.js";
 
@@ -30,6 +31,24 @@ describe("areConfusable", () => {
 
     it("does not throw for a lone surrogate", () => {
         expect(areConfusable({ first: "\uD800", second: "a" })).toBe(false);
+    });
+
+    it("is symmetric and false for identical strings, for any pair", () => {
+        fc.assert(
+            fc.property(
+                fc.string({ maxLength: 16 }),
+                fc.string({ maxLength: 16 }),
+                (first, second) => {
+                    expect(() =>
+                        areConfusable({ first: `${first}\uD800`, second }),
+                    ).not.toThrow();
+                    expect(areConfusable({ first, second })).toBe(
+                        areConfusable({ first: second, second: first }),
+                    );
+                    expect(areConfusable({ first, second: first })).toBe(false);
+                },
+            ),
+        );
     });
 
     it("throws TypeError when the argument or a string is invalid", () => {

@@ -1,3 +1,4 @@
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { toConfusableSkeleton } from "../index.js";
 
@@ -29,6 +30,18 @@ describe("toConfusableSkeleton", () => {
     it("throws TypeError when text is not a string", () => {
         expect(() => toConfusableSkeleton(1 as unknown as string)).toThrow(
             TypeError,
+        );
+    });
+
+    it("is idempotent for any string and does not throw", () => {
+        fc.assert(
+            fc.property(fc.string({ maxLength: 24 }), (text) => {
+                expect(() =>
+                    toConfusableSkeleton(`${text}\uD800`),
+                ).not.toThrow();
+                const skeleton = toConfusableSkeleton(text);
+                expect(toConfusableSkeleton(skeleton)).toBe(skeleton);
+            }),
         );
     });
 });
