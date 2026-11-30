@@ -18,6 +18,8 @@ Fixed: `getObservedDate` throws a `RangeError` when `policy` is `"next-weekday"`
 
 Fixed: `compareDurations` names `second` in the `RangeError` when that duration has months or years and `relativeTo` is missing.
 
+Fixed: `getNextCronRuns` returns `undefined` when `endDate` is not a date. `getPreviousCronRuns` returns `undefined` when `startDate` is not a date. An unusable bound no longer drops the limit and returns every run.
+
 Fixed: `addBusinessHours` rejects a calendar with no working day without scanning 3660 closed days.
 
 Fixed: `addBusinessDays` rejects a calendar with no working day without scanning 3660 closed days.
