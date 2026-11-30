@@ -9,6 +9,7 @@ import {
     addGregorianDays,
     daysInGregorianMonth,
     ISOWeekdayNumber,
+    isGregorianLeapYear,
 } from "./gregorian.util.js";
 import { weekOfDate } from "./week.util.js";
 import {
@@ -405,13 +406,19 @@ function isDayAllowed({
         return false;
     }
 
-    if (
-        rule.byYearDay !== undefined &&
-        !rule.byYearDay.includes(
-            dayOfYear({ year: day.year, month: day.month, day: day.day }),
-        )
-    ) {
-        return false;
+    if (rule.byYearDay !== undefined) {
+        const ordinal = dayOfYear({
+            year: day.year,
+            month: day.month,
+            day: day.day,
+        });
+        const yearLength = isGregorianLeapYear(day.year) ? 366 : 365;
+        const matches = rule.byYearDay.some(
+            (yearDay) => resolveYearDay({ yearDay, yearLength }) === ordinal,
+        );
+        if (!matches) {
+            return false;
+        }
     }
 
     return (
@@ -466,6 +473,12 @@ function daysInPeriod({
         return daysInWeekNumbers({ parts, rule });
     }
 
+    // YEARLY + BYYEARDAY must expand the named days of the year. Using the
+    // start month, then filtering, would drop every day outside that month.
+    if (rule.frequency === "yearly" && rule.byYearDay !== undefined) {
+        return daysInYearDays({ year: parts.year, yearDays: rule.byYearDay });
+    }
+
     if (rule.frequency === "yearly") {
         const months = rule.byMonth ?? [parts.month];
         const days: { year: number; month: number; day: number }[] = [];
@@ -495,6 +508,56 @@ function daysInPeriod({
     if (rule.frequency === "weekly") return daysInWeek({ parts, rule });
 
     return [{ year: parts.year, month: parts.month, day: parts.day }];
+}
+
+/**
+ * Days named by `BYYEARDAY` in one Gregorian year.
+ *
+ * A negative value counts from the end of the year, so `-1` is 31 December.
+ * A day that does not exist in that year, such as 366 in a common year, is
+ * omitted.
+ */
+function daysInYearDays({
+    year,
+    yearDays,
+}: {
+    year: number;
+    yearDays: readonly number[];
+}): { year: number; month: number; day: number }[] {
+    const yearLength = isGregorianLeapYear(year) ? 366 : 365;
+    const days: { year: number; month: number; day: number }[] = [];
+    for (const yearDay of yearDays) {
+        const resolved = resolveYearDay({ yearDay, yearLength });
+        if (resolved === undefined) continue;
+
+        days.push(
+            addGregorianDays({
+                year,
+                month: 1,
+                day: 1,
+                dayCount: resolved - 1,
+            }),
+        );
+    }
+
+    return days;
+}
+
+/**
+ * @returns The positive day of the year, or `undefined` when it does not
+ * exist in a year of `yearLength` days.
+ */
+function resolveYearDay({
+    yearDay,
+    yearLength,
+}: {
+    yearDay: number;
+    yearLength: number;
+}): number | undefined {
+    const resolved = yearDay > 0 ? yearDay : yearLength + yearDay + 1;
+    if (resolved < 1 || resolved > yearLength) return undefined;
+
+    return resolved;
 }
 
 /**

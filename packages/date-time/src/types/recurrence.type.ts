@@ -64,7 +64,7 @@ export type RecurrenceRuleType = {
     byMonth?: readonly number[];
     /** ISO week numbers to keep. The `BYWEEKNO` part. */
     byWeekNumber?: readonly number[];
-    /** Days of the year to keep. The `BYYEARDAY` part. */
+    /** Days of the year to keep, from 1 through 366 or -366 through -1. The `BYYEARDAY` part. */
     byYearDay?: readonly number[];
     /** Days of the month to keep. The `BYMONTHDAY` part. */
     byMonthDay?: readonly number[];
