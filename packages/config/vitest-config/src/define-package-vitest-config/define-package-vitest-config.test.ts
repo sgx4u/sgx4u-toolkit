@@ -30,6 +30,28 @@ describe("definePackageVitestConfig", () => {
         expect(config.test?.include).toEqual(["src/**/*.test.ts"]);
     });
 
+    it("replaces a preset test field when it is set to undefined", () => {
+        const config = definePackageVitestConfig({
+            test: {
+                environment: undefined,
+            },
+        } as Parameters<typeof definePackageVitestConfig>[0]);
+        expect(config.test?.environment).toBeUndefined();
+        expect(config.test?.include).toEqual(["src/**/*.test.ts"]);
+    });
+
+    it("does not change the options object", () => {
+        const options = {
+            logLevel: "silent" as const,
+            test: { include: ["other.test.ts"] },
+        };
+        definePackageVitestConfig(options);
+        expect(options).toEqual({
+            logLevel: "silent",
+            test: { include: ["other.test.ts"] },
+        });
+    });
+
     it("rejects a function, promise, array, or null", () => {
         const rejectedValues: unknown[] = [
             () => ({}),
