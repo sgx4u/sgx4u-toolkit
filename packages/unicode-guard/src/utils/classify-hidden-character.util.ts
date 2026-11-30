@@ -15,11 +15,16 @@ import {
 } from "../constants/hidden-character.constants.js";
 import type { HiddenCharacterReason } from "../guard-text/guard-text.type.js";
 
+const defaultIgnorablePattern = /^\p{Default_Ignorable_Code_Point}$/u;
+
 /**
  * Why `codePoint` is hidden at `index`, or `undefined` when it is ordinary text.
  *
- * A leading U+FEFF is a byte order mark and is not hidden. The same character
- * later in the text is.
+ * The specific reasons are checked first, so a tag, bidi control, directional
+ * mark, variation selector, or zero-width character keeps its own reason.
+ * Every other Default_Ignorable_Code_Point is "default-ignorable". A leading
+ * U+FEFF is a byte order mark and is not hidden. The same character later in
+ * the text is.
  */
 export function classifyHiddenCharacter(
     codePoint: number,
@@ -56,15 +61,13 @@ export function classifyHiddenCharacter(
     ) {
         return "zero-width";
     }
-    if (
-        (codePoint >= 0x2060 && codePoint <= 0x2064) ||
-        (codePoint === byteOrderMark && index !== 0)
-    ) {
-        return "default-ignorable";
+    if (codePoint === byteOrderMark) {
+        return index === 0 ? undefined : "default-ignorable";
     }
     if (isControlCharacter(codePoint)) return "control";
     if (isPrivateUse(codePoint)) return "private-use";
     if (isNoncharacter(codePoint)) return "noncharacter";
+    if (isDefaultIgnorable(codePoint)) return "default-ignorable";
     return undefined;
 }
 
@@ -91,4 +94,13 @@ function isNoncharacter(codePoint: number): boolean {
     if (codePoint >= 0xfdd0 && codePoint <= 0xfdef) return true;
     const planeOffset = codePoint & 0xffff;
     return planeOffset === 0xfffe || planeOffset === 0xffff;
+}
+
+/**
+ * Default_Ignorable_Code_Point from the engine's Unicode data. The smallest one
+ * is U+00AD, so ASCII and most Latin-1 text skips the regular expression.
+ */
+function isDefaultIgnorable(codePoint: number): boolean {
+    if (codePoint < 0xad) return false;
+    return defaultIgnorablePattern.test(String.fromCodePoint(codePoint));
 }

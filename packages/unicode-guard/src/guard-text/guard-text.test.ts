@@ -111,6 +111,55 @@ describe("guardText", () => {
         expect(reasons("\u2060")).toEqual(["default-ignorable"]);
     });
 
+    it.each([
+        { character: "\u00AD", scenario: "U+00AD SOFT HYPHEN" },
+        { character: "\u034F", scenario: "U+034F COMBINING GRAPHEME JOINER" },
+        { character: "\u115F", scenario: "U+115F HANGUL CHOSEONG FILLER" },
+        { character: "\u17B4", scenario: "U+17B4 KHMER VOWEL INHERENT AQ" },
+        {
+            character: "\u180B",
+            scenario: "U+180B MONGOLIAN FREE VARIATION SELECTOR ONE",
+        },
+        { character: "\u2065", scenario: "unassigned U+2065" },
+        { character: "\u206A", scenario: "U+206A INHIBIT SYMMETRIC SWAPPING" },
+        { character: "\u3164", scenario: "U+3164 HANGUL FILLER" },
+        { character: "\uFFA0", scenario: "U+FFA0 HALFWIDTH HANGUL FILLER" },
+        { character: "\uFFF0", scenario: "unassigned U+FFF0" },
+        {
+            character: "\u{1BCA0}",
+            scenario: "U+1BCA0 SHORTHAND FORMAT LETTER OVERLAP",
+        },
+        {
+            character: "\u{1D173}",
+            scenario: "U+1D173 MUSICAL SYMBOL BEGIN BEAM",
+        },
+        {
+            character: "\u{E0080}",
+            scenario: "unassigned U+E0080 after the Tags block",
+        },
+        {
+            character: "\u{E01F0}",
+            scenario: "unassigned U+E01F0 after the variation selectors",
+        },
+    ])("strips $scenario as default-ignorable", ({ character }) => {
+        expect(guardText(`a${character}b`).text).toBe("ab");
+        expect(reasons(character)).toEqual(["default-ignorable"]);
+    });
+
+    it("keeps the specific reason for default-ignorables that have one", () => {
+        expect(reasons("\u200B\u202E\u200E\uFE0E\u{E0041}")).toEqual([
+            "zero-width",
+            "bidi-control",
+            "directional-mark",
+            "variation-selector",
+            "tag",
+        ]);
+    });
+
+    it("keeps visible Latin-1 characters next to the soft hyphen", () => {
+        expect(guardText("\u00AC\u00AE\u00A0").text).toBe("\u00AC\u00AE\u00A0");
+    });
+
     it("keeps bidi controls only when asked", () => {
         expect(
             guardText("a\u202Eb", { keep: { bidiControls: true } }).text,

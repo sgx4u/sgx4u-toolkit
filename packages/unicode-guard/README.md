@@ -76,17 +76,17 @@ areConfusable({ first: "a", second: "\u0430" }); // true
 
 Removed by default:
 
-| Characters                                                                                                     | Reason               |
-| -------------------------------------------------------------------------------------------------------------- | -------------------- |
-| Tag characters U+E0000..U+E007F outside an RGI flag tag sequence                                               | `tag`                |
-| Bidi embedding, override, and isolate controls U+202A..U+202E and U+2066..U+2069                               | `bidi-control`       |
-| LRM, RLM, and ALM when the text has no right-to-left letter                                                    | `directional-mark`   |
-| U+200B, and U+200C or U+200D outside the contexts below                                                        | `zero-width`         |
-| Variation selectors outside a valid emoji presentation sequence or a registered ideographic variation sequence | `variation-selector` |
-| C0 and C1 controls, and DELETE, except tab, line feed, and carriage return                                     | `control`            |
-| Private-use characters                                                                                         | `private-use`        |
-| Noncharacters                                                                                                  | `noncharacter`       |
-| U+2060..U+2064, and U+FEFF when it is not the first character                                                  | `default-ignorable`  |
+| Characters                                                                                                                                                                              | Reason               |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| Tag characters U+E0000..U+E007F outside an RGI flag tag sequence                                                                                                                        | `tag`                |
+| Bidi embedding, override, and isolate controls U+202A..U+202E and U+2066..U+2069                                                                                                        | `bidi-control`       |
+| LRM, RLM, and ALM when the text has no right-to-left letter                                                                                                                             | `directional-mark`   |
+| U+200B, and U+200C or U+200D outside the contexts below                                                                                                                                 | `zero-width`         |
+| Variation selectors outside a valid emoji presentation sequence or a registered ideographic variation sequence                                                                          | `variation-selector` |
+| C0 and C1 controls, and DELETE, except tab, line feed, and carriage return                                                                                                              | `control`            |
+| Private-use characters                                                                                                                                                                  | `private-use`        |
+| Noncharacters                                                                                                                                                                           | `noncharacter`       |
+| Every other `Default_Ignorable_Code_Point`, such as U+00AD SOFT HYPHEN, U+034F, U+2060..U+206F, the Hangul fillers, and U+E0080..U+E0FFF, and U+FEFF when it is not the first character | `default-ignorable`  |
 
 Kept by default:
 
