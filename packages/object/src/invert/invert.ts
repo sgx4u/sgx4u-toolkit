@@ -30,7 +30,7 @@ const invertFields = ["object", "duplicateValues"] as const;
  * `null`, primitives, and arrays return `undefined`.
  *
  * @param object - A plain object, or the options object.
- * @throws {RangeError} When `duplicateValues` is unknown, or when it is `"throw"` and a key repeats.
+ * @throws {@link RangeError} When `duplicateValues` is unknown, or when it is `"throw"` and a key repeats.
  */
 export function invert(
     invertArguments: InvertArgumentsType & { duplicateValues: "array" },
@@ -98,7 +98,7 @@ function resolveInvert(objectOrArguments: unknown): InvertArgumentsType {
  * Inverts the own enumerable string keys of `source`.
  *
  * @returns The inverted dictionary. Null-prototype inputs stay null-prototype.
- * @throws {RangeError} When `policy` is `"throw"` and a key repeats.
+ * @throws {@link RangeError} When `policy` is `"throw"` and a key repeats.
  */
 function invertPlain({
     source,

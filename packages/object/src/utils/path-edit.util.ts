@@ -90,7 +90,7 @@ export function readPathSegments({
  * @param root - The value to copy. A primitive root is replaced when segments are non-empty.
  * @param segments - Segments from the root. An empty list returns `value`.
  * @param prototypeKeys - How dangerous keys are written.
- * @throws {RangeError} When `prototypeKeys` is `"throw"` and a segment is dangerous.
+ * @throws {@link RangeError} When `prototypeKeys` is `"throw"` and a segment is dangerous.
  */
 export function setPathSegments({
     root,
@@ -122,7 +122,7 @@ export function setPathSegments({
  * spliced out and later items shift. A missing path returns `root`.
  *
  * @param prototypeKeys - How dangerous keys are treated.
- * @throws {RangeError} When `prototypeKeys` is `"throw"` and a segment is dangerous.
+ * @throws {@link RangeError} When `prototypeKeys` is `"throw"` and a segment is dangerous.
  */
 export function unsetPathSegments({
     root,
@@ -205,7 +205,7 @@ function readSegment({
  *
  * @param prototypeKeys - How dangerous keys are written.
  * @param mode - `"set"` writes `value`. `"unset"` removes the last segment.
- * @throws {RangeError} When a dangerous key is rejected.
+ * @throws {@link RangeError} When a dangerous key is rejected.
  */
 function writeSegments({
     current,

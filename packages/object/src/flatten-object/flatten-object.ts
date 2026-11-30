@@ -51,7 +51,7 @@ type FlattenStateType = {
  * skipped. The input is not mutated. `null` and primitives return `undefined`.
  *
  * @returns The flat record, or `undefined` when `object` is not a plain object or array.
- * @throws {RangeError} When `delimiter`, `maxDepth`, `arrays`, `prefix`, or `circular` is invalid, or when a cycle is rejected.
+ * @throws {@link RangeError} When `delimiter`, `maxDepth`, `arrays`, `prefix`, or `circular` is invalid, or when a cycle is rejected.
  */
 export function flattenObject(
     flattenObjectArguments: FlattenObjectArgumentsType,
@@ -88,7 +88,7 @@ export function flattenObject(
  * Reads flatten options from a recognized parameter object.
  *
  * @returns The normalized state and an empty result record.
- * @throws {RangeError} When `delimiter`, `maxDepth`, `arrays`, or `circular` is invalid.
+ * @throws {@link RangeError} When `delimiter`, `maxDepth`, `arrays`, or `circular` is invalid.
  */
 function resolveFlattenState(
     flattenObjectArguments: Record<string, unknown>,
@@ -116,7 +116,7 @@ function resolveFlattenState(
  * Reads `delimiter`.
  *
  * @returns A non-empty string.
- * @throws {RangeError} When `value` is present and is not a non-empty string.
+ * @throws {@link RangeError} When `value` is present and is not a non-empty string.
  */
 function readDelimiter(value: unknown): string {
     if (value === undefined) return defaultPathDelimiter;
@@ -131,7 +131,7 @@ function readDelimiter(value: unknown): string {
  * Reads `maxDepth`.
  *
  * @returns A non-negative finite number, or `Infinity`.
- * @throws {RangeError} When `value` is present and is not a non-negative number.
+ * @throws {@link RangeError} When `value` is present and is not a non-negative number.
  */
 function readMaxDepth(value: unknown): number {
     if (value === undefined) return Number.POSITIVE_INFINITY;
@@ -152,7 +152,7 @@ function readMaxDepth(value: unknown): number {
  * Reads `prefix`.
  *
  * @returns The prefix. An omitted option is `""`.
- * @throws {RangeError} When `value` is present and is not a string.
+ * @throws {@link RangeError} When `value` is present and is not a string.
  */
 function readPrefix(value: unknown): string {
     if (value === undefined) return "";
@@ -167,7 +167,7 @@ function readPrefix(value: unknown): string {
  * Walks `value` and writes leaves into the result.
  *
  * @param prefix - The key for this node. Empty only at an unprefixed root.
- * @throws {RangeError} When `circular` is `"throw"` and `value` is an ancestor.
+ * @throws {@link RangeError} When `circular` is `"throw"` and `value` is an ancestor.
  */
 function walkFlat({
     value,

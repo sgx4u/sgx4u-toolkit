@@ -43,8 +43,8 @@ type SortStateType = {
  * skipped. The input is not mutated. `null` and primitives return `undefined`.
  *
  * @returns The sorted object or a copied array, or `undefined` when `object` is neither.
- * @throws {TypeError} When `compare` is present and is not a function.
- * @throws {RangeError} When `order` or `locale` is invalid.
+ * @throws {@link TypeError} When `compare` is present and is not a function.
+ * @throws {@link RangeError} When `order` or `locale` is invalid.
  */
 export function sortKeys(sortKeysArguments: SortKeysArgumentsType): unknown {
     if (
@@ -73,8 +73,8 @@ export function sortKeys(sortKeysArguments: SortKeysArgumentsType): unknown {
 /**
  * Reads sort options from a recognized parameter object.
  *
- * @throws {TypeError} When `compare` is present and is not a function.
- * @throws {RangeError} When `order` or `locale` is invalid.
+ * @throws {@link TypeError} When `compare` is present and is not a function.
+ * @throws {@link RangeError} When `order` or `locale` is invalid.
  */
 function resolveSortState(
     sortKeysArguments: Record<string, unknown>,
@@ -98,8 +98,8 @@ function resolveSortState(
  *
  * @param order - The validated direction.
  * @returns A compare function whose negative result puts the first argument first.
- * @throws {TypeError} When `compare` is present and is not a function.
- * @throws {RangeError} When `locale` is present and is not a string or a list of strings.
+ * @throws {@link TypeError} When `compare` is present and is not a function.
+ * @throws {@link RangeError} When `locale` is present and is not a string or a list of strings.
  */
 function readCompare({
     sortKeysArguments,
@@ -124,7 +124,7 @@ function readCompare({
 /**
  * Checks that a provided compare callback is a function.
  *
- * @throws {TypeError} When `value` is not a function.
+ * @throws {@link TypeError} When `value` is not a function.
  */
 function assertedCompare(value: unknown): KeyCompareType {
     assertFunction({ value, name: "compare" });
@@ -135,7 +135,7 @@ function assertedCompare(value: unknown): KeyCompareType {
  * Reads `locale`.
  *
  * @returns A string, a list of strings, or `undefined` when the option is omitted.
- * @throws {RangeError} When `value` is present and is not a string or a list of strings.
+ * @throws {@link RangeError} When `value` is present and is not a string or a list of strings.
  */
 function readLocale(value: unknown): string | readonly string[] | undefined {
     if (value === undefined) return undefined;

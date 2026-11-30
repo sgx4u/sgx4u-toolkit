@@ -20,7 +20,7 @@ const mapKeyFields = ["object", "mapper", "deep"] as const;
  * When two keys map to the same name, the later value wins. The input is not
  * mutated. `null`, primitives, and arrays return `undefined`.
  *
- * @throws {TypeError} When `mapper` is not a function.
+ * @throws {@link TypeError} When `mapper` is not a function.
  */
 export function mapKeys(
     mapKeysArguments: MapKeysArgumentsType,

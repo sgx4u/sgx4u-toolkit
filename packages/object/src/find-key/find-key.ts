@@ -11,7 +11,7 @@ import type { FindKeyArgumentsType } from "./find-key.type.js";
  * mutated.
  *
  * @returns The matching key, or `undefined` when none matches.
- * @throws {TypeError} When `predicate` is not a function.
+ * @throws {@link TypeError} When `predicate` is not a function.
  */
 export function findKey(
     findKeyArguments: FindKeyArgumentsType,

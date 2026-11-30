@@ -28,7 +28,7 @@ type ParsedArgumentsType = {
  * keys a reviver may have built itself.
  */
 export function parseJSON(text: string): unknown;
-/** @throws {TypeError} When `reviver` is present and is not a function. */
+/** @throws {@link TypeError} When `reviver` is present and is not a function. */
 export function parseJSON(parseJSONArguments: ParseJSONArgumentsType): unknown;
 /**
  * @param text - A value that is not JSON text. Non-strings return `undefined`.
@@ -74,7 +74,7 @@ export function parseJSON(textOrArguments: unknown): unknown {
  * Reads the string form or the options form.
  *
  * @returns The text and reviver, or `undefined` when the argument is neither.
- * @throws {TypeError} When `reviver` is present and is not a function.
+ * @throws {@link TypeError} When `reviver` is present and is not a function.
  */
 function resolveParse(
     textOrArguments: unknown,
@@ -102,7 +102,7 @@ function resolveParse(
  * An omitted reviver is `undefined`. Any other non-function throws.
  *
  * @param reviver - The option value. It may be absent.
- * @throws {TypeError} When `reviver` is present and is not a function.
+ * @throws {@link TypeError} When `reviver` is present and is not a function.
  */
 function readReviver(reviver: unknown): JSONReviverType | undefined {
     if (reviver === undefined) return undefined;

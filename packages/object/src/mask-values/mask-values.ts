@@ -20,7 +20,7 @@ import type { MaskValuesArgumentsType } from "./mask-values.type.js";
  * ignored. Unchanged parts keep their references. The input is not mutated.
  * A value that is not object-like returns `undefined`.
  *
- * @throws {RangeError} When `pathStyle` or `pathDelimiter` is invalid.
+ * @throws {@link RangeError} When `pathStyle` or `pathDelimiter` is invalid.
  */
 export function maskValues(
     maskValuesArguments: MaskValuesArgumentsType,

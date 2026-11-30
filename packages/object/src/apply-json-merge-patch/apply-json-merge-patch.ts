@@ -24,8 +24,8 @@ import type { ApplyJSONMergePatchArgumentsType } from "./apply-json-merge-patch.
  * Dangerous keys follow `prototypeKeys`. `"skip"` does not write them and
  * does not change `Object.prototype`. The inputs are not mutated.
  *
- * @throws {TypeError} When `applyJSONMergePatchArguments` is not a plain object.
- * @throws {RangeError} When `prototypeKeys` is unknown, or when it is `"throw"` and the patch uses a dangerous key.
+ * @throws {@link TypeError} When `applyJSONMergePatchArguments` is not a plain object.
+ * @throws {@link RangeError} When `prototypeKeys` is unknown, or when it is `"throw"` and the patch uses a dangerous key.
  */
 export function applyJSONMergePatch(
     applyJSONMergePatchArguments: ApplyJSONMergePatchArgumentsType,
@@ -53,7 +53,7 @@ export function applyJSONMergePatch(
  * Merges `patch` into `target`.
  *
  * @param prototypeKeys - How dangerous keys are written.
- * @throws {RangeError} When a dangerous key is rejected.
+ * @throws {@link RangeError} When a dangerous key is rejected.
  */
 function mergeValue({
     target,

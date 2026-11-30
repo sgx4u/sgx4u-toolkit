@@ -39,7 +39,7 @@ type NormalizedUpdateType = {
  * object-like, or when `updates` is neither a plain object nor an array.
  *
  * @returns The edited object, or `undefined` when the input is not valid.
- * @throws {RangeError} When `pathStyle` or `prototypeKeys` is unknown, `pathDelimiter` is empty, or a dangerous key is rejected.
+ * @throws {@link RangeError} When `pathStyle` or `prototypeKeys` is unknown, `pathDelimiter` is empty, or a dangerous key is rejected.
  */
 export function applyPathUpdates(
     applyPathUpdatesArguments: ApplyPathUpdatesArgumentsType,
@@ -81,7 +81,7 @@ export function applyPathUpdates(
  * Writes each update onto a running copy.
  *
  * @param prototypeKeys - How dangerous keys are written.
- * @throws {RangeError} When a dangerous key is rejected.
+ * @throws {@link RangeError} When a dangerous key is rejected.
  */
 function applyUpdates({
     object,

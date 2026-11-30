@@ -34,7 +34,7 @@ export const mapSkip: unique symbol = Symbol("mapSkip");
  * drops the entry. When two entries share a key, the later one wins. The
  * input is not mutated. `null`, primitives, and arrays return `undefined`.
  *
- * @throws {TypeError} When `mapper` is not a function, or when it returns neither a pair nor `mapSkip`.
+ * @throws {@link TypeError} When `mapper` is not a function, or when it returns neither a pair nor `mapSkip`.
  */
 export function mapEntries(
     mapEntriesArguments: MapEntriesArgumentsType,
@@ -128,7 +128,7 @@ function mapEntryArray({
  *
  * @param clones - Containers already mapped during this call.
  * @returns A new dictionary. A null-prototype source stays null-prototype.
- * @throws {TypeError} When `mapper` returns neither a pair nor `mapSkip`.
+ * @throws {@link TypeError} When `mapper` returns neither a pair nor `mapSkip`.
  */
 function mapEntryObject({
     source,
@@ -186,7 +186,7 @@ function mapEntryChild({
  * Writes one mapper result, or drops it.
  *
  * @param result - The dictionary being built. It is mutated.
- * @throws {TypeError} When `mapped` is neither a pair nor `mapSkip`.
+ * @throws {@link TypeError} When `mapped` is neither a pair nor `mapSkip`.
  */
 function writeMappedEntry({
     result,

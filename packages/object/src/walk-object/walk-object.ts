@@ -28,7 +28,7 @@ type WalkFrameType = {
  * walked through `forEachChild`. A cycle is not visited again. `skip` stops
  * the children of the current node. The input is not mutated.
  *
- * @throws {TypeError} When `visitor` is not a function.
+ * @throws {@link TypeError} When `visitor` is not a function.
  */
 export function walkObject(walkObjectArguments: WalkObjectArgumentsType): void {
     assertFunction({ value: walkObjectArguments.visitor, name: "visitor" });
