@@ -36,7 +36,7 @@ type URLCheckOptionsType = {
  * @throws {@link TypeError} When an option has the wrong type, including a `protocols` value that is not an array of strings.
  * @throws {@link RangeError} When a protocol name is empty.
  * @example
- * isURL("https://example.com/path");
+ * isURL("https://example.com/path"); // true
  */
 export function isURL(value: unknown): boolean;
 export function isURL(options: IsURLOptionsType): boolean;

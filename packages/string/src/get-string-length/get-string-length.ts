@@ -16,7 +16,7 @@ import type { GetStringLengthOptionsType } from "./get-string-length.type.js";
  * @throws {@link RangeError} When `unit` is not a known unit.
  * @throws {@link TypeError} When `unit` is present and is not a string.
  * @example
- * getStringLength({ value: "a😀" });
+ * getStringLength({ value: "a😀" }); // 2
  */
 export function getStringLength(
     options: GetStringLengthOptionsType,

@@ -13,6 +13,7 @@ import type { ToSentenceCaseOptionsType } from "./to-sentence-case.type.js";
  * Words come from `splitWords`. The input is not changed.
  *
  * @returns The converted string, or `undefined` when `value` is not a string.
+ * @throws {@link TypeError} When `locale` is present and is not a string or a list of strings.
  * @throws {@link RangeError} When `locale` is empty.
  */
 export function toSentenceCase(value: string): string | undefined;

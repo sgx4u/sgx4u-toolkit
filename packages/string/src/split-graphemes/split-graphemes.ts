@@ -8,7 +8,7 @@ import { splitIntoUnits } from "../utils/units.util.js";
  *
  * @returns The graphemes, or `undefined` when `value` is not a string.
  * @example
- * splitGraphemes("a😀");
+ * splitGraphemes("a😀"); // ["a", "😀"]
  */
 export function splitGraphemes(value: unknown): string[] | undefined {
     if (typeof value !== "string") return undefined;

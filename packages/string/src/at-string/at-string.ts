@@ -9,7 +9,8 @@ import type { AtStringOptionsType } from "./at-string.type.js";
  * A negative index counts from the end. An out-of-range index returns
  * `undefined`, as does a non-string `value`. The input is not changed.
  *
- * @throws {@link RangeError} When `index` is not an integer.
+ * @throws {@link TypeError} When an option has the wrong type.
+ * @throws {@link RangeError} When `index` is not an integer, or `unit` is not a known unit.
  */
 export function atString(options: AtStringOptionsType): string | undefined {
     const resolved = readOptionsCall({

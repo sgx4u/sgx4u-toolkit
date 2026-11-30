@@ -40,5 +40,4 @@ isAlpha("Héllo");
 
 ## Edge cases
 
-An empty string returns `false`. A non-string `locale` throws `TypeError`.
-
+An empty string returns `false`. A non-string `locale` throws `TypeError`. An empty `locale` throws `RangeError`.

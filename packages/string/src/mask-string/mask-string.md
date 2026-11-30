@@ -61,10 +61,9 @@ maskString({ value: "secret", unmaskedStartLength: 1, unmaskedEndLength: 1 });
 
 ## Edge cases
 
-An empty mask character throws `RangeError`.
+An empty mask character throws `RangeError`. An option with the wrong type throws `TypeError`. A negative or non-integer length, or an unknown `unit`, also throws `RangeError`.
 
 ## Related
 
 - [`maskEmail`](../mask-email/mask-email.md) Hides part of an address.
 - [`maskCreditCard`](../mask-credit-card/mask-credit-card.md) Hides all but the last digits of a card number.
-

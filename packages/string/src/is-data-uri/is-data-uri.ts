@@ -15,7 +15,7 @@ const parameterExpression =
  * @param value - Any value. Only a string can match.
  * @returns `true` when `value` is a data URL.
  * @example
- * isDataURI("data:text/plain;base64,SGVsbG8=");
+ * isDataURI("data:text/plain;base64,SGVsbG8="); // true
  */
 export function isDataURI(value: unknown): boolean {
     if (typeof value !== "string" || !/^data:/iu.test(value)) return false;

@@ -16,6 +16,10 @@ export type ConvertCaseOptionsType = Omit<
      * @defaultValue `"capitalize-every-word"`
      */
     style?: TitleCaseStyleType;
-    /** Title-case small words. Used when `case` is `"title"`. */
+    /**
+     * Title-case small words. Used when `case` is `"title"`.
+     *
+     * @defaultValue The small-word list for `style`.
+     */
     smallWords?: readonly string[];
 };

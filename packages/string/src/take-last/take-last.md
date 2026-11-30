@@ -1,6 +1,6 @@
 # `takeLast`
 
-Returns part of `value` measured in `unit`.
+Returns the last `count` units of `value`, measured in `unit`.
 
 ## Import
 
@@ -46,11 +46,10 @@ takeLast({ value: "hello", count: 2 });
 
 ## Edge cases
 
-A negative count throws `RangeError`.
+A negative or non-integer `count`, or an unknown `unit`, throws `RangeError`. An option with the wrong type throws `TypeError`.
 
 ## Related
 
 - [`drop`](../drop/drop.md) Removes units from the start.
 - [`dropLast`](../drop-last/drop-last.md) Removes units from the end.
 - [`take`](../take/take.md) Keeps units from the start.
-

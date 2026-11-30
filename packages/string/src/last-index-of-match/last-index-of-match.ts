@@ -5,6 +5,8 @@ import type { IndexOfMatchOptionsType } from "../index-of-match/index-of-match.t
  * Returns the last unit index of `search`, or -1 when it is missing.
  *
  * A non-string `value` returns `undefined`. The input is not changed.
+ * @throws {@link TypeError} When an option has the wrong type.
+ * @throws {@link RangeError} When `fromIndex` is not an integer, `unit` is unknown, or `locale` is empty.
  */
 export function lastIndexOfMatch(
     options: IndexOfMatchOptionsType,

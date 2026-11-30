@@ -7,7 +7,7 @@
  * non-string returns `false`. The input is not changed.
  *
  * @example
- * isJWT("eyJhbGciOiJub25lIn0.e30.");
+ * isJWT("eyJhbGciOiJub25lIn0.e30."); // true
  */
 export function isJWT(value: unknown): boolean {
     if (typeof value !== "string") return false;

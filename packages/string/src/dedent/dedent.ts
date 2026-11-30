@@ -6,7 +6,7 @@
  *
  * @returns The dedented string, or `undefined` when `value` is not a string.
  * @example
- * dedent("\n  a\n    b\n");
+ * dedent("\n  a\n    b\n"); // "a\n  b"
  */
 export function dedent(value: unknown): string | undefined {
     if (typeof value !== "string") return undefined;

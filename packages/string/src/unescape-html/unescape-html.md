@@ -1,6 +1,6 @@
 # `unescapeHTML`
 
-Reverses and decodes numeric character references.
+Reverses `escapeHTML` and decodes numeric character references.
 
 ## Import
 
@@ -40,4 +40,3 @@ unescapeHTML("&amp;");
 - [`escapeHTMLEntities`](../escape-html-entities/escape-html-entities.md) Escapes markup and named characters.
 - [`unescapeHTMLEntities`](../unescape-html-entities/unescape-html-entities.md) Decodes named and numeric character references.
 - [`stripHTMLTags`](../strip-html-tags/strip-html-tags.md) Removes tags and leaves the text.
-

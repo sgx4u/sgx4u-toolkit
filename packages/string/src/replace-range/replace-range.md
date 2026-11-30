@@ -60,5 +60,4 @@ replaceRange({ value: "abcd", start: 1, end: 3, replacement: "X" });
 
 ## Edge cases
 
-Negative indexes count from the end.
-
+Negative indexes count from the end. An option with the wrong type throws `TypeError`. When `start` is after `end`, an index is not an integer, or `unit` is unknown, the call throws `RangeError`.

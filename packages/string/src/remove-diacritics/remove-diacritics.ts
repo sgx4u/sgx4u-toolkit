@@ -10,7 +10,7 @@ import { stripDiacritics } from "../utils/diacritics.util.js";
  * @param value - Text that may contain accents. A non-string returns `undefined`.
  * @returns The text without combining marks, or `undefined` when `value` is not a string.
  * @example
- * removeDiacritics("Café");
+ * removeDiacritics("Café"); // "Cafe"
  */
 export function removeDiacritics(value: unknown): string | undefined {
     if (typeof value !== "string") return undefined;

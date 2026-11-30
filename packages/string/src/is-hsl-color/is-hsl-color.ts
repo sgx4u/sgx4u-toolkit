@@ -10,7 +10,7 @@
  * input is not changed.
  *
  * @example
- * isHSLColor("hsl(120 100% 50% / 0.5)");
+ * isHSLColor("hsl(120 100% 50% / 0.5)"); // true
  */
 export function isHSLColor(value: unknown): boolean {
     if (typeof value !== "string") return false;

@@ -53,7 +53,7 @@ includesAll({ value: "hello", searches: ["he", "lo"] });
 
 ## Edge cases
 
-A non-string search throws `TypeError`.
+A non-string search throws `TypeError`. An empty `locale` throws `RangeError`.
 
 ## Related
 
@@ -62,4 +62,3 @@ A non-string search throws `TypeError`.
 - [`indexOfMatch`](../index-of-match/index-of-match.md) Returns the first unit index.
 - [`lastIndexOfMatch`](../last-index-of-match/last-index-of-match.md) Returns the last unit index.
 - [`countOccurrences`](../count-occurrences/count-occurrences.md) Counts non-overlapping matches.
-

@@ -54,7 +54,7 @@ maskEmail("jane@example.com");
 
 ## Edge cases
 
-A missing `@` returns `undefined`.
+A missing `@` returns `undefined`. An option with the wrong type throws `TypeError`. A negative or non-integer `unmaskedLocalLength`, or an empty `maskCharacter`, throws `RangeError`.
 
 ## Related
 
@@ -62,4 +62,3 @@ A missing `@` returns `undefined`.
 - [`extractEmails`](../extract-emails/extract-emails.md) Finds addresses inside a larger string.
 - [`maskString`](../mask-string/mask-string.md) Hides the middle of any string.
 - [`maskCreditCard`](../mask-credit-card/mask-credit-card.md) Hides all but the last digits of a card number.
-

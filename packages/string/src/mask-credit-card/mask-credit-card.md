@@ -47,7 +47,7 @@ maskCreditCard("4242 4242 4242 4242");
 
 ## Edge cases
 
-A string with no digits returns `undefined`.
+A string with no digits returns `undefined`. An option with the wrong type throws `TypeError`. A negative or non-integer `unmaskedEndLength`, or an empty `maskCharacter`, throws `RangeError`.
 
 ## Related
 
@@ -56,4 +56,3 @@ A string with no digits returns `undefined`.
 - [`isCreditCard`](../is-credit-card/is-credit-card.md) Checks a payment-card number.
 - [`formatCreditCardNumber`](../format-credit-card-number/format-credit-card-number.md) Groups the digits into fours.
 - [`isLuhn`](../is-luhn/is-luhn.md) Checks the Luhn digit.
-

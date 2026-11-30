@@ -10,8 +10,10 @@ import type { GetIndefiniteArticleOptionsType } from "./get-indefinite-article.t
  * takes `an`. `FBI` takes `an` because the letter name starts with a vowel
  * sound. The input is not changed.
  *
+ * @throws {@link TypeError} When `locale` is present and is not a string or a list of strings.
+ * @throws {@link RangeError} When `locale` is not English.
  * @example
- * getIndefiniteArticle("honour");
+ * getIndefiniteArticle("honour"); // "an"
  */
 export function getIndefiniteArticle(value: string): string;
 /**
