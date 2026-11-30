@@ -48,7 +48,7 @@ isShallowEqual({ first: { a: 1 }, second: { a: 1 } });
 
 ## Edge cases
 
-Nested objects are compared by reference. The function does not throw.
+Nested objects are compared by reference. Dates compare by time. Data views compare by bytes, URLs by href, and `URLSearchParams` by their text. A boxed number, string, boolean, or bigint compares its wrapped value. The function does not throw.
 
 `{ a: nested }` twice, same `nested`: `true`.
 `{ a: { b: 1 } }` twice, different inner objects: `false`.
