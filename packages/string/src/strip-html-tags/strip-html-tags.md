@@ -48,3 +48,4 @@ stripHTMLTags("<b>hi</b>");
 - [`unescapeHTML`](../unescape-html/unescape-html.md) Reverses `escapeHTML`.
 - [`escapeHTMLEntities`](../escape-html-entities/escape-html-entities.md) Escapes markup and named characters.
 - [`unescapeHTMLEntities`](../unescape-html-entities/unescape-html-entities.md) Decodes named and numeric character references.
+- [`parseHTMLFragment`](../parse-html-fragment/parse-html-fragment.md) Parses HTML into a tree by the WHATWG tokenizer rules when tags must be read, not removed.

@@ -36,6 +36,7 @@ describe("createHTMLEntities configured level", () => {
 
     it("unescapes using the configured level", () => {
         expect(html.unescapeHTMLEntities("&amp;")).toBe("&");
+        expect(html.unescapeHTMLEntities("&#x80;&#xD800;")).toBe("€\uFFFD");
     });
 
     it("throws a RangeError for an unknown level", () => {
