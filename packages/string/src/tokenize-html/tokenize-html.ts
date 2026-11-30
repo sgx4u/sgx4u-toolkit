@@ -98,16 +98,18 @@ function* scanTokens(html: string): Generator<HTMLTokenType, void, undefined> {
         textStart = markup.end;
         if (markup.token === undefined) continue;
 
-        yield markup.token;
-        if (markup.token.type !== "start-tag") continue;
-
-        const contentModel = readContentModel(markup.token.name);
+        // Read the name before yielding, because the caller owns the token
+        // object and may change it before the generator resumes.
+        const { token } = markup;
+        const startTagName = token.type === "start-tag" ? token.name : "";
+        const contentModel = readContentModel(startTagName);
+        yield token;
         if (contentModel === undefined) continue;
 
         const contentEnd = findContentEnd({
             html,
             start: index,
-            name: markup.token.name,
+            name: startTagName,
             contentModel,
         });
         if (contentEnd > index) {

@@ -957,3 +957,15 @@ describe("tokenizeHTML properties", () => {
         );
     });
 });
+
+describe("tokenizeHTML caller changes to yielded tokens", () => {
+    it("keeps reading script data when the caller renames the start tag", () => {
+        const types: string[] = [];
+        for (const token of tokenizeHTML("<script><b></script>")) {
+            types.push(token.type);
+            if (token.type === "start-tag") token.name = "div";
+        }
+
+        expect(types).toEqual(["start-tag", "text", "end-tag"]);
+    });
+});
