@@ -52,3 +52,4 @@ The ratio is `(lighter + 0.05) / (darker + 0.05)`. It is not rounded, so a value
 ## Related
 
 - [`getRelativeLuminance`](../get-relative-luminance/get-relative-luminance.md) is the luminance of one color, before two colors are compared.
+- [`meetsWCAGContrast`](../meets-wcag-contrast/meets-wcag-contrast.md) reports whether this ratio meets an AA or AAA threshold.
