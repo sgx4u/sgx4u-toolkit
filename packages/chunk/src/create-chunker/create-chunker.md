@@ -64,7 +64,7 @@ chunker.truncateMarkdownToTokens({ markdown: "hello", marker: null });
 
 ## Edge cases
 
-Validation runs when the chunker is created. A bad size, counter, locale, or preset throws before the chunker is returned, with the same `RangeError` and `TypeError` cases as `chunkText`. A call can replace any stored field. Two chunkers do not share option objects, and creating one does not change `chunkText` imported from the package root. `truncateMarkdownToTokens` on the chunker may omit `maxTokens`; the stored ceiling is used. Passing `marker`, `countTokens`, or `minimumCodeLines` on that call replaces only that call.
+Validation runs when the chunker is created. A bad size, counter, locale, or preset throws before the chunker is returned, with the same `RangeError` and `TypeError` cases as `chunkText`. A defined field on a later call replaces the stored default. An omitted field, or one set to `undefined`, keeps the stored default. Two chunkers do not share option objects, and creating one does not change `chunkText` imported from the package root. `truncateMarkdownToTokens` on the chunker may omit `maxTokens`; the stored ceiling is used. Passing `marker`, `countTokens`, or `minimumCodeLines` on that call replaces only that call.
 
 ## Related
 

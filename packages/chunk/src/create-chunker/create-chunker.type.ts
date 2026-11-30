@@ -12,8 +12,9 @@ import type {
 /**
  * Defaults stored by `createChunker`.
  *
- * A value passed on a later call replaces the stored one. There is no
- * module-level copy of this object.
+ * A defined field on a later call replaces the stored default for that
+ * call. An omitted field, or one set to `undefined`, keeps the stored
+ * default. There is no module-level copy of this object.
  */
 export interface CreateChunkerArgumentsType {
     /**
@@ -58,7 +59,7 @@ export interface CreateChunkerArgumentsType {
 /**
  * `truncateMarkdownToTokens` with the chunker's `maxTokens` already applied.
  *
- * A call can still pass `maxTokens` and replace the stored one.
+ * A defined `maxTokens` on the call replaces the stored ceiling.
  */
 export type BoundTruncateMarkdownArgumentsType = Omit<
     TruncateMarkdownToTokensArgumentsType,
@@ -74,10 +75,10 @@ export type BoundTruncateMarkdownArgumentsType = Omit<
 
 /** Functions returned by `createChunker`. They do not share mutable state. */
 export interface ChunkerType {
-    /** Splits plain text. Call arguments replace the stored defaults. */
+    /** Splits plain text. A defined call field replaces the stored default. */
     chunkText: (chunkTextArguments: ChunkArgumentsType) => ChunkType[];
 
-    /** Splits Markdown. Call arguments replace the stored defaults. */
+    /** Splits Markdown. A defined call field replaces the stored default. */
     chunkMarkdown: (chunkMarkdownArguments: ChunkArgumentsType) => ChunkType[];
 
     /** Trims Markdown. `maxTokens` and `countTokens` fall back to the chunker. */
