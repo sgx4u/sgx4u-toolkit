@@ -2,6 +2,7 @@ import type { IterateeType } from "../types/iteratee.type.js";
 import type { IndexByArgumentsType } from "./index-by.type.js";
 import { assertChoice, describeReceived } from "../utils/errors.util.js";
 import { assertIteratee, resolveIteratee } from "../utils/iteratee.util.js";
+import { assignOwnProperty } from "../utils/record.util.js";
 import {
     readArray,
     readArgumentRecord,
@@ -81,7 +82,7 @@ function indexItems<Item>({
         } else {
             seen.add(key);
         }
-        result[key] = item;
+        assignOwnProperty({ target: result, key, value: item });
     }
 
     return result;
