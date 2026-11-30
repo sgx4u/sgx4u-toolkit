@@ -1,5 +1,8 @@
 import { describeValue } from "../utils/describe-value.util.js";
-import { createPlaceholderMatcher } from "../utils/placeholder-matcher.util.js";
+import {
+    findPlaceholderAt,
+    indexPlaceholders,
+} from "../utils/placeholder-index.util.js";
 import { readVault } from "../utils/vault.util.js";
 import type { RestoreArgumentsType } from "./restore.type.js";
 
@@ -26,11 +29,20 @@ export function restore(argumentsObject: RestoreArgumentsType): string {
     const originalValues = readVault(
         argumentsObject.vault,
     ).originalValuesByPlaceholder;
-    const matcher = createPlaceholderMatcher(Object.keys(originalValues));
-    if (matcher === undefined) return text;
+    const index = indexPlaceholders(Object.keys(originalValues));
 
-    return text.replace(
-        matcher,
-        (placeholder) => originalValues[placeholder] as string,
-    );
+    let output = "";
+    let cursor = 0;
+    for (let position = 0; position < text.length; position += 1) {
+        const placeholder = findPlaceholderAt({ index, text, position });
+        if (placeholder === undefined) continue;
+
+        output +=
+            text.slice(cursor, position) +
+            (originalValues[placeholder] as string);
+        position += placeholder.length - 1;
+        cursor = position + 1;
+    }
+
+    return output + text.slice(cursor);
 }

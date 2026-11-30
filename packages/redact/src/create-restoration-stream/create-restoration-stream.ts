@@ -1,5 +1,9 @@
 import { describeValue } from "../utils/describe-value.util.js";
-import { createPlaceholderMatcher } from "../utils/placeholder-matcher.util.js";
+import {
+    findPlaceholderAt,
+    indexPlaceholders,
+    type PlaceholderIndexType,
+} from "../utils/placeholder-index.util.js";
 import { readVault } from "../utils/vault.util.js";
 import type { RedactionVaultType } from "../types/redaction-vault.type.js";
 import type { CreateRestorationStreamArgumentsType } from "./create-restoration-stream.type.js";
@@ -40,8 +44,7 @@ class StreamRestorer {
     readonly #originalValues: Record<string, string>;
     #pending = "";
     #placeholderCount = -1;
-    #matcher: RegExp | undefined;
-    #longestPlaceholderLength = 0;
+    #index: PlaceholderIndexType = indexPlaceholders([]);
 
     constructor(vault: RedactionVaultType) {
         this.#originalValues = vault.originalValuesByPlaceholder;
@@ -57,24 +60,28 @@ class StreamRestorer {
     }
 
     #emit(isFinal: boolean): string {
-        this.#refreshMatcher();
+        this.#refreshIndex();
         const buffer = this.#pending;
         let cut = isFinal ? buffer.length : this.#findCut(buffer);
 
         let output = "";
         let cursor = 0;
-        if (this.#matcher !== undefined) {
-            this.#matcher.lastIndex = 0;
-            for (const match of buffer.matchAll(this.#matcher)) {
-                if (match.index >= cut) break;
-                const end = match.index + match[0].length;
-                // A whole placeholder that crosses the cut is settled.
-                cut = Math.max(cut, end);
-                output +=
-                    buffer.slice(cursor, match.index) +
-                    (this.#originalValues[match[0]] as string);
-                cursor = end;
-            }
+        for (let position = 0; position < cut; position += 1) {
+            const placeholder = findPlaceholderAt({
+                index: this.#index,
+                text: buffer,
+                position,
+            });
+            if (placeholder === undefined) continue;
+
+            // A whole placeholder that crosses the cut is settled.
+            const end = position + placeholder.length;
+            cut = Math.max(cut, end);
+            output +=
+                buffer.slice(cursor, position) +
+                (this.#originalValues[placeholder] as string);
+            position = end - 1;
+            cursor = end;
         }
 
         output += buffer.slice(cursor, cut);
@@ -84,32 +91,29 @@ class StreamRestorer {
 
     /** Start of the longest tail that is the start of some placeholder. */
     #findCut(buffer: string): number {
-        const placeholders = Object.keys(this.#originalValues);
         const longestTail = Math.min(
             buffer.length,
-            this.#longestPlaceholderLength,
+            this.#index.longestPlaceholderLength,
         );
         for (let length = longestTail; length > 0; length -= 1) {
-            const tail = buffer.slice(buffer.length - length);
-            if (
-                placeholders.some((placeholder) => placeholder.startsWith(tail))
-            ) {
-                return buffer.length - length;
+            const start = buffer.length - length;
+            const group = this.#index.placeholdersByFirstCharacter.get(
+                buffer.charAt(start),
+            );
+            const tail = buffer.slice(start);
+            if (group?.some((placeholder) => placeholder.startsWith(tail))) {
+                return start;
             }
         }
         return buffer.length;
     }
 
-    /** Rebuilds the matcher when the vault has gained placeholders. */
-    #refreshMatcher(): void {
+    /** Rebuilds the index when the vault has gained placeholders. */
+    #refreshIndex(): void {
         const placeholders = Object.keys(this.#originalValues);
         if (placeholders.length === this.#placeholderCount) return;
 
         this.#placeholderCount = placeholders.length;
-        this.#matcher = createPlaceholderMatcher(placeholders);
-        this.#longestPlaceholderLength = Math.max(
-            0,
-            ...placeholders.map((placeholder) => placeholder.length),
-        );
+        this.#index = indexPlaceholders(placeholders);
     }
 }
