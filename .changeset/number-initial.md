@@ -15,3 +15,11 @@ Added: `createNumber` binds locale, currency, rounding, and the other defaults f
 Added: `@sgx4u/number/words/en` and `@sgx4u/number/words/en-IN` spell and parse numbers, including Indian lakh and crore and an optional cheque style. The root import does not download those word lists.
 
 Changed: `randomIntegerSecure` and `randomNumberSecure` throw `TypeError` when `crypto.getRandomValues` is missing. The message names that function and the value that was received.
+
+Breaking: `formatCompactNumber` no longer accepts `notation`.
+
+```js
+formatCompactNumber({ value: 1200, compactDisplay: "short" });
+```
+
+The function always formats in compact notation. A `notation` field was ignored.

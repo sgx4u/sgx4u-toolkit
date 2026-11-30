@@ -1,6 +1,5 @@
 import type {
     CompactDisplayType,
-    NumberNotationType,
     SignDisplayType,
     TrailingZeroDisplayType,
     UseGroupingType,
@@ -28,7 +27,6 @@ export function formatCompactNumber(parameters: {
     roundingMode?: RoundingModeType;
     signDisplay?: SignDisplayType;
     trailingZeroDisplay?: TrailingZeroDisplayType;
-    notation?: NumberNotationType;
     compactDisplay?: CompactDisplayType;
 }): string | undefined {
     const { value, compactDisplay = "short", ...request } = parameters;

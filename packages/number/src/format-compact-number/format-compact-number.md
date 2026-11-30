@@ -23,7 +23,6 @@ function formatCompactNumber(parameters: {
     roundingMode?: RoundingModeType;
     signDisplay?: SignDisplayType;
     trailingZeroDisplay?: TrailingZeroDisplayType;
-    notation?: NumberNotationType;
     compactDisplay?: CompactDisplayType;
 }): string | undefined;
 ```
