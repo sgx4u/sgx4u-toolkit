@@ -392,11 +392,11 @@ function rebindCopy({
     copy: object;
     replacements: Map<object, object>;
 }): void {
-    const keys: PropertyKey[] = Object.keys(copy);
-    for (const symbol of Object.getOwnPropertySymbols(copy)) {
-        const descriptor = Object.getOwnPropertyDescriptor(copy, symbol);
-        if (descriptor?.enumerable === true) keys.push(symbol);
-    }
+    // copyPlain only copies enumerable data symbols; a rebuilt array has none.
+    const keys: PropertyKey[] = [
+        ...Object.keys(copy),
+        ...Object.getOwnPropertySymbols(copy),
+    ];
 
     for (const key of keys) {
         const value = readOwnProperty({ value: copy, key });

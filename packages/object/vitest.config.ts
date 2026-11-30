@@ -6,7 +6,7 @@ import type { ViteUserConfig } from "vitest/config";
  *
  * The binding is annotated so `isolatedDeclarations` can type the default
  * export. Coverage uses the v8 provider. Thresholds match the package bar:
- * 90% lines and 84% branches.
+ * 100% lines, branches, functions, and statements.
  */
 const vitestConfig: ViteUserConfig = definePackageVitestConfig({
     test: {
@@ -23,10 +23,10 @@ const vitestConfig: ViteUserConfig = definePackageVitestConfig({
                 "src/hash.ts",
             ],
             thresholds: {
-                lines: 90,
-                branches: 84,
-                functions: 90,
-                statements: 90,
+                lines: 100,
+                branches: 100,
+                functions: 100,
+                statements: 100,
             },
         },
     },
