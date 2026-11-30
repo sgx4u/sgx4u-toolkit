@@ -31,6 +31,13 @@ import {
     walkObject,
 } from "./index.js";
 
+/** A function whose `name` is empty, so error text says `a function`. */
+function createAnonymousFunction(): () => undefined {
+    return function () {
+        return undefined;
+    };
+}
+
 type UnknownFunction = (value?: unknown) => unknown;
 
 const returnFalseFunctions = [
@@ -112,7 +119,12 @@ const exampleValues: { scenario: string; value: unknown; received: string }[] =
         { scenario: "a number", value: 1, received: "1" },
         { scenario: "a string", value: "x", received: '"x"' },
         { scenario: "a boolean", value: true, received: "true" },
-        { scenario: "an array", value: [], received: "[object Array]" },
+        { scenario: "an array", value: [], received: "an array of length 0" },
+        {
+            scenario: "an array of length 3",
+            value: [1, 2, 3],
+            received: "an array of length 3",
+        },
         {
             scenario: "a symbol",
             value: Symbol.for("missing-arguments"),
@@ -120,9 +132,16 @@ const exampleValues: { scenario: string; value: unknown; received: string }[] =
         },
         { scenario: "a bigint", value: 1n, received: "1n" },
         {
-            scenario: "a function",
-            value: () => undefined,
-            received: "[object Function]",
+            scenario: "an anonymous function",
+            value: createAnonymousFunction(),
+            received: "a function",
+        },
+        {
+            scenario: "a named function",
+            value: function parse() {
+                return undefined;
+            },
+            received: "a function named parse",
         },
     ];
 

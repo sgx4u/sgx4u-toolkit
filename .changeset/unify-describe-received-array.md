@@ -2,6 +2,6 @@
 "@sgx4u/array": patch
 ---
 
-Summary: Error messages name a received bigint, function, or array with the same labels as the other toolkit packages.
+Summary: Error messages name a received value in plain wording that is easier to read.
 
-Changed: `take` now writes a received bigint as `1n`, a function as `[object Function]`, and an array as `[object Array]` in its error messages. Other thrown errors that name a received value use the same labels. They already used `Object.prototype.toString` tags for other objects.
+Changed: `take` now writes a received function as `a function` or `a function named parse`, an array as `an array of length 3`, a plain object as `an object`, and other objects from their constructor name, such as `a Date` or `an Error`. Other thrown errors that name a received value use the same labels. A bigint is still written as `1n`.

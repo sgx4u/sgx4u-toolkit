@@ -2,6 +2,60 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { estimateTokenCount } from "../index.js";
 
+/** A function whose `name` is empty, so error text says `a function`. */
+function createAnonymousFunction(): () => undefined {
+    return function () {
+        return undefined;
+    };
+}
+
+function createTaggedObject(tag: string): object {
+    const value = Object.create(Object.create(null)) as {
+        [Symbol.toStringTag]?: string;
+    };
+    value[Symbol.toStringTag] = tag;
+    return value;
+}
+
+function createFunctionWithThrowingName(): object {
+    return new Proxy(
+        function parse() {
+            return undefined;
+        },
+        {
+            get(target, property, receiver) {
+                if (property === "name") {
+                    throw new Error("no");
+                }
+
+                return Reflect.get(target, property, receiver);
+            },
+        },
+    );
+}
+
+function createArrayWithThrowingLength(): unknown[] {
+    return new Proxy([1, 2, 3], {
+        get(target, property, receiver) {
+            if (property === "length") {
+                throw new Error("no");
+            }
+
+            return Reflect.get(target, property, receiver);
+        },
+    });
+}
+
+function createObjectWithThrowingTag(): object {
+    const value = Object.create(Object.create(null));
+    Object.defineProperty(value, Symbol.toStringTag, {
+        get() {
+            throw new Error("no");
+        },
+    });
+    return value;
+}
+
 describe("estimateTokenCount", () => {
     it("returns 0 for an empty string", () => {
         expect(estimateTokenCount("")).toBe(0);
@@ -88,5 +142,77 @@ describe("estimateTokenCount", () => {
         expect(() =>
             estimateTokenCount(undefined as unknown as string),
         ).toThrow(/text must be a string/);
+    });
+
+    it.each([
+        { text: undefined, received: "undefined", scenario: "undefined" },
+        { text: 1, received: "1", scenario: "a number" },
+        {
+            text: createAnonymousFunction(),
+            received: "a function",
+            scenario: "an anonymous function",
+        },
+        {
+            text: function parse() {
+                return undefined;
+            },
+            received: "a function named parse",
+            scenario: "a named function",
+        },
+        {
+            text: [],
+            received: "an array of length 0",
+            scenario: "an empty array",
+        },
+        { text: {}, received: "an object", scenario: "a plain object" },
+        { text: new Date(), received: "a Date", scenario: "a Date" },
+    ])("names $scenario as the received text", ({ text, received }) => {
+        expect(() => estimateTokenCount(text as never)).toThrow(
+            new TypeError(`text must be a string. Received ${received}.`),
+        );
+    });
+});
+
+describe("estimateTokenCount received-value wording", () => {
+    it.each([
+        {
+            value: new Uint8Array(2),
+            received: "an Uint8Array",
+            scenario: "a Uint8Array",
+        },
+        {
+            value: createTaggedObject("Module"),
+            received: "a Module",
+            scenario: "a tagged object",
+        },
+        {
+            value: createTaggedObject("URL"),
+            received: "an URL",
+            scenario: "a vowel-tagged object",
+        },
+        {
+            value: Object.create(Object.create(null)),
+            received: "an object",
+            scenario: "a nameless object",
+        },
+        {
+            value: createArrayWithThrowingLength(),
+            received: "an object",
+            scenario: "an array whose length throws",
+        },
+        {
+            value: createFunctionWithThrowingName(),
+            received: "a function",
+            scenario: "a function whose name throws",
+        },
+        {
+            value: createObjectWithThrowingTag(),
+            received: "an object",
+            scenario: "an object whose tag throws",
+        },
+    ])("names $scenario in the error message", ({ value, received }) => {
+        expect(() => estimateTokenCount(value as never)).toThrow(
+            new TypeError(`text must be a string. Received ${received}.`),
+        );
     });
 });
