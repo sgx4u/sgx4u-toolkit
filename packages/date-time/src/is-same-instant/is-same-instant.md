@@ -52,7 +52,7 @@ isSameInstant({ first: "2024-01-01T00:00:00Z", second: 0 });
 
 ## Edge cases
 
-A number is Unix time in milliseconds. Text with a `Z` or numeric offset is an instant. A value that is not a real date returns `undefined`.
+A number is Unix time in milliseconds. Text with a `Z` or numeric offset is an instant. A value that is not a real date returns `false`.
 
 ## Related
 

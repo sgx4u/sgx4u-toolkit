@@ -5,6 +5,8 @@ import type { IsTodayArgumentsType } from "./is-today.type.js";
 /**
  * Reports whether a date falls on today's calendar day in a time zone.
  *
+ * A value that is not a real date returns `false`.
+ *
  * @throws {@link RangeError} When `timeZone` is not usable.
  * @example
  * isToday({ date: "2026-11-26T23:00:00Z", now: "2026-11-26T01:00:00Z", timeZone: "UTC" }); // true

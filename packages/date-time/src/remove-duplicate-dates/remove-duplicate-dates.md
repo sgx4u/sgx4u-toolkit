@@ -68,7 +68,7 @@ removeDuplicateDates({
 
 ## Edge cases
 
-Later dates that fall in a unit already seen are dropped. The input array stays unchanged, and each result is a new `Date`. A value that is not an array throws `TypeError`. An invalid entry, unit, or zone throws `RangeError`. Weeks start on Monday.
+Later dates that fall in a unit already seen are dropped. The input array stays unchanged, and each result is a new `Date`. A value that is not an array, or an entry that is not a real date, returns `undefined`. An invalid unit or zone throws `RangeError`. Weeks start on Monday.
 
 The unit is a wall-clock unit in `timeZone`. A daylight-saving day is still one calendar day. On 2024-03-10 in `America/New_York`, 1:30 and 3:30 local (`06:30Z` and `07:30Z`) share a day because 2:00 does not exist, so the second instant is dropped. A skipped unit boundary moves forward to the first instant that exists.
 

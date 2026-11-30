@@ -41,7 +41,7 @@ toJulianDate("2024-02-29T00:00:00Z");
 
 ## Edge cases
 
-The conversion is `unixMilliseconds / 86400000 + 2440587.5`. Noon UTC is a whole Julian Date, and midnight UTC ends in `.5`. An invalid date throws `RangeError`. The input is an absolute instant.
+The conversion is `unixMilliseconds / 86400000 + 2440587.5`. Noon UTC is a whole Julian Date, and midnight UTC ends in `.5`. A date that is not a real date returns `undefined`. The input is an absolute instant.
 
 ## Related
 

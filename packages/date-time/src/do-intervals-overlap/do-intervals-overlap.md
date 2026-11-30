@@ -69,7 +69,7 @@ doIntervalsOverlap({ first: leapDay, second: march });
 
 ## Edge cases
 
-Intervals that only share an endpoint do not overlap unless `countTouchingAsOverlap` is `true`. An interval overlaps itself. An invalid interval throws `RangeError`.
+Intervals that only share an endpoint do not overlap unless `countTouchingAsOverlap` is `true`. An interval overlaps itself. An interval that is not usable returns `undefined`.
 
 ## Related
 

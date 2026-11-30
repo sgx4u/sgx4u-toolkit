@@ -52,7 +52,7 @@ getUTCOffset({ date: "2024-06-15T12:00:00Z", timeZone: "UTC" });
 
 ## Edge cases
 
-Positive means the zone is ahead of UTC. The value can include a fraction when a historical offset is not a whole minute. Daylight saving changes the offset for the same zone. An unknown zone or a value that is not a real date throws a `RangeError`.
+Positive means the zone is ahead of UTC. The value can include a fraction when a historical offset is not a whole minute. Daylight saving changes the offset for the same zone. An unknown zone throws a `RangeError`. A value that is not a real date returns `undefined`.
 
 ## Related
 

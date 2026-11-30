@@ -55,7 +55,7 @@ isDaylightSavingTime({ date: "2026-07-15T00:00:00Z", timeZone: "UTC" });
 
 ## Edge cases
 
-Daylight saving means the offset is greater than the smaller of the offsets on 1 January and 1 July of that year in the zone. A zone that does not change offset, including UTC, returns `false`. An unknown zone or a value that is not a real date throws a `RangeError`.
+Daylight saving means the offset is greater than the smaller of the offsets on 1 January and 1 July of that year in the zone. A zone that does not change offset, including UTC, returns `false`. An unknown zone throws a `RangeError`. A value that is not a real date returns `false`.
 
 ## Related
 

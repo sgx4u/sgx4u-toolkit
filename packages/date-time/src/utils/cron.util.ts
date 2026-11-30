@@ -235,7 +235,7 @@ export function cronMatches({
  * A skipped wall time does not run. A repeated wall time runs once, at the
  * earlier instant.
  *
- * @param start - The first instant that may be returned is strictly after this.
+ * @param start - A matching run at this instant is included.
  * @param end - An exclusive bound. The search also stops after 366 days.
  * @returns The runs, oldest first.
  */

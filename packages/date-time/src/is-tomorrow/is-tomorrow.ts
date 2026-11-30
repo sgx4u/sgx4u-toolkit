@@ -6,6 +6,8 @@ import type { IsTomorrowArgumentsType } from "./is-tomorrow.type.js";
 /**
  * Reports whether a date falls on the calendar day after today.
  *
+ * A value that is not a real date returns `false`.
+ *
  * @throws {@link RangeError} When `timeZone` is not usable.
  * @example
  * isTomorrow({ date: "2026-11-27T00:00:00Z", now: "2026-11-26T00:00:00Z", timeZone: "UTC" }); // true

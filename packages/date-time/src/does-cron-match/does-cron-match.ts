@@ -8,7 +8,8 @@ import type { DoesCronMatchArgumentsType } from "./does-cron-match.type.js";
  * Reports whether a schedule fires at a date.
  *
  * When both the day of the month and the day of the week are restricted,
- * either field matching is enough.
+ * either field matching is enough. An expression that does not parse, or a
+ * date that is not usable, returns `false`.
  *
  * @throws {@link RangeError} When `timeZone` is not a usable zone.
  * @example
