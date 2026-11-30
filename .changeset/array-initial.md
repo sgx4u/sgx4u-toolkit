@@ -14,3 +14,4 @@ Fixed: `groupByKeys` stores a `__proto__` key as an own property.
 Fixed: `countBy` stores a `__proto__` key as an own property.
 Fixed: `indexBy` stores a `__proto__` key as an own property.
 Fixed: `zipToObject` stores a `__proto__` key as an own property.
+Fixed: `updateWhere` passes the source array to `predicate`.
