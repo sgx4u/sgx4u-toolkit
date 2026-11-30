@@ -139,6 +139,27 @@ describe("createLLMRetry", () => {
         expect(calls).toBe(1);
     });
 
+    it("treats a spend-cap message on the body itself as non-retryable", async () => {
+        let calls = 0;
+        const client = createLLMRetry({
+            retries: 3,
+            minimumDelay: 0,
+            jitter: "none",
+            readBody: async () => ({
+                type: "billing_error",
+                message: "Your credit balance is too low.",
+            }),
+        });
+        const response = await client.retry({
+            run: () => {
+                calls += 1;
+                return new Response(null, { status: 429 });
+            },
+        });
+        expect((response as Response).status).toBe(429);
+        expect(calls).toBe(1);
+    });
+
     it("uses a caller delay when it is longer than the headers", async () => {
         vi.useFakeTimers();
         try {
@@ -346,6 +367,26 @@ describe("createLLMRetry", () => {
                 }),
             ).resolves.toBe(7_000);
         });
+    });
+
+    it("ignores an explicit undefined option and keeps the bound default", async () => {
+        const client = createLLMRetry({
+            retries: 1,
+            minimumDelay: 0,
+            jitter: "none",
+        });
+        let calls = 0;
+        await expect(
+            client.retry({
+                retries: undefined,
+                run: () => {
+                    calls += 1;
+                    if (calls === 1) throw new TypeError("offline");
+                    return "ok";
+                },
+            } as unknown as Parameters<typeof client.retry>[0]),
+        ).resolves.toBe("ok");
+        expect(calls).toBe(2);
     });
 
     it("lets a caller shouldRetry replace the preset decision", async () => {
