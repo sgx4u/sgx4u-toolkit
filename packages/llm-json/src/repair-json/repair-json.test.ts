@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { repairJSON } from "../index.js";
+import { parsePartialJSON, repairJSON } from "../index.js";
 
 describe("repairJSON", () => {
     it("keeps a valid JSON primitive that has no object or array", () => {
@@ -9,6 +9,16 @@ describe("repairJSON", () => {
         expect(repairJSON("  12  ")).toBe("12");
         expect(repairJSON('"["')).toBe('"["');
         expect(JSON.parse(repairJSON('"["') ?? "")).toBe("[");
+    });
+
+    it("reproduces the text JSON.stringify wrote for a negative zero", () => {
+        // The shrunk input from the repair property: `[-0]` serializes as
+        // `[0]`, so the parse must equal `JSON.parse(text)`, not `[-0]`.
+        const text = JSON.stringify([-0]);
+        expect(text).toBe("[0]");
+        expect(repairJSON(text)).toBe("[0]");
+        expect(JSON.parse(repairJSON(text) ?? "")).toEqual(JSON.parse(text));
+        expect(parsePartialJSON(text)).toEqual({ value: [0], complete: true });
     });
 
     it("returns valid JSON unchanged aside from outer whitespace", () => {

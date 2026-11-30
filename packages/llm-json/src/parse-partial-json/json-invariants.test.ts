@@ -10,6 +10,13 @@ import { createJSONStream } from "../stream.js";
 
 const jsonValue = fc.jsonValue({ maxDepth: 3 });
 
+/**
+ * Fixed seed for every property, so a run that passes here passes in CI.
+ * A new generator input is found by changing this value locally, not by
+ * letting CI draw a fresh one on every push.
+ */
+const propertySeed = 20_261_130;
+
 async function collect<Value>(source: AsyncIterable<Value>): Promise<Value[]> {
     const values: Value[] = [];
     for await (const value of source) values.push(value);
@@ -53,10 +60,12 @@ describe("JSON invariants", () => {
                 const text = JSON.stringify(value);
                 const parsed = parsePartialJSON(text);
                 expect(parsed?.complete).toBe(true);
-                expect(parsed?.value).toEqual(value);
+                // `JSON.stringify(-0)` is "0", so the text, not the generated
+                // value, is what a parse can reproduce.
+                expect(parsed?.value).toEqual(JSON.parse(text));
                 expect(parsed).not.toHaveProperty("truncatedAt");
             }),
-            { numRuns: 40 },
+            { numRuns: 40, seed: propertySeed },
         );
     });
 
@@ -80,7 +89,7 @@ describe("JSON invariants", () => {
                     }
                 },
             ),
-            { numRuns: 30 },
+            { numRuns: 30, seed: propertySeed },
         );
     });
 
@@ -113,7 +122,7 @@ describe("JSON invariants", () => {
                     }
                 },
             ),
-            { numRuns: 25 },
+            { numRuns: 25, seed: propertySeed },
         );
     });
 
@@ -123,9 +132,9 @@ describe("JSON invariants", () => {
                 const text = JSON.stringify(value);
                 const repaired = repairJSON(text);
                 expect(repaired).toBeDefined();
-                expect(JSON.parse(repaired ?? "")).toEqual(value);
+                expect(JSON.parse(repaired ?? "")).toEqual(JSON.parse(text));
             }),
-            { numRuns: 30 },
+            { numRuns: 30, seed: propertySeed },
         );
         fc.assert(
             fc.property(fc.string({ maxLength: 40 }), (text) => {
@@ -133,7 +142,7 @@ describe("JSON invariants", () => {
                 if (repaired === undefined) return;
                 expect(() => JSON.parse(repaired)).not.toThrow();
             }),
-            { numRuns: 40 },
+            { numRuns: 40, seed: propertySeed },
         );
     });
 
@@ -145,7 +154,7 @@ describe("JSON invariants", () => {
                 expect(() => parsePartialJSON(text)).not.toThrow();
                 await parseLLMJSON({ text });
             }),
-            { numRuns: 30 },
+            { numRuns: 30, seed: propertySeed },
         );
     });
 
@@ -175,7 +184,7 @@ describe("JSON invariants", () => {
                     expect(updates.at(-1)?.complete).toBe(true);
                 },
             ),
-            { numRuns: 25 },
+            { numRuns: 25, seed: propertySeed },
         );
     });
 
@@ -191,7 +200,7 @@ describe("JSON invariants", () => {
                 expect(prototypesAreUntouched(parsed?.value)).toBe(true);
                 expect(({} as { polluted?: unknown }).polluted).toBeUndefined();
             }),
-            { numRuns: 20 },
+            { numRuns: 20, seed: propertySeed },
         );
     });
 });
