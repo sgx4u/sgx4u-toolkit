@@ -37,4 +37,3 @@ A non-string returns `undefined`.
 ## Related
 
 - [`fromUTF8Bytes`](../from-utf8-bytes/from-utf8-bytes.md) Decodes UTF-8 bytes.
-

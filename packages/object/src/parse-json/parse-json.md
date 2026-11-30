@@ -37,13 +37,13 @@ Pass the value directly, or pass one object with these fields.
 ## Examples
 
 ```ts
-parseJSON('{"id":1}')
+parseJSON('{"id":1}');
 // { id: 1 }
 
 parseJSON({
     text: '{"__proto__":{"admin":true},"role":"user"}',
     reviver: (_key, value) => value,
-})
+});
 // { role: "user" }
 ```
 

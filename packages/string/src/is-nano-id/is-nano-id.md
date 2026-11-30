@@ -55,4 +55,3 @@ A non-string returns `false`.
 - [`isULID`](../is-ulid/is-ulid.md) Checks a ULID.
 - [`isCUID`](../is-cuid/is-cuid.md) Checks a CUID.
 - [`isCUID2`](../is-cuid2/is-cuid2.md) Checks a CUID2.
-

@@ -49,4 +49,3 @@ An unrecognized reference is left in place. A non-string returns `undefined`.
 - [`unescapeHTML`](../unescape-html/unescape-html.md) Reverses `escapeHTML`.
 - [`escapeHTMLEntities`](../escape-html-entities/escape-html-entities.md) Escapes markup and named characters.
 - [`stripHTMLTags`](../strip-html-tags/strip-html-tags.md) Removes tags and leaves the text.
-

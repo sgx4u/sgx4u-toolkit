@@ -12,7 +12,9 @@ import { toPascalSnakeCase } from "@sgx4u/string";
 
 ```ts
 function toPascalSnakeCase(value: string): string | undefined;
-function toPascalSnakeCase(options: CaseConversionOptionsType): string | undefined;
+function toPascalSnakeCase(
+    options: CaseConversionOptionsType,
+): string | undefined;
 ```
 
 ## Parameters
@@ -55,4 +57,3 @@ toPascalSnakeCase("foo bar");
 ## Edge cases
 
 A non-string returns `undefined`. An empty `locale` throws `RangeError`.
-

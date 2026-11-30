@@ -43,4 +43,3 @@ A non-string returns `undefined`. An empty string returns 0.
 - [`splitWords`](../split-words/split-words.md) Returns the words.
 - [`splitLines`](../split-lines/split-lines.md) Returns the lines.
 - [`splitSentences`](../split-sentences/split-sentences.md) Returns the sentences.
-

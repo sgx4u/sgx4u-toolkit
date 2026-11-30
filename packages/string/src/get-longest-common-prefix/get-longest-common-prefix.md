@@ -39,4 +39,3 @@ A non-string element returns `undefined`.
 - [`getLongestCommonSuffix`](../get-longest-common-suffix/get-longest-common-suffix.md) Returns the shared end.
 - [`getLongestCommonSubstring`](../get-longest-common-substring/get-longest-common-substring.md) Returns the longest shared slice.
 - [`getLongestCommonSubsequence`](../get-longest-common-subsequence/get-longest-common-subsequence.md) Returns the longest shared sequence, gaps allowed.
-

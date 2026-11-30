@@ -38,4 +38,3 @@ An empty result is `[]`, not `undefined`.
 
 - [`isEmail`](../is-email/is-email.md) Checks one address.
 - [`maskEmail`](../mask-email/mask-email.md) Hides part of an address.
-

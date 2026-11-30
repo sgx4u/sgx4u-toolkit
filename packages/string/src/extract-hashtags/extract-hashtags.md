@@ -33,4 +33,3 @@ extractHashtags("#Hello");
 ## Edge cases
 
 No matches returns an empty array.
-

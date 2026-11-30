@@ -26,7 +26,7 @@ function isNullPrototypeObject(value: unknown): boolean;
 ## Examples
 
 ```ts
-isNullPrototypeObject(Object.create(null))
+isNullPrototypeObject(Object.create(null));
 // true
 ```
 

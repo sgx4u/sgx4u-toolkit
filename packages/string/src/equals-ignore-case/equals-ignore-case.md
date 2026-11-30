@@ -54,4 +54,3 @@ equalsIgnoreCase({ first: "A", second: "a" });
 - [`compareNatural`](../compare-natural/compare-natural.md) Compares with numeric collation.
 - [`equalsString`](../equals-string/equals-string.md) Reports equality under `Intl.Collator`.
 - [`equalsNormalized`](../equals-normalized/equals-normalized.md) Reports equality after Unicode normalization.
-

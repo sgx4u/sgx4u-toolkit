@@ -165,4 +165,3 @@ An unknown config key throws `RangeError`.
 
 - [`createString`](../create-string/create-string.md) Binds defaults for the root functions.
 - [`createTransliterate`](../create-transliterate/create-transliterate.md) Binds defaults for transliteration.
-

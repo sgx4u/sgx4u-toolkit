@@ -69,4 +69,3 @@ A non-string returns `undefined`. An empty `locale` throws `RangeError`.
 - [`toKebabCase`](../to-kebab-case/to-kebab-case.md) Converts to kebab case.
 - [`toConstantCase`](../to-constant-case/to-constant-case.md) Converts to constant case.
 - [`convertCase`](../convert-case/convert-case.md) Converts to a case chosen by name.
-

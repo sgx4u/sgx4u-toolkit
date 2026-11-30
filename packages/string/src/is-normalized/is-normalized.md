@@ -42,4 +42,3 @@ isNormalized({ value: "e\u0301", form: "NFD" }); // true
 ## Edge cases
 
 An empty string returns `true`. A non-string returns `false`. An unknown `form` throws `RangeError`. A `form` that is not a string throws `TypeError`. The input is not changed.
-

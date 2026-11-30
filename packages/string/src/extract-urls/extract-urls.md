@@ -37,4 +37,3 @@ A trailing period is not part of the URL.
 
 - [`isURL`](../is-url/is-url.md) Checks one URL.
 - [`isDataURI`](../is-data-uri/is-data-uri.md) Checks a `data:` URL.
-

@@ -33,4 +33,3 @@ humanize("foo_bar");
 ## Edge cases
 
 A non-string returns `undefined`.
-

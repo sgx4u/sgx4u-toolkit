@@ -62,4 +62,3 @@ A `de` locale spells `Über` as `ueber`.
 - [`slugify`](../slugify/slugify.md) Builds a slug without the transliteration tables.
 - [`transliterate`](../transliterate-text/transliterate.md) Maps letters to Latin and does not build a slug.
 - [`removeDiacritics`](../remove-diacritics/remove-diacritics.md) Removes marks and maps a few Latin letters.
-

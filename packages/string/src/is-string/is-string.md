@@ -39,4 +39,3 @@ A boxed `String` returns `false`. An empty string returns `true`.
 - [`isBlank`](../is-blank/is-blank.md) Reports empty text or Unicode whitespace.
 - [`isEmptyString`](../is-empty-string/is-empty-string.md) Reports the empty string only.
 - [`isNonEmptyString`](../is-non-empty-string/is-non-empty-string.md) Reports any string that has a code unit.
-

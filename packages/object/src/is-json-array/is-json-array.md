@@ -26,7 +26,7 @@ function isJSONArray(value: unknown): value is JSONArrayType;
 ## Examples
 
 ```ts
-isJSONArray([1, null])
+isJSONArray([1, null]);
 // true
 ```
 

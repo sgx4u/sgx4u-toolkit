@@ -67,4 +67,3 @@ A non-string `value` returns `undefined`.
 ## Related
 
 - [`findClosestMatch`](../find-closest-match/find-closest-match.md) Returns the single best candidate.
-

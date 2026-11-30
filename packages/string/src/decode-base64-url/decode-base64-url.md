@@ -41,4 +41,3 @@ Standard `+` and `/` are rejected.
 - [`encodeBase64URL`](../encode-base64-url/encode-base64-url.md) Encodes URL-safe Base64 without padding.
 - [`isBase64`](../is-base64/is-base64.md) Checks standard Base64 text.
 - [`isBase64URL`](../is-base64-url/is-base64-url.md) Checks URL-safe Base64 text.
-

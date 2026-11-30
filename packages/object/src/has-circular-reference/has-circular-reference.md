@@ -26,7 +26,7 @@ function hasCircularReference(value: unknown): boolean;
 ## Examples
 
 ```ts
-hasCircularReference(1)
+hasCircularReference(1);
 // false
 ```
 
