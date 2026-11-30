@@ -9,8 +9,8 @@ import type { DivideIntervalArgumentsType } from "./divide-interval.type.js";
  * Part lengths differ by at most one millisecond. The parts are in order
  * and cover the whole interval.
  *
- * @returns The parts, or `undefined` when the interval or `partCount` is not usable.
- * @throws {@link RangeError} When `partCount` is not a positive integer.
+ * @returns The parts, or `undefined` when the interval is not usable or `partCount` is not an integer.
+ * @throws {@link RangeError} When `partCount` is an integer less than 1.
  * @example
  * divideInterval({
  *   interval: { start: new Date(0), end: new Date(10) },

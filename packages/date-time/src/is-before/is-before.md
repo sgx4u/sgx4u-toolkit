@@ -47,7 +47,7 @@ isBefore({ date: "2024-01-02T00:00:00Z", reference: "2024-01-01T00:00:00Z" });
 
 ## Edge cases
 
-Equal instants return `false`. A value that is not a real date returns `undefined`. It is not treated as "not before".
+Equal instants return `false`. A value that is not a real date returns `false`.
 
 ## Related
 

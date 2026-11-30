@@ -10,7 +10,8 @@ import type { IsDaylightSavingTimeArgumentsType } from "./is-daylight-saving-tim
  * Reports whether an instant is in daylight saving time.
  *
  * Daylight saving means the offset is greater than the smaller of the
- * offsets on 1 January and 1 July of that year in the zone.
+ * offsets on 1 January and 1 July of that year in the zone. A value that
+ * is not a real date returns `false`.
  *
  * @throws {@link RangeError} When `timeZone` is unknown.
  * @example
