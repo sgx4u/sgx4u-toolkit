@@ -133,6 +133,38 @@ describe("createLimiter", () => {
         await expect(first).resolves.toBe("first");
     });
 
+    it("clears the wake-up timer when the last queued task is aborted", async () => {
+        vi.useFakeTimers();
+        try {
+            const limiter = createLimiter({
+                maximumCallsPerInterval: 1,
+                interval: 5_000,
+            });
+            let releaseRunning: (() => void) | undefined;
+            const running = limiter.schedule(
+                () =>
+                    new Promise<string>((resolve) => {
+                        releaseRunning = () => resolve("running");
+                    }),
+            );
+            const controller = new AbortController();
+            const queued = limiter.schedule(async () => "queued", {
+                signal: controller.signal,
+            });
+            expect(vi.getTimerCount()).toBe(1);
+
+            controller.abort("drop");
+            await expect(queued).rejects.toBe("drop");
+            expect(limiter.pendingCount).toBe(0);
+            expect(vi.getTimerCount()).toBe(0);
+
+            releaseRunning?.();
+            await expect(running).resolves.toBe("running");
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
     it("rejects immediately when the signal is already aborted", async () => {
         const limiter = createLimiter();
         const controller = new AbortController();

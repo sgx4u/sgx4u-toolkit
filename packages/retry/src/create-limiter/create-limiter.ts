@@ -216,6 +216,10 @@ export function createLimiter(
                     queue.splice(index, 1);
                     entry.removeAbortListener();
                     reject(callerSignal.reason);
+                    // The wake-up timer belongs to the queue. Dropping the
+                    // last waiting task has to clear it, and dropping one
+                    // of several has to let the next task start.
+                    pump();
                 };
                 callerSignal.addEventListener("abort", onAbort, {
                     once: true,
