@@ -34,7 +34,7 @@ describe("randomIntegerSecure rejection sampling", () => {
 });
 
 describe("randomIntegerSecure without a crypto implementation", () => {
-    it("throws an Error when globalThis.crypto is missing", () => {
+    it("throws a TypeError when globalThis.crypto is missing", () => {
         const descriptor = Object.getOwnPropertyDescriptor(
             globalThis,
             "crypto",
@@ -45,7 +45,9 @@ describe("randomIntegerSecure without a crypto implementation", () => {
         });
         try {
             expect(() => randomIntegerSecure({ lower: 0, upper: 1 })).toThrow(
-                Error,
+                new TypeError(
+                    "crypto.getRandomValues must be a function. Received undefined.",
+                ),
             );
         } finally {
             if (descriptor === undefined) {

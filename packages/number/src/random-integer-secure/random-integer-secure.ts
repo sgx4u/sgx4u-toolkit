@@ -3,7 +3,7 @@ import { randomIntegerSecureBetween } from "../utils/random-source.util.js";
 /**
  * Returns a uniform integer using `crypto.getRandomValues`.
  *
- * @throws {@link Error} When `crypto.getRandomValues` is missing.
+ * @throws {@link TypeError} When `crypto.getRandomValues` is missing.
  * @throws {@link RangeError} When the range is invalid.
  */
 export function randomIntegerSecure(parameters: {
