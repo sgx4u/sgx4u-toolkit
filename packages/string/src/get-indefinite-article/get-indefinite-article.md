@@ -1,6 +1,6 @@
 # `getIndefiniteArticle`
 
-Returns `a` or `an` for English. The choice follows pronunciation, so `honour`, `8`, and `FBI` take `an`, and `unicorn` takes `a`.
+Returns the English indefinite article for a word.
 
 ## Import
 
@@ -11,15 +11,36 @@ import { getIndefiniteArticle } from "@sgx4u/string";
 ## Signature
 
 ```ts
-function getIndefiniteArticle(value: string): "a" | "an" | undefined;
+function getIndefiniteArticle(value: string): string;
+function getIndefiniteArticle(
+    options: GetIndefiniteArticleOptionsType,
+): string | undefined;
 ```
+
+## Parameters
+
+### `value`
+
+- **Type:** `string`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The word that follows the article.
+
+### `locale`
+
+- **Type:** `LocaleArgumentType`
+- **Required:** no
+- **Default:** `"en"`
+- **Meaning:** An English language tag.
 
 ## Examples
 
 ```ts
 getIndefiniteArticle("apple");
+// "an"
 ```
 
 ## Edge cases
 
 An unsupported locale throws `RangeError`.
+

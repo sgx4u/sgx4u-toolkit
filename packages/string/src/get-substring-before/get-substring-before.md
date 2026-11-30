@@ -1,6 +1,6 @@
 # `getSubstringBefore`
 
-Returns the text on one side of a separator. When the separator is missing, the result is empty or the whole string.
+Returns the text around `separator`.
 
 ## Import
 
@@ -11,27 +11,31 @@ import { getSubstringBefore } from "@sgx4u/string";
 ## Signature
 
 ```ts
-function getSubstringBefore(options: {
-    value: string;
-    separator: string;
-    missing?: "empty" | "whole";
-}): string | undefined;
+function getSubstringBefore(
+    options: GetSubstringBeforeOptionsType,
+): string | undefined;
 ```
 
-## Options
+## Parameters
 
 ### `value`
 
+- **Type:** `string`
+- **Required:** yes
 - **Default:**
 - **Meaning:** Text to search. A non-string returns `undefined`.
 
 ### `separator`
 
+- **Type:** `string`
+- **Required:** yes
 - **Default:**
 - **Meaning:** The first match is the cut.
 
 ### `missing`
 
+- **Type:** `"empty" | "whole"`
+- **Required:** no
 - **Default:** `"empty"`
 - **Meaning:** `"empty"` returns `""`. `"whole"` returns `value`.
 
@@ -39,8 +43,17 @@ function getSubstringBefore(options: {
 
 ```ts
 getSubstringBefore({ value: "a-b", separator: "-" });
+// "a"
 ```
 
 ## Edge cases
 
 `missing: "whole"` returns the original string when the separator is absent.
+
+## Related
+
+- [`getSubstringAfter`](../get-substring-after/get-substring-after.md) Returns the text after the first separator.
+- [`getSubstringAfterLast`](../get-substring-after-last/get-substring-after-last.md) Returns the text after the last separator.
+- [`getSubstringBeforeLast`](../get-substring-before-last/get-substring-before-last.md) Returns the text before the last separator.
+- [`getSubstringBetween`](../get-substring-between/get-substring-between.md) Returns the text between two separators.
+

@@ -1,6 +1,6 @@
 # `isISSN`
 
-Reports whether a string is an ISSN with a valid checksum.
+Reports whether `value` is an ISSN.
 
 ## Import
 
@@ -14,12 +14,23 @@ import { isISSN } from "@sgx4u/string";
 function isISSN(value: unknown): boolean;
 ```
 
+## Parameters
+
+### `value`
+
+- **Type:** `unknown`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The text this function reads.
+
 ## Examples
 
 ```ts
 isISSN("value");
+// false
 ```
 
 ## Edge cases
 
 A non-string returns `false`.
+

@@ -1,6 +1,6 @@
 # `splitSentences`
 
-Splits text into trimmed sentences with `Intl.Segmenter`.
+Splits `value` into sentences with `Intl.Segmenter` and trims each one.
 
 ## Import
 
@@ -12,17 +12,22 @@ import { splitSentences } from "@sgx4u/string";
 
 ```ts
 function splitSentences(value: string): string[] | undefined;
+function splitSentences(options: SplitSentencesOptionsType): string[] | undefined;
 ```
 
-## Options
+## Parameters
 
 ### `value`
 
+- **Type:** `string`
+- **Required:** yes
 - **Default:**
 - **Meaning:** Text to split. A bare string is also accepted.
 
 ### `locale`
 
+- **Type:** `LocaleArgumentType`
+- **Required:** no
 - **Default:** the runtime locale
 - **Meaning:** Locale passed to `Intl.Segmenter`.
 
@@ -30,8 +35,20 @@ function splitSentences(value: string): string[] | undefined;
 
 ```ts
 splitSentences("Hello. World.");
+// ["Hello.","World."]
 ```
 
 ## Edge cases
 
 An empty string returns `[]`.
+
+## Related
+
+- [`countWords`](../count-words/count-words.md) Counts words.
+- [`countLines`](../count-lines/count-lines.md) Counts lines.
+- [`countSentences`](../count-sentences/count-sentences.md) Counts sentences.
+- [`countBytes`](../count-bytes/count-bytes.md) Counts UTF-8 bytes.
+- [`getStringLength`](../get-string-length/get-string-length.md) Counts a chosen unit.
+- [`splitWords`](../split-words/split-words.md) Returns the words.
+- [`splitLines`](../split-lines/split-lines.md) Returns the lines.
+

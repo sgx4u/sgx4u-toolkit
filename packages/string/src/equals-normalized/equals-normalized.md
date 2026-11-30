@@ -1,6 +1,6 @@
 # `equalsNormalized`
 
-Reports whether two strings are equal after normalization. The default form is NFC.
+Reports whether two strings are equal after Unicode normalization.
 
 ## Import
 
@@ -11,27 +11,29 @@ import { equalsNormalized } from "@sgx4u/string";
 ## Signature
 
 ```ts
-function equalsNormalized(options: {
-    first: string;
-    second: string;
-    form?: "NFC" | "NFD" | "NFKC" | "NFKD";
-}): boolean;
+function equalsNormalized(options: EqualsNormalizedOptionsType): boolean;
 ```
 
-## Options
+## Parameters
 
 ### `first`
 
+- **Type:** `string`
+- **Required:** yes
 - **Default:**
 - **Meaning:** Left-hand string. A non-string returns `false`.
 
 ### `second`
 
+- **Type:** `string`
+- **Required:** yes
 - **Default:**
 - **Meaning:** Right-hand string. A non-string returns `false`.
 
 ### `form`
 
+- **Type:** `UnicodeFormType`
+- **Required:** no
 - **Default:** `"NFC"`
 - **Meaning:** `"NFC"`, `"NFD"`, `"NFKC"`, or `"NFKD"`.
 
@@ -39,8 +41,17 @@ function equalsNormalized(options: {
 
 ```ts
 equalsNormalized({ first: "é", second: "e\u0301" });
+// true
 ```
 
 ## Edge cases
 
 A non-string returns `false`.
+
+## Related
+
+- [`compareStrings`](../compare-strings/compare-strings.md) Compares with `Intl.Collator`.
+- [`compareNatural`](../compare-natural/compare-natural.md) Compares with numeric collation.
+- [`equalsString`](../equals-string/equals-string.md) Reports equality under `Intl.Collator`.
+- [`equalsIgnoreCase`](../equals-ignore-case/equals-ignore-case.md) Reports equality after case folding.
+

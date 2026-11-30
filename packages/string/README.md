@@ -29,7 +29,7 @@ One value is passed directly. Several values go in one flat object, with options
 
 The root entry stays small. Transliteration tables, the named HTML entity table, and country-specific postal and VAT checks live on subpaths.
 
-The complete parameter table is [FUNCTIONS.md](./FUNCTIONS.md).
+The complete parameter table is [FUNCTIONS.md](./FUNCTIONS.md). Each option type and result type is exported from the same entry as its function.
 
 Experimental (`0.x`). Breaking changes may land in minor versions until 1.0.0.
 
@@ -173,7 +173,7 @@ An unknown key throws `RangeError`. An empty locale throws `RangeError`. A local
 - [`isBase64`](./src/is-base64/is-base64.md) Reports whether `value` is Base64 text.
 - [`isBase64URL`](./src/is-base64-url/is-base64-url.md) Reports whether `value` is URL-safe Base64.
 - [`isBIC`](./src/is-bic/is-bic.md) Reports whether `value` is a BIC, also called a SWIFT code.
-- [`isBlank`](./src/is-blank/is-blank.md) Unicode White_Space, including a non-breaking space. U+FEFF is not included. _/ const unicodeWhitespaceExpression = /^\p{White_Space}_$/u;
+- [`isBlank`](./src/is-blank/is-blank.md) Reports whether `value` is empty or contains only Unicode whitespace.
 - [`isCapitalized`](./src/is-capitalized/is-capitalized.md) Reports whether the first grapheme of `value` is an uppercase letter.
 - [`isCreditCard`](./src/is-credit-card/is-credit-card.md) Reports whether `value` is a payment-card number.
 - [`isCUID`](./src/is-cuid/is-cuid.md) Reports whether `value` is a CUID.
@@ -181,11 +181,11 @@ An unknown key throws `RangeError`. An empty locale throws `RangeError`. A local
 - [`isDataURI`](./src/is-data-uri/is-data-uri.md) Reports whether `value` is a `data:` URL.
 - [`isE164`](./src/is-e164/is-e164.md) Reports whether `value` has an E.164 shape.
 - [`isEAN`](./src/is-ean/is-ean.md) Reports whether `value` is an EAN-8 or EAN-13 code.
-- [`isEmail`](./src/is-email/is-email.md) Resolved email options after defaults are applied. / interface EmailCheckOptionsType { /** Whether `Name <user@domain>` is accepted. _/ allowDisplayName: boolean; /_* Whether the domain needs a dotted top-level label. _/ requireTopLevelDomain: boolean; /_* Whether `[IPv4]` and `[IPv6]` domains are accepted. _/ allowIPDomain: boolean; /_* Whether the local part may contain Unicode letters and numbers. */ allowUTF8LocalPart: boolean; }
+- [`isEmail`](./src/is-email/is-email.md) Reports whether `value` is one practical email address.
 - [`isEmptyString`](./src/is-empty-string/is-empty-string.md) Reports whether `value` is exactly the empty string.
-- [`isFQDN`](./src/is-fqdn/is-fqdn.md) Resolved FQDN options after defaults are applied. / interface FQDNCheckOptionsType { /** Whether a dotted top-level label is required. _/ requireTopLevelDomain: boolean; /_* Whether `_` may appear in a label. _/ allowUnderscore: boolean; /_* Whether a leading `*.` label is accepted. */ allowWildcard: boolean; }
+- [`isFQDN`](./src/is-fqdn/is-fqdn.md) Reports whether `value` is a hostname, not a full URL.
 - [`isHash`](./src/is-hash/is-hash.md) Reports whether `value` is a hexadecimal digest of `algorithm`.
-- [`isHexColor`](./src/is-hex-color/is-hex-color.md) Resolved hex-color options after defaults are applied. / interface HexColorCheckOptionsType { /** Whether 3-digit and 4-digit forms are accepted. _/ allowShort: boolean; /_* Whether 4-digit and 8-digit forms are accepted. */ allowAlpha: boolean; }
+- [`isHexColor`](./src/is-hex-color/is-hex-color.md) Reports whether `value` is a hexadecimal color.
 - [`isHexadecimal`](./src/is-hexadecimal/is-hexadecimal.md) Reports whether `value` is hexadecimal digits with no `0x` prefix.
 - [`isHSLColor`](./src/is-hsl-color/is-hsl-color.md) Reports whether `value` is a CSS Color Level 4 `hsl()` or `hsla()` color.
 - [`isIBAN`](./src/is-iban/is-iban.md) Reports whether `value` is an IBAN.
@@ -204,8 +204,8 @@ An unknown key throws `RangeError`. An empty locale throws `RangeError`. A local
 - [`isMailtoURI`](./src/is-mailto-uri/is-mailto-uri.md) Reports whether `value` is a `mailto:` URL with an address-shaped path.
 - [`isMimeType`](./src/is-mime-type/is-mime-type.md) Reports whether `value` is a media type of `type/subtype`.
 - [`isMongoObjectId`](./src/is-mongo-object-id/is-mongo-object-id.md) Reports whether `value` is a MongoDB ObjectId.
-- [`isNanoID`](./src/is-nano-id/is-nano-id.md) Resolved NanoID options after defaults are applied. / interface NanoIDCheckOptionsType { /** Expected number of code points. _/ length: number; /_* Characters the identifier may use. */ alphabet: string; }
-- [`isNonEmptyString`](./src/is-non-empty-string/is-non-empty-string.md) Reports whether `value` is a string with at least one UTF-16 code unit. Whitespace counts as content.
+- [`isNanoID`](./src/is-nano-id/is-nano-id.md) Reports whether `value` is a NanoID.
+- [`isNonEmptyString`](./src/is-non-empty-string/is-non-empty-string.md) Reports whether `value` is a string with at least one UTF-16 code unit.
 - [`isNormalized`](./src/is-normalized/is-normalized.md) Reports whether `value` is already in the requested normalization form.
 - [`isNumericString`](./src/is-numeric-string/is-numeric-string.md) Reports whether `value` is an ASCII number.
 - [`isPlural`](./src/is-plural/is-plural.md) Reports whether an English noun is plural.
@@ -215,19 +215,19 @@ An unknown key throws `RangeError`. An empty locale throws `RangeError`. A local
 - [`isSingular`](./src/is-singular/is-singular.md) Reports whether an English noun is singular.
 - [`isSlug`](./src/is-slug/is-slug.md) Reports whether `value` is a slug.
 - [`isString`](./src/is-string/is-string.md) Reports whether `value` is a string primitive, including an empty string.
-- [`isStrongPassword`](./src/is-strong-password/is-strong-password.md) Resolved password-policy options after defaults are applied. / interface PasswordCheckOptionsType { /** Minimum code-point count. _/ minimumLength: number; /_* Whether a lowercase letter is required. _/ requireLowercase: boolean; /_* Whether an uppercase letter is required. _/ requireUppercase: boolean; /_* Whether a decimal digit is required. _/ requireNumber: boolean; /_* Whether a symbol is required. */ requireSymbol: boolean; }
+- [`isStrongPassword`](./src/is-strong-password/is-strong-password.md) Reports whether `value` meets a password policy.
 - [`isULID`](./src/is-ulid/is-ulid.md) Reports whether `value` is a ULID.
-- [`isURL`](./src/is-url/is-url.md) Resolved URL options after defaults are applied. / interface URLCheckOptionsType { /** Protocol names without a trailing colon. _/ protocols: readonly string[]; /_* Whether the input must already contain a protocol. _/ requireProtocol: boolean; /_* Whether a dotted top-level label is required. _/ requireTopLevelDomain: boolean; /_* Whether `localhost` is accepted. _/ allowLocalhost: boolean; /_* Whether a username or password is accepted. _/ allowCredentials: boolean; /_* Whether an IP hostname is accepted. */ allowIP: boolean; }
-- [`isUUID`](./src/is-uuid/is-uuid.md) Resolved UUID options after defaults are applied. / interface UUIDCheckOptionsType { /** Version selector, including `"any"`, `"nil"`, and `"max"`. _/ version: UUIDVersionType; /_* Whether `urn:uuid:` may appear in front of the identifier. */ allowURN: boolean; }
+- [`isURL`](./src/is-url/is-url.md) Reports whether `value` is a URL the platform parser accepts.
+- [`isUUID`](./src/is-uuid/is-uuid.md) Reports whether `value` is an RFC 9562 UUID.
 - [`isWellFormedString`](./src/is-well-formed-string/is-well-formed-string.md) Reports whether `value` is a well-formed string of UTF-16 code units.
 
 ### Case checks
 
-- [`isCamelCase`](./src/is-camel-case/is-camel-case.md) Punctuation or whitespace. Camel case has none. */ const separatorExpression = /[\p{P}\p{Z}\s]/u;
+- [`isCamelCase`](./src/is-camel-case/is-camel-case.md) Reports whether `value` is already camelCase.
 - [`isConstantCase`](./src/is-constant-case/is-constant-case.md) Reports whether `value` is already constantCase.
 - [`isKebabCase`](./src/is-kebab-case/is-kebab-case.md) Reports whether `value` is already kebabCase.
 - [`isLowerCase`](./src/is-lower-case/is-lower-case.md) Reports whether `value` is already in lower case and contains a cased letter.
-- [`isPascalCase`](./src/is-pascal-case/is-pascal-case.md) Punctuation or whitespace. Pascal case has none. */ const separatorExpression = /[\p{P}\p{Z}\s]/u;
+- [`isPascalCase`](./src/is-pascal-case/is-pascal-case.md) Reports whether `value` is already pascalCase.
 - [`isSnakeCase`](./src/is-snake-case/is-snake-case.md) Reports whether `value` is already snakeCase.
 - [`isTrainCase`](./src/is-train-case/is-train-case.md) Reports whether `value` is already trainCase.
 - [`isUpperCase`](./src/is-upper-case/is-upper-case.md) Reports whether `value` is already in upper case and contains a cased letter.
@@ -257,7 +257,7 @@ An unknown key throws `RangeError`. An empty locale throws `RangeError`. A local
 
 ### Shape
 
-- [`collapseWhitespace`](./src/collapse-whitespace/collapse-whitespace.md) Whitespace at either end. U+FEFF is not whitespace. */ const edgeWhitespaceExpression = /^\p{White_Space}+|\p{White_Space}+$/gu;
+- [`collapseWhitespace`](./src/collapse-whitespace/collapse-whitespace.md) Collapses each whitespace run to one ASCII space and trims the ends.
 - [`dedent`](./src/dedent/dedent.md) Removes the common leading indent and one leading and trailing newline.
 - [`indent`](./src/indent/indent.md) Prefixes every non-empty line with `character` repeated `count` times.
 - [`pad`](./src/pad/pad.md) Pads `value` out to `maximumLength` units.
@@ -325,7 +325,7 @@ An unknown key throws `RangeError`. An empty locale throws `RangeError`. A local
 ### Width and truncation
 
 - [`getDisplayWidth`](./src/get-display-width/get-display-width.md) Returns the monospaced columns `value` occupies.
-- [`getExcerpt`](./src/get-excerpt/get-excerpt.md) Excerpt options after defaults are applied. / interface ExcerptOptionsType { /** Maximum graphemes, including the omission. _/ maximumLength: number; /_* Whether to retreat to a word boundary. _/ breakOnWord: boolean; /_* Text appended when the value is shortened. */ omission: string; }
+- [`getExcerpt`](./src/get-excerpt/get-excerpt.md) Shortens `value` at the end and appends an omission.
 - [`hasFullWidthCharacter`](./src/has-full-width-character/has-full-width-character.md) Reports whether `value` contains a wide or fullwidth character.
 - [`hasHalfWidthCharacter`](./src/has-half-width-character/has-half-width-character.md) Reports whether `value` contains a halfwidth character.
 - [`stripANSI`](./src/strip-ansi/strip-ansi.md) Removes ANSI escape sequences from `value`.
@@ -337,8 +337,8 @@ An unknown key throws `RangeError`. An empty locale throws `RangeError`. A local
 
 - [`normalizeUnicode`](./src/normalize-unicode/normalize-unicode.md) Returns `value` in the requested Unicode normalization form.
 - [`removeDiacritics`](./src/remove-diacritics/remove-diacritics.md) Removes diacritics and maps a few Latin letters to ASCII.
-- [`slugify`](./src/slugify/slugify.md) Settings after defaults and checks have been applied. / interface SlugifySettingsType { /** Separator between letter and digit runs. _/ separator: string; /_* Whether the slug is lowercased. _/ lowerCase: boolean; /_* Grapheme cap, or `undefined` when the slug is not shortened. */ maximumLength: number | undefined; }
-- [`toFilename`](./src/to-filename/to-filename.md) Windows device names that cannot be a file stem, ignoring case.
+- [`slugify`](./src/slugify/slugify.md) Builds a slug from letters and digits.
+- [`toFilename`](./src/to-filename/to-filename.md) Turns `value` into one safe file name.
 
 ### Escape and strip
 
@@ -346,46 +346,46 @@ An unknown key throws `RangeError`. An empty locale throws `RangeError`. A local
 - [`escapeHTML`](./src/escape-html/escape-html.md) Escapes the five ASCII characters that start HTML markup.
 - [`escapeJavaScriptString`](./src/escape-javascript-string/escape-javascript-string.md) Escapes `value` so it can sit inside a JavaScript or JSON string literal.
 - [`escapeMarkdown`](./src/escape-markdown/escape-markdown.md) Escapes ASCII punctuation so CommonMark renders the text literally.
-- [`escapeRegExp`](./src/escape-reg-exp/escape-reg-exp.md) ASCII punctuation escaped as `\xHH` when it is not already a syntax character.
-- [`stripHTMLTags`](./src/strip-html-tags/strip-html-tags.md) One tag the scanner accepted. / interface ParsedTagType { /** The lowercase tag name, without `<` or `/`. _/ name: string; /_* The original slice, including brackets and attributes. _/ raw: string; /_* Index just after the closing `>`. */ end: number; }
-- [`unescapeHTML`](./src/unescape-html/unescape-html.md) Reverses {@link escapeHTML} and decodes numeric character references.
+- [`escapeRegExp`](./src/escape-reg-exp/escape-reg-exp.md) Escapes `value` so it can be pasted into a regular expression as text.
+- [`stripHTMLTags`](./src/strip-html-tags/strip-html-tags.md) Removes HTML tags with a single left-to-right scan.
+- [`unescapeHTML`](./src/unescape-html/unescape-html.md) Reverses and decodes numeric character references.
 
 ### Templates and sprintf
 
-- [`formatSprintf`](./src/format-sprintf/format-sprintf.md) One specifier read from a template. / interface ParsedSpecifierType { /** `"percent"` for `%%`. `"value"` for a conversion. _/ kind: "percent" | "value"; /_* The conversion letter. Absent for `%%`. _/ specifier?: string; /_* Zero-based argument index for a numbered specifier such as `%1$s`. _/ argumentIndex?: number; /_* Index just after the specifier. */ end: number; }
-- [`interpolate`](./src/interpolate/interpolate.md) Settings after defaults and checks have been applied. / interface InterpolateSettingsType { /** Placeholder style. _/ pattern: InterpolatePatternType; /_* Missing-key policy. _/ missing: InterpolateMissingType; /_* Own properties copied from the caller. The object is not changed. */ values: Record<string, unknown>; }
+- [`formatSprintf`](./src/format-sprintf/format-sprintf.md) Formats a template with a small, safe `sprintf` subset.
+- [`interpolate`](./src/interpolate/interpolate.md) Replaces `{name}` or `{{name}}` placeholders with string values.
 
 ### Inflection
 
-- [`formatCount`](./src/format-count/format-count.md) Settings after checks have been applied. / interface FormatCountSettingsType { /** A finite count. _/ count: number; /_* An English locale passed to `Intl.NumberFormat`. */ locale: LocaleArgumentType; }
+- [`formatCount`](./src/format-count/format-count.md) Formats a count and the matching English noun.
 - [`getIndefiniteArticle`](./src/get-indefinite-article/get-indefinite-article.md) Returns the English indefinite article for a word.
 - [`getOrdinal`](./src/get-ordinal/get-ordinal.md) Writes an English ordinal such as `1st`, `2nd`, `3rd`, or `11th`.
 - [`getPluralCategory`](./src/get-plural-category/get-plural-category.md) Returns the `Intl.PluralRules` category for a count.
-- [`pluralize`](./src/pluralize/pluralize.md) Settings after defaults and checks have been applied. / interface PluralizeSettingsType { /** A finite count. `1` selects the singular. _/ count: number; /_* An English locale. It is checked and then unused, because the rules are English. */ locale: LocaleArgumentType; }
+- [`pluralize`](./src/pluralize/pluralize.md) Returns the English singular or plural of a noun.
 - [`singularize`](./src/singularize/singularize.md) Returns the English singular of a noun.
 
 ### Masking
 
-- [`maskCreditCard`](./src/mask-credit-card/mask-credit-card.md) Settings after defaults and checks have been applied. / interface MaskCreditCardSettingsType { /** The first grapheme of the mask text. _/ mask: string; /_* Digits left visible at the end. */ unmaskedEndLength: number; }
-- [`maskEmail`](./src/mask-email/mask-email.md) Settings after defaults and checks have been applied. / interface MaskEmailSettingsType { /** The first grapheme of the mask text. _/ mask: string; /_* Visible graphemes at the start of the local part. _/ unmaskedLocalLength: number; /_* Whether the domain is copied unchanged. */ unmaskedDomain: boolean; }
-- [`maskString`](./src/mask-string/mask-string.md) Settings after defaults and checks have been applied. / interface MaskStringSettingsType { /** The first grapheme of the caller's mask text. _/ mask: string; /_* Visible units at the start. _/ unmaskedStartLength: number; /_* Visible units at the end. _/ unmaskedEndLength: number; /_* Unit used to split `value`. */ unit: StringUnitType; }
+- [`maskCreditCard`](./src/mask-credit-card/mask-credit-card.md) Masks the digits of a card number and keeps separators in place.
+- [`maskEmail`](./src/mask-email/mask-email.md) Masks the local part of an email address.
+- [`maskString`](./src/mask-string/mask-string.md) Replaces the middle of `value` with a mask character.
 
 ### Distance
 
-- [`findClosestMatch`](./src/find-closest-match/find-closest-match.md) Settings after checks have been applied. / interface FindClosestMatchSettingsType { /** The ranking algorithm. _/ algorithm: SimilarityAlgorithmType; /_* Scores below this value are skipped. _/ minimumScore: number; /_* The candidate list. Entries that are not strings are skipped. */ candidates: readonly unknown[]; }
-- [`findClosestMatches`](./src/find-closest-matches/find-closest-matches.md) Settings after checks have been applied. / interface FindClosestMatchesSettingsType { /** The ranking algorithm. _/ algorithm: SimilarityAlgorithmType; /_* Scores below this value are skipped. _/ minimumScore: number; /_* How many matches to keep. _/ limit: number; /_* The candidate list. Entries that are not strings are skipped. */ candidates: readonly unknown[]; }
+- [`findClosestMatch`](./src/find-closest-match/find-closest-match.md) Returns the candidate closest to `value`.
+- [`findClosestMatches`](./src/find-closest-matches/find-closest-matches.md) Returns the closest candidates, best first.
 - [`getDamerauLevenshteinDistance`](./src/get-damerau-levenshtein-distance/get-damerau-levenshtein-distance.md) Returns the Damerau-Levenshtein distance between two strings.
 - [`getDiceCoefficient`](./src/get-dice-coefficient/get-dice-coefficient.md) Returns the Sørensen–Dice coefficient of two strings, from 0 to 1.
 - [`getHammingDistance`](./src/get-hamming-distance/get-hamming-distance.md) Returns the Hamming distance between two strings of equal length.
 - [`getJaroWinklerSimilarity`](./src/get-jaro-winkler-similarity/get-jaro-winkler-similarity.md) Returns the Jaro-Winkler similarity of two strings, from 0 to 1.
 - [`getLevenshteinDistance`](./src/get-levenshtein-distance/get-levenshtein-distance.md) Returns the Levenshtein distance between two strings.
 - [`getLongestCommonSubsequence`](./src/get-longest-common-subsequence/get-longest-common-subsequence.md) Returns the longest common subsequence of two strings.
-- [`getNgrams`](./src/get-ngrams/get-ngrams.md) Settings after defaults and checks have been applied. / interface GetNgramsSettingsType { /** How many units each group contains. At least 1. _/ size: number; /_* The unit used to split `value`. */ unit: StringUnitType; }
+- [`getNgrams`](./src/get-ngrams/get-ngrams.md) Returns overlapping groups of units from `value`.
 - [`getSimilarity`](./src/get-similarity/get-similarity.md) Returns a similarity score from 0 to 1.
 
 ### Phonetics
 
-- [`getDoubleMetaphone`](./src/get-double-metaphone/get-double-metaphone.md) One step of the dual encoder. / interface DualStepType { /** Symbol appended to the primary code. Empty when the letter is skipped. _/ primary: string; /_* Symbol appended to the secondary code. _/ secondary: string; /_* How many source letters this step consumes. */ advance: number; }
+- [`getDoubleMetaphone`](./src/get-double-metaphone/get-double-metaphone.md) Returns two phonetic codes for an English word.
 - [`getMetaphone`](./src/get-metaphone/get-metaphone.md) Returns the original Metaphone code of an English word.
 - [`getSoundex`](./src/get-soundex/get-soundex.md) Returns the American Soundex code of an English name.
 - [`soundsAlike`](./src/sounds-alike/sounds-alike.md) Reports whether two words share a phonetic code.
@@ -394,7 +394,7 @@ An unknown key throws `RangeError`. An empty locale throws `RangeError`. A local
 
 - [`extractEmails`](./src/extract-emails/extract-emails.md) Finds email addresses in `value`.
 - [`extractHashtags`](./src/extract-hashtags/extract-hashtags.md) Finds hashtags in `value`.
-- [`extractMentions`](./src/extract-mentions/extract-mentions.md) Finds @-mentions in `value`.
+- [`extractMentions`](./src/extract-mentions/extract-mentions.md) Finds
 - [`extractURLs`](./src/extract-urls/extract-urls.md) Finds URLs in `value`.
 
 ### Format
@@ -402,7 +402,7 @@ An unknown key throws `RangeError`. An empty locale throws `RangeError`. A local
 - [`formatCreditCardNumber`](./src/format-credit-card-number/format-credit-card-number.md) Groups the digits in `value` into fours.
 - [`formatIBAN`](./src/format-iban/format-iban.md) Groups the letters and digits in `value` into fours.
 - [`formatList`](./src/format-list/format-list.md) Formats `values` with `Intl.ListFormat`.
-- [`getInitials`](./src/get-initials/get-initials.md) Returns the first grapheme of each word, sliced to `maximumLength`. @param value - The name. @returns The initials, or `undefined` when `value` is not a string. @example getInitials("Mary Jane Watson");
+- [`getInitials`](./src/get-initials/get-initials.md) Returns the first grapheme of each word, sliced to `maximumLength`.
 - [`getReadingTime`](./src/get-reading-time/get-reading-time.md) Estimates how long `value` takes to read.
 - [`highlightMatches`](./src/highlight-matches/highlight-matches.md) Wraps literal matches of `query` with `prefix` and `suffix`.
 
@@ -432,9 +432,9 @@ An unknown key throws `RangeError`. An empty locale throws `RangeError`. A local
 
 ### Transliteration
 
-- [`transliterate`](./src/transliterate-string/transliterate.md) Maps `value` to Latin letters.
-- [`createTransliterate`](./src/create-transliterate/create-transliterate.md) Bound slug settings. / interface BoundSlugType { /** Locale from the config, or `undefined` for the plain map. _/ locale: LocaleArgumentType | undefined; /_* Separator from `slugifySeparator`. _/ separator: string; /_* Lowercase flag from `slugifyLowerCase`. */ lowerCase: boolean; }
-- [`slugifyTransliterated`](./src/slugify-transliterated/slugify-transliterated.md) Slug options after defaults are applied. / interface SlugOptionsType { /** Locale for transliteration and lowercase. _/ locale: LocaleArgumentType | undefined; /_* Separator between runs. _/ separator: string; /_* Whether the slug is lowercased. */ lowerCase: boolean; }
+- [`transliterate`](./src/transliterate-text/transliterate.md) Maps `value` to Latin letters.
+- [`createTransliterate`](./src/create-transliterate/create-transliterate.md) Returns transliterate and slug functions bound to `config`.
+- [`slugifyTransliterated`](./src/slugify-transliterated/slugify-transliterated.md) Builds a slug from the transliteration of `value`.
 
 ### HTML entities
 

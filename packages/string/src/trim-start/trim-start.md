@@ -1,6 +1,6 @@
 # `trimStart`
 
-Trims one end of a string. See `trim` for the `characters` option.
+Trims graphemes from the start of `value`.
 
 ## Import
 
@@ -12,14 +12,38 @@ import { trimStart } from "@sgx4u/string";
 
 ```ts
 function trimStart(value: string): string | undefined;
+function trimStart(options: TrimOptionsType): string | undefined;
 ```
+
+## Parameters
+
+### `value`
+
+- **Type:** `string`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The text this function reads.
+
+### `characters`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:**
+- **Meaning:** Graphemes to remove. Omit to remove Unicode whitespace.
 
 ## Examples
 
 ```ts
 trimStart("  hello");
+// "hello"
 ```
 
 ## Edge cases
 
 A non-string returns `undefined`.
+
+## Related
+
+- [`trim`](../trim/trim.md) Trims both ends.
+- [`trimEnd`](../trim-end/trim-end.md) Trims the end only.
+

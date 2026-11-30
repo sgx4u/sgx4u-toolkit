@@ -1,6 +1,6 @@
 # `unescapeHTMLEntities`
 
-Decodes HTML5 named entities and numeric character references. A name may omit the semicolon when the HTML specification allows that.
+Decodes HTML character references in `value`.
 
 ## Import
 
@@ -11,8 +11,27 @@ import { unescapeHTMLEntities } from "@sgx4u/string/html-entities";
 ## Signature
 
 ```ts
-function unescapeHTMLEntities(value: unknown): string | undefined;
+function unescapeHTMLEntities(value: string): string | undefined;
+function unescapeHTMLEntities(
+    options: UnescapeHTMLEntitiesOptionsType,
+): string | undefined;
 ```
+
+## Parameters
+
+### `value`
+
+- **Type:** `string`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The text that may contain character references.
+
+### `level`
+
+- **Type:** `HtmlEntityLevelType`
+- **Required:** no
+- **Default:** `"xml"`
+- **Meaning:** Which named characters are recognized. Numeric references are recognized at every level.
 
 ## Examples
 
@@ -23,3 +42,11 @@ unescapeHTMLEntities("&amp;"); // "&"
 ## Edge cases
 
 An unrecognized reference is left in place. A non-string returns `undefined`.
+
+## Related
+
+- [`escapeHTML`](../escape-html/escape-html.md) Escapes the five ASCII markup characters.
+- [`unescapeHTML`](../unescape-html/unescape-html.md) Reverses `escapeHTML`.
+- [`escapeHTMLEntities`](../escape-html-entities/escape-html-entities.md) Escapes markup and named characters.
+- [`stripHTMLTags`](../strip-html-tags/strip-html-tags.md) Removes tags and leaves the text.
+

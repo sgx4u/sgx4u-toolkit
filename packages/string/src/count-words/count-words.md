@@ -1,6 +1,6 @@
 # `countWords`
 
-Counts words with the same rules as `splitWords`.
+Counts words with the same split as `splitWords`.
 
 ## Import
 
@@ -12,17 +12,22 @@ import { countWords } from "@sgx4u/string";
 
 ```ts
 function countWords(value: string): number | undefined;
+function countWords(options: CountWordsOptionsType): number | undefined;
 ```
 
-## Options
+## Parameters
 
 ### `value`
 
+- **Type:** `string`
+- **Required:** yes
 - **Default:**
 - **Meaning:** Text to count. A bare string is also accepted. An empty string returns `0`.
 
 ### `locale`
 
+- **Type:** `LocaleArgumentType`
+- **Required:** no
 - **Default:** the runtime locale
 - **Meaning:** Locale used for the same word split as `splitIntoWords`.
 
@@ -30,8 +35,20 @@ function countWords(value: string): number | undefined;
 
 ```ts
 countWords("foo bar");
+// 2
 ```
 
 ## Edge cases
 
 An empty string returns 0.
+
+## Related
+
+- [`countLines`](../count-lines/count-lines.md) Counts lines.
+- [`countSentences`](../count-sentences/count-sentences.md) Counts sentences.
+- [`countBytes`](../count-bytes/count-bytes.md) Counts UTF-8 bytes.
+- [`getStringLength`](../get-string-length/get-string-length.md) Counts a chosen unit.
+- [`splitWords`](../split-words/split-words.md) Returns the words.
+- [`splitLines`](../split-lines/split-lines.md) Returns the lines.
+- [`splitSentences`](../split-sentences/split-sentences.md) Returns the sentences.
+

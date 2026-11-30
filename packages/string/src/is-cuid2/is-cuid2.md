@@ -1,6 +1,6 @@
 # `isCUID2`
 
-Reports whether a string is a CUID2. The default length is 24 and the first character is a letter.
+Reports whether `value` is a CUID2.
 
 ## Import
 
@@ -12,14 +12,40 @@ import { isCUID2 } from "@sgx4u/string";
 
 ```ts
 function isCUID2(value: unknown): boolean;
+function isCUID2(options: IsCUID2OptionsType): boolean;
 ```
+
+## Parameters
+
+### `value`
+
+- **Type:** `string`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The text this function reads.
+
+### `length`
+
+- **Type:** `number`
+- **Required:** no
+- **Default:** 24
+- **Meaning:** Expected length, counting every character. The first character is still a lowercase letter.
 
 ## Examples
 
 ```ts
 isCUID2("value");
+// false
 ```
 
 ## Edge cases
 
 A non-string returns `false`.
+
+## Related
+
+- [`isUUID`](../is-uuid/is-uuid.md) Checks a UUID.
+- [`isULID`](../is-ulid/is-ulid.md) Checks a ULID.
+- [`isCUID`](../is-cuid/is-cuid.md) Checks a CUID.
+- [`isNanoID`](../is-nano-id/is-nano-id.md) Checks a NanoID.
+

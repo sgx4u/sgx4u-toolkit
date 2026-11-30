@@ -1,6 +1,6 @@
 # `toSentenceCase`
 
-Converts text to sentence case.
+Converts `value` to sentence case.
 
 ## Import
 
@@ -12,14 +12,33 @@ import { toSentenceCase } from "@sgx4u/string";
 
 ```ts
 function toSentenceCase(value: string): string | undefined;
+function toSentenceCase(options: ToSentenceCaseOptionsType): string | undefined;
 ```
+
+## Parameters
+
+### `value`
+
+- **Type:** `string`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The text this function reads.
+
+### `locale`
+
+- **Type:** `LocaleArgumentType`
+- **Required:** no
+- **Default:** The runtime locale, read on each call.
+- **Meaning:** Locale passed to casing.
 
 ## Examples
 
 ```ts
 toSentenceCase("fooBar");
+// "Foo bar"
 ```
 
 ## Edge cases
 
 A non-string returns `undefined`.
+
