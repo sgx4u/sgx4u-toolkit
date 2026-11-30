@@ -87,4 +87,25 @@ describe("identifier schemas", () => {
             issues: [{ message: "Expected a valid Aadhaar number." }],
         });
     });
+
+    it("returns one issue for a non-string on every schema", () => {
+        expect(validate(PANSchema, 123)).toEqual({
+            issues: [{ message: "Expected a valid PAN." }],
+        });
+        expect(validate(GSTINSchema, undefined)).toEqual({
+            issues: [{ message: "Expected a valid GSTIN." }],
+        });
+        expect(validate(IFSCSchema, {})).toEqual({
+            issues: [{ message: "Expected a valid IFSC." }],
+        });
+        expect(validate(UPIIDSchema, true)).toEqual({
+            issues: [{ message: "Expected a valid UPI ID." }],
+        });
+        expect(validate(PINCodeSchema, 700001)).toEqual({
+            issues: [{ message: "Expected a valid PIN code." }],
+        });
+        expect(validate(indianMobileNumberSchema, ["9876543210"])).toEqual({
+            issues: [{ message: "Expected a valid Indian mobile number." }],
+        });
+    });
 });

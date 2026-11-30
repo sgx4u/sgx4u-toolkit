@@ -1,3 +1,4 @@
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { compactNullish } from "./compact-nullish.js";
 
@@ -41,5 +42,27 @@ describe("compactNullish", () => {
         expect(compactNullish(new Uint8Array([1]))).toBeUndefined();
         expect(compactNullish(new Set([1]))).toBeUndefined();
         expect(compactNullish(oneNumber())).toBeUndefined();
+    });
+
+    it("removes only null and undefined and keeps every other value", () => {
+        fc.assert(
+            fc.property(
+                fc.array(
+                    fc.oneof(
+                        fc.integer(),
+                        fc.constantFrom(false, "", null, undefined, Number.NaN),
+                    ),
+                    { maxLength: 20 },
+                ),
+                (values) => {
+                    expect(compactNullish(values)).toEqual(
+                        values.filter(
+                            (item) => item !== null && item !== undefined,
+                        ),
+                    );
+                },
+            ),
+            { numRuns: 25, seed: 1 },
+        );
     });
 });

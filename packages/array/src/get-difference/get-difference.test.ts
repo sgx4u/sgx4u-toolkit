@@ -1,6 +1,8 @@
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import type { GetDifferenceArgumentsType } from "./get-difference.type.js";
 import { getDifference } from "./get-difference.js";
+import { isDisjoint } from "../is-disjoint/is-disjoint.js";
 
 function* generate(): Generator<number[], void, unknown> {
     yield [1];
@@ -97,6 +99,30 @@ describe("getDifference", () => {
                 by: null as never,
             }),
         ).toThrow(TypeError);
+    });
+
+    it("keeps unique first-array items that appear in no other array", () => {
+        fc.assert(
+            fc.property(
+                fc.array(fc.integer(), { maxLength: 12 }),
+                fc.array(fc.integer(), { maxLength: 12 }),
+                (array, other) => {
+                    const difference = getDifference({
+                        array,
+                        others: [other],
+                    });
+                    expect(difference).toEqual(
+                        [...new Set(array)].filter(
+                            (item) => !other.includes(item),
+                        ),
+                    );
+                    expect(
+                        isDisjoint({ first: difference ?? [], second: other }),
+                    ).toBe(true);
+                },
+            ),
+            { numRuns: 25, seed: 1 },
+        );
     });
 });
 

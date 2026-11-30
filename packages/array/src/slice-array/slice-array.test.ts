@@ -1,3 +1,4 @@
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { sliceArray } from "./slice-array.js";
 import type { SliceArrayArgumentsType } from "./slice-array.type.js";
@@ -67,6 +68,26 @@ describe("sliceArray", () => {
         ).toThrow(TypeError);
         expect(() => sliceArray({ array: "no", start: Number.NaN })).toThrow(
             RangeError,
+        );
+    });
+
+    it("matches Array#slice for every finite start and end on a dense array", () => {
+        fc.assert(
+            fc.property(
+                fc.array(fc.integer(), { maxLength: 20 }),
+                fc.option(fc.double({ noNaN: true, noDefaultInfinity: true }), {
+                    nil: undefined,
+                }),
+                fc.option(fc.double({ noNaN: true, noDefaultInfinity: true }), {
+                    nil: undefined,
+                }),
+                (values, start, end) => {
+                    expect(sliceArray({ array: values, start, end })).toEqual(
+                        values.slice(start, end),
+                    );
+                },
+            ),
+            { numRuns: 25, seed: 1 },
         );
     });
 });

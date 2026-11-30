@@ -1,3 +1,4 @@
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { getCombinations } from "./get-combinations.js";
 
@@ -36,6 +37,33 @@ describe("getCombinations", () => {
         expect(() =>
             getCombinations({ array: [1], size: "2" as never }),
         ).toThrow(TypeError);
+    });
+
+    it("returns one combination for every way to choose size indexes", () => {
+        fc.assert(
+            fc.property(
+                fc.array(fc.integer(), { maxLength: 7 }),
+                fc.nat({ max: 8 }),
+                (values, size) => {
+                    const combinations = getCombinations({
+                        array: values,
+                        size,
+                    });
+                    if (size > values.length) {
+                        expect(combinations).toEqual([]);
+                        return;
+                    }
+
+                    let expected = 1;
+                    for (let index = 0; index < size; index += 1) {
+                        expected =
+                            (expected * (values.length - index)) / (index + 1);
+                    }
+                    expect(combinations).toHaveLength(expected);
+                },
+            ),
+            { numRuns: 25, seed: 1 },
+        );
     });
 });
 

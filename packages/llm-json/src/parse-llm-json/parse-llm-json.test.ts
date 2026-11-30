@@ -175,6 +175,17 @@ describe("createLLMJSON", () => {
         expect(root?.value).toEqual({ amount: 1 });
     });
 
+    it("ignores an explicit undefined option and keeps the bound default", async () => {
+        const parser = createLLMJSON({ partial: true, repair: true });
+        await expect(
+            parser.parseLLMJSON({
+                text: '{"a": 12',
+                partial: undefined,
+                repair: undefined,
+            } as unknown as Parameters<typeof parser.parseLLMJSON>[0]),
+        ).resolves.toMatchObject({ value: {}, complete: false });
+    });
+
     it("does not share mutable state between instances", async () => {
         const first = createLLMJSON({ partial: true });
         const second = createLLMJSON({ partial: false });

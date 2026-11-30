@@ -1,3 +1,4 @@
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { getMax } from "./get-max.js";
 
@@ -19,6 +20,24 @@ describe("getMax", () => {
 
     it("compares non-numbers with >", () => {
         expect(getMax(["b", "a", "c"])).toBe("c");
+    });
+
+    it("does not mutate a frozen array", () => {
+        const values = Object.freeze([1, 3, 2]);
+        expect(getMax(values)).toBe(3);
+        expect(values).toEqual([1, 3, 2]);
+    });
+
+    it("returns the first strictly largest item", () => {
+        fc.assert(
+            fc.property(
+                fc.array(fc.integer(), { minLength: 1, maxLength: 20 }),
+                (values) => {
+                    expect(getMax(values)).toBe(Math.max(...values));
+                },
+            ),
+            { numRuns: 25, seed: 1 },
+        );
     });
 });
 
