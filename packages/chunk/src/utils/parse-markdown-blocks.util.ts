@@ -126,7 +126,9 @@ export function parseMarkdownBlocks(markdown: string): MarkdownBlockType[] {
 }
 
 /** True when `block` must not be cut except when that block alone is too big. */
-export function isProtectedMarkdownBlock(block: MarkdownBlockType): boolean {
+export function isProtectedMarkdownBlock(
+    block: Pick<MarkdownBlockType, "kind">,
+): boolean {
     return (
         block.kind === "code-fence" ||
         block.kind === "table" ||

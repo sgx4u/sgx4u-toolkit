@@ -665,7 +665,11 @@ function takePrefix(
     segmenters: TextSegmentersType,
     budget: number,
 ): { prefix: MarkdownPieceType; rest?: MarkdownPieceType } | undefined {
-    if (piece.reconstructed) return undefined;
+    // A protected piece already fits `maxTokens` on its own, so it waits for
+    // the next chunk instead of being cut as plain text to fill this one.
+    if (piece.reconstructed || isProtectedMarkdownBlock(piece)) {
+        return undefined;
+    }
     const end = longestNaturalEnd({
         text: markdown,
         start: piece.start,

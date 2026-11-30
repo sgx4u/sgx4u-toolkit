@@ -152,11 +152,93 @@ describe("chunkMarkdown", () => {
             overlapTokens: 0,
             countTokens: countWords,
         });
-        const joined = chunks.map((chunk) => chunk.text).join("");
-        expect(joined).toContain("one item that stays together");
-        expect(joined).toContain("```js\nconst value = 1;\n```");
-        expect(joined).toContain("| a |");
+        const blocks = [
+            "- one item that stays together\n",
+            "```js\nconst value = 1;\n```\n",
+            "| h |\n| --- |\n| a |\n",
+        ];
+        for (const block of blocks) {
+            expect(chunks.some((chunk) => chunk.text.includes(block))).toBe(
+                true,
+            );
+        }
         expect(chunks.every((chunk) => chunk.tokenCount <= 30)).toBe(true);
+    });
+
+    it.each([
+        {
+            scenario: "a fence after a paragraph",
+            text: "Hello world.\n\n```js\nconst value = 1;\nconst other = 2;\n```\n",
+            maxTokens: 14,
+            blocks: ["```js\nconst value = 1;\nconst other = 2;\n```\n"],
+        },
+        {
+            scenario: "two list items",
+            text: "- alpha beta gamma delta\n- epsilon zeta eta theta\n",
+            maxTokens: 10,
+            blocks: [
+                "- alpha beta gamma delta\n",
+                "- epsilon zeta eta theta\n",
+            ],
+        },
+        {
+            scenario: "two tables",
+            text: "| a | b |\n| --- | --- |\n| 1 | 2 |\n\n| c |\n| --- |\n| 3 |\n",
+            maxTokens: 10,
+            blocks: [
+                "| a | b |\n| --- | --- |\n| 1 | 2 |\n",
+                "| c |\n| --- |\n| 3 |\n",
+            ],
+        },
+    ])(
+        "moves $scenario to the next chunk when it fits maxTokens but not the space left",
+        ({ text, maxTokens, blocks }) => {
+            const chunks = chunkMarkdown({ text, maxTokens, overlapTokens: 0 });
+            expect(chunks.length).toBeGreaterThan(1);
+            for (const block of blocks) {
+                expect(estimateTokenCount(block)).toBeLessThanOrEqual(
+                    maxTokens,
+                );
+                expect(chunks.some((chunk) => chunk.text.includes(block))).toBe(
+                    true,
+                );
+            }
+            expect(chunks.every((chunk) => chunk.tokenCount <= maxTokens)).toBe(
+                true,
+            );
+            expect(chunks.map((chunk) => chunk.text).join("")).toBe(text);
+        },
+    );
+
+    it("does not overlap when no whole sentence fits overlapTokens", () => {
+        const text = "One two three four five. Six seven eight nine ten.";
+        const chunks = chunkMarkdown({
+            text,
+            maxTokens: 8,
+            overlapTokens: 2,
+            countTokens: countWords,
+        });
+        expect(chunks.map((chunk) => chunk.text)).toEqual([
+            "One two three four five. Six seven eight ",
+            "nine ten.",
+        ]);
+        expect(chunks[1]?.start).toBe(chunks[0]?.end);
+    });
+
+    it("forces a reopened fence piece above the overlap budget into its own chunk", () => {
+        const text = ["```", "a b c", "d e f", "g h i", "```"].join("\n");
+        const chunks = chunkMarkdown({
+            text,
+            maxTokens: 6,
+            overlapTokens: 2,
+            countTokens: countWords,
+        });
+        expect(chunks.map((chunk) => chunk.text)).toEqual([
+            "```\na b c\n```\n",
+            "```\nd e f\n```\n",
+            "```\ng h i\n```",
+        ]);
+        expect(chunks.every((chunk) => chunk.tokenCount <= 6)).toBe(true);
     });
 
     it("reopens a fence that exceeds maxTokens and points at the original lines", () => {
