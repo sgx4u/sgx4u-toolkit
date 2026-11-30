@@ -6,6 +6,8 @@ import type {
 
 const panPattern = /^[A-Z]{5}[0-9]{4}[A-Z]$/;
 
+// The fourth character is the holder class. PAN has no public check digit,
+// so the last letter is not in this map.
 const panHolderTypeByCode = {
     A: "association of persons",
     B: "body of individuals",

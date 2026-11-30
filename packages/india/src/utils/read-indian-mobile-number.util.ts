@@ -21,6 +21,9 @@ export function readIndianMobileNumber(value: unknown): string | undefined {
 
     const digits = readDigits(trimmed);
     if (digits === undefined) return undefined;
+    // Ten digits are the subscriber number, including one that starts with 9.
+    // Eleven digits with a leading 0 are the trunk prefix. Twelve digits with
+    // a leading 91 are the country code. A shorter 91 is not a prefix.
     if (subscriberNumberPattern.test(digits)) return `+91${digits}`;
     if (
         digits.length === 11 &&
@@ -48,6 +51,12 @@ function readSubscriber(value: string): string | undefined {
     return digits;
 }
 
+/**
+ * Drops one space or hyphen after `+91`.
+ *
+ * The `+` and `91` stay adjacent. A second separator is rejected later,
+ * so `+91  9876543210` is not a mobile number.
+ */
 function stripOneSeparator(value: string): string {
     if (value.startsWith(" ") || value.startsWith("-")) return value.slice(1);
     return value;

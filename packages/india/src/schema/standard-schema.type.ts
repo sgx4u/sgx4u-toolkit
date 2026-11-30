@@ -12,9 +12,7 @@ export interface StandardSchemaV1<Input = unknown, Output = Input> {
     readonly "~standard": StandardSchemaV1.Props<Input, Output>;
 }
 
-// The specification publishes the nested types as a namespace. Copying
-// that shape is how a package stays compatible without a dependency.
-// eslint-disable-next-line @typescript-eslint/no-namespace -- specification namespace, not a local module pattern
+// eslint-disable-next-line @typescript-eslint/no-namespace -- the Standard Schema specification publishes these nested types as a namespace
 export declare namespace StandardSchemaV1 {
     /** The Standard Schema properties interface. */
     export interface Props<Input = unknown, Output = Input> {
