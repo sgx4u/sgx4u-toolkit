@@ -24,6 +24,27 @@ describe("createChunker", () => {
         expect(overridden).toHaveLength(1);
     });
 
+    it("ignores an explicit undefined size and keeps the bound default", () => {
+        const chunker = createChunker({
+            maxTokens: 2,
+            overlapTokens: 0,
+            countTokens: countWords,
+        });
+        const chunks = chunker.chunkText({
+            text: "One two. Three four.",
+            maxTokens: undefined,
+        } as unknown as Parameters<typeof chunker.chunkText>[0]);
+        expect(chunks).toHaveLength(2);
+
+        const truncated = chunker.truncateMarkdownToTokens({
+            markdown: "One two three.\n",
+            maxTokens: undefined,
+            marker: null,
+        } as unknown as Parameters<typeof chunker.truncateMarkdownToTokens>[0]);
+        expect(truncated.truncated).toBe(true);
+        expect(truncated.estimatedTokens).toBeLessThanOrEqual(2);
+    });
+
     it("does not change the package functions or share state between chunkers", () => {
         let firstCalls = 0;
         const first = createChunker({
