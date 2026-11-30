@@ -60,3 +60,14 @@ Added: `AddDurationArgumentsType` and every other function argument type are exp
 Fixed: `getMonthNames` uses `context`. `"standalone"` returns the month name used alone, and `"format"` returns the name used inside a date. An unknown `context` throws a `RangeError`.
 
 Changed: `createRecurrence` names the `getPreviousRecurrenceOccurrence` parameter `getPreviousRecurrenceOccurrenceArguments`.
+
+Breaking: `findClosestDateIndex` throws a `TypeError` when `candidates` is not an array, and a `RangeError` when `target` or a candidate is not a real date. It no longer returns `undefined` for those inputs. The return type is `number`. An empty list still returns `-1`.
+
+```ts
+findClosestDateIndex({
+    target: "2024-01-01T00:00:00Z",
+    candidates: ["2024-01-02T00:00:00Z"],
+});
+```
+
+Validate `target` and every candidate before the call, or catch `RangeError` and `TypeError`. `findClosestDate` already used this contract, so the two helpers now agree.
