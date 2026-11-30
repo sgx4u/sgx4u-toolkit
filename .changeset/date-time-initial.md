@@ -12,7 +12,7 @@ Added: `indiaHolidays`, `unitedStatesHolidays`, and `unitedKingdomHolidays` retu
 
 Fixed: `getNextRecurrenceOccurrence` returns the next occurrence without building every later candidate through the following 20 years.
 
-Breaking: The option aliases are exported under the type's own name.
+Breaking: `IsBetweenOptions` and the other option aliases are now exported as `<Name>ArgumentsType`.
 
 ```ts
 import type {
@@ -33,7 +33,7 @@ import type {
 
 `IsBetweenOptions` is `IsBetweenArgumentsType`. `WeekdayStepOptions` is `GetNextWeekdayArgumentsType`. `NextAnniversaryOptions` is `GetNextAnniversaryArgumentsType`. `IsWeekendOptions` is `IsWeekendArgumentsType`. `WeekOfYearOptions` is `GetWeekOfYearArgumentsType`. `GetSeasonOptions` is `GetSeasonArgumentsType`. `RemoveDuplicateDatesOptions` is `RemoveDuplicateDatesArgumentsType`. `RoundToUnitOptions` is `RoundToUnitArgumentsType`. `SortDatesOptions` is `SortDatesArgumentsType`. `ParseISODateTimeOptions` is `ParseISODateTimeArgumentsType`. The name `FormatISODateTimeOptionsType` is the options without `date`. The previous export under that name was `FormatISODateTimeArgumentsType`.
 
-Added: Each function's argument type, such as `AddDurationArgumentsType`, is exported from the same entry as the function. `HolidayRuleType`, `WeeklyScheduleType`, `TimeZoneTransitionType`, and `TimeRangeType` are exported from the root entry.
+Added: `AddDurationArgumentsType` and every other function argument type are exported from the same entry as the function. `HolidayRuleType`, `WeeklyScheduleType`, `TimeZoneTransitionType`, and `TimeRangeType` are exported from the root entry.
 
 Fixed: `getMonthNames` uses `context`. `"standalone"` returns the month name used alone, and `"format"` returns the name used inside a date. An unknown `context` throws a `RangeError`.
 
