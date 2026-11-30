@@ -4,7 +4,6 @@ import type {
     RecurrenceWeekdayType,
 } from "../types/recurrence.type.js";
 import type { WeekdayType } from "../types/time.type.js";
-import { MILLISECONDS_PER_DAY } from "../constants/time.constant.js";
 import { addDurationToInstant } from "./arithmetic.util.js";
 import {
     addGregorianDays,
@@ -627,20 +626,24 @@ function daysInWeek({
     parts: { year: number; month: number; day: number; weekday: WeekdayType };
     rule: RecurrenceRuleType;
 }): { year: number; month: number; day: number }[] {
+    const weekStartsOn = rule.weekStart ?? 1;
     const weekdays = rule.byWeekday ?? [{ weekday: parts.weekday }];
-    const mondayOffset = parts.weekday - 1;
-    const epoch = Date.UTC(parts.year, parts.month - 1, parts.day);
+    const weekStart = startOfWeekContaining({
+        year: parts.year,
+        month: parts.month,
+        day: parts.day,
+        weekStartsOn,
+    });
 
     return weekdays.map((weekday) => {
-        const date = new Date(
-            epoch + (weekday.weekday - 1 - mondayOffset) * MILLISECONDS_PER_DAY,
-        );
+        const dayOffset = (weekday.weekday - weekStartsOn + 7) % 7;
 
-        return {
-            year: date.getUTCFullYear(),
-            month: date.getUTCMonth() + 1,
-            day: date.getUTCDate(),
-        };
+        return addGregorianDays({
+            year: weekStart.year,
+            month: weekStart.month,
+            day: weekStart.day,
+            dayCount: dayOffset,
+        });
     });
 }
 
