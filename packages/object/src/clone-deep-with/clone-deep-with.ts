@@ -9,6 +9,13 @@ import { isObjectLikeValue } from "../utils/value-kind.util.js";
 import type { CloneDeepWithArgumentsType } from "./clone-deep-with.type.js";
 
 /**
+ * Returned from a `cloneDeepWith` customizer to keep the default clone.
+ *
+ * `undefined` is a real clone result. It does not continue.
+ */
+export const cloneContinue: unique symbol = Symbol("cloneContinue");
+
+/**
  * Deep-copies `value`, asking `customizer` at every node.
  *
  * When the customizer returns `cloneContinue`, the default clone proceeds.
@@ -47,13 +54,6 @@ export function cloneDeepWith(
         },
     });
 }
-
-/**
- * Returned from a `cloneDeepWith` customizer to keep the default clone.
- *
- * `undefined` is a real clone result. It does not continue.
- */
-export const cloneContinue: unique symbol = Symbol("cloneContinue");
 
 /**
  * Requires `customizer` to be a function.

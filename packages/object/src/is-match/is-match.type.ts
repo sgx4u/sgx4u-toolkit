@@ -1,6 +1,7 @@
-import type { PathSegmentType } from "../types/path.type.js";
+export type { MatchVisitType } from "../utils/match.util.js";
 
 export type IsMatchArgumentsType = {
+    /** The value to test. A non-object returns `false`. */
     object: unknown;
 
     /**
@@ -9,16 +10,4 @@ export type IsMatchArgumentsType = {
      * Extra keys on `object` are allowed. `null` matches only `null`.
      */
     specification: unknown;
-};
-
-/** One step passed to an `isMatchWith` comparator. */
-export type MatchVisitType = {
-    object: unknown;
-    specification: unknown;
-
-    /** The key or index that selected this step. Omitted at the root. */
-    key?: PropertyKey;
-
-    /** The path from the root. */
-    path: PathSegmentType[];
 };

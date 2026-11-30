@@ -1,7 +1,7 @@
 import {
     lockObjectGraph,
     resolveLockArgument,
-} from "../freeze-deep/freeze-deep.js";
+} from "../utils/lock-graph.util.js";
 
 /**
  * Seals `value` and every nested object.

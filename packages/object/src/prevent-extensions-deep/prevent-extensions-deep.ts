@@ -1,7 +1,7 @@
 import {
     lockObjectGraph,
     resolveLockArgument,
-} from "../freeze-deep/freeze-deep.js";
+} from "../utils/lock-graph.util.js";
 
 /**
  * Prevents extensions on `value` and every nested object.
