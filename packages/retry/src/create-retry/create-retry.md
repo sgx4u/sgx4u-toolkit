@@ -16,7 +16,7 @@ function createRetry(options?: CreateRetryOptionsType): RetryInstanceType;
 
 ## Parameters
 
-`options` uses the same fields as `retry`, except `run`, which each call supplies. A field on a later call replaces the stored one for that call.
+`options` uses the same fields as `retry`, except `run`, which each call supplies. A defined field on a later call replaces the stored default for that call. An omitted field, or one set to `undefined`, keeps the stored default.
 
 ### `retries`
 

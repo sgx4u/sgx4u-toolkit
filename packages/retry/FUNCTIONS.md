@@ -36,7 +36,7 @@ A function that takes one value takes it directly. A function that takes several
 function createRetry(options?: CreateRetryOptionsType): RetryInstanceType;
 ```
 
-A field on a later `retry` call replaces the stored one. `run` is supplied on each call. Two instances do not share option objects.
+A defined field on a later `retry` call replaces the stored default. An omitted field, or one set to `undefined`, keeps the stored default. `run` is supplied on each call. Two instances do not share option objects.
 
 ## `createLimiter`
 
