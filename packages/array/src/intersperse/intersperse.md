@@ -1,6 +1,6 @@
 # `intersperse`
 
-Inserts a separator between items and returns a new array. The input is not mutated. An empty array or a one-item array is copied without the separator.
+Inserts a separator between items and returns a new array.
 
 ## Import
 
@@ -21,26 +21,32 @@ function intersperse<Item, Separator = Item>(
 ### `array`
 
 - **Type:** `readonly Item[]`
+- **Required:** yes
+- **Default:**
 - **Meaning:** Source array.
 
 ### `separator`
 
 - **Type:** `Separator`
+- **Required:** yes
+- **Default:**
 - **Meaning:** Value placed between items.
 
 ## Examples
 
 ```ts
-intersperse({ array: [1, 2, 3], separator: 0 }); // [1, 0, 2, 0, 3]
-intersperse({ array: [1, 2], separator: "and" }); // [1, "and", 2]
-intersperse({ array: [1], separator: 0 }); // [1]
-intersperse({ array: [], separator: 0 }); // []
+intersperse({ array: [1, 2, 3], separator: 0 });
+// [1, 0, 2, 0, 3]
+intersperse({ array: [1, 2], separator: "and" });
+// [1, "and", 2]
+intersperse({ array: [1], separator: 0 });
+// [1]
+intersperse({ array: [], separator: 0 });
+// []
 ```
 
 ## Edge cases
 
-- `null`, `{}`, a string, a typed array, a `Set`, or a generator returns `undefined`.
-- Zero or one item returns a shallow copy. The separator is not added.
-- The separator keeps its reference. Source items keep theirs.
-- A frozen array is not mutated. The result is a new array.
-- A hole becomes `undefined`, and separators are still placed around it.
+The input is not mutated. An empty array or a one-item array is copied without the separator.
+
+`null`, `{}`, a string, a typed array, a `Set`, or a generator returns `undefined`. Zero or one item returns a shallow copy. The separator is not added. The separator keeps its reference. Source items keep theirs. A frozen array is not mutated. The result is a new array. A hole becomes `undefined`, and separators are still placed around it.

@@ -1,10 +1,6 @@
 # `freezeDeep`
 
-Freezes `value` and every nested object with `Object.freeze`, then returns the same reference. Map and set contents are frozen. Array elements, plain-object properties, and an error `cause` are included through `forEachChild`. Primitives and functions are returned as-is. The only mutation is the freeze itself.
-
-Pass a value, or `{ value, circular }` when `circular` is an own key. The options form is recognized with `isParameterRecord` for the keys `value` and `circular`, and only when `circular` is present. `{ value: something }` with no `circular` key is data: that object is frozen, including its `value` property.
-
-`"preserve"`, `"skip"`, and `"replace"` all visit a cycle once and freeze it. They do not replace or drop graph edges, because this function returns the original reference. `"throw"` raises `RangeError` when a value points at an ancestor, before any object is frozen. A shared reference that is not a cycle does not throw.
+Freezes `value` and every nested object.
 
 ## Import
 
@@ -18,21 +14,16 @@ import { freezeDeep } from "@sgx4u/object";
 function freezeDeep(value: unknown): unknown;
 ```
 
-## Options
+## Parameters
 
 ### `value`
 
+- **Type:** `unknown`
+- **Required:** yes
 - **Default:**
-- **Meaning:** The value to freeze when the argument is options.
+- **Meaning:** Pass a value, or `{ value, circular }` when `circular` is an own key. `{ value: something }` alone is data: the object that owns `value` is frozen. Map and set contents are frozen. Cycles are visited once. The same reference is returned. Primitives and functions are returned as-is. The only mutation is the freeze itself.
 
-### `circular`
-
-- **Default:** `"preserve"`
-- **Meaning:** An own `circular` key selects the options form. `"throw"` rejects a cycle.
-
-Unknown `circular` throws `RangeError`. The bare-value form uses `"preserve"`.
-
-## Example
+## Examples
 
 ```ts
 const value = { id: 1 };
@@ -42,11 +33,17 @@ freezeDeep(value);
 
 ## Edge cases
 
-| Input                                      | Result                                           |
-| ------------------------------------------ | ------------------------------------------------ |
-| `null`, a number, a function               | The same value, not frozen as an object          |
-| A cycle                                    | Frozen once                                      |
-| `{ value, circular: "throw" }` and a cycle | `RangeError`. The value stays unfrozen           |
-| `{ value: data }` with no `circular` key   | `data`'s container is frozen                     |
-| `{ value, circular: "preserve" }`          | `value` is frozen. The options object is not     |
-| A `Map` or `Set`                           | The container and its object contents are frozen |
+`null`, a number, a function: The same value, not frozen as an object.
+A cycle: Frozen once.
+`{ value, circular: "throw" }` and a cycle: `RangeError`. The value stays unfrozen.
+`{ value: data }` with no `circular` key: `data`'s container is frozen.
+`{ value, circular: "preserve" }`: `value` is frozen. The options object is not.
+A `Map` or `Set`: The container and its object contents are frozen.
+
+Throws `RangeError` when `circular` is unknown, or when `circular` is `"throw"` and a cycle is found.
+
+## Related
+
+- [`sealDeep`](../seal-deep/seal-deep.md) Use it when you want to seal the graph.
+- [`preventExtensionsDeep`](../prevent-extensions-deep/prevent-extensions-deep.md) Use it when you want to stop new properties without sealing.
+- [`isFrozenObject`](../is-frozen-object/is-frozen-object.md) Use it when only the value itself must be frozen.

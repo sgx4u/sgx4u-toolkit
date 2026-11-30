@@ -99,11 +99,11 @@ describe("stringifyJSON", () => {
     });
 
     it("throws when circular is not a supported policy", () => {
-        const stringifyJsonArguments = {
+        const stringifyJSONArguments = {
             circular: "preserve",
             value: 1,
         } as unknown as StringifyJSONArgumentsType;
-        expect(() => stringifyJSON(stringifyJsonArguments)).toThrow(RangeError);
+        expect(() => stringifyJSON(stringifyJSONArguments)).toThrow(RangeError);
     });
 
     it("throws TypeError for a nested bigint", () => {

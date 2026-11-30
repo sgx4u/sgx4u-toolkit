@@ -1,8 +1,6 @@
 # `pickPaths`
 
-Rebuilds a value that contains only the given paths. Each path is read with `readPathSegments` and written with `setPathSegments`, from left to right. Missing paths are left out. The input is not mutated. Leaf values keep their references.
-
-An array is rebuilt as an array. Any other object is rebuilt as a plain object. A null-prototype source produces a null-prototype result.
+Rebuilds an object that contains only the given paths.
 
 ## Import
 
@@ -16,33 +14,37 @@ import { pickPaths } from "@sgx4u/object";
 function pickPaths(pickPathsArguments: PickPathsArgumentsType): unknown;
 ```
 
-## Options
+## Parameters
 
 ### `object`
 
 - **Type:** `unknown`
+- **Required:** yes
 - **Default:**
-- **Meaning:** Value to project. `null`, primitives, and functions return `undefined`.
+- **Meaning:** The value to project. `null`, primitives, and functions return `undefined`. Arrays are rebuilt as arrays.
 
 ### `paths`
 
 - **Type:** `readonly ObjectPathType[]`
+- **Required:** yes
 - **Default:**
-- **Meaning:** Paths to copy. A non-array returns `undefined`.
+- **Meaning:** Paths to copy. Missing and illegal paths are left out. A value that is not an array returns `undefined`.
 
 ### `pathStyle`
 
-- **Type:** `"dot"` or `"json-pointer"`
+- **Type:** `PathStyleType`
+- **Required:** no
 - **Default:** `"dot"`
-- **Meaning:** How a string path is parsed. An unknown value raises `RangeError`.
+- **Meaning:** How a string path is parsed.
 
 ### `pathDelimiter`
 
 - **Type:** `string`
+- **Required:** no
 - **Default:** `"."`
-- **Meaning:** Separator for a dot path. An empty string raises `RangeError`.
+- **Meaning:** Separator used by a dot path.
 
-## Example
+## Examples
 
 ```ts
 pickPaths({ object: { a: { b: 1, c: 2 }, d: 3 }, paths: ["a.b", "d"] });
@@ -51,10 +53,18 @@ pickPaths({ object: { a: { b: 1, c: 2 }, d: 3 }, paths: ["a.b", "d"] });
 
 ## Edge cases
 
-| Case                                       | Result                                                                                |
-| ------------------------------------------ | ------------------------------------------------------------------------------------- |
-| A missing, empty, or illegal path          | Omitted. If nothing is copied, the result is a new empty object or a new empty array. |
-| Two paths write the same location          | The later path wins.                                                                  |
-| A sparse hole                              | Not copied. Other indexes stay holes until a selected index fills them.               |
-| `__proto__`, `prototype`, or `constructor` | Skipped. `Object.prototype` is unchanged.                                             |
-| A dot path such as `a[0].b`                | Illegal with the current reader. Use `a.0.b`, a segment array, or a JSON Pointer.     |
+Each path is read with `readPathSegments` and written with `setPathSegments`, from left to right. A missing path, an illegal path, and an empty path are left out. A later path overwrites an earlier one when they select the same location. Leaf values keep their references. The input is not mutated. The result is a new plain object, or a new array when `object` is an array. Dangerous keys are skipped, so a path such as `__proto__.polluted` is not copied and does not change `Object.prototype`. `null`, primitives, and functions return `undefined`.
+
+A missing, empty, or illegal path: Omitted. If nothing is copied, the result is a new empty object or a new empty array.
+Two paths write the same location: The later path wins.
+A sparse hole: Not copied. Other indexes stay holes until a selected index fills them.
+`__proto__`, `prototype`, or `constructor`: Skipped. `Object.prototype` is unchanged.
+A dot path such as `a[0].b`: `a[0].b` is the key `a`, index `0`, then the key `b`.
+
+Throws `RangeError` when `pathStyle` is unknown or `pathDelimiter` is empty.
+
+## Related
+
+- [`omitPaths`](../omit-paths/omit-paths.md) Use it when you drop nested paths.
+- [`splitObject`](../split-object/split-object.md) Use it when you need both the kept and the dropped keys.
+- [`pick`](../pick/pick.md) Use it when you keep a list of keys.

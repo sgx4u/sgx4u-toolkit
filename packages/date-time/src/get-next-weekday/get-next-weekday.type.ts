@@ -3,6 +3,7 @@ import type { TimeZoneOptionsType } from "../types/options.type.js";
 import type { WeekdayType } from "../types/time.type.js";
 
 export type GetNextWeekdayArgumentsType = TimeZoneOptionsType & {
+    /** The date to step from. */
     date: DateInputType;
     /** ISO weekday, Monday `1` through Sunday `7`. */
     weekday: WeekdayType;

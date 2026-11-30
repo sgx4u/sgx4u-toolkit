@@ -1,6 +1,6 @@
 # `ensureArray`
 
-Returns `value` as a new array. `null` and `undefined` become `[]`. A real array is copied, and holes become `undefined`. Every other value becomes a one-element array. A string stays one string. A typed array stays one typed array. The function does not throw and does not return `undefined`.
+Returns `value` as an array.
 
 ## Import
 
@@ -21,26 +21,27 @@ function ensureArray<Item>(
 ### `value`
 
 - **Type:** `Item | readonly Item[] | null | undefined`
+- **Required:** yes
+- **Default:**
 - **Meaning:** An item, an array of items, or a missing value.
 
 ## Examples
 
 ```ts
-ensureArray(null); // []
-ensureArray([1, 2]); // [1, 2], a new array
-ensureArray("text"); // ["text"]
-ensureArray(new Uint8Array([1, 2])); // [that Uint8Array]
+ensureArray(null);
+// []
+ensureArray([1, 2]);
+// [1, 2], a new array
+ensureArray("text");
+// ["text"]
+ensureArray(new Uint8Array([1, 2]));
+// [that Uint8Array]
 ```
 
 ## Edge cases
 
-| Value                                     | Result                             |
-| ----------------------------------------- | ---------------------------------- |
-| `null`, `undefined`                       | a new `[]`                         |
-| `[]`, `[1, 2]`                            | a new dense copy                   |
-| a sparse array                            | holes become `undefined`           |
-| `"text"`, `0`, `false`                    | a one-element array                |
-| a typed array, a `Set`, a generator, `{}` | a one-element array of that value  |
-| an empty input array                      | a new `[]`, not the same reference |
+Returns `value` as a new array. `null` and `undefined` become `[]`. A real array is copied, and holes become `undefined`. Every other value becomes a one-element array. A string stays one string. A typed array stays one typed array. The function does not throw and does not return `undefined`.
+
+When `null`, `undefined`, the result is a new `[]`. When `[]`, `[1, 2]`, the result is a new dense copy. When a sparse array, the result is holes become `undefined`. When `"text"`, `0`, `false`, the result is a one-element array. When a typed array, a `Set`, a generator, `{}`, the result is a one-element array of that value. When an empty input array, the result is a new `[]`, not the same reference.
 
 The input array is not mutated. The copy is shallow.

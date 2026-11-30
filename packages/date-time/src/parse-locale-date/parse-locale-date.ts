@@ -1,7 +1,3 @@
-import type {
-    LocaleOptionsType,
-    TimeZoneOptionsType,
-} from "../types/options.type.js";
 import { getLocaleDatePattern } from "../get-locale-date-pattern/get-locale-date-pattern.js";
 import {
     instantFromWallTime,
@@ -10,11 +6,7 @@ import {
 import { isRealGregorianDay } from "../utils/gregorian.util.js";
 import { typeError } from "../utils/error.util.js";
 import { assertLocale } from "../utils/locale.util.js";
-
-export type ParseLocaleDateArgumentsType = TimeZoneOptionsType &
-    LocaleOptionsType & {
-        value: string;
-    };
+import type { ParseLocaleDateArgumentsType } from "./parse-locale-date.type.js";
 
 /**
  * Parses a numeric date written the way the locale writes it.

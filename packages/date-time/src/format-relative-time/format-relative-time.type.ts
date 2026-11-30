@@ -7,6 +7,7 @@ import type { TimeUnitType } from "../types/time.type.js";
 
 export type FormatRelativeTimeArgumentsType = NowOptionsType &
     LocaleOptionsType & {
+        /** The date to describe. */
         date: DateInputType;
         /**
          * `"auto"` picks the unit from the elapsed time.

@@ -1,14 +1,9 @@
-import type { BusinessCalendarType } from "../types/business.type.js";
-import type { DateInputType } from "../types/date-input.type.js";
 import { readDateInput } from "../utils/date-input.util.js";
 import {
     isBusinessInstant,
     resolveBusinessCalendar,
 } from "../utils/business.util.js";
-
-export type IsBusinessDayArgumentsType = BusinessCalendarType & {
-    date: DateInputType;
-};
+import type { IsBusinessDayArgumentsType } from "./is-business-day.type.js";
 
 /**
  * Reports whether a date falls on a business day.

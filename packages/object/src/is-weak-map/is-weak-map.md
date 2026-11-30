@@ -1,6 +1,6 @@
 # `isWeakMap`
 
-Reports whether a value is a WeakMap, including one from another realm.
+Reports whether `value` is a `WeakMap`.
 
 ## Import
 
@@ -11,21 +11,32 @@ import { isWeakMap } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function isWeakMap(value);
+function isWeakMap(value: unknown): value is WeakMap<object, unknown>;
 ```
 
-The input is not mutated. Invalid values return `false` for predicates and `undefined` for readers that cannot interpret the value. These functions do not throw.
+## Parameters
 
-## Example
+### `value`
+
+- **Type:** `unknown`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The check uses the `[object WeakMap]` tag, so a `WeakMap` from another realm returns `true`. The function does not throw.
+
+## Examples
 
 ```ts
-isWeakMap(new WeakMap()); // true
+isWeakMap(new WeakMap())
+// true
 ```
 
 ## Edge cases
 
-| Value                      | Result                                                                                                      |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `null`, a number, a string | PredicateType returns `false`. A key list returns `undefined`.                                              |
-| An array                   | Not a plain object. `isObjectLike` returns `true`.                                                          |
-| A cycle                    | `isJSONValue` returns `false`. `hasCircularReference` returns `true`. `isDeepFrozen` visits the cycle once. |
+An array: Not a plain object. `isObjectLike` returns `true`.
+A cycle: `isJSONValue` returns `false`. `hasCircularReference` returns `true`. `isDeepFrozen` visits the cycle once.
+
+## Related
+
+- [`isWeakSet`](../is-weak-set/is-weak-set.md) Use it when the value is a `WeakSet`.
+- [`toMap`](../to-map/to-map.md) Use it when you want a `Map` built from a plain object.
+- [`fromMap`](../from-map/from-map.md) Use it when you want a plain object built from a `Map`.

@@ -12,3 +12,5 @@ export type WeekdayNameOptionsType = LocaleOptionsType & {
      */
     startsOn?: WeekdayType;
 };
+
+export type GetWeekdayNamesArgumentsType = WeekdayNameOptionsType;

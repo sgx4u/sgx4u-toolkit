@@ -15,8 +15,6 @@ import {
 } from "../utils/time-zone.util.js";
 import type { CreateMonthCalendarGridArgumentsType } from "./create-month-calendar-grid.type.js";
 
-export type { MonthCalendarOptionsType } from "./create-month-calendar-grid.type.js";
-
 /**
  * Builds the weeks that cover one month, for a calendar UI.
  *

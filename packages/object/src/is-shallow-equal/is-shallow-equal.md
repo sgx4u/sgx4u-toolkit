@@ -1,6 +1,6 @@
 # `isShallowEqual`
 
-Reports whether two values match one level deep by calling `valuesAreShallowEqual`. Nested objects are compared by reference. Dates compare by time value. The function does not throw.
+Reports whether two values match one level deep.
 
 ## Import
 
@@ -16,19 +16,30 @@ function isShallowEqual(
 ): boolean;
 ```
 
-## Options
+## Parameters
 
-### `first`, `second`
+### `first`
 
+- **Type:** `unknown`
+- **Required:** yes
 - **Default:**
-- **Meaning:** The values to compare.
+- **Meaning:** The first value.
+
+### `second`
+
+- **Type:** `unknown`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The second value.
 
 ### `includeSymbols`
 
+- **Type:** `boolean`
+- **Required:** no
 - **Default:** `false`
 - **Meaning:** Compare enumerable symbol keys.
 
-## Example
+## Examples
 
 ```ts
 isShallowEqual({ first: { a: 1 }, second: { a: 1 } });
@@ -37,10 +48,16 @@ isShallowEqual({ first: { a: 1 }, second: { a: 1 } });
 
 ## Edge cases
 
-| Values                                           | Result                                        |
-| ------------------------------------------------ | --------------------------------------------- |
-| `{ a: nested }` twice, same `nested`             | `true`                                        |
-| `{ a: { b: 1 } }` twice, different inner objects | `false`                                       |
-| `NaN` and `NaN`, `+0` and `-0`                   | `true`                                        |
-| Symbol keys                                      | Compared only when `includeSymbols` is `true` |
-| Argument is not an object                        | `false`                                       |
+Nested objects are compared by reference. The function does not throw.
+
+`{ a: nested }` twice, same `nested`: `true`.
+`{ a: { b: 1 } }` twice, different inner objects: `false`.
+`NaN` and `NaN`, `+0` and `-0`: `true`.
+Symbol keys: Compared only when `includeSymbols` is `true`.
+Argument is not an object: `false`.
+
+## Related
+
+- [`isEqualWith`](../is-equal-with/is-equal-with.md) Use it when a comparator should decide some pairs.
+- [`isMatch`](../is-match/is-match.md) Use it when extra keys on the object are allowed.
+- [`isMatchWith`](../is-match-with/is-match-with.md) Use it when a comparator should decide some steps of that partial match.

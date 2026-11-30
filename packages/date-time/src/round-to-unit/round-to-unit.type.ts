@@ -3,7 +3,9 @@ import type { TimeZoneOptionsType } from "../types/options.type.js";
 import type { TimeUnitType } from "../types/time.type.js";
 
 export type RoundToUnitArgumentsType = TimeZoneOptionsType & {
+    /** The instant to round. */
     date: DateInputType;
+    /** The unit to round to. */
     unit: TimeUnitType | "decade";
     /**
      * How many units form one step. For minutes, `15` rounds to the quarter hour.

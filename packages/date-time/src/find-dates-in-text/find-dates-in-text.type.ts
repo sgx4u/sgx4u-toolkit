@@ -5,6 +5,7 @@ import type {
 
 export type FindDatesInTextArgumentsType = NowOptionsType &
     TimeZoneOptionsType & {
+        /** The text to scan. */
         text: string;
         /**
          * When `true`, month-day phrases without a year choose the next date.

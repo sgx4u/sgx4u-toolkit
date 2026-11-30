@@ -5,5 +5,6 @@ import type { CronScheduleType } from "../types/cron.type.js";
 export type DoesCronMatchArgumentsType = TimeZoneOptionsType & {
     /** A cron expression or a parsed schedule. */
     schedule: string | CronScheduleType;
+    /** The instant to test. */
     date: DateInputType;
 };

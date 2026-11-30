@@ -27,7 +27,9 @@ export type SortKeysArgumentsType = {
     /**
      * Locales passed to `localeCompare` when `compare` is omitted.
      *
-     * A string or a readonly list of locale names. Omit it to use the runtime locale.
+     * A string or a readonly list of locale names.
+     *
+     * @defaultValue The runtime locale.
      */
     locale?: string | readonly string[];
 
@@ -50,6 +52,7 @@ export type SortKeysArgumentsType = {
     /**
      * Replaces the default `localeCompare` ordering.
      *
+     * @defaultValue omitted. Keys are ordered with `localeCompare`.
      * @throws {TypeError} When the property is present and is not a function.
      */
     compare?: KeyCompareType;

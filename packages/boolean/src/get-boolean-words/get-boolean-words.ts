@@ -3,14 +3,13 @@ import {
     defaultTruthyTokens,
 } from "../constants/default-tokens.constants.js";
 import { localeWordsByLanguage } from "../data/locale-words.data.js";
+import { describeReceived } from "../utils/describe-received.util.js";
+import { languageSubtag } from "../utils/language-subtag.util.js";
 import type {
     BooleanWordCategoryType,
     BooleanWordsType,
     GetBooleanWordsInputType,
-} from "../types/parse-options.type.js";
-import { describeReceived } from "../utils/describe-received.util.js";
-import { languageSubtag } from "../utils/language-subtag.util.js";
-import { uniqueStrings } from "../utils/unique-strings.util.js";
+} from "./get-boolean-words.type.js";
 
 const booleanWordCategories = ["truthy", "falsy", "all"] as const;
 
@@ -95,4 +94,13 @@ function wordsForLocale(locale: string): BooleanWordsType {
         ]),
         falsy: uniqueStrings([...defaultFalsyTokens, ...(entry?.falsy ?? [])]),
     };
+}
+
+/**
+ * Copies `words` without repeating a string that already appeared.
+ *
+ * The first spelling wins. The input array is left unchanged.
+ */
+function uniqueStrings(words: readonly string[]): string[] {
+    return [...new Set(words)];
 }

@@ -1,6 +1,6 @@
 # `toDate`
 
-Returns a new `Date` for a date, a timestamp, or a date string.
+Returns a new `Date` for `date`.
 
 ## Import
 

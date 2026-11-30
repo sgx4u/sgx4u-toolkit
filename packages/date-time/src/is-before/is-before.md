@@ -1,6 +1,6 @@
 # `isBefore`
 
-Reports whether a date is strictly earlier than a reference.
+Reports whether `date` is strictly earlier than `reference`.
 
 ## Import
 

@@ -6,6 +6,11 @@
  * `createJSONPatch` does not emit `"move"`; `applyJSONPatch` still accepts it.
  */
 export type JSONPatchOperationType = {
+    /**
+     * The RFC 6902 operation name.
+     *
+     * The field is spelled `op` because that is the name in the specification.
+     */
     op: "add" | "remove" | "replace" | "move" | "copy" | "test";
 
     /**

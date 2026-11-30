@@ -130,4 +130,17 @@ const dateTime = createDateTime({
     weekStartsOn: 7,
     timeZone: "Asia/Kolkata",
 });
+dateTime.formatISODate({ date: "2026-01-02T00:00:00Z" });
+// "2026-01-02"
 ```
+
+## Edge cases
+
+Omitting `config` keeps the built-in defaults. A field with the wrong type throws a `TypeError`. A time zone, locale, weekday, or other setting this runtime cannot use throws a `RangeError`.
+
+## Related
+
+- [`createRecurrence`](../create-recurrence/create-recurrence.md) binds the same config for recurrence.
+- [`createCron`](../create-cron/create-cron.md) binds the same config for cron.
+- [`createNaturalLanguage`](../create-natural-language/create-natural-language.md) binds the same config for English phrases.
+- [`createAstronomy`](../create-astronomy/create-astronomy.md) binds the same config for sunrise and moon phase.

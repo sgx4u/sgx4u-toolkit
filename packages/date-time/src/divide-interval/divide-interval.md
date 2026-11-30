@@ -1,6 +1,6 @@
 # `divideInterval`
 
-Splits an interval into equal parts that cover it in order.
+Splits an interval into equal parts.
 
 ## Import
 

@@ -1,6 +1,6 @@
 # `getDifference`
 
-Keeps unique items from `array` that appear in none of `others`. Order is first-seen in `array`. An empty `others` list returns the unique items of `array`. `by` wins over `equals`. The stored value is the original item from `array`.
+Keeps unique items from `array` that appear in none of `others`.
 
 ## Import
 
@@ -21,25 +21,29 @@ function getDifference<Item>(
 ### `array`
 
 - **Type:** `readonly Item[]`
+- **Required:** yes
 - **Default:**
 - **Meaning:** Items that may be kept.
 
 ### `others`
 
 - **Type:** `readonly (readonly Item[])[]`
+- **Required:** yes
 - **Default:**
 - **Meaning:** Arrays of items to exclude.
 
 ### `by`
 
 - **Type:** `IterateeType<Item>`
-- **Default:**
+- **Required:** no
+- **Default:** Items are compared with `equals`.
 - **Meaning:** When set, exclusion uses SameValueZero on this key.
 
 ### `equals`
 
 - **Type:** `EqualsType<Item>`
-- **Default:** SameValueZero
+- **Required:** no
+- **Default:** SameValueZero (`NaN` equals `NaN`, and `-0` equals `0`)
 - **Meaning:** Used only when `by` is omitted.
 
 ## Examples
@@ -51,7 +55,6 @@ getDifference({ array: [1, 2, 2, 3], others: [[2], [4]] });
 
 ## Edge cases
 
-- A missing `others`, a non-array `others`, or a slot that is not an array returns `undefined`.
-- A non-array `array` returns `undefined`.
-- An invalid `by`, or an invalid `equals` when `by` is omitted, throws `TypeError` before the arrays are checked.
-- `NaN` matches `NaN`, and `-0` matches `0`. Holes are `undefined`. The inputs are not mutated.
+Order is first-seen in `array`. An empty `others` list returns the unique items of `array`. `by` wins over `equals`. The stored value is the original item from `array`.
+
+A missing `others`, a non-array `others`, or a slot that is not an array returns `undefined`. A non-array `array` returns `undefined`. An invalid `by`, or an invalid `equals` when `by` is omitted, throws `TypeError` before the arrays are checked. `NaN` matches `NaN`, and `-0` matches `0`. Holes are `undefined`. The inputs are not mutated.

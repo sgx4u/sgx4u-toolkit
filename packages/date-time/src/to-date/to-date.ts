@@ -1,12 +1,6 @@
-import type { DateInputType } from "../types/date-input.type.js";
-import type { TimeZoneOptionsType } from "../types/options.type.js";
 import { readDateInput } from "../utils/date-input.util.js";
 import { resolveTimeZone } from "../utils/time-zone.util.js";
-
-export type ToDateArgumentsType = TimeZoneOptionsType & {
-    /** A `Date`, a millisecond timestamp, or a strict date string. */
-    date: DateInputType;
-};
+import type { ToDateArgumentsType } from "./to-date.type.js";
 
 /**
  * Returns a new `Date` for `date`.

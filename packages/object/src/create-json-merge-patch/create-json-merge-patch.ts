@@ -30,20 +30,20 @@ import type { CreateJSONMergePatchArgumentsType } from "./create-json-merge-patc
  * A change that would have to copy a non-JSON value returns `undefined`.
  * The result is a clone.
  *
- * @throws {TypeError} When `createJsonMergePatchArguments` is not a plain object.
+ * @throws {TypeError} When `createJSONMergePatchArguments` is not a plain object.
  */
 export function createJSONMergePatch(
-    createJsonMergePatchArguments: CreateJSONMergePatchArgumentsType,
+    createJSONMergePatchArguments: CreateJSONMergePatchArgumentsType,
 ): JSONValueType | undefined {
-    if (!isPlainObjectValue(createJsonMergePatchArguments)) {
+    if (!isPlainObjectValue(createJSONMergePatchArguments)) {
         throw new TypeError(
-            `\`createJsonMergePatchArguments\` must be a plain object; received ${describeReceived(createJsonMergePatchArguments)}.`,
+            `\`createJSONMergePatchArguments\` must be a plain object; received ${describeReceived(createJSONMergePatchArguments)}.`,
         );
     }
 
     return diffMerge({
-        first: createJsonMergePatchArguments.first,
-        second: createJsonMergePatchArguments.second,
+        first: createJSONMergePatchArguments.first,
+        second: createJSONMergePatchArguments.second,
     });
 }
 

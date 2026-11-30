@@ -1,9 +1,3 @@
-import type { DateInputType } from "../types/date-input.type.js";
-import type {
-    TimeZoneOptionsType,
-    WeekOptionsType,
-} from "../types/options.type.js";
-import type { TimeUnitType } from "../types/time.type.js";
 import { startOfInstant } from "../utils/arithmetic.util.js";
 import { readDateInput } from "../utils/date-input.util.js";
 import {
@@ -11,13 +5,7 @@ import {
     resolveWeekStartsOn,
 } from "../utils/time-zone.util.js";
 import { assertBoundaryUnit } from "../utils/unit.util.js";
-
-export type StartOfUnitArgumentsType = TimeZoneOptionsType &
-    WeekOptionsType & {
-        date: DateInputType;
-        /** A time unit, or `"decade"`. */
-        unit: TimeUnitType | "decade";
-    };
+import type { StartOfUnitArgumentsType } from "./start-of-unit.type.js";
 
 /**
  * Returns the first millisecond of the unit that contains a date.

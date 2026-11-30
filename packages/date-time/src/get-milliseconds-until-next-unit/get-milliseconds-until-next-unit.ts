@@ -1,9 +1,3 @@
-import type {
-    NowOptionsType,
-    TimeZoneOptionsType,
-    WeekOptionsType,
-} from "../types/options.type.js";
-import type { TimeUnitType } from "../types/time.type.js";
 import { endOfInstant } from "../utils/arithmetic.util.js";
 import { readDateInput, resolveNow } from "../utils/date-input.util.js";
 import {
@@ -11,12 +5,7 @@ import {
     resolveWeekStartsOn,
 } from "../utils/time-zone.util.js";
 import { assertTimeUnit } from "../utils/unit.util.js";
-
-export type GetMillisecondsUntilNextUnitArgumentsType = NowOptionsType &
-    TimeZoneOptionsType &
-    WeekOptionsType & {
-        unit: TimeUnitType;
-    };
+import type { GetMillisecondsUntilNextUnitArgumentsType } from "./get-milliseconds-until-next-unit.type.js";
 
 /**
  * Returns the delay until the next unit boundary.

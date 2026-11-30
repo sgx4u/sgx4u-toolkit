@@ -20,8 +20,10 @@ export type ZipObjectArgumentsType = {
     /**
      * Values paired with `keys`.
      *
-     * When this is omitted or is not an array, every key is set to
-     * `undefined`. Extra values are ignored.
+     * Extra values are ignored. A value that is not an array sets every key
+     * to `undefined`.
+     *
+     * @defaultValue omitted. Every key is set to `undefined`.
      */
     values?: readonly unknown[];
 };

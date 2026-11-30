@@ -1,6 +1,6 @@
 # `fromTemporal`
 
-Returns a `Date` from an object that has a finite `epochMilliseconds`.
+Returns a `Date` from a Temporal instant or zoned date-time.
 
 ## Import
 

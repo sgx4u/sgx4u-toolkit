@@ -1,8 +1,6 @@
 # `reduceAsync`
 
-Reduces the array from left to right. Each step waits for the previous step. There is no concurrency limit.
-
-`initialValue` is always required. An empty array resolves to that value. The signal is checked before the reduction starts and before each item. An aborted signal rejects with `signal.reason`.
+Reduces the array from left to right, waiting for each step.
 
 ## Import
 
@@ -22,18 +20,30 @@ function reduceAsync<Item, Result>(
 
 ### `array`
 
+- **Type:** `readonly Item[]`
+- **Required:** yes
+- **Default:**
 - **Meaning:** Items to reduce.
 
 ### `reducer`
 
+- **Type:** `( accumulator: Result, item: Item, index: number, array: readonly Item[], ) => Result | Promise<Result>`
+- **Required:** yes
+- **Default:**
 - **Meaning:** `(accumulator, item, index, array) => next accumulator or promise`.
 
 ### `initialValue`
 
+- **Type:** `Result`
+- **Required:** yes
+- **Default:**
 - **Meaning:** Required starting accumulator.
 
 ### `signal`
 
+- **Type:** `AbortSignal`
+- **Required:** no
+- **Default:** No signal. The call is not aborted.
 - **Meaning:** Checked before the start and before each item.
 
 ## Examples
@@ -43,24 +53,23 @@ await reduceAsync({
     array: [1, 2, 3],
     initialValue: 0,
     reducer: async (total, item) => total + item,
-}); // 6
+});
+// 6
 
 await reduceAsync({
     array: [],
     initialValue: 4,
     reducer: async (total) => total,
-}); // 4
+});
+// 4
 ```
 
 ## Edge cases
 
-| Input                                                    | Result                                                                               |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| Empty array                                              | Resolves to `initialValue`                                                           |
-| `array` is not an array                                  | Rejects with `TypeError`                                                             |
-| `reducer` is not a function                              | Rejects with `TypeError`                                                             |
-| `initialValue` is missing                                | Rejects with `TypeError`: `` `initialValue` must be provided; received undefined. `` |
-| `signal` is already aborted, including on an empty array | Rejects with `signal.reason`                                                         |
-| `signal` aborts during an item                           | The next item rejects with `signal.reason`                                           |
+`initialValue` is always required. An empty array resolves to that value. The signal is checked before the reduction starts and before each item. An aborted signal rejects with `signal.reason`.
+
+Reduces the array from left to right. Each step waits for the previous step. There is no concurrency limit.
+
+When empty array, the result is Resolves to `initialValue`. When `array` is not an array, the result is Rejects with `TypeError`. When `reducer` is not a function, the result is Rejects with `TypeError`. When `initialValue` is missing, the result is Rejects with `TypeError`: `` `initialValue` must be provided; received undefined. ``. When `signal` is already aborted, including on an empty array, the result is Rejects with `signal.reason`. When `signal` aborts during an item, the result is the next item rejects with `signal.reason`.
 
 The input array is not mutated.

@@ -7,6 +7,7 @@ import type { TimeUnitType } from "../types/time.type.js";
 
 export type EndOfUnitArgumentsType = TimeZoneOptionsType &
     WeekOptionsType & {
+        /** The instant to align. */
         date: DateInputType;
         /** A time unit, or `"decade"`. */
         unit: TimeUnitType | "decade";

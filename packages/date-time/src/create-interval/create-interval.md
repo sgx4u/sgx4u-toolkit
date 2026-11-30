@@ -1,6 +1,6 @@
 # `createInterval`
 
-Builds a half-open interval `[start, end)`.
+Builds a half-open interval.
 
 ## Import
 

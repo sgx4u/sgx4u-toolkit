@@ -1,6 +1,6 @@
 # `getISOWeek`
 
-Returns the ISO week number, from 1 through 53.
+Returns the ISO 8601 week number, from 1 through 53.
 
 ## Import
 

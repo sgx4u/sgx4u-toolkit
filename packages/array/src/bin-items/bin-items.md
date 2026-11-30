@@ -1,10 +1,6 @@
 # `binItems`
 
-Builds a numeric histogram. Provide exactly one of `binCount` and `binWidth`.
-
-`start` defaults to the minimum value and `end` defaults to the maximum. Every bin except the last is half-open: `start <= value < end`. The last bin is closed on the right. Values outside `[start, end]` are excluded.
-
-When the span is 0 and `binCount` is set, the width is 1, so every value falls in the first bin and the extra bins follow. When `binWidth` is set, the number of bins is 1 when the span is 0 and otherwise `Math.ceil(span / binWidth)`. A `binWidth` histogram may extend the last bin past `end` so every bin has that width; values greater than `end` are still excluded.
+Builds a numeric histogram.
 
 ## Import
 
@@ -26,26 +22,44 @@ function binItems<Item>(
 
 ### `array`
 
+- **Type:** `readonly Item[]`
+- **Required:** yes
+- **Default:**
 - **Meaning:** Values to bin.
 
 ### `by`
 
+- **Type:** `IterateeType<Item, number>`
+- **Required:** no
+- **Default:** The item.
 - **Meaning:** Optional property key or function that returns a finite number.
 
 ### `binCount`
 
+- **Type:** `number`
+- **Required:** no
+- **Default:** Set exactly one of `binCount` and `binWidth`.
 - **Meaning:** Positive integer. Do not set this together with `binWidth`.
 
 ### `binWidth`
 
+- **Type:** `number`
+- **Required:** no
+- **Default:** Set exactly one of `binCount` and `binWidth`.
 - **Meaning:** Positive finite number. Do not set this together with `binCount`.
 
 ### `start`
 
+- **Type:** `number`
+- **Required:** no
+- **Default:** The minimum value in the data.
 - **Meaning:** Left edge. Defaults to the minimum value.
 
 ### `end`
 
+- **Type:** `number`
+- **Required:** no
+- **Default:** The maximum value in the data.
 - **Meaning:** Right edge. Defaults to the maximum value.
 
 ## Examples
@@ -63,16 +77,12 @@ binItems({ array: [5, 5], binCount: 2 });
 
 ## Edge cases
 
-| Input                                         | Result                             |
-| --------------------------------------------- | ---------------------------------- |
-| `[]`, or `array` is not an array              | `undefined`                        |
-| Both `binCount` and `binWidth`, or neither    | Throws `RangeError`                |
-| `binCount` is not a positive integer          | Throws `TypeError` or `RangeError` |
-| `binWidth` is not a positive finite number    | Throws `TypeError` or `RangeError` |
-| `start` or `end` is not finite                | Throws `TypeError` or `RangeError` |
-| `end` is less than `start`                    | Throws `RangeError`                |
-| An item or `by` result is not a finite number | Throws `TypeError`                 |
-| A value outside `[start, end]`                | Excluded                           |
-| The computed bin count is not a safe integer  | Throws `RangeError`                |
+When the span is 0 and `binCount` is set, the width is 1, so every value falls in the first bin and the extra bins follow. When `binWidth` is set, the number of bins is 1 when the span is 0 and otherwise `Math.ceil(span / binWidth)`. A `binWidth` histogram may extend the last bin past `end` so every bin has that width; values greater than `end` are still excluded.
+
+`start` defaults to the minimum value and `end` defaults to the maximum. Every bin except the last is half-open: `start <= value < end`. The last bin is closed on the right. Values outside `[start, end]` are excluded.
+
+Provide exactly one of `binCount` and `binWidth`.
+
+When `[]`, or `array` is not an array, the result is `undefined`. When both `binCount` and `binWidth`, or neither, the function throws `RangeError`. When `binCount` is not a positive integer, the function throws `TypeError` or `RangeError`. When `binWidth` is not a positive finite number, the function throws `TypeError` or `RangeError`. When `start` or `end` is not finite, the function throws `TypeError` or `RangeError`. When `end` is less than `start`, the function throws `RangeError`. When an item or `by` result is not a finite number, the function throws `TypeError`. When a value outside `[start, end]`, the result is Excluded. When the computed bin count is not a safe integer, the function throws `RangeError`.
 
 Each bin's `items` is a new array. The input is not mutated.

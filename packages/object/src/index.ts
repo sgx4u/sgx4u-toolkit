@@ -20,7 +20,10 @@ export {
     cloneContinue,
     cloneDeepWith,
 } from "./clone-deep-with/clone-deep-with.js";
-export type { CloneDeepWithArgumentsType } from "./clone-deep-with/clone-deep-with.type.js";
+export type {
+    CloneDeepWithArgumentsType,
+    CloneVisitType,
+} from "./clone-deep-with/clone-deep-with.type.js";
 export { convertKeys } from "./convert-keys/convert-keys.js";
 export type { ConvertKeysArgumentsType } from "./convert-keys/convert-keys.type.js";
 export { createEmptyObject } from "./create-empty-object/create-empty-object.js";
@@ -81,16 +84,24 @@ export { invert } from "./invert/invert.js";
 export type {
     DuplicateValuesType,
     InvertArgumentsType,
+    InvertGroupsType,
+    InvertMapType,
     InvertResultType,
 } from "./invert/invert.type.js";
 export { invertBy } from "./invert-by/invert-by.js";
-export type { InvertByArgumentsType } from "./invert-by/invert-by.type.js";
+export type {
+    InvertByArgumentsType,
+    InvertByIterateeType,
+} from "./invert-by/invert-by.type.js";
 export { isDeepFrozen } from "./is-deep-frozen/is-deep-frozen.js";
 export { isEmptyObject } from "./is-empty-object/is-empty-object.js";
 export { isEqual } from "./is-equal/is-equal.js";
 export type { IsEqualArgumentsType } from "./is-equal/is-equal.type.js";
 export { isEqualWith } from "./is-equal-with/is-equal-with.js";
-export type { IsEqualWithArgumentsType } from "./is-equal-with/is-equal-with.type.js";
+export type {
+    EqualVisitType,
+    IsEqualWithArgumentsType,
+} from "./is-equal-with/is-equal-with.type.js";
 export { isFrozenObject } from "./is-frozen-object/is-frozen-object.js";
 export { isJSONArray } from "./is-json-array/is-json-array.js";
 export { isJSONObject } from "./is-json-object/is-json-object.js";
@@ -99,7 +110,10 @@ export { isMap } from "./is-map/is-map.js";
 export { isMatch } from "./is-match/is-match.js";
 export type { IsMatchArgumentsType } from "./is-match/is-match.type.js";
 export { isMatchWith } from "./is-match-with/is-match-with.js";
-export type { IsMatchWithArgumentsType } from "./is-match-with/is-match-with.type.js";
+export type {
+    IsMatchWithArgumentsType,
+    MatchVisitType,
+} from "./is-match-with/is-match-with.type.js";
 export { isNullPrototypeObject } from "./is-null-prototype-object/is-null-prototype-object.js";
 export { isObjectLike } from "./is-object-like/is-object-like.js";
 export { isPlainObject } from "./is-plain-object/is-plain-object.js";
@@ -130,7 +144,10 @@ export type {
 export { maskValues } from "./mask-values/mask-values.js";
 export type { MaskValuesArgumentsType } from "./mask-values/mask-values.type.js";
 export { mergeDeep } from "./merge-deep/merge-deep.js";
-export type { MergeDeepArgumentsType } from "./merge-deep/merge-deep.type.js";
+export type {
+    MergeDeepArgumentsType,
+    MergeVisitType,
+} from "./merge-deep/merge-deep.type.js";
 export { omit } from "./omit/omit.js";
 export type { OmitArgumentsType } from "./omit/omit.type.js";
 export { omitBy } from "./omit-by/omit-by.js";
@@ -202,7 +219,10 @@ export type {
     WalkObjectVisitorType,
 } from "./walk-object/walk-object.type.js";
 export { zipObject } from "./zip-object/zip-object.js";
-export type { ZipObjectArgumentsType } from "./zip-object/zip-object.type.js";
+export type {
+    ZipObjectArgumentsType,
+    ZippedObjectType,
+} from "./zip-object/zip-object.type.js";
 export type {
     MergeDeepType,
     ObjectEntriesType,

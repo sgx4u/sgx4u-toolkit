@@ -1,8 +1,6 @@
 # `parseObjectPath`
 
-Parses path text into segments. A string uses dot style and `"."`. An options object is recognized when it is a plain object, owns `path`, and owns no keys outside `path`, `pathStyle`, and `pathDelimiter`.
-
-An illegal string returns `undefined` and does not throw. An unknown `pathStyle` or an empty `pathDelimiter` on the options form raises `RangeError`. An empty string is the empty path and returns `[]`. Canonical indexes such as `"0"` become numbers. The text is not modified.
+Parses path text into segments.
 
 ## Import
 
@@ -19,29 +17,32 @@ function parseObjectPath(
 ): PathSegmentType[] | undefined;
 ```
 
-## Options
+## Parameters
+
+Pass the value directly, or pass one object with these fields.
 
 ### `path`
 
 - **Type:** `string`
+- **Required:** yes
 - **Default:**
-- **Meaning:** Path text. A non-string on the options form returns `undefined`.
+- **Meaning:** Path text. A non-string returns `undefined`.
 
 ### `pathStyle`
 
-- **Type:** `"dot"` or `"json-pointer"`
+- **Type:** `PathStyleType`
+- **Required:** no
 - **Default:** `"dot"`
 - **Meaning:** How `path` is parsed. An unknown value raises `RangeError`.
 
 ### `pathDelimiter`
 
 - **Type:** `string`
+- **Required:** no
 - **Default:** `"."`
-- **Meaning:** Separator for a dot path. An empty string raises `RangeError`.
+- **Meaning:** Separator used by a dot path.
 
-The options form is used only when the argument is a plain object limited to those keys. A bare string does not read `pathStyle`.
-
-## Example
+## Examples
 
 ```ts
 parseObjectPath("a.b.0.c");
@@ -53,10 +54,16 @@ parseObjectPath({ path: "/a/b/0", pathStyle: "json-pointer" });
 
 ## Edge cases
 
-| Case                                              | Result                                                                                                 |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `""`                                              | `[]`.                                                                                                  |
-| `"a..b"`, `"."`, or an unfinished bracket         | `undefined`.                                                                                           |
-| `"a.b[0].c"` or a path that ends in `]`           | `undefined`. The dot reader rejects an empty segment after a bracket. Use `a.b.0.c` or a JSON Pointer. |
-| A number, or an object that also owns another key | `undefined`. It is not the options form.                                                               |
-| `{ path: 1, pathStyle: "bad" }`                   | `RangeError` for `pathStyle`, before the non-string path returns `undefined`.                          |
+A string uses dot style and `"."`. An options object is recognized when it is a plain object, owns `path`, and owns no other keys. An illegal string returns `undefined` and does not throw. An unknown `pathStyle` or an empty `pathDelimiter` on the options form raises `RangeError`. An empty string is the empty path and returns an empty array. Canonical indexes become numbers. The input string is not modified.
+
+`""`: `[]`.
+`"a..b"`, `"."`, or an unfinished bracket: `undefined`.
+`"a.b[0].c"` or a path that ends in `]`: Parsed as `["a", "b", 0, "c"]`. A trailing delimiter such as `a[0].` returns `undefined`.
+A number, or an object that also owns another key: `undefined`. It is not the options form.
+`{ path: 1, pathStyle: "bad" }`: `RangeError` for `pathStyle`, before the non-string path returns `undefined`.
+
+## Related
+
+- [`formatObjectPath`](../format-object-path/format-object-path.md) Use it when you have segments and need path text.
+- [`parseJSONPointer`](../parse-json-pointer/parse-json-pointer.md) Use it when the text is an RFC 6901 pointer.
+- [`formatJSONPointer`](../format-json-pointer/format-json-pointer.md) Use it when you need an RFC 6901 pointer.

@@ -33,7 +33,7 @@ export type { CountByArgumentsType } from "./count-by/count-by.type.js";
 export { countOccurrences } from "./count-occurrences/count-occurrences.js";
 export type { CountOccurrencesArgumentsType } from "./count-occurrences/count-occurrences.type.js";
 export { createArray } from "./create-array/create-array.js";
-export type { ArrayToolkitType } from "./create-array/create-array.js";
+export type { ArrayToolkitType } from "./create-array/create-array.type.js";
 export { createComparator } from "./create-comparator/create-comparator.js";
 export type { CreateComparatorArgumentsType } from "./create-comparator/create-comparator.type.js";
 export { createRange } from "./create-range/create-range.js";

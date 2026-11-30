@@ -15,6 +15,8 @@ export type GetExtentArgumentsType<Item> = {
      * Reads the number to compare from one item.
      *
      * When omitted, the items themselves are compared with `<` and `>`.
+     *
+     * @defaultValue the item
      */
     by?: IterateeType<Item, number>;
 };

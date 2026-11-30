@@ -1,6 +1,6 @@
 # `impliesPass`
 
-Returns a predicate for `!antecedent(value) || consequent(value)`. `consequent` is not called when `antecedent` returns `false`. If either predicate throws, that exception propagates. The call takes one flat object.
+Returns a predicate for `!antecedent(value) || consequent(value)`.
 
 ## Import
 
@@ -16,17 +16,21 @@ function impliesPass<Value>(
 ): PredicateType<Value>;
 ```
 
-## Options
+## Parameters
 
 ### `antecedent`
 
 - **Type:** `PredicateType<Value>`
-- **Default:** required
+- **Required:** yes
+- **Default:**
+- **Meaning:** Called first. When it returns `false`, `consequent` is not called and the result is `true`.
 
 ### `consequent`
 
 - **Type:** `PredicateType<Value>`
-- **Default:** required
+- **Required:** yes
+- **Default:**
+- **Meaning:** Called only when `antecedent` returns `true`.
 
 ## Examples
 
@@ -34,14 +38,14 @@ function impliesPass<Value>(
 impliesPass({
     antecedent: (value: number) => value > 0,
     consequent: (value: number) => value < 10,
-})(4); // true
+})(4);
+// true
 ```
 
 ## Edge cases
 
-| Call                              | Result                                            |
-| --------------------------------- | ------------------------------------------------- |
-| `antecedent` returns `false`      | `true`, and `consequent` is not called            |
-| `impliesPass(null)`               | throws `TypeError`                                |
-| Either property is not a function | throws `TypeError`                                |
-| `impliesPass([])`                 | throws `TypeError` because the fields are missing |
+When `antecedent` returns `false`, the result is `true` and `consequent` is not called. `impliesPass` throws `TypeError` when the argument is not a non-null object, or when either property is not a function. An array is an object whose fields are missing, so `impliesPass([])` throws `TypeError` because those fields are not functions. If either predicate throws, that exception propagates.
+
+## Related
+
+- [`implies`](../implies/implies.md) is the same relation for two booleans.

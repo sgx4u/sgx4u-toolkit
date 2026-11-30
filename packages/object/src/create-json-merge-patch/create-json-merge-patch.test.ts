@@ -103,7 +103,7 @@ describe("createJSONMergePatch", () => {
         expect(patch.a.n).toBe(1);
     });
 
-    it("throws when createJsonMergePatchArguments is not a plain object", () => {
+    it("throws when createJSONMergePatchArguments is not a plain object", () => {
         expect(() => createJSONMergePatch(undefined as never)).toThrow(
             TypeError,
         );

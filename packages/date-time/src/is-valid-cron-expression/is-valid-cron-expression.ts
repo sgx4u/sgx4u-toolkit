@@ -1,13 +1,7 @@
 import { parseCronExpression } from "../parse-cron-expression/parse-cron-expression.js";
-import type { ParseCronExpressionArgumentsType } from "../parse-cron-expression/parse-cron-expression.type.js";
-import { typeError } from "../utils/error.util.js";
 
-export type IsValidCronExpressionArgumentsType = Omit<
-    ParseCronExpressionArgumentsType,
-    "expression"
-> & {
-    expression: string;
-};
+import { typeError } from "../utils/error.util.js";
+import type { IsValidCronExpressionArgumentsType } from "./is-valid-cron-expression.type.js";
 
 /**
  * Reports whether text is a cron expression.

@@ -1,6 +1,6 @@
 # `createArray`
 
-Returns a frozen object of every root function, with shared defaults bound in. There is no global default. Two instances do not affect each other or the standalone functions.
+Returns a frozen set of root functions with `config` bound in.
 
 ## Import
 
@@ -14,44 +14,56 @@ import { createArray } from "@sgx4u/array";
 function createArray(config?: ArrayConfigType): ArrayToolkitType;
 ```
 
-## Config
+## Parameters
 
 ### `equals`
 
+- **Type:** `EqualsType<unknown>`
+- **Required:** no
 - **Default:** SameValueZero
-- **Used by:** unique, set, search, diff, and toggle functions
+- **Meaning:** Equality used by unique, set, search, diff, and toggle functions.
 
 ### `locale`
 
-- **Default:** the runtime locale
-- **Used by:** `sortBy`, `sortNatural`, `createComparator`, and the sorted-search helpers
+- **Type:** `string | readonly string[]`
+- **Required:** no
+- **Default:** The runtime locale.
+- **Meaning:** BCP 47 language tag or list, used by `sortBy`, `sortNatural`, and `createComparator`.
 
 ### `numeric`
 
+- **Type:** `boolean`
+- **Required:** no
 - **Default:** `false`
-- **Used by:** the same sort helpers
+- **Meaning:** When true, string keys that contain numbers are compared as numbers (`"item2"` before `"item10"`).
 
 ### `sensitivity`
 
+- **Type:** `"base" | "accent" | "case" | "variant"`
+- **Required:** no
 - **Default:** `"variant"`
-- **Used by:** the same sort helpers
+- **Meaning:** Collator sensitivity for locale-aware sorts.
 
 ### `nulls`
 
+- **Type:** `"first" | "last"`
+- **Required:** no
 - **Default:** `"last"`
-- **Used by:** the same sort helpers
+- **Meaning:** Where nullish sort keys, and `NaN` keys, go.
 
 ### `random`
 
+- **Type:** `() => number`
+- **Required:** no
 - **Default:** `Math.random`
-- **Used by:** `shuffleItems`, `sampleItem`, `sampleItems`, `sampleWeighted`
+- **Meaning:** Source of randomness for shuffle and sample. Must return a number in `[0, 1)`. A per-call `seed` wins over this function.
 
 ### `concurrency`
 
+- **Type:** `number`
+- **Required:** no
 - **Default:** `Infinity`
-- **Used by:** validated here; read by `createAsyncArray`
-
-A per-call value replaces the bound one. A per-call `seed` wins over a bound `random`.
+- **Meaning:** Maximum number of in-flight promises for async helpers on `createAsyncArray`.
 
 ## Examples
 
@@ -67,11 +79,10 @@ arrays.sortBy({
 
 ## Edge cases
 
-| Call                              | Result               |
-| --------------------------------- | -------------------- |
-| `createArray()`                   | Built-in defaults.   |
-| `createArray({ concurrency: 0 })` | Throws `RangeError`. |
-| `createArray({ random: 1 })`      | Throws `TypeError`.  |
-| `createArray(null)`               | Throws `TypeError`.  |
+A per-call value replaces the bound one. A per-call `seed` wins over a bound `random`.
+
+Returns a frozen object of every root function, with shared defaults bound in. There is no global default. Two instances do not affect each other or the standalone functions.
+
+`createArray()` uses the built-in defaults. When `createArray({ concurrency: 0 })`, the function throws `RangeError`. When `createArray({ random: 1 })`, the function throws `TypeError`. When `createArray(null)`, the function throws `TypeError`.
 
 The returned object is frozen. It is not an array, and it does not include `createArray`.

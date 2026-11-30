@@ -1,4 +1,5 @@
 import type { ArrayConfigType } from "../types/config.type.js";
+import type { AsyncArrayToolkitType } from "./create-async-array.type.js";
 import { resolveArrayConfig } from "../utils/config.util.js";
 import { everyAsync } from "../every-async/every-async.js";
 import { filterAsync } from "../filter-async/filter-async.js";
@@ -9,19 +10,6 @@ import { mapAsync } from "../map-async/map-async.js";
 import { mapAsyncSettled } from "../map-async-settled/map-async-settled.js";
 import { reduceAsync } from "../reduce-async/reduce-async.js";
 import { someAsync } from "../some-async/some-async.js";
-
-/** The async helpers with `concurrency` from `createAsyncArray` bound in. */
-export type AsyncArrayToolkitType = {
-    readonly everyAsync: typeof everyAsync;
-    readonly filterAsync: typeof filterAsync;
-    readonly findAsync: typeof findAsync;
-    readonly flatMapAsync: typeof flatMapAsync;
-    readonly forEachAsync: typeof forEachAsync;
-    readonly mapAsync: typeof mapAsync;
-    readonly mapAsyncSettled: typeof mapAsyncSettled;
-    readonly reduceAsync: typeof reduceAsync;
-    readonly someAsync: typeof someAsync;
-};
 
 /**
  * Returns a frozen set of async helpers with `config` bound in.

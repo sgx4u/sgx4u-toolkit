@@ -1,6 +1,6 @@
 # `normalizeDuration`
 
-Balances a duration so smaller units do not overflow. `90` minutes becomes `1` hour and `30` minutes.
+Balances a duration so smaller units do not overflow.
 
 ## Import
 
