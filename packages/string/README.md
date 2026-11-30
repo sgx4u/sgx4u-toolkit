@@ -27,7 +27,7 @@
 
 One value is passed directly. Several values go in one flat object, with options spread in that same object. `toCamelCase("foo bar")` and `toCamelCase({ value: "foo bar", locale: "en" })` are the two forms. The package does not take `(value, options)`.
 
-The root entry stays small. Transliteration tables, the named HTML entity table, and country-specific postal and VAT checks live on subpaths.
+The root entry stays small. Transliteration tables, the named HTML entity table, the HTML tokenizer and tree builder, and country-specific postal and VAT checks live on subpaths.
 
 The complete parameter table is [FUNCTIONS.md](./FUNCTIONS.md). Each option type and result type is exported from the same entry as its function.
 
@@ -67,10 +67,12 @@ strings.toLowerCase({ value: "I", locale: "en" }); // "i"
 ```ts
 import { transliterate } from "@sgx4u/string/transliterate";
 import { escapeHTMLEntities } from "@sgx4u/string/html-entities";
+import { parseHTMLFragment } from "@sgx4u/string/html-parser";
 import { isPostalCode } from "@sgx4u/string/validators/locale";
 
 transliterate({ value: "Über", locale: "de" }); // "Ueber"
 escapeHTMLEntities("<a>"); // "&lt;a&gt;"
+parseHTMLFragment("<p>a<p>b").children.length; // 2
 isPostalCode({ value: "560001", country: "IN" }); // true
 ```
 
@@ -442,6 +444,13 @@ An unknown key throws `RangeError`. An empty locale throws `RangeError`. A local
 - [`escapeHTMLEntities`](./src/escape-html-entities/escape-html-entities.md) Escapes characters that HTML or XML would treat as markup.
 - [`unescapeHTMLEntities`](./src/unescape-html-entities/unescape-html-entities.md) Decodes HTML character references in `value`.
 
+### HTML parser
+
+`@sgx4u/string/html-parser` follows the WHATWG tokenizer states and builds a simplified tree. It is the shared parser for `@sgx4u/to-markdown` and `@sgx4u/sanitize`, so an outside security audit of `@sgx4u/sanitize` covers this subpath too.
+
+- [`tokenizeHTML`](./src/tokenize-html/tokenize-html.md) Splits HTML into tokens by the WHATWG tokenizer states.
+- [`parseHTMLFragment`](./src/parse-html-fragment/parse-html-fragment.md) Builds a tree from HTML with a tolerant, non-recursive tree builder.
+
 ### Locale validators
 
 - [`isPostalCode`](./src/is-postal-code/is-postal-code.md) Reports whether `value` matches the postal-code shape for `country`.
@@ -458,6 +467,8 @@ An unknown key throws `RangeError`. An empty locale throws `RangeError`. A local
 `stripHTMLTags` removes tags. It is not a sanitizer. Use a dedicated sanitizer such as DOMPurify before inserting text into HTML.
 
 `escapeHTML` escapes five characters. It is not a sanitizer either.
+
+`parseHTMLFragment` is not the full WHATWG tree construction. It has no adoption agency algorithm, no foster parenting, and no implied `html`, `head`, `body`, or `tbody`, and it parses SVG and MathML as ordinary elements. It does not serialize. `tokenizeHTML` does not normalize `\r\n` or detect an encoding.
 
 `isEmail` is a practical address check. It is not an RFC 5322 parser.
 
@@ -601,6 +612,7 @@ A bad option throws. A bad value returns `undefined` or `false`.
 - `createHTMLEntities` throws TypeError when `config` is not an object, or `level` is not a string; RangeError when `level` is unknown or a key is not `level`.
 - `escapeHTMLEntities` throws TypeError when `level` is present and is not a string; RangeError when `level` is not `xml`, `html4`, or `html5`.
 - `unescapeHTMLEntities` throws TypeError when `level` is present and is not a string; RangeError when `level` is not `xml`, `html4`, or `html5`.
+- `parseHTMLFragment` throws TypeError when `maximumDepth` is present and is not a number; RangeError when `maximumDepth` is not an integer of at least 1.
 - `isPostalCode` throws TypeError when `country` is present and is not a string; RangeError when `country` is missing, empty, or not in the pattern table.
 - `isVAT` throws TypeError when `country` is present and is not a string; RangeError when `country` is not a known VAT prefix.
 
