@@ -3,13 +3,18 @@ import { convertCase } from "./convert-case.js";
 
 describe("convertCase", () => {
     it("dispatches and rejects an unknown case", () => {
-        expect(convertCase({ value: "foo bar", case: "camel" })).toBe("fooBar");
+        expect(convertCase({ value: "foo bar", case: "camel" as const })).toBe(
+            "fooBar",
+        );
         expect(convertCase({ value: "foo bar", case: "snake" })).toBe(
             "foo_bar",
         );
         expect(convertCase({ value: "fooBar", case: "title" })).toBe("Foo Bar");
         expect(
-            convertCase({ value: 1 as unknown as string, case: "camel" }),
+            convertCase({
+                value: 1 as unknown as string,
+                case: "camel" as const,
+            }),
         ).toBeUndefined();
         expect(() =>
             convertCase({ value: "a", case: "foo" as "camel" }),
@@ -33,27 +38,27 @@ describe("unicode and invalid input", () => {
     });
     it.each([
         {
-            input: { value: "", case: "camel" },
+            input: { value: "", case: "camel" as const },
             expected: "",
             scenario: "an empty string",
         },
         {
-            input: { value: "👨‍👩‍👧", case: "camel" },
+            input: { value: "👨‍👩‍👧", case: "camel" as const },
             expected: "👨\u200d👩\u200d👧",
             scenario: "a family emoji grapheme",
         },
         {
-            input: { value: "e\u0301", case: "camel" },
+            input: { value: "e\u0301", case: "camel" as const },
             expected: "e\u0301",
             scenario: "a combining mark",
         },
         {
-            input: { value: "مرحبا", case: "camel" },
+            input: { value: "مرحبا", case: "camel" as const },
             expected: "مرحبا",
             scenario: "Arabic text",
         },
         {
-            input: { value: "你好", case: "camel" },
+            input: { value: "你好", case: "camel" as const },
             expected: "你好",
             scenario: "CJK text",
         },
@@ -166,7 +171,7 @@ describe("convertCase every case name", () => {
 
     it("returns undefined when the value is not a string", () => {
         expect(
-            convertCase({ value: 1 as never, case: "camel" }),
+            convertCase({ value: 1 as never, case: "camel" as const }),
         ).toBeUndefined();
     });
 
