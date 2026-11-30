@@ -1,5 +1,7 @@
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { getMean } from "./get-mean.js";
+import { getSum } from "../get-sum/get-sum.js";
 
 describe("getMean", () => {
     it("returns undefined for an empty array or a non-array", () => {
@@ -16,6 +18,24 @@ describe("getMean", () => {
 
     it("throws when an item is not a finite number", () => {
         expect(() => getMean({ array: [1, Number.NaN] })).toThrow(TypeError);
+    });
+
+    it("times the length equals the sum", () => {
+        fc.assert(
+            fc.property(fc.array(fc.integer(), { maxLength: 20 }), (values) => {
+                const mean = getMean({ array: values });
+                const sum = getSum({ array: values });
+                if (values.length === 0) {
+                    expect(mean).toBeUndefined();
+                    expect(sum).toBe(0);
+                    return;
+                }
+
+                expect(mean).toBeDefined();
+                expect((mean ?? 0) * values.length).toBeCloseTo(sum ?? 0);
+            }),
+            { numRuns: 25, seed: 1 },
+        );
     });
 });
 

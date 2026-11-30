@@ -1,3 +1,4 @@
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { compact } from "./compact.js";
 import type { FalsyType } from "./compact.type.js";
@@ -66,5 +67,42 @@ describe("compact", () => {
             "a",
         ] as const);
         expect(result).toEqual([1, "a"]);
+    });
+
+    it("keeps only truthy values in their original order", () => {
+        fc.assert(
+            fc.property(
+                fc.array(
+                    fc.oneof(
+                        fc.integer(),
+                        fc.constantFrom(
+                            false,
+                            "",
+                            null,
+                            undefined,
+                            0n,
+                            Number.NaN,
+                        ),
+                    ),
+                    { maxLength: 20 },
+                ),
+                (values) => {
+                    const compacted = compact(values);
+                    const expected = values.filter((item) => {
+                        return !(
+                            item === false ||
+                            item === 0 ||
+                            item === 0n ||
+                            item === "" ||
+                            item === null ||
+                            item === undefined ||
+                            (typeof item === "number" && Number.isNaN(item))
+                        );
+                    });
+                    expect(compacted).toEqual(expected);
+                },
+            ),
+            { numRuns: 25, seed: 1 },
+        );
     });
 });

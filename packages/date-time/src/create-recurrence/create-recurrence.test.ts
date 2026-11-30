@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createRecurrence } from "./create-recurrence.js";
+import { createRecurrence } from "../recurrence.js";
 
 const rule = {
     start: new Date("2026-06-15T09:00:00Z"),
@@ -60,5 +60,21 @@ describe("createRecurrence", () => {
                 })
                 .map((occurrence) => occurrence.toISOString()),
         ).toEqual(["2026-06-15T09:00:00.000Z", "2026-06-16T09:00:00.000Z"]);
+    });
+
+    it("formats a rule and reports whether RFC 5545 text is valid", () => {
+        expect(recurrence.formatRecurrenceRule(rule)).toContain("FREQ=DAILY");
+        expect(
+            recurrence.isValidRecurrenceRule(
+                "DTSTART:20260615T090000Z\nRRULE:FREQ=DAILY",
+            ),
+        ).toBe(true);
+        expect(recurrence.isValidRecurrenceRule("not a rule")).toBe(false);
+    });
+
+    it("throws a RangeError for an invalid time zone", () => {
+        expect(() => createRecurrence({ timeZone: "Not/AZone" })).toThrow(
+            RangeError,
+        );
     });
 });

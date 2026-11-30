@@ -1,3 +1,4 @@
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import type { GetIntersectionArgumentsType } from "./get-intersection.type.js";
 import { getIntersection } from "./get-intersection.js";
@@ -85,6 +86,27 @@ describe("getIntersection", () => {
         expect(() =>
             getIntersection({ arrays: [[1]], equals: "nope" as never }),
         ).toThrow(TypeError);
+    });
+
+    it("contains only first-array items that appear in every later array", () => {
+        fc.assert(
+            fc.property(
+                fc.array(fc.integer(), { maxLength: 12 }),
+                fc.array(fc.integer(), { maxLength: 12 }),
+                (first, second) => {
+                    const intersection = getIntersection({
+                        arrays: [first, second],
+                    });
+                    expect(new Set(intersection)).toEqual(
+                        new Set(first.filter((item) => second.includes(item))),
+                    );
+                    expect(getIntersection({ arrays: [first] })).toEqual([
+                        ...new Set(first),
+                    ]);
+                },
+            ),
+            { numRuns: 25, seed: 1 },
+        );
     });
 });
 

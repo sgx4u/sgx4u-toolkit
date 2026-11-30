@@ -16,6 +16,8 @@ describe("getDaysInMonth", () => {
         expect(getDaysInMonth({ year: 2024, month: 0 })).toBeUndefined();
         expect(getDaysInMonth({ year: 2024, month: 13 })).toBeUndefined();
         expect(getDaysInMonth({ year: 2024, month: 1.5 })).toBeUndefined();
+        expect(getDaysInMonth({ year: 2024.5, month: 1 })).toBeUndefined();
+        expect(getDaysInMonth({ year: Number.NaN, month: 1 })).toBeUndefined();
         expect(
             getDaysInMonth({ year: "2024" as unknown as number, month: 1 }),
         ).toBeUndefined();

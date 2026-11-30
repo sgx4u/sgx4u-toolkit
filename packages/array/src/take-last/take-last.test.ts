@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { dropLast } from "../drop-last/drop-last.js";
 import { takeLast } from "./take-last.js";
 import type { TakeLastArgumentsType } from "./take-last.type.js";
+import fc from "fast-check";
 
 function* oneNumber(): Generator<number> {
     yield 1;
@@ -45,6 +47,21 @@ describe("takeLast", () => {
         expect(() => takeLast({ array: [1], count: -1 })).toThrow(RangeError);
         expect(() => takeLast({ array: [1], count: Number.NaN })).toThrow(
             RangeError,
+        );
+    });
+
+    it("concatenates with dropLast to recover the original items", () => {
+        fc.assert(
+            fc.property(
+                fc.array(fc.integer(), { maxLength: 20 }),
+                fc.nat({ max: 25 }),
+                (values, count) => {
+                    const kept = dropLast({ array: values, count });
+                    const taken = takeLast({ array: values, count });
+                    expect([...(kept ?? []), ...(taken ?? [])]).toEqual(values);
+                },
+            ),
+            { numRuns: 25, seed: 1 },
         );
     });
 });

@@ -211,6 +211,40 @@ describe("checkToolSchema", () => {
             checkToolSchema({ schema: null, provider: "openai" }),
         ).toBeUndefined();
     });
+
+    it("warns when Anthropic union parameters exceed the request limit", () => {
+        const properties: Record<string, unknown> = {};
+        const required: string[] = [];
+        for (let index = 0; index < 17; index += 1) {
+            const name = `field${index}`;
+            properties[name] = { type: ["string", "number"] };
+            required.push(name);
+        }
+        const schema = { type: "object", properties, required };
+        const warnings = checkToolSchema({
+            schema,
+            schemas: [],
+            provider: "anthropic",
+            lossy: "drop",
+        });
+        expect(
+            warnings?.some(
+                (warning) =>
+                    warning.keyword === "anyOf" &&
+                    warning.message.includes("request"),
+            ),
+        ).toBe(true);
+        expect(warnings?.some((warning) => warning.keyword === "tools")).toBe(
+            false,
+        );
+        expect(
+            warnings?.some(
+                (warning) =>
+                    warning.keyword === "required" &&
+                    warning.message.includes("request"),
+            ),
+        ).toBe(false);
+    });
 });
 
 describe("createToolSchema", () => {
@@ -278,6 +312,24 @@ describe("createToolSchema", () => {
                 }
             ).city.maxLength,
         ).toBe(4);
+    });
+
+    it("ignores an explicit undefined option and keeps the bound default", () => {
+        const tools = createToolSchema({
+            provider: "anthropic",
+            lossy: "drop",
+        });
+        const schema = {
+            type: "object",
+            properties: { city: { type: "string", minLength: 2 } },
+        };
+        const kept = tools.toToolSchema({
+            schema,
+            lossy: undefined,
+        } as unknown as Parameters<typeof tools.toToolSchema>[0]);
+        expect(kept?.jsonSchema?.properties).toEqual({
+            city: { type: "string" },
+        });
     });
 
     it("throws when config is not an object", () => {

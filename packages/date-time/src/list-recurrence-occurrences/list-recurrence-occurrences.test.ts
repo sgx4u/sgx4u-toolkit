@@ -571,3 +571,9 @@ describe("listRecurrenceOccurrences several set positions", () => {
         ]);
     });
 });
+
+describe("listRecurrenceOccurrences yearly year-day", () => {
+    it.todo(
+        "lists FREQ=YEARLY;BYYEARDAY=100 as day 100 of the year; daysInPeriod currently only expands the start month, so the filter removes every candidate",
+    );
+});
