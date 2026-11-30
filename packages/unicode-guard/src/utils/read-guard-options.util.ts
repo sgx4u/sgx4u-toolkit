@@ -4,7 +4,7 @@ import type {
     GuardTextOptions,
     KeepPolicy,
 } from "../guard-text/guard-text.type.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 export interface ResolvedKeepPolicy {
     emojiSequences: boolean;
@@ -24,10 +24,11 @@ const guardTextModes: readonly GuardTextMode[] = ["strip", "detect", "escape"];
 export function assertString(
     value: unknown,
     argumentName: string,
+    functionName: string,
 ): asserts value is string {
     if (typeof value !== "string") {
         throw new TypeError(
-            `${argumentName} must be a string. Received ${describeReceived(value)}.`,
+            formatExpectedError(functionName, argumentName, "a string", value),
         );
     }
 }
@@ -35,10 +36,11 @@ export function assertString(
 export function assertOptionsObject(
     value: unknown,
     argumentName: string,
+    functionName: string,
 ): void {
     if (typeof value !== "object" || value === null || Array.isArray(value)) {
         throw new TypeError(
-            `${argumentName} must be an object. Received ${describeReceived(value)}.`,
+            formatExpectedError(functionName, argumentName, "an object", value),
         );
     }
 }
@@ -49,62 +51,86 @@ export function assertOptionsObject(
  */
 export function readGuardOptions(
     options: GuardTextOptions | undefined,
+    functionName: string,
 ): ResolvedGuardOptions {
-    if (options !== undefined) assertOptionsObject(options, "options");
+    if (options !== undefined) {
+        assertOptionsObject(options, "options", functionName);
+    }
 
-    const mode = readMode(options?.mode);
-    const normalize = readNormalization(options?.normalize);
-    const keep = readKeepPolicy(options?.keep);
+    const mode = readMode(options?.mode, functionName);
+    const normalize = readNormalization(options?.normalize, functionName);
+    const keep = readKeepPolicy(options?.keep, functionName);
 
     return { mode, normalize, keep };
 }
 
 export function readKeepPolicy(
     keep: KeepPolicy | undefined,
+    functionName: string,
 ): ResolvedKeepPolicy {
-    if (keep !== undefined) assertOptionsObject(keep, "keep");
+    if (keep !== undefined) {
+        assertOptionsObject(keep, "options.keep", functionName);
+    }
 
     return {
         emojiSequences: readBoolean(
             keep?.emojiSequences,
-            "keep.emojiSequences",
+            "options.keep.emojiSequences",
             true,
+            functionName,
         ),
         joinersInScripts: readBoolean(
             keep?.joinersInScripts,
-            "keep.joinersInScripts",
+            "options.keep.joinersInScripts",
             true,
+            functionName,
         ),
         directionalMarksInRightToLeftText: readBoolean(
             keep?.directionalMarksInRightToLeftText,
-            "keep.directionalMarksInRightToLeftText",
+            "options.keep.directionalMarksInRightToLeftText",
             true,
+            functionName,
         ),
         bidiControls: readBoolean(
             keep?.bidiControls,
-            "keep.bidiControls",
+            "options.keep.bidiControls",
             false,
+            functionName,
         ),
     };
 }
 
-function readMode(mode: GuardTextMode | undefined): GuardTextMode {
+function readMode(
+    mode: GuardTextMode | undefined,
+    functionName: string,
+): GuardTextMode {
     if (mode === undefined) return "strip";
     if (guardTextModes.includes(mode)) return mode;
     throw new TypeError(
-        `mode must be "strip", "detect", or "escape". Received ${describeReceived(mode)}.`,
+        formatExpectedError(
+            functionName,
+            "options.mode",
+            '"strip", "detect", or "escape"',
+            mode,
+        ),
     );
 }
 
 function readNormalization(
     normalize: GuardTextNormalization | undefined,
+    functionName: string,
 ): GuardTextNormalization {
     if (normalize === undefined) return false;
     if (normalize === false || normalize === "NFC" || normalize === "NFKC") {
         return normalize;
     }
     throw new TypeError(
-        `normalize must be "NFC", "NFKC", or false. Received ${describeReceived(normalize)}.`,
+        formatExpectedError(
+            functionName,
+            "options.normalize",
+            '"NFC", "NFKC", or false',
+            normalize,
+        ),
     );
 }
 
@@ -112,10 +138,11 @@ function readBoolean(
     value: boolean | undefined,
     argumentName: string,
     defaultValue: boolean,
+    functionName: string,
 ): boolean {
     if (value === undefined) return defaultValue;
     if (typeof value === "boolean") return value;
     throw new TypeError(
-        `${argumentName} must be a boolean. Received ${describeReceived(value)}.`,
+        formatExpectedError(functionName, argumentName, "a boolean", value),
     );
 }

@@ -141,7 +141,7 @@ describe("estimateTokenCount", () => {
         ).toThrow(TypeError);
         expect(() =>
             estimateTokenCount(undefined as unknown as string),
-        ).toThrow(/text must be a string/);
+        ).toThrow(/estimateTokenCount: expected "text" to be a string/);
     });
 
     it.each([
@@ -168,7 +168,9 @@ describe("estimateTokenCount", () => {
         { text: new Date(), received: "a Date", scenario: "a Date" },
     ])("names $scenario as the received text", ({ text, received }) => {
         expect(() => estimateTokenCount(text as never)).toThrow(
-            new TypeError(`text must be a string. Received ${received}.`),
+            new TypeError(
+                `estimateTokenCount: expected "text" to be a string, but received ${received}.`,
+            ),
         );
     });
 });
@@ -212,7 +214,9 @@ describe("estimateTokenCount received-value wording", () => {
         },
     ])("names $scenario in the error message", ({ value, received }) => {
         expect(() => estimateTokenCount(value as never)).toThrow(
-            new TypeError(`text must be a string. Received ${received}.`),
+            new TypeError(
+                `estimateTokenCount: expected "text" to be a string, but received ${received}.`,
+            ),
         );
     });
 });

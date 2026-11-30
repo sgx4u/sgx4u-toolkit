@@ -35,7 +35,7 @@ import type {
 } from "../get-boolean-words/get-boolean-words.type.js";
 import type { WordListModeType } from "../parse-boolean/parse-boolean.type.js";
 import { resolveFormatOptions } from "../utils/resolve-format-options.util.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 import {
     normalizeParseRequest,
@@ -79,26 +79,34 @@ export function createBoolean<
         (typeof config !== "object" || config === null || Array.isArray(config))
     ) {
         throw new TypeError(
-            `config must be an object. Received ${describeReceived(config)}.`,
+            formatExpectedError("createBoolean", "config", "an object", config),
         );
     }
 
     const source: BooleanConfigType = config ?? {};
     const locale = source.locale ?? "en";
-    resolveParseSettings({
-        locale,
-        truthyWords: source.truthyWords,
-        falsyWords: source.falsyWords,
-        wordListMode: source.wordListMode,
-        caseSensitive: source.caseSensitive,
-        trim: source.trim,
-        lenient: source.lenient,
-        fallback: source.fallback,
-    });
+    resolveParseSettings(
+        {
+            locale,
+            truthyWords: source.truthyWords,
+            falsyWords: source.falsyWords,
+            wordListMode: source.wordListMode,
+            caseSensitive: source.caseSensitive,
+            trim: source.trim,
+            lenient: source.lenient,
+            fallback: source.fallback,
+        },
+        "createBoolean",
+        "config",
+    );
     resolveFormatOptions({
         style: source.formatStyle,
         locale,
         capitalization: source.formatCapitalization,
+        functionName: "createBoolean",
+        stylePath: "config.formatStyle",
+        localePath: "config.locale",
+        capitalizationPath: "config.formatCapitalization",
     });
 
     const boundTruthyWords =
@@ -133,7 +141,11 @@ export function createBoolean<
         isTruthy,
         isFalsy,
         isParseableBoolean(valueOrInput: unknown): boolean {
-            const { parsed } = readBoundParse({ valueOrInput, boundOptions });
+            const { parsed } = readBoundParse({
+                valueOrInput,
+                boundOptions,
+                functionName: "isParseableBoolean",
+            });
 
             return parsed !== undefined;
         },
@@ -141,6 +153,7 @@ export function createBoolean<
             const { parsed, settings } = readBoundParse({
                 valueOrInput,
                 boundOptions,
+                functionName: "parseBoolean",
             });
 
             return parsed ?? settings.fallback;
@@ -223,9 +236,11 @@ export function createBoolean<
 function readBoundParse({
     valueOrInput,
     boundOptions,
+    functionName,
 }: {
     valueOrInput: unknown;
     boundOptions: RawParseOptionsType;
+    functionName: string;
 }): {
     parsed: boolean | undefined;
     settings: ResolvedParseSettingsType;
@@ -233,6 +248,8 @@ function readBoundParse({
     const request = normalizeParseRequest(valueOrInput);
     const settings = resolveParseSettings(
         mergeParseOptions({ request, boundOptions }),
+        functionName,
+        "",
     );
 
     return {

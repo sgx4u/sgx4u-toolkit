@@ -21,7 +21,9 @@ it("returns undefined for a non-boolean, including a hole, and does not mutate",
 });
 
 it("throws when values is not an array", () => {
-    expect(() => all(null as never)).toThrow(/all requires an array/);
+    expect(() => all(null as never)).toThrow(
+        /all: expected "values" to be an array/,
+    );
     expect(() => all(undefined as never)).toThrow(TypeError);
     expect(() => all("true" as never)).toThrow(TypeError);
     expect(() => all({ length: 1, 0: true } as never)).toThrow(TypeError);

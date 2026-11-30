@@ -17,7 +17,7 @@ import { readJSONValue } from "../utils/read-json-value.util.js";
  * repairJSON('{a: 1,}'); // '{"a":1}'
  */
 export function repairJSON(text: string): string | undefined {
-    assertText(text);
+    assertText(text, "repairJSON", "text");
     // Check the whole text before scanning for a bracket. A JSON string such
     // as `"["` contains `[` but is already one value. Extraction would treat
     // that bracket as the start of an array.

@@ -4,7 +4,7 @@ import type {
     ToolSchemaLossyModeType,
     ToolSchemaProviderType,
 } from "../types/tool-schema-provider.type.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 /** Normalized options for one conversion. */
 export interface ToolSchemaSettingsType {
@@ -40,35 +40,58 @@ const ioModes = new Set<ToolSchemaIoType>(["input", "output"]);
  */
 export function readToolSchemaSettings(
     options: unknown,
+    functionName: string,
     boundProvider?: ToolSchemaProviderType,
 ): ToolSchemaSettingsType {
     if (!isPlainObject(options)) {
         throw new TypeError(
-            `options must be an object. Received ${describeReceived(options)}.`,
+            formatExpectedError(functionName, "options", "an object", options),
         );
     }
     if (!Object.hasOwn(options, "schema") || options.schema === undefined) {
-        throw new TypeError("schema is required. Received undefined.");
+        throw new TypeError(
+            formatExpectedError(
+                functionName,
+                "options.schema",
+                "present",
+                undefined,
+            ),
+        );
     }
 
     const provider = boundProvider ?? options.provider;
     if (!isProvider(provider)) {
         throw new TypeError(
-            `provider must be "openai", "anthropic", "gemini", or "mcp". Received ${describeReceived(provider)}.`,
+            formatExpectedError(
+                functionName,
+                "options.provider",
+                '"openai", "anthropic", "gemini", or "mcp"',
+                provider,
+            ),
         );
     }
 
     const lossy = options.lossy === undefined ? "describe" : options.lossy;
     if (!isLossyMode(lossy)) {
         throw new TypeError(
-            `lossy must be "drop", "describe", or "error". Received ${describeReceived(options.lossy)}.`,
+            formatExpectedError(
+                functionName,
+                "options.lossy",
+                '"drop", "describe", or "error"',
+                options.lossy,
+            ),
         );
     }
 
     const io = options.io === undefined ? "input" : options.io;
     if (!isIo(io)) {
         throw new TypeError(
-            `io must be "input" or "output". Received ${describeReceived(options.io)}.`,
+            formatExpectedError(
+                functionName,
+                "options.io",
+                '"input" or "output"',
+                options.io,
+            ),
         );
     }
 
@@ -76,7 +99,12 @@ export function readToolSchemaSettings(
         options.fineTuned === undefined ? false : options.fineTuned;
     if (typeof fineTuned !== "boolean") {
         throw new TypeError(
-            `fineTuned must be a boolean. Received ${describeReceived(options.fineTuned)}.`,
+            formatExpectedError(
+                functionName,
+                "options.fineTuned",
+                "a boolean",
+                options.fineTuned,
+            ),
         );
     }
 

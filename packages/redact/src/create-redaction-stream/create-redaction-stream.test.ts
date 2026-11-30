@@ -196,16 +196,16 @@ describe("createRedactionStream", () => {
 
     it("names the stream functions in their errors", async () => {
         expect(() => createRedactionStream({ holdBack: -1 })).toThrow(
-            "createRedactionStream holdBack must be a non-negative integer. Received -1.",
+            'createRedactionStream: expected "holdBack" to be a non-negative integer, but received -1.',
         );
         expect(() => createRestorationStream(null as never)).toThrow(
-            "createRestorationStream requires an object. Received null.",
+            'createRestorationStream: expected "argumentsObject" to be an object, but received null.',
         );
         const { stream } = createRedactionStream();
         const writer = stream.writable.getWriter();
         const reading = stream.readable.getReader().read();
         await expect(writer.write([1, 2, 3] as never)).rejects.toThrow(
-            "createRedactionStream chunk must be a string. Received an array of length 3.",
+            'createRedactionStream: expected "chunk" to be a string, but received an array of length 3.',
         );
         await expect(reading).rejects.toThrow(TypeError);
     });
@@ -301,7 +301,7 @@ describe("createRedactionStream", () => {
             expect(() =>
                 createRedactionStream({ maximumHeldLength: -1 }),
             ).toThrow(
-                "createRedactionStream maximumHeldLength must be a non-negative integer. Received -1.",
+                'createRedactionStream: expected "maximumHeldLength" to be a non-negative integer, but received -1.',
             );
             expect(() =>
                 createRedactionStream({ maximumHeldLength: 1.5 }),

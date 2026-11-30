@@ -4,7 +4,7 @@ import {
 } from "../constants/default-tokens.constants.js";
 import { localeWordsByLanguage } from "../data/locale-words.data.js";
 import type { WordListModeType } from "../parse-boolean/parse-boolean.type.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 import { languageSubtag } from "./language-subtag.util.js";
 import { foldEnglishToken, foldLocaleToken } from "./locale-case.util.js";
@@ -55,35 +55,55 @@ export type ResolvedParseSettingsType = {
  * @throws {@link TypeError} When a provided option has the wrong type, or `wordListMode` is not `"extend"` or `"replace"`.
  * @throws {@link RangeError} When a folded word would be both truthy and falsy.
  */
+function optionPath(pathPrefix: string, name: string): string {
+    return pathPrefix === "" ? name : `${pathPrefix}.${name}`;
+}
+
 export function resolveParseSettings(
     options: RawParseOptionsType,
+    functionName: string,
+    pathPrefix: string,
 ): ResolvedParseSettingsType {
-    const locale = readLocale(options.locale);
-    const wordListMode = readWordListMode(options.wordListMode);
+    const locale = readLocale({
+        locale: options.locale,
+        functionName,
+        localePath: optionPath(pathPrefix, "locale"),
+    });
+    const wordListMode = readWordListMode({
+        wordListMode: options.wordListMode,
+        functionName,
+        wordListModePath: optionPath(pathPrefix, "wordListMode"),
+    });
     const caseSensitive = readBooleanOption({
         value: options.caseSensitive,
-        name: "caseSensitive",
+        functionName,
+        name: optionPath(pathPrefix, "caseSensitive"),
     });
     const trim = readBooleanOption({
         value: options.trim,
-        name: "trim",
+        functionName,
+        name: optionPath(pathPrefix, "trim"),
         defaultValue: true,
     });
     const lenient = readBooleanOption({
         value: options.lenient,
-        name: "lenient",
+        functionName,
+        name: optionPath(pathPrefix, "lenient"),
     });
     const fallback = readOptionalBoolean({
         value: options.fallback,
-        name: "fallback",
+        functionName,
+        name: optionPath(pathPrefix, "fallback"),
     });
     const customTruthyWords = readStringArray({
         value: options.truthyWords,
-        name: "truthyWords",
+        functionName,
+        name: optionPath(pathPrefix, "truthyWords"),
     });
     const customFalsyWords = readStringArray({
         value: options.falsyWords,
-        name: "falsyWords",
+        functionName,
+        name: optionPath(pathPrefix, "falsyWords"),
     });
 
     const truthy = new Set<string>();
@@ -113,6 +133,8 @@ export function resolveParseSettings(
                 bucket,
                 truthySeen,
                 falsySeen,
+                functionName,
+                pathPrefix,
             });
         }
     };
@@ -201,12 +223,16 @@ function addWord({
     bucket,
     truthySeen,
     falsySeen,
+    functionName,
+    pathPrefix,
 }: {
     side: "truthy" | "falsy";
     word: string;
     bucket: Set<string>;
     truthySeen: Set<string>;
     falsySeen: Set<string>;
+    functionName: string;
+    pathPrefix: string;
 }): void {
     if (word.length === 0) return;
 
@@ -217,7 +243,7 @@ function addWord({
 
     if (otherSide.has(word)) {
         throw new RangeError(
-            `truthyWords and falsyWords overlap on ${JSON.stringify(word)}.`,
+            `${functionName}: expected "${optionPath(pathPrefix, "truthyWords")}" and "${optionPath(pathPrefix, "falsyWords")}" not to overlap, but received ${JSON.stringify(word)}.`,
         );
     }
 
@@ -229,11 +255,19 @@ function addWord({
  * @returns A string locale, or `undefined` when the caller omitted it.
  * @throws {@link TypeError} When `locale` is provided and is not a string.
  */
-function readLocale(locale: unknown): string | undefined {
+function readLocale({
+    locale,
+    functionName,
+    localePath,
+}: {
+    locale: unknown;
+    functionName: string;
+    localePath: string;
+}): string | undefined {
     if (locale === undefined) return undefined;
     if (typeof locale !== "string") {
         throw new TypeError(
-            `locale must be a string. Received ${describeReceived(locale)}.`,
+            formatExpectedError(functionName, localePath, "a string", locale),
         );
     }
 
@@ -244,14 +278,27 @@ function readLocale(locale: unknown): string | undefined {
  * @returns `"extend"` when omitted.
  * @throws {@link TypeError} When the mode is not `"extend"` or `"replace"`.
  */
-function readWordListMode(wordListMode: unknown): WordListModeType {
+function readWordListMode({
+    wordListMode,
+    functionName,
+    wordListModePath,
+}: {
+    wordListMode: unknown;
+    functionName: string;
+    wordListModePath: string;
+}): WordListModeType {
     if (wordListMode === undefined || wordListMode === "extend") {
         return "extend";
     }
     if (wordListMode === "replace") return "replace";
 
     throw new TypeError(
-        `wordListMode must be "extend" or "replace". Received ${describeReceived(wordListMode)}.`,
+        formatExpectedError(
+            functionName,
+            wordListModePath,
+            '"extend" or "replace"',
+            wordListMode,
+        ),
     );
 }
 
@@ -263,13 +310,15 @@ function readWordListMode(wordListMode: unknown): WordListModeType {
 function readBooleanOption({
     value,
     name,
+    functionName,
     defaultValue = false,
 }: {
     value: unknown;
     name: string;
+    functionName: string;
     defaultValue?: boolean | undefined;
 }): boolean {
-    return readOptionalBoolean({ value, name }) ?? defaultValue;
+    return readOptionalBoolean({ value, name, functionName }) ?? defaultValue;
 }
 
 /**
@@ -280,14 +329,16 @@ function readBooleanOption({
 function readOptionalBoolean({
     value,
     name,
+    functionName,
 }: {
     value: unknown;
     name: string;
+    functionName: string;
 }): boolean | undefined {
     if (value === undefined) return undefined;
     if (typeof value !== "boolean") {
         throw new TypeError(
-            `${name} must be a boolean. Received ${describeReceived(value)}.`,
+            formatExpectedError(functionName, name, "a boolean", value),
         );
     }
 
@@ -302,14 +353,21 @@ function readOptionalBoolean({
 function readStringArray({
     value,
     name,
+    functionName,
 }: {
     value: unknown;
     name: string;
+    functionName: string;
 }): readonly string[] {
     if (value === undefined) return [];
     if (!Array.isArray(value)) {
         throw new TypeError(
-            `${name} must be an array of strings. Received ${describeReceived(value)}.`,
+            formatExpectedError(
+                functionName,
+                name,
+                "an array of strings",
+                value,
+            ),
         );
     }
 
@@ -318,7 +376,12 @@ function readStringArray({
 
         if (typeof entry !== "string") {
             throw new TypeError(
-                `${name}[${index}] must be a string. Received ${describeReceived(entry)}.`,
+                formatExpectedError(
+                    functionName,
+                    `${name}[${index}]`,
+                    "a string",
+                    entry,
+                ),
             );
         }
     }

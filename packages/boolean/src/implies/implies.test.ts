@@ -51,7 +51,9 @@ it("returns undefined when either value is not a primitive boolean", () => {
 
 it("throws when the argument is not an object", () => {
     expect(() => implies(null as never)).toThrow(TypeError);
-    expect(() => implies(undefined as never)).toThrow(/requires an object/);
+    expect(() => implies(undefined as never)).toThrow(
+        /implies: expected "input" to be an object/,
+    );
     expect(() => implies(true as never)).toThrow(TypeError);
 });
 
@@ -74,12 +76,16 @@ it.each([
     },
 ])("names $scenario in the error message", ({ value, received }) => {
     expect(() => implies(value as never)).toThrow(
-        new TypeError(`implies requires an object. Received ${received}.`),
+        new TypeError(
+            `implies: expected "input" to be an object, but received ${received}.`,
+        ),
     );
 });
 
 it("names a function whose name getter throws", () => {
     expect(() => implies(createFunctionWithThrowingName() as never)).toThrow(
-        new TypeError("implies requires an object. Received a function."),
+        new TypeError(
+            'implies: expected "input" to be an object, but received a function.',
+        ),
     );
 });

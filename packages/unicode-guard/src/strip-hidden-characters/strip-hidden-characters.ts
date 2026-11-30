@@ -1,4 +1,4 @@
-import { guardText } from "../guard-text/guard-text.js";
+import { guardTextWithName } from "../guard-text/guard-text.js";
 import type { GuardTextOptions } from "../guard-text/guard-text.type.js";
 import { assertOptionsObject } from "../utils/read-guard-options.util.js";
 import type { StripHiddenCharactersOptions } from "./strip-hidden-characters.type.js";
@@ -14,11 +14,13 @@ export function stripHiddenCharacters(
     text: string,
     options?: StripHiddenCharactersOptions,
 ): string {
-    if (options !== undefined) assertOptionsObject(options, "options");
+    if (options !== undefined) {
+        assertOptionsObject(options, "options", "stripHiddenCharacters");
+    }
     const guardOptions: GuardTextOptions = { mode: "strip" };
     if (options?.keep !== undefined) guardOptions.keep = options.keep;
     if (options?.normalize !== undefined) {
         guardOptions.normalize = options.normalize;
     }
-    return guardText(text, guardOptions).text;
+    return guardTextWithName(text, guardOptions, "stripHiddenCharacters").text;
 }

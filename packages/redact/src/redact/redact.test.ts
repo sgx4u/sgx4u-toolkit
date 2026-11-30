@@ -205,7 +205,9 @@ describe("redact", () => {
     describe("errors", () => {
         it("throws TypeError for a non-string text", () => {
             expect(() => redact({ text: 42 as unknown as string })).toThrow(
-                new TypeError("redact text must be a string. Received 42."),
+                new TypeError(
+                    'redact: expected "text" to be a string, but received 42.',
+                ),
             );
         });
 
@@ -213,13 +215,14 @@ describe("redact", () => {
             {
                 scenario: "no object",
                 call: () => redact(null as never),
-                message: "redact requires an object. Received null.",
+                message:
+                    'redact: expected "argumentsObject" to be an object, but received null.',
             },
             {
                 scenario: "an array for detectors",
                 call: () => redact({ text: "", detectors: {} as never }),
                 message:
-                    "redact detectors must be an array. Received an object.",
+                    'redact: expected "detectors" to be an array, but received an object.',
             },
             {
                 scenario: "a function as a detector",
@@ -229,20 +232,20 @@ describe("redact", () => {
                         detectors: [function parse() {}] as never,
                     }),
                 message:
-                    "redact detectors items must be a detector name or { entityType, find }. Received a function named parse.",
+                    'redact: expected "detectors[0]" to be a detector name or { entityType, find }, but received a function named parse.',
             },
             {
                 scenario: "a Date as the vault",
                 call: () => redact({ text: "", vault: new Date(0) as never }),
                 message:
-                    "redact vault must be { originalValuesByPlaceholder, lastIndexByEntityType }. Received a Date.",
+                    'redact: expected "vault" to be { originalValuesByPlaceholder, lastIndexByEntityType }, but received a Date.',
             },
             {
                 scenario: "an array as formatPlaceholder",
                 call: () =>
                     redact({ text: "", formatPlaceholder: [1, 2, 3] as never }),
                 message:
-                    "redact formatPlaceholder must be a function. Received an array of length 3.",
+                    'redact: expected "formatPlaceholder" to be a function, but received an array of length 3.',
             },
         ])(
             "names the function, the parameter, and the value for $scenario",
@@ -259,7 +262,7 @@ describe("redact", () => {
                 redact({ text: "", detectors: ["names" as never] }),
             ).toThrow(
                 new RangeError(
-                    'redact detectors has an unknown name. Received "names".',
+                    'redact: expected "detectors[0]" to be a known detector name, but received "names".',
                 ),
             );
             expect(() =>

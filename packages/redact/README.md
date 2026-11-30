@@ -161,7 +161,7 @@ The vault holds the original personal data and secrets. Store it, expire it, and
 
 <h2 id="errors">🚧 Errors</h2>
 
-No function throws because of what a string contains. A programming mistake throws a `TypeError` (wrong type, malformed vault) or a `RangeError` (unknown detector name or style, a custom detector range outside the text, a `formatPlaceholder` that repeats itself), with a message that names the function, the argument, and the received value in plain words, such as `redact detectors must be an array. Received an object.` A stream errors with `TypeError` when a chunk is not a string.
+No function throws because of what a string contains. A programming mistake throws a `TypeError` (wrong type, malformed vault) or a `RangeError` (unknown detector name or style, a custom detector range outside the text, a `formatPlaceholder` that repeats itself), with a message that names the function, the argument, and the received value in plain words, such as `redact: expected "detectors" to be an array, but received an object.` A stream errors with `TypeError` when a chunk is not a string.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 

@@ -3,7 +3,7 @@ import {
     defaultTruthyTokens,
 } from "../constants/default-tokens.constants.js";
 import { localeWordsByLanguage } from "../data/locale-words.data.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 import { languageSubtag } from "../utils/language-subtag.util.js";
 import type {
@@ -48,7 +48,7 @@ function assertWordInput(
     if (input === undefined) return;
     if (typeof input !== "object" || input === null || Array.isArray(input)) {
         throw new TypeError(
-            `getBooleanWords requires an object. Received ${describeReceived(input)}.`,
+            formatExpectedError("getBooleanWords", "input", "an object", input),
         );
     }
 }
@@ -61,7 +61,12 @@ function readWordLocale(locale: unknown): string {
     if (locale === undefined) return "en";
     if (typeof locale !== "string") {
         throw new TypeError(
-            `locale must be a string. Received ${describeReceived(locale)}.`,
+            formatExpectedError(
+                "getBooleanWords",
+                "locale",
+                "a string",
+                locale,
+            ),
         );
     }
 
@@ -79,9 +84,14 @@ function readCategory(category: unknown): BooleanWordCategoryType {
     }
 
     throw new TypeError(
-        `category must be one of ${booleanWordCategories
-            .map((name) => JSON.stringify(name))
-            .join(", ")}. Received ${describeReceived(category)}.`,
+        formatExpectedError(
+            "getBooleanWords",
+            "category",
+            `one of ${booleanWordCategories
+                .map((name) => JSON.stringify(name))
+                .join(", ")}`,
+            category,
+        ),
     );
 }
 

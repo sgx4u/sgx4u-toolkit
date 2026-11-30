@@ -228,7 +228,9 @@ describe("parsePartialJSON", () => {
         { text: new Date(), received: "a Date", scenario: "a Date" },
     ])("names $scenario as the received text", ({ text, received }) => {
         expect(() => parsePartialJSON(text as never)).toThrow(
-            new TypeError(`text must be a string. Received ${received}.`),
+            new TypeError(
+                `parsePartialJSON: expected "text" to be a string, but received ${received}.`,
+            ),
         );
     });
 
@@ -248,7 +250,9 @@ describe("parsePartialJSON", () => {
         { options: 1, received: "1", scenario: "a number" },
     ])("names $scenario as the received options", ({ options, received }) => {
         expect(() => parsePartialJSON("[]", options as never)).toThrow(
-            new TypeError(`options must be an object. Received ${received}.`),
+            new TypeError(
+                `parsePartialJSON: expected "options" to be an object, but received ${received}.`,
+            ),
         );
     });
 
@@ -342,7 +346,9 @@ describe("parsePartialJSON received-value wording", () => {
         },
     ])("names $scenario in the error message", ({ value, received }) => {
         expect(() => parsePartialJSON(value as never)).toThrow(
-            new TypeError(`text must be a string. Received ${received}.`),
+            new TypeError(
+                `parsePartialJSON: expected "text" to be a string, but received ${received}.`,
+            ),
         );
     });
 });

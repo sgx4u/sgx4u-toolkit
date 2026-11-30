@@ -19,7 +19,11 @@ import type { CheckAnthropicToolSchemaOptionsType } from "./check-anthropic-tool
 export function checkAnthropicToolSchema(
     options: CheckAnthropicToolSchemaOptionsType,
 ): ToolSchemaWarningType[] | undefined {
-    const settings = readToolSchemaSettings(options, "anthropic");
+    const settings = readToolSchemaSettings(
+        options,
+        "checkAnthropicToolSchema",
+        "anthropic",
+    );
     const converted = toAnthropicToolSchema({
         schema: settings.schema,
         lossy: settings.lossy,

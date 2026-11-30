@@ -6,7 +6,7 @@ import type {
     BooleanCapitalizationType,
     BooleanFormatStyleType,
 } from "../format-boolean/format-boolean.type.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 /** Style, locale, and capitalization after validation. */
 export type ResolvedFormatOptionsType = {
@@ -27,15 +27,27 @@ export function resolveFormatOptions({
     style,
     locale,
     capitalization,
+    functionName,
+    stylePath,
+    localePath,
+    capitalizationPath,
 }: {
     style: unknown;
     locale: unknown;
     capitalization: unknown;
+    functionName: string;
+    stylePath: string;
+    localePath: string;
+    capitalizationPath: string;
 }): ResolvedFormatOptionsType {
     return {
-        style: readStyle(style),
-        locale: readFormatLocale(locale),
-        capitalization: readCapitalization(capitalization),
+        style: readStyle(style, functionName, stylePath),
+        locale: readFormatLocale(locale, functionName, localePath),
+        capitalization: readCapitalization(
+            capitalization,
+            functionName,
+            capitalizationPath,
+        ),
     };
 }
 
@@ -43,11 +55,20 @@ export function resolveFormatOptions({
  * @returns `"true-false"` when omitted.
  * @throws {@link TypeError} When `style` is not a known style.
  */
-function readStyle(style: unknown): BooleanFormatStyleType {
+function readStyle(
+    style: unknown,
+    functionName: string,
+    stylePath: string,
+): BooleanFormatStyleType {
     if (style === undefined) return "true-false";
     if (isBooleanFormatStyle(style)) return style;
     throw new TypeError(
-        `style must be one of ${quotedList(booleanFormatStyles)}. Received ${describeReceived(style)}.`,
+        formatExpectedError(
+            functionName,
+            stylePath,
+            `one of ${quotedList(booleanFormatStyles)}`,
+            style,
+        ),
     );
 }
 
@@ -55,11 +76,15 @@ function readStyle(style: unknown): BooleanFormatStyleType {
  * @returns `"en"` when omitted.
  * @throws {@link TypeError} When `locale` is provided and is not a string.
  */
-function readFormatLocale(locale: unknown): string {
+function readFormatLocale(
+    locale: unknown,
+    functionName: string,
+    localePath: string,
+): string {
     if (locale === undefined) return "en";
     if (typeof locale !== "string") {
         throw new TypeError(
-            `locale must be a string. Received ${describeReceived(locale)}.`,
+            formatExpectedError(functionName, localePath, "a string", locale),
         );
     }
 
@@ -72,11 +97,18 @@ function readFormatLocale(locale: unknown): string {
  */
 function readCapitalization(
     capitalization: unknown,
+    functionName: string,
+    capitalizationPath: string,
 ): BooleanCapitalizationType {
     if (capitalization === undefined) return "lower";
     if (isBooleanCapitalization(capitalization)) return capitalization;
     throw new TypeError(
-        `capitalization must be one of ${quotedList(booleanCapitalizations)}. Received ${describeReceived(capitalization)}.`,
+        formatExpectedError(
+            functionName,
+            capitalizationPath,
+            `one of ${quotedList(booleanCapitalizations)}`,
+            capitalization,
+        ),
     );
 }
 

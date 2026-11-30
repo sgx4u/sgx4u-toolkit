@@ -18,7 +18,11 @@ import type { CheckGeminiToolSchemaOptionsType } from "./check-gemini-tool-schem
 export function checkGeminiToolSchema(
     options: CheckGeminiToolSchemaOptionsType,
 ): ToolSchemaWarningType[] | undefined {
-    const settings = readToolSchemaSettings(options, "gemini");
+    const settings = readToolSchemaSettings(
+        options,
+        "checkGeminiToolSchema",
+        "gemini",
+    );
     const converted = toGeminiToolSchema({
         schema: settings.schema,
         lossy: settings.lossy,

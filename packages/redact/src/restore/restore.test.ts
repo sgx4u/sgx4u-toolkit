@@ -59,7 +59,9 @@ describe("restore", () => {
             lastIndexByEntityType: {},
         };
         expect(() => restore({ text: null as never, vault })).toThrow(
-            new TypeError("restore text must be a string. Received null."),
+            new TypeError(
+                'restore: expected "text" to be a string, but received null.',
+            ),
         );
         expect(() => restore({ text: "", vault: undefined as never })).toThrow(
             TypeError,

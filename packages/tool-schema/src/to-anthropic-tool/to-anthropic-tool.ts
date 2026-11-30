@@ -30,8 +30,15 @@ import type { ToAnthropicToolOptionsType } from "./to-anthropic-tool.type.js";
 export function toAnthropicTool(
     options: ToAnthropicToolOptionsType,
 ): ToToolResultType | undefined {
-    const settings = readToolSchemaSettings(options, "anthropic");
-    const description = readToolDescription(asOptionsRecord(options));
+    const settings = readToolSchemaSettings(
+        options,
+        "toAnthropicTool",
+        "anthropic",
+    );
+    const description = readToolDescription(
+        asOptionsRecord(options, "toAnthropicTool"),
+        "toAnthropicTool",
+    );
     if (!isAnthropicToolName(options.name)) return undefined;
     const name = options.name;
 

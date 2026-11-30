@@ -1,4 +1,4 @@
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 import {
     findPlaceholderAt,
     indexPlaceholders,
@@ -21,13 +21,18 @@ import type { RestoreArgumentsType } from "./restore.type.js";
 export function restore(argumentsObject: RestoreArgumentsType): string {
     if (typeof argumentsObject !== "object" || argumentsObject === null) {
         throw new TypeError(
-            `restore requires an object. Received ${describeReceived(argumentsObject)}.`,
+            formatExpectedError(
+                "restore",
+                "argumentsObject",
+                "an object",
+                argumentsObject,
+            ),
         );
     }
     const { text } = argumentsObject;
     if (typeof text !== "string") {
         throw new TypeError(
-            `restore text must be a string. Received ${describeReceived(text)}.`,
+            formatExpectedError("restore", "text", "a string", text),
         );
     }
 

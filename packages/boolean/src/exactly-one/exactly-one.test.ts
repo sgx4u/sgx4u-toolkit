@@ -13,6 +13,6 @@ it("is true only when one entry is true", () => {
 it("returns undefined for a non-boolean and throws for a non-array", () => {
     expect(exactlyOne([true, 1])).toBeUndefined();
     expect(() => exactlyOne({ 0: true } as never)).toThrow(
-        /exactlyOne requires an array/,
+        /exactlyOne: expected "values" to be an array/,
     );
 });

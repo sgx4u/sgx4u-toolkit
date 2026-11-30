@@ -20,6 +20,10 @@ import type { ToOpenAIToolSchemaOptionsType } from "./to-openai-tool-schema.type
 export function toOpenAIToolSchema(
     options: ToOpenAIToolSchemaOptionsType,
 ): ToolSchemaResultType | undefined {
-    const settings = readToolSchemaSettings(options, "openai");
+    const settings = readToolSchemaSettings(
+        options,
+        "toOpenAIToolSchema",
+        "openai",
+    );
     return convertToolSchema(settings, resolveOpenAIRules(settings.fineTuned));
 }

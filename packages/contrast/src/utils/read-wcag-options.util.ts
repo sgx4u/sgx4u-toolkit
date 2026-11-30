@@ -2,7 +2,7 @@ import type {
     WCAGContrastLevelType,
     WCAGContrastUsageType,
 } from "../types/wcag-contrast.type.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 /** `level` from a contrast call, or `"AA"` when it was omitted. */
 export function readContrastLevel(
@@ -13,7 +13,7 @@ export function readContrastLevel(
     if (value === "AA" || value === "AAA") return value;
 
     throw new TypeError(
-        `${functionName} level must be "AA" or "AAA". Received ${describeReceived(value)}.`,
+        formatExpectedError(functionName, "level", '"AA" or "AAA"', value),
     );
 }
 
@@ -32,6 +32,11 @@ export function readContrastUsage(
     }
 
     throw new TypeError(
-        `${functionName} usage must be "normal-text", "large-text", or "non-text". Received ${describeReceived(value)}.`,
+        formatExpectedError(
+            functionName,
+            "usage",
+            '"normal-text", "large-text", or "non-text"',
+            value,
+        ),
     );
 }

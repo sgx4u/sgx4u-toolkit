@@ -13,7 +13,7 @@ import { assertString } from "../../utils/read-guard-options.util.js";
  * toConfusableSkeleton("a") === toConfusableSkeleton("\u0430"); // true
  */
 export function toConfusableSkeleton(text: string): string {
-    assertString(text, "text");
+    assertString(text, "text", "toConfusableSkeleton");
 
     const decomposed = text.normalize("NFD");
     let mapped = "";

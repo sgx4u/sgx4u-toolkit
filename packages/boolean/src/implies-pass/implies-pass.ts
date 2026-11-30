@@ -1,5 +1,5 @@
 import type { PredicateType } from "../types/predicate.type.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 import type { ImpliesPassInputType } from "./implies-pass.type.js";
 
@@ -22,19 +22,29 @@ export function impliesPass<Value>(
 ): PredicateType<Value> {
     if (typeof input !== "object" || input === null) {
         throw new TypeError(
-            `impliesPass requires an object. Received ${describeReceived(input)}.`,
+            formatExpectedError("impliesPass", "input", "an object", input),
         );
     }
 
     if (typeof input.antecedent !== "function") {
         throw new TypeError(
-            `antecedent must be a function. Received ${describeReceived(input.antecedent)}.`,
+            formatExpectedError(
+                "impliesPass",
+                "antecedent",
+                "a function",
+                input.antecedent,
+            ),
         );
     }
 
     if (typeof input.consequent !== "function") {
         throw new TypeError(
-            `consequent must be a function. Received ${describeReceived(input.consequent)}.`,
+            formatExpectedError(
+                "impliesPass",
+                "consequent",
+                "a function",
+                input.consequent,
+            ),
         );
     }
 

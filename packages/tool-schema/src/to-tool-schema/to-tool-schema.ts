@@ -29,7 +29,7 @@ import type {
 export function toToolSchema(
     options: ToToolSchemaOptionsType,
 ): ToolSchemaResultType | undefined {
-    const settings = readToolSchemaSettings(options);
+    const settings = readToolSchemaSettings(options, "toToolSchema");
     return convertToolSchema(settings, rulesForSettings(settings));
 }
 

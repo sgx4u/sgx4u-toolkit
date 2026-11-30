@@ -30,12 +30,16 @@ import type {
 export function createLLMJSON<Output = unknown>(
     options?: CreateLLMJSONOptions<Output>,
 ): LLMJSONInstance<Output> {
-    assertOptionsObject(options, "options");
+    assertOptionsObject(options, "createLLMJSON", "options");
     const source = options ?? {};
-    assertSchema(source.schema);
-    assertBooleanOption(source.repair, "repair");
-    assertBooleanOption(source.partial, "partial");
-    const maximumDepth = assertMaximumDepth(source.maximumDepth);
+    assertSchema(source.schema, "createLLMJSON", "options.schema");
+    assertBooleanOption(source.repair, "createLLMJSON", "options.repair");
+    assertBooleanOption(source.partial, "createLLMJSON", "options.partial");
+    const maximumDepth = assertMaximumDepth(
+        source.maximumDepth,
+        "createLLMJSON",
+        "options.maximumDepth",
+    );
     const repair = source.repair ?? true;
     const partial = source.partial ?? false;
     const schema = source.schema;

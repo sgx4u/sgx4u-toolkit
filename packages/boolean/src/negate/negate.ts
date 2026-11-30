@@ -1,5 +1,5 @@
 import type { PredicateType } from "../types/predicate.type.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 /**
  * Returns a predicate that negates `predicate`.
@@ -16,7 +16,7 @@ export function negate<Value>(
 ): PredicateType<Value> {
     if (typeof predicate !== "function") {
         throw new TypeError(
-            `predicate must be a function. Received ${describeReceived(predicate)}.`,
+            formatExpectedError("negate", "predicate", "a function", predicate),
         );
     }
 

@@ -36,7 +36,7 @@ export function findCandidates({
             const { start, end } = match;
             if (!isRange({ start, end, length: text.length })) {
                 throw new RangeError(
-                    `${functionName} detectors: the ${detector.entityType} detector returned a match outside the text or with no characters. Received { start: ${describeReceived(start)}, end: ${describeReceived(end)} }.`,
+                    `${functionName}: expected "detectors[${detectorIndex}]" to return a match inside the text with at least one character, but received { start: ${describeReceived(start)}, end: ${describeReceived(end)} }.`,
                 );
             }
             candidates.push({ start, end, detectorIndex, detector });
@@ -161,7 +161,7 @@ function maskFinding({
     const masked: unknown = (detector.mask ?? maskValue)(value);
     if (typeof masked === "string") return masked;
     throw new TypeError(
-        `${functionName} detectors: the ${detector.entityType} detector mask must return a string. Received ${describeReceived(masked)}.`,
+        `${functionName}: expected the ${detector.entityType} detector "mask" to return a string, but received ${describeReceived(masked)}.`,
     );
 }
 

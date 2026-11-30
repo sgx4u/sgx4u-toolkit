@@ -159,7 +159,7 @@ describe("meetsWCAGContrast", () => {
     it("throws TypeError for a bad argument, level, or usage", () => {
         expect(() => meetsWCAGContrast(undefined as never)).toThrow(TypeError);
         expect(() => meetsWCAGContrast("AA" as never)).toThrow(
-            /meetsWCAGContrast requires an object/,
+            /meetsWCAGContrast: expected "options" to be an object/,
         );
         expect(() =>
             meetsWCAGContrast({
@@ -167,21 +167,23 @@ describe("meetsWCAGContrast", () => {
                 background: "white",
                 level: "A" as never,
             }),
-        ).toThrow(/level must be "AA" or "AAA"\. Received "A"\./);
+        ).toThrow(/expected "level" to be "AA" or "AAA", but received "A"./);
         expect(() =>
             meetsWCAGContrast({
                 foreground: "black",
                 background: "white",
                 usage: "text" as never,
             }),
-        ).toThrow(/usage must be "normal-text", "large-text", or "non-text"/);
+        ).toThrow(
+            /expected "usage" to be "normal-text", "large-text", or "non-text"/,
+        );
         expect(() =>
             meetsWCAGContrast({
                 foreground: "nope",
                 background: "white",
                 level: 1 as never,
             }),
-        ).toThrow(/level must be "AA" or "AAA"\. Received 1\./);
+        ).toThrow(/expected "level" to be "AA" or "AAA", but received 1./);
     });
 });
 

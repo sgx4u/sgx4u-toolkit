@@ -1,7 +1,7 @@
 import type { GetWCAGContrastLevelArgumentsType } from "./get-wcag-contrast-level.type.js";
 import type { WCAGContrastRatingType } from "../types/wcag-contrast.type.js";
 import { getContrastRatio } from "../get-contrast-ratio/get-contrast-ratio.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 import { readContrastUsage } from "../utils/read-wcag-options.util.js";
 import { wcagContrastThreshold } from "../utils/wcag-contrast-threshold.util.js";
@@ -21,7 +21,12 @@ export function getWCAGContrastLevel(
 ): WCAGContrastRatingType | undefined {
     if (typeof options !== "object" || options === null) {
         throw new TypeError(
-            `getWCAGContrastLevel requires an object. Received ${describeReceived(options)}.`,
+            formatExpectedError(
+                "getWCAGContrastLevel",
+                "options",
+                "an object",
+                options,
+            ),
         );
     }
 
