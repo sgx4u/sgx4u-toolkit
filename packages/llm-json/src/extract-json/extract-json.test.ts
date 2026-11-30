@@ -15,6 +15,11 @@ describe("extractJSON", () => {
         expect(extractJSON("only [todo] here")).toBeUndefined();
     });
 
+    it("returns a value nested deeper than the repair cap whole", () => {
+        const deep = "[".repeat(600) + "]".repeat(600);
+        expect(extractJSON(`x ${deep} y`)).toBe(deep);
+    });
+
     it("keeps the Python and JavaScript literals a repair can read", () => {
         expect(extractJSON("[True, None, NaN, -Infinity]")).toBe(
             "[True, None, NaN, -Infinity]",

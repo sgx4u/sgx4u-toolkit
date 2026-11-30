@@ -1,4 +1,4 @@
-import { repairMaximumDepth } from "../constants/default-maximum-depth.constants.js";
+import { extractMaximumDepth } from "../constants/default-maximum-depth.constants.js";
 import { assertText } from "../utils/assert-json-options.util.js";
 import { readJSONValue } from "../utils/read-json-value.util.js";
 
@@ -73,7 +73,7 @@ function extractFirstSpan(text: string): string | undefined {
             text,
             {
                 mode: "repair",
-                maximumDepth: repairMaximumDepth,
+                maximumDepth: extractMaximumDepth,
                 truncatedNumber: "keep",
                 stopAfterValue: true,
             },

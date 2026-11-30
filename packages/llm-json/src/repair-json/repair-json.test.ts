@@ -32,6 +32,15 @@ describe("repairJSON", () => {
         expect(repairJSON("42 is the answer")).toBeUndefined();
     });
 
+    it("returns undefined instead of throwing past 512 levels of nesting", () => {
+        expect(repairJSON("[".repeat(512))).toBe(
+            "[".repeat(512) + "]".repeat(512),
+        );
+        expect(repairJSON("[".repeat(513))).toBeUndefined();
+        expect(() => repairJSON("[".repeat(20_000))).not.toThrow();
+        expect(repairJSON("[".repeat(20_000))).toBeUndefined();
+    });
+
     it("returns valid JSON unchanged aside from outer whitespace", () => {
         expect(repairJSON('  {"a":1,"b":[true,null]}  ')).toBe(
             '{"a":1,"b":[true,null]}',

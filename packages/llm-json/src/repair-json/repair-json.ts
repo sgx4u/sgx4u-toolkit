@@ -1,4 +1,4 @@
-import { repairMaximumDepth } from "../constants/default-maximum-depth.constants.js";
+import { defaultMaximumDepth } from "../constants/default-maximum-depth.constants.js";
 import { extractJSON } from "../extract-json/extract-json.js";
 import { assertText } from "../utils/assert-json-options.util.js";
 import { readJSONValue } from "../utils/read-json-value.util.js";
@@ -31,7 +31,7 @@ export function repairJSON(text: string): string | undefined {
 
     const read = readJSONValue(source, {
         mode: "repair",
-        maximumDepth: repairMaximumDepth,
+        maximumDepth: defaultMaximumDepth,
         truncatedNumber: "keep",
         stopAfterValue: false,
     });
