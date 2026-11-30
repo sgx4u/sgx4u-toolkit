@@ -35,7 +35,7 @@ isGSTIN("99ABCPD1234F1ZC");
 
 ## Edge cases
 
-`isGSTIN(value)` is `parseGSTIN(value) !== undefined`. Codes `28`, `96`, and `99` return `false`. A non-string returns `false`. `isGSTIN` does not throw.
+`isGSTIN(value)` is `parseGSTIN(value) !== undefined`. Codes `28`, `96`, and `99` return `false`. A UIN or non-resident number that is not the regular shape returns `false`. A TDS or TCS number that matches the regular shape returns `true`, because that shape has no separate marker for them. A non-string returns `false`. `isGSTIN` does not throw.
 
 ## Related
 

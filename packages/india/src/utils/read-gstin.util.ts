@@ -8,8 +8,9 @@ const base36Alphabet = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
 /**
  * Returns the GSTIN parts, or `undefined` when `value` is not a regular
- * 15-character GSTIN. UIN, non-resident, TDS, and TCS shapes are not
- * accepted.
+ * 15-character GSTIN. A UIN or non-resident number that is not this
+ * shape is rejected. TDS and TCS numbers that use the regular shape
+ * are accepted, because that shape has no separate marker for them.
  */
 export function readGSTIN(value: unknown): ParsedGSTINType | undefined {
     if (typeof value !== "string") return undefined;

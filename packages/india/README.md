@@ -86,7 +86,7 @@ Every input is trimmed. A non-string makes `is*` return `false` and every other 
 
 `isPAN` and `parsePAN` accept `AAAAA9999A` after uppercasing. The fourth character is the holder: `P` individual, `C` company, `H` Hindu undivided family, `F` firm, `A` association of persons, `T` trust, `B` body of individuals, `L` local authority, `J` artificial juridical person, `G` government. The last letter is not verified.
 
-`isGSTIN` and `parseGSTIN` accept a regular 15-character GSTIN: state code, a valid PAN, an entity number `1`–`9` or `A`–`Z`, the letter `Z`, and a base-36 check character. Code `25` is the legacy code for Dadra and Nagar Haveli and Daman and Diu, and code `26` is the canonical code. Both return that merged name. Code `28` is rejected. Codes `96` and `99` are rejected because the GSTN lists disagree on which one means other countries. UIN, non-resident, TDS, and TCS shapes are not accepted.
+`isGSTIN` and `parseGSTIN` accept a regular 15-character GSTIN: state code, a valid PAN, an entity number `1`–`9` or `A`–`Z`, the letter `Z`, and a base-36 check character. Code `25` is the legacy code for Dadra and Nagar Haveli and Daman and Diu, and code `26` is the canonical code. Both return that merged name. Code `28` is rejected. Codes `96` and `99` are rejected because the GSTN lists disagree on which one means other countries. A UIN or non-resident number that is not this regular shape is rejected. TDS and TCS numbers that use the regular shape are accepted, because that shape has no separate marker for them.
 
 `isIFSC` and `parseIFSC` accept four letters, the digit `0`, and six alphanumerics. There is no branch directory here.
 

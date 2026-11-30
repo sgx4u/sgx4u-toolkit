@@ -39,7 +39,7 @@ The value is trimmed and uppercased. The PAN in the middle must pass `parsePAN`.
 
 State codes were checked on 30 Nov 2026 against the GSTN e-invoice master codes (https://einvoice1.gst.gov.in/Others/MasterCodes) and the e-way bill state list (https://docs.ewaybillgst.gov.in/apidocs/state-code.html). Codes `01` to `38` are accepted except `28`, which was undivided Andhra Pradesh and is now `37`. Code `26` is the canonical code for Dadra and Nagar Haveli and Daman and Diu. Code `25` is a legacy code; the e-invoice list still names it Daman and Diu, and `stateName` uses the merged union territory for both `25` and `26`. Code `97` is Other Territory. The two lists disagree on `96` versus `99` for other countries, so v0 accepts neither. Code `21` is Odisha here; the e-way bill list still says Orissa.
 
-UIN, non-resident, TDS, and TCS shapes are not accepted. A value that does not match this regular pattern returns `undefined`. A non-string returns `undefined`. `parseGSTIN` does not throw. On a successful parse `stateName` is the mapped name. The type still includes `undefined`.
+v0 accepts only this regular pattern. A UIN or non-resident number that does not contain a PAN, and any number whose 14th character is not `Z`, returns `undefined`. The regular pattern has no separate marker for TDS or TCS, so a number that matches it is accepted. A non-string returns `undefined`. `parseGSTIN` does not throw. On a successful parse `stateName` is the mapped name. The type still includes `undefined`.
 
 ## Related
 
