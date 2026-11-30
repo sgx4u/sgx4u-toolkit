@@ -5,6 +5,7 @@ import {
     readArray,
     readArgumentRecord,
 } from "../utils/argument-record.util.js";
+import { assignOwnProperty } from "../utils/record.util.js";
 
 /**
  * Counts items by a string key, in first-seen key order.
@@ -62,7 +63,7 @@ function countKeys<Item>({
 
     const result: Record<string, number> = {};
     for (const [key, count] of counts) {
-        result[key] = count;
+        assignOwnProperty({ target: result, key, value: count });
     }
 
     return result;
