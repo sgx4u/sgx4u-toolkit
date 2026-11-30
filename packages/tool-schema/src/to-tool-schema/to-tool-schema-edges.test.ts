@@ -80,10 +80,7 @@ describe("edge cases", () => {
         expect(description).toContain("Dropped unsupported keyword");
     });
 
-    it("covers null unions, bad keywords, and definition merges", () => {
-        const cyclic: Record<string, unknown> = { type: "object" };
-        cyclic.properties = { self: cyclic };
-
+    it("turns an optional $ref property into a null union and keeps its annotations", () => {
         const result = toToolSchema({
             schema: {
                 type: "object",
@@ -93,17 +90,74 @@ describe("edge cases", () => {
                         description: "Node",
                         title: "Node",
                     },
+                },
+                $defs: { Node: { type: "string" } },
+            },
+            provider: "openai",
+            lossy: "drop",
+        });
+        const properties = result?.jsonSchema?.properties as Record<
+            string,
+            { anyOf?: unknown[]; description?: string; title?: string }
+        >;
+
+        expect(properties.ref).toEqual({
+            anyOf: [{ $ref: "#/$defs/Node" }, { type: "null" }],
+            description: "Node",
+            title: "Node",
+        });
+    });
+
+    it("wraps an annotation-only optional property in a null union", () => {
+        const result = toToolSchema({
+            schema: {
+                type: "object",
+                properties: {
+                    bare: { description: "Only a note", title: "Note" },
+                },
+            },
+            provider: "openai",
+            lossy: "drop",
+        });
+        const properties = result?.jsonSchema?.properties as Record<
+            string,
+            { description?: string; title?: string }
+        >;
+
+        expect(properties.bare?.description).toBe("Only a note");
+        expect(properties.bare?.title).toBe("Note");
+    });
+
+    it("leaves optional properties that already allow null unchanged", () => {
+        const result = toToolSchema({
+            schema: {
+                type: "object",
+                properties: {
                     listed: { type: ["string", "null"] },
                     named: { enum: ["a", null] },
                     nothing: { type: "null" },
                     fixed: { const: null },
                     joined: { anyOf: [{ type: "string" }, { type: "null" }] },
-                    bare: { description: "Only a note", title: "Note" },
-                    flag: true,
                 },
-                patternProperties: { "^a": { type: "string" } },
-                $defs: { Node: { type: "string" }, Shared: { type: "number" } },
-                definitions: { Shared: true, Extra: "nope" },
+            },
+            provider: "openai",
+            lossy: "drop",
+        });
+
+        expect(result?.jsonSchema?.properties).toEqual({
+            listed: { type: ["string", "null"] },
+            named: { enum: ["a", null] },
+            nothing: { type: "null" },
+            fixed: { const: null },
+            joined: { anyOf: [{ type: "string" }, { type: "null" }] },
+        });
+    });
+
+    it("drops malformed keywords without throwing", () => {
+        const result = toToolSchema({
+            schema: {
+                type: "object",
+                properties: { flag: true },
                 nullable: false,
                 oneOf: "nope",
                 items: [{ type: "string" }],
@@ -113,30 +167,73 @@ describe("edge cases", () => {
             provider: "openai",
             lossy: "drop",
         });
-        const properties = result?.jsonSchema?.properties as Record<
-            string,
-            {
-                anyOf?: unknown[];
-                type?: unknown;
-                enum?: unknown;
-                description?: string;
-                title?: string;
-            }
-        >;
-        expect(properties.ref?.anyOf).toEqual([
-            { $ref: "#/$defs/Node" },
-            { type: "null" },
-        ]);
-        expect(properties.bare?.description).toBe("Only a note");
-        expect(properties.bare?.title).toBe("Note");
-        expect(result?.jsonSchema?.$defs).toMatchObject({
-            Node: { type: "string" },
-            Extra: "nope",
+        const keywords = result?.warnings.map((warning) => warning.keyword);
+
+        expect(result?.jsonSchema).toBeDefined();
+        expect(keywords).toEqual(
+            expect.arrayContaining([
+                "nullable",
+                "oneOf",
+                "items",
+                "minimum",
+                "propertiesNote",
+            ]),
+        );
+    });
+
+    it("keeps the $defs entry when definitions repeats its name", () => {
+        const result = toToolSchema({
+            schema: {
+                type: "object",
+                properties: {},
+                $defs: { Node: { type: "string" }, Shared: { type: "number" } },
+                definitions: { Shared: true, Extra: "nope" },
+            },
+            provider: "openai",
+            lossy: "drop",
         });
 
+        expect(result?.jsonSchema?.$defs).toEqual({
+            Node: { type: "string" },
+            Shared: { type: "number" },
+            Extra: "nope",
+        });
+    });
+
+    it("points the cycle warning at the cyclic node", () => {
+        const cyclic: Record<string, unknown> = { type: "object" };
+        cyclic.properties = { self: cyclic };
+
         const cycle = toToolSchema({ schema: cyclic, provider: "openai" });
+
         expect(
-            cycle?.warnings.some((warning) => warning.keyword === "schema"),
+            cycle?.warnings.find((warning) => warning.keyword === "schema"),
+        ).toEqual({
+            path: "/properties/self",
+            keyword: "schema",
+            provider: "openai",
+            action: "dropped",
+            message: "Removed a cyclic schema object.",
+        });
+    });
+
+    it("withholds a schema with a JavaScript cycle in error mode", () => {
+        const cyclic: Record<string, unknown> = { type: "object" };
+        cyclic.properties = { self: cyclic };
+
+        const cycle = toToolSchema({
+            schema: cyclic,
+            provider: "openai",
+            lossy: "error",
+        });
+
+        expect(cycle?.jsonSchema).toBeUndefined();
+        expect(
+            cycle?.warnings.some(
+                (warning) =>
+                    warning.keyword === "schema" &&
+                    warning.path === "/properties/self",
+            ),
         ).toBe(true);
     });
 

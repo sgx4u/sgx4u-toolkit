@@ -126,14 +126,14 @@ function transformSchemaObject(
     state: TransformState,
 ): JsonSchemaObjectType {
     if (state.stack.includes(node)) {
-        recordWarning(
-            state,
-            state.path,
-            "schema",
-            "dropped",
-            "Removed a cyclic schema object.",
-            true,
-        );
+        // The pointer names the cyclic node itself, not a "schema" child of it.
+        state.warnings.push({
+            path: schemaPointer(state.path),
+            keyword: "schema",
+            action: "dropped",
+            message: "Removed a cyclic schema object.",
+            blocksSchema: state.lossy === "error",
+        });
         return {};
     }
 
