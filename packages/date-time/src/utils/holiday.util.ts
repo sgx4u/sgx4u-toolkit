@@ -7,7 +7,6 @@ import type {
 import type { CalendarDateType, WeekdayType } from "../types/time.type.js";
 import { MILLISECONDS_PER_DAY } from "../constants/time.constant.js";
 import { getEasterSunday } from "../get-easter-sunday/get-easter-sunday.js";
-import { rangeError } from "./error.util.js";
 import {
     addGregorianDays,
     ISOWeekdayNumber,
@@ -47,7 +46,6 @@ export function holidaysInYear({
             const policy = rule.observed ?? "none";
             let observed = observeDate({ date, policy, weekendDays });
             if (policy !== "none") {
-                assertWeekHasOpenDay(weekendDays);
                 while (
                     taken.has(dateKey(observed)) ||
                     isWeekend({ date: observed, weekendDays })
@@ -155,7 +153,6 @@ export function observeDate({
         });
     }
 
-    assertWeekHasOpenDay(weekendDays);
     let cursor = date;
     do {
         cursor = addGregorianDays({
@@ -166,22 +163,6 @@ export function observeDate({
         });
     } while (isWeekend({ date: cursor, weekendDays }));
     return cursor;
-}
-
-/**
- * `"next-weekday"` and a collision walk never finish when every weekday is closed.
- */
-function assertWeekHasOpenDay(weekendDays: readonly WeekdayType[]): void {
-    const hasOpenDay = ([1, 2, 3, 4, 5, 6, 7] as const).some(
-        (day) => !weekendDays.includes(day),
-    );
-    if (hasOpenDay) return;
-
-    throw rangeError({
-        argumentName: "workingDays",
-        requirement: "at least one open weekday",
-        value: weekendDays,
-    });
 }
 
 function ruleIsActive({

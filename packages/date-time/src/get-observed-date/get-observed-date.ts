@@ -58,6 +58,15 @@ export function getObservedDate({
             ? defaultWorkingDays
             : assertWorkingDays(workingDays);
     const weekendDays = weekendFromWorkingDays(open);
+
+    if (policy === "next-weekday" && weekendDays.length === 7) {
+        throw rangeError({
+            argumentName: "workingDays",
+            requirement: "at least one open weekday",
+            value: workingDays ?? [],
+        });
+    }
+
     return observeDate({
         date,
         policy: policy as ObservancePolicyType,
