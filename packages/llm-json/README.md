@@ -7,7 +7,7 @@
 
 <h1 align="center">🌟 @sgx4u/llm-json 🌟</h1>
 
-<h3 align="center">Replace this sentence with what <code>@sgx4u/llm-json</code> does before the first release.</h3>
+<h3 align="center">Pulls JSON out of LLM output, repairs it, parses truncated JSON, and validates it.</h3>
 
 <p align="center">
     <a href="../../.github/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sgx4u/sgx4u-toolkit/ci.yml?branch=develop&style=for-the-badge&label=ci&labelColor=353535" alt="ci" /></a>
@@ -23,19 +23,11 @@
 
 <h2 id="about">💫 About</h2>
 
-`packageIdentifier` returns `@sgx4u/llm-json`. Replace the stub, and the sentence in the header, before the first release. The parameter list for every export is in [FUNCTIONS.md](./FUNCTIONS.md).
-
-Each function lives in its own kebab-case folder: `<name>.ts`,
-`<name>.type.ts` when the function has a public type, `<name>.test.ts`,
-and `<name>.md`. The folder has no `index.ts`. The guide headings, in
-order, are Import, Signature, Parameters, Examples, and Edge cases. Shared
-code lives in `constants/*.constants.ts`, `data/*.data.ts`, and
-`utils/*.util.ts` only when more than one function uses it. `src/index.ts`
-re-exports the public functions and their public types. `FUNCTIONS.md`
-lists every export. This package starts with that folder for
-`package-identifier`.
+`@sgx4u/llm-json` pulls a JSON object or array out of model text, repairs the usual model mistakes, parses a value that was cut off mid-stream, and checks the result against any [Standard Schema](https://standardschema.dev/). Invalid model output returns `undefined` or a partial value. It does not throw.
 
 Experimental (`0.x`). Breaking changes may land in minor versions until 1.0.0.
+
+The parameter list for every export is in [FUNCTIONS.md](./FUNCTIONS.md).
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -49,7 +41,7 @@ npm install @sgx4u/llm-json    # npm
 yarn add @sgx4u/llm-json       # yarn
 ```
 
-Requires Node `>=22.12`. The package publishes ESM (`import`) and CommonJS (`require`).
+Requires Node `>=22.12`. The package publishes ESM (`import`) and CommonJS (`require`). It has no runtime dependencies.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -57,11 +49,62 @@ Requires Node `>=22.12`. The package publishes ESM (`import`) and CommonJS (`req
 
 <h2 id="usage">💡 Usage</h2>
 
-```ts
-import { packageIdentifier } from "@sgx4u/llm-json";
+````ts
+import { createLLMJSON, parseLLMJSON, repairJSON } from "@sgx4u/llm-json";
 
-packageIdentifier(); // "@sgx4u/llm-json"
+repairJSON("{a: 1,}");
+// '{"a":1}'
+
+await parseLLMJSON({ text: '```json\n{"amount": 2}\n```' });
+// { value: { amount: 2 }, complete: true, issues: [] }
+
+const parser = createLLMJSON({ partial: true });
+await parser.parseLLMJSON({ text: '{"amount": 12' });
+// { value: {}, complete: false, issues: [] }
+````
+
+Streaming lives on a separate entry so a one-shot import does not include it:
+
+```ts
+import { createJSONStream, parseNDJSONStream } from "@sgx4u/llm-json/stream";
+
+for await (const update of createJSONStream().read(byteStream)) {
+    update.value;
+}
+
+for await (const item of parseNDJSONStream({ source: lineStream })) {
+    item.line;
+    item.value;
+}
 ```
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+<br />
+
+<h2 id="partial-values">🔎 Partial values</h2>
+
+`parsePartialJSON` accepts strict JSON and may stop in the middle. A partial string is kept. A partial literal (`tru`) and a key with no value are dropped. A number that touches the end of the text is pending: `"drop"` (the default) leaves it out, and `"keep"` includes it only when it is already a complete JSON number. `-`, `1.`, and `1e` are never completed.
+
+| Input      | `"drop"` | `"keep"`    |
+| ---------- | -------- | ----------- |
+| `{"a": 12` | `{}`     | `{ a: 12 }` |
+| `{"a": 1.` | `{}`     | `{}`        |
+| `{"a": -`  | `{}`     | `{}`        |
+| `{"a": 1e` | `{}`     | `{}`        |
+| `[1, 2, 3` | `[1, 2]` | `[1, 2, 3]` |
+
+`complete` is true only when the text was one whole JSON value. Otherwise `truncatedAt` is a JSON Pointer to the place the text ended. Malformed text, such as `{"a" 1}` or `[1,,2]`, returns `undefined`. Pass that text through `repairJSON` first when repair is wanted.
+
+`repairJSON` also strips a code fence and the surrounding prose, trailing commas, missing commas, single quotes, unquoted keys and words, `//` and `/* */` comments, and the literals `True`, `False`, `None`, `undefined`, `NaN`, and `Infinity`. A string that ends in a lone backslash is closed.
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+<br />
+
+<h2 id="keys">🔑 Keys</h2>
+
+`__proto__`, `constructor`, and `prototype` are kept as own data properties, the same way `JSON.parse` keeps them. They do not change `Object.prototype`. Callers who want those keys removed should pass the value to `sanitizeObject` from `@sgx4u/object`. This package does not offer that as an option.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -69,7 +112,66 @@ packageIdentifier(); // "@sgx4u/llm-json"
 
 <h2 id="functions">📘 Functions</h2>
 
-- [`packageIdentifier`](./src/package-identifier/package-identifier.md) returns the public package name `@sgx4u/llm-json`. The stub exists so the new package typechecks, tests, and packs. Replace it before the first release.
+### Text
+
+- [`extractJSON`](./src/extract-json/extract-json.md) returns the first JSON object or array, including a truncated one.
+- [`repairJSON`](./src/repair-json/repair-json.md) returns strict JSON text.
+- [`parsePartialJSON`](./src/parse-partial-json/parse-partial-json.md) parses JSON that may be cut off.
+- [`parseLLMJSON`](./src/parse-llm-json/parse-llm-json.md) extracts, repairs, parses, and validates.
+
+### Factory
+
+- [`createLLMJSON`](./src/create-llm-json/create-llm-json.md) binds defaults for `parseLLMJSON`.
+
+### `@sgx4u/llm-json/stream`
+
+- [`createJSONStream`](./src/create-json-stream/create-json-stream.md) parses one value from a stream of chunks.
+- [`parseNDJSONStream`](./src/parse-ndjson-stream/parse-ndjson-stream.md) parses JSON Lines, including a last incomplete line.
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+<br />
+
+<h2 id="errors">🚧 Errors</h2>
+
+Invalid model text returns `undefined`, or a partial value when the text is only incomplete. These functions throw when a caller passes the wrong kind of argument. The message names the argument and the value received.
+
+| Function                                                                                     | Error        | Why                                                                                                   |
+| -------------------------------------------------------------------------------------------- | ------------ | ----------------------------------------------------------------------------------------------------- |
+| `extractJSON`, `repairJSON`                                                                  | `TypeError`  | `text` is not a string.                                                                               |
+| `parsePartialJSON`                                                                           | `TypeError`  | `text` is not a string, `options` is not an object, or `truncatedNumber` is not `"drop"` or `"keep"`. |
+| `parsePartialJSON`, `parseLLMJSON`, `createLLMJSON`, `createJSONStream`, `parseNDJSONStream` | `RangeError` | `maximumDepth` is not an integer greater than or equal to 1.                                          |
+| `parseLLMJSON`, `createLLMJSON`                                                              | `TypeError`  | An option has the wrong type, or `schema` is not a Standard Schema.                                   |
+| `createJSONStream`                                                                           | `TypeError`  | `emit` is not `"changes"` or `"every-chunk"`, or `source` is not a stream.                            |
+| `parseNDJSONStream`                                                                          | `TypeError`  | `source` is not a stream or an async iterable.                                                        |
+
+A Standard Schema `validate` function that throws does so on its own. The parser does not catch it.
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+<br />
+
+<h2 id="configuration">⚙️ Configuration</h2>
+
+`createLLMJSON(options)` returns `{ parseLLMJSON }`. A field on a single call replaces the stored one. Instances do not share objects.
+
+### `schema`
+
+- **Default:** omitted. The value is not validated.
+
+### `repair`
+
+- **Default:** `true`
+
+### `partial`
+
+- **Default:** `false`
+
+### `maximumDepth`
+
+- **Default:** `512`
+
+`createJSONStream` uses the same `schema` and `maximumDepth` defaults. Its `emit` default is `"changes"`.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -77,7 +179,7 @@ packageIdentifier(); // "@sgx4u/llm-json"
 
 <h2 id="runtime-support">🌐 Runtime support</h2>
 
-Runtime: `universal`. Universal code uses web standards and runs in browsers, workers, and Node. Edge code may use web standards and the Workers `nodejs_compat` modules that have an implementation. Node code may use Node built-ins.
+Runtime: `universal`. The same source runs in browsers, workers, and Node. It uses `JSON.parse`, `TextDecoder`, and web streams. It has no runtime dependencies. The scan is a single pass with an explicit stack. Nesting past `maximumDepth` returns `undefined` instead of growing the call stack.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
