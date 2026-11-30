@@ -1,6 +1,6 @@
 # `clampDate`
 
-Limits a date to an inclusive range and returns a new `Date`.
+Limits a date to an inclusive range.
 
 ## Import
 

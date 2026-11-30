@@ -1,6 +1,6 @@
 # `indiaHolidayRules`
 
-Lists national holidays of India, with fixed dates plus year tables for Holi, Diwali, and the two Eids.
+National holidays of India.
 
 ## Import
 
@@ -15,9 +15,9 @@ import { getHolidaysInYear } from "@sgx4u/date-time";
 const indiaHolidayRules: readonly HolidayRuleType[];
 ```
 
-## Options
+## Parameters
 
-This function has no options.
+This value has no parameters.
 
 ## Examples
 

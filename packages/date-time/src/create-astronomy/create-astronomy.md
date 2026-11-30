@@ -1,19 +1,19 @@
-# `createNaturalLanguage`
+# `createAstronomy`
 
-Builds English date functions with the same config as `createDateTime`.
+Builds astronomy functions with the same config as `createDateTime`.
 
 ## Import
 
 ```ts
-import { createNaturalLanguage } from "@sgx4u/date-time/natural-language";
+import { createAstronomy } from "@sgx4u/date-time/astronomy";
 ```
 
 ## Signature
 
 ```ts
-function createNaturalLanguage<
+function createAstronomy<
     const Config extends DateTimeConfigType = DateTimeConfigType,
->(config?: Config): NaturalLanguageInstanceType<Config>;
+>(config?: Config): AstronomyInstanceType<Config>;
 ```
 
 ## Parameters
@@ -126,6 +126,16 @@ function createNaturalLanguage<
 ## Examples
 
 ```ts
-const english = createNaturalLanguage({ timeZone: "UTC" });
-english.parseNaturalDate({ text: "tomorrow", now: "2026-11-26T12:00:00Z" });
+const astronomy = createAstronomy({ timeZone: "UTC" });
+astronomy.getMoonPhase("2000-01-06T18:14:00.000Z")?.name;
+// "new-moon"
 ```
+
+## Edge cases
+
+Omitting `config` keeps the built-in defaults. A field with the wrong type throws a `TypeError`. A time zone, locale, weekday, or other setting this runtime cannot use throws a `RangeError`.
+
+## Related
+
+- [`createDateTime`](../create-date-time/create-date-time.md) binds the same config for the root functions.
+- [`getMoonPhase`](../get-moon-phase/get-moon-phase.md) reads the moon phase without a bound config.

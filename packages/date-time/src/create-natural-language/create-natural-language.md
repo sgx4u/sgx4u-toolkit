@@ -1,19 +1,19 @@
-# `createCron`
+# `createNaturalLanguage`
 
-Builds cron functions with the same config as `createDateTime`.
+Builds English date functions with the same config as `createDateTime`.
 
 ## Import
 
 ```ts
-import { createCron } from "@sgx4u/date-time/cron";
+import { createNaturalLanguage } from "@sgx4u/date-time/natural-language";
 ```
 
 ## Signature
 
 ```ts
-function createCron<
+function createNaturalLanguage<
     const Config extends DateTimeConfigType = DateTimeConfigType,
->(config?: Config): CronInstanceType<Config>;
+>(config?: Config): NaturalLanguageInstanceType<Config>;
 ```
 
 ## Parameters
@@ -126,6 +126,19 @@ function createCron<
 ## Examples
 
 ```ts
-const cron = createCron({ timeZone: "UTC" });
-cron.getNextCronRuns({ schedule: "0 9 * * *", now: "2026-11-26T08:00:00Z" });
+const english = createNaturalLanguage({
+    timeZone: "UTC",
+    now: () => new Date("2026-06-15T12:00:00Z"),
+});
+english.parseNaturalDate({ text: "tomorrow" })?.toISOString();
+// "2026-06-16T00:00:00.000Z"
 ```
+
+## Edge cases
+
+Omitting `config` keeps the built-in defaults. A field with the wrong type throws a `TypeError`. A time zone, locale, weekday, or other setting this runtime cannot use throws a `RangeError`.
+
+## Related
+
+- [`createDateTime`](../create-date-time/create-date-time.md) binds the same config for the root functions.
+- [`parseNaturalDate`](../parse-natural-date/parse-natural-date.md) parses one phrase without a bound config.

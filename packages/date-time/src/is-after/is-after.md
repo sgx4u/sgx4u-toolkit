@@ -1,6 +1,6 @@
 # `isAfter`
 
-Reports whether a date is strictly later than a reference.
+Reports whether `date` is strictly later than `reference`.
 
 ## Import
 

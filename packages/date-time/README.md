@@ -315,7 +315,7 @@ The [function reference](./FUNCTIONS.md) lists every export with its subpath, pa
 
 ### `@sgx4u/date-time/recurrence`
 
-- [`createRecurrence`](./src/create-recurrence.md) Builds recurrence functions with the same config as `createDateTime`.
+- [`createRecurrence`](./src/create-recurrence/create-recurrence.md) Builds recurrence functions with the same config as `createDateTime`.
 - [`describeRecurrenceRule`](./src/describe-recurrence-rule/describe-recurrence-rule.md) Describes a recurrence rule in English.
 - [`formatRecurrenceRule`](./src/format-recurrence-rule/format-recurrence-rule.md) Writes a recurrence rule as RFC 5545 text.
 - [`getNextRecurrenceOccurrence`](./src/get-next-recurrence-occurrence/get-next-recurrence-occurrence.md) Returns the next occurrence of a rule.
@@ -326,7 +326,7 @@ The [function reference](./FUNCTIONS.md) lists every export with its subpath, pa
 
 ### `@sgx4u/date-time/cron`
 
-- [`createCron`](./src/create-cron.md) Builds cron functions with the same config as `createDateTime`.
+- [`createCron`](./src/create-cron/create-cron.md) Builds cron functions with the same config as `createDateTime`.
 - [`describeCronExpression`](./src/describe-cron-expression/describe-cron-expression.md) Describes a cron expression in English.
 - [`doesCronMatch`](./src/does-cron-match/does-cron-match.md) Reports whether a schedule fires at a date.
 - [`getNextCronRuns`](./src/get-next-cron-runs/get-next-cron-runs.md) Returns the next times a cron schedule fires.
@@ -336,14 +336,14 @@ The [function reference](./FUNCTIONS.md) lists every export with its subpath, pa
 
 ### `@sgx4u/date-time/natural-language`
 
-- [`createNaturalLanguage`](./src/create-natural-language.md) Builds English date functions with the same config as `createDateTime`.
+- [`createNaturalLanguage`](./src/create-natural-language/create-natural-language.md) Builds English date functions with the same config as `createDateTime`.
 - [`findDatesInText`](./src/find-dates-in-text/find-dates-in-text.md) Finds English date phrases in a longer text.
 - [`parseNaturalDate`](./src/parse-natural-date/parse-natural-date.md) Parses an English date phrase.
 - [`parseNaturalDateRange`](./src/parse-natural-date-range/parse-natural-date-range.md) Parses an English date range.
 
 ### `@sgx4u/date-time/astronomy`
 
-- [`createAstronomy`](./src/create-astronomy.md) Builds astronomy functions with the same config as `createDateTime`.
+- [`createAstronomy`](./src/create-astronomy/create-astronomy.md) Builds astronomy functions with the same config as `createDateTime`.
 - [`getMoonPhase`](./src/get-moon-phase/get-moon-phase.md) Returns the moon phase at an instant.
 - [`getSunTimes`](./src/get-sun-times/get-sun-times.md) Returns sunrise, sunset, solar noon, and civil twilight for one day.
 

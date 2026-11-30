@@ -1,6 +1,6 @@
 # `parseUTCOffset`
 
-Parses a UTC offset into minutes east of UTC.
+Parses a UTC offset into minutes.
 
 ## Import
 

@@ -1,6 +1,6 @@
 # `differenceInBusinessDays`
 
-Counts business days in the half-open calendar range `[earlier, later)`.
+Counts business days in `[earlier, later)` by calendar day.
 
 ## Import
 

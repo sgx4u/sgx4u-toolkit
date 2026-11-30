@@ -1,6 +1,6 @@
 # `createMonthCalendarGrid`
 
-Builds the weeks that cover one month, including leading and trailing days from the neighboring months.
+Builds the weeks that cover one month, for a calendar UI.
 
 ## Import
 
