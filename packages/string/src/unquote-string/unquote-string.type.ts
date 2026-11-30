@@ -1,11 +1,15 @@
-/** Which quote `quoteString` and `unquoteString` use. */
-export type QuoteStyleType = "double" | "single" | "backtick";
+import type { QuoteStyleType } from "../types/quote-style.type.js";
 
+export type { QuoteStyleType };
+
+/** Options for `unquoteString`. */
 export type UnquoteStringOptionsType = {
+    /** The text to unwrap. */
     value: string;
     /**
-     * Which quote to remove. Omit to accept `"`, `'`, or a backtick when
-     * both ends use that same character.
+     * Which quote to remove.
+     *
+     * @defaultValue Any matching pair of `"`, `'`, or a backtick.
      */
     style?: QuoteStyleType;
 };

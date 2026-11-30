@@ -4,6 +4,7 @@ import type {
 } from "../types/string-unit.type.js";
 
 export type TruncateOptionsType = {
+    /** Text to shorten. A non-string returns `undefined`. */
     value: string;
     /** The maximum length of the result, in `unit`. */
     maximumLength: number;

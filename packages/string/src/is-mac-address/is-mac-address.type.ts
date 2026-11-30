@@ -8,6 +8,7 @@
 export type MACAddressFormatType = "any" | "colon" | "hyphen" | "dot" | "bare";
 
 export type IsMACAddressOptionsType = {
+    /** The text this function reads. */
     value: string;
     /**
      * Which grouping to accept.

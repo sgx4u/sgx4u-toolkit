@@ -7,6 +7,7 @@
 export type HtmlEntityLevelType = "xml" | "html4" | "html5";
 
 export type EscapeHTMLEntitiesOptionsType = {
+    /** The text this function reads. */
     value: string;
     /**
      * Which named-character set to use.

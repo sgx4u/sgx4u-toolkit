@@ -1,4 +1,5 @@
 import { splitSentences } from "../split-sentences/split-sentences.js";
+import type { CountSentencesOptionsType } from "./count-sentences.type.js";
 
 /**
  * Counts sentences with the same split as `splitSentences`.
@@ -9,10 +10,9 @@ import { splitSentences } from "../split-sentences/split-sentences.js";
  */
 export function countSentences(value: string): number | undefined;
 /** @param options - `value` and an optional `locale`. */
-export function countSentences(options: {
-    value: string;
-    locale?: string;
-}): number | undefined;
+export function countSentences(
+    options: CountSentencesOptionsType,
+): number | undefined;
 /** @param valueOrOptions - A string, or `value` plus `locale`. */
 export function countSentences(valueOrOptions: unknown): number | undefined {
     const sentences = splitSentences(valueOrOptions as string);

@@ -3,6 +3,7 @@
  * to guess.
  */
 export type IsStrongPasswordOptionsType = {
+    /** The text this function reads. */
     value: string;
     /**
      * Minimum number of Unicode code points.

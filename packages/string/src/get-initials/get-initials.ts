@@ -3,13 +3,20 @@ import { readLocale } from "../utils/locale.util.js";
 import { readStringCall } from "../utils/read-call.util.js";
 import { splitIntoUnits } from "../utils/units.util.js";
 import { splitIntoWords } from "../utils/words.util.js";
-/** Returns the first grapheme of each word, sliced to `maximumLength`. @param value - The name. @returns The initials, or `undefined` when `value` is not a string. @example getInitials("Mary Jane Watson"); */
+import type { GetInitialsOptionsType } from "./get-initials.type.js";
+
+/**
+ * Returns the first grapheme of each word, sliced to `maximumLength`.
+ *
+ * @returns The initials, or `undefined` when `value` is not a string.
+ * @example
+ * getInitials("Mary Jane Watson");
+ */
 export function getInitials(value: string): string | undefined;
-export function getInitials(options: {
-    value: string;
-    maximumLength?: number;
-    locale?: string;
-}): string | undefined;
+/** @returns The initials, or `undefined` when `value` is not a string. */
+export function getInitials(
+    options: GetInitialsOptionsType,
+): string | undefined;
 export function getInitials(valueOrOptions: unknown): string | undefined {
     const resolved = readStringCall({
         valueOrOptions,

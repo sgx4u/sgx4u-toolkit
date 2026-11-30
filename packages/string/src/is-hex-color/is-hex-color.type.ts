@@ -1,4 +1,5 @@
 export type IsHexColorOptionsType = {
+    /** The text this function reads. */
     value: string;
     /**
      * When `true`, `#RGB` and `#RGBA` are accepted.

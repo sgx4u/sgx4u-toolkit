@@ -6,6 +6,7 @@
 export type IPVersionType = 4 | 6 | "any";
 
 export type IsIPOptionsType = {
+    /** The text this function reads. */
     value: string;
     /**
      * Address version to accept.

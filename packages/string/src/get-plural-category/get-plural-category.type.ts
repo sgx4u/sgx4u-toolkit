@@ -9,11 +9,12 @@ export type PluralCategoryType = "cardinal" | "ordinal";
  * default.
  */
 export type GetPluralCategoryOptionsType = {
+    /** How many units to use. */
     count: number;
     /**
-     * Locale passed to `Intl.PluralRules`.
+     * Locale passed to `Intl.PluralRules`. When omitted, the runtime locale is used.
      *
-     * When omitted, the runtime locale is used.
+     * @defaultValue The runtime locale, read on each call.
      */
     locale?: LocaleArgumentType;
     /**

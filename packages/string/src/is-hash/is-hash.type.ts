@@ -18,6 +18,7 @@ export type HashAlgorithmType =
  * `algorithm` is required. There is no value-only call.
  */
 export type IsHashOptionsType = {
+    /** The text this function reads. */
     value: string;
     /** Which digest length to expect. */
     algorithm: HashAlgorithmType | string;
