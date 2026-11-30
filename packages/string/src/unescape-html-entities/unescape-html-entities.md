@@ -41,7 +41,7 @@ unescapeHTMLEntities("&amp;"); // "&"
 
 ## Edge cases
 
-An unrecognized reference is left in place. A non-string returns `undefined`.
+An unrecognized reference is left in place. When the letters before a `;` are not a name but start with a legacy name, that legacy name is decoded, as browsers do: `&notit;` becomes `¬it;`. A non-string returns `undefined`.
 
 ## Related
 
@@ -49,3 +49,4 @@ An unrecognized reference is left in place. A non-string returns `undefined`.
 - [`unescapeHTML`](../unescape-html/unescape-html.md) Reverses `escapeHTML`.
 - [`escapeHTMLEntities`](../escape-html-entities/escape-html-entities.md) Escapes markup and named characters.
 - [`stripHTMLTags`](../strip-html-tags/strip-html-tags.md) Removes tags and leaves the text.
+- [`tokenizeHTML`](../tokenize-html/tokenize-html.md) Decodes references in HTML text and attribute values while it tokenizes.
