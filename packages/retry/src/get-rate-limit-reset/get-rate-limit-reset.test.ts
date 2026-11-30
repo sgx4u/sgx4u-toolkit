@@ -194,6 +194,17 @@ describe("getRateLimitReset", () => {
             ),
         ).toBeUndefined();
         expect(
+            getRateLimitReset(new Headers({ ratelimit: '"na\\"me";a=0;w=7' }), {
+                now,
+            }),
+        ).toEqual({ delay: 7_000, source: "RateLimit" });
+        expect(
+            getRateLimitReset(
+                new Headers({ ratelimit: '"default";a=0;unit=s;w=4' }),
+                { now },
+            ),
+        ).toEqual({ delay: 4_000, source: "RateLimit" });
+        expect(
             getRateLimitReset(
                 new Headers({ "x-ratelimit-reset-requests": "1d" }),
                 { now },

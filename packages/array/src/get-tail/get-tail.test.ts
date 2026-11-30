@@ -1,5 +1,7 @@
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { getTail } from "./get-tail.js";
+import { getFirst } from "../get-first/get-first.js";
 
 function* oneNumber(): Generator<number> {
     yield 1;
@@ -31,5 +33,22 @@ describe("getTail", () => {
         expect(getTail(new Uint8Array([1]))).toBeUndefined();
         expect(getTail(new Set([1]))).toBeUndefined();
         expect(getTail(oneNumber())).toBeUndefined();
+    });
+
+    it("follows getFirst for every dense array", () => {
+        fc.assert(
+            fc.property(fc.array(fc.integer(), { maxLength: 20 }), (values) => {
+                const first = getFirst(values);
+                const tail = getTail(values);
+                if (values.length === 0) {
+                    expect(first).toBeUndefined();
+                    expect(tail).toEqual([]);
+                    return;
+                }
+
+                expect([first, ...(tail ?? [])]).toEqual(values);
+            }),
+            { numRuns: 25, seed: 1 },
+        );
     });
 });

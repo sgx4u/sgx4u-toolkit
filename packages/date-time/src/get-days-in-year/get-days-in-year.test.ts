@@ -12,6 +12,8 @@ describe("getDaysInYear", () => {
 
     it("returns undefined when the year is not an integer", () => {
         expect(getDaysInYear(2024.5)).toBeUndefined();
+        expect(getDaysInYear(Number.NaN)).toBeUndefined();
+        expect(getDaysInYear(Number.POSITIVE_INFINITY)).toBeUndefined();
         expect(getDaysInYear(true as unknown as number)).toBeUndefined();
     });
 });

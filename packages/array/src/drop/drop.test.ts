@@ -19,8 +19,10 @@ describe("drop", () => {
         expect(result).not.toBe(input);
         expect(drop({ array: [1], count: 1 })).toEqual([]);
         expect(drop({ array: [], count: 1 })).toEqual([]);
-        expect(drop({ array: [1, 2], count: 0 })).toEqual([1, 2]);
-        expect(drop({ array: [1, 2], count: 0 })).not.toBe(input);
+        const original = [1, 2];
+        const fullCopy = drop({ array: original, count: 0 });
+        expect(fullCopy).toEqual([1, 2]);
+        expect(fullCopy).not.toBe(original);
         expect(drop({ array: [1, 2], count: 10 })).toEqual([]);
         expect(input).toEqual([1, 2, 3, 4]);
     });

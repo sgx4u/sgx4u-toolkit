@@ -1,6 +1,8 @@
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import type { IsPermutationOfArgumentsType } from "./is-permutation-of.type.js";
 import { isPermutationOf } from "./is-permutation-of.js";
+import { shuffleItems } from "../shuffle-items/shuffle-items.js";
 
 function* generate(): Generator<number, void, unknown> {
     yield 1;
@@ -81,6 +83,25 @@ describe("isPermutationOf", () => {
         expect(
             isPermutationOf({ array: sparse, other: [2, undefined, 1] }),
         ).toBe(true);
+    });
+
+    it("accepts a shuffle of the same items", () => {
+        fc.assert(
+            fc.property(
+                fc.array(fc.integer(), { maxLength: 20 }),
+                fc.integer(),
+                (values, seed) => {
+                    const shuffled = shuffleItems({ array: values, seed });
+                    expect(
+                        isPermutationOf({
+                            array: shuffled ?? [],
+                            other: values,
+                        }),
+                    ).toBe(true);
+                },
+            ),
+            { numRuns: 25, seed: 1 },
+        );
     });
 });
 

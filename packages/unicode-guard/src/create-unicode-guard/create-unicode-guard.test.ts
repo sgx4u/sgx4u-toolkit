@@ -19,6 +19,15 @@ describe("createUnicodeGuard", () => {
         expect(guard.guardText("a\u200Bb", { mode: "strip" }).text).toBe("ab");
     });
 
+    it("ignores an explicit undefined option and keeps the bound default", () => {
+        const guard = createUnicodeGuard({ mode: "escape" });
+        expect(
+            guard.guardText("a\u200Bb", {
+                mode: undefined,
+            } as unknown as Parameters<typeof guard.guardText>[1]).text,
+        ).toBe("a<U+200B>b");
+    });
+
     it("keeps bidi controls from the bound policy and still strips when a call turns them off", () => {
         const guard = createUnicodeGuard({ keep: { bidiControls: true } });
         expect(guard.stripHiddenCharacters("a\u202Eb")).toBe("a\u202Eb");
@@ -72,6 +81,14 @@ describe("createUnicodeGuard", () => {
         expect(guard.guardText("e\u0301\u200B").text).toBe("é");
     });
 
+    it("lets a call replace the bound normalization for stripHiddenCharacters", () => {
+        const guard = createUnicodeGuard({ normalize: "NFC" });
+        expect(guard.stripHiddenCharacters("e\u0301\u200B")).toBe("é");
+        expect(
+            guard.stripHiddenCharacters("e\u0301\u200B", { normalize: false }),
+        ).toBe("e\u0301");
+    });
+
     it("exposes revealHiddenText", () => {
         expect(createUnicodeGuard().revealHiddenText("plain")).toBeUndefined();
     });
@@ -97,6 +114,12 @@ describe("createUnicodeGuard", () => {
         );
         expect(() =>
             guard.findHiddenCharacters("a", 1 as unknown as object),
+        ).toThrow(TypeError);
+        expect(() =>
+            guard.stripHiddenCharacters("a", null as unknown as object),
+        ).toThrow(/options must be an object/);
+        expect(() =>
+            guard.hasHiddenCharacters("a", 1 as unknown as object),
         ).toThrow(TypeError);
     });
 });
