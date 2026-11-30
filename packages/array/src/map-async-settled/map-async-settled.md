@@ -46,7 +46,7 @@ A fulfilled outcome is `{ status: "fulfilled", value }`. A rejected outcome is `
 - **Type:** `AbortSignal`
 - **Required:** no
 - **Default:** No signal. The call is not aborted.
-- **Meaning:** Aborts before new work starts. An abort still rejects the promise.
+- **Meaning:** Aborts before new work starts. Work already in flight is not cancelled. An abort rejects with `signal.reason`. An abort still rejects the promise.
 
 ### `stopOnError`
 
@@ -75,10 +75,10 @@ await mapAsyncSettled({
 
 ## Edge cases
 
-The promise still rejects when `array` is not an array, when `mapper` is not a function, when `concurrency` is unusable, or when `signal` is aborted.
+The promise still rejects when `array` is not an array, when `mapper` is not a function, when `concurrency` is unusable, or when `signal` aborts before every item settles. An abort rejects with `signal.reason`. Work already in flight is not cancelled.
 
 Maps every item and returns a settled outcome for each one, in input order. A mapper failure becomes `{ status: "rejected", reason }`. It does not reject the returned promise.
 
-When a mapper throws, the result is That slot is `{ status: "rejected", reason }` and the promise still resolves. When `array` is not an array, the result is Rejects with `TypeError`. When `mapper` is not a function, the result is Rejects with `TypeError`. When `concurrency` is unusable, the result is Rejects with `TypeError` or `RangeError`. When `signal` is already aborted, the result is Rejects with `signal.reason`. When an empty array, the result is Resolves to `[]`.
+When a mapper throws, the result is That slot is `{ status: "rejected", reason }` and the promise still resolves. When `array` is not an array, the result is Rejects with `TypeError`. When `mapper` is not a function, the result is Rejects with `TypeError`. When `concurrency` is unusable, the result is Rejects with `TypeError` or `RangeError`. When `signal` is already aborted, or aborts before every item settles, the result is Rejects with `signal.reason`. When an empty array, the result is Resolves to `[]`.
 
 The input array is not mutated. The result is a new array.
