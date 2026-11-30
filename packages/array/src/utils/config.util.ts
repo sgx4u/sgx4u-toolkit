@@ -173,9 +173,8 @@ function readRandom(random: unknown): (() => number) | undefined {
 /**
  * Copies config fields onto a callArguments object when the call omitted them.
  *
- * A call property that is present, including an explicit `undefined`, is
- * left alone. The implementation then treats `undefined` as the built-in
- * default rather than the instance default.
+ * An explicit `undefined` counts as omitted, so it also receives the instance
+ * default. This matches how the other toolkit factories merge their options.
  */
 export function assignConfigDefaults({
     callArguments,
