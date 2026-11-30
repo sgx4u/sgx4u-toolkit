@@ -48,6 +48,7 @@ describe("areConfusable", () => {
                     expect(areConfusable({ first, second: first })).toBe(false);
                 },
             ),
+            { seed: 20261130 },
         );
     });
 

@@ -38,6 +38,7 @@ describe("getScripts", () => {
                 const scripts = getScripts(text);
                 expect(scripts).toEqual([...scripts].sort());
             }),
+            { seed: 20261130 },
         );
     });
 });

@@ -42,6 +42,7 @@ describe("toConfusableSkeleton", () => {
                 const skeleton = toConfusableSkeleton(text);
                 expect(toConfusableSkeleton(skeleton)).toBe(skeleton);
             }),
+            { seed: 20261130 },
         );
     });
 });

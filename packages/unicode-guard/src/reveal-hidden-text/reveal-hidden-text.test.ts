@@ -61,6 +61,7 @@ describe("revealHiddenText", () => {
                     revealHiddenText(`\uD800${message}`),
                 ).not.toThrow();
             }),
+            { seed: 20261130 },
         );
     });
 });

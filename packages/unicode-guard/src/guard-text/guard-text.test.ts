@@ -371,6 +371,7 @@ describe("guardText", () => {
                 expect(detected.text).toBe(text);
                 expect(detected.removed).toEqual(guardText(text).removed);
             }),
+            { seed: 20261130 },
         );
     });
 });
