@@ -77,6 +77,7 @@ Libraries live in `packages/<name>`.
 - [`@sgx4u/llm-json`](./packages/llm-json/README.md) pulls JSON out of LLM output, repairs it, parses truncated JSON, and validates it.
 - [`@sgx4u/number`](./packages/number/README.md) checks, parses, rounds, formats, and compares numbers.
 - [`@sgx4u/object`](./packages/object/README.md) updates, compares, and copies objects without mutating the input.
+- [`@sgx4u/redact`](./packages/redact/README.md) finds personal data and secrets in text and replaces them with reversible placeholders or masks, also across stream chunks.
 - [`@sgx4u/retry`](./packages/retry/README.md) retries async work with backoff, honors `Retry-After`, and limits call rate.
 - [`@sgx4u/string`](./packages/string/README.md) provides grapheme-safe string helpers for case, width, validation, encoding, and formatting.
 - [`@sgx4u/tool-schema`](./packages/tool-schema/README.md) turns a JSON Schema into a provider-correct tool schema for OpenAI, Anthropic, Gemini, and MCP, and reports every lossy change.
