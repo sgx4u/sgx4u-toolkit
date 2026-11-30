@@ -7,6 +7,8 @@ import type { CountSentencesOptionsType } from "./count-sentences.type.js";
  * The input is not changed.
  *
  * @returns The sentence count, or `undefined` when `value` is not a string.
+ * @throws {@link TypeError} When `locale` is present and is not a string or a list of strings.
+ * @throws {@link RangeError} When `locale` is empty.
  */
 export function countSentences(value: string): number | undefined;
 /** @param options - `value` and an optional `locale`. */

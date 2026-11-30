@@ -1,6 +1,6 @@
 # `getSubstringBefore`
 
-Returns the text around `separator`.
+Returns the text before the first `separator`.
 
 ## Import
 
@@ -56,4 +56,3 @@ getSubstringBefore({ value: "a-b", separator: "-" });
 - [`getSubstringAfterLast`](../get-substring-after-last/get-substring-after-last.md) Returns the text after the last separator.
 - [`getSubstringBeforeLast`](../get-substring-before-last/get-substring-before-last.md) Returns the text before the last separator.
 - [`getSubstringBetween`](../get-substring-between/get-substring-between.md) Returns the text between two separators.
-

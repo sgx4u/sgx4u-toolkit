@@ -60,9 +60,8 @@ wrapText({ value: "hello world", maximumWidth: 8 });
 
 ## Edge cases
 
-`maximumWidth` less than 1 throws `RangeError`.
+`maximumWidth` less than 1 throws `RangeError`. An option with the wrong type throws `TypeError`.
 
 ## Related
 
 - [`unwrapText`](../unwrap-text/unwrap-text.md) Joins wrapped lines back into paragraphs.
-

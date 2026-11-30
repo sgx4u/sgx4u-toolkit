@@ -55,11 +55,10 @@ truncateToDisplayWidth({ value: "hello", maximumWidth: 4 });
 
 ## Edge cases
 
-A negative `maximumWidth` throws `RangeError`. A grapheme is never split. When one grapheme is wider than `maximumWidth`, it is left out: an empty omission returns `""`, and a wider omission returns the longest prefix of the omission that fits. The result's display width does not exceed `maximumWidth` when that is possible.
+A negative `maximumWidth` or an unknown `location` throws `RangeError`. An option with the wrong type throws `TypeError`. A grapheme is never split. When one grapheme is wider than `maximumWidth`, it is left out: an empty omission returns `""`, and a wider omission returns the longest prefix of the omission that fits. The result's display width does not exceed `maximumWidth` when that is possible.
 
 ## Related
 
 - [`truncate`](../truncate/truncate.md) Shortens by a unit count.
 - [`truncateToBytes`](../truncate-to-bytes/truncate-to-bytes.md) Shortens by UTF-8 bytes.
 - [`getExcerpt`](../get-excerpt/get-excerpt.md) Shortens to an excerpt around the start of the text.
-

@@ -9,7 +9,7 @@ import { stripAnsiEscapes } from "../utils/ansi.util.js";
  * @param value - Text that may contain terminal escapes. A non-string returns `undefined`.
  * @returns The text without those sequences, or `undefined` when `value` is not a string.
  * @example
- * stripANSI("\u001B[31mred\u001B[0m");
+ * stripANSI("\u001B[31mred\u001B[0m"); // "red"
  */
 export function stripANSI(value: unknown): string | undefined {
     if (typeof value !== "string") return undefined;

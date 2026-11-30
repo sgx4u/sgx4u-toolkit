@@ -28,7 +28,7 @@ const algorithmNames = Object.keys(hashLengthByAlgorithm);
  * @throws {@link TypeError} When `algorithm` is present and is not a string.
  * @throws {@link RangeError} When `algorithm` is missing or is not a known name.
  * @example
- * isHash({ value: "ab".repeat(16), algorithm: "md5" });
+ * isHash({ value: "ab".repeat(16), algorithm: "md5" }); // true
  */
 export function isHash(options: IsHashOptionsType): boolean;
 /**

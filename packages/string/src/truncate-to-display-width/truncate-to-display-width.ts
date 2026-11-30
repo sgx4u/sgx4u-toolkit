@@ -17,6 +17,7 @@ const locations = ["end", "start", "middle"] as const;
  * the ellipsis. The input is not changed.
  *
  * @returns The shortened string, or `undefined` when `value` is not a string.
+ * @throws {@link TypeError} When an option has the wrong type.
  * @throws {@link RangeError} When `maximumWidth` is negative or `location` is unknown.
  */
 export function truncateToDisplayWidth(

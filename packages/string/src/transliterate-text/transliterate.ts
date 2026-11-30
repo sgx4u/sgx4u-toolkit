@@ -21,7 +21,7 @@ export type { TransliterateOptionsType } from "./transliterate.type.js";
  * @throws {@link TypeError} When `locale` is present and is not a string or a list of strings.
  * @throws {@link RangeError} When `locale` is empty.
  * @example
- * transliterate({ value: "Äpfel", locale: "de" });
+ * transliterate({ value: "Äpfel", locale: "de" }); // "Aepfel"
  */
 export function transliterate(value: string): string | undefined;
 /** @returns The mapped text, or `undefined` when `value` is not a string. */

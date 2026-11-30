@@ -54,5 +54,4 @@ toTitleCase("the lord of the rings");
 
 ## Edge cases
 
-An unknown `style` throws `RangeError`. A caller can pass `smallWords`.
-
+An unknown `style` or an empty `locale` throws `RangeError`. An option with the wrong type throws `TypeError`. A caller can pass `smallWords`.

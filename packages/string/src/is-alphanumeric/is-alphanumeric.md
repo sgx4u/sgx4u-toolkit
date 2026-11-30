@@ -40,5 +40,4 @@ isAlphanumeric("abc123");
 
 ## Edge cases
 
-An empty string returns `false`. The locale rule matches `isAlpha`.
-
+An empty string returns `false`. The locale rule matches `isAlpha`. A non-string `locale` throws `TypeError`. An empty `locale` throws `RangeError`.

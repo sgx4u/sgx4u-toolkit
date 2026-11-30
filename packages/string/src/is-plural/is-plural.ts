@@ -10,6 +10,8 @@ import type { IsPluralOptionsType } from "./is-plural.type.js";
  * is not changed. Rule tables are not changed.
  *
  * @param value - An English noun.
+ * @throws {@link TypeError} When `locale` is present and is not a string or a list of strings.
+ * @throws {@link RangeError} When `locale` is not English.
  */
 export function isPlural(value: string): boolean;
 /**

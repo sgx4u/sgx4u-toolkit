@@ -9,6 +9,7 @@ import type { SplitSentencesOptionsType } from "./split-sentences.type.js";
  * Empty segments are dropped. The result is a new array. The input is not changed.
  *
  * @returns The sentences, or `undefined` when `value` is not a string.
+ * @throws {@link TypeError} When `locale` is present and is not a string or a list of strings.
  * @throws {@link RangeError} When `locale` is empty.
  */
 export function splitSentences(value: string): string[] | undefined;

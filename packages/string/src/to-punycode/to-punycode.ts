@@ -9,7 +9,7 @@ import { domainToPunycode } from "../utils/encoding.util.js";
  *
  * @param value - Only a domain string is converted.
  * @example
- * toPunycode("bücher.example");
+ * toPunycode("bücher.example"); // "xn--bcher-kva.example"
  */
 export function toPunycode(value: unknown): string | undefined {
     if (typeof value !== "string") return undefined;

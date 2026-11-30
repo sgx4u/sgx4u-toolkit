@@ -31,8 +31,10 @@ type SlugifySettingsType = {
  *
  * @param value - Text to turn into a slug.
  * @returns The slug. An empty string stays empty.
+ * @throws {@link TypeError} When an option has the wrong type.
+ * @throws {@link RangeError} When `separator` is empty, or `maximumLength` is negative or not an integer.
  * @example
- * slugify("Café au lait");
+ * slugify("Café au lait"); // "cafe-au-lait"
  */
 export function slugify(value: string): string;
 /**

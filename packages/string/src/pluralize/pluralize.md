@@ -47,7 +47,7 @@ pluralize("city");
 
 ## Edge cases
 
-An unsupported locale such as `fr` throws `RangeError` so the caller does not get silent English.
+An unsupported locale such as `fr` throws `RangeError` so the caller does not get silent English. A non-number `count` throws `TypeError`. A non-finite `count` also throws `RangeError`.
 
 ## Related
 
@@ -55,4 +55,3 @@ An unsupported locale such as `fr` throws `RangeError` so the caller does not ge
 - [`isPlural`](../is-plural/is-plural.md) Reports whether a noun is plural.
 - [`isSingular`](../is-singular/is-singular.md) Reports whether a noun is singular.
 - [`getPluralCategory`](../get-plural-category/get-plural-category.md) Returns the `Intl.PluralRules` category.
-

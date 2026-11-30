@@ -1,6 +1,6 @@
 # `extractMentions`
 
-Finds
+Finds @-mentions in `value`.
 
 ## Import
 
@@ -33,4 +33,3 @@ extractMentions("hi @ada");
 ## Edge cases
 
 No matches returns an empty array.
-

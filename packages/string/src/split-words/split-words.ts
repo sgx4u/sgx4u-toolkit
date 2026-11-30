@@ -21,6 +21,7 @@ import type { SplitWordsOptionsType } from "./split-words.type.js";
  * When it is true, `V1.2` is `V12` and `version2Beta` is `version2`, `Beta`.
  *
  * @returns The words, or `undefined` when `value` is not a string.
+ * @throws {@link TypeError} When an option has the wrong type.
  * @throws {@link RangeError} When `locale` is empty.
  */
 export function splitWords(value: string): string[] | undefined;
