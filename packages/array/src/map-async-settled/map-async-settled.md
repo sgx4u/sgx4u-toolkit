@@ -1,8 +1,6 @@
 # `mapAsyncSettled`
 
-Maps every item and returns a settled outcome for each one, in input order. A mapper failure becomes `{ status: "rejected", reason }`. It does not reject the returned promise.
-
-The promise still rejects when `array` is not an array, when `mapper` is not a function, when `concurrency` is unusable, or when `signal` is aborted.
+Maps every item and returns a settled outcome for each one.
 
 ## Import
 
@@ -24,22 +22,37 @@ A fulfilled outcome is `{ status: "fulfilled", value }`. A rejected outcome is `
 
 ### `array`
 
+- **Type:** `readonly Item[]`
+- **Required:** yes
+- **Default:**
 - **Meaning:** Items to map.
 
 ### `mapper`
 
+- **Type:** `( item: Item, index: number, array: readonly Item[], ) => Result | Promise<Result>`
+- **Required:** yes
+- **Default:**
 - **Meaning:** `(item, index, array) => result or promise`. Failures are captured.
 
 ### `concurrency`
 
+- **Type:** `number`
+- **Required:** no
+- **Default:** `Infinity`
 - **Meaning:** Maximum calls in flight. Defaults to `Infinity`.
 
 ### `signal`
 
+- **Type:** `AbortSignal`
+- **Required:** no
+- **Default:** No signal. The call is not aborted.
 - **Meaning:** Aborts before new work starts. An abort still rejects the promise.
 
 ### `stopOnError`
 
+- **Type:** `boolean`
+- **Required:** no
+- **Default:** `true`
 - **Meaning:** Accepted, but mapper failures are captured either way.
 
 ## Examples
@@ -62,13 +75,10 @@ await mapAsyncSettled({
 
 ## Edge cases
 
-| Input                       | Result                                                                       |
-| --------------------------- | ---------------------------------------------------------------------------- |
-| A mapper throws             | That slot is `{ status: "rejected", reason }` and the promise still resolves |
-| `array` is not an array     | Rejects with `TypeError`                                                     |
-| `mapper` is not a function  | Rejects with `TypeError`                                                     |
-| `concurrency` is unusable   | Rejects with `TypeError` or `RangeError`                                     |
-| `signal` is already aborted | Rejects with `signal.reason`                                                 |
-| An empty array              | Resolves to `[]`                                                             |
+The promise still rejects when `array` is not an array, when `mapper` is not a function, when `concurrency` is unusable, or when `signal` is aborted.
+
+Maps every item and returns a settled outcome for each one, in input order. A mapper failure becomes `{ status: "rejected", reason }`. It does not reject the returned promise.
+
+When a mapper throws, the result is That slot is `{ status: "rejected", reason }` and the promise still resolves. When `array` is not an array, the result is Rejects with `TypeError`. When `mapper` is not a function, the result is Rejects with `TypeError`. When `concurrency` is unusable, the result is Rejects with `TypeError` or `RangeError`. When `signal` is already aborted, the result is Rejects with `signal.reason`. When an empty array, the result is Resolves to `[]`.
 
 The input array is not mutated. The result is a new array.

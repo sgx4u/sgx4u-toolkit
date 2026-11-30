@@ -16,6 +16,8 @@ export type DifferenceAsDurationOptionsType = TimeZoneOptionsType & {
 
 export type DifferenceAsDurationArgumentsType =
     DifferenceAsDurationOptionsType & {
+        /** The end instant. */
         later: DateInputType;
+        /** The start instant. */
         earlier: DateInputType;
     };

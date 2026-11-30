@@ -1,14 +1,10 @@
-import type { TimeZoneOptionsType } from "../types/options.type.js";
 import { typeError } from "../utils/error.util.js";
 import {
     instantFromWallTime,
     resolveTimeZone,
 } from "../utils/time-zone.util.js";
 import { parseCalendarText } from "../utils/iso.util.js";
-
-export type ParseISODateArgumentsType = TimeZoneOptionsType & {
-    value: string;
-};
+import type { ParseISODateArgumentsType } from "./parse-iso-date.type.js";
 
 /**
  * Parses `YYYY-MM-DD` as midnight in a time zone.

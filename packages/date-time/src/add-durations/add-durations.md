@@ -1,6 +1,6 @@
 # `addDurations`
 
-Adds two durations field by field and omits fields that sum to zero.
+Adds two durations field by field.
 
 ## Import
 

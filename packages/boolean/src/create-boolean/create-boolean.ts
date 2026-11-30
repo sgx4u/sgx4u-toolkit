@@ -24,17 +24,17 @@ import { not } from "../not/not.js";
 import { toggle } from "../toggle/toggle.js";
 import { xnor } from "../xnor/xnor.js";
 import { xor } from "../xor/xor.js";
-import type { BooleanConfigType } from "../types/boolean-config.type.js";
 import type {
     BooleanCapitalizationType,
     BooleanFormatStyleType,
     FormatBooleanInputType,
-} from "../types/format-options.type.js";
+} from "../format-boolean/format-boolean.type.js";
 import type {
+    BooleanWordsType,
     GetBooleanWordsInputType,
-    WordListModeType,
-} from "../types/parse-options.type.js";
-import { resolveFormatOptions } from "../utils/assert-format-options.util.js";
+} from "../get-boolean-words/get-boolean-words.type.js";
+import type { WordListModeType } from "../parse-boolean/parse-boolean.type.js";
+import { resolveFormatOptions } from "../utils/resolve-format-options.util.js";
 import { describeReceived } from "../utils/describe-received.util.js";
 import {
     normalizeParseRequest,
@@ -46,7 +46,10 @@ import {
     type RawParseOptionsType,
     type ResolvedParseSettingsType,
 } from "../utils/resolve-parse-settings.util.js";
-import type { BooleanInstanceType } from "./create-boolean.type.js";
+import type {
+    BooleanConfigType,
+    BooleanInstanceType,
+} from "./create-boolean.type.js";
 
 /**
  * Returns every boolean function with `config` bound in as the defaults.
@@ -122,23 +125,6 @@ export function createBoolean<
     };
     if (boundFallback !== undefined) boundOptions.fallback = boundFallback;
 
-    const parseWithBoundOptions = (
-        valueOrInput: unknown,
-    ): {
-        parsed: boolean | undefined;
-        settings: ResolvedParseSettingsType;
-    } => {
-        const request = normalizeParseRequest(valueOrInput);
-        const settings = resolveParseSettings(
-            mergeParseOptions({ request, boundOptions }),
-        );
-
-        return {
-            parsed: readBooleanToken({ value: request.value, settings }),
-            settings,
-        };
-    };
-
     // The instance signatures depend on `Config`. The functions below return
     // the runtime values those signatures describe.
     const instance = {
@@ -146,16 +132,19 @@ export function createBoolean<
         isTruthy,
         isFalsy,
         isParseableBoolean(valueOrInput: unknown): boolean {
-            const { parsed } = parseWithBoundOptions(valueOrInput);
+            const { parsed } = readBoundParse({ valueOrInput, boundOptions });
 
             return parsed !== undefined;
         },
         parseBoolean(valueOrInput: unknown): boolean | undefined {
-            const { parsed, settings } = parseWithBoundOptions(valueOrInput);
+            const { parsed, settings } = readBoundParse({
+                valueOrInput,
+                boundOptions,
+            });
 
             return parsed ?? settings.fallback;
         },
-        getBooleanWords(input?: GetBooleanWordsInputType) {
+        getBooleanWords(input?: GetBooleanWordsInputType): BooleanWordsType {
             if (
                 input !== undefined &&
                 (typeof input !== "object" ||
@@ -222,6 +211,33 @@ export function createBoolean<
         impliesPass,
     } as BooleanInstanceType<Config>;
     return instance;
+}
+
+/**
+ * Parses one value with the stored options, letting this call replace them.
+ *
+ * `fallback` stays on the settings so `parseBoolean` can apply it and
+ * `isParseableBoolean` can ignore it.
+ */
+function readBoundParse({
+    valueOrInput,
+    boundOptions,
+}: {
+    valueOrInput: unknown;
+    boundOptions: RawParseOptionsType;
+}): {
+    parsed: boolean | undefined;
+    settings: ResolvedParseSettingsType;
+} {
+    const request = normalizeParseRequest(valueOrInput);
+    const settings = resolveParseSettings(
+        mergeParseOptions({ request, boundOptions }),
+    );
+
+    return {
+        parsed: readBooleanToken({ value: request.value, settings }),
+        settings,
+    };
 }
 
 /**

@@ -8,9 +8,12 @@ export type PageResultType<Item> = {
     pageSize: number;
     /** Total pages. `0` when the source is empty. */
     pageCount: number;
+    /** Number of items in the source array. */
     totalCount: number;
     /** Index of the first item on this page in the source. */
     offset: number;
+    /** Whether a page exists before this one. */
     hasPreviousPage: boolean;
+    /** Whether a page exists after this one. */
     hasNextPage: boolean;
 };

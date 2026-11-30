@@ -1,27 +1,16 @@
-import type { DateInputType } from "../types/date-input.type.js";
 import type { SunTimesType } from "../types/astronomy.type.js";
 import { MILLISECONDS_PER_DAY } from "../constants/time.constant.js";
 import { readDateInput } from "../utils/date-input.util.js";
 import { rangeError, typeError } from "../utils/error.util.js";
 import { UTCEpochMilliseconds } from "../utils/gregorian.util.js";
 import { readDateParts, resolveTimeZone } from "../utils/time-zone.util.js";
+import type {
+    SunLocationType,
+    GetSunTimesArgumentsType,
+} from "./get-sun-times.type.js";
 
 const officialZenith = 90.833;
 const civilZenith = 96;
-
-/**
- * A place on Earth. Latitude and longitude are degrees. North and east are positive.
- */
-export type SunLocationType = {
-    latitude: number;
-    longitude: number;
-};
-
-export type GetSunTimesArgumentsType = {
-    date: DateInputType;
-    location: SunLocationType;
-    timeZone?: string;
-};
 
 /**
  * Returns sunrise, sunset, solar noon, and civil twilight for one day.

@@ -1,6 +1,6 @@
 # `isDate`
 
-Reports whether a value is a `Date` object.
+Reports whether `value` is a `Date` object.
 
 ## Import
 

@@ -12,5 +12,6 @@ export type ExcelDateOptionsType = TimeZoneOptionsType & {
 };
 
 export type ToExcelSerialDateArgumentsType = ExcelDateOptionsType & {
+    /** The instant to convert. */
     date: DateInputType;
 };

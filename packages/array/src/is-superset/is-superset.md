@@ -1,6 +1,6 @@
 # `isSuperset`
 
-Reports whether `array` contains every item of `of`. An empty `of` is contained by any array. Multiplicity is ignored. The function never throws.
+Reports whether `array` contains every item of `of`.
 
 ## Import
 
@@ -21,19 +21,22 @@ function isSuperset<Item>(
 ### `array`
 
 - **Type:** `readonly Item[]`
+- **Required:** yes
 - **Default:**
 - **Meaning:** The candidate superset.
 
 ### `of`
 
 - **Type:** `readonly Item[]`
+- **Required:** yes
 - **Default:**
 - **Meaning:** Items that must all appear in `array`.
 
 ### `equals`
 
 - **Type:** `EqualsType<Item>`
-- **Default:** SameValueZero
+- **Required:** no
+- **Default:** SameValueZero (`NaN` equals `NaN`, and `-0` equals `0`)
 - **Meaning:** An invalid value makes the result `false`.
 
 ## Examples
@@ -45,7 +48,6 @@ isSuperset({ array: [1, 2, 2], of: [2, 1] });
 
 ## Edge cases
 
-- `null`, `{}`, a string, a `Uint8Array`, a `Set`, and a generator return `false`.
-- Either side not being an array returns `false`. A non-function `equals` returns `false`.
-- `NaN` matches `NaN`, and `-0` matches `0`. Holes are `undefined`.
-- The inputs are not mutated.
+An empty `of` is contained by any array. Multiplicity is ignored. The function never throws.
+
+`null`, `{}`, a string, a `Uint8Array`, a `Set`, and a generator return `false`. Either side not being an array returns `false`. A non-function `equals` returns `false`. `NaN` matches `NaN`, and `-0` matches `0`. Holes are `undefined`. The inputs are not mutated.

@@ -1,6 +1,6 @@
 # `reviveISODateTimes`
 
-Turns strict ISO date-times into dates while `JSON.parse` walks a value.
+A `JSON.parse` reviver that turns strict ISO date-times into dates.
 
 ## Import
 

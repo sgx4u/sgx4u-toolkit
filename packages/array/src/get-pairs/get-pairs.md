@@ -1,6 +1,6 @@
 # `getPairs`
 
-Returns every unordered pair, in lexicographic index order. This is the combinations of size 2. The number of pairs in `n` items is `n * (n - 1) / 2`.
+Returns every unordered pair, in lexicographic index order.
 
 ## Import
 
@@ -20,20 +20,24 @@ A value that is not an array returns `undefined`.
 
 ### `array`
 
+- **Type:** `readonly Item[]`
+- **Required:** yes
+- **Default:**
 - **Meaning:** The source array. Pass the array itself, not an arguments object.
 
 ## Examples
 
 ```ts
-getPairs([1, 2, 3]); // [[1, 2], [1, 3], [2, 3]]
-getPairs([1]); // []
+getPairs([1, 2, 3]);
+// [[1, 2], [1, 3], [2, 3]]
+getPairs([1]);
+// []
 ```
 
 ## Edge cases
 
-| Input                | Result      |
-| -------------------- | ----------- |
-| Fewer than two items | `[]`        |
-| A non-array          | `undefined` |
+This is the combinations of size 2. The number of pairs in `n` items is `n * (n - 1) / 2`.
+
+When fewer than two items, the result is `[]`. When a non-array, the result is `undefined`.
 
 Each pair is a new tuple. The input is not mutated.

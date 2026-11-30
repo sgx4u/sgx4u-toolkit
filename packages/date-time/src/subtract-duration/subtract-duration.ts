@@ -1,29 +1,7 @@
-import type { DateInputType } from "../types/date-input.type.js";
-import type { DurationType } from "../types/duration.type.js";
-import type {
-    DisambiguationOptionsType,
-    OverflowType,
-    TimeZoneOptionsType,
-} from "../types/options.type.js";
 import { addDuration } from "../add-duration/add-duration.js";
 import { readDuration, negatedDuration } from "../utils/duration.util.js";
 import { rangeError } from "../utils/error.util.js";
-
-/** Options for {@link subtractDuration}. */
-export type SubtractDurationOptionsType = TimeZoneOptionsType &
-    DisambiguationOptionsType & {
-        /**
-         * What to do when the day does not exist in the target month.
-         *
-         * @defaultValue `"constrain"`
-         */
-        overflow?: OverflowType;
-    };
-
-export type SubtractDurationArgumentsType = SubtractDurationOptionsType & {
-    date: DateInputType;
-    duration: DurationType;
-};
+import type { SubtractDurationArgumentsType } from "./subtract-duration.type.js";
 
 /**
  * Subtracts a duration from a date.

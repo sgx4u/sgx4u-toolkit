@@ -1,8 +1,6 @@
 # `getMin`
 
-Returns the item that is strictly smallest. The result is the item, not the number extracted by `by`.
-
-Ties keep the earlier item. A candidate replaces the champion only when `candidate < champion`.
+Returns the item that is strictly smallest.
 
 ## Import
 
@@ -25,28 +23,35 @@ function getMin<Item>(
 
 ### `array`
 
+- **Type:** `readonly Item[]`
+- **Required:** yes
+- **Default:**
 - **Meaning:** Items to compare.
 
 ### `by`
 
+- **Type:** `IterateeType<Item, number>`
+- **Required:** no
+- **Default:** The item.
 - **Meaning:** Optional property key or function. When set, items are compared by the finite numbers it returns. When omitted, the items themselves are compared with `<` and non-numbers do not throw.
 
 ## Examples
 
 ```ts
-getMin([3, 1, 2]); // 1
-getMin({ array: [{ n: 3 }, { n: 1 }], by: "n" }); // { n: 1 }
-getMin([]); // undefined
+getMin([3, 1, 2]);
+// 1
+getMin({ array: [{ n: 3 }, { n: 1 }], by: "n" });
+// { n: 1 }
+getMin([]);
+// undefined
 ```
 
 ## Edge cases
 
-| Input                                          | Result                      |
-| ---------------------------------------------- | --------------------------- |
-| `[]`, or `array` is not an array               | `undefined`                 |
-| Two items compare equal                        | The earlier item            |
-| `by` is omitted and an item is not a number    | Compared with `<`. No throw |
-| `by` is set and a value is not a finite number | Throws `TypeError`          |
-| `by` is not an iteratee                        | Throws `TypeError`          |
+Ties keep the earlier item. A candidate replaces the champion only when `candidate < champion`.
+
+The result is the item, not the number extracted by `by`.
+
+When `[]`, or `array` is not an array, the result is `undefined`. When two items compare equal, the result is the earlier item. When `by` is omitted and an item is not a number, the result is compared with `<`. No throw. When `by` is set and a value is not a finite number, the function throws `TypeError`. When `by` is not an iteratee, the function throws `TypeError`.
 
 The input array is not mutated.

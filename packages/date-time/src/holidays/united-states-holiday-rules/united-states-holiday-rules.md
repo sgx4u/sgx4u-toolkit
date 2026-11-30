@@ -1,6 +1,6 @@
 # `unitedStatesHolidayRules`
 
-Lists the eleven United States federal holidays, observing Saturday on Friday and Sunday on Monday.
+United States federal holidays, with the observed weekday.
 
 ## Import
 
@@ -15,9 +15,9 @@ import { getHolidaysInYear } from "@sgx4u/date-time";
 const unitedStatesHolidayRules: readonly HolidayRuleType[];
 ```
 
-## Options
+## Parameters
 
-This function has no options.
+This value has no parameters.
 
 ## Examples
 

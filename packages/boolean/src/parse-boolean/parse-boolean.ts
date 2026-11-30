@@ -1,10 +1,10 @@
-import type { ParseBooleanInputType } from "../types/parse-options.type.js";
+import type { ParseBooleanInputType } from "./parse-boolean.type.js";
 import { normalizeParseRequest } from "../utils/normalize-parse-request.util.js";
 import { readBooleanToken } from "../utils/read-boolean-token.util.js";
 import { resolveParseSettings } from "../utils/resolve-parse-settings.util.js";
 
 /**
- * Turns `value` into `true` or `false` when it is a recognized token.
+ * Turns a recognized token into `true` or `false`.
  *
  * Pass the value on its own, or one flat object that owns `value` plus any
  * options. There is no `(value, options)` form. Primitive `true` and

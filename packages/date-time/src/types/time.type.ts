@@ -30,8 +30,11 @@ export type ClockUnitType = "hour" | "minute" | "second" | "millisecond";
  * A proleptic Gregorian calendar date. Months are `1` through `12`.
  */
 export type CalendarDateType = {
+    /** The proleptic Gregorian year. */
     year: number;
+    /** The month, from 1 through 12. */
     month: number;
+    /** The day of the month, from 1 through the length of that month. */
     day: number;
 };
 
@@ -39,9 +42,13 @@ export type CalendarDateType = {
  * A time of day on a 24-hour clock. `hour` is `0` through `23`.
  */
 export type TimeOfDayType = {
+    /** The hour, from 0 through 23. */
     hour: number;
+    /** The minute, from 0 through 59. */
     minute: number;
+    /** The second, from 0 through 59. */
     second: number;
+    /** The millisecond, from 0 through 999. */
     millisecond: number;
 };
 
@@ -63,7 +70,9 @@ export type TimeRangeType = {
  */
 export type DatePartsType = CalendarDateType &
     TimeOfDayType & {
+        /** The ISO weekday, Monday `1` through Sunday `7`. */
         weekday: WeekdayType;
+        /** Minutes ahead of UTC. A historical offset may include a fraction. */
         offsetMinutes: number;
     };
 
@@ -72,11 +81,18 @@ export type DatePartsType = CalendarDateType &
  * month `1`, day `1`, and time `0`.
  */
 export type DatePartsInputType = {
+    /** The proleptic Gregorian year. */
     year: number;
+    /** The month, from 1 through 12. Omitted means January. */
     month?: number | undefined;
+    /** The day of the month. Omitted means the first day. */
     day?: number | undefined;
+    /** The hour, from 0 through 23. Omitted means 0. */
     hour?: number | undefined;
+    /** The minute, from 0 through 59. Omitted means 0. */
     minute?: number | undefined;
+    /** The second, from 0 through 59. Omitted means 0. */
     second?: number | undefined;
+    /** The millisecond, from 0 through 999. Omitted means 0. */
     millisecond?: number | undefined;
 };

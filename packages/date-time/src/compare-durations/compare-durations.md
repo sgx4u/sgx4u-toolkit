@@ -1,6 +1,6 @@
 # `compareDurations`
 
-Compares two durations by their length in milliseconds.
+Compares two durations by their length.
 
 ## Import
 

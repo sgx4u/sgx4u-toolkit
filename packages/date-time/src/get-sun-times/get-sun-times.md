@@ -1,6 +1,6 @@
 # `getSunTimes`
 
-Returns sunrise, sunset, solar noon, and civil twilight for one civil day.
+Returns sunrise, sunset, solar noon, and civil twilight for one day.
 
 ## Import
 

@@ -1,14 +1,9 @@
-import type { BusinessCalendarType } from "../types/business.type.js";
-import type { DateInputType } from "../types/date-input.type.js";
 import { readDateInput } from "../utils/date-input.util.js";
 import {
     isInsideWorkingHours,
     resolveBusinessCalendar,
 } from "../utils/business.util.js";
-
-export type IsWithinBusinessHoursArgumentsType = BusinessCalendarType & {
-    date: DateInputType;
-};
+import type { IsWithinBusinessHoursArgumentsType } from "./is-within-business-hours.type.js";
 
 /**
  * Reports whether a date is inside working hours on a business day.

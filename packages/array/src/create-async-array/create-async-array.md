@@ -1,6 +1,12 @@
 # `createAsyncArray`
 
-Returns the async helpers with `concurrency` bound in. Import it from `@sgx4u/array/async`.
+Returns a frozen set of async helpers with `config` bound in.
+
+## Import
+
+```ts
+import { createAsyncArray } from "@sgx4u/array/async";
+```
 
 ## Signature
 
@@ -10,18 +16,70 @@ function createAsyncArray(config?: ArrayConfigType): AsyncArrayToolkitType;
 
 `concurrency` defaults to `Infinity`. A per-call `concurrency` replaces it. Other config fields are validated and ignored.
 
-## Example
+## Parameters
+
+### `equals`
+
+- **Type:** `EqualsType<unknown>`
+- **Required:** no
+- **Default:** SameValueZero
+- **Meaning:** Equality used by unique, set, search, diff, and toggle functions.
+
+### `locale`
+
+- **Type:** `string | readonly string[]`
+- **Required:** no
+- **Default:** The runtime locale.
+- **Meaning:** BCP 47 language tag or list, used by `sortBy`, `sortNatural`, and `createComparator`.
+
+### `numeric`
+
+- **Type:** `boolean`
+- **Required:** no
+- **Default:** `false`
+- **Meaning:** When true, string keys that contain numbers are compared as numbers (`"item2"` before `"item10"`).
+
+### `sensitivity`
+
+- **Type:** `"base" | "accent" | "case" | "variant"`
+- **Required:** no
+- **Default:** `"variant"`
+- **Meaning:** Collator sensitivity for locale-aware sorts.
+
+### `nulls`
+
+- **Type:** `"first" | "last"`
+- **Required:** no
+- **Default:** `"last"`
+- **Meaning:** Where nullish sort keys, and `NaN` keys, go.
+
+### `random`
+
+- **Type:** `() => number`
+- **Required:** no
+- **Default:** `Math.random`
+- **Meaning:** Source of randomness for shuffle and sample. Must return a number in `[0, 1)`. A per-call `seed` wins over this function.
+
+### `concurrency`
+
+- **Type:** `number`
+- **Required:** no
+- **Default:** `Infinity`
+- **Meaning:** Maximum number of in-flight promises for async helpers on `createAsyncArray`.
+
+## Examples
 
 ```ts
-import { createAsyncArray } from "@sgx4u/array/async";
-
 const arrays = createAsyncArray({ concurrency: 4 });
 await arrays.mapAsync({
     array: [1, 2, 3],
     mapper: async (item) => item,
 });
+// [1, 2, 3]
 ```
 
 ## Edge cases
+
+Returns the async helpers with `concurrency` bound in. Import it from `@sgx4u/array/async`.
 
 `createAsyncArray({ concurrency: 0 })` throws `RangeError`. The returned object is frozen.

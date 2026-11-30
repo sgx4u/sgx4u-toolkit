@@ -1,6 +1,6 @@
 # `getMean`
 
-Returns the arithmetic mean of the finite numbers in an array.
+Returns the arithmetic mean of the numbers in the array.
 
 ## Import
 
@@ -20,26 +20,31 @@ function getMean<Item>(
 
 ### `array`
 
+- **Type:** `readonly Item[]`
+- **Required:** yes
+- **Default:**
 - **Meaning:** Values to average.
 
 ### `by`
 
+- **Type:** `IterateeType<Item, number>`
+- **Required:** no
+- **Default:** The item.
 - **Meaning:** Optional property key or function that returns a finite number.
 
 ## Examples
 
 ```ts
-getMean({ array: [1, 2, 3, 4] }); // 2.5
-getMean({ array: [] }); // undefined
+getMean({ array: [1, 2, 3, 4] });
+// 2.5
+getMean({ array: [] });
+// undefined
 ```
 
 ## Edge cases
 
-| Input                                         | Result             |
-| --------------------------------------------- | ------------------ |
-| `[]`, or `array` is not an array              | `undefined`        |
-| One item                                      | That number        |
-| An item or `by` result is not a finite number | Throws `TypeError` |
-| `by` is not an iteratee                       | Throws `TypeError` |
+Returns the arithmetic mean of the finite numbers in an array.
+
+When `[]`, or `array` is not an array, the result is `undefined`. When one item, the result is That number. When an item or `by` result is not a finite number, the function throws `TypeError`. When `by` is not an iteratee, the function throws `TypeError`.
 
 The input array is not mutated.

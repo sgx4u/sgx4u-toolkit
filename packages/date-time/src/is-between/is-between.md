@@ -1,6 +1,6 @@
 # `isBetween`
 
-Reports whether a date lies between two ends.
+Reports whether `date` lies between `start` and `end`.
 
 ## Import
 

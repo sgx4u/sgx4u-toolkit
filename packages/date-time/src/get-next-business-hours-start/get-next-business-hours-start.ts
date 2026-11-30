@@ -1,14 +1,9 @@
-import type { BusinessCalendarType } from "../types/business.type.js";
-import type { DateInputType } from "../types/date-input.type.js";
 import { readDateInput } from "../utils/date-input.util.js";
 import {
     nextBusinessOpening,
     resolveBusinessCalendar,
 } from "../utils/business.util.js";
-
-export type GetNextBusinessHoursStartArgumentsType = BusinessCalendarType & {
-    date: DateInputType;
-};
+import type { GetNextBusinessHoursStartArgumentsType } from "./get-next-business-hours-start.type.js";
 
 /**
  * Returns the date itself when it is inside working hours, otherwise the next opening.

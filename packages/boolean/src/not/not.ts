@@ -1,5 +1,5 @@
 /**
- * Negates a primitive boolean.
+ * Negates a primitive boolean, with the same result as `toggle`.
  *
  * `toggle` returns the same result. `not` is the logic-gate name. A value
  * that is not a primitive boolean returns `undefined`. The function does

@@ -4,6 +4,7 @@ import type { TimeZoneOptionsType } from "../types/options.type.js";
 import type { TimeUnitType } from "../types/time.type.js";
 
 export type RoundDurationArgumentsType = TimeZoneOptionsType & {
+    /** The duration to round. */
     duration: DurationType;
     /** The unit the result is rounded to. */
     smallestUnit: TimeUnitType;

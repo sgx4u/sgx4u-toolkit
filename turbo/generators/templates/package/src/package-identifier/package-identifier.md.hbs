@@ -1,6 +1,6 @@
 # `packageIdentifier`
 
-Returns the public package name `@sgx4u/{{packageName}}`. Replace this guide before the first release.
+Returns the public package name `@sgx4u/{{packageName}}`.
 
 ## Import
 
@@ -11,21 +11,22 @@ import { packageIdentifier } from "@sgx4u/{{packageName}}";
 ## Signature
 
 ```ts
-function packageIdentifier(): PackageIdentifier
+function packageIdentifier(): PackageIdentifier;
 ```
 
 `PackageIdentifier` is the scoped package name.
 
-## Accepted inputs
+## Parameters
 
-The stub takes no input.
+The function takes no parameters.
 
 ## Examples
 
 ```ts
-packageIdentifier(); // "@sgx4u/{{packageName}}"
+packageIdentifier();
+// "@sgx4u/{{packageName}}"
 ```
 
 ## Edge cases
 
-The stub does not throw.
+The function takes no input and does not throw. It always returns `@sgx4u/{{packageName}}`.

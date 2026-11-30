@@ -1,6 +1,6 @@
 # `splitInterval`
 
-Splits an interval into consecutive pieces of a step.
+Splits an interval into consecutive pieces of `step`.
 
 ## Import
 

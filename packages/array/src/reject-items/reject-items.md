@@ -1,6 +1,6 @@
 # `rejectItems`
 
-Returns the items for which `predicate` is false. An item is kept when `predicate` returns a falsy result. An empty array, and an array whose every item matches, return a new empty array. The result is a new dense array. The input is not mutated. When the argument is an arguments object, `predicate` is checked before `array`.
+Returns the items for which `predicate` is false.
 
 ## Import
 
@@ -21,11 +21,15 @@ function rejectItems<Item>(
 ### `array`
 
 - **Type:** `readonly Item[]`
+- **Required:** yes
+- **Default:**
 - **Meaning:** The array to copy from. A non-array returns `undefined`.
 
 ### `predicate`
 
 - **Type:** `PredicateType<Item>`
+- **Required:** yes
+- **Default:**
 - **Meaning:** Called as `predicate(item, index, array)`. A truthy result drops the item.
 
 ## Examples
@@ -34,19 +38,15 @@ function rejectItems<Item>(
 rejectItems({
     array: [1, 2, 3, 4],
     predicate: (item) => item % 2 === 0,
-}); // [1, 3]
+});
+// [1, 3]
 ```
 
 ## Edge cases
 
-| Call                                           | Result              |
-| ---------------------------------------------- | ------------------- |
-| every item matches                             | a new `[]`          |
-| no item matches                                | a new copy          |
-| an empty array                                 | a new `[]`          |
-| a hole, when the predicate matches `undefined` | the hole is dropped |
-| `null`, `"text"`                               | `undefined`         |
-| `predicate` that is not a function             | throws `TypeError`  |
+An item is kept when `predicate` returns a falsy result. An empty array, and an array whose every item matches, return a new empty array. The result is a new dense array. The input is not mutated. When the argument is an arguments object, `predicate` is checked before `array`.
+
+When every item matches, the result is a new `[]`. When no item matches, the result is a new copy. When an empty array, the result is a new `[]`. When a hole, when the predicate matches `undefined`, the result is the hole is dropped. When `null`, `"text"`, the result is `undefined`. When `predicate` that is not a function, the function throws `TypeError`.
 
 `{}`, a typed array, a `Set`, and a generator throw because `predicate` is missing.
 

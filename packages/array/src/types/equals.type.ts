@@ -8,6 +8,8 @@ export type EqualsType<Item> = ({
     left,
     right,
 }: {
+    /** One of the two items. */
     left: Item;
+    /** The item `left` is compared with. */
     right: Item;
 }) => boolean;

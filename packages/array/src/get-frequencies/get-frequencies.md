@@ -1,6 +1,6 @@
 # `getFrequencies`
 
-Returns how often each distinct value appears, in first-seen order. Each entry is `{ value, item, count }`. `value` is the item, or the `by` result when `by` is set. `item` is the first occurrence. Keys use SameValueZero. Numbers are not required.
+Returns how often each distinct value appears, in first-seen order.
 
 ## Import
 
@@ -20,10 +20,16 @@ function getFrequencies<Item>(
 
 ### `array`
 
+- **Type:** `readonly Item[]`
+- **Required:** yes
+- **Default:**
 - **Meaning:** Items to count.
 
 ### `by`
 
+- **Type:** `IterateeType<Item>`
+- **Required:** no
+- **Default:** The item.
 - **Meaning:** Optional property key or function. Omit it to count the items themselves.
 
 ## Examples
@@ -35,16 +41,14 @@ getFrequencies({ array: ["a", "b", "a"] });
 //   { value: "b", item: "b", count: 1 },
 // ]
 
-getFrequencies({ array: [] }); // undefined
+getFrequencies({ array: [] });
+// undefined
 ```
 
 ## Edge cases
 
-| Input                            | Result                 |
-| -------------------------------- | ---------------------- |
-| `[]`, or `array` is not an array | `undefined`, not `[]`  |
-| A sparse hole                    | Counted as `undefined` |
-| `NaN`                            | `NaN` matches `NaN`    |
-| `by` is not an iteratee          | Throws `TypeError`     |
+Each entry is `{ value, item, count }`. `value` is the item, or the `by` result when `by` is set. `item` is the first occurrence. Keys use SameValueZero. Numbers are not required.
+
+When `[]`, or `array` is not an array, the result is `undefined`, not `[]`. When a sparse hole, the result is Counted as `undefined`. When `NaN`, the result is `NaN` matches `NaN`. When `by` is not an iteratee, the function throws `TypeError`.
 
 The result is a new array. The input is not mutated.

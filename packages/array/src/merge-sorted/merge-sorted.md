@@ -1,8 +1,6 @@
 # `mergeSorted`
 
-Merges two sorted arrays into a new sorted array. Both inputs are assumed sorted ascending, with nullish keys and `NaN` last. When the keys compare equal, the item from `first` is taken, so ties keep `first` ahead of `second`. Either side not being an array returns `undefined`.
-
-A function `by` is called with the item, index `0`, and a one-element array.
+Merges two sorted arrays into a new sorted array.
 
 ## Import
 
@@ -23,30 +21,35 @@ function mergeSorted<Item>(
 ### `first`
 
 - **Type:** `readonly Item[]`
+- **Required:** yes
 - **Default:**
 - **Meaning:** The first sorted array. On a tie, its item is taken first.
 
 ### `second`
 
 - **Type:** `readonly Item[]`
+- **Required:** yes
 - **Default:**
 - **Meaning:** The second sorted array.
 
 ### `by`
 
 - **Type:** `IterateeType<Item>`
-- **Default:** the item
+- **Required:** no
+- **Default:** The item.
 - **Meaning:** Property key or function.
 
 ### `locale`
 
 - **Type:** `string | readonly string[]`
-- **Default:** the runtime locale
+- **Required:** no
+- **Default:** The runtime locale.
 - **Meaning:** Use the locale both arrays were sorted with.
 
 ### `numeric`
 
 - **Type:** `boolean`
+- **Required:** no
 - **Default:** `false`
 - **Meaning:** When `true`, number-like strings compare as numbers.
 
@@ -59,7 +62,8 @@ mergeSorted({ first: [1, 3], second: [2, 3, 4] });
 
 ## Edge cases
 
-- A non-object returns `undefined`. Either side not being an array returns `undefined`.
-- An invalid `by`, `numeric`, or `locale` throws before the arrays are checked.
-- An empty side returns a copy of the other side, not the same reference.
-- Holes are read as `undefined`. The inputs are not mutated.
+A function `by` is called with the item, index `0`, and a one-element array.
+
+Both inputs are assumed sorted ascending, with nullish keys and `NaN` last. When the keys compare equal, the item from `first` is taken, so ties keep `first` ahead of `second`. Either side not being an array returns `undefined`.
+
+A non-object returns `undefined`. Either side not being an array returns `undefined`. An invalid `by`, `numeric`, or `locale` throws before the arrays are checked. An empty side returns a copy of the other side, not the same reference. Holes are read as `undefined`. The inputs are not mutated.

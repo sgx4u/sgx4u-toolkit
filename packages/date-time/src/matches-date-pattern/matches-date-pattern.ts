@@ -1,12 +1,6 @@
-import type { LocaleOptionsType } from "../types/options.type.js";
 import { typeError } from "../utils/error.util.js";
 import { parseDateWithPattern } from "../parse-date-with-pattern/parse-date-with-pattern.js";
-
-export type MatchesDatePatternArgumentsType = LocaleOptionsType & {
-    value: string;
-    /** The CLDR-style pattern. */
-    pattern: string;
-};
+import type { MatchesDatePatternArgumentsType } from "./matches-date-pattern.type.js";
 
 /**
  * Reports whether text fits a date pattern and is a real date.

@@ -9,6 +9,7 @@ export type LeapDayBirthdayType = "february-28" | "march-1";
 
 export type GetAgeArgumentsType = NowOptionsType &
     TimeZoneOptionsType & {
+        /** The start of the age. */
         birthDate: DateInputType;
         /**
          * Where a February 29 birthday is reached in a common year.

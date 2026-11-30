@@ -1,6 +1,6 @@
 # `dropWhile`
 
-Drops the leading run of items that satisfy `predicate`. The first item that does not satisfy it starts the result. An empty array, and an array whose every item matches, return a new empty array. The result is a new dense array. The input is not mutated. When the argument is an arguments object, `predicate` is checked before `array`.
+Drops the leading run of items that satisfy `predicate`.
 
 ## Import
 
@@ -21,11 +21,15 @@ function dropWhile<Item>(
 ### `array`
 
 - **Type:** `readonly Item[]`
+- **Required:** yes
+- **Default:**
 - **Meaning:** The array to copy from. A non-array returns `undefined`.
 
 ### `predicate`
 
 - **Type:** `PredicateType<Item>`
+- **Required:** yes
+- **Default:**
 - **Meaning:** Called as `predicate(item, index, array)`. A hole is `undefined`. A non-function throws.
 
 ## Examples
@@ -34,18 +38,14 @@ function dropWhile<Item>(
 dropWhile({
     array: [1, 2, 0, 3],
     predicate: (item) => item > 0,
-}); // [0, 3]
+});
+// [0, 3]
 ```
 
 ## Edge cases
 
-| Call                               | Result             |
-| ---------------------------------- | ------------------ |
-| every item matches                 | a new `[]`         |
-| the first item fails               | a new copy         |
-| an empty array                     | a new `[]`         |
-| a hole that fails the predicate    | the hole is kept   |
-| `null`, `"text"`                   | `undefined`        |
-| `predicate` that is not a function | throws `TypeError` |
+The first item that does not satisfy it starts the result. An empty array, and an array whose every item matches, return a new empty array. The result is a new dense array. The input is not mutated. When the argument is an arguments object, `predicate` is checked before `array`.
+
+When every item matches, the result is a new `[]`. When the first item fails, the result is a new copy. When an empty array, the result is a new `[]`. When a hole that fails the predicate, the result is the hole is kept. When `null`, `"text"`, the result is `undefined`. When `predicate` that is not a function, the function throws `TypeError`.
 
 `{}`, a typed array, a `Set`, and a generator throw because `predicate` is missing.

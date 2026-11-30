@@ -1,6 +1,7 @@
 import type { TimeZoneOptionsType } from "../types/options.type.js";
 
 export type FromExcelSerialDateArgumentsType = TimeZoneOptionsType & {
+    /** The spreadsheet serial number. */
     serial: number;
     /**
      * Which epoch the serial uses.

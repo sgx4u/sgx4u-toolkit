@@ -13,6 +13,7 @@ export type DirectionType = "ascending" | "descending";
 export type SortKeyType<Item> =
     | IterateeType<Item>
     | {
+          /** Property key or function that produces this key's value. */
           by: IterateeType<Item>;
           /**
            * Direction for this key.

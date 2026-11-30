@@ -1,7 +1,7 @@
 import { countBooleanValues } from "../utils/count-boolean-values.util.js";
 
 /**
- * Reports whether precisely one entry is `true`.
+ * Reports whether precisely one entry is `true`, and an empty list is `false`.
  *
  * This is the question most callers mean by "xor" once a list has more than
  * two values. An empty list is `false`. A non-boolean entry returns
