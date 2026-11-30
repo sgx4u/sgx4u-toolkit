@@ -13,20 +13,34 @@ describe("unicode and invalid input", () => {
     it("returns the invalid-input result for null", () => {
         expect(isSemVer(null as never)).toBe(false);
     });
-    it("accepts an empty string", () => {
-        expect(typeof isSemVer("")).toBe("boolean");
-    });
-    it("accepts a family emoji grapheme", () => {
-        expect(typeof isSemVer("👨‍👩‍👧")).toBe("boolean");
-    });
-    it("accepts a combining mark", () => {
-        expect(typeof isSemVer("e\u0301")).toBe("boolean");
-    });
-    it("accepts Arabic text", () => {
-        expect(typeof isSemVer("مرحبا")).toBe("boolean");
-    });
-    it("accepts CJK text", () => {
-        expect(typeof isSemVer("你好")).toBe("boolean");
+    it.each([
+        {
+            input: "",
+            expected: false,
+            scenario: "an empty string",
+        },
+        {
+            input: "👨‍👩‍👧",
+            expected: false,
+            scenario: "a family emoji grapheme",
+        },
+        {
+            input: "e\u0301",
+            expected: false,
+            scenario: "a combining mark",
+        },
+        {
+            input: "مرحبا",
+            expected: false,
+            scenario: "Arabic text",
+        },
+        {
+            input: "你好",
+            expected: false,
+            scenario: "CJK text",
+        },
+    ])("returns the exact result for $scenario", ({ input, expected }) => {
+        expect(isSemVer(input)).toEqual(expected);
     });
 });
 

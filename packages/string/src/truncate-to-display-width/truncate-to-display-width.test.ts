@@ -45,149 +45,34 @@ describe("unicode and invalid input", () => {
     it("returns the invalid-input result for null", () => {
         expect(truncateToDisplayWidth(null as never)).toBeUndefined();
     });
-    it("accepts an empty string", () => {
-        expect(
-            truncateToDisplayWidth({ value: "", maximumWidth: 4 }) ===
-                undefined ||
-                typeof truncateToDisplayWidth({
-                    value: "",
-                    maximumWidth: 4,
-                }) === "string" ||
-                typeof truncateToDisplayWidth({
-                    value: "",
-                    maximumWidth: 4,
-                }) === "boolean" ||
-                typeof truncateToDisplayWidth({
-                    value: "",
-                    maximumWidth: 4,
-                }) === "number" ||
-                Array.isArray(
-                    truncateToDisplayWidth({ value: "", maximumWidth: 4 }),
-                ) ||
-                (typeof truncateToDisplayWidth({
-                    value: "",
-                    maximumWidth: 4,
-                }) === "object" &&
-                    truncateToDisplayWidth({ value: "", maximumWidth: 4 }) !==
-                        null),
-        ).toBe(true);
-    });
-    it("accepts a family emoji grapheme", () => {
-        expect(
-            truncateToDisplayWidth({ value: "👨‍👩‍👧", maximumWidth: 4 }) ===
-                undefined ||
-                typeof truncateToDisplayWidth({
-                    value: "👨‍👩‍👧",
-                    maximumWidth: 4,
-                }) === "string" ||
-                typeof truncateToDisplayWidth({
-                    value: "👨‍👩‍👧",
-                    maximumWidth: 4,
-                }) === "boolean" ||
-                typeof truncateToDisplayWidth({
-                    value: "👨‍👩‍👧",
-                    maximumWidth: 4,
-                }) === "number" ||
-                Array.isArray(
-                    truncateToDisplayWidth({ value: "👨‍👩‍👧", maximumWidth: 4 }),
-                ) ||
-                (typeof truncateToDisplayWidth({
-                    value: "👨‍👩‍👧",
-                    maximumWidth: 4,
-                }) === "object" &&
-                    truncateToDisplayWidth({ value: "👨‍👩‍👧", maximumWidth: 4 }) !==
-                        null),
-        ).toBe(true);
-    });
-    it("accepts a combining mark", () => {
-        expect(
-            truncateToDisplayWidth({ value: "e\u0301", maximumWidth: 4 }) ===
-                undefined ||
-                typeof truncateToDisplayWidth({
-                    value: "e\u0301",
-                    maximumWidth: 4,
-                }) === "string" ||
-                typeof truncateToDisplayWidth({
-                    value: "e\u0301",
-                    maximumWidth: 4,
-                }) === "boolean" ||
-                typeof truncateToDisplayWidth({
-                    value: "e\u0301",
-                    maximumWidth: 4,
-                }) === "number" ||
-                Array.isArray(
-                    truncateToDisplayWidth({
-                        value: "e\u0301",
-                        maximumWidth: 4,
-                    }),
-                ) ||
-                (typeof truncateToDisplayWidth({
-                    value: "e\u0301",
-                    maximumWidth: 4,
-                }) === "object" &&
-                    truncateToDisplayWidth({
-                        value: "e\u0301",
-                        maximumWidth: 4,
-                    }) !== null),
-        ).toBe(true);
-    });
-    it("accepts Arabic text", () => {
-        expect(
-            truncateToDisplayWidth({ value: "مرحبا", maximumWidth: 4 }) ===
-                undefined ||
-                typeof truncateToDisplayWidth({
-                    value: "مرحبا",
-                    maximumWidth: 4,
-                }) === "string" ||
-                typeof truncateToDisplayWidth({
-                    value: "مرحبا",
-                    maximumWidth: 4,
-                }) === "boolean" ||
-                typeof truncateToDisplayWidth({
-                    value: "مرحبا",
-                    maximumWidth: 4,
-                }) === "number" ||
-                Array.isArray(
-                    truncateToDisplayWidth({ value: "مرحبا", maximumWidth: 4 }),
-                ) ||
-                (typeof truncateToDisplayWidth({
-                    value: "مرحبا",
-                    maximumWidth: 4,
-                }) === "object" &&
-                    truncateToDisplayWidth({
-                        value: "مرحبا",
-                        maximumWidth: 4,
-                    }) !== null),
-        ).toBe(true);
-    });
-    it("accepts CJK text", () => {
-        expect(
-            truncateToDisplayWidth({ value: "你好", maximumWidth: 4 }) ===
-                undefined ||
-                typeof truncateToDisplayWidth({
-                    value: "你好",
-                    maximumWidth: 4,
-                }) === "string" ||
-                typeof truncateToDisplayWidth({
-                    value: "你好",
-                    maximumWidth: 4,
-                }) === "boolean" ||
-                typeof truncateToDisplayWidth({
-                    value: "你好",
-                    maximumWidth: 4,
-                }) === "number" ||
-                Array.isArray(
-                    truncateToDisplayWidth({ value: "你好", maximumWidth: 4 }),
-                ) ||
-                (typeof truncateToDisplayWidth({
-                    value: "你好",
-                    maximumWidth: 4,
-                }) === "object" &&
-                    truncateToDisplayWidth({
-                        value: "你好",
-                        maximumWidth: 4,
-                    }) !== null),
-        ).toBe(true);
+    it.each([
+        {
+            input: { value: "", maximumWidth: 4 },
+            expected: "",
+            scenario: "an empty string",
+        },
+        {
+            input: { value: "👨‍👩‍👧", maximumWidth: 4 },
+            expected: "👨\u200d👩\u200d👧",
+            scenario: "a family emoji grapheme",
+        },
+        {
+            input: { value: "e\u0301", maximumWidth: 4 },
+            expected: "e\u0301",
+            scenario: "a combining mark",
+        },
+        {
+            input: { value: "مرحبا", maximumWidth: 4 },
+            expected: "مرح…",
+            scenario: "Arabic text",
+        },
+        {
+            input: { value: "你好", maximumWidth: 4 },
+            expected: "你好",
+            scenario: "CJK text",
+        },
+    ])("returns the exact result for $scenario", ({ input, expected }) => {
+        expect(truncateToDisplayWidth(input)).toEqual(expected);
     });
     it("throws when maximumWidth is negative", () => {
         expect(() =>

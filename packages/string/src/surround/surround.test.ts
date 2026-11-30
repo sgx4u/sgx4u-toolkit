@@ -14,65 +14,33 @@ describe("unicode and invalid input", () => {
     it("returns the invalid-input result for null", () => {
         expect(surround(null as never)).toBeUndefined();
     });
-    it("accepts an empty string", () => {
-        expect(
-            surround({ value: "", prefix: "*" }) === undefined ||
-                typeof surround({ value: "", prefix: "*" }) === "string" ||
-                typeof surround({ value: "", prefix: "*" }) === "boolean" ||
-                typeof surround({ value: "", prefix: "*" }) === "number" ||
-                Array.isArray(surround({ value: "", prefix: "*" })) ||
-                (typeof surround({ value: "", prefix: "*" }) === "object" &&
-                    surround({ value: "", prefix: "*" }) !== null),
-        ).toBe(true);
-    });
-    it("accepts a family emoji grapheme", () => {
-        expect(
-            surround({ value: "👨‍👩‍👧", prefix: "*" }) === undefined ||
-                typeof surround({ value: "👨‍👩‍👧", prefix: "*" }) === "string" ||
-                typeof surround({ value: "👨‍👩‍👧", prefix: "*" }) === "boolean" ||
-                typeof surround({ value: "👨‍👩‍👧", prefix: "*" }) === "number" ||
-                Array.isArray(surround({ value: "👨‍👩‍👧", prefix: "*" })) ||
-                (typeof surround({ value: "👨‍👩‍👧", prefix: "*" }) === "object" &&
-                    surround({ value: "👨‍👩‍👧", prefix: "*" }) !== null),
-        ).toBe(true);
-    });
-    it("accepts a combining mark", () => {
-        expect(
-            surround({ value: "e\u0301", prefix: "*" }) === undefined ||
-                typeof surround({ value: "e\u0301", prefix: "*" }) ===
-                    "string" ||
-                typeof surround({ value: "e\u0301", prefix: "*" }) ===
-                    "boolean" ||
-                typeof surround({ value: "e\u0301", prefix: "*" }) ===
-                    "number" ||
-                Array.isArray(surround({ value: "e\u0301", prefix: "*" })) ||
-                (typeof surround({ value: "e\u0301", prefix: "*" }) ===
-                    "object" &&
-                    surround({ value: "e\u0301", prefix: "*" }) !== null),
-        ).toBe(true);
-    });
-    it("accepts Arabic text", () => {
-        expect(
-            surround({ value: "مرحبا", prefix: "*" }) === undefined ||
-                typeof surround({ value: "مرحبا", prefix: "*" }) === "string" ||
-                typeof surround({ value: "مرحبا", prefix: "*" }) ===
-                    "boolean" ||
-                typeof surround({ value: "مرحبا", prefix: "*" }) === "number" ||
-                Array.isArray(surround({ value: "مرحبا", prefix: "*" })) ||
-                (typeof surround({ value: "مرحبا", prefix: "*" }) ===
-                    "object" &&
-                    surround({ value: "مرحبا", prefix: "*" }) !== null),
-        ).toBe(true);
-    });
-    it("accepts CJK text", () => {
-        expect(
-            surround({ value: "你好", prefix: "*" }) === undefined ||
-                typeof surround({ value: "你好", prefix: "*" }) === "string" ||
-                typeof surround({ value: "你好", prefix: "*" }) === "boolean" ||
-                typeof surround({ value: "你好", prefix: "*" }) === "number" ||
-                Array.isArray(surround({ value: "你好", prefix: "*" })) ||
-                (typeof surround({ value: "你好", prefix: "*" }) === "object" &&
-                    surround({ value: "你好", prefix: "*" }) !== null),
-        ).toBe(true);
+    it.each([
+        {
+            input: { value: "", prefix: "*" },
+            expected: "**",
+            scenario: "an empty string",
+        },
+        {
+            input: { value: "👨‍👩‍👧", prefix: "*" },
+            expected: "*👨\u200d👩\u200d👧*",
+            scenario: "a family emoji grapheme",
+        },
+        {
+            input: { value: "e\u0301", prefix: "*" },
+            expected: "*e\u0301*",
+            scenario: "a combining mark",
+        },
+        {
+            input: { value: "مرحبا", prefix: "*" },
+            expected: "*مرحبا*",
+            scenario: "Arabic text",
+        },
+        {
+            input: { value: "你好", prefix: "*" },
+            expected: "*你好*",
+            scenario: "CJK text",
+        },
+    ])("returns the exact result for $scenario", ({ input, expected }) => {
+        expect(surround(input)).toEqual(expected);
     });
 });

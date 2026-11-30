@@ -16,60 +16,34 @@ describe("unicode and invalid input", () => {
     it("returns the invalid-input result for null", () => {
         expect(atString(null as never)).toBeUndefined();
     });
-    it("accepts an empty string", () => {
-        expect(
-            atString({ value: "", index: 0 }) === undefined ||
-                typeof atString({ value: "", index: 0 }) === "string" ||
-                typeof atString({ value: "", index: 0 }) === "boolean" ||
-                typeof atString({ value: "", index: 0 }) === "number" ||
-                Array.isArray(atString({ value: "", index: 0 })) ||
-                (typeof atString({ value: "", index: 0 }) === "object" &&
-                    atString({ value: "", index: 0 }) !== null),
-        ).toBe(true);
-    });
-    it("accepts a family emoji grapheme", () => {
-        expect(
-            atString({ value: "👨‍👩‍👧", index: 0 }) === undefined ||
-                typeof atString({ value: "👨‍👩‍👧", index: 0 }) === "string" ||
-                typeof atString({ value: "👨‍👩‍👧", index: 0 }) === "boolean" ||
-                typeof atString({ value: "👨‍👩‍👧", index: 0 }) === "number" ||
-                Array.isArray(atString({ value: "👨‍👩‍👧", index: 0 })) ||
-                (typeof atString({ value: "👨‍👩‍👧", index: 0 }) === "object" &&
-                    atString({ value: "👨‍👩‍👧", index: 0 }) !== null),
-        ).toBe(true);
-    });
-    it("accepts a combining mark", () => {
-        expect(
-            atString({ value: "e\u0301", index: 0 }) === undefined ||
-                typeof atString({ value: "e\u0301", index: 0 }) === "string" ||
-                typeof atString({ value: "e\u0301", index: 0 }) === "boolean" ||
-                typeof atString({ value: "e\u0301", index: 0 }) === "number" ||
-                Array.isArray(atString({ value: "e\u0301", index: 0 })) ||
-                (typeof atString({ value: "e\u0301", index: 0 }) === "object" &&
-                    atString({ value: "e\u0301", index: 0 }) !== null),
-        ).toBe(true);
-    });
-    it("accepts Arabic text", () => {
-        expect(
-            atString({ value: "مرحبا", index: 0 }) === undefined ||
-                typeof atString({ value: "مرحبا", index: 0 }) === "string" ||
-                typeof atString({ value: "مرحبا", index: 0 }) === "boolean" ||
-                typeof atString({ value: "مرحبا", index: 0 }) === "number" ||
-                Array.isArray(atString({ value: "مرحبا", index: 0 })) ||
-                (typeof atString({ value: "مرحبا", index: 0 }) === "object" &&
-                    atString({ value: "مرحبا", index: 0 }) !== null),
-        ).toBe(true);
-    });
-    it("accepts CJK text", () => {
-        expect(
-            atString({ value: "你好", index: 0 }) === undefined ||
-                typeof atString({ value: "你好", index: 0 }) === "string" ||
-                typeof atString({ value: "你好", index: 0 }) === "boolean" ||
-                typeof atString({ value: "你好", index: 0 }) === "number" ||
-                Array.isArray(atString({ value: "你好", index: 0 })) ||
-                (typeof atString({ value: "你好", index: 0 }) === "object" &&
-                    atString({ value: "你好", index: 0 }) !== null),
-        ).toBe(true);
+    it.each([
+        {
+            input: { value: "", index: 0 },
+            expected: undefined,
+            scenario: "an empty string",
+        },
+        {
+            input: { value: "👨‍👩‍👧", index: 0 },
+            expected: "👨\u200d👩\u200d👧",
+            scenario: "a family emoji grapheme",
+        },
+        {
+            input: { value: "e\u0301", index: 0 },
+            expected: "e\u0301",
+            scenario: "a combining mark",
+        },
+        {
+            input: { value: "مرحبا", index: 0 },
+            expected: "م",
+            scenario: "Arabic text",
+        },
+        {
+            input: { value: "你好", index: 0 },
+            expected: "你",
+            scenario: "CJK text",
+        },
+    ])("returns the exact result for $scenario", ({ input, expected }) => {
+        expect(atString(input)).toEqual(expected);
     });
     it("throws when unit is unknown", () => {
         expect(() =>

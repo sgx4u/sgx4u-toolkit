@@ -16,20 +16,34 @@ describe("unicode and invalid input", () => {
     it("returns the invalid-input result for null", () => {
         expect(getIndefiniteArticle(null as never)).toBeUndefined();
     });
-    it("accepts an empty string", () => {
-        expect(typeof getIndefiniteArticle("")).toBe("string");
-    });
-    it("accepts a family emoji grapheme", () => {
-        expect(typeof getIndefiniteArticle("👨‍👩‍👧")).toBe("string");
-    });
-    it("accepts a combining mark", () => {
-        expect(typeof getIndefiniteArticle("e\u0301")).toBe("string");
-    });
-    it("accepts Arabic text", () => {
-        expect(typeof getIndefiniteArticle("مرحبا")).toBe("string");
-    });
-    it("accepts CJK text", () => {
-        expect(typeof getIndefiniteArticle("你好")).toBe("string");
+    it.each([
+        {
+            input: "",
+            expected: "a",
+            scenario: "an empty string",
+        },
+        {
+            input: "👨‍👩‍👧",
+            expected: "a",
+            scenario: "a family emoji grapheme",
+        },
+        {
+            input: "e\u0301",
+            expected: "an",
+            scenario: "a combining mark",
+        },
+        {
+            input: "مرحبا",
+            expected: "a",
+            scenario: "Arabic text",
+        },
+        {
+            input: "你好",
+            expected: "a",
+            scenario: "CJK text",
+        },
+    ])("returns the exact result for $scenario", ({ input, expected }) => {
+        expect(getIndefiniteArticle(input)).toEqual(expected);
     });
     it("throws when locale is empty or not text", () => {
         expect(() => getIndefiniteArticle({ value: "a", locale: "" })).toThrow(

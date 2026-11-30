@@ -37,60 +37,34 @@ describe("unicode and invalid input", () => {
     it("returns the invalid-input result for null", () => {
         expect(toConstantCase(null as never)).toBeUndefined();
     });
-    it("accepts an empty string", () => {
-        expect(
-            toConstantCase("") === undefined ||
-                typeof toConstantCase("") === "string" ||
-                typeof toConstantCase("") === "boolean" ||
-                typeof toConstantCase("") === "number" ||
-                Array.isArray(toConstantCase("")) ||
-                (typeof toConstantCase("") === "object" &&
-                    toConstantCase("") !== null),
-        ).toBe(true);
-    });
-    it("accepts a family emoji grapheme", () => {
-        expect(
-            toConstantCase("👨‍👩‍👧") === undefined ||
-                typeof toConstantCase("👨‍👩‍👧") === "string" ||
-                typeof toConstantCase("👨‍👩‍👧") === "boolean" ||
-                typeof toConstantCase("👨‍👩‍👧") === "number" ||
-                Array.isArray(toConstantCase("👨‍👩‍👧")) ||
-                (typeof toConstantCase("👨‍👩‍👧") === "object" &&
-                    toConstantCase("👨‍👩‍👧") !== null),
-        ).toBe(true);
-    });
-    it("accepts a combining mark", () => {
-        expect(
-            toConstantCase("e\u0301") === undefined ||
-                typeof toConstantCase("e\u0301") === "string" ||
-                typeof toConstantCase("e\u0301") === "boolean" ||
-                typeof toConstantCase("e\u0301") === "number" ||
-                Array.isArray(toConstantCase("e\u0301")) ||
-                (typeof toConstantCase("e\u0301") === "object" &&
-                    toConstantCase("e\u0301") !== null),
-        ).toBe(true);
-    });
-    it("accepts Arabic text", () => {
-        expect(
-            toConstantCase("مرحبا") === undefined ||
-                typeof toConstantCase("مرحبا") === "string" ||
-                typeof toConstantCase("مرحبا") === "boolean" ||
-                typeof toConstantCase("مرحبا") === "number" ||
-                Array.isArray(toConstantCase("مرحبا")) ||
-                (typeof toConstantCase("مرحبا") === "object" &&
-                    toConstantCase("مرحبا") !== null),
-        ).toBe(true);
-    });
-    it("accepts CJK text", () => {
-        expect(
-            toConstantCase("你好") === undefined ||
-                typeof toConstantCase("你好") === "string" ||
-                typeof toConstantCase("你好") === "boolean" ||
-                typeof toConstantCase("你好") === "number" ||
-                Array.isArray(toConstantCase("你好")) ||
-                (typeof toConstantCase("你好") === "object" &&
-                    toConstantCase("你好") !== null),
-        ).toBe(true);
+    it.each([
+        {
+            input: "",
+            expected: "",
+            scenario: "an empty string",
+        },
+        {
+            input: "👨‍👩‍👧",
+            expected: "👨\u200d👩\u200d👧",
+            scenario: "a family emoji grapheme",
+        },
+        {
+            input: "e\u0301",
+            expected: "E\u0301",
+            scenario: "a combining mark",
+        },
+        {
+            input: "مرحبا",
+            expected: "مرحبا",
+            scenario: "Arabic text",
+        },
+        {
+            input: "你好",
+            expected: "你好",
+            scenario: "CJK text",
+        },
+    ])("returns the exact result for $scenario", ({ input, expected }) => {
+        expect(toConstantCase(input)).toEqual(expected);
     });
     it("throws when locale is empty or not text", () => {
         expect(() => toConstantCase({ value: "a", locale: "" })).toThrow(

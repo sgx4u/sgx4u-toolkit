@@ -14,58 +14,34 @@ describe("unicode and invalid input", () => {
     it("returns the invalid-input result for null", () => {
         expect(toNoCase(null as never)).toBeUndefined();
     });
-    it("accepts an empty string", () => {
-        expect(
-            toNoCase("") === undefined ||
-                typeof toNoCase("") === "string" ||
-                typeof toNoCase("") === "boolean" ||
-                typeof toNoCase("") === "number" ||
-                Array.isArray(toNoCase("")) ||
-                (typeof toNoCase("") === "object" && toNoCase("") !== null),
-        ).toBe(true);
-    });
-    it("accepts a family emoji grapheme", () => {
-        expect(
-            toNoCase("👨‍👩‍👧") === undefined ||
-                typeof toNoCase("👨‍👩‍👧") === "string" ||
-                typeof toNoCase("👨‍👩‍👧") === "boolean" ||
-                typeof toNoCase("👨‍👩‍👧") === "number" ||
-                Array.isArray(toNoCase("👨‍👩‍👧")) ||
-                (typeof toNoCase("👨‍👩‍👧") === "object" && toNoCase("👨‍👩‍👧") !== null),
-        ).toBe(true);
-    });
-    it("accepts a combining mark", () => {
-        expect(
-            toNoCase("e\u0301") === undefined ||
-                typeof toNoCase("e\u0301") === "string" ||
-                typeof toNoCase("e\u0301") === "boolean" ||
-                typeof toNoCase("e\u0301") === "number" ||
-                Array.isArray(toNoCase("e\u0301")) ||
-                (typeof toNoCase("e\u0301") === "object" &&
-                    toNoCase("e\u0301") !== null),
-        ).toBe(true);
-    });
-    it("accepts Arabic text", () => {
-        expect(
-            toNoCase("مرحبا") === undefined ||
-                typeof toNoCase("مرحبا") === "string" ||
-                typeof toNoCase("مرحبا") === "boolean" ||
-                typeof toNoCase("مرحبا") === "number" ||
-                Array.isArray(toNoCase("مرحبا")) ||
-                (typeof toNoCase("مرحبا") === "object" &&
-                    toNoCase("مرحبا") !== null),
-        ).toBe(true);
-    });
-    it("accepts CJK text", () => {
-        expect(
-            toNoCase("你好") === undefined ||
-                typeof toNoCase("你好") === "string" ||
-                typeof toNoCase("你好") === "boolean" ||
-                typeof toNoCase("你好") === "number" ||
-                Array.isArray(toNoCase("你好")) ||
-                (typeof toNoCase("你好") === "object" &&
-                    toNoCase("你好") !== null),
-        ).toBe(true);
+    it.each([
+        {
+            input: "",
+            expected: "",
+            scenario: "an empty string",
+        },
+        {
+            input: "👨‍👩‍👧",
+            expected: "👨\u200d👩\u200d👧",
+            scenario: "a family emoji grapheme",
+        },
+        {
+            input: "e\u0301",
+            expected: "e\u0301",
+            scenario: "a combining mark",
+        },
+        {
+            input: "مرحبا",
+            expected: "مرحبا",
+            scenario: "Arabic text",
+        },
+        {
+            input: "你好",
+            expected: "你好",
+            scenario: "CJK text",
+        },
+    ])("returns the exact result for $scenario", ({ input, expected }) => {
+        expect(toNoCase(input)).toEqual(expected);
     });
     it("throws when locale is empty or not text", () => {
         expect(() => toNoCase({ value: "a", locale: "" })).toThrow(RangeError);

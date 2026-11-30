@@ -11,57 +11,33 @@ describe("unicode and invalid input", () => {
     it("returns the invalid-input result for null", () => {
         expect(humanize(null as never)).toBeUndefined();
     });
-    it("accepts an empty string", () => {
-        expect(
-            humanize("") === undefined ||
-                typeof humanize("") === "string" ||
-                typeof humanize("") === "boolean" ||
-                typeof humanize("") === "number" ||
-                Array.isArray(humanize("")) ||
-                (typeof humanize("") === "object" && humanize("") !== null),
-        ).toBe(true);
-    });
-    it("accepts a family emoji grapheme", () => {
-        expect(
-            humanize("👨‍👩‍👧") === undefined ||
-                typeof humanize("👨‍👩‍👧") === "string" ||
-                typeof humanize("👨‍👩‍👧") === "boolean" ||
-                typeof humanize("👨‍👩‍👧") === "number" ||
-                Array.isArray(humanize("👨‍👩‍👧")) ||
-                (typeof humanize("👨‍👩‍👧") === "object" && humanize("👨‍👩‍👧") !== null),
-        ).toBe(true);
-    });
-    it("accepts a combining mark", () => {
-        expect(
-            humanize("e\u0301") === undefined ||
-                typeof humanize("e\u0301") === "string" ||
-                typeof humanize("e\u0301") === "boolean" ||
-                typeof humanize("e\u0301") === "number" ||
-                Array.isArray(humanize("e\u0301")) ||
-                (typeof humanize("e\u0301") === "object" &&
-                    humanize("e\u0301") !== null),
-        ).toBe(true);
-    });
-    it("accepts Arabic text", () => {
-        expect(
-            humanize("مرحبا") === undefined ||
-                typeof humanize("مرحبا") === "string" ||
-                typeof humanize("مرحبا") === "boolean" ||
-                typeof humanize("مرحبا") === "number" ||
-                Array.isArray(humanize("مرحبا")) ||
-                (typeof humanize("مرحبا") === "object" &&
-                    humanize("مرحبا") !== null),
-        ).toBe(true);
-    });
-    it("accepts CJK text", () => {
-        expect(
-            humanize("你好") === undefined ||
-                typeof humanize("你好") === "string" ||
-                typeof humanize("你好") === "boolean" ||
-                typeof humanize("你好") === "number" ||
-                Array.isArray(humanize("你好")) ||
-                (typeof humanize("你好") === "object" &&
-                    humanize("你好") !== null),
-        ).toBe(true);
+    it.each([
+        {
+            input: "",
+            expected: "",
+            scenario: "an empty string",
+        },
+        {
+            input: "👨‍👩‍👧",
+            expected: "👨\u200d👩\u200d👧",
+            scenario: "a family emoji grapheme",
+        },
+        {
+            input: "e\u0301",
+            expected: "E\u0301",
+            scenario: "a combining mark",
+        },
+        {
+            input: "مرحبا",
+            expected: "مرحبا",
+            scenario: "Arabic text",
+        },
+        {
+            input: "你好",
+            expected: "你好",
+            scenario: "CJK text",
+        },
+    ])("returns the exact result for $scenario", ({ input, expected }) => {
+        expect(humanize(input)).toEqual(expected);
     });
 });

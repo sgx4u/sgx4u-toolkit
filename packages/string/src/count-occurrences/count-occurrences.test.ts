@@ -17,201 +17,42 @@ describe("unicode and invalid input", () => {
     it("returns the invalid-input result for null", () => {
         expect(countOccurrences(null as never)).toBeUndefined();
     });
-    it("accepts an empty string", () => {
-        expect(
-            countOccurrences({ value: "", search: "aa", overlap: true }) ===
-                undefined ||
-                typeof countOccurrences({
-                    value: "",
-                    search: "aa",
-                    overlap: true,
-                }) === "string" ||
-                typeof countOccurrences({
-                    value: "",
-                    search: "aa",
-                    overlap: true,
-                }) === "boolean" ||
-                typeof countOccurrences({
-                    value: "",
-                    search: "aa",
-                    overlap: true,
-                }) === "number" ||
-                Array.isArray(
-                    countOccurrences({
-                        value: "",
-                        search: "aa",
-                        overlap: true,
-                    }),
-                ) ||
-                (typeof countOccurrences({
-                    value: "",
-                    search: "aa",
-                    overlap: true,
-                }) === "object" &&
-                    countOccurrences({
-                        value: "",
-                        search: "aa",
-                        overlap: true,
-                    }) !== null),
-        ).toBe(true);
-    });
-    it("accepts a family emoji grapheme", () => {
-        expect(
-            countOccurrences({ value: "👨‍👩‍👧", search: "aa", overlap: true }) ===
-                undefined ||
-                typeof countOccurrences({
-                    value: "👨‍👩‍👧",
-                    search: "aa",
-                    overlap: true,
-                }) === "string" ||
-                typeof countOccurrences({
-                    value: "👨‍👩‍👧",
-                    search: "aa",
-                    overlap: true,
-                }) === "boolean" ||
-                typeof countOccurrences({
-                    value: "👨‍👩‍👧",
-                    search: "aa",
-                    overlap: true,
-                }) === "number" ||
-                Array.isArray(
-                    countOccurrences({
-                        value: "👨‍👩‍👧",
-                        search: "aa",
-                        overlap: true,
-                    }),
-                ) ||
-                (typeof countOccurrences({
-                    value: "👨‍👩‍👧",
-                    search: "aa",
-                    overlap: true,
-                }) === "object" &&
-                    countOccurrences({
-                        value: "👨‍👩‍👧",
-                        search: "aa",
-                        overlap: true,
-                    }) !== null),
-        ).toBe(true);
-    });
-    it("accepts a combining mark", () => {
-        expect(
-            countOccurrences({
+    it.each([
+        {
+            input: { value: "", search: "aa", overlap: true },
+            expected: 0,
+            scenario: "an empty string",
+        },
+        {
+            input: { value: "👨‍👩‍👧", search: "aa", overlap: true },
+            expected: 0,
+            scenario: "a family emoji grapheme",
+        },
+        {
+            input: {
                 value: "e\u0301",
                 search: "aa",
                 overlap: true,
-            }) === undefined ||
-                typeof countOccurrences({
-                    value: "e\u0301",
-                    search: "aa",
-                    overlap: true,
-                }) === "string" ||
-                typeof countOccurrences({
-                    value: "e\u0301",
-                    search: "aa",
-                    overlap: true,
-                }) === "boolean" ||
-                typeof countOccurrences({
-                    value: "e\u0301",
-                    search: "aa",
-                    overlap: true,
-                }) === "number" ||
-                Array.isArray(
-                    countOccurrences({
-                        value: "e\u0301",
-                        search: "aa",
-                        overlap: true,
-                    }),
-                ) ||
-                (typeof countOccurrences({
-                    value: "e\u0301",
-                    search: "aa",
-                    overlap: true,
-                }) === "object" &&
-                    countOccurrences({
-                        value: "e\u0301",
-                        search: "aa",
-                        overlap: true,
-                    }) !== null),
-        ).toBe(true);
-    });
-    it("accepts Arabic text", () => {
-        expect(
-            countOccurrences({
+            },
+            expected: 0,
+            scenario: "a combining mark",
+        },
+        {
+            input: {
                 value: "مرحبا",
                 search: "aa",
                 overlap: true,
-            }) === undefined ||
-                typeof countOccurrences({
-                    value: "مرحبا",
-                    search: "aa",
-                    overlap: true,
-                }) === "string" ||
-                typeof countOccurrences({
-                    value: "مرحبا",
-                    search: "aa",
-                    overlap: true,
-                }) === "boolean" ||
-                typeof countOccurrences({
-                    value: "مرحبا",
-                    search: "aa",
-                    overlap: true,
-                }) === "number" ||
-                Array.isArray(
-                    countOccurrences({
-                        value: "مرحبا",
-                        search: "aa",
-                        overlap: true,
-                    }),
-                ) ||
-                (typeof countOccurrences({
-                    value: "مرحبا",
-                    search: "aa",
-                    overlap: true,
-                }) === "object" &&
-                    countOccurrences({
-                        value: "مرحبا",
-                        search: "aa",
-                        overlap: true,
-                    }) !== null),
-        ).toBe(true);
-    });
-    it("accepts CJK text", () => {
-        expect(
-            countOccurrences({ value: "你好", search: "aa", overlap: true }) ===
-                undefined ||
-                typeof countOccurrences({
-                    value: "你好",
-                    search: "aa",
-                    overlap: true,
-                }) === "string" ||
-                typeof countOccurrences({
-                    value: "你好",
-                    search: "aa",
-                    overlap: true,
-                }) === "boolean" ||
-                typeof countOccurrences({
-                    value: "你好",
-                    search: "aa",
-                    overlap: true,
-                }) === "number" ||
-                Array.isArray(
-                    countOccurrences({
-                        value: "你好",
-                        search: "aa",
-                        overlap: true,
-                    }),
-                ) ||
-                (typeof countOccurrences({
-                    value: "你好",
-                    search: "aa",
-                    overlap: true,
-                }) === "object" &&
-                    countOccurrences({
-                        value: "你好",
-                        search: "aa",
-                        overlap: true,
-                    }) !== null),
-        ).toBe(true);
+            },
+            expected: 0,
+            scenario: "Arabic text",
+        },
+        {
+            input: { value: "你好", search: "aa", overlap: true },
+            expected: 0,
+            scenario: "CJK text",
+        },
+    ])("returns the exact result for $scenario", ({ input, expected }) => {
+        expect(countOccurrences(input)).toEqual(expected);
     });
     it("throws when locale is empty or not text", () => {
         expect(() =>
