@@ -5,6 +5,9 @@ import type { HTMLFragmentType, HTMLNodeType } from "../html-parser.js";
 
 const propertyParameters = { numRuns: 300, seed: 20_261_130 };
 
+/** Milliseconds one adversarial input may take. */
+const adversarialTimeLimit = 30_000;
+
 /**
  * The tree as compact text: `name(children)` for elements, `"text"` for
  * text, and `<!--data-->` for comments, so expected shapes fit on one line.
@@ -475,15 +478,23 @@ describe("parseHTMLFragment adversarial input", () => {
             html: "<b>".repeat(100_000) + "</i>".repeat(100_000),
             scenario: "unmatched end tags after dropped start tags",
         },
-    ])("builds $scenario in linear time", ({ html }) => {
-        const started = performance.now();
-        const fragment = parseHTMLFragment(html);
+    ])(
+        "builds $scenario in linear time",
+        ({ html }) => {
+            const started = performance.now();
+            const fragment = parseHTMLFragment(html);
 
-        expect(measureDepth(fragment)).toBeLessThanOrEqual(512);
-        // The scans are bounded by maximumDepth, so the work is linear in
-        // the input. The bound only has to catch a quadratic regression.
-        expect(performance.now() - started).toBeLessThan(5000);
-    });
+            expect(measureDepth(fragment)).toBeLessThanOrEqual(512);
+            // A quadratic pass over these inputs is billions of steps and runs
+            // for hours. A linear pass takes well under a second locally and a
+            // few seconds on CI with coverage, so the ceiling sits far above
+            // that and still fails a quadratic regression.
+            expect(performance.now() - started).toBeLessThan(
+                adversarialTimeLimit,
+            );
+        },
+        2 * adversarialTimeLimit,
+    );
 });
 
 describe("parseHTMLFragment properties", () => {

@@ -79,7 +79,7 @@ This is not the full WHATWG tree construction. There is no adoption agency algor
 
 An empty string returns a fragment with no children. A start tag past `maximumDepth` is dropped and counted by name, so its end tag is consumed by it and does not close an ancestor with the same name. Those counts are cleared when the deepest open element closes. A void element past the depth is dropped without being counted.
 
-The work is linear in the input length: each implied-end-tag check and end tag scans at most `maximumDepth` open elements.
+The work is linear in the input length. The builder counts open elements by name, so an end tag or implied end tag for a name that is not open costs nothing, and any other check scans at most `maximumDepth` open elements.
 
 A non-string value returns `undefined`. `maximumDepth` throws `TypeError` when it is present and is not a number, and `RangeError` when it is not an integer of at least 1. The option is checked even when `value` is not a string.
 

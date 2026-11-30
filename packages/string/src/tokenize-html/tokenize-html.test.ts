@@ -6,6 +6,9 @@ import type { HTMLTokenType } from "../html-parser.js";
 
 const propertyParameters = { numRuns: 300, seed: 20_261_130 };
 
+/** Milliseconds one adversarial input may take. */
+const adversarialTimeLimit = 30_000;
+
 /** A token without offsets, written short so the expected tables stay readable. */
 type SimpleTokenType =
     | { start: string; attributes?: [string, string][]; selfClosing?: true }
@@ -853,16 +856,24 @@ describe("tokenizeHTML adversarial input", () => {
             scenario: "500k duplicate attributes",
         },
         { html: "<".repeat(1_000_000), count: 1, scenario: "1 MB of <" },
-    ])("reads $scenario in linear time", ({ html, count }) => {
-        const started = performance.now();
-        let tokenCount = 0;
-        for (const _token of tokenizeHTML(html)) tokenCount += 1;
+    ])(
+        "reads $scenario in linear time",
+        ({ html, count }) => {
+            const started = performance.now();
+            let tokenCount = 0;
+            for (const _token of tokenizeHTML(html)) tokenCount += 1;
 
-        expect(tokenCount).toBe(count);
-        // A quadratic scan of these inputs takes minutes. The bound only has
-        // to separate that from a linear pass on a slow machine.
-        expect(performance.now() - started).toBeLessThan(5000);
-    });
+            expect(tokenCount).toBe(count);
+            // A quadratic pass over these inputs is billions of steps and runs
+            // for hours. A linear pass takes well under a second locally and a
+            // few seconds on CI with coverage, so the ceiling sits far above
+            // that and still fails a quadratic regression.
+            expect(performance.now() - started).toBeLessThan(
+                adversarialTimeLimit,
+            );
+        },
+        2 * adversarialTimeLimit,
+    );
 });
 
 describe("tokenizeHTML properties", () => {

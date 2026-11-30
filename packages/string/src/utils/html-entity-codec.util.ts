@@ -28,6 +28,7 @@ let html5Names: Map<string, string> | undefined;
 let html4Names: Map<string, string> | undefined;
 let html4NameSet: Set<string> | undefined;
 let optionalSemicolon: Set<string> | undefined;
+let longestOptionalNameLength: number | undefined;
 
 /**
  * Reads a `level` option.
@@ -408,7 +409,13 @@ function longestOptionalReference({
     level: HtmlEntityLevelType;
 }): { name: string; text: string } | undefined {
     const optional = optionalSemicolonNames();
-    for (let length = raw.length; length > 0; length -= 1) {
+    // No legacy name is longer than six letters, so a long run of letters
+    // only needs its first few prefixes checked, not one per letter.
+    longestOptionalNameLength ??= Math.max(
+        ...html5OptionalSemicolon.map((name) => name.length),
+    );
+    const longestLength = Math.min(raw.length, longestOptionalNameLength);
+    for (let length = longestLength; length > 0; length -= 1) {
         const prefix = raw.slice(0, length);
         if (!optional.has(prefix)) continue;
 

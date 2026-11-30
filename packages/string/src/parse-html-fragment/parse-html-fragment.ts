@@ -31,6 +31,8 @@ type ElementSetsType = {
 type TreeBuilderType = {
     fragment: HTMLFragmentType;
     openElements: HTMLElementNodeType[];
+    /** How many open elements have each name, so a search for a name that is not open stops at once. */
+    openElementCounts: Map<string, number>;
     /** Open counts of start tags dropped for depth, by name, so their end tags are ignored. */
     droppedElementCounts: Map<string, number>;
     maximumDepth: number;
@@ -114,6 +116,7 @@ function buildTree({
     const builder: TreeBuilderType = {
         fragment: { type: "fragment", children: [] },
         openElements: [],
+        openElementCounts: new Map(),
         droppedElementCounts: new Map(),
         maximumDepth,
         sets: readElementSets(),
@@ -230,7 +233,10 @@ function insertElement({
         children: [],
     };
     currentChildren(builder).push(element);
-    if (!isVoid) builder.openElements.push(element);
+    if (isVoid) return;
+
+    builder.openElements.push(element);
+    builder.openElementCounts.set(name, countOpen({ builder, name }) + 1);
 }
 
 /** Closes the open elements that the specification ends before a `name` start tag. */
@@ -312,6 +318,8 @@ function closeNearest({
     targets: readonly string[];
     boundaries: ReadonlySet<string>;
 }): void {
+    if (!targets.some((name) => countOpen({ builder, name }) > 0)) return;
+
     const { openElements } = builder;
     for (let index = openElements.length - 1; index >= 0; index -= 1) {
         const openName = (openElements[index] as HTMLElementNodeType).name;
@@ -348,16 +356,18 @@ function hasOpenElement({
     builder: TreeBuilderType;
     name: string;
 }): boolean {
+    if (countOpen({ builder, name }) === 0) return false;
+
     const { openElements, sets } = builder;
     for (let index = openElements.length - 1; index >= 0; index -= 1) {
         const openName = (openElements[index] as HTMLElementNodeType).name;
-        if (openName === name) return true;
+        if (openName === name) break;
         if (openName !== "button" && sets.buttonScope.has(openName)) {
             return false;
         }
     }
 
-    return false;
+    return true;
 }
 
 /**
@@ -378,6 +388,8 @@ function closeElement({
         builder.droppedElementCounts.set(name, droppedCount - 1);
         return;
     }
+
+    if (countOpen({ builder, name }) === 0) return;
 
     const { openElements } = builder;
     for (let index = openElements.length - 1; index >= 0; index -= 1) {
@@ -401,6 +413,27 @@ function closeTo({
     builder: TreeBuilderType;
     index: number;
 }): void {
-    builder.openElements.length = index;
+    const { openElements, openElementCounts } = builder;
+    for (
+        let openIndex = index;
+        openIndex < openElements.length;
+        openIndex += 1
+    ) {
+        const { name } = openElements[openIndex] as HTMLElementNodeType;
+        openElementCounts.set(name, countOpen({ builder, name }) - 1);
+    }
+
+    openElements.length = index;
     builder.droppedElementCounts.clear();
+}
+
+/** How many open elements are named `name`. */
+function countOpen({
+    builder,
+    name,
+}: {
+    builder: TreeBuilderType;
+    name: string;
+}): number {
+    return builder.openElementCounts.get(name) ?? 0;
 }
