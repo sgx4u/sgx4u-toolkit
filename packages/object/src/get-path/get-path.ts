@@ -3,6 +3,7 @@ import {
     pathStyleValues,
     prototypeKeyValues,
 } from "../constants/object-options.constants.js";
+import { readArgumentRecord } from "../utils/argument-record.util.js";
 import { readPathSegments } from "../utils/path-edit.util.js";
 import { resolvePathSegments } from "../utils/path-text.util.js";
 import {
@@ -28,6 +29,8 @@ import type {
  * `pathStyle` or `prototypeKeys`, or an empty `pathDelimiter`, raises
  * `RangeError`.
  *
+ * A missing or non-object arguments value returns `undefined`.
+ *
  * @throws {@link RangeError} When `pathStyle` or `prototypeKeys` is unknown, or when `pathDelimiter` is empty.
  */
 export function getPath<
@@ -37,29 +40,37 @@ export function getPath<
 >(
     getPathArguments: GetPathArgumentsType<ObjectType, Path, DefaultValue>,
 ): GetPathResultType<ObjectType, Path, DefaultValue> {
+    const resolved =
+        readArgumentRecord<
+            GetPathArgumentsType<ObjectType, Path, DefaultValue>
+        >(getPathArguments);
+    if (resolved === undefined) {
+        return undefined as GetPathResultType<ObjectType, Path, DefaultValue>;
+    }
+
     const pathStyle = readChoice({
-        value: getPathArguments.pathStyle,
+        value: resolved.pathStyle,
         name: "pathStyle",
         allowed: pathStyleValues,
         fallback: "dot",
     });
     const prototypeKeys = readChoice({
-        value: getPathArguments.prototypeKeys,
+        value: resolved.prototypeKeys,
         name: "prototypeKeys",
         allowed: prototypeKeyValues,
         fallback: "skip",
     });
     const pathDelimiter = readPathDelimiter({
-        value: getPathArguments.pathDelimiter,
+        value: resolved.pathDelimiter,
         fallback: defaultPathDelimiter,
     });
     const segments = resolvePathSegments({
-        path: getPathArguments.path,
+        path: resolved.path,
         pathStyle,
         pathDelimiter,
     });
     if (segments === undefined) {
-        return getPathArguments.defaultValue as GetPathResultType<
+        return resolved.defaultValue as GetPathResultType<
             ObjectType,
             Path,
             DefaultValue
@@ -67,13 +78,13 @@ export function getPath<
     }
 
     const lookup = readPathSegments({
-        root: getPathArguments.object,
+        root: resolved.object,
         segments,
         inherited: false,
         prototypeKeys,
     });
     if (!lookup.found) {
-        return getPathArguments.defaultValue as GetPathResultType<
+        return resolved.defaultValue as GetPathResultType<
             ObjectType,
             Path,
             DefaultValue

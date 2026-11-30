@@ -73,7 +73,7 @@ getPath({ object: { id: 1 }, path: "id", defaultValue: 0 });
 
 ## Edge cases
 
-An empty path returns `object`. A missing path, a sparse array hole, and an illegal path return `defaultValue`, or `undefined` when that argument is omitted. A present value of `undefined` is returned as `undefined` and does not select the default. The input is not mutated. Dangerous keys are skipped unless `prototypeKeys` is `"keep"`. `"throw"` does not raise while reading; it is treated as `"skip"`. An unknown `pathStyle` or `prototypeKeys`, or an empty `pathDelimiter`, raises `RangeError`.
+An empty path returns `object`. A missing path, a sparse array hole, and an illegal path return `defaultValue`, or `undefined` when that argument is omitted. A present value of `undefined` is returned as `undefined` and does not select the default. The input is not mutated. Dangerous keys are skipped unless `prototypeKeys` is `"keep"`. `"throw"` does not raise while reading; it is treated as `"skip"`. An unknown `pathStyle` or `prototypeKeys`, or an empty `pathDelimiter`, raises `RangeError`. A missing or non-object arguments value returns `undefined`.
 
 `path` is `""`: The object itself, even when it is `null` or a primitive.
 A property whose value is `undefined`: `undefined`, not `defaultValue`.

@@ -1,3 +1,4 @@
+import { readArgumentRecord } from "../utils/argument-record.util.js";
 import {
     createDictionary,
     readOwnProperty,
@@ -21,27 +22,30 @@ import type {
  * non-enumerable keys are not copied. Arrays, primitives, `null`, and other
  * non-plain values return `undefined`.
  *
+ * A missing or non-object arguments value returns `undefined`.
+ *
  * @returns The two objects, or `undefined` when the input is not valid.
  */
 export function splitObject(
     splitObjectArguments: SplitObjectArgumentsType,
 ): SplitObjectResultType | undefined {
-    if (
-        !isPlainObjectValue(splitObjectArguments.object) ||
-        !Array.isArray(splitObjectArguments.keys)
-    ) {
+    const resolved =
+        readArgumentRecord<SplitObjectArgumentsType>(splitObjectArguments);
+    if (resolved === undefined) return undefined;
+
+    if (!isPlainObjectValue(resolved.object) || !Array.isArray(resolved.keys)) {
         return undefined;
     }
 
-    const selected = namesFromKeys(splitObjectArguments.keys);
-    const picked = createDictionary(splitObjectArguments.object);
-    const omitted = createDictionary(splitObjectArguments.object);
-    for (const key of Object.keys(splitObjectArguments.object)) {
+    const selected = namesFromKeys(resolved.keys);
+    const picked = createDictionary(resolved.object);
+    const omitted = createDictionary(resolved.object);
+    for (const key of Object.keys(resolved.object)) {
         const target = selected.has(key) ? picked : omitted;
         writeOwnProperty({
             target,
             key,
-            value: readOwnProperty({ value: splitObjectArguments.object, key }),
+            value: readOwnProperty({ value: resolved.object, key }),
             prototypeKeys: "keep",
         });
     }

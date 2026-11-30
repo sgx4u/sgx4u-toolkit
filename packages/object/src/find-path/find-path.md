@@ -11,9 +11,7 @@ import { findPath } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function findPath(
-    findPathArguments: FindPathArgumentsType,
-): string | undefined;
+function findPath(findPathArguments: FindPathArgumentsType): string | undefined;
 ```
 
 ## Parameters
@@ -52,20 +50,20 @@ function findPath(
 findPath({
     object: { items: [{ id: 1 }] },
     predicate: (value) => value === 1,
-})
+});
 // "items[0].id"
 
 findPath({
     object: { user: { id: 1 } },
     pathStyle: "json-pointer",
     predicate: (value) => value === 1,
-})
+});
 // "/user/id"
 ```
 
 ## Edge cases
 
-The root is tested first. Plain objects and arrays are walked. Other objects are tested and not entered. A cycle is not entered again. The empty path is `""`. The input is not mutated.
+The root is tested first. Plain objects and arrays are walked. Other objects are tested and not entered. A cycle is not entered again. The empty path is `""`. The input is not mutated. A missing or non-object arguments value raises `TypeError`.
 
 The root is tested first. Plain objects and arrays are entered. Other objects are tested and not entered. A cycle is not entered again. The empty path formats as `""`.
 

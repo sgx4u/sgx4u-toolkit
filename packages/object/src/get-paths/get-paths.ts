@@ -2,6 +2,7 @@ import {
     defaultPathDelimiter,
     pathStyleValues,
 } from "../constants/object-options.constants.js";
+import { readArgumentRecord } from "../utils/argument-record.util.js";
 import {
     readChoice,
     readPathDelimiter,
@@ -23,37 +24,40 @@ import type { GetPathsArgumentsType } from "./get-paths.type.js";
  * `object` is not object-like or `paths` is not an array. One bad path does
  * not reject the other paths.
  *
+ * A missing or non-object arguments value returns `undefined`.
+ *
  * @throws {@link RangeError} When `pathStyle` is unknown or `pathDelimiter` is empty.
  */
 export function getPaths(
     getPathsArguments: GetPathsArgumentsType,
 ): unknown[] | undefined {
-    if (
-        !isObjectLikeValue(getPathsArguments.object) ||
-        !Array.isArray(getPathsArguments.paths)
-    ) {
+    const resolved =
+        readArgumentRecord<GetPathsArgumentsType>(getPathsArguments);
+    if (resolved === undefined) return undefined;
+
+    if (!isObjectLikeValue(resolved.object) || !Array.isArray(resolved.paths)) {
         return undefined;
     }
 
     const pathStyle = readChoice({
-        value: getPathsArguments.pathStyle,
+        value: resolved.pathStyle,
         name: "pathStyle",
         allowed: pathStyleValues,
         fallback: "dot",
     });
     const pathDelimiter = readPathDelimiter({
-        value: getPathsArguments.pathDelimiter,
+        value: resolved.pathDelimiter,
         fallback: defaultPathDelimiter,
     });
     const results: unknown[] = [];
-    for (const path of getPathsArguments.paths) {
+    for (const path of resolved.paths) {
         results.push(
             readOnePath({
-                object: getPathsArguments.object,
+                object: resolved.object,
                 path,
                 pathStyle,
                 pathDelimiter,
-                defaultValue: getPathsArguments.defaultValue,
+                defaultValue: resolved.defaultValue,
             }),
         );
     }

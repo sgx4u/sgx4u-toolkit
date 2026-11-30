@@ -3,6 +3,7 @@ import {
     pathStyleValues,
     prototypeKeyValues,
 } from "../constants/object-options.constants.js";
+import { readArgumentRecord } from "../utils/argument-record.util.js";
 import { readChoiceOrSkip } from "../utils/describe-received.util.js";
 import { readPathSegments } from "../utils/path-edit.util.js";
 import { resolvePathSegments } from "../utils/path-text.util.js";
@@ -19,39 +20,44 @@ import type { HasPathArgumentsType } from "./has-path.type.js";
  * An unknown `pathStyle`, `prototypeKeys`, or `inherited`, or an empty
  * `pathDelimiter`, returns `false` rather than throw. `"throw"` does not
  * raise; it is read as `"skip"`. The input is not mutated.
+ *
+ * A missing or non-object arguments value returns `false`.
  */
 export function hasPath(hasPathArguments: HasPathArgumentsType): boolean {
+    const resolved = readArgumentRecord<HasPathArgumentsType>(hasPathArguments);
+    if (resolved === undefined) return false;
+
     const pathStyle = readChoiceOrSkip({
-        value: hasPathArguments.pathStyle,
+        value: resolved.pathStyle,
         allowed: pathStyleValues,
         fallback: "dot",
     });
     const prototypeKeys = readChoiceOrSkip({
-        value: hasPathArguments.prototypeKeys,
+        value: resolved.prototypeKeys,
         allowed: prototypeKeyValues,
         fallback: "skip",
     });
-    const pathDelimiter = readDelimiterOrSkip(hasPathArguments.pathDelimiter);
+    const pathDelimiter = readDelimiterOrSkip(resolved.pathDelimiter);
     if (
         pathStyle === undefined ||
         prototypeKeys === undefined ||
         pathDelimiter === undefined ||
-        !isInheritedFlag(hasPathArguments.inherited)
+        !isInheritedFlag(resolved.inherited)
     ) {
         return false;
     }
 
     const segments = resolvePathSegments({
-        path: hasPathArguments.path,
+        path: resolved.path,
         pathStyle,
         pathDelimiter,
     });
     if (segments === undefined) return false;
 
     return readPathSegments({
-        root: hasPathArguments.object,
+        root: resolved.object,
         segments,
-        inherited: hasPathArguments.inherited === true,
+        inherited: resolved.inherited === true,
         prototypeKeys,
     }).found;
 }

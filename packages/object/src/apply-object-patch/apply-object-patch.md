@@ -47,7 +47,7 @@ applyObjectPatch({
 
 ## Edge cases
 
-`"unchanged"` returns `object`. `"added"` and `"changed"` return the new value. `"removed"` returns `undefined`. An object diff copies the object and applies each property. An array diff rebuilds by original index: removed indexes are omitted, added indexes are inserted, and the other indexes are kept. An invalid patch returns `undefined`.
+`"unchanged"` returns `object`. `"added"` and `"changed"` return the new value. `"removed"` returns `undefined`. An object diff copies the object and applies each property. An array diff rebuilds by original index: removed indexes are omitted, added indexes are inserted, and the other indexes are kept. An invalid patch returns `undefined`. A missing or non-object arguments value returns `undefined`.
 
 An invalid patch returns `undefined`. The `kind` discriminators are checked recursively. A cycle in the patch is invalid.
 

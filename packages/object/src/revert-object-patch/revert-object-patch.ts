@@ -1,3 +1,4 @@
+import { readArgumentRecord } from "../utils/argument-record.util.js";
 import { applyDiff, isObjectDiff } from "../utils/object-diff.util.js";
 import type { ObjectDiffType } from "../types/object-diff.type.js";
 import { writeOwnProperty } from "../utils/dangerous-key.util.js";
@@ -10,16 +11,23 @@ import type { RevertObjectPatchArgumentsType } from "./revert-object-patch.type.
  * with `to`. Nested object and array diffs are inverted the same way, then
  * applied. An invalid patch returns `undefined`.
  *
+ * A missing or non-object arguments value returns `undefined`.
+ *
  * @returns The restored value, or `undefined` when the patch is invalid or the inverse removes the root.
  */
 export function revertObjectPatch(
     revertObjectPatchArguments: RevertObjectPatchArgumentsType,
 ): unknown {
-    if (!isObjectDiff(revertObjectPatchArguments.patch)) return undefined;
+    const resolved = readArgumentRecord<RevertObjectPatchArgumentsType>(
+        revertObjectPatchArguments,
+    );
+    if (resolved === undefined) return undefined;
+
+    if (!isObjectDiff(resolved.patch)) return undefined;
 
     return applyDiff({
-        object: revertObjectPatchArguments.object,
-        patch: invertDiff(revertObjectPatchArguments.patch),
+        object: resolved.object,
+        patch: invertDiff(resolved.patch),
     });
 }
 

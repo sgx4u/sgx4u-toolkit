@@ -1,5 +1,9 @@
+import { readArgumentRecord } from "../utils/argument-record.util.js";
 import { readOwnProperty } from "../utils/dangerous-key.util.js";
-import { assertFunction } from "../utils/describe-received.util.js";
+import {
+    assertFunction,
+    describeReceived,
+} from "../utils/describe-received.util.js";
 import { isPlainObjectValue } from "../utils/value-kind.util.js";
 import type { TransformObjectArgumentsType } from "./transform-object.type.js";
 
@@ -10,25 +14,36 @@ import type { TransformObjectArgumentsType } from "./transform-object.type.js";
  * A value that is not a plain object returns `undefined`. The input object
  * is not mutated.
  *
+ * A missing or non-object arguments value raises `TypeError`.
+ *
  * @typeParam Accumulator - The accumulator type.
- * @throws {@link TypeError} When `transformer` is not a function.
+ * @throws {@link TypeError} When the arguments value is not an object, or when `transformer` is not a function.
  */
 export function transformObject<Accumulator>(
     transformObjectArguments: TransformObjectArgumentsType<Accumulator>,
 ): Accumulator | undefined {
+    const resolved = readArgumentRecord<
+        TransformObjectArgumentsType<Accumulator>
+    >(transformObjectArguments);
+    if (resolved === undefined) {
+        throw new TypeError(
+            `\`transformObjectArguments\` must be a plain object; received ${describeReceived(transformObjectArguments)}.`,
+        );
+    }
+
     assertFunction({
-        value: transformObjectArguments.transformer,
+        value: resolved.transformer,
         name: "transformer",
     });
-    if (!isPlainObjectValue(transformObjectArguments.object)) return undefined;
+    if (!isPlainObjectValue(resolved.object)) return undefined;
 
-    let accumulator = transformObjectArguments.initial;
-    for (const key of Object.keys(transformObjectArguments.object)) {
-        accumulator = transformObjectArguments.transformer(
+    let accumulator = resolved.initial;
+    for (const key of Object.keys(resolved.object)) {
+        accumulator = resolved.transformer(
             accumulator,
-            readOwnProperty({ value: transformObjectArguments.object, key }),
+            readOwnProperty({ value: resolved.object, key }),
             key,
-            transformObjectArguments.object,
+            resolved.object,
         );
     }
 

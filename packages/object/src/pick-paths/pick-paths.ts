@@ -2,6 +2,7 @@ import {
     defaultPathDelimiter,
     pathStyleValues,
 } from "../constants/object-options.constants.js";
+import { readArgumentRecord } from "../utils/argument-record.util.js";
 import { createDictionary } from "../utils/dangerous-key.util.js";
 import {
     readChoice,
@@ -26,31 +27,34 @@ import type { PickPathsArgumentsType } from "./pick-paths.type.js";
  * is not copied and does not change `Object.prototype`. `null`, primitives,
  * and functions return `undefined`.
  *
+ * A missing or non-object arguments value returns `undefined`.
+ *
  * @returns The projection, or `undefined` when `object` is not object-like or `paths` is not an array.
  * @throws {@link RangeError} When `pathStyle` is unknown or `pathDelimiter` is empty.
  */
 export function pickPaths(pickPathsArguments: PickPathsArgumentsType): unknown {
-    if (
-        !isObjectLikeValue(pickPathsArguments.object) ||
-        !Array.isArray(pickPathsArguments.paths)
-    ) {
+    const resolved =
+        readArgumentRecord<PickPathsArgumentsType>(pickPathsArguments);
+    if (resolved === undefined) return undefined;
+
+    if (!isObjectLikeValue(resolved.object) || !Array.isArray(resolved.paths)) {
         return undefined;
     }
 
     const pathStyle = readChoice({
-        value: pickPathsArguments.pathStyle,
+        value: resolved.pathStyle,
         name: "pathStyle",
         allowed: pathStyleValues,
         fallback: "dot",
     });
     const pathDelimiter = readPathDelimiter({
-        value: pickPathsArguments.pathDelimiter,
+        value: resolved.pathDelimiter,
         fallback: defaultPathDelimiter,
     });
-    let result: unknown = Array.isArray(pickPathsArguments.object)
+    let result: unknown = Array.isArray(resolved.object)
         ? []
-        : createDictionary(pickPathsArguments.object);
-    for (const path of pickPathsArguments.paths) {
+        : createDictionary(resolved.object);
+    for (const path of resolved.paths) {
         const segments = resolvePathSegments({
             path,
             pathStyle,
@@ -61,7 +65,7 @@ export function pickPaths(pickPathsArguments: PickPathsArgumentsType): unknown {
         }
 
         const lookup = readPathSegments({
-            root: pickPathsArguments.object,
+            root: resolved.object,
             segments,
             inherited: false,
             prototypeKeys: "skip",

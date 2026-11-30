@@ -1,3 +1,4 @@
+import { readArgumentRecord } from "../utils/argument-record.util.js";
 import {
     createDictionary,
     readOwnProperty,
@@ -19,28 +20,30 @@ import type { PickArgumentsType } from "./pick.type.js";
  * explicit pick of `__proto__`, `prototype`, or `constructor` does not
  * change `Object.prototype`.
  *
+ * A missing or non-object arguments value returns `undefined`.
+ *
  * @returns The new object, or `undefined` when `object` is not a plain object or `keys` is not an array.
  */
 export function pick(
     pickArguments: PickArgumentsType,
 ): Record<string, unknown> | undefined {
-    if (
-        !isPlainObjectValue(pickArguments.object) ||
-        !Array.isArray(pickArguments.keys)
-    ) {
+    const resolved = readArgumentRecord<PickArgumentsType>(pickArguments);
+    if (resolved === undefined) return undefined;
+
+    if (!isPlainObjectValue(resolved.object) || !Array.isArray(resolved.keys)) {
         return undefined;
     }
 
-    const result = createDictionary(pickArguments.object);
-    for (const key of pickArguments.keys) {
-        if (!isPropertyKey(key) || !Object.hasOwn(pickArguments.object, key)) {
+    const result = createDictionary(resolved.object);
+    for (const key of resolved.keys) {
+        if (!isPropertyKey(key) || !Object.hasOwn(resolved.object, key)) {
             continue;
         }
 
         writeOwnProperty({
             target: result,
             key,
-            value: readOwnProperty({ value: pickArguments.object, key }),
+            value: readOwnProperty({ value: resolved.object, key }),
             prototypeKeys: "keep",
         });
     }

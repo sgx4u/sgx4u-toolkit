@@ -1,3 +1,4 @@
+import { readArgumentRecord } from "../utils/argument-record.util.js";
 import {
     createDictionary,
     readOwnProperty,
@@ -19,28 +20,30 @@ import type { OmitArgumentsType } from "./omit.type.js";
  * are copied use `Object.defineProperty`, so `Object.prototype` is unchanged.
  *
  * Arrays, primitives, `null`, and other non-plain values return `undefined`.
+ *
+ * A missing or non-object arguments value returns `undefined`.
  */
 export function omit(
     omitArguments: OmitArgumentsType,
 ): Record<string, unknown> | undefined {
-    if (
-        !isPlainObjectValue(omitArguments.object) ||
-        !Array.isArray(omitArguments.keys)
-    ) {
+    const resolved = readArgumentRecord<OmitArgumentsType>(omitArguments);
+    if (resolved === undefined) return undefined;
+
+    if (!isPlainObjectValue(resolved.object) || !Array.isArray(resolved.keys)) {
         return undefined;
     }
 
-    const excluded = namesFromKeys(omitArguments.keys);
-    for (const key of Object.keys(omitArguments.object)) {
+    const excluded = namesFromKeys(resolved.keys);
+    for (const key of Object.keys(resolved.object)) {
         if (excluded.has(key)) {
             return copyRemainingKeys({
-                source: omitArguments.object,
+                source: resolved.object,
                 excluded,
             });
         }
     }
 
-    return omitArguments.object;
+    return resolved.object;
 }
 
 /** Copies enumerable string keys that are not excluded. */

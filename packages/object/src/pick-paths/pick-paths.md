@@ -53,7 +53,7 @@ pickPaths({ object: { a: { b: 1, c: 2 }, d: 3 }, paths: ["a.b", "d"] });
 
 ## Edge cases
 
-Each path is read with `readPathSegments` and written with `setPathSegments`, from left to right. A missing path, an illegal path, and an empty path are left out. A later path overwrites an earlier one when they select the same location. Leaf values keep their references. The input is not mutated. The result is a new plain object, or a new array when `object` is an array. Dangerous keys are skipped, so a path such as `__proto__.polluted` is not copied and does not change `Object.prototype`. `null`, primitives, and functions return `undefined`.
+Each path is read with `readPathSegments` and written with `setPathSegments`, from left to right. A missing path, an illegal path, and an empty path are left out. A later path overwrites an earlier one when they select the same location. Leaf values keep their references. The input is not mutated. The result is a new plain object, or a new array when `object` is an array. Dangerous keys are skipped, so a path such as `__proto__.polluted` is not copied and does not change `Object.prototype`. `null`, primitives, and functions return `undefined`. A missing or non-object arguments value returns `undefined`.
 
 A missing, empty, or illegal path: Omitted. If nothing is copied, the result is a new empty object or a new empty array.
 Two paths write the same location: The later path wins.

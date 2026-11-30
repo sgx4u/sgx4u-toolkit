@@ -1,3 +1,4 @@
+import { readArgumentRecord } from "../utils/argument-record.util.js";
 import { isObjectLikeValue } from "../utils/value-kind.util.js";
 import type { HasKeyArgumentsType } from "./has-key.type.js";
 
@@ -7,11 +8,15 @@ import type { HasKeyArgumentsType } from "./has-key.type.js";
  * Own properties are checked with `Object.hasOwn`. Inherited properties are
  * checked with `in` only when `inherited` is true. `null` returns `false`
  * instead of throwing.
+ *
+ * A missing or non-object arguments value returns `false`.
  */
 export function hasKey(hasKeyArguments: HasKeyArgumentsType): boolean {
-    if (!isObjectLikeValue(hasKeyArguments.object)) return false;
-    if (hasKeyArguments.inherited === true)
-        return hasKeyArguments.key in hasKeyArguments.object;
+    const resolved = readArgumentRecord<HasKeyArgumentsType>(hasKeyArguments);
+    if (resolved === undefined) return false;
 
-    return Object.hasOwn(hasKeyArguments.object, hasKeyArguments.key);
+    if (!isObjectLikeValue(resolved.object)) return false;
+    if (resolved.inherited === true) return resolved.key in resolved.object;
+
+    return Object.hasOwn(resolved.object, resolved.key);
 }

@@ -2,6 +2,7 @@ import {
     defaultPathDelimiter,
     pathStyleValues,
 } from "../constants/object-options.constants.js";
+import { readArgumentRecord } from "../utils/argument-record.util.js";
 import {
     createDictionary,
     readOwnProperty,
@@ -58,28 +59,31 @@ type PathRemovalType = {
  * stay on a copied object are written with `Object.defineProperty`. `null`,
  * primitives, and functions return `undefined`.
  *
+ * A missing or non-object arguments value returns `undefined`.
+ *
  * @throws {@link RangeError} When `pathStyle` is unknown or `pathDelimiter` is empty.
  */
 export function omitPaths(omitPathsArguments: OmitPathsArgumentsType): unknown {
-    if (
-        !isObjectLikeValue(omitPathsArguments.object) ||
-        !Array.isArray(omitPathsArguments.paths)
-    ) {
+    const resolved =
+        readArgumentRecord<OmitPathsArgumentsType>(omitPathsArguments);
+    if (resolved === undefined) return undefined;
+
+    if (!isObjectLikeValue(resolved.object) || !Array.isArray(resolved.paths)) {
         return undefined;
     }
 
     const pathStyle = readChoice({
-        value: omitPathsArguments.pathStyle,
+        value: resolved.pathStyle,
         name: "pathStyle",
         allowed: pathStyleValues,
         fallback: "dot",
     });
     const pathDelimiter = readPathDelimiter({
-        value: omitPathsArguments.pathDelimiter,
+        value: resolved.pathDelimiter,
         fallback: defaultPathDelimiter,
     });
     const parsed: PathSegmentType[][] = [];
-    for (const path of omitPathsArguments.paths) {
+    for (const path of resolved.paths) {
         const segments = resolvePathSegments({
             path,
             pathStyle,
@@ -92,8 +96,7 @@ export function omitPaths(omitPathsArguments: OmitPathsArgumentsType): unknown {
         parsed.push(segments);
     }
 
-    return removePaths({ value: omitPathsArguments.object, paths: parsed })
-        .result;
+    return removePaths({ value: resolved.object, paths: parsed }).result;
 }
 
 /**

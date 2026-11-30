@@ -62,7 +62,7 @@ applyPathUpdates({ object: { a: 1 }, updates: { "b.c": 2 } });
 
 ## Edge cases
 
-`updates` may be a plain object whose keys are path strings, or an array of `{ path, value }` entries. Each write uses `setPathSegments`. A later write sees the earlier results. An empty path replaces the current root. An illegal path and an array entry without a path are skipped. When no write changes the value, the same object is returned. The input and `updates` are not mutated. Dangerous keys follow `prototypeKeys`. `"skip"` does not change `Object.prototype`. The call returns `undefined` when `object` is not object-like, or when `updates` is neither a plain object nor an array.
+`updates` may be a plain object whose keys are path strings, or an array of `{ path, value }` entries. Each write uses `setPathSegments`. A later write sees the earlier results. An empty path replaces the current root. An illegal path and an array entry without a path are skipped. When no write changes the value, the same object is returned. The input and `updates` are not mutated. Dangerous keys follow `prototypeKeys`. `"skip"` does not change `Object.prototype`. The call returns `undefined` when `object` is not object-like, or when `updates` is neither a plain object nor an array. A missing or non-object arguments value returns `undefined`.
 
 `updates` is `{}` or `[]`: The same object.
 A later path writes over an earlier one: The later value remains. `{ "a.b": 2, a: 1 }` leaves `{ a: 1 }`.

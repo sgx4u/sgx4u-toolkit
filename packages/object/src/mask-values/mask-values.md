@@ -11,9 +11,7 @@ import { maskValues } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function maskValues(
-    maskValuesArguments: MaskValuesArgumentsType,
-): unknown;
+function maskValues(maskValuesArguments: MaskValuesArgumentsType): unknown;
 ```
 
 ## Parameters
@@ -59,13 +57,13 @@ function maskValues(
 maskValues({
     object: { password: "secret", id: 1 },
     paths: ["password"],
-})
+});
 // { password: "[Redacted]", id: 1 }
 ```
 
 ## Edge cases
 
-A path is written only when `readPathSegments` finds it. Missing paths are ignored. Unchanged parts keep their references. The input is not mutated. A value that is not object-like returns `undefined`.
+A path is written only when `readPathSegments` finds it. Missing paths are ignored. Unchanged parts keep their references. The input is not mutated. A value that is not object-like returns `undefined`. A missing or non-object arguments value returns `undefined`.
 
 Each path is parsed with `pathStyle` and `pathDelimiter`. The default style is `"dot"` and the default delimiter is `"."`. A path is written only when `readPathSegments` finds it. Missing and illegal paths are ignored. The replacement defaults to `"[Redacted]"`.
 

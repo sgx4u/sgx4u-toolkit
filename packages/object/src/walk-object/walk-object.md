@@ -57,8 +57,8 @@ function walkObject(walkObjectArguments: WalkObjectArgumentsType): void;
 walkObject({
     object: { user: { id: 1 } },
     visitor: ({ path, value }) => {
-        path
-// ["user", "id"] when value is 1
+        path;
+        // ["user", "id"] when value is 1
         value;
     },
 });
@@ -67,15 +67,15 @@ walkObject({
     includeArrays: false,
     object: { items: [1, 2] },
     visitor: ({ value }) => {
-        value
-// the object, then the array
+        value;
+        // the object, then the array
     },
 });
 ```
 
 ## Edge cases
 
-Plain objects, arrays, class instances, maps, sets, and error causes are walked through `forEachChild`. A cycle is not visited again. `skip` stops the children of the current node. The input is not mutated.
+Plain objects, arrays, class instances, maps, sets, and error causes are walked through `forEachChild`. A cycle is not visited again. `skip` stops the children of the current node. The input is not mutated. A missing or non-object arguments value raises `TypeError`.
 
 The root is level 0. Children come from `forEachChild`: array elements, own enumerable string keys, map entries, set values, and an error `cause`. A primitive, `null`, or function is still visited once.
 

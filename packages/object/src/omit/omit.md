@@ -41,7 +41,7 @@ omit({ object: { id: 1, name: "Ada" }, keys: ["name"] });
 
 ## Edge cases
 
-Only own enumerable string keys are considered. When none of those keys are named, the same object is returned. Otherwise the result is a new object and the input is not mutated. Nested values keep their references. A null-prototype source stays null-prototype. Symbol keys and non-enumerable keys are not copied onto a new result. They remain only when the same object is returned. Dangerous keys that are copied use `Object.defineProperty`, so `Object.prototype` is unchanged. Arrays, primitives, `null`, and other non-plain values return `undefined`.
+Only own enumerable string keys are considered. When none of those keys are named, the same object is returned. Otherwise the result is a new object and the input is not mutated. Nested values keep their references. A null-prototype source stays null-prototype. Symbol keys and non-enumerable keys are not copied onto a new result. They remain only when the same object is returned. Dangerous keys that are copied use `Object.defineProperty`, so `Object.prototype` is unchanged. Arrays, primitives, `null`, and other non-plain values return `undefined`. A missing or non-object arguments value returns `undefined`.
 
 No named key is present: The same object.
 A new result: Enumerable string keys that were not named. Symbol keys and non-enumerable keys are not copied.

@@ -1,4 +1,8 @@
-import { assertFunction } from "../utils/describe-received.util.js";
+import { readArgumentRecord } from "../utils/argument-record.util.js";
+import {
+    assertFunction,
+    describeReceived,
+} from "../utils/describe-received.util.js";
 import {
     createDictionary,
     readOwnProperty,
@@ -22,18 +26,27 @@ import type { PickByArgumentsType } from "./pick-by.type.js";
  * is not called. A predicate that is not a function raises `TypeError`
  * before that check.
  *
- * @throws {@link TypeError} When `predicate` is not a function.
+ * A missing or non-object arguments value raises `TypeError`.
+ *
+ * @throws {@link TypeError} When the arguments value is not an object, or when `predicate` is not a function.
  */
 export function pickBy(
     pickByArguments: PickByArgumentsType,
 ): Record<string, unknown> | undefined {
-    assertFunction({ value: pickByArguments.predicate, name: "predicate" });
-    if (!isPlainObjectValue(pickByArguments.object)) return undefined;
+    const resolved = readArgumentRecord<PickByArgumentsType>(pickByArguments);
+    if (resolved === undefined) {
+        throw new TypeError(
+            `\`pickByArguments\` must be a plain object; received ${describeReceived(pickByArguments)}.`,
+        );
+    }
 
-    const result = createDictionary(pickByArguments.object);
-    for (const key of Object.keys(pickByArguments.object)) {
-        const value = readOwnProperty({ value: pickByArguments.object, key });
-        if (!pickByArguments.predicate(value, key, pickByArguments.object)) {
+    assertFunction({ value: resolved.predicate, name: "predicate" });
+    if (!isPlainObjectValue(resolved.object)) return undefined;
+
+    const result = createDictionary(resolved.object);
+    for (const key of Object.keys(resolved.object)) {
+        const value = readOwnProperty({ value: resolved.object, key });
+        if (!resolved.predicate(value, key, resolved.object)) {
             continue;
         }
 
