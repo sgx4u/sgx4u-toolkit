@@ -36,6 +36,21 @@ test("a platform override leaves fixedExtension false", () => {
     assert.equal(config.fixedExtension, false);
 });
 
+test("a field set to undefined replaces the preset", () => {
+    const config = defineLibraryConfig({
+        dts: undefined,
+    } as Parameters<typeof defineLibraryConfig>[0]);
+    assert.equal(config.dts, undefined);
+    assert.equal(config.sourcemap, true);
+    assert.deepEqual(config.format, ["esm", "cjs"]);
+});
+
+test("does not change the options object", () => {
+    const options = { platform: "node" as const };
+    defineLibraryConfig(options);
+    assert.deepEqual(options, { platform: "node" });
+});
+
 test("a function, promise, array, or null throws", () => {
     const rejectedValues = [() => ({}), Promise.resolve({}), [], null] as const;
     for (const options of rejectedValues) {
