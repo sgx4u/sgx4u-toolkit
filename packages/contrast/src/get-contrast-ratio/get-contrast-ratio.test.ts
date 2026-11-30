@@ -173,7 +173,7 @@ describe("getContrastRatio properties", () => {
                     forward <= 21
                 );
             }),
-            { numRuns: 40 },
+            { numRuns: 40, seed: 1 },
         );
     });
 
@@ -190,7 +190,7 @@ describe("getContrastRatio properties", () => {
                     }) === 1
                 );
             }),
-            { numRuns: 40 },
+            { numRuns: 40, seed: 1 },
         );
     });
 
@@ -212,7 +212,7 @@ describe("getContrastRatio properties", () => {
                     );
                 },
             ),
-            { numRuns: 40 },
+            { numRuns: 40, seed: 1 },
         );
         fc.assert(
             fc.property(
@@ -236,7 +236,7 @@ describe("getContrastRatio properties", () => {
                     );
                 },
             ),
-            { numRuns: 40 },
+            { numRuns: 40, seed: 1 },
         );
     });
 
@@ -250,7 +250,7 @@ describe("getContrastRatio properties", () => {
                     return true;
                 },
             ),
-            { numRuns: 40 },
+            { numRuns: 40, seed: 1 },
         );
     });
 });

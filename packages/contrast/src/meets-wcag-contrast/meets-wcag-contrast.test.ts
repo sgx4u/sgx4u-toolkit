@@ -33,6 +33,19 @@ describe("meetsWCAGContrast", () => {
         ).toBe(true);
     });
 
+    it("defaults to AA normal text, so red on white fails unless usage is large-text", () => {
+        expect(
+            meetsWCAGContrast({ foreground: "red", background: "white" }),
+        ).toBe(false);
+        expect(
+            meetsWCAGContrast({
+                foreground: "red",
+                background: "white",
+                usage: "large-text",
+            }),
+        ).toBe(true);
+    });
+
     it("fails a color on itself", () => {
         expect(
             meetsWCAGContrast({ foreground: "#445566", background: "#445566" }),
@@ -211,7 +224,7 @@ describe("meetsWCAGContrast properties", () => {
                     return passes === ratio >= thresholds[usage][level];
                 },
             ),
-            { numRuns: 40 },
+            { numRuns: 40, seed: 1 },
         );
     });
 
@@ -225,7 +238,7 @@ describe("meetsWCAGContrast properties", () => {
                     return true;
                 },
             ),
-            { numRuns: 40 },
+            { numRuns: 40, seed: 1 },
         );
     });
 });

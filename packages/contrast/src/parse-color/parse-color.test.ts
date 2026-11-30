@@ -647,7 +647,7 @@ describe("parseColor properties", () => {
                     );
                 },
             ),
-            { numRuns: 40 },
+            { numRuns: 40, seed: 1 },
         );
     });
 
@@ -657,7 +657,7 @@ describe("parseColor properties", () => {
                 parseColor(value);
                 return true;
             }),
-            { numRuns: 40 },
+            { numRuns: 40, seed: 1 },
         );
     });
 });

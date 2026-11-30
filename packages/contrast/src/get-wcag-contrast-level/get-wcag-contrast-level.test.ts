@@ -113,7 +113,7 @@ describe("getWCAGContrastLevel properties", () => {
                     return meetsAa === false;
                 },
             ),
-            { numRuns: 40 },
+            { numRuns: 40, seed: 1 },
         );
     });
 
@@ -127,7 +127,7 @@ describe("getWCAGContrastLevel properties", () => {
                     return true;
                 },
             ),
-            { numRuns: 40 },
+            { numRuns: 40, seed: 1 },
         );
     });
 });

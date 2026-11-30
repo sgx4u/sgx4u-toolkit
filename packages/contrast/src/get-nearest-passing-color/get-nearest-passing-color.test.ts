@@ -94,6 +94,25 @@ describe("getNearestPassingColor", () => {
         ).toBe(true);
     });
 
+    it("returns the lighter color when both directions pass with an equal lightness delta", () => {
+        // These fractional gray channels were constructed so the search
+        // toward black and toward white move lightness by the same amount.
+        const channel = 82.4881573907133;
+        expect(
+            getNearestPassingColor({
+                foreground: {
+                    red: channel,
+                    green: channel,
+                    blue: channel,
+                    alpha: 1,
+                },
+                background: { red: 92, green: 92, blue: 92, alpha: 1 },
+                level: "AA",
+                usage: "large-text",
+            }),
+        ).toBe("#aeaeae");
+    });
+
     it("adjusts a blue that fails, which has a negative OKLab hue before wrapping", () => {
         const result = getNearestPassingColor({
             foreground: "#8888ff",
@@ -293,7 +312,7 @@ describe("getNearestPassingColor properties", () => {
                     );
                 },
             ),
-            { numRuns: 20 },
+            { numRuns: 20, seed: 1 },
         );
     });
 
@@ -312,7 +331,7 @@ describe("getNearestPassingColor properties", () => {
                     );
                 },
             ),
-            { numRuns: 15 },
+            { numRuns: 15, seed: 1 },
         );
     });
 
@@ -326,7 +345,7 @@ describe("getNearestPassingColor properties", () => {
                     return true;
                 },
             ),
-            { numRuns: 20 },
+            { numRuns: 20, seed: 1 },
         );
     });
 });

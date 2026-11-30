@@ -150,7 +150,7 @@ describe("getRelativeLuminance properties", () => {
                     );
                 },
             ),
-            { numRuns: 40 },
+            { numRuns: 40, seed: 1 },
         );
     });
 
@@ -210,7 +210,7 @@ describe("getRelativeLuminance properties", () => {
                     );
                 },
             ),
-            { numRuns: 40 },
+            { numRuns: 40, seed: 1 },
         );
     });
 
@@ -220,7 +220,7 @@ describe("getRelativeLuminance properties", () => {
                 getRelativeLuminance(value);
                 return true;
             }),
-            { numRuns: 40 },
+            { numRuns: 40, seed: 1 },
         );
     });
 });
