@@ -25,7 +25,7 @@
 
 `@sgx4u/chunk` splits text and Markdown into chunks that stay under a token ceiling, and it trims a Markdown document to that ceiling. Each chunk carries UTF-16 source offsets and, for Markdown, the heading path. You pass the tokenizer. The package does not bundle one.
 
-`estimateTokenCount` and `truncateMarkdownToTokens` are the toolkit's single home for token estimation and Markdown trimming. `@sgx4u/to-markdown` imports both from here.
+`estimateTokenCount` and `truncateMarkdownToTokens` are the toolkit's single home for token estimation and Markdown trimming. `@sgx4u/to-markdown` will import both from here.
 
 Experimental (`0.x`). Breaking changes may land in minor versions until 1.0.0.
 
