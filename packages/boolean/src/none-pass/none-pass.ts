@@ -8,7 +8,7 @@ import { assertPredicates } from "../utils/assert-predicates.util.js";
  * at the first `true`. If a predicate throws, that exception propagates.
  * The input list is not copied or mutated.
  *
- * @throws {TypeError} When `predicates` is not an array, or any entry is not a function.
+ * @throws {@link TypeError} When `predicates` is not an array, or any entry is not a function.
  * @example
  * nonePass([(value: number) => value < 0])(4); // true
  */

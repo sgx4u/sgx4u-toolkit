@@ -65,8 +65,8 @@ import type {
  * `lenient` `false`, no `fallback`, `formatStyle` `"true-false"`, and
  * `formatCapitalization` `"lower"`.
  *
- * @throws {TypeError} When `config` is not an object, or an option has the wrong type.
- * @throws {RangeError} When the folded truthy and falsy words share a word.
+ * @throws {@link TypeError} When `config` is not an object, or an option has the wrong type.
+ * @throws {@link RangeError} When the folded truthy and falsy words share a word. The message names that word.
  * @example
  * createBoolean({ locale: "fr" }).parseBoolean("oui"); // true
  */

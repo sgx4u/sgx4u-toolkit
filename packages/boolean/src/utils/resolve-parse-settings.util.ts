@@ -51,8 +51,8 @@ export type ResolvedParseSettingsType = {
  * after trim and case-folding, throws. An empty word is skipped so it cannot
  * match an empty string.
  *
- * @throws {TypeError} When a provided option has the wrong type, or `wordListMode` is not `"extend"` or `"replace"`.
- * @throws {RangeError} When a folded word would be both truthy and falsy.
+ * @throws {@link TypeError} When a provided option has the wrong type, or `wordListMode` is not `"extend"` or `"replace"`.
+ * @throws {@link RangeError} When a folded word would be both truthy and falsy.
  */
 export function resolveParseSettings(
     options: RawParseOptionsType,
@@ -192,7 +192,7 @@ export function resolveParseSettings(
  *
  * @param word - Already trimmed and folded.
  * @param bucket - The set that will be matched with this fold.
- * @throws {RangeError} When `word` is already on the other side.
+ * @throws {@link RangeError} When `word` is already on the other side.
  */
 function addWord({
     side,
@@ -226,7 +226,7 @@ function addWord({
 
 /**
  * @returns A string locale, or `undefined` when the caller omitted it.
- * @throws {TypeError} When `locale` is provided and is not a string.
+ * @throws {@link TypeError} When `locale` is provided and is not a string.
  */
 function readLocale(locale: unknown): string | undefined {
     if (locale === undefined) return undefined;
@@ -241,7 +241,7 @@ function readLocale(locale: unknown): string | undefined {
 
 /**
  * @returns `"extend"` when omitted.
- * @throws {TypeError} When the mode is not `"extend"` or `"replace"`.
+ * @throws {@link TypeError} When the mode is not `"extend"` or `"replace"`.
  */
 function readWordListMode(wordListMode: unknown): WordListModeType {
     if (wordListMode === undefined || wordListMode === "extend") {
@@ -257,7 +257,7 @@ function readWordListMode(wordListMode: unknown): WordListModeType {
 /**
  * @param name - Option name used in the error.
  * @returns The flag the caller set, or `defaultValue`.
- * @throws {TypeError} When `value` is provided and is not a boolean.
+ * @throws {@link TypeError} When `value` is provided and is not a boolean.
  */
 function readBooleanOption({
     value,
@@ -274,7 +274,7 @@ function readBooleanOption({
 /**
  * @param name - Option name used in the error.
  * @returns The boolean, or `undefined` when the caller omitted it.
- * @throws {TypeError} When `value` is provided and is not a boolean.
+ * @throws {@link TypeError} When `value` is provided and is not a boolean.
  */
 function readOptionalBoolean({
     value,
@@ -296,7 +296,7 @@ function readOptionalBoolean({
 /**
  * @param name - Option name used in the error.
  * @returns The strings, or an empty array when the caller omitted the list.
- * @throws {TypeError} When `value` is not an array of strings.
+ * @throws {@link TypeError} When `value` is not an array of strings.
  */
 function readStringArray({
     value,
