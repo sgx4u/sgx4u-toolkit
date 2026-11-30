@@ -1,5 +1,6 @@
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { chunkMarkdown } from "../index.js";
+import { chunkMarkdown, estimateTokenCount } from "../index.js";
 
 function countWords(text: string): number {
     const trimmed = text.trim();
@@ -43,6 +44,57 @@ Closing words.
 `;
 
 describe("chunkMarkdown", () => {
+    it("keeps Markdown chunks ordered, within the ceiling, and non-overlapping", () => {
+        fc.assert(
+            fc.property(
+                fc.string({ maxLength: 40 }),
+                fc.integer({ min: 8, max: 24 }),
+                (text, maxTokens) => {
+                    const options = {
+                        text,
+                        maxTokens,
+                        overlapTokens: 0 as const,
+                        locale: "en",
+                    };
+                    let chunks: ReturnType<typeof chunkMarkdown>;
+                    try {
+                        chunks = chunkMarkdown(options);
+                    } catch (error) {
+                        expect(error).toBeInstanceOf(RangeError);
+                        return;
+                    }
+                    expect(chunkMarkdown(options)).toEqual(chunks);
+                    const covered = new Set<number>();
+                    chunks.forEach((chunk, index) => {
+                        expect(chunk.index).toBe(index);
+                        expect(chunk.tokenCount).toBeLessThanOrEqual(maxTokens);
+                        expect(chunk.tokenCount).toBe(
+                            estimateTokenCount(chunk.text),
+                        );
+                        for (
+                            let offset = chunk.start;
+                            offset < chunk.end;
+                            offset += 1
+                        ) {
+                            expect(covered.has(offset)).toBe(false);
+                            covered.add(offset);
+                        }
+                    });
+                    if (text.trim().length === 0) {
+                        expect(chunks).toEqual([]);
+                        return;
+                    }
+                    for (let offset = 0; offset < text.length; offset += 1) {
+                        if (text[offset]?.trim()) {
+                            expect(covered.has(offset)).toBe(true);
+                        }
+                    }
+                },
+            ),
+            { numRuns: 25 },
+        );
+    });
+
     it("returns an empty list for empty or whitespace-only markdown", () => {
         expect(chunkMarkdown({ text: "" })).toEqual([]);
         expect(chunkMarkdown({ text: "\n\n" })).toEqual([]);

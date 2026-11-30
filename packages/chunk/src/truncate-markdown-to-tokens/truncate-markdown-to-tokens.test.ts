@@ -1,3 +1,4 @@
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { estimateTokenCount, truncateMarkdownToTokens } from "../index.js";
 
@@ -12,6 +13,50 @@ function countCodePoints(text: string): number {
 }
 
 describe("truncateMarkdownToTokens", () => {
+    it("stays within the budget and keeps a prefix except for a re-closed fence", () => {
+        fc.assert(
+            fc.property(
+                fc.string({ maxLength: 48 }),
+                fc.integer({ min: 8, max: 30 }),
+                (markdown, maxTokens) => {
+                    const frozen = Object.freeze({
+                        markdown,
+                        maxTokens,
+                        marker: null,
+                    });
+                    const result = truncateMarkdownToTokens(frozen);
+                    expect(result.estimatedTokens).toBeLessThanOrEqual(
+                        maxTokens,
+                    );
+                    expect(result.estimatedTokens).toBe(
+                        estimateTokenCount(result.markdown),
+                    );
+                    expect(truncateMarkdownToTokens(frozen)).toEqual(result);
+                    if (!result.truncated) {
+                        expect(result.markdown).toBe(markdown);
+                        expect(result.omittedBlocks).toBe(0);
+                        return;
+                    }
+                    const withoutCloser = result.markdown.replace(
+                        /\n?(?:`{3,}|~{3,})[ \t]*\n?$/,
+                        "",
+                    );
+                    expect(
+                        markdown.startsWith(result.markdown) ||
+                            markdown.startsWith(withoutCloser),
+                    ).toBe(true);
+                    const lastLine =
+                        result.markdown
+                            .split(/\r\n|\n|\r/)
+                            .filter((line) => line.trim().length > 0)
+                            .at(-1) ?? "";
+                    expect(/^#{1,6}(?:[ \t]|$)/.test(lastLine)).toBe(false);
+                },
+            ),
+            { numRuns: 25 },
+        );
+    });
+
     it("returns the input unchanged when it fits", () => {
         const markdown = "# Title\n\nShort paragraph.\n";
         const result = truncateMarkdownToTokens({

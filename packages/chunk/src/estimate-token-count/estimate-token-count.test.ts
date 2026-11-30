@@ -1,3 +1,4 @@
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { estimateTokenCount } from "../index.js";
 
@@ -55,6 +56,29 @@ describe("estimateTokenCount", () => {
             const current = counts[index] ?? 0;
             expect(current).toBeGreaterThanOrEqual(previous);
         }
+    });
+
+    it("stays at least 1 for non-empty text and never decreases when text is appended", () => {
+        fc.assert(
+            fc.property(
+                fc.string({ maxLength: 24 }),
+                fc.string({ maxLength: 12 }),
+                (prefix, suffix) => {
+                    const combined = `${prefix}${suffix}`;
+                    const prefixCount = estimateTokenCount(prefix);
+                    const combinedCount = estimateTokenCount(combined);
+                    expect(combinedCount).toBeGreaterThanOrEqual(prefixCount);
+                    if (prefix.length > 0) {
+                        expect(prefixCount).toBeGreaterThanOrEqual(1);
+                    }
+                    if (combined.length > 0) {
+                        expect(combinedCount).toBeGreaterThanOrEqual(1);
+                    }
+                    expect(estimateTokenCount(prefix)).toBe(prefixCount);
+                },
+            ),
+            { numRuns: 40 },
+        );
     });
 
     it("throws TypeError when text is not a string", () => {

@@ -1,3 +1,4 @@
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { chunkText, estimateTokenCount } from "../index.js";
 
@@ -242,6 +243,70 @@ describe("chunkText", () => {
         expect(() =>
             estimateTokenCount(Symbol("token") as unknown as string),
         ).toThrow(/Symbol/);
+    });
+
+    it("keeps every chunk inside the ceiling and on grapheme boundaries", () => {
+        const graphemes = new Intl.Segmenter("en", { granularity: "grapheme" });
+        fc.assert(
+            fc.property(
+                fc.string({ maxLength: 36 }),
+                fc.integer({ min: 8, max: 24 }),
+                (text, maxTokens) => {
+                    const options = {
+                        text,
+                        maxTokens,
+                        overlapTokens: 0 as const,
+                        locale: "en",
+                    };
+                    let chunks: ReturnType<typeof chunkText>;
+                    try {
+                        chunks = chunkText(options);
+                    } catch (error) {
+                        expect(error).toBeInstanceOf(RangeError);
+                        return;
+                    }
+                    expect(chunkText(options)).toEqual(chunks);
+                    let covered = "";
+                    chunks.forEach((chunk, index) => {
+                        expect(chunk.index).toBe(index);
+                        expect(chunk.tokenCount).toBeLessThanOrEqual(maxTokens);
+                        expect(chunk.tokenCount).toBe(
+                            estimateTokenCount(chunk.text),
+                        );
+                        expect(chunk.text).toBe(
+                            text.slice(chunk.start, chunk.end),
+                        );
+                        expect(chunk.headingPath).toEqual([]);
+                        if (index > 0) {
+                            expect(chunk.start).toBeGreaterThanOrEqual(
+                                chunks[index - 1]?.end ?? 0,
+                            );
+                        }
+                        covered += chunk.text;
+                    });
+                    if (text.trim().length === 0) {
+                        expect(chunks).toEqual([]);
+                        return;
+                    }
+                    expect(covered).toBe(text);
+                    for (const segment of graphemes.segment(text)) {
+                        const segmentStart = segment.index;
+                        const segmentEnd =
+                            segmentStart + segment.segment.length;
+                        for (const chunk of chunks) {
+                            const startsInside =
+                                chunk.start > segmentStart &&
+                                chunk.start < segmentEnd;
+                            const endsInside =
+                                chunk.end > segmentStart &&
+                                chunk.end < segmentEnd;
+                            expect(startsInside || endsInside).toBe(false);
+                        }
+                    }
+                },
+            ),
+            { numRuns: 30 },
+        );
     });
 
     it("throws when sizes, the counter, or the locale are invalid", () => {
