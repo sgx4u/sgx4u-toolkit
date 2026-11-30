@@ -3,23 +3,24 @@ import { toPathCase } from "./to-path-case.js";
 
 describe("toPathCase", () => {
     it("converts separators and camel boundaries", () => {
-        expect(toPathCase("foo bar")).toBe(toPathCase("fooBar"));
-        expect(toPathCase("XMLHttpRequest")).toBeTypeOf("string");
+        expect(toPathCase("foo bar")).toBe("foo/bar");
+        expect(toPathCase("fooBar")).toBe("foo/bar");
+        expect(toPathCase("XMLHttpRequest")).toBe("xml/http/request");
         expect(toPathCase("")).toBe("");
         expect(toPathCase(null as never)).toBeUndefined();
     });
 
     it("honors consecutive uppercase and merged digits", () => {
-        const plain = toPathCase("userID");
-        const kept = toPathCase({
-            value: "userID",
-            keepConsecutiveUppercase: true,
-        });
-        expect(typeof plain).toBe("string");
-        expect(typeof kept).toBe("string");
+        expect(toPathCase("userID")).toBe("user/id");
+        expect(
+            toPathCase({
+                value: "userID",
+                keepConsecutiveUppercase: true,
+            }),
+        ).toBe("user/id");
         expect(
             toPathCase({ value: "V1.2", mergeAmbiguousCharacters: true }),
-        ).toBeTypeOf("string");
+        ).toBe("v12");
     });
 
     it("rejects a bad locale", () => {

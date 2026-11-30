@@ -4,23 +4,24 @@ import { toConstantCase } from "./to-constant-case.js";
 
 describe("toConstantCase", () => {
     it("converts separators and camel boundaries", () => {
-        expect(toConstantCase("foo bar")).toBe(toConstantCase("fooBar"));
-        expect(toConstantCase("XMLHttpRequest")).toBeTypeOf("string");
+        expect(toConstantCase("foo bar")).toBe("FOO_BAR");
+        expect(toConstantCase("fooBar")).toBe("FOO_BAR");
+        expect(toConstantCase("XMLHttpRequest")).toBe("XML_HTTP_REQUEST");
         expect(toConstantCase("")).toBe("");
         expect(toConstantCase(null as never)).toBeUndefined();
     });
 
     it("honors consecutive uppercase and merged digits", () => {
-        const plain = toConstantCase("userID");
-        const kept = toConstantCase({
-            value: "userID",
-            keepConsecutiveUppercase: true,
-        });
-        expect(typeof plain).toBe("string");
-        expect(typeof kept).toBe("string");
+        expect(toConstantCase("userID")).toBe("USER_ID");
+        expect(
+            toConstantCase({
+                value: "userID",
+                keepConsecutiveUppercase: true,
+            }),
+        ).toBe("USER_ID");
         expect(
             toConstantCase({ value: "V1.2", mergeAmbiguousCharacters: true }),
-        ).toBeTypeOf("string");
+        ).toBe("V12");
     });
 
     it("rejects a bad locale", () => {
@@ -89,7 +90,7 @@ describe("unicode and invalid input", () => {
                     expect(toConstantCase(once)).toBe(once);
                 },
             ),
-            { numRuns: 20 },
+            { numRuns: 20, seed: 20_261_130 },
         );
     });
 });

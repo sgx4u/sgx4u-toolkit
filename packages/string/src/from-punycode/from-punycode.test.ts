@@ -2,7 +2,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { fromPunycode } from "./from-punycode.js";
 describe("fromPunycode", () => {
     it("encodes a string", () => {
-        expect(fromPunycode("hi")).toBeTypeOf("string");
+        expect(fromPunycode("hi")).toBe("hi");
+        expect(fromPunycode("xn--mnchen-3ya")).toBe("münchen");
         expect(fromPunycode(null)).toBeUndefined();
     });
 });

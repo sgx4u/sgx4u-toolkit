@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { ensurePrefix } from "./ensure-prefix.js";
 describe("ensurePrefix", () => {
-    it("applies the affix once", () => {
-        const result = ensurePrefix({ value: "hello", prefix: "x" });
-        expect(typeof result).toBe("string");
+    it("adds a prefix only when it is missing", () => {
+        expect(ensurePrefix({ value: "hello", prefix: "x" })).toBe("xhello");
+        expect(ensurePrefix({ value: "xhello", prefix: "x" })).toBe("xhello");
+        expect(ensurePrefix({ value: "hello", prefix: "" })).toBe("hello");
         expect(
             ensurePrefix({ value: 1 as unknown as string, prefix: "x" }),
         ).toBeUndefined();

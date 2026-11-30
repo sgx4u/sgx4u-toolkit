@@ -3,7 +3,7 @@ import { encodeBase64URL } from "./encode-base64-url.js";
 import { decodeBase64URL } from "../decode-base64-url/decode-base64-url.js";
 describe("encodeBase64URL", () => {
     it("encodes a string", () => {
-        expect(encodeBase64URL("hi")).toBeTypeOf("string");
+        expect(encodeBase64URL("hi")).toBe("aGk");
         expect(encodeBase64URL(null)).toBeUndefined();
     });
 });

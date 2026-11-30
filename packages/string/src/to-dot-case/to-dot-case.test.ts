@@ -3,23 +3,24 @@ import { toDotCase } from "./to-dot-case.js";
 
 describe("toDotCase", () => {
     it("converts separators and camel boundaries", () => {
-        expect(toDotCase("foo bar")).toBe(toDotCase("fooBar"));
-        expect(toDotCase("XMLHttpRequest")).toBeTypeOf("string");
+        expect(toDotCase("foo bar")).toBe("foo.bar");
+        expect(toDotCase("fooBar")).toBe("foo.bar");
+        expect(toDotCase("XMLHttpRequest")).toBe("xml.http.request");
         expect(toDotCase("")).toBe("");
         expect(toDotCase(null as never)).toBeUndefined();
     });
 
     it("honors consecutive uppercase and merged digits", () => {
-        const plain = toDotCase("userID");
-        const kept = toDotCase({
-            value: "userID",
-            keepConsecutiveUppercase: true,
-        });
-        expect(typeof plain).toBe("string");
-        expect(typeof kept).toBe("string");
+        expect(toDotCase("userID")).toBe("user.id");
+        expect(
+            toDotCase({
+                value: "userID",
+                keepConsecutiveUppercase: true,
+            }),
+        ).toBe("user.id");
         expect(
             toDotCase({ value: "V1.2", mergeAmbiguousCharacters: true }),
-        ).toBeTypeOf("string");
+        ).toBe("v12");
     });
 
     it("rejects a bad locale", () => {

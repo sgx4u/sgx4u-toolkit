@@ -2,8 +2,9 @@ import { describe, expect, it } from "vitest";
 import { getSubstringBefore } from "./get-substring-before.js";
 describe("getSubstringBefore", () => {
     it("reads around the separator", () => {
-        const found = getSubstringBefore({ value: "a-b-c", separator: "-" });
-        expect(typeof found).toBe("string");
+        expect(getSubstringBefore({ value: "a-b-c", separator: "-" })).toBe(
+            "a",
+        );
         expect(
             getSubstringBefore({
                 value: "abc",

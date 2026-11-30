@@ -3,26 +3,27 @@ import { toPascalSnakeCase } from "./to-pascal-snake-case.js";
 
 describe("toPascalSnakeCase", () => {
     it("converts separators and camel boundaries", () => {
-        expect(toPascalSnakeCase("foo bar")).toBe(toPascalSnakeCase("fooBar"));
-        expect(toPascalSnakeCase("XMLHttpRequest")).toBeTypeOf("string");
+        expect(toPascalSnakeCase("foo bar")).toBe("Foo_Bar");
+        expect(toPascalSnakeCase("fooBar")).toBe("Foo_Bar");
+        expect(toPascalSnakeCase("XMLHttpRequest")).toBe("Xml_Http_Request");
         expect(toPascalSnakeCase("")).toBe("");
         expect(toPascalSnakeCase(null as never)).toBeUndefined();
     });
 
     it("honors consecutive uppercase and merged digits", () => {
-        const plain = toPascalSnakeCase("userID");
-        const kept = toPascalSnakeCase({
-            value: "userID",
-            keepConsecutiveUppercase: true,
-        });
-        expect(typeof plain).toBe("string");
-        expect(typeof kept).toBe("string");
+        expect(toPascalSnakeCase("userID")).toBe("User_Id");
+        expect(
+            toPascalSnakeCase({
+                value: "userID",
+                keepConsecutiveUppercase: true,
+            }),
+        ).toBe("User_ID");
         expect(
             toPascalSnakeCase({
                 value: "V1.2",
                 mergeAmbiguousCharacters: true,
             }),
-        ).toBeTypeOf("string");
+        ).toBe("V12");
     });
 
     it("rejects a bad locale", () => {

@@ -3,23 +3,24 @@ import { toTrainCase } from "./to-train-case.js";
 
 describe("toTrainCase", () => {
     it("converts separators and camel boundaries", () => {
-        expect(toTrainCase("foo bar")).toBe(toTrainCase("fooBar"));
-        expect(toTrainCase("XMLHttpRequest")).toBeTypeOf("string");
+        expect(toTrainCase("foo bar")).toBe("Foo-Bar");
+        expect(toTrainCase("fooBar")).toBe("Foo-Bar");
+        expect(toTrainCase("XMLHttpRequest")).toBe("Xml-Http-Request");
         expect(toTrainCase("")).toBe("");
         expect(toTrainCase(null as never)).toBeUndefined();
     });
 
     it("honors consecutive uppercase and merged digits", () => {
-        const plain = toTrainCase("userID");
-        const kept = toTrainCase({
-            value: "userID",
-            keepConsecutiveUppercase: true,
-        });
-        expect(typeof plain).toBe("string");
-        expect(typeof kept).toBe("string");
+        expect(toTrainCase("userID")).toBe("User-Id");
+        expect(
+            toTrainCase({
+                value: "userID",
+                keepConsecutiveUppercase: true,
+            }),
+        ).toBe("User-ID");
         expect(
             toTrainCase({ value: "V1.2", mergeAmbiguousCharacters: true }),
-        ).toBeTypeOf("string");
+        ).toBe("V12");
     });
 
     it("rejects a bad locale", () => {

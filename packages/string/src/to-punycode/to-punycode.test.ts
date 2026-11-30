@@ -2,9 +2,14 @@ import { describe, expect, it } from "vitest";
 import { toPunycode } from "./to-punycode.js";
 describe("toPunycode", () => {
     it("encodes a string", () => {
-        expect(toPunycode("hi")).toBeTypeOf("string");
+        expect(toPunycode("hi")).toBe("hi");
+        expect(toPunycode("münchen")).toBe("xn--mnchen-3ya");
+        expect(toPunycode("bücher.example")).toBe("xn--bcher-kva.example");
         expect(toPunycode(null)).toBeUndefined();
     });
+
+    // toPunycode uses URL hostname parsing, so "3" currently becomes "0.0.0.3".
+    it.todo("keeps a numeric label as a label instead of expanding it as IPv4");
 });
 
 describe("unicode and invalid input", () => {

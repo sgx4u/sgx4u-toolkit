@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { removeSuffix } from "./remove-suffix.js";
 describe("removeSuffix", () => {
-    it("applies the affix once", () => {
-        const result = removeSuffix({ value: "hello", suffix: "x" });
-        expect(typeof result).toBe("string");
+    it("removes a matching suffix once", () => {
+        expect(removeSuffix({ value: "hello", suffix: "x" })).toBe("hello");
+        expect(removeSuffix({ value: "hellox", suffix: "x" })).toBe("hello");
+        expect(removeSuffix({ value: "helloxx", suffix: "x" })).toBe("hellox");
+        expect(removeSuffix({ value: "hello", suffix: "" })).toBe("hello");
         expect(
             removeSuffix({ value: 1 as unknown as string, suffix: "x" }),
         ).toBeUndefined();
