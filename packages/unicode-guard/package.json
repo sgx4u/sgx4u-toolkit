@@ -32,6 +32,17 @@
                 "default": "./dist/confusables.cjs"
             }
         },
+        "./ideographic-variation": {
+            "@sgx4u/source": "./src/ideographic-variation/index.ts",
+            "import": {
+                "types": "./dist/ideographic-variation.d.ts",
+                "default": "./dist/ideographic-variation.js"
+            },
+            "require": {
+                "types": "./dist/ideographic-variation.d.cts",
+                "default": "./dist/ideographic-variation.cjs"
+            }
+        },
         "./package.json": "./package.json"
     },
     "files": [

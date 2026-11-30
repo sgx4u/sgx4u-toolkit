@@ -4,7 +4,7 @@
 
 Summary: First release of @sgx4u/unicode-guard, for finding, revealing, and stripping hidden Unicode characters and for detecting confusable and mixed-script text.
 
-Added: `guardText` reports hidden characters and strips, detects, or escapes them. The default strip keeps emoji ZWJ sequences, the England, Scotland, and Wales flag tag sequences, valid emoji presentation selectors, registered ideographic variation sequences, and ZWJ or ZWNJ in the UTS #39 joiner contexts. LRM, RLM, and ALM stay only when the text contains a right-to-left letter.
+Added: `guardText` reports hidden characters and strips, detects, or escapes them. The default strip keeps emoji ZWJ sequences, the England, Scotland, and Wales flag tag sequences, valid emoji presentation selectors, VS17 through VS256 right after an ideograph, and ZWJ or ZWNJ in the UTS #39 joiner contexts. LRM, RLM, and ALM stay only when the text contains a right-to-left letter.
 
 Added: Hidden characters are tags, bidi controls, directional marks, zero-width characters, variation selectors, controls, private-use characters, noncharacters, and every other `Default_Ignorable_Code_Point`, including U+00AD SOFT HYPHEN, U+034F, and the Hangul fillers. A leading U+FEFF is kept as a byte order mark.
 
@@ -13,5 +13,7 @@ Added: `findHiddenCharacters` lists hidden characters without changing the text.
 Added: `revealHiddenText` decodes ASCII hidden in tag characters outside an RGI emoji tag sequence, or returns `undefined` when there is none.
 
 Added: `KeepPolicy` chooses which of those exceptions to keep. `createUnicodeGuard` returns the guard functions with `mode`, `keep`, and `normalize` bound as the defaults. Instances do not share option objects.
+
+Added: `isRegisteredIdeographicVariation` and `stripUnregisteredIdeographicVariations` are exported from `@sgx4u/unicode-guard/ideographic-variation`. They check VS17 through VS256 against the Ideographic Variation Database of 2026-08-03, which the root entry does not import.
 
 Added: `toConfusableSkeleton`, `areConfusable`, `getScripts`, and `isMixedScript` are exported from `@sgx4u/unicode-guard/confusables`. The skeleton is NFD, the Unicode 17.0.0 confusable mapping, then NFD again. `isMixedScript` is false for a single script and for the UTS #39 highly restrictive sets (Latin with Han and Hiragana and Katakana, Latin with Han and Bopomofo, Latin with Han and Hangul).

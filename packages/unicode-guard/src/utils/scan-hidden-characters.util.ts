@@ -10,7 +10,6 @@ import type {
 } from "../guard-text/guard-text.type.js";
 import { classifyHiddenCharacter } from "./classify-hidden-character.util.js";
 import { matchKeptEmojiSequence } from "./emoji-sequence.util.js";
-import { isRegisteredIdeographicVariation } from "./ideographic-variation.util.js";
 import {
     matchesJoinerRuleA1,
     matchesJoinerRuleA2,
@@ -19,6 +18,8 @@ import {
 import { readCodePoint } from "./read-code-point.util.js";
 import type { ResolvedGuardOptions } from "./read-guard-options.util.js";
 import { hasRightToLeftScript } from "./right-to-left-script.util.js";
+
+const ideographicPattern = /^\p{Ideographic}$/u;
 
 /**
  * Scans `text` once. Detect mode returns the same string. Strip and escape
@@ -127,6 +128,13 @@ function shouldKeepHiddenCharacter({
     return false;
 }
 
+/**
+ * Length of an ideograph followed by VS17..VS256, or 0.
+ *
+ * The root entry does not check the Ideographic Variation Database, because
+ * that table would add about 17 kB brotli to every import. Exact validation is
+ * on the `@sgx4u/unicode-guard/ideographic-variation` subpath.
+ */
 function matchIdeographicVariation(text: string, index: number): number {
     const base = readCodePoint(text, index);
     if (base === undefined) return 0;
@@ -139,7 +147,7 @@ function matchIdeographicVariation(text: string, index: number): number {
     ) {
         return 0;
     }
-    if (!isRegisteredIdeographicVariation(base.codePoint, selector.codePoint)) {
+    if (!ideographicPattern.test(String.fromCodePoint(base.codePoint))) {
         return 0;
     }
     return selector.nextIndex - index;

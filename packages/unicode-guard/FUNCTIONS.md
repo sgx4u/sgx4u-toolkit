@@ -4,7 +4,7 @@ Every export of `@sgx4u/unicode-guard`. Guides for each function are linked from
 
 A function that takes one value takes it directly. A function that takes several named values takes one flat object.
 
-The confusable and mixed-script exports are on the `@sgx4u/unicode-guard/confusables` subpath. They are not part of the root entry.
+The confusable and mixed-script exports are on the `@sgx4u/unicode-guard/confusables` subpath, and the exact ideographic variation checks are on `@sgx4u/unicode-guard/ideographic-variation`. Neither is part of the root entry.
 
 ## Hidden characters
 
@@ -68,3 +68,12 @@ Import these from `@sgx4u/unicode-guard/confusables`.
 | `areConfusable`        | `{ first: string, second: string }` | `boolean`  | Reports whether two different strings have the same confusable skeleton.         |
 | `getScripts`           | `text: string`                      | `string[]` | Returns the resolved script set of `text`, ignoring Common and Inherited.        |
 | `isMixedScript`        | `text: string`                      | `boolean`  | Reports whether `text` mixes scripts beyond the UTS #39 highly restrictive sets. |
+
+## Ideographic variation
+
+Import these from `@sgx4u/unicode-guard/ideographic-variation`.
+
+| Function                                 | Parameters         | Returns   | Description                                                                                                                   |
+| ---------------------------------------- | ------------------ | --------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `isRegisteredIdeographicVariation`       | `sequence: string` | `boolean` | Reports whether `sequence` is one registered ideographic variation sequence.                                                  |
+| `stripUnregisteredIdeographicVariations` | `text: string`     | `string`  | Returns `text` without ideographic variation selectors that do not form a registered sequence with the character before them. |

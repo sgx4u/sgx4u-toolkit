@@ -270,11 +270,39 @@ describe("guardText", () => {
         ).not.toBe(englandFlag);
     });
 
-    it("strips a text presentation selector and keeps a registered ideographic variation", () => {
+    it("strips a text presentation selector", () => {
         expect(guardText("\u2764\uFE0E").text).toBe("\u2764");
-        const registered = "\u3402\u{E0100}";
-        expect(guardText(registered).text).toBe(registered);
-        expect(guardText("\u4E00\u{E0120}").text).toBe("\u4E00");
+    });
+
+    it.each([
+        { text: "\u3402\u{E0100}", scenario: "a registered sequence" },
+        { text: "\u4E00\u{E0120}", scenario: "an unregistered selector" },
+        { text: "\u4E00\u{E01EF}", scenario: "VS256" },
+        {
+            text: "\u{20000}\u{E0100}",
+            scenario: "a supplementary-plane ideograph",
+        },
+        { text: "\u3007\u{E0100}", scenario: "U+3007 IDEOGRAPHIC NUMBER ZERO" },
+    ])("keeps VS17..VS256 after an ideograph: $scenario", ({ text }) => {
+        expect(guardText(text).text).toBe(text);
+    });
+
+    it.each([
+        { text: "a\u{E0100}b", expected: "ab", scenario: "a Latin letter" },
+        { text: "\u{E0100}", expected: "", scenario: "nothing" },
+        {
+            text: "\u3042\u{E0100}",
+            expected: "\u3042",
+            scenario: "a Hiragana letter",
+        },
+        {
+            text: "\u3402\u{E0100}\u{E0101}",
+            expected: "\u3402\u{E0100}",
+            scenario: "another selector",
+        },
+    ])("strips VS17..VS256 after $scenario", ({ text, expected }) => {
+        expect(guardText(text).text).toBe(expected);
+        expect(reasons(text)).toEqual(["variation-selector"]);
     });
 
     it("does not throw for an empty string or a lone surrogate", () => {

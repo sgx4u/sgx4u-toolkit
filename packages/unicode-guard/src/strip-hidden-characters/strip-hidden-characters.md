@@ -55,3 +55,4 @@ Text with no hidden characters is returned unchanged. Stripping again returns th
 
 - [`guardText`](../guard-text/guard-text.md) also returns the report.
 - [`findHiddenCharacters`](../find-hidden-characters/find-hidden-characters.md) lists the characters this function removes.
+- [`stripUnregisteredIdeographicVariations`](../ideographic-variation/strip-unregistered-ideographic-variations/strip-unregistered-ideographic-variations.md) removes VS17 through VS256 that are not registered for the ideograph before them.

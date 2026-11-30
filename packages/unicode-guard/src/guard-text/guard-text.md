@@ -56,10 +56,11 @@ guardText("a\u200Bb", { mode: "escape" }).text;
 
 ## Edge cases
 
-An empty string returns that string and an empty `removed` list. Tab, line feed, and carriage return stay. A leading U+FEFF stays; a later one is removed. `detect` never changes the text, including when `normalize` is set. A non-string `text`, a non-object `options` or `keep`, or an unknown `mode` or `normalize` throws `TypeError`. The message names the argument and the received value.
+An empty string returns that string and an empty `removed` list. Tab, line feed, and carriage return stay. A leading U+FEFF stays; a later one is removed. VS17 through VS256 stay after any ideograph, registered or not, and are removed elsewhere. `detect` never changes the text, including when `normalize` is set. A non-string `text`, a non-object `options` or `keep`, or an unknown `mode` or `normalize` throws `TypeError`. The message names the argument and the received value.
 
 ## Related
 
 - [`stripHiddenCharacters`](../strip-hidden-characters/strip-hidden-characters.md) returns only the stripped string.
 - [`findHiddenCharacters`](../find-hidden-characters/find-hidden-characters.md) returns only the report.
 - [`revealHiddenText`](../reveal-hidden-text/reveal-hidden-text.md) decodes ASCII hidden in tag characters.
+- [`stripUnregisteredIdeographicVariations`](../ideographic-variation/strip-unregistered-ideographic-variations/strip-unregistered-ideographic-variations.md) removes VS17 through VS256 that are not registered for the ideograph before them.

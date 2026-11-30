@@ -27,7 +27,7 @@
 
 The default strip does not break emoji or ordinary right-to-left text. ZWJ inside an emoji ZWJ sequence stays. The flag emoji for England, Scotland, and Wales stay, because they are built from tag characters. ZWJ and ZWNJ that Arabic, Persian, and Indic words need stay. LRM, RLM, and ALM stay only when the text already contains a right-to-left letter.
 
-Confusable skeletons and script checks live on `@sgx4u/unicode-guard/confusables`, so a caller who only strips hidden characters does not download the confusable table.
+Confusable skeletons and script checks live on `@sgx4u/unicode-guard/confusables`, and exact Ideographic Variation Database checks live on `@sgx4u/unicode-guard/ideographic-variation`, so a caller who only strips hidden characters downloads neither table.
 
 Experimental (`0.x`). Breaking changes may land in minor versions until 1.0.0.
 
@@ -82,7 +82,7 @@ Removed by default:
 | Bidi embedding, override, and isolate controls U+202A..U+202E and U+2066..U+2069                                                                                                        | `bidi-control`       |
 | LRM, RLM, and ALM when the text has no right-to-left letter                                                                                                                             | `directional-mark`   |
 | U+200B, and U+200C or U+200D outside the contexts below                                                                                                                                 | `zero-width`         |
-| Variation selectors outside a valid emoji presentation sequence or a registered ideographic variation sequence                                                                          | `variation-selector` |
+| Variation selectors outside a valid emoji presentation sequence, and VS17..VS256 that do not follow an ideograph                                                                        | `variation-selector` |
 | C0 and C1 controls, and DELETE, except tab, line feed, and carriage return                                                                                                              | `control`            |
 | Private-use characters                                                                                                                                                                  | `private-use`        |
 | Noncharacters                                                                                                                                                                           | `noncharacter`       |
@@ -95,7 +95,7 @@ Kept by default:
 - ZWNJ in UTS #39 §3.1.1 rule A1 (`$LJ $T* ZWNJ $RJ`) and rule A2 (`$L $M* $V $M1* ZWNJ $M1* $L`), and ZWJ in rule B (`$L $M* $V $M1* ZWJ` not followed by a dependent vowel). The matched characters must share one script. The identifier-profile rule that the same span must already be in NFC is not applied: this function scans arbitrary text, and requiring NFC would drop a joiner from text that is only unnormalized. Joining types come from Unicode 17.0.0 `ArabicShaping.txt`, with the standard default that unlisted marks and format characters are transparent. `Joining_Type` is not a JavaScript property escape.
 - LRM (U+200E), RLM (U+200F), and ALM (U+061C) when the text contains a right-to-left letter. Format characters such as ALM and the Arabic number signs carry an Arabic script value but are not letters, so they do not count.
 - A leading U+FEFF.
-- Ideographic variation sequences registered in the Ideographic Variation Database of 2026-08-03.
+- VS17..VS256 (U+E0100..U+E01EF) right after an ideograph (`\p{Ideographic}`). The root entry does not check whether the pair is registered, because the Ideographic Variation Database would add about 17 kB brotli to every import. Use [`stripUnregisteredIdeographicVariations`](#ideographic-variation) for the exact rule.
 
 `KeepPolicy` turns those exceptions off, or turns bidi controls on:
 
@@ -129,6 +129,24 @@ import {
 
 <br />
 
+<h2 id="ideographic-variation">🈷️ Ideographic variation</h2>
+
+```ts
+import {
+    isRegisteredIdeographicVariation,
+    stripUnregisteredIdeographicVariations,
+} from "@sgx4u/unicode-guard/ideographic-variation";
+
+stripUnregisteredIdeographicVariations("\u4E00\u{E0120}\u3402\u{E0100}");
+// "\u4E00\u3402\u{E0100}"
+```
+
+The root guard keeps VS17..VS256 after any ideograph. This subpath checks each pair against the Ideographic Variation Database of 2026-08-03 and removes the selectors that are not registered for the character before them. It carries that database, about 17 kB brotli, so import it only when the exact rule matters.
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+<br />
+
 <h2 id="functions">📘 Functions</h2>
 
 ### Hidden characters
@@ -150,6 +168,11 @@ import {
 - [`getScripts`](./src/confusables/get-scripts/get-scripts.md) returns the resolved script set of `text`, ignoring Common and Inherited.
 - [`isMixedScript`](./src/confusables/is-mixed-script/is-mixed-script.md) reports whether `text` mixes scripts beyond the UTS #39 highly restrictive sets.
 
+### Ideographic variation
+
+- [`isRegisteredIdeographicVariation`](./src/ideographic-variation/is-registered-ideographic-variation/is-registered-ideographic-variation.md) reports whether `sequence` is one registered ideographic variation sequence.
+- [`stripUnregisteredIdeographicVariations`](./src/ideographic-variation/strip-unregistered-ideographic-variations/strip-unregistered-ideographic-variations.md) returns `text` without ideographic variation selectors that do not form a registered sequence with the character before them.
+
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
@@ -158,11 +181,12 @@ import {
 
 A string never throws, including a lone surrogate. A value that is not a string, or an option of the wrong type, throws `TypeError`. The message names the argument and the received value.
 
-| Function                                                                                                  | Error       | Why                                                                                                                                                                           |
-| --------------------------------------------------------------------------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Every root function, and the confusable functions that take a string                                      | `TypeError` | `text` is not a string.                                                                                                                                                       |
-| `guardText`, `findHiddenCharacters`, `stripHiddenCharacters`, `hasHiddenCharacters`, `createUnicodeGuard` | `TypeError` | `options` or `keep` is not an object, `mode` is not `"strip"`, `"detect"`, or `"escape"`, `normalize` is not `"NFC"`, `"NFKC"`, or `false`, or a keep field is not a boolean. |
-| `areConfusable`                                                                                           | `TypeError` | The argument is not an object, or `first` or `second` is not a string.                                                                                                        |
+| Function                                                                                                       | Error       | Why                                                                                                                                                                           |
+| -------------------------------------------------------------------------------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Every root function, the confusable functions that take a string, and `stripUnregisteredIdeographicVariations` | `TypeError` | `text` is not a string.                                                                                                                                                       |
+| `isRegisteredIdeographicVariation`                                                                             | `TypeError` | `sequence` is not a string.                                                                                                                                                   |
+| `guardText`, `findHiddenCharacters`, `stripHiddenCharacters`, `hasHiddenCharacters`, `createUnicodeGuard`      | `TypeError` | `options` or `keep` is not an object, `mode` is not `"strip"`, `"detect"`, or `"escape"`, `normalize` is not `"NFC"`, `"NFKC"`, or `false`, or a keep field is not a boolean. |
+| `areConfusable`                                                                                                | `TypeError` | The argument is not an object, or `first` or `second` is not a string.                                                                                                        |
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -170,7 +194,7 @@ A string never throws, including a lone surrogate. A value that is not a string,
 
 <h2 id="runtime-support">🌐 Runtime support</h2>
 
-Runtime: `universal`. The same source runs in browsers, workers, and Node. It uses Unicode property escapes, `String.prototype.normalize`, and `atob`. It does not use Node built-ins. The confusable table and the ideographic variation table are parsed on first use.
+Runtime: `universal`. The same source runs in browsers, workers, and Node. It uses Unicode property escapes, `String.prototype.normalize`, and `atob`. It does not use Node built-ins. The confusable table and the ideographic variation table are parsed on first use, and only their subpaths import them.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
