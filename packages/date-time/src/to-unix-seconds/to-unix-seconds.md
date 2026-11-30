@@ -41,7 +41,7 @@ toUnixSeconds(-1500);
 
 ## Edge cases
 
-A fractional second is dropped toward minus infinity, so a negative instant moves to a more negative second. `0` and `-0` are `0`. An invalid date throws `RangeError`. The count is Unix time of the absolute instant.
+A fractional second is dropped toward minus infinity, so a negative instant moves to a more negative second. `0` and `-0` are `0`. A date that is not a real date returns `undefined`. The count is Unix time of the absolute instant.
 
 ## Related
 

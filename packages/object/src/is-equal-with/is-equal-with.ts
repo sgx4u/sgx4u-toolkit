@@ -11,7 +11,7 @@ import type { IsEqualWithArgumentsType } from "./is-equal-with.type.js";
  * compared only when `includeSymbols` is `true`. Non-enumerable string keys
  * stay out of the comparison.
  *
- * @throws {TypeError} When `comparator` is not a function.
+ * @throws {@link TypeError} When `comparator` is not a function.
  * @example
  * isEqualWith({
  *     first: { a: 1 },
@@ -44,7 +44,7 @@ export function isEqualWith(
  * Requires `comparator` to be a function.
  *
  * @param value - The `comparator` field.
- * @throws {TypeError} When `value` is not a function.
+ * @throws {@link TypeError} When `value` is not a function.
  */
 function readComparator(
     value: unknown,

@@ -53,7 +53,7 @@ export type SortKeysArgumentsType = {
      * Replaces the default `localeCompare` ordering.
      *
      * @defaultValue omitted. Keys are ordered with `localeCompare`.
-     * @throws {TypeError} When the property is present and is not a function.
+     * @throws {@link TypeError} When the property is present and is not a function.
      */
     compare?: KeyCompareType;
 };

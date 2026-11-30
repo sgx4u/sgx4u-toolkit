@@ -15,10 +15,12 @@ import type {
 /**
  * Returns chunking functions with `config` bound in as the defaults.
  *
- * A value on a single call replaces the stored one. Two chunkers do not
- * share option objects, and nothing is written to module state. The package
- * functions stay on their own defaults. Validation runs now: a bad size or
- * locale throws before the chunker is returned.
+ * A defined field on a later call replaces the stored default for that
+ * call. An omitted field, or one set to `undefined`, keeps the stored
+ * default. Two chunkers do not share option objects, and nothing is
+ * written to module state. The package functions stay on their own
+ * defaults. Validation runs now: a bad size or locale throws before the
+ * chunker is returned.
  *
  * @throws {TypeError} When `config` is not an object, or `countTokens`, `locale`, or `preset` has the wrong type.
  * @throws {RangeError} When a stored size is out of range or `locale` is rejected.

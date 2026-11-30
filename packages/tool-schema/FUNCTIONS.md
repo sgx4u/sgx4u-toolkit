@@ -69,7 +69,7 @@ Returns tool schema helpers with provider, lossy mode, and io bound as defaults.
 - **Type:** `boolean`
 - **Default:** `false`
 
-The instance has `toToolSchema`, `toTool`, and `checkToolSchema`. A call may override `lossy`, `io`, and `fineTuned`. `provider` stays bound. Instances do not share mutable state.
+The instance has `toToolSchema`, `toTool`, and `checkToolSchema`. A defined `lossy`, `io`, or `fineTuned` on a later call replaces the stored default. An omitted field, or one set to `undefined`, keeps the stored default. `provider` stays bound. Instances do not share mutable state.
 
 ## Constant
 

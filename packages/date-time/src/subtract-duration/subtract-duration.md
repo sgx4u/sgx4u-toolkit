@@ -80,7 +80,7 @@ subtractDuration({
 
 ## Edge cases
 
-This is `addDuration` with every field negated. Years and months move the wall clock, then weeks and days. March 31 minus one month is February 28 or 29. Hours and smaller units are elapsed time. A value of the wrong type throws `TypeError`. An invalid duration, a mixed sign, or an unknown option throws `RangeError`. `"reject"` throws when the resulting day does not exist or when it hits a gap or overlap.
+This is `addDuration` with every field negated. Years and months move the wall clock, then weeks and days. March 31 minus one month is February 28 or 29. Hours and smaller units are elapsed time. A date or duration that is not usable, including a mixed sign, returns `undefined`. An unknown option throws `RangeError`. `"reject"` throws when the resulting day does not exist or when it hits a gap or overlap.
 
 A calendar day keeps the local clock time, so one day across the 2024 spring-forward in `America/New_York` is 23 hours. Twenty-four hours is elapsed time and stays 24 hours. `"compatible"` moves a skipped result forward by the gap and keeps the earlier instant of a repeated time.
 

@@ -57,8 +57,8 @@ type ConvertStateType = {
  * stopped subtree keeps its original reference. The input is not mutated.
  * `null`, primitives, and arrays return `undefined`.
  *
- * @throws {RangeError} When `case` or `pathStyle` is unknown, or a stop path cannot be parsed.
- * @throws {TypeError} When `exclude` or `stopPaths` is not an array, or an `exclude` entry is not a string or regular expression.
+ * @throws {@link RangeError} When `case` or `pathStyle` is unknown, or a stop path cannot be parsed.
+ * @throws {@link TypeError} When `exclude` or `stopPaths` is not an array, or an `exclude` entry is not a string or regular expression.
  */
 export function convertKeys(
     convertKeysArguments: ConvertKeysArgumentsType,
@@ -85,8 +85,8 @@ export function convertKeys(
 /**
  * Reads conversion options from a recognized parameter object.
  *
- * @throws {RangeError} When `case` or `pathStyle` is unknown, or a stop path cannot be parsed.
- * @throws {TypeError} When `exclude` or `stopPaths` is not an array.
+ * @throws {@link RangeError} When `case` or `pathStyle` is unknown, or a stop path cannot be parsed.
+ * @throws {@link TypeError} When `exclude` or `stopPaths` is not an array.
  */
 function resolveConvertState(
     convertKeysArguments: Record<string, unknown>,
@@ -120,7 +120,7 @@ function resolveConvertState(
  * Reads `exclude`.
  *
  * @returns The patterns. An omitted option is an empty list.
- * @throws {TypeError} When `value` is present and is not an array of strings and regular expressions.
+ * @throws {@link TypeError} When `value` is present and is not an array of strings and regular expressions.
  */
 function readExclude(value: unknown): readonly (string | RegExp)[] {
     if (value === undefined) return [];
@@ -148,8 +148,8 @@ function readExclude(value: unknown): readonly (string | RegExp)[] {
  * Parses `stopPaths` into a set of original path identities.
  *
  * @returns Identities produced by {@link pathIdentity}.
- * @throws {TypeError} When `value` is present and is not an array.
- * @throws {RangeError} When a path cannot be parsed.
+ * @throws {@link TypeError} When `value` is present and is not an array.
+ * @throws {@link RangeError} When a path cannot be parsed.
  */
 function readStopPaths({
     value,

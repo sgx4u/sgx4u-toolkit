@@ -52,7 +52,7 @@ export type DefaultsOptionsType = {
  * A non-object item is ignored. When nothing is object-like, the result is `{}`.
  *
  * @param objects - Values to merge. The caller has already checked that this is an array.
- * @throws {RangeError} When a cycle or a dangerous key is rejected.
+ * @throws {@link RangeError} When a cycle or a dangerous key is rejected.
  */
 export function mergeDeepValues({
     objects,
@@ -93,7 +93,7 @@ export function mergeDeepValues({
  * A present `null`, `0`, or `""` is kept. The inputs are not mutated.
  *
  * @param sources - Default objects, already flattened to a list.
- * @throws {RangeError} When a dangerous key is rejected.
+ * @throws {@link RangeError} When a dangerous key is rejected.
  */
 export function defaultsDeepValues({
     object,

@@ -14,6 +14,8 @@ import type { ObjectHashType } from "./create-object-hash.type.js";
  * There is no module-level config. Two instances do not affect each other.
  *
  * @param config - Checked and then unused. Omitted selects the defaults.
+ * @throws {@link TypeError} When `config` is present and is not a plain object.
+ * @throws {@link RangeError} When a checked option has an unknown value, including an empty `pathDelimiter`.
  */
 export function createObjectHash(config?: ObjectConfigType): ObjectHashType {
     readObjectConfig(config);

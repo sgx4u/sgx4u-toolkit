@@ -16,7 +16,10 @@ export type FlatMapAsyncArgumentsType<Item, Result> = {
      * @defaultValue Infinity
      */
     concurrency?: number;
-    /** Aborts before new work starts. */
+    /**
+     * Aborts before new work starts. Work already in flight is not cancelled.
+     * An abort rejects with `signal.reason`.
+     */
     signal?: AbortSignal;
     /**
      * When true, the first mapper failure rejects the promise.

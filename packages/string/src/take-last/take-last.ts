@@ -4,12 +4,13 @@ import { readUnit, splitIntoUnits } from "../utils/units.util.js";
 import type { TakeLastOptionsType } from "./take-last.type.js";
 
 /**
- * Returns part of `value` measured in `unit`.
+ * Returns the last `count` units of `value`, measured in `unit`.
  *
  * `count` of 0 returns an empty string. The input is not changed.
  *
  * @returns The new string, or `undefined` when `value` is not a string.
- * @throws {@link RangeError} When `count` is negative or not an integer.
+ * @throws {@link TypeError} When an option has the wrong type.
+ * @throws {@link RangeError} When `count` is negative or not an integer, or `unit` is not a known unit.
  */
 export function takeLast(options: TakeLastOptionsType): string | undefined {
     const resolved = readOptionsCall({

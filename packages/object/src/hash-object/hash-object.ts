@@ -34,7 +34,7 @@ type HashObjectInputType = {
  * a promise of `undefined` for SHA-256. An unknown algorithm string throws
  * `RangeError`. Any other algorithm value returns `undefined`.
  *
- * @throws {TypeError} When `hashObjectArguments` is not a plain object.
+ * @throws {@link TypeError} When `hashObjectArguments` is not a plain object.
  */
 export function hashObject(
     hashObjectArguments: HashObjectArgumentsType & { algorithm: "sha256" },

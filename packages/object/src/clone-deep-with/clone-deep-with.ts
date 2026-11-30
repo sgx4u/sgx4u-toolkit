@@ -23,8 +23,8 @@ export const cloneContinue: unique symbol = Symbol("cloneContinue");
  * skipped. The input is not mutated.
  *
  * @returns The copy. The root customizer can make this `undefined`.
- * @throws {TypeError} When `customizer` is not a function.
- * @throws {RangeError} When `circular` or `prototypes` is unknown, or when `circular` is `"throw"` and `cloneDeepValue` finds a cycle.
+ * @throws {@link TypeError} When `customizer` is not a function.
+ * @throws {@link RangeError} When `circular` or `prototypes` is unknown, or when `circular` is `"throw"` and `cloneDeepValue` finds a cycle.
  */
 export function cloneDeepWith(
     cloneDeepWithArguments: CloneDeepWithArgumentsType,
@@ -59,7 +59,7 @@ export function cloneDeepWith(
  * Requires `customizer` to be a function.
  *
  * @param value - The `customizer` field.
- * @throws {TypeError} When `value` is not a function.
+ * @throws {@link TypeError} When `value` is not a function.
  */
 function readCustomizer(value: unknown): (details: CloneVisitType) => unknown {
     assertFunction({ value, name: "customizer" });

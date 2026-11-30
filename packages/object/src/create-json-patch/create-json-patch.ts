@@ -26,7 +26,7 @@ import type { CreateJSONPatchArgumentsType } from "./create-json-patch.type.js";
  * of the inserted values.
  *
  * @returns Operations that turn `first` into `second`.
- * @throws {TypeError} When `createJSONPatchArguments` is not a plain object.
+ * @throws {@link TypeError} When `createJSONPatchArguments` is not a plain object.
  */
 export function createJSONPatch(
     createJSONPatchArguments: CreateJSONPatchArgumentsType,

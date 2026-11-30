@@ -10,7 +10,7 @@ import type { IsMatchWithArgumentsType } from "./is-match-with.type.js";
  * `undefined` from `comparator` keeps the default `isMatch` rule for that
  * step. A boolean decides the step.
  *
- * @throws {TypeError} When `comparator` is not a function.
+ * @throws {@link TypeError} When `comparator` is not a function.
  * @example
  * isMatchWith({
  *     object: { a: 2 },
@@ -39,7 +39,7 @@ export function isMatchWith(
  * Requires `comparator` to be a function.
  *
  * @param value - The `comparator` field.
- * @throws {TypeError} When `value` is not a function.
+ * @throws {@link TypeError} When `value` is not a function.
  */
 function readComparator(
     value: unknown,

@@ -16,6 +16,10 @@ export type ToTitleCaseOptionsType = {
      * @defaultValue `"capitalize-every-word"`
      */
     style?: TitleCaseStyleType;
-    /** Small words kept lowercase except at the ends. */
+    /**
+     * Small words kept lowercase except at the ends.
+     *
+     * @defaultValue The small-word list for `style`.
+     */
     smallWords?: readonly string[];
 };

@@ -40,8 +40,8 @@ type ResolvedStringifyType = {
  * @returns JSON text, or `undefined` when the root has no JSON form.
  */
 /**
- * @throws {RangeError} When `circular` is not `"throw"`, `"skip"`, or `"replace"`, or when a cycle is rejected.
- * @throws {TypeError} When a nested bigint is serialized.
+ * @throws {@link RangeError} When `circular` is not `"throw"`, `"skip"`, or `"replace"`, or when a cycle is rejected.
+ * @throws {@link TypeError} When a nested bigint is serialized.
  */
 export function stringifyJSON(
     stringifyJSONArguments: StringifyJSONArgumentsType,
@@ -141,8 +141,8 @@ function resolveGap(space: unknown): string {
  *
  * @param key - The property name or index string. The root key is `""`.
  * @param ignoreToJSON - When true, `toJSON` is not called for this object.
- * @throws {RangeError} When a cycle is rejected.
- * @throws {TypeError} When a bigint is serialized.
+ * @throws {@link RangeError} When a cycle is rejected.
+ * @throws {@link TypeError} When a bigint is serialized.
  */
 function encode({
     value,
@@ -336,7 +336,7 @@ function encodeObject({
 /**
  * The JSON text used for a cycle, or `undefined` when the key is omitted.
  *
- * @throws {RangeError} When `circular` is `"throw"`.
+ * @throws {@link RangeError} When `circular` is `"throw"`.
  */
 function circularText(circular: StringifyCircularType): string | undefined {
     if (circular === "throw") {

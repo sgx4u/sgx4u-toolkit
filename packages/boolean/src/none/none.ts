@@ -6,7 +6,7 @@ import { countBooleanValues } from "../utils/count-boolean-values.util.js";
  * An empty list is `true`. A non-boolean entry returns `undefined`. The
  * array is left unchanged.
  *
- * @throws {TypeError} When `values` is not an array.
+ * @throws {@link TypeError} When `values` is not an array.
  * @example
  * none([false, false]); // true
  */

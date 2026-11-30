@@ -13,7 +13,7 @@ const lockFields = ["value", "circular"] as const;
  * Options require a plain object that owns `value`, owns `circular`, and
  * owns no other string key. `readParameterRecord` enforces that key set.
  *
- * @throws {RangeError} When the options form has an unknown `circular` value.
+ * @throws {@link RangeError} When the options form has an unknown `circular` value.
  */
 export function resolveLockArgument(input: unknown): {
     circular: CircularPolicyType;
@@ -46,7 +46,7 @@ export function resolveLockArgument(input: unknown): {
  * unchanged when a cycle is present. `"preserve"`, `"skip"`, and `"replace"`
  * lock the cycle node once.
  *
- * @throws {RangeError} When `circular` is `"throw"` and a cycle is found.
+ * @throws {@link RangeError} When `circular` is `"throw"` and a cycle is found.
  */
 export function lockObjectGraph({
     value,
@@ -67,7 +67,7 @@ export function lockObjectGraph({
 /**
  * Rejects a value that points at an ancestor.
  *
- * @throws {RangeError} When `value` is already on the path.
+ * @throws {@link RangeError} When `value` is already on the path.
  */
 function assertAcyclic({
     value,

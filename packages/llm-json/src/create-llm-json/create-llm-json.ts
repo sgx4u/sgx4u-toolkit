@@ -14,9 +14,10 @@ import type {
 /**
  * Returns `parseLLMJSON` with `schema`, `repair`, `partial`, and `maximumDepth` bound in.
  *
- * A field on a single call replaces the stored one. Two instances do not
- * share option objects, and creating one does not change `parseLLMJSON`
- * imported from the package root.
+ * A defined field on a later call replaces the stored default for that
+ * call. An omitted field, or one set to `undefined`, keeps the stored
+ * default. Two instances do not share option objects, and creating one
+ * does not change `parseLLMJSON` imported from the package root.
  *
  * @param options - Defaults. Every field is optional.
  * @returns An object whose `parseLLMJSON` uses those defaults.

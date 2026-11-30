@@ -8,7 +8,7 @@ import { removeCommonIndent } from "../dedent/dedent.js";
  *
  * @returns The stripped string, or `undefined` when `value` is not a string.
  * @example
- * stripIndent("a\n  b");
+ * stripIndent("a\n  b"); // "a\nb"
  */
 export function stripIndent(value: unknown): string | undefined {
     if (typeof value !== "string") return undefined;

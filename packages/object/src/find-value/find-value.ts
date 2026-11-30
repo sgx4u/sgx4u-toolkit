@@ -19,7 +19,7 @@ type FoundValueType = {
  * input is not mutated.
  *
  * @returns The matching value, or `undefined` when nothing matches.
- * @throws {TypeError} When `predicate` is not a function.
+ * @throws {@link TypeError} When `predicate` is not a function.
  */
 export function findValue(findValueArguments: FindValueArgumentsType): unknown {
     assertFunction({ value: findValueArguments.predicate, name: "predicate" });

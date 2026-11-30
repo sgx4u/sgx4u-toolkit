@@ -15,7 +15,7 @@ import type { GetDisplayWidthOptionsType } from "./get-display-width.type.js";
  * @returns The column count, or `undefined` when `value` is not a string.
  * @throws {@link TypeError} When `countAnsiEscapeCodes` is not a boolean.
  * @example
- * getDisplayWidth({ value: "あ" });
+ * getDisplayWidth({ value: "あ" }); // 2
  */
 export function getDisplayWidth(
     options: GetDisplayWidthOptionsType,

@@ -11,7 +11,7 @@ import type { FindLastKeyArgumentsType } from "./find-last-key.type.js";
  * The input is not mutated.
  *
  * @returns The matching key, or `undefined` when none matches.
- * @throws {TypeError} When `predicate` is not a function.
+ * @throws {@link TypeError} When `predicate` is not a function.
  */
 export function findLastKey(
     findLastKeyArguments: FindLastKeyArgumentsType,

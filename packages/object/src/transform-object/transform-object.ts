@@ -11,7 +11,7 @@ import type { TransformObjectArgumentsType } from "./transform-object.type.js";
  * is not mutated.
  *
  * @typeParam Accumulator - The accumulator type.
- * @throws {TypeError} When `transformer` is not a function.
+ * @throws {@link TypeError} When `transformer` is not a function.
  */
 export function transformObject<Accumulator>(
     transformObjectArguments: TransformObjectArgumentsType<Accumulator>,

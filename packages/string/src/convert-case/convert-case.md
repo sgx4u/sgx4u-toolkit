@@ -53,7 +53,7 @@ convertCase({ value: "foo bar", case: "camel" });
 
 ## Edge cases
 
-`case: "foo"` throws `RangeError`. A non-string `value` returns `undefined`.
+`case: "foo"` throws `RangeError`. An unknown `style` or an empty `locale` also throws `RangeError`. An option with the wrong type throws `TypeError`. A non-string `value` returns `undefined`.
 
 ## Related
 
@@ -62,4 +62,3 @@ convertCase({ value: "foo bar", case: "camel" });
 - [`toSnakeCase`](../to-snake-case/to-snake-case.md) Converts to snake case.
 - [`toKebabCase`](../to-kebab-case/to-kebab-case.md) Converts to kebab case.
 - [`toConstantCase`](../to-constant-case/to-constant-case.md) Converts to constant case.
-

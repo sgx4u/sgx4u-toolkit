@@ -26,6 +26,8 @@ type MaskStringSettingsType = {
  * not changed.
  *
  * @param value - Text to mask.
+ * @throws {@link TypeError} When an option has the wrong type.
+ * @throws {@link RangeError} When a length is negative or not an integer, `maskCharacter` is empty, or `unit` is unknown.
  */
 export function maskString(value: string): string;
 /**

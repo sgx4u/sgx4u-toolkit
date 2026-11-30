@@ -55,7 +55,7 @@ await createLLMJSON({ partial: true }).parseLLMJSON({ text: '{"a": 12' });
 
 ## Edge cases
 
-Two instances do not share option objects, and creating one does not change `parseLLMJSON` imported from the package root. A bad option throws `TypeError` at creation. A bad `maximumDepth` throws `RangeError` at creation. The returned `parseLLMJSON` still throws for a bad per-call option.
+A defined field on a later call replaces the stored default. An omitted field, or one set to `undefined`, keeps the stored default. Two instances do not share option objects, and creating one does not change `parseLLMJSON` imported from the package root. A bad option throws `TypeError` at creation. A bad `maximumDepth` throws `RangeError` at creation. The returned `parseLLMJSON` still throws for a bad per-call option.
 
 ## Related
 

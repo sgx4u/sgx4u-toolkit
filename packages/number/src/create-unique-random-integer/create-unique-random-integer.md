@@ -60,7 +60,7 @@ nextInteger();
 
 ## Edge cases
 
-A call throws a `RangeError` when the range is invalid or longer than 1000000.
+A call throws a `RangeError` when the bounds are not integers, the range is empty, the span is not a safe integer or is longer than 1000000, or `random` returns a value outside `[0, 1)`.
 
 ## Related
 

@@ -16,9 +16,9 @@ import type { HasPathArgumentsType } from "./has-path.type.js";
  * itself, including `null` and primitives. An illegal path is missing.
  * Dangerous keys are missing unless `prototypeKeys` is `"keep"`.
  *
- * The function never throws. An unknown `pathStyle`, `prototypeKeys`, or
- * `inherited`, or an empty `pathDelimiter`, returns `false`. `"throw"` does
- * not raise; it is read as `"skip"`. The input is not mutated.
+ * An unknown `pathStyle`, `prototypeKeys`, or `inherited`, or an empty
+ * `pathDelimiter`, returns `false` rather than throw. `"throw"` does not
+ * raise; it is read as `"skip"`. The input is not mutated.
  */
 export function hasPath(hasPathArguments: HasPathArgumentsType): boolean {
     const pathStyle = readChoiceOrSkip({

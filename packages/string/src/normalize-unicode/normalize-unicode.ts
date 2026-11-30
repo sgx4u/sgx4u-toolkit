@@ -13,7 +13,7 @@ const forms = ["NFC", "NFD", "NFKC", "NFKD"] as const;
  * @throws {@link RangeError} When `form` is not a known form.
  * @throws {@link TypeError} When `form` is present and is not a string.
  * @example
- * normalizeUnicode("é");
+ * normalizeUnicode("é"); // "é"
  */
 export function normalizeUnicode(value: string): string | undefined;
 /** @returns The normalized string, or `undefined` when `value` is not a string. */

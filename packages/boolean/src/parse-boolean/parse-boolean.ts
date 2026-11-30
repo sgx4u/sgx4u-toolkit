@@ -24,8 +24,8 @@ import { resolveParseSettings } from "../utils/resolve-parse-settings.util.js";
  * not tokens. They return `fallback` when one was given, otherwise
  * `undefined`. The input is not mutated.
  *
- * @throws {TypeError} When an option has the wrong type.
- * @throws {RangeError} When the folded truthy and falsy words share a word. The message names that word.
+ * @throws {@link TypeError} When an option has the wrong type.
+ * @throws {@link RangeError} When the folded truthy and falsy words share a word. The message names that word.
  * @example
  * parseBoolean({ value: "maybe", fallback: false }); // false
  */
@@ -35,8 +35,8 @@ export function parseBoolean(
 /**
  * @param input - `value` plus parse options, without `fallback`.
  * @returns `undefined` when `value` is not recognized.
- * @throws {TypeError} When an option has the wrong type.
- * @throws {RangeError} When the folded truthy and falsy words share a word.
+ * @throws {@link TypeError} When an option has the wrong type.
+ * @throws {@link RangeError} When the folded truthy and falsy words share a word. The message names that word.
  * @example
  * parseBoolean({ value: "oui", locale: "fr" }); // true
  */

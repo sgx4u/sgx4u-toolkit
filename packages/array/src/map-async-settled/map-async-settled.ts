@@ -8,9 +8,11 @@ import { prepareAsyncWork, runInPool } from "../utils/async-pool.util.js";
  * A mapper failure becomes `{ status: "rejected", reason }`. It does not
  * reject the returned promise. The promise still rejects when `array` is
  * not an array, when `mapper` is not a function, when `concurrency` is
- * unusable, or when `signal` is aborted. Outcomes stay in input order.
+ * unusable, or when `signal` aborts before every item settles. An abort
+ * rejects with `signal.reason`. Work already in flight is not cancelled.
+ * Outcomes stay in input order.
  *
- * @throws {@link TypeError} When `array` is not an array, `mapper` is not a function, or `stopOnError` is not a boolean.
+ * @throws {@link TypeError} When `array` is not an array, `mapper` is not a function, `concurrency` is not a number, or `stopOnError` is not a boolean.
  * @throws {@link RangeError} When `concurrency` is not a positive integer or `Infinity`.
  * @example
  * await mapAsyncSettled({
@@ -22,6 +24,10 @@ import { prepareAsyncWork, runInPool } from "../utils/async-pool.util.js";
  *     return item;
  *   },
  * })
+ * // [
+ * //   { status: "fulfilled", value: 1 },
+ * //   { status: "rejected", reason: Error("nope") },
+ * // ]
  */
 export async function mapAsyncSettled<Item, Result>(
     mapAsyncSettledArguments: MapAsyncSettledArgumentsType<Item, Result>,

@@ -12,7 +12,7 @@ import type { EscapeCSVOptionsType } from "./escape-csv.type.js";
  * The input is not changed.
  *
  * @example
- * escapeCSV('say "hello"');
+ * escapeCSV('say "hello"'); // "say ""hello"""
  */
 export function escapeCSV(value: string): string;
 /**

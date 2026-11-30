@@ -74,7 +74,7 @@ isBusinessDay({
 
 ## Edge cases
 
-A business day is a day whose ISO weekday is in `workingDays` and that `holidays` does not match. The default working week is Monday through Friday. `businessHours` does not affect this check. A value that is not a real date returns `undefined`.
+A business day is a day whose ISO weekday is in `workingDays` and that `holidays` does not match. The default working week is Monday through Friday. `businessHours` does not affect this check. A value that is not a real date returns `false`.
 
 ## Related
 

@@ -1,7 +1,5 @@
 # `stringifyJSON`
 
-
-
 ## Import
 
 ```ts
@@ -52,16 +50,16 @@ Pass the value directly, or pass one object with these fields.
 ## Examples
 
 ```ts
-stringifyJSON({ b: 1, a: 2 })
+stringifyJSON({ b: 1, a: 2 });
 // '{"b":1,"a":2}'
 
-stringifyJSON({ stable: true, value: { b: 1, a: 2 } })
+stringifyJSON({ stable: true, value: { b: 1, a: 2 } });
 // '{"a":2,"b":1}'
 ```
 
 ## Edge cases
 
-@throws {RangeError} When `circular` is not `"throw"`, `"skip"`, or `"replace"`, or when a cycle is rejected.
+@throws {@link RangeError} When `circular` is not `"throw"`, `"skip"`, or `"replace"`, or when a cycle is rejected.
 
 `undefined`, a function, a symbol, or a bigint at the root returns `undefined`. A nested bigint throws `TypeError`, matching `JSON.stringify`. `toJSON`, boxed primitives, dates, holes, and indentation follow `JSON.stringify`.
 

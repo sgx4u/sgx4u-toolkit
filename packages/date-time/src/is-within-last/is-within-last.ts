@@ -13,7 +13,7 @@ import type { IsWithinLastArgumentsType } from "./is-within-last.type.js";
  * Reports whether a date is between now minus a duration and now.
  *
  * Both ends are included. Calendar units in the duration are applied in
- * the zone.
+ * the zone. A date, `now`, or duration that is not usable returns `false`.
  *
  * @throws {@link RangeError} When `duration` is negative.
  * @example

@@ -3,7 +3,7 @@ import { readOptionsCall } from "../utils/read-call.util.js";
 import type { RemoveSuffixOptionsType } from "./remove-suffix.type.js";
 
 /**
- * Returns `value` with `suffix` applied once.
+ * Removes `suffix` from the end of `value` when it is present.
  *
  * The input is not changed.
  *

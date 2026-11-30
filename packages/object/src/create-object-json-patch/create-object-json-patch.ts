@@ -26,8 +26,8 @@ import type { ObjectJSONPatchType } from "./create-object-json-patch.type.js";
  * Two instances do not affect each other.
  *
  * @param config - Defaults for the bound apply functions. Omitted means `"skip"`.
- * @throws {TypeError} When `config` is present and is not a plain object.
- * @throws {RangeError} When a checked option is invalid, including an empty `pathDelimiter`.
+ * @throws {@link TypeError} When `config` is present and is not a plain object.
+ * @throws {@link RangeError} When a checked option is invalid, including an empty `pathDelimiter`.
  */
 export function createObjectJSONPatch(
     config?: ObjectConfigType,

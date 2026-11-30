@@ -8,7 +8,7 @@ import type { IsOpenAtArgumentsType } from "./is-open-at.type.js";
  *
  * A range whose end is not after its start continues past midnight. A
  * closure removes that calendar day and the overnight range that starts
- * on it.
+ * on it. A value that is not a real date returns `false`.
  *
  * @throws {@link RangeError} When `timeZone` is not usable.
  * @example

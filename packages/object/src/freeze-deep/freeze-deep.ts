@@ -13,7 +13,7 @@ import {
  * The only mutation is the freeze itself.
  *
  * @param value - A value, or the options object.
- * @throws {RangeError} When `circular` is unknown, or when `circular` is `"throw"` and a cycle is found.
+ * @throws {@link RangeError} When `circular` is unknown, or when `circular` is `"throw"` and a cycle is found.
  */
 export function freezeDeep(value: unknown): unknown {
     const resolved = resolveLockArgument(value);

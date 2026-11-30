@@ -9,7 +9,7 @@ import type { ImpliesPassInputType } from "./implies-pass.type.js";
  * predicate throws, that exception propagates. The call takes one flat
  * object.
  *
- * @throws {TypeError} When `input` is not a non-null object, or either property is not a function.
+ * @throws {@link TypeError} When `input` is not a non-null object, or either property is not a function.
  * @example
  * impliesPass({
  *     antecedent: (value: number) => value > 0,

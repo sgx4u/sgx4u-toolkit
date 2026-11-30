@@ -56,7 +56,7 @@ function createUnicodeGuard(options?: UnicodeGuardOptions): UnicodeGuard;
 - **Type:** `"NFC" | "NFKC" | false`
 - **Default:** `false`
 
-`mode` is the default for `guardText`. `stripHiddenCharacters` always strips. `findHiddenCharacters` and `hasHiddenCharacters` always detect. `normalize` binds to `guardText` and `stripHiddenCharacters`. A value on a call replaces the bound one.
+`mode` is the default for `guardText`. `stripHiddenCharacters` always strips. `findHiddenCharacters` and `hasHiddenCharacters` always detect. `normalize` binds to `guardText` and `stripHiddenCharacters`. A defined field on a later call replaces the bound value. An omitted field, or one set to `undefined`, keeps the bound value.
 
 ## Confusables
 

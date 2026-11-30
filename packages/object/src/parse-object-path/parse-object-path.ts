@@ -32,7 +32,7 @@ const parseObjectPathFields: readonly string[] = [
  * indexes become numbers. The input string is not modified.
  */
 export function parseObjectPath(path: string): PathSegmentType[] | undefined;
-/** @throws {RangeError} When `pathStyle` is unknown or `pathDelimiter` is empty. */
+/** @throws {@link RangeError} When `pathStyle` is unknown or `pathDelimiter` is empty. */
 export function parseObjectPath(
     parseObjectPathArguments: ParseObjectPathArgumentsType,
 ): PathSegmentType[] | undefined;

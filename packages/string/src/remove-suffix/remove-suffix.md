@@ -1,6 +1,6 @@
 # `removeSuffix`
 
-Returns `value` with `suffix` applied once.
+Removes `suffix` from the end of `value` when it is present.
 
 ## Import
 
@@ -46,4 +46,3 @@ A non-string returns `undefined`.
 - [`ensurePrefix`](../ensure-prefix/ensure-prefix.md) Adds a prefix once.
 - [`ensureSuffix`](../ensure-suffix/ensure-suffix.md) Adds a suffix once.
 - [`removePrefix`](../remove-prefix/remove-prefix.md) Removes a prefix once.
-

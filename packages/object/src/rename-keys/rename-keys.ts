@@ -19,7 +19,7 @@ const renameFields = ["object", "mapping", "deep"] as const;
  * skipped. The input is not mutated. `null`, primitives, and arrays return
  * `undefined`.
  *
- * @throws {TypeError} When `mapping` is not a plain object.
+ * @throws {@link TypeError} When `mapping` is not a plain object.
  */
 export function renameKeys(
     renameKeysArguments: RenameKeysArgumentsType,
@@ -46,7 +46,7 @@ export function renameKeys(
 /**
  * Reads `mapping` after the options object has been recognized.
  *
- * @throws {TypeError} When `value` is not a plain object.
+ * @throws {@link TypeError} When `value` is not a plain object.
  */
 function readMapping(value: unknown): Readonly<Record<string, unknown>> {
     if (!isPlainObjectValue(value)) {

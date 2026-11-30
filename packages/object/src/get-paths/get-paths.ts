@@ -23,7 +23,7 @@ import type { GetPathsArgumentsType } from "./get-paths.type.js";
  * `object` is not object-like or `paths` is not an array. One bad path does
  * not reject the other paths.
  *
- * @throws {RangeError} When `pathStyle` is unknown or `pathDelimiter` is empty.
+ * @throws {@link RangeError} When `pathStyle` is unknown or `pathDelimiter` is empty.
  */
 export function getPaths(
     getPathsArguments: GetPathsArgumentsType,

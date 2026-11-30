@@ -12,6 +12,8 @@ const sensitivities = ["base", "accent", "case", "variant"] as const;
  * The result is -1, 0, or 1. A non-string returns `undefined`, so this is
  * not a drop-in `Array#sort` comparator when an input may be invalid.
  * The inputs are not changed.
+ * @throws {@link TypeError} When an option has the wrong type.
+ * @throws {@link RangeError} When `sensitivity` is unknown or `locale` is empty.
  */
 export function compareStrings(
     options: CompareStringsOptionsType,
