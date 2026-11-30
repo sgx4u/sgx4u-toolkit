@@ -554,9 +554,10 @@ function findContentEnd({
 /**
  * Index of the `</script` that ends script data.
  *
- * Follows the script data escaped and double escaped states, so inside
- * `<!-- <script>` a `</script>` does not end the element until `-->` or
- * the inner `</script>` returns to the escaped state.
+ * Follows the escaped and double escaped states. After `<!--`, a
+ * `</script>` still ends the element, but a `<script>` enters the double
+ * escaped state, where `</script>` only returns to the escaped state.
+ * `-->` returns to plain script data from either.
  *
  * @param start - Index just after the `script` start tag.
  */

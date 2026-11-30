@@ -1,6 +1,6 @@
 import type { HTMLAttributeType } from "../tokenize-html/tokenize-html.type.js";
 
-/** One node in the tree built by {@link parseHTMLFragment}. */
+/** One node in the tree built by `parseHTMLFragment`. */
 export type HTMLNodeType =
     | {
           type: "element";
@@ -22,13 +22,18 @@ export type HTMLNodeType =
           data: string;
       };
 
-/** The root returned by {@link parseHTMLFragment}. */
+/**
+ * The root returned by `parseHTMLFragment`.
+ *
+ * Nodes are plain objects that the caller owns and may change.
+ */
 export type HTMLFragmentType = {
     type: "fragment";
     /** Top-level nodes in source order. */
     children: HTMLNodeType[];
 };
 
+/** A string call to `parseHTMLFragment` with options. */
 export type ParseHTMLFragmentOptionsType = {
     /** The HTML source. */
     value: string;

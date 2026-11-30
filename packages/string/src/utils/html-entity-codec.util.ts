@@ -148,9 +148,11 @@ export function unescapeHTMLCall({
  * Decodes character references in `value` at `level`.
  *
  * Named references may omit the semicolon when the name is in the HTML
- * optional-semicolon list and the level allows that name. Decimal and
- * hexadecimal numeric references may omit the semicolon. An unknown
- * reference is left in place.
+ * optional-semicolon list and the level allows that name. When the letters
+ * before a semicolon are not a name, the longest such legacy name at their
+ * start is used, so `&notit;` becomes `¬it;`. Decimal and hexadecimal
+ * numeric references may omit the semicolon. An unknown reference is left
+ * in place.
  *
  * @param level - Which names are recognized.
  * @param isAttributeValue - Applies the HTML attribute-value rule: a name
