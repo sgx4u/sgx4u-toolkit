@@ -193,6 +193,44 @@ describe("createJSONStream", () => {
         ).rejects.toThrow("broken stream");
     });
 
+    it("flushes a UTF-8 sequence cut off at the end into the open string", async () => {
+        const bytes = new TextEncoder().encode('["ab€');
+        const updates = await collect(
+            createJSONStream().read(textStream([bytes.slice(0, -1)])),
+        );
+        expect(updates.at(-1)).toEqual({
+            value: ["ab\uFFFD"],
+            complete: false,
+        });
+    });
+
+    it("skips an empty chunk without yielding a change", async () => {
+        const updates = await collect(
+            createJSONStream().read(textStream(["[1", "", "]"])),
+        );
+        expect(updates).toEqual([
+            { value: [], complete: false },
+            { value: [1], complete: true },
+        ]);
+    });
+
+    it("stops when the flushed bytes break a finished value", async () => {
+        const bytes = new Uint8Array([0x31, 0x20, 0xe2]);
+        const updates = await collect(
+            createJSONStream().read(textStream([bytes])),
+        );
+        expect(updates).toEqual([{ value: 1, complete: true }]);
+    });
+
+    it("yields nothing when the stream holds only whitespace or bad JSON", async () => {
+        await expect(
+            collect(createJSONStream().read(textStream([" ", "\n"]))),
+        ).resolves.toEqual([]);
+        await expect(
+            collect(createJSONStream().read(textStream(["{", "x"]))),
+        ).resolves.toEqual([{ value: {}, complete: false }]);
+    });
+
     it("throws when emit or the source is invalid", () => {
         expect(() => createJSONStream({ emit: "always" as "changes" })).toThrow(
             TypeError,

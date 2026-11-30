@@ -80,6 +80,64 @@ describe("parseNDJSONStream", () => {
         expect(items[1]?.issues).toEqual([{ message: "mismatch" }]);
     });
 
+    it("settles a last line that ends on a carriage return", async () => {
+        async function* chunks() {
+            yield '{"a":1}\r';
+        }
+        const items = await collect(parseNDJSONStream({ source: chunks() }));
+        expect(items.at(-1)).toEqual({
+            value: { a: 1 },
+            complete: true,
+            line: 1,
+            issues: [],
+        });
+    });
+
+    it("keeps a carriage return inside a line when more text follows it", async () => {
+        async function* chunks() {
+            yield "[1,\r";
+            yield "2]\n";
+        }
+        const items = await collect(parseNDJSONStream({ source: chunks() }));
+        expect(items.at(-1)).toEqual({
+            value: [1, 2],
+            complete: true,
+            line: 1,
+            issues: [],
+        });
+    });
+
+    it("pushes flushed bytes into the last line", async () => {
+        const bytes = new TextEncoder().encode('{"a":"€');
+        async function* chunks() {
+            yield bytes.slice(0, -1);
+        }
+        const items = await collect(parseNDJSONStream({ source: chunks() }));
+        expect(items.at(-1)).toEqual({
+            value: { a: "\uFFFD" },
+            complete: false,
+            line: 1,
+            issues: [],
+        });
+    });
+
+    it("yields no partial for a failed line and reports it when the line ends", async () => {
+        async function* chunks() {
+            yield "{bad";
+            yield " more";
+            yield "\n";
+        }
+        const items = await collect(parseNDJSONStream({ source: chunks() }));
+        expect(items).toEqual([
+            {
+                value: undefined,
+                complete: false,
+                line: 1,
+                issues: [{ message: "Line 1 is not valid JSON." }],
+            },
+        ]);
+    });
+
     it("releases the ReadableStream lock when iteration is cancelled", async () => {
         let cancelled = false;
         const source = new ReadableStream<string>({

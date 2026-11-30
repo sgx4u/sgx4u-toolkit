@@ -18,7 +18,7 @@ const vitestConfig: ViteUserConfig = definePackageVitestConfig({
                 lines: 95,
                 branches: 90,
                 functions: 95,
-                statements: 92,
+                statements: 95,
             },
         },
     },
