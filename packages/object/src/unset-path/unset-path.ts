@@ -3,6 +3,7 @@ import {
     pathStyleValues,
     prototypeKeyValues,
 } from "../constants/object-options.constants.js";
+import { readArgumentRecord } from "../utils/argument-record.util.js";
 import {
     readChoice,
     readPathDelimiter,
@@ -28,37 +29,43 @@ import type { UnsetPathArgumentsType } from "./unset-path.type.js";
  * return `undefined`. Dangerous keys follow `prototypeKeys`. `"throw"` raises
  * `RangeError`. `"skip"` leaves the dangerous key in place.
  *
+ * A missing or non-object arguments value returns `undefined`.
+ *
  * @returns The edited object, the same object when the path is already absent, or `undefined` when the input cannot be edited.
  * @throws {@link RangeError} When `pathStyle` or `prototypeKeys` is unknown, `pathDelimiter` is empty, or a dangerous key is rejected.
  */
 export function unsetPath(unsetPathArguments: UnsetPathArgumentsType): unknown {
+    const resolved =
+        readArgumentRecord<UnsetPathArgumentsType>(unsetPathArguments);
+    if (resolved === undefined) return undefined;
+
     const pathStyle = readChoice({
-        value: unsetPathArguments.pathStyle,
+        value: resolved.pathStyle,
         name: "pathStyle",
         allowed: pathStyleValues,
         fallback: "dot",
     });
     const prototypeKeys = readChoice({
-        value: unsetPathArguments.prototypeKeys,
+        value: resolved.prototypeKeys,
         name: "prototypeKeys",
         allowed: prototypeKeyValues,
         fallback: "skip",
     });
     const pathDelimiter = readPathDelimiter({
-        value: unsetPathArguments.pathDelimiter,
+        value: resolved.pathDelimiter,
         fallback: defaultPathDelimiter,
     });
-    if (!isObjectLikeValue(unsetPathArguments.object)) return undefined;
+    if (!isObjectLikeValue(resolved.object)) return undefined;
 
     const segments = resolvePathSegments({
-        path: unsetPathArguments.path,
+        path: resolved.path,
         pathStyle,
         pathDelimiter,
     });
     if (segments === undefined) return undefined;
 
     return unsetPathSegments({
-        root: unsetPathArguments.object,
+        root: resolved.object,
         segments,
         prototypeKeys,
     }).result;

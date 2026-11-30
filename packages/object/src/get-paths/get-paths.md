@@ -62,7 +62,7 @@ getPaths({ object: { a: 1, b: 2 }, paths: ["a", "c"], defaultValue: 0 });
 
 ## Edge cases
 
-A missing path, an illegal path, and a sparse hole use `defaultValue`, or `undefined` when that argument is omitted. An empty path reads `object`. A present value of `undefined` stays `undefined`. The input is not mutated. Dangerous keys are skipped. The whole call returns `undefined` when `object` is not object-like or `paths` is not an array. One bad path does not reject the other paths.
+A missing path, an illegal path, and a sparse hole use `defaultValue`, or `undefined` when that argument is omitted. An empty path reads `object`. A present value of `undefined` stays `undefined`. The input is not mutated. Dangerous keys are skipped. The whole call returns `undefined` when `object` is not object-like or `paths` is not an array. One bad path does not reject the other paths. A missing or non-object arguments value returns `undefined`.
 
 An empty path in the list: That slot is `object`.
 A sparse hole: `defaultValue`. Neighboring indexes are still read.

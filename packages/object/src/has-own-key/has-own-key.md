@@ -33,13 +33,13 @@ function hasOwnKey(hasOwnKeyArguments: HasOwnKeyArgumentsType): boolean;
 ## Examples
 
 ```ts
-hasOwnKey({ object: { id: 1 }, key: "id" })
+hasOwnKey({ object: { id: 1 }, key: "id" });
 // true
 ```
 
 ## Edge cases
 
-Uses `Object.hasOwn`. `null`, primitives, and functions return `false` instead of throwing.
+Uses `Object.hasOwn`. `null`, primitives, and functions return `false` instead of throwing. A missing or non-object arguments value returns `false`.
 
 An array: Not a plain object. `isObjectLike` returns `true`.
 A cycle: `isJSONValue` returns `false`. `hasCircularReference` returns `true`. `isDeepFrozen` visits the cycle once.

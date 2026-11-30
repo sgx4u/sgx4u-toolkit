@@ -3,6 +3,7 @@ import {
     pathStyleValues,
     prototypeKeyValues,
 } from "../constants/object-options.constants.js";
+import { readArgumentRecord } from "../utils/argument-record.util.js";
 import {
     readChoice,
     readPathDelimiter,
@@ -30,39 +31,44 @@ import type { SetPathArgumentsType } from "./set-path.type.js";
  * an own data property and does not change `Object.prototype`. `"throw"`
  * raises `RangeError` and writes nothing.
  *
+ * A missing or non-object arguments value returns `undefined`.
+ *
  * @returns The edited object, the same object when nothing changed, or `undefined` when the input cannot be edited.
  * @throws {@link RangeError} When `pathStyle` or `prototypeKeys` is unknown, `pathDelimiter` is empty, or a dangerous key is rejected.
  */
 export function setPath(setPathArguments: SetPathArgumentsType): unknown {
+    const resolved = readArgumentRecord<SetPathArgumentsType>(setPathArguments);
+    if (resolved === undefined) return undefined;
+
     const pathStyle = readChoice({
-        value: setPathArguments.pathStyle,
+        value: resolved.pathStyle,
         name: "pathStyle",
         allowed: pathStyleValues,
         fallback: "dot",
     });
     const prototypeKeys = readChoice({
-        value: setPathArguments.prototypeKeys,
+        value: resolved.prototypeKeys,
         name: "prototypeKeys",
         allowed: prototypeKeyValues,
         fallback: "skip",
     });
     const pathDelimiter = readPathDelimiter({
-        value: setPathArguments.pathDelimiter,
+        value: resolved.pathDelimiter,
         fallback: defaultPathDelimiter,
     });
-    if (!isObjectLikeValue(setPathArguments.object)) return undefined;
+    if (!isObjectLikeValue(resolved.object)) return undefined;
 
     const segments = resolvePathSegments({
-        path: setPathArguments.path,
+        path: resolved.path,
         pathStyle,
         pathDelimiter,
     });
     if (segments === undefined) return undefined;
 
     return setPathSegments({
-        root: setPathArguments.object,
+        root: resolved.object,
         segments,
-        value: setPathArguments.value,
+        value: resolved.value,
         prototypeKeys,
     }).result;
 }

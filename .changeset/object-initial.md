@@ -27,3 +27,5 @@ Fixed: `applyObjectPatch` points a cycle at the patched object, and an unchanged
 Fixed: `isEqual` and `isShallowEqual` compare the wrapped value of a boxed boolean, number, string, or bigint. `isShallowEqual` also compares `DataView` bytes, `URL` hrefs, and `URLSearchParams` text.
 
 Fixed: `setPath` creates a missing object with a null prototype when its parent has one.
+
+Fixed: `hasPath`, `hasKey`, `hasOwnKey`, `getPath`, `setPath`, `pick`, `omit`, `findKey`, `walkObject`, and the other arguments-object functions no longer throw a raw `TypeError: Cannot read properties of undefined` when the arguments value is missing or is not an object. Predicates return `false`. Writers and readers that already returned `undefined` for invalid input still do. Functions that require a callback throw a `TypeError` that names the arguments object. `diffObjects` reads a missing `first` and `second`.

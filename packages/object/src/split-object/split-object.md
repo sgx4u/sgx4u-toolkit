@@ -41,7 +41,7 @@ splitObject({ object: { id: 1, name: "Ada" }, keys: ["id"] });
 
 ## Edge cases
 
-Each own enumerable string key is visited once and written to either `picked` or `omitted`. Missing names are left out of `picked`. Both results are new objects. The input is not mutated. Nested values keep their references. A null-prototype source produces null-prototype results. Dangerous keys are written with `Object.defineProperty`. Symbol keys and non-enumerable keys are not copied. Arrays, primitives, `null`, and other non-plain values return `undefined`.
+Each own enumerable string key is visited once and written to either `picked` or `omitted`. Missing names are left out of `picked`. Both results are new objects. The input is not mutated. Nested values keep their references. A null-prototype source produces null-prototype results. Dangerous keys are written with `Object.defineProperty`. Symbol keys and non-enumerable keys are not copied. Arrays, primitives, `null`, and other non-plain values return `undefined`. A missing or non-object arguments value returns `undefined`.
 
 A named key that is missing: Left out of `picked`. It is not created.
 `keys` is empty: `picked` is empty. `omitted` has every enumerable string key and is not the input.

@@ -51,7 +51,7 @@ formatObjectPath({ segments: ["a", "b"], pathStyle: "json-pointer" });
 
 ## Edge cases
 
-This is the inverse of `parseObjectPath` for segments that function produces. A number is written as `[n]` in a dot path and as a decimal token in a pointer. String segments escape the delimiter. The segment array is not mutated. A non-array `segments` returns `undefined`. A segment that is not a string or a finite number returns `undefined`.
+This is the inverse of `parseObjectPath` for segments that function produces. A number is written as `[n]` in a dot path and as a decimal token in a pointer. String segments escape the delimiter. The segment array is not mutated. A non-array `segments` returns `undefined`. A segment that is not a string or a finite number returns `undefined`. A missing or non-object arguments value returns `undefined`.
 
 String segments `["a", "b"]`: `"a.b"`, which `parseObjectPath` reads back as `["a", "b"]`.
 A number in a dot path is written as `[n]`, for example `"a.b[0]"`. `parseObjectPath("a.b[0]")` returns `["a", "b", 0]`.

@@ -1,6 +1,10 @@
 import type { PathSegmentType } from "../types/path.type.js";
+import { readArgumentRecord } from "../utils/argument-record.util.js";
 import { readOwnProperty } from "../utils/dangerous-key.util.js";
-import { assertFunction } from "../utils/describe-received.util.js";
+import {
+    assertFunction,
+    describeReceived,
+} from "../utils/describe-received.util.js";
 import {
     isObjectLikeValue,
     isPlainObjectValue,
@@ -18,16 +22,26 @@ type FoundValueType = {
  * objects are tested and not entered. A cycle is not entered again. The
  * input is not mutated.
  *
+ * A missing or non-object arguments value raises `TypeError`.
+ *
  * @returns The matching value, or `undefined` when nothing matches.
- * @throws {@link TypeError} When `predicate` is not a function.
+ * @throws {@link TypeError} When the arguments value is not an object, or when `predicate` is not a function.
  */
 export function findValue(findValueArguments: FindValueArgumentsType): unknown {
-    assertFunction({ value: findValueArguments.predicate, name: "predicate" });
+    const resolved =
+        readArgumentRecord<FindValueArgumentsType>(findValueArguments);
+    if (resolved === undefined) {
+        throw new TypeError(
+            `\`findValueArguments\` must be a plain object; received ${describeReceived(findValueArguments)}.`,
+        );
+    }
+
+    assertFunction({ value: resolved.predicate, name: "predicate" });
     const found = searchValue({
-        value: findValueArguments.object,
+        value: resolved.object,
         path: [],
-        root: findValueArguments.object,
-        predicate: findValueArguments.predicate,
+        root: resolved.object,
+        predicate: resolved.predicate,
         ancestors: new Set(),
     });
     if (found === undefined) return undefined;

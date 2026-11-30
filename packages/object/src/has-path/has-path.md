@@ -67,7 +67,7 @@ hasPath({ object: { id: 1 }, path: "id" });
 
 ## Edge cases
 
-Own properties are required unless `inherited` is true. A sparse array hole is missing. An empty path is present, because it addresses the value itself, including `null` and primitives. An illegal path is missing. Dangerous keys are missing unless `prototypeKeys` is `"keep"`. An unknown `pathStyle`, `prototypeKeys`, or `inherited`, or an empty `pathDelimiter`, returns `false` rather than throw. `"throw"` does not raise; it is read as `"skip"`. The input is not mutated.
+Own properties are required unless `inherited` is true. A sparse array hole is missing. An empty path is present, because it addresses the value itself, including `null` and primitives. An illegal path is missing. Dangerous keys are missing unless `prototypeKeys` is `"keep"`. An unknown `pathStyle`, `prototypeKeys`, or `inherited`, or an empty `pathDelimiter`, returns `false` rather than throw. `"throw"` does not raise; it is read as `"skip"`. The input is not mutated. A missing or non-object arguments value returns `false`.
 
 An empty path: `true`, including for `null` and primitives. The empty path addresses the value itself.
 A sparse hole, with or without `inherited: true`: `false`.

@@ -4,6 +4,7 @@ import {
     pathStyleValues,
 } from "../constants/object-options.constants.js";
 import type { PathSegmentType } from "../types/path.type.js";
+import { readArgumentRecord } from "../utils/argument-record.util.js";
 import {
     readChoice,
     readPathDelimiter,
@@ -20,31 +21,35 @@ import type { MaskValuesArgumentsType } from "./mask-values.type.js";
  * ignored. Unchanged parts keep their references. The input is not mutated.
  * A value that is not object-like returns `undefined`.
  *
+ * A missing or non-object arguments value returns `undefined`.
+ *
  * @throws {@link RangeError} When `pathStyle` or `pathDelimiter` is invalid.
  */
 export function maskValues(
     maskValuesArguments: MaskValuesArgumentsType,
 ): unknown {
-    if (!isObjectLikeValue(maskValuesArguments.object)) return undefined;
+    const resolved =
+        readArgumentRecord<MaskValuesArgumentsType>(maskValuesArguments);
+    if (resolved === undefined) return undefined;
+
+    if (!isObjectLikeValue(resolved.object)) return undefined;
 
     const pathStyle = readChoice({
-        value: maskValuesArguments.pathStyle,
+        value: resolved.pathStyle,
         name: "pathStyle",
         allowed: pathStyleValues,
         fallback: "dot",
     });
     const pathDelimiter = readPathDelimiter({
-        value: maskValuesArguments.pathDelimiter,
+        value: resolved.pathDelimiter,
         fallback: defaultPathDelimiter,
     });
     const replaceWith =
-        maskValuesArguments.replaceWith === undefined
+        resolved.replaceWith === undefined
             ? defaultMaskText
-            : maskValuesArguments.replaceWith;
-    const paths = Array.isArray(maskValuesArguments.paths)
-        ? maskValuesArguments.paths
-        : [];
-    let current: unknown = maskValuesArguments.object;
+            : resolved.replaceWith;
+    const paths = Array.isArray(resolved.paths) ? resolved.paths : [];
+    let current: unknown = resolved.object;
     for (const path of paths) {
         const segments = resolvePathSegments({
             path,

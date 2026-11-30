@@ -41,7 +41,7 @@ pick({ object: { id: 1, name: "Ada" }, keys: ["id", "missing"] });
 
 ## Edge cases
 
-Keys that are not own properties are left out. The result follows the order of `keys`, without duplicates of a key that was already copied. Arrays, primitives, `null`, functions, and class instances return `undefined`. The input is not mutated. Nested values keep their references. A dangerous own key is written with `Object.defineProperty`, so an explicit pick of `__proto__`, `prototype`, or `constructor` does not change `Object.prototype`.
+Keys that are not own properties are left out. The result follows the order of `keys`, without duplicates of a key that was already copied. Arrays, primitives, `null`, functions, and class instances return `undefined`. The input is not mutated. Nested values keep their references. A dangerous own key is written with `Object.defineProperty`, so an explicit pick of `__proto__`, `prototype`, or `constructor` does not change `Object.prototype`. A missing or non-object arguments value returns `undefined`.
 
 A key that is not an own property: Omitted. Inherited keys are not copied.
 The same key twice: Written once, at its first position.

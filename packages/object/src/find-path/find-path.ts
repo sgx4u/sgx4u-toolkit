@@ -3,9 +3,11 @@ import {
     pathStyleValues,
 } from "../constants/object-options.constants.js";
 import type { PathSegmentType, PathStyleType } from "../types/path.type.js";
+import { readArgumentRecord } from "../utils/argument-record.util.js";
 import { readOwnProperty } from "../utils/dangerous-key.util.js";
 import {
     assertFunction,
+    describeReceived,
     readChoice,
     readPathDelimiter,
 } from "../utils/describe-received.util.js";
@@ -26,30 +28,40 @@ import type { FindPathArgumentsType } from "./find-path.type.js";
  * objects are tested and not entered. A cycle is not entered again. The
  * empty path is `""`. The input is not mutated.
  *
+ * A missing or non-object arguments value raises `TypeError`.
+ *
  * @returns The path text, or `undefined` when nothing matches.
- * @throws {@link TypeError} When `predicate` is not a function.
+ * @throws {@link TypeError} When the arguments value is not an object, or when `predicate` is not a function.
  * @throws {@link RangeError} When `pathStyle` or `pathDelimiter` is invalid.
  */
 export function findPath(
     findPathArguments: FindPathArgumentsType,
 ): string | undefined {
-    assertFunction({ value: findPathArguments.predicate, name: "predicate" });
+    const resolved =
+        readArgumentRecord<FindPathArgumentsType>(findPathArguments);
+    if (resolved === undefined) {
+        throw new TypeError(
+            `\`findPathArguments\` must be a plain object; received ${describeReceived(findPathArguments)}.`,
+        );
+    }
+
+    assertFunction({ value: resolved.predicate, name: "predicate" });
     const pathStyle = readChoice({
-        value: findPathArguments.pathStyle,
+        value: resolved.pathStyle,
         name: "pathStyle",
         allowed: pathStyleValues,
         fallback: "dot",
     });
     const pathDelimiter = readPathDelimiter({
-        value: findPathArguments.pathDelimiter,
+        value: resolved.pathDelimiter,
         fallback: defaultPathDelimiter,
     });
 
     return searchPath({
-        value: findPathArguments.object,
+        value: resolved.object,
         path: [],
-        root: findPathArguments.object,
-        predicate: findPathArguments.predicate,
+        root: resolved.object,
+        predicate: resolved.predicate,
         pathStyle,
         pathDelimiter,
         ancestors: new Set(),

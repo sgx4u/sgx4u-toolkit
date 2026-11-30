@@ -1,4 +1,5 @@
 import type { ObjectDiffType } from "../types/object-diff.type.js";
+import { readArgumentRecord } from "../utils/argument-record.util.js";
 import {
     readOwnProperty,
     writeOwnProperty,
@@ -21,15 +22,20 @@ type DiffFrameType = {
  * of kind, such as object to array or object to primitive, is `"changed"`.
  * The inputs are not mutated. The result is always an `ObjectDiffType`.
  *
+ * A missing or non-object arguments value is read as a missing `first` and `second`.
+ *
  * @returns The diff. It is never `undefined`.
  */
 export function diffObjects(
     diffObjectsArguments: DiffObjectsArgumentsType,
 ): ObjectDiffType {
-    const includeSymbols = diffObjectsArguments.includeSymbols === true;
+    const resolved =
+        readArgumentRecord<DiffObjectsArgumentsType>(diffObjectsArguments);
+
+    const includeSymbols = resolved?.includeSymbols === true;
     return diffNode({
-        first: diffObjectsArguments.first,
-        second: diffObjectsArguments.second,
+        first: resolved?.first,
+        second: resolved?.second,
         includeSymbols,
         stack: [],
     });

@@ -53,7 +53,7 @@ omitPaths({ object: { a: { b: 1 }, c: 2 }, paths: ["a.b"] });
 
 ## Edge cases
 
-The walk copies only the ancestors of a removed path. Unchanged subtrees keep their references. When no path is removed, the same object is returned. The input is not mutated. A plain object that becomes empty is removed from its parent, and that rule repeats, so `{ a: { b: { c: 1 } } }` without `a.b.c` becomes `{}`. The root may be an empty object. An empty array is kept. When an array element is removed, or a plain-object element becomes empty, the index is spliced out and later items shift. A hole is preserved when it is not the removed index. An empty path and an illegal path are ignored. Dangerous own keys that stay on a copied object are written with `Object.defineProperty`. `null`, primitives, and functions return `undefined`.
+The walk copies only the ancestors of a removed path. Unchanged subtrees keep their references. When no path is removed, the same object is returned. The input is not mutated. A plain object that becomes empty is removed from its parent, and that rule repeats, so `{ a: { b: { c: 1 } } }` without `a.b.c` becomes `{}`. The root may be an empty object. An empty array is kept. When an array element is removed, or a plain-object element becomes empty, the index is spliced out and later items shift. A hole is preserved when it is not the removed index. An empty path and an illegal path are ignored. Dangerous own keys that stay on a copied object are written with `Object.defineProperty`. `null`, primitives, and functions return `undefined`. A missing or non-object arguments value returns `undefined`.
 
 `{ a: { b: { c: 1 } } }` without `a.b.c`: `{}`. Each emptied plain object is dropped.
 `{ a: { b: 1, c: 2 } }` without `a.b`: `{ a: { c: 2 } }`.

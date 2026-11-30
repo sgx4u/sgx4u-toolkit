@@ -60,7 +60,7 @@ unsetPath({ object: { a: { b: 1, c: 2 } }, path: "a.b" });
 
 ## Edge cases
 
-A missing path returns the same object. An empty path does not remove the root and returns the same object. The input is not mutated. Empty parent objects are left in place; use `omitPaths` when those parents should disappear. When the parent is an array and the last segment is an index, that index is spliced out and later items shift left. A hole is spliced the same way. An index past the end leaves the array unchanged. An illegal path returns `undefined`. `null`, primitives, and functions return `undefined`. Dangerous keys follow `prototypeKeys`. `"throw"` raises `RangeError`. `"skip"` leaves the dangerous key in place.
+A missing path returns the same object. An empty path does not remove the root and returns the same object. The input is not mutated. Empty parent objects are left in place; use `omitPaths` when those parents should disappear. When the parent is an array and the last segment is an index, that index is spliced out and later items shift left. A hole is spliced the same way. An index past the end leaves the array unchanged. An illegal path returns `undefined`. `null`, primitives, and functions return `undefined`. Dangerous keys follow `prototypeKeys`. `"throw"` raises `RangeError`. `"skip"` leaves the dangerous key in place. A missing or non-object arguments value returns `undefined`.
 
 The path is missing: The same object.
 An empty path: The same object. The root is not removed.

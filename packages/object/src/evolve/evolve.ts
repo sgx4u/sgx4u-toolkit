@@ -1,3 +1,4 @@
+import { readArgumentRecord } from "../utils/argument-record.util.js";
 import {
     createDictionary,
     readOwnProperty,
@@ -14,18 +15,22 @@ import type { EvolveArgumentsType } from "./evolve.type.js";
  * references. A missing listed key is skipped. The inputs are not mutated.
  * When nothing changes, the same object is returned.
  *
+ * A missing or non-object arguments value returns `undefined`.
+ *
  * @returns The evolved object, or `undefined` when `object` is not plain.
  */
 export function evolve(
     evolveArguments: EvolveArgumentsType,
 ): Record<string, unknown> | undefined {
-    if (!isPlainObjectValue(evolveArguments.object)) return undefined;
-    if (!isPlainObjectValue(evolveArguments.transformations))
-        return evolveArguments.object;
+    const resolved = readArgumentRecord<EvolveArgumentsType>(evolveArguments);
+    if (resolved === undefined) return undefined;
+
+    if (!isPlainObjectValue(resolved.object)) return undefined;
+    if (!isPlainObjectValue(resolved.transformations)) return resolved.object;
 
     return evolvePlain({
-        object: evolveArguments.object,
-        transformations: evolveArguments.transformations,
+        object: resolved.object,
+        transformations: resolved.transformations,
     });
 }
 

@@ -3,8 +3,10 @@ import {
     pathStyleValues,
     prototypeKeyValues,
 } from "../constants/object-options.constants.js";
+import { readArgumentRecord } from "../utils/argument-record.util.js";
 import {
     assertFunction,
+    describeReceived,
     readChoice,
     readPathDelimiter,
 } from "../utils/describe-received.util.js";
@@ -27,49 +29,60 @@ import type { UpdatePathArgumentsType } from "./update-path.type.js";
  * keys follow `prototypeKeys` on the write. The read treats `"throw"` as
  * `"skip"`, then the write raises if a dangerous key is rejected.
  *
+ * A missing or non-object arguments value raises `TypeError`.
+ *
  * @returns The edited object, or `undefined` when the input cannot be edited.
+ * @throws {@link TypeError} When the arguments value is not an object, or when `updater` is not a function.
  * @throws {@link RangeError} When `pathStyle` or `prototypeKeys` is unknown, `pathDelimiter` is empty, or a dangerous key is rejected.
  */
 export function updatePath(
     updatePathArguments: UpdatePathArgumentsType,
 ): unknown {
-    assertFunction({ value: updatePathArguments.updater, name: "updater" });
+    const resolved =
+        readArgumentRecord<UpdatePathArgumentsType>(updatePathArguments);
+    if (resolved === undefined) {
+        throw new TypeError(
+            `\`updatePathArguments\` must be a plain object; received ${describeReceived(updatePathArguments)}.`,
+        );
+    }
+
+    assertFunction({ value: resolved.updater, name: "updater" });
     const pathStyle = readChoice({
-        value: updatePathArguments.pathStyle,
+        value: resolved.pathStyle,
         name: "pathStyle",
         allowed: pathStyleValues,
         fallback: "dot",
     });
     const prototypeKeys = readChoice({
-        value: updatePathArguments.prototypeKeys,
+        value: resolved.prototypeKeys,
         name: "prototypeKeys",
         allowed: prototypeKeyValues,
         fallback: "skip",
     });
     const pathDelimiter = readPathDelimiter({
-        value: updatePathArguments.pathDelimiter,
+        value: resolved.pathDelimiter,
         fallback: defaultPathDelimiter,
     });
-    if (!isObjectLikeValue(updatePathArguments.object)) return undefined;
+    if (!isObjectLikeValue(resolved.object)) return undefined;
 
     const segments = resolvePathSegments({
-        path: updatePathArguments.path,
+        path: resolved.path,
         pathStyle,
         pathDelimiter,
     });
     if (segments === undefined) return undefined;
 
     const lookup = readPathSegments({
-        root: updatePathArguments.object,
+        root: resolved.object,
         segments,
         inherited: false,
         prototypeKeys,
     });
     const current = lookup.found ? lookup.value : undefined;
     return setPathSegments({
-        root: updatePathArguments.object,
+        root: resolved.object,
         segments,
-        value: updatePathArguments.updater(current),
+        value: resolved.updater(current),
         prototypeKeys,
     }).result;
 }

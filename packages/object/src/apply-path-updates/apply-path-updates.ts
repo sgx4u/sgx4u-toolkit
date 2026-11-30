@@ -3,6 +3,7 @@ import {
     pathStyleValues,
     prototypeKeyValues,
 } from "../constants/object-options.constants.js";
+import { readArgumentRecord } from "../utils/argument-record.util.js";
 import { readOwnProperty } from "../utils/dangerous-key.util.js";
 import {
     readChoice,
@@ -38,38 +39,42 @@ type NormalizedUpdateType = {
  * `Object.prototype`. The call returns `undefined` when `object` is not
  * object-like, or when `updates` is neither a plain object nor an array.
  *
+ * A missing or non-object arguments value returns `undefined`.
+ *
  * @returns The edited object, or `undefined` when the input is not valid.
  * @throws {@link RangeError} When `pathStyle` or `prototypeKeys` is unknown, `pathDelimiter` is empty, or a dangerous key is rejected.
  */
 export function applyPathUpdates(
     applyPathUpdatesArguments: ApplyPathUpdatesArgumentsType,
 ): unknown {
+    const resolved = readArgumentRecord<ApplyPathUpdatesArgumentsType>(
+        applyPathUpdatesArguments,
+    );
+    if (resolved === undefined) return undefined;
+
     const pathStyle = readChoice({
-        value: applyPathUpdatesArguments.pathStyle,
+        value: resolved.pathStyle,
         name: "pathStyle",
         allowed: pathStyleValues,
         fallback: "dot",
     });
     const prototypeKeys = readChoice({
-        value: applyPathUpdatesArguments.prototypeKeys,
+        value: resolved.prototypeKeys,
         name: "prototypeKeys",
         allowed: prototypeKeyValues,
         fallback: "skip",
     });
     const pathDelimiter = readPathDelimiter({
-        value: applyPathUpdatesArguments.pathDelimiter,
+        value: resolved.pathDelimiter,
         fallback: defaultPathDelimiter,
     });
-    const updates = readUpdates(applyPathUpdatesArguments.updates);
-    if (
-        !isObjectLikeValue(applyPathUpdatesArguments.object) ||
-        updates === undefined
-    ) {
+    const updates = readUpdates(resolved.updates);
+    if (!isObjectLikeValue(resolved.object) || updates === undefined) {
         return undefined;
     }
 
     return applyUpdates({
-        object: applyPathUpdatesArguments.object,
+        object: resolved.object,
         updates,
         pathStyle,
         pathDelimiter,

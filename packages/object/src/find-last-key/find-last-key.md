@@ -38,13 +38,13 @@ function findLastKey(
 findLastKey({
     object: { a: 1, b: 1, c: 2 },
     predicate: (value) => value === 1,
-})
+});
 // "b"
 ```
 
 ## Edge cases
 
-Keys are tested from the end of the insertion order. A truthy predicate result matches. A value that is not a plain object returns `undefined`. The input is not mutated.
+Keys are tested from the end of the insertion order. A truthy predicate result matches. A value that is not a plain object returns `undefined`. The input is not mutated. A missing or non-object arguments value raises `TypeError`.
 
 The rules match `findKey`, except the last match wins. A value that is not a plain object returns `undefined`.
 

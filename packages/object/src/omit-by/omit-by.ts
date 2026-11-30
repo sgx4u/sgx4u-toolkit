@@ -1,4 +1,8 @@
-import { assertFunction } from "../utils/describe-received.util.js";
+import { readArgumentRecord } from "../utils/argument-record.util.js";
+import {
+    assertFunction,
+    describeReceived,
+} from "../utils/describe-received.util.js";
 import {
     createDictionary,
     readOwnProperty,
@@ -21,21 +25,30 @@ import type { OmitByArgumentsType } from "./omit-by.type.js";
  * predicate is not called. A predicate that is not a function raises
  * `TypeError` before that check.
  *
- * @throws {@link TypeError} When `predicate` is not a function.
+ * A missing or non-object arguments value raises `TypeError`.
+ *
+ * @throws {@link TypeError} When the arguments value is not an object, or when `predicate` is not a function.
  */
 export function omitBy(
     omitByArguments: OmitByArgumentsType,
 ): Record<string, unknown> | undefined {
-    assertFunction({ value: omitByArguments.predicate, name: "predicate" });
-    if (!isPlainObjectValue(omitByArguments.object)) return undefined;
+    const resolved = readArgumentRecord<OmitByArgumentsType>(omitByArguments);
+    if (resolved === undefined) {
+        throw new TypeError(
+            `\`omitByArguments\` must be a plain object; received ${describeReceived(omitByArguments)}.`,
+        );
+    }
+
+    assertFunction({ value: resolved.predicate, name: "predicate" });
+    if (!isPlainObjectValue(resolved.object)) return undefined;
 
     const dropped = keysToDrop({
-        source: omitByArguments.object,
-        predicate: omitByArguments.predicate,
+        source: resolved.object,
+        predicate: resolved.predicate,
     });
-    if (dropped.size === 0) return omitByArguments.object;
+    if (dropped.size === 0) return resolved.object;
 
-    return copyRemainingKeys({ source: omitByArguments.object, dropped });
+    return copyRemainingKeys({ source: resolved.object, dropped });
 }
 
 /** Lists enumerable string keys the predicate wants removed. */

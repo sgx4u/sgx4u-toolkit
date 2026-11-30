@@ -41,13 +41,13 @@ revertObjectPatch({
         kind: "object",
         properties: { id: { from: 1, kind: "changed", to: 2 } },
     },
-})
+});
 // { id: 1 }
 ```
 
 ## Edge cases
 
-Added becomes removed, removed becomes added, and changed swaps `from` with `to`. Nested object and array diffs are inverted the same way, then applied. An invalid patch returns `undefined`.
+Added becomes removed, removed becomes added, and changed swaps `from` with `to`. Nested object and array diffs are inverted the same way, then applied. An invalid patch returns `undefined`. A missing or non-object arguments value returns `undefined`.
 
 The patch is inverted, then applied. Added becomes removed, removed becomes added, and changed swaps `from` with `to`. Nested object and array diffs are inverted the same way. An invalid patch returns `undefined`.
 

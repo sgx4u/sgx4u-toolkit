@@ -11,9 +11,7 @@ import { findKey } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function findKey(
-    findKeyArguments: FindKeyArgumentsType,
-): string | undefined;
+function findKey(findKeyArguments: FindKeyArgumentsType): string | undefined;
 ```
 
 ## Parameters
@@ -38,13 +36,13 @@ function findKey(
 findKey({
     object: { id: 1, name: "Ada" },
     predicate: (value) => value === "Ada",
-})
+});
 // "name"
 ```
 
 ## Edge cases
 
-Keys are tested in insertion order. A truthy predicate result matches. A value that is not a plain object returns `undefined`. The input is not mutated.
+Keys are tested in insertion order. A truthy predicate result matches. A value that is not a plain object returns `undefined`. The input is not mutated. A missing or non-object arguments value raises `TypeError`.
 
 Only a plain object is searched. Arrays, class instances, `null`, and primitives return `undefined`. An own `__proto__`, `prototype`, or `constructor` key is read with its own value.
 

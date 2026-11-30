@@ -44,7 +44,7 @@ omitBy({
 
 ## Edge cases
 
-The predicate is called as `predicate(value, key, object)` for each own enumerable string key. A truthy result drops the key. When every key is kept, the same object is returned. Otherwise the result is a new object. The input is not mutated. Nested values keep their references. Dangerous keys that remain are written with `Object.defineProperty`. Symbol keys are not visited and are not copied onto a new result. Arrays, primitives, `null`, and other non-plain values return `undefined` and the predicate is not called. A predicate that is not a function raises `TypeError` before that check.
+The predicate is called as `predicate(value, key, object)` for each own enumerable string key. A truthy result drops the key. When every key is kept, the same object is returned. Otherwise the result is a new object. The input is not mutated. Nested values keep their references. Dangerous keys that remain are written with `Object.defineProperty`. Symbol keys are not visited and are not copied onto a new result. Arrays, primitives, `null`, and other non-plain values return `undefined` and the predicate is not called. A predicate that is not a function raises `TypeError` before that check. A missing or non-object arguments value raises `TypeError`.
 
 The predicate returns false for every key: The same object.
 A new result: Symbol keys and non-enumerable keys are not copied.

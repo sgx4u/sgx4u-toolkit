@@ -1,5 +1,9 @@
+import { readArgumentRecord } from "../utils/argument-record.util.js";
 import { readOwnProperty } from "../utils/dangerous-key.util.js";
-import { assertFunction } from "../utils/describe-received.util.js";
+import {
+    assertFunction,
+    describeReceived,
+} from "../utils/describe-received.util.js";
 import { isPlainObjectValue } from "../utils/value-kind.util.js";
 import type { FindLastKeyArgumentsType } from "./find-last-key.type.js";
 
@@ -10,25 +14,35 @@ import type { FindLastKeyArgumentsType } from "./find-last-key.type.js";
  * result matches. A value that is not a plain object returns `undefined`.
  * The input is not mutated.
  *
+ * A missing or non-object arguments value raises `TypeError`.
+ *
  * @returns The matching key, or `undefined` when none matches.
- * @throws {@link TypeError} When `predicate` is not a function.
+ * @throws {@link TypeError} When the arguments value is not an object, or when `predicate` is not a function.
  */
 export function findLastKey(
     findLastKeyArguments: FindLastKeyArgumentsType,
 ): string | undefined {
+    const resolved =
+        readArgumentRecord<FindLastKeyArgumentsType>(findLastKeyArguments);
+    if (resolved === undefined) {
+        throw new TypeError(
+            `\`findLastKeyArguments\` must be a plain object; received ${describeReceived(findLastKeyArguments)}.`,
+        );
+    }
+
     assertFunction({
-        value: findLastKeyArguments.predicate,
+        value: resolved.predicate,
         name: "predicate",
     });
-    if (!isPlainObjectValue(findLastKeyArguments.object)) return undefined;
+    if (!isPlainObjectValue(resolved.object)) return undefined;
 
-    const keys = Object.keys(findLastKeyArguments.object);
+    const keys = Object.keys(resolved.object);
     for (const key of keys.reverse()) {
         if (
-            findLastKeyArguments.predicate(
-                readOwnProperty({ value: findLastKeyArguments.object, key }),
+            resolved.predicate(
+                readOwnProperty({ value: resolved.object, key }),
                 key,
-                findLastKeyArguments.object,
+                resolved.object,
             )
         ) {
             return key;

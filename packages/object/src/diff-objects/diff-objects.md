@@ -51,7 +51,7 @@ diffObjects({ first: [1, 2, 3], second: [1, 9, 3, 4] });
 
 ## Edge cases
 
-Equal values, compared with `valuesAreEqual`, are `"unchanged"`. Plain objects report added, removed, and nested keys. Arrays are compared by index: the longer tail is added and the shorter tail is removed. A change of kind, such as object to array or object to primitive, is `"changed"`. The inputs are not mutated. The result is always an `ObjectDiffType`.
+Equal values, compared with `valuesAreEqual`, are `"unchanged"`. Plain objects report added, removed, and nested keys. Arrays are compared by index: the longer tail is added and the shorter tail is removed. A change of kind, such as object to array or object to primitive, is `"changed"`. The inputs are not mutated. The result is always an `ObjectDiffType`. A missing or non-object arguments value is read as a missing `first` and `second`.
 
 Equal values, compared with `valuesAreEqual`, are `{ kind: "unchanged" }`. `NaN` equals `NaN`.
 

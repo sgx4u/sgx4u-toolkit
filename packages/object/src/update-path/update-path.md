@@ -11,9 +11,7 @@ import { updatePath } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function updatePath(
-    updatePathArguments: UpdatePathArgumentsType,
-): unknown;
+function updatePath(updatePathArguments: UpdatePathArgumentsType): unknown;
 ```
 
 ## Parameters
@@ -73,7 +71,7 @@ updatePath({
 
 ## Edge cases
 
-The current value is read and passed to `updater`. A missing path passes `undefined`. The returned value is written with the same rules as `setPath`. When that write does not change the object, the same object is returned. The input is not mutated. `updater` is not called when `object` is not object-like or the path text is illegal; those calls return `undefined`. An updater that is not a function raises `TypeError` before the options are checked. Dangerous keys follow `prototypeKeys` on the write. The read treats `"throw"` as `"skip"`, then the write raises if a dangerous key is rejected.
+The current value is read and passed to `updater`. A missing path passes `undefined`. The returned value is written with the same rules as `setPath`. When that write does not change the object, the same object is returned. The input is not mutated. `updater` is not called when `object` is not object-like or the path text is illegal; those calls return `undefined`. An updater that is not a function raises `TypeError` before the options are checked. Dangerous keys follow `prototypeKeys` on the write. The read treats `"throw"` as `"skip"`, then the write raises if a dangerous key is rejected. A missing or non-object arguments value raises `TypeError`.
 
 The updater returns the current value: The same object.
 The path is missing: `updater(undefined)` is called, and the returned value is stored.

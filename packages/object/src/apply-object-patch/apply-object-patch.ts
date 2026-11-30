@@ -1,3 +1,4 @@
+import { readArgumentRecord } from "../utils/argument-record.util.js";
 import { applyDiff, isObjectDiff } from "../utils/object-diff.util.js";
 import type { ApplyObjectPatchArgumentsType } from "./apply-object-patch.type.js";
 
@@ -10,15 +11,22 @@ import type { ApplyObjectPatchArgumentsType } from "./apply-object-patch.type.js
  * removed indexes are omitted, added indexes are inserted, and the other
  * indexes are kept. An invalid patch returns `undefined`.
  *
+ * A missing or non-object arguments value returns `undefined`.
+ *
  * @returns The patched value, or `undefined` when the patch is invalid or removes the root.
  */
 export function applyObjectPatch(
     applyObjectPatchArguments: ApplyObjectPatchArgumentsType,
 ): unknown {
-    if (!isObjectDiff(applyObjectPatchArguments.patch)) return undefined;
+    const resolved = readArgumentRecord<ApplyObjectPatchArgumentsType>(
+        applyObjectPatchArguments,
+    );
+    if (resolved === undefined) return undefined;
+
+    if (!isObjectDiff(resolved.patch)) return undefined;
 
     return applyDiff({
-        object: applyObjectPatchArguments.object,
-        patch: applyObjectPatchArguments.patch,
+        object: resolved.object,
+        patch: resolved.patch,
     });
 }

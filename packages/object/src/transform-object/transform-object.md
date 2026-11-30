@@ -46,13 +46,13 @@ transformObject({
     initial: 0,
     object: { a: 1, b: 2 },
     transformer: (sum, value) => sum + Number(value),
-})
+});
 // 3
 ```
 
 ## Edge cases
 
-`transformer` is called in insertion order. The accumulator is not copied. A value that is not a plain object returns `undefined`. The input object is not mutated.
+`transformer` is called in insertion order. The accumulator is not copied. A value that is not a plain object returns `undefined`. The input object is not mutated. A missing or non-object arguments value raises `TypeError`.
 
 Keys run in insertion order. The accumulator is not copied: if the transformer mutates it and returns it, that same value comes back. An empty object returns `initial`. A value that is not a plain object returns `undefined`.
 

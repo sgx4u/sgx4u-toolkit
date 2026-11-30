@@ -1,6 +1,10 @@
 import type { PathSegmentType } from "../types/path.type.js";
+import { readArgumentRecord } from "../utils/argument-record.util.js";
 import { forEachChild } from "../utils/child.util.js";
-import { assertFunction } from "../utils/describe-received.util.js";
+import {
+    assertFunction,
+    describeReceived,
+} from "../utils/describe-received.util.js";
 import { isObjectLikeValue } from "../utils/value-kind.util.js";
 import type {
     WalkObjectArgumentsType,
@@ -28,26 +32,36 @@ type WalkFrameType = {
  * walked through `forEachChild`. A cycle is not visited again. `skip` stops
  * the children of the current node. The input is not mutated.
  *
- * @throws {@link TypeError} When `visitor` is not a function.
+ * A missing or non-object arguments value raises `TypeError`.
+ *
+ * @throws {@link TypeError} When the arguments value is not an object, or when `visitor` is not a function.
  */
 export function walkObject(walkObjectArguments: WalkObjectArgumentsType): void {
-    assertFunction({ value: walkObjectArguments.visitor, name: "visitor" });
+    const resolved =
+        readArgumentRecord<WalkObjectArgumentsType>(walkObjectArguments);
+    if (resolved === undefined) {
+        throw new TypeError(
+            `\`walkObjectArguments\` must be a plain object; received ${describeReceived(walkObjectArguments)}.`,
+        );
+    }
+
+    assertFunction({ value: resolved.visitor, name: "visitor" });
     const maxDepth =
-        typeof walkObjectArguments.maxDepth === "number"
-            ? walkObjectArguments.maxDepth
+        typeof resolved.maxDepth === "number"
+            ? resolved.maxDepth
             : Number.POSITIVE_INFINITY;
     visitNode({
-        value: walkObjectArguments.object,
+        value: resolved.object,
         path: [],
         depth: 0,
         parent: undefined,
         key: undefined,
         frame: {
             ancestors: new Set(),
-            includeArrays: walkObjectArguments.includeArrays !== false,
-            leafOnly: walkObjectArguments.leafOnly === true,
+            includeArrays: resolved.includeArrays !== false,
+            leafOnly: resolved.leafOnly === true,
             maxDepth,
-            visitor: walkObjectArguments.visitor,
+            visitor: resolved.visitor,
         },
     });
 }

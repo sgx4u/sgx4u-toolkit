@@ -47,7 +47,7 @@ evolve({
 
 ## Edge cases
 
-A function is called with the value at the same key. A nested plain object evolves that key recursively. Keys that are not listed keep their original references. A missing listed key is skipped. The inputs are not mutated. When nothing changes, the same object is returned.
+A function is called with the value at the same key. A nested plain object evolves that key recursively. Keys that are not listed keep their original references. A missing listed key is skipped. The inputs are not mutated. When nothing changes, the same object is returned. A missing or non-object arguments value returns `undefined`.
 
 A function is called with the value at that key. A nested plain object evolves that value when the value is also a plain object. A listed key that is missing is skipped. Keys that are not listed keep their original references. When no listed key changes the value, the original object is returned.
 

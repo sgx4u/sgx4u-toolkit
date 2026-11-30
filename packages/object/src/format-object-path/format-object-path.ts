@@ -2,6 +2,7 @@ import {
     defaultPathDelimiter,
     pathStyleValues,
 } from "../constants/object-options.constants.js";
+import { readArgumentRecord } from "../utils/argument-record.util.js";
 import {
     readChoice,
     readPathDelimiter,
@@ -23,30 +24,37 @@ import type { FormatObjectPathArgumentsType } from "./format-object-path.type.js
  * A non-array `segments` returns `undefined`. A segment that is not a
  * string or a finite number returns `undefined`.
  *
+ * A missing or non-object arguments value returns `undefined`.
+ *
  * @returns The path text, or `undefined` when the segments cannot be formatted.
  * @throws {@link RangeError} When `pathStyle` is unknown or `pathDelimiter` is empty.
  */
 export function formatObjectPath(
     formatObjectPathArguments: FormatObjectPathArgumentsType,
 ): string | undefined {
-    if (!Array.isArray(formatObjectPathArguments.segments)) return undefined;
+    const resolved = readArgumentRecord<FormatObjectPathArgumentsType>(
+        formatObjectPathArguments,
+    );
+    if (resolved === undefined) return undefined;
+
+    if (!Array.isArray(resolved.segments)) return undefined;
 
     const pathStyle = readChoice({
-        value: formatObjectPathArguments.pathStyle,
+        value: resolved.pathStyle,
         name: "pathStyle",
         allowed: pathStyleValues,
         fallback: "dot",
     });
     const pathDelimiter = readPathDelimiter({
-        value: formatObjectPathArguments.pathDelimiter,
+        value: resolved.pathDelimiter,
         fallback: defaultPathDelimiter,
     });
     if (pathStyle === "json-pointer") {
-        return formatJSONPointerText(formatObjectPathArguments.segments);
+        return formatJSONPointerText(resolved.segments);
     }
 
     return formatDotPathText({
-        segments: formatObjectPathArguments.segments,
+        segments: resolved.segments,
         delimiter: pathDelimiter,
     });
 }

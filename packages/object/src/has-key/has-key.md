@@ -40,13 +40,13 @@ function hasKey(hasKeyArguments: HasKeyArgumentsType): boolean;
 ## Examples
 
 ```ts
-hasKey({ object: {}, key: "toString", inherited: true })
+hasKey({ object: {}, key: "toString", inherited: true });
 // true
 ```
 
 ## Edge cases
 
-Own properties are checked with `Object.hasOwn`. Inherited properties are checked with `in` only when `inherited` is true. `null` returns `false` instead of throwing.
+Own properties are checked with `Object.hasOwn`. Inherited properties are checked with `in` only when `inherited` is true. `null` returns `false` instead of throwing. A missing or non-object arguments value returns `false`.
 
 An array: Not a plain object. `isObjectLike` returns `true`.
 A cycle: `isJSONValue` returns `false`. `hasCircularReference` returns `true`. `isDeepFrozen` visits the cycle once.
