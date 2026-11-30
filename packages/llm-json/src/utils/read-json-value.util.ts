@@ -583,18 +583,13 @@ function finishWord(state: ReaderState, text: string): Action {
         if (committed === "fail") return "fail";
         return "again";
     }
+    // Only a key may be a bare word. In value position an unknown word is
+    // prose, such as `[todo]`, and the scan fails so extraction moves on.
     const literal = lookupLiteral(text, state.mode);
-    if (literal.known) {
-        const committed = commitPrimitive(state, literal.value);
-        if (committed === "fail") return "fail";
-        return "again";
-    }
-    if (state.mode === "repair") {
-        const committed = commitPrimitive(state, text);
-        if (committed === "fail") return "fail";
-        return "again";
-    }
-    return "fail";
+    if (!literal.known) return "fail";
+    const committed = commitPrimitive(state, literal.value);
+    if (committed === "fail") return "fail";
+    return "again";
 }
 
 function consumeSlash(state: ReaderState, character: string): Action {
@@ -769,21 +764,20 @@ function resolveTokenAtEnd(state: ReaderState): void {
         }
         return;
     }
-    const literal = lookupLiteral(token.text, state.mode);
-    if (literal.known) {
-        if (isKeyPosition(state)) commitPrimitive(state, token.text);
-        else commitPrimitive(state, literal.value);
-        return;
-    }
-    if (isProperLiteralPrefix(token.text, state.mode)) return;
-    if (state.mode === "repair" && token.text.length > 0) {
+    if (isKeyPosition(state)) {
         commitPrimitive(state, token.text);
         return;
     }
-    if (token.text.length > 0) {
-        state.failed = true;
-        state.failureIndex = state.consumedUntil;
+    const literal = lookupLiteral(token.text, state.mode);
+    if (literal.known) {
+        commitPrimitive(state, literal.value);
+        return;
     }
+    // A cut-off `tru` is dropped like a cut-off number. Any other word in
+    // value position is not JSON.
+    if (isProperLiteralPrefix(token.text, state.mode)) return;
+    state.failed = true;
+    state.failureIndex = state.consumedUntil;
 }
 
 function commitPrimitive(state: ReaderState, value: unknown): Action {

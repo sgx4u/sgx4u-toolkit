@@ -8,6 +8,19 @@ describe("extractJSON", () => {
         expect(extractJSON('{"a": 1}{"b": 2}')).toBe('{"a": 1}');
     });
 
+    it("skips a bracketed word in prose and returns the JSON after it", () => {
+        expect(extractJSON("see [todo] then [1, 2]")).toBe("[1, 2]");
+        expect(extractJSON('See [docs] then {"a":1}')).toBe('{"a":1}');
+        expect(extractJSON("[note] {a: 1}")).toBe("{a: 1}");
+        expect(extractJSON("only [todo] here")).toBeUndefined();
+    });
+
+    it("keeps the Python and JavaScript literals a repair can read", () => {
+        expect(extractJSON("[True, None, NaN, -Infinity]")).toBe(
+            "[True, None, NaN, -Infinity]",
+        );
+    });
+
     it("returns a truncated value through the end of the text", () => {
         expect(extractJSON('here {"a": 1')).toBe('{"a": 1');
         expect(extractJSON("here [1, 2")).toBe("[1, 2");

@@ -96,7 +96,7 @@ for await (const item of parseNDJSONStream({ source: lineStream })) {
 
 `complete` is true only when the text was one whole JSON value. Otherwise `truncatedAt` is a JSON Pointer to the place the text ended. Malformed text, such as `{"a" 1}` or `[1,,2]`, returns `undefined`. Pass that text through `repairJSON` first when repair is wanted.
 
-`repairJSON` also strips a code fence and the surrounding prose, trailing commas, missing commas, single quotes, unquoted keys and words, `//` and `/* */` comments, and the literals `True`, `False`, `None`, `undefined`, `NaN`, and `Infinity`. A string that ends in a lone backslash is closed.
+`repairJSON` also strips a code fence and the surrounding prose, trailing commas, missing commas, single quotes, unquoted keys, `//` and `/* */` comments, and the literals `True`, `False`, `None`, `undefined`, `NaN`, and `Infinity`. A string that ends in a lone backslash is closed. A bare word is read only as a key: `[todo]` is prose, not `["todo"]`, so `extractJSON` skips it and `repairJSON("[hello]")` returns `undefined`.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 

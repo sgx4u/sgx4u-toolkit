@@ -35,7 +35,7 @@ extractJSON("here [1, 2");
 
 ## Edge cases
 
-A ` ```json ` fence is used before an untagged fence, and either fence is used before a `{` or `[` in the surrounding prose. The fence language is matched without regard to case. A fence tagged as another language is skipped. The returned slice is the model's text, not a repaired document, so `{a: 1}` can be returned when that is the span a later repair can read. `undefined` when the text has no object or array. A non-string `text` throws `TypeError`.
+A ` ```json ` fence is used before an untagged fence, and either fence is used before a `{` or `[` in the surrounding prose. The fence language is matched without regard to case. A fence tagged as another language is skipped. The returned slice is the model's text, not a repaired document, so `{a: 1}` can be returned when that is the span a later repair can read. A bracketed word such as `[todo]` is prose, not an array, so the search moves on to the next `{` or `[`. `undefined` when the text has no object or array. A non-string `text` throws `TypeError`.
 
 ## Related
 

@@ -113,7 +113,7 @@ describe("strict JSON edges", () => {
 });
 
 describe("repair and extract edges", () => {
-    it("repairs comments, escapes, and unquoted words", () => {
+    it("repairs comments, escapes, and unquoted keys", () => {
         expect(repairJSON("{// note\na: 1}")).toBe('{"a":1}');
         expect(repairJSON("{/* unterminated")).toBe("{}");
         expect(repairJSON("{'a': '\\\"b\\n'}")).toBe('{"a":"\\"b\\n"}');
@@ -121,7 +121,8 @@ describe("repair and extract edges", () => {
         expect(JSON.parse(repairJSON('{"a":"\\u12X"}') ?? "")).toEqual({
             a: "X",
         });
-        expect(repairJSON("[hello, true]")).toBe('["hello",true]');
+        expect(repairJSON("[hello, true]")).toBeUndefined();
+        expect(repairJSON('{"a": hello}')).toBeUndefined();
         expect(repairJSON("{_a: 1, $b: 2}")).toBe('{"_a":1,"$b":2}');
         expect(repairJSON("[1, 2,]")).toBe("[1,2]");
         expect(repairJSON('{"a":1,}')).toBe('{"a":1}');
@@ -284,10 +285,13 @@ describe("more parser paths", () => {
         expect(parsePartialJSON("[1e1x]")).toBeUndefined();
     });
 
-    it("repairs a block comment, a dangling slash, and a word cut off at the end", () => {
+    it("repairs a block comment, a dangling slash, and a literal cut off at the end", () => {
         expect(repairJSON("{/**/a: 1}")).toBe('{"a":1}');
         expect(repairJSON("{/}")).toBeUndefined();
-        expect(repairJSON("[hello")).toBe('["hello"]');
+        expect(repairJSON("[hello")).toBeUndefined();
+        expect(repairJSON("[tru")).toBe("[]");
+        expect(repairJSON('{"a": Non')).toBe("{}");
+        expect(repairJSON("[1, -Inf")).toBe("[1]");
         expect(repairJSON("{true")).toBe("{}");
         expect(repairJSON('```json\r\n{"a":1}\r\n```')).toBe('{"a":1}');
     });
