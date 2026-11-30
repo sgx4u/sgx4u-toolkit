@@ -1,14 +1,24 @@
-/**
- * Public entry. Re-exports only.
- *
- * Re-export each function and its public types from that function's file.
- * The folder is kebab-case and holds `<name>.ts`, `<name>.type.ts`,
- * `<name>.test.ts`, and `<name>.md`. It has no `index.ts`. Add
- * `constants/*.constants.ts`, `data/*.data.ts`, or `utils/*.util.ts` only
- * when more than one function uses that shared code. Drop `<name>.type.ts`
- * and its re-export when the function has no public type. `FUNCTIONS.md`
- * lists every export. The guide's first sentence, the JSDoc summary, and
- * that row's description say the same thing.
- */
-export { packageIdentifier } from "./package-identifier/package-identifier.js";
-export type { PackageIdentifier } from "./package-identifier/package-identifier.type.js";
+/** Import one name and a bundler can drop the rest. */
+
+export { createUnicodeGuard } from "./create-unicode-guard/create-unicode-guard.js";
+export type {
+    UnicodeGuard,
+    UnicodeGuardOptions,
+} from "./create-unicode-guard/create-unicode-guard.type.js";
+export { findHiddenCharacters } from "./find-hidden-characters/find-hidden-characters.js";
+export type { FindHiddenCharactersOptions } from "./find-hidden-characters/find-hidden-characters.type.js";
+export { guardText } from "./guard-text/guard-text.js";
+export type {
+    GuardTextMode,
+    GuardTextNormalization,
+    GuardTextOptions,
+    GuardTextResult,
+    HiddenCharacterReason,
+    KeepPolicy,
+    RemovedHiddenCharacter,
+} from "./guard-text/guard-text.type.js";
+export { hasHiddenCharacters } from "./has-hidden-characters/has-hidden-characters.js";
+export type { HasHiddenCharactersOptions } from "./has-hidden-characters/has-hidden-characters.type.js";
+export { revealHiddenText } from "./reveal-hidden-text/reveal-hidden-text.js";
+export { stripHiddenCharacters } from "./strip-hidden-characters/strip-hidden-characters.js";
+export type { StripHiddenCharactersOptions } from "./strip-hidden-characters/strip-hidden-characters.type.js";

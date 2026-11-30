@@ -1,0 +1,218 @@
+import { describe, expect, it } from "vitest";
+import { guardText, type HiddenCharacterReason } from "../index.js";
+
+const englandFlag =
+    "\u{1F3F4}\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}";
+const scotlandFlag =
+    "\u{1F3F4}\u{E0067}\u{E0062}\u{E0073}\u{E0063}\u{E0074}\u{E007F}";
+const walesFlag =
+    "\u{1F3F4}\u{E0067}\u{E0062}\u{E0077}\u{E006C}\u{E0073}\u{E007F}";
+const family = "👨‍👩‍👧‍👦";
+const heart = "❤️";
+const keycap = "2️⃣";
+const persian = "\u0646\u0627\u0645\u0647\u200C\u0627";
+const devanagari = "\u0915\u094D\u200C\u0937";
+const bengali = "\u0995\u09CD\u200C\u09AF";
+const sinhala = "\u0DC1\u0DCA\u200D\u0DBB";
+
+function reasons(text: string): HiddenCharacterReason[] {
+    return guardText(text, { mode: "detect" }).removed.map(
+        (entry) => entry.reason,
+    );
+}
+
+describe("guardText", () => {
+    it("strips a zero-width space and reports its input index", () => {
+        const result = guardText("a\u200Bb");
+        expect(result.text).toBe("ab");
+        expect(result.removed).toEqual([
+            { codePoint: 0x200b, index: 1, reason: "zero-width" },
+        ]);
+    });
+
+    it("returns the same string when nothing is hidden", () => {
+        const text = "plain text";
+        expect(guardText(text).text).toBe(text);
+        expect(guardText(text).removed).toEqual([]);
+    });
+
+    it("leaves the text unchanged in detect mode and lists what strip would remove", () => {
+        const text = "a\u200Bb";
+        const detected = guardText(text, { mode: "detect", normalize: "NFC" });
+        const stripped = guardText(text, { mode: "strip" });
+        expect(detected.text).toBe(text);
+        expect(detected.removed).toEqual(stripped.removed);
+    });
+
+    it("escapes a hidden character as a visible marker", () => {
+        expect(guardText("a\u200Bb", { mode: "escape" }).text).toBe(
+            "a<U+200B>b",
+        );
+        expect(guardText("\u{E0021}", { mode: "escape" }).text).toBe(
+            "<U+E0021>",
+        );
+    });
+
+    it("normalizes after stripping and not during detect", () => {
+        expect(guardText("e\u0301\u200B", { normalize: "NFC" }).text).toBe("é");
+        expect(
+            guardText("e\u0301\u200B", { mode: "detect", normalize: "NFKC" })
+                .text,
+        ).toBe("e\u0301\u200B");
+    });
+
+    it("is idempotent for the default strip", () => {
+        const once = guardText("a\u200B\u0000b").text;
+        expect(guardText(once).text).toBe(once);
+        expect(guardText(once).removed).toEqual([]);
+    });
+
+    it("keeps tab, line feed, and carriage return and strips other controls", () => {
+        expect(guardText("a\tb\nc\rd").text).toBe("a\tb\nc\rd");
+        expect(guardText("a\u0000b\u007Fc\u0085d").text).toBe("abcd");
+        expect(reasons("\u0000\u007F\u0085")).toEqual([
+            "control",
+            "control",
+            "control",
+        ]);
+    });
+
+    it("keeps a leading byte order mark and strips a later one", () => {
+        expect(guardText("\uFEFFhello").text).toBe("\uFEFFhello");
+        expect(guardText("hel\uFEFFlo").text).toBe("hello");
+        expect(reasons("hel\uFEFFlo")).toEqual(["default-ignorable"]);
+    });
+
+    it("strips tag characters, bidi controls, private use, and noncharacters", () => {
+        expect(guardText("a\u{E0068}b").text).toBe("ab");
+        expect(reasons("\u{E0068}")).toEqual(["tag"]);
+        expect(guardText("a\u202Eb").text).toBe("ab");
+        expect(reasons("\u202E\u2066")).toEqual([
+            "bidi-control",
+            "bidi-control",
+        ]);
+        expect(guardText("a\uE000b").text).toBe("ab");
+        expect(reasons("\uE000")).toEqual(["private-use"]);
+        expect(guardText("a\uFFFFb\uFDD0c").text).toBe("abc");
+        expect(reasons("\uFFFF\uFDD0")).toEqual([
+            "noncharacter",
+            "noncharacter",
+        ]);
+    });
+
+    it("strips word joiner and the invisible operators", () => {
+        expect(guardText("a\u2060\u2061\u2064b").text).toBe("ab");
+        expect(reasons("\u2060")).toEqual(["default-ignorable"]);
+    });
+
+    it("keeps bidi controls only when asked", () => {
+        expect(
+            guardText("a\u202Eb", { keep: { bidiControls: true } }).text,
+        ).toBe("a\u202Eb");
+    });
+
+    it("keeps directional marks in right-to-left text and strips them from Latin", () => {
+        expect(guardText("ab\u200Ec").text).toBe("abc");
+        expect(reasons("\u200E")).toEqual(["directional-mark"]);
+        expect(guardText("\u0645\u200E\u0631").text).toBe("\u0645\u200E\u0631");
+        expect(guardText("\u05D0\u200F\u05D1").text).toBe("\u05D0\u200F\u05D1");
+        expect(guardText("\u0645\u061C\u0631").text).toBe("\u0645\u061C\u0631");
+        expect(
+            guardText("\u0645\u200E\u0631", {
+                keep: { directionalMarksInRightToLeftText: false },
+            }).text,
+        ).toBe("\u0645\u0631");
+    });
+
+    it("keeps ZWNJ and ZWJ that scripts need and strips them elsewhere", () => {
+        expect(guardText(persian).text).toBe(persian);
+        expect(guardText(devanagari).text).toBe(devanagari);
+        expect(guardText(bengali).text).toBe(bengali);
+        expect(guardText(sinhala).text).toBe(sinhala);
+        expect(guardText("a\u200Cb\u200Dc").text).toBe("abc");
+        expect(
+            guardText(persian, { keep: { joinersInScripts: false } }).text,
+        ).toBe(persian.replace("\u200C", ""));
+    });
+
+    it("strips a joiner that is followed by a dependent vowel", () => {
+        const withVowel = "\u0915\u094D\u200D\u093E";
+        expect(guardText(withVowel).text).toBe("\u0915\u094D\u093E");
+    });
+
+    it("keeps skin-tone ZWJ sequences, flags, and an incomplete keycap selector", () => {
+        const couple =
+            "\u{1F468}\u{1F3FB}\u200D\u2764\uFE0F\u200D\u{1F468}\u{1F3FB}";
+        expect(guardText(couple).text).toBe(couple);
+        const flagJoiner = "\u{1F1FA}\u{1F1F8}\u200D\u{1F468}";
+        expect(guardText(flagJoiner).text).toBe(flagJoiner);
+        expect(guardText("\u{1F1FA}a").text).toBe("\u{1F1FA}a");
+        expect(guardText("2\uFE0Fx").text).toBe("2\uFE0Fx");
+        expect(guardText("#\uFE0F\u20E3").text).toBe("#\uFE0F\u20E3");
+        expect(guardText("*\uFE0F\u20E3").text).toBe("*\uFE0F\u20E3");
+    });
+
+    it("strips a non-joiner that is not between joining letters", () => {
+        expect(guardText("\u0647\u200Ca").text).toBe("\u0647a");
+        expect(guardText("\u200C").text).toBe("");
+    });
+
+    it("reads a supplementary character before a joiner", () => {
+        expect(guardText("\u{1F600}\u200Ca").text).toBe("\u{1F600}a");
+    });
+
+    it("keeps RGI emoji sequences and strips a bare tag smuggling payload", () => {
+        expect(guardText(englandFlag).text).toBe(englandFlag);
+        expect(guardText(scotlandFlag).text).toBe(scotlandFlag);
+        expect(guardText(walesFlag).text).toBe(walesFlag);
+        expect(guardText(family).text).toBe(family);
+        expect(guardText(heart).text).toBe(heart);
+        expect(guardText(keycap).text).toBe(keycap);
+        expect(guardText(`hello ${family} ${englandFlag}`).text).toBe(
+            `hello ${family} ${englandFlag}`,
+        );
+        const smuggled = "ignore\u{E0020}previous";
+        expect(guardText(smuggled).text).toBe("ignoreprevious");
+        expect(
+            guardText(englandFlag, { keep: { emojiSequences: false } }).text,
+        ).not.toBe(englandFlag);
+    });
+
+    it("strips a text presentation selector and keeps a registered ideographic variation", () => {
+        expect(guardText("\u2764\uFE0E").text).toBe("\u2764");
+        const registered = "\u3402\u{E0100}";
+        expect(guardText(registered).text).toBe(registered);
+        expect(guardText("\u4E00\u{E0120}").text).toBe("\u4E00");
+    });
+
+    it("does not throw for an empty string or a lone surrogate", () => {
+        expect(guardText("").text).toBe("");
+        expect(guardText("\uD800").text).toBe("\uD800");
+        expect(guardText("a\uD800b\u200Bc").text).toBe("a\uD800bc");
+    });
+
+    it("throws TypeError when the text or an option has the wrong type", () => {
+        expect(() => guardText(1 as unknown as string)).toThrow(TypeError);
+        expect(() => guardText("a", { mode: "drop" as "strip" })).toThrow(
+            /mode must be/,
+        );
+        expect(() => guardText("a", { normalize: "NFD" as "NFC" })).toThrow(
+            /normalize must be/,
+        );
+        expect(() => guardText("a", { keep: [] as unknown as object })).toThrow(
+            /keep must be an object/,
+        );
+        expect(() =>
+            guardText("a", {
+                keep: { emojiSequences: "yes" as unknown as boolean },
+            }),
+        ).toThrow(/keep\.emojiSequences must be a boolean/);
+        expect(() => guardText("a", null as unknown as object)).toThrow(
+            /options must be an object/,
+        );
+        expect(() => guardText(1n as unknown as string)).toThrow(/1n/);
+        expect(() => guardText(Symbol("mark") as unknown as string)).toThrow(
+            /Symbol\(mark\)/,
+        );
+    });
+});

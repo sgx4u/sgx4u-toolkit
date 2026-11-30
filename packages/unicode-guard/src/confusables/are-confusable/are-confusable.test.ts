@@ -1,0 +1,43 @@
+import { describe, expect, it } from "vitest";
+import { areConfusable } from "../index.js";
+
+describe("areConfusable", () => {
+    it("is true when the skeletons match and the strings differ", () => {
+        expect(areConfusable({ first: "a", second: "\u0430" })).toBe(true);
+        expect(
+            areConfusable({ first: "paypal", second: "p\u0430yp\u0430l" }),
+        ).toBe(true);
+    });
+
+    it("is false for identical strings", () => {
+        expect(areConfusable({ first: "paypal", second: "paypal" })).toBe(
+            false,
+        );
+        expect(areConfusable({ first: "", second: "" })).toBe(false);
+    });
+
+    it("is symmetric", () => {
+        const first = "scope";
+        const second = "\u0455cope";
+        expect(areConfusable({ first, second })).toBe(
+            areConfusable({ first: second, second: first }),
+        );
+    });
+
+    it("is false when the skeletons differ", () => {
+        expect(areConfusable({ first: "cat", second: "dog" })).toBe(false);
+    });
+
+    it("does not throw for a lone surrogate", () => {
+        expect(areConfusable({ first: "\uD800", second: "a" })).toBe(false);
+    });
+
+    it("throws TypeError when the argument or a string is invalid", () => {
+        expect(() =>
+            areConfusable(null as unknown as { first: string; second: string }),
+        ).toThrow(TypeError);
+        expect(() =>
+            areConfusable({ first: 1 as unknown as string, second: "a" }),
+        ).toThrow(/first must be a string/);
+    });
+});

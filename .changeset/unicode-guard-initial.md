@@ -2,6 +2,14 @@
 "@sgx4u/unicode-guard": minor
 ---
 
-Summary: First release of @sgx4u/unicode-guard.
+Summary: First release of @sgx4u/unicode-guard, for finding, revealing, and stripping hidden Unicode characters and for detecting confusable and mixed-script text.
 
-Added: `packageIdentifier` returns the public package name `@sgx4u/unicode-guard`.
+Added: `guardText` reports hidden characters and strips, detects, or escapes them. The default strip keeps emoji ZWJ sequences, the England, Scotland, and Wales flag tag sequences, valid emoji presentation selectors, registered ideographic variation sequences, and ZWJ or ZWNJ in the UTS #39 joiner contexts. LRM, RLM, and ALM stay only when the text contains a right-to-left script.
+
+Added: `findHiddenCharacters` lists hidden characters without changing the text. `stripHiddenCharacters` returns the text with hidden characters removed. `hasHiddenCharacters` reports whether a hidden character is present.
+
+Added: `revealHiddenText` decodes ASCII hidden in tag characters outside an RGI emoji tag sequence, or returns `undefined` when there is none.
+
+Added: `KeepPolicy` chooses which of those exceptions to keep. `createUnicodeGuard` returns the guard functions with `mode`, `keep`, and `normalize` bound as the defaults. Instances do not share option objects.
+
+Added: `toConfusableSkeleton`, `areConfusable`, `getScripts`, and `isMixedScript` are exported from `@sgx4u/unicode-guard/confusables`. The skeleton is NFD, the Unicode 17.0.0 confusable mapping, then NFD again. `isMixedScript` is false for a single script and for the UTS #39 highly restrictive sets (Latin with Han and Hiragana and Katakana, Latin with Han and Bopomofo, Latin with Han and Hangul).
