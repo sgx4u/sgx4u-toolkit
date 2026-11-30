@@ -5,13 +5,16 @@ Replace this sentence with what `@sgx4u/{{packageName}}` sets up.
 
 This preset is a workspace dev dependency. It is not published.
 
-Each function lives in a kebab-case folder: `<name>.ts`, `<name>.type.ts`,
-`<name>.test.ts`, and `<name>.md`. Shared code lives in
-`constants/*.constants.ts`, `data/*.data.ts`, and `utils/*.util.ts`.
-`src/index.ts` re-exports the public functions and their public types. This
-preset starts with those four files for `package-identifier`.
+Each function lives in a kebab-case folder: `<name>.ts`, `<name>.type.ts`
+when the function has a public type, `<name>.test.ts`, and `<name>.md`.
+The folder has no `index.ts`. The guide headings, in order, are Import,
+Signature, Parameters, Examples, and Edge cases. Shared code lives in
+`constants/*.constants.ts`, `data/*.data.ts`, and `utils/*.util.ts` only
+when more than one function uses it. `src/index.ts` re-exports the public
+functions and their public types. `FUNCTIONS.md` lists every export. This
+preset starts with that folder for `package-identifier`.
 
-See [`packageIdentifier`](./src/package-identifier/package-identifier.md).
+See [`packageIdentifier`](./src/package-identifier/package-identifier.md). The parameter list for every export is in [FUNCTIONS.md](./FUNCTIONS.md).
 
 ## Usage
 
@@ -23,9 +26,9 @@ packageIdentifier(); // "@sgx4u/{{packageName}}"
 
 ## API
 
-### `packageIdentifier(): string`
+### `packageIdentifier(): PackageIdentifier`
 
-Returns `@sgx4u/{{packageName}}`. The stub exists so the new preset typechecks and tests. Replace it and update this section.
+Returns the public package name `@sgx4u/{{packageName}}`. The stub exists so the new preset typechecks and tests. Replace it and update this section.
 
 Owner: `@{{ownerHandle}}`
 {{else}}
@@ -54,13 +57,17 @@ Owner: `@{{ownerHandle}}`
 
 <h2 id="about">💫 About</h2>
 
-`packageIdentifier` returns `@sgx4u/{{packageName}}`. Replace the stub, and the sentence in the header, before the first release.
+`packageIdentifier` returns `@sgx4u/{{packageName}}`. Replace the stub, and the sentence in the header, before the first release. The parameter list for every export is in [FUNCTIONS.md](./FUNCTIONS.md).
 
 Each function lives in its own kebab-case folder: `<name>.ts`,
-`<name>.type.ts`, `<name>.test.ts`, and `<name>.md`. Shared code lives in
-`constants/*.constants.ts`, `data/*.data.ts`, and `utils/*.util.ts`.
-`src/index.ts` re-exports the public functions and their public types. This
-package starts with those four files for `package-identifier`.
+`<name>.type.ts` when the function has a public type, `<name>.test.ts`,
+and `<name>.md`. The folder has no `index.ts`. The guide headings, in
+order, are Import, Signature, Parameters, Examples, and Edge cases. Shared
+code lives in `constants/*.constants.ts`, `data/*.data.ts`, and
+`utils/*.util.ts` only when more than one function uses it. `src/index.ts`
+re-exports the public functions and their public types. `FUNCTIONS.md`
+lists every export. This package starts with that folder for
+`package-identifier`.
 
 Experimental (`0.x`). Breaking changes may land in minor versions until 1.0.0.
 
@@ -96,7 +103,7 @@ packageIdentifier(); // "@sgx4u/{{packageName}}"
 
 <h2 id="functions">📘 Functions</h2>
 
-- [`packageIdentifier`](./src/package-identifier/package-identifier.md) returns `@sgx4u/{{packageName}}`. The stub exists so the new package typechecks, tests, and packs. Replace it before the first release.
+- [`packageIdentifier`](./src/package-identifier/package-identifier.md) returns the public package name `@sgx4u/{{packageName}}`. The stub exists so the new package typechecks, tests, and packs. Replace it before the first release.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
