@@ -1,4 +1,6 @@
 import {
+    ideographicVariationSelectorEnd,
+    ideographicVariationSelectorStart,
     zeroWidthJoiner,
     zeroWidthNonJoiner,
 } from "../constants/hidden-character.constants.js";
@@ -31,6 +33,7 @@ export function scanHiddenCharacters(
         hasRightToLeftScript(text);
     const removed: RemovedHiddenCharacter[] = [];
     const pieces: string[] = [];
+    const recording = options.mode !== "detect";
     let index = 0;
     let removedCount = 0;
 
@@ -38,7 +41,8 @@ export function scanHiddenCharacters(
         if (options.keep.emojiSequences) {
             const emojiLength = matchKeptEmojiSequence(text, index);
             if (emojiLength > 0) {
-                pieces.push(text.slice(index, index + emojiLength));
+                if (recording)
+                    pieces.push(text.slice(index, index + emojiLength));
                 index += emojiLength;
                 continue;
             }
@@ -46,7 +50,9 @@ export function scanHiddenCharacters(
 
         const variationLength = matchIdeographicVariation(text, index);
         if (variationLength > 0) {
-            pieces.push(text.slice(index, index + variationLength));
+            if (recording) {
+                pieces.push(text.slice(index, index + variationLength));
+            }
             index += variationLength;
             continue;
         }
@@ -80,7 +86,7 @@ export function scanHiddenCharacters(
             continue;
         }
 
-        pieces.push(text.slice(index, current.nextIndex));
+        if (recording) pieces.push(text.slice(index, current.nextIndex));
         index = current.nextIndex;
     }
 
@@ -128,8 +134,12 @@ function matchIdeographicVariation(text: string, index: number): number {
     const selector = readCodePoint(text, base.nextIndex);
     if (
         selector === undefined ||
-        !isRegisteredIdeographicVariation(base.codePoint, selector.codePoint)
+        selector.codePoint < ideographicVariationSelectorStart ||
+        selector.codePoint > ideographicVariationSelectorEnd
     ) {
+        return 0;
+    }
+    if (!isRegisteredIdeographicVariation(base.codePoint, selector.codePoint)) {
         return 0;
     }
     return selector.nextIndex - index;
