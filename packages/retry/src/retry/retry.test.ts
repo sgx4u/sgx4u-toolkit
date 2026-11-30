@@ -447,7 +447,7 @@ describe("retry", () => {
         expect(() =>
             retry({ run: () => "done", minimumDelay: 600, maximumDelay: 500 }),
         ).toThrow(
-            'retry: expected "minimumDelay" to be less than or equal to `maximumDelay` (500), but received 600.',
+            'retry: expected "options.minimumDelay" to be less than or equal to `options.maximumDelay` (500), but received 600.',
         );
         expect(() =>
             retry({ run: () => "done", minimumDelay: 40_000 }),

@@ -97,7 +97,7 @@ function resolveRetrySettings<Value>(
     if (typeof options.run !== "function") {
         throw typeError({
             functionName,
-            name: "run",
+            name: "options.run",
             requirement: "a function",
             received: options.run,
         });
@@ -108,7 +108,7 @@ function resolveRetrySettings<Value>(
             ? defaultRetryCount
             : assertNonNegativeInteger({
                   functionName,
-                  name: "retries",
+                  name: "options.retries",
                   value: options.retries,
               });
     const minimumDelay =
@@ -116,7 +116,7 @@ function resolveRetrySettings<Value>(
             ? defaultMinimumDelayMilliseconds
             : assertNonNegativeNumber({
                   functionName,
-                  name: "minimumDelay",
+                  name: "options.minimumDelay",
                   value: options.minimumDelay,
               });
     const maximumDelay =
@@ -124,7 +124,7 @@ function resolveRetrySettings<Value>(
             ? defaultMaximumDelayMilliseconds
             : assertNonNegativeNumber({
                   functionName,
-                  name: "maximumDelay",
+                  name: "options.maximumDelay",
                   value: options.maximumDelay,
               });
     assertDelayRange({ functionName, minimumDelay, maximumDelay });
@@ -134,7 +134,7 @@ function resolveRetrySettings<Value>(
             ? defaultBackoffFactor
             : assertPositiveNumber({
                   functionName,
-                  name: "factor",
+                  name: "options.factor",
                   value: options.factor,
               });
     const jitter = readJitter(options.jitter, functionName);
@@ -143,7 +143,7 @@ function resolveRetrySettings<Value>(
             ? undefined
             : assertNonNegativeNumber({
                   functionName,
-                  name: "timeout",
+                  name: "options.timeout",
                   value: options.timeout,
               });
     const maximumElapsedTime =
@@ -151,7 +151,7 @@ function resolveRetrySettings<Value>(
             ? undefined
             : assertNonNegativeNumber({
                   functionName,
-                  name: "maximumElapsedTime",
+                  name: "options.maximumElapsedTime",
                   value: options.maximumElapsedTime,
               });
 
@@ -161,7 +161,7 @@ function resolveRetrySettings<Value>(
     ) {
         throw typeError({
             functionName,
-            name: "signal",
+            name: "options.signal",
             requirement: "an AbortSignal",
             received: options.signal,
         });
@@ -173,7 +173,7 @@ function resolveRetrySettings<Value>(
     ) {
         throw typeError({
             functionName,
-            name: "respectRetryAfter",
+            name: "options.respectRetryAfter",
             requirement: "a boolean",
             received: options.respectRetryAfter,
         });
@@ -181,17 +181,17 @@ function resolveRetrySettings<Value>(
 
     assertOptionalFunction({
         functionName,
-        name: "getRetryDelay",
+        name: "options.getRetryDelay",
         value: options.getRetryDelay,
     });
     assertOptionalFunction({
         functionName,
-        name: "shouldRetry",
+        name: "options.shouldRetry",
         value: options.shouldRetry,
     });
     assertOptionalFunction({
         functionName,
-        name: "onRetry",
+        name: "options.onRetry",
         value: options.onRetry,
     });
 
@@ -199,7 +199,7 @@ function resolveRetrySettings<Value>(
     if (typeof random !== "function") {
         throw typeError({
             functionName,
-            name: "random",
+            name: "options.random",
             requirement: "a function",
             received: random,
         });
@@ -295,7 +295,7 @@ function readJitter(
 
     throw typeError({
         functionName,
-        name: "jitter",
+        name: "options.jitter",
         requirement: '"full", "equal", or "none"',
         received: jitter,
     });
@@ -330,7 +330,7 @@ function readPreset(
 
     throw typeError({
         functionName,
-        name: "preset",
+        name: "options.preset",
         requirement: '"default" or "llm"',
         received: preset,
     });
@@ -539,7 +539,7 @@ async function failureIsRetryable<Value>({
         if (typeof decision !== "boolean") {
             throw typeError({
                 functionName: "retry",
-                name: "shouldRetry",
+                name: "options.shouldRetry",
                 requirement: "a function that returns a boolean",
                 received: decision,
             });
@@ -580,7 +580,7 @@ async function readServerDelay<Value>({
             ) {
                 throw rangeError({
                     functionName: "retry",
-                    name: "getRetryDelay",
+                    name: "options.getRetryDelay",
                     requirement:
                         "a function that returns a finite number greater than or equal to 0, or undefined",
                     received: hooked,
@@ -619,7 +619,7 @@ function jitterSpread({
     if (typeof unit !== "number" || !Number.isFinite(unit)) {
         throw rangeError({
             functionName: "retry",
-            name: "random",
+            name: "options.random",
             requirement: "a function that returns a finite number",
             received: unit,
         });
