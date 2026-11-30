@@ -24,7 +24,7 @@ import type { FormatObjectPathArgumentsType } from "./format-object-path.type.js
  * string or a finite number returns `undefined`.
  *
  * @returns The path text, or `undefined` when the segments cannot be formatted.
- * @throws {RangeError} When `pathStyle` is unknown or `pathDelimiter` is empty.
+ * @throws {@link RangeError} When `pathStyle` is unknown or `pathDelimiter` is empty.
  */
 export function formatObjectPath(
     formatObjectPathArguments: FormatObjectPathArgumentsType,

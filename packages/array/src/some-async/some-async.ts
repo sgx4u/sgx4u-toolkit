@@ -5,12 +5,16 @@ import { prepareAsyncWork, runInPool } from "../utils/async-pool.util.js";
 /**
  * Returns true when any predicate returns true.
  *
- * An empty array resolves to `false`. The returned promise rejects when
- * `array` is not an array, when `predicate` is not a function, when
- * `concurrency` is unusable, or when `signal` is already aborted.
- * `stopOnError` defaults to true.
+ * An empty array resolves to `false`. Unlike `Array#some`, a `true`
+ * result does not stop the remaining predicates. Every item is visited
+ * unless the run is aborted or a predicate fails while `stopOnError` is
+ * true. The returned promise rejects when `array` is not an array, when
+ * `predicate` is not a function, when `concurrency` is unusable, or when
+ * `signal` aborts before every item settles. An abort rejects with
+ * `signal.reason`. `stopOnError` defaults to true, so the first predicate
+ * failure rejects the promise with that failure.
  *
- * @throws {@link TypeError} When `array` is not an array, `predicate` is not a function, or `stopOnError` is not a boolean.
+ * @throws {@link TypeError} When `array` is not an array, `predicate` is not a function, `concurrency` is not a number, or `stopOnError` is not a boolean.
  * @throws {@link RangeError} When `concurrency` is not a positive integer or `Infinity`.
  * @throws {AggregateError} When `stopOnError` is false and at least one predicate fails.
  */

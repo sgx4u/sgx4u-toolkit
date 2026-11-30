@@ -27,8 +27,8 @@ import type { FindPathArgumentsType } from "./find-path.type.js";
  * empty path is `""`. The input is not mutated.
  *
  * @returns The path text, or `undefined` when nothing matches.
- * @throws {TypeError} When `predicate` is not a function.
- * @throws {RangeError} When `pathStyle` or `pathDelimiter` is invalid.
+ * @throws {@link TypeError} When `predicate` is not a function.
+ * @throws {@link RangeError} When `pathStyle` or `pathDelimiter` is invalid.
  */
 export function findPath(
     findPathArguments: FindPathArgumentsType,

@@ -53,7 +53,7 @@ includes({ value: "hello", search: "ell" });
 
 ## Edge cases
 
-A non-string returns `false`.
+A non-string returns `false`. An option with the wrong type throws `TypeError`. An empty `locale` throws `RangeError`.
 
 ## Related
 
@@ -62,4 +62,3 @@ A non-string returns `false`.
 - [`indexOfMatch`](../index-of-match/index-of-match.md) Returns the first unit index.
 - [`lastIndexOfMatch`](../last-index-of-match/last-index-of-match.md) Returns the last unit index.
 - [`countOccurrences`](../count-occurrences/count-occurrences.md) Counts non-overlapping matches.
-

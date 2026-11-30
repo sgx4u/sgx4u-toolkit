@@ -30,7 +30,7 @@ type RemoveStateType = {
  * a cycle points at the new container. The input is not mutated. `null` and
  * primitives return `undefined`.
  *
- * @throws {RangeError} When `emptyValues` is not an array of known names.
+ * @throws {@link RangeError} When `emptyValues` is not an array of known names.
  */
 export function removeEmptyValues(
     removeEmptyValuesArguments: RemoveEmptyValuesArgumentsType,
@@ -61,7 +61,7 @@ export function removeEmptyValues(
 /**
  * Reads removal options from a recognized parameter object.
  *
- * @throws {RangeError} When `emptyValues` is not an array of known names.
+ * @throws {@link RangeError} When `emptyValues` is not an array of known names.
  */
 function resolveRemoveState(
     removeEmptyValuesArguments: Record<string, unknown>,
@@ -76,7 +76,7 @@ function resolveRemoveState(
  * Reads `emptyValues`.
  *
  * @returns The selected kinds. An omitted option is `["undefined"]`.
- * @throws {RangeError} When `value` is present and is not an array of known names.
+ * @throws {@link RangeError} When `value` is present and is not an array of known names.
  */
 function readEmptyValues(value: unknown): readonly EmptyValueType[] {
     if (value === undefined) return ["undefined"];
@@ -97,7 +97,7 @@ function readEmptyValues(value: unknown): readonly EmptyValueType[] {
 /**
  * Reads one empty-value name.
  *
- * @throws {RangeError} When `value` is not a known name.
+ * @throws {@link RangeError} When `value` is not a known name.
  */
 function readEmptyValue(value: unknown): EmptyValueType {
     if (typeof value === "string" && isEmptyValueName(value)) return value;

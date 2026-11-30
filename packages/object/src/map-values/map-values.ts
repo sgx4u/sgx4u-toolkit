@@ -21,7 +21,7 @@ const mapValueFields = ["object", "mapper", "deep"] as const;
  * the new object. Dangerous keys on the source are skipped. The input is not
  * mutated. `null`, primitives, and arrays return `undefined`.
  *
- * @throws {TypeError} When `mapper` is not a function.
+ * @throws {@link TypeError} When `mapper` is not a function.
  */
 export function mapValues(
     mapValuesArguments: MapValuesArgumentsType,

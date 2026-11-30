@@ -46,5 +46,4 @@ atString({ value: "hi", index: 0 });
 
 ## Edge cases
 
-A non-string returns `undefined`, not an empty string.
-
+A non-string returns `undefined`, not an empty string. An option with the wrong type throws `TypeError`. A non-integer `index` or an unknown `unit` throws `RangeError`.

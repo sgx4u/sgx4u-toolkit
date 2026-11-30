@@ -22,7 +22,7 @@ export type ResolvedAsyncWorkType = {
  * An already-aborted signal is reported through the returned options. The
  * caller rejects with `signal.reason`.
  *
- * @throws {@link TypeError} When `array` is not an array, or the worker is not a function.
+ * @throws {@link TypeError} When `array` is not an array, the worker is not a function, `concurrency` is not a number, or `stopOnError` is not a boolean.
  * @throws {@link RangeError} When `concurrency` is not a positive integer or `Infinity`.
  */
 export function prepareAsyncWork<Item>({

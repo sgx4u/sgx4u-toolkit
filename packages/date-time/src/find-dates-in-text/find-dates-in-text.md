@@ -78,7 +78,7 @@ findDatesInText({
 
 ## Edge cases
 
-Unrecognized text returns `[]`. `text` must be a string; any other type throws `TypeError`. An invalid `now` throws `RangeError`. A date written as `YYYY-MM-DD` is midnight in `timeZone`. In `America/New_York`, `2024-03-10` starts at `2024-03-10T05:00:00.000Z` and `2024-03-11` starts at `2024-03-11T04:00:00.000Z`.
+Unrecognized text returns `[]`. `text` must be a string; any other type throws `TypeError`. An unusable `now` returns `[]`. A date written as `YYYY-MM-DD` is midnight in `timeZone`. In `America/New_York`, `2024-03-10` starts at `2024-03-10T05:00:00.000Z` and `2024-03-11` starts at `2024-03-11T04:00:00.000Z`.
 
 ## Related
 

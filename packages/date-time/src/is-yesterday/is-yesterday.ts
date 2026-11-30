@@ -6,6 +6,8 @@ import type { IsYesterdayArgumentsType } from "./is-yesterday.type.js";
 /**
  * Reports whether a date falls on the calendar day before today.
  *
+ * A value that is not a real date returns `false`.
+ *
  * @throws {@link RangeError} When `timeZone` is not usable.
  * @example
  * isYesterday({ date: "2026-11-25T00:00:00Z", now: "2026-11-26T00:00:00Z", timeZone: "UTC" }); // true

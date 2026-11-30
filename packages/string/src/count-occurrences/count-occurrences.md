@@ -11,7 +11,9 @@ import { countOccurrences } from "@sgx4u/string";
 ## Signature
 
 ```ts
-function countOccurrences(options: CountOccurrencesOptionsType): number | undefined;
+function countOccurrences(
+    options: CountOccurrencesOptionsType,
+): number | undefined;
 ```
 
 ## Parameters
@@ -60,7 +62,7 @@ countOccurrences({ value: "aaa", search: "aa", overlap: true });
 
 ## Edge cases
 
-An empty `search` returns `0`. It is not treated as a match between every character. A non-string returns `undefined`.
+An empty `search` returns `0`. It is not treated as a match between every character. A non-string returns `undefined`. An option with the wrong type throws `TypeError`. An empty `locale` throws `RangeError`.
 
 ## Related
 
@@ -69,4 +71,3 @@ An empty `search` returns `0`. It is not treated as a match between every charac
 - [`includesAny`](../includes-any/includes-any.md) Reports whether any search appears.
 - [`indexOfMatch`](../index-of-match/index-of-match.md) Returns the first unit index.
 - [`lastIndexOfMatch`](../last-index-of-match/last-index-of-match.md) Returns the last unit index.
-

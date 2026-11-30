@@ -17,7 +17,7 @@ import type { DefaultsDeepArgumentsType } from "./defaults-deep.type.js";
  * otherwise.
  *
  * @returns A new object or array, or `undefined` when `object` is not object-like or `defaults` is neither object-like nor an array.
- * @throws {RangeError} When `arrayMerge` or `prototypeKeys` is unknown, or when `prototypeKeys` is `"throw"` and a dangerous key is written.
+ * @throws {@link RangeError} When `arrayMerge` or `prototypeKeys` is unknown, or when `prototypeKeys` is `"throw"` and a dangerous key is written.
  */
 export function defaultsDeep(
     defaultsDeepArguments: DefaultsDeepArgumentsType,

@@ -19,6 +19,7 @@ const styles = ["capitalize-every-word", "apa", "chicago"] as const;
  * Comparison is case-insensitive in `locale`. The input is not changed.
  *
  * @returns The title, or `undefined` when `value` is not a string.
+ * @throws {@link TypeError} When an option has the wrong type.
  * @throws {@link RangeError} When `style` is unknown or `locale` is empty.
  */
 export function toTitleCase(value: string): string | undefined;

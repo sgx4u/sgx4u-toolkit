@@ -10,7 +10,8 @@ import type { InsertStringOptionsType } from "./insert-string.type.js";
  * like `slice`. The input is not changed.
  *
  * @returns The new string, or `undefined` when `value` is not a string.
- * @throws {@link RangeError} When `index` is not an integer.
+ * @throws {@link TypeError} When an option has the wrong type.
+ * @throws {@link RangeError} When `index` is not an integer, or `unit` is not a known unit.
  */
 export function insertString(
     options: InsertStringOptionsType,

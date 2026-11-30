@@ -7,7 +7,7 @@ import { containsHalfWidth } from "../utils/display-width.util.js";
  * Ordinary ASCII does not. A non-string returns `false`.
  *
  * @example
- * hasHalfWidthCharacter("ｱ");
+ * hasHalfWidthCharacter("ｱ"); // true
  */
 export function hasHalfWidthCharacter(value: unknown): boolean {
     return typeof value === "string" && containsHalfWidth(value);

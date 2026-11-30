@@ -6,7 +6,7 @@ import { countBooleanValues } from "../utils/count-boolean-values.util.js";
  * An empty list is `true`, matching `Array#every`. A non-boolean entry
  * returns `undefined` instead of coercing. The array is left unchanged.
  *
- * @throws {TypeError} When `values` is not an array.
+ * @throws {@link TypeError} When `values` is not an array.
  * @example
  * all([true, true]); // true
  */

@@ -12,7 +12,8 @@ const sensitivities = ["base", "accent", "case", "variant"] as const;
  * The default sensitivity is `"variant"`, so case and accents both matter.
  * Either argument not being a string returns `false`. The inputs are not changed.
  *
- * @throws {@link RangeError} When `sensitivity` is unknown.
+ * @throws {@link TypeError} When an option has the wrong type.
+ * @throws {@link RangeError} When `sensitivity` is unknown or `locale` is empty.
  */
 export function equalsString(options: EqualsStringOptionsType): boolean {
     const resolved = readOptionsCall({

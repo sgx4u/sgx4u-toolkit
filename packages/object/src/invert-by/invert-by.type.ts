@@ -21,7 +21,7 @@ export type InvertByArgumentsType = {
      * Computes the group for one entry.
      *
      * @defaultValue `(value) => String(value)`
-     * @throws {TypeError} When the property is present and is not a function.
+     * @throws {@link TypeError} When the property is present and is not a function.
      */
     iteratee?: InvertByIterateeType;
 };

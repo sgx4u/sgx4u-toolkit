@@ -39,5 +39,4 @@ repeatString({ value: "ab", count: 2 });
 
 ## Edge cases
 
-A non-string `value` returns `undefined` after `count` is checked.
-
+A non-string `value` returns `undefined` after `count` is checked. A non-number `count` throws `TypeError`. A negative or non-integer `count` throws `RangeError`.

@@ -21,7 +21,7 @@ export type ResolvedFormatOptionsType = {
  * `value` is not inspected. An omitted style is `"true-false"`, an omitted
  * locale is `"en"`, and an omitted capitalization is `"lower"`.
  *
- * @throws {TypeError} When a provided option is not one of the known values, or `locale` is not a string.
+ * @throws {@link TypeError} When a provided option is not one of the known values, or `locale` is not a string.
  */
 export function resolveFormatOptions({
     style,
@@ -41,7 +41,7 @@ export function resolveFormatOptions({
 
 /**
  * @returns `"true-false"` when omitted.
- * @throws {TypeError} When `style` is not a known style.
+ * @throws {@link TypeError} When `style` is not a known style.
  */
 function readStyle(style: unknown): BooleanFormatStyleType {
     if (style === undefined) return "true-false";
@@ -53,7 +53,7 @@ function readStyle(style: unknown): BooleanFormatStyleType {
 
 /**
  * @returns `"en"` when omitted.
- * @throws {TypeError} When `locale` is provided and is not a string.
+ * @throws {@link TypeError} When `locale` is provided and is not a string.
  */
 function readFormatLocale(locale: unknown): string {
     if (locale === undefined) return "en";
@@ -68,7 +68,7 @@ function readFormatLocale(locale: unknown): string {
 
 /**
  * @returns `"lower"` when omitted.
- * @throws {TypeError} When `capitalization` is not a known setting.
+ * @throws {@link TypeError} When `capitalization` is not a known setting.
  */
 function readCapitalization(
     capitalization: unknown,

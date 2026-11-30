@@ -14,7 +14,8 @@ import type { TruncateToBytesOptionsType } from "./truncate-to-bytes.type.js";
  * not changed.
  *
  * @returns The shortened string, or `undefined` when `value` is not a string.
- * @throws {@link RangeError} When `maximumBytes` is negative.
+ * @throws {@link TypeError} When an option has the wrong type.
+ * @throws {@link RangeError} When `maximumBytes` is negative or not an integer.
  */
 export function truncateToBytes(
     options: TruncateToBytesOptionsType,

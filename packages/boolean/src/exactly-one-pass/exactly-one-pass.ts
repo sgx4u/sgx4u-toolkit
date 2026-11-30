@@ -8,7 +8,7 @@ import { assertPredicates } from "../utils/assert-predicates.util.js";
  * stop once a second predicate returns `true`. If a predicate throws, that
  * exception propagates. The input list is not copied or mutated.
  *
- * @throws {TypeError} When `predicates` is not an array, or any entry is not a function.
+ * @throws {@link TypeError} When `predicates` is not an array, or any entry is not a function.
  * @example
  * exactlyOnePass([(value: number) => value > 0, (value: number) => value > 10])(4); // true
  */

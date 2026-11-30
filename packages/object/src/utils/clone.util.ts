@@ -100,7 +100,7 @@ export function cloneShallowValue<Value>(value: Value): Value {
  * are not cycles stay shared. Functions, symbols, `WeakMap`, and `WeakSet`
  * are copied by reference.
  *
- * @throws {RangeError} When `circular` is `"throw"` and a cycle is found.
+ * @throws {@link RangeError} When `circular` is `"throw"` and a cycle is found.
  */
 export function cloneDeepValue({
     value,
@@ -125,7 +125,7 @@ export function cloneDeepValue({
 /**
  * Clones one node.
  *
- * @throws {RangeError} When a cycle is rejected.
+ * @throws {@link RangeError} When a cycle is rejected.
  */
 function cloneNode({
     value,
@@ -222,7 +222,7 @@ function cloneLeaf(value: object): unknown {
  *
  * @param value - The cycling object.
  * @param frame - Cycle state. `value` is already in `ancestors`.
- * @throws {RangeError} When `circular` is `"throw"`.
+ * @throws {@link RangeError} When `circular` is `"throw"`.
  */
 function cyclingValue({
     value,

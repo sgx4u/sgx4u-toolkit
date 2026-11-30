@@ -27,7 +27,7 @@ import type { PickPathsArgumentsType } from "./pick-paths.type.js";
  * and functions return `undefined`.
  *
  * @returns The projection, or `undefined` when `object` is not object-like or `paths` is not an array.
- * @throws {RangeError} When `pathStyle` is unknown or `pathDelimiter` is empty.
+ * @throws {@link RangeError} When `pathStyle` is unknown or `pathDelimiter` is empty.
  */
 export function pickPaths(pickPathsArguments: PickPathsArgumentsType): unknown {
     if (

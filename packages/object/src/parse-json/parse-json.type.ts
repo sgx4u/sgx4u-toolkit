@@ -20,7 +20,7 @@ export type ParseJSONArgumentsType = {
      * A dangerous key is still dropped when this returns a value for it.
      *
      * @defaultValue omitted. No reviver runs.
-     * @throws {TypeError} When the property is present and is not a function.
+     * @throws {@link TypeError} When the property is present and is not a function.
      */
     reviver?: JSONReviverType;
 };

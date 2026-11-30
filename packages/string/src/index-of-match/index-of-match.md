@@ -67,7 +67,7 @@ indexOfMatch({ value: "hello", search: "ll" });
 
 ## Edge cases
 
-A non-string is `undefined` so a bad input is not confused with not found.
+A non-string is `undefined` so a bad input is not confused with not found. An option with the wrong type throws `TypeError`. A non-integer `fromIndex`, an unknown `unit`, or an empty `locale` throws `RangeError`.
 
 ## Related
 
@@ -76,4 +76,3 @@ A non-string is `undefined` so a bad input is not confused with not found.
 - [`includesAny`](../includes-any/includes-any.md) Reports whether any search appears.
 - [`lastIndexOfMatch`](../last-index-of-match/last-index-of-match.md) Returns the last unit index.
 - [`countOccurrences`](../count-occurrences/count-occurrences.md) Counts non-overlapping matches.
-

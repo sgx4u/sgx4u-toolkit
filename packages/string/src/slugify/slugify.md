@@ -54,11 +54,10 @@ slugify("Hello, World!");
 
 ## Edge cases
 
-An empty separator throws `RangeError`. The result is idempotent.
+An empty separator throws `RangeError`. A negative or non-integer `maximumLength` also throws `RangeError`. An option with the wrong type throws `TypeError`. The result is idempotent.
 
 ## Related
 
 - [`slugifyTransliterated`](../slugify-transliterated/slugify-transliterated.md) Builds a slug after transliteration.
 - [`transliterate`](../transliterate-text/transliterate.md) Maps letters to Latin and does not build a slug.
 - [`removeDiacritics`](../remove-diacritics/remove-diacritics.md) Removes marks and maps a few Latin letters.
-

@@ -47,7 +47,7 @@ splitWords("fooBar");
 
 ## Edge cases
 
-An empty string returns `[]`. A non-string returns `undefined`.
+An empty string returns `[]`. A non-string returns `undefined`. An option with the wrong type throws `TypeError`. An empty `locale` throws `RangeError`.
 
 ## Related
 
@@ -58,4 +58,3 @@ An empty string returns `[]`. A non-string returns `undefined`.
 - [`getStringLength`](../get-string-length/get-string-length.md) Counts a chosen unit.
 - [`splitLines`](../split-lines/split-lines.md) Returns the lines.
 - [`splitSentences`](../split-sentences/split-sentences.md) Returns the sentences.
-

@@ -14,7 +14,10 @@ export type ForEachAsyncArgumentsType<Item> = {
      * @defaultValue Infinity
      */
     concurrency?: number;
-    /** Aborts before new work starts. */
+    /**
+     * Aborts before new work starts. Work already in flight is not cancelled.
+     * An abort rejects with `signal.reason`.
+     */
     signal?: AbortSignal;
     /**
      * When true, the first visitor failure rejects the promise.

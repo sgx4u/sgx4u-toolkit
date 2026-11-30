@@ -9,8 +9,8 @@ import type { GetNextCronRunsArgumentsType } from "./get-next-cron-runs.type.js"
  * Returns the next times a cron schedule fires.
  *
  * A wall time skipped by daylight saving does not run. A repeated wall
- * time runs once, at the earlier instant. The search stops at `endDate`
- * and after 366 days.
+ * time runs once, at the earlier instant. A run at `now` is included. The
+ * search stops at `endDate` and after 366 days.
  *
  * @returns The runs, oldest first. An expression that does not parse returns `[]`. Returns `undefined` when `now` or `endDate` is not usable.
  * @throws {@link RangeError} When `count` is not an integer from 1 through 1000.

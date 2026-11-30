@@ -12,7 +12,7 @@ const emptyFields = ["prototype"] as const;
  * recognized when it is plain, owns `prototype`, and owns no other string key.
  *
  * @returns An empty object.
- * @throws {TypeError} When an argument is not `{ prototype }`, or when `prototype` is not `null` or an object.
+ * @throws {@link TypeError} When an argument is not `{ prototype }`, or when `prototype` is not `null` or an object.
  */
 export function createEmptyObject(): object;
 export function createEmptyObject(

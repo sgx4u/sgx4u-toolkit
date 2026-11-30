@@ -9,7 +9,7 @@ import { decodeUtf8 } from "../utils/encoding.util.js";
  * those inputs.
  *
  * @example
- * fromUTF8Bytes(new Uint8Array([104, 105]));
+ * fromUTF8Bytes(new Uint8Array([104, 105])); // "hi"
  */
 export function fromUTF8Bytes(bytes: unknown): string | undefined {
     if (!(bytes instanceof Uint8Array)) return undefined;

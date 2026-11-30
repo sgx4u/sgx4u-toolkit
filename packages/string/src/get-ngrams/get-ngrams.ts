@@ -19,6 +19,8 @@ type GetNgramsSettingsType = {
  * than the text returns an empty array. The input is not changed.
  *
  * @param value - Text to slice. The size is `2`.
+ * @throws {@link TypeError} When `size` or `unit` has the wrong type.
+ * @throws {@link RangeError} When `size` is below 1 or is not an integer, or `unit` is unknown.
  */
 export function getNgrams(value: string): string[];
 /**

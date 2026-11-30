@@ -20,6 +20,8 @@ import type { OmitByArgumentsType } from "./omit-by.type.js";
  * primitives, `null`, and other non-plain values return `undefined` and the
  * predicate is not called. A predicate that is not a function raises
  * `TypeError` before that check.
+ *
+ * @throws {@link TypeError} When `predicate` is not a function.
  */
 export function omitBy(
     omitByArguments: OmitByArgumentsType,

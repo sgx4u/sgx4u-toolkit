@@ -12,7 +12,9 @@ import { splitSentences } from "@sgx4u/string";
 
 ```ts
 function splitSentences(value: string): string[] | undefined;
-function splitSentences(options: SplitSentencesOptionsType): string[] | undefined;
+function splitSentences(
+    options: SplitSentencesOptionsType,
+): string[] | undefined;
 ```
 
 ## Parameters
@@ -40,7 +42,7 @@ splitSentences("Hello. World.");
 
 ## Edge cases
 
-An empty string returns `[]`.
+An empty string returns `[]`. A `locale` of the wrong type throws `TypeError`. An empty `locale` throws `RangeError`.
 
 ## Related
 
@@ -51,4 +53,3 @@ An empty string returns `[]`.
 - [`getStringLength`](../get-string-length/get-string-length.md) Counts a chosen unit.
 - [`splitWords`](../split-words/split-words.md) Returns the words.
 - [`splitLines`](../split-lines/split-lines.md) Returns the lines.
-

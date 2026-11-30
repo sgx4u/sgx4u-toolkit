@@ -25,6 +25,8 @@ type PluralizeSettingsType = {
  * The input is not changed. Rule tables are not changed.
  *
  * @param value - An English noun. The count is `2`.
+ * @throws {@link TypeError} When `count` is present and is not a number.
+ * @throws {@link RangeError} When `count` is not finite, or `locale` is not English.
  */
 export function pluralize(value: string): string;
 /**

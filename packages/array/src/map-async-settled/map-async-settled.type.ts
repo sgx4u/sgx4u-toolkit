@@ -17,7 +17,10 @@ export type MapAsyncSettledArgumentsType<Item, Result> = {
      * @defaultValue Infinity
      */
     concurrency?: number;
-    /** Aborts before new work starts. An abort still rejects the promise. */
+    /**
+     * Aborts before new work starts. Work already in flight is not cancelled.
+     * An abort rejects with `signal.reason`.
+     */
     signal?: AbortSignal;
     /**
      * Accepted for the shared async options. Mapper failures are captured

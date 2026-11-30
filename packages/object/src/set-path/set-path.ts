@@ -31,7 +31,7 @@ import type { SetPathArgumentsType } from "./set-path.type.js";
  * raises `RangeError` and writes nothing.
  *
  * @returns The edited object, the same object when nothing changed, or `undefined` when the input cannot be edited.
- * @throws {RangeError} When `pathStyle` or `prototypeKeys` is unknown, `pathDelimiter` is empty, or a dangerous key is rejected.
+ * @throws {@link RangeError} When `pathStyle` or `prototypeKeys` is unknown, `pathDelimiter` is empty, or a dangerous key is rejected.
  */
 export function setPath(setPathArguments: SetPathArgumentsType): unknown {
     const pathStyle = readChoice({

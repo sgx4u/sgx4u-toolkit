@@ -7,7 +7,7 @@ import { countBooleanValues } from "../utils/count-boolean-values.util.js";
  * about the list. A non-boolean entry still returns `undefined`, so a bad
  * list is not reported as "no majority". The array is left unchanged.
  *
- * @throws {TypeError} When `values` is not an array.
+ * @throws {@link TypeError} When `values` is not an array.
  * @example
  * isMajorityTrue([true, true, false]); // true
  */

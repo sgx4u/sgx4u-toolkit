@@ -8,6 +8,8 @@ import type { IncludesOptionsType } from "./includes.type.js";
  * Reports whether `value` contains `search`.
  *
  * A non-string returns `false`. The input is not changed.
+ * @throws {@link TypeError} When an option has the wrong type.
+ * @throws {@link RangeError} When `locale` is empty.
  */
 export function includes(options: IncludesOptionsType): boolean {
     const resolved = readOptionsCall({

@@ -29,7 +29,7 @@ import type { UnsetPathArgumentsType } from "./unset-path.type.js";
  * `RangeError`. `"skip"` leaves the dangerous key in place.
  *
  * @returns The edited object, the same object when the path is already absent, or `undefined` when the input cannot be edited.
- * @throws {RangeError} When `pathStyle` or `prototypeKeys` is unknown, `pathDelimiter` is empty, or a dangerous key is rejected.
+ * @throws {@link RangeError} When `pathStyle` or `prototypeKeys` is unknown, `pathDelimiter` is empty, or a dangerous key is rejected.
  */
 export function unsetPath(unsetPathArguments: UnsetPathArgumentsType): unknown {
     const pathStyle = readChoice({

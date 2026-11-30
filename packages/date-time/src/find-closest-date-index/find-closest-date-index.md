@@ -47,7 +47,7 @@ findClosestDateIndex({ target: "2024-01-01T00:00:00Z", candidates: [] });
 
 ## Edge cases
 
-On a tie the earlier candidate wins. Equal candidates keep the first index. An empty list returns `-1`. A value that is not a real date returns `undefined`. `candidates` must be an array.
+On a tie the earlier candidate wins. Equal candidates keep the first index. An empty list returns `-1`. A value that is not a real date returns `undefined`. A value of `candidates` that is not an array returns `undefined`.
 
 ## Related
 

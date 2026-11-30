@@ -25,7 +25,7 @@ const cloneDeepFields = [
  * `value` of an options object. The input is not mutated.
  *
  * @param value - The value to copy, or the options object.
- * @throws {RangeError} When `circular`, `prototypes`, or `prototypeKeys` is unknown, or when `circular` is `"throw"` and `cloneDeepValue` finds a cycle.
+ * @throws {@link RangeError} When `circular`, `prototypes`, or `prototypeKeys` is unknown, or when `circular` is `"throw"` and `cloneDeepValue` finds a cycle.
  */
 export function cloneDeep(value: unknown): unknown {
     const record = readParameterRecord({
@@ -53,7 +53,7 @@ export function cloneDeep(value: unknown): unknown {
 /**
  * Reads the clone policies from an options object.
  *
- * @throws {RangeError} When a policy is not one of the known values.
+ * @throws {@link RangeError} When a policy is not one of the known values.
  */
 function readCloneOptions(
     cloneDeepArguments: Record<string, unknown>,
