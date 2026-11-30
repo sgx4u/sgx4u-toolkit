@@ -40,7 +40,7 @@ toTemporalInstant("2024-02-29T00:00:00.000Z").epochMilliseconds;
 
 ## Edge cases
 
-The call uses `Temporal.Instant.fromEpochMilliseconds` on the global object. When that function is missing, the call throws `TypeError`. An invalid date throws `RangeError` once Temporal is present. A `Date`, a millisecond timestamp, and an ISO date-time with an offset are the same instant. The returned object exposes `epochMilliseconds`.
+The call uses `Temporal.Instant.fromEpochMilliseconds` on the global object. When that function is missing, the call throws `TypeError`. A date that is not a real date returns `undefined`. A `Date`, a millisecond timestamp, and an ISO date-time with an offset are the same instant. The returned object exposes `epochMilliseconds`.
 
 ## Related
 

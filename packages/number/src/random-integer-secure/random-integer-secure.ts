@@ -5,7 +5,7 @@ import { randomIntegerSecureBetween } from "../utils/random-source.util.js";
  * Returns a uniform integer using `crypto.getRandomValues`.
  *
  * @throws {@link TypeError} When `crypto.getRandomValues` is missing.
- * @throws {@link RangeError} When the range is invalid.
+ * @throws {@link RangeError} When the bounds are not integers, the range is empty, or the span is not a safe integer.
  */
 export function randomIntegerSecure(
     randomIntegerSecureArguments: RandomIntegerSecureArgumentsType,

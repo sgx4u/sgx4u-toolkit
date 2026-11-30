@@ -50,7 +50,7 @@ divideInterval({
 
 ## Edge cases
 
-Part lengths differ by at most one millisecond. Extra milliseconds go to the earlier parts. `partCount` must be a positive integer. `0` and `1.5` throw `RangeError`. A non-number throws `TypeError`. An invalid interval throws `RangeError`. An empty interval is split into empty parts.
+Part lengths differ by at most one millisecond. Extra milliseconds go to the earlier parts. `partCount` must be a positive integer. `partCount` below 1 throws `RangeError`. A `partCount` that is not an integer, or an interval that is not usable, returns `undefined`. An empty interval is split into empty parts.
 
 ## Related
 

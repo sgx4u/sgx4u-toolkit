@@ -11,7 +11,7 @@ import type {
 /**
  * Returns a deterministic generator for a numeric or string seed. The same seed produces the same sequence. Not for secrets.
  *
- * @throws {@link RangeError} When `seed` is not a finite number or a string, or a later range is invalid.
+ * @throws {@link RangeError} When `seed` is not a finite number or a string. A later {@link randomInteger} or {@link randomNumber} call throws for the same invalid ranges as those functions.
  */
 export function createSeededRandom(
     createSeededRandomArguments: CreateSeededRandomArgumentsType,

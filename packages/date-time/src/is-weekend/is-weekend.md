@@ -58,7 +58,7 @@ isWeekend({
 
 ## Edge cases
 
-The default working week is Monday through Friday, so the weekend is Saturday and Sunday. Pass `workingDays` to choose different open days, such as Sunday through Thursday. A weekday outside 1 through 7 throws a `RangeError`. The day is read in `timeZone`.
+The default working week is Monday through Friday, so the weekend is Saturday and Sunday. Pass `workingDays` to choose different open days, such as Sunday through Thursday. A weekday outside 1 through 7 throws a `RangeError`. The day is read in `timeZone`. A value that is not a real date returns `false`.
 
 ## Related
 
