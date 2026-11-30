@@ -4,6 +4,9 @@ import type { IsPastArgumentsType } from "./is-past.type.js";
 /**
  * Reports whether a date is strictly before now.
  *
+ * Equal to `now` returns `false`. A value that is not a real date returns
+ * `false`.
+ *
  * @example
  * isPast({ date: "2020-01-01T00:00:00Z", now: "2026-01-01T00:00:00Z" }); // true
  */

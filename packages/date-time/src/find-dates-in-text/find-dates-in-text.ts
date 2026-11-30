@@ -10,6 +10,7 @@ import type { FindDatesInTextArgumentsType } from "./find-dates-in-text.type.js"
  *
  * Unrecognized text produces an empty array. Each result carries the
  * matched text, its index, and the instant. A range also carries `end`.
+ * An unusable `now` also returns `[]`.
  *
  * @throws {@link TypeError} When `text` is not a string.
  * @throws {@link RangeError} When `timeZone` is not a usable zone.

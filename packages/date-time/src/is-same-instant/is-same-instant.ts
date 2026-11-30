@@ -4,7 +4,8 @@ import type { IsSameInstantArgumentsType } from "./is-same-instant.type.js";
 /**
  * Reports whether two values are the same millisecond.
  *
- * @returns `true` when both instants match, or either value is not a real date.
+ * @returns `true` when both values are real dates at the same millisecond.
+ *   Either value not being a real date returns `false`.
  * @example
  * isSameInstant({ first: "2024-01-01T00:00:00Z", second: 0 }); // false
  */

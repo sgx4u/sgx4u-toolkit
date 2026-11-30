@@ -78,7 +78,7 @@ isWithinNext({
 
 ## Edge cases
 
-Both ends are included. Calendar units in the duration are applied in `timeZone`. A negative duration throws a `RangeError`.
+Both ends are included. Calendar units in the duration are applied in `timeZone`. A date, `now`, or duration that is not usable returns `false`. A negative duration throws a `RangeError`.
 
 ## Related
 

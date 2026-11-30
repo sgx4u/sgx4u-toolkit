@@ -48,7 +48,7 @@ randomNumberSecure({ lower: 4, upper: 4, includeUpper: true });
 
 ## Edge cases
 
-A call throws a `TypeError` when `crypto.getRandomValues` is missing. A call throws a `RangeError` when the range is invalid.
+A call throws a `TypeError` when `crypto.getRandomValues` is missing. A call throws a `RangeError` when a bound is not finite, `lower` is greater than `upper`, or the half-open range is empty.
 
 ## Related
 
