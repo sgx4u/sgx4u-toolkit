@@ -23,7 +23,7 @@ The fields of `createRetry` apply. `preset` is always `"llm"`, even when the cal
 - **Type:** `(response: Response) => Promise<unknown>`
 - **Required:** no
 - **Default:**
-- **Meaning:** Reads a response body once per `Response` object. Used for a Gemini `RetryInfo` delay and for an Anthropic spend-cap 429, which sends no reset header. Omit it to decide from headers only.
+- **Meaning:** Reads a response body once per `Response` object. Used for a Gemini `RetryInfo` delay and for an Anthropic spend-cap 429, which sends no reset header. The spend-cap check accepts an object or a string body, including text/plain or HTML. Omit it to decide from headers only.
 
 ### `respectRetryAfter`
 
@@ -65,7 +65,7 @@ await client.retry({
 
 ## Edge cases
 
-The default decision retries the `llm` statuses, a 403 whose headers ask for a wait, a network `TypeError`, and a `TimeoutError`. A Gemini per-day quota is not retried. An Anthropic 429 whose body mentions a spend limit, credit balance, or billing, and whose headers give no delay, is not retried. That spend-cap check needs `readBody`. Without it, a headerless 429 is still retried, because the status alone cannot tell a spend cap from a rate limit. A provider reset longer than `maximumDelay` is shortened to `maximumDelay`. Raise `maximumDelay` when a reset can be longer than 30 seconds. A bad option throws `TypeError` or `RangeError` at creation.
+The default decision retries the `llm` statuses, a 403 whose headers ask for a wait, a network `TypeError`, and a `TimeoutError`. A Gemini per-day quota is not retried. An Anthropic 429 whose body mentions a spend limit, credit balance, or billing, and whose headers give no delay, is not retried. That body may be an object or a string, including text/plain or HTML. That spend-cap check needs `readBody`. Without it, a headerless 429 is still retried, because the status alone cannot tell a spend cap from a rate limit. A provider reset longer than `maximumDelay` is shortened to `maximumDelay`. Raise `maximumDelay` when a reset can be longer than 30 seconds. A bad option throws `TypeError` or `RangeError` at creation.
 
 ## Related
 

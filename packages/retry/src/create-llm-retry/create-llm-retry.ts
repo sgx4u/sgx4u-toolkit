@@ -19,8 +19,9 @@ import type { CreateLLMRetryOptionsType } from "./create-llm-retry.type.js";
  * `Retry-After`, `getRateLimitReset`, a Gemini `RetryInfo` delay, and a
  * caller `getRetryDelay`. `maximumDelay` still caps that wait, so raise it
  * when a provider reset is longer than 30 seconds. A Gemini per-day quota,
- * or an Anthropic 429 whose body is a spend cap and whose headers give no
- * delay, is not retried. Pass `readBody` to enable those body checks.
+ * or an Anthropic 429 whose body (an object or a string) is a spend cap
+ * and whose headers give no delay, is not retried. Pass `readBody` to
+ * enable those body checks.
  * `preset` is always `"llm"`. A caller `shouldRetry` replaces the default
  * decision.
  *
@@ -158,20 +159,28 @@ function omitBodyReader(
 
 /**
  * Anthropic's spend-cap 429 sends no reset header. A body that says so
- * should not be retried on a timer.
+ * should not be retried on a timer. A string body is checked with the
+ * same wording as an object's type and message fields.
  */
 function isSpendCapBody(body: unknown): boolean {
+    if (typeof body === "string") {
+        return isSpendCapText(body);
+    }
+
     if (!isRecord(body)) return false;
 
     const error = isRecord(body.error) ? body.error : body;
     const type = typeof error.type === "string" ? error.type : "";
     const message = typeof error.message === "string" ? error.message : "";
-    const text = `${type}\n${message}`.toLowerCase();
+    return isSpendCapText(`${type}\n${message}`);
+}
 
+function isSpendCapText(text: string): boolean {
+    const normalized = text.toLowerCase();
     return (
-        text.includes("spend") ||
-        text.includes("credit balance") ||
-        text.includes("billing")
+        normalized.includes("spend") ||
+        normalized.includes("credit balance") ||
+        normalized.includes("billing")
     );
 }
 

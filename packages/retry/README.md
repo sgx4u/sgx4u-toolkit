@@ -158,7 +158,7 @@ import {
 
 `getGeminiRetryDelay` reads a parsed Gemini 429 body. `error.details` with `@type` `type.googleapis.com/google.rpc.RetryInfo` carries `retryDelay` as a protobuf duration (`"14s"`, `"14.306944957s"`). A `QuotaFailure` whose `quotaId` contains `PerDay` returns `undefined`, meaning do not retry soon. Gemini sends no rate-limit headers.
 
-`createLLMRetry` is `createRetry` with `preset: "llm"` and a delay that is the longest of `Retry-After`, `getRateLimitReset`, a Gemini delay, and the caller's `getRetryDelay`. Pass `readBody` to enable the Gemini body and the Anthropic spend-cap check. A 429 with no header and a spend-cap error is not retried. Without `readBody`, a headerless 429 is still retried, because the status alone cannot tell those cases apart.
+`createLLMRetry` is `createRetry` with `preset: "llm"` and a delay that is the longest of `Retry-After`, `getRateLimitReset`, a Gemini delay, and the caller's `getRetryDelay`. Pass `readBody` to enable the Gemini body and the Anthropic spend-cap check. A 429 with no header and a spend-cap error, in an object or a string body, is not retried. Without `readBody`, a headerless 429 is still retried, because the status alone cannot tell those cases apart.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
