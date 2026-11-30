@@ -44,101 +44,10 @@ export function createLimiter(
     let activeTaskCount = 0;
     let timer: ReturnType<typeof setTimeout> | undefined;
 
-    const clearTimer = (): void => {
-        if (timer === undefined) return;
-        clearTimeout(timer);
-        timer = undefined;
-    };
-
-    const pruneStartTimes = (now: number): void => {
-        if (limits.interval === undefined) return;
-
-        const threshold = now - limits.interval;
-        while (startTimes.length > 0 && (startTimes[0] ?? 0) <= threshold) {
-            startTimes.shift();
-        }
-    };
-
-    const rateAllows = (now: number): boolean => {
-        if (limits.maximumCallsPerInterval === undefined) return true;
-
-        pruneStartTimes(now);
-        return startTimes.length < limits.maximumCallsPerInterval;
-    };
-
-    const armTimer = (now: number): void => {
-        clearTimer();
-        if (queue.length === 0) return;
-        if (limits.interval === undefined || startTimes.length === 0) return;
-        if (activeTaskCount >= limits.concurrency && rateAllows(now)) return;
-
-        const oldestStart = startTimes[0];
-        if (oldestStart === undefined) return;
-
-        const wait = oldestStart + limits.interval - now;
-        if (wait <= 0) return;
-
-        timer = setTimeout(() => {
-            timer = undefined;
-            pump();
-        }, wait);
-    };
-
-    const pump = (): void => {
-        clearTimer();
-
-        while (
-            queue.length > 0 &&
-            activeTaskCount < limits.concurrency &&
-            rateAllows(Date.now())
-        ) {
-            const entry = queue.shift();
-            if (entry === undefined) break;
-
-            entry.removeAbortListener();
-            if (entry.callerSignal?.aborted) {
-                entry.reject(entry.callerSignal.reason);
-                continue;
-            }
-
-            startTimes.push(Date.now());
-            activeTaskCount += 1;
-            void runWaitingTask(entry);
-        }
-
-        if (queue.length === 0) {
-            clearTimer();
-            return;
-        }
-
-        armTimer(Date.now());
-    };
-
-    const runWaitingTask = async (entry: WaitingTaskType): Promise<void> => {
-        const scope = createAbortScope({
-            signals:
-                entry.callerSignal === undefined ? [] : [entry.callerSignal],
-        });
-
-        try {
-            // Call the task now so it can subscribe to the signal before
-            // the caller continues. The task's own promise decides the
-            // result; an abort only aborts the signal.
-            const value = await Promise.resolve(entry.task(scope.signal));
-            entry.resolve(value);
-        } catch (error) {
-            entry.reject(error);
-        } finally {
-            scope.clear();
-            activeTaskCount -= 1;
-            pump();
-        }
-    };
-
-    const schedule = <Value>(
+    function schedule<Value>(
         task: (signal: AbortSignal) => Promise<Value> | Value,
         scheduleOptions?: LimiterScheduleOptionsType,
-    ): Promise<Value> => {
+    ): Promise<Value> {
         if (typeof task !== "function") {
             throw typeError({
                 name: "task",
@@ -232,7 +141,98 @@ export function createLimiter(
             queue.push(entry);
             pump();
         });
-    };
+    }
+
+    function pump(): void {
+        clearTimer();
+
+        while (
+            queue.length > 0 &&
+            activeTaskCount < limits.concurrency &&
+            rateAllows(Date.now())
+        ) {
+            const entry = queue.shift();
+            if (entry === undefined) break;
+
+            entry.removeAbortListener();
+            if (entry.callerSignal?.aborted) {
+                entry.reject(entry.callerSignal.reason);
+                continue;
+            }
+
+            startTimes.push(Date.now());
+            activeTaskCount += 1;
+            void runWaitingTask(entry);
+        }
+
+        if (queue.length === 0) {
+            clearTimer();
+            return;
+        }
+
+        armTimer(Date.now());
+    }
+
+    function clearTimer(): void {
+        if (timer === undefined) return;
+        clearTimeout(timer);
+        timer = undefined;
+    }
+
+    function rateAllows(now: number): boolean {
+        if (limits.maximumCallsPerInterval === undefined) return true;
+
+        pruneStartTimes(now);
+        return startTimes.length < limits.maximumCallsPerInterval;
+    }
+
+    async function runWaitingTask(entry: WaitingTaskType): Promise<void> {
+        const scope = createAbortScope({
+            signals:
+                entry.callerSignal === undefined ? [] : [entry.callerSignal],
+        });
+
+        try {
+            // Call the task now so it can subscribe to the signal before
+            // the caller continues. The task's own promise decides the
+            // result; an abort only aborts the signal.
+            const value = await Promise.resolve(entry.task(scope.signal));
+            entry.resolve(value);
+        } catch (error) {
+            entry.reject(error);
+        } finally {
+            scope.clear();
+            activeTaskCount -= 1;
+            pump();
+        }
+    }
+
+    function armTimer(now: number): void {
+        clearTimer();
+        if (queue.length === 0) return;
+        if (limits.interval === undefined || startTimes.length === 0) return;
+        if (activeTaskCount >= limits.concurrency && rateAllows(now)) return;
+
+        const oldestStart = startTimes[0];
+        if (oldestStart === undefined) return;
+
+        const wait = oldestStart + limits.interval - now;
+        if (wait <= 0) return;
+
+        timer = setTimeout(() => {
+            timer = undefined;
+            pump();
+        }, wait);
+    }
+
+    function pruneStartTimes(now: number): void {
+        if (limits.interval === undefined) return;
+
+        const threshold = now - limits.interval;
+        while (startTimes.length > 0 && (startTimes[0] ?? 0) <= threshold) {
+            startTimes.shift();
+        }
+    }
 
     return {
         schedule,

@@ -83,9 +83,7 @@ export function createLLMRetry(
     const respectRetryAfter = options.respectRetryAfter ?? true;
     const bodies = new WeakMap<Response, Promise<unknown>>();
 
-    const readCachedBody = (
-        response: Response,
-    ): Promise<unknown> | undefined => {
+    function readCachedBody(response: Response): Promise<unknown> | undefined {
         if (readBody === undefined) return undefined;
 
         const cached = bodies.get(response);
@@ -94,7 +92,7 @@ export function createLLMRetry(
         const pending = Promise.resolve().then(() => readBody(response));
         bodies.set(response, pending);
         return pending;
-    };
+    }
 
     const retryOptions = omitBodyReader(options);
 
@@ -149,6 +147,33 @@ export function createLLMRetry(
     });
 }
 
+function omitBodyReader(
+    options: CreateLLMRetryOptionsType,
+): Omit<CreateLLMRetryOptionsType, "readBody"> {
+    const copy: CreateLLMRetryOptionsType = { ...options };
+    delete copy.readBody;
+    return copy;
+}
+
+/**
+ * Anthropic's spend-cap 429 sends no reset header. A body that says so
+ * should not be retried on a timer.
+ */
+function isSpendCapBody(body: unknown): boolean {
+    if (!isRecord(body)) return false;
+
+    const error = isRecord(body.error) ? body.error : body;
+    const type = typeof error.type === "string" ? error.type : "";
+    const message = typeof error.message === "string" ? error.message : "";
+    const text = `${type}\n${message}`.toLowerCase();
+
+    return (
+        text.includes("spend") ||
+        text.includes("credit balance") ||
+        text.includes("billing")
+    );
+}
+
 async function providerDelay({
     context,
     respectRetryAfter,
@@ -181,33 +206,6 @@ async function providerDelay({
     if (delays.length === 0) return undefined;
 
     return Math.max(...delays);
-}
-
-/**
- * Anthropic's spend-cap 429 sends no reset header. A body that says so
- * should not be retried on a timer.
- */
-function isSpendCapBody(body: unknown): boolean {
-    if (!isRecord(body)) return false;
-
-    const error = isRecord(body.error) ? body.error : body;
-    const type = typeof error.type === "string" ? error.type : "";
-    const message = typeof error.message === "string" ? error.message : "";
-    const text = `${type}\n${message}`.toLowerCase();
-
-    return (
-        text.includes("spend") ||
-        text.includes("credit balance") ||
-        text.includes("billing")
-    );
-}
-
-function omitBodyReader(
-    options: CreateLLMRetryOptionsType,
-): Omit<CreateLLMRetryOptionsType, "readBody"> {
-    const copy: CreateLLMRetryOptionsType = { ...options };
-    delete copy.readBody;
-    return copy;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

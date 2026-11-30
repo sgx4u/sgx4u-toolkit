@@ -76,350 +76,6 @@ export function retry<Value>(options: RetryOptionsType<Value>): Promise<Value> {
     return executeRetry(settings);
 }
 
-async function executeRetry<Value>(
-    settings: ResolvedRetrySettingsType<Value>,
-): Promise<Value> {
-    const startedAt = Date.now();
-    let lastFailure: AttemptFailureType | undefined;
-
-    for (let attempt = 1; ; attempt += 1) {
-        if (settings.signal?.aborted) throw settings.signal.reason;
-
-        if (!attemptFitsBudget(settings, startedAt)) {
-            return settleExhausted(lastFailure);
-        }
-
-        const outcome = await runAttempt({ settings, attempt });
-        if (outcome.kind === "value") return outcome.value;
-        if (outcome.kind === "abort") throw outcome.reason;
-
-        lastFailure = outcome.failure;
-        if (!outcome.retryable || attempt > settings.retries) {
-            return settleExhausted(lastFailure);
-        }
-        if (settings.signal?.aborted) throw settings.signal.reason;
-
-        const delay = await delayBeforeNextAttempt({
-            settings,
-            attempt,
-            failure: outcome.failure,
-            startedAt,
-        });
-        if (delay === undefined) return settleExhausted(lastFailure);
-
-        settings.onRetry?.({
-            error: outcome.failure.error,
-            attempt,
-            delay,
-        });
-        await waitForDelay(delay, settings.signal);
-    }
-}
-
-type AttemptOutcome<Value> =
-    | { kind: "value"; value: Value }
-    | { kind: "abort"; reason: unknown }
-    | { kind: "failure"; failure: AttemptFailureType; retryable: boolean };
-
-async function runAttempt<Value>({
-    settings,
-    attempt,
-}: {
-    settings: ResolvedRetrySettingsType<Value>;
-    attempt: number;
-}): Promise<AttemptOutcome<Value>> {
-    const scope = createAbortScope({
-        signals: settings.signal === undefined ? [] : [settings.signal],
-        ...(settings.timeout === undefined
-            ? {}
-            : { timeout: settings.timeout }),
-    });
-
-    // `shouldRetry` runs after the scope is cleared. A throw from that hook
-    // must not be stored as the attempt failure.
-    let result:
-        { thrown: false; value: Value } | { thrown: true; error: unknown };
-    try {
-        result = {
-            thrown: false,
-            value: await runWithAbort(
-                () => settings.run({ attempt, signal: scope.signal }),
-                scope.signal,
-            ),
-        };
-    } catch (error) {
-        result = { thrown: true, error };
-    } finally {
-        scope.clear();
-    }
-
-    if (settings.signal?.aborted) {
-        return { kind: "abort", reason: settings.signal.reason };
-    }
-
-    if (result.thrown) {
-        const retryable = await failureIsRetryable({
-            settings,
-            context: { error: result.error, attempt },
-        });
-        if (settings.signal?.aborted) {
-            return { kind: "abort", reason: settings.signal.reason };
-        }
-
-        return {
-            kind: "failure",
-            failure: { error: result.error },
-            retryable,
-        };
-    }
-
-    const value = result.value;
-    if (!isResponse(value)) return { kind: "value", value };
-
-    const retryable = await failureIsRetryable({
-        settings,
-        context: { error: undefined, response: value, attempt },
-    });
-    if (settings.signal?.aborted) {
-        return { kind: "abort", reason: settings.signal.reason };
-    }
-    if (!retryable) return { kind: "value", value };
-
-    return {
-        kind: "failure",
-        failure: { response: value },
-        retryable: true,
-    };
-}
-
-/**
- * Default failures are retryable statuses, network `TypeError`s, and timeouts.
- *
- * A provided `shouldRetry` replaces that decision. It cannot revive a
- * caller abort: that path returns before this function runs.
- */
-async function failureIsRetryable<Value>({
-    settings,
-    context,
-}: {
-    settings: ResolvedRetrySettingsType<Value>;
-    context: RetryFailureContextType;
-}): Promise<boolean> {
-    if (settings.shouldRetry !== undefined) {
-        const decision = await settings.shouldRetry(context);
-        if (typeof decision !== "boolean") {
-            throw typeError({
-                name: "shouldRetry",
-                requirement: "a function that returns a boolean",
-                received: decision,
-            });
-        }
-
-        return decision;
-    }
-
-    if (context.response !== undefined) {
-        return isRetryableStatus(context.response.status, settings.preset);
-    }
-
-    return context.error instanceof TypeError || isTimeoutError(context.error);
-}
-
-/**
- * Milliseconds to wait, or `undefined` when the budget cannot fit a wait.
- *
- * A server delay is a floor. Jitter only adds to it. The cap and the
- * remaining budget are the only ways it gets shorter.
- */
-async function delayBeforeNextAttempt<Value>({
-    settings,
-    attempt,
-    failure,
-    startedAt,
-}: {
-    settings: ResolvedRetrySettingsType<Value>;
-    attempt: number;
-    failure: AttemptFailureType;
-    startedAt: number;
-}): Promise<number | undefined> {
-    const nextAttempt = attempt + 1;
-    const serverDelay = await readServerDelay({
-        settings,
-        attempt,
-        failure,
-    });
-    const uncapped =
-        serverDelay === undefined
-            ? getBackoffDelay({
-                  attempt: nextAttempt,
-                  minimumDelay: settings.minimumDelay,
-                  maximumDelay: settings.maximumDelay,
-                  factor: settings.factor,
-                  jitter: settings.jitter,
-                  random: settings.random,
-              })
-            : serverDelay +
-              jitterSpread({
-                  exponential: getBackoffDelay({
-                      attempt: nextAttempt,
-                      minimumDelay: settings.minimumDelay,
-                      maximumDelay: settings.maximumDelay,
-                      factor: settings.factor,
-                      jitter: "none",
-                  }),
-                  jitter: settings.jitter,
-                  random: settings.random,
-              });
-    const capped = Math.min(uncapped, settings.maximumDelay);
-
-    if (settings.maximumElapsedTime === undefined) return capped;
-
-    const remaining = settings.maximumElapsedTime - (Date.now() - startedAt);
-    if (remaining <= 0) return undefined;
-
-    return Math.min(capped, remaining);
-}
-
-async function readServerDelay<Value>({
-    settings,
-    attempt,
-    failure,
-}: {
-    settings: ResolvedRetrySettingsType<Value>;
-    attempt: number;
-    failure: AttemptFailureType;
-}): Promise<number | undefined> {
-    if (settings.getRetryDelay !== undefined) {
-        const context: RetryFailureContextType = {
-            error: failure.error,
-            attempt,
-        };
-        if (failure.response !== undefined) context.response = failure.response;
-
-        const hooked = await settings.getRetryDelay(context);
-        if (hooked !== undefined) {
-            if (
-                typeof hooked !== "number" ||
-                !Number.isFinite(hooked) ||
-                hooked < 0
-            ) {
-                throw rangeError({
-                    name: "getRetryDelay",
-                    requirement:
-                        "a function that returns a finite number greater than or equal to 0, or undefined",
-                    received: hooked,
-                });
-            }
-
-            return hooked;
-        }
-    }
-
-    if (!settings.respectRetryAfter || failure.response === undefined) {
-        return undefined;
-    }
-
-    return getRetryAfter(failure.response, { now: Date.now() });
-}
-
-/**
- * Extra milliseconds added on top of a server-given delay.
- *
- * The spread is never negative, so jitter cannot beat the server delay.
- * It uses the same half-or-full split as {@link getBackoffDelay}.
- */
-function jitterSpread({
-    exponential,
-    jitter,
-    random,
-}: {
-    exponential: number;
-    jitter: JitterModeType;
-    random: () => number;
-}): number {
-    if (jitter === "none" || exponential === 0) return 0;
-
-    const unit = random();
-    if (typeof unit !== "number" || !Number.isFinite(unit)) {
-        throw rangeError({
-            name: "random",
-            requirement: "a function that returns a finite number",
-            received: unit,
-        });
-    }
-
-    const randomUnit = Math.min(1, Math.max(0, unit));
-    if (jitter === "equal") return randomUnit * (exponential / 2);
-
-    return randomUnit * exponential;
-}
-
-function attemptFitsBudget<Value>(
-    settings: ResolvedRetrySettingsType<Value>,
-    startedAt: number,
-): boolean {
-    if (settings.maximumElapsedTime === undefined) return true;
-
-    const remaining = settings.maximumElapsedTime - (Date.now() - startedAt);
-    if (remaining <= 0) return false;
-    if (settings.timeout !== undefined && settings.timeout > remaining) {
-        return false;
-    }
-
-    return true;
-}
-
-function settleExhausted<Value>(
-    failure: AttemptFailureType | undefined,
-): Value {
-    if (failure === undefined) throw createTimeoutError();
-    if (failure.response !== undefined && failure.error === undefined) {
-        return failure.response as Value;
-    }
-
-    throw failure.error;
-}
-
-function waitForDelay(
-    delay: number,
-    signal: AbortSignal | undefined,
-): Promise<void> {
-    if (signal?.aborted) return Promise.reject(signal.reason);
-    if (delay <= 0) return Promise.resolve();
-
-    return new Promise((resolve, reject) => {
-        let settled = false;
-        const timer = setTimeout(() => {
-            if (settled) return;
-            settled = true;
-            signal?.removeEventListener("abort", onAbort);
-            resolve();
-        }, delay);
-        const onAbort = (): void => {
-            if (settled) return;
-            settled = true;
-            clearTimeout(timer);
-            reject(signal?.reason);
-        };
-
-        if (signal !== undefined) {
-            signal.addEventListener("abort", onAbort, { once: true });
-        }
-    });
-}
-
-/**
- * Checks `options` the same way `retry` does, without calling `run`.
- *
- * `createRetry` uses this so a bad default throws at creation.
- */
-export function validateRetryOptions(options: CreateRetryOptionsType): void {
-    resolveRetrySettings({
-        ...options,
-        run: () => undefined,
-    });
-}
-
 function resolveRetrySettings<Value>(
     options: RetryOptionsType<Value>,
 ): ResolvedRetrySettingsType<Value> {
@@ -542,6 +198,58 @@ function resolveRetrySettings<Value>(
     };
 }
 
+/**
+ * Checks `options` the same way `retry` does, without calling `run`.
+ *
+ * `createRetry` uses this so a bad default throws at creation.
+ */
+export function validateRetryOptions(options: CreateRetryOptionsType): void {
+    resolveRetrySettings({
+        ...options,
+        run: () => undefined,
+    });
+}
+
+async function executeRetry<Value>(
+    settings: ResolvedRetrySettingsType<Value>,
+): Promise<Value> {
+    const startedAt = Date.now();
+    let lastFailure: AttemptFailureType | undefined;
+
+    for (let attempt = 1; ; attempt += 1) {
+        if (settings.signal?.aborted) throw settings.signal.reason;
+
+        if (!attemptFitsBudget(settings, startedAt)) {
+            return settleExhausted(lastFailure);
+        }
+
+        const outcome = await runAttempt({ settings, attempt });
+        if (outcome.kind === "value") return outcome.value;
+        if (outcome.kind === "abort") throw outcome.reason;
+
+        lastFailure = outcome.failure;
+        if (!outcome.retryable || attempt > settings.retries) {
+            return settleExhausted(lastFailure);
+        }
+        if (settings.signal?.aborted) throw settings.signal.reason;
+
+        const delay = await delayBeforeNextAttempt({
+            settings,
+            attempt,
+            failure: outcome.failure,
+            startedAt,
+        });
+        if (delay === undefined) return settleExhausted(lastFailure);
+
+        settings.onRetry?.({
+            error: outcome.failure.error,
+            attempt,
+            delay,
+        });
+        await waitForDelay(delay, settings.signal);
+    }
+}
+
 function readJitter(jitter: JitterModeType | undefined): JitterModeType {
     if (jitter === undefined) return "full";
     if (jitter === "full" || jitter === "equal" || jitter === "none") {
@@ -552,17 +260,6 @@ function readJitter(jitter: JitterModeType | undefined): JitterModeType {
         name: "jitter",
         requirement: '"full", "equal", or "none"',
         received: jitter,
-    });
-}
-
-function readPreset(preset: RetryPresetType | undefined): RetryPresetType {
-    if (preset === undefined) return "default";
-    if (preset === "default" || preset === "llm") return preset;
-
-    throw typeError({
-        name: "preset",
-        requirement: '"default" or "llm"',
-        received: preset,
     });
 }
 
@@ -581,4 +278,307 @@ function assertOptionalFunction({
         requirement: "a function",
         received: value,
     });
+}
+
+function readPreset(preset: RetryPresetType | undefined): RetryPresetType {
+    if (preset === undefined) return "default";
+    if (preset === "default" || preset === "llm") return preset;
+
+    throw typeError({
+        name: "preset",
+        requirement: '"default" or "llm"',
+        received: preset,
+    });
+}
+
+function attemptFitsBudget<Value>(
+    settings: ResolvedRetrySettingsType<Value>,
+    startedAt: number,
+): boolean {
+    if (settings.maximumElapsedTime === undefined) return true;
+
+    const remaining = settings.maximumElapsedTime - (Date.now() - startedAt);
+    if (remaining <= 0) return false;
+    if (settings.timeout !== undefined && settings.timeout > remaining) {
+        return false;
+    }
+
+    return true;
+}
+
+function settleExhausted<Value>(
+    failure: AttemptFailureType | undefined,
+): Value {
+    if (failure === undefined) throw createTimeoutError();
+    if (failure.response !== undefined && failure.error === undefined) {
+        return failure.response as Value;
+    }
+
+    throw failure.error;
+}
+
+type AttemptOutcome<Value> =
+    | { kind: "value"; value: Value }
+    | { kind: "abort"; reason: unknown }
+    | { kind: "failure"; failure: AttemptFailureType; retryable: boolean };
+
+async function runAttempt<Value>({
+    settings,
+    attempt,
+}: {
+    settings: ResolvedRetrySettingsType<Value>;
+    attempt: number;
+}): Promise<AttemptOutcome<Value>> {
+    const scope = createAbortScope({
+        signals: settings.signal === undefined ? [] : [settings.signal],
+        ...(settings.timeout === undefined
+            ? {}
+            : { timeout: settings.timeout }),
+    });
+
+    // `shouldRetry` runs after the scope is cleared. A throw from that hook
+    // must not be stored as the attempt failure.
+    let result:
+        { thrown: false; value: Value } | { thrown: true; error: unknown };
+    try {
+        result = {
+            thrown: false,
+            value: await runWithAbort(
+                () => settings.run({ attempt, signal: scope.signal }),
+                scope.signal,
+            ),
+        };
+    } catch (error) {
+        result = { thrown: true, error };
+    } finally {
+        scope.clear();
+    }
+
+    if (settings.signal?.aborted) {
+        return { kind: "abort", reason: settings.signal.reason };
+    }
+
+    if (result.thrown) {
+        const retryable = await failureIsRetryable({
+            settings,
+            context: { error: result.error, attempt },
+        });
+        if (settings.signal?.aborted) {
+            return { kind: "abort", reason: settings.signal.reason };
+        }
+
+        return {
+            kind: "failure",
+            failure: { error: result.error },
+            retryable,
+        };
+    }
+
+    const value = result.value;
+    if (!isResponse(value)) return { kind: "value", value };
+
+    const retryable = await failureIsRetryable({
+        settings,
+        context: { error: undefined, response: value, attempt },
+    });
+    if (settings.signal?.aborted) {
+        return { kind: "abort", reason: settings.signal.reason };
+    }
+    if (!retryable) return { kind: "value", value };
+
+    return {
+        kind: "failure",
+        failure: { response: value },
+        retryable: true,
+    };
+}
+
+/**
+ * Milliseconds to wait, or `undefined` when the budget cannot fit a wait.
+ *
+ * A server delay is a floor. Jitter only adds to it. The cap and the
+ * remaining budget are the only ways it gets shorter.
+ */
+async function delayBeforeNextAttempt<Value>({
+    settings,
+    attempt,
+    failure,
+    startedAt,
+}: {
+    settings: ResolvedRetrySettingsType<Value>;
+    attempt: number;
+    failure: AttemptFailureType;
+    startedAt: number;
+}): Promise<number | undefined> {
+    const nextAttempt = attempt + 1;
+    const serverDelay = await readServerDelay({
+        settings,
+        attempt,
+        failure,
+    });
+    const uncapped =
+        serverDelay === undefined
+            ? getBackoffDelay({
+                  attempt: nextAttempt,
+                  minimumDelay: settings.minimumDelay,
+                  maximumDelay: settings.maximumDelay,
+                  factor: settings.factor,
+                  jitter: settings.jitter,
+                  random: settings.random,
+              })
+            : serverDelay +
+              jitterSpread({
+                  exponential: getBackoffDelay({
+                      attempt: nextAttempt,
+                      minimumDelay: settings.minimumDelay,
+                      maximumDelay: settings.maximumDelay,
+                      factor: settings.factor,
+                      jitter: "none",
+                  }),
+                  jitter: settings.jitter,
+                  random: settings.random,
+              });
+    const capped = Math.min(uncapped, settings.maximumDelay);
+
+    if (settings.maximumElapsedTime === undefined) return capped;
+
+    const remaining = settings.maximumElapsedTime - (Date.now() - startedAt);
+    if (remaining <= 0) return undefined;
+
+    return Math.min(capped, remaining);
+}
+
+function waitForDelay(
+    delay: number,
+    signal: AbortSignal | undefined,
+): Promise<void> {
+    if (signal?.aborted) return Promise.reject(signal.reason);
+    if (delay <= 0) return Promise.resolve();
+
+    return new Promise((resolve, reject) => {
+        let settled = false;
+        const timer = setTimeout(() => {
+            if (settled) return;
+            settled = true;
+            signal?.removeEventListener("abort", onAbort);
+            resolve();
+        }, delay);
+        const onAbort = (): void => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            reject(signal?.reason);
+        };
+
+        if (signal !== undefined) {
+            signal.addEventListener("abort", onAbort, { once: true });
+        }
+    });
+}
+
+/**
+ * Default failures are retryable statuses, network `TypeError`s, and timeouts.
+ *
+ * A provided `shouldRetry` replaces that decision. It cannot revive a
+ * caller abort: that path returns before this function runs.
+ */
+async function failureIsRetryable<Value>({
+    settings,
+    context,
+}: {
+    settings: ResolvedRetrySettingsType<Value>;
+    context: RetryFailureContextType;
+}): Promise<boolean> {
+    if (settings.shouldRetry !== undefined) {
+        const decision = await settings.shouldRetry(context);
+        if (typeof decision !== "boolean") {
+            throw typeError({
+                name: "shouldRetry",
+                requirement: "a function that returns a boolean",
+                received: decision,
+            });
+        }
+
+        return decision;
+    }
+
+    if (context.response !== undefined) {
+        return isRetryableStatus(context.response.status, settings.preset);
+    }
+
+    return context.error instanceof TypeError || isTimeoutError(context.error);
+}
+
+async function readServerDelay<Value>({
+    settings,
+    attempt,
+    failure,
+}: {
+    settings: ResolvedRetrySettingsType<Value>;
+    attempt: number;
+    failure: AttemptFailureType;
+}): Promise<number | undefined> {
+    if (settings.getRetryDelay !== undefined) {
+        const context: RetryFailureContextType = {
+            error: failure.error,
+            attempt,
+        };
+        if (failure.response !== undefined) context.response = failure.response;
+
+        const hooked = await settings.getRetryDelay(context);
+        if (hooked !== undefined) {
+            if (
+                typeof hooked !== "number" ||
+                !Number.isFinite(hooked) ||
+                hooked < 0
+            ) {
+                throw rangeError({
+                    name: "getRetryDelay",
+                    requirement:
+                        "a function that returns a finite number greater than or equal to 0, or undefined",
+                    received: hooked,
+                });
+            }
+
+            return hooked;
+        }
+    }
+
+    if (!settings.respectRetryAfter || failure.response === undefined) {
+        return undefined;
+    }
+
+    return getRetryAfter(failure.response, { now: Date.now() });
+}
+
+/**
+ * Extra milliseconds added on top of a server-given delay.
+ *
+ * The spread is never negative, so jitter cannot beat the server delay.
+ * It uses the same half-or-full split as {@link getBackoffDelay}.
+ */
+function jitterSpread({
+    exponential,
+    jitter,
+    random,
+}: {
+    exponential: number;
+    jitter: JitterModeType;
+    random: () => number;
+}): number {
+    if (jitter === "none" || exponential === 0) return 0;
+
+    const unit = random();
+    if (typeof unit !== "number" || !Number.isFinite(unit)) {
+        throw rangeError({
+            name: "random",
+            requirement: "a function that returns a finite number",
+            received: unit,
+        });
+    }
+
+    const randomUnit = Math.min(1, Math.max(0, unit));
+    if (jitter === "equal") return randomUnit * (exponential / 2);
+
+    return randomUnit * exponential;
 }

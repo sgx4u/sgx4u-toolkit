@@ -111,6 +111,21 @@ function exponentialDelay(options: ResolvedBackoffOptionsType): number {
     return Math.min(options.maximumDelay, Math.max(0, raw));
 }
 
+function readRandomUnit(random: () => number): number {
+    const value = random();
+    if (typeof value !== "number" || !Number.isFinite(value)) {
+        throw rangeError({
+            name: "random",
+            requirement: "a function that returns a finite number",
+            received: value,
+        });
+    }
+
+    if (value < 0) return 0;
+    if (value > 1) return 1;
+    return value;
+}
+
 function applyJitter({
     delay,
     jitter,
@@ -137,19 +152,4 @@ function assertJitter(jitter: JitterModeType | undefined): JitterModeType {
         requirement: '"full", "equal", or "none"',
         received: jitter,
     });
-}
-
-function readRandomUnit(random: () => number): number {
-    const value = random();
-    if (typeof value !== "number" || !Number.isFinite(value)) {
-        throw rangeError({
-            name: "random",
-            requirement: "a function that returns a finite number",
-            received: value,
-        });
-    }
-
-    if (value < 0) return 0;
-    if (value > 1) return 1;
-    return value;
 }
