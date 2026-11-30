@@ -23,7 +23,7 @@ function createRestorationStream(
 - **Type:** `RedactionVaultType`
 - **Required:** yes
 - **Default:**
-- **Meaning:** The vault whose placeholders are restored. It is read as text flows, so placeholders a redaction stream adds later are restored too.
+- **Meaning:** The vault whose placeholders are restored. It is read again whenever an index in `lastIndexByEntityType` rises, so placeholders a redaction stream adds later are restored too. A placeholder added by hand without raising an index is not picked up.
 
 ## Examples
 

@@ -72,6 +72,7 @@ describe("createRestorationStream", () => {
         await writer.write("<A_1> ");
         expect((await firstRead).value).toBe("<A_1> ");
         growing.originalValuesByPlaceholder["<A_1>"] = "value";
+        growing.lastIndexByEntityType.A = 1;
         const secondRead = reader.read();
         await writer.write("<A_1>");
         void writer.close();

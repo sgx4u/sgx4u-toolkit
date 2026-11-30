@@ -2,6 +2,7 @@ import { describeValue } from "../utils/describe-value.util.js";
 import {
     findPlaceholderAt,
     indexPlaceholders,
+    isPlaceholderPrefix,
     type PlaceholderIndexType,
 } from "../utils/placeholder-index.util.js";
 import { readVault } from "../utils/vault.util.js";
@@ -41,13 +42,13 @@ export function createRestorationStream(
 
 /** Restores the settled part of the buffered text. */
 class StreamRestorer {
-    readonly #originalValues: Record<string, string>;
+    readonly #vault: RedactionVaultType;
     #pending = "";
-    #placeholderCount = -1;
+    #revision = -1;
     #index: PlaceholderIndexType = indexPlaceholders([]);
 
     constructor(vault: RedactionVaultType) {
-        this.#originalValues = vault.originalValuesByPlaceholder;
+        this.#vault = vault;
     }
 
     write(chunk: string): string {
@@ -79,7 +80,9 @@ class StreamRestorer {
             cut = Math.max(cut, end);
             output +=
                 buffer.slice(cursor, position) +
-                (this.#originalValues[placeholder] as string);
+                (this.#vault.originalValuesByPlaceholder[
+                    placeholder
+                ] as string);
             position = end - 1;
             cursor = end;
         }
@@ -97,23 +100,31 @@ class StreamRestorer {
         );
         for (let length = longestTail; length > 0; length -= 1) {
             const start = buffer.length - length;
-            const group = this.#index.placeholdersByFirstCharacter.get(
-                buffer.charAt(start),
-            );
             const tail = buffer.slice(start);
-            if (group?.some((placeholder) => placeholder.startsWith(tail))) {
+            if (isPlaceholderPrefix({ index: this.#index, text: tail })) {
                 return start;
             }
         }
         return buffer.length;
     }
 
-    /** Rebuilds the index when the vault has gained placeholders. */
+    /**
+     * Rebuilds the index when the vault has gained placeholders.
+     *
+     * Every placeholder a redaction adds raises an index in
+     * `lastIndexByEntityType`, so the sum of those few numbers detects
+     * growth without listing every placeholder on each chunk.
+     */
     #refreshIndex(): void {
-        const placeholders = Object.keys(this.#originalValues);
-        if (placeholders.length === this.#placeholderCount) return;
+        let revision = 0;
+        for (const index of Object.values(this.#vault.lastIndexByEntityType)) {
+            revision += index + 1;
+        }
+        if (revision === this.#revision) return;
 
-        this.#placeholderCount = placeholders.length;
-        this.#index = indexPlaceholders(placeholders);
+        this.#revision = revision;
+        this.#index = indexPlaceholders(
+            Object.keys(this.#vault.originalValuesByPlaceholder),
+        );
     }
 }
