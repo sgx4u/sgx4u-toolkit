@@ -9,7 +9,8 @@ import {
     splitTextToFit,
 } from "../utils/split-text.util.js";
 import { createTextSegmenters } from "../utils/text-segmenters.util.js";
-import { describeReceived } from "../utils/describe-received.util.js";
+import { describeReceived } from "@sgx4u/internal";
+
 import { isWhitespaceOnly } from "../utils/is-whitespace-only.util.js";
 import type { ChunkArgumentsType, ChunkType } from "./chunk-text.type.js";
 

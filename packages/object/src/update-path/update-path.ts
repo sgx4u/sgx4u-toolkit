@@ -4,12 +4,13 @@ import {
     prototypeKeyValues,
 } from "../constants/object-options.constants.js";
 import { readArgumentRecord } from "../utils/argument-record.util.js";
+import { describeReceived } from "@sgx4u/internal";
 import {
     assertFunction,
-    describeReceived,
     readChoice,
     readPathDelimiter,
 } from "../utils/describe-received.util.js";
+
 import { readPathSegments, setPathSegments } from "../utils/path-edit.util.js";
 import { resolvePathSegments } from "../utils/path-text.util.js";
 import { isObjectLikeValue } from "../utils/value-kind.util.js";

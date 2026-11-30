@@ -3,7 +3,8 @@ import {
     readInteger,
     readOptionalString,
 } from "../utils/assertions.util.js";
-import { describeReceived } from "../utils/describe-received.util.js";
+import { describeReceived } from "@sgx4u/internal";
+
 import { readOptionsCall } from "../utils/read-call.util.js";
 import { trimToSeparator, truncateUnits } from "../utils/shape.util.js";
 import { readUnit, splitIntoUnits } from "../utils/units.util.js";

@@ -3,7 +3,8 @@ import {
     readInteger,
     readOptionalString,
 } from "../utils/assertions.util.js";
-import { describeReceived } from "../utils/describe-received.util.js";
+import { describeReceived } from "@sgx4u/internal";
+
 import { readStringCall } from "../utils/read-call.util.js";
 import { splitIntoUnits } from "../utils/units.util.js";
 import type { MaskEmailOptionsType } from "./mask-email.type.js";

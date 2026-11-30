@@ -1,5 +1,5 @@
 import type { PredicateType } from "../types/predicate.type.js";
-import { describeReceived } from "./describe-received.util.js";
+import { describeReceived } from "@sgx4u/internal";
 
 /**
  * Checks that `predicates` is an array of functions.

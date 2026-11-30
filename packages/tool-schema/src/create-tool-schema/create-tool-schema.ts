@@ -2,7 +2,8 @@ import { isPlainObject } from "@sgx4u/object";
 import { checkToolSchema } from "../check-tool-schema/check-tool-schema.js";
 import { toTool } from "../to-tool/to-tool.js";
 import { toToolSchema } from "../to-tool-schema/to-tool-schema.js";
-import { describeReceivedValue } from "../utils/describe-received-value.util.js";
+import { describeReceived } from "@sgx4u/internal";
+
 import { readToolSchemaSettings } from "../utils/read-tool-schema-settings.util.js";
 import type {
     BoundCheckToolSchemaOptionsType,
@@ -32,7 +33,7 @@ export function createToolSchema(
 ): ToolSchemaInstanceType {
     if (!isPlainObject(options)) {
         throw new TypeError(
-            `options must be an object. Received ${describeReceivedValue(options)}.`,
+            `options must be an object. Received ${describeReceived(options)}.`,
         );
     }
 

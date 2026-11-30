@@ -1,5 +1,6 @@
 import { readBoolean } from "../utils/assertions.util.js";
-import { describeReceived } from "../utils/describe-received.util.js";
+import { describeReceived } from "@sgx4u/internal";
+
 import { readLocale } from "../utils/locale.util.js";
 import { readOptionsCall } from "../utils/read-call.util.js";
 import { foldSearchText } from "../utils/search.util.js";

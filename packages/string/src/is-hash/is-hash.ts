@@ -1,4 +1,5 @@
-import { describeReceived } from "../utils/describe-received.util.js";
+import { describeReceived } from "@sgx4u/internal";
+
 import { readOptionsCall } from "../utils/read-call.util.js";
 import type { HashAlgorithmType, IsHashOptionsType } from "./is-hash.type.js";
 

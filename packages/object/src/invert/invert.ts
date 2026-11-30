@@ -2,10 +2,9 @@ import { duplicateValuePolicies } from "../constants/object-options.constants.js
 import type { DuplicateValuesType } from "./invert.type.js";
 import type { InvertResultType } from "./invert.type.js";
 import type { InvertArgumentsType } from "./invert.type.js";
-import {
-    describeReceived,
-    readChoice,
-} from "../utils/describe-received.util.js";
+import { describeReceived } from "@sgx4u/internal";
+import { readChoice } from "../utils/describe-received.util.js";
+
 import {
     createDictionary,
     isDangerousKey,

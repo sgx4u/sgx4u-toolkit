@@ -1,4 +1,4 @@
-import { describeReceived } from "./describe-received.util.js";
+import { describeReceived } from "@sgx4u/internal";
 
 /**
  * @param requirement - What the argument must be, without a leading "must be".

@@ -11,7 +11,7 @@ import type {
     ChunkPresetType,
     CountTokensType,
 } from "../chunk-text/chunk-text.type.js";
-import { describeReceived } from "./describe-received.util.js";
+import { describeReceived } from "@sgx4u/internal";
 
 /** Sizes and counters after presets and explicit fields are applied. */
 export interface ResolvedChunkOptionsType {

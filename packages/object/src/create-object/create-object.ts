@@ -103,11 +103,12 @@ import type {
     PrototypePolicyType,
 } from "../types/object-config.type.js";
 import type { PathStyleType } from "../types/path.type.js";
+import { describeReceived } from "@sgx4u/internal";
 import {
-    describeReceived,
     readChoice,
     readPathDelimiter,
 } from "../utils/describe-received.util.js";
+
 import { readParameterRecord } from "../utils/parameter-record.util.js";
 import { readOwnProperty } from "../utils/dangerous-key.util.js";
 import { isPlainObjectValue } from "../utils/value-kind.util.js";

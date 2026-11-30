@@ -2,7 +2,8 @@ import { isPlainObject } from "@sgx4u/object";
 import { anthropicMaximumStrictTools } from "../data/anthropic-rules.data.js";
 import { toToolSchema } from "../to-tool-schema/to-tool-schema.js";
 import type { ToolSchemaWarningType } from "../types/tool-schema-warning.type.js";
-import { describeReceivedValue } from "../utils/describe-received-value.util.js";
+import { describeReceived } from "@sgx4u/internal";
+
 import { countSchemaParameters } from "../utils/schema-limits.util.js";
 import { schemaPointer } from "../utils/schema-pointer.util.js";
 import type { CheckToolSchemaOptionsType } from "./check-tool-schema.type.js";
@@ -34,7 +35,7 @@ export function checkToolSchema(
     }
     if (!Array.isArray(options.schemas)) {
         throw new TypeError(
-            `schemas must be an array. Received ${describeReceivedValue(options.schemas)}.`,
+            `schemas must be an array. Received ${describeReceived(options.schemas)}.`,
         );
     }
 

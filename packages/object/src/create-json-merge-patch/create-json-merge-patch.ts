@@ -3,7 +3,8 @@ import {
     readOwnProperty,
     writeOwnProperty,
 } from "../utils/dangerous-key.util.js";
-import { describeReceived } from "../utils/describe-received.util.js";
+import { describeReceived } from "@sgx4u/internal";
+
 import {
     cloneJSONData,
     isJSONData,

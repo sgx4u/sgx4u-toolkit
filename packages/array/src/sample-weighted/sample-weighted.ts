@@ -1,10 +1,7 @@
 import type { SampleWeightedArgumentsType } from "./sample-weighted.type.js";
 import type { IterateeType } from "../types/iteratee.type.js";
-import {
-    describeReceived,
-    rangeError,
-    typeError,
-} from "../utils/errors.util.js";
+import { describeReceived } from "@sgx4u/internal";
+import { rangeError, typeError } from "../utils/errors.util.js";
 import { assertIteratee, resolveIteratee } from "../utils/iteratee.util.js";
 import { assertNonNegativeInteger } from "../utils/number.util.js";
 import {

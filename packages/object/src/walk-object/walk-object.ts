@@ -1,10 +1,9 @@
 import type { PathSegmentType } from "../types/path.type.js";
 import { readArgumentRecord } from "../utils/argument-record.util.js";
 import { forEachChild } from "../utils/child.util.js";
-import {
-    assertFunction,
-    describeReceived,
-} from "../utils/describe-received.util.js";
+import { describeReceived } from "@sgx4u/internal";
+import { assertFunction } from "../utils/describe-received.util.js";
+
 import { isObjectLikeValue } from "../utils/value-kind.util.js";
 import type {
     WalkObjectArgumentsType,

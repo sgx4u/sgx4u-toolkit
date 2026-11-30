@@ -9,10 +9,9 @@ import type {
     PathSegmentType,
     PathStyleType,
 } from "../types/path.type.js";
-import {
-    describeReceived,
-    readChoice,
-} from "../utils/describe-received.util.js";
+import { describeReceived } from "@sgx4u/internal";
+import { readChoice } from "../utils/describe-received.util.js";
+
 import {
     createDictionary,
     writeOwnProperty,

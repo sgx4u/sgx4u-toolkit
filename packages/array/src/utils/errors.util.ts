@@ -1,23 +1,4 @@
-/**
- * A short label for `value` inside an error message.
- *
- * Strings are quoted. Other values use a type name so building the message
- * cannot throw.
- */
-export function describeReceived(value: unknown): string {
-    if (typeof value === "string") return JSON.stringify(value);
-    if (typeof value === "bigint") return `${value}n`;
-    if (typeof value === "symbol") return value.toString();
-
-    if (
-        value !== null &&
-        (typeof value === "object" || typeof value === "function")
-    ) {
-        return Object.prototype.toString.call(value);
-    }
-
-    return String(value);
-}
+import { describeReceived } from "@sgx4u/internal";
 
 /**
  * @param requirement - What the argument must be, without a leading "must be".
