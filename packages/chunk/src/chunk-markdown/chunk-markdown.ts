@@ -466,7 +466,7 @@ function fenceInteriorLines(
     const end = block.hasClosingFence
         ? block.lineSpans.length - 1
         : block.lineSpans.length;
-    return block.lineSpans.slice(1, Math.max(end, 1));
+    return block.lineSpans.slice(1, end);
 }
 
 interface FenceRegionType {

@@ -465,6 +465,20 @@ describe("chunkMarkdown", () => {
         ).toBe(true);
     });
 
+    it("splits a heading that is longer than maxTokens", () => {
+        const text = `# ${"word ".repeat(12)}`;
+        const chunks = chunkMarkdown({
+            text,
+            maxTokens: 4,
+            overlapTokens: 0,
+            countTokens: countWords,
+        });
+        expect(chunks.length).toBeGreaterThan(1);
+        expect(chunks.map((chunk) => chunk.text).join("")).toBe(text);
+        expect(chunks.every((chunk) => chunk.tokenCount <= 4)).toBe(true);
+        expect(chunks[0]?.headingPath.at(-1)?.startsWith("word")).toBe(true);
+    });
+
     it("splits a code line that cannot fit inside its fence", () => {
         const text = ["```js", "x".repeat(40), "beta", "```"].join("\n");
         const chunks = chunkMarkdown({
