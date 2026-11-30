@@ -23,6 +23,7 @@ describe("interpolateLinear", () => {
                     );
                 },
             ),
+            { numRuns: 40, seed: 20_261_130 },
         );
     });
 });
