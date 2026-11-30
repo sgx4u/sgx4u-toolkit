@@ -179,7 +179,7 @@
             "name": "createString",
             "path": "dist/index.js",
             "import": "{ createString }",
-            "limit": "25.45 kB"
+            "limit": "27 kB"
         },
         {
             "name": "Root entry",
@@ -194,7 +194,7 @@
         {
             "name": "html entities",
             "path": "dist/html-entities.js",
-            "limit": "12.45 kB"
+            "limit": "12.7 kB"
         },
         {
             "name": "html parser",

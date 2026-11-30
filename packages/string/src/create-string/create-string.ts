@@ -211,6 +211,9 @@ import { unquoteString } from "../unquote-string/unquote-string.js";
 import { unwrapText } from "../unwrap-text/unwrap-text.js";
 import { wrapText } from "../wrap-text/wrap-text.js";
 import type { StringLibraryType } from "./create-string.type.js";
+import { formatExpectedError } from "@sgx4u/internal";
+import { readLocale } from "../utils/locale.util.js";
+import { readUnit } from "../utils/units.util.js";
 
 const knownKeys = new Set([
     "locale",
@@ -249,13 +252,15 @@ export function createString(config: StringConfigType = {}): StringLibraryType {
         typeof config !== "object" ||
         Array.isArray(config)
     ) {
-        throw new TypeError("config must be an object.");
+        throw new TypeError(
+            formatExpectedError("createString", "config", "an object", config),
+        );
     }
 
     for (const key of Object.keys(config)) {
         if (!knownKeys.has(key)) {
             throw new RangeError(
-                `Unknown string config key ${JSON.stringify(key)}.`,
+                `createString: expected "config" not to contain the unknown key ${JSON.stringify(key)}.`,
             );
         }
     }
@@ -896,37 +901,33 @@ function boundDefaults(config: StringConfigType): Record<string, unknown> {
  */
 function validateConfig(config: StringConfigType): void {
     if (config.locale !== undefined) {
-        const locale = config.locale;
-        if (typeof locale !== "string" && !Array.isArray(locale)) {
-            throw new TypeError(
-                "locale must be a string or a list of strings.",
-            );
-        }
-
-        const empty =
-            typeof locale === "string"
-                ? locale.length === 0
-                : locale.length === 0 ||
-                  locale.some((entry) => entry.length === 0);
-        if (empty) {
-            throw new RangeError("locale must not be empty.");
-        }
+        readLocale({
+            value: config.locale,
+            functionName: "createString",
+            parameterPath: "config.locale",
+        });
     }
 
-    if (
-        config.unit !== undefined &&
-        !["grapheme", "codePoint", "codeUnit"].includes(config.unit)
-    ) {
-        throw new RangeError(
-            `unit must be grapheme, codePoint, or codeUnit. Received ${JSON.stringify(config.unit)}.`,
-        );
+    if (config.unit !== undefined) {
+        readUnit({
+            value: config.unit,
+            functionName: "createString",
+            parameterPath: "config.unit",
+        });
     }
 
     if (
         config.wordsPerMinute !== undefined &&
-        (!(typeof config.wordsPerMinute === "number") ||
+        (typeof config.wordsPerMinute !== "number" ||
             config.wordsPerMinute <= 0)
     ) {
-        throw new RangeError("wordsPerMinute must be a number greater than 0.");
+        throw new RangeError(
+            formatExpectedError(
+                "createString",
+                "config.wordsPerMinute",
+                "a number greater than 0",
+                config.wordsPerMinute,
+            ),
+        );
     }
 }

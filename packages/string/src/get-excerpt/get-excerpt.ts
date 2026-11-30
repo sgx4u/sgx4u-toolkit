@@ -58,6 +58,7 @@ function readExcerptOptions(
     const omission = readOptionalString({
         name: "omission",
         value: record.omission,
+        functionName: "getExcerpt",
     });
 
     return {
@@ -67,11 +68,13 @@ function readExcerptOptions(
             minimum: 1,
             maximum: undefined,
             fallback: 140,
+            functionName: "getExcerpt",
         }),
         breakOnWord: readBoolean({
             name: "breakOnWord",
             value: record.breakOnWord,
             fallback: true,
+            functionName: "getExcerpt",
         }),
         omission: omission ?? "\u2026",
     };

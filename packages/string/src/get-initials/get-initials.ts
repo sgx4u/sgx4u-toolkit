@@ -29,8 +29,12 @@ export function getInitials(valueOrOptions: unknown): string | undefined {
                 minimum: 0,
                 maximum: undefined,
                 fallback: 2,
+                functionName: "getInitials",
             }),
-            locale: readLocale(record.locale),
+            locale: readLocale({
+                value: record.locale,
+                functionName: "getInitials",
+            }),
         }),
     });
     if (resolved === undefined) return undefined;

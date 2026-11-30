@@ -16,7 +16,11 @@ export function ensurePrefix(
     const resolved = readOptionsCall({
         options,
         readOptions: (record) => ({
-            affix: readRequiredString({ name: "prefix", value: record.prefix }),
+            affix: readRequiredString({
+                name: "prefix",
+                value: record.prefix,
+                functionName: "ensurePrefix",
+            }),
         }),
     });
     if (resolved === undefined || typeof resolved.record.value !== "string") {

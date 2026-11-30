@@ -1,6 +1,7 @@
 import { readEnum, readRequiredString } from "../utils/assertions.util.js";
 import { readOptionsCall } from "../utils/read-call.util.js";
 import type { SplitOnceOptionsType } from "./split-once.type.js";
+import { formatExpectedError } from "@sgx4u/internal";
 
 /**
  * Splits `value` on the first or last `separator`.
@@ -21,10 +22,16 @@ export function splitOnce(
             const separator = readRequiredString({
                 name: "separator",
                 value: record.separator,
+                functionName: "splitOnce",
             });
             if (separator.length === 0) {
                 throw new RangeError(
-                    'separator must not be empty. Received "".',
+                    formatExpectedError(
+                        "splitOnce",
+                        "separator",
+                        "a non-empty string",
+                        "",
+                    ),
                 );
             }
 
@@ -35,6 +42,7 @@ export function splitOnce(
                     value: record.from,
                     allowed: ["start", "end"] as const,
                     fallback: "start",
+                    functionName: "splitOnce",
                 }),
             };
         },

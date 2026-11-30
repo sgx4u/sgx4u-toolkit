@@ -3,7 +3,7 @@ import {
     readInteger,
     readOptionalString,
 } from "../utils/assertions.util.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 import { readOptionsCall } from "../utils/read-call.util.js";
 import { trimToSeparator, truncateUnits } from "../utils/shape.util.js";
@@ -34,19 +34,22 @@ export function truncate(options: TruncateOptionsType): string | undefined {
                 value: record.maximumLength,
                 minimum: 0,
                 maximum: undefined,
+                functionName: "truncate",
             }),
             omission:
                 readOptionalString({
                     name: "omission",
                     value: record.omission,
+                    functionName: "truncate",
                 }) ?? "\u2026",
             location: readEnum({
                 name: "location",
                 value: record.location,
                 allowed: locations,
                 fallback: "end",
+                functionName: "truncate",
             }),
-            unit: readUnit({ value: record.unit }),
+            unit: readUnit({ value: record.unit, functionName: "truncate" }),
             separator: readSeparator(record.separator),
         }),
     });
@@ -94,6 +97,11 @@ function readSeparator(value: unknown): string | RegExp | undefined {
     if (typeof value === "string" || value instanceof RegExp) return value;
 
     throw new TypeError(
-        `separator must be a string or a RegExp. Received ${describeReceived(value)}.`,
+        formatExpectedError(
+            "truncate",
+            "separator",
+            "a string or a regular expression",
+            value,
+        ),
     );
 }

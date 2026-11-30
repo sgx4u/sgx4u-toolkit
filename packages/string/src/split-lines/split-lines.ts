@@ -24,6 +24,7 @@ export function splitLines(valueOrOptions: unknown): string[] | undefined {
                 name: "omitEmpty",
                 value: record.omitEmpty,
                 fallback: false,
+                functionName: "splitLines",
             }),
         }),
     });

@@ -1,5 +1,5 @@
 import { readOptionalString } from "../utils/assertions.util.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 import { readStringCall } from "../utils/read-call.util.js";
 import type { EscapeCSVOptionsType } from "./escape-csv.type.js";
@@ -44,11 +44,19 @@ function readEscapeCSVOptions(record: Record<string, unknown>): {
     delimiter: string;
 } {
     const delimiter =
-        readOptionalString({ name: "delimiter", value: record.delimiter }) ??
-        ",";
+        readOptionalString({
+            name: "delimiter",
+            value: record.delimiter,
+            functionName: "escapeCSV",
+        }) ?? ",";
     if (delimiter.length === 0) {
         throw new RangeError(
-            `delimiter must not be empty. Received ${describeReceived(delimiter)}.`,
+            formatExpectedError(
+                "escapeCSV",
+                "delimiter",
+                "a non-empty string",
+                delimiter,
+            ),
         );
     }
 

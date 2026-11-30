@@ -27,5 +27,9 @@ export function toPathCase(
 ): string | undefined;
 /** @returns The converted string, or `undefined` when `value` is not a string. */
 export function toPathCase(valueOrOptions: unknown): string | undefined {
-    return convertCase({ valueOrOptions, caseName: "path" });
+    return convertCase({
+        valueOrOptions,
+        caseName: "path",
+        functionName: "toPathCase",
+    });
 }

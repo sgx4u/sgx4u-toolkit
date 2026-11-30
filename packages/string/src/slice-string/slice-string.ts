@@ -25,6 +25,7 @@ export function sliceString(
                 minimum: Number.MIN_SAFE_INTEGER,
                 maximum: Number.MAX_SAFE_INTEGER,
                 fallback: 0,
+                functionName: "sliceString",
             }),
             end:
                 record.end === undefined
@@ -34,8 +35,9 @@ export function sliceString(
                           value: record.end,
                           minimum: Number.MIN_SAFE_INTEGER,
                           maximum: Number.MAX_SAFE_INTEGER,
+                          functionName: "sliceString",
                       }),
-            unit: readUnit({ value: record.unit }),
+            unit: readUnit({ value: record.unit, functionName: "sliceString" }),
         }),
     });
     if (resolved === undefined || typeof resolved.record.value !== "string") {

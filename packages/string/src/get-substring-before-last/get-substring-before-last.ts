@@ -21,12 +21,14 @@ export function getSubstringBeforeLast(
             separator: readRequiredString({
                 name: "separator",
                 value: record.separator,
+                functionName: "getSubstringBeforeLast",
             }),
             missing: readEnum({
                 name: "missing",
                 value: record.missing,
                 allowed: ["empty", "whole"] as const,
                 fallback: "empty",
+                functionName: "getSubstringBeforeLast",
             }),
         }),
     });

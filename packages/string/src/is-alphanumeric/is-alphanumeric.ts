@@ -3,6 +3,7 @@ import { letterGraphemePattern } from "../utils/letter-script.util.js";
 import { readStringCall } from "../utils/read-call.util.js";
 import { splitIntoUnits } from "../utils/units.util.js";
 import type { IsAlphanumericOptionsType } from "./is-alphanumeric.type.js";
+import { formatExpectedError } from "@sgx4u/internal";
 
 /**
  * Reports whether every grapheme is a letter or a decimal digit.
@@ -45,9 +46,20 @@ export function isAlphanumeric(valueOrOptions: unknown): boolean {
  * @throws {@link RangeError} When `value` is `""`.
  */
 function readLetterLocale(value: unknown): string | undefined {
-    const locale = readOptionalString({ name: "locale", value });
+    const locale = readOptionalString({
+        name: "locale",
+        value,
+        functionName: "isAlphanumeric",
+    });
     if (locale === "") {
-        throw new RangeError('locale must be a non-empty string. Received "".');
+        throw new RangeError(
+            formatExpectedError(
+                "isAlphanumeric",
+                "locale",
+                "a non-empty string",
+                locale,
+            ),
+        );
     }
 
     return locale;

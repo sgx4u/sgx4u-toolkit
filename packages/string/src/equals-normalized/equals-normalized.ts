@@ -25,6 +25,7 @@ export function equalsNormalized(
                 value: record.form,
                 allowed: forms,
                 fallback: "NFC",
+                functionName: "equalsNormalized",
             }),
         }),
     });

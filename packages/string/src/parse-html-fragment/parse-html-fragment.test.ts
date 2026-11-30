@@ -401,43 +401,43 @@ describe("parseHTMLFragment input", () => {
         {
             maximumDepth: "2",
             error: new TypeError(
-                'maximumDepth must be a number. Received "2".',
+                'parseHTMLFragment: expected "maximumDepth" to be a number, but received "2".',
             ),
         },
         {
             maximumDepth: null,
             error: new TypeError(
-                "maximumDepth must be a number. Received null.",
+                'parseHTMLFragment: expected "maximumDepth" to be a number, but received null.',
             ),
         },
         {
             maximumDepth: 0,
             error: new RangeError(
-                "maximumDepth must be at least 1. Received 0.",
+                'parseHTMLFragment: expected "maximumDepth" to be at least 1, but received 0.',
             ),
         },
         {
             maximumDepth: -1,
             error: new RangeError(
-                "maximumDepth must be at least 1. Received -1.",
+                'parseHTMLFragment: expected "maximumDepth" to be at least 1, but received -1.',
             ),
         },
         {
             maximumDepth: 1.5,
             error: new RangeError(
-                "maximumDepth must be an integer. Received 1.5.",
+                'parseHTMLFragment: expected "maximumDepth" to be an integer, but received 1.5.',
             ),
         },
         {
             maximumDepth: Number.NaN,
             error: new RangeError(
-                "maximumDepth must be a finite number. Received NaN.",
+                'parseHTMLFragment: expected "maximumDepth" to be a finite number, but received NaN.',
             ),
         },
         {
             maximumDepth: Number.POSITIVE_INFINITY,
             error: new RangeError(
-                "maximumDepth must be a finite number. Received Infinity.",
+                'parseHTMLFragment: expected "maximumDepth" to be a finite number, but received Infinity.',
             ),
         },
     ])("throws $error", ({ maximumDepth, error }) => {

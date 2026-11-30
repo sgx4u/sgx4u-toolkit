@@ -45,6 +45,7 @@ export function unquoteString(valueOrOptions: unknown): string | undefined {
                           value: record.style,
                           allowed: quoteStyles,
                           fallback: "double",
+                          functionName: "unquoteString",
                       }),
         }),
     });

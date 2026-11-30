@@ -2,6 +2,7 @@ import { postalCodePatternByCountry } from "../data/postal-code-patterns.data.js
 import { readRequiredString } from "../utils/assertions.util.js";
 import { readStringCall } from "../utils/read-call.util.js";
 import type { IsPostalCodeOptionsType } from "./is-postal-code.type.js";
+import { formatExpectedError } from "@sgx4u/internal";
 
 export type { IsPostalCodeOptionsType } from "./is-postal-code.type.js";
 
@@ -33,7 +34,12 @@ export function isPostalCode(valueOrOptions: unknown): boolean {
     const pattern = postalCodePatternByCountry[resolved.options.country];
     if (pattern === undefined) {
         throw new RangeError(
-            `country must be a known postal-code country. Received ${JSON.stringify(resolved.options.country)}.`,
+            formatExpectedError(
+                "isPostalCode",
+                "country",
+                "a known postal-code country",
+                resolved.options.country,
+            ),
         );
     }
 
@@ -48,13 +54,29 @@ export function isPostalCode(valueOrOptions: unknown): boolean {
  */
 function readCountry(value: unknown): string {
     if (value === undefined) {
-        throw new RangeError("country is required. Received undefined.");
+        throw new RangeError(
+            formatExpectedError(
+                "isPostalCode",
+                "country",
+                "a known postal-code country",
+                undefined,
+            ),
+        );
     }
 
-    const country = readRequiredString({ name: "country", value });
+    const country = readRequiredString({
+        name: "country",
+        value,
+        functionName: "isPostalCode",
+    });
     if (country.length === 0) {
         throw new RangeError(
-            'country must be a non-empty string. Received "".',
+            formatExpectedError(
+                "isPostalCode",
+                "country",
+                "a non-empty string",
+                "",
+            ),
         );
     }
 

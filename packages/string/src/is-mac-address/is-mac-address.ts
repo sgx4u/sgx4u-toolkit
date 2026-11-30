@@ -43,6 +43,7 @@ export function isMACAddress(valueOrOptions: unknown): boolean {
                 value: record.format,
                 allowed: formats,
                 fallback: "any",
+                functionName: "isMACAddress",
             }),
         }),
     });

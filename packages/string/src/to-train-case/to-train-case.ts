@@ -37,16 +37,21 @@ export function toTrainCase(valueOrOptions: unknown): string | undefined {
     const resolved = readStringCall({
         valueOrOptions,
         readOptions: (record) => ({
-            locale: readLocale(record.locale),
+            locale: readLocale({
+                value: record.locale,
+                functionName: "toTrainCase",
+            }),
             keepConsecutiveUppercase: readBoolean({
                 name: "keepConsecutiveUppercase",
                 value: record.keepConsecutiveUppercase,
                 fallback: false,
+                functionName: "toTrainCase",
             }),
             mergeAmbiguousCharacters: readBoolean({
                 name: "mergeAmbiguousCharacters",
                 value: record.mergeAmbiguousCharacters,
                 fallback: false,
+                functionName: "toTrainCase",
             }),
         }),
     });

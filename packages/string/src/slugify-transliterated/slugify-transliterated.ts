@@ -64,15 +64,20 @@ function readSlugOptions(record: Record<string, unknown>): SlugOptionsType {
     const separator = readOptionalString({
         name: "separator",
         value: record.separator,
+        functionName: "slugifyTransliterated",
     });
 
     return {
-        locale: readLocale(record.locale),
+        locale: readLocale({
+            value: record.locale,
+            functionName: "slugifyTransliterated",
+        }),
         separator: separator ?? "-",
         lowerCase: readBoolean({
             name: "lowerCase",
             value: record.lowerCase,
             fallback: true,
+            functionName: "slugifyTransliterated",
         }),
     };
 }

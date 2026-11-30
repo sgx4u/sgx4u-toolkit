@@ -26,7 +26,10 @@ export function toCapitalCase(valueOrOptions: unknown): string | undefined {
     const resolved = readStringCall({
         valueOrOptions,
         readOptions: (record) => ({
-            locale: readLocale(record.locale),
+            locale: readLocale({
+                value: record.locale,
+                functionName: "toCapitalCase",
+            }),
         }),
     });
     if (resolved === undefined) return undefined;

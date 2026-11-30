@@ -27,6 +27,7 @@ export function getDisplayWidth(
                 name: "countAnsiEscapeCodes",
                 value: record.countAnsiEscapeCodes,
                 fallback: false,
+                functionName: "getDisplayWidth",
             }),
         }),
     });

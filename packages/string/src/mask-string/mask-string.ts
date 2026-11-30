@@ -1,5 +1,5 @@
 import { readInteger, readOptionalString } from "../utils/assertions.util.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 import { readStringCall } from "../utils/read-call.util.js";
 import { readUnit, splitIntoUnits } from "../utils/units.util.js";
@@ -63,6 +63,7 @@ function readMaskStringOptions(
             minimum: 0,
             maximum: undefined,
             fallback: 0,
+            functionName: "maskString",
         }),
         unmaskedEndLength: readInteger({
             name: "unmaskedEndLength",
@@ -70,18 +71,28 @@ function readMaskStringOptions(
             minimum: 0,
             maximum: undefined,
             fallback: 0,
+            functionName: "maskString",
         }),
-        unit: readUnit({ value: record.unit }),
+        unit: readUnit({ value: record.unit, functionName: "maskString" }),
     };
 }
 
 /** @returns The first grapheme of the mask. */
 function readMaskGrapheme(value: unknown): string {
     const maskCharacter =
-        readOptionalString({ name: "maskCharacter", value }) ?? "*";
+        readOptionalString({
+            name: "maskCharacter",
+            value,
+            functionName: "maskString",
+        }) ?? "*";
     if (maskCharacter.length === 0) {
         throw new RangeError(
-            `maskCharacter must not be empty. Received ${describeReceived(maskCharacter)}.`,
+            formatExpectedError(
+                "maskString",
+                "maskCharacter",
+                "a non-empty string",
+                maskCharacter,
+            ),
         );
     }
 

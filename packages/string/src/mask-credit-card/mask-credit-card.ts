@@ -1,5 +1,5 @@
 import { readInteger, readOptionalString } from "../utils/assertions.util.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 import { readStringCall } from "../utils/read-call.util.js";
 import { splitIntoUnits } from "../utils/units.util.js";
@@ -62,6 +62,7 @@ function readMaskCreditCardOptions(
             minimum: 0,
             maximum: undefined,
             fallback: 4,
+            functionName: "maskCreditCard",
         }),
     };
 }
@@ -69,10 +70,19 @@ function readMaskCreditCardOptions(
 /** @returns The first grapheme of the mask. */
 function readMaskGrapheme(value: unknown): string {
     const maskCharacter =
-        readOptionalString({ name: "maskCharacter", value }) ?? "*";
+        readOptionalString({
+            name: "maskCharacter",
+            value,
+            functionName: "maskCreditCard",
+        }) ?? "*";
     if (maskCharacter.length === 0) {
         throw new RangeError(
-            `maskCharacter must not be empty. Received ${describeReceived(maskCharacter)}.`,
+            formatExpectedError(
+                "maskCreditCard",
+                "maskCharacter",
+                "a non-empty string",
+                maskCharacter,
+            ),
         );
     }
 

@@ -39,5 +39,10 @@ export function getHammingDistance(
 function readDistanceOptions(record: Record<string, unknown>): {
     unit: StringUnitType;
 } {
-    return { unit: readUnit({ value: record.unit }) };
+    return {
+        unit: readUnit({
+            value: record.unit,
+            functionName: "getHammingDistance",
+        }),
+    };
 }

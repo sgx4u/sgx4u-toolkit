@@ -21,17 +21,22 @@ export function compareStrings(
     const resolved = readOptionsCall({
         options,
         readOptions: (record) => ({
-            locale: readLocale(record.locale),
+            locale: readLocale({
+                value: record.locale,
+                functionName: "compareStrings",
+            }),
             numeric: readBoolean({
                 name: "numeric",
                 value: record.numeric,
                 fallback: false,
+                functionName: "compareStrings",
             }),
             sensitivity: readEnum({
                 name: "sensitivity",
                 value: record.sensitivity,
                 allowed: sensitivities,
                 fallback: "variant",
+                functionName: "compareStrings",
             }),
         }),
     });

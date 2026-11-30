@@ -98,41 +98,43 @@ describe("toLowerCase locale argument", () => {
         {
             locale: "",
             errorClass: RangeError,
-            message: 'locale must be a non-empty string. Received "".',
+            message:
+                'toLowerCase: expected "locale" to be a non-empty string, but received "".',
             scenario: "an empty string",
         },
         {
             locale: [],
             errorClass: RangeError,
             message:
-                "locale must contain at least one language tag. Received an empty array.",
+                'toLowerCase: expected "locale" to be a non-empty list of language tags, but received an array of length 0.',
             scenario: "an empty list",
         },
         {
             locale: [""],
             errorClass: RangeError,
-            message: 'locale must not contain an empty string. Received "".',
+            message:
+                'toLowerCase: expected "locale[0]" to be a non-empty string, but received "".',
             scenario: "a list with an empty string",
         },
         {
             locale: [1],
             errorClass: TypeError,
             message:
-                "locale must be a string or a list of strings. Received 1 in the list.",
+                'toLowerCase: expected "locale[0]" to be a string, but received 1.',
             scenario: "a list with a number",
         },
         {
             locale: 1,
             errorClass: TypeError,
             message:
-                "locale must be a string or a list of strings. Received 1.",
+                'toLowerCase: expected "locale" to be a string or a list of strings, but received 1.',
             scenario: "a number",
         },
         {
             locale: {},
             errorClass: TypeError,
             message:
-                "locale must be a string or a list of strings. Received an object.",
+                'toLowerCase: expected "locale" to be a string or a list of strings, but received an object.',
             scenario: "an object",
         },
     ])("throws for $scenario", ({ locale, errorClass, message }) => {

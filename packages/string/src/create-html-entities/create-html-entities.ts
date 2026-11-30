@@ -3,7 +3,7 @@ import {
     readHtmlEntityLevel,
     unescapeHTMLCall,
 } from "../utils/html-entity-codec.util.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 import { isOptionsRecord } from "../utils/assertions.util.js";
 import type {
@@ -54,14 +54,19 @@ export function createHTMLEntities(
 ): HTMLEntitiesToolkitType {
     if (!isOptionsRecord(config)) {
         throw new TypeError(
-            `config must be an object. Received ${describeReceived(config)}.`,
+            formatExpectedError(
+                "createHTMLEntities",
+                "config",
+                "an object",
+                config,
+            ),
         );
     }
 
     for (const key of Object.keys(config)) {
         if (key !== "level" && !stringConfigKeys.has(key)) {
             throw new RangeError(
-                `Unknown HTML entity config key ${JSON.stringify(key)}.`,
+                `createHTMLEntities: expected "config" not to contain the unknown key ${JSON.stringify(key)}.`,
             );
         }
     }
@@ -69,13 +74,22 @@ export function createHTMLEntities(
     const level = readHtmlEntityLevel({
         value: config.level,
         fallback: "html5",
+        functionName: "createHTMLEntities",
     });
     const toolkit: HTMLEntitiesToolkitType = {
         escapeHTMLEntities(valueOrOptions: unknown): string | undefined {
-            return escapeHTMLCall({ valueOrOptions, fallback: level });
+            return escapeHTMLCall({
+                valueOrOptions,
+                fallback: level,
+                functionName: "createHTMLEntities",
+            });
         },
         unescapeHTMLEntities(valueOrOptions: unknown): string | undefined {
-            return unescapeHTMLCall({ valueOrOptions, fallback: level });
+            return unescapeHTMLCall({
+                valueOrOptions,
+                fallback: level,
+                functionName: "createHTMLEntities",
+            });
         },
     };
     return toolkit;

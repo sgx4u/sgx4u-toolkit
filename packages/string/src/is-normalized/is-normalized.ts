@@ -26,6 +26,7 @@ export function isNormalized(valueOrOptions: unknown): boolean {
                 value: record.form,
                 allowed: unicodeForms,
                 fallback: "NFC",
+                functionName: "isNormalized",
             }),
         }),
     });

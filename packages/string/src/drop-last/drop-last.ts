@@ -21,8 +21,9 @@ export function dropLast(options: DropLastOptionsType): string | undefined {
                 value: record.count,
                 minimum: 0,
                 maximum: undefined,
+                functionName: "dropLast",
             }),
-            unit: readUnit({ value: record.unit }),
+            unit: readUnit({ value: record.unit, functionName: "dropLast" }),
         }),
     });
     if (resolved === undefined || typeof resolved.record.value !== "string") {

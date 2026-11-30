@@ -1,5 +1,5 @@
 import { readStringCall } from "../utils/read-call.util.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 import type { StripHTMLTagsOptionsType } from "./strip-html-tags.type.js";
 
@@ -66,15 +66,26 @@ function readAllowedTags(value: unknown): ReadonlySet<string> {
     if (value === undefined) return new Set();
     if (!Array.isArray(value)) {
         throw new TypeError(
-            `allowedTags must be an array. Received ${describeReceived(value)}.`,
+            formatExpectedError(
+                "stripHTMLTags",
+                "allowedTags",
+                "an array",
+                value,
+            ),
         );
     }
 
     const names = new Set<string>();
-    for (const entry of value) {
+    for (let index = 0; index < value.length; index += 1) {
+        const entry = value[index];
         if (typeof entry !== "string") {
             throw new TypeError(
-                `allowedTags must contain strings. Received ${describeReceived(entry)}.`,
+                formatExpectedError(
+                    "stripHTMLTags",
+                    `allowedTags[${index}]`,
+                    "a string",
+                    entry,
+                ),
             );
         }
 

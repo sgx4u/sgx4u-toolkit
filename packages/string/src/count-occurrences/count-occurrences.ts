@@ -21,18 +21,24 @@ export function countOccurrences(
             search: readRequiredString({
                 name: "search",
                 value: record.search,
+                functionName: "countOccurrences",
             }),
             overlap: readBoolean({
                 name: "overlap",
                 value: record.overlap,
                 fallback: false,
+                functionName: "countOccurrences",
             }),
             ignoreCase: readBoolean({
                 name: "ignoreCase",
                 value: record.ignoreCase,
                 fallback: false,
+                functionName: "countOccurrences",
             }),
-            locale: readLocale(record.locale),
+            locale: readLocale({
+                value: record.locale,
+                functionName: "countOccurrences",
+            }),
         }),
     });
     if (resolved === undefined || typeof resolved.record.value !== "string") {

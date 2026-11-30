@@ -1,4 +1,4 @@
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 import {
     formatEnglishCount,
@@ -34,7 +34,7 @@ export function formatCount(
 ): string | undefined {
     if (!isOptionsRecord(options)) {
         throw new TypeError(
-            `count must be a number. Received ${describeReceived(options)}.`,
+            formatExpectedError("formatCount", "count", "a number", options),
         );
     }
 
@@ -53,7 +53,10 @@ function readFormatCountOptions(
     record: Record<string, unknown>,
 ): FormatCountSettingsType {
     return {
-        count: readCount({ value: record.count }),
-        locale: readEnglishLocale(record.locale),
+        count: readCount({ value: record.count, functionName: "formatCount" }),
+        locale: readEnglishLocale({
+            value: record.locale,
+            functionName: "formatCount",
+        }),
     };
 }

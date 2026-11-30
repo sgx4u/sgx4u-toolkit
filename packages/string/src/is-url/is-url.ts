@@ -1,7 +1,7 @@
 import { matchesIPv4 } from "../is-ipv4/is-ipv4.js";
 import { matchesIPv6 } from "../is-ipv6/is-ipv6.js";
 import { readBoolean } from "../utils/assertions.util.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 import { readStringCall } from "../utils/read-call.util.js";
 import type { IsURLOptionsType } from "./is-url.type.js";
@@ -65,26 +65,31 @@ function readURLOptions(record: Record<string, unknown>): URLCheckOptionsType {
             name: "requireProtocol",
             value: record.requireProtocol,
             fallback: true,
+            functionName: "isURL",
         }),
         requireTopLevelDomain: readBoolean({
             name: "requireTopLevelDomain",
             value: record.requireTopLevelDomain,
             fallback: true,
+            functionName: "isURL",
         }),
         allowLocalhost: readBoolean({
             name: "allowLocalhost",
             value: record.allowLocalhost,
             fallback: false,
+            functionName: "isURL",
         }),
         allowCredentials: readBoolean({
             name: "allowCredentials",
             value: record.allowCredentials,
             fallback: false,
+            functionName: "isURL",
         }),
         allowIP: readBoolean({
             name: "allowIP",
             value: record.allowIP,
             fallback: false,
+            functionName: "isURL",
         }),
     };
 }
@@ -99,22 +104,38 @@ function readProtocols(value: unknown): readonly string[] {
     if (value === undefined) return ["http", "https"];
     if (!Array.isArray(value)) {
         throw new TypeError(
-            `protocols must be an array of strings. Received ${describeReceived(value)}.`,
+            formatExpectedError(
+                "isURL",
+                "protocols",
+                "an array of strings",
+                value,
+            ),
         );
     }
 
     const protocols: string[] = [];
-    for (const entry of value) {
+    for (let index = 0; index < value.length; index += 1) {
+        const entry = value[index];
         if (typeof entry !== "string") {
             throw new TypeError(
-                `protocols must be an array of strings. Received ${describeReceived(entry)}.`,
+                formatExpectedError(
+                    "isURL",
+                    `protocols[${index}]`,
+                    "a string",
+                    entry,
+                ),
             );
         }
 
         const name = protocolName(entry);
         if (name.length === 0) {
             throw new RangeError(
-                `protocols must contain protocol names. Received ${JSON.stringify(entry)}.`,
+                formatExpectedError(
+                    "isURL",
+                    `protocols[${index}]`,
+                    "a protocol name",
+                    entry,
+                ),
             );
         }
 

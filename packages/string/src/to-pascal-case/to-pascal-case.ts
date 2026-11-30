@@ -27,5 +27,9 @@ export function toPascalCase(
 ): string | undefined;
 /** @returns The converted string, or `undefined` when `value` is not a string. */
 export function toPascalCase(valueOrOptions: unknown): string | undefined {
-    return convertCase({ valueOrOptions, caseName: "pascal" });
+    return convertCase({
+        valueOrOptions,
+        caseName: "pascal",
+        functionName: "toPascalCase",
+    });
 }
