@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { redact } from "../index.js";
+import { redact, restore } from "../index.js";
 import type { RedactionDetectorType } from "../index.js";
 import {
     createRedactionStream,
@@ -208,6 +208,105 @@ describe("createRedactionStream", () => {
             "createRedactionStream chunk must be a string. Received an array of length 3.",
         );
         await expect(reading).rejects.toThrow(TypeError);
+    });
+
+    it("keeps a placeholder clear of a lookalike received long before", async () => {
+        const text = `<EMAIL_ADDRESS_1> ${"filler ".repeat(2000)}jane@example.com`;
+        const result = await redactChunks(splitEvery(text, 50));
+        expect(result.text.endsWith("<EMAIL_ADDRESS_2>")).toBe(true);
+        expect(result.text).toBe(redact({ text }).text);
+    });
+
+    it("stays collision-safe with a formatter whose placeholders share no start", async () => {
+        const formatPlaceholder = (entityType: string, index: number): string =>
+            `${String(index)}-${entityType}`;
+        const text = `1-EMAIL_ADDRESS ${"filler ".repeat(500)}jane@example.com`;
+        const result = await redactChunks(splitEvery(text, 50), {
+            formatPlaceholder,
+        });
+        expect(result.text).toBe(redact({ text, formatPlaceholder }).text);
+        expect(result.text.endsWith("2-EMAIL_ADDRESS")).toBe(true);
+    });
+
+    describe("maximumHeldLength", () => {
+        const header = join("-----", "BEGIN PRIVATE KEY-----\n");
+
+        it("writes out a held chain once it passes the cap and redacts every match found", async () => {
+            const text = `${header.repeat(200)}tail`;
+            const result = await redactChunks(splitEvery(text, 64), {
+                maximumHeldLength: 1000,
+            });
+            expect(result.outputChunks.length).toBeGreaterThan(3);
+            const { vault } = result as unknown as {
+                vault: Parameters<typeof restore>[0]["vault"];
+            };
+            expect(restore({ text: result.text, vault })).toBe(text);
+            expect(result.text.split("BEGIN").length).toBeLessThan(10);
+        });
+
+        it("never holds more than the cap", async () => {
+            // Masks keep the length, so characters read match characters
+            // written.
+            const { stream } = createRedactionStream({
+                maximumHeldLength: 500,
+                style: "mask",
+            });
+            const writer = stream.writable.getWriter();
+            const reader = stream.readable.getReader();
+            let written = 0;
+            let read = 0;
+            const reading = (async () => {
+                for (;;) {
+                    const { done, value } = await reader.read();
+                    if (done) return;
+                    read += value.length;
+                }
+            })();
+            for (let index = 0; index < 100; index += 1) {
+                await writer.write(header);
+                written += header.length;
+                await new Promise((resolve) => setTimeout(resolve, 0));
+                expect(written - read).toBeLessThanOrEqual(500 + header.length);
+            }
+            await writer.close();
+            await reading;
+        });
+
+        it("moves the cut past a whole match that crosses it", async () => {
+            const detector: RedactionDetectorType = {
+                entityType: "LONG",
+                find: (text) => {
+                    const start = text.indexOf("<<");
+                    const end = text.indexOf(">>", start);
+                    return start === -1 || end === -1
+                        ? []
+                        : [{ start, end: end + 2 }];
+                },
+            };
+            const result = await redactChunks([`a <<${"x".repeat(60)}>> b`], {
+                detectors: [detector],
+                holdBack: 200,
+                maximumHeldLength: 40,
+            });
+            expect(result.text).toBe("a <LONG_1> b");
+        });
+
+        it("matches redact for ordinary text under the default cap", async () => {
+            const text = sample.repeat(400);
+            const result = await redactChunks(splitEvery(text, 37));
+            expect(result.text).toBe(redact({ text }).text);
+        });
+
+        it("rejects a cap that is not a non-negative integer", () => {
+            expect(() =>
+                createRedactionStream({ maximumHeldLength: -1 }),
+            ).toThrow(
+                "createRedactionStream maximumHeldLength must be a non-negative integer. Received -1.",
+            );
+            expect(() =>
+                createRedactionStream({ maximumHeldLength: 1.5 }),
+            ).toThrow(RangeError);
+        });
     });
 
     it("rejects a non-string chunk", async () => {

@@ -7,6 +7,12 @@ interface WindowSetType {
     windows: Set<string>;
 }
 
+/** Tells whether a placeholder already appears in the text received so far. */
+export interface CollisionCheckType {
+    append: (chunk: string) => void;
+    includes: (placeholder: string) => boolean;
+}
+
 /**
  * Answers "does the text contain this placeholder" without searching the
  * whole text for each placeholder.
@@ -15,7 +21,7 @@ interface WindowSetType {
  * window that could equal it, read once. Appended text is read only for
  * the sets that already exist, so a stream stays linear in its input.
  */
-export class CollisionIndex {
+export class CollisionIndex implements CollisionCheckType {
     readonly #chunks: string[];
     #length: number;
     /** The last characters before the newest chunk, for windows across chunks. */

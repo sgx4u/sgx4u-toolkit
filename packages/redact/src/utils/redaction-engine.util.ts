@@ -1,6 +1,6 @@
 import type { RedactionDetectorType } from "../types/redaction-detector.type.js";
 import type { RedactionFindingType } from "../types/redaction-finding.type.js";
-import type { CollisionIndex } from "./collision-index.util.js";
+import type { CollisionCheckType } from "./collision-index.util.js";
 import { describeReceived } from "./describe-received.util.js";
 import { maskValue } from "./mask-value.util.js";
 import type { RedactionSettingsType } from "./redaction-settings.util.js";
@@ -111,7 +111,7 @@ export function replaceFindings({
     findings: readonly CandidateType[];
     settings: RedactionSettingsType;
     state: VaultStateType;
-    collisions: CollisionIndex;
+    collisions: CollisionCheckType;
 }): { text: string; findings: RedactionFindingType[] } {
     let output = "";
     let cursor = segmentStart;

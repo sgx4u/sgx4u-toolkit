@@ -1,5 +1,9 @@
 import type { RedactionDetectorType } from "../types/redaction-detector.type.js";
-import { CollisionIndex } from "../utils/collision-index.util.js";
+import {
+    type CollisionCheckType,
+    CollisionIndex,
+} from "../utils/collision-index.util.js";
+import { StemCollisionIndex } from "../utils/stem-collision-index.util.js";
 import { describeReceived } from "../utils/describe-received.util.js";
 import { hasPendingStart } from "../utils/pending-match.util.js";
 import {
@@ -22,6 +26,9 @@ import type {
 // start and two after its end.
 const contextLength = 8;
 const undeclaredMaximumLength = 256;
+// Twice the longest built-in match (a PEM block or JWT of about 16 400
+// characters), so the cap never splits a single built-in value.
+const defaultMaximumHeldLength = 32_768;
 
 /**
  * Returns a `TransformStream` that redacts text as it flows, catching values split across chunks.
@@ -50,7 +57,16 @@ export function createRedactionStream(
         "createRedactionStream",
     );
     const holdBack = readHoldBack(argumentsObject.holdBack, settings.detectors);
-    const redactor = new StreamRedactor({ settings, state, holdBack });
+    const maximumHeldLength = readMaximumHeldLength(
+        argumentsObject.maximumHeldLength,
+    );
+    const redactor = new StreamRedactor({
+        settings,
+        state,
+        holdBack,
+        maximumHeldLength,
+        collisions: createCollisionCheck(settings),
+    });
 
     const stream = new TransformStream<string, string>({
         transform: (chunk, controller) => {
@@ -95,6 +111,52 @@ function readHoldBack(
     );
 }
 
+function readMaximumHeldLength(value: unknown): number {
+    if (value === undefined) return defaultMaximumHeldLength;
+    if (Number.isSafeInteger(value) && (value as number) >= 0) {
+        return value as number;
+    }
+    throw new RangeError(
+        `createRedactionStream maximumHeldLength must be a non-negative integer. Received ${describeReceived(value)}.`,
+    );
+}
+
+/**
+ * Keeps only text that could be a placeholder for the collision check.
+ *
+ * Each entity type's stem is the common start of its first two
+ * placeholders, such as `<EMAIL_ADDRESS_`. When a formatter gives no
+ * common start or throws, the stream keeps all received text instead,
+ * which is exact but grows with the input.
+ */
+function createCollisionCheck(
+    settings: RedactionSettingsType,
+): CollisionCheckType {
+    const stems = new Set<string>();
+    try {
+        for (const { entityType } of settings.detectors) {
+            const first: unknown = settings.formatPlaceholder(entityType, 1);
+            const second: unknown = settings.formatPlaceholder(entityType, 2);
+            if (typeof first !== "string" || typeof second !== "string") {
+                return new CollisionIndex("");
+            }
+            let length = 0;
+            while (
+                length < first.length &&
+                first.charAt(length) === second.charAt(length)
+            ) {
+                length += 1;
+            }
+            if (length === 0) return new CollisionIndex("");
+            stems.add(first.slice(0, length));
+        }
+    } catch {
+        // The formatter's own error surfaces when a placeholder is needed.
+        return new CollisionIndex("");
+    }
+    return new StemCollisionIndex([...stems]);
+}
+
 /**
  * Buffers text and writes out the part whose findings are settled.
  *
@@ -110,7 +172,8 @@ class StreamRedactor {
     readonly #holdBack: number;
     #context = "";
     #pending = "";
-    readonly #collisions = new CollisionIndex("");
+    readonly #maximumHeldLength: number;
+    readonly #collisions: CollisionCheckType;
     #position = 0;
     /** Pending length below which a new scan is skipped; see `write`. */
     #nextScanLength = 0;
@@ -119,26 +182,36 @@ class StreamRedactor {
         settings,
         state,
         holdBack,
+        maximumHeldLength,
+        collisions,
     }: {
         settings: RedactionSettingsType;
         state: VaultStateType;
         holdBack: number;
+        maximumHeldLength: number;
+        collisions: CollisionCheckType & { append: (chunk: string) => void };
     }) {
         this.#settings = settings;
         this.#state = state;
         this.#holdBack = holdBack;
+        this.#maximumHeldLength = maximumHeldLength;
+        this.#collisions = collisions;
     }
 
     write(chunk: string): string {
         this.#pending += chunk;
         this.#collisions.append(chunk);
+        if (this.#pending.length > this.#maximumHeldLength) {
+            this.#nextScanLength = 0;
+            return this.#emit("capped");
+        }
         // A long stretch that could not be written yet, such as a chain of
         // overlapping matches, is scanned again only once it has doubled.
         // Rescanning it on every chunk would make the stream quadratic.
         if (this.#pending.length < this.#nextScanLength) return "";
 
         const positionBefore = this.#position;
-        const output = this.#emit(false);
+        const output = this.#emit("open");
         this.#nextScanLength =
             this.#position === positionBefore &&
             this.#pending.length > this.#holdBack
@@ -148,13 +221,26 @@ class StreamRedactor {
     }
 
     end(): string {
-        return this.#emit(true);
+        return this.#emit("final");
     }
 
-    #emit(isFinal: boolean): string {
+    /**
+     * Writes out the settled text. `"capped"` is used when more than
+     * `maximumHeldLength` characters are held: the cut is at least that
+     * far forward, and a match crossing it moves the cut past its end
+     * instead of back to its start, so every match found is redacted.
+     */
+    #emit(mode: "open" | "final" | "capped"): string {
         const buffer = this.#context + this.#pending;
         const offset = this.#context.length;
-        const latestCut = isFinal ? buffer.length : this.#findLatestCut(buffer);
+        let latestCut =
+            mode === "final" ? buffer.length : this.#findLatestCut(buffer);
+        if (mode === "capped") {
+            latestCut = Math.max(
+                latestCut,
+                buffer.length - this.#maximumHeldLength,
+            );
+        }
         // Nothing can be written yet, so skip running the detectors.
         if (latestCut <= offset) return "";
 
@@ -163,11 +249,14 @@ class StreamRedactor {
             detectors: this.#settings.detectors,
             functionName: this.#settings.functionName,
         }).filter((candidate) => candidate.start >= offset);
-        const cut = moveCutBeforeCandidates({
-            cut: latestCut,
-            offset,
-            candidates,
-        });
+        const cut =
+            mode === "capped"
+                ? moveCutAfterCandidates({ cut: latestCut, candidates })
+                : moveCutBeforeCandidates({
+                      cut: latestCut,
+                      offset,
+                      candidates,
+                  });
         if (cut <= offset) return "";
 
         const settled = candidates.filter((candidate) => candidate.end <= cut);
@@ -228,6 +317,32 @@ function moveCutBeforeCandidates({
         if (movedCut <= offset) break;
         if (candidate.start < movedCut && candidate.end > movedCut) {
             movedCut = candidate.start;
+        }
+    }
+    return movedCut;
+}
+
+/**
+ * Moves `cut` forward to the end of every candidate that crosses it.
+ *
+ * Going through candidates from the earliest start, a moved cut can only
+ * be crossed by a candidate not yet visited, so one pass is enough. The
+ * cut never passes the received text, because candidates end inside it.
+ */
+function moveCutAfterCandidates({
+    cut,
+    candidates,
+}: {
+    cut: number;
+    candidates: readonly CandidateType[];
+}): number {
+    const byEarliestStart = [...candidates].sort(
+        (first, second) => first.start - second.start,
+    );
+    let movedCut = cut;
+    for (const candidate of byEarliestStart) {
+        if (candidate.start < movedCut && candidate.end > movedCut) {
+            movedCut = candidate.end;
         }
     }
     return movedCut;

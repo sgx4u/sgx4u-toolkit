@@ -16,10 +16,10 @@ Each function takes one flat object. A string input never makes a function throw
 
 Import these from `@sgx4u/redact/stream`. They are not part of the root entry.
 
-| Function                                                                                  | Parameters                                                      | Returns                           | Description                                                                                                         |
-| ----------------------------------------------------------------------------------------- | --------------------------------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| [`createRedactionStream`](./src/create-redaction-stream/create-redaction-stream.md)       | `{ detectors?, style?, vault?, formatPlaceholder?, holdBack? }` | `RedactionStreamType`             | Returns a `TransformStream` that redacts text as it flows, catching values split across chunks.                     |
-| [`createRestorationStream`](./src/create-restoration-stream/create-restoration-stream.md) | `{ vault }`                                                     | `TransformStream<string, string>` | Returns a `TransformStream` that restores placeholders in model output, including placeholders split across chunks. |
+| Function                                                                                  | Parameters                                                                          | Returns                           | Description                                                                                                         |
+| ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| [`createRedactionStream`](./src/create-redaction-stream/create-redaction-stream.md)       | `{ detectors?, style?, vault?, formatPlaceholder?, holdBack?, maximumHeldLength? }` | `RedactionStreamType`             | Returns a `TransformStream` that redacts text as it flows, catching values split across chunks.                     |
+| [`createRestorationStream`](./src/create-restoration-stream/create-restoration-stream.md) | `{ vault }`                                                                         | `TransformStream<string, string>` | Returns a `TransformStream` that restores placeholders in model output, including placeholders split across chunks. |
 
 ## Detectors
 
@@ -83,6 +83,6 @@ Types for the stream functions come from `@sgx4u/redact/stream`; the rest from `
 | `RedactionFindingType`                 | `{ entityType, start, end, placeholder }`                                                         | One redacted value, located in the original text.                                 |
 | `RedactionStyleType`                   | `"placeholder" \| "mask"`                                                                         | How a found value is replaced.                                                    |
 | `FormatPlaceholderType`                | `(entityType, index) => string`                                                                   | Builds the placeholder for the `index`-th value of `entityType`, counting from 1. |
-| `CreateRedactionStreamArgumentsType`   | `{ detectors?, style?, vault?, formatPlaceholder?, holdBack? }`                                   | Arguments of `createRedactionStream`.                                             |
+| `CreateRedactionStreamArgumentsType`   | `{ detectors?, style?, vault?, formatPlaceholder?, holdBack?, maximumHeldLength? }`               | Arguments of `createRedactionStream`.                                             |
 | `RedactionStreamType`                  | `{ stream, vault }`                                                                               | What `createRedactionStream` returns.                                             |
 | `CreateRestorationStreamArgumentsType` | `{ vault }`                                                                                       | Arguments of `createRestorationStream`.                                           |

@@ -284,6 +284,26 @@ describe("invariants", () => {
         );
     });
 
+    it("round-trips through restore for any split and any held-text cap", async () => {
+        await fc.assert(
+            fc.asyncProperty(
+                textWithoutLookalikes,
+                fc.array(fc.nat(), { maxLength: 12 }),
+                fc.integer({ min: 0, max: 400 }),
+                async (text, positions, maximumHeldLength) => {
+                    const streamed = await redactThroughStream(
+                        splitAt(text, positions),
+                        { maximumHeldLength },
+                    );
+                    expect(
+                        restore({ text: streamed.text, vault: streamed.vault }),
+                    ).toBe(text);
+                },
+            ),
+            streamPropertyParameters,
+        );
+    });
+
     it("restores through a stream exactly as restore does for any split", async () => {
         await fc.assert(
             fc.asyncProperty(

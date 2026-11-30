@@ -92,6 +92,8 @@ const restoredReply = replyStream.pipeThrough(
 );
 ```
 
+The redaction stream holds back only as much text as a value split across chunks needs, and never more than `maximumHeldLength` (32 768 characters by default). Its collision check keeps only text that could be a placeholder, so memory stays bounded however long the stream runs.
+
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
@@ -104,7 +106,7 @@ const restoredReply = replyStream.pipeThrough(
 | `"email"`      | `EMAIL_ADDRESS`                                                                                                                                                          |
 | `"creditCard"` | `CREDIT_CARD`                                                                                                                                                            |
 | `"aadhaar"`    | `IN_AADHAAR`                                                                                                                                                             |
-| `"PAN"`        | `IN_PAN`                                                                                                                                                                 |
+| `"PAN"`        | `IN_PAN` (uppercase only, so a lowercase word such as `hello1234w` is not taken for a PAN)                                                                               |
 | `"UPIID"`      | `IN_UPI_ID`                                                                                                                                                              |
 | `"phone"`      | `PHONE_NUMBER`: E.164, India, North America, UK, Germany, France, Australia, Singapore, UAE                                                                              |
 | `"ipAddress"`  | `IP_ADDRESS`                                                                                                                                                             |

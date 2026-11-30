@@ -41,6 +41,18 @@ export interface CreateRedactionStreamArgumentsType {
      * @defaultValue The longest `maximumLength` of the detectors plus 8, which is 329 for the built-in detectors. A custom detector without `maximumLength` counts as 256. Text that could still become a JWT, and an open PEM private key block, are held back until they can no longer change, up to 16 400 characters.
      */
     holdBack?: number;
+    /**
+     * Most characters the stream holds back before it writes them out
+     * anyway. When the cap is reached, the held text is settled as if the
+     * input paused there: every match found so far is redacted, a match
+     * crossing the cut is written whole and redacted, and text after the
+     * cut is scanned as new input. Output for that stretch can then differ
+     * from `redact`, but no value a detector has found is written out
+     * unredacted.
+     *
+     * @defaultValue 32 768, twice the longest built-in match, so only a chain of overlapping matches or a custom detector reaches it.
+     */
+    maximumHeldLength?: number;
 }
 
 /** What `createRedactionStream` returns. */

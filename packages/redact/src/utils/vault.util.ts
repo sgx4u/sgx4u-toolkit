@@ -1,5 +1,5 @@
 import type { RedactionVaultType } from "../types/redaction-vault.type.js";
-import type { CollisionIndex } from "./collision-index.util.js";
+import type { CollisionCheckType } from "./collision-index.util.js";
 import { describeReceived } from "./describe-received.util.js";
 import type { RedactionSettingsType } from "./redaction-settings.util.js";
 
@@ -78,7 +78,7 @@ export function assignPlaceholder({
     settings: RedactionSettingsType;
     entityType: string;
     value: string;
-    collisions: CollisionIndex;
+    collisions: CollisionCheckType;
 }): string {
     const existing = state.placeholderByValue.get(value);
     if (existing !== undefined) return existing;
