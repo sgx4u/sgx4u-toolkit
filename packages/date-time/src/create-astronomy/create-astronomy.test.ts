@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createAstronomy } from "./create-astronomy.js";
+import { createAstronomy } from "../astronomy.js";
 
 describe("createAstronomy", () => {
     const astronomy = createAstronomy({ timeZone: "UTC" });
@@ -10,12 +10,29 @@ describe("createAstronomy", () => {
         ).toBeTruthy();
     });
 
-    it("returns a sunrise date at the equator", () => {
+    it("returns a sunrise date at the equator using the bound zone", () => {
+        const times = astronomy.getSunTimes({
+            date: "2024-03-20",
+            location: { latitude: 0, longitude: 0 },
+        });
+        expect(times?.sunrise).toBeInstanceOf(Date);
+        expect(times?.sunset).toBeInstanceOf(Date);
+        expect(times?.solarNoon).toBeInstanceOf(Date);
+    });
+
+    it("returns undefined when the date is not usable", () => {
         expect(
             astronomy.getSunTimes({
-                date: "2024-03-20",
+                date: "nope",
                 location: { latitude: 0, longitude: 0 },
-            })?.sunrise,
-        ).toBeInstanceOf(Date);
+            }),
+        ).toBeUndefined();
+        expect(astronomy.getMoonPhase("nope")).toBeUndefined();
+    });
+
+    it("throws a RangeError for an invalid time zone", () => {
+        expect(() => createAstronomy({ timeZone: "Not/AZone" })).toThrow(
+            RangeError,
+        );
     });
 });
