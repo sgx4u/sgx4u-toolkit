@@ -1,3 +1,4 @@
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { isEqual } from "./is-equal.js";
 import type { IsEqualArgumentsType } from "./is-equal.type.js";
@@ -199,6 +200,36 @@ describe("isEqual", () => {
             expected: true,
         },
         {
+            scenario: "maps with the same symbol key",
+            first: new Map([[Symbol.for("equal-key"), 1]]),
+            second: new Map([[Symbol.for("equal-key"), 1]]),
+            expected: true,
+        },
+        {
+            scenario: "maps with the same symbol key and a different value",
+            first: new Map([[Symbol.for("equal-key"), 1]]),
+            second: new Map([[Symbol.for("equal-key"), 2]]),
+            expected: false,
+        },
+        {
+            scenario: "maps with a number key",
+            first: new Map([[1, "a"]]),
+            second: new Map([[1, "a"]]),
+            expected: true,
+        },
+        {
+            scenario: "maps with deeply equal object keys",
+            first: new Map([[{ id: 1 }, "a"]]),
+            second: new Map([[{ id: 1 }, "a"]]),
+            expected: true,
+        },
+        {
+            scenario: "maps with different object keys",
+            first: new Map([[{ id: 1 }, "a"]]),
+            second: new Map([[{ id: 2 }, "a"]]),
+            expected: false,
+        },
+        {
             scenario: "sets with the same members",
             first: new Set([1, 2]),
             second: new Set([2, 1]),
@@ -370,6 +401,36 @@ describe("isEqual", () => {
         expect(isEqual(null as unknown as IsEqualArgumentsType)).toBe(false);
         expect(isEqual(undefined as unknown as IsEqualArgumentsType)).toBe(
             false,
+        );
+    });
+
+    it("is reflexive and symmetric for plain records and arrays", () => {
+        const jsonValue = fc.letrec((tie) => ({
+            node: fc.oneof(
+                { maxDepth: 2 },
+                fc.integer(),
+                fc.string(),
+                fc.boolean(),
+                fc.constant(null),
+                fc.array(tie("node"), { maxLength: 4 }),
+                fc.dictionary(
+                    fc.string({ minLength: 1, maxLength: 8 }),
+                    tie("node"),
+                    {
+                        maxKeys: 4,
+                    },
+                ),
+            ),
+        })).node;
+
+        fc.assert(
+            fc.property(jsonValue, jsonValue, (first, second) => {
+                expect(isEqual({ first, second: first })).toBe(true);
+                expect(isEqual({ first, second })).toBe(
+                    isEqual({ first: second, second: first }),
+                );
+            }),
+            { numRuns: 25, seed: 1 },
         );
     });
 });

@@ -22,164 +22,34 @@ describe("unicode and invalid input", () => {
     it("returns the invalid-input result for null", () => {
         expect(insertString(null as never)).toBeUndefined();
     });
-    it("accepts an empty string", () => {
-        expect(
-            insertString({ value: "", index: 1, insertion: "b" }) ===
-                undefined ||
-                typeof insertString({ value: "", index: 1, insertion: "b" }) ===
-                    "string" ||
-                typeof insertString({ value: "", index: 1, insertion: "b" }) ===
-                    "boolean" ||
-                typeof insertString({ value: "", index: 1, insertion: "b" }) ===
-                    "number" ||
-                Array.isArray(
-                    insertString({ value: "", index: 1, insertion: "b" }),
-                ) ||
-                (typeof insertString({
-                    value: "",
-                    index: 1,
-                    insertion: "b",
-                }) === "object" &&
-                    insertString({ value: "", index: 1, insertion: "b" }) !==
-                        null),
-        ).toBe(true);
-    });
-    it("accepts a family emoji grapheme", () => {
-        expect(
-            insertString({ value: "👨‍👩‍👧", index: 1, insertion: "b" }) ===
-                undefined ||
-                typeof insertString({
-                    value: "👨‍👩‍👧",
-                    index: 1,
-                    insertion: "b",
-                }) === "string" ||
-                typeof insertString({
-                    value: "👨‍👩‍👧",
-                    index: 1,
-                    insertion: "b",
-                }) === "boolean" ||
-                typeof insertString({
-                    value: "👨‍👩‍👧",
-                    index: 1,
-                    insertion: "b",
-                }) === "number" ||
-                Array.isArray(
-                    insertString({ value: "👨‍👩‍👧", index: 1, insertion: "b" }),
-                ) ||
-                (typeof insertString({
-                    value: "👨‍👩‍👧",
-                    index: 1,
-                    insertion: "b",
-                }) === "object" &&
-                    insertString({ value: "👨‍👩‍👧", index: 1, insertion: "b" }) !==
-                        null),
-        ).toBe(true);
-    });
-    it("accepts a combining mark", () => {
-        expect(
-            insertString({ value: "e\u0301", index: 1, insertion: "b" }) ===
-                undefined ||
-                typeof insertString({
-                    value: "e\u0301",
-                    index: 1,
-                    insertion: "b",
-                }) === "string" ||
-                typeof insertString({
-                    value: "e\u0301",
-                    index: 1,
-                    insertion: "b",
-                }) === "boolean" ||
-                typeof insertString({
-                    value: "e\u0301",
-                    index: 1,
-                    insertion: "b",
-                }) === "number" ||
-                Array.isArray(
-                    insertString({
-                        value: "e\u0301",
-                        index: 1,
-                        insertion: "b",
-                    }),
-                ) ||
-                (typeof insertString({
-                    value: "e\u0301",
-                    index: 1,
-                    insertion: "b",
-                }) === "object" &&
-                    insertString({
-                        value: "e\u0301",
-                        index: 1,
-                        insertion: "b",
-                    }) !== null),
-        ).toBe(true);
-    });
-    it("accepts Arabic text", () => {
-        expect(
-            insertString({ value: "مرحبا", index: 1, insertion: "b" }) ===
-                undefined ||
-                typeof insertString({
-                    value: "مرحبا",
-                    index: 1,
-                    insertion: "b",
-                }) === "string" ||
-                typeof insertString({
-                    value: "مرحبا",
-                    index: 1,
-                    insertion: "b",
-                }) === "boolean" ||
-                typeof insertString({
-                    value: "مرحبا",
-                    index: 1,
-                    insertion: "b",
-                }) === "number" ||
-                Array.isArray(
-                    insertString({ value: "مرحبا", index: 1, insertion: "b" }),
-                ) ||
-                (typeof insertString({
-                    value: "مرحبا",
-                    index: 1,
-                    insertion: "b",
-                }) === "object" &&
-                    insertString({
-                        value: "مرحبا",
-                        index: 1,
-                        insertion: "b",
-                    }) !== null),
-        ).toBe(true);
-    });
-    it("accepts CJK text", () => {
-        expect(
-            insertString({ value: "你好", index: 1, insertion: "b" }) ===
-                undefined ||
-                typeof insertString({
-                    value: "你好",
-                    index: 1,
-                    insertion: "b",
-                }) === "string" ||
-                typeof insertString({
-                    value: "你好",
-                    index: 1,
-                    insertion: "b",
-                }) === "boolean" ||
-                typeof insertString({
-                    value: "你好",
-                    index: 1,
-                    insertion: "b",
-                }) === "number" ||
-                Array.isArray(
-                    insertString({ value: "你好", index: 1, insertion: "b" }),
-                ) ||
-                (typeof insertString({
-                    value: "你好",
-                    index: 1,
-                    insertion: "b",
-                }) === "object" &&
-                    insertString({
-                        value: "你好",
-                        index: 1,
-                        insertion: "b",
-                    }) !== null),
-        ).toBe(true);
+    it.each([
+        {
+            input: { value: "", index: 1, insertion: "b" },
+            expected: "b",
+            scenario: "an empty string",
+        },
+        {
+            input: { value: "👨‍👩‍👧", index: 1, insertion: "b" },
+            expected: "👨\u200d👩\u200d👧b",
+            scenario: "a family emoji grapheme",
+        },
+        {
+            input: { value: "e\u0301", index: 1, insertion: "b" },
+            expected: "e\u0301b",
+            scenario: "a combining mark",
+        },
+        {
+            input: { value: "مرحبا", index: 1, insertion: "b" },
+            expected: "مbرحبا",
+            scenario: "Arabic text",
+        },
+        {
+            input: { value: "你好", index: 1, insertion: "b" },
+            expected: "你b好",
+            scenario: "CJK text",
+        },
+    ])("returns the exact result for $scenario", ({ input, expected }) => {
+        expect(insertString(input)).toEqual(expected);
     });
     it("throws when unit is unknown", () => {
         expect(() =>

@@ -67,4 +67,39 @@ describe("clone", () => {
         expect(copiedList).not.toBe(list);
         expect(copiedList[1]).toBe(nested);
     });
+
+    it("copies an error that has no string stack and an enumerable cause", () => {
+        const withoutStack = new Error("no stack");
+        Object.defineProperty(withoutStack, "stack", {
+            value: undefined,
+            writable: true,
+            configurable: true,
+        });
+        const copiedWithoutStack = clone(withoutStack);
+        expect(copiedWithoutStack).not.toBe(withoutStack);
+        expect(copiedWithoutStack.message).toBe("no stack");
+        expect(copiedWithoutStack.stack).not.toBe(undefined);
+
+        const cause = { reason: 1 };
+        const enumerableCause = new Error("enum");
+        Object.defineProperty(enumerableCause, "cause", {
+            value: cause,
+            enumerable: true,
+            writable: true,
+            configurable: true,
+        });
+        const copiedEnumerable = clone(enumerableCause);
+        expect(copiedEnumerable.cause).toBe(cause);
+        expect(
+            Object.prototype.propertyIsEnumerable.call(
+                copiedEnumerable,
+                "cause",
+            ),
+        ).toBe(true);
+
+        const plain = new Error("plain");
+        const copiedPlain = clone(plain);
+        expect(Object.hasOwn(copiedPlain, "cause")).toBe(false);
+        expect(copiedPlain.stack).toBe(plain.stack);
+    });
 });

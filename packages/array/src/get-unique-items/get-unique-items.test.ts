@@ -43,14 +43,34 @@ describe("getUniqueItems", () => {
         ).toEqual([1, Number.NaN, -0]);
     });
 
-    it("uses a custom equals function", () => {
+    it("uses a custom equals function and keeps the chosen occurrence", () => {
         expect(
             getUniqueItems({
                 array: ["a", "B", "b"],
-                equals: ({ left, right }) =>
-                    left.toLowerCase() === right.toLowerCase(),
+                equals: caseInsensitiveEquals,
             }),
         ).toEqual(["a", "B"]);
+        expect(
+            getUniqueItems({
+                array: ["a", "A", "b"],
+                equals: caseInsensitiveEquals,
+            }),
+        ).toEqual(["a", "b"]);
+        expect(
+            getUniqueItems({
+                array: ["a", "A", "b"],
+                equals: caseInsensitiveEquals,
+                keep: "last",
+            }),
+        ).toEqual(["A", "b"]);
+        expect(getUniqueItems({ array: ["a", "A", "b"] })).toEqual([
+            "a",
+            "A",
+            "b",
+        ]);
+        expect(
+            getUniqueItems({ array: ["a", "A", "b"], keep: "last" }),
+        ).toEqual(["a", "A", "b"]);
     });
 
     it("returns an empty array for an empty array", () => {
@@ -102,6 +122,18 @@ describe("getUniqueItems", () => {
             }),
         );
     });
+
+    it("keeps the same items whether the first or last occurrence is stored", () => {
+        fc.assert(
+            fc.property(fc.array(fc.integer(), { maxLength: 20 }), (values) => {
+                const first = getUniqueItems({ array: values, keep: "first" });
+                const last = getUniqueItems({ array: values, keep: "last" });
+                expect(first).toHaveLength(last?.length ?? -1);
+                expect(new Set(first)).toEqual(new Set(last));
+            }),
+            { numRuns: 25, seed: 1 },
+        );
+    });
 });
 
 function caseInsensitiveEquals({
@@ -113,34 +145,3 @@ function caseInsensitiveEquals({
 }): boolean {
     return left.toLowerCase() === right.toLowerCase();
 }
-
-describe("getUniqueItems with a custom equals", () => {
-    it("matches case-insensitively with a custom equals (keeping the first)", () => {
-        expect(
-            getUniqueItems({
-                array: ["a", "A", "b"],
-                equals: caseInsensitiveEquals,
-            }),
-        ).toEqual(["a", "b"]);
-        expect(getUniqueItems({ array: ["a", "A", "b"] })).toEqual([
-            "a",
-            "A",
-            "b",
-        ]);
-    });
-});
-
-describe("getUniqueItems with a custom equals", () => {
-    it("matches case-insensitively with a custom equals (keeping the last)", () => {
-        expect(
-            getUniqueItems({
-                array: ["a", "A", "b"],
-                equals: caseInsensitiveEquals,
-                keep: "last",
-            }),
-        ).toEqual(["A", "b"]);
-        expect(
-            getUniqueItems({ array: ["a", "A", "b"], keep: "last" }),
-        ).toEqual(["a", "A", "b"]);
-    });
-});

@@ -1,5 +1,7 @@
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { getStandardDeviation } from "./get-standard-deviation.js";
+import { getVariance } from "../get-variance/get-variance.js";
 
 describe("getStandardDeviation", () => {
     it("returns undefined when the variance is undefined", () => {
@@ -18,5 +20,43 @@ describe("getStandardDeviation", () => {
         expect(getStandardDeviation({ array: values, sample: true })).toBe(1);
         expect(getStandardDeviation({ array: [4] })).toBe(0);
         expect(values).toEqual([1, 2, 3]);
+    });
+
+    it("throws when an item is not a finite number", () => {
+        expect(() => getStandardDeviation({ array: [1, "2"] })).toThrow(
+            TypeError,
+        );
+        expect(() =>
+            getStandardDeviation({ array: [1], sample: "yes" as never }),
+        ).toThrow(TypeError);
+    });
+
+    it("reads each number through by", () => {
+        expect(
+            getStandardDeviation({ array: [{ n: 1 }, { n: 3 }], by: "n" }),
+        ).toBe(1);
+    });
+
+    it("is the square root of getVariance for every sample mode", () => {
+        fc.assert(
+            fc.property(
+                fc.array(fc.integer(), { maxLength: 20 }),
+                fc.boolean(),
+                (values, sample) => {
+                    const variance = getVariance({ array: values, sample });
+                    const deviation = getStandardDeviation({
+                        array: values,
+                        sample,
+                    });
+                    if (variance === undefined) {
+                        expect(deviation).toBeUndefined();
+                        return;
+                    }
+
+                    expect(deviation).toBeCloseTo(Math.sqrt(variance));
+                },
+            ),
+            { numRuns: 25, seed: 1 },
+        );
     });
 });

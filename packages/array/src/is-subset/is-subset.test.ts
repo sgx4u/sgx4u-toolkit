@@ -1,6 +1,8 @@
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import type { IsSubsetArgumentsType } from "./is-subset.type.js";
 import { isSubset } from "./is-subset.js";
+import { isSuperset } from "../is-superset/is-superset.js";
 
 function* generate(): Generator<number, void, unknown> {
     yield 1;
@@ -75,6 +77,21 @@ describe("isSubset", () => {
     it("treats holes as undefined", () => {
         expect(isSubset({ array: sparse(), of: [1, undefined] })).toBe(true);
         expect(isSubset({ array: sparse(), of: [1] })).toBe(false);
+    });
+
+    it("agrees with isSuperset on the swapped arguments", () => {
+        fc.assert(
+            fc.property(
+                fc.array(fc.integer(), { maxLength: 12 }),
+                fc.array(fc.integer(), { maxLength: 12 }),
+                (array, of) => {
+                    expect(isSubset({ array, of })).toBe(
+                        isSuperset({ array: of, of: array }),
+                    );
+                },
+            ),
+            { numRuns: 25, seed: 1 },
+        );
     });
 });
 

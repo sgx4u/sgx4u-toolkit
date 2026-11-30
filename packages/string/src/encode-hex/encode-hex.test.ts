@@ -17,7 +17,7 @@ describe("encodeHex", () => {
             property(arbitraryString({ maxLength: 30 }), (value) => {
                 expect(decodeHex(encodeHex(value))).toBe(value);
             }),
-            { numRuns: 20 },
+            { numRuns: 20, seed: 20_261_130 },
         );
     });
 });
@@ -26,59 +26,34 @@ describe("unicode and invalid input", () => {
     it("returns the invalid-input result for null", () => {
         expect(encodeHex(null as never)).toBeUndefined();
     });
-    it("accepts an empty string", () => {
-        expect(
-            encodeHex("") === undefined ||
-                typeof encodeHex("") === "string" ||
-                typeof encodeHex("") === "boolean" ||
-                typeof encodeHex("") === "number" ||
-                Array.isArray(encodeHex("")) ||
-                (typeof encodeHex("") === "object" && encodeHex("") !== null),
-        ).toBe(true);
-    });
-    it("accepts a family emoji grapheme", () => {
-        expect(
-            encodeHex("👨‍👩‍👧") === undefined ||
-                typeof encodeHex("👨‍👩‍👧") === "string" ||
-                typeof encodeHex("👨‍👩‍👧") === "boolean" ||
-                typeof encodeHex("👨‍👩‍👧") === "number" ||
-                Array.isArray(encodeHex("👨‍👩‍👧")) ||
-                (typeof encodeHex("👨‍👩‍👧") === "object" &&
-                    encodeHex("👨‍👩‍👧") !== null),
-        ).toBe(true);
-    });
-    it("accepts a combining mark", () => {
-        expect(
-            encodeHex("e\u0301") === undefined ||
-                typeof encodeHex("e\u0301") === "string" ||
-                typeof encodeHex("e\u0301") === "boolean" ||
-                typeof encodeHex("e\u0301") === "number" ||
-                Array.isArray(encodeHex("e\u0301")) ||
-                (typeof encodeHex("e\u0301") === "object" &&
-                    encodeHex("e\u0301") !== null),
-        ).toBe(true);
-    });
-    it("accepts Arabic text", () => {
-        expect(
-            encodeHex("مرحبا") === undefined ||
-                typeof encodeHex("مرحبا") === "string" ||
-                typeof encodeHex("مرحبا") === "boolean" ||
-                typeof encodeHex("مرحبا") === "number" ||
-                Array.isArray(encodeHex("مرحبا")) ||
-                (typeof encodeHex("مرحبا") === "object" &&
-                    encodeHex("مرحبا") !== null),
-        ).toBe(true);
-    });
-    it("accepts CJK text", () => {
-        expect(
-            encodeHex("你好") === undefined ||
-                typeof encodeHex("你好") === "string" ||
-                typeof encodeHex("你好") === "boolean" ||
-                typeof encodeHex("你好") === "number" ||
-                Array.isArray(encodeHex("你好")) ||
-                (typeof encodeHex("你好") === "object" &&
-                    encodeHex("你好") !== null),
-        ).toBe(true);
+    it.each([
+        {
+            input: "",
+            expected: "",
+            scenario: "an empty string",
+        },
+        {
+            input: "👨‍👩‍👧",
+            expected: "f09f91a8e2808df09f91a9e2808df09f91a7",
+            scenario: "a family emoji grapheme",
+        },
+        {
+            input: "e\u0301",
+            expected: "65cc81",
+            scenario: "a combining mark",
+        },
+        {
+            input: "مرحبا",
+            expected: "d985d8b1d8add8a8d8a7",
+            scenario: "Arabic text",
+        },
+        {
+            input: "你好",
+            expected: "e4bda0e5a5bd",
+            scenario: "CJK text",
+        },
+    ])("returns the exact result for $scenario", ({ input, expected }) => {
+        expect(encodeHex(input)).toEqual(expected);
     });
 });
 

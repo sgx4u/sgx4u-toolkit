@@ -1,6 +1,9 @@
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import type { SortByArgumentsType } from "./sort-by.type.js";
 import { sortBy } from "./sort-by.js";
+import { isPermutationOf } from "../is-permutation-of/is-permutation-of.js";
+import { isSorted } from "../is-sorted/is-sorted.js";
 
 type RowType = {
     group: string;
@@ -358,5 +361,22 @@ describe("sortBy", () => {
                 locale: "!!!" as never,
             }),
         ).toThrow(RangeError);
+    });
+
+    it("returns a sorted permutation of the input", () => {
+        fc.assert(
+            fc.property(fc.array(fc.integer(), { maxLength: 20 }), (values) => {
+                const keys = [(item: number) => item];
+                const sorted = sortBy({ array: values, keys });
+                expect(isSorted({ array: sorted ?? [] })).toBe(true);
+                expect(
+                    isPermutationOf({
+                        array: sorted ?? [],
+                        other: values,
+                    }),
+                ).toBe(true);
+            }),
+            { numRuns: 25, seed: 1 },
+        );
     });
 });

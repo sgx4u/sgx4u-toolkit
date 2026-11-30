@@ -20,30 +20,34 @@ describe("unicode and invalid input", () => {
     it("returns the invalid-input result for null", () => {
         expect(soundsAlike(null as never)).toBe(false);
     });
-    it("accepts an empty string", () => {
-        expect(typeof soundsAlike({ first: "", second: "Schmidt" })).toBe(
-            "boolean",
-        );
-    });
-    it("accepts a family emoji grapheme", () => {
-        expect(typeof soundsAlike({ first: "👨‍👩‍👧", second: "Schmidt" })).toBe(
-            "boolean",
-        );
-    });
-    it("accepts a combining mark", () => {
-        expect(
-            typeof soundsAlike({ first: "e\u0301", second: "Schmidt" }),
-        ).toBe("boolean");
-    });
-    it("accepts Arabic text", () => {
-        expect(typeof soundsAlike({ first: "مرحبا", second: "Schmidt" })).toBe(
-            "boolean",
-        );
-    });
-    it("accepts CJK text", () => {
-        expect(typeof soundsAlike({ first: "你好", second: "Schmidt" })).toBe(
-            "boolean",
-        );
+    it.each([
+        {
+            input: { first: "", second: "Schmidt" },
+            expected: false,
+            scenario: "an empty string",
+        },
+        {
+            input: { first: "👨‍👩‍👧", second: "Schmidt" },
+            expected: false,
+            scenario: "a family emoji grapheme",
+        },
+        {
+            input: { first: "e\u0301", second: "Schmidt" },
+            expected: false,
+            scenario: "a combining mark",
+        },
+        {
+            input: { first: "مرحبا", second: "Schmidt" },
+            expected: false,
+            scenario: "Arabic text",
+        },
+        {
+            input: { first: "你好", second: "Schmidt" },
+            expected: false,
+            scenario: "CJK text",
+        },
+    ])("returns the exact result for $scenario", ({ input, expected }) => {
+        expect(soundsAlike(input)).toEqual(expected);
     });
 });
 

@@ -54,210 +54,54 @@ describe("unicode and invalid input", () => {
     it("returns the invalid-input result for null", () => {
         expect(replaceAllOccurrences(null as never)).toBeUndefined();
     });
-    it("accepts an empty string", () => {
-        expect(
-            replaceAllOccurrences({
+    it.each([
+        {
+            input: {
                 value: "",
                 pattern: "-",
                 replacement: "_",
-            }) === undefined ||
-                typeof replaceAllOccurrences({
-                    value: "",
-                    pattern: "-",
-                    replacement: "_",
-                }) === "string" ||
-                typeof replaceAllOccurrences({
-                    value: "",
-                    pattern: "-",
-                    replacement: "_",
-                }) === "boolean" ||
-                typeof replaceAllOccurrences({
-                    value: "",
-                    pattern: "-",
-                    replacement: "_",
-                }) === "number" ||
-                Array.isArray(
-                    replaceAllOccurrences({
-                        value: "",
-                        pattern: "-",
-                        replacement: "_",
-                    }),
-                ) ||
-                (typeof replaceAllOccurrences({
-                    value: "",
-                    pattern: "-",
-                    replacement: "_",
-                }) === "object" &&
-                    replaceAllOccurrences({
-                        value: "",
-                        pattern: "-",
-                        replacement: "_",
-                    }) !== null),
-        ).toBe(true);
-    });
-    it("accepts a family emoji grapheme", () => {
-        expect(
-            replaceAllOccurrences({
+            },
+            expected: "",
+            scenario: "an empty string",
+        },
+        {
+            input: {
                 value: "👨‍👩‍👧",
                 pattern: "-",
                 replacement: "_",
-            }) === undefined ||
-                typeof replaceAllOccurrences({
-                    value: "👨‍👩‍👧",
-                    pattern: "-",
-                    replacement: "_",
-                }) === "string" ||
-                typeof replaceAllOccurrences({
-                    value: "👨‍👩‍👧",
-                    pattern: "-",
-                    replacement: "_",
-                }) === "boolean" ||
-                typeof replaceAllOccurrences({
-                    value: "👨‍👩‍👧",
-                    pattern: "-",
-                    replacement: "_",
-                }) === "number" ||
-                Array.isArray(
-                    replaceAllOccurrences({
-                        value: "👨‍👩‍👧",
-                        pattern: "-",
-                        replacement: "_",
-                    }),
-                ) ||
-                (typeof replaceAllOccurrences({
-                    value: "👨‍👩‍👧",
-                    pattern: "-",
-                    replacement: "_",
-                }) === "object" &&
-                    replaceAllOccurrences({
-                        value: "👨‍👩‍👧",
-                        pattern: "-",
-                        replacement: "_",
-                    }) !== null),
-        ).toBe(true);
-    });
-    it("accepts a combining mark", () => {
-        expect(
-            replaceAllOccurrences({
+            },
+            expected: "👨\u200d👩\u200d👧",
+            scenario: "a family emoji grapheme",
+        },
+        {
+            input: {
                 value: "e\u0301",
                 pattern: "-",
                 replacement: "_",
-            }) === undefined ||
-                typeof replaceAllOccurrences({
-                    value: "e\u0301",
-                    pattern: "-",
-                    replacement: "_",
-                }) === "string" ||
-                typeof replaceAllOccurrences({
-                    value: "e\u0301",
-                    pattern: "-",
-                    replacement: "_",
-                }) === "boolean" ||
-                typeof replaceAllOccurrences({
-                    value: "e\u0301",
-                    pattern: "-",
-                    replacement: "_",
-                }) === "number" ||
-                Array.isArray(
-                    replaceAllOccurrences({
-                        value: "e\u0301",
-                        pattern: "-",
-                        replacement: "_",
-                    }),
-                ) ||
-                (typeof replaceAllOccurrences({
-                    value: "e\u0301",
-                    pattern: "-",
-                    replacement: "_",
-                }) === "object" &&
-                    replaceAllOccurrences({
-                        value: "e\u0301",
-                        pattern: "-",
-                        replacement: "_",
-                    }) !== null),
-        ).toBe(true);
-    });
-    it("accepts Arabic text", () => {
-        expect(
-            replaceAllOccurrences({
+            },
+            expected: "e\u0301",
+            scenario: "a combining mark",
+        },
+        {
+            input: {
                 value: "مرحبا",
                 pattern: "-",
                 replacement: "_",
-            }) === undefined ||
-                typeof replaceAllOccurrences({
-                    value: "مرحبا",
-                    pattern: "-",
-                    replacement: "_",
-                }) === "string" ||
-                typeof replaceAllOccurrences({
-                    value: "مرحبا",
-                    pattern: "-",
-                    replacement: "_",
-                }) === "boolean" ||
-                typeof replaceAllOccurrences({
-                    value: "مرحبا",
-                    pattern: "-",
-                    replacement: "_",
-                }) === "number" ||
-                Array.isArray(
-                    replaceAllOccurrences({
-                        value: "مرحبا",
-                        pattern: "-",
-                        replacement: "_",
-                    }),
-                ) ||
-                (typeof replaceAllOccurrences({
-                    value: "مرحبا",
-                    pattern: "-",
-                    replacement: "_",
-                }) === "object" &&
-                    replaceAllOccurrences({
-                        value: "مرحبا",
-                        pattern: "-",
-                        replacement: "_",
-                    }) !== null),
-        ).toBe(true);
-    });
-    it("accepts CJK text", () => {
-        expect(
-            replaceAllOccurrences({
+            },
+            expected: "مرحبا",
+            scenario: "Arabic text",
+        },
+        {
+            input: {
                 value: "你好",
                 pattern: "-",
                 replacement: "_",
-            }) === undefined ||
-                typeof replaceAllOccurrences({
-                    value: "你好",
-                    pattern: "-",
-                    replacement: "_",
-                }) === "string" ||
-                typeof replaceAllOccurrences({
-                    value: "你好",
-                    pattern: "-",
-                    replacement: "_",
-                }) === "boolean" ||
-                typeof replaceAllOccurrences({
-                    value: "你好",
-                    pattern: "-",
-                    replacement: "_",
-                }) === "number" ||
-                Array.isArray(
-                    replaceAllOccurrences({
-                        value: "你好",
-                        pattern: "-",
-                        replacement: "_",
-                    }),
-                ) ||
-                (typeof replaceAllOccurrences({
-                    value: "你好",
-                    pattern: "-",
-                    replacement: "_",
-                }) === "object" &&
-                    replaceAllOccurrences({
-                        value: "你好",
-                        pattern: "-",
-                        replacement: "_",
-                    }) !== null),
-        ).toBe(true);
+            },
+            expected: "你好",
+            scenario: "CJK text",
+        },
+    ])("returns the exact result for $scenario", ({ input, expected }) => {
+        expect(replaceAllOccurrences(input)).toEqual(expected);
     });
 });
 

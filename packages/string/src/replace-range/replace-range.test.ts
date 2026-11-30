@@ -15,241 +15,54 @@ describe("unicode and invalid input", () => {
     it("returns the invalid-input result for null", () => {
         expect(replaceRange(null as never)).toBeUndefined();
     });
-    it("accepts an empty string", () => {
-        expect(
-            replaceRange({ value: "", start: 1, end: 3, replacement: "X" }) ===
-                undefined ||
-                typeof replaceRange({
-                    value: "",
-                    start: 1,
-                    end: 3,
-                    replacement: "X",
-                }) === "string" ||
-                typeof replaceRange({
-                    value: "",
-                    start: 1,
-                    end: 3,
-                    replacement: "X",
-                }) === "boolean" ||
-                typeof replaceRange({
-                    value: "",
-                    start: 1,
-                    end: 3,
-                    replacement: "X",
-                }) === "number" ||
-                Array.isArray(
-                    replaceRange({
-                        value: "",
-                        start: 1,
-                        end: 3,
-                        replacement: "X",
-                    }),
-                ) ||
-                (typeof replaceRange({
-                    value: "",
-                    start: 1,
-                    end: 3,
-                    replacement: "X",
-                }) === "object" &&
-                    replaceRange({
-                        value: "",
-                        start: 1,
-                        end: 3,
-                        replacement: "X",
-                    }) !== null),
-        ).toBe(true);
-    });
-    it("accepts a family emoji grapheme", () => {
-        expect(
-            replaceRange({
+    it.each([
+        {
+            input: { value: "", start: 1, end: 3, replacement: "X" },
+            expected: "X",
+            scenario: "an empty string",
+        },
+        {
+            input: {
                 value: "👨‍👩‍👧",
                 start: 1,
                 end: 3,
                 replacement: "X",
-            }) === undefined ||
-                typeof replaceRange({
-                    value: "👨‍👩‍👧",
-                    start: 1,
-                    end: 3,
-                    replacement: "X",
-                }) === "string" ||
-                typeof replaceRange({
-                    value: "👨‍👩‍👧",
-                    start: 1,
-                    end: 3,
-                    replacement: "X",
-                }) === "boolean" ||
-                typeof replaceRange({
-                    value: "👨‍👩‍👧",
-                    start: 1,
-                    end: 3,
-                    replacement: "X",
-                }) === "number" ||
-                Array.isArray(
-                    replaceRange({
-                        value: "👨‍👩‍👧",
-                        start: 1,
-                        end: 3,
-                        replacement: "X",
-                    }),
-                ) ||
-                (typeof replaceRange({
-                    value: "👨‍👩‍👧",
-                    start: 1,
-                    end: 3,
-                    replacement: "X",
-                }) === "object" &&
-                    replaceRange({
-                        value: "👨‍👩‍👧",
-                        start: 1,
-                        end: 3,
-                        replacement: "X",
-                    }) !== null),
-        ).toBe(true);
-    });
-    it("accepts a combining mark", () => {
-        expect(
-            replaceRange({
+            },
+            expected: "👨\u200d👩\u200d👧X",
+            scenario: "a family emoji grapheme",
+        },
+        {
+            input: {
                 value: "e\u0301",
                 start: 1,
                 end: 3,
                 replacement: "X",
-            }) === undefined ||
-                typeof replaceRange({
-                    value: "e\u0301",
-                    start: 1,
-                    end: 3,
-                    replacement: "X",
-                }) === "string" ||
-                typeof replaceRange({
-                    value: "e\u0301",
-                    start: 1,
-                    end: 3,
-                    replacement: "X",
-                }) === "boolean" ||
-                typeof replaceRange({
-                    value: "e\u0301",
-                    start: 1,
-                    end: 3,
-                    replacement: "X",
-                }) === "number" ||
-                Array.isArray(
-                    replaceRange({
-                        value: "e\u0301",
-                        start: 1,
-                        end: 3,
-                        replacement: "X",
-                    }),
-                ) ||
-                (typeof replaceRange({
-                    value: "e\u0301",
-                    start: 1,
-                    end: 3,
-                    replacement: "X",
-                }) === "object" &&
-                    replaceRange({
-                        value: "e\u0301",
-                        start: 1,
-                        end: 3,
-                        replacement: "X",
-                    }) !== null),
-        ).toBe(true);
-    });
-    it("accepts Arabic text", () => {
-        expect(
-            replaceRange({
+            },
+            expected: "e\u0301X",
+            scenario: "a combining mark",
+        },
+        {
+            input: {
                 value: "مرحبا",
                 start: 1,
                 end: 3,
                 replacement: "X",
-            }) === undefined ||
-                typeof replaceRange({
-                    value: "مرحبا",
-                    start: 1,
-                    end: 3,
-                    replacement: "X",
-                }) === "string" ||
-                typeof replaceRange({
-                    value: "مرحبا",
-                    start: 1,
-                    end: 3,
-                    replacement: "X",
-                }) === "boolean" ||
-                typeof replaceRange({
-                    value: "مرحبا",
-                    start: 1,
-                    end: 3,
-                    replacement: "X",
-                }) === "number" ||
-                Array.isArray(
-                    replaceRange({
-                        value: "مرحبا",
-                        start: 1,
-                        end: 3,
-                        replacement: "X",
-                    }),
-                ) ||
-                (typeof replaceRange({
-                    value: "مرحبا",
-                    start: 1,
-                    end: 3,
-                    replacement: "X",
-                }) === "object" &&
-                    replaceRange({
-                        value: "مرحبا",
-                        start: 1,
-                        end: 3,
-                        replacement: "X",
-                    }) !== null),
-        ).toBe(true);
-    });
-    it("accepts CJK text", () => {
-        expect(
-            replaceRange({
+            },
+            expected: "مXبا",
+            scenario: "Arabic text",
+        },
+        {
+            input: {
                 value: "你好",
                 start: 1,
                 end: 3,
                 replacement: "X",
-            }) === undefined ||
-                typeof replaceRange({
-                    value: "你好",
-                    start: 1,
-                    end: 3,
-                    replacement: "X",
-                }) === "string" ||
-                typeof replaceRange({
-                    value: "你好",
-                    start: 1,
-                    end: 3,
-                    replacement: "X",
-                }) === "boolean" ||
-                typeof replaceRange({
-                    value: "你好",
-                    start: 1,
-                    end: 3,
-                    replacement: "X",
-                }) === "number" ||
-                Array.isArray(
-                    replaceRange({
-                        value: "你好",
-                        start: 1,
-                        end: 3,
-                        replacement: "X",
-                    }),
-                ) ||
-                (typeof replaceRange({
-                    value: "你好",
-                    start: 1,
-                    end: 3,
-                    replacement: "X",
-                }) === "object" &&
-                    replaceRange({
-                        value: "你好",
-                        start: 1,
-                        end: 3,
-                        replacement: "X",
-                    }) !== null),
-        ).toBe(true);
+            },
+            expected: "你X",
+            scenario: "CJK text",
+        },
+    ])("returns the exact result for $scenario", ({ input, expected }) => {
+        expect(replaceRange(input)).toEqual(expected);
     });
     it("throws when unit is unknown", () => {
         expect(() =>

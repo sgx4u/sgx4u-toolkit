@@ -18,60 +18,34 @@ describe("unicode and invalid input", () => {
     it("returns the invalid-input result for null", () => {
         expect(toUpperCase(null as never)).toBeUndefined();
     });
-    it("accepts an empty string", () => {
-        expect(
-            toUpperCase("") === undefined ||
-                typeof toUpperCase("") === "string" ||
-                typeof toUpperCase("") === "boolean" ||
-                typeof toUpperCase("") === "number" ||
-                Array.isArray(toUpperCase("")) ||
-                (typeof toUpperCase("") === "object" &&
-                    toUpperCase("") !== null),
-        ).toBe(true);
-    });
-    it("accepts a family emoji grapheme", () => {
-        expect(
-            toUpperCase("👨‍👩‍👧") === undefined ||
-                typeof toUpperCase("👨‍👩‍👧") === "string" ||
-                typeof toUpperCase("👨‍👩‍👧") === "boolean" ||
-                typeof toUpperCase("👨‍👩‍👧") === "number" ||
-                Array.isArray(toUpperCase("👨‍👩‍👧")) ||
-                (typeof toUpperCase("👨‍👩‍👧") === "object" &&
-                    toUpperCase("👨‍👩‍👧") !== null),
-        ).toBe(true);
-    });
-    it("accepts a combining mark", () => {
-        expect(
-            toUpperCase("e\u0301") === undefined ||
-                typeof toUpperCase("e\u0301") === "string" ||
-                typeof toUpperCase("e\u0301") === "boolean" ||
-                typeof toUpperCase("e\u0301") === "number" ||
-                Array.isArray(toUpperCase("e\u0301")) ||
-                (typeof toUpperCase("e\u0301") === "object" &&
-                    toUpperCase("e\u0301") !== null),
-        ).toBe(true);
-    });
-    it("accepts Arabic text", () => {
-        expect(
-            toUpperCase("مرحبا") === undefined ||
-                typeof toUpperCase("مرحبا") === "string" ||
-                typeof toUpperCase("مرحبا") === "boolean" ||
-                typeof toUpperCase("مرحبا") === "number" ||
-                Array.isArray(toUpperCase("مرحبا")) ||
-                (typeof toUpperCase("مرحبا") === "object" &&
-                    toUpperCase("مرحبا") !== null),
-        ).toBe(true);
-    });
-    it("accepts CJK text", () => {
-        expect(
-            toUpperCase("你好") === undefined ||
-                typeof toUpperCase("你好") === "string" ||
-                typeof toUpperCase("你好") === "boolean" ||
-                typeof toUpperCase("你好") === "number" ||
-                Array.isArray(toUpperCase("你好")) ||
-                (typeof toUpperCase("你好") === "object" &&
-                    toUpperCase("你好") !== null),
-        ).toBe(true);
+    it.each([
+        {
+            input: "",
+            expected: "",
+            scenario: "an empty string",
+        },
+        {
+            input: "👨‍👩‍👧",
+            expected: "👨\u200d👩\u200d👧",
+            scenario: "a family emoji grapheme",
+        },
+        {
+            input: "e\u0301",
+            expected: "E\u0301",
+            scenario: "a combining mark",
+        },
+        {
+            input: "مرحبا",
+            expected: "مرحبا",
+            scenario: "Arabic text",
+        },
+        {
+            input: "你好",
+            expected: "你好",
+            scenario: "CJK text",
+        },
+    ])("returns the exact result for $scenario", ({ input, expected }) => {
+        expect(toUpperCase(input)).toEqual(expected);
     });
     it("throws when locale is empty or not text", () => {
         expect(() => toUpperCase({ value: "a", locale: "" })).toThrow(
@@ -96,7 +70,7 @@ describe("unicode and invalid input", () => {
                     expect(toUpperCase(once)).toBe(once);
                 },
             ),
-            { numRuns: 20 },
+            { numRuns: 20, seed: 20_261_130 },
         );
     });
 });

@@ -4,13 +4,33 @@ import { describe, expect, it } from "vitest";
 import {
     addDuration,
     compareDates,
+    durationToMilliseconds,
     formatDate,
+    formatHTTPDate,
     formatISODuration,
+    formatRFC2822Date,
+    fromExcelSerialDate,
+    fromJulianDate,
+    fromUnixSeconds,
+    getDaysInMonth,
+    getDaysInYear,
+    getEarliestDate,
+    getLatestDate,
+    isAfter,
+    isBefore,
+    isLeapYear,
+    isSameInstant,
     mergeIntervals,
+    millisecondsToDuration,
     parseDateWithPattern,
+    parseHTTPDate,
     parseISODuration,
+    parseRFC2822Date,
     sortDates,
     subtractDuration,
+    toExcelSerialDate,
+    toJulianDate,
+    toUnixSeconds,
 } from "../index.js";
 
 const zones = [
@@ -45,6 +65,9 @@ const positiveWholeSecondDuration = clockDuration.map((duration) => ({
             : duration.seconds,
 }));
 
+/** Shared seed so these properties stay deterministic in CI. */
+const propertySeed = 20_261_130;
+
 describe("property tests", () => {
     it("round-trips a clock duration through add and subtract", () => {
         fc.assert(
@@ -63,7 +86,7 @@ describe("property tests", () => {
                     expect(back?.getTime()).toBe(date.getTime());
                 },
             ),
-            { numRuns: 40 },
+            { numRuns: 40, seed: propertySeed },
         );
     });
 
@@ -102,7 +125,7 @@ describe("property tests", () => {
                     }
                 },
             ),
-            { numRuns: 30 },
+            { numRuns: 30, seed: propertySeed },
         );
     });
 
@@ -119,7 +142,7 @@ describe("property tests", () => {
                     omitZero(positive),
                 );
             }),
-            { numRuns: 30 },
+            { numRuns: 30, seed: propertySeed },
         );
         fc.assert(
             fc.property(finiteInstant, (date) => {
@@ -138,7 +161,7 @@ describe("property tests", () => {
                     })?.getTime(),
                 ).toBe(date.getTime());
             }),
-            { numRuns: 25 },
+            { numRuns: 25, seed: propertySeed },
         );
     });
 
@@ -170,7 +193,7 @@ describe("property tests", () => {
                     }
                 },
             ),
-            { numRuns: 30 },
+            { numRuns: 30, seed: propertySeed },
         );
     });
 
@@ -195,7 +218,154 @@ describe("property tests", () => {
                     expect(moved.getTime()).toBe(temporalMoved);
                 },
             ),
-            { numRuns: 30 },
+            { numRuns: 30, seed: propertySeed },
+        );
+    });
+
+    it("round-trips Unix seconds and Excel serials", () => {
+        fc.assert(
+            fc.property(finiteInstant, (date) => {
+                const seconds = toUnixSeconds(date);
+                expect(seconds).toBe(Math.floor(date.getTime() / 1000));
+                expect(fromUnixSeconds(seconds!)?.getTime()).toBe(
+                    seconds! * 1000,
+                );
+            }),
+            { numRuns: 30, seed: propertySeed },
+        );
+
+        const afterExcelEpoch = fc
+            .integer({
+                min: Date.UTC(1900, 2, 1),
+                max: Date.UTC(2100, 0, 1),
+            })
+            .map((epochMilliseconds) => new Date(epochMilliseconds));
+
+        fc.assert(
+            fc.property(afterExcelEpoch, (date) => {
+                const serial = toExcelSerialDate({ date, timeZone: "UTC" });
+                expect(serial).toBeDefined();
+                expect(
+                    fromExcelSerialDate({
+                        serial: serial!,
+                        timeZone: "UTC",
+                    })?.getTime(),
+                ).toBe(date.getTime());
+            }),
+            { numRuns: 30, seed: propertySeed },
+        );
+    });
+
+    it("returns a Julian date within one millisecond of the original instant", () => {
+        fc.assert(
+            fc.property(finiteInstant, (date) => {
+                const julian = toJulianDate(date);
+                expect(
+                    Math.abs(
+                        fromJulianDate(julian!)!.getTime() - date.getTime(),
+                    ),
+                ).toBeLessThanOrEqual(1);
+            }),
+            { numRuns: 30, seed: propertySeed },
+        );
+    });
+
+    it.todo(
+        "round-trips a Julian date to the same millisecond; 1961-04-14T03:24:52.508Z currently drifts by 1ms",
+    );
+
+    it("round-trips HTTP and RFC 2822 text at whole seconds", () => {
+        const wholeSecond = fc
+            .integer({
+                min: Date.UTC(1900, 0, 1) / 1000,
+                max: Date.UTC(2100, 0, 1) / 1000,
+            })
+            .map((seconds) => new Date(seconds * 1000));
+
+        fc.assert(
+            fc.property(wholeSecond, (date) => {
+                const httpText = formatHTTPDate(date);
+                expect(parseHTTPDate(httpText!)?.getTime()).toBe(
+                    date.getTime(),
+                );
+
+                const rfcText = formatRFC2822Date({
+                    date,
+                    timeZone: "UTC",
+                });
+                expect(parseRFC2822Date(rfcText!)?.getTime()).toBe(
+                    date.getTime(),
+                );
+            }),
+            { numRuns: 25, seed: propertySeed },
+        );
+    });
+
+    it("round-trips a clock length through duration conversion", () => {
+        fc.assert(
+            fc.property(
+                fc.integer({ min: -10 * 86_400_000, max: 10 * 86_400_000 }),
+                (milliseconds) => {
+                    const duration = millisecondsToDuration({ milliseconds });
+                    expect(duration).toBeDefined();
+                    expect(
+                        durationToMilliseconds({ duration: duration! }),
+                    ).toBe(milliseconds);
+                },
+            ),
+            { numRuns: 40, seed: propertySeed },
+        );
+    });
+
+    it("keeps isBefore, isAfter, and isSameInstant aligned with compareDates", () => {
+        fc.assert(
+            fc.property(finiteInstant, finiteInstant, (first, second) => {
+                const comparison = compareDates({ first, second });
+                expect(isBefore({ date: first, reference: second })).toBe(
+                    comparison === -1,
+                );
+                expect(isAfter({ date: first, reference: second })).toBe(
+                    comparison === 1,
+                );
+                expect(isSameInstant({ first, second })).toBe(comparison === 0);
+            }),
+            { numRuns: 40, seed: propertySeed },
+        );
+    });
+
+    it("agrees with sortDates on the earliest and latest instants", () => {
+        fc.assert(
+            fc.property(
+                fc.array(finiteInstant, { minLength: 0, maxLength: 12 }),
+                (dates) => {
+                    const sorted = sortDates({ dates });
+                    const earliest = getEarliestDate({ dates });
+                    const latest = getLatestDate({ dates });
+                    if (dates.length === 0) {
+                        expect(sorted).toEqual([]);
+                        expect(earliest).toBeUndefined();
+                        expect(latest).toBeUndefined();
+                        return;
+                    }
+
+                    expect(earliest?.getTime()).toBe(sorted?.[0]?.getTime());
+                    expect(latest?.getTime()).toBe(
+                        sorted?.[sorted.length - 1]?.getTime(),
+                    );
+                },
+            ),
+            { numRuns: 30, seed: propertySeed },
+        );
+    });
+
+    it("agrees on leap years and the length of February", () => {
+        fc.assert(
+            fc.property(fc.integer({ min: -400, max: 2400 }), (year) => {
+                const leap = isLeapYear(year);
+                expect(getDaysInYear(year)).toBe(leap ? 366 : 365);
+                expect(getDaysInMonth({ year, month: 2 })).toBe(leap ? 29 : 28);
+            }),
+            { numRuns: 40, seed: propertySeed },
         );
     });
 });

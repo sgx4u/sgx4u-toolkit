@@ -13,20 +13,34 @@ describe("unicode and invalid input", () => {
     it("returns the invalid-input result for null", () => {
         expect(isSingular(null as never)).toBe(false);
     });
-    it("accepts an empty string", () => {
-        expect(typeof isSingular("")).toBe("boolean");
-    });
-    it("accepts a family emoji grapheme", () => {
-        expect(typeof isSingular("👨‍👩‍👧")).toBe("boolean");
-    });
-    it("accepts a combining mark", () => {
-        expect(typeof isSingular("e\u0301")).toBe("boolean");
-    });
-    it("accepts Arabic text", () => {
-        expect(typeof isSingular("مرحبا")).toBe("boolean");
-    });
-    it("accepts CJK text", () => {
-        expect(typeof isSingular("你好")).toBe("boolean");
+    it.each([
+        {
+            input: "",
+            expected: false,
+            scenario: "an empty string",
+        },
+        {
+            input: "👨‍👩‍👧",
+            expected: true,
+            scenario: "a family emoji grapheme",
+        },
+        {
+            input: "e\u0301",
+            expected: true,
+            scenario: "a combining mark",
+        },
+        {
+            input: "مرحبا",
+            expected: true,
+            scenario: "Arabic text",
+        },
+        {
+            input: "你好",
+            expected: true,
+            scenario: "CJK text",
+        },
+    ])("returns the exact result for $scenario", ({ input, expected }) => {
+        expect(isSingular(input)).toEqual(expected);
     });
     it("throws when locale is empty or not text", () => {
         expect(() => isSingular({ value: "a", locale: "" })).toThrow(
