@@ -106,6 +106,8 @@ class StreamRedactor {
     #pending = "";
     readonly #collisions = new CollisionIndex("");
     #position = 0;
+    /** Pending length below which a new scan is skipped; see `write`. */
+    #nextScanLength = 0;
 
     constructor({
         settings,
@@ -124,7 +126,19 @@ class StreamRedactor {
     write(chunk: string): string {
         this.#pending += chunk;
         this.#collisions.append(chunk);
-        return this.#emit(false);
+        // A long stretch that could not be written yet, such as a chain of
+        // overlapping matches, is scanned again only once it has doubled.
+        // Rescanning it on every chunk would make the stream quadratic.
+        if (this.#pending.length < this.#nextScanLength) return "";
+
+        const positionBefore = this.#position;
+        const output = this.#emit(false);
+        this.#nextScanLength =
+            this.#position === positionBefore &&
+            this.#pending.length > this.#holdBack
+                ? this.#pending.length * 2
+                : 0;
+        return output;
     }
 
     end(): string {

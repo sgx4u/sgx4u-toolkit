@@ -106,6 +106,14 @@ describe("createRedactionStream", () => {
         expect(result.text).toBe("token <JWT_1> end");
     });
 
+    it("matches redact for a long chain of overlapping PEM headers", async () => {
+        const text = `${join("-----", "BEGIN PRIVATE KEY-----\n").repeat(300)}tail`;
+        const result = await redactChunks(splitEvery(text, 64));
+        const expected = redact({ text });
+        expect(result.text).toBe(expected.text);
+        expect(result.vault).toEqual(expected.vault);
+    });
+
     it("writes text out before the end when nothing is pending", async () => {
         const text = `${"word ".repeat(200)}jane@example.com`;
         const result = await redactChunks(splitEvery(text, 100));
