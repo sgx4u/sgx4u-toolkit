@@ -2,6 +2,53 @@ import { describe, expect, it } from "vitest";
 import fc from "fast-check";
 import { parseColor } from "../index.js";
 
+function createTaggedObject(tag: string): object {
+    const value = Object.create(Object.create(null)) as {
+        [Symbol.toStringTag]?: string;
+    };
+    value[Symbol.toStringTag] = tag;
+    return value;
+}
+
+function createFunctionWithThrowingName(): object {
+    return new Proxy(
+        function parse() {
+            return undefined;
+        },
+        {
+            get(target, property, receiver) {
+                if (property === "name") {
+                    throw new Error("no");
+                }
+
+                return Reflect.get(target, property, receiver);
+            },
+        },
+    );
+}
+
+function createArrayWithThrowingLength(): unknown[] {
+    return new Proxy([1, 2, 3], {
+        get(target, property, receiver) {
+            if (property === "length") {
+                throw new Error("no");
+            }
+
+            return Reflect.get(target, property, receiver);
+        },
+    });
+}
+
+function createObjectWithThrowingTag(): object {
+    const value = Object.create(Object.create(null));
+    Object.defineProperty(value, Symbol.toStringTag, {
+        get() {
+            throw new Error("no");
+        },
+    });
+    return value;
+}
+
 const namedColorExpectations = `
 aliceblue f0f8ff
 antiquewhite faebd7
@@ -608,11 +655,20 @@ describe("parseColor", () => {
         expect(() => parseColor(Symbol("hue") as never)).toThrow(
             /Received Symbol\(hue\)/,
         );
-        expect(() => parseColor({} as never)).toThrow(
-            /Received \[object Object\]/,
-        );
+        expect(() => parseColor({} as never)).toThrow(/Received an object/);
         expect(() => parseColor((() => undefined) as never)).toThrow(
-            /Received \[object Function\]/,
+            /Received a function/,
+        );
+        expect(() =>
+            parseColor(function parse() {
+                return undefined;
+            } as never),
+        ).toThrow(/Received a function named parse/);
+        expect(() => parseColor([1, 2, 3] as never)).toThrow(
+            /Received an array of length 3/,
+        );
+        expect(() => parseColor(new Date() as never)).toThrow(
+            /Received a Date/,
         );
     });
 });
@@ -658,6 +714,50 @@ describe("parseColor properties", () => {
                 return true;
             }),
             { numRuns: 40, seed: 1 },
+        );
+    });
+});
+
+describe("parseColor received-value wording", () => {
+    it.each([
+        {
+            value: new Uint8Array(2),
+            received: "an Uint8Array",
+            scenario: "a Uint8Array",
+        },
+        {
+            value: createTaggedObject("Module"),
+            received: "a Module",
+            scenario: "a tagged object",
+        },
+        {
+            value: createTaggedObject("URL"),
+            received: "an URL",
+            scenario: "a vowel-tagged object",
+        },
+        {
+            value: Object.create(Object.create(null)),
+            received: "an object",
+            scenario: "a nameless object",
+        },
+        {
+            value: createArrayWithThrowingLength(),
+            received: "an object",
+            scenario: "an array whose length throws",
+        },
+        {
+            value: createFunctionWithThrowingName(),
+            received: "a function",
+            scenario: "a function whose name throws",
+        },
+        {
+            value: createObjectWithThrowingTag(),
+            received: "an object",
+            scenario: "an object whose tag throws",
+        },
+    ])("names $scenario in the error message", ({ value, received }) => {
+        expect(() => parseColor(value as never)).toThrow(
+            new TypeError(`value must be a string. Received ${received}.`),
         );
     });
 });

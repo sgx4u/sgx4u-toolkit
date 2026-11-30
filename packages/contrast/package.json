@@ -74,14 +74,14 @@
             "name": "parseColor",
             "path": "dist/index.js",
             "import": "{ parseColor }",
-            "limit": "2.6 kB",
+            "limit": "2.7 kB",
             "brotli": true
         },
         {
             "name": "getRelativeLuminance",
             "path": "dist/index.js",
             "import": "{ getRelativeLuminance }",
-            "limit": "2.9 kB",
+            "limit": "3 kB",
             "brotli": true
         },
         {

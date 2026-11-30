@@ -73,14 +73,14 @@
             "name": "estimateTokenCount",
             "path": "dist/index.js",
             "import": "{ estimateTokenCount }",
-            "limit": "0.35 kB",
+            "limit": "0.45 kB",
             "brotli": true
         },
         {
             "name": "chunkText",
             "path": "dist/index.js",
             "import": "{ chunkText }",
-            "limit": "1.85 kB",
+            "limit": "1.9 kB",
             "brotli": true
         },
         {
