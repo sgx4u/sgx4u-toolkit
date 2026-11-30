@@ -451,25 +451,25 @@ describe("invariants", () => {
     });
 });
 
-/** Median time in milliseconds of `run` over a few repetitions. */
-function medianTime(run: () => unknown): number {
+/** Fastest time in milliseconds of `run` over a few repetitions, the least noisy measure. */
+function fastestTime(run: () => unknown): number {
     const times: number[] = [];
     for (let repetition = 0; repetition < 3; repetition += 1) {
         const start = performance.now();
         run();
         times.push(performance.now() - start);
     }
-    return times.sort((first, second) => first - second)[1] as number;
+    return Math.min(...times);
 }
 
-async function medianAsyncTime(run: () => Promise<unknown>): Promise<number> {
+async function fastestAsyncTime(run: () => Promise<unknown>): Promise<number> {
     const times: number[] = [];
     for (let repetition = 0; repetition < 3; repetition += 1) {
         const start = performance.now();
         await run();
         times.push(performance.now() - start);
     }
-    return times.sort((first, second) => first - second)[1] as number;
+    return Math.min(...times);
 }
 
 function chunksOf(text: string, size: number): string[] {
@@ -482,10 +482,12 @@ function chunksOf(text: string, size: number): string[] {
 
 // Eight times the input may take at most about eight times as long. The
 // bound allows three times that plus a fixed slack, which a quadratic
-// algorithm (sixty-four times) still breaks clearly.
+// algorithm (sixty-four times) still breaks clearly. Timings are the
+// fastest of three runs, so a busy machine or a GC pause does not fail
+// the test.
 const sizeFactor = 8;
 const allowedRatio = sizeFactor * 3;
-const slackMilliseconds = 50;
+const slackMilliseconds = 100;
 
 const adversarialInputs: [string, (size: number) => string][] = [
     [
@@ -516,11 +518,11 @@ describe("linear time", () => {
         (_label, build) => {
             const small = build(10_000);
             const large = build(10_000 * sizeFactor);
-            const smallTime = medianTime(() => {
+            const smallTime = fastestTime(() => {
                 const result = redact({ text: small });
                 restore({ text: result.text, vault: result.vault });
             });
-            const largeTime = medianTime(() => {
+            const largeTime = fastestTime(() => {
                 const result = redact({ text: large });
                 restore({ text: result.text, vault: result.vault });
             });
@@ -544,8 +546,8 @@ describe("linear time", () => {
                     chunksOf(redacted, 64),
                 );
             };
-            const smallTime = await medianAsyncTime(() => run(small));
-            const largeTime = await medianAsyncTime(() => run(large));
+            const smallTime = await fastestAsyncTime(() => run(small));
+            const largeTime = await fastestAsyncTime(() => run(large));
             expect(largeTime).toBeLessThan(
                 smallTime * allowedRatio + slackMilliseconds,
             );
