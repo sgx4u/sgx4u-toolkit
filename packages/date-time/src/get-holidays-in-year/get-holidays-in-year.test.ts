@@ -6,6 +6,7 @@ import {
     getObservedDate,
     isHoliday,
 } from "../index.js";
+import { holidaysInYear } from "../utils/holiday.util.js";
 
 describe("holiday rules", () => {
     it("observes a Saturday holiday on Friday and finds Good Friday", () => {
@@ -221,5 +222,21 @@ describe("getHolidaysInYear rule kinds and ordering", () => {
                 },
             ]),
         ).toEqual(expected);
+    });
+
+    it("throws when observance has no open weekday", () => {
+        expect(() =>
+            holidaysInYear({
+                year: 2026,
+                weekendDays: [1, 2, 3, 4, 5, 6, 7],
+                rules: [
+                    {
+                        name: "Christmas",
+                        observed: "nearest-weekday",
+                        date: { kind: "fixed", month: 12, day: 25 },
+                    },
+                ],
+            }),
+        ).toThrow("`workingDays`");
     });
 });

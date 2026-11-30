@@ -21,7 +21,7 @@ const defaultWorkingDays = [1, 2, 3, 4, 5] as const;
  * `"next-weekday"` moves forward to the next day that is not a weekend.
  * `"next-monday"` moves a weekend holiday to Monday. `"none"` returns the date.
  *
- * @throws {@link RangeError} When `policy` is unknown.
+ * @throws {@link RangeError} When `policy` is unknown, or `policy` is `"next-weekday"` and `workingDays` names no open weekday.
  * @throws {@link TypeError} When `date` is not a calendar date or `workingDays` is not an array.
  * @example
  * getObservedDate({ date: { year: 2020, month: 7, day: 4 }, policy: "nearest-weekday" }); // { year: 2020, month: 7, day: 3 }

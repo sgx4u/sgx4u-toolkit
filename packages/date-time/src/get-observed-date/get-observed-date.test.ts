@@ -79,6 +79,30 @@ describe("getObservedDate", () => {
         ).toThrow("`date`");
     });
 
+    it("throws when next-weekday has no open weekday", () => {
+        expect(() =>
+            getObservedDate({
+                date: independenceDay,
+                policy: "next-weekday",
+                workingDays: [],
+            }),
+        ).toThrow(RangeError);
+        expect(() =>
+            getObservedDate({
+                date: independenceDay,
+                policy: "next-weekday",
+                workingDays: [],
+            }),
+        ).toThrow("`workingDays`");
+        expect(
+            getObservedDate({
+                date: independenceDay,
+                policy: "nearest-weekday",
+                workingDays: [],
+            }),
+        ).toEqual({ year: 2026, month: 7, day: 3 });
+    });
+
     it("treats non-working days as the weekend", () => {
         expect(
             getObservedDate({
