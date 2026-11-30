@@ -1,7 +1,7 @@
 {
     "name": "@sgx4u/chunk",
     "version": "0.0.0",
-    "description": "TODO: one sentence describing @sgx4u/chunk.",
+    "description": "Splits text and Markdown into token-bounded chunks and trims Markdown to a token budget.",
     "license": "MIT",
     "author": "Subhajit Ghosh",
     "type": "module",
@@ -37,7 +37,7 @@
         "typecheck": "tsc --noEmit",
         "test": "vitest run --coverage",
         "lint": "eslint . --max-warnings 0",
-        "check:package": "publint && attw --pack . && size-limit"
+        "check:package": "publint && attw --pack . --profile node16 && size-limit"
     },
     "devDependencies": {
         "@arethetypeswrong/cli": "catalog:",
@@ -48,6 +48,7 @@
         "@size-limit/preset-small-lib": "catalog:",
         "@vitest/coverage-v8": "catalog:",
         "eslint": "catalog:",
+        "fast-check": "catalog:",
         "publint": "catalog:",
         "size-limit": "catalog:",
         "tsdown": "catalog:",
@@ -69,16 +70,44 @@
     },
     "size-limit": [
         {
-            "name": "packageIdentifier",
+            "name": "estimateTokenCount",
             "path": "dist/index.js",
-            "import": "{ packageIdentifier }",
-            "limit": "0.5 kB",
+            "import": "{ estimateTokenCount }",
+            "limit": "0.35 kB",
+            "brotli": true
+        },
+        {
+            "name": "chunkText",
+            "path": "dist/index.js",
+            "import": "{ chunkText }",
+            "limit": "1.85 kB",
+            "brotli": true
+        },
+        {
+            "name": "chunkMarkdown",
+            "path": "dist/index.js",
+            "import": "{ chunkMarkdown }",
+            "limit": "4.70 kB",
+            "brotli": true
+        },
+        {
+            "name": "truncateMarkdownToTokens",
+            "path": "dist/index.js",
+            "import": "{ truncateMarkdownToTokens }",
+            "limit": "3.20 kB",
+            "brotli": true
+        },
+        {
+            "name": "createChunker",
+            "path": "dist/index.js",
+            "import": "{ createChunker }",
+            "limit": "6.05 kB",
             "brotli": true
         },
         {
             "name": "root",
             "path": "dist/index.js",
-            "limit": "0.5 kB",
+            "limit": "6.10 kB",
             "brotli": true
         }
     ]

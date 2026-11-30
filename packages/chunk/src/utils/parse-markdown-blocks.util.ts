@@ -1,0 +1,533 @@
+/** One physical line, including its line break in `end` when it has one. */
+export interface MarkdownLineType {
+    start: number;
+    end: number;
+    text: string;
+}
+
+interface MarkdownBlockBaseType {
+    start: number;
+    end: number;
+    lineSpans: readonly MarkdownLineType[];
+    /** Heading titles in force after this block, outermost first. */
+    headingPath: readonly string[];
+}
+
+/**
+ * A Markdown block with source offsets.
+ *
+ * The blocks partition the string. `start` of the first block is 0 and `end`
+ * of the last is the string length, including blank lines that sit between
+ * blocks.
+ */
+export type MarkdownBlockType = MarkdownBlockBaseType &
+    (
+        | {
+              kind: "heading";
+              headingLevel: number;
+              headingText: string;
+          }
+        | { kind: "paragraph" }
+        | { kind: "list-item" }
+        | { kind: "blockquote" }
+        | { kind: "thematic-break" }
+        | { kind: "table" }
+        | {
+              kind: "code-fence";
+              fenceMarker: string;
+              fenceRemainder: string;
+              hasClosingFence: boolean;
+          }
+    );
+
+interface RawMarkdownBlockType {
+    kind: MarkdownBlockType["kind"];
+    lineSpans: readonly MarkdownLineType[];
+    headingLevel: number;
+    headingText: string;
+    fenceMarker: string;
+    fenceRemainder: string;
+    hasClosingFence: boolean;
+}
+
+/**
+ * Parses `markdown` into blocks in document order.
+ *
+ * The parser recognizes ATX and setext headings, fenced code, GFM tables,
+ * list items, blockquotes, thematic breaks, and paragraphs. It is not a full
+ * CommonMark parser. Indented code blocks and raw HTML are paragraphs.
+ */
+export function parseMarkdownBlocks(markdown: string): MarkdownBlockType[] {
+    const lines = splitPhysicalLines(markdown);
+    const rawBlocks: RawMarkdownBlockType[] = [];
+    let index = 0;
+
+    while (index < lines.length) {
+        const line = lines[index] as MarkdownLineType;
+        if (isBlankLine(line.text)) {
+            index += 1;
+            continue;
+        }
+
+        const fence = readFence(lines, index);
+        if (fence !== undefined) {
+            rawBlocks.push(fence.block);
+            index = fence.nextIndex;
+            continue;
+        }
+
+        const atxHeading = readAtxHeading(line);
+        if (atxHeading !== undefined) {
+            rawBlocks.push(atxHeading);
+            index += 1;
+            continue;
+        }
+
+        const setextHeading = readSetextHeading(lines, index);
+        if (setextHeading !== undefined) {
+            rawBlocks.push(setextHeading.block);
+            index = setextHeading.nextIndex;
+            continue;
+        }
+
+        const table = readTable(lines, index);
+        if (table !== undefined) {
+            rawBlocks.push(table.block);
+            index = table.nextIndex;
+            continue;
+        }
+
+        const listItem = readListItem(lines, index);
+        if (listItem !== undefined) {
+            rawBlocks.push(listItem.block);
+            index = listItem.nextIndex;
+            continue;
+        }
+
+        const blockquote = readBlockquote(lines, index);
+        if (blockquote !== undefined) {
+            rawBlocks.push(blockquote.block);
+            index = blockquote.nextIndex;
+            continue;
+        }
+
+        if (isThematicBreak(line.text)) {
+            rawBlocks.push(rawBlock("thematic-break", [line]));
+            index += 1;
+            continue;
+        }
+
+        const paragraph = readParagraph(lines, index);
+        rawBlocks.push(paragraph.block);
+        index = paragraph.nextIndex;
+    }
+
+    return placeBlocks(markdown, rawBlocks);
+}
+
+/** True when `block` must not be cut except when that block alone is too big. */
+export function isProtectedMarkdownBlock(block: MarkdownBlockType): boolean {
+    return (
+        block.kind === "code-fence" ||
+        block.kind === "table" ||
+        block.kind === "list-item"
+    );
+}
+
+/**
+ * Opening fence on `text`, or `undefined` when the line is not one.
+ *
+ * A backtick fence whose info string contains a backtick is not an opening.
+ */
+export function readFenceOpening(
+    text: string,
+): { marker: string; remainder: string } | undefined {
+    const match = /^( {0,3})(`{3,}|~{3,})(.*)$/.exec(text);
+    if (match === null) return undefined;
+    const marker = match[2] as string;
+    const remainder = match[3] ?? "";
+    if (marker.startsWith("`") && remainder.includes("`")) return undefined;
+    return { marker, remainder };
+}
+
+/** True when `text` closes an opening fence of `marker`. */
+export function isFenceClosingLine(text: string, marker: string): boolean {
+    const match = /^( {0,3})([`~]+)[ \t]*$/.exec(text);
+    if (match === null) return false;
+    const closing = match[2];
+    const character = marker[0];
+    if (closing === undefined || character === undefined) return false;
+    if (closing.length < marker.length) return false;
+    for (const symbol of closing) {
+        if (symbol !== character) return false;
+    }
+    return true;
+}
+
+function splitPhysicalLines(markdown: string): MarkdownLineType[] {
+    const lines: MarkdownLineType[] = [];
+    let start = 0;
+    for (const match of markdown.matchAll(/\r\n|\n|\r/g)) {
+        const matchIndex = match.index ?? 0;
+        const end = matchIndex + match[0].length;
+        lines.push({
+            start,
+            end,
+            text: markdown.slice(start, matchIndex),
+        });
+        start = end;
+    }
+    if (start < markdown.length || lines.length === 0) {
+        lines.push({
+            start,
+            end: markdown.length,
+            text: markdown.slice(start),
+        });
+    }
+    return lines;
+}
+
+function readFence(
+    lines: readonly MarkdownLineType[],
+    index: number,
+): { block: RawMarkdownBlockType; nextIndex: number } | undefined {
+    const openingLine = lines[index];
+    if (openingLine === undefined) return undefined;
+    const opening = readFenceOpening(openingLine.text);
+    if (opening === undefined) return undefined;
+
+    let nextIndex = index + 1;
+    let hasClosingFence = false;
+    while (nextIndex < lines.length) {
+        const current = lines[nextIndex];
+        if (
+            current !== undefined &&
+            isFenceClosingLine(current.text, opening.marker)
+        ) {
+            hasClosingFence = true;
+            nextIndex += 1;
+            break;
+        }
+        nextIndex += 1;
+    }
+
+    return {
+        block: {
+            ...rawBlock("code-fence", lines.slice(index, nextIndex)),
+            fenceMarker: opening.marker,
+            fenceRemainder: opening.remainder,
+            hasClosingFence,
+        },
+        nextIndex,
+    };
+}
+
+function readAtxHeading(
+    line: MarkdownLineType,
+): RawMarkdownBlockType | undefined {
+    const match = /^( {0,3})(#{1,6})(?:[ \t]+(.*)|[ \t]*)$/.exec(line.text);
+    if (match === null) return undefined;
+    const marks = match[2];
+    if (marks === undefined) return undefined;
+    const title = (match[3] ?? "").replace(/[ \t]+#+\s*$/, "").trim();
+    return {
+        ...rawBlock("heading", [line]),
+        headingLevel: marks.length,
+        headingText: title,
+    };
+}
+
+function readSetextHeading(
+    lines: readonly MarkdownLineType[],
+    index: number,
+): { block: RawMarkdownBlockType; nextIndex: number } | undefined {
+    const textLine = lines[index];
+    const underline = lines[index + 1];
+    if (textLine === undefined || underline === undefined) return undefined;
+    if (isBlankLine(textLine.text)) return undefined;
+    if (readFenceOpening(textLine.text) !== undefined) return undefined;
+    if (readAtxHeading(textLine) !== undefined) return undefined;
+    if (listMarkerIndent(textLine.text) !== undefined) return undefined;
+    if (isBlockquoteLine(textLine.text)) return undefined;
+
+    const match = /^( {0,3})(=+|-+)[ \t]*$/.exec(underline.text);
+    if (match === null) return undefined;
+    const marks = match[2];
+    if (marks === undefined) return undefined;
+
+    return {
+        block: {
+            ...rawBlock("heading", [textLine, underline]),
+            headingLevel: marks.startsWith("=") ? 1 : 2,
+            headingText: textLine.text.trim(),
+        },
+        nextIndex: index + 2,
+    };
+}
+
+function readTable(
+    lines: readonly MarkdownLineType[],
+    index: number,
+): { block: RawMarkdownBlockType; nextIndex: number } | undefined {
+    if (!isTableStart(lines, index)) return undefined;
+    let nextIndex = index + 2;
+    while (nextIndex < lines.length) {
+        const current = lines[nextIndex];
+        if (current === undefined || isBlankLine(current.text)) break;
+        if (!current.text.includes("|")) break;
+        if (readFenceOpening(current.text) !== undefined) break;
+        if (isThematicBreak(current.text)) break;
+        if (/^( {0,3})#{1,6}(?:\s|$)/.test(current.text)) break;
+        nextIndex += 1;
+    }
+    return {
+        block: rawBlock("table", lines.slice(index, nextIndex)),
+        nextIndex,
+    };
+}
+
+function readListItem(
+    lines: readonly MarkdownLineType[],
+    index: number,
+): { block: RawMarkdownBlockType; nextIndex: number } | undefined {
+    const first = lines[index];
+    if (first === undefined) return undefined;
+    const markerIndent = listMarkerIndent(first.text);
+    if (markerIndent === undefined) return undefined;
+
+    let nextIndex = index + 1;
+    while (nextIndex < lines.length) {
+        const current = lines[nextIndex];
+        if (current === undefined) break;
+        if (isBlankLine(current.text)) {
+            const lookAhead = nextContentLine(lines, nextIndex + 1);
+            if (lookAhead === undefined) {
+                nextIndex = lines.length;
+                break;
+            }
+            if (endsListItem(lines[lookAhead], markerIndent)) break;
+            nextIndex += 1;
+            continue;
+        }
+        if (endsListItem(current, markerIndent)) break;
+        nextIndex += 1;
+    }
+
+    return {
+        block: rawBlock("list-item", lines.slice(index, nextIndex)),
+        nextIndex,
+    };
+}
+
+function readBlockquote(
+    lines: readonly MarkdownLineType[],
+    index: number,
+): { block: RawMarkdownBlockType; nextIndex: number } | undefined {
+    const first = lines[index];
+    if (first === undefined || !isBlockquoteLine(first.text)) return undefined;
+
+    let nextIndex = index + 1;
+    while (nextIndex < lines.length) {
+        const current = lines[nextIndex];
+        if (current === undefined) break;
+        if (isBlankLine(current.text)) {
+            const lookAhead = nextContentLine(lines, nextIndex + 1);
+            const looked =
+                lookAhead === undefined ? undefined : lines[lookAhead];
+            if (looked !== undefined && isBlockquoteLine(looked.text)) {
+                nextIndex += 1;
+                continue;
+            }
+            break;
+        }
+        if (!isBlockquoteLine(current.text)) break;
+        nextIndex += 1;
+    }
+
+    return {
+        block: rawBlock("blockquote", lines.slice(index, nextIndex)),
+        nextIndex,
+    };
+}
+
+function readParagraph(
+    lines: readonly MarkdownLineType[],
+    index: number,
+): { block: RawMarkdownBlockType; nextIndex: number } {
+    let nextIndex = index + 1;
+    while (nextIndex < lines.length && !startsNewBlock(lines, nextIndex)) {
+        nextIndex += 1;
+    }
+    return {
+        block: rawBlock("paragraph", lines.slice(index, nextIndex)),
+        nextIndex,
+    };
+}
+
+function placeBlocks(
+    markdown: string,
+    rawBlocks: readonly RawMarkdownBlockType[],
+): MarkdownBlockType[] {
+    const placed: MarkdownBlockType[] = [];
+    const headingStack: { level: number; text: string }[] = [];
+
+    for (let index = 0; index < rawBlocks.length; index++) {
+        const raw = rawBlocks[index];
+        if (raw === undefined || raw.lineSpans.length === 0) continue;
+        const previous = placed[placed.length - 1];
+        const start = previous === undefined ? 0 : previous.end;
+        const next = rawBlocks[index + 1];
+        const nextLine = next?.lineSpans[0];
+        const end = nextLine === undefined ? markdown.length : nextLine.start;
+
+        if (raw.kind === "heading") {
+            while (headingStack.length > 0) {
+                const top = headingStack[headingStack.length - 1];
+                if (top === undefined || top.level < raw.headingLevel) break;
+                headingStack.pop();
+            }
+            headingStack.push({
+                level: raw.headingLevel,
+                text: raw.headingText,
+            });
+        }
+
+        const headingPath = headingStack.map((entry) => entry.text);
+        placed.push(toPublicBlock(raw, start, end, headingPath));
+    }
+
+    return placed;
+}
+
+function toPublicBlock(
+    raw: RawMarkdownBlockType,
+    start: number,
+    end: number,
+    headingPath: readonly string[],
+): MarkdownBlockType {
+    const base = { start, end, lineSpans: raw.lineSpans, headingPath };
+    if (raw.kind === "heading") {
+        return {
+            ...base,
+            kind: "heading",
+            headingLevel: raw.headingLevel,
+            headingText: raw.headingText,
+        };
+    }
+    if (raw.kind === "code-fence") {
+        return {
+            ...base,
+            kind: "code-fence",
+            fenceMarker: raw.fenceMarker,
+            fenceRemainder: raw.fenceRemainder,
+            hasClosingFence: raw.hasClosingFence,
+        };
+    }
+    if (raw.kind === "table") return { ...base, kind: "table" };
+    if (raw.kind === "list-item") return { ...base, kind: "list-item" };
+    if (raw.kind === "blockquote") return { ...base, kind: "blockquote" };
+    if (raw.kind === "thematic-break") {
+        return { ...base, kind: "thematic-break" };
+    }
+    return { ...base, kind: "paragraph" };
+}
+
+function rawBlock(
+    kind: MarkdownBlockType["kind"],
+    lineSpans: readonly MarkdownLineType[],
+): RawMarkdownBlockType {
+    return {
+        kind,
+        lineSpans,
+        headingLevel: 0,
+        headingText: "",
+        fenceMarker: "",
+        fenceRemainder: "",
+        hasClosingFence: false,
+    };
+}
+
+function startsNewBlock(
+    lines: readonly MarkdownLineType[],
+    index: number,
+): boolean {
+    const line = lines[index];
+    if (line === undefined || isBlankLine(line.text)) return true;
+    if (readFenceOpening(line.text) !== undefined) return true;
+    if (readAtxHeading(line) !== undefined) return true;
+    if (isThematicBreak(line.text)) return true;
+    if (isBlockquoteLine(line.text)) return true;
+    if (listMarkerIndent(line.text) !== undefined) return true;
+    if (isTableStart(lines, index)) return true;
+    return false;
+}
+
+function endsListItem(
+    line: MarkdownLineType | undefined,
+    markerIndent: number,
+): boolean {
+    if (line === undefined) return true;
+    const indent = listMarkerIndent(line.text);
+    if (indent !== undefined && indent <= markerIndent) return true;
+    if (leadingWhitespaceLength(line.text) > markerIndent) return false;
+    if (readFenceOpening(line.text) !== undefined) return true;
+    if (readAtxHeading(line) !== undefined) return true;
+    if (isThematicBreak(line.text)) return true;
+    return false;
+}
+
+function isTableStart(
+    lines: readonly MarkdownLineType[],
+    index: number,
+): boolean {
+    const header = lines[index];
+    const separator = lines[index + 1];
+    if (header === undefined || separator === undefined) return false;
+    if (!header.text.includes("|")) return false;
+    if (readFenceOpening(header.text) !== undefined) return false;
+    if (listMarkerIndent(header.text) !== undefined) return false;
+    return isTableSeparator(separator.text);
+}
+
+function isTableSeparator(text: string): boolean {
+    const trimmed = text.trim();
+    if (!trimmed.includes("|")) return false;
+    const cells = trimmed.replace(/^\|/, "").replace(/\|$/, "").split("|");
+    return (
+        cells.length > 0 &&
+        cells.every((cell) => /^:?-{3,}:?$/.test(cell.trim()))
+    );
+}
+
+function listMarkerIndent(text: string): number | undefined {
+    const match = /^([ \t]{0,3})([-*+]|\d{1,9}[.)])[ \t]+/.exec(text);
+    if (match === null) return undefined;
+    return (match[1] ?? "").length;
+}
+
+function isThematicBreak(text: string): boolean {
+    return /^( {0,3})([-*_])(?:[ \t]*\2){2,}[ \t]*$/.test(text);
+}
+
+function isBlockquoteLine(text: string): boolean {
+    return /^ {0,3}>/.test(text);
+}
+
+function isBlankLine(text: string): boolean {
+    return /^[ \t]*$/.test(text);
+}
+
+function leadingWhitespaceLength(text: string): number {
+    return /^[ \t]*/.exec(text)?.[0].length ?? 0;
+}
+
+function nextContentLine(
+    lines: readonly MarkdownLineType[],
+    index: number,
+): number | undefined {
+    for (let cursor = index; cursor < lines.length; cursor++) {
+        const line = lines[cursor];
+        if (line !== undefined && !isBlankLine(line.text)) return cursor;
+    }
+    return undefined;
+}

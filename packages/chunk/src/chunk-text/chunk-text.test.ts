@@ -1,0 +1,299 @@
+import { describe, expect, it } from "vitest";
+import { chunkText, estimateTokenCount } from "../index.js";
+
+function countWords(text: string): number {
+    const trimmed = text.trim();
+    if (trimmed.length === 0) return 0;
+    return trimmed.split(/\s+/).length;
+}
+
+function countCodePoints(text: string): number {
+    return [...text].length;
+}
+
+describe("chunkText", () => {
+    it("returns an empty list for empty or whitespace-only text", () => {
+        expect(chunkText({ text: "" })).toEqual([]);
+        expect(chunkText({ text: " \n\t " })).toEqual([]);
+    });
+
+    it("returns one exact slice when the text fits", () => {
+        const text = "hello world";
+        const chunks = chunkText({ text, maxTokens: 20, overlapTokens: 0 });
+        expect(chunks).toEqual([
+            {
+                text,
+                index: 0,
+                start: 0,
+                end: text.length,
+                tokenCount: estimateTokenCount(text),
+                headingPath: [],
+            },
+        ]);
+    });
+
+    it("uses estimateTokenCount when countTokens is omitted", () => {
+        const chunks = chunkText({
+            text: "hello",
+            maxTokens: 10,
+            overlapTokens: 0,
+        });
+        expect(chunks[0]?.tokenCount).toBe(estimateTokenCount("hello"));
+    });
+
+    it("packs sentences up to maxTokens and keeps exact slices", () => {
+        const text = "One two. Three four. Five six.";
+        const chunks = chunkText({
+            text,
+            maxTokens: 4,
+            overlapTokens: 0,
+            countTokens: countWords,
+        });
+
+        expect(chunks.map((chunk) => chunk.text)).toEqual([
+            "One two. Three four. ",
+            "Five six.",
+        ]);
+        for (const chunk of chunks) {
+            expect(chunk.text).toBe(text.slice(chunk.start, chunk.end));
+            expect(chunk.tokenCount).toBe(countWords(chunk.text));
+            expect(chunk.tokenCount).toBeLessThanOrEqual(4);
+            expect(chunk.headingPath).toEqual([]);
+        }
+        expect(chunks.map((chunk) => chunk.index)).toEqual([0, 1]);
+        expect(chunks[0]?.end).toBe(chunks[1]?.start);
+    });
+
+    it("covers every character when overlap is zero", () => {
+        const text = "Alpha beta.\n\nGamma delta.\n\nEpsilon zeta.";
+        const chunks = chunkText({
+            text,
+            maxTokens: 2,
+            overlapTokens: 0,
+            countTokens: countWords,
+        });
+        const covered = chunks.map((chunk) => chunk.text).join("");
+        expect(covered).toBe(text);
+        for (let index = 1; index < chunks.length; index += 1) {
+            expect(chunks[index - 1]?.end).toBeLessThanOrEqual(
+                chunks[index]?.start ?? 0,
+            );
+        }
+    });
+
+    it("overlaps on a sentence boundary and stays within both limits", () => {
+        const text = "One two. Three four. Five six.";
+        const chunks = chunkText({
+            text,
+            maxTokens: 4,
+            overlapTokens: 2,
+            countTokens: countWords,
+        });
+
+        expect(chunks.map((chunk) => chunk.text)).toEqual([
+            "One two. Three four. ",
+            "Three four. Five six.",
+        ]);
+        const overlappedChunk = chunks[1];
+        expect(overlappedChunk?.tokenCount).toBeLessThanOrEqual(4);
+        expect(countWords("Three four. ")).toBeLessThanOrEqual(2);
+        expect(overlappedChunk?.text).toBe(
+            text.slice(overlappedChunk?.start ?? 0, overlappedChunk?.end ?? 0),
+        );
+    });
+
+    it("skips a sentence overlap that would push the next chunk over maxTokens", () => {
+        const text = "Hi. One two three. Four five.";
+        const chunks = chunkText({
+            text,
+            maxTokens: 4,
+            overlapTokens: 2,
+            countTokens: countWords,
+        });
+        expect(chunks.every((chunk) => chunk.tokenCount <= 4)).toBe(true);
+        expect(chunks.at(-1)?.text.startsWith("Four")).toBe(true);
+    });
+
+    it("drops overlap when adding it would pass maxTokens", () => {
+        const text = "One two three. Four five six.";
+        const chunks = chunkText({
+            text,
+            maxTokens: 3,
+            overlapTokens: 2,
+            countTokens: countWords,
+        });
+        expect(chunks.every((chunk) => chunk.tokenCount <= 3)).toBe(true);
+        expect(chunks[1]?.text.startsWith("Four")).toBe(true);
+    });
+
+    it("splits an over-long word into graphemes that do not break a surrogate pair", () => {
+        const text = `short ${"x".repeat(20)} 🙂`;
+        const chunks = chunkText({
+            text,
+            maxTokens: 4,
+            overlapTokens: 0,
+            countTokens: countCodePoints,
+        });
+        const emoji = chunks.find((chunk) => chunk.text.includes("🙂"));
+        expect(emoji?.text).toContain("🙂");
+        expect(emoji?.text).toBe(
+            text.slice(emoji?.start ?? 0, emoji?.end ?? 0),
+        );
+        for (const chunk of chunks) {
+            expect(chunk.tokenCount).toBeLessThanOrEqual(4);
+            expect(chunk.text).toBe(text.slice(chunk.start, chunk.end));
+        }
+    });
+
+    it("throws RangeError when one grapheme exceeds maxTokens", () => {
+        expect(() =>
+            chunkText({
+                text: "👨‍👩‍👧‍👦",
+                maxTokens: 1,
+                overlapTokens: 0,
+            }),
+        ).toThrow(RangeError);
+    });
+
+    it("applies the openai preset and lets explicit sizes replace it", () => {
+        const text = "One two. ".repeat(400);
+        const defaultChunks = chunkText({ text, preset: "default" });
+        const openAIChunks = chunkText({ text, preset: "openai" });
+        expect(defaultChunks.length).toBeGreaterThan(1);
+        expect(openAIChunks.length).toBeGreaterThan(1);
+        expect(openAIChunks[1]?.start).toBeLessThan(
+            defaultChunks[1]?.start ?? 0,
+        );
+
+        const overridden = chunkText({
+            text: "One two. Three four. Five six. Seven eight.",
+            preset: "openai",
+            maxTokens: 8,
+            overlapTokens: 0,
+            countTokens: countWords,
+        });
+        expect(overridden).toHaveLength(1);
+    });
+
+    it("accepts locale tags that Intl.Segmenter supports", () => {
+        const text = "Bonjour le monde. Deuxième phrase.";
+        const chunks = chunkText({
+            text,
+            locale: "fr",
+            maxTokens: 3,
+            overlapTokens: 0,
+            countTokens: countWords,
+        });
+        expect(chunks.length).toBeGreaterThan(1);
+        expect(chunks.map((chunk) => chunk.text).join("")).toBe(text);
+    });
+
+    it("does not change the options object", () => {
+        const options = Object.freeze({
+            text: "hello",
+            maxTokens: 10,
+            overlapTokens: 0,
+        });
+        expect(chunkText(options)[0]?.text).toBe("hello");
+    });
+
+    it("returns the same chunks for the same input", () => {
+        const options = {
+            text: "One two. Three four.",
+            maxTokens: 2,
+            overlapTokens: 0,
+            countTokens: countWords,
+        };
+        expect(chunkText(options)).toEqual(chunkText(options));
+    });
+
+    it("splits on carriage returns and a fractional overlap is rejected", () => {
+        const text = "Alpha beta.\r\n\r\nGamma delta.";
+        const chunks = chunkText({
+            text,
+            maxTokens: 2,
+            overlapTokens: 0,
+            countTokens: countWords,
+        });
+        expect(chunks.map((chunk) => chunk.text).join("")).toBe(text);
+        expect(() =>
+            chunkText({ text: "hello", maxTokens: 10, overlapTokens: 1.5 }),
+        ).toThrow(/overlapTokens/);
+        expect(() =>
+            chunkText({
+                text: "hello",
+                maxTokens: 10,
+                overlapTokens: 0,
+                countTokens: 4 as unknown as (value: string) => number,
+            }),
+        ).toThrow(/countTokens/);
+        expect(() =>
+            chunkText({
+                text: "hello",
+                maxTokens: 10,
+                overlapTokens: 0,
+                locale: 4 as unknown as string,
+            }),
+        ).toThrow(/locale/);
+        expect(() => chunkText(null as unknown as { text: string })).toThrow(
+            TypeError,
+        );
+        expect(() => estimateTokenCount(1n as unknown as string)).toThrow(/1n/);
+        expect(() =>
+            estimateTokenCount(Symbol("token") as unknown as string),
+        ).toThrow(/Symbol/);
+    });
+
+    it("throws when sizes, the counter, or the locale are invalid", () => {
+        const text = "hello";
+        expect(() =>
+            chunkText({ text, maxTokens: 0, overlapTokens: 0 }),
+        ).toThrow(RangeError);
+        expect(() =>
+            chunkText({ text, maxTokens: 1.5, overlapTokens: 0 }),
+        ).toThrow(/maxTokens/);
+        expect(() =>
+            chunkText({ text, maxTokens: 10, overlapTokens: -1 }),
+        ).toThrow(/overlapTokens/);
+        expect(() =>
+            chunkText({ text, maxTokens: 10, overlapTokens: 10 }),
+        ).toThrow(/overlapTokens must be less than maxTokens/);
+        expect(() =>
+            chunkText({
+                text,
+                maxTokens: 10,
+                overlapTokens: 0,
+                countTokens: () => Number.NaN,
+            }),
+        ).toThrow(/countTokens/);
+        expect(() =>
+            chunkText({
+                text,
+                maxTokens: 10,
+                overlapTokens: 0,
+                countTokens: () => -1,
+            }),
+        ).toThrow(RangeError);
+        expect(() => chunkText({ text, preset: "large" as "default" })).toThrow(
+            /preset/,
+        );
+        expect(() =>
+            chunkText({
+                text,
+                maxTokens: 10,
+                overlapTokens: 0,
+                locale: "not a locale !!!",
+            }),
+        ).toThrow(/locale/);
+        expect(() => chunkText("hello" as unknown as { text: string })).toThrow(
+            TypeError,
+        );
+        expect(() =>
+            chunkText({
+                text: 12 as unknown as string,
+                maxTokens: 10,
+                overlapTokens: 0,
+            }),
+        ).toThrow(/text must be a string/);
+    });
+});
