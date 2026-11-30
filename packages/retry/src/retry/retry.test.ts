@@ -1,3 +1,4 @@
+import fc from "fast-check";
 import { describe, expect, it, vi } from "vitest";
 import { retry } from "../index.js";
 
@@ -597,6 +598,120 @@ describe("retry", () => {
                 },
             }),
         ).rejects.toThrow("listener");
+    });
+
+    it("calls run at most retries + 1 times", async () => {
+        await fc.assert(
+            fc.asyncProperty(
+                fc.integer({ min: 0, max: 4 }),
+                async (retries) => {
+                    let calls = 0;
+                    await retry({
+                        retries,
+                        minimumDelay: 0,
+                        jitter: "none",
+                        run: () => {
+                            calls += 1;
+                            throw new TypeError("offline");
+                        },
+                    }).catch(() => undefined);
+                    return calls === retries + 1;
+                },
+            ),
+            { numRuns: 12 },
+        );
+    });
+
+    it("keeps the total wait inside maximumElapsedTime", async () => {
+        await fc.assert(
+            fc.asyncProperty(
+                fc.integer({ min: 1, max: 200 }),
+                fc.integer({ min: 0, max: 5_000 }),
+                async (budget, serverDelay) => {
+                    vi.useFakeTimers();
+                    try {
+                        const delays: number[] = [];
+                        const promise = retry({
+                            retries: 4,
+                            minimumDelay: 0,
+                            jitter: "none",
+                            maximumDelay: 10_000,
+                            maximumElapsedTime: budget,
+                            getRetryDelay: () => serverDelay,
+                            run: ({ attempt }) => {
+                                if (attempt < 5) {
+                                    return new Response(null, { status: 429 });
+                                }
+                                return "done";
+                            },
+                            onRetry: ({ delay }) => {
+                                delays.push(delay);
+                            },
+                        });
+                        await vi.advanceTimersByTimeAsync(budget + 1);
+                        await promise.catch(() => undefined);
+                        const waited = delays.reduce(
+                            (sum, delay) => sum + delay,
+                            0,
+                        );
+                        return waited <= budget;
+                    } finally {
+                        vi.useRealTimers();
+                    }
+                },
+            ),
+            { numRuns: 12 },
+        );
+    });
+
+    it("does not let jitter shorten a server delay below the caps", async () => {
+        await fc.assert(
+            fc.asyncProperty(
+                fc.integer({ min: 0, max: 400 }),
+                fc.integer({ min: 0, max: 400 }),
+                fc.integer({ min: 1, max: 400 }),
+                fc.double({ min: 0, max: 1, noNaN: true }),
+                async (serverDelay, maximumDelay, budget, randomUnit) => {
+                    vi.useFakeTimers();
+                    try {
+                        const delays: number[] = [];
+                        const promise = retry({
+                            retries: 1,
+                            minimumDelay: 50,
+                            maximumDelay,
+                            jitter: "full",
+                            random: () => randomUnit,
+                            maximumElapsedTime: budget,
+                            getRetryDelay: () => serverDelay,
+                            run: ({ attempt }) => {
+                                if (attempt === 1) {
+                                    return new Response(null, { status: 503 });
+                                }
+                                return "done";
+                            },
+                            onRetry: ({ delay }) => {
+                                delays.push(delay);
+                            },
+                        });
+                        await vi.advanceTimersByTimeAsync(
+                            budget + maximumDelay,
+                        );
+                        await promise.catch(() => undefined);
+                        if (delays.length === 0) return budget === 0;
+                        const floor = Math.min(
+                            serverDelay,
+                            maximumDelay,
+                            budget,
+                        );
+                        const ceiling = Math.min(maximumDelay, budget);
+                        return delays[0]! >= floor && delays[0]! <= ceiling;
+                    } finally {
+                        vi.useRealTimers();
+                    }
+                },
+            ),
+            { numRuns: 16 },
+        );
     });
 
     it("passes an already aborted signal when the timeout is 0", async () => {

@@ -1,3 +1,4 @@
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { getBackoffDelay } from "../index.js";
 
@@ -226,6 +227,65 @@ describe("getBackoffDelay", () => {
                 factor: 1n as never,
             }),
         ).toThrow(/1n/);
+    });
+
+    it("stays inside 0 and maximumDelay for every jitter", () => {
+        fc.assert(
+            fc.property(
+                fc.integer({ min: 1, max: 12 }),
+                fc.integer({ min: 0, max: 400 }),
+                fc.integer({ min: 0, max: 400 }),
+                fc.double({ min: 0.25, max: 3, noNaN: true }),
+                fc.constantFrom("full", "equal", "none"),
+                fc.double({ min: 0, max: 1, noNaN: true }),
+                (
+                    attempt,
+                    minimumDelay,
+                    maximumDelay,
+                    factor,
+                    jitter,
+                    randomUnit,
+                ) => {
+                    const delay = getBackoffDelay({
+                        attempt,
+                        minimumDelay,
+                        maximumDelay,
+                        factor,
+                        jitter,
+                        random: () => randomUnit,
+                    });
+                    return delay >= 0 && delay <= maximumDelay;
+                },
+            ),
+            { numRuns: 40 },
+        );
+    });
+
+    it("is non-decreasing without jitter until the cap", () => {
+        fc.assert(
+            fc.property(
+                fc.integer({ min: 0, max: 200 }),
+                fc.integer({ min: 0, max: 200 }),
+                fc.double({ min: 1, max: 3, noNaN: true }),
+                (minimumDelay, maximumExtra, factor) => {
+                    const maximumDelay = minimumDelay + maximumExtra;
+                    let previous = 0;
+                    for (let attempt = 1; attempt <= 8; attempt += 1) {
+                        const delay = getBackoffDelay({
+                            attempt,
+                            minimumDelay,
+                            maximumDelay,
+                            factor,
+                            jitter: "none",
+                        });
+                        if (delay < previous) return false;
+                        previous = delay;
+                    }
+                    return previous <= maximumDelay;
+                },
+            ),
+            { numRuns: 30 },
+        );
     });
 
     it("names the received value in the error", () => {

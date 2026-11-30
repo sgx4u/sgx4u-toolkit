@@ -1,3 +1,4 @@
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { getRateLimitReset } from "../rate-limit-headers.js";
 
@@ -225,6 +226,57 @@ describe("getRateLimitReset", () => {
                 { now },
             )?.source,
         ).toBe("github-minimum-wait");
+    });
+
+    it("parses a Go-style duration to the exact milliseconds", () => {
+        fc.assert(
+            fc.property(
+                fc.integer({ min: 0, max: 20 }),
+                fc.integer({ min: 0, max: 59 }),
+                fc.integer({ min: 0, max: 59 }),
+                fc.integer({ min: 0, max: 999 }),
+                (hours, minutes, seconds, milliseconds) => {
+                    const text = `${hours}h${minutes}m${seconds}s${milliseconds}ms`;
+                    const expected =
+                        hours * 3_600_000 +
+                        minutes * 60_000 +
+                        seconds * 1_000 +
+                        milliseconds;
+                    const reset = getRateLimitReset(
+                        new Headers({
+                            "x-ratelimit-reset-requests": text,
+                        }),
+                        { now: 0 },
+                    );
+                    return reset?.delay === expected;
+                },
+            ),
+            { numRuns: 40 },
+        );
+    });
+
+    it("never returns a negative delay or NaN", () => {
+        fc.assert(
+            fc.property(
+                fc.string({ maxLength: 32 }),
+                fc.integer({ min: 0, max: 2_000_000_000_000 }),
+                (text, now) => {
+                    const reset = getRateLimitReset(
+                        new Headers({
+                            "x-ratelimit-reset-requests": text,
+                            "retry-after": text,
+                            ratelimit: text,
+                        }),
+                        { now },
+                    );
+                    return (
+                        reset === undefined ||
+                        (reset.delay >= 0 && !Number.isNaN(reset.delay))
+                    );
+                },
+            ),
+            { numRuns: 30 },
+        );
     });
 
     it("throws when now is not finite", () => {

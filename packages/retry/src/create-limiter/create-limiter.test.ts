@@ -1,3 +1,4 @@
+import fc from "fast-check";
 import { describe, expect, it, vi } from "vitest";
 import { createLimiter } from "../index.js";
 
@@ -211,6 +212,54 @@ describe("createLimiter", () => {
         ).rejects.toThrow("task");
         await expect(limiter.schedule(async () => "next")).resolves.toBe(
             "next",
+        );
+    });
+
+    it("stays inside the concurrency cap and the rolling window", async () => {
+        await fc.assert(
+            fc.asyncProperty(
+                fc.integer({ min: 1, max: 3 }),
+                fc.integer({ min: 1, max: 3 }),
+                fc.integer({ min: 1, max: 6 }),
+                async (concurrency, maximumCallsPerInterval, taskCount) => {
+                    vi.useFakeTimers();
+                    try {
+                        const interval = 100;
+                        const limiter = createLimiter({
+                            concurrency,
+                            maximumCallsPerInterval,
+                            interval,
+                        });
+                        let active = 0;
+                        let highestActive = 0;
+                        const starts: number[] = [];
+                        const tasks = Array.from({ length: taskCount }, () =>
+                            limiter.schedule(async () => {
+                                active += 1;
+                                highestActive = Math.max(highestActive, active);
+                                starts.push(Date.now());
+                                await new Promise<void>((resolve) => {
+                                    setTimeout(resolve, 5);
+                                });
+                                active -= 1;
+                            }),
+                        );
+                        await vi.advanceTimersByTimeAsync(taskCount * interval);
+                        await Promise.all(tasks);
+                        const withinWindow = starts.every((time) => {
+                            const count = starts.filter(
+                                (start) =>
+                                    start > time - interval && start <= time,
+                            ).length;
+                            return count <= maximumCallsPerInterval;
+                        });
+                        return highestActive <= concurrency && withinWindow;
+                    } finally {
+                        vi.useRealTimers();
+                    }
+                },
+            ),
+            { numRuns: 12 },
         );
     });
 

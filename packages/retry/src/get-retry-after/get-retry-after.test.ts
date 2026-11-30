@@ -1,3 +1,4 @@
+import fc from "fast-check";
 import { describe, expect, it, vi } from "vitest";
 import { getRetryAfter } from "../index.js";
 
@@ -79,6 +80,23 @@ describe("getRetryAfter", () => {
         } finally {
             vi.useRealTimers();
         }
+    });
+
+    it("never returns a negative delay or NaN", () => {
+        fc.assert(
+            fc.property(
+                fc.string({ maxLength: 40 }),
+                fc.integer({ min: 0, max: 2_000_000_000_000 }),
+                (text, now) => {
+                    const delay = getRetryAfter(text, { now });
+                    return (
+                        delay === undefined ||
+                        (delay >= 0 && !Number.isNaN(delay))
+                    );
+                },
+            ),
+            { numRuns: 40 },
+        );
     });
 
     it("throws when now is not a finite number", () => {
