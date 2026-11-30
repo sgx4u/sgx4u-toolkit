@@ -321,6 +321,18 @@ describe("parseColor", () => {
             blue: 0,
             alpha: 1,
         });
+        expect(parseColor("rgb(.5, 0, 0)")).toEqual({
+            red: 0.5,
+            green: 0,
+            blue: 0,
+            alpha: 1,
+        });
+        expect(parseColor("rgb(1e-2, 0, 0)")).toEqual({
+            red: 0.01,
+            green: 0,
+            blue: 0,
+            alpha: 1,
+        });
         expect(parseColor("rgb(\n255,\n0,\n0\n)")).toEqual({
             red: 255,
             green: 0,
@@ -473,6 +485,18 @@ describe("parseColor", () => {
         expect(parseColor("hsl(1e2, 100%, 50%)")).toEqual(
             parseColor("hsl(100, 100%, 50%)"),
         );
+        expect(parseColor("hsl(.5, 100%, 50%)")).toEqual(
+            parseColor("hsl(0.5, 100%, 50%)"),
+        );
+        expect(parseColor("hsl(255., 100%, 50%)")).toEqual(
+            parseColor("hsl(255, 100%, 50%)"),
+        );
+        expect(parseColor("hsl(2.55e2, 100%, 50%)")).toEqual(
+            parseColor("hsl(255, 100%, 50%)"),
+        );
+        expect(parseColor("hsl(1e-2, 100%, 50%)")).toEqual(
+            parseColor("hsl(0.01, 100%, 50%)"),
+        );
         expect(parseColor("HSL(120DEG, 100%, 50%)")).toEqual(
             parseColor("hsl(120, 100%, 50%)"),
         );
@@ -524,6 +548,17 @@ describe("parseColor", () => {
             blue: 255,
             alpha: 1,
         });
+    });
+
+    it("rejects a long invalid number with a trailing e without quadratic backtracking", () => {
+        const startedAt = performance.now();
+        expect(
+            parseColor("rgb(" + "0".repeat(8000) + "e, 0, 0)"),
+        ).toBeUndefined();
+        expect(
+            parseColor("hsl(" + "0".repeat(8000) + "e, 0%, 0%)"),
+        ).toBeUndefined();
+        expect(performance.now() - startedAt).toBeLessThan(50);
     });
 
     it("rejects malformed hsl colors and other color functions", () => {
