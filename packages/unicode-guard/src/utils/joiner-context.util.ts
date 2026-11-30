@@ -11,22 +11,6 @@ import {
 import { readCodePoint, readCodePointBefore } from "./read-code-point.util.js";
 import { isSingleExplicitScript } from "./script-of.util.js";
 
-function skipBackward(
-    text: string,
-    index: number,
-    accept: (codePoint: number) => boolean,
-): { index: number; codePoints: number[] } {
-    const codePoints: number[] = [];
-    let cursor = index;
-    while (cursor > 0) {
-        const previous = readCodePointBefore(text, cursor);
-        if (previous === undefined || !accept(previous.codePoint)) break;
-        codePoints.push(previous.codePoint);
-        cursor = previous.index;
-    }
-    return { index: cursor, codePoints };
-}
-
 /**
  * UTS #39 §3.1.1 rule A1: `$LJ $T* ZWNJ $RJ`.
  *
@@ -56,31 +40,6 @@ export function matchesJoinerRuleA1(
         ...skipped.codePoints,
         right.codePoint,
     ]);
-}
-
-function viramaContextBefore(
-    text: string,
-    joinerIndex: number,
-): number[] | undefined {
-    const afterVirama = skipBackward(
-        text,
-        joinerIndex,
-        (codePoint) =>
-            isNonZeroNonspacingMark(codePoint) && !isVirama(codePoint),
-    );
-    const virama = readCodePointBefore(text, afterVirama.index);
-    if (virama === undefined || !isVirama(virama.codePoint)) return undefined;
-
-    const beforeVirama = skipBackward(text, virama.index, isNonspacingMark);
-    const letter = readCodePointBefore(text, beforeVirama.index);
-    if (letter === undefined || !isLetter(letter.codePoint)) return undefined;
-
-    return [
-        letter.codePoint,
-        ...beforeVirama.codePoints,
-        virama.codePoint,
-        ...afterVirama.codePoints,
-    ];
 }
 
 /**
@@ -125,6 +84,47 @@ export function matchesJoinerRuleB(text: string, joinerIndex: number): boolean {
         return false;
     }
     return isSingleExplicitScript(before);
+}
+
+function skipBackward(
+    text: string,
+    index: number,
+    accept: (codePoint: number) => boolean,
+): { index: number; codePoints: number[] } {
+    const codePoints: number[] = [];
+    let cursor = index;
+    while (cursor > 0) {
+        const previous = readCodePointBefore(text, cursor);
+        if (previous === undefined || !accept(previous.codePoint)) break;
+        codePoints.push(previous.codePoint);
+        cursor = previous.index;
+    }
+    return { index: cursor, codePoints };
+}
+
+function viramaContextBefore(
+    text: string,
+    joinerIndex: number,
+): number[] | undefined {
+    const afterVirama = skipBackward(
+        text,
+        joinerIndex,
+        (codePoint) =>
+            isNonZeroNonspacingMark(codePoint) && !isVirama(codePoint),
+    );
+    const virama = readCodePointBefore(text, afterVirama.index);
+    if (virama === undefined || !isVirama(virama.codePoint)) return undefined;
+
+    const beforeVirama = skipBackward(text, virama.index, isNonspacingMark);
+    const letter = readCodePointBefore(text, beforeVirama.index);
+    if (letter === undefined || !isLetter(letter.codePoint)) return undefined;
+
+    return [
+        letter.codePoint,
+        ...beforeVirama.codePoints,
+        virama.codePoint,
+        ...afterVirama.codePoints,
+    ];
 }
 
 function skipForwardMarks(

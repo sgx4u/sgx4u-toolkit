@@ -26,85 +26,6 @@ interface AugmentedScriptSet {
 const extensionPatternByScript = new Map<string, RegExp>();
 const extensionsByCodePoint = new Map<number, readonly string[]>();
 
-function extensionPattern(scriptName: string): RegExp {
-    const cached = extensionPatternByScript.get(scriptName);
-    if (cached !== undefined) return cached;
-    const pattern = new RegExp(`\\p{Script_Extensions=${scriptName}}`, "u");
-    extensionPatternByScript.set(scriptName, pattern);
-    return pattern;
-}
-
-function explicitExtensions(codePoint: number): readonly string[] {
-    if (extensionsByCodePoint.has(codePoint)) {
-        return extensionsByCodePoint.get(codePoint) ?? [];
-    }
-    if (codePoint >= 0xd800 && codePoint <= 0xdfff) {
-        extensionsByCodePoint.set(codePoint, []);
-        return [];
-    }
-
-    const character = String.fromCodePoint(codePoint);
-    const names: string[] = [];
-    for (const scriptName of unicodeScriptNames) {
-        if (extensionPattern(scriptName).test(character))
-            names.push(scriptName);
-    }
-    extensionsByCodePoint.set(codePoint, names);
-    return names;
-}
-
-function augment(explicit: readonly string[]): AugmentedScriptSet {
-    const augmented = new Set<string>(explicit);
-    if (explicit.includes("Han")) {
-        augmented.add(hanWithBopomofoCover);
-        augmented.add(hanWithLatinCover);
-        augmented.add(japaneseCover);
-        augmented.add(koreanCover);
-    }
-    if (explicit.includes("Hiragana") || explicit.includes("Katakana")) {
-        augmented.add(japaneseCover);
-    }
-    if (explicit.includes("Hangul")) augmented.add(koreanCover);
-    if (explicit.includes("Bopomofo")) augmented.add(hanWithBopomofoCover);
-    if (explicit.includes("Latin")) augmented.add(hanWithLatinCover);
-    return { explicit, augmented };
-}
-
-function collectScriptSets(text: string): AugmentedScriptSet[] {
-    const sets: AugmentedScriptSet[] = [];
-    let index = 0;
-    while (index < text.length) {
-        const current = readCodePoint(text, index);
-        if (current === undefined) break;
-        index = current.nextIndex;
-        const explicit = explicitExtensions(current.codePoint);
-        if (explicit.length === 0) continue;
-        sets.push(augment(explicit));
-    }
-    return sets;
-}
-
-function intersectAugmented(sets: readonly AugmentedScriptSet[]): Set<string> {
-    const first = sets[0];
-    if (first === undefined) return new Set();
-    let current = new Set(first.augmented);
-    for (let index = 1; index < sets.length; index += 1) {
-        const next = sets[index]?.augmented;
-        if (next === undefined) continue;
-        current = new Set([...current].filter((name) => next.has(name)));
-        if (current.size === 0) return current;
-    }
-    return current;
-}
-
-function sorted(names: Iterable<string>): string[] {
-    return [...new Set(names)].sort();
-}
-
-function isRealScript(name: string): boolean {
-    return !Object.hasOwn(coverMembers, name);
-}
-
 /**
  * Resolved scripts for `text`, using UTS #39 augmented Script_Extensions.
  *
@@ -155,4 +76,83 @@ export function isHighlyRestrictive(text: string): boolean {
         withoutLatin.every((set) => set.augmented.has(hanWithBopomofoCover)) ||
         withoutLatin.every((set) => set.augmented.has(koreanCover))
     );
+}
+
+function collectScriptSets(text: string): AugmentedScriptSet[] {
+    const sets: AugmentedScriptSet[] = [];
+    let index = 0;
+    while (index < text.length) {
+        const current = readCodePoint(text, index);
+        if (current === undefined) break;
+        index = current.nextIndex;
+        const explicit = explicitExtensions(current.codePoint);
+        if (explicit.length === 0) continue;
+        sets.push(augment(explicit));
+    }
+    return sets;
+}
+
+function intersectAugmented(sets: readonly AugmentedScriptSet[]): Set<string> {
+    const first = sets[0];
+    if (first === undefined) return new Set();
+    let current = new Set(first.augmented);
+    for (let index = 1; index < sets.length; index += 1) {
+        const next = sets[index]?.augmented;
+        if (next === undefined) continue;
+        current = new Set([...current].filter((name) => next.has(name)));
+        if (current.size === 0) return current;
+    }
+    return current;
+}
+
+function sorted(names: Iterable<string>): string[] {
+    return [...new Set(names)].sort();
+}
+
+function isRealScript(name: string): boolean {
+    return !Object.hasOwn(coverMembers, name);
+}
+
+function explicitExtensions(codePoint: number): readonly string[] {
+    if (extensionsByCodePoint.has(codePoint)) {
+        return extensionsByCodePoint.get(codePoint) ?? [];
+    }
+    if (codePoint >= 0xd800 && codePoint <= 0xdfff) {
+        extensionsByCodePoint.set(codePoint, []);
+        return [];
+    }
+
+    const character = String.fromCodePoint(codePoint);
+    const names: string[] = [];
+    for (const scriptName of unicodeScriptNames) {
+        if (extensionPattern(scriptName).test(character))
+            names.push(scriptName);
+    }
+    extensionsByCodePoint.set(codePoint, names);
+    return names;
+}
+
+function augment(explicit: readonly string[]): AugmentedScriptSet {
+    const augmented = new Set<string>(explicit);
+    if (explicit.includes("Han")) {
+        augmented.add(hanWithBopomofoCover);
+        augmented.add(hanWithLatinCover);
+        augmented.add(japaneseCover);
+        augmented.add(koreanCover);
+    }
+    if (explicit.includes("Hiragana") || explicit.includes("Katakana")) {
+        augmented.add(japaneseCover);
+    }
+    if (explicit.includes("Hangul")) augmented.add(koreanCover);
+    if (explicit.includes("Bopomofo")) augmented.add(hanWithBopomofoCover);
+    if (explicit.includes("Latin")) augmented.add(hanWithLatinCover);
+    return { explicit, augmented };
+}
+
+function extensionPattern(scriptName: string): RegExp {
+    const cached = extensionPatternByScript.get(scriptName);
+    if (cached !== undefined) return cached;
+    const pattern = new RegExp(`\\p{Script_Extensions=${scriptName}}`, "u");
+    extensionPatternByScript.set(scriptName, pattern);
+    return pattern;
 }
