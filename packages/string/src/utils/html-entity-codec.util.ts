@@ -354,14 +354,15 @@ function readNamedReference({
     if (matched === null) return undefined;
 
     const raw = matched[1] as string;
-    const semicolon = rest.charAt(raw.length) === ";";
-    if (semicolon) {
+    if (rest.charAt(raw.length) === ";") {
         const text = replacementFor({ name: raw, level });
-        if (text === undefined) return undefined;
-
-        return { text, nextIndex: index + 1 + raw.length + 1 };
+        if (text !== undefined) {
+            return { text, nextIndex: index + 1 + raw.length + 1 };
+        }
     }
 
+    // A full name was not matched, so HTML falls back to the longest
+    // legacy name at the start: `&notit;` reads as `&not` then `it;`.
     const optional = longestOptionalReference({ raw, level });
     if (optional === undefined) return undefined;
 

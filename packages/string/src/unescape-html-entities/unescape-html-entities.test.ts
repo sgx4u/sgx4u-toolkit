@@ -210,3 +210,36 @@ describe("unescapeHTMLEntities numeric and malformed references", () => {
         expect(unescapeHTMLEntities(value)).toBe(expected);
     });
 });
+
+describe("unescapeHTMLEntities legacy prefix before an unknown name with a semicolon", () => {
+    it.each([
+        {
+            value: "&notit;",
+            expected: "¬it;",
+            scenario: "a legacy name inside a longer unknown name",
+        },
+        {
+            value: "&ampx;",
+            expected: "&x;",
+            scenario: "amp followed by letters and a semicolon",
+        },
+        {
+            value: "&copyx;y",
+            expected: "©x;y",
+            scenario: "copy followed by letters, a semicolon, and text",
+        },
+    ])(
+        "decodes the legacy prefix of $scenario as browsers do",
+        ({ value, expected }) => {
+            expect(unescapeHTMLEntities({ value, level: "html5" })).toBe(
+                expected,
+            );
+        },
+    );
+
+    it("leaves an unknown name with a semicolon and no legacy prefix in place", () => {
+        expect(unescapeHTMLEntities({ value: "&bogus;", level: "html5" })).toBe(
+            "&bogus;",
+        );
+    });
+});
