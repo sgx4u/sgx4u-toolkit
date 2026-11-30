@@ -1,6 +1,6 @@
 # `isDisjoint`
 
-Reports whether two arrays share no item. Empty arrays are disjoint. `[NaN]` and `[NaN]` are not disjoint, because `NaN` matches `NaN`. The function never throws.
+Reports whether two arrays share no item.
 
 ## Import
 
@@ -21,19 +21,22 @@ function isDisjoint<Item>(
 ### `first`
 
 - **Type:** `readonly Item[]`
+- **Required:** yes
 - **Default:**
 - **Meaning:** The first array.
 
 ### `second`
 
 - **Type:** `readonly Item[]`
+- **Required:** yes
 - **Default:**
 - **Meaning:** The second array.
 
 ### `equals`
 
 - **Type:** `EqualsType<Item>`
-- **Default:** SameValueZero
+- **Required:** no
+- **Default:** SameValueZero (`NaN` equals `NaN`, and `-0` equals `0`)
 - **Meaning:** An invalid value makes the result `false`.
 
 ## Examples
@@ -45,7 +48,6 @@ isDisjoint({ first: [1, 2], second: [3, 4] });
 
 ## Edge cases
 
-- `null`, `{}`, a string, a `Uint8Array`, a `Set`, and a generator return `false`.
-- Either side not being an array returns `false`. A non-function `equals` returns `false`.
-- `-0` and `0` count as the same item. Holes are `undefined`.
-- The inputs are not mutated.
+Empty arrays are disjoint. `[NaN]` and `[NaN]` are not disjoint, because `NaN` matches `NaN`. The function never throws.
+
+`null`, `{}`, a string, a `Uint8Array`, a `Set`, and a generator return `false`. Either side not being an array returns `false`. A non-function `equals` returns `false`. `-0` and `0` count as the same item. Holes are `undefined`. The inputs are not mutated.

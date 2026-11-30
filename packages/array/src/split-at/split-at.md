@@ -1,6 +1,6 @@
 # `splitAt`
 
-Splits an array into the items before `index` and the items from `index` onward. A negative index counts from the end. The index is clamped into `0..length`, so an index past either end does not throw. A finite non-integer is truncated toward zero before that clamp. An index equal to the length returns the dense copy and a new empty array. Both sides are new arrays. The input is not mutated. `index` is checked before `array`.
+Splits an array into the items before `index` and the items from `index` onward.
 
 ## Import
 
@@ -21,34 +21,35 @@ function splitAt<Item>(
 ### `array`
 
 - **Type:** `readonly Item[]`
+- **Required:** yes
+- **Default:**
 - **Meaning:** The array to split. A non-array returns `undefined`.
 
 ### `index`
 
 - **Type:** `number`
+- **Required:** yes
+- **Default:**
 - **Meaning:** Where the right side starts. Clamped into `0..length`.
 
 ## Examples
 
 ```ts
-splitAt({ array: [1, 2, 3, 4], index: 2 }); // [[1, 2], [3, 4]]
-splitAt({ array: [1, 2, 3, 4], index: -1 }); // [[1, 2, 3], [4]]
-splitAt({ array: [1, 2, 3, 4], index: 4 }); // [[1, 2, 3, 4], []]
-splitAt({ array: [1, 2, 3, 4], index: 1.9 }); // [[1], [2, 3, 4]]
+splitAt({ array: [1, 2, 3, 4], index: 2 });
+// [[1, 2], [3, 4]]
+splitAt({ array: [1, 2, 3, 4], index: -1 });
+// [[1, 2, 3], [4]]
+splitAt({ array: [1, 2, 3, 4], index: 4 });
+// [[1, 2, 3, 4], []]
+splitAt({ array: [1, 2, 3, 4], index: 1.9 });
+// [[1], [2, 3, 4]]
 ```
 
 ## Edge cases
 
-| Call                               | Result                   |
-| ---------------------------------- | ------------------------ |
-| `index` of `0`                     | `[[], copy]`             |
-| `index` equal to the length        | `[copy, []]`             |
-| `index` past either end            | clamped, no throw        |
-| an empty array                     | `[[], []]`               |
-| a sparse array                     | holes become `undefined` |
-| `null`, `"text"`, `{ index: 1 }`   | `undefined`              |
-| a missing `index`, or a non-number | throws `TypeError`       |
-| `NaN` or an infinity               | throws `RangeError`      |
+A negative index counts from the end. The index is clamped into `0..length`, so an index past either end does not throw. A finite non-integer is truncated toward zero before that clamp. An index equal to the length returns the dense copy and a new empty array. Both sides are new arrays. The input is not mutated. `index` is checked before `array`.
+
+When `index` of `0`, the result is `[[], copy]`. When `index` equal to the length, the result is `[copy, []]`. When `index` past either end, the result is clamped, no throw. When an empty array, the result is `[[], []]`. When a sparse array, the result is holes become `undefined`. When `null`, `"text"`, `{ index: 1 }`, the result is `undefined`. When a missing `index`, or a non-number, the function throws `TypeError`. When `NaN` or an infinity, the function throws `RangeError`.
 
 `{}`, a typed array, a `Set`, and a generator throw because `index` is missing.
 

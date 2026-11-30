@@ -2,6 +2,7 @@ export type FillRangeArgumentsType<Item> = {
     /** The array is not mutated. */
     array: readonly Item[];
 
+    /** Value written into the range. */
     value: Item;
 
     /**

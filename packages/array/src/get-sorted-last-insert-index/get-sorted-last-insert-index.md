@@ -1,8 +1,6 @@
 # `getSortedLastInsertIndex`
 
-Returns the first index whose item is strictly greater than `value`. This is the bisect-right point, so equal values land after the existing run. The array is assumed sorted ascending, with nullish keys and `NaN` last.
-
-A function `by` is called with the item, index `0`, and a one-element array.
+Returns the index after the last item that is less than or equal to `value`.
 
 ## Import
 
@@ -26,30 +24,35 @@ function getSortedLastInsertIndex<Item>(
 ### `array`
 
 - **Type:** `readonly Item[]`
+- **Required:** yes
 - **Default:**
 - **Meaning:** A sorted array. It is not mutated.
 
 ### `value`
 
 - **Type:** `Item`
+- **Required:** yes
 - **Default:**
 - **Meaning:** The value to place.
 
 ### `by`
 
 - **Type:** `IterateeType<Item>`
-- **Default:** the item
+- **Required:** no
+- **Default:** The item.
 - **Meaning:** Property key or function.
 
 ### `locale`
 
 - **Type:** `string | readonly string[]`
-- **Default:** the runtime locale
+- **Required:** no
+- **Default:** The runtime locale.
 - **Meaning:** Use the locale the array was sorted with.
 
 ### `numeric`
 
 - **Type:** `boolean`
+- **Required:** no
 - **Default:** `false`
 - **Meaning:** When `true`, number-like strings compare as numbers.
 
@@ -62,7 +65,8 @@ getSortedLastInsertIndex({ array: [1, 2, 2, 3], value: 2 });
 
 ## Edge cases
 
-- A non-array returns `undefined`. `null`, `{}`, a string, a `Uint8Array`, a `Set`, and a generator return `undefined`.
-- An invalid `by`, `numeric`, or `locale` throws before `array` is checked.
-- An empty array returns `0`. Holes are read as `undefined`.
-- The direction is ascending and `nulls` is `"last"`.
+A function `by` is called with the item, index `0`, and a one-element array.
+
+Returns the first index whose item is strictly greater than `value`. This is the bisect-right point, so equal values land after the existing run. The array is assumed sorted ascending, with nullish keys and `NaN` last.
+
+A non-array returns `undefined`. `null`, `{}`, a string, a `Uint8Array`, a `Set`, and a generator return `undefined`. An invalid `by`, `numeric`, or `locale` throws before `array` is checked. An empty array returns `0`. Holes are read as `undefined`. The direction is ascending and `nulls` is `"last"`.

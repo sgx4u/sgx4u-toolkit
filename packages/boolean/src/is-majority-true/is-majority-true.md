@@ -1,6 +1,6 @@
 # `isMajorityTrue`
 
-True when `true` strictly outnumbers `false`. A non-boolean entry returns `undefined`. The array is read and left unchanged. `false` for `[]` and for `[true, false]`. A non-boolean returns `undefined`, not `false`, so a bad list is not reported as "no majority".
+Reports whether `true` strictly outnumbers `false`, and a tie or an empty list is `false`.
 
 ## Import
 
@@ -14,18 +14,33 @@ import { isMajorityTrue } from "@sgx4u/boolean";
 function isMajorityTrue(values: readonly unknown[]): boolean | undefined;
 ```
 
+## Parameters
+
+### `values`
+
+- **Type:** `readonly unknown[]`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The booleans to compare. The array is read and left unchanged. A tie, including `[true, false]` and `[]`, is `false`.
+
 ## Examples
 
 ```ts
-isMajorityTrue([]); // false
+isMajorityTrue([]);
+// false
+
+isMajorityTrue([true, true, false]);
+// true
+
 isMajorityTrue([true, false]);
+// false
 ```
 
 ## Edge cases
 
-| Call                                                       | Result             |
-| ---------------------------------------------------------- | ------------------ |
-| `[]`                                                       | `false`            |
-| An entry that is not a primitive boolean, including a hole | `undefined`        |
-| `new Boolean(true)` inside the list                        | `undefined`        |
-| A non-array, including `null` and an array-like object     | throws `TypeError` |
+An empty list is `false`. A tie is `false`. `[true]` is `true` and `[false]` is `false`. A non-boolean entry returns `undefined`, not `false`, so a bad list is not reported as "no majority". `isMajorityTrue` throws `TypeError` when `values` is not an array, including `null` and an array-like object.
+
+## Related
+
+- [`countTrue`](../count-true/count-true.md) returns the number of `true` entries instead of comparing the two sides.
+- [`all`](../all/all.md) requires every entry to be `true`, including a list that is only one `false` short of a majority.

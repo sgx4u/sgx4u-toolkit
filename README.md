@@ -74,7 +74,7 @@ Libraries live in `packages/<name>`.
 - [`@sgx4u/number`](./packages/number/README.md) checks, parses, rounds, formats, and compares numbers.
 - [`@sgx4u/object`](./packages/object/README.md) updates, compares, and copies objects without mutating the input.
 - [`@sgx4u/string`](./packages/string/README.md) provides grapheme-safe string helpers for case, width, validation, encoding, and formatting.
-- 💠 Run `pnpm exec turbo gen package`. The generator asks for the package name, the kind, the runtime, and the owner. It writes the package files for that runtime, including the TypeScript, build, and test config. Each function is a folder under `src` with `<name>.ts`, `<name>.type.ts`, `<name>.test.ts`, and `<name>.md`. `src/index.ts` re-exports the function and its public types. Replace the scaffold, and describe the library in its README, before the first release.
+- 💠 Run `pnpm exec turbo gen package`. The generator asks for the package name, the kind, the runtime, and the owner. It writes the package files for that runtime, including the TypeScript, build, and test config. Each function is a folder under `src` with `<name>.ts`, `<name>.type.ts` when the function has a public type, `<name>.test.ts`, and `<name>.md`. The guide headings, in order, are Import, Signature, Parameters, Examples, and Edge cases. There is no per-function `index.ts`. `src/index.ts` re-exports the function and its public types, and `FUNCTIONS.md` lists every export. The generated Vitest config fails the test run below 90 percent lines or 84 percent branches. A published library also budgets the scaffold import with `size-limit`. Replace the scaffold, and describe the library in its README, before the first release.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 

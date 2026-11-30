@@ -1,4 +1,5 @@
 export type TakeArgumentsType<Item> = {
+    /** The array to copy from. A non-array returns `undefined`. */
     array: readonly Item[];
 
     /**

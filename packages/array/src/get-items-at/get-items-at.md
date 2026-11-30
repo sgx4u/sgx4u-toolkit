@@ -1,6 +1,6 @@
 # `getItemsAt`
 
-Returns the items at `indexes`, in that order. A negative index counts from the end. An out-of-range index and a non-integer are skipped. Duplicates are kept. A hole is returned as `undefined` and is not skipped. The result is a new array. Neither array is mutated. When the argument is an arguments object, `indexes` is checked before `array`.
+Returns the items at `indexes`, skipping indexes that cannot be read.
 
 ## Import
 
@@ -21,33 +21,31 @@ function getItemsAt<Item>(
 ### `array`
 
 - **Type:** `readonly Item[]`
+- **Required:** yes
+- **Default:**
 - **Meaning:** The array to read. A non-array returns `undefined`.
 
 ### `indexes`
 
 - **Type:** `readonly unknown[]`
+- **Required:** yes
+- **Default:**
 - **Meaning:** Positions to read. Must be an array. Bad entries are skipped.
 
 ## Examples
 
 ```ts
-getItemsAt({ array: ["a", "b", "c"], indexes: [2, 0, 0] }); // ["c", "a", "a"]
-getItemsAt({ array: ["a", "b", "c"], indexes: [-1, 5, 1.5] }); // ["c"]
+getItemsAt({ array: ["a", "b", "c"], indexes: [2, 0, 0] });
+// ["c", "a", "a"]
+getItemsAt({ array: ["a", "b", "c"], indexes: [-1, 5, 1.5] });
+// ["c"]
 ```
 
 ## Edge cases
 
-| Call                                            | Result                  |
-| ----------------------------------------------- | ----------------------- |
-| duplicate indexes                               | the item is repeated    |
-| a negative index                                | counted from the end    |
-| an out-of-range index                           | skipped                 |
-| a non-integer, including a string               | skipped                 |
-| an empty `indexes` array                        | a new `[]`              |
-| a hole                                          | `undefined` is included |
-| `null`, `"text"`                                | `undefined`             |
-| a non-array `array` with a real `indexes` array | `undefined`             |
-| `indexes` that is not an array                  | throws `TypeError`      |
+Returns the items at `indexes`, in that order. A negative index counts from the end. An out-of-range index and a non-integer are skipped. Duplicates are kept. A hole is returned as `undefined` and is not skipped. The result is a new array. Neither array is mutated. When the argument is an arguments object, `indexes` is checked before `array`.
+
+When duplicate indexes, the result is the item is repeated. When a negative index, the result is counted from the end. An out-of-range index is skipped. A non-integer, including a string is skipped. When an empty `indexes` array, the result is a new `[]`. When a hole, the result is `undefined` is included. When `null`, `"text"`, the result is `undefined`. When a non-array `array` with a real `indexes` array, the result is `undefined`. When `indexes` that is not an array, the function throws `TypeError`.
 
 `{}`, a typed array, a `Set`, and a generator throw because `indexes` is missing. A bad `indexes` throws even when `array` is not an array.
 

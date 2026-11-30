@@ -1,7 +1,7 @@
 import { countBooleanValues } from "../utils/count-boolean-values.util.js";
 
 /**
- * Counts entries that are `true`.
+ * Counts entries that are `true`, and an empty list is `0`.
  *
  * An empty list is `0`. A non-boolean entry returns `undefined` rather than
  * a partial count. The array is left unchanged.

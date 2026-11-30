@@ -1,8 +1,6 @@
 # `diffArrays`
 
-Returns the multiset difference of two arrays. One match consumes one occurrence.
-
-`removed` holds items of `first` that were not matched in `second`. `added` holds items of `second` that were not matched in `first`. Both lists keep appearance order.
+Returns the multiset difference of two arrays.
 
 ## Import
 
@@ -24,14 +22,23 @@ function diffArrays<Item>(
 
 ### `first`
 
+- **Type:** `readonly Item[]`
+- **Required:** yes
+- **Default:**
 - **Meaning:** The previous array.
 
 ### `second`
 
+- **Type:** `readonly Item[]`
+- **Required:** yes
+- **Default:**
 - **Meaning:** The next array.
 
 ### `equals`
 
+- **Type:** `EqualsType<Item>`
+- **Required:** no
+- **Default:** SameValueZero
 - **Meaning:** Optional comparer. Defaults to SameValueZero.
 
 ## Examples
@@ -43,12 +50,10 @@ diffArrays({ first: [1, 1, 2], second: [1, 3] });
 
 ## Edge cases
 
-| Input                       | Result                       |
-| --------------------------- | ---------------------------- |
-| Either side is not an array | `undefined`                  |
-| Both sides are empty        | `{ added: [], removed: [] }` |
-| `NaN`                       | `NaN` matches `NaN`          |
-| `equals` is not a function  | Throws `TypeError`           |
-| A sparse hole               | The hole is `undefined`      |
+`removed` holds items of `first` that were not matched in `second`. `added` holds items of `second` that were not matched in `first`. Both lists keep appearance order.
+
+One match consumes one occurrence.
+
+When either side is not an array, the result is `undefined`. When both sides are empty, the result is `{ added: [], removed: [] }`. When `NaN`, the result is `NaN` matches `NaN`. When `equals` is not a function, the function throws `TypeError`. When a sparse hole, the result is the hole is `undefined`.
 
 `added` and `removed` are new arrays. The inputs are not mutated.

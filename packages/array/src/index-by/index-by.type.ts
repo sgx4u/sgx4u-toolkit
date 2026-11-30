@@ -4,6 +4,7 @@ import type { IterateeType } from "../types/iteratee.type.js";
 export type IndexByConflictType = "first" | "last" | "throw";
 
 export type IndexByArgumentsType<Item> = {
+    /** Items to index. */
     array: readonly Item[];
     /**
      * Property key or function. The record key is `String` of its result.

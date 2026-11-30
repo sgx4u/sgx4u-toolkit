@@ -1,6 +1,6 @@
 # `xor`
 
-True when an odd number of entries are `true`. A non-boolean entry returns `undefined`. The array is read and left unchanged. `false` for `[]`. For two values this is "different". For three or more it is parity, not "exactly one". [`exactlyOne`](../exactly-one/exactly-one.md) answers that question. `xor([true, true, true])` is `true`.
+Reports whether an odd number of entries are `true`, and an empty list is `false`.
 
 ## Import
 
@@ -14,18 +14,33 @@ import { xor } from "@sgx4u/boolean";
 function xor(values: readonly unknown[]): boolean | undefined;
 ```
 
+## Parameters
+
+### `values`
+
+- **Type:** `readonly unknown[]`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The booleans to combine. The array is read and left unchanged. For two values this is "different". For three or more it is parity, not "exactly one".
+
 ## Examples
 
 ```ts
-xor([]); // false
+xor([]);
+// false
+
 xor([true, false]);
+// true
+
+xor([true, true, true]);
+// true
 ```
 
 ## Edge cases
 
-| Call                                                       | Result             |
-| ---------------------------------------------------------- | ------------------ |
-| `[]`                                                       | `false`            |
-| An entry that is not a primitive boolean, including a hole | `undefined`        |
-| `new Boolean(true)` inside the list                        | `undefined`        |
-| A non-array, including `null` and an array-like object     | throws `TypeError` |
+An empty list has an even count, so the result is `false`. `xor([true, true, true])` is `true` because three is odd. A non-boolean entry, including a hole or `new Boolean(true)`, returns `undefined`. `xor` throws `TypeError` when `values` is not an array, including `null` and an array-like object.
+
+## Related
+
+- [`exactlyOne`](../exactly-one/exactly-one.md) requires precisely one `true`, which is a different question once the list has three or more entries.
+- [`xnor`](../xnor/xnor.md) is even parity.

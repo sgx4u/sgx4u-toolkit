@@ -17,6 +17,8 @@ export type GetFrequenciesArgumentsType<Item> = {
      * Reads the value to count.
      *
      * When omitted, the items themselves are counted. Keys use SameValueZero.
+     *
+     * @defaultValue the item
      */
     by?: IterateeType<Item>;
 };

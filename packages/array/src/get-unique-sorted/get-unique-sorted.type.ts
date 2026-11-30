@@ -6,6 +6,8 @@ export type GetUniqueSortedArgumentsType<Item> = {
     /**
      * Property key or function. Omit it to compare the items themselves.
      * Adjacent keys are compared with SameValueZero.
+     *
+     * @defaultValue the item
      */
     by?: IterateeType<Item>;
 };
