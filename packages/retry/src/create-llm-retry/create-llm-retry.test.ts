@@ -244,6 +244,110 @@ describe("createLLMRetry", () => {
         }
     });
 
+    describe("with respectRetryAfter set to false", () => {
+        async function firstDelay({
+            headers,
+            readBody,
+        }: {
+            headers: Record<string, string>;
+            readBody?: (response: Response) => Promise<unknown>;
+        }): Promise<number | undefined> {
+            vi.useFakeTimers();
+            try {
+                const client = createLLMRetry({
+                    retries: 1,
+                    minimumDelay: 0,
+                    maximumDelay: 60_000,
+                    jitter: "none",
+                    respectRetryAfter: false,
+                    ...(readBody === undefined ? {} : { readBody }),
+                });
+                const delays: number[] = [];
+                const promise = client.retry({
+                    run: ({ attempt }) => {
+                        if (attempt === 1) {
+                            return new Response(null, { status: 429, headers });
+                        }
+                        return "done";
+                    },
+                    onRetry: ({ delay }) => {
+                        delays.push(delay);
+                    },
+                });
+                await vi.advanceTimersByTimeAsync(60_000);
+                await expect(promise).resolves.toBe("done");
+                return delays[0];
+            } finally {
+                vi.useRealTimers();
+            }
+        }
+
+        it.each([
+            {
+                scenario: "a provider reset header still waits",
+                headers: { "x-ratelimit-reset-tokens": "2s" },
+                expected: 2_000,
+            },
+            {
+                scenario: "a bare Retry-After is ignored",
+                headers: { "retry-after": "5" },
+                expected: 0,
+            },
+            {
+                scenario: "a bare retry-after-ms is ignored",
+                headers: { "retry-after-ms": "5000" },
+                expected: 0,
+            },
+            {
+                scenario:
+                    "a shorter provider reset survives a longer Retry-After",
+                headers: {
+                    "retry-after": "30",
+                    "x-ratelimit-reset-tokens": "2s",
+                },
+                expected: 2_000,
+            },
+            {
+                scenario:
+                    "a shorter provider reset survives a longer retry-after-ms",
+                headers: {
+                    "retry-after-ms": "9000",
+                    "x-ratelimit-reset-requests": "1s",
+                },
+                expected: 1_000,
+            },
+            {
+                scenario: "a provider reset longer than Retry-After is kept",
+                headers: {
+                    "retry-after": "1",
+                    "x-ratelimit-reset-tokens": "3s",
+                },
+                expected: 3_000,
+            },
+        ])("$scenario", async ({ headers, expected }) => {
+            await expect(firstDelay({ headers })).resolves.toBe(expected);
+        });
+
+        it("still waits for a Gemini retryDelay in the body", async () => {
+            await expect(
+                firstDelay({
+                    headers: { "retry-after": "40" },
+                    readBody: async () => ({
+                        error: {
+                            details: [
+                                {
+                                    "@type":
+                                        "type.googleapis.com/google.rpc.RetryInfo",
+                                    retryDelay: "7s",
+                                },
+                            ],
+                        },
+                    }),
+                }),
+            ).resolves.toBe(7_000);
+        });
+    });
+
     it("lets a caller shouldRetry replace the preset decision", async () => {
         let calls = 0;
         const client = createLLMRetry({

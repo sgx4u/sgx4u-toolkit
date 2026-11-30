@@ -30,7 +30,7 @@ The fields of `createRetry` apply. `preset` is always `"llm"`, even when the cal
 - **Type:** `boolean`
 - **Required:** no
 - **Default:** `true`
-- **Meaning:** When true, the delay is the longest of `Retry-After`, `getRateLimitReset`, and a Gemini delay. When false, those server hints are skipped. A caller `getRetryDelay` still runs.
+- **Meaning:** When true, the delay is the longest of `Retry-After`, `getRateLimitReset`, and a Gemini delay. When false, only `Retry-After` and `retry-after-ms` are ignored, the same as plain `retry`. Provider reset headers and a Gemini delay still count, and a caller `getRetryDelay` still runs.
 
 ### `getRetryDelay`
 

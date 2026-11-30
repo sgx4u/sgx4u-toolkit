@@ -1,5 +1,6 @@
 import { createRetry } from "../create-retry/create-retry.js";
 import { getRateLimitReset } from "../get-rate-limit-reset/get-rate-limit-reset.js";
+import type { RateLimitResetType } from "../get-rate-limit-reset/get-rate-limit-reset.type.js";
 import { isRetryableStatus } from "../is-retryable-status/is-retryable-status.js";
 import type {
     RetryFailureContextType,
@@ -187,8 +188,8 @@ async function providerDelay({
 }): Promise<number | undefined> {
     const delays: number[] = [];
 
-    if (respectRetryAfter && context.response !== undefined) {
-        const reset = getRateLimitReset(context.response);
+    if (context.response !== undefined) {
+        const reset = readProviderReset(context.response, respectRetryAfter);
         if (reset !== undefined) delays.push(reset.delay);
 
         const body = await readCachedBody(context.response);
@@ -210,4 +211,28 @@ async function providerDelay({
 
 function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/**
+ * The provider reset, leaving out `Retry-After` when the caller turned it off.
+ *
+ * `respectRetryAfter: false` ignores only the generic header, the same as
+ * plain `retry`. Provider reset headers still count. When `Retry-After`
+ * was the longest wait, the other headers are read again without it, so a
+ * shorter provider reset is not lost along with it.
+ */
+function readProviderReset(
+    response: Response,
+    respectRetryAfter: boolean,
+): RateLimitResetType | undefined {
+    const reset = getRateLimitReset(response);
+    if (respectRetryAfter || reset === undefined) return reset;
+    if (reset.source !== "retry-after" && reset.source !== "retry-after-ms") {
+        return reset;
+    }
+
+    const headers = new Headers(response.headers);
+    headers.delete("retry-after");
+    headers.delete("retry-after-ms");
+    return getRateLimitReset(headers);
 }
