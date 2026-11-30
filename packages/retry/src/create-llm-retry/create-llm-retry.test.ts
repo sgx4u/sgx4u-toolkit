@@ -160,6 +160,68 @@ describe("createLLMRetry", () => {
         expect(calls).toBe(1);
     });
 
+    it.each([
+        {
+            scenario: "a string body that mentions a spend cap",
+            body: "You have exceeded your spend limit.",
+            expectedCalls: 1,
+        },
+        {
+            scenario: "an HTML string body that mentions a billing cap",
+            body: "<html><body>Your billing cap has been reached.</body></html>",
+            expectedCalls: 1,
+        },
+        {
+            scenario: "a string body that only mentions a rate limit",
+            body: "Rate limit exceeded. Please try again later.",
+            expectedCalls: 2,
+        },
+        {
+            scenario: "an empty string body",
+            body: "",
+            expectedCalls: 2,
+        },
+        {
+            scenario: "a numeric body",
+            body: 429,
+            expectedCalls: 2,
+        },
+        {
+            scenario: "an array body that mentions a spend cap",
+            body: ["You have exceeded your spend limit."],
+            expectedCalls: 2,
+        },
+        {
+            scenario: "a boolean body",
+            body: true,
+            expectedCalls: 2,
+        },
+        {
+            scenario: "a null body",
+            body: null,
+            expectedCalls: 2,
+        },
+    ])(
+        "decides whether to retry a 429 from $scenario",
+        async ({ body, expectedCalls }) => {
+            let calls = 0;
+            const client = createLLMRetry({
+                retries: 1,
+                minimumDelay: 0,
+                jitter: "none",
+                readBody: async () => body,
+            });
+            const response = await client.retry({
+                run: () => {
+                    calls += 1;
+                    return new Response(null, { status: 429 });
+                },
+            });
+            expect((response as Response).status).toBe(429);
+            expect(calls).toBe(expectedCalls);
+        },
+    );
+
     it("uses a caller delay when it is longer than the headers", async () => {
         vi.useFakeTimers();
         try {
