@@ -26,15 +26,19 @@ function toPunycode(value: unknown): string | undefined;
 ## Examples
 
 ```ts
-toPunycode("hi");
-// "hi"
+toPunycode("bücher.example");
+// "xn--bcher-kva.example"
+
+toPunycode("3");
+// "3"
 ```
 
 ## Edge cases
 
-A non-string returns `undefined`.
+A non-string returns `undefined`. ASCII labels are lowercased. A numeric
+label such as `"3"` stays `"3"`; it is not expanded as an IPv4 address.
+Empty labels and a trailing or leading dot return `undefined`.
 
 ## Related
 
 - [`fromPunycode`](../from-punycode/from-punycode.md) Converts punycode to Unicode.
-

@@ -340,8 +340,8 @@ type ReplacedTargetsType = WeakMap<object, object>;
 /**
  * Fills `target` from `source` without overwriting defined values.
  *
- * `stack` stops a cycle. A repeated pair returns the object already being
- * built, so a circular plain object does not recurse forever.
+ * Callers check `activeFill` before recursing, so a circular pair reuses the
+ * object already being built instead of entering `fillPair` again.
  *
  * @param path - The path of `target`.
  */
@@ -368,9 +368,6 @@ function fillPair({
         // Fill only starts from an object-like target, so it is never `undefined`.
         return target;
     }
-
-    const active = fillInProgress({ stack, target, source });
-    if (active !== undefined) return active;
 
     const filled = createDictionary(target);
     stack.push({ target, source, filled });
@@ -584,9 +581,6 @@ function fillArrays({
 
         return target.concat(appended as unknown[]);
     }
-
-    const active = fillInProgress({ stack, target, source });
-    if (active !== undefined) return active as unknown[];
 
     const length = Math.max(target.length, source.length);
     const filled: unknown[] = [];

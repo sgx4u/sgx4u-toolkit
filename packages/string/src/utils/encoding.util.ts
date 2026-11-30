@@ -214,6 +214,15 @@ function punycodeDigit(character: string): number | undefined {
 }
 
 /**
+ * Encodes one punycode digit as `a`–`z` or `0`–`9`.
+ *
+ * @param digit - A value from 0 through 35.
+ */
+function punycodeCharacter(digit: number): string {
+    return String.fromCharCode(digit + 22 + (digit < 26 ? 75 : 0));
+}
+
+/**
  * Decodes one punycode label body, without the `xn--` prefix.
  *
  * @returns The Unicode label, or `undefined` when the body is not valid punycode.
@@ -274,39 +283,136 @@ function decodePunycodeBody(value: string): string | undefined {
     return String.fromCodePoint(...output);
 }
 
+/**
+ * Encodes one Unicode label body, without the `xn--` prefix.
+ *
+ * Follows RFC 3492 and walks Unicode code points, not UTF-16 units, so a
+ * supplementary character such as an emoji encodes as one point.
+ */
+function encodePunycodeBody(value: string): string {
+    const input = Array.from(
+        value,
+        (character) => character.codePointAt(0) as number,
+    );
+    let output = "";
+    for (const codePoint of input) {
+        if (codePoint < punycodeInitialN) {
+            output += String.fromCharCode(codePoint);
+        }
+    }
+
+    const basicCount = output.length;
+    let handledCount = basicCount;
+    if (basicCount > 0) {
+        output += "-";
+    }
+
+    let codePoint = punycodeInitialN;
+    let delta = 0;
+    let bias = punycodeInitialBias;
+    while (handledCount < input.length) {
+        let next = Number.POSITIVE_INFINITY;
+        for (const current of input) {
+            if (current >= codePoint && current < next) {
+                next = current;
+            }
+        }
+
+        delta += (next - codePoint) * (handledCount + 1);
+        codePoint = next;
+        for (const current of input) {
+            if (current < codePoint) {
+                delta += 1;
+            }
+
+            if (current === codePoint) {
+                let remainder = delta;
+                for (let base = punycodeBase; ; base += punycodeBase) {
+                    const threshold =
+                        base <= bias
+                            ? punycodeTmin
+                            : base >= bias + punycodeTmax
+                              ? punycodeTmax
+                              : base - bias;
+                    if (remainder < threshold) {
+                        output += punycodeCharacter(remainder);
+                        break;
+                    }
+
+                    output += punycodeCharacter(
+                        threshold +
+                            ((remainder - threshold) %
+                                (punycodeBase - threshold)),
+                    );
+                    remainder = Math.floor(
+                        (remainder - threshold) / (punycodeBase - threshold),
+                    );
+                }
+
+                bias = adaptPunycodeBias({
+                    delta,
+                    pointCount: handledCount + 1,
+                    firstTime: handledCount === basicCount,
+                });
+                delta = 0;
+                handledCount += 1;
+            }
+        }
+
+        delta += 1;
+        codePoint += 1;
+    }
+
+    return output;
+}
+
+/** Whether every character in `value` is a basic ASCII code point. */
+function isBasicAscii(value: string): boolean {
+    for (let index = 0; index < value.length; index += 1) {
+        if (value.charCodeAt(index) > 127) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+/**
+ * Lowercases one domain label and encodes it when it is not already ASCII.
+ *
+ * An `xn--` label is left as lowercase ASCII. The caller has already
+ * rejected an invalid punycode body.
+ */
+function encodeDomainLabel(label: string): string {
+    const lower = label.toLocaleLowerCase("en");
+    if (lower.startsWith("xn--") || isBasicAscii(lower)) {
+        return lower;
+    }
+
+    return `xn--${encodePunycodeBody(lower)}`;
+}
+
 const domainLabelExpression =
     /^(?:[\p{L}\p{N}](?:[\p{L}\p{N}-]{0,61}[\p{L}\p{N}])?)$/u;
 
-/** Whether `value` is a single domain name or one label. */
+/**
+ * Whether `value` is a single domain name or one label.
+ *
+ * Validation uses the label shape only, so a numeric label is not treated
+ * as IPv4 the way a URL hostname would be.
+ */
 function isDomainOrLabel(value: string): boolean {
     if (value.length === 0 || value.length > 253 || value.includes("..")) {
         return false;
     }
 
-    const labels = value.split(".");
-    if (labels.some((label) => !domainLabelExpression.test(label))) {
-        return false;
-    }
-
-    try {
-        const url = new URL(`http://${value}`);
-        return (
-            url.pathname === "/" &&
-            url.username === "" &&
-            url.password === "" &&
-            url.search === "" &&
-            url.hash === "" &&
-            url.port === ""
-        );
-    } catch {
-        return false;
-    }
+    return value.split(".").every((label) => domainLabelExpression.test(label));
 }
 
 /**
- * Converts a domain or label to its ASCII punycode hostname.
+ * Converts a domain or label to its ASCII punycode form.
  *
- * Uses the platform URL parser. An input that is not a domain or label
+ * Each label is encoded directly. An input that is not a domain or label
  * returns `undefined`.
  */
 export function domainToPunycode(value: string): string | undefined {
@@ -319,7 +425,10 @@ export function domainToPunycode(value: string): string | undefined {
 
     if (!isDomainOrLabel(value)) return undefined;
 
-    return new URL(`http://${value}`).hostname;
+    return value
+        .split(".")
+        .map((label) => encodeDomainLabel(label))
+        .join(".");
 }
 
 /** Whether an `xn--` label decodes to at least one character. */
