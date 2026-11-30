@@ -155,6 +155,7 @@ function formatByteSize({
             useGrouping: true,
             ...(locale === undefined ? {} : { locale }),
         },
+        functionName: "formatBytes",
     });
     const sign = value < 0 ? "-" : signed && value > 0 ? "+" : "";
     return `${sign}${numberText} ${symbol}`;

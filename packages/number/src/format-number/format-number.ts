@@ -10,5 +10,5 @@ export function formatNumber(
     formatNumberArguments: FormatNumberArgumentsType,
 ): string | undefined {
     const { value, ...request } = formatNumberArguments;
-    return formatFiniteNumber({ value, request });
+    return formatFiniteNumber({ value, request, functionName: "formatNumber" });
 }

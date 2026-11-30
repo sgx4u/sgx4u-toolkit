@@ -11,7 +11,10 @@ export function getLocaleNumberSymbols(
     getLocaleNumberSymbolsArguments: GetLocaleNumberSymbolsArgumentsType,
 ): LocaleNumberSymbolsType {
     if (getLocaleNumberSymbolsArguments.locale !== undefined) {
-        assertLocale({ locale: getLocaleNumberSymbolsArguments.locale });
+        assertLocale({
+            locale: getLocaleNumberSymbolsArguments.locale,
+            functionName: "getLocaleNumberSymbols",
+        });
     }
 
     const symbols = readLocaleSymbols(getLocaleNumberSymbolsArguments.locale);

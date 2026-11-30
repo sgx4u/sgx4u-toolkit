@@ -46,7 +46,7 @@ describe("randomIntegerSecure without a crypto implementation", () => {
         try {
             expect(() => randomIntegerSecure({ lower: 0, upper: 1 })).toThrow(
                 new TypeError(
-                    "crypto.getRandomValues must be a function. Received undefined.",
+                    'randomIntegerSecure: expected "crypto.getRandomValues" to be a function, but received undefined.',
                 ),
             );
         } finally {
@@ -67,7 +67,7 @@ describe("randomIntegerSecure with a crypto object that cannot produce values", 
                 TypeError,
             );
             expect(() => randomIntegerSecure({ lower: 0, upper: 1 })).toThrow(
-                "crypto.getRandomValues must be a function. Received number.",
+                'randomIntegerSecure: expected "crypto.getRandomValues" to be a function, but received 1.',
             );
         } finally {
             vi.unstubAllGlobals();

@@ -1,3 +1,4 @@
+import { describeReceived, formatExpectedError } from "@sgx4u/internal";
 import { maximumSequenceLength } from "../constants/number-defaults.constants.js";
 import { addDecimal } from "./decimal-arithmetic.util.js";
 
@@ -13,11 +14,13 @@ export function createNumericSequence({
     end,
     step,
     includeEnd,
+    functionName,
 }: {
     start: number;
     end: number;
     step: number;
     includeEnd: boolean;
+    functionName: string;
 }): number[] {
     if (
         !Number.isFinite(start) ||
@@ -25,23 +28,30 @@ export function createNumericSequence({
         !Number.isFinite(step)
     ) {
         throw new RangeError(
-            `start, end, and step must be finite numbers. Received start ${String(start)}, end ${String(end)}, step ${String(step)}.`,
+            `${functionName}: expected "start", "end", and "step" to be finite numbers, but received start ${describeReceived(start)}, end ${describeReceived(end)}, step ${describeReceived(step)}.`,
         );
     }
 
     if (step === 0) {
-        throw new RangeError(`step must not be 0. Received ${String(step)}.`);
+        throw new RangeError(
+            formatExpectedError(
+                functionName,
+                "step",
+                "a non-zero number",
+                step,
+            ),
+        );
     }
 
     if (start < end && step < 0) {
         throw new RangeError(
-            `step must be positive when start is less than end. Received step ${String(step)}.`,
+            `${functionName}: expected "step" to be positive when "start" is less than "end", but received ${describeReceived(step)}.`,
         );
     }
 
     if (start > end && step > 0) {
         throw new RangeError(
-            `step must be negative when start is greater than end. Received step ${String(step)}.`,
+            `${functionName}: expected "step" to be negative when "start" is greater than "end", but received ${describeReceived(step)}.`,
         );
     }
 
@@ -74,7 +84,7 @@ export function createNumericSequence({
 
     if (values.length > maximumSequenceLength) {
         throw new RangeError(
-            `the range length must be at most ${String(maximumSequenceLength)}.`,
+            `${functionName}: expected the range length to be at most ${String(maximumSequenceLength)}, but received ${describeReceived(values.length)}.`,
         );
     }
 
@@ -89,24 +99,33 @@ export function createBigIntSequence({
     start,
     end,
     step,
+    functionName,
 }: {
     start: bigint;
     end: bigint;
     step: bigint;
+    functionName: string;
 }): bigint[] {
     if (step === 0n) {
-        throw new RangeError("step must not be 0n. Received 0n.");
+        throw new RangeError(
+            formatExpectedError(
+                functionName,
+                "step",
+                "a non-zero bigint",
+                step,
+            ),
+        );
     }
 
     if (start < end && step < 0n) {
         throw new RangeError(
-            `step must be positive when start is less than end. Received step ${step.toString()}n.`,
+            `${functionName}: expected "step" to be positive when "start" is less than "end", but received ${describeReceived(step)}.`,
         );
     }
 
     if (start > end && step > 0n) {
         throw new RangeError(
-            `step must be negative when start is greater than end. Received step ${step.toString()}n.`,
+            `${functionName}: expected "step" to be negative when "start" is greater than "end", but received ${describeReceived(step)}.`,
         );
     }
 
@@ -119,7 +138,7 @@ export function createBigIntSequence({
         values.push(current);
         if (values.length > maximumSequenceLength) {
             throw new RangeError(
-                `the range length must be at most ${String(maximumSequenceLength)}.`,
+                `${functionName}: expected the range length to be at most ${String(maximumSequenceLength)}, but received ${describeReceived(values.length)}.`,
             );
         }
     }

@@ -12,5 +12,6 @@ export function fromBase(
     return integerFromDigits({
         value: fromBaseArguments.value,
         base: fromBaseArguments.base,
+        functionName: "fromBase",
     });
 }

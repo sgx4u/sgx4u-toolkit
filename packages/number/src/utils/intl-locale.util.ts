@@ -1,3 +1,4 @@
+import { formatExpectedError } from "@sgx4u/internal";
 import type { LocaleNumberSymbolsType } from "../types/locale-number-symbols.type.js";
 
 const formatterCache = new Map<string, Intl.NumberFormat>();
@@ -13,15 +14,22 @@ const symbolCache = new Map<string, LocaleNumberSymbolsType>();
 export function assertLocale({
     locale,
     argumentName = "locale",
+    functionName,
 }: {
     locale: string | readonly string[];
     argumentName?: string | undefined;
+    functionName: string;
 }): void {
     try {
         Intl.getCanonicalLocales(localeArgument(locale));
     } catch {
         throw new RangeError(
-            `${argumentName} must be a valid locale. Received ${JSON.stringify(locale)}.`,
+            formatExpectedError(
+                functionName,
+                argumentName,
+                "a valid locale",
+                locale,
+            ),
         );
     }
 }
@@ -31,10 +39,12 @@ export function assertCurrency({
     currency,
     locale,
     argumentName = "currency",
+    functionName,
 }: {
     currency: string;
     locale?: string | readonly string[] | undefined;
     argumentName?: string | undefined;
+    functionName: string;
 }): void {
     try {
         new Intl.NumberFormat(localeArgument(locale), {
@@ -43,7 +53,12 @@ export function assertCurrency({
         });
     } catch {
         throw new RangeError(
-            `${argumentName} must be a valid currency code. Received ${JSON.stringify(currency)}.`,
+            formatExpectedError(
+                functionName,
+                argumentName,
+                "a valid currency code",
+                currency,
+            ),
         );
     }
 }
@@ -52,14 +67,21 @@ export function assertCurrency({
 export function assertNumberingSystem({
     numberingSystem,
     argumentName = "numberingSystem",
+    functionName,
 }: {
     numberingSystem: string;
     argumentName?: string | undefined;
+    functionName: string;
 }): void {
     const supported = Intl.supportedValuesOf("numberingSystem");
     if (!supported.includes(numberingSystem)) {
         throw new RangeError(
-            `${argumentName} must be a valid numbering system. Received ${JSON.stringify(numberingSystem)}.`,
+            formatExpectedError(
+                functionName,
+                argumentName,
+                "a valid numbering system",
+                numberingSystem,
+            ),
         );
     }
 }
@@ -69,16 +91,23 @@ export function assertUnit({
     unit,
     locale,
     argumentName = "unit",
+    functionName,
 }: {
     unit: string;
     locale?: string | readonly string[] | undefined;
     argumentName?: string | undefined;
+    functionName: string;
 }): void {
     try {
         new Intl.NumberFormat(localeArgument(locale), { style: "unit", unit });
     } catch {
         throw new RangeError(
-            `${argumentName} must be a supported unit. Received ${JSON.stringify(unit)}.`,
+            formatExpectedError(
+                functionName,
+                argumentName,
+                "a supported unit",
+                unit,
+            ),
         );
     }
 }

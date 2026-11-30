@@ -15,8 +15,11 @@ export function getPercentile(
     getPercentileArguments: GetPercentileArgumentsType,
 ): number | undefined {
     const method = getPercentileArguments.method ?? defaultQuantileMethod;
-    assertPercentile(getPercentileArguments.percentile);
-    assertQuantileMethod({ method });
+    assertPercentile({
+        percentile: getPercentileArguments.percentile,
+        functionName: "getPercentile",
+    });
+    assertQuantileMethod({ method, functionName: "getPercentile" });
 
     return quantileOf({
         values: getPercentileArguments.values,

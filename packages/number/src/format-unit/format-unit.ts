@@ -23,5 +23,6 @@ export function formatUnit(
             unitDisplay,
             style: "unit",
         },
+        functionName: "formatUnit",
     });
 }

@@ -20,7 +20,11 @@ export function roundToIncrement(
         increment,
         mode = defaultRoundingMode,
     } = roundToIncrementArguments;
-    assertRoundingMode({ mode, argumentName: "mode" });
+    assertRoundingMode({
+        mode,
+        argumentName: "mode",
+        functionName: "roundToIncrement",
+    });
     if (
         !Number.isFinite(value) ||
         !Number.isFinite(increment) ||

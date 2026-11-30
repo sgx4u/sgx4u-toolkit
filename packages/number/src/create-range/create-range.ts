@@ -19,5 +19,6 @@ export function createRange(
         end: createRangeArguments.end,
         step,
         includeEnd: false,
+        functionName: "createRange",
     });
 }
