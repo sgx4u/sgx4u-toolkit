@@ -134,6 +134,40 @@ describe("createLimiter", () => {
         await expect(first).resolves.toBe("first");
     });
 
+    it("wakes the queue when the window expires between two clock reads", async () => {
+        vi.useFakeTimers({ now: 0 });
+        const clock = vi.spyOn(Date, "now");
+        try {
+            const limiter = createLimiter({
+                maximumCallsPerInterval: 1,
+                interval: 100,
+            });
+            await expect(limiter.schedule(() => "first")).resolves.toBe(
+                "first",
+            );
+
+            // schedule and pump see 50 ms, inside the window that started
+            // at 0. Every later read sees 150 ms, after it closed. A pump
+            // that read the clock again before arming its timer computed a
+            // wait below zero and left the queue asleep.
+            clock
+                .mockReturnValueOnce(50)
+                .mockReturnValueOnce(50)
+                .mockReturnValue(150);
+            const second = limiter.schedule(() => "second");
+            expect(limiter.pendingCount).toBe(1);
+            expect(vi.getTimerCount()).toBe(1);
+
+            await vi.advanceTimersByTimeAsync(50);
+            await expect(second).resolves.toBe("second");
+            expect(limiter.pendingCount).toBe(0);
+            expect(vi.getTimerCount()).toBe(0);
+        } finally {
+            clock.mockRestore();
+            vi.useRealTimers();
+        }
+    });
+
     it("clears the wake-up timer when the last queued task is aborted", async () => {
         vi.useFakeTimers();
         try {

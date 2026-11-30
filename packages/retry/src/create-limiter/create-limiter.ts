@@ -143,13 +143,22 @@ export function createLimiter(
         });
     }
 
+    /**
+     * Starts every task the limits allow, then arms the wake-up timer.
+     *
+     * One clock reading decides each start, is recorded as that start, and
+     * is handed to `armTimer`. Reading the clock again between the rate
+     * check and the timer could land after the window closed, which made
+     * the wait negative and left the queue with no timer.
+     */
     function pump(): void {
         clearTimer();
 
+        let now = Date.now();
         while (
             queue.length > 0 &&
             activeTaskCount < limits.concurrency &&
-            rateAllows(Date.now())
+            rateAllows(now)
         ) {
             const entry = queue.shift();
             if (entry === undefined) break;
@@ -160,17 +169,13 @@ export function createLimiter(
                 continue;
             }
 
-            startTimes.push(Date.now());
+            startTimes.push(now);
             activeTaskCount += 1;
             void runWaitingTask(entry);
+            now = Date.now();
         }
 
-        if (queue.length === 0) {
-            clearTimer();
-            return;
-        }
-
-        armTimer(Date.now());
+        armTimer(now);
     }
 
     function clearTimer(): void {
@@ -210,15 +215,16 @@ export function createLimiter(
     function armTimer(now: number): void {
         clearTimer();
         if (queue.length === 0) return;
-        if (limits.interval === undefined || startTimes.length === 0) return;
+        if (limits.interval === undefined) return;
         if (activeTaskCount >= limits.concurrency && rateAllows(now)) return;
 
         const oldestStart = startTimes[0];
         if (oldestStart === undefined) return;
 
-        const wait = oldestStart + limits.interval - now;
-        if (wait <= 0) return;
-
+        // With the same `now` that failed the rate check, the oldest start
+        // is still inside the window and the wait is positive. Clamping to
+        // 0 keeps the queue awake even if that ever stops being true.
+        const wait = Math.max(0, oldestStart + limits.interval - now);
         timer = setTimeout(() => {
             timer = undefined;
             pump();
