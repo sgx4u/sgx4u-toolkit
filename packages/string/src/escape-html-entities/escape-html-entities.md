@@ -49,4 +49,3 @@ escapeHTMLEntities("<"); // "&lt;"
 - [`unescapeHTML`](../unescape-html/unescape-html.md) Reverses `escapeHTML`.
 - [`unescapeHTMLEntities`](../unescape-html-entities/unescape-html-entities.md) Decodes named and numeric character references.
 - [`stripHTMLTags`](../strip-html-tags/strip-html-tags.md) Removes tags and leaves the text.
-

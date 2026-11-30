@@ -26,7 +26,7 @@ function isJSONObject(value: unknown): value is JSONObjectType;
 ## Examples
 
 ```ts
-isJSONObject({ id: 1 })
+isJSONObject({ id: 1 });
 // true
 ```
 

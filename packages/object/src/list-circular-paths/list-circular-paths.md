@@ -47,10 +47,10 @@ Pass the value directly, or pass one object with these fields.
 ```ts
 const box: { self?: object } = {};
 box.self = box;
-listCircularPaths(box)
+listCircularPaths(box);
 // ["self"]
 
-listCircularPaths({ pathStyle: "json-pointer", value: box })
+listCircularPaths({ pathStyle: "json-pointer", value: box });
 // ["/self"]
 ```
 

@@ -38,4 +38,3 @@ A non-hex digit returns `undefined`.
 
 - [`encodeHex`](../encode-hex/encode-hex.md) Encodes lowercase hexadecimal.
 - [`isHexadecimal`](../is-hexadecimal/is-hexadecimal.md) Checks hexadecimal digits.
-

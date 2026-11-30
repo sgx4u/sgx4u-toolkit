@@ -11,9 +11,7 @@ import { isMatchWith } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function isMatchWith(
-    isMatchWithArguments: IsMatchWithArgumentsType,
-): boolean;
+function isMatchWith(isMatchWithArguments: IsMatchWithArgumentsType): boolean;
 ```
 
 ## Parameters

@@ -49,4 +49,3 @@ replaceAllOccurrences({ value: "a-a", pattern: "-", replacement: "_" });
 ## Edge cases
 
 An empty string pattern matches nothing and returns `value` unchanged. `$` in `replacement` is literal for both a string pattern and a `RegExp`. A copied `RegExp` does not change the caller's `lastIndex`.
-

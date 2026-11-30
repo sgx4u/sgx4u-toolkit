@@ -80,4 +80,3 @@ Credentials are rejected unless `allowCredentials` is true. Localhost is rejecte
 
 - [`extractURLs`](../extract-urls/extract-urls.md) Finds URLs inside a larger string.
 - [`isDataURI`](../is-data-uri/is-data-uri.md) Checks a `data:` URL.
-

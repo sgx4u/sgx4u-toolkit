@@ -37,4 +37,3 @@ Spaces already in the input are removed first.
 ## Related
 
 - [`isIBAN`](../is-iban/is-iban.md) Checks an IBAN.
-

@@ -33,4 +33,3 @@ stripANSI("\u001b[31mred\u001b[0m");
 ## Edge cases
 
 A non-string returns `undefined`.
-

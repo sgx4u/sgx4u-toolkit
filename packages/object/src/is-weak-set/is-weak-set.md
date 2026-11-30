@@ -26,7 +26,7 @@ function isWeakSet(value: unknown): value is WeakSet<object>;
 ## Examples
 
 ```ts
-isWeakSet(new WeakSet())
+isWeakSet(new WeakSet());
 // true
 ```
 

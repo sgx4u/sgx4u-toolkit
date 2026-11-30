@@ -41,4 +41,3 @@ A non-string returns `undefined`.
 - [`decodeBase64URL`](../decode-base64-url/decode-base64-url.md) Decodes URL-safe Base64.
 - [`isBase64`](../is-base64/is-base64.md) Checks standard Base64 text.
 - [`isBase64URL`](../is-base64-url/is-base64-url.md) Checks URL-safe Base64 text.
-

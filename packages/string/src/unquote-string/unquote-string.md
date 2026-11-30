@@ -45,4 +45,3 @@ A string that is not wrapped is returned unchanged. A non-string returns `undefi
 ## Related
 
 - [`quoteString`](../quote-string/quote-string.md) Adds a quote pair.
-

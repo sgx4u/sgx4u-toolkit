@@ -26,11 +26,11 @@ function isValidJSON(text: unknown): boolean;
 ## Examples
 
 ```ts
-isValidJSON('{"id":1}')
+isValidJSON('{"id":1}');
 // true
-isValidJSON("{")
+isValidJSON("{");
 // false
-isValidJSON(null)
+isValidJSON(null);
 // false
 ```
 

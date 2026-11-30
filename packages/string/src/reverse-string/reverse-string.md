@@ -41,4 +41,3 @@ reverseString("ab");
 ## Edge cases
 
 A non-string returns `undefined`.
-

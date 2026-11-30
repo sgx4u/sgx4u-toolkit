@@ -26,15 +26,15 @@ function isValidJSONPatch(value: unknown): boolean;
 ## Examples
 
 ```ts
-isValidJSONPatch([])
+isValidJSONPatch([]);
 // true
-isValidJSONPatch([{ op: "remove", path: "/a" }])
+isValidJSONPatch([{ op: "remove", path: "/a" }]);
 // true
-isValidJSONPatch([{ op: "add", path: "/a" }])
+isValidJSONPatch([{ op: "add", path: "/a" }]);
 // false
-isValidJSONPatch({ op: "remove", path: "/a" })
+isValidJSONPatch({ op: "remove", path: "/a" });
 // false
-isValidJSONPatch(null)
+isValidJSONPatch(null);
 // false
 ```
 

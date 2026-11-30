@@ -38,4 +38,3 @@ A non-string returns `false`.
 
 - [`isURL`](../is-url/is-url.md) Checks one URL.
 - [`extractURLs`](../extract-urls/extract-urls.md) Finds URLs inside a larger string.
-

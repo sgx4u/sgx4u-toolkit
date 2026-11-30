@@ -39,4 +39,3 @@ An empty string returns `false`. A string of spaces returns `true`. Whitespace c
 - [`isBlank`](../is-blank/is-blank.md) Reports empty text or Unicode whitespace.
 - [`isEmptyString`](../is-empty-string/is-empty-string.md) Reports the empty string only.
 - [`isString`](../is-string/is-string.md) Reports any string primitive.
-

@@ -12,7 +12,9 @@ import { normalizeUnicode } from "@sgx4u/string";
 
 ```ts
 function normalizeUnicode(value: string): string | undefined;
-function normalizeUnicode(options: NormalizeUnicodeOptionsType): string | undefined;
+function normalizeUnicode(
+    options: NormalizeUnicodeOptionsType,
+): string | undefined;
 ```
 
 ## Parameters
@@ -41,4 +43,3 @@ normalizeUnicode("e\u0301");
 ## Edge cases
 
 An unknown `form` throws `RangeError`. A non-string returns `undefined`.
-

@@ -11,7 +11,9 @@ import { getDisplayWidth } from "@sgx4u/string";
 ## Signature
 
 ```ts
-function getDisplayWidth(options: GetDisplayWidthOptionsType): number | undefined;
+function getDisplayWidth(
+    options: GetDisplayWidthOptionsType,
+): number | undefined;
 ```
 
 ## Parameters
@@ -40,4 +42,3 @@ getDisplayWidth({ value: "あ" });
 ## Edge cases
 
 A tab is 0 columns. A halfwidth katakana character is 1.
-

@@ -31,11 +31,11 @@ Call it with no argument, or pass one object with these fields.
 ## Examples
 
 ```ts
-createEmptyObject()
+createEmptyObject();
 // Object.create(null)
 
 const prototype = { kind: "base" };
-Object.getPrototypeOf(createEmptyObject({ prototype })) === prototype
+Object.getPrototypeOf(createEmptyObject({ prototype })) === prototype;
 // true
 ```
 

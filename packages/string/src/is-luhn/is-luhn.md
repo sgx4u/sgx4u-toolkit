@@ -39,4 +39,3 @@ A non-string returns `false`.
 - [`isCreditCard`](../is-credit-card/is-credit-card.md) Checks a payment-card number.
 - [`formatCreditCardNumber`](../format-credit-card-number/format-credit-card-number.md) Groups the digits into fours.
 - [`maskCreditCard`](../mask-credit-card/mask-credit-card.md) Hides all but the last digits of a card number.
-
