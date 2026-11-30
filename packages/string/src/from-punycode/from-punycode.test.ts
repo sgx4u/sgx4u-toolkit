@@ -25,8 +25,8 @@ describe("unicode and invalid input", () => {
         },
         {
             input: "e\u0301",
-            expected: undefined,
-            scenario: "a combining mark",
+            expected: "é",
+            scenario: "a decomposed acute accent",
         },
         {
             input: "مرحبا",
@@ -106,6 +106,10 @@ describe("fromPunycode decoding", () => {
         {
             value: "xn--!",
             scenario: "an encoded part with a character that is not a digit",
+        },
+        {
+            value: "xn--é",
+            scenario: "an encoded part with a non-ASCII digit",
         },
         {
             value: "xn--é-abc",
@@ -192,5 +196,82 @@ describe("fromPunycode without the platform URL parser", () => {
         expect(fromPunycode("3")).toBe("3");
         expect(fromPunycode("example.com")).toBe("example.com");
         expect(fromPunycode("xn--mnchen-3ya")).toBe("münchen");
+    });
+});
+
+describe("fromPunycode Unicode mapping and length", () => {
+    it.each([
+        {
+            value: "mu\u0308nchen",
+            expected: "münchen",
+            scenario: "an NFD label",
+        },
+        {
+            value: "ｅｘａｍｐｌｅ",
+            expected: "example",
+            scenario: "a fullwidth ASCII label",
+        },
+        {
+            value: "ß",
+            expected: "ß",
+            scenario: "sharp s, not ss",
+        },
+        {
+            value: "ς",
+            expected: "ς",
+            scenario: "final sigma, not sigma",
+        },
+        {
+            value: "σ",
+            expected: "σ",
+            scenario: "sigma",
+        },
+        {
+            value: "ü".repeat(57),
+            expected: "ü".repeat(57),
+            scenario: "a Unicode label whose encoded form is 63 characters",
+        },
+    ])("returns $expected for $scenario", ({ value, expected }) => {
+        expect(fromPunycode(value)).toBe(expected);
+    });
+
+    it.each([
+        {
+            value: "ü".repeat(60),
+            scenario:
+                "a Unicode label whose encoded form is longer than 63 characters",
+        },
+        {
+            value: "ü".repeat(58),
+            scenario: "a Unicode label whose encoded form is 64 characters",
+        },
+        {
+            value: [
+                "a".repeat(63),
+                "a".repeat(63),
+                "a".repeat(63),
+                "a".repeat(62),
+            ].join("."),
+            scenario: "an encoded domain longer than 253 characters",
+        },
+        {
+            value: `${"a.".repeat(254)}a`,
+            scenario: "a domain with more than 253 dots-and-labels in ASCII",
+        },
+        {
+            value: "ex\u00ADample",
+            scenario: "a soft hyphen, which NFKC does not strip",
+        },
+        {
+            value: "ex\u200Bample",
+            scenario: "a zero-width space, which NFKC does not strip",
+        },
+        {
+            value: "a\u3002b",
+            scenario:
+                "an ideographic full stop, which NFKC does not map to a dot",
+        },
+    ])("returns undefined for $scenario", ({ value }) => {
+        expect(fromPunycode(value)).toBeUndefined();
     });
 });
