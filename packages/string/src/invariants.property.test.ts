@@ -60,7 +60,8 @@ const caseConverters = [
 >;
 
 const safeWordAlphabet = "abc XYZ-_" as const;
-const asciiLabelAlphabet = "abcdefghijklmnopqrstuvwxyz" as const;
+const asciiLabelAlphabet = "abcdefghijklmnopqrstuvwxyz0123456789" as const;
+const unicodeLabelAlphabet = "abcüé你م123" as const;
 const quoteStyles = ["double", "single", "backtick"] as const;
 
 describe("string invariants", () => {
@@ -139,6 +140,24 @@ describe("string invariants", () => {
                 (value) => {
                     expect(toPunycode(value)).toBe(value);
                     expect(fromPunycode(value)).toBe(value);
+                },
+            ),
+            propertyParameters,
+        );
+    });
+
+    it("round-trips a domain label through toPunycode and fromPunycode", () => {
+        fc.assert(
+            fc.property(
+                fc.string({
+                    unit: fc.constantFrom(...unicodeLabelAlphabet),
+                    minLength: 1,
+                    maxLength: 20,
+                }),
+                (value) => {
+                    const encoded = toPunycode(value);
+                    expect(encoded).toBeDefined();
+                    expect(fromPunycode(encoded)).toBe(value);
                 },
             ),
             propertyParameters,
