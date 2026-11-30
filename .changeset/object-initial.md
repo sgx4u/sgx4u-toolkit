@@ -15,3 +15,15 @@ Added: `canonicalizeJSON` writes RFC 8785 canonical JSON. `hashObject` returns a
 Added: `CloneVisitType`, `EqualVisitType`, `MatchVisitType`, and `MergeVisitType` name the value passed to a `cloneDeepWith` customizer, an `isEqualWith` comparator, an `isMatchWith` comparator, and a `mergeDeep` customizer. `InvertMapType`, `InvertGroupsType`, `InvertByIterateeType`, and `ZippedObjectType` name the `invert` result, the `invertBy` iteratee, and the `zipObject` result.
 
 Changed: `applyJSONPatch`, `applyJSONMergePatch`, `createJSONPatch`, `createJSONMergePatch`, `parseJSON`, and `stringifyJSON` spell `JSON` in the arguments name used by a `TypeError`. The message for a non-object argument now says `applyJSONPatchArguments` (and the same pattern for the other functions).
+
+Fixed: `isEqualWith` runs `comparator` on `Map` and `Set` entries.
+
+Fixed: `defaultsDeep` returns a new object when a plain object cycles, instead of overflowing the stack.
+
+Fixed: `clone` returns a new `Map`, `Set`, or `Error`. `mergeDeep` of only a `Map` or `Set` returns that copy. `defaultsDeep` keeps a `Map` or `Set` instead of turning it into a plain object.
+
+Fixed: `applyObjectPatch` points a cycle at the patched object, and an unchanged array hole stays a hole.
+
+Fixed: `isEqual` and `isShallowEqual` compare the wrapped value of a boxed boolean, number, string, or bigint. `isShallowEqual` also compares `DataView` bytes, `URL` hrefs, and `URLSearchParams` text.
+
+Fixed: `setPath` creates a missing object with a null prototype when its parent has one.

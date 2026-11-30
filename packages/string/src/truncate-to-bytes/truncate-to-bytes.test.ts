@@ -5,6 +5,7 @@ describe("truncateToBytes", () => {
     it("stays within the byte budget and does not split a code point", () => {
         const result =
             truncateToBytes({ value: "éééé", maximumBytes: 5 }) ?? "";
+        expect(result).toBe("é\u2026");
         expect(encodeUtf8(result).length).toBeLessThanOrEqual(5);
         expect(truncateToBytes({ value: "hi", maximumBytes: 10 })).toBe("hi");
         expect(

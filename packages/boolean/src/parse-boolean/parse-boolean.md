@@ -76,7 +76,7 @@ Pass the value alone, or one object that owns `value`. There is no `(value, opti
 - **Type:** `boolean`
 - **Required:** no
 - **Default:** `false`
-- **Meaning:** When `true`, English `yes` or `no` with exactly one character replaced by a QWERTY neighbor is accepted after the strict lists miss. `yss` matches `yes`. `mo` matches `no`. An extra letter, a missing letter, or a swap does not match. Locale words, `true` / `false`, `on` / `off`, and custom words are not typo-matched.
+- **Meaning:** When `true`, English `yes` or `no` with exactly one character replaced by a QWERTY neighbor is accepted after the strict lists miss. The keys must share an edge or a corner. `yss` matches `yes`. `mo` matches `no`. `jes` does not match, because `j` is not next to `y`. An extra letter, a missing letter, or a swap does not match. Locale words, `true` / `false`, `on` / `off`, and custom words are not typo-matched.
 
 ### `fallback`
 
@@ -85,7 +85,9 @@ Pass the value alone, or one object that owns `value`. There is no `(value, opti
 - **Default:** omitted. Unrecognized values return `undefined`.
 - **Meaning:** The boolean returned when `value` is not recognized. When this field is set, the return type is `boolean`.
 
-Default English tokens, after trim and `toLowerCase()`:
+Default English tokens, after trim, canonical composition, and `toLowerCase()`:
+
+A decomposed spelling matches the composed word, including Hangul jamo. Dotted capital `İ` matches `i`, so `DİSABLED` is `disabled`. Locale `el` also accepts `οχι`, because Greek uppercase drops the tonos from `όχι`.
 
 | Meaning | Tokens                                                     |
 | ------- | ---------------------------------------------------------- |

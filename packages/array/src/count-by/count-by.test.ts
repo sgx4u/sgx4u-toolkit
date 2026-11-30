@@ -14,6 +14,18 @@ function sparse(): string[] {
 }
 
 describe("countBy", () => {
+    it("stores a __proto__ count as an own property", () => {
+        const result = countBy({
+            array: ["__proto__", "__proto__"],
+            by: (item: string) => item,
+        });
+
+        expect(Object.getPrototypeOf(result)).toBe(Object.prototype);
+        expect(
+            Object.getOwnPropertyDescriptor(result, "__proto__")?.value,
+        ).toBe(2);
+    });
+
     it("counts string keys in first-seen order", () => {
         const countByArguments: CountByArgumentsType<string> = {
             array: ["b", "a", "b"],

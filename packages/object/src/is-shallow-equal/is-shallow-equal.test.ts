@@ -157,6 +157,54 @@ describe("isShallowEqual", () => {
             second: {},
             expected: true,
         },
+        {
+            scenario: "data views over the same bytes",
+            first: new DataView(new Uint8Array([1, 2]).buffer),
+            second: new DataView(new Uint8Array([1, 2]).buffer),
+            expected: true,
+        },
+        {
+            scenario: "data views over different bytes",
+            first: new DataView(new Uint8Array([1, 2]).buffer),
+            second: new DataView(new Uint8Array([1, 9]).buffer),
+            expected: false,
+        },
+        {
+            scenario: "urls with the same href",
+            first: new URL("https://example.com/a"),
+            second: new URL("https://example.com/a"),
+            expected: true,
+        },
+        {
+            scenario: "urls with different hrefs",
+            first: new URL("https://example.com/a"),
+            second: new URL("https://example.com/b"),
+            expected: false,
+        },
+        {
+            scenario: "url search params with the same entries",
+            first: new URLSearchParams("a=1&b=2"),
+            second: new URLSearchParams("a=1&b=2"),
+            expected: true,
+        },
+        {
+            scenario: "url search params with different entries",
+            first: new URLSearchParams("a=1"),
+            second: new URLSearchParams("a=2"),
+            expected: false,
+        },
+        {
+            scenario: "boxed numbers with the same value",
+            first: Object(1),
+            second: Object(1),
+            expected: true,
+        },
+        {
+            scenario: "boxed numbers with different values",
+            first: Object(1),
+            second: Object(2),
+            expected: false,
+        },
     ])("compares $scenario", ({ first, second, expected }) => {
         expect(isShallowEqual({ first, second })).toBe(expected);
         expect(isShallowEqual({ first: second, second: first })).toBe(expected);

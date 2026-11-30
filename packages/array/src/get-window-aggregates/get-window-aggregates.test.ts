@@ -133,6 +133,15 @@ describe("getWindowAggregates option validation", () => {
         ).toThrow(TypeError);
     });
 
+    it("throws a range error when aggregate is omitted", () => {
+        expect(() =>
+            getWindowAggregates({
+                array: [1, 2, 3],
+                size: 2,
+            } as never),
+        ).toThrow(RangeError);
+    });
+
     it("throws a range error when aggregate is not a supported name", () => {
         expect(() =>
             getWindowAggregates({

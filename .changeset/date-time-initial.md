@@ -12,6 +12,14 @@ Added: `indiaHolidays`, `unitedStatesHolidays`, and `unitedKingdomHolidays` retu
 
 Fixed: `getNextRecurrenceOccurrence` returns the next occurrence without building every later candidate through the following 20 years.
 
+Fixed: `listRecurrenceOccurrences` expands a weekly rule inside the week that starts on `weekStart`. A Sunday week start with an interval above 1 no longer uses Monday weeks. Years 0 through 99 stay in that century. `getNextRecurrenceOccurrence` and `getPreviousRecurrenceOccurrence` use the same expansion.
+
+Fixed: `getObservedDate` throws a `RangeError` when `policy` is `"next-weekday"` and `workingDays` leaves no open weekday, instead of searching forever.
+
+Fixed: `compareDurations` names `second` in the `RangeError` when that duration has months or years and `relativeTo` is missing.
+
+Fixed: `getNextCronRuns` returns `undefined` when `endDate` is not a date. `getPreviousCronRuns` returns `undefined` when `startDate` is not a date. An unusable bound no longer drops the limit and returns every run.
+
 Fixed: `addBusinessHours` rejects a calendar with no working day without scanning 3660 closed days.
 
 Fixed: `addBusinessDays` rejects a calendar with no working day without scanning 3660 closed days.

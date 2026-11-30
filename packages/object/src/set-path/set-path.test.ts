@@ -34,6 +34,20 @@ describe("setPath", () => {
         expect(setPath({ object, path: "a.b", value: 1 })).toBe(object);
     });
 
+    it("creates missing objects with the parent null prototype", () => {
+        const object = Object.create(null) as { created?: { value: number } };
+        const result = setPath({
+            object,
+            path: "created.value",
+            value: 1,
+        }) as { created: { value: number } };
+
+        expect(result.created.value).toBe(1);
+        expect(Object.getPrototypeOf(result)).toBeNull();
+        expect(Object.getPrototypeOf(result.created)).toBeNull();
+        expect(object.created).toBeUndefined();
+    });
+
     it("creates missing parents and fills one sparse slot", () => {
         expect(setPath({ object: {}, path: "a.0.b", value: 1 })).toEqual({
             a: [{ b: 1 }],

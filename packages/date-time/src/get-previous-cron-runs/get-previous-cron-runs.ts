@@ -8,7 +8,7 @@ import type { GetPreviousCronRunsArgumentsType } from "./get-previous-cron-runs.
 /**
  * Returns earlier times a cron schedule fired, newest first.
  *
- * @returns The runs. An expression that does not parse returns `[]`. Returns `undefined` when `now` is not usable.
+ * @returns The runs. An expression that does not parse returns `[]`. Returns `undefined` when `now` or `startDate` is not usable.
  * @throws {@link RangeError} When `count` is not an integer from 1 through 1000.
  * @example
  * getPreviousCronRuns({
@@ -47,6 +47,8 @@ export function getPreviousCronRuns({
         startDate === undefined
             ? undefined
             : readDateInput({ value: startDate, timeZone: zone })?.getTime();
+    if (startDate !== undefined && earliest === undefined) return undefined;
+
     return earlierCronRuns({
         schedule: parsed,
         before,

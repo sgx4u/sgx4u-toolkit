@@ -83,7 +83,7 @@ getPreviousCronRuns({
 
 ## Edge cases
 
-The newest run is first. A run at `now` is not included. An expression that does not parse, including `@reboot`, returns `[]`. `count` outside 1 through 1000 throws a `RangeError`. The backward search stops at `startDate` and after 366 days.
+The newest run is first. A run at `now` is not included. An expression that does not parse, including `@reboot`, returns `[]`. A `startDate` that is not a date returns `undefined`. `count` outside 1 through 1000 throws a `RangeError`. The backward search stops at `startDate` and after 366 days.
 
 ## Related
 

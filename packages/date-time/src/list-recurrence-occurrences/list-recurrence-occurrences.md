@@ -77,7 +77,7 @@ listRecurrenceOccurrences({
 
 ## Edge cases
 
-`between` is half-open. Occurrences are generated on the wall clock in the rule's time zone. A floating rule is evaluated in UTC. A day that does not exist, such as 30 February, is skipped. More occurrences than `limit` throws a `RangeError`.
+`between` is half-open. Occurrences are generated on the wall clock in the rule's time zone. A floating rule is evaluated in UTC. A day that does not exist, such as 30 February, is skipped. A weekly rule expands `byWeekday` inside the week that starts on `weekStart`, which defaults to Monday. More occurrences than `limit` throws a `RangeError`.
 
 ## Related
 

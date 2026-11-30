@@ -1,5 +1,5 @@
 import { readInteger } from "../utils/assertions.util.js";
-import { readLocale } from "../utils/locale.util.js";
+import { localeForIntl, readLocale } from "../utils/locale.util.js";
 import { readStringCall } from "../utils/read-call.util.js";
 import { splitIntoUnits } from "../utils/units.util.js";
 import { splitIntoWords } from "../utils/words.util.js";
@@ -49,5 +49,5 @@ export function getInitials(valueOrOptions: unknown): string | undefined {
     return initials
         .slice(0, resolved.options.maximumLength)
         .join("")
-        .toLocaleUpperCase();
+        .toLocaleUpperCase(localeForIntl(resolved.options.locale));
 }
