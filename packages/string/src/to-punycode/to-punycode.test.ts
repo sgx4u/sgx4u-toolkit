@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { toPunycode } from "./to-punycode.js";
 describe("toPunycode", () => {
     it("encodes a string", () => {
@@ -8,8 +8,74 @@ describe("toPunycode", () => {
         expect(toPunycode(null)).toBeUndefined();
     });
 
-    // toPunycode uses URL hostname parsing, so "3" currently becomes "0.0.0.3".
-    it.todo("keeps a numeric label as a label instead of expanding it as IPv4");
+    it.each([
+        {
+            value: "3",
+            expected: "3",
+            scenario: "a numeric label",
+        },
+        {
+            value: "1.2",
+            expected: "1.2",
+            scenario: "dotted numeric labels",
+        },
+        {
+            value: "1.2.3",
+            expected: "1.2.3",
+            scenario: "three numeric labels",
+        },
+        {
+            value: "192.168.1.1",
+            expected: "192.168.1.1",
+            scenario: "four numeric labels",
+        },
+        {
+            value: "0x3",
+            expected: "0x3",
+            scenario: "a hexadecimal-looking label",
+        },
+        {
+            value: "Example.COM",
+            expected: "example.com",
+            scenario: "mixed-case ASCII labels",
+        },
+        {
+            value: "Bücher.Example",
+            expected: "xn--bcher-kva.example",
+            scenario: "a mixed-case international domain",
+        },
+        {
+            value: "HELLO",
+            expected: "hello",
+            scenario: "an uppercase ASCII label",
+        },
+        {
+            value: "already-ascii",
+            expected: "already-ascii",
+            scenario: "an already-ASCII hyphenated label",
+        },
+        {
+            value: "xn--mnchen-3ya",
+            expected: "xn--mnchen-3ya",
+            scenario: "an already-encoded punycode label",
+        },
+        {
+            value: "XN--MNCHEN-3YA",
+            expected: "xn--mnchen-3ya",
+            scenario: "an uppercase punycode label",
+        },
+    ])("returns $expected for $scenario", ({ value, expected }) => {
+        expect(toPunycode(value)).toBe(expected);
+    });
+
+    it.each([
+        { value: "a..b", scenario: "an empty label" },
+        { value: "example.com.", scenario: "a trailing dot" },
+        { value: ".example.com", scenario: "a leading dot" },
+        { value: "example.", scenario: "a single label with a trailing dot" },
+    ])("returns undefined for $scenario", ({ value }) => {
+        expect(toPunycode(value)).toBeUndefined();
+    });
 });
 
 describe("unicode and invalid input", () => {
@@ -86,5 +152,26 @@ describe("toPunycode domains", () => {
         },
     ])("returns $expected for $scenario", ({ value, expected }) => {
         expect(toPunycode(value)).toBe(expected);
+    });
+});
+
+describe("toPunycode without the platform URL parser", () => {
+    afterEach(() => {
+        vi.unstubAllGlobals();
+    });
+
+    it("encodes labels when URL construction throws", () => {
+        vi.stubGlobal(
+            "URL",
+            class {
+                constructor() {
+                    throw new TypeError("Invalid URL");
+                }
+            },
+        );
+
+        expect(toPunycode("3")).toBe("3");
+        expect(toPunycode("münchen")).toBe("xn--mnchen-3ya");
+        expect(toPunycode("bücher.example")).toBe("xn--bcher-kva.example");
     });
 });
