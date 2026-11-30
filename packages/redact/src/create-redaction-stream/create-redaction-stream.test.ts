@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { redact } from "../index.js";
 import type { RedactionDetectorType } from "../index.js";
-import { createRedactionStream } from "../stream/index.js";
+import {
+    createRedactionStream,
+    createRestorationStream,
+} from "../stream/index.js";
 import type { CreateRedactionStreamArgumentsType } from "../stream/index.js";
 
 const join = (...parts: string[]): string => parts.join("");
@@ -189,6 +192,22 @@ describe("createRedactionStream", () => {
             detectors: [detector],
         });
         expect(result.text).toBe("a <LONG_1> b");
+    });
+
+    it("names the stream functions in their errors", async () => {
+        expect(() => createRedactionStream({ holdBack: -1 })).toThrow(
+            "createRedactionStream holdBack must be a non-negative integer. Received -1.",
+        );
+        expect(() => createRestorationStream(null as never)).toThrow(
+            "createRestorationStream requires an object. Received null.",
+        );
+        const { stream } = createRedactionStream();
+        const writer = stream.writable.getWriter();
+        const reading = stream.readable.getReader().read();
+        await expect(writer.write([1, 2, 3] as never)).rejects.toThrow(
+            "createRedactionStream chunk must be a string. Received an array of length 3.",
+        );
+        await expect(reading).rejects.toThrow(TypeError);
     });
 
     it("rejects a non-string chunk", async () => {

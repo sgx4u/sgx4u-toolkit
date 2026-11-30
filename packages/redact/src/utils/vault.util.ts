@@ -1,6 +1,6 @@
 import type { RedactionVaultType } from "../types/redaction-vault.type.js";
 import type { CollisionIndex } from "./collision-index.util.js";
-import { describeValue } from "./describe-value.util.js";
+import { describeReceived } from "./describe-received.util.js";
 import type { RedactionSettingsType } from "./redaction-settings.util.js";
 
 /** A vault being filled, with the reverse lookup that keeps one placeholder per value. */
@@ -15,7 +15,10 @@ export interface VaultStateType {
  *
  * @throws {@link TypeError} When `vault` does not have the vault shape.
  */
-export function createVaultState(vault: unknown): VaultStateType {
+export function createVaultState(
+    vault: unknown,
+    functionName: string,
+): VaultStateType {
     const copy: RedactionVaultType = {
         originalValuesByPlaceholder: {},
         lastIndexByEntityType: {},
@@ -23,7 +26,7 @@ export function createVaultState(vault: unknown): VaultStateType {
     const placeholderByValue = new Map<string, string>();
     if (vault === undefined) return { vault: copy, placeholderByValue };
 
-    const source = readVault(vault);
+    const source = readVault(vault, functionName);
     for (const [placeholder, value] of Object.entries(
         source.originalValuesByPlaceholder,
     )) {
@@ -46,10 +49,13 @@ export function createVaultState(vault: unknown): VaultStateType {
  *
  * @throws {@link TypeError} When `vault` is not a vault.
  */
-export function readVault(vault: unknown): RedactionVaultType {
+export function readVault(
+    vault: unknown,
+    functionName: string,
+): RedactionVaultType {
     if (isVault(vault)) return vault;
     throw new TypeError(
-        `vault must be { originalValuesByPlaceholder, lastIndexByEntityType }. Received ${describeValue(vault)}.`,
+        `${functionName} vault must be { originalValuesByPlaceholder, lastIndexByEntityType }. Received ${describeReceived(vault)}.`,
     );
 }
 
@@ -86,7 +92,7 @@ export function assignPlaceholder({
         placeholder = formatPlaceholder({ settings, entityType, index });
         if (triedPlaceholders.has(placeholder)) {
             throw new RangeError(
-                `formatPlaceholder must return a different placeholder for each index. Received ${describeValue(placeholder)} twice.`,
+                `${settings.functionName} formatPlaceholder must return a different placeholder for each index. Received ${describeReceived(placeholder)} twice.`,
             );
         }
         triedPlaceholders.add(placeholder);
@@ -115,7 +121,7 @@ function formatPlaceholder({
         return placeholder;
     }
     throw new TypeError(
-        `formatPlaceholder must return a non-empty string. Received ${describeValue(placeholder)}.`,
+        `${settings.functionName} formatPlaceholder must return a non-empty string. Received ${describeReceived(placeholder)}.`,
     );
 }
 

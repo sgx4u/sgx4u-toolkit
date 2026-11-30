@@ -1,7 +1,7 @@
 import type { RedactionDetectorType } from "../types/redaction-detector.type.js";
 import type { RedactionFindingType } from "../types/redaction-finding.type.js";
 import type { CollisionIndex } from "./collision-index.util.js";
-import { describeValue } from "./describe-value.util.js";
+import { describeReceived } from "./describe-received.util.js";
 import { maskValue } from "./mask-value.util.js";
 import type { RedactionSettingsType } from "./redaction-settings.util.js";
 import { assignPlaceholder, type VaultStateType } from "./vault.util.js";
@@ -23,9 +23,11 @@ export interface CandidateType {
 export function findCandidates({
     text,
     detectors,
+    functionName,
 }: {
     text: string;
     detectors: readonly RedactionDetectorType[];
+    functionName: string;
 }): CandidateType[] {
     const candidates: CandidateType[] = [];
 
@@ -34,7 +36,7 @@ export function findCandidates({
             const { start, end } = match;
             if (!isRange({ start, end, length: text.length })) {
                 throw new RangeError(
-                    `The ${detector.entityType} detector returned a match outside the text or with no characters. Received { start: ${describeValue(start)}, end: ${describeValue(end)} }.`,
+                    `${functionName} detectors: the ${detector.entityType} detector returned a match outside the text or with no characters. Received { start: ${describeReceived(start)}, end: ${describeReceived(end)} }.`,
                 );
             }
             candidates.push({ start, end, detectorIndex, detector });
@@ -120,7 +122,11 @@ export function replaceFindings({
         const entityType = finding.detector.entityType;
         const placeholder =
             settings.style === "mask"
-                ? maskFinding({ detector: finding.detector, value })
+                ? maskFinding({
+                      detector: finding.detector,
+                      value,
+                      functionName: settings.functionName,
+                  })
                 : assignPlaceholder({
                       state,
                       settings,
@@ -146,14 +152,16 @@ export function replaceFindings({
 function maskFinding({
     detector,
     value,
+    functionName,
 }: {
     detector: RedactionDetectorType;
     value: string;
+    functionName: string;
 }): string {
     const masked: unknown = (detector.mask ?? maskValue)(value);
     if (typeof masked === "string") return masked;
     throw new TypeError(
-        `The ${detector.entityType} detector mask must return a string. Received ${describeValue(masked)}.`,
+        `${functionName} detectors: the ${detector.entityType} detector mask must return a string. Received ${describeReceived(masked)}.`,
     );
 }
 

@@ -1,4 +1,4 @@
-import { describeValue } from "../utils/describe-value.util.js";
+import { describeReceived } from "../utils/describe-received.util.js";
 import {
     findPlaceholderAt,
     indexPlaceholders,
@@ -13,21 +13,27 @@ import type { RestoreArgumentsType } from "./restore.type.js";
  * that looks like a placeholder is not replaced again, and nothing in the
  * text or the vault is read as a pattern.
  *
- * @throws {@link TypeError} When `text` is not a string or `vault` is not a vault.
+ * @throws {@link TypeError} When the argument is not an object, `text` is not a string, or `vault` is not a vault.
  * @example
  * const { text, vault } = redact({ text: "Mail jane@example.com" });
  * restore({ text, vault }); // "Mail jane@example.com"
  */
 export function restore(argumentsObject: RestoreArgumentsType): string {
+    if (typeof argumentsObject !== "object" || argumentsObject === null) {
+        throw new TypeError(
+            `restore requires an object. Received ${describeReceived(argumentsObject)}.`,
+        );
+    }
     const { text } = argumentsObject;
     if (typeof text !== "string") {
         throw new TypeError(
-            `text must be a string. Received ${describeValue(text)}.`,
+            `restore text must be a string. Received ${describeReceived(text)}.`,
         );
     }
 
     const originalValues = readVault(
         argumentsObject.vault,
+        "restore",
     ).originalValuesByPlaceholder;
     const index = indexPlaceholders(Object.keys(originalValues));
 

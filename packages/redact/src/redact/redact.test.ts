@@ -205,9 +205,51 @@ describe("redact", () => {
     describe("errors", () => {
         it("throws TypeError for a non-string text", () => {
             expect(() => redact({ text: 42 as unknown as string })).toThrow(
-                new TypeError("text must be a string. Received number."),
+                new TypeError("redact text must be a string. Received 42."),
             );
         });
+
+        it.each([
+            {
+                scenario: "no object",
+                call: () => redact(null as never),
+                message: "redact requires an object. Received null.",
+            },
+            {
+                scenario: "an array for detectors",
+                call: () => redact({ text: "", detectors: {} as never }),
+                message:
+                    "redact detectors must be an array. Received an object.",
+            },
+            {
+                scenario: "a function as a detector",
+                call: () =>
+                    redact({
+                        text: "",
+                        detectors: [function parse() {}] as never,
+                    }),
+                message:
+                    "redact detectors items must be a detector name or { entityType, find }. Received a function named parse.",
+            },
+            {
+                scenario: "a Date as the vault",
+                call: () => redact({ text: "", vault: new Date(0) as never }),
+                message:
+                    "redact vault must be { originalValuesByPlaceholder, lastIndexByEntityType }. Received a Date.",
+            },
+            {
+                scenario: "an array as formatPlaceholder",
+                call: () =>
+                    redact({ text: "", formatPlaceholder: [1, 2, 3] as never }),
+                message:
+                    "redact formatPlaceholder must be a function. Received an array of length 3.",
+            },
+        ])(
+            "names the function, the parameter, and the value for $scenario",
+            ({ call, message }) => {
+                expect(call).toThrow(message);
+            },
+        );
 
         it("throws for bad detectors", () => {
             expect(() =>
@@ -217,7 +259,7 @@ describe("redact", () => {
                 redact({ text: "", detectors: ["names" as never] }),
             ).toThrow(
                 new RangeError(
-                    'detectors has an unknown name. Received "names".',
+                    'redact detectors has an unknown name. Received "names".',
                 ),
             );
             expect(() =>

@@ -1,5 +1,5 @@
 import { CollisionIndex } from "../utils/collision-index.util.js";
-import { describeValue } from "../utils/describe-value.util.js";
+import { describeReceived } from "../utils/describe-received.util.js";
 import {
     findCandidates,
     replaceFindings,
@@ -17,23 +17,27 @@ import type { RedactArgumentsType, RedactResultType } from "./redact.type.js";
  * matches keep the longest; a tie goes to the detector listed first. The
  * input text and vault are not changed.
  *
- * @throws {@link TypeError} When `text` is not a string, or an option or the vault has the wrong shape.
+ * @throws {@link TypeError} When the argument is not an object, `text` is not a string, or an option or the vault has the wrong shape.
  * @throws {@link RangeError} When a detector name or `style` is unknown, a custom detector returns a bad range, or `formatPlaceholder` repeats itself.
  * @example
  * redact({ text: "Mail jane@example.com" }).text; // "Mail <EMAIL_ADDRESS_1>"
  */
 export function redact(argumentsObject: RedactArgumentsType): RedactResultType {
+    const settings = readRedactionSettings(argumentsObject, "redact");
     const { text } = argumentsObject;
     if (typeof text !== "string") {
         throw new TypeError(
-            `text must be a string. Received ${describeValue(text)}.`,
+            `redact text must be a string. Received ${describeReceived(text)}.`,
         );
     }
 
-    const settings = readRedactionSettings(argumentsObject);
-    const state = createVaultState(argumentsObject.vault);
+    const state = createVaultState(argumentsObject.vault, "redact");
 
-    const candidates = findCandidates({ text, detectors: settings.detectors });
+    const candidates = findCandidates({
+        text,
+        detectors: settings.detectors,
+        functionName: "redact",
+    });
     const replaced = replaceFindings({
         text,
         segmentStart: 0,

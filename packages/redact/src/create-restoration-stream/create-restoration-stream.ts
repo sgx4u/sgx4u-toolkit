@@ -1,4 +1,4 @@
-import { describeValue } from "../utils/describe-value.util.js";
+import { describeReceived } from "../utils/describe-received.util.js";
 import {
     findPlaceholderAt,
     indexPlaceholders,
@@ -23,14 +23,19 @@ import type { CreateRestorationStreamArgumentsType } from "./create-restoration-
 export function createRestorationStream(
     argumentsObject: CreateRestorationStreamArgumentsType,
 ): TransformStream<string, string> {
-    const vault = readVault(argumentsObject.vault);
+    if (typeof argumentsObject !== "object" || argumentsObject === null) {
+        throw new TypeError(
+            `createRestorationStream requires an object. Received ${describeReceived(argumentsObject)}.`,
+        );
+    }
+    const vault = readVault(argumentsObject.vault, "createRestorationStream");
     const restorer = new StreamRestorer(vault);
 
     return new TransformStream<string, string>({
         transform: (chunk, controller) => {
             if (typeof chunk !== "string") {
                 throw new TypeError(
-                    `Each chunk must be a string. Received ${describeValue(chunk)}.`,
+                    `createRestorationStream chunk must be a string. Received ${describeReceived(chunk)}.`,
                 );
             }
             const output = restorer.write(chunk);

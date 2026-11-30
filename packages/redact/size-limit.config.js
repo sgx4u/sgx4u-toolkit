@@ -39,7 +39,7 @@ const sizeLimitConfig = [
         name: "createRedactor",
         path: "dist/index.js",
         import: "{ createRedactor }",
-        limit: "8.15 kB",
+        limit: "8.45 kB",
         brotli: true,
     },
     {
@@ -151,14 +151,14 @@ const sizeLimitConfig = [
         name: "redact",
         path: "dist/index.js",
         import: "{ redact }",
-        limit: "7.8 kB",
+        limit: "8.05 kB",
         brotli: true,
     },
     {
         name: "restore",
         path: "dist/index.js",
         import: "{ restore }",
-        limit: "0.7 kB",
+        limit: "0.95 kB",
         brotli: true,
     },
     {
@@ -199,27 +199,27 @@ const sizeLimitConfig = [
     {
         name: "root",
         path: "dist/index.js",
-        limit: "8.4 kB",
+        limit: "8.7 kB",
         brotli: true,
     },
     {
         name: "stream: createRedactionStream",
         path: "dist/stream.js",
         import: "{ createRedactionStream }",
-        limit: "8.25 kB",
+        limit: "8.55 kB",
         brotli: true,
     },
     {
         name: "stream: createRestorationStream",
         path: "dist/stream.js",
         import: "{ createRestorationStream }",
-        limit: "1.05 kB",
+        limit: "1.25 kB",
         brotli: true,
     },
     {
         name: "stream",
         path: "dist/stream.js",
-        limit: "8.75 kB",
+        limit: "9.1 kB",
         brotli: true,
     },
 ];

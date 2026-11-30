@@ -7,10 +7,12 @@ import type {
     RedactionStyleType,
 } from "../types/redaction-finding.type.js";
 import { builtInDetectorsByName } from "./built-in-detectors.util.js";
-import { describeValue } from "./describe-value.util.js";
+import { describeReceived } from "./describe-received.util.js";
 
 /** Options after defaults and checks. */
 export interface RedactionSettingsType {
+    /** Public function the settings belong to, for error messages. */
+    functionName: string;
     /** Deduplicated, in tie-break order. */
     detectors: readonly RedactionDetectorType[];
     style: RedactionStyleType;
@@ -37,12 +39,27 @@ const defaultDetectorNames: readonly RedactionDetectorNameType[] = [
 
 /** Applies defaults and throws for a programming mistake in the options. */
 export function readRedactionSettings(
-    options: RedactionOptionsType,
+    options: unknown,
+    functionName: string,
 ): RedactionSettingsType {
+    if (typeof options !== "object" || options === null) {
+        throw new TypeError(
+            `${functionName} requires an object. Received ${describeReceived(options)}.`,
+        );
+    }
+    const { detectors, style, formatPlaceholder } =
+        options as RedactionOptionsType;
     return {
-        detectors: readDetectors(options.detectors ?? defaultDetectorNames),
-        style: readStyle(options.style),
-        formatPlaceholder: readFormatPlaceholder(options.formatPlaceholder),
+        functionName,
+        detectors: readDetectors(
+            detectors ?? defaultDetectorNames,
+            functionName,
+        ),
+        style: readStyle(style, functionName),
+        formatPlaceholder: readFormatPlaceholder(
+            formatPlaceholder,
+            functionName,
+        ),
     };
 }
 
@@ -54,25 +71,33 @@ export function formatDefaultPlaceholder(
     return `<${entityType}_${String(index)}>`;
 }
 
-function readDetectors(value: unknown): readonly RedactionDetectorType[] {
+function readDetectors(
+    value: unknown,
+    functionName: string,
+): readonly RedactionDetectorType[] {
     if (!Array.isArray(value)) {
         throw new TypeError(
-            `detectors must be an array. Received ${describeValue(value)}.`,
+            `${functionName} detectors must be an array. Received ${describeReceived(value)}.`,
         );
     }
 
     const detectors = new Set<RedactionDetectorType>();
     for (const item of value as unknown[]) {
-        for (const detector of readDetector(item)) detectors.add(detector);
+        for (const detector of readDetector(item, functionName)) {
+            detectors.add(detector);
+        }
     }
     return [...detectors];
 }
 
-function readDetector(value: unknown): readonly RedactionDetectorType[] {
+function readDetector(
+    value: unknown,
+    functionName: string,
+): readonly RedactionDetectorType[] {
     if (typeof value === "string") {
         if (!Object.hasOwn(builtInDetectorsByName, value)) {
             throw new RangeError(
-                `detectors has an unknown name. Received ${describeValue(value)}.`,
+                `${functionName} detectors has an unknown name. Received ${describeReceived(value)}.`,
             );
         }
         return builtInDetectorsByName[value as RedactionDetectorNameType];
@@ -80,7 +105,7 @@ function readDetector(value: unknown): readonly RedactionDetectorType[] {
 
     if (!isDetector(value)) {
         throw new TypeError(
-            `detectors items must be a detector name or { entityType, find }. Received ${describeValue(value)}.`,
+            `${functionName} detectors items must be a detector name or { entityType, find }. Received ${describeReceived(value)}.`,
         );
     }
     return [value];
@@ -102,18 +127,21 @@ function isDetector(value: unknown): value is RedactionDetectorType {
     );
 }
 
-function readStyle(value: unknown): RedactionStyleType {
+function readStyle(value: unknown, functionName: string): RedactionStyleType {
     if (value === undefined) return "placeholder";
     if (value === "placeholder" || value === "mask") return value;
     throw new RangeError(
-        `style must be "placeholder" or "mask". Received ${describeValue(value)}.`,
+        `${functionName} style must be "placeholder" or "mask". Received ${describeReceived(value)}.`,
     );
 }
 
-function readFormatPlaceholder(value: unknown): FormatPlaceholderType {
+function readFormatPlaceholder(
+    value: unknown,
+    functionName: string,
+): FormatPlaceholderType {
     if (value === undefined) return formatDefaultPlaceholder;
     if (typeof value === "function") return value as FormatPlaceholderType;
     throw new TypeError(
-        `formatPlaceholder must be a function. Received ${describeValue(value)}.`,
+        `${functionName} formatPlaceholder must be a function. Received ${describeReceived(value)}.`,
     );
 }

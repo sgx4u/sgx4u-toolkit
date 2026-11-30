@@ -22,7 +22,7 @@ import type {
 export function createRedactor(
     defaults: CreateRedactorArgumentsType = {},
 ): RedactorType {
-    readRedactionSettings(defaults);
+    readRedactionSettings(defaults, "createRedactor");
     const storedDefaults = copyDefinedDefaults(defaults);
 
     return {

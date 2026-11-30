@@ -1,6 +1,6 @@
 import type { RedactionDetectorType } from "../types/redaction-detector.type.js";
 import { CollisionIndex } from "../utils/collision-index.util.js";
-import { describeValue } from "../utils/describe-value.util.js";
+import { describeReceived } from "../utils/describe-received.util.js";
 import { hasPendingStart } from "../utils/pending-match.util.js";
 import {
     type CandidateType,
@@ -41,8 +41,14 @@ const undeclaredMaximumLength = 256;
 export function createRedactionStream(
     argumentsObject: CreateRedactionStreamArgumentsType = {},
 ): RedactionStreamType {
-    const settings = readRedactionSettings(argumentsObject);
-    const state = createVaultState(argumentsObject.vault);
+    const settings = readRedactionSettings(
+        argumentsObject,
+        "createRedactionStream",
+    );
+    const state = createVaultState(
+        argumentsObject.vault,
+        "createRedactionStream",
+    );
     const holdBack = readHoldBack(argumentsObject.holdBack, settings.detectors);
     const redactor = new StreamRedactor({ settings, state, holdBack });
 
@@ -50,7 +56,7 @@ export function createRedactionStream(
         transform: (chunk, controller) => {
             if (typeof chunk !== "string") {
                 throw new TypeError(
-                    `Each chunk must be a string. Received ${describeValue(chunk)}.`,
+                    `createRedactionStream chunk must be a string. Received ${describeReceived(chunk)}.`,
                 );
             }
             const output = redactor.write(chunk);
@@ -85,7 +91,7 @@ function readHoldBack(
         return value as number;
     }
     throw new RangeError(
-        `holdBack must be a non-negative integer. Received ${describeValue(value)}.`,
+        `createRedactionStream holdBack must be a non-negative integer. Received ${describeReceived(value)}.`,
     );
 }
 
@@ -155,6 +161,7 @@ class StreamRedactor {
         const candidates = findCandidates({
             text: buffer,
             detectors: this.#settings.detectors,
+            functionName: this.#settings.functionName,
         }).filter((candidate) => candidate.start >= offset);
         const cut = moveCutBeforeCandidates({
             cut: latestCut,
