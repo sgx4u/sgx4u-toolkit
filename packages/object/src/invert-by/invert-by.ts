@@ -24,7 +24,7 @@ const invertByFields = ["object", "iteratee"] as const;
  * A group named `"__proto__"`, `"prototype"`, or `"constructor"` is skipped.
  * The input is not mutated. `null`, primitives, and arrays return `undefined`.
  *
- * @throws {TypeError} When `iteratee` is present and is not a function.
+ * @throws {@link TypeError} When `iteratee` is present and is not a function.
  */
 export function invertBy(
     invertByArguments: InvertByArgumentsType,
@@ -47,7 +47,7 @@ export function invertBy(
  * Reads `iteratee` when the caller supplied one.
  *
  * @returns The iteratee, or `undefined` when the caller omitted it.
- * @throws {TypeError} When `iteratee` is present and is not a function.
+ * @throws {@link TypeError} When `iteratee` is present and is not a function.
  */
 function readIteratee(
     invertByArguments: Record<string, unknown>,

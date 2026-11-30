@@ -30,7 +30,7 @@ import type { CreateJSONMergePatchArgumentsType } from "./create-json-merge-patc
  * A change that would have to copy a non-JSON value returns `undefined`.
  * The result is a clone.
  *
- * @throws {TypeError} When `createJSONMergePatchArguments` is not a plain object.
+ * @throws {@link TypeError} When `createJSONMergePatchArguments` is not a plain object.
  */
 export function createJSONMergePatch(
     createJSONMergePatchArguments: CreateJSONMergePatchArgumentsType,

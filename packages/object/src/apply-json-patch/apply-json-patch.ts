@@ -60,9 +60,9 @@ type EditResultType = EditSuccessType | EditFailureType;
  * `undefined` means the patch failed. A successful result of `undefined` is
  * not distinguished from failure.
  *
- * @throws {TypeError} When `applyJSONPatchArguments` is not a plain object.
- * @throws {RangeError} When the patch is malformed, `strict` is not a boolean, or `prototypeKeys` is unknown.
- * @throws {RangeError} When `prototypeKeys` is `"throw"` and a segment is dangerous.
+ * @throws {@link TypeError} When `applyJSONPatchArguments` is not a plain object.
+ * @throws {@link RangeError} When the patch is malformed, `strict` is not a boolean, or `prototypeKeys` is unknown.
+ * @throws {@link RangeError} When `prototypeKeys` is `"throw"` and a segment is dangerous.
  */
 export function applyJSONPatch(
     applyJSONPatchArguments: ApplyJSONPatchArgumentsType,
@@ -109,7 +109,7 @@ export function applyJSONPatch(
  * @param strict - Whether a missing target fails the patch.
  * @param prototypeKeys - How dangerous segments are written.
  * @returns The next document, or a failure.
- * @throws {RangeError} When a dangerous segment is rejected.
+ * @throws {@link RangeError} When a dangerous segment is rejected.
  */
 function applyOperation({
     current,
@@ -419,7 +419,7 @@ function applyTest({
  *
  * @param prototypeKeys - How dangerous keys are written.
  * @returns The edited value, or a failure when a parent is missing.
- * @throws {RangeError} When a dangerous segment is rejected.
+ * @throws {@link RangeError} When a dangerous segment is rejected.
  */
 function descend({
     current,
@@ -439,7 +439,7 @@ function descend({
  * Edits `segments` starting at `index`.
  *
  * @param prototypeKeys - How dangerous keys are written.
- * @throws {RangeError} When a dangerous segment is rejected.
+ * @throws {@link RangeError} When a dangerous segment is rejected.
  */
 function descendAt({
     current,
@@ -487,7 +487,7 @@ function descendAt({
  * An empty pointer returns `root`. A skipped dangerous segment is missing.
  *
  * @param prototypeKeys - How a dangerous key is read.
- * @throws {RangeError} When a dangerous segment is rejected.
+ * @throws {@link RangeError} When a dangerous segment is rejected.
  */
 function readPointer({
     root,
@@ -517,7 +517,7 @@ function readPointer({
  * Rejects or skips a dangerous segment.
  *
  * @returns `"skip"` when the segment must not be walked, otherwise `"write"`.
- * @throws {RangeError} When `prototypeKeys` is `"throw"` and `segment` is dangerous.
+ * @throws {@link RangeError} When `prototypeKeys` is `"throw"` and `segment` is dangerous.
  */
 function guardSegment({
     segment,
@@ -724,7 +724,7 @@ function pointerSegments(pointer: string | undefined): PathSegmentType[] {
 /**
  * Reads `strict`. Omitted means `true`.
  *
- * @throws {RangeError} When `value` is present and is not a boolean.
+ * @throws {@link RangeError} When `value` is present and is not a boolean.
  */
 function readStrict(value: unknown): boolean {
     if (value === undefined) return true;

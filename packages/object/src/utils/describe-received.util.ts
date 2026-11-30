@@ -40,7 +40,7 @@ export function formatAllowedList(allowed: readonly string[]): string {
  * Throws when `value` is not a function.
  *
  * @param name - The parameter name, without backticks.
- * @throws {TypeError} When `value` is not a function.
+ * @throws {@link TypeError} When `value` is not a function.
  */
 export function assertFunction({
     value,
@@ -65,7 +65,7 @@ export function assertFunction({
  *
  * @param name - The parameter name, without backticks.
  * @param fallback - Value used when `value` is omitted.
- * @throws {RangeError} When `value` is present and not one of `allowed`.
+ * @throws {@link RangeError} When `value` is present and not one of `allowed`.
  */
 export function readChoice<Choice extends string>({
     value,
@@ -119,7 +119,7 @@ export function readChoiceOrSkip<Choice extends string>({
  *
  * @param fallback - Value used when `value` is omitted.
  * @returns A non-empty string.
- * @throws {RangeError} When `value` is present and is not a non-empty string.
+ * @throws {@link RangeError} When `value` is present and is not a non-empty string.
  */
 export function readPathDelimiter({
     value,

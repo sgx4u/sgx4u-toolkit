@@ -42,7 +42,7 @@ export type BoundObjectConfigType = {
  * present. Only own properties are read.
  *
  * @param config - The caller config, or `undefined` for the defaults.
- * @throws {RangeError} When a known option has a value this package does not accept.
+ * @throws {@link RangeError} When a known option has a value this package does not accept.
  */
 export function readObjectConfig(config: unknown): BoundObjectConfigType {
     if (config === undefined) {
@@ -112,7 +112,7 @@ export function readObjectConfig(config: unknown): BoundObjectConfigType {
  * Reads one enum option from an own property.
  *
  * @param fallback - Value used when the option is omitted.
- * @throws {RangeError} When the own value is not allowed.
+ * @throws {@link RangeError} When the own value is not allowed.
  */
 function readNamedChoice<Choice extends string>({
     config,
@@ -149,7 +149,7 @@ function ownOption({ config, key }: { config: object; key: string }): unknown {
  *
  * @param value - The option value. `undefined` means the key was omitted.
  * @param name - The option name, without backticks.
- * @throws {RangeError} When `value` is present and is not a boolean.
+ * @throws {@link RangeError} When `value` is present and is not a boolean.
  */
 function assertBooleanOption({
     value,

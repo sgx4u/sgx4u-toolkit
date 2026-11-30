@@ -124,8 +124,8 @@ import type { ObjectInstanceType } from "./create-object.type.js";
  * each other or the standalone functions.
  *
  * @param config - Defaults for the bound functions. Omitted means each function's own default.
- * @throws {TypeError} When `config` is present and is not a plain object.
- * @throws {RangeError} When a known field has an unknown value, including an empty `pathDelimiter`.
+ * @throws {@link TypeError} When `config` is present and is not a plain object.
+ * @throws {@link RangeError} When a known field has an unknown value, including an empty `pathDelimiter`.
  */
 export function createObject(config?: ObjectConfigType): ObjectInstanceType {
     const bound = readBoundConfig(config);
@@ -513,8 +513,8 @@ type BoundConfigType = {
 /**
  * Validates `config` and keeps only the fields the caller set.
  *
- * @throws {TypeError} When `config` is present and is not a plain object.
- * @throws {RangeError} When a known field is invalid.
+ * @throws {@link TypeError} When `config` is present and is not a plain object.
+ * @throws {@link RangeError} When a known field is invalid.
  */
 function readBoundConfig(
     config: ObjectConfigType | undefined,
@@ -640,7 +640,7 @@ function readBoundConfig(
  * Layers `next` over `config`.
  *
  * @param next - A later config. Omitted repeats `config`.
- * @throws {TypeError} When `next` is present and is not a plain object.
+ * @throws {@link TypeError} When `next` is present and is not a plain object.
  */
 function mergeConfig({
     config,
@@ -726,7 +726,7 @@ function pickDefined<Fields extends object>(value: Fields): Partial<Fields> {
 /**
  * Reads a boolean option.
  *
- * @throws {RangeError} When `value` is not a boolean.
+ * @throws {@link RangeError} When `value` is not a boolean.
  */
 function readBoolean({
     value,
@@ -745,7 +745,7 @@ function readBoolean({
 /**
  * Reads `emptyValues`.
  *
- * @throws {RangeError} When `value` is not an array of known names.
+ * @throws {@link RangeError} When `value` is not an array of known names.
  */
 function readEmptyValues(value: unknown): readonly EmptyValueType[] {
     if (!Array.isArray(value)) {
@@ -772,7 +772,7 @@ function readEmptyValues(value: unknown): readonly EmptyValueType[] {
 /**
  * Reads `locale`.
  *
- * @throws {RangeError} When `value` is not a string or a list of strings.
+ * @throws {@link RangeError} When `value` is not a string or a list of strings.
  */
 function readLocale(value: unknown): string | readonly string[] {
     if (typeof value === "string") return value;
@@ -792,7 +792,7 @@ function readLocale(value: unknown): string | readonly string[] {
  * Reads `maxDepth`.
  *
  * @returns A non-negative finite number, or `Infinity`.
- * @throws {RangeError} When `value` is not that kind of number.
+ * @throws {@link RangeError} When `value` is not that kind of number.
  */
 function readMaxDepth(value: unknown): number {
     if (

@@ -21,6 +21,8 @@ import type { PickByArgumentsType } from "./pick-by.type.js";
  * `null`, and other non-plain values return `undefined` and the predicate
  * is not called. A predicate that is not a function raises `TypeError`
  * before that check.
+ *
+ * @throws {@link TypeError} When `predicate` is not a function.
  */
 export function pickBy(
     pickByArguments: PickByArgumentsType,

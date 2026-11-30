@@ -100,7 +100,7 @@ export function createDictionary(
  *
  * Dangerous keys follow `prototypeKeys`. The input is not mutated.
  *
- * @throws {RangeError} When `prototypeKeys` is `"throw"` and a dangerous key is copied.
+ * @throws {@link RangeError} When `prototypeKeys` is `"throw"` and a dangerous key is copied.
  */
 export function copyEnumerableProperties({
     source,

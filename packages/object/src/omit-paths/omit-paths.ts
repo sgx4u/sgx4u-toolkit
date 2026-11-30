@@ -58,7 +58,7 @@ type PathRemovalType = {
  * stay on a copied object are written with `Object.defineProperty`. `null`,
  * primitives, and functions return `undefined`.
  *
- * @throws {RangeError} When `pathStyle` is unknown or `pathDelimiter` is empty.
+ * @throws {@link RangeError} When `pathStyle` is unknown or `pathDelimiter` is empty.
  */
 export function omitPaths(omitPathsArguments: OmitPathsArgumentsType): unknown {
     if (

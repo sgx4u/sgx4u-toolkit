@@ -28,7 +28,7 @@ import type { UpdatePathArgumentsType } from "./update-path.type.js";
  * `"skip"`, then the write raises if a dangerous key is rejected.
  *
  * @returns The edited object, or `undefined` when the input cannot be edited.
- * @throws {RangeError} When `pathStyle` or `prototypeKeys` is unknown, `pathDelimiter` is empty, or a dangerous key is rejected.
+ * @throws {@link RangeError} When `pathStyle` or `prototypeKeys` is unknown, `pathDelimiter` is empty, or a dangerous key is rejected.
  */
 export function updatePath(
     updatePathArguments: UpdatePathArgumentsType,

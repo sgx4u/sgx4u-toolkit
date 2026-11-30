@@ -18,8 +18,8 @@ import type { MergeDeepArgumentsType } from "./merge-deep.type.js";
  * `prototypeKeys` says otherwise.
  *
  * @returns A new object or array, or `undefined` when `objects` is not an array.
- * @throws {TypeError} When `customizer` is present and is not a function.
- * @throws {RangeError} When `arrayMerge`, `prototypeKeys`, or `circular` is unknown, or when `circular` is `"throw"` and a source cycle is found.
+ * @throws {@link TypeError} When `customizer` is present and is not a function.
+ * @throws {@link RangeError} When `arrayMerge`, `prototypeKeys`, or `circular` is unknown, or when `circular` is `"throw"` and a source cycle is found.
  */
 export function mergeDeep(
     mergeDeepArguments: MergeDeepArgumentsType,
@@ -64,7 +64,7 @@ export function mergeDeep(
  *
  * @param value - The `customizer` field, which may be omitted.
  * @returns The customizer, or `undefined` when it was omitted.
- * @throws {TypeError} When `value` is present and is not a function.
+ * @throws {@link TypeError} When `value` is present and is not a function.
  */
 function readCustomizer(
     value: unknown,

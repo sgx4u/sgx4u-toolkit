@@ -50,7 +50,7 @@ type UnflattenStateType = {
  * Leaf values are stored as-is. The input is not mutated. `null`, primitives,
  * and arrays return `undefined`.
  *
- * @throws {RangeError} When `delimiter`, `arrays`, or `prototypeKeys` is invalid, or a dangerous segment is rejected.
+ * @throws {@link RangeError} When `delimiter`, `arrays`, or `prototypeKeys` is invalid, or a dangerous segment is rejected.
  */
 export function unflattenObject(
     unflattenObjectArguments: UnflattenObjectArgumentsType,
@@ -82,7 +82,7 @@ export function unflattenObject(
 /**
  * Reads unflatten options from a recognized parameter object.
  *
- * @throws {RangeError} When `delimiter`, `arrays`, or `prototypeKeys` is invalid.
+ * @throws {@link RangeError} When `delimiter`, `arrays`, or `prototypeKeys` is invalid.
  */
 function resolveUnflattenState(
     unflattenObjectArguments: Record<string, unknown>,
@@ -109,7 +109,7 @@ function resolveUnflattenState(
  * Reads `delimiter`.
  *
  * @returns A non-empty string.
- * @throws {RangeError} When `value` is present and is not a non-empty string.
+ * @throws {@link RangeError} When `value` is present and is not a non-empty string.
  */
 function readDelimiter(value: unknown): string {
     if (value === undefined) return defaultPathDelimiter;
@@ -140,7 +140,7 @@ function createTrie(state: UnflattenStateType): Record<string, unknown> {
  * A later key overwrites an earlier leaf or object at the same path. A longer
  * path replaces a leaf at a shorter path.
  *
- * @throws {RangeError} When `prototypeKeys` is `"throw"` and a segment is dangerous.
+ * @throws {@link RangeError} When `prototypeKeys` is `"throw"` and a segment is dangerous.
  */
 function insertPath({
     root,
@@ -176,7 +176,7 @@ function insertPath({
  * Applies the prototype policy to every segment of one flat key.
  *
  * @returns `true` when the whole key must be dropped.
- * @throws {RangeError} When `prototypeKeys` is `"throw"` and a segment is dangerous.
+ * @throws {@link RangeError} When `prototypeKeys` is `"throw"` and a segment is dangerous.
  */
 function rejectDangerousPath({
     segments,
