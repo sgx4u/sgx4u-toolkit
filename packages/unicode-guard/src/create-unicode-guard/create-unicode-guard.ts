@@ -36,13 +36,13 @@ export function createUnicodeGuard(
     options?: UnicodeGuardOptions,
 ): UnicodeGuard {
     if (options !== undefined) {
-        assertOptionsObject(options, "options");
+        assertOptionsObject(options, "options", "createUnicodeGuard");
         const initial: GuardTextOptions = {};
         if (options.mode !== undefined) initial.mode = options.mode;
         if (options.normalize !== undefined)
             initial.normalize = options.normalize;
         if (options.keep !== undefined) initial.keep = options.keep;
-        readGuardOptions(initial);
+        readGuardOptions(initial, "createUnicodeGuard");
     }
 
     const boundKeep = copyKeep(options?.keep);
@@ -55,7 +55,7 @@ export function createUnicodeGuard(
             callOptions?: GuardTextOptions,
         ): GuardTextResult {
             if (callOptions !== undefined) {
-                assertOptionsObject(callOptions, "options");
+                assertOptionsObject(callOptions, "options", "guardText");
             }
             return guardTextRoot(
                 text,
@@ -72,7 +72,11 @@ export function createUnicodeGuard(
             callOptions?: FindHiddenCharactersOptions,
         ) {
             if (callOptions !== undefined) {
-                assertOptionsObject(callOptions, "options");
+                assertOptionsObject(
+                    callOptions,
+                    "options",
+                    "findHiddenCharacters",
+                );
             }
             return findHiddenCharactersRoot(
                 text,
@@ -84,7 +88,11 @@ export function createUnicodeGuard(
             callOptions?: StripHiddenCharactersOptions,
         ): string {
             if (callOptions !== undefined) {
-                assertOptionsObject(callOptions, "options");
+                assertOptionsObject(
+                    callOptions,
+                    "options",
+                    "stripHiddenCharacters",
+                );
             }
             const stripOptions: StripHiddenCharactersOptions = {
                 ...mergeKeepOptions(boundKeep, callOptions),
@@ -101,7 +109,11 @@ export function createUnicodeGuard(
             callOptions?: HasHiddenCharactersOptions,
         ): boolean {
             if (callOptions !== undefined) {
-                assertOptionsObject(callOptions, "options");
+                assertOptionsObject(
+                    callOptions,
+                    "options",
+                    "hasHiddenCharacters",
+                );
             }
             return hasHiddenCharactersRoot(
                 text,

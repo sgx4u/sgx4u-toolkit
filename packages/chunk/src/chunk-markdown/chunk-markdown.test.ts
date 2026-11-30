@@ -675,7 +675,7 @@ describe("chunkMarkdown", () => {
                 maxTokens: 10,
                 overlapTokens: 0,
             }),
-        ).toThrow(/text must be a string/);
+        ).toThrow(/expected "options.text" to be a string/);
     });
 
     it("stops a paragraph before a thematic break, a heading, and a table row", () => {

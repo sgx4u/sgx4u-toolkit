@@ -249,14 +249,16 @@ describe("getNearestPassingColor", () => {
                 background: "white",
                 level: "A" as never,
             }),
-        ).toThrow(/level must be "AA" or "AAA"\. Received "A"\./);
+        ).toThrow(/expected "level" to be "AA" or "AAA", but received "A"./);
         expect(() =>
             getNearestPassingColor({
                 foreground: "nope",
                 background: "white",
                 usage: false as never,
             }),
-        ).toThrow(/usage must be "normal-text", "large-text", or "non-text"/);
+        ).toThrow(
+            /expected "usage" to be "normal-text", "large-text", or "non-text"/,
+        );
     });
 });
 

@@ -13,6 +13,6 @@ import { resolvedScriptNames } from "../utils/resolve-scripts.util.js";
  * getScripts("ねガ"); // ["Hiragana", "Katakana"]
  */
 export function getScripts(text: string): string[] {
-    assertString(text, "text");
+    assertString(text, "text", "getScripts");
     return resolvedScriptNames(text);
 }

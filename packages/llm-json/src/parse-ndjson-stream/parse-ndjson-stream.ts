@@ -42,10 +42,18 @@ import type {
 export function parseNDJSONStream<Output = unknown>(
     options: ParseNDJSONStreamOptions<Output>,
 ): AsyncGenerator<NDJSONStreamItem<Output>> {
-    assertOptionsObject(options, "options");
-    assertJSONStreamSource(options.source);
-    assertSchema(options.schema);
-    const maximumDepth = assertMaximumDepth(options.maximumDepth);
+    assertOptionsObject(options, "parseNDJSONStream", "options");
+    assertJSONStreamSource(
+        options.source,
+        "parseNDJSONStream",
+        "options.source",
+    );
+    assertSchema(options.schema, "parseNDJSONStream", "options.schema");
+    const maximumDepth = assertMaximumDepth(
+        options.maximumDepth,
+        "parseNDJSONStream",
+        "options.maximumDepth",
+    );
     return iterateNDJSON({
         source: options.source,
         schema: options.schema,
@@ -60,7 +68,11 @@ async function* iterateNDJSON<Output>(input: {
 }): AsyncGenerator<NDJSONStreamItem<Output>> {
     const schema = input.schema;
     const maximumDepth = input.maximumDepth;
-    const iterator = openJSONSource(input.source);
+    const iterator = openJSONSource(
+        input.source,
+        "parseNDJSONStream",
+        "options.source",
+    );
     const decoder = createStreamDecoder();
     let line = createLine(maximumDepth);
     let lineNumber = 1;

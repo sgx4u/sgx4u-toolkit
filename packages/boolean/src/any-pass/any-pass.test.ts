@@ -29,5 +29,5 @@ it("stops at the first true", () => {
 
 it("throws when an entry is not a function", () => {
     expect(() => anyPass("no" as never)).toThrow(TypeError);
-    expect(() => anyPass([1 as never])).toThrow(/Entry 0/);
+    expect(() => anyPass([1 as never])).toThrow(/predicates\[0\]/);
 });

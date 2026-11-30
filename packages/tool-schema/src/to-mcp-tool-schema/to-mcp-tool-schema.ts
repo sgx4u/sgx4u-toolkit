@@ -21,6 +21,6 @@ import type { ToMCPToolSchemaOptionsType } from "./to-mcp-tool-schema.type.js";
 export function toMCPToolSchema(
     options: ToMCPToolSchemaOptionsType,
 ): ToolSchemaResultType | undefined {
-    const settings = readToolSchemaSettings(options, "mcp");
+    const settings = readToolSchemaSettings(options, "toMCPToolSchema", "mcp");
     return convertToolSchema(settings, mcpRules);
 }

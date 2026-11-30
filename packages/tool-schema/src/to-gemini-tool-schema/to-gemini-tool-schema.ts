@@ -21,6 +21,10 @@ import type { ToGeminiToolSchemaOptionsType } from "./to-gemini-tool-schema.type
 export function toGeminiToolSchema(
     options: ToGeminiToolSchemaOptionsType,
 ): ToolSchemaResultType | undefined {
-    const settings = readToolSchemaSettings(options, "gemini");
+    const settings = readToolSchemaSettings(
+        options,
+        "toGeminiToolSchema",
+        "gemini",
+    );
     return convertToolSchema(settings, geminiRules);
 }

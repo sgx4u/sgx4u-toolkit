@@ -60,7 +60,7 @@ describe("getWCAGContrastLevel", () => {
                 usage: "body" as never,
             }),
         ).toThrow(
-            /getWCAGContrastLevel usage must be "normal-text", "large-text", or "non-text"\. Received "body"\./,
+            /getWCAGContrastLevel: expected "usage" to be "normal-text", "large-text", or "non-text", but received "body"./,
         );
     });
 });

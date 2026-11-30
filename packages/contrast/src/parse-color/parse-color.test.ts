@@ -645,30 +645,30 @@ describe("parseColor", () => {
     it("throws TypeError when value is not a string", () => {
         expect(() => parseColor(1 as never)).toThrow(TypeError);
         expect(() => parseColor(1 as never)).toThrow(
-            "value must be a string. Received 1.",
+            'parseColor: expected "value" to be a string, but received 1.',
         );
-        expect(() => parseColor(null as never)).toThrow(/Received null/);
+        expect(() => parseColor(null as never)).toThrow(/received null/);
         expect(() => parseColor(undefined as never)).toThrow(
-            /Received undefined/,
+            /received undefined/,
         );
-        expect(() => parseColor(1n as never)).toThrow(/Received 1n/);
+        expect(() => parseColor(1n as never)).toThrow(/received 1n/);
         expect(() => parseColor(Symbol("hue") as never)).toThrow(
-            /Received Symbol\(hue\)/,
+            /received Symbol\(hue\)/,
         );
-        expect(() => parseColor({} as never)).toThrow(/Received an object/);
+        expect(() => parseColor({} as never)).toThrow(/received an object/);
         expect(() => parseColor((() => undefined) as never)).toThrow(
-            /Received a function/,
+            /received a function/,
         );
         expect(() =>
             parseColor(function parse() {
                 return undefined;
             } as never),
-        ).toThrow(/Received a function named parse/);
+        ).toThrow(/received a function named parse/);
         expect(() => parseColor([1, 2, 3] as never)).toThrow(
-            /Received an array of length 3/,
+            /received an array of length 3/,
         );
         expect(() => parseColor(new Date() as never)).toThrow(
-            /Received a Date/,
+            /received a Date/,
         );
     });
 });
@@ -757,7 +757,9 @@ describe("parseColor received-value wording", () => {
         },
     ])("names $scenario in the error message", ({ value, received }) => {
         expect(() => parseColor(value as never)).toThrow(
-            new TypeError(`value must be a string. Received ${received}.`),
+            new TypeError(
+                `parseColor: expected "value" to be a string, but received ${received}.`,
+            ),
         );
     });
 });

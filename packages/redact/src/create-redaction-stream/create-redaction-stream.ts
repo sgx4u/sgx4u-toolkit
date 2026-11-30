@@ -4,7 +4,7 @@ import {
     CollisionIndex,
 } from "../utils/collision-index.util.js";
 import { StemCollisionIndex } from "../utils/stem-collision-index.util.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 import { hasPendingStart } from "../utils/pending-match.util.js";
 import {
     type CandidateType,
@@ -72,7 +72,12 @@ export function createRedactionStream(
         transform: (chunk, controller) => {
             if (typeof chunk !== "string") {
                 throw new TypeError(
-                    `createRedactionStream chunk must be a string. Received ${describeReceived(chunk)}.`,
+                    formatExpectedError(
+                        "createRedactionStream",
+                        "chunk",
+                        "a string",
+                        chunk,
+                    ),
                 );
             }
             const output = redactor.write(chunk);
@@ -107,7 +112,12 @@ function readHoldBack(
         return value as number;
     }
     throw new RangeError(
-        `createRedactionStream holdBack must be a non-negative integer. Received ${describeReceived(value)}.`,
+        formatExpectedError(
+            "createRedactionStream",
+            "holdBack",
+            "a non-negative integer",
+            value,
+        ),
     );
 }
 
@@ -117,7 +127,12 @@ function readMaximumHeldLength(value: unknown): number {
         return value as number;
     }
     throw new RangeError(
-        `createRedactionStream maximumHeldLength must be a non-negative integer. Received ${describeReceived(value)}.`,
+        formatExpectedError(
+            "createRedactionStream",
+            "maximumHeldLength",
+            "a non-negative integer",
+            value,
+        ),
     );
 }
 

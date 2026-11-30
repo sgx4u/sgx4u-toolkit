@@ -6,7 +6,7 @@ import {
     assertSchema,
     validateWithSchema,
 } from "../utils/assert-json-options.util.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 import {
     assertJSONStreamSource,
@@ -45,17 +45,25 @@ import type {
 export function createJSONStream<Output = unknown>(
     options?: CreateJSONStreamOptions<Output>,
 ): JSONStream<Output> {
-    assertOptionsObject(options, "options");
+    assertOptionsObject(options, "createJSONStream", "options");
     const source = options ?? {};
-    assertSchema(source.schema);
+    assertSchema(source.schema, "createJSONStream", "options.schema");
     const emit = assertEmit(source.emit);
-    const maximumDepth = assertMaximumDepth(source.maximumDepth);
+    const maximumDepth = assertMaximumDepth(
+        source.maximumDepth,
+        "createJSONStream",
+        "options.maximumDepth",
+    );
     const schema = source.schema;
 
     return {
         read(streamSource: JSONStreamSource) {
-            assertJSONStreamSource(streamSource);
-            const chunks = openJSONSource(streamSource);
+            assertJSONStreamSource(streamSource, "createJSONStream", "source");
+            const chunks = openJSONSource(
+                streamSource,
+                "createJSONStream",
+                "source",
+            );
             const updates = readJSONStream({
                 chunks,
                 emit,
@@ -85,7 +93,12 @@ function assertEmit(emit: unknown): JSONStreamEmitMode {
     if (emit === undefined) return "changes";
     if (emit !== "changes" && emit !== "every-chunk") {
         throw new TypeError(
-            `emit must be "changes" or "every-chunk". Received ${describeReceived(emit)}.`,
+            formatExpectedError(
+                "createJSONStream",
+                "options.emit",
+                '"changes" or "every-chunk"',
+                emit,
+            ),
         );
     }
     return emit;

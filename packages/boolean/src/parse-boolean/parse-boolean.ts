@@ -50,7 +50,7 @@ export function parseBoolean(input: ParseBooleanInputType): boolean | undefined;
 export function parseBoolean(value: unknown): boolean | undefined;
 export function parseBoolean(valueOrInput: unknown): boolean | undefined {
     const request = normalizeParseRequest(valueOrInput);
-    const settings = resolveParseSettings(request.options);
+    const settings = resolveParseSettings(request.options, "parseBoolean", "");
     const parsed = readBooleanToken({ value: request.value, settings });
     if (parsed !== undefined) return parsed;
     return settings.fallback;

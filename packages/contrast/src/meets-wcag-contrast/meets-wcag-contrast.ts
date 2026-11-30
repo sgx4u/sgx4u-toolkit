@@ -1,6 +1,6 @@
 import type { MeetsWCAGContrastArgumentsType } from "./meets-wcag-contrast.type.js";
 import { getContrastRatio } from "../get-contrast-ratio/get-contrast-ratio.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 import {
     readContrastLevel,
@@ -24,7 +24,12 @@ export function meetsWCAGContrast(
 ): boolean | undefined {
     if (typeof options !== "object" || options === null) {
         throw new TypeError(
-            `meetsWCAGContrast requires an object. Received ${describeReceived(options)}.`,
+            formatExpectedError(
+                "meetsWCAGContrast",
+                "options",
+                "an object",
+                options,
+            ),
         );
     }
 

@@ -10,6 +10,6 @@ it("counts true entries", () => {
 it("returns undefined for a non-boolean and throws for a non-array", () => {
     expect(countTrue([true, 1])).toBeUndefined();
     expect(() => countTrue(new Set([true]) as never)).toThrow(
-        /countTrue requires an array/,
+        /countTrue: expected "values" to be an array/,
     );
 });

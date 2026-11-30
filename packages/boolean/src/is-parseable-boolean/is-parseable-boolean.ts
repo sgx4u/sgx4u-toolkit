@@ -22,6 +22,10 @@ export function isParseableBoolean(input: IsParseableBooleanInputType): boolean;
 export function isParseableBoolean(value: unknown): boolean;
 export function isParseableBoolean(valueOrInput: unknown): boolean {
     const request = normalizeParseRequest(valueOrInput);
-    const settings = resolveParseSettings(request.options);
+    const settings = resolveParseSettings(
+        request.options,
+        "isParseableBoolean",
+        "",
+    );
     return readBooleanToken({ value: request.value, settings }) !== undefined;
 }

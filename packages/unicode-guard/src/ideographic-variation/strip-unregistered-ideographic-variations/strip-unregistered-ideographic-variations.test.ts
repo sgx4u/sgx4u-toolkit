@@ -85,6 +85,10 @@ describe("stripUnregisteredIdeographicVariations", () => {
     it("throws TypeError when text is not a string", () => {
         expect(() =>
             stripUnregisteredIdeographicVariations(null as unknown as string),
-        ).toThrow(new TypeError("text must be a string. Received null."));
+        ).toThrow(
+            new TypeError(
+                'stripUnregisteredIdeographicVariations: expected "text" to be a string, but received null.',
+            ),
+        );
     });
 });

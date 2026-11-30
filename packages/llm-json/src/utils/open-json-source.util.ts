@@ -1,4 +1,4 @@
-import { describeReceived } from "@sgx4u/internal";
+import { describeReceived, formatExpectedError } from "@sgx4u/internal";
 
 /** One chunk from a JSON byte or text stream. */
 export type JSONStreamChunk = string | Uint8Array;
@@ -24,15 +24,27 @@ export type JSONStreamSource =
 /** Throws when `source` cannot produce chunks. */
 export function assertJSONStreamSource(
     source: unknown,
+    functionName: string,
+    parameterPath: string,
 ): asserts source is JSONStreamSource {
     if (typeof source !== "object" || source === null) {
         throw new TypeError(
-            `source must be a ReadableStream or an async iterable. Received ${describeReceived(source)}.`,
+            formatExpectedError(
+                functionName,
+                parameterPath,
+                "a ReadableStream or an async iterable",
+                source,
+            ),
         );
     }
     if (isReadableStream(source) || isAsyncIterable(source)) return;
     throw new TypeError(
-        `source must be a ReadableStream or an async iterable. Received ${describeReceived(source)}.`,
+        formatExpectedError(
+            functionName,
+            parameterPath,
+            "a ReadableStream or an async iterable",
+            source,
+        ),
     );
 }
 
@@ -44,13 +56,19 @@ export function assertJSONStreamSource(
  */
 export function openJSONSource(
     source: JSONStreamSource,
+    functionName: string,
+    parameterPath: string,
 ): AsyncIterator<JSONStreamChunk> {
-    if (isReadableStream(source)) return readerIterator(source);
+    if (isReadableStream(source)) {
+        return readerIterator(source, functionName, parameterPath);
+    }
     return source[Symbol.asyncIterator]();
 }
 
 function readerIterator(
     source: JSONReadableStream,
+    functionName: string,
+    parameterPath: string,
 ): AsyncIterator<JSONStreamChunk> {
     const reader = source.getReader();
     let released = false;
@@ -85,7 +103,7 @@ function readerIterator(
             }
             if (!isChunk(result.value)) {
                 throw new TypeError(
-                    `source chunks must be strings or Uint8Array values. Received ${describeReceived(result.value)}.`,
+                    `${functionName}: expected "${parameterPath}" to yield strings or Uint8Array values, but received ${describeReceived(result.value)}.`,
                 );
             }
             return { done: false, value: result.value };

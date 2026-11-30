@@ -18,7 +18,11 @@ import type { CheckOpenAIToolSchemaOptionsType } from "./check-openai-tool-schem
 export function checkOpenAIToolSchema(
     options: CheckOpenAIToolSchemaOptionsType,
 ): ToolSchemaWarningType[] | undefined {
-    const settings = readToolSchemaSettings(options, "openai");
+    const settings = readToolSchemaSettings(
+        options,
+        "checkOpenAIToolSchema",
+        "openai",
+    );
     const converted = toOpenAIToolSchema({
         schema: settings.schema,
         lossy: settings.lossy,

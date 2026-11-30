@@ -34,6 +34,6 @@ it("stops once a second predicate returns true", () => {
 
 it("throws when an entry is not a function", () => {
     expect(() => exactlyOnePass([() => true, "no" as never])).toThrow(
-        /Entry 1/,
+        /predicates\[1\]/,
     );
 });

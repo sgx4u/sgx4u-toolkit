@@ -25,11 +25,19 @@ export function parsePartialJSON(
     text: string,
     options?: ParsePartialJSONOptions,
 ): ParsePartialJSONResult | undefined {
-    assertText(text);
-    assertOptionsObject(options, "options");
+    assertText(text, "parsePartialJSON", "text");
+    assertOptionsObject(options, "parsePartialJSON", "options");
     const optionRecord = options ?? {};
-    const maximumDepth = assertMaximumDepth(optionRecord.maximumDepth);
-    const truncatedNumber = assertTruncatedNumber(optionRecord.truncatedNumber);
+    const maximumDepth = assertMaximumDepth(
+        optionRecord.maximumDepth,
+        "parsePartialJSON",
+        "options.maximumDepth",
+    );
+    const truncatedNumber = assertTruncatedNumber(
+        optionRecord.truncatedNumber,
+        "parsePartialJSON",
+        "options.truncatedNumber",
+    );
 
     const read = readJSONValue(text, {
         mode: "strict",

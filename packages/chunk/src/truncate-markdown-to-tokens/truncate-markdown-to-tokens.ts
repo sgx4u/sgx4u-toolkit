@@ -10,7 +10,7 @@ import {
     guardCountTokens,
 } from "../utils/resolve-chunk-options.util.js";
 import { createTextSegmenters } from "../utils/text-segmenters.util.js";
-import { describeReceived } from "@sgx4u/internal";
+import { describeReceived, formatExpectedError } from "@sgx4u/internal";
 
 import type {
     TruncateMarkdownToTokensArgumentsType,
@@ -57,20 +57,25 @@ export function truncateMarkdownToTokensWithLocale(
     truncateArguments: TruncateMarkdownToTokensArgumentsType,
     locale: string,
 ): TruncateMarkdownToTokensResultType {
-    assertOptionsRecord(truncateArguments, "options");
-    const markdown = readMarkdown(truncateArguments.markdown);
+    const functionName = "truncateMarkdownToTokens";
+    assertOptionsRecord(truncateArguments, "options", functionName);
+    const markdown = readMarkdown(truncateArguments.markdown, functionName);
     const maxTokens = readPositiveInteger(
         truncateArguments.maxTokens,
-        "maxTokens",
+        "options.maxTokens",
+        functionName,
     );
     const minimumCodeLines = readPositiveInteger(
         truncateArguments.minimumCodeLines ?? defaultMinimumCodeLines,
-        "minimumCodeLines",
+        "options.minimumCodeLines",
+        functionName,
     );
     const countTokens = guardCountTokens(
-        readCountTokens(truncateArguments.countTokens),
+        readCountTokens(truncateArguments.countTokens, functionName),
+        functionName,
+        "options.countTokens",
     );
-    const marker = readMarker(truncateArguments.marker);
+    const marker = readMarker(truncateArguments.marker, functionName);
 
     if (countTokens(markdown) <= maxTokens) {
         return {
@@ -286,7 +291,7 @@ function selectStop(selection: {
     });
     const markerTokens = countTokens(markerOnly);
     throw new RangeError(
-        `marker must fit within maxTokens. Received marker token count ${markerTokens} and maxTokens ${maxTokens}.`,
+        `truncateMarkdownToTokens: expected "options.marker" to fit within "options.maxTokens", but received marker token count ${markerTokens} and maxTokens ${maxTokens}.`,
     );
 }
 
@@ -328,7 +333,7 @@ function renderMarker(
     const text = marker(omitted);
     if (typeof text !== "string") {
         throw new TypeError(
-            `marker must return a string. Received ${describeReceived(text)}.`,
+            `truncateMarkdownToTokens: expected "options.marker" to return a string, but received ${describeReceived(text)}.`,
         );
     }
     return text;
@@ -345,40 +350,70 @@ function defaultTruncationMarker(omitted: TruncationOmittedType): string {
     return `<!-- truncated: ${omitted.blocks} blocks, ~${omitted.tokens} tokens omitted -->`;
 }
 
-function readMarkdown(value: unknown): string {
+function readMarkdown(value: unknown, functionName: string): string {
     if (typeof value !== "string") {
         throw new TypeError(
-            `markdown must be a string. Received ${describeReceived(value)}.`,
+            formatExpectedError(
+                functionName,
+                "options.markdown",
+                "a string",
+                value,
+            ),
         );
     }
     return value;
 }
 
-function readPositiveInteger(value: unknown, parameterName: string): number {
+function readPositiveInteger(
+    value: unknown,
+    parameterName: string,
+    functionName: string,
+): number {
     if (typeof value === "number" && Number.isInteger(value) && value > 0) {
         return value;
     }
     throw new RangeError(
-        `${parameterName} must be a positive integer. Received ${describeReceived(value)}.`,
+        formatExpectedError(
+            functionName,
+            parameterName,
+            "a positive integer",
+            value,
+        ),
     );
 }
 
-function readCountTokens(value: unknown): CountTokensType {
+function readCountTokens(
+    value: unknown,
+    functionName: string,
+): CountTokensType {
     if (value === undefined) return estimateTokenCount;
     if (typeof value !== "function") {
         throw new TypeError(
-            `countTokens must be a function. Received ${describeReceived(value)}.`,
+            formatExpectedError(
+                functionName,
+                "options.countTokens",
+                "a function",
+                value,
+            ),
         );
     }
     return value as CountTokensType;
 }
 
-function readMarker(value: unknown): TruncationMarkerType | null {
+function readMarker(
+    value: unknown,
+    functionName: string,
+): TruncationMarkerType | null {
     if (value === undefined) return defaultTruncationMarker;
     if (value === null) return null;
     if (typeof value !== "function") {
         throw new TypeError(
-            `marker must be a function or null. Received ${describeReceived(value)}.`,
+            formatExpectedError(
+                functionName,
+                "options.marker",
+                "a function or null",
+                value,
+            ),
         );
     }
     return value as TruncationMarkerType;

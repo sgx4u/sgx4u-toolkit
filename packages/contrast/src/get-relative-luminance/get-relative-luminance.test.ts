@@ -108,13 +108,13 @@ describe("getRelativeLuminance", () => {
     it("throws TypeError when color has the wrong type", () => {
         expect(() => getRelativeLuminance(1 as never)).toThrow(TypeError);
         expect(() => getRelativeLuminance(1 as never)).toThrow(
-            /getRelativeLuminance color must be a string or an RGB color\. Received 1\./,
+            /getRelativeLuminance: expected "color" to be a string or an RGB color, but received 1./,
         );
         expect(() => getRelativeLuminance(null as never)).toThrow(
-            /Received null/,
+            /received null/,
         );
         expect(() => getRelativeLuminance({ red: "255" } as never)).toThrow(
-            /red, green, and blue must be numbers/,
+            /expected "color.red", "color.green", and "color.blue" to be numbers/,
         );
         expect(() =>
             getRelativeLuminance({
@@ -123,7 +123,7 @@ describe("getRelativeLuminance", () => {
                 blue: 0,
                 alpha: "1",
             } as never),
-        ).toThrow(/alpha must be a number\. Received "1"\./);
+        ).toThrow(/expected "color.alpha" to be a number, but received "1"./);
     });
 });
 

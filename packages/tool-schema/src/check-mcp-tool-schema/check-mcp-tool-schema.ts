@@ -17,7 +17,11 @@ import type { CheckMCPToolSchemaOptionsType } from "./check-mcp-tool-schema.type
 export function checkMCPToolSchema(
     options: CheckMCPToolSchemaOptionsType,
 ): ToolSchemaWarningType[] | undefined {
-    const settings = readToolSchemaSettings(options, "mcp");
+    const settings = readToolSchemaSettings(
+        options,
+        "checkMCPToolSchema",
+        "mcp",
+    );
     const converted = toMCPToolSchema({
         schema: settings.schema,
         io: settings.io,

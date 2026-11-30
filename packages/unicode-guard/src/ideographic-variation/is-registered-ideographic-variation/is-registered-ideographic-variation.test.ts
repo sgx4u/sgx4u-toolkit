@@ -44,6 +44,10 @@ describe("isRegisteredIdeographicVariation", () => {
     it("throws TypeError when sequence is not a string", () => {
         expect(() =>
             isRegisteredIdeographicVariation(1 as unknown as string),
-        ).toThrow(new TypeError("sequence must be a string. Received 1."));
+        ).toThrow(
+            new TypeError(
+                'isRegisteredIdeographicVariation: expected "sequence" to be a string, but received 1.',
+            ),
+        );
     });
 });

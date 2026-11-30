@@ -172,7 +172,7 @@ describe("invalid input", () => {
     it("throws for a bad argument or a bad option", () => {
         expect(() => formatBoolean(true as never)).toThrow(TypeError);
         expect(() => formatBoolean(null as never)).toThrow(
-            /requires an object/,
+            /formatBoolean: expected "input" to be an object/,
         );
         expect(() => formatBoolean([] as never)).toThrow(TypeError);
         expect(() =>

@@ -1,4 +1,4 @@
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 import type { ImpliesInputType } from "./implies.type.js";
 
@@ -15,7 +15,7 @@ import type { ImpliesInputType } from "./implies.type.js";
 export function implies(input: ImpliesInputType): boolean | undefined {
     if (typeof input !== "object" || input === null) {
         throw new TypeError(
-            `implies requires an object. Received ${describeReceived(input)}.`,
+            formatExpectedError("implies", "input", "an object", input),
         );
     }
 

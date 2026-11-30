@@ -1,6 +1,6 @@
 import type { RGBColor } from "./parse-color.type.js";
 import { namedColorByName } from "./named-colors.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 const hexColorPattern = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/iu;
 const colorFunctionPattern = /^(rgb|rgba|hsl|hsla)\((.*)\)$/isu;
@@ -32,7 +32,7 @@ type ColorFunctionParts = {
 export function parseColor(value: string): ParsedColor | undefined {
     if (typeof value !== "string") {
         throw new TypeError(
-            `value must be a string. Received ${describeReceived(value)}.`,
+            formatExpectedError("parseColor", "value", "a string", value),
         );
     }
 

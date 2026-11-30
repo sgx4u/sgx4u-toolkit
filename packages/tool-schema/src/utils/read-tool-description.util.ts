@@ -1,7 +1,7 @@
 import { isPlainObject } from "@sgx4u/object";
 import type { OpenAIToolFormatType } from "../to-tool/to-tool.type.js";
 import type { ToolSchemaProviderType } from "../types/tool-schema-provider.type.js";
-import { describeReceived } from "@sgx4u/internal";
+import { describeReceived, formatExpectedError } from "@sgx4u/internal";
 
 /**
  * Tool description, when the caller provided a string.
@@ -11,6 +11,7 @@ import { describeReceived } from "@sgx4u/internal";
  */
 export function readToolDescription(
     options: Record<string, unknown>,
+    functionName: string,
 ): string | undefined {
     if (
         !Object.hasOwn(options, "description") ||
@@ -20,7 +21,12 @@ export function readToolDescription(
     }
     if (typeof options.description !== "string") {
         throw new TypeError(
-            `description must be a string. Received ${describeReceived(options.description)}.`,
+            formatExpectedError(
+                functionName,
+                "options.description",
+                "a string",
+                options.description,
+            ),
         );
     }
     return options.description;
@@ -35,6 +41,7 @@ export function readToolDescription(
 export function readOpenAIToolFormat(
     provider: ToolSchemaProviderType,
     options: Record<string, unknown>,
+    functionName: string,
 ): OpenAIToolFormatType | undefined {
     const format = options.format;
     if (!Object.hasOwn(options, "format") || format === undefined) {
@@ -42,22 +49,30 @@ export function readOpenAIToolFormat(
     }
     if (provider !== "openai") {
         throw new TypeError(
-            `format is only valid for provider "openai". Received ${describeReceived(format)}.`,
+            `${functionName}: expected "options.format" to be omitted when "options.provider" is not "openai", but received ${describeReceived(format)}.`,
         );
     }
     if (format !== "responses" && format !== "chat-completions") {
         throw new TypeError(
-            `format must be "responses" or "chat-completions". Received ${describeReceived(format)}.`,
+            formatExpectedError(
+                functionName,
+                "options.format",
+                '"responses" or "chat-completions"',
+                format,
+            ),
         );
     }
     return format;
 }
 
 /** Narrows `options` after the schema settings reader has accepted it. */
-export function asOptionsRecord(options: unknown): Record<string, unknown> {
+export function asOptionsRecord(
+    options: unknown,
+    functionName: string,
+): Record<string, unknown> {
     if (!isPlainObject(options)) {
         throw new TypeError(
-            `options must be an object. Received ${describeReceived(options)}.`,
+            formatExpectedError(functionName, "options", "an object", options),
         );
     }
     return options;

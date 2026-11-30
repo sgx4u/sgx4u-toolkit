@@ -21,6 +21,10 @@ import type { ToAnthropicToolSchemaOptionsType } from "./to-anthropic-tool-schem
 export function toAnthropicToolSchema(
     options: ToAnthropicToolSchemaOptionsType,
 ): ToolSchemaResultType | undefined {
-    const settings = readToolSchemaSettings(options, "anthropic");
+    const settings = readToolSchemaSettings(
+        options,
+        "toAnthropicToolSchema",
+        "anthropic",
+    );
     return convertToolSchema(settings, anthropicRules);
 }

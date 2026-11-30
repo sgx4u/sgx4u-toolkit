@@ -197,13 +197,13 @@ describe("validation", () => {
             TypeError,
         );
         expect(() => createBoolean({ formatStyle: "nope" as never })).toThrow(
-            /style/,
+            /formatStyle/,
         );
         expect(() =>
             createBoolean({ formatCapitalization: "title" as never }),
-        ).toThrow(/capitalization/);
+        ).toThrow(/formatCapitalization/);
         expect(() => createBoolean(null as never)).toThrow(
-            /config must be an object/,
+            /createBoolean: expected "config" to be an object/,
         );
         expect(() => createBoolean([] as never)).toThrow(TypeError);
         expect(() => createBoolean("fr" as never)).toThrow(TypeError);

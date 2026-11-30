@@ -2,7 +2,7 @@ import { isPlainObject } from "@sgx4u/object";
 import { anthropicMaximumStrictTools } from "../data/anthropic-rules.data.js";
 import { toToolSchema } from "../to-tool-schema/to-tool-schema.js";
 import type { ToolSchemaWarningType } from "../types/tool-schema-warning.type.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 import { countSchemaParameters } from "../utils/schema-limits.util.js";
 import { schemaPointer } from "../utils/schema-pointer.util.js";
@@ -35,7 +35,12 @@ export function checkToolSchema(
     }
     if (!Array.isArray(options.schemas)) {
         throw new TypeError(
-            `schemas must be an array. Received ${describeReceived(options.schemas)}.`,
+            formatExpectedError(
+                "checkToolSchema",
+                "options.schemas",
+                "an array",
+                options.schemas,
+            ),
         );
     }
 

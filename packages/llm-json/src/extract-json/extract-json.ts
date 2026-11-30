@@ -16,7 +16,7 @@ import { readJSONValue } from "../utils/read-json-value.util.js";
  * extractJSON('Sure ```json\\n{"a":1}\\n```'); // '{"a":1}'
  */
 export function extractJSON(text: string): string | undefined {
-    assertText(text);
+    assertText(text, "extractJSON", "text");
     const fenced = extractFromCodeFence(text);
     if (fenced !== undefined) return fenced;
     return extractFirstSpan(text);

@@ -1,4 +1,4 @@
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 import {
     findPlaceholderAt,
     indexPlaceholders,
@@ -25,7 +25,12 @@ export function createRestorationStream(
 ): TransformStream<string, string> {
     if (typeof argumentsObject !== "object" || argumentsObject === null) {
         throw new TypeError(
-            `createRestorationStream requires an object. Received ${describeReceived(argumentsObject)}.`,
+            formatExpectedError(
+                "createRestorationStream",
+                "argumentsObject",
+                "an object",
+                argumentsObject,
+            ),
         );
     }
     const vault = readVault(argumentsObject.vault, "createRestorationStream");
@@ -35,7 +40,12 @@ export function createRestorationStream(
         transform: (chunk, controller) => {
             if (typeof chunk !== "string") {
                 throw new TypeError(
-                    `createRestorationStream chunk must be a string. Received ${describeReceived(chunk)}.`,
+                    formatExpectedError(
+                        "createRestorationStream",
+                        "chunk",
+                        "a string",
+                        chunk,
+                    ),
                 );
             }
             const output = restorer.write(chunk);

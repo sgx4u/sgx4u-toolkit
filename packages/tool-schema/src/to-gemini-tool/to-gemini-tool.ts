@@ -31,8 +31,11 @@ import type { ToGeminiToolOptionsType } from "./to-gemini-tool.type.js";
 export function toGeminiTool(
     options: ToGeminiToolOptionsType,
 ): ToToolResultType | undefined {
-    const settings = readToolSchemaSettings(options, "gemini");
-    const description = readToolDescription(asOptionsRecord(options));
+    const settings = readToolSchemaSettings(options, "toGeminiTool", "gemini");
+    const description = readToolDescription(
+        asOptionsRecord(options, "toGeminiTool"),
+        "toGeminiTool",
+    );
     if (!isGeminiToolName(options.name)) return undefined;
     const name = options.name;
 

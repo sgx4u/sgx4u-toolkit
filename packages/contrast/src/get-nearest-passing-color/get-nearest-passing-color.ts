@@ -9,7 +9,7 @@ import {
     contrastRatio,
     compositeForeground,
 } from "../utils/contrast-ratio.util.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 import { readColorPair } from "../utils/read-color.util.js";
 import {
@@ -42,7 +42,12 @@ export function getNearestPassingColor(
 ): string | undefined {
     if (typeof options !== "object" || options === null) {
         throw new TypeError(
-            `getNearestPassingColor requires an object. Received ${describeReceived(options)}.`,
+            formatExpectedError(
+                "getNearestPassingColor",
+                "options",
+                "an object",
+                options,
+            ),
         );
     }
 

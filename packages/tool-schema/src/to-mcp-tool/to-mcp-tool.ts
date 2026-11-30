@@ -30,8 +30,11 @@ import type { ToMCPToolOptionsType } from "./to-mcp-tool.type.js";
 export function toMCPTool(
     options: ToMCPToolOptionsType,
 ): ToToolResultType | undefined {
-    const settings = readToolSchemaSettings(options, "mcp");
-    const description = readToolDescription(asOptionsRecord(options));
+    const settings = readToolSchemaSettings(options, "toMCPTool", "mcp");
+    const description = readToolDescription(
+        asOptionsRecord(options, "toMCPTool"),
+        "toMCPTool",
+    );
     if (!isMCPToolName(options.name)) return undefined;
     const name = options.name;
 

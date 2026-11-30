@@ -29,6 +29,6 @@ describe("findHiddenCharacters", () => {
         );
         expect(() =>
             findHiddenCharacters("a", [] as unknown as object),
-        ).toThrow(/options must be an object/);
+        ).toThrow(/findHiddenCharacters: expected "options" to be an object/);
     });
 });

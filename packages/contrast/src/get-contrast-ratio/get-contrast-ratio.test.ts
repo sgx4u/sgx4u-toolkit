@@ -129,13 +129,13 @@ describe("getContrastRatio", () => {
     it("throws TypeError when the argument or a color has the wrong type", () => {
         expect(() => getContrastRatio(null as never)).toThrow(TypeError);
         expect(() => getContrastRatio(null as never)).toThrow(
-            /getContrastRatio requires an object\. Received null\./,
+            /getContrastRatio: expected "options" to be an object, but received null./,
         );
         expect(() =>
             getContrastRatio({ foreground: 1, background: "white" } as never),
-        ).toThrow(/foreground must be a string or an RGB color/);
+        ).toThrow(/expected "foreground" to be a string or an RGB color/);
         expect(() => getContrastRatio({} as never)).toThrow(
-            /foreground must be a string or an RGB color/,
+            /expected "foreground" to be a string or an RGB color/,
         );
     });
 

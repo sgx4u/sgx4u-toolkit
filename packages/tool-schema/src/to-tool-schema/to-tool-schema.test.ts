@@ -350,7 +350,9 @@ describe("toToolSchema", () => {
         },
     ])("names $scenario as the received options", ({ options, received }) => {
         expect(() => toToolSchema(options as never)).toThrow(
-            new TypeError(`options must be an object. Received ${received}.`),
+            new TypeError(
+                `toToolSchema: expected "options" to be an object, but received ${received}.`,
+            ),
         );
     });
 
@@ -568,7 +570,9 @@ describe("toToolSchema received-value wording", () => {
         },
     ])("names $scenario in the error message", ({ value, received }) => {
         expect(() => toToolSchema(value as never)).toThrow(
-            new TypeError(`options must be an object. Received ${received}.`),
+            new TypeError(
+                `toToolSchema: expected "options" to be an object, but received ${received}.`,
+            ),
         );
     });
 });

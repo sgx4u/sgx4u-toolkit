@@ -13,6 +13,6 @@ import { isHighlyRestrictive } from "../utils/resolve-scripts.util.js";
  * isMixedScript("paypal"); // false
  */
 export function isMixedScript(text: string): boolean {
-    assertString(text, "text");
+    assertString(text, "text", "isMixedScript");
     return !isHighlyRestrictive(text);
 }

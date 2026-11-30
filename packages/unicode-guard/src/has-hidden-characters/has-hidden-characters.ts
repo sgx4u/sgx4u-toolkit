@@ -1,4 +1,4 @@
-import { guardText } from "../guard-text/guard-text.js";
+import { guardTextWithName } from "../guard-text/guard-text.js";
 import type { GuardTextOptions } from "../guard-text/guard-text.type.js";
 import { assertOptionsObject } from "../utils/read-guard-options.util.js";
 import type { HasHiddenCharactersOptions } from "./has-hidden-characters.type.js";
@@ -14,8 +14,13 @@ export function hasHiddenCharacters(
     text: string,
     options?: HasHiddenCharactersOptions,
 ): boolean {
-    if (options !== undefined) assertOptionsObject(options, "options");
+    if (options !== undefined) {
+        assertOptionsObject(options, "options", "hasHiddenCharacters");
+    }
     const guardOptions: GuardTextOptions = { mode: "detect" };
     if (options?.keep !== undefined) guardOptions.keep = options.keep;
-    return guardText(text, guardOptions).removed.length > 0;
+    return (
+        guardTextWithName(text, guardOptions, "hasHiddenCharacters").removed
+            .length > 0
+    );
 }

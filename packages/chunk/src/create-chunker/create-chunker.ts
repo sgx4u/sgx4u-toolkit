@@ -33,28 +33,53 @@ import type {
 export function createChunker(
     config?: CreateChunkerArgumentsType,
 ): ChunkerType {
-    if (config !== undefined) assertOptionsRecord(config, "options");
-    const bound = resolveChunkOptions(undefined, config ?? {});
+    if (config !== undefined) {
+        assertOptionsRecord(config, "config", "createChunker");
+    }
+    const bound = resolveChunkOptions(
+        undefined,
+        config ?? {},
+        "createChunker",
+        "config",
+    );
 
     return {
         chunkText(chunkTextArguments: ChunkArgumentsType) {
-            assertOptionsRecord(chunkTextArguments, "options");
+            assertOptionsRecord(chunkTextArguments, "options", "chunkText");
             return chunkTextWithOptions(
                 chunkTextArguments.text,
-                resolveChunkOptions(bound, chunkTextArguments),
+                resolveChunkOptions(
+                    bound,
+                    chunkTextArguments,
+                    "chunkText",
+                    "options",
+                ),
             );
         },
         chunkMarkdown(chunkMarkdownArguments: ChunkArgumentsType) {
-            assertOptionsRecord(chunkMarkdownArguments, "options");
+            assertOptionsRecord(
+                chunkMarkdownArguments,
+                "options",
+                "chunkMarkdown",
+            );
             return chunkMarkdownWithOptions(
                 chunkMarkdownArguments.text,
-                resolveChunkOptions(bound, chunkMarkdownArguments),
+                resolveChunkOptions(
+                    bound,
+                    chunkMarkdownArguments,
+                    "chunkMarkdown",
+                    "options",
+                ),
             );
         },
         truncateMarkdownToTokens(
             truncateArguments: BoundTruncateMarkdownArgumentsType,
         ) {
-            assertOptionsRecord(truncateArguments, "options");
+            assertOptionsRecord(
+                truncateArguments,
+                "options",
+                "truncateMarkdownToTokens",
+            );
             return truncateMarkdownToTokensWithLocale(
                 {
                     markdown: truncateArguments.markdown,
