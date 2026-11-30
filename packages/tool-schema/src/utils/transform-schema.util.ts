@@ -26,8 +26,6 @@ export interface RecordedSchemaWarning {
     message: string;
     /** `"error"` mode withholds the schema when this is true. */
     blocksSchema: boolean;
-    /** Every lossy mode withholds the schema when this is true. */
-    withholdsSchema: boolean;
 }
 
 interface TransformState {
@@ -135,7 +133,6 @@ function transformSchemaObject(
             "dropped",
             "Removed a cyclic schema object.",
             true,
-            false,
         );
         return {};
     }
@@ -231,7 +228,6 @@ function transformSchemaObject(
                     "nullable",
                     "rewritten",
                     "Rewrote nullable to a null union.",
-                    false,
                     false,
                 );
             }
@@ -490,7 +486,6 @@ function copyType(
             "rewritten",
             "Removed unsupported names from type.",
             true,
-            false,
         );
     }
 }
@@ -531,7 +526,6 @@ function applyReference(
             "$ref",
             "warned",
             "This $ref is recursive. Gemini may reject required recursion with 400 INVALID_ARGUMENT. Make the recursive property optional or nullable, or flatten the schema.",
-            false,
             false,
         );
     }
@@ -584,7 +578,6 @@ function rewriteOneOf(
         "rewritten",
         "Rewrote oneOf to anyOf. The provider does not support exclusive unions.",
         true,
-        false,
     );
     if (state.lossy === "describe") {
         sentences.push("Must match exactly one branch.");
@@ -620,7 +613,6 @@ function rewriteConst(
         "rewritten",
         "Rewrote const to enum.",
         false,
-        false,
     );
 }
 
@@ -638,7 +630,6 @@ function moveDefinitions(
         "rewritten",
         "Moved definitions into $defs.",
         false,
-        false,
     );
     for (const key of Object.keys(definitions)) {
         if (Object.hasOwn(existing, key)) {
@@ -649,7 +640,6 @@ function moveDefinitions(
                 "dropped",
                 `Dropped definitions.${key} because $defs already has that name.`,
                 true,
-                false,
             );
             continue;
         }
@@ -700,7 +690,6 @@ function closeObject(
                 ? "Replaced additionalProperties with false."
                 : "Set additionalProperties to false.",
             lostSchema,
-            false,
         );
     } else if (forbidsExtras) {
         setOwn(output, "additionalProperties", false);
@@ -724,7 +713,6 @@ function closeObject(
             "rewritten",
             "Allowed null so an optional property can be listed in required.",
             false,
-            false,
         );
     }
 
@@ -736,7 +724,6 @@ function closeObject(
             "required",
             "rewritten",
             "Listed every property in required.",
-            false,
             false,
         );
     }
@@ -879,15 +866,7 @@ function removeKeyword(
     const action: ToolSchemaWarningActionType =
         state.lossy === "describe" ? "described" : "dropped";
     if (state.lossy === "describe") sentences.push(message);
-    recordWarning(
-        state,
-        state.path,
-        keyword,
-        action,
-        message,
-        lossyChange,
-        false,
-    );
+    recordWarning(state, state.path, keyword, action, message, lossyChange);
 }
 
 function recordWarning(
@@ -897,7 +876,6 @@ function recordWarning(
     action: ToolSchemaWarningActionType,
     message: string,
     lossyChange: boolean,
-    withholdsSchema: boolean,
 ): void {
     state.warnings.push({
         path: schemaPointer([...path, keyword]),
@@ -905,7 +883,6 @@ function recordWarning(
         action,
         message,
         blocksSchema: lossyChange && state.lossy === "error",
-        withholdsSchema,
     });
 }
 
