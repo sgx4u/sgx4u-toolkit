@@ -7,15 +7,6 @@
  */
 export type WordListModeType = "extend" | "replace";
 
-/** Which side of a boolean vocabulary to read. */
-export type BooleanWordCategoryType = "truthy" | "falsy" | "all";
-
-/** Yes words and no words, already copied for the caller. */
-export type BooleanWordsType = {
-    truthy: string[];
-    falsy: string[];
-};
-
 /**
  * Options shared by `parseBoolean` and `isParseableBoolean`.
  *
@@ -95,30 +86,4 @@ export type ParseBooleanInputType = BooleanParseOptionsType & {
      * @defaultValue undefined
      */
     fallback?: boolean;
-};
-
-/**
- * `isParseableBoolean` argument when the call sets options.
- *
- * `fallback` is not part of this input. A recognized value is `true` or
- * `false` before any fallback is applied.
- */
-export type IsParseableBooleanInputType = BooleanParseOptionsType & {
-    value: unknown;
-};
-
-export type GetBooleanWordsInputType = {
-    /**
-     * BCP 47 tag. The language subtag selects yes/no words to append.
-     *
-     * @defaultValue "en"
-     */
-    locale?: string;
-
-    /**
-     * Which side to fill. The other side is an empty array.
-     *
-     * @defaultValue "all"
-     */
-    category?: BooleanWordCategoryType;
 };
