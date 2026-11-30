@@ -204,7 +204,7 @@ Runtime: `universal`. The same source runs in browsers, workers, and Node. It us
 
 Repository rules are in [CONTRIBUTING.md](../../CONTRIBUTING.md).
 
-Regenerate the Unicode tables with `node packages/unicode-guard/scripts/generate-confusables.mjs` and commit the result. The package build does not download them.
+Regenerate the Unicode tables with `node packages/unicode-guard/scripts/generate-unicode-data.mjs` and commit the result. The package build does not download them.
 
 Owner: `@sgx4u`
 
