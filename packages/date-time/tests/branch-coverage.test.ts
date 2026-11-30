@@ -277,11 +277,14 @@ describe("branch coverage", () => {
         expect(
             parseNaturalDate({ text: "noon", now, ...utc })?.toISOString(),
         ).toBe("2026-06-15T12:00:00.000Z");
-        for (const expression of [
-            "",
-            "1",
-            "1 2 3 4",
-            "0 0 0 0 0 0 0",
+        const rejectedExpressions = ["", "1", "1 2 3 4", "0 0 0 0 0 0 0"];
+        for (const expression of rejectedExpressions) {
+            expect(
+                parseCronExpression({ expression }),
+                expression,
+            ).toBeUndefined();
+        }
+        const acceptedExpressions = [
             "@yearly",
             "@monthly",
             "@weekly",
@@ -292,30 +295,44 @@ describe("branch coverage", () => {
             "0 30 9-17 * * 1,3,5",
             "0 0 1W * *",
             "0 0 * FEB-APR MON-WED",
-        ]) {
-            parseCronExpression({ expression });
+        ];
+        for (const expression of acceptedExpressions) {
+            expect(
+                parseCronExpression({ expression }),
+                expression,
+            ).toBeDefined();
         }
+        expect(parseRecurrenceRule("not a rule")).toBeUndefined();
+        expect(parseRecurrenceRule("RRULE:FREQ=DAILY")).toBeUndefined();
+        expect(
+            parseRecurrenceRule(
+                "DTSTART:20260101T000000Z\nRRULE:FREQ=DAILY;COUNT=2;UNTIL=20260103T000000Z",
+            ),
+        ).toBeUndefined();
+        expect(
+            parseRecurrenceRule(
+                "DTSTART:20260101T000000Z\nRRULE:FREQ=YEARLY;BYYEARDAY=100;COUNT=1",
+            ),
+        ).toBeDefined();
         for (const text of [
-            "not a rule",
-            "RRULE:FREQ=DAILY",
-            "DTSTART:20260101T000000Z\nRRULE:FREQ=DAILY;COUNT=2;UNTIL=20260103T000000Z",
             "DTSTART:20260101T000000Z\nRRULE:FREQ=HOURLY;COUNT=2",
             "DTSTART:20260101T000000Z\nRRULE:FREQ=MINUTELY;COUNT=2",
             "DTSTART:20260101T000000Z\nRRULE:FREQ=SECONDLY;COUNT=2",
             "DTSTART:20260101T000000Z\nRRULE:FREQ=YEARLY;BYMONTH=3;BYMONTHDAY=1;COUNT=1",
-            "DTSTART:20260101T000000Z\nRRULE:FREQ=YEARLY;BYYEARDAY=100;COUNT=1",
             "DTSTART:20260101T120000Z\nRRULE:FREQ=DAILY;BYHOUR=9;BYMINUTE=0;BYSECOND=0;BYSETPOS=1;COUNT=1",
             "DTSTART;TZID=UTC:20260101T090000\nRRULE:FREQ=DAILY;INTERVAL=1;WKST=SU;COUNT=1\nRDATE:20260105T090000Z",
         ]) {
             const parsed = parseRecurrenceRule(text);
-            if (parsed !== undefined) {
-                listRecurrenceOccurrences({
-                    rule: parsed,
-                    start: new Date("2026-01-01T00:00:00Z"),
-                    end: new Date("2026-04-01T00:00:00Z"),
-                    limit: 5,
-                });
-            }
+            expect(parsed).toBeDefined();
+            if (parsed === undefined) continue;
+            const dates = listRecurrenceOccurrences({
+                rule: parsed,
+                start: new Date("2026-01-01T00:00:00Z"),
+                end: new Date("2026-12-31T00:00:00Z"),
+                limit: 5,
+            });
+            expect(Array.isArray(dates)).toBe(true);
+            expect(dates.length).toBeGreaterThan(0);
         }
     });
 });
