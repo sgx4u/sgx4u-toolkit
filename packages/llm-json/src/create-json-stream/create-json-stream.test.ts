@@ -84,6 +84,65 @@ describe("createJSONStream", () => {
         ]);
     });
 
+    it("yields one validated complete update for a one-chunk value with a schema", async () => {
+        const failing: StandardSchemaV1<unknown, { a: number }> = {
+            "~standard": {
+                version: 1,
+                vendor: "example",
+                validate() {
+                    return { issues: [{ message: "no" }] };
+                },
+            },
+        };
+        const doubling: StandardSchemaV1<unknown, { a: number }> = {
+            "~standard": {
+                version: 1,
+                vendor: "example",
+                validate(value) {
+                    const a = (value as { a: number }).a;
+                    return { value: { a: a * 2 } };
+                },
+            },
+        };
+
+        const failed = await collect(
+            createJSONStream({ schema: failing }).read(textStream(['{"a":1}'])),
+        );
+        expect(failed).toEqual([
+            { value: { a: 1 }, complete: true, issues: [{ message: "no" }] },
+        ]);
+
+        const transformed = await collect(
+            createJSONStream({ schema: doubling, emit: "every-chunk" }).read(
+                textStream(['{"a":1}', " "]),
+            ),
+        );
+        expect(transformed).toEqual([
+            { value: { a: 2 }, complete: true, issues: [] },
+        ]);
+    });
+
+    it("still yields partial updates before the held complete one", async () => {
+        const passing: StandardSchemaV1<unknown, { a: number }> = {
+            "~standard": {
+                version: 1,
+                vendor: "example",
+                validate(value) {
+                    return { value: value as { a: number } };
+                },
+            },
+        };
+        const updates = await collect(
+            createJSONStream({ schema: passing }).read(
+                textStream(['{"a":', "1}"]),
+            ),
+        );
+        expect(updates).toEqual([
+            { value: {}, complete: false },
+            { value: { a: 1 }, complete: true, issues: [] },
+        ]);
+    });
+
     it("releases the reader when iteration stops early", async () => {
         let cancelled = false;
         const source = new ReadableStream<string>({

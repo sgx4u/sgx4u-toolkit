@@ -116,7 +116,11 @@ async function* readJSONStream<Output>(input: {
             if (text.length > 0) pushJSONText(state, text);
             if (state.failed) return;
             const update = seen.take(state, input.emit === "every-chunk");
-            if (update) {
+            // With a schema, the complete update waits for the end of the
+            // stream so it is yielded once, already validated.
+            const heldForSchema =
+                input.schema !== undefined && update?.complete === true;
+            if (update && !heldForSchema) {
                 yield {
                     value: update.value as DeepPartial<Output>,
                     complete: update.complete,

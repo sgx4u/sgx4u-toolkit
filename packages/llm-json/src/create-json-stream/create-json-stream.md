@@ -50,7 +50,7 @@ for await (const update of createJSONStream().read(stream)) {
 
 ## Edge cases
 
-`read` accepts a `ReadableStream` or an async iterable of strings or `Uint8Array` chunks. Bytes are decoded as UTF-8 with a streaming decoder, so a code unit split across chunks stays intact. A number is not emitted until `,`, `}`, `]`, or whitespace follows it, so an emitted value only grows. Cancelling the iteration cancels the reader and releases its lock. A bad option throws `TypeError` or `RangeError` at creation. A bad `source` throws `TypeError` when `read` is called. A chunk that is neither text nor bytes throws `TypeError`.
+`read` accepts a `ReadableStream` or an async iterable of strings or `Uint8Array` chunks. Bytes are decoded as UTF-8 with a streaming decoder, so a code unit split across chunks stays intact. A number is not emitted until `,`, `}`, `]`, or whitespace follows it, so an emitted value only grows. With a `schema`, the update with `complete: true` is held until the stream ends and is yielded once, carrying the schema output or the issues, so a caller that stops at the first complete update still sees the validation. Cancelling the iteration cancels the reader and releases its lock. A bad option throws `TypeError` or `RangeError` at creation. A bad `source` throws `TypeError` when `read` is called. A chunk that is neither text nor bytes throws `TypeError`.
 
 ## Related
 

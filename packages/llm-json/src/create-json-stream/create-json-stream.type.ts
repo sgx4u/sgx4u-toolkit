@@ -12,8 +12,9 @@ export interface CreateJSONStreamOptions<Output> {
     /**
      * Standard Schema checked once, when the value is complete.
      *
-     * Issues are placed on the last update. An incomplete stream is not
-     * validated.
+     * The complete update is held until the stream ends and then yielded
+     * once, with the validated value or the issues. An incomplete stream is
+     * not validated.
      *
      * @defaultValue omitted
      */
