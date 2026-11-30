@@ -31,7 +31,7 @@ export function withTimeout<Value>(
     if (typeof options.run !== "function") {
         throw typeError({
             functionName: "withTimeout",
-            name: "run",
+            name: "options.run",
             requirement: "a function",
             received: options.run,
         });
@@ -39,7 +39,7 @@ export function withTimeout<Value>(
 
     const timeout = assertNonNegativeNumber({
         functionName: "withTimeout",
-        name: "timeout",
+        name: "options.timeout",
         value: options.timeout,
     });
 
@@ -49,7 +49,7 @@ export function withTimeout<Value>(
     ) {
         throw typeError({
             functionName: "withTimeout",
-            name: "signal",
+            name: "options.signal",
             requirement: "an AbortSignal",
             received: options.signal,
         });

@@ -65,7 +65,7 @@ function resolveBackoffOptions(
 
     const attempt = assertPositiveInteger({
         functionName: "getBackoffDelay",
-        name: "attempt",
+        name: "options.attempt",
         value: options.attempt,
     });
     const minimumDelay =
@@ -73,7 +73,7 @@ function resolveBackoffOptions(
             ? defaultMinimumDelayMilliseconds
             : assertNonNegativeNumber({
                   functionName: "getBackoffDelay",
-                  name: "minimumDelay",
+                  name: "options.minimumDelay",
                   value: options.minimumDelay,
               });
     const maximumDelay =
@@ -81,7 +81,7 @@ function resolveBackoffOptions(
             ? defaultMaximumDelayMilliseconds
             : assertNonNegativeNumber({
                   functionName: "getBackoffDelay",
-                  name: "maximumDelay",
+                  name: "options.maximumDelay",
                   value: options.maximumDelay,
               });
     assertDelayRange({
@@ -95,7 +95,7 @@ function resolveBackoffOptions(
             ? defaultBackoffFactor
             : assertPositiveNumber({
                   functionName: "getBackoffDelay",
-                  name: "factor",
+                  name: "options.factor",
                   value: options.factor,
               });
     const jitter = assertJitter(options.jitter);
@@ -103,7 +103,7 @@ function resolveBackoffOptions(
     if (typeof random !== "function") {
         throw typeError({
             functionName: "getBackoffDelay",
-            name: "random",
+            name: "options.random",
             requirement: "a function",
             received: random,
         });
@@ -133,7 +133,7 @@ function readRandomUnit(random: () => number): number {
     if (typeof value !== "number" || !Number.isFinite(value)) {
         throw rangeError({
             functionName: "getBackoffDelay",
-            name: "random",
+            name: "options.random",
             requirement: "a function that returns a finite number",
             received: value,
         });
@@ -167,7 +167,7 @@ function assertJitter(jitter: JitterModeType | undefined): JitterModeType {
 
     throw typeError({
         functionName: "getBackoffDelay",
-        name: "jitter",
+        name: "options.jitter",
         requirement: '"full", "equal", or "none"',
         received: jitter,
     });
