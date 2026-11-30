@@ -1,8 +1,6 @@
 # `sortBy`
 
-Sorts a copy of `array` by one or more keys. The sort is stable: equal keys keep their input order. Later keys break ties. A key's direction, locale, numeric mode, sensitivity, and null placement override the call-level defaults.
-
-`null`, `undefined`, and `NaN` use `nulls`, which defaults to `"last"`. That placement does not flip when the direction is descending. An empty `keys` list returns a shallow copy. Each key function is called once, with the item, its original index, and the source array.
+Sorts a copy of `array` by one or more keys.
 
 ## Import
 
@@ -23,42 +21,49 @@ function sortBy<Item>(
 ### `array`
 
 - **Type:** `readonly Item[]`
+- **Required:** yes
 - **Default:**
 - **Meaning:** Items to sort. The array is not mutated.
 
 ### `keys`
 
 - **Type:** `readonly SortKeyType<Item>[]`
+- **Required:** yes
 - **Default:**
 - **Meaning:** Keys from left to right. An empty list keeps the original order.
 
 ### `direction`
 
-- **Type:** `"ascending" | "descending"`
+- **Type:** `DirectionType`
+- **Required:** no
 - **Default:** `"ascending"`
 - **Meaning:** Default direction. A key can override it.
 
 ### `locale`
 
 - **Type:** `string | readonly string[]`
-- **Default:** the runtime locale
+- **Required:** no
+- **Default:** The runtime locale.
 - **Meaning:** BCP 47 tag or list. Pass it explicitly when the order must not follow the host locale.
 
 ### `numeric`
 
 - **Type:** `boolean`
+- **Required:** no
 - **Default:** `false`
 - **Meaning:** When `true`, `"item2"` sorts before `"item10"`.
 
 ### `sensitivity`
 
 - **Type:** `"base" | "accent" | "case" | "variant"`
+- **Required:** no
 - **Default:** `"variant"`
 - **Meaning:** Collator sensitivity.
 
 ### `nulls`
 
 - **Type:** `"first" | "last"`
+- **Required:** no
 - **Default:** `"last"`
 - **Meaning:** Where nullish keys and `NaN` go.
 
@@ -76,7 +81,8 @@ sortBy({
 
 ## Edge cases
 
-- A non-object returns `undefined`. A non-array `array` returns `undefined` when `keys` and the options are valid.
-- `keys` must be an array. A bad `keys` value throws `TypeError` even when `array` is also invalid.
-- An unknown `direction`, `sensitivity`, or `nulls` throws `RangeError`. A non-boolean `numeric` throws `TypeError`. An invalid locale throws `RangeError`.
-- Holes are read as `undefined` and follow `nulls`. The result is a new array.
+`null`, `undefined`, and `NaN` use `nulls`, which defaults to `"last"`. That placement does not flip when the direction is descending. An empty `keys` list returns a shallow copy. Each key function is called once, with the item, its original index, and the source array.
+
+The sort is stable: equal keys keep their input order. Later keys break ties. A key's direction, locale, numeric mode, sensitivity, and null placement override the call-level defaults.
+
+A non-object returns `undefined`. A non-array `array` returns `undefined` when `keys` and the options are valid. `keys` must be an array. A bad `keys` value throws `TypeError` even when `array` is also invalid. An unknown `direction`, `sensitivity`, or `nulls` throws `RangeError`. A non-boolean `numeric` throws `TypeError`. An invalid locale throws `RangeError`. Holes are read as `undefined` and follow `nulls`. The result is a new array.

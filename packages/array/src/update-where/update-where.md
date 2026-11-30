@@ -1,6 +1,6 @@
 # `updateWhere`
 
-Updates the first matching item, or every match when `all` is true, and returns a new array. The input is not mutated. `updater` is a function `(item, index) => item`. It is not a stored replacement value.
+Updates the first matching item, or every match, and returns a new array.
 
 ## Import
 
@@ -21,24 +21,28 @@ function updateWhere<Item>(
 ### `array`
 
 - **Type:** `readonly Item[]`
+- **Required:** yes
 - **Default:**
 - **Meaning:** Source array.
 
 ### `predicate`
 
-- **Type:** `(item, index, array) => boolean`
+- **Type:** `PredicateType<Item>`
+- **Required:** yes
 - **Default:**
 - **Meaning:** Selects items to update.
 
 ### `updater`
 
-- **Type:** `(item, index) => Item`
+- **Type:** `(item: Item, index: number) => Item`
+- **Required:** yes
 - **Default:**
 - **Meaning:** Returns the replacement. Required function.
 
 ### `all`
 
 - **Type:** `boolean`
+- **Required:** no
 - **Default:** `false`
 - **Meaning:** Update every match instead of the first.
 
@@ -49,21 +53,20 @@ updateWhere({
     array: [1, 2, 3, 4],
     predicate: (item) => item % 2 === 0,
     updater: (item) => item * 10,
-}); // [1, 20, 3, 4]
+});
+// [1, 20, 3, 4]
 
 updateWhere({
     array: [1, 2, 3, 4],
     predicate: (item) => item % 2 === 0,
     updater: (item) => item * 10,
     all: true,
-}); // [1, 20, 3, 40]
+});
+// [1, 20, 3, 40]
 ```
 
 ## Edge cases
 
-- `null`, `{}`, a string, a typed array, a `Set`, or a generator returns `undefined`.
-- Nothing matched, including an empty array, returns a shallow copy.
-- A present `predicate` or `updater` that is not a function throws `TypeError` before `array` is checked.
-- A real array that omits `predicate` or `updater` throws `TypeError`.
-- A frozen array is not mutated. The result is a new array.
-- A hole is passed to the predicate as `undefined`.
+Updates the first matching item, or every match when `all` is true, and returns a new array. The input is not mutated. `updater` is a function `(item, index) => item`. It is not a stored replacement value.
+
+`null`, `{}`, a string, a typed array, a `Set`, or a generator returns `undefined`. Nothing matched, including an empty array, returns a shallow copy. A present `predicate` or `updater` that is not a function throws `TypeError` before `array` is checked. A real array that omits `predicate` or `updater` throws `TypeError`. A frozen array is not mutated. The result is a new array. A hole is passed to the predicate as `undefined`.

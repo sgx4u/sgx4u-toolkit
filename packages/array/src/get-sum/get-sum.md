@@ -1,6 +1,6 @@
 # `getSum`
 
-Returns the sum of the finite numbers in an array. An empty array returns `0`.
+Returns the sum of the numbers in the array.
 
 ## Import
 
@@ -20,29 +20,33 @@ function getSum<Item>(
 
 ### `array`
 
+- **Type:** `readonly Item[]`
+- **Required:** yes
+- **Default:**
 - **Meaning:** Values to add.
 
 ### `by`
 
+- **Type:** `IterateeType<Item, number>`
+- **Required:** no
+- **Default:** The item.
 - **Meaning:** Optional property key or function that returns the number to add. Omit it when the items are already finite numbers.
 
 ## Examples
 
 ```ts
-getSum({ array: [1, 2, 3] }); // 6
-getSum({ array: [] }); // 0
-getSum({ array: [{ n: 1 }, { n: 2 }], by: "n" }); // 3
+getSum({ array: [1, 2, 3] });
+// 6
+getSum({ array: [] });
+// 0
+getSum({ array: [{ n: 1 }, { n: 2 }], by: "n" });
+// 3
 ```
 
 ## Edge cases
 
-| Input                                              | Result                                                              |
-| -------------------------------------------------- | ------------------------------------------------------------------- |
-| `[]`                                               | `0`                                                                 |
-| `array` is not an array                            | `undefined`                                                         |
-| An item is not a finite number and `by` is omitted | Throws `TypeError`                                                  |
-| `by` is not a property key or a function           | Throws `TypeError`                                                  |
-| `by` returns a non-finite value                    | Throws `TypeError`                                                  |
-| A sparse hole                                      | The hole is `undefined` and throws `TypeError` when `by` is omitted |
+Returns the sum of the finite numbers in an array. An empty array returns `0`.
+
+When `[]`, the result is `0`. When `array` is not an array, the result is `undefined`. When an item is not a finite number and `by` is omitted, the function throws `TypeError`. When `by` is not a property key or a function, the function throws `TypeError`. When `by` returns a non-finite value, the function throws `TypeError`. When a sparse hole, the result is the hole is `undefined` and throws `TypeError` when `by` is omitted.
 
 The input array is not mutated.

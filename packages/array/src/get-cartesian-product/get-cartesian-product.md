@@ -1,8 +1,6 @@
 # `getCartesianProduct`
 
-Returns every tuple from the cartesian product of the arrays. The last array varies fastest. Each tuple is a new array.
-
-The product of `n` arrays whose lengths are `a`, `b`, and so on has `a * b * ...` tuples. An empty list, or any empty array, produces no tuples.
+Returns every tuple from the cartesian product of the arrays.
 
 ## Import
 
@@ -22,6 +20,9 @@ function getCartesianProduct<Item>(
 
 ### `arrays`
 
+- **Type:** `readonly (readonly Item[])[]`
+- **Required:** yes
+- **Default:**
 - **Meaning:** The arrays to combine.
 
 ## Examples
@@ -38,10 +39,10 @@ getCartesianProduct({
 
 ## Edge cases
 
-| Input                                               | Result      |
-| --------------------------------------------------- | ----------- |
-| `arrays` is `[]`                                    | `[]`        |
-| Any input array is empty                            | `[]`        |
-| `arrays` is not an array, or a slot is not an array | `undefined` |
+The product of `n` arrays whose lengths are `a`, `b`, and so on has `a * b * ...` tuples. An empty list, or any empty array, produces no tuples.
+
+The last array varies fastest. Each tuple is a new array.
+
+When `arrays` is `[]`, the result is `[]`. When any input array is empty, the result is `[]`. When `arrays` is not an array, or a slot is not an array, the result is `undefined`.
 
 The inputs are not mutated.

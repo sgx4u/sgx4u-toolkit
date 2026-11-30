@@ -1,6 +1,6 @@
 # `zipWith`
 
-Combines the items at the same index with `combine(...items)`. Length rules match `zip`. The inputs are not mutated.
+Combines the items at the same index with `combine`.
 
 ## Import
 
@@ -21,25 +21,29 @@ function zipWith<Result>(
 ### `arrays`
 
 - **Type:** `readonly (readonly unknown[])[]`
+- **Required:** yes
 - **Default:**
 - **Meaning:** Arrays to combine. Every slot must be an array.
 
 ### `combine`
 
-- **Type:** `(...items) => Result`
+- **Type:** `(...items: unknown[]) => Result`
+- **Required:** yes
 - **Default:**
 - **Meaning:** Called once per tuple.
 
 ### `mode`
 
-- **Type:** `"longest" | "shortest" | "strict"`
+- **Type:** `ZipModeType`
+- **Required:** no
 - **Default:** `"longest"`
 - **Meaning:** How many tuples to combine.
 
 ### `fillValue`
 
 - **Type:** `unknown`
-- **Default:** `undefined`
+- **Required:** no
+- **Default:** undefined
 - **Meaning:** Passed to `combine` for a missing entry in `"longest"` mode.
 
 ## Examples
@@ -51,21 +55,19 @@ zipWith({
         [3, 4],
     ],
     combine: (left, right) => Number(left) + Number(right),
-}); // [4, 6]
+});
+// [4, 6]
 
 zipWith({
     arrays: [[1, 2], [10]],
     fillValue: 0,
     combine: (left, right) => [left, right],
-}); // [[1, 10], [2, 0]]
+});
+// [[1, 10], [2, 0]]
 ```
 
 ## Edge cases
 
-- `null`, a string, or another non-object returns `undefined`.
-- An empty list returns `[]` and does not call `combine`.
-- A slot that is not an array returns `undefined` when `combine` is a function and `mode` is valid.
-- `combine` that is missing or not a function throws `TypeError` before the list is read.
-- An unknown `mode` throws `RangeError`.
-- `"strict"` with different lengths throws `RangeError` with the same message as `zip`.
-- A hole is passed to `combine` as `undefined`.
+Combines the items at the same index with `combine(...items)`. Length rules match `zip`. The inputs are not mutated.
+
+`null`, a string, or another non-object returns `undefined`. An empty list returns `[]` and does not call `combine`. A slot that is not an array returns `undefined` when `combine` is a function and `mode` is valid. `combine` that is missing or not a function throws `TypeError` before the list is read. An unknown `mode` throws `RangeError`. `"strict"` with different lengths throws `RangeError` with the same message as `zip`. A hole is passed to `combine` as `undefined`.

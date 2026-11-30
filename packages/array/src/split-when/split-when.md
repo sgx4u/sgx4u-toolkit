@@ -1,6 +1,6 @@
 # `splitWhen`
 
-Splits an array at the first item that satisfies `predicate`. That item starts the right side. When no item matches, the right side is a new empty array and the left side is a dense copy. Both sides are new arrays. Holes become `undefined`. The input is not mutated. When the argument is an arguments object, `predicate` is checked before `array`.
+Splits an array at the first item that satisfies `predicate`.
 
 ## Import
 
@@ -21,11 +21,15 @@ function splitWhen<Item>(
 ### `array`
 
 - **Type:** `readonly Item[]`
+- **Required:** yes
+- **Default:**
 - **Meaning:** The array to split. A non-array returns `undefined`.
 
 ### `predicate`
 
 - **Type:** `PredicateType<Item>`
+- **Required:** yes
+- **Default:**
 - **Meaning:** Called as `predicate(item, index, array)`. The first match starts the right side.
 
 ## Examples
@@ -34,23 +38,20 @@ function splitWhen<Item>(
 splitWhen({
     array: [1, 2, 3, 4],
     predicate: (item) => item > 2,
-}); // [[1, 2], [3, 4]]
+});
+// [[1, 2], [3, 4]]
 
 splitWhen({
     array: [1, 2, 3, 4],
     predicate: () => false,
-}); // [[1, 2, 3, 4], []]
+});
+// [[1, 2, 3, 4], []]
 ```
 
 ## Edge cases
 
-| Call                               | Result                         |
-| ---------------------------------- | ------------------------------ |
-| the first item matches             | `[[], copy]`                   |
-| no item matches                    | `[copy, []]`                   |
-| an empty array                     | `[[], []]`                     |
-| a hole that matches                | the hole starts the right side |
-| `null`, `"text"`                   | `undefined`                    |
-| `predicate` that is not a function | throws `TypeError`             |
+That item starts the right side. When no item matches, the right side is a new empty array and the left side is a dense copy. Both sides are new arrays. Holes become `undefined`. The input is not mutated. When the argument is an arguments object, `predicate` is checked before `array`.
+
+When the first item matches, the result is `[[], copy]`. When no item matches, the result is `[copy, []]`. When an empty array, the result is `[[], []]`. When a hole that matches, the result is the hole starts the right side. When `null`, `"text"`, the result is `undefined`. When `predicate` that is not a function, the function throws `TypeError`.
 
 `{}`, a typed array, a `Set`, and a generator throw because `predicate` is missing.
