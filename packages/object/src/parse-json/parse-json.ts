@@ -29,7 +29,7 @@ type ParsedArgumentsType = {
  */
 export function parseJSON(text: string): unknown;
 /** @throws {TypeError} When `reviver` is present and is not a function. */
-export function parseJSON(parseJsonArguments: ParseJSONArgumentsType): unknown;
+export function parseJSON(parseJSONArguments: ParseJSONArgumentsType): unknown;
 /**
  * @param text - A value that is not JSON text. Non-strings return `undefined`.
  */

@@ -78,11 +78,11 @@ describe("parseJSON", () => {
     });
 
     it("throws when reviver is present and not a function", () => {
-        const parseJsonArguments = {
+        const parseJSONArguments = {
             reviver: "no",
             text: "{}",
         } as unknown as ParseJSONArgumentsType;
-        expect(() => parseJSON(parseJsonArguments)).toThrow(TypeError);
+        expect(() => parseJSON(parseJSONArguments)).toThrow(TypeError);
     });
 });
 

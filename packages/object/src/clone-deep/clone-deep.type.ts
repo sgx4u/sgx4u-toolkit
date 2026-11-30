@@ -12,6 +12,7 @@ import type {
  * `prototypeKeys`. An object that also owns some other key is cloned as data.
  */
 export type CloneDeepArgumentsType = {
+    /** The value to copy. */
     value: unknown;
 
     /**

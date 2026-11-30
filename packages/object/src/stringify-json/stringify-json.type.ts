@@ -8,12 +8,15 @@ export type StringifyCircularType = "throw" | "skip" | "replace";
 
 /** Arguments for the options form of `stringifyJSON`. */
 export type StringifyJSONArgumentsType = {
+    /** The value to stringify. A non-JSON value follows `JSON.stringify`. */
     value: unknown;
     /**
      * Indent, using the same rules as `JSON.stringify`.
      *
      * A number becomes that many spaces, capped at 10. A string is used as
      * the indent, capped at 10 characters.
+     *
+     * @defaultValue omitted. No extra indent is written.
      */
     space?: string | number;
     /**

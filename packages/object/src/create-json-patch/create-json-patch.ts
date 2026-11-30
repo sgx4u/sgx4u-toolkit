@@ -26,42 +26,42 @@ import type { CreateJSONPatchArgumentsType } from "./create-json-patch.type.js";
  * of the inserted values.
  *
  * @returns Operations that turn `first` into `second`.
- * @throws {TypeError} When `createJsonPatchArguments` is not a plain object.
+ * @throws {TypeError} When `createJSONPatchArguments` is not a plain object.
  */
 export function createJSONPatch(
-    createJsonPatchArguments: CreateJSONPatchArgumentsType,
+    createJSONPatchArguments: CreateJSONPatchArgumentsType,
 ): JSONPatchOperationType[] {
-    if (!isPlainObjectValue(createJsonPatchArguments)) {
+    if (!isPlainObjectValue(createJSONPatchArguments)) {
         throw new TypeError(
-            `\`createJsonPatchArguments\` must be a plain object; received ${describeReceived(createJsonPatchArguments)}.`,
+            `\`createJSONPatchArguments\` must be a plain object; received ${describeReceived(createJSONPatchArguments)}.`,
         );
     }
 
     if (
         jsonDataAreEqual({
-            first: createJsonPatchArguments.first,
-            second: createJsonPatchArguments.second,
+            first: createJSONPatchArguments.first,
+            second: createJSONPatchArguments.second,
         })
     ) {
         return [];
     }
 
     if (
-        containsCycle(createJsonPatchArguments.first) ||
-        containsCycle(createJsonPatchArguments.second)
+        containsCycle(createJSONPatchArguments.first) ||
+        containsCycle(createJSONPatchArguments.second)
     ) {
         return [
             replaceOperation({
                 segments: [],
-                value: createJsonPatchArguments.second,
+                value: createJSONPatchArguments.second,
             }),
         ];
     }
 
     const operations: JSONPatchOperationType[] = [];
     diffNode({
-        first: createJsonPatchArguments.first,
-        second: createJsonPatchArguments.second,
+        first: createJSONPatchArguments.first,
+        second: createJSONPatchArguments.second,
         segments: [],
         operations,
     });

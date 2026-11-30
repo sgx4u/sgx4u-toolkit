@@ -14,8 +14,11 @@ import { isObjectLikeValue, isPlainObjectValue } from "./value-kind.util.js";
 
 /** Details passed to a `mergeDeep` customizer. */
 export type MergeVisitType = {
+    /** The key being merged. */
     key: PropertyKey;
+    /** The value already on the result. */
     targetValue: unknown;
+    /** The value from the source object. */
     sourceValue: unknown;
     /** The path of this key, including the key. */
     path: PathSegmentType[];

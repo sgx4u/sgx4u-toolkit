@@ -45,71 +45,96 @@ export type PrototypePolicyType = "strip" | "keep";
  */
 export type ObjectConfigType = {
     /**
+     * How a string path is parsed.
+     *
      * @defaultValue `"dot"`
      */
     pathStyle?: PathStyleType;
 
     /**
+     * Separator used by a dot path.
+     *
      * @defaultValue `"."`
      */
     pathDelimiter?: string;
 
     /**
+     * How two arrays combine during a deep merge.
+     *
      * @defaultValue `"replace"`
      */
     arrayMerge?: ArrayMergeType;
 
     /**
+     * How writers treat `__proto__`, `prototype`, and `constructor`.
+     *
      * @defaultValue `"skip"`
      */
     prototypeKeys?: PrototypeKeysType;
 
     /**
+     * What a walker does when a nested value points at an ancestor.
+     *
      * Bound only when set. Clone and equality otherwise use `"preserve"`,
-     * flatten uses `"skip"`, and `stringifyJSON` uses `"throw"`.
+     * flatten uses `"skip"`, and `stringifyJSON` uses `"throw"`. A config
+     * value of `"preserve"` is not passed to `stringifyJSON`.
      *
      * @defaultValue `"preserve"`
      */
     circular?: CircularPolicyType;
 
     /**
+     * The case `convertKeys` writes.
+     *
      * @defaultValue `"camelCase"`
      */
     keyCase?: KeyCaseType;
 
     /**
+     * Include enumerable symbol keys.
+     *
      * @defaultValue `false`
      */
     includeSymbols?: boolean;
 
     /**
+     * Include non-enumerable string keys.
+     *
      * @defaultValue `false`
      */
     includeNonEnumerable?: boolean;
 
     /**
+     * Values `removeEmptyValues` drops.
+     *
      * @defaultValue `["undefined"]`
      */
     emptyValues?: readonly EmptyValueType[];
 
     /**
-     * Passed to `localeCompare` by `sortKeys`.
+     * Locales passed to `localeCompare` by `sortKeys`.
      *
      * @defaultValue The runtime locale.
      */
     locale?: string | readonly string[];
 
     /**
+     * Keep a run of capitals together while converting case.
+     *
      * @defaultValue `false`
      */
     preserveConsecutiveUppercase?: boolean;
 
     /**
+     * How `cloneDeep` copies a class instance.
+     *
      * @defaultValue `"strip"`
      */
     prototypes?: PrototypePolicyType;
 
     /**
+     * The deepest nested level a walker enters. The root is level 0.
+     *
      * @defaultValue `Infinity`
      */
     maxDepth?: number;

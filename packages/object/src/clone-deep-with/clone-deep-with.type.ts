@@ -7,6 +7,7 @@ import type { CloneVisitType } from "../utils/clone.util.js";
 export type { CloneVisitType } from "../utils/clone.util.js";
 
 export type CloneDeepWithArgumentsType = {
+    /** The value to copy. */
     value: unknown;
 
     /**

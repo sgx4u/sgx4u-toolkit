@@ -24,27 +24,27 @@ import type { ApplyJSONMergePatchArgumentsType } from "./apply-json-merge-patch.
  * Dangerous keys follow `prototypeKeys`. `"skip"` does not write them and
  * does not change `Object.prototype`. The inputs are not mutated.
  *
- * @throws {TypeError} When `applyJsonMergePatchArguments` is not a plain object.
+ * @throws {TypeError} When `applyJSONMergePatchArguments` is not a plain object.
  * @throws {RangeError} When `prototypeKeys` is unknown, or when it is `"throw"` and the patch uses a dangerous key.
  */
 export function applyJSONMergePatch(
-    applyJsonMergePatchArguments: ApplyJSONMergePatchArgumentsType,
+    applyJSONMergePatchArguments: ApplyJSONMergePatchArgumentsType,
 ): unknown {
-    if (!isPlainObjectValue(applyJsonMergePatchArguments)) {
+    if (!isPlainObjectValue(applyJSONMergePatchArguments)) {
         throw new TypeError(
-            `\`applyJsonMergePatchArguments\` must be a plain object; received ${describeReceived(applyJsonMergePatchArguments)}.`,
+            `\`applyJSONMergePatchArguments\` must be a plain object; received ${describeReceived(applyJSONMergePatchArguments)}.`,
         );
     }
 
     const prototypeKeys = readChoice({
-        value: applyJsonMergePatchArguments.prototypeKeys,
+        value: applyJSONMergePatchArguments.prototypeKeys,
         name: "prototypeKeys",
         allowed: prototypeKeyValues,
         fallback: "skip",
     });
     return mergeValue({
-        target: applyJsonMergePatchArguments.object,
-        patch: applyJsonMergePatchArguments.patch,
+        target: applyJSONMergePatchArguments.object,
+        patch: applyJSONMergePatchArguments.patch,
         prototypeKeys,
     });
 }
