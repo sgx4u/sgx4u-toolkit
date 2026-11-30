@@ -1,0 +1,451 @@
+import { describe, expect, it } from "vitest";
+import { checkAnthropicToolSchema, toAnthropicTool } from "../anthropic.js";
+import { checkToolSchema, createToolSchema, toToolSchema } from "../index.js";
+import { checkGeminiToolSchema, toGeminiTool } from "../gemini.js";
+import { checkMCPToolSchema, toMCPTool } from "../mcp.js";
+import { checkOpenAIToolSchema, toOpenAITool } from "../openai.js";
+
+describe("edge cases", () => {
+    it("describes every dropped constraint family", () => {
+        const result = toToolSchema({
+            schema: {
+                type: "object",
+                description: "Person",
+                properties: {
+                    name: {
+                        type: "string",
+                        minLength: 1,
+                        maxLength: 4,
+                        pattern: "a\\1",
+                        format: "uri",
+                        minProperties: 1,
+                        maxProperties: 2,
+                    },
+                    score: {
+                        type: "number",
+                        minimum: 0,
+                        maximum: 1,
+                        exclusiveMinimum: 0,
+                        exclusiveMaximum: 2,
+                        multipleOf: 0.5,
+                    },
+                    tags: {
+                        type: "array",
+                        minItems: 4,
+                        maxItems: 8,
+                        uniqueItems: true,
+                        contains: { type: "string" },
+                        minContains: 1,
+                        maxContains: 2,
+                        prefixItems: [{ type: "string" }],
+                    },
+                },
+                allOf: [{ type: "object" }],
+                not: { type: "string" },
+                if: { type: "object" },
+                then: { type: "object" },
+                else: { type: "object" },
+                dependentRequired: { name: ["score"] },
+                dependentSchemas: { name: { type: "object" } },
+                patternProperties: { "^x": { type: "string" } },
+                default: "n/a",
+                examples: ["a"],
+                $schema: "https://example.test/schema",
+            },
+            provider: "gemini",
+            lossy: "describe",
+        });
+        const description = JSON.stringify(result?.jsonSchema);
+        expect(description).toContain("Must be at least 1 characters.");
+        expect(description).toContain("Must be at most 4 characters.");
+        expect(description).toContain("Must be greater than 0.");
+        expect(description).toContain("Must be less than 2.");
+        expect(description).toContain("Must be a multiple of 0.5.");
+        expect(description).toContain("Must have at least 1 properties.");
+        expect(description).toContain("Must have at most 2 properties.");
+        expect(description).toContain(
+            "Must contain at least 1 matching items.",
+        );
+        expect(description).toContain("Must contain at most 2 matching items.");
+        expect(description).toContain("Items must be unique.");
+        expect(description).toContain("Must contain a matching item.");
+        expect(description).toContain("Must match every combined schema.");
+        expect(description).toContain("Must not match the rejected schema.");
+        expect(description).toContain("Must follow the conditional schema.");
+        expect(description).toContain("Must satisfy the dependent schema.");
+        expect(description).toContain(
+            "Property names must match the declared patterns.",
+        );
+        expect(description).toContain("The default value is");
+        expect(description).toContain("Dropped unsupported keyword");
+    });
+
+    it("covers null unions, bad keywords, and definition merges", () => {
+        const cyclic: Record<string, unknown> = { type: "object" };
+        cyclic.properties = { self: cyclic };
+
+        const result = toToolSchema({
+            schema: {
+                type: "object",
+                properties: {
+                    ref: {
+                        $ref: "#/$defs/Node",
+                        description: "Node",
+                        title: "Node",
+                    },
+                    listed: { type: ["string", "null"] },
+                    named: { enum: ["a", null] },
+                    nothing: { type: "null" },
+                    fixed: { const: null },
+                    joined: { anyOf: [{ type: "string" }, { type: "null" }] },
+                    bare: { description: "Only a note", title: "Note" },
+                    flag: true,
+                },
+                patternProperties: { "^a": { type: "string" } },
+                $defs: { Node: { type: "string" }, Shared: { type: "number" } },
+                definitions: { Shared: true, Extra: "nope" },
+                nullable: false,
+                oneOf: "nope",
+                items: [{ type: "string" }],
+                minimum: "high",
+                propertiesNote: () => "skip",
+            },
+            provider: "openai",
+            lossy: "drop",
+        });
+        const properties = result?.jsonSchema?.properties as Record<
+            string,
+            {
+                anyOf?: unknown[];
+                type?: unknown;
+                enum?: unknown;
+                description?: string;
+                title?: string;
+            }
+        >;
+        expect(properties.ref?.anyOf).toEqual([
+            { $ref: "#/$defs/Node" },
+            { type: "null" },
+        ]);
+        expect(properties.bare?.description).toBe("Only a note");
+        expect(properties.bare?.title).toBe("Note");
+        expect(result?.jsonSchema?.$defs).toMatchObject({
+            Node: { type: "string" },
+            Extra: "nope",
+        });
+
+        const cycle = toToolSchema({ schema: cyclic, provider: "openai" });
+        expect(
+            cycle?.warnings.some((warning) => warning.keyword === "schema"),
+        ).toBe(true);
+    });
+
+    it("rejects bad patterns and keeps a named group", () => {
+        const patterns = [
+            "\\1",
+            "a\\b",
+            "a\\B",
+            "(?<=a)b",
+            "(?<name>a)",
+            "a\\k<name>",
+        ];
+        for (const pattern of patterns) {
+            const result = toToolSchema({
+                schema: {
+                    type: "object",
+                    properties: { code: { type: "string", pattern } },
+                    required: ["code"],
+                },
+                provider: "anthropic",
+                lossy: "drop",
+            });
+            const kept = (
+                result?.jsonSchema?.properties as { code: { pattern?: string } }
+            ).code.pattern;
+            if (pattern === "(?<name>a)") expect(kept).toBe(pattern);
+            else expect(kept).toBeUndefined();
+        }
+    });
+
+    it("handles mutual recursion, bad types, and a standard schema miss", () => {
+        const mutual = toToolSchema({
+            schema: {
+                type: "object",
+                properties: { start: { $ref: "#/$defs/A" } },
+                required: ["start"],
+                $defs: {
+                    A: {
+                        type: "object",
+                        properties: { next: { $ref: "#/$defs/B" } },
+                    },
+                    B: {
+                        type: "object",
+                        properties: { next: { $ref: "#/$defs/A" } },
+                    },
+                },
+            },
+            provider: "anthropic",
+            lossy: "drop",
+        });
+        expect(
+            mutual?.warnings.some((warning) =>
+                warning.message.includes("recursive"),
+            ),
+        ).toBe(true);
+
+        const types = toToolSchema({
+            schema: {
+                type: "object",
+                properties: {
+                    bad: { type: "widget" },
+                    empty: { type: ["widget"] },
+                    weird: { type: 1 },
+                    both: {
+                        anyOf: [{ type: "string" }],
+                        oneOf: [{ type: "number" }],
+                        type: "string",
+                        properties: { nested: { type: "string" } },
+                    },
+                    choice: { const: "a", enum: ["a", "b"] },
+                    blob: { const: { nested: true } },
+                },
+                required: ["bad", "empty", "weird", "both", "choice", "blob"],
+            },
+            provider: "gemini",
+            lossy: "drop",
+        });
+        expect(types?.jsonSchema?.properties).toBeDefined();
+
+        const standard = {
+            "~standard": {
+                version: 1 as const,
+                vendor: "example",
+                jsonSchema: {
+                    input(options: { target: string }) {
+                        if (options.target === "draft-2020-12") return 1;
+                        return { type: "object", properties: {} };
+                    },
+                    output() {
+                        return { type: "object", properties: {} };
+                    },
+                },
+            },
+        };
+        expect(
+            toToolSchema({ schema: standard, provider: "mcp" })?.jsonSchema,
+        ).toMatchObject({ type: "object" });
+        expect(
+            toToolSchema({
+                schema: { "~standard": null, type: "object" },
+                provider: "mcp",
+            })?.jsonSchema,
+        ).toMatchObject({ type: "object" });
+    });
+
+    it("warns on OpenAI size limits", () => {
+        const properties: Record<string, unknown> = {};
+        for (let index = 0; index < 5001; index += 1) {
+            properties[`p${index}`] = { type: "string" };
+        }
+        const many = toToolSchema({
+            schema: {
+                type: "object",
+                properties,
+                required: Object.keys(properties),
+            },
+            provider: "openai",
+            lossy: "drop",
+        });
+        expect(
+            many?.warnings.some((warning) => warning.keyword === "properties"),
+        ).toBe(true);
+
+        const values = Array.from({ length: 251 }, () => "x".repeat(60));
+        const wide = toToolSchema({
+            schema: {
+                type: "object",
+                properties: { choice: { type: "string", enum: values } },
+                required: ["choice"],
+                $defs: { Long: { const: "y".repeat(120001) } },
+            },
+            provider: "openai",
+        });
+        expect(
+            wide?.warnings.some((warning) => warning.keyword === "enum"),
+        ).toBe(true);
+        expect(
+            wide?.warnings.some((warning) => warning.keyword === "const"),
+        ).toBe(true);
+    });
+
+    it("checks provider subpaths and bound calls", () => {
+        expect(checkOpenAIToolSchema({ schema: 1 })).toBeUndefined();
+        expect(checkAnthropicToolSchema({ schema: 1 })).toBeUndefined();
+        expect(checkGeminiToolSchema({ schema: 1 })).toBeUndefined();
+        expect(checkMCPToolSchema({ schema: 1 })).toBeUndefined();
+
+        expect(
+            toOpenAITool({
+                name: "get_weather",
+                schema: { type: "string" },
+                lossy: "error",
+            })?.tool,
+        ).toBeUndefined();
+        expect(
+            toAnthropicTool({
+                name: "get_weather",
+                description: "Look up weather",
+                schema: {
+                    type: "object",
+                    properties: { city: { type: "string", minLength: 1 } },
+                },
+                lossy: "error",
+            })?.tool,
+        ).toBeUndefined();
+        expect(
+            toGeminiTool({
+                name: "get_weather",
+                description: "Look up weather",
+                schema: { type: "object", properties: {} },
+            })?.tool,
+        ).toMatchObject({ description: "Look up weather" });
+        expect(
+            toMCPTool({
+                name: "get_weather",
+                description: "Look up weather",
+                schema: { type: "object", properties: {} },
+            })?.tool,
+        ).toMatchObject({ description: "Look up weather" });
+
+        const tools = createToolSchema({ provider: "openai" });
+        expect(
+            tools.toTool({
+                name: "get_weather",
+                description: "Weather",
+                format: "chat-completions",
+                schema: { type: "object", properties: {} },
+            })?.tool,
+        ).toMatchObject({
+            type: "function",
+            function: { description: "Weather" },
+        });
+        expect(
+            tools
+                .checkToolSchema({
+                    schema: { type: "object", properties: {} },
+                    schemas: [{ type: "string" }],
+                })
+                ?.some((warning) => warning.keyword === "type"),
+        ).toBe(true);
+
+        expect(() =>
+            toToolSchema({ schema: {}, provider: 1n as never }),
+        ).toThrow(TypeError);
+        expect(() =>
+            toToolSchema({ schema: {}, provider: Symbol("x") as never }),
+        ).toThrow(TypeError);
+        expect(() => toToolSchema((() => undefined) as never)).toThrow(
+            TypeError,
+        );
+    });
+
+    it("fills the remaining keyword and null-union shapes", () => {
+        const described = JSON.stringify(
+            toToolSchema({
+                schema: {
+                    type: "object",
+                    properties: {
+                        score: { type: "number", minimum: 0, maximum: 3 },
+                        tags: { type: "array", minItems: 4, maxItems: 9 },
+                    },
+                },
+                provider: "anthropic",
+                lossy: "describe",
+            })?.jsonSchema,
+        );
+        expect(described).toContain("Must be at least 0.");
+        expect(described).toContain("Must be at most 3.");
+        expect(described).toContain("Must have at least 4 items.");
+        expect(described).toContain("Must have at most 9 items.");
+
+        const unions = toToolSchema({
+            schema: {
+                type: "object",
+                properties: {
+                    codes: { type: ["string", "integer"] },
+                    label: { enum: ["a", "b"] },
+                    alt: { anyOf: [{ type: "string" }] },
+                    shaped: { pattern: "^a$" },
+                    marked: { const: null },
+                },
+            },
+            provider: "openai",
+        });
+        const properties = unions?.jsonSchema?.properties as Record<
+            string,
+            { type?: unknown; enum?: unknown; anyOf?: unknown }
+        >;
+        expect(properties.codes?.type).toEqual(["string", "integer", "null"]);
+        expect(properties.label?.enum).toEqual(["a", "b", null]);
+        expect(properties.alt?.anyOf).toEqual([
+            { type: "string" },
+            { type: "null" },
+        ]);
+        expect(properties.shaped?.anyOf).toBeDefined();
+
+        expect(
+            toOpenAITool({ name: "get_weather", schema: 1 }),
+        ).toBeUndefined();
+        expect(
+            toMCPTool({
+                name: "get_weather",
+                description: "Now",
+                schema: { type: "object", properties: {} },
+                io: "output",
+            })?.tool,
+        ).toMatchObject({
+            description: "Now",
+            outputSchema: expect.any(Object),
+        });
+        expect(
+            toToolSchema({
+                schema: {
+                    type: "object",
+                    properties: { value: { const: null } },
+                    required: ["value"],
+                },
+                provider: "gemini",
+            })?.jsonSchema?.properties,
+        ).toMatchObject({ value: { enum: [null] } });
+    });
+
+    it("counts a small Anthropic request and a withheld primary schema", () => {
+        const quiet = checkToolSchema({
+            schema: {
+                type: "object",
+                properties: { city: { type: "string" } },
+            },
+            schemas: [{ type: "object", properties: {} }],
+            provider: "anthropic",
+            io: "output",
+            lossy: "drop",
+            fineTuned: false,
+        });
+        expect(quiet?.some((warning) => warning.keyword === "tools")).toBe(
+            false,
+        );
+
+        const withheld = checkToolSchema({
+            schema: { type: "string", minLength: 2 },
+            schemas: [{ type: "string" }, { type: "object", properties: {} }],
+            provider: "anthropic",
+            lossy: "error",
+        });
+        expect(withheld?.some((warning) => warning.path === "/schemas/0")).toBe(
+            true,
+        );
+        expect(
+            withheld?.some((warning) => warning.path.startsWith("/schemas/1/")),
+        ).toBe(true);
+    });
+});

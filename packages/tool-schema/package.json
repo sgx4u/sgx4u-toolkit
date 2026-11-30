@@ -1,7 +1,7 @@
 {
     "name": "@sgx4u/tool-schema",
     "version": "0.0.0",
-    "description": "TODO: one sentence describing @sgx4u/tool-schema.",
+    "description": "Turns a Standard JSON Schema or a plain JSON Schema into a provider-correct schema for OpenAI, Anthropic, Gemini, and MCP, and reports every lossy change.",
     "license": "MIT",
     "author": "Subhajit Ghosh",
     "type": "module",
@@ -21,6 +21,50 @@
                 "default": "./dist/index.cjs"
             }
         },
+        "./openai": {
+            "@sgx4u/source": "./src/openai.ts",
+            "import": {
+                "types": "./dist/openai.d.ts",
+                "default": "./dist/openai.js"
+            },
+            "require": {
+                "types": "./dist/openai.d.cts",
+                "default": "./dist/openai.cjs"
+            }
+        },
+        "./anthropic": {
+            "@sgx4u/source": "./src/anthropic.ts",
+            "import": {
+                "types": "./dist/anthropic.d.ts",
+                "default": "./dist/anthropic.js"
+            },
+            "require": {
+                "types": "./dist/anthropic.d.cts",
+                "default": "./dist/anthropic.cjs"
+            }
+        },
+        "./gemini": {
+            "@sgx4u/source": "./src/gemini.ts",
+            "import": {
+                "types": "./dist/gemini.d.ts",
+                "default": "./dist/gemini.js"
+            },
+            "require": {
+                "types": "./dist/gemini.d.cts",
+                "default": "./dist/gemini.cjs"
+            }
+        },
+        "./mcp": {
+            "@sgx4u/source": "./src/mcp.ts",
+            "import": {
+                "types": "./dist/mcp.d.ts",
+                "default": "./dist/mcp.js"
+            },
+            "require": {
+                "types": "./dist/mcp.d.cts",
+                "default": "./dist/mcp.cjs"
+            }
+        },
         "./package.json": "./package.json"
     },
     "files": [
@@ -37,7 +81,11 @@
         "typecheck": "tsc --noEmit",
         "test": "vitest run --coverage",
         "lint": "eslint . --max-warnings 0",
-        "check:package": "publint && attw --pack . && size-limit"
+        "size": "size-limit --config ./size-limit.config.js",
+        "check:package": "publint && attw --pack . --profile node16 && size-limit --config ./size-limit.config.js"
+    },
+    "dependencies": {
+        "@sgx4u/object": "workspace:^"
     },
     "devDependencies": {
         "@arethetypeswrong/cli": "catalog:",
@@ -48,6 +96,7 @@
         "@size-limit/preset-small-lib": "catalog:",
         "@vitest/coverage-v8": "catalog:",
         "eslint": "catalog:",
+        "fast-check": "catalog:",
         "publint": "catalog:",
         "size-limit": "catalog:",
         "tsdown": "catalog:",
@@ -66,20 +115,5 @@
     "bugs": "https://github.com/sgx4u/sgx4u-toolkit/issues",
     "engines": {
         "node": ">=22.12"
-    },
-    "size-limit": [
-        {
-            "name": "packageIdentifier",
-            "path": "dist/index.js",
-            "import": "{ packageIdentifier }",
-            "limit": "0.5 kB",
-            "brotli": true
-        },
-        {
-            "name": "root",
-            "path": "dist/index.js",
-            "limit": "0.5 kB",
-            "brotli": true
-        }
-    ]
+    }
 }
