@@ -38,4 +38,3 @@ An empty string and `0x10` return `false`.
 
 - [`encodeHex`](../encode-hex/encode-hex.md) Encodes lowercase hexadecimal.
 - [`decodeHex`](../decode-hex/decode-hex.md) Decodes hexadecimal text.
-

@@ -47,4 +47,3 @@ isIP("127.0.0.1");
 - [`isIPv4`](../is-ipv4/is-ipv4.md) Checks a dotted IPv4 address.
 - [`isIPv6`](../is-ipv6/is-ipv6.md) Checks an IPv6 address.
 - [`isIPRange`](../is-ip-range/is-ip-range.md) Checks CIDR notation.
-

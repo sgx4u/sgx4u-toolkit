@@ -39,4 +39,3 @@ No shared suffix returns an empty string.
 - [`getLongestCommonPrefix`](../get-longest-common-prefix/get-longest-common-prefix.md) Returns the shared start.
 - [`getLongestCommonSubstring`](../get-longest-common-substring/get-longest-common-substring.md) Returns the longest shared slice.
 - [`getLongestCommonSubsequence`](../get-longest-common-subsequence/get-longest-common-subsequence.md) Returns the longest shared sequence, gaps allowed.
-

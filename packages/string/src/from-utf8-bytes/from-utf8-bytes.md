@@ -37,4 +37,3 @@ A plain array returns `undefined`.
 ## Related
 
 - [`toUTF8Bytes`](../to-utf8-bytes/to-utf8-bytes.md) Encodes UTF-8 bytes.
-

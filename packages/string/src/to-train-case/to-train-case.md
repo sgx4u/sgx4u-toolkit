@@ -55,4 +55,3 @@ toTrainCase("foo bar");
 ## Edge cases
 
 A non-string returns `undefined`. An empty `locale` throws `RangeError`.
-

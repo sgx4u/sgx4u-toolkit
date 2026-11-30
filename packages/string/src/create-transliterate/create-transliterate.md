@@ -11,7 +11,9 @@ import { createTransliterate } from "@sgx4u/string/transliterate";
 ## Signature
 
 ```ts
-function createTransliterate(config: StringConfigType = {}): TransliterateToolkitType;
+function createTransliterate(
+    config: StringConfigType = {},
+): TransliterateToolkitType;
 ```
 
 ## Parameters
@@ -157,4 +159,3 @@ An unknown config key throws `RangeError`.
 
 - [`createString`](../create-string/create-string.md) Binds defaults for the root functions.
 - [`createHTMLEntities`](../create-html-entities/create-html-entities.md) Binds one entity level.
-

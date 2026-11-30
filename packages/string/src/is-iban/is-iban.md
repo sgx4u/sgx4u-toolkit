@@ -37,4 +37,3 @@ A non-string returns `false`.
 ## Related
 
 - [`formatIBAN`](../format-iban/format-iban.md) Groups an IBAN into fours.
-

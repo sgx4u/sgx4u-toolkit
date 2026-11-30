@@ -33,4 +33,3 @@ isBase32("value");
 ## Edge cases
 
 A non-string returns `false`.
-

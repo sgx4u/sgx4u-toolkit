@@ -26,7 +26,7 @@ function isEmptyObject(value: unknown): boolean;
 ## Examples
 
 ```ts
-isEmptyObject({})
+isEmptyObject({});
 // true
 ```
 

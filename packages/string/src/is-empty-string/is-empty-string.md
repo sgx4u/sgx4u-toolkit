@@ -39,4 +39,3 @@ Whitespace returns `false`. Only `""` returns `true`.
 - [`isBlank`](../is-blank/is-blank.md) Reports empty text or Unicode whitespace.
 - [`isNonEmptyString`](../is-non-empty-string/is-non-empty-string.md) Reports any string that has a code unit.
 - [`isString`](../is-string/is-string.md) Reports any string primitive.
-

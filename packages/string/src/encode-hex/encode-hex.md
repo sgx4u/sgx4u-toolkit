@@ -38,4 +38,3 @@ A non-string returns `undefined`.
 
 - [`decodeHex`](../decode-hex/decode-hex.md) Decodes hexadecimal text.
 - [`isHexadecimal`](../is-hexadecimal/is-hexadecimal.md) Checks hexadecimal digits.
-

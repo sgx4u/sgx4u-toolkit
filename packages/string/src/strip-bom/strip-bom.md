@@ -33,4 +33,3 @@ stripBOM("\uFEFFhello");
 ## Edge cases
 
 Only a leading mark is removed. A non-string returns `undefined`.
-

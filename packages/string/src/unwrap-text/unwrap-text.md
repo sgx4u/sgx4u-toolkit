@@ -37,4 +37,3 @@ A non-string returns `undefined`.
 ## Related
 
 - [`wrapText`](../wrap-text/wrap-text.md) Breaks text onto lines.
-

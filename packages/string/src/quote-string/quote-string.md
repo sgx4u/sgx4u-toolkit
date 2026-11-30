@@ -45,4 +45,3 @@ An unknown style throws `RangeError`.
 ## Related
 
 - [`unquoteString`](../unquote-string/unquote-string.md) Removes one matching quote pair.
-

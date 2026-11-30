@@ -39,4 +39,3 @@ A string with no letters returns `undefined`.
 - [`getMetaphone`](../get-metaphone/get-metaphone.md) Returns an original Metaphone code.
 - [`getDoubleMetaphone`](../get-double-metaphone/get-double-metaphone.md) Returns a primary and an alternate code.
 - [`soundsAlike`](../sounds-alike/sounds-alike.md) Compares two phonetic codes.
-

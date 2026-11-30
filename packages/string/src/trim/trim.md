@@ -46,4 +46,3 @@ A non-breaking space is whitespace. A non-string returns `undefined`.
 
 - [`trimStart`](../trim-start/trim-start.md) Trims the start only.
 - [`trimEnd`](../trim-end/trim-end.md) Trims the end only.
-

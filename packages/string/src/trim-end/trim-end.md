@@ -46,4 +46,3 @@ A non-string returns `undefined`.
 
 - [`trim`](../trim/trim.md) Trims both ends.
 - [`trimStart`](../trim-start/trim-start.md) Trims the start only.
-

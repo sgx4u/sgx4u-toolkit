@@ -28,7 +28,7 @@ function fromObjectEntries(
 ## Examples
 
 ```ts
-fromObjectEntries([["id", 1]])
+fromObjectEntries([["id", 1]]);
 // { id: 1 }
 ```
 

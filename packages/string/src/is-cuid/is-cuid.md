@@ -40,4 +40,3 @@ A non-string returns `false`.
 - [`isULID`](../is-ulid/is-ulid.md) Checks a ULID.
 - [`isCUID2`](../is-cuid2/is-cuid2.md) Checks a CUID2.
 - [`isNanoID`](../is-nano-id/is-nano-id.md) Checks a NanoID.
-

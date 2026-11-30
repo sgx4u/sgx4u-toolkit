@@ -61,4 +61,3 @@ The default omission is the ellipsis.
 - [`truncate`](../truncate/truncate.md) Shortens by a unit count.
 - [`truncateToBytes`](../truncate-to-bytes/truncate-to-bytes.md) Shortens by UTF-8 bytes.
 - [`truncateToDisplayWidth`](../truncate-to-display-width/truncate-to-display-width.md) Shortens by display columns.
-

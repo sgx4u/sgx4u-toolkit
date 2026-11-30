@@ -56,4 +56,3 @@ getPluralCategory({ count: 1, locale: "en" });
 - [`singularize`](../singularize/singularize.md) Returns the singular.
 - [`isPlural`](../is-plural/is-plural.md) Reports whether a noun is plural.
 - [`isSingular`](../is-singular/is-singular.md) Reports whether a noun is singular.
-

@@ -126,66 +126,53 @@ Per-call fields replace the config. Fields the config omits keep each function's
 
 **Default:** `"dot"`.
 
-
 ### `pathDelimiter`
 
 **Default:** `"."`.
-
 
 ### `arrayMerge`
 
 **Default:** `"replace"`.
 
-
 ### `prototypeKeys`
 
 **Default:** `"skip"`.
-
 
 ### `circular`
 
 **Default:** Each function keeps its own default until this is set. `stringifyJSON` ignores `"preserve"`.
 
-
 ### `keyCase`
 
 **Default:** `"camelCase"`, applied as `convertKeys` `case`.
-
 
 ### `includeSymbols`
 
 **Default:** `false`.
 
-
 ### `includeNonEnumerable`
 
 **Default:** `false`.
-
 
 ### `emptyValues`
 
 **Default:** `["undefined"]`.
 
-
 ### `locale`
 
 **Default:** The runtime locale.
-
 
 ### `preserveConsecutiveUppercase`
 
 **Default:** `false`.
 
-
 ### `prototypes`
 
 **Default:** `"strip"`.
 
-
 ### `maxDepth`
 
 **Default:** `Infinity`.
-
 
 `pathDelimiter` is also the default `delimiter` for `flattenObject`.
 

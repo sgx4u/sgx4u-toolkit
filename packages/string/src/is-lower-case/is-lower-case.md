@@ -40,4 +40,3 @@ Digits alone return `false`. The check uses the runtime locale.
 - [`toUpperCase`](../to-upper-case/to-upper-case.md) Uppercases the whole string.
 - [`isUpperCase`](../is-upper-case/is-upper-case.md) Reports whether the string is already upper case.
 - [`swapCase`](../swap-case/swap-case.md) Swaps the case of every cased character.
-

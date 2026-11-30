@@ -72,4 +72,3 @@ A non-string returns `false`.
 ## Related
 
 - [`endsWith`](../ends-with/ends-with.md) Checks the end.
-

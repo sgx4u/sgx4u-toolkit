@@ -59,4 +59,3 @@ A string that is already long enough is unchanged.
 
 - [`pad`](../pad/pad.md) Pads both sides.
 - [`padStart`](../pad-start/pad-start.md) Pads the start only.
-

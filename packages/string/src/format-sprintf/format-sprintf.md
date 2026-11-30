@@ -40,4 +40,3 @@ formatSprintf({ template: "Hi %s", values: ["Ada"] });
 ## Edge cases
 
 A missing argument throws `RangeError`.
-

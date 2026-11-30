@@ -26,7 +26,7 @@ function isFrozenObject(value: unknown): boolean;
 ## Examples
 
 ```ts
-isFrozenObject(Object.freeze({ id: 1 }))
+isFrozenObject(Object.freeze({ id: 1 }));
 // true
 ```
 

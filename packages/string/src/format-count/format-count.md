@@ -47,4 +47,3 @@ formatCount({ value: "apple", count: 2 });
 ## Edge cases
 
 The number is formatted with `Intl.NumberFormat`.
-

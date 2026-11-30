@@ -39,4 +39,3 @@ No digits returns `undefined`.
 - [`isCreditCard`](../is-credit-card/is-credit-card.md) Checks a payment-card number.
 - [`maskCreditCard`](../mask-credit-card/mask-credit-card.md) Hides all but the last digits of a card number.
 - [`isLuhn`](../is-luhn/is-luhn.md) Checks the Luhn digit.
-
