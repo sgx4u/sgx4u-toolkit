@@ -11,24 +11,52 @@ import { areAlmostEqual } from "@sgx4u/number";
 ## Signature
 
 ```ts
-function areAlmostEqual(parameters: {
-    first: number;
-    second: number;
-    absoluteTolerance?: number;
-    relativeTolerance?: number;
-}): boolean;
+function areAlmostEqual(
+    areAlmostEqualArguments: AreAlmostEqualArgumentsType,
+): boolean;
 ```
+
+## Parameters
+
+### `first`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The first finite number.
+
+### `second`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The second finite number.
+
+### `absoluteTolerance`
+
+- **Type:** `number`
+- **Required:** no
+- **Default:** `0`
+- **Meaning:** Absolute difference that still counts as equal.
+
+### `relativeTolerance`
+
+- **Type:** `number`
+- **Required:** no
+- **Default:** `Number.EPSILON * 8`
+- **Meaning:** Relative difference that still counts as equal, scaled by the larger magnitude.
 
 ## Examples
 
 ```ts
-areAlmostEqual({ first: 0.1 + 0.2, second: 0.3 });
+areAlmostEqual({ first: 0.1 + 0.2, second: 0.3, absoluteTolerance: 1e-10 });
+// true
 ```
 
 ## Edge cases
 
-- Invalid input returns `undefined` or `false`, and does not throw, unless this guide says otherwise.
+A value that fails the check returns `false`.
 
 ## Related
 
-- `stripImpreciseRemainder`
+- [`stripImpreciseRemainder`](../strip-imprecise-remainder/strip-imprecise-remainder.md) Replaces a floating-point artifact such as `0.30000000000000004` with the nearby short decimal.

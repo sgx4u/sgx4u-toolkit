@@ -14,17 +14,27 @@ import { getSign } from "@sgx4u/number";
 function getSign(value: number): number | undefined;
 ```
 
+## Parameters
+
+### `value`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The value to read.
+
 ## Examples
 
 ```ts
 getSign(-4);
+// -1
 ```
 
 ## Edge cases
 
-- Invalid input returns `undefined` or `false`, and does not throw, unless this guide says otherwise.
+The function does not throw for the inputs described above.
 
 ## Related
 
-- `getAbsolute`
-- `isNegative`
+- [`getAbsolute`](../get-absolute/get-absolute.md) Returns the absolute value of a finite number.
+- [`isNegative`](../is-negative/is-negative.md) Reports whether `value` is a number less than zero.

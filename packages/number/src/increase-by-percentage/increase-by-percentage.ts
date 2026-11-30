@@ -2,6 +2,7 @@ import type { IncreaseByPercentageArgumentsType } from "./increase-by-percentage
 import { addDecimal } from "../utils/decimal-arithmetic.util.js";
 import { applyPercentage } from "../apply-percentage/apply-percentage.js";
 
+/** Adds a percentage of `value` to `value`. */
 export function increaseByPercentage(
     increaseByPercentageArguments: IncreaseByPercentageArgumentsType,
 ): number | undefined {

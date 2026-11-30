@@ -11,32 +11,33 @@ import { createSeededRandom } from "@sgx4u/number";
 ## Signature
 
 ```ts
-function createSeededRandom(parameters: { seed: number | string }): {
-    random: () => number;
-    randomInteger: (parameters: {
-        lower: number;
-        upper: number;
-        includeUpper?: boolean;
-    }) => number;
-    randomNumber: (parameters: {
-        lower: number;
-        upper: number;
-        includeUpper?: boolean;
-    }) => number;
-};
+function createSeededRandom(
+    createSeededRandomArguments: CreateSeededRandomArgumentsType,
+): SeededRandomType;
 ```
+
+## Parameters
+
+### `seed`
+
+- **Type:** `number | string`
+- **Required:** yes
+- **Default:**
+- **Meaning:** Numeric or string seed. The same seed repeats the same sequence.
 
 ## Examples
 
 ```ts
-const seeded = createSeededRandom({ seed: 1 });
+const generator = createSeededRandom({ seed: 1 });
+generator.randomInteger({ lower: 4, upper: 4 });
+// 4
 ```
 
 ## Edge cases
 
-- Not cryptographically secure.
+A call throws a `RangeError` when `seed` is not a finite number or a string, or a later range is invalid.
 
 ## Related
 
-- `randomInteger`
-- `randomNumber`
+- [`randomInteger`](../random-integer/random-integer.md) Returns an integer in the range.
+- [`randomNumber`](../random-number/random-number.md) Returns a float in the range.

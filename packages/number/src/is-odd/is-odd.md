@@ -14,17 +14,26 @@ import { isOdd } from "@sgx4u/number";
 function isOdd(value: unknown): boolean;
 ```
 
+## Parameters
+
+### `value`
+
+- **Type:** `unknown`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The value to read.
+
 ## Examples
 
 ```ts
 isOdd(3);
+// true
 ```
 
 ## Edge cases
 
-- Non-numbers return `false`.
-- The function does not throw.
+The function does not throw for the inputs described above.
 
 ## Related
 
-- `isEven`
+- [`isEven`](../is-even/is-even.md) Reports whether `value` is a finite even integer.

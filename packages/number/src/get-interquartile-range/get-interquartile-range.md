@@ -14,16 +14,26 @@ import { getInterquartileRange } from "@sgx4u/number";
 function getInterquartileRange(values: readonly number[]): number | undefined;
 ```
 
+## Parameters
+
+### `values`
+
+- **Type:** `readonly number[],`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The numbers to combine. The list is not mutated.
+
 ## Examples
 
 ```ts
-getInterquartileRange([1, 2, 3, 4, 5]);
+getInterquartileRange([]);
+// undefined
 ```
 
 ## Edge cases
 
-- Invalid input returns `undefined` or `false`, and does not throw, unless this guide says otherwise.
+Input the function cannot use returns `undefined`.
 
 ## Related
 
-- `getQuartiles`
+- [`getQuartiles`](../get-quartiles/get-quartiles.md) Returns the 25%, 50%, and 75% points using the linear quantile method.

@@ -14,17 +14,27 @@ import { getQuartiles } from "@sgx4u/number";
 function getQuartiles(values: readonly number[]): QuartilesType | undefined;
 ```
 
+## Parameters
+
+### `values`
+
+- **Type:** `readonly number[],`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The numbers to combine. The list is not mutated.
+
 ## Examples
 
 ```ts
-getQuartiles([1, 2, 3, 4, 5]);
+getQuartiles([]);
+// undefined
 ```
 
 ## Edge cases
 
-- Invalid input returns `undefined` or `false`, and does not throw, unless this guide says otherwise.
+Input the function cannot use returns `undefined`.
 
 ## Related
 
-- `getPercentile`
-- `getInterquartileRange`
+- [`getPercentile`](../get-percentile/get-percentile.md) Returns a percentile from 0 to 100.
+- [`getInterquartileRange`](../get-interquartile-range/get-interquartile-range.md) Returns the distance between the upper and lower quartiles.

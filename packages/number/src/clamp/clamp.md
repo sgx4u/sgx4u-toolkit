@@ -11,24 +11,44 @@ import { clamp } from "@sgx4u/number";
 ## Signature
 
 ```ts
-function clamp(parameters: {
-    value: number;
-    lower: number;
-    upper: number;
-}): number | undefined;
+function clamp(clampArguments: ClampArgumentsType): number | undefined;
 ```
+
+## Parameters
+
+### `value`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The number to clamp.
+
+### `lower`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** Inclusive lower bound.
+
+### `upper`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** Inclusive upper bound.
 
 ## Examples
 
 ```ts
 clamp({ value: 5, lower: 0, upper: 3 });
+// 3
 ```
 
 ## Edge cases
 
-- Invalid input returns `undefined` or `false`, and does not throw, unless this guide says otherwise.
+A call throws a `RangeError` when `lower` is greater than `upper`. Input the function cannot use returns `undefined`.
 
 ## Related
 
-- `wrapNumber`
-- `isInRange`
+- [`wrapNumber`](../wrap-number/wrap-number.md) Maps `value` into the half-open interval `[lower, upper)`.
+- [`isInRange`](../is-in-range/is-in-range.md) Reports whether `value` lies in the range.

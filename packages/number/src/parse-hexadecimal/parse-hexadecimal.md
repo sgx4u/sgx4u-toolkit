@@ -14,16 +14,26 @@ import { parseHexadecimal } from "@sgx4u/number";
 function parseHexadecimal(value: string): number | bigint | undefined;
 ```
 
+## Parameters
+
+### `value`
+
+- **Type:** `string`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The value to read.
+
 ## Examples
 
 ```ts
 parseHexadecimal("0xff");
+// 255
 ```
 
 ## Edge cases
 
-- Invalid input returns `undefined` or `false`, and does not throw, unless this guide says otherwise.
+Input the function cannot use returns `undefined`.
 
 ## Related
 
-- `formatHexadecimal`
+- [`formatHexadecimal`](../format-hexadecimal/format-hexadecimal.md) Formats an integer as hexadecimal.

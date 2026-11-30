@@ -14,16 +14,26 @@ import { parseBinary } from "@sgx4u/number";
 function parseBinary(value: string): number | bigint | undefined;
 ```
 
+## Parameters
+
+### `value`
+
+- **Type:** `string`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The value to read.
+
 ## Examples
 
 ```ts
 parseBinary("0b1010");
+// 10
 ```
 
 ## Edge cases
 
-- Invalid input returns `undefined` or `false`, and does not throw, unless this guide says otherwise.
+Input the function cannot use returns `undefined`.
 
 ## Related
 
-- `formatBinary`
+- [`formatBinary`](../format-binary/format-binary.md) Formats an integer as binary.

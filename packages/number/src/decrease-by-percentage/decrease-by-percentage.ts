@@ -2,6 +2,7 @@ import type { DecreaseByPercentageArgumentsType } from "./decrease-by-percentage
 import { subtractDecimal } from "../utils/decimal-arithmetic.util.js";
 import { applyPercentage } from "../apply-percentage/apply-percentage.js";
 
+/** Subtracts a percentage of `value` from `value`. */
 export function decreaseByPercentage(
     decreaseByPercentageArguments: DecreaseByPercentageArgumentsType,
 ): number | undefined {

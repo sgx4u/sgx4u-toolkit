@@ -11,24 +11,46 @@ import { clampBigInt } from "@sgx4u/number";
 ## Signature
 
 ```ts
-function clampBigInt(parameters: {
-    value: bigint;
-    lower: bigint;
-    upper: bigint;
-}): bigint | undefined;
+function clampBigInt(
+    clampBigIntArguments: ClampBigIntArgumentsType,
+): bigint | undefined;
 ```
+
+## Parameters
+
+### `value`
+
+- **Type:** `bigint`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The bigint to clamp.
+
+### `lower`
+
+- **Type:** `bigint`
+- **Required:** yes
+- **Default:**
+- **Meaning:** Inclusive lower bound.
+
+### `upper`
+
+- **Type:** `bigint`
+- **Required:** yes
+- **Default:**
+- **Meaning:** Inclusive upper bound.
 
 ## Examples
 
 ```ts
 clampBigInt({ value: 5n, lower: 0n, upper: 3n });
+// 3n
 ```
 
 ## Edge cases
 
-- Invalid input returns `undefined` or `false`, and does not throw, unless this guide says otherwise.
+A call throws a `RangeError` when `lower` is greater than `upper`. Input the function cannot use returns `undefined`.
 
 ## Related
 
-- `clamp`
-- `isInRangeBigInt`
+- [`clamp`](../clamp/clamp.md) Clamps `value` to the inclusive interval `[lower, upper]`.
+- [`isInRangeBigInt`](../is-in-range-big-int/is-in-range-big-int.md) Reports whether a bigint lies in a half-open range by default.

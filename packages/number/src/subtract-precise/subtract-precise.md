@@ -11,23 +11,39 @@ import { subtractPrecise } from "@sgx4u/number";
 ## Signature
 
 ```ts
-function subtractPrecise(parameters: {
-    first: number;
-    second: number;
-}): number | undefined;
+function subtractPrecise(
+    subtractPreciseArguments: SubtractPreciseArgumentsType,
+): number | undefined;
 ```
+
+## Parameters
+
+### `first`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The value to subtract from.
+
+### `second`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The value to subtract.
 
 ## Examples
 
 ```ts
 subtractPrecise({ first: 0.3, second: 0.1 });
+// 0.2
 ```
 
 ## Edge cases
 
-- Invalid input returns `undefined` or `false`, and does not throw, unless this guide says otherwise.
+Input the function cannot use returns `undefined`.
 
 ## Related
 
-- `sumPrecise`
-- `dividePrecise`
+- [`sumPrecise`](../sum-precise/sum-precise.md) Returns the correctly rounded sum of the exact double values.
+- [`dividePrecise`](../divide-precise/divide-precise.md) Divides two decimal values.

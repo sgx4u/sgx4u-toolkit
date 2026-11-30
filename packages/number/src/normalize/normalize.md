@@ -11,23 +11,45 @@ import { normalize } from "@sgx4u/number";
 ## Signature
 
 ```ts
-function normalize(parameters: {
-    value: number;
-    start: number;
-    end: number;
-}): number | undefined;
+function normalize(
+    normalizeArguments: NormalizeArgumentsType,
+): number | undefined;
 ```
+
+## Parameters
+
+### `value`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The number to map onto `[0, 1]`.
+
+### `start`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** Start of the interval.
+
+### `end`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** End of the interval.
 
 ## Examples
 
 ```ts
 normalize({ value: 5, start: 0, end: 10 });
+// 0.5
 ```
 
 ## Edge cases
 
-- Invalid input returns `undefined` or `false`, and does not throw, unless this guide says otherwise.
+Input the function cannot use returns `undefined`.
 
 ## Related
 
-- `remapRange`
+- [`remapRange`](../remap-range/remap-range.md) Maps `value` linearly from `[fromStart, fromEnd]` onto `[toStart, toEnd]`.

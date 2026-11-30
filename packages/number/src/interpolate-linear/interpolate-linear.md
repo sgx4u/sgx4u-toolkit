@@ -11,24 +11,46 @@ import { interpolateLinear } from "@sgx4u/number";
 ## Signature
 
 ```ts
-function interpolateLinear(parameters: {
-    start: number;
-    end: number;
-    amount: number;
-}): number | undefined;
+function interpolateLinear(
+    interpolateLinearArguments: InterpolateLinearArgumentsType,
+): number | undefined;
 ```
+
+## Parameters
+
+### `start`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** Start of the interval.
+
+### `end`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** End of the interval.
+
+### `amount`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** How far to travel from `start` toward `end`. `0` is `start` and `1` is `end`.
 
 ## Examples
 
 ```ts
-interpolateLinear({ start: 0, end: 10, amount: 0.5 });
+interpolateLinear({ start: 0, end: 10, amount: 0 });
+// 0
 ```
 
 ## Edge cases
 
-- Invalid input returns `undefined` or `false`, and does not throw, unless this guide says otherwise.
+Input the function cannot use returns `undefined`.
 
 ## Related
 
-- `interpolateInverse`
-- `interpolateSmoothstep`
+- [`interpolateInverse`](../interpolate-inverse/interpolate-inverse.md) Returns the amount that maps `start` to `end` through `value`.
+- [`interpolateSmoothstep`](../interpolate-smoothstep/interpolate-smoothstep.md) Interpolates with the Hermite smoothstep curve after clamping `amount` to `[0, 1]`.

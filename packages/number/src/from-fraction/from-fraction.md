@@ -11,22 +11,38 @@ import { fromFraction } from "@sgx4u/number";
 ## Signature
 
 ```ts
-function fromFraction(parameters: {
-    numerator: number;
-    denominator: number;
-}): number | undefined;
+function fromFraction(
+    fromFractionArguments: FromFractionArgumentsType,
+): number | undefined;
 ```
+
+## Parameters
+
+### `numerator`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** Signed count of parts.
+
+### `denominator`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** Size of one part. Zero returns `undefined`.
 
 ## Examples
 
 ```ts
 fromFraction({ numerator: 1, denominator: 4 });
+// 0.25
 ```
 
 ## Edge cases
 
-- Invalid input returns `undefined` or `false`, and does not throw, unless this guide says otherwise.
+The function does not throw for the inputs described above.
 
 ## Related
 
-- `toFraction`
+- [`toFraction`](../to-fraction/to-fraction.md) Approximates `value` with a continued fraction whose denominator is at most `maximumDenominator`.

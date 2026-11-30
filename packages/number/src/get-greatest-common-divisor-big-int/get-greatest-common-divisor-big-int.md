@@ -11,21 +11,31 @@ import { getGreatestCommonDivisorBigInt } from "@sgx4u/number";
 ## Signature
 
 ```ts
-function getGreatestCommonDivisorBigInt(parameters: {
-    values: readonly bigint[];
-}): bigint | undefined;
+function getGreatestCommonDivisorBigInt(
+    getGreatestCommonDivisorBigIntArguments: GetGreatestCommonDivisorBigIntArgumentsType,
+): bigint | undefined;
 ```
+
+## Parameters
+
+### `values`
+
+- **Type:** `readonly bigint[]`
+- **Required:** yes
+- **Default:**
+- **Meaning:** Two or more bigints.
 
 ## Examples
 
 ```ts
 getGreatestCommonDivisorBigInt({ values: [12n, 18n] });
+// 6n
 ```
 
 ## Edge cases
 
-- Invalid input returns `undefined` or `false`, and does not throw, unless this guide says otherwise.
+Input the function cannot use returns `undefined`.
 
 ## Related
 
-- `getGreatestCommonDivisor`
+- [`getGreatestCommonDivisor`](../get-greatest-common-divisor/get-greatest-common-divisor.md) Returns the non-negative greatest common divisor of two or more safe integers.

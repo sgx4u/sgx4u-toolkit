@@ -11,22 +11,38 @@ import { toRomanNumeral } from "@sgx4u/number";
 ## Signature
 
 ```ts
-function toRomanNumeral(parameters: {
-    value: number;
-    style?: "standard" | "extended";
-}): string | undefined;
+function toRomanNumeral(
+    toRomanNumeralArguments: ToRomanNumeralArgumentsType,
+): string | undefined;
 ```
+
+## Parameters
+
+### `value`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The positive integer to convert.
+
+### `style`
+
+- **Type:** `"standard" | "extended"`
+- **Required:** no
+- **Default:** `"standard"`
+- **Meaning:** `"standard"` covers 1 to 3999. `"extended"` covers larger values with parentheses for thousands.
 
 ## Examples
 
 ```ts
 toRomanNumeral({ value: 4 });
+// "IV"
 ```
 
 ## Edge cases
 
-- Invalid input returns `undefined` or `false`, and does not throw, unless this guide says otherwise.
+A call throws a `RangeError` when `style` is unknown. Input the function cannot use returns `undefined`.
 
 ## Related
 
-- `fromRomanNumeral`
+- [`fromRomanNumeral`](../from-roman-numeral/from-roman-numeral.md) Parses a case-insensitive Roman numeral.

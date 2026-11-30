@@ -1,6 +1,6 @@
 # `toSignificantDigits`
 
-Rounds `value` to `digits` significant digits.
+Rounds `value` to `digits` significant digits. More than 17 digits returns the finite value unchanged.
 
 ## Import
 
@@ -11,27 +11,45 @@ import { toSignificantDigits } from "@sgx4u/number";
 ## Signature
 
 ```ts
-function toSignificantDigits(parameters: {
-    value: number;
-    digits: number;
-    mode?: RoundingModeType;
-}): number | undefined;
+function toSignificantDigits(
+    toSignificantDigitsArguments: ToSignificantDigitsArgumentsType,
+): number | undefined;
 ```
+
+## Parameters
+
+### `value`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The finite number to round.
+
+### `digits`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** How many significant digits to keep.
+
+### `mode`
+
+- **Type:** `RoundingModeType`
+- **Required:** no
+- **Default:** `"halfExpand"`
+- **Meaning:** How halfway cases round.
 
 ## Examples
 
 ```ts
 toSignificantDigits({ value: 12345, digits: 2 });
+// 12000
 ```
 
 ## Edge cases
 
-- A non-finite value returns `undefined`.
-- `digits` must be a positive integer. Any other `digits` throws `RangeError`.
-- More than 17 significant digits cannot change a double, so the finite value is returned unchanged.
-- A tiny magnitude such as `1e-320` is rounded without throwing.
-- `ceil` moves toward positive infinity and `floor` toward negative infinity, including for negative values. `halfCeil` and `halfFloor` do the same on a tie.
+A call throws a `RangeError` when `digits` is not a positive integer or `mode` is unknown. Input the function cannot use returns `undefined`.
 
 ## Related
 
-- `roundNumber`
+- [`roundNumber`](../round-number/round-number.md) Rounds `value` to `precision` decimal places.

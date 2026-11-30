@@ -11,22 +11,38 @@ import { formatOrdinal } from "@sgx4u/number";
 ## Signature
 
 ```ts
-function formatOrdinal(parameters: {
-    value: number;
-    locale?: string | readonly string[];
-}): string | undefined;
+function formatOrdinal(
+    formatOrdinalArguments: FormatOrdinalArgumentsType,
+): string | undefined;
 ```
+
+## Parameters
+
+### `value`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The finite number whose integer part is formatted.
+
+### `locale`
+
+- **Type:** `string | readonly string[]`
+- **Required:** no
+- **Default:** The runtime locale, read on each call.
+- **Meaning:** Locale or locale list passed to `Intl`.
 
 ## Examples
 
 ```ts
 formatOrdinal({ value: 1, locale: "en-US" });
+// "1st"
 ```
 
 ## Edge cases
 
-- First-class ordinal text: English, French, and German. Japanese and Arabic return the formatted integer.
+A call throws a `RangeError` when `locale` is invalid. Input the function cannot use returns `undefined`.
 
 ## Related
 
-- `formatNumber`
+- [`formatNumber`](../format-number/format-number.md) Formats a finite number with `Intl.NumberFormat`.

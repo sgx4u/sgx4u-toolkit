@@ -14,16 +14,26 @@ import { getNextPowerOfTwo } from "@sgx4u/number";
 function getNextPowerOfTwo(value: number): number | undefined;
 ```
 
+## Parameters
+
+### `value`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The value to read.
+
 ## Examples
 
 ```ts
 getNextPowerOfTwo(5);
+// 8
 ```
 
 ## Edge cases
 
-- Invalid input returns `undefined` or `false`, and does not throw, unless this guide says otherwise.
+Input the function cannot use returns `undefined`.
 
 ## Related
 
-- `isPowerOfTwo`
+- [`isPowerOfTwo`](../is-power-of-two/is-power-of-two.md) Reports whether `value` is an integer power of two and at least 1.

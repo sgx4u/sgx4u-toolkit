@@ -14,16 +14,26 @@ import { parseOctal } from "@sgx4u/number";
 function parseOctal(value: string): number | bigint | undefined;
 ```
 
+## Parameters
+
+### `value`
+
+- **Type:** `string`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The value to read.
+
 ## Examples
 
 ```ts
 parseOctal("0o10");
+// 8
 ```
 
 ## Edge cases
 
-- Invalid input returns `undefined` or `false`, and does not throw, unless this guide says otherwise.
+Input the function cannot use returns `undefined`.
 
 ## Related
 
-- `formatOctal`
+- [`formatOctal`](../format-octal/format-octal.md) Formats an integer as octal.

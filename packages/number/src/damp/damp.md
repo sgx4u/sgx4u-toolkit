@@ -11,24 +11,50 @@ import { damp } from "@sgx4u/number";
 ## Signature
 
 ```ts
-function damp(parameters: {
-    current: number;
-    target: number;
-    smoothing: number;
-    deltaTime: number;
-}): number | undefined;
+function damp(dampArguments: DampArgumentsType): number | undefined;
 ```
+
+## Parameters
+
+### `current`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The value to move from.
+
+### `target`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The value to move toward.
+
+### `smoothing`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** Time constant in the same unit as `deltaTime`. `0` snaps to `target`.
+
+### `deltaTime`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** Elapsed time since the previous sample, in the same unit as `smoothing`.
 
 ## Examples
 
 ```ts
-damp({ current: 0, target: 10, smoothing: 1, deltaTime: 1 });
+damp({ current: 0, target: 10, smoothing: 0, deltaTime: 1 });
+// 10
 ```
 
 ## Edge cases
 
-- Invalid input returns `undefined` or `false`, and does not throw, unless this guide says otherwise.
+Input the function cannot use returns `undefined`.
 
 ## Related
 
-- `interpolateLinear`
+- [`interpolateLinear`](../interpolate-linear/interpolate-linear.md) Returns `start + (end - start) * amount`.

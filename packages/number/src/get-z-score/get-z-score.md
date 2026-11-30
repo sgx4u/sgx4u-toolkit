@@ -11,26 +11,60 @@ import { getZScore } from "@sgx4u/number";
 ## Signature
 
 ```ts
-function getZScore(parameters: {
-    value: number;
-    values?: readonly number[];
-    mean?: number;
-    standardDeviation?: number;
-    sample?: boolean;
-}): number | undefined;
+function getZScore(
+    getZScoreArguments: GetZScoreArgumentsType,
+): number | undefined;
 ```
+
+## Parameters
+
+### `value`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The observation to score.
+
+### `values`
+
+- **Type:** `readonly number[]`
+- **Required:** no
+- **Default:** Omitted. Pass `values`, or pass `mean` and `standardDeviation`.
+- **Meaning:** The sample used to compute the mean and deviation.
+
+### `mean`
+
+- **Type:** `number`
+- **Required:** no
+- **Default:** Omitted. Required when `values` is omitted.
+- **Meaning:** Center used when `values` is omitted.
+
+### `standardDeviation`
+
+- **Type:** `number`
+- **Required:** no
+- **Default:** Omitted. Required when `values` is omitted.
+- **Meaning:** Spread used when `values` is omitted. Zero returns `undefined`.
+
+### `sample`
+
+- **Type:** `boolean`
+- **Required:** no
+- **Default:** `true`
+- **Meaning:** Whether to divide by `n - 1` instead of `n`.
 
 ## Examples
 
 ```ts
 getZScore({ value: 2, mean: 0, standardDeviation: 1 });
+// 2
 ```
 
 ## Edge cases
 
-- Invalid input returns `undefined` or `false`, and does not throw, unless this guide says otherwise.
+The function does not throw for the inputs described above.
 
 ## Related
 
-- `getStandardDeviation`
-- `mean`
+- [`getStandardDeviation`](../get-standard-deviation/get-standard-deviation.md) Returns the square root of `getVariance`.
+- [`mean`](../mean/mean.md) Returns the arithmetic mean.

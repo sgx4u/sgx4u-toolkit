@@ -1,6 +1,6 @@
 # `sum`
 
-Sums finite numbers with {@link sumPrecise}. An empty list is `0`.
+Sums finite numbers with `sumPrecise`. An empty list is `0`.
 
 ## Import
 
@@ -14,18 +14,28 @@ import { sum } from "@sgx4u/number";
 function sum(values: readonly number[]): number | undefined;
 ```
 
+## Parameters
+
+### `values`
+
+- **Type:** `readonly number[]`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The numbers to combine. The list is not mutated.
+
 ## Examples
 
 ```ts
-sum([1, 2, 3]);
+sum([]);
+// 0
 ```
 
 ## Edge cases
 
-- Invalid input returns `undefined` or `false`, and does not throw, unless this guide says otherwise.
+Input the function cannot use returns `undefined`.
 
 ## Related
 
-- `sumPrecise`
-- `product`
-- `mean`
+- [`sumPrecise`](../sum-precise/sum-precise.md) Returns the correctly rounded sum of the exact double values.
+- [`product`](../product/product.md) Multiplies finite numbers.
+- [`mean`](../mean/mean.md) Returns the arithmetic mean.

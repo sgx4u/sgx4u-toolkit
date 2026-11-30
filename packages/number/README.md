@@ -77,7 +77,7 @@ toWords({ value: 100000 }); // "one lakh"
 
 A function that takes one value takes that value directly: `isFiniteNumber(value)`, `mean(values)`, `toDegrees(radians)`.
 
-A function that takes several values takes one flat object. Options are fields on that same object. `clamp({ value, lower, upper })`. `formatCurrency({ value, currency, locale })`.
+A function that takes several values takes one flat object. Options are fields on that same object. `clamp({ value, lower, upper })`. `formatCurrency({ value, currency, locale })`. The object type is exported beside the function, for example `ClampArgumentsType`, and the parameter name is `clampArguments`.
 
 The same names are used throughout: `value`, `values`, `first` / `second`, `lower` / `upper`, `start` / `end`, `locale`, `currency`, `roundingMode`, `precision`, and `iteratee`.
 
