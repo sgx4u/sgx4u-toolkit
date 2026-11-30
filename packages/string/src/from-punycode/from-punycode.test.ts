@@ -139,12 +139,47 @@ describe("fromPunycode domains", () => {
     });
 });
 
-describe("fromPunycode when the platform URL parser rejects a label", () => {
+describe("fromPunycode labels", () => {
+    it.each([
+        {
+            value: "3",
+            expected: "3",
+            scenario: "a numeric label",
+        },
+        {
+            value: "1.2",
+            expected: "1.2",
+            scenario: "dotted numeric labels",
+        },
+        {
+            value: "Example.COM",
+            expected: "example.com",
+            scenario: "mixed-case ASCII labels",
+        },
+        {
+            value: "already-ascii",
+            expected: "already-ascii",
+            scenario: "an already-ASCII hyphenated label",
+        },
+    ])("returns $expected for $scenario", ({ value, expected }) => {
+        expect(fromPunycode(value)).toBe(expected);
+    });
+
+    it.each([
+        { value: "a..b", scenario: "an empty label" },
+        { value: "example.com.", scenario: "a trailing dot" },
+        { value: ".example.com", scenario: "a leading dot" },
+    ])("returns undefined for $scenario", ({ value }) => {
+        expect(fromPunycode(value)).toBeUndefined();
+    });
+});
+
+describe("fromPunycode without the platform URL parser", () => {
     afterEach(() => {
         vi.unstubAllGlobals();
     });
 
-    it("returns undefined instead of throwing", () => {
+    it("decodes labels when URL construction throws", () => {
         vi.stubGlobal(
             "URL",
             class {
@@ -154,6 +189,8 @@ describe("fromPunycode when the platform URL parser rejects a label", () => {
             },
         );
 
-        expect(fromPunycode("example.com")).toBeUndefined();
+        expect(fromPunycode("3")).toBe("3");
+        expect(fromPunycode("example.com")).toBe("example.com");
+        expect(fromPunycode("xn--mnchen-3ya")).toBe("münchen");
     });
 });

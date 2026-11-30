@@ -9,7 +9,10 @@ import type { ListRecurrenceOccurrencesArgumentsType } from "./list-recurrence-o
  *
  * Occurrences are generated on the wall clock in the rule's time zone and
  * resolved with `disambiguation: "compatible"`. A day that does not exist,
- * such as 30 February, is skipped. A floating rule is evaluated in UTC.
+ * such as 30 February, is skipped. A floating rule is evaluated in UTC. A
+ * yearly rule with `byYearDay` expands those days of the year, including
+ * negative values that count from the end. A day that does not exist in
+ * that year, such as 366 in a common year, is skipped.
  *
  * @returns The occurrences, oldest first.
  * @throws {@link RangeError} When more than `limit` occurrences fall in the interval.

@@ -1,3 +1,4 @@
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { listRecurrenceOccurrences } from "../recurrence.js";
 
@@ -573,7 +574,240 @@ describe("listRecurrenceOccurrences several set positions", () => {
 });
 
 describe("listRecurrenceOccurrences yearly year-day", () => {
-    it.todo(
-        "lists FREQ=YEARLY;BYYEARDAY=100 as day 100 of the year; daysInPeriod currently only expands the start month, so the filter removes every candidate",
-    );
+    const year2026 = {
+        start: new Date("2026-01-01T00:00:00Z"),
+        end: new Date("2027-01-01T00:00:00Z"),
+    };
+
+    it("lists FREQ=YEARLY;BYYEARDAY=100 as day 100 of the year", () => {
+        expect(
+            iso(
+                listRecurrenceOccurrences({
+                    rule: {
+                        start: new Date("2026-01-01T00:00:00Z"),
+                        frequency: "yearly",
+                        byYearDay: [100],
+                    },
+                    start: new Date("2026-01-01T00:00:00Z"),
+                    end: new Date("2026-12-31T00:00:00Z"),
+                }),
+            ),
+        ).toEqual(["2026-04-10T00:00:00.000Z"]);
+    });
+
+    it("keeps the start time of day on the year day", () => {
+        expect(
+            iso(
+                listRecurrenceOccurrences({
+                    rule: {
+                        start: new Date("2026-01-01T09:00:00Z"),
+                        frequency: "yearly",
+                        byYearDay: [100],
+                    },
+                    ...year2026,
+                }),
+            ),
+        ).toEqual(["2026-04-10T09:00:00.000Z"]);
+    });
+
+    it("treats a negative year day as a count from the end of the year", () => {
+        expect(
+            iso(
+                listRecurrenceOccurrences({
+                    rule: {
+                        start: new Date("2026-01-01T00:00:00Z"),
+                        frequency: "yearly",
+                        byYearDay: [-1, -2],
+                    },
+                    ...year2026,
+                }),
+            ),
+        ).toEqual(["2026-12-30T00:00:00.000Z", "2026-12-31T00:00:00.000Z"]);
+    });
+
+    it("accepts day 366 and day 60 in a leap year", () => {
+        expect(
+            iso(
+                listRecurrenceOccurrences({
+                    rule: {
+                        start: new Date("2024-01-01T00:00:00Z"),
+                        frequency: "yearly",
+                        byYearDay: [60, 366],
+                    },
+                    start: new Date("2024-01-01T00:00:00Z"),
+                    end: new Date("2025-01-01T00:00:00Z"),
+                }),
+            ),
+        ).toEqual(["2024-02-29T00:00:00.000Z", "2024-12-31T00:00:00.000Z"]);
+    });
+
+    it("skips day 366 in a common year and treats day 60 as 1 March", () => {
+        expect(
+            iso(
+                listRecurrenceOccurrences({
+                    rule: {
+                        start: new Date("2026-01-01T00:00:00Z"),
+                        frequency: "yearly",
+                        byYearDay: [60, 366],
+                    },
+                    ...year2026,
+                }),
+            ),
+        ).toEqual(["2026-03-01T00:00:00.000Z"]);
+    });
+
+    it("lists each requested year day and skips ones that do not exist", () => {
+        expect(
+            iso(
+                listRecurrenceOccurrences({
+                    rule: {
+                        start: new Date("2026-01-01T00:00:00Z"),
+                        frequency: "yearly",
+                        byYearDay: [0, 100, 200, 367, -367],
+                    },
+                    ...year2026,
+                }),
+            ),
+        ).toEqual(["2026-04-10T00:00:00.000Z", "2026-07-19T00:00:00.000Z"]);
+    });
+
+    it("keeps a year day only when it also falls in BYMONTH", () => {
+        expect(
+            iso(
+                listRecurrenceOccurrences({
+                    rule: {
+                        start: new Date("2026-01-01T00:00:00Z"),
+                        frequency: "yearly",
+                        byYearDay: [100, 200],
+                        byMonth: [4],
+                    },
+                    ...year2026,
+                }),
+            ),
+        ).toEqual(["2026-04-10T00:00:00.000Z"]);
+        expect(
+            listRecurrenceOccurrences({
+                rule: {
+                    start: new Date("2026-01-01T00:00:00Z"),
+                    frequency: "yearly",
+                    byYearDay: [100],
+                    byMonth: [5],
+                },
+                ...year2026,
+            }),
+        ).toEqual([]);
+    });
+
+    it("stops after COUNT occurrences across years", () => {
+        expect(
+            iso(
+                listRecurrenceOccurrences({
+                    rule: {
+                        start: new Date("2026-01-01T00:00:00Z"),
+                        frequency: "yearly",
+                        byYearDay: [100, 200],
+                        count: 3,
+                    },
+                    start: new Date("2026-01-01T00:00:00Z"),
+                    end: new Date("2030-01-01T00:00:00Z"),
+                }),
+            ),
+        ).toEqual([
+            "2026-04-10T00:00:00.000Z",
+            "2026-07-19T00:00:00.000Z",
+            "2027-04-10T00:00:00.000Z",
+        ]);
+    });
+
+    it("includes an occurrence on UNTIL and drops later ones", () => {
+        expect(
+            iso(
+                listRecurrenceOccurrences({
+                    rule: {
+                        start: new Date("2026-01-01T00:00:00Z"),
+                        frequency: "yearly",
+                        byYearDay: [100],
+                        until: new Date("2027-04-10T00:00:00Z"),
+                    },
+                    start: new Date("2026-01-01T00:00:00Z"),
+                    end: new Date("2030-01-01T00:00:00Z"),
+                }),
+            ),
+        ).toEqual(["2026-04-10T00:00:00.000Z", "2027-04-10T00:00:00.000Z"]);
+    });
+
+    it("skips a year day that falls before the rule start", () => {
+        expect(
+            iso(
+                listRecurrenceOccurrences({
+                    rule: {
+                        start: new Date("2026-06-01T00:00:00Z"),
+                        frequency: "yearly",
+                        byYearDay: [100, 200],
+                    },
+                    start: new Date("2026-01-01T00:00:00Z"),
+                    end: new Date("2028-01-01T00:00:00Z"),
+                }),
+            ),
+        ).toEqual([
+            "2026-07-19T00:00:00.000Z",
+            "2027-04-10T00:00:00.000Z",
+            "2027-07-19T00:00:00.000Z",
+        ]);
+    });
+
+    it("filters a daily rule by a negative year day", () => {
+        expect(
+            iso(
+                listRecurrenceOccurrences({
+                    rule: {
+                        start: new Date("2026-12-30T00:00:00Z"),
+                        frequency: "daily",
+                        byYearDay: [-1],
+                        count: 2,
+                    },
+                    start: new Date("2026-12-01T00:00:00Z"),
+                    end: new Date("2028-01-01T00:00:00Z"),
+                }),
+            ),
+        ).toEqual(["2026-12-31T00:00:00.000Z", "2027-12-31T00:00:00.000Z"]);
+    });
+
+    it("returns one occurrence in the year for every valid year day", () => {
+        fc.assert(
+            fc.property(fc.integer({ min: 1, max: 365 }), (yearDay) => {
+                const dates = listRecurrenceOccurrences({
+                    rule: {
+                        start: new Date("2026-01-01T00:00:00Z"),
+                        frequency: "yearly",
+                        byYearDay: [yearDay],
+                    },
+                    ...year2026,
+                });
+                if (dates.length !== 1) return false;
+
+                const date = dates[0] as Date;
+                const start = Date.UTC(2026, 0, 1);
+                return date.getTime() === start + (yearDay - 1) * 86_400_000;
+            }),
+            { numRuns: 40, seed: 20_261_130 },
+        );
+    });
+
+    it("lists a long range of year days without exceeding the occurrence limit", () => {
+        const dates = listRecurrenceOccurrences({
+            rule: {
+                start: new Date("2026-01-01T00:00:00Z"),
+                frequency: "yearly",
+                byYearDay: [100],
+            },
+            start: new Date("2026-01-01T00:00:00Z"),
+            end: new Date("2226-01-01T00:00:00Z"),
+            limit: 200,
+        });
+
+        expect(dates).toHaveLength(200);
+        expect(dates[0]?.toISOString()).toBe("2026-04-10T00:00:00.000Z");
+        expect(dates[199]?.toISOString()).toBe("2225-04-10T00:00:00.000Z");
+    });
 });

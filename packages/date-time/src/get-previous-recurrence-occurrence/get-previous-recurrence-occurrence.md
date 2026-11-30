@@ -66,7 +66,7 @@ getPreviousRecurrenceOccurrence({
 
 ## Edge cases
 
-`includeNow` defaults to `false`, so an occurrence at `now` is skipped and the previous one is returned. The result is `undefined` when nothing in the rule falls before `now`, which includes the start instant itself when `includeNow` is `false`. A floating rule is evaluated in UTC.
+`includeNow` defaults to `false`, so an occurrence at `now` is skipped and the previous one is returned. The result is `undefined` when nothing in the rule falls before `now`, which includes the start instant itself when `includeNow` is `false`. A floating rule is evaluated in UTC. A yearly rule with `byYearDay` expands those days of the year, the same way [`listRecurrenceOccurrences`](../list-recurrence-occurrences/list-recurrence-occurrences.md) does.
 
 ## Related
 
