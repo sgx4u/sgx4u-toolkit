@@ -96,7 +96,6 @@ function findBracket(text: string, fromIndex: number): number {
 }
 
 function isLanguageCharacter(character: string): boolean {
-    if (character.length === 0) return false;
     const code = character.charCodeAt(0);
     return (
         (code >= 65 && code <= 90) ||

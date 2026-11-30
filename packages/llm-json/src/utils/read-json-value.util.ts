@@ -200,8 +200,7 @@ export function pushJSONText(
     let repeated = false;
     while (index < text.length) {
         if (state.failed || state.stopped) return;
-        const character = text[index];
-        if (character === undefined) return;
+        const character = text.charAt(index);
         state.cursor = index;
         const action = consumeCharacter(state, character);
         if (action === "fail") {

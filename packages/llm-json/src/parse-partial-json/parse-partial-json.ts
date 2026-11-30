@@ -42,12 +42,9 @@ export function parsePartialJSON(
     if (read.complete) {
         // The iterative scan already accepted the text and its depth. Native
         // parse matches JSON number and key rules exactly, including own
-        // `"__proto__"` properties.
-        try {
-            return { value: JSON.parse(text), complete: true };
-        } catch {
-            return { value: read.value, complete: true };
-        }
+        // `"__proto__"` properties. A complete strict scan is valid JSON, so
+        // this parse cannot throw.
+        return { value: JSON.parse(text), complete: true };
     }
 
     return {

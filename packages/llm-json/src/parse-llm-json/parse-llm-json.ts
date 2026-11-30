@@ -53,14 +53,9 @@ export async function parseLLMJSON<Output = unknown>(
 
     // Depth was checked by the scan. Native parse is used only when the
     // extracted slice is already strict JSON, so `__proto__` matches JSON.parse.
-    let value = read.value;
-    if (read.complete && isStrictJSON(extracted)) {
-        try {
-            value = JSON.parse(extracted);
-        } catch {
-            value = read.value;
-        }
-    }
+    let value = read.complete
+        ? parseStrictOr(extracted, read.value)
+        : read.value;
 
     const issues = await schemaIssues(options.schema, value);
     if (issues !== undefined) {
@@ -84,6 +79,15 @@ export async function parseLLMJSON<Output = unknown>(
     };
 }
 
+/** `JSON.parse(text)`, or `fallback` when a repaired slice is not strict JSON. */
+function parseStrictOr(text: string, fallback: unknown): unknown {
+    try {
+        return JSON.parse(text);
+    } catch {
+        return fallback;
+    }
+}
+
 async function schemaIssues<Output>(
     schema: ParseLLMJSONOptions<Output>["schema"],
     value: unknown,
@@ -94,13 +98,4 @@ async function schemaIssues<Output>(
     const validated = await validateWithSchema(schema, value);
     if (validated.ok) return { value: validated.value, issues: [] };
     return { value, issues: validated.issues };
-}
-
-function isStrictJSON(text: string): boolean {
-    try {
-        JSON.parse(text);
-        return true;
-    } catch {
-        return false;
-    }
 }
