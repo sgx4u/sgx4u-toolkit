@@ -250,6 +250,13 @@ describe("secret detectors", () => {
         ]);
     });
 
+    it("ignores a PEM block longer than 16 384 characters", () => {
+        const header = join("-----", "BEGIN PRIVATE KEY-----");
+        const footer = join("-----", "END PRIVATE KEY-----");
+        const block = `${header}\n${"A".repeat(16_384)}\n${footer}`;
+        expect(findValues(privateKeyDetector, block)).toEqual([]);
+    });
+
     it("gives each rule its entity type in redact", () => {
         const text = Object.values(fakeSecrets).join("\n");
         const entityTypes = redact({

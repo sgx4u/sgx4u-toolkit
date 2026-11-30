@@ -244,6 +244,19 @@ describe("phone number detectors", () => {
         expect(findValues(detector, `Call ${value}.`)).toEqual([]);
     });
 
+    it.each([
+        { detector: GBPhoneNumberDetector, value: "(020 7946 0958" },
+        { detector: DEPhoneNumberDetector, value: "(030 23125000" },
+    ])(
+        "ignores a number with an unclosed parenthesis for $detector.entityType",
+        ({ detector, value }) => {
+            expect(
+                redact({ text: `call ${value} now`, detectors: [detector] })
+                    .findings,
+            ).toEqual([]);
+        },
+    );
+
     it("does not match digits inside a longer number", () => {
         expect(findValues(GBPhoneNumberDetector, "1 020 7946 0958")).toEqual(
             [],

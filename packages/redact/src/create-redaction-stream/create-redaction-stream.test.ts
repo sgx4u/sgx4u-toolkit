@@ -173,6 +173,24 @@ describe("createRedactionStream", () => {
         expect(tooShort.text).toBe("xx SECRETCODE yy");
     });
 
+    it("holds back 256 characters for a custom detector without maximumLength", async () => {
+        const detector: RedactionDetectorType = {
+            entityType: "LONG",
+            find: (text) => {
+                const index = text.indexOf("<<");
+                const end = text.indexOf(">>", index);
+                return index === -1 || end === -1
+                    ? []
+                    : [{ start: index, end: end + 2 }];
+            },
+        };
+        const value = `<<${"x".repeat(250)}>>`;
+        const result = await redactChunks(splitEvery(`a ${value} b`, 10), {
+            detectors: [detector],
+        });
+        expect(result.text).toBe("a <LONG_1> b");
+    });
+
     it("rejects a non-string chunk", async () => {
         const { stream } = createRedactionStream();
         const writer = stream.writable.getWriter();
