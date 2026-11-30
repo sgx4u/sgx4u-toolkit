@@ -55,7 +55,11 @@ export function getRateLimitReset(
     const now =
         options?.now === undefined
             ? Date.now()
-            : assertFiniteNumber({ name: "now", value: options.now });
+            : assertFiniteNumber({
+                  functionName: "getRateLimitReset",
+                  name: "now",
+                  value: options.now,
+              });
     const headers = readHeaders(source);
     if (headers === undefined) return undefined;
 

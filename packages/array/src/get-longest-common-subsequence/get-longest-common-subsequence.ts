@@ -42,6 +42,7 @@ export function getLongestCommonSubsequence(
         equals: resolveEquals(
             getLongestCommonSubsequenceArguments.equals as
                 EqualsType<unknown> | undefined,
+            "getLongestCommonSubsequence",
         ),
     });
 }

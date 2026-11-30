@@ -72,7 +72,7 @@ describe("indexBy", () => {
             }),
         ).toThrow(
             new RangeError(
-                '`by` produced a duplicate key "a" while `onConflict` is "throw".',
+                'indexBy: expected "by" not to produce a duplicate key while "onConflict" is "throw", but received "a".',
             ),
         );
     });

@@ -25,6 +25,7 @@ export function getSum(input: unknown): number | undefined {
     if (getSumArguments === undefined) return undefined;
 
     const samples = readFiniteNumbers({
+        functionName: "getSum",
         array: getSumArguments.array,
         by: getSumArguments.by,
     });
@@ -50,7 +51,11 @@ function readNumericArguments<
     const array = readArray(getSumArguments.array);
     if (array === undefined) return undefined;
     if (getSumArguments.by !== undefined) {
-        assertIteratee({ name: "by", value: getSumArguments.by });
+        assertIteratee({
+            functionName: "getSum",
+            name: "by",
+            value: getSumArguments.by,
+        });
     }
 
     return getSumArguments;

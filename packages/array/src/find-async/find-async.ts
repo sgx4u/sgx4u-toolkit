@@ -23,6 +23,7 @@ export async function findAsync<Item>(
     findAsyncArguments: FindAsyncArgumentsType<Item>,
 ): Promise<Item | undefined> {
     const { items, work } = prepareAsyncWork<Item>({
+        functionName: "findAsync",
         array: findAsyncArguments?.array,
         workerName: "predicate",
         worker: findAsyncArguments?.predicate,

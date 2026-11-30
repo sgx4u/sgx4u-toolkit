@@ -29,10 +29,12 @@ export function sameValueZero({
  */
 export function resolveEquals<Item>(
     equals: EqualsType<Item> | undefined,
+    functionName: string,
 ): EqualsType<Item> {
     if (equals === undefined) return sameValueZero;
     if (typeof equals !== "function") {
         throw typeError({
+            functionName: functionName,
             name: "equals",
             requirement: "a function",
             received: equals,

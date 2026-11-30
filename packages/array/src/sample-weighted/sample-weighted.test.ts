@@ -37,7 +37,7 @@ describe("sampleWeighted", () => {
                 weight: () => -2,
             }),
         ).toThrow(
-            "`weight` must return a finite number greater than or equal to 0; received -2.",
+            'sampleWeighted: expected "weight" to return a finite number greater than or equal to 0, but received -2.',
         );
     });
 
@@ -112,7 +112,7 @@ describe("sampleWeighted", () => {
                 count: 3,
             }),
         ).toThrow(
-            "`count` must be less than or equal to the number of items with a positive weight (2); received 3.",
+            'sampleWeighted: expected "count" to be less than or equal to the number of items with a positive weight (2), but received 3.',
         );
     });
 

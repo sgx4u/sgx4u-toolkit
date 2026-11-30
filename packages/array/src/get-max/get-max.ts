@@ -41,8 +41,16 @@ export function getMax(input: unknown): unknown {
     if (array === undefined || array.length === 0) return undefined;
     if (getMaxArguments.by === undefined) return maximumItem(array);
 
-    assertIteratee({ name: "by", value: getMaxArguments.by });
-    const samples = readFiniteNumbers({ array, by: getMaxArguments.by });
+    assertIteratee({
+        functionName: "getMax",
+        name: "by",
+        value: getMaxArguments.by,
+    });
+    const samples = readFiniteNumbers({
+        functionName: "getMax",
+        array,
+        by: getMaxArguments.by,
+    });
     let champion = samples[0] as NumericSampleType<unknown>;
 
     for (let index = 1; index < samples.length; index += 1) {

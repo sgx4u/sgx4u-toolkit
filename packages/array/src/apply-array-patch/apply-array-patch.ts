@@ -49,6 +49,7 @@ type PatchRunType = {
 function readPatch(patch: unknown): PatchRunType[] {
     if (!Array.isArray(patch)) {
         throw typeError({
+            functionName: "applyArrayPatch",
             name: "patch",
             requirement: "an array",
             received: patch,
@@ -60,6 +61,7 @@ function readPatch(patch: unknown): PatchRunType[] {
         const run = patch[index];
         if (run === null || typeof run !== "object") {
             throw typeError({
+                functionName: "applyArrayPatch",
                 name: "patch",
                 requirement:
                     'an array of runs whose type is "keep", "insert", or "remove"',
@@ -71,6 +73,7 @@ function readPatch(patch: unknown): PatchRunType[] {
         const items = (run as { items?: unknown }).items;
         if (type !== "keep" && type !== "insert" && type !== "remove") {
             throw typeError({
+                functionName: "applyArrayPatch",
                 name: "patch",
                 requirement:
                     'a run whose type is "keep", "insert", or "remove"',
@@ -80,6 +83,7 @@ function readPatch(patch: unknown): PatchRunType[] {
 
         if (!Array.isArray(items)) {
             throw typeError({
+                functionName: "applyArrayPatch",
                 name: "patch",
                 requirement: "a run whose items are an array",
                 received: items,

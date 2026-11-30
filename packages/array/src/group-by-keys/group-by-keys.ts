@@ -35,6 +35,7 @@ export function groupByKeys(groupByKeysArguments: unknown): unknown {
     if (resolved === undefined) return undefined;
     if (!Array.isArray(resolved.keys)) {
         throw typeError({
+            functionName: "groupByKeys",
             name: "keys",
             requirement: "an array",
             received: resolved.keys,
@@ -42,7 +43,11 @@ export function groupByKeys(groupByKeysArguments: unknown): unknown {
     }
 
     for (const key of resolved.keys) {
-        assertIteratee({ name: "keys", value: key });
+        assertIteratee({
+            functionName: "groupByKeys",
+            name: "keys",
+            value: key,
+        });
     }
 
     const array = readArray<unknown>(resolved.array);

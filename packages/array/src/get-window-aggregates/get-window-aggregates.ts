@@ -57,6 +57,7 @@ export function getWindowAggregates(
     if (array === undefined) return undefined;
 
     const size = assertPositiveInteger({
+        functionName: "getWindowAggregates",
         name: "size",
         value: getWindowAggregatesArguments.size,
     });
@@ -64,6 +65,7 @@ export function getWindowAggregates(
         getWindowAggregatesArguments.step === undefined
             ? 1
             : assertPositiveInteger({
+                  functionName: "getWindowAggregates",
                   name: "step",
                   value: getWindowAggregatesArguments.step,
               });
@@ -73,6 +75,7 @@ export function getWindowAggregates(
         typeof getWindowAggregatesArguments.partial !== "boolean"
     ) {
         throw typeError({
+            functionName: "getWindowAggregates",
             name: "partial",
             requirement: "a boolean",
             received: getWindowAggregatesArguments.partial,
@@ -97,6 +100,7 @@ function readAggregate(
 
     if (aggregate === undefined) {
         throw rangeError({
+            functionName: "getWindowAggregates",
             name: "aggregate",
             requirement: `${choiceList(windowAggregateNames)}, or a function`,
             received: aggregate,
@@ -104,6 +108,7 @@ function readAggregate(
     }
 
     assertChoice({
+        functionName: "getWindowAggregates",
         name: "aggregate",
         value: aggregate,
         choices: windowAggregateNames,
@@ -163,9 +168,11 @@ function aggregateWindow({
 }): unknown {
     if (typeof aggregate === "function") return aggregate(items);
 
-    const values = readFiniteNumbers({ array: items, by: undefined }).map(
-        (sample) => sample.value,
-    );
+    const values = readFiniteNumbers({
+        functionName: "getWindowAggregates",
+        array: items,
+        by: undefined,
+    }).map((sample) => sample.value);
     if (aggregate === "sum") return sumValues(values);
     if (aggregate === "mean") return sumValues(values) / values.length;
     if (aggregate === "min") return extreme({ values, direction: "min" });

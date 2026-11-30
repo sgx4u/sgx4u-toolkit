@@ -50,6 +50,7 @@ export function createLimiter(
     ): Promise<Value> {
         if (typeof task !== "function") {
             throw typeError({
+                functionName: "createLimiter",
                 name: "task",
                 requirement: "a function",
                 received: task,
@@ -63,6 +64,7 @@ export function createLimiter(
                 Array.isArray(scheduleOptions))
         ) {
             throw typeError({
+                functionName: "createLimiter",
                 name: "options",
                 requirement: "an object",
                 received: scheduleOptions,
@@ -75,6 +77,7 @@ export function createLimiter(
             !(callerSignal instanceof AbortSignal)
         ) {
             throw typeError({
+                functionName: "createLimiter",
                 name: "signal",
                 requirement: "an AbortSignal",
                 received: callerSignal,
@@ -267,6 +270,7 @@ function resolveLimiterOptions(
         Array.isArray(options)
     ) {
         throw typeError({
+            functionName: "createLimiter",
             name: "options",
             requirement: "an object",
             received: options,
@@ -278,6 +282,7 @@ function resolveLimiterOptions(
         options.maximumCallsPerInterval === undefined
             ? undefined
             : assertPositiveInteger({
+                  functionName: "createLimiter",
                   name: "maximumCallsPerInterval",
                   value: options.maximumCallsPerInterval,
               });
@@ -285,11 +290,13 @@ function resolveLimiterOptions(
         options.interval === undefined
             ? undefined
             : assertPositiveNumber({
+                  functionName: "createLimiter",
                   name: "interval",
                   value: options.interval,
               });
     if (maximumCallsPerInterval !== undefined && interval === undefined) {
         throw rangeError({
+            functionName: "createLimiter",
             name: "interval",
             requirement:
                 "a finite number greater than 0 when maximumCallsPerInterval is set",
@@ -301,6 +308,7 @@ function resolveLimiterOptions(
         options.maximumQueueLength === undefined
             ? undefined
             : assertNonNegativeInteger({
+                  functionName: "createLimiter",
                   name: "maximumQueueLength",
                   value: options.maximumQueueLength,
               });
@@ -319,6 +327,7 @@ function readConcurrency(value: number | undefined): number {
     }
 
     return assertPositiveInteger({
+        functionName: "createLimiter",
         name: "concurrency",
         value,
     });

@@ -27,10 +27,18 @@ export function getProduct(input: unknown): number | undefined {
     const array = readArray(getProductArguments.array);
     if (array === undefined) return undefined;
     if (getProductArguments.by !== undefined) {
-        assertIteratee({ name: "by", value: getProductArguments.by });
+        assertIteratee({
+            functionName: "getProduct",
+            name: "by",
+            value: getProductArguments.by,
+        });
     }
 
-    const samples = readFiniteNumbers({ array, by: getProductArguments.by });
+    const samples = readFiniteNumbers({
+        functionName: "getProduct",
+        array,
+        by: getProductArguments.by,
+    });
     let product = 1;
     for (const sample of samples) {
         product *= sample.value;

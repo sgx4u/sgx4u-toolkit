@@ -17,6 +17,7 @@ export async function reduceAsync<Item, Result>(
 ): Promise<Result> {
     if (reduceAsyncArguments === undefined || reduceAsyncArguments === null) {
         throw typeError({
+            functionName: "reduceAsync",
             name: "array",
             requirement: "an array",
             received: undefined,
@@ -27,15 +28,21 @@ export async function reduceAsync<Item, Result>(
     const array = received.array;
     if (!Array.isArray(array)) {
         throw typeError({
+            functionName: "reduceAsync",
             name: "array",
             requirement: "an array",
             received: array,
         });
     }
 
-    assertFunction({ name: "reducer", value: received.reducer });
+    assertFunction({
+        functionName: "reduceAsync",
+        name: "reducer",
+        value: received.reducer,
+    });
     if (received.initialValue === undefined) {
         throw typeError({
+            functionName: "reduceAsync",
             name: "initialValue",
             requirement: "provided",
             received: undefined,

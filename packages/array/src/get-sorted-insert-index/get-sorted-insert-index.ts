@@ -22,7 +22,10 @@ export function getSortedInsertIndex(
 export function getSortedInsertIndex(
     getSortedInsertIndexArguments: unknown,
 ): number | undefined {
-    const plan = readSortedSearch<unknown>(getSortedInsertIndexArguments);
+    const plan = readSortedSearch<unknown>(
+        getSortedInsertIndexArguments,
+        "getSortedInsertIndex",
+    );
     if (plan === undefined) return undefined;
 
     return bisectLeft(plan);

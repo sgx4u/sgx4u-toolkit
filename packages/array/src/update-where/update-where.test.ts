@@ -111,7 +111,9 @@ describe("updateWhere", () => {
                 predicate: () => true,
                 updater: 1 as never,
             }),
-        ).toThrow("`updater` must be a function; received 1.");
+        ).toThrow(
+            'updateWhere: expected "updater" to be a function, but received 1.',
+        );
         expect(() => updateWhere({ updater: "no" } as never)).toThrow(
             TypeError,
         );

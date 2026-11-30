@@ -30,8 +30,13 @@ export function createWindows(
     );
     if (resolved === undefined) return undefined;
 
-    const size = assertPositiveInteger({ name: "size", value: resolved.size });
+    const size = assertPositiveInteger({
+        functionName: "createWindows",
+        name: "size",
+        value: resolved.size,
+    });
     const step = assertPositiveInteger({
+        functionName: "createWindows",
         name: "step",
         value: resolved.step ?? 1,
     });

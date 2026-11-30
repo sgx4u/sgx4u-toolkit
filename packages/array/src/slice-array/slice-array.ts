@@ -61,5 +61,7 @@ function readSliceBound({
 }): number | undefined {
     if (value === undefined) return undefined;
 
-    return Math.trunc(assertFiniteNumber({ name, value }));
+    return Math.trunc(
+        assertFiniteNumber({ functionName: "sliceArray", name, value }),
+    );
 }

@@ -90,7 +90,7 @@ describe("createRange", () => {
     it("throws when step is 0", () => {
         expect(() => createRange({ end: 3, step: 0 })).toThrow(RangeError);
         expect(() => createRange({ start: 1, end: 1, step: 0 })).toThrow(
-            "`step` must be a non-zero finite number; received 0.",
+            'createRange: expected "step" to be a non-zero finite number, but received 0.',
         );
     });
 

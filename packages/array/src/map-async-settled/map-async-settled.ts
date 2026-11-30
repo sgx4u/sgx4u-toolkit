@@ -33,6 +33,7 @@ export async function mapAsyncSettled<Item, Result>(
     mapAsyncSettledArguments: MapAsyncSettledArgumentsType<Item, Result>,
 ): Promise<PromiseSettledResult<Result>[]> {
     const { items, work } = prepareAsyncWork<Item>({
+        functionName: "mapAsyncSettled",
         array: mapAsyncSettledArguments?.array,
         workerName: "mapper",
         worker: mapAsyncSettledArguments?.mapper,

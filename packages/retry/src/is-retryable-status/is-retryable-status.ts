@@ -23,6 +23,7 @@ export function isRetryableStatus(
 ): boolean {
     if (preset !== "default" && preset !== "llm") {
         throw typeError({
+            functionName: "isRetryableStatus",
             name: "preset",
             requirement: '"default" or "llm"',
             received: preset,

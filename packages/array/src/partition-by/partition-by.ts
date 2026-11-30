@@ -50,6 +50,7 @@ function readPredicates<Item>(
 ): readonly PredicateType<Item>[] {
     if (!Array.isArray(predicates)) {
         throw typeError({
+            functionName: "partitionBy",
             name: "predicates",
             requirement: "an array of functions",
             received: predicates,
@@ -60,6 +61,7 @@ function readPredicates<Item>(
     for (let index = 0; index < predicates.length; index += 1) {
         checked.push(
             assertPredicate<Item>({
+                functionName: "partitionBy",
                 name: "predicates",
                 predicate: predicates[index],
             }),

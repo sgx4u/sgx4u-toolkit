@@ -35,7 +35,11 @@ export function flattenTree(
         );
     if (resolved === undefined) return undefined;
     if (resolved.getChildren !== undefined) {
-        assertFunction({ name: "getChildren", value: resolved.getChildren });
+        assertFunction({
+            functionName: "flattenTree",
+            name: "getChildren",
+            value: resolved.getChildren,
+        });
     }
 
     const array = readArray(resolved.array);

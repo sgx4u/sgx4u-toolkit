@@ -35,6 +35,7 @@ export function findIndexes(
     if (parsed === undefined) return undefined;
 
     const predicate = assertPredicate({
+        functionName: "findIndexes",
         name: "predicate",
         predicate: parsed.predicate,
     });

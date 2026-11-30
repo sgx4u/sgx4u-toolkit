@@ -23,7 +23,10 @@ export function insertSorted(
 export function insertSorted(
     insertSortedArguments: unknown,
 ): unknown[] | undefined {
-    const plan = readSortedSearch<unknown>(insertSortedArguments);
+    const plan = readSortedSearch<unknown>(
+        insertSortedArguments,
+        "insertSorted",
+    );
     if (plan === undefined) return undefined;
 
     const index = bisectLeft(plan);

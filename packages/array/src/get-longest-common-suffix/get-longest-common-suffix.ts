@@ -35,6 +35,7 @@ export function getLongestCommonSuffix(input: unknown): unknown[] | undefined {
         equals: resolveEquals(
             getLongestCommonSuffixArguments.equals as
                 EqualsType<unknown> | undefined,
+            "getLongestCommonSuffix",
         ),
     });
 }

@@ -44,15 +44,18 @@ export function createSeededRandom(seed: number): () => number {
  * @throws {@link TypeError} When `random` is present and is not a function.
  */
 export function resolveRandom(options: {
+    functionName: string;
     random?: unknown;
     seed?: unknown;
 }): () => number {
+    const functionName = options.functionName;
     if (options.seed !== undefined) {
         if (
             typeof options.seed !== "number" ||
             !Number.isFinite(options.seed)
         ) {
             throw rangeError({
+                functionName: functionName,
                 name: "seed",
                 requirement: "a finite number",
                 received: options.seed,
@@ -65,6 +68,7 @@ export function resolveRandom(options: {
     if (options.random === undefined) return Math.random;
     if (typeof options.random !== "function") {
         throw typeError({
+            functionName: functionName,
             name: "random",
             requirement: "a function",
             received: options.random,
@@ -76,6 +80,7 @@ export function resolveRandom(options: {
         const value = random();
         if (typeof value !== "number" || value < 0 || value >= 1) {
             throw rangeError({
+                functionName: functionName,
                 name: "random",
                 requirement: "a function that returns a number in [0, 1)",
                 received: value,

@@ -36,12 +36,14 @@ export function sampleItems(input: unknown): unknown[] | undefined {
     if (array === undefined) return undefined;
 
     const count = assertNonNegativeInteger({
+        functionName: "sampleItems",
         name: "count",
         value: sampleItemsArguments.count,
     });
     const random = randomFrom(sampleItemsArguments);
     if (count > array.length) {
         throw rangeError({
+            functionName: "sampleItems",
             name: "count",
             requirement: `less than or equal to the array length ${array.length}`,
             received: count,
@@ -97,5 +99,5 @@ function randomFrom(sampleItemsArguments: {
         options.seed = sampleItemsArguments.seed;
     }
 
-    return resolveRandom(options);
+    return resolveRandom({ functionName: "sampleItems", ...options });
 }

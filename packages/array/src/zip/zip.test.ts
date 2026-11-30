@@ -73,13 +73,13 @@ describe("zip", () => {
             RangeError,
         );
         expect(() => zip({ mode: "wide" } as never)).toThrow(
-            '`mode` must be "longest", "shortest", or "strict"; received "wide".',
+            'zip: expected "mode" to be "longest", "shortest", or "strict", but received "wide".',
         );
     });
 
     it("throws when strict lengths differ", () => {
         expect(() => zip({ arrays: [[1], [2, 3]], mode: "strict" })).toThrow(
-            '`arrays` must have the same length when `mode` is "strict"; received 1,2.',
+            'zip: expected "arrays" to have the same length when "mode" is "strict", but received 1,2.',
         );
     });
 

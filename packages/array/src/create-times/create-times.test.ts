@@ -27,7 +27,7 @@ describe("createTimes", () => {
 
     it("throws when mapper is present and is not a function", () => {
         expect(() => createTimes({ count: 2, mapper: "no" as never })).toThrow(
-            '`mapper` must be a function; received "no".',
+            'createTimes: expected "mapper" to be a function, but received "no".',
         );
     });
 });

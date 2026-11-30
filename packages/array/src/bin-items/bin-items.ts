@@ -50,13 +50,13 @@ export function binItems(
     const binWidth = readOptionalBinWidth(binItemsArguments.binWidth);
     if (binCount !== undefined && binWidth !== undefined) {
         throw new RangeError(
-            "`binCount` and `binWidth` must not both be set; received both.",
+            'binItems: expected only one of "binCount" and "binWidth" to be set, but received both.',
         );
     }
 
     if (binCount === undefined && binWidth === undefined) {
         throw new RangeError(
-            "Either `binCount` or `binWidth` must be set; received neither.",
+            'binItems: expected "binCount" or "binWidth" to be set, but received neither.',
         );
     }
 
@@ -70,6 +70,7 @@ export function binItems(
     });
     if (start !== undefined && end !== undefined && end < start) {
         throw rangeError({
+            functionName: "binItems",
             name: "end",
             requirement: "greater than or equal to `start`",
             received: end,
@@ -77,12 +78,20 @@ export function binItems(
     }
 
     if (binItemsArguments.by !== undefined) {
-        assertIteratee({ name: "by", value: binItemsArguments.by });
+        assertIteratee({
+            functionName: "binItems",
+            name: "by",
+            value: binItemsArguments.by,
+        });
     }
 
     if (array.length === 0) return undefined;
 
-    const samples = readFiniteNumbers({ array, by: binItemsArguments.by });
+    const samples = readFiniteNumbers({
+        functionName: "binItems",
+        array,
+        by: binItemsArguments.by,
+    });
     const first = samples[0] as NumericSampleType<unknown>;
     let dataMin = first.value;
     let dataMax = first.value;
@@ -100,6 +109,7 @@ export function binItems(
     const rangeEnd = end ?? dataMax;
     if (rangeEnd < rangeStart) {
         throw rangeError({
+            functionName: "binItems",
             name: "end",
             requirement: "greater than or equal to `start`",
             received: rangeEnd,
@@ -122,7 +132,11 @@ export function binItems(
 function readOptionalBinCount(value: unknown): number | undefined {
     if (value === undefined) return undefined;
 
-    return assertPositiveInteger({ name: "binCount", value });
+    return assertPositiveInteger({
+        functionName: "binItems",
+        name: "binCount",
+        value,
+    });
 }
 
 /**
@@ -133,6 +147,7 @@ function readOptionalBinWidth(value: unknown): number | undefined {
     if (value === undefined) return undefined;
     if (typeof value !== "number") {
         throw typeError({
+            functionName: "binItems",
             name: "binWidth",
             requirement: "a positive finite number",
             received: value,
@@ -141,6 +156,7 @@ function readOptionalBinWidth(value: unknown): number | undefined {
 
     if (!Number.isFinite(value) || value <= 0) {
         throw rangeError({
+            functionName: "binItems",
             name: "binWidth",
             requirement: "a positive finite number",
             received: value,
@@ -164,6 +180,7 @@ function readOptionalBound({
     if (value === undefined) return undefined;
     if (typeof value !== "number") {
         throw typeError({
+            functionName: "binItems",
             name,
             requirement: "a finite number",
             received: value,
@@ -172,6 +189,7 @@ function readOptionalBound({
 
     if (!Number.isFinite(value)) {
         throw rangeError({
+            functionName: "binItems",
             name,
             requirement: "a finite number",
             received: value,
@@ -267,6 +285,7 @@ function planBins({
 
     if (!Number.isSafeInteger(binCount) || binCount < 1) {
         throw rangeError({
+            functionName: "binItems",
             name: "binCount",
             requirement: "a safe integer number of bins",
             received: binCount,

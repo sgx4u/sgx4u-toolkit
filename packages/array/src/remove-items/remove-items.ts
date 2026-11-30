@@ -30,7 +30,9 @@ export function removeItems<Item>(
         );
     if (resolved === undefined) return undefined;
     if (resolved.predicate === undefined && resolved.values === undefined) {
-        throw new TypeError("`removeItems` requires `predicate` or `values`.");
+        throw new TypeError(
+            'removeItems: expected "predicate" or "values" to be provided, but received neither.',
+        );
     }
 
     if (
@@ -38,6 +40,7 @@ export function removeItems<Item>(
         typeof resolved.predicate !== "function"
     ) {
         throw typeError({
+            functionName: "removeItems",
             name: "predicate",
             requirement: "a function",
             received: resolved.predicate,
@@ -46,13 +49,14 @@ export function removeItems<Item>(
 
     if (resolved.values !== undefined && !Array.isArray(resolved.values)) {
         throw typeError({
+            functionName: "removeItems",
             name: "values",
             requirement: "an array",
             received: resolved.values,
         });
     }
 
-    const equals = resolveEquals(resolved.equals);
+    const equals = resolveEquals(resolved.equals, "removeItems");
     const array = readArray<Item>(resolved.array);
     if (array === undefined) return undefined;
 
@@ -60,6 +64,7 @@ export function removeItems<Item>(
         resolved.predicate === undefined
             ? undefined
             : assertPredicate<Item>({
+                  functionName: "removeItems",
                   name: "predicate",
                   predicate: resolved.predicate,
               });

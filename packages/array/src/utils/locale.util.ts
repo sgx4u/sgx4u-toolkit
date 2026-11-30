@@ -15,10 +15,12 @@ export const sortNullPlacements = ["first", "last"] as const;
  * @param locale - Tags, or `undefined` for the runtime locale.
  */
 export function createCollator({
+    functionName,
     locale,
     numeric,
     sensitivity,
 }: {
+    functionName: string;
     locale: string | readonly string[] | undefined;
     numeric: boolean;
     sensitivity: "base" | "accent" | "case" | "variant";
@@ -28,6 +30,7 @@ export function createCollator({
         return new Intl.Collator(localeArgument, { numeric, sensitivity });
     } catch {
         throw rangeError({
+            functionName: functionName,
             name: "locale",
             requirement: "a BCP 47 language tag or a list of tags",
             received: locale,
@@ -44,10 +47,16 @@ export function createCollator({
  */
 export function assertLocale(
     locale: string | readonly string[] | undefined,
+    functionName: string,
 ): void {
     if (locale === undefined) return;
     if (typeof locale === "string") {
-        createCollator({ locale, numeric: false, sensitivity: "variant" });
+        createCollator({
+            functionName: functionName,
+            locale,
+            numeric: false,
+            sensitivity: "variant",
+        });
         return;
     }
 
@@ -56,11 +65,17 @@ export function assertLocale(
         locale.some((tag) => typeof tag !== "string")
     ) {
         throw typeError({
+            functionName: functionName,
             name: "locale",
             requirement: "a BCP 47 language tag or a list of tags",
             received: locale,
         });
     }
 
-    createCollator({ locale, numeric: false, sensitivity: "variant" });
+    createCollator({
+        functionName: functionName,
+        locale,
+        numeric: false,
+        sensitivity: "variant",
+    });
 }

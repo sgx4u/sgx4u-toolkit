@@ -33,7 +33,7 @@ export function getIndexOf(getIndexOfArguments: unknown): number | undefined {
         );
     if (parsed === undefined) return undefined;
 
-    const equals = resolveEquals(parsed.equals);
+    const equals = resolveEquals(parsed.equals, "getIndexOf");
     const array = readArray(parsed.array);
     if (array === undefined) return undefined;
 

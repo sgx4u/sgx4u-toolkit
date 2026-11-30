@@ -18,9 +18,11 @@ export type NumericSampleType<Item> = {
  * @throws {@link TypeError} When a value is not a finite number, or `by` is not an iteratee.
  */
 export function readFiniteNumbers<Item>({
+    functionName,
     array,
     by,
 }: {
+    functionName: string;
     array: readonly Item[];
     by: IterateeType<Item, number> | undefined;
 }): NumericSampleType<Item>[] {
@@ -30,6 +32,7 @@ export function readFiniteNumbers<Item>({
             const item = array[index] as Item;
             if (typeof item !== "number" || !Number.isFinite(item)) {
                 throw typeError({
+                    functionName: functionName,
                     name: "items",
                     requirement: "finite numbers when `by` is omitted",
                     received: item,
@@ -42,13 +45,14 @@ export function readFiniteNumbers<Item>({
         return samples;
     }
 
-    assertIteratee({ name: "by", value: by });
+    assertIteratee({ functionName: functionName, name: "by", value: by });
     const read = resolveIteratee(by);
     for (let index = 0; index < array.length; index += 1) {
         const item = array[index] as Item;
         const value = read(item, index, array);
         if (typeof value !== "number" || !Number.isFinite(value)) {
             throw typeError({
+                functionName: functionName,
                 name: "by",
                 requirement: "a function or key that returns a finite number",
                 received: value,

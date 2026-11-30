@@ -35,6 +35,7 @@ export function rejectItems(
     if (parsed === undefined) return undefined;
 
     const predicate = assertPredicate({
+        functionName: "rejectItems",
         name: "predicate",
         predicate: parsed.predicate,
     });

@@ -54,5 +54,5 @@ When `index` of `0`, the result is `[[], copy]`. When `index` equal to the lengt
 `{}`, a typed array, a `Set`, and a generator throw because `index` is missing.
 
 ```text
-`index` must be a finite number; received NaN.
+splitAt: expected "index" to be a finite number, but received NaN.
 ```

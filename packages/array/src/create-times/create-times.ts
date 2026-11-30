@@ -23,6 +23,7 @@ export function createTimes(createTimesArguments: unknown): unknown[] {
         Array.isArray(createTimesArguments)
     ) {
         throw typeError({
+            functionName: "createTimes",
             name: "count",
             requirement: "a finite integer greater than or equal to 0",
             received: createTimesArguments,
@@ -31,11 +32,16 @@ export function createTimes(createTimesArguments: unknown): unknown[] {
 
     const resolved = createTimesArguments as CreateTimesArgumentsType<unknown>;
     const count = assertNonNegativeInteger({
+        functionName: "createTimes",
         name: "count",
         value: resolved.count,
     });
     if (resolved.mapper !== undefined) {
-        assertFunction({ name: "mapper", value: resolved.mapper });
+        assertFunction({
+            functionName: "createTimes",
+            name: "mapper",
+            value: resolved.mapper,
+        });
     }
 
     const mapper = resolved.mapper;

@@ -41,11 +41,13 @@ export function mergeSorted(
     if (resolved === undefined) return undefined;
 
     const search = searchComparison({
+        functionName: "mergeSorted",
         defaults: sortDefaultsFrom(resolved),
         numeric: resolved.numeric === true,
     });
     const read = searchKeyReader(
         resolved.by as IterateeType<unknown> | undefined,
+        "mergeSorted",
     );
     const first = readArray<unknown>(resolved.first);
     const second = readArray<unknown>(resolved.second);

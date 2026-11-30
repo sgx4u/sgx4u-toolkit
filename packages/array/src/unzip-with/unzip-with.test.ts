@@ -78,7 +78,9 @@ describe("unzipWith", () => {
         expect(() => unzipWith({} as never)).toThrow(TypeError);
         expect(() =>
             unzipWith({ array: [[1]], combine: "no" as never }),
-        ).toThrow('`combine` must be a function; received "no".');
+        ).toThrow(
+            'unzipWith: expected "combine" to be a function, but received "no".',
+        );
         expect(() => unzipWith({ combine: 1 } as never)).toThrow(TypeError);
     });
 

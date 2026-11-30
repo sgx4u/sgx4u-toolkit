@@ -29,6 +29,7 @@ export function removeAtIndexes<Item>(
     if (resolved === undefined) return undefined;
     if (!Array.isArray(resolved.indexes)) {
         throw typeError({
+            functionName: "removeAtIndexes",
             name: "indexes",
             requirement: "an array",
             received: resolved.indexes,

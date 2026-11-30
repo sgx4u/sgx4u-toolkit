@@ -27,10 +27,15 @@ export function getRunningTotals(input: unknown): number[] | undefined {
     const array = readArray(getRunningTotalsArguments.array);
     if (array === undefined) return undefined;
     if (getRunningTotalsArguments.by !== undefined) {
-        assertIteratee({ name: "by", value: getRunningTotalsArguments.by });
+        assertIteratee({
+            functionName: "getRunningTotals",
+            name: "by",
+            value: getRunningTotalsArguments.by,
+        });
     }
 
     const samples = readFiniteNumbers({
+        functionName: "getRunningTotals",
         array,
         by: getRunningTotalsArguments.by,
     });

@@ -37,6 +37,9 @@ export function diffArraySequence(
     return sequencePatch({
         first,
         second,
-        equals: resolveEquals(diffArraySequenceArguments.equals),
+        equals: resolveEquals(
+            diffArraySequenceArguments.equals,
+            "diffArraySequence",
+        ),
     });
 }

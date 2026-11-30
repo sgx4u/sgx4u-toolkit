@@ -31,7 +31,11 @@ export function flatten(input: unknown): unknown[] | undefined {
     const resolved = readArrayArguments<FlattenArgumentsType>(input);
     if (resolved === undefined) return undefined;
     if (resolved.depth !== undefined) {
-        assertNonNegativeInteger({ name: "depth", value: resolved.depth });
+        assertNonNegativeInteger({
+            functionName: "flatten",
+            name: "depth",
+            value: resolved.depth,
+        });
     }
 
     const array = readArray(resolved.array);

@@ -26,11 +26,13 @@ export type ResolvedAsyncWorkType = {
  * @throws {@link RangeError} When `concurrency` is not a positive integer or `Infinity`.
  */
 export function prepareAsyncWork<Item>({
+    functionName,
     array,
     workerName,
     worker,
     options,
 }: {
+    functionName: string;
     array: unknown;
     workerName: string;
     worker: unknown;
@@ -38,15 +40,21 @@ export function prepareAsyncWork<Item>({
 }): { items: readonly Item[]; work: ResolvedAsyncWorkType } {
     if (!Array.isArray(array)) {
         throw typeError({
+            functionName: functionName,
             name: "array",
             requirement: "an array",
             received: array,
         });
     }
 
-    assertFunction({ name: workerName, value: worker });
+    assertFunction({
+        functionName: functionName,
+        name: workerName,
+        value: worker,
+    });
     const concurrency =
         assertConcurrency({
+            functionName: functionName,
             name: "concurrency",
             value: options.concurrency,
         }) ?? Number.POSITIVE_INFINITY;
@@ -55,6 +63,7 @@ export function prepareAsyncWork<Item>({
         typeof options.stopOnError !== "boolean"
     ) {
         throw typeError({
+            functionName: functionName,
             name: "stopOnError",
             requirement: "a boolean",
             received: options.stopOnError,

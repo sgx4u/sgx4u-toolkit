@@ -46,12 +46,19 @@ export function diffArraysByKey(
     const second = readArray(diffArraysByKeyArguments.second);
     if (first === undefined || second === undefined) return undefined;
 
-    assertIteratee({ name: "key", value: diffArraysByKeyArguments.key });
+    assertIteratee({
+        functionName: "diffArraysByKey",
+        name: "key",
+        value: diffArraysByKeyArguments.key,
+    });
     return diffByKey({
         first,
         second,
         key: diffArraysByKeyArguments.key,
-        equals: resolveEquals(diffArraysByKeyArguments.equals),
+        equals: resolveEquals(
+            diffArraysByKeyArguments.equals,
+            "diffArraysByKey",
+        ),
     });
 }
 

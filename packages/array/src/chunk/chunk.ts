@@ -25,7 +25,11 @@ export function chunk(chunkArguments: unknown): unknown[][] | undefined {
         readArgumentRecord<ChunkArgumentsType<unknown>>(chunkArguments);
     if (resolved === undefined) return undefined;
 
-    const size = assertPositiveInteger({ name: "size", value: resolved.size });
+    const size = assertPositiveInteger({
+        functionName: "chunk",
+        name: "size",
+        value: resolved.size,
+    });
     const array = readArray<unknown>(resolved.array);
     if (array === undefined) return undefined;
 

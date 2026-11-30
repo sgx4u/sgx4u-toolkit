@@ -68,5 +68,5 @@ When no match, or an empty array, the result is `undefined`. When a match at ind
 `equals` is checked before `array`. A non-function throws `TypeError` even when `array` is not an array:
 
 ```text
-`equals` must be a function; received "no".
+getIndexOf: expected "equals" to be a function, but received "no".
 ```

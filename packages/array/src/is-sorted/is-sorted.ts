@@ -65,13 +65,18 @@ function readKeys(
     try {
         const defaults = assertSortDefaults(
             sortDefaultsFrom(isSortedArguments),
+            "isSorted",
         );
         const source =
             isSortedArguments.keys === undefined
                 ? [((item: unknown) => item) as SortKeyType<unknown>]
                 : isSortedArguments.keys;
 
-        return normalizeSortKeys({ keys: source, defaults });
+        return normalizeSortKeys({
+            functionName: "isSorted",
+            keys: source,
+            defaults,
+        });
     } catch (error) {
         if (error instanceof RangeError || error instanceof TypeError) {
             return undefined;

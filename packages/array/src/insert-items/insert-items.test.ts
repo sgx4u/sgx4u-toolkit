@@ -81,7 +81,9 @@ describe("insertItems", () => {
         expect(() => insertItems(generate() as never)).toThrow(TypeError);
         expect(() =>
             insertItems({ array: [1], index: 0, items: "no" as never }),
-        ).toThrow('`items` must be an array; received "no".');
+        ).toThrow(
+            'insertItems: expected "items" to be an array, but received "no".',
+        );
         expect(() => insertItems({ array: [1], index: 0 } as never)).toThrow(
             TypeError,
         );

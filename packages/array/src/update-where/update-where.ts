@@ -29,6 +29,7 @@ export function updateWhere<Item>(
     if (resolved === undefined) return undefined;
 
     const predicate = assertPredicate<Item>({
+        functionName: "updateWhere",
         name: "predicate",
         predicate: resolved.predicate,
     });
@@ -52,7 +53,11 @@ export function updateWhere<Item>(
 function assertUpdater<Item>(
     updater: unknown,
 ): (item: Item, index: number) => Item {
-    assertFunction({ name: "updater", value: updater });
+    assertFunction({
+        functionName: "updateWhere",
+        name: "updater",
+        value: updater,
+    });
     return updater as (item: Item, index: number) => Item;
 }
 

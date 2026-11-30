@@ -7,14 +7,17 @@ import { rangeError, typeError } from "./errors.util.js";
  * a range error, including `0`, fractions, and infinities.
  */
 export function assertPositiveInteger({
+    functionName,
     name,
     value,
 }: {
+    functionName: string;
     name: string;
     value: unknown;
 }): number {
     if (typeof value !== "number") {
         throw typeError({
+            functionName: functionName,
             name,
             requirement: "a positive finite integer",
             received: value,
@@ -23,6 +26,7 @@ export function assertPositiveInteger({
 
     if (!Number.isInteger(value) || value < 1) {
         throw rangeError({
+            functionName: functionName,
             name,
             requirement: "a positive finite integer",
             received: value,
@@ -39,14 +43,17 @@ export function assertPositiveInteger({
  * @throws {@link RangeError} When `value` is negative, fractional, or not finite.
  */
 export function assertNonNegativeInteger({
+    functionName,
     name,
     value,
 }: {
+    functionName: string;
     name: string;
     value: unknown;
 }): number {
     if (typeof value !== "number") {
         throw typeError({
+            functionName: functionName,
             name,
             requirement: "a finite integer greater than or equal to 0",
             received: value,
@@ -55,6 +62,7 @@ export function assertNonNegativeInteger({
 
     if (!Number.isInteger(value) || value < 0) {
         throw rangeError({
+            functionName: functionName,
             name,
             requirement: "a finite integer greater than or equal to 0",
             received: value,
@@ -71,14 +79,17 @@ export function assertNonNegativeInteger({
  * @throws {@link RangeError} When `value` is not a finite integer.
  */
 export function assertInteger({
+    functionName,
     name,
     value,
 }: {
+    functionName: string;
     name: string;
     value: unknown;
 }): number {
     if (typeof value !== "number") {
         throw typeError({
+            functionName: functionName,
             name,
             requirement: "a finite integer",
             received: value,
@@ -87,6 +98,7 @@ export function assertInteger({
 
     if (!Number.isInteger(value)) {
         throw rangeError({
+            functionName: functionName,
             name,
             requirement: "a finite integer",
             received: value,
@@ -103,14 +115,17 @@ export function assertInteger({
  * @throws {@link RangeError} When `value` is `NaN` or an infinity.
  */
 export function assertFiniteNumber({
+    functionName,
     name,
     value,
 }: {
+    functionName: string;
     name: string;
     value: unknown;
 }): number {
     if (typeof value !== "number") {
         throw typeError({
+            functionName: functionName,
             name,
             requirement: "a finite number",
             received: value,
@@ -119,6 +134,7 @@ export function assertFiniteNumber({
 
     if (!Number.isFinite(value)) {
         throw rangeError({
+            functionName: functionName,
             name,
             requirement: "a finite number",
             received: value,
@@ -139,15 +155,18 @@ export function assertFiniteNumber({
  * @throws {@link RangeError} When `value` is not `Infinity` or a positive integer.
  */
 export function assertConcurrency({
+    functionName,
     name,
     value,
 }: {
+    functionName: string;
     name: string;
     value: unknown;
 }): number | undefined {
     if (value === undefined) return undefined;
     if (typeof value !== "number") {
         throw typeError({
+            functionName: functionName,
             name,
             requirement: "a positive finite integer or Infinity",
             received: value,
@@ -157,6 +176,7 @@ export function assertConcurrency({
     if (value === Number.POSITIVE_INFINITY) return value;
     if (!Number.isInteger(value) || value < 1) {
         throw rangeError({
+            functionName: functionName,
             name,
             requirement: "a positive finite integer or Infinity",
             received: value,

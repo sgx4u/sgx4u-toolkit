@@ -35,7 +35,11 @@ export function getVariance(input: unknown): number | undefined {
     const array = readArray(getVarianceArguments.array);
     if (array === undefined) return undefined;
     if (getVarianceArguments.by !== undefined) {
-        assertIteratee({ name: "by", value: getVarianceArguments.by });
+        assertIteratee({
+            functionName: "getVariance",
+            name: "by",
+            value: getVarianceArguments.by,
+        });
     }
 
     if (
@@ -43,6 +47,7 @@ export function getVariance(input: unknown): number | undefined {
         typeof getVarianceArguments.sample !== "boolean"
     ) {
         throw typeError({
+            functionName: "getVariance",
             name: "sample",
             requirement: "a boolean",
             received: getVarianceArguments.sample,
@@ -51,6 +56,7 @@ export function getVariance(input: unknown): number | undefined {
 
     const sample = getVarianceArguments.sample === true;
     const values = readFiniteNumbers({
+        functionName: "getVariance",
         array,
         by: getVarianceArguments.by,
     }).map((entry) => entry.value);

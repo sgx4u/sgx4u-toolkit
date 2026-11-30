@@ -57,7 +57,9 @@ describe("getItemsAt", () => {
         expect(() => getItemsAt(oneNumber())).toThrow(TypeError);
         expect(() =>
             getItemsAt({ array: ["a"], indexes: "no" as unknown as unknown[] }),
-        ).toThrow('`indexes` must be an array; received "no".');
+        ).toThrow(
+            'getItemsAt: expected "indexes" to be an array, but received "no".',
+        );
         expect(() =>
             getItemsAt({
                 array: "no",

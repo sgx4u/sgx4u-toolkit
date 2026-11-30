@@ -32,12 +32,13 @@ export function toggleItem<Item>(
     if (resolved === undefined) return undefined;
 
     assertChoice({
+        functionName: "toggleItem",
         name: "placement",
         value: resolved.placement,
         choices: placements,
     });
     if (resolved.equals !== undefined) {
-        resolveEquals(resolved.equals);
+        resolveEquals(resolved.equals, "toggleItem");
     }
 
     const array = readArray<Item>(resolved.array);
@@ -48,7 +49,7 @@ export function toggleItem<Item>(
     return toggle({
         array,
         item: resolved.item,
-        equals: resolveEquals(resolved.equals),
+        equals: resolveEquals(resolved.equals, "toggleItem"),
         placement,
     });
 }

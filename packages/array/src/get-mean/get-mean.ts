@@ -27,10 +27,18 @@ export function getMean(input: unknown): number | undefined {
     const array = readArray(getMeanArguments.array);
     if (array === undefined) return undefined;
     if (getMeanArguments.by !== undefined) {
-        assertIteratee({ name: "by", value: getMeanArguments.by });
+        assertIteratee({
+            functionName: "getMean",
+            name: "by",
+            value: getMeanArguments.by,
+        });
     }
 
-    const samples = readFiniteNumbers({ array, by: getMeanArguments.by });
+    const samples = readFiniteNumbers({
+        functionName: "getMean",
+        array,
+        by: getMeanArguments.by,
+    });
     if (samples.length === 0) return undefined;
 
     let total = 0;

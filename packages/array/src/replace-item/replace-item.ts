@@ -27,7 +27,7 @@ export function replaceItem<Item>(
         );
     if (resolved === undefined) return undefined;
     if (resolved.equals !== undefined) {
-        resolveEquals(resolved.equals);
+        resolveEquals(resolved.equals, "replaceItem");
     }
 
     const array = readArray<Item>(resolved.array);
@@ -37,7 +37,7 @@ export function replaceItem<Item>(
         array,
         item: resolved.item,
         replacement: resolved.replacement,
-        equals: resolveEquals(resolved.equals),
+        equals: resolveEquals(resolved.equals, "replaceItem"),
         all: resolved.all === true,
     });
 }

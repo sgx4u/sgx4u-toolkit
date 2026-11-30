@@ -37,7 +37,11 @@ export function getFrequencies(
     const array = readArray(getFrequenciesArguments.array);
     if (array === undefined) return undefined;
     if (getFrequenciesArguments.by !== undefined) {
-        assertIteratee({ name: "by", value: getFrequenciesArguments.by });
+        assertIteratee({
+            functionName: "getFrequencies",
+            name: "by",
+            value: getFrequenciesArguments.by,
+        });
     }
 
     if (array.length === 0) return undefined;

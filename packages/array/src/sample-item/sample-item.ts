@@ -59,5 +59,5 @@ function randomFrom(sampleItemArguments: {
         options.seed = sampleItemArguments.seed;
     }
 
-    return resolveRandom(options);
+    return resolveRandom({ functionName: "sampleItem", ...options });
 }

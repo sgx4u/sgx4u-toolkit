@@ -35,6 +35,7 @@ export function getLongestCommonPrefix(input: unknown): unknown[] | undefined {
         equals: resolveEquals(
             getLongestCommonPrefixArguments.equals as
                 EqualsType<unknown> | undefined,
+            "getLongestCommonPrefix",
         ),
     });
 }

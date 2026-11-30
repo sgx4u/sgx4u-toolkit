@@ -34,6 +34,7 @@ export function dropLastWhile(
     if (parsed === undefined) return undefined;
 
     const predicate = assertPredicate({
+        functionName: "dropLastWhile",
         name: "predicate",
         predicate: parsed.predicate,
     });

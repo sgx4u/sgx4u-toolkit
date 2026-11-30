@@ -51,5 +51,5 @@ When every item matches, the result is a new `[]`. When no item matches, the res
 `{}`, a typed array, a `Set`, and a generator throw because `predicate` is missing.
 
 ```text
-`predicate` must be a function; received "no".
+rejectItems: expected "predicate" to be a function, but received "no".
 ```

@@ -41,6 +41,7 @@ export function zipToObject(
 function readKeys(keys: unknown): readonly unknown[] {
     if (!Array.isArray(keys)) {
         throw typeError({
+            functionName: "zipToObject",
             name: "keys",
             requirement: "an array",
             received: keys,
@@ -62,6 +63,7 @@ function readValues(
     }
 
     throw typeError({
+        functionName: "zipToObject",
         name: "values",
         requirement: "an array or a function",
         received: values,

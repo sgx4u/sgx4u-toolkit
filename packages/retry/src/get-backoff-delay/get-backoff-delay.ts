@@ -56,6 +56,7 @@ function resolveBackoffOptions(
         Array.isArray(options)
     ) {
         throw typeError({
+            functionName: "getBackoffDelay",
             name: "options",
             requirement: "an object",
             received: options,
@@ -63,6 +64,7 @@ function resolveBackoffOptions(
     }
 
     const attempt = assertPositiveInteger({
+        functionName: "getBackoffDelay",
         name: "attempt",
         value: options.attempt,
     });
@@ -70,6 +72,7 @@ function resolveBackoffOptions(
         options.minimumDelay === undefined
             ? defaultMinimumDelayMilliseconds
             : assertNonNegativeNumber({
+                  functionName: "getBackoffDelay",
                   name: "minimumDelay",
                   value: options.minimumDelay,
               });
@@ -77,15 +80,21 @@ function resolveBackoffOptions(
         options.maximumDelay === undefined
             ? defaultMaximumDelayMilliseconds
             : assertNonNegativeNumber({
+                  functionName: "getBackoffDelay",
                   name: "maximumDelay",
                   value: options.maximumDelay,
               });
-    assertDelayRange({ minimumDelay, maximumDelay });
+    assertDelayRange({
+        functionName: "getBackoffDelay",
+        minimumDelay,
+        maximumDelay,
+    });
 
     const factor =
         options.factor === undefined
             ? defaultBackoffFactor
             : assertPositiveNumber({
+                  functionName: "getBackoffDelay",
                   name: "factor",
                   value: options.factor,
               });
@@ -93,6 +102,7 @@ function resolveBackoffOptions(
     const random = options.random ?? Math.random;
     if (typeof random !== "function") {
         throw typeError({
+            functionName: "getBackoffDelay",
             name: "random",
             requirement: "a function",
             received: random,
@@ -122,6 +132,7 @@ function readRandomUnit(random: () => number): number {
     const value = random();
     if (typeof value !== "number" || !Number.isFinite(value)) {
         throw rangeError({
+            functionName: "getBackoffDelay",
             name: "random",
             requirement: "a function that returns a finite number",
             received: value,
@@ -155,6 +166,7 @@ function assertJitter(jitter: JitterModeType | undefined): JitterModeType {
     }
 
     throw typeError({
+        functionName: "getBackoffDelay",
         name: "jitter",
         requirement: '"full", "equal", or "none"',
         received: jitter,

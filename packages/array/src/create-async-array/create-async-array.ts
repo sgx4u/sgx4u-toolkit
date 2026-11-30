@@ -23,7 +23,7 @@ import { someAsync } from "../some-async/some-async.js";
 export function createAsyncArray(
     config?: ArrayConfigType,
 ): AsyncArrayToolkitType {
-    const resolved = resolveArrayConfig(config);
+    const resolved = resolveArrayConfig(config, "createAsyncArray");
     const toolkit: AsyncArrayToolkitType = {
         everyAsync: bindConcurrency({
             implementation: everyAsync,

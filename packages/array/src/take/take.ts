@@ -31,6 +31,7 @@ export function take(takeArguments: unknown): unknown[] | undefined {
     if (parsed === undefined) return undefined;
 
     const count = assertNonNegativeInteger({
+        functionName: "take",
         name: "count",
         value: parsed.count,
     });

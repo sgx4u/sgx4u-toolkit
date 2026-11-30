@@ -69,7 +69,7 @@ describe("splitAt", () => {
         expect(() => splitAt(new Set([1]))).toThrow(TypeError);
         expect(() => splitAt(oneNumber())).toThrow(TypeError);
         expect(() => splitAt({ array: [1, 2], index: Number.NaN })).toThrow(
-            "`index` must be a finite number; received NaN.",
+            'splitAt: expected "index" to be a finite number, but received NaN.',
         );
         expect(() =>
             splitAt({ array: [1], index: Number.POSITIVE_INFINITY }),

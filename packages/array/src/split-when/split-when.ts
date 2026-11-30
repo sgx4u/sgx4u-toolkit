@@ -33,6 +33,7 @@ export function splitWhen(
     if (parsed === undefined) return undefined;
 
     const predicate = assertPredicate({
+        functionName: "splitWhen",
         name: "predicate",
         predicate: parsed.predicate,
     });

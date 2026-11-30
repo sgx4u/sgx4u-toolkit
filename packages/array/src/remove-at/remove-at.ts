@@ -30,7 +30,11 @@ export function removeAt<Item>(
         readArgumentRecord<RemoveAtArgumentsType<Item>>(removeAtArguments);
     if (resolved === undefined) return undefined;
     if (resolved.count !== undefined) {
-        assertNonNegativeInteger({ name: "count", value: resolved.count });
+        assertNonNegativeInteger({
+            functionName: "removeAt",
+            name: "count",
+            value: resolved.count,
+        });
     }
 
     const array = readArray<Item>(resolved.array);

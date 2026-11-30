@@ -73,12 +73,13 @@ type ResolvedRetrySettingsType<Value> = {
  * await retry({ run: async () => "done", retries: 0 }); // "done"
  */
 export function retry<Value>(options: RetryOptionsType<Value>): Promise<Value> {
-    const settings = resolveRetrySettings(options);
+    const settings = resolveRetrySettings(options, "retry");
     return executeRetry(settings);
 }
 
 function resolveRetrySettings<Value>(
     options: RetryOptionsType<Value>,
+    functionName: string,
 ): ResolvedRetrySettingsType<Value> {
     if (
         options === null ||
@@ -86,6 +87,7 @@ function resolveRetrySettings<Value>(
         Array.isArray(options)
     ) {
         throw typeError({
+            functionName,
             name: "options",
             requirement: "an object",
             received: options,
@@ -94,6 +96,7 @@ function resolveRetrySettings<Value>(
 
     if (typeof options.run !== "function") {
         throw typeError({
+            functionName,
             name: "run",
             requirement: "a function",
             received: options.run,
@@ -104,6 +107,7 @@ function resolveRetrySettings<Value>(
         options.retries === undefined
             ? defaultRetryCount
             : assertNonNegativeInteger({
+                  functionName,
                   name: "retries",
                   value: options.retries,
               });
@@ -111,6 +115,7 @@ function resolveRetrySettings<Value>(
         options.minimumDelay === undefined
             ? defaultMinimumDelayMilliseconds
             : assertNonNegativeNumber({
+                  functionName,
                   name: "minimumDelay",
                   value: options.minimumDelay,
               });
@@ -118,23 +123,26 @@ function resolveRetrySettings<Value>(
         options.maximumDelay === undefined
             ? defaultMaximumDelayMilliseconds
             : assertNonNegativeNumber({
+                  functionName,
                   name: "maximumDelay",
                   value: options.maximumDelay,
               });
-    assertDelayRange({ minimumDelay, maximumDelay });
+    assertDelayRange({ functionName, minimumDelay, maximumDelay });
 
     const factor =
         options.factor === undefined
             ? defaultBackoffFactor
             : assertPositiveNumber({
+                  functionName,
                   name: "factor",
                   value: options.factor,
               });
-    const jitter = readJitter(options.jitter);
+    const jitter = readJitter(options.jitter, functionName);
     const timeout =
         options.timeout === undefined
             ? undefined
             : assertNonNegativeNumber({
+                  functionName,
                   name: "timeout",
                   value: options.timeout,
               });
@@ -142,6 +150,7 @@ function resolveRetrySettings<Value>(
         options.maximumElapsedTime === undefined
             ? undefined
             : assertNonNegativeNumber({
+                  functionName,
                   name: "maximumElapsedTime",
                   value: options.maximumElapsedTime,
               });
@@ -151,6 +160,7 @@ function resolveRetrySettings<Value>(
         !(options.signal instanceof AbortSignal)
     ) {
         throw typeError({
+            functionName,
             name: "signal",
             requirement: "an AbortSignal",
             received: options.signal,
@@ -162,6 +172,7 @@ function resolveRetrySettings<Value>(
         typeof options.respectRetryAfter !== "boolean"
     ) {
         throw typeError({
+            functionName,
             name: "respectRetryAfter",
             requirement: "a boolean",
             received: options.respectRetryAfter,
@@ -169,22 +180,32 @@ function resolveRetrySettings<Value>(
     }
 
     assertOptionalFunction({
+        functionName,
         name: "getRetryDelay",
         value: options.getRetryDelay,
     });
-    assertOptionalFunction({ name: "shouldRetry", value: options.shouldRetry });
-    assertOptionalFunction({ name: "onRetry", value: options.onRetry });
+    assertOptionalFunction({
+        functionName,
+        name: "shouldRetry",
+        value: options.shouldRetry,
+    });
+    assertOptionalFunction({
+        functionName,
+        name: "onRetry",
+        value: options.onRetry,
+    });
 
     const random = options.random ?? Math.random;
     if (typeof random !== "function") {
         throw typeError({
+            functionName,
             name: "random",
             requirement: "a function",
             received: random,
         });
     }
 
-    const preset = readPreset(options.preset);
+    const preset = readPreset(options.preset, functionName);
 
     return {
         run: options.run,
@@ -210,11 +231,17 @@ function resolveRetrySettings<Value>(
  *
  * `createRetry` uses this so a bad default throws at creation.
  */
-export function validateRetryOptions(options: CreateRetryOptionsType): void {
-    resolveRetrySettings({
-        ...options,
-        run: () => undefined,
-    });
+export function validateRetryOptions(
+    options: CreateRetryOptionsType,
+    functionName: string,
+): void {
+    resolveRetrySettings(
+        {
+            ...options,
+            run: () => undefined,
+        },
+        functionName,
+    );
 }
 
 async function executeRetry<Value>(
@@ -257,13 +284,17 @@ async function executeRetry<Value>(
     }
 }
 
-function readJitter(jitter: JitterModeType | undefined): JitterModeType {
+function readJitter(
+    jitter: JitterModeType | undefined,
+    functionName: string,
+): JitterModeType {
     if (jitter === undefined) return "full";
     if (jitter === "full" || jitter === "equal" || jitter === "none") {
         return jitter;
     }
 
     throw typeError({
+        functionName,
         name: "jitter",
         requirement: '"full", "equal", or "none"',
         received: jitter,
@@ -271,9 +302,11 @@ function readJitter(jitter: JitterModeType | undefined): JitterModeType {
 }
 
 function assertOptionalFunction({
+    functionName,
     name,
     value,
 }: {
+    functionName: string;
     name: string;
     value: unknown;
 }): void {
@@ -281,17 +314,22 @@ function assertOptionalFunction({
     if (typeof value === "function") return;
 
     throw typeError({
+        functionName,
         name,
         requirement: "a function",
         received: value,
     });
 }
 
-function readPreset(preset: RetryPresetType | undefined): RetryPresetType {
+function readPreset(
+    preset: RetryPresetType | undefined,
+    functionName: string,
+): RetryPresetType {
     if (preset === undefined) return "default";
     if (preset === "default" || preset === "llm") return preset;
 
     throw typeError({
+        functionName,
         name: "preset",
         requirement: '"default" or "llm"',
         received: preset,
@@ -500,6 +538,7 @@ async function failureIsRetryable<Value>({
         const decision = await settings.shouldRetry(context);
         if (typeof decision !== "boolean") {
             throw typeError({
+                functionName: "retry",
                 name: "shouldRetry",
                 requirement: "a function that returns a boolean",
                 received: decision,
@@ -540,6 +579,7 @@ async function readServerDelay<Value>({
                 hooked < 0
             ) {
                 throw rangeError({
+                    functionName: "retry",
                     name: "getRetryDelay",
                     requirement:
                         "a function that returns a finite number greater than or equal to 0, or undefined",
@@ -578,6 +618,7 @@ function jitterSpread({
     const unit = random();
     if (typeof unit !== "number" || !Number.isFinite(unit)) {
         throw rangeError({
+            functionName: "retry",
             name: "random",
             requirement: "a function that returns a finite number",
             received: unit,

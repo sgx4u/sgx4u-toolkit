@@ -34,9 +34,15 @@ export function getUniqueItems(input: unknown): unknown[] | undefined {
         readArrayArguments<GetUniqueItemsArgumentsType<unknown>>(input);
     if (resolved === undefined) return undefined;
 
-    assertChoice({ name: "keep", value: resolved.keep, choices: keepNames });
+    assertChoice({
+        functionName: "getUniqueItems",
+        name: "keep",
+        value: resolved.keep,
+        choices: keepNames,
+    });
     const equals = resolveEquals(
         resolved.equals as EqualsType<unknown> | undefined,
+        "getUniqueItems",
     );
     const array = readArray<unknown>(resolved.array);
     if (array === undefined) return undefined;

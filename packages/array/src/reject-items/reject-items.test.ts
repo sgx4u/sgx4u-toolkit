@@ -63,6 +63,8 @@ describe("rejectItems", () => {
                 array: [1],
                 predicate: "no" as unknown as () => boolean,
             }),
-        ).toThrow('`predicate` must be a function; received "no".');
+        ).toThrow(
+            'rejectItems: expected "predicate" to be a function, but received "no".',
+        );
     });
 });

@@ -31,6 +31,7 @@ export function takeWhile(takeWhileArguments: unknown): unknown[] | undefined {
     if (parsed === undefined) return undefined;
 
     const predicate = assertPredicate({
+        functionName: "takeWhile",
         name: "predicate",
         predicate: parsed.predicate,
     });

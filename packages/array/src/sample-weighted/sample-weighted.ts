@@ -41,11 +41,16 @@ export function sampleWeighted(input: unknown): unknown[] | undefined {
     const array = readArray(sampleWeightedArguments.array);
     if (array === undefined) return undefined;
 
-    assertIteratee({ name: "weight", value: sampleWeightedArguments.weight });
+    assertIteratee({
+        functionName: "sampleWeighted",
+        name: "weight",
+        value: sampleWeightedArguments.weight,
+    });
     const count =
         sampleWeightedArguments.count === undefined
             ? 1
             : assertNonNegativeInteger({
+                  functionName: "sampleWeighted",
                   name: "count",
                   value: sampleWeightedArguments.count,
               });
@@ -54,6 +59,7 @@ export function sampleWeighted(input: unknown): unknown[] | undefined {
         typeof sampleWeightedArguments.replacement !== "boolean"
     ) {
         throw typeError({
+            functionName: "sampleWeighted",
             name: "replacement",
             requirement: "a boolean",
             received: sampleWeightedArguments.replacement,
@@ -72,6 +78,7 @@ export function sampleWeighted(input: unknown): unknown[] | undefined {
     if (positiveCount === 0) return undefined;
     if (!replacement && count > positiveCount) {
         throw rangeError({
+            functionName: "sampleWeighted",
             name: "count",
             requirement: `less than or equal to the number of items with a positive weight (${positiveCount})`,
             received: count,
@@ -98,7 +105,7 @@ function readWeights<Item>({
         const value = read(array[index] as Item, index, array);
         if (typeof value !== "number" || !Number.isFinite(value) || value < 0) {
             throw new RangeError(
-                `\`weight\` must return a finite number greater than or equal to 0; received ${describeReceived(value)}.`,
+                `sampleWeighted: expected "weight" to return a finite number greater than or equal to 0, but received ${describeReceived(value)}.`,
             );
         }
 
@@ -202,5 +209,5 @@ function randomFrom(sampleWeightedArguments: {
         options.seed = sampleWeightedArguments.seed;
     }
 
-    return resolveRandom(options);
+    return resolveRandom({ functionName: "sampleWeighted", ...options });
 }

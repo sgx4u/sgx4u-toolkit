@@ -28,14 +28,17 @@ export function isIterateeValue(
  * @throws {@link TypeError} When `value` is not an iteratee.
  */
 export function assertIteratee({
+    functionName,
     name,
     value,
 }: {
+    functionName: string;
     name: string;
     value: unknown;
 }): void {
     if (!isIterateeValue(value)) {
         throw typeError({
+            functionName: functionName,
             name,
             requirement: "a property key or a function",
             received: value,
@@ -49,14 +52,21 @@ export function assertIteratee({
  * @throws {@link TypeError} When `value` is not a function.
  */
 export function assertFunction({
+    functionName,
     name,
     value,
 }: {
+    functionName: string;
     name: string;
     value: unknown;
 }): void {
     if (typeof value !== "function") {
-        throw typeError({ name, requirement: "a function", received: value });
+        throw typeError({
+            functionName: functionName,
+            name,
+            requirement: "a function",
+            received: value,
+        });
     }
 }
 
@@ -84,12 +94,14 @@ export function resolveIteratee<Item, Result>(
  * @throws {@link TypeError} When `predicate` is not a function.
  */
 export function assertPredicate<Item>({
+    functionName,
     name,
     predicate,
 }: {
+    functionName: string;
     name: string;
     predicate: unknown;
 }): PredicateType<Item> {
-    assertFunction({ name, value: predicate });
+    assertFunction({ functionName: functionName, name, value: predicate });
     return predicate as PredicateType<Item>;
 }

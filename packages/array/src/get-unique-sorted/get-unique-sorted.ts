@@ -50,7 +50,7 @@ function readKey<Item>(
 ): (item: Item, index: number, array: readonly Item[]) => unknown {
     if (by === undefined) return (item: Item) => item;
 
-    assertIteratee({ name: "by", value: by });
+    assertIteratee({ functionName: "getUniqueSorted", name: "by", value: by });
     return resolveIteratee(by as IterateeType<Item>);
 }
 

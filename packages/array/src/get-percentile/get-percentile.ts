@@ -42,11 +42,13 @@ export function getPercentile(input: unknown): number | undefined {
     if (array === undefined) return undefined;
 
     const percentile = assertFiniteNumber({
+        functionName: "getPercentile",
         name: "percentile",
         value: getPercentileArguments.percentile,
     });
     if (percentile < 0 || percentile > 100) {
         throw rangeError({
+            functionName: "getPercentile",
             name: "percentile",
             requirement: "a finite number from 0 through 100",
             received: percentile,
@@ -54,15 +56,24 @@ export function getPercentile(input: unknown): number | undefined {
     }
 
     assertChoice({
+        functionName: "getPercentile",
         name: "method",
         value: getPercentileArguments.method,
         choices: percentileMethods,
     });
     if (getPercentileArguments.by !== undefined) {
-        assertIteratee({ name: "by", value: getPercentileArguments.by });
+        assertIteratee({
+            functionName: "getPercentile",
+            name: "by",
+            value: getPercentileArguments.by,
+        });
     }
 
-    const samples = readFiniteNumbers({ array, by: getPercentileArguments.by });
+    const samples = readFiniteNumbers({
+        functionName: "getPercentile",
+        array,
+        by: getPercentileArguments.by,
+    });
     if (samples.length === 0) return undefined;
 
     const sorted = samples

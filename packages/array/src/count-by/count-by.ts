@@ -34,7 +34,7 @@ export function countBy(
         readArgumentRecord<CountByArgumentsType<unknown>>(countByArguments);
     if (resolved === undefined) return undefined;
 
-    assertIteratee({ name: "by", value: resolved.by });
+    assertIteratee({ functionName: "countBy", name: "by", value: resolved.by });
     const array = readArray<unknown>(resolved.array);
     if (array === undefined) return undefined;
 
