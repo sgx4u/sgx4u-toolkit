@@ -16,10 +16,12 @@ import type { CreateLLMRetryOptionsType } from "./create-llm-retry.type.js";
  * The preset retries 409 and 529 as well as the default statuses, and a
  * 403 whose rate-limit headers ask for a wait. The delay is the longest of
  * `Retry-After`, `getRateLimitReset`, a Gemini `RetryInfo` delay, and a
- * caller `getRetryDelay`. A Gemini per-day quota, or an Anthropic 429
- * whose body is a spend cap and whose headers give no delay, is not
- * retried. Pass `readBody` to enable those body checks. `preset` is always
- * `"llm"`. A caller `shouldRetry` replaces the default decision.
+ * caller `getRetryDelay`. `maximumDelay` still caps that wait, so raise it
+ * when a provider reset is longer than 30 seconds. A Gemini per-day quota,
+ * or an Anthropic 429 whose body is a spend cap and whose headers give no
+ * delay, is not retried. Pass `readBody` to enable those body checks.
+ * `preset` is always `"llm"`. A caller `shouldRetry` replaces the default
+ * decision.
  *
  * @throws {@link TypeError} When `options` is not an object, or an option has the wrong type.
  * @throws {@link RangeError} When a number option is out of range.
