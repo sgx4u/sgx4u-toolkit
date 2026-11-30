@@ -70,10 +70,17 @@ export function linkSpecifierEscapesRepository(
  */
 function isInsideRepository(candidate, rootDirectory) {
     const relativePath = path.relative(rootDirectory, candidate);
-    return (
-        relativePath === "" ||
-        (!relativePath.startsWith("..") && !path.isAbsolute(relativePath))
-    );
+    if (relativePath === "") {
+        return true;
+    }
+    if (path.isAbsolute(relativePath)) {
+        return false;
+    }
+    // `path.relative` of a sibling named `..inside` is `..inside`. That name
+    // starts with `..` and is still inside the repository. Only a `..`
+    // segment leaves it.
+    const [firstSegment] = relativePath.split(path.sep);
+    return firstSegment !== "..";
 }
 
 /**
