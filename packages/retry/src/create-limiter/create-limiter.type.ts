@@ -12,7 +12,7 @@ export type CreateLimiterOptionsType = {
     /**
      * Maximum number of tasks that may start in any rolling `interval`.
      *
-     * Omit it for no rate limit. `interval` is then required.
+     * Omit it for no rate limit.
      */
     maximumCallsPerInterval?: number;
 
