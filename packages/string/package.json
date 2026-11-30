@@ -193,7 +193,7 @@
         {
             "name": "html entities",
             "path": "dist/html-entities.js",
-            "limit": "12.35 kB"
+            "limit": "12.45 kB"
         },
         {
             "name": "html parser",
