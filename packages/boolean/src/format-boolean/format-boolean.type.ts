@@ -21,6 +21,7 @@ export type BooleanFormatStyleType =
  */
 export type BooleanCapitalizationType = "lower" | "sentence" | "upper";
 
+/** `formatBoolean` argument. `value` is required. The other fields are optional. */
 export type FormatBooleanInputType = {
     /** Value to format. Only a primitive boolean produces a string. */
     value: unknown;

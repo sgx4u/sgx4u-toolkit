@@ -3,7 +3,7 @@ import {
     defaultTruthyTokens,
 } from "../constants/default-tokens.constants.js";
 import { localeWordsByLanguage } from "../data/locale-words.data.js";
-import type { WordListModeType } from "../types/parse-options.type.js";
+import type { WordListModeType } from "../parse-boolean/parse-boolean.type.js";
 import { describeReceived } from "./describe-received.util.js";
 import { languageSubtag } from "./language-subtag.util.js";
 import { localeLowerCase } from "./locale-case.util.js";

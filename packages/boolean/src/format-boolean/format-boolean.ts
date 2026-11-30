@@ -1,14 +1,13 @@
 import { englishStyleWords } from "../constants/format-styles.constants.js";
 import { localeWordsByLanguage } from "../data/locale-words.data.js";
+import { resolveFormatOptions } from "../utils/resolve-format-options.util.js";
+import { describeReceived } from "../utils/describe-received.util.js";
+import { languageSubtag } from "../utils/language-subtag.util.js";
 import type {
     BooleanCapitalizationType,
     BooleanFormatStyleType,
     FormatBooleanInputType,
-} from "../types/format-options.type.js";
-import { resolveFormatOptions } from "../utils/assert-format-options.util.js";
-import { describeReceived } from "../utils/describe-received.util.js";
-import { languageSubtag } from "../utils/language-subtag.util.js";
-import { localeUpperCase } from "../utils/locale-case.util.js";
+} from "./format-boolean.type.js";
 
 /**
  * Turns a primitive boolean into a word.
@@ -106,4 +105,23 @@ function applyCapitalization({
     return word.replace(/^./su, (firstCharacter) =>
         localeUpperCase({ text: firstCharacter, locale }),
     );
+}
+
+/**
+ * `toLocaleUpperCase` throws `RangeError` when `locale` is structurally
+ * invalid, such as `""` or `fr_FR`. That tag is ordinary data, so the
+ * result falls back to `toUpperCase()`.
+ */
+function localeUpperCase({
+    text,
+    locale,
+}: {
+    text: string;
+    locale: string;
+}): string {
+    try {
+        return text.toLocaleUpperCase(locale);
+    } catch {
+        return text.toUpperCase();
+    }
 }

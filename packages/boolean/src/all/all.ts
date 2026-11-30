@@ -1,7 +1,7 @@
 import { countBooleanValues } from "../utils/count-boolean-values.util.js";
 
 /**
- * Reports whether every entry is `true`.
+ * Reports whether every entry is `true`, and an empty list is `true`.
  *
  * An empty list is `true`, matching `Array#every`. A non-boolean entry
  * returns `undefined` instead of coercing. The array is left unchanged.
