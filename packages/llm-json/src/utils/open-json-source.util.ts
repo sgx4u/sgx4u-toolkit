@@ -60,8 +60,11 @@ function readerIterator(
         released = true;
         // `cancel` does not drop the reader lock. `releaseLock` does, including
         // after a cancel, so a later `getReader` can run.
-        if (cancel) await reader.cancel();
-        reader.releaseLock();
+        try {
+            if (cancel) await reader.cancel();
+        } finally {
+            reader.releaseLock();
+        }
     }
 
     return {

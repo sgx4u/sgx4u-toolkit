@@ -80,6 +80,26 @@ describe("parseNDJSONStream", () => {
         expect(items[1]?.issues).toEqual([{ message: "mismatch" }]);
     });
 
+    it("releases the ReadableStream lock when iteration is cancelled", async () => {
+        let cancelled = false;
+        const source = new ReadableStream<string>({
+            pull(controller) {
+                controller.enqueue('{"a":1}\n');
+            },
+            cancel() {
+                cancelled = true;
+            },
+        });
+
+        for await (const item of parseNDJSONStream({ source })) {
+            expect(item).toMatchObject({ value: { a: 1 }, line: 1 });
+            break;
+        }
+
+        expect(cancelled).toBe(true);
+        expect(source.locked).toBe(false);
+    });
+
     it("throws when source is missing", () => {
         expect(() =>
             parseNDJSONStream({
