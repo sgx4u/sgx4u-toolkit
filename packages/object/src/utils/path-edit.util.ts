@@ -110,6 +110,8 @@ export function setPathSegments({
         value,
         prototypeKeys,
         mode: "set",
+        nullPrototype:
+            isObjectLikeValue(root) && Object.getPrototypeOf(root) === null,
     });
 }
 
@@ -140,6 +142,8 @@ export function unsetPathSegments({
         value: undefined,
         prototypeKeys,
         mode: "unset",
+        nullPrototype:
+            isObjectLikeValue(root) && Object.getPrototypeOf(root) === null,
     });
 }
 
@@ -210,6 +214,7 @@ function writeSegments({
     value,
     prototypeKeys,
     mode,
+    nullPrototype,
 }: {
     current: unknown;
     segments: readonly PathSegmentType[];
@@ -217,6 +222,7 @@ function writeSegments({
     value: unknown;
     prototypeKeys: PrototypeKeysType;
     mode: "set" | "unset";
+    nullPrototype: boolean;
 }): PathEditType {
     if (index >= segments.length) {
         return { result: value, changed: !Object.is(current, value) };
@@ -265,7 +271,8 @@ function writeSegments({
 
     if (mode === "unset") return { result: current, changed: false };
 
-    const created = numericIndex !== undefined ? [] : {};
+    const created =
+        numericIndex !== undefined ? [] : emptyRecord(nullPrototype);
     return writeSegments({
         current: created,
         segments,
@@ -273,7 +280,20 @@ function writeSegments({
         value,
         prototypeKeys,
         mode,
+        nullPrototype,
     });
+}
+
+/**
+ * An empty object with the prototype kind requested by the parent.
+ *
+ * A null-prototype parent keeps new dictionaries null-prototype, so a later
+ * assignment cannot walk `Object.prototype`.
+ */
+function emptyRecord(nullPrototype: boolean): object {
+    if (nullPrototype) return Object.create(null) as object;
+
+    return {};
 }
 
 /**
@@ -329,6 +349,7 @@ function writeArrayIndex({
               value,
               prototypeKeys,
               mode,
+              nullPrototype: Object.getPrototypeOf(current) === null,
           });
     if (!child.changed) return { result: current, changed: false };
 
@@ -390,6 +411,7 @@ function writeObjectKey({
               value,
               prototypeKeys,
               mode,
+              nullPrototype: Object.getPrototypeOf(current) === null,
           });
     if (!child.changed) return { result: current, changed: false };
     if (Array.isArray(current)) {

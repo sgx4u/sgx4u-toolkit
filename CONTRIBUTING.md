@@ -2,7 +2,7 @@
 
 ## Setup
 
-1. Install Node 24. `.nvmrc` is the version for development and CI. Published packages declare `node >= 22.12`.
+1. Install Node 24. `.nvmrc` is the version for development. CI also runs package tests on the current Node 22 release. The workspace installs on `^22.22.1`, `^24.11.0`, or Node 26 and newer, because that is what tsdown, ESLint, and lint-staged accept. Published packages declare `node >= 22.12`.
 2. Enable Corepack, or install pnpm 11.25.0. The `packageManager` field is the pin.
 3. Run `pnpm install`.
 4. Run `pnpm test`.

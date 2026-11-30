@@ -41,7 +41,7 @@ applyObjectPatch({
         kind: "object",
         properties: { id: { from: 1, kind: "changed", to: 2 } },
     },
-})
+});
 // { id: 2 }
 ```
 
@@ -63,6 +63,8 @@ An array diff rebuilds by the original index. A removed index is omitted and lat
 Root `"removed"`: `undefined`.
 Unknown `kind`, bad index, or incomplete field: `undefined`.
 Added index on an existing array slot: The new value, then the original element.
+A cycle whose other properties changed: The back-edge points at the patched object.
+An unchanged array hole: The hole stays a hole.
 Removed index: That element is omitted.
 
 ## Related

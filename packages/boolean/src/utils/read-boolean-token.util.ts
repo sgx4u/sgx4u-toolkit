@@ -1,39 +1,5 @@
-import { localeLowerCase } from "./locale-case.util.js";
+import { foldEnglishToken, foldLocaleToken } from "./locale-case.util.js";
 import type { ResolvedParseSettingsType } from "./resolve-parse-settings.util.js";
-
-/**
- * QWERTY neighbors for a–z, in alphabet order, not including the letter.
- *
- * One wrong neighboring key is the typo `lenient` accepts for `yes` and `no`.
- */
-const neighborGroups: readonly string[] = [
-    "qwszx",
-    "fghvn",
-    "sdfxv",
-    "wersfxcv",
-    "wrsdf",
-    "ertdgcvb",
-    "rtyfhvbn",
-    "tyugjbnm",
-    "uojkl",
-    "yuihknm",
-    "uiojlm",
-    "iopk",
-    "hjkn",
-    "ghjbm",
-    "ipkl",
-    "ol",
-    "was",
-    "etdfg",
-    "qweadzxc",
-    "ryfgh",
-    "yihjk",
-    "dfgcb",
-    "qeasd",
-    "asx",
-    "tughj",
-    "asx",
-];
 
 /**
  * Recognizes `value` with settings that have already been validated.
@@ -74,14 +40,19 @@ function readStringToken({
     const comparable = settings.trim ? value.trim() : value;
     if (comparable.length === 0) return undefined;
 
-    const englishForm = settings.caseSensitive
-        ? comparable
-        : comparable.toLowerCase();
+    const englishForm = foldEnglishToken({
+        token: comparable,
+        caseSensitive: settings.caseSensitive,
+    });
 
     if (settings.truthy.has(englishForm)) return true;
     if (settings.falsy.has(englishForm)) return false;
 
-    const localizedForm = localizedFold({ comparable, settings });
+    const localizedForm = foldLocaleToken({
+        token: comparable,
+        caseSensitive: settings.caseSensitive,
+        locale: settings.locale,
+    });
 
     if (settings.localeTruthy.has(localizedForm)) return true;
     if (settings.localeFalsy.has(localizedForm)) return false;
@@ -94,26 +65,6 @@ function readStringToken({
 }
 
 /**
- * Folds `comparable` the way locale and custom words were stored.
- *
- * @param comparable - The candidate, already trimmed when trim is on.
- */
-function localizedFold({
-    comparable,
-    settings,
-}: {
-    comparable: string;
-    settings: ResolvedParseSettingsType;
-}): string {
-    if (settings.caseSensitive) return comparable;
-    if (settings.locale !== undefined) {
-        return localeLowerCase({ text: comparable, locale: settings.locale });
-    }
-
-    return comparable.toLowerCase();
-}
-
-/**
  * Whether `candidate` is English `yes` or `no`, or one neighboring-key typo.
  *
  * Call this only after the strict word lists miss. An exact `yes` or `no`
@@ -122,9 +73,10 @@ function localizedFold({
  * the way English tokens are folded.
  *
  * A typo has the same length and exactly one different character, and that
- * character is a QWERTY neighbor of the intended one. `yss` matches `yes`
- * because `s` is next to `e`. `mo` matches `no` because `m` is next to `n`.
- * An extra letter, a missing letter, or a swap does not match.
+ * character shares an edge or a corner with the intended one. `yss` matches
+ * `yes` because `s` is next to `e`. `mo` matches `no` because `m` is next to
+ * `n`. `jes` does not match, because `j` is two keys away from `y`. An extra
+ * letter, a missing letter, or a swap does not match.
  *
  * @param candidate - The folded candidate. Not trimmed here.
  * @returns `true` for `yes`, `false` for `no`, or `undefined` when neither matches.
@@ -172,6 +124,58 @@ function charactersAdjacent({
     left: string;
     right: string;
 }): boolean {
-    const neighbors = neighborGroups[left.charCodeAt(0) - 97];
-    return neighbors !== undefined && neighbors.includes(right);
+    const neighbors = neighborsByLetter.get(left);
+    return neighbors !== undefined && neighbors.has(right);
+}
+
+/**
+ * Letter rows of a QWERTY keyboard. Each row sits half a key right of the
+ * one above, so `a` is between `q` and `w`.
+ */
+const keyboardRows = ["qwertyuiop", "asdfghjkl", "zxcvbnm"] as const;
+
+/**
+ * Neighbors of each letter, including diagonals.
+ *
+ * Two letters are neighbors when their centers are at most one key apart.
+ * `lenient` asks this only for `yes` and `no`. The map is built from the
+ * rows so a copied string cannot mark `j` as next to `y`, or give `x` the
+ * neighbors of `z`.
+ */
+const neighborsByLetter: ReadonlyMap<
+    string,
+    ReadonlySet<string>
+> = buildKeyboardNeighbors();
+
+function buildKeyboardNeighbors(): ReadonlyMap<string, ReadonlySet<string>> {
+    const positions = new Map<string, { row: number; column: number }>();
+
+    for (const [row, letters] of keyboardRows.entries()) {
+        for (let index = 0; index < letters.length; index += 1) {
+            positions.set(letters.charAt(index), {
+                row,
+                column: index * 2 + row,
+            });
+        }
+    }
+
+    const neighbors = new Map<string, ReadonlySet<string>>();
+
+    for (const [letter, position] of positions) {
+        const adjacent = new Set<string>();
+
+        for (const [other, otherPosition] of positions) {
+            if (other === letter) continue;
+            if (Math.abs(otherPosition.row - position.row) > 1) continue;
+
+            const columnDistance = Math.abs(
+                otherPosition.column - position.column,
+            );
+            if (columnDistance <= 2) adjacent.add(other);
+        }
+
+        neighbors.set(letter, adjacent);
+    }
+
+    return neighbors;
 }

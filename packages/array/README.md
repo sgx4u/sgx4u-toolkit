@@ -194,7 +194,7 @@ Out-of-range indexes return `undefined`. `insertItem` allows `index === array.le
 
 [`zip`](./src/zip/zip.md), [`zipWith`](./src/zip-with/zip-with.md), [`unzip`](./src/unzip/unzip.md), [`unzipWith`](./src/unzip-with/unzip-with.md), [`zipToObject`](./src/zip-to-object/zip-to-object.md), [`flatten`](./src/flatten/flatten.md), [`flattenDeep`](./src/flatten-deep/flatten-deep.md), [`flattenTree`](./src/flatten-tree/flatten-tree.md), [`transpose`](./src/transpose/transpose.md), [`interleave`](./src/interleave/interleave.md), [`concatArrays`](./src/concat-arrays/concat-arrays.md), [`joinItems`](./src/join-items/join-items.md)
 
-`flatten` walks arrays only. A cycle in `flattenTree` skips a node already on the current path.
+`flatten` walks arrays only. `flattenDeep` skips an array that is already an ancestor, so a cycle does not loop. A cycle in `flattenTree` skips a node already on the current path.
 
 ### Generate, sample, and aggregate
 

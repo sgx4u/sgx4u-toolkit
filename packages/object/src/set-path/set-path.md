@@ -76,6 +76,7 @@ A sparse hole: Filled. Other holes stay holes.
 `prototypeKeys: "keep"`: An own data property is defined. `Object.prototype` is unchanged.
 `prototypeKeys: "throw"`: `RangeError`. Nothing is written on the input.
 A dot path such as `a[0].b`: The path is applied. `a[0].b` is the key `a`, index `0`, then the key `b`.
+A missing object under a null-prototype parent: The new object is null-prototype too.
 
 Throws `RangeError` when `pathStyle` or `prototypeKeys` is unknown, `pathDelimiter` is empty, or a dangerous key is rejected.
 

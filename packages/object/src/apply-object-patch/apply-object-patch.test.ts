@@ -4,6 +4,17 @@ import { revertObjectPatch } from "../revert-object-patch/revert-object-patch.js
 import { valuesAreEqual } from "../utils/equal.util.js";
 import { applyObjectPatch } from "./apply-object-patch.js";
 
+/**
+ * `[1, empty, value]`. The hole is a missing index, not a stored `undefined`.
+ */
+function arrayWithHole(last: number): unknown[] {
+    const value: unknown[] = [];
+    value.length = 3;
+    value[0] = 1;
+    value[2] = last;
+    return value;
+}
+
 const equalOptions = {
     includeNonEnumerable: false,
     includeSymbols: false,
@@ -44,6 +55,62 @@ describe("applyObjectPatch", () => {
         expect(applied.meta.keep).toBeUndefined();
         expect(first.meta.keep).toBe(shared);
         expect(first.items).toEqual([1, 2, 3]);
+    });
+
+    it("round-trips a cycle when a property changes", () => {
+        const first: { self?: unknown; x: number } = { x: 1 };
+        first.self = first;
+        const second: { self?: unknown; x: number } = { x: 2 };
+        second.self = second;
+
+        roundTrip(first, second);
+        const applied = applyObjectPatch({
+            object: first,
+            patch: diffObjects({ first, second }),
+        }) as { self: unknown; x: number };
+
+        expect(applied.self).toBe(applied);
+        expect(applied.x).toBe(2);
+        expect(first.self).toBe(first);
+        expect(first.x).toBe(1);
+    });
+
+    it("round-trips a nested cycle when a child property changes", () => {
+        const first: { child?: { n: number; up?: unknown }; x: number } = {
+            x: 1,
+        };
+        first.child = { n: 1, up: first };
+        const second: { child?: { n: number; up?: unknown }; x: number } = {
+            x: 2,
+        };
+        second.child = { n: 2, up: second };
+
+        roundTrip(first, second);
+        const applied = applyObjectPatch({
+            object: first,
+            patch: diffObjects({ first, second }),
+        }) as { child: { up: unknown } };
+
+        expect(applied.child.up).toBe(applied);
+        expect(first.child.up).toBe(first);
+    });
+
+    it("round-trips an array hole beside a changed index", () => {
+        const first = arrayWithHole(3);
+        const second = arrayWithHole(4);
+
+        roundTrip(first, second);
+        const applied = applyObjectPatch({
+            object: first,
+            patch: diffObjects({ first, second }),
+        }) as unknown[];
+
+        expect(applied).toHaveLength(3);
+        expect(applied[0]).toBe(1);
+        expect(Object.hasOwn(applied, 1)).toBe(false);
+        expect(applied[2]).toBe(4);
+        expect(Object.hasOwn(first, 1)).toBe(false);
+        expect(first[2]).toBe(3);
     });
 
     it("round-trips an array insertion and an array deletion", () => {

@@ -1,0 +1,21 @@
+---
+"@sgx4u/contrast": minor
+---
+
+Summary: First release of @sgx4u/contrast, for WCAG 2.2 contrast between CSS colors.
+
+Added: `parseColor` parses a CSS sRGB color into channels from 0 to 255 and an alpha from 0 to 1. An unrecognized color returns `undefined`.
+
+Security: `parseColor` matches CSS numbers with a linear pattern, so a long invalid digit string with a trailing `e` is rejected without quadratic backtracking.
+
+Added: `getRelativeLuminance` returns the WCAG 2.2 relative luminance of an sRGB color. An unrecognized color returns `undefined`.
+
+Added: `getContrastRatio` returns the WCAG 2.2 contrast ratio between a foreground and a background. The ratio is not rounded. A translucent background returns `undefined`.
+
+Added: `meetsWCAGContrast` reports whether a foreground and background meet a WCAG 2.2 contrast threshold. The default is AA normal text, 4.5:1. Non-text has no AAA criterion, so AAA non-text uses 3:1.
+
+Added: `getWCAGContrastLevel` returns `"AAA"`, `"AA"`, or `"fail"` for the strongest WCAG 2.2 level the pair meets.
+
+Added: `getNearestPassingColor` returns the nearest lowercase `#rrggbb` whose contrast meets the same threshold. It searches OKLCH lightness and reduces chroma to stay inside sRGB. When neither black nor white can reach the threshold, it returns `undefined`.
+
+Added: `RGBColor`, `WCAGContrastLevelType`, `WCAGContrastUsageType`, and `WCAGContrastRatingType` describe a color and the WCAG level, usage, and rating.

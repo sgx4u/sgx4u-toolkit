@@ -1,0 +1,72 @@
+# `createChunker`
+
+Returns chunking functions with `config` bound in as the defaults.
+
+## Import
+
+```ts
+import { createChunker } from "@sgx4u/chunk";
+```
+
+## Signature
+
+```ts
+function createChunker(config?: CreateChunkerArgumentsType): ChunkerType;
+```
+
+## Parameters
+
+### `maxTokens`
+
+- **Type:** `number`
+- **Required:** no
+- **Default:** `800`
+- **Meaning:** Default ceiling for `chunkText`, `chunkMarkdown`, and `truncateMarkdownToTokens`.
+
+### `overlapTokens`
+
+- **Type:** `number`
+- **Required:** no
+- **Default:** `120`
+- **Meaning:** Default overlap for the chunk functions. Truncation does not use it.
+
+### `countTokens`
+
+- **Type:** `(text: string) => number`
+- **Required:** no
+- **Default:** `estimateTokenCount`
+- **Meaning:** Default counter for every returned function.
+
+### `locale`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:** `"en"`
+- **Meaning:** Default segmenter locale for the chunk functions. The returned `truncateMarkdownToTokens` uses it when it splits a paragraph, list item, or blockquote.
+
+### `preset`
+
+- **Type:** `"default" | "openai"`
+- **Required:** no
+- **Default:** `"default"`
+- **Meaning:** Applied before the explicit sizes on this object. A later call can set `preset` again, which resets both sizes before that call's explicit sizes apply.
+
+## Examples
+
+```ts
+const chunker = createChunker({ maxTokens: 200, overlapTokens: 20 });
+chunker.chunkText({ text: "hello" });
+// one chunk, tokenCount from estimateTokenCount
+
+chunker.truncateMarkdownToTokens({ markdown: "hello", marker: null });
+// the bound maxTokens is 200
+```
+
+## Edge cases
+
+Validation runs when the chunker is created. A bad size, counter, locale, or preset throws before the chunker is returned, with the same `RangeError` and `TypeError` cases as `chunkText`. A call can replace any stored field. Two chunkers do not share option objects, and creating one does not change `chunkText` imported from the package root. `truncateMarkdownToTokens` on the chunker may omit `maxTokens`; the stored ceiling is used. Passing `marker`, `countTokens`, or `minimumCodeLines` on that call replaces only that call.
+
+## Related
+
+- [`chunkText`](../chunk-text/chunk-text.md) and [`chunkMarkdown`](../chunk-markdown/chunk-markdown.md) are the unbound functions.
+- [`truncateMarkdownToTokens`](../truncate-markdown-to-tokens/truncate-markdown-to-tokens.md) uses locale `"en"` when it is called on its own.

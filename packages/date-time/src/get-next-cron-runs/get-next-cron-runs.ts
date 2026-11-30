@@ -12,7 +12,7 @@ import type { GetNextCronRunsArgumentsType } from "./get-next-cron-runs.type.js"
  * time runs once, at the earlier instant. The search stops at `endDate`
  * and after 366 days.
  *
- * @returns The runs, oldest first. An expression that does not parse returns `[]`. Returns `undefined` when `now` is not usable.
+ * @returns The runs, oldest first. An expression that does not parse returns `[]`. Returns `undefined` when `now` or `endDate` is not usable.
  * @throws {@link RangeError} When `count` is not an integer from 1 through 1000.
  * @example
  * getNextCronRuns({
@@ -51,6 +51,8 @@ export function getNextCronRuns({
         endDate === undefined
             ? undefined
             : readDateInput({ value: endDate, timeZone: zone })?.getTime();
+    if (endDate !== undefined && end === undefined) return undefined;
+
     return upcomingCronRuns({
         schedule: parsed,
         start,

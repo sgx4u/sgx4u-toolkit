@@ -78,6 +78,14 @@ describe("compareDurations", () => {
         ).toThrow(
             "`first` must be free of months and years, or pass `relativeTo`; received [object Object].",
         );
+        expect(() =>
+            compareDurations({
+                first: { days: 30 },
+                second: { months: 1 },
+            }),
+        ).toThrow(
+            "`second` must be free of months and years, or pass `relativeTo`; received [object Object].",
+        );
         expect(
             compareDurations({
                 first: { hours: 1, days: -1 },

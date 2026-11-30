@@ -19,6 +19,18 @@ function sparse(): string[] {
 }
 
 describe("groupByKeys", () => {
+    it("stores a __proto__ key as an own property", () => {
+        const result = groupByKeys({
+            array: [{ kind: "__proto__" }],
+            keys: ["kind"],
+        });
+
+        expect(Object.getPrototypeOf(result)).toBe(Object.prototype);
+        expect(
+            Object.getOwnPropertyDescriptor(result, "__proto__")?.value,
+        ).toEqual([{ kind: "__proto__" }]);
+    });
+
     it("nests one object per key and keeps items at the deepest level", () => {
         const rows: RowType[] = [
             { city: "Paris", kind: "a" },

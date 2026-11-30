@@ -20,6 +20,10 @@ const xmlNames: Readonly<Record<string, string>> = {
 /** Characters that are escaped even when the active level has no name. */
 const alwaysEscaped = new Set<string>(["&", "<", ">", '"', "'"]);
 
+const xmlNamesMap: ReadonlyMap<string, string> = new Map(
+    Object.entries(xmlNames),
+);
+
 let html5Names: Map<string, string> | undefined;
 let html4Names: Map<string, string> | undefined;
 let html4NameSet: Set<string> | undefined;
@@ -186,7 +190,7 @@ export function unescapeHTMLText({
 function namesForLevel(
     level: HtmlEntityLevelType,
 ): ReadonlyMap<string, string> {
-    if (level === "xml") return new Map(Object.entries(xmlNames));
+    if (level === "xml") return xmlNamesMap;
     if (level === "html4") {
         html4Names ??= buildReverseMap(html4EntityNames);
         return html4Names;

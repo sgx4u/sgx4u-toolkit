@@ -3,6 +3,7 @@ import type { GroupByKeysArgumentsType } from "./group-by-keys.type.js";
 import { copyArray } from "../utils/array.util.js";
 import { typeError } from "../utils/errors.util.js";
 import { assertIteratee, resolveIteratee } from "../utils/iteratee.util.js";
+import { assignOwnProperty } from "../utils/record.util.js";
 import {
     readArray,
     readArgumentRecord,
@@ -94,9 +95,13 @@ function nestGroups<Item>({
     const result: Record<string, unknown> = {};
     const lastLevel = depth === readers.length - 1;
     for (const [key, items] of buckets) {
-        result[key] = lastLevel
-            ? items
-            : nestGroups({ array: items, readers, depth: depth + 1 });
+        assignOwnProperty({
+            target: result,
+            key,
+            value: lastLevel
+                ? items
+                : nestGroups({ array: items, readers, depth: depth + 1 }),
+        });
     }
 
     return result;

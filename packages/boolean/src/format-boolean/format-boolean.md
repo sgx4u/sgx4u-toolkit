@@ -74,7 +74,7 @@ formatBoolean({ value: "true" });
 // undefined
 ```
 
-With the default English parse options, `parseBoolean(formatBoolean({ value, style })) === value` for every style. Pass the same `locale` to both functions to round-trip a locale yes/no word.
+With the default English parse options, `parseBoolean(formatBoolean({ value, style })) === value` for every style. Pass the same `locale` to both functions to round-trip a locale yes/no word. That includes `enabled-disabled` uppercased with `tr` or `az`, which writes `İ`, and Greek `όχι`, whose uppercase drops the tonos and still parses as `οχι`.
 
 ## Edge cases
 

@@ -41,6 +41,17 @@ catalog:
 minimumReleaseAgeExclude:
     - "@types/node@26.6.8"
 
+# pnpm 11 reads only auth and registry settings from .npmrc. These used to
+# live there, so install ignored them. engineStrict rejects a Node version
+# outside the root engines range. The workspace protocol is still what
+# packages commit; linking and preferring workspace packages covers a plain
+# range that matches one.
+engineStrict: true
+autoInstallPeers: true
+strictPeerDependencies: true
+preferWorkspacePackages: true
+linkWorkspacePackages: true
+
 # pnpm 11 runs dependency lifecycle scripts only when allowBuilds says so.
 # esbuild installs its binary; lefthook installs its hook binary.
 allowBuilds:
