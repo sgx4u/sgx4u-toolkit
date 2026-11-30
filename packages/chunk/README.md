@@ -131,13 +131,13 @@ Empty or whitespace-only text returns `[]` from the chunk functions. `truncateMa
 
 These functions throw. The message names the argument and the value received.
 
-| Function | Error | Why |
-| --- | --- | --- |
-| `estimateTokenCount` | `TypeError` | `text` is not a string. |
-| `chunkText`, `chunkMarkdown`, `createChunker` | `TypeError` | The options value is not an object, `text` is not a string, `countTokens` is not a function, `locale` is not a string, or `preset` is not `"default"` or `"openai"`. |
+| Function                                      | Error        | Why                                                                                                                                                                                                                                                                       |
+| --------------------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `estimateTokenCount`                          | `TypeError`  | `text` is not a string.                                                                                                                                                                                                                                                   |
+| `chunkText`, `chunkMarkdown`, `createChunker` | `TypeError`  | The options value is not an object, `text` is not a string, `countTokens` is not a function, `locale` is not a string, or `preset` is not `"default"` or `"openai"`.                                                                                                      |
 | `chunkText`, `chunkMarkdown`, `createChunker` | `RangeError` | `maxTokens` is not a positive integer, `overlapTokens` is negative, not an integer, or greater than or equal to `maxTokens`, `locale` is not a tag `Intl.Segmenter` accepts, `countTokens` returns a negative or non-finite number, or one grapheme is above `maxTokens`. |
-| `truncateMarkdownToTokens` | `TypeError` | The options value is not an object, `markdown` is not a string, `countTokens` is not a function, `marker` is not a function or `null`, or `marker` returns a non-string. |
-| `truncateMarkdownToTokens` | `RangeError` | `maxTokens` or `minimumCodeLines` is not a positive integer, `countTokens` returns a negative or non-finite number, or the marker cannot fit in `maxTokens`. |
+| `truncateMarkdownToTokens`                    | `TypeError`  | The options value is not an object, `markdown` is not a string, `countTokens` is not a function, `marker` is not a function or `null`, or `marker` returns a non-string.                                                                                                  |
+| `truncateMarkdownToTokens`                    | `RangeError` | `maxTokens` or `minimumCodeLines` is not a positive integer, `countTokens` returns a negative or non-finite number, or the marker cannot fit in `maxTokens`.                                                                                                              |
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 

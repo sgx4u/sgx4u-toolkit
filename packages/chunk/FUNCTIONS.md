@@ -6,8 +6,8 @@ A function that takes one value takes it directly. A function that takes several
 
 ## Token estimate
 
-| Function             | Parameters    | Returns  | Description                                                              |
-| -------------------- | ------------- | -------- | ------------------------------------------------------------------------ |
+| Function             | Parameters     | Returns  | Description                                                              |
+| -------------------- | -------------- | -------- | ------------------------------------------------------------------------ |
 | `estimateTokenCount` | `text: string` | `number` | Estimates a token count from ASCII characters and non-ASCII code points. |
 
 ## Chunks
@@ -18,16 +18,16 @@ A function that takes one value takes it directly. A function that takes several
 
 `ChunkPresetType` is `"default" | "openai"`.
 
-| Function         | Parameters                                                                                                                                                                      | Returns      | Description                                                     |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | --------------------------------------------------------------- |
-| `chunkText`      | `{ text: string, maxTokens?: number = 800, overlapTokens?: number = 120, countTokens?: CountTokensType = estimateTokenCount, locale?: string = "en", preset?: ChunkPresetType = "default" }` | `ChunkType[]` | Splits text into token-bounded chunks with source offsets.     |
-| `chunkMarkdown`  | same as `chunkText`                                                                                                                                                             | `ChunkType[]` | Splits Markdown into token-bounded chunks with heading paths.  |
+| Function        | Parameters                                                                                                                                                                                   | Returns       | Description                                                   |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ------------------------------------------------------------- |
+| `chunkText`     | `{ text: string, maxTokens?: number = 800, overlapTokens?: number = 120, countTokens?: CountTokensType = estimateTokenCount, locale?: string = "en", preset?: ChunkPresetType = "default" }` | `ChunkType[]` | Splits text into token-bounded chunks with source offsets.    |
+| `chunkMarkdown` | same as `chunkText`                                                                                                                                                                          | `ChunkType[]` | Splits Markdown into token-bounded chunks with heading paths. |
 
 ## Truncation
 
-| Function                     | Parameters                                                                                                                                                                                                 | Returns                                                                                          | Description                                                                  |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
-| `truncateMarkdownToTokens`   | `{ markdown: string, maxTokens: number, countTokens?: CountTokensType = estimateTokenCount, marker?: ((omitted: { blocks: number, tokens: number }) => string) \| null, minimumCodeLines?: number = 3 }` | `{ markdown: string, truncated: boolean, omittedBlocks: number, estimatedTokens: number }`       | Keeps a token-bounded prefix of Markdown and appends one omission marker.   |
+| Function                   | Parameters                                                                                                                                                                                               | Returns                                                                                    | Description                                                               |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| `truncateMarkdownToTokens` | `{ markdown: string, maxTokens: number, countTokens?: CountTokensType = estimateTokenCount, marker?: ((omitted: { blocks: number, tokens: number }) => string) \| null, minimumCodeLines?: number = 3 }` | `{ markdown: string, truncated: boolean, omittedBlocks: number, estimatedTokens: number }` | Keeps a token-bounded prefix of Markdown and appends one omission marker. |
 
 The default `marker` is `` (omitted) => `<!-- truncated: ${omitted.blocks} blocks, ~${omitted.tokens} tokens omitted -->` ``.
 
