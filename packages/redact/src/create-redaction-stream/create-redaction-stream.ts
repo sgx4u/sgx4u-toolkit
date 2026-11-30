@@ -130,14 +130,19 @@ class StreamRedactor {
     #emit(isFinal: boolean): string {
         const buffer = this.#context + this.#pending;
         const offset = this.#context.length;
+        const latestCut = isFinal ? buffer.length : this.#findLatestCut(buffer);
+        // Nothing can be written yet, so skip running the detectors.
+        if (latestCut <= offset) return "";
+
         const candidates = findCandidates({
             text: buffer,
             detectors: this.#settings.detectors,
         }).filter((candidate) => candidate.start >= offset);
-
-        const cut = isFinal
-            ? buffer.length
-            : this.#findCut({ buffer, offset, candidates });
+        const cut = moveCutBeforeCandidates({
+            cut: latestCut,
+            offset,
+            candidates,
+        });
         if (cut <= offset) return "";
 
         const settled = candidates.filter((candidate) => candidate.end <= cut);
@@ -162,34 +167,43 @@ class StreamRedactor {
         return replaced.text;
     }
 
-    #findCut({
-        buffer,
-        offset,
-        candidates,
-    }: {
-        buffer: string;
-        offset: number;
-        candidates: readonly CandidateType[];
-    }): number {
+    /** The cut before looking at candidates: hold-back and pending matches. */
+    #findLatestCut(buffer: string): number {
         let cut = buffer.length - this.#holdBack;
         for (const detector of this.#settings.detectors) {
             if (hasPendingStart(detector)) {
                 cut = Math.min(cut, detector.findPendingStart(buffer));
             }
         }
-
-        // Moving the cut back can make another candidate cross it, so
-        // repeat until none does.
-        let moved = true;
-        while (moved && cut > offset) {
-            moved = false;
-            for (const candidate of candidates) {
-                if (candidate.start < cut && candidate.end > cut) {
-                    cut = candidate.start;
-                    moved = true;
-                }
-            }
-        }
         return cut;
     }
+}
+
+/**
+ * Moves `cut` back to the start of every candidate that crosses it.
+ *
+ * Going through candidates from the latest start to the earliest, a moved
+ * cut can only be crossed by a candidate not yet visited, so one pass is
+ * enough.
+ */
+function moveCutBeforeCandidates({
+    cut,
+    offset,
+    candidates,
+}: {
+    cut: number;
+    offset: number;
+    candidates: readonly CandidateType[];
+}): number {
+    const byLatestStart = [...candidates].sort(
+        (first, second) => second.start - first.start,
+    );
+    let movedCut = cut;
+    for (const candidate of byLatestStart) {
+        if (movedCut <= offset) break;
+        if (candidate.start < movedCut && candidate.end > movedCut) {
+            movedCut = candidate.start;
+        }
+    }
+    return movedCut;
 }

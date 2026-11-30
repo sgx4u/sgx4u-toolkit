@@ -51,7 +51,7 @@ function createRedactionStream(
 - **Type:** `number`
 - **Required:** no
 - **Default:** The longest `maximumLength` of the detectors plus 8: 329 for the built-in detectors. A custom detector without `maximumLength` counts as 256.
-- **Meaning:** Characters held back at the end of the text received so far, so a value split across chunks is still found. JWTs and PEM private key blocks are held back until they end, up to 16 400 characters, whatever this is set to.
+- **Meaning:** Characters held back at the end of the text received so far, so a value split across chunks is still found. Text that could still become a JWT, and an open PEM private key block, is held back until it can no longer change, up to 16 400 characters, whatever this is set to.
 
 ## Examples
 
@@ -64,7 +64,7 @@ const redacted = textStream.pipeThrough(stream);
 
 ## Edge cases
 
-Text is held back until no match can still change, then written out, so output lags input by up to `holdBack` characters and everything left is written when the input closes. For any split of the input, the joined output and the vault equal what `redact` returns for the whole text. The one exception is placeholder collisions: the stream keeps a new placeholder clear of the text it has received so far, while `redact` sees the whole text, so a later chunk that already contains, say, `<EMAIL_ADDRESS_1>` can differ. The stream keeps the received text for that check, so its memory grows with the input. Whitespace is not a safe cut, because phone numbers, card numbers, Aadhaar numbers, and PEM blocks contain spaces. A chunk that is not a string errors the stream with `TypeError`. The function throws `TypeError` for an option or vault of the wrong type, and `RangeError` for an unknown detector name or style, or a `holdBack` that is not a non-negative integer.
+Text is held back until no match can still change, then written out, so output lags input by up to `holdBack` characters and everything left is written when the input closes. For any split of the input, the joined output and the vault equal what `redact` returns for the whole text. The one exception is placeholder collisions: the stream keeps a new placeholder clear of the text it has received so far, while `redact` sees the whole text, so a later chunk that already contains, say, `<EMAIL_ADDRESS_1>` can differ. The stream keeps the received text for that check, so its memory grows with the input. A chain of overlapping matches is held until it ends, because a later, longer match can change every choice in it; in ordinary text such chains are a few characters long. Whitespace is not a safe cut, because phone numbers, card numbers, Aadhaar numbers, and PEM blocks contain spaces. A chunk that is not a string errors the stream with `TypeError`. The function throws `TypeError` for an option or vault of the wrong type, and `RangeError` for an unknown detector name or style, or a `holdBack` that is not a non-negative integer.
 
 ## Related
 

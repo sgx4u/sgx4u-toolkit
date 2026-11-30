@@ -13,6 +13,16 @@ const JWTPattern = new RegExp(
 );
 const longestJWTLength = 16_392;
 const JWTCharacter = /[A-Za-z0-9/\\_.=-]/;
+// Text that more characters could still turn into a JWT match: a token
+// cut off anywhere, with the minimum lengths applied only to parts that
+// are already followed by their dot. Sticky, and `$` is the end of text.
+const JWTPrefixPattern = new RegExp(
+    String.raw`ey[a-zA-Z0-9]{0,2048}$|ey[a-zA-Z0-9]{17,2048}\.(?:e|ey[a-zA-Z0-9\/\\_-]{0,12288}|ey[a-zA-Z0-9\/\\_-]{17,12288}\.[a-zA-Z0-9\/\\_-]{0,2048}={0,2})?$`,
+    "y",
+);
+const alphanumericCharacter = /[a-zA-Z0-9]/;
+const longestHeaderLength = 2050;
+const shortestHeaderLength = 19;
 
 const JWTPatternDetector = createPatternDetector({
     entityType: "JWT",
@@ -36,8 +46,15 @@ export const JWTDetector: PendingMatchDetectorType = {
 
 /**
  * A token never contains a character outside the JWT alphabet, so only
- * the last run of JWT characters can still grow. Anything that starts more
- * than the longest token before the end is already complete.
+ * the last run of JWT characters can still grow. In that run, a pending
+ * token starts at an `ey` whose rest is still the start of a token, or at
+ * a final `e`. Anything that starts more than the longest token before
+ * the end is already complete.
+ *
+ * The header is letters and digits only, so the starts worth checking are
+ * one per alphanumeric stretch: the earliest `ey` close enough to the
+ * stretch's end. Later ones in the same stretch share its rest and only
+ * have a shorter header, so they cannot pass where it failed.
  */
 function findJWTPendingStart(text: string): number {
     let runStart = text.length;
@@ -48,5 +65,37 @@ function findJWTPendingStart(text: string): number {
     ) {
         runStart -= 1;
     }
-    return runStart;
+
+    // `ey` positions only move forward, so the search for them is shared
+    // by every stretch and stays linear.
+    let tokenStart = text.indexOf("ey", runStart);
+    let stretchStart = runStart;
+    while (tokenStart !== -1 && stretchStart < text.length) {
+        let stretchEnd = stretchStart;
+        while (alphanumericCharacter.test(text.charAt(stretchEnd))) {
+            stretchEnd += 1;
+        }
+
+        const searchFrom = Math.max(
+            stretchStart,
+            stretchEnd - longestHeaderLength,
+        );
+        if (tokenStart < searchFrom) {
+            tokenStart = text.indexOf("ey", searchFrom);
+        }
+        const isInStretch = tokenStart !== -1 && tokenStart + 2 <= stretchEnd;
+        const isHeaderLongEnough =
+            text.charAt(stretchEnd) !== "." ||
+            stretchEnd - tokenStart >= shortestHeaderLength;
+        if (isInStretch && isHeaderLongEnough) {
+            JWTPrefixPattern.lastIndex = tokenStart;
+            if (JWTPrefixPattern.test(text)) return tokenStart;
+        }
+
+        stretchStart = stretchEnd + 1;
+    }
+
+    return text.endsWith("e") && runStart < text.length
+        ? text.length - 1
+        : text.length;
 }

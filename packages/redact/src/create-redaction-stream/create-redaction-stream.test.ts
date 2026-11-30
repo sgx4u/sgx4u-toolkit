@@ -69,6 +69,43 @@ describe("createRedactionStream", () => {
         expect(result.text).toBe("token <JWT_1> end");
     });
 
+    it.each([
+        ["URL-safe Base64 with no ey", "ab-cd_EF".repeat(1000)],
+        ["ey headers too short for their dot", "eyJhbGciOi.".repeat(800)],
+        [
+            "ey followed by a character no header has",
+            "eyJhbGciOiJIUzI1NiJ9-x".repeat(400),
+        ],
+    ])(
+        "does not hold back a long run of JWT characters with %s",
+        async (_label, run) => {
+            const text = `start ${run} end`;
+            const result = await redactChunks(splitEvery(text, 100));
+            // With only the fixed hold-back, every chunk after the first
+            // few writes something.
+            expect(result.outputChunks.length).toBeGreaterThan(
+                text.length / 100 - 10,
+            );
+            expect(result.text).toBe(redact({ text }).text);
+        },
+    );
+
+    it("holds a JWT whose header ends exactly at a chunk boundary", async () => {
+        const token = [
+            join("ey", "JhbGciOiJIUzI1NiJ9"),
+            join("ey", "JzdWIiOiIxMjM0NTY3ODkwIn0"),
+            "c".repeat(43),
+        ].join(".");
+        const text = `token ${token} end`;
+        const cutAt = text.indexOf(".");
+        const result = await redactChunks([
+            text.slice(0, cutAt),
+            text.slice(cutAt, cutAt + 1),
+            text.slice(cutAt + 1),
+        ]);
+        expect(result.text).toBe("token <JWT_1> end");
+    });
+
     it("writes text out before the end when nothing is pending", async () => {
         const text = `${"word ".repeat(200)}jane@example.com`;
         const result = await redactChunks(splitEvery(text, 100));
