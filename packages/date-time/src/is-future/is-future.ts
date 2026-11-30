@@ -4,6 +4,9 @@ import type { IsFutureArgumentsType } from "./is-future.type.js";
 /**
  * Reports whether a date is strictly after now.
  *
+ * Equal to `now` returns `false`. A value that is not a real date returns
+ * `false`.
+ *
  * @example
  * isFuture({ date: "2027-01-01T00:00:00Z", now: "2026-01-01T00:00:00Z" }); // true
  */

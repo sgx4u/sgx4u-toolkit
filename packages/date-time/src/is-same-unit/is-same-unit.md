@@ -83,7 +83,7 @@ isSameUnit({
 
 ## Edge cases
 
-The comparison uses the start of the unit, so a daylight-saving day still counts as one day. A week uses `weekStartsOn`, which defaults to Monday. An unknown unit or zone throws a `RangeError`.
+The comparison uses the start of the unit, so a daylight-saving day still counts as one day. A week uses `weekStartsOn`, which defaults to Monday. An unknown unit or zone throws a `RangeError`. A value that is not a real date returns `false`.
 
 ## Related
 

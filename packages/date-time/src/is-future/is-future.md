@@ -47,7 +47,7 @@ isFuture({ date: "2025-01-01T00:00:00Z", now: "2026-01-01T00:00:00Z" });
 
 ## Edge cases
 
-Equal to `now` returns `false`. `now` defaults to the current time, read on each call. A value that is not a real date returns `undefined`.
+Equal to `now` returns `false`. `now` defaults to the current time, read on each call. A value that is not a real date returns `false`.
 
 ## Related
 

@@ -12,6 +12,7 @@ import type { IsSameUnitArgumentsType } from "./is-same-unit.type.js";
  *
  * A week uses `weekStartsOn`, which defaults to Monday. The comparison is
  * the start of that unit, so a daylight-saving day still counts as one day.
+ * A value that is not a real date returns `false`.
  *
  * @throws {@link RangeError} When the unit, zone, or `weekStartsOn` is invalid.
  * @example

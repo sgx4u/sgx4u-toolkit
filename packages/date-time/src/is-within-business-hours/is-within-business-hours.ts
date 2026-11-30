@@ -8,7 +8,8 @@ import type { IsWithinBusinessHoursArgumentsType } from "./is-within-business-ho
 /**
  * Reports whether a date is inside working hours on a business day.
  *
- * The default window is 09:00–17:00. The end is excluded.
+ * The default window is 09:00–17:00. The end is excluded. A value that
+ * is not a real date returns `false`.
  *
  * @throws {@link TypeError} When `workingDays` or `businessHours` has the wrong type.
  * @throws {@link RangeError} When `timeZone` is not usable.

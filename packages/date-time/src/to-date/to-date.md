@@ -52,7 +52,7 @@ toDate({
 
 ## Edge cases
 
-A `Date` or a millisecond timestamp is that instant, and the result is a new object. A date-time string with an offset is that exact instant. `timeZone` applies to a `YYYY-MM-DD` string, which is midnight in that zone. An invalid date throws `RangeError`. A value of another type throws `TypeError`. An unusable `timeZone` throws `RangeError`.
+A `Date` or a millisecond timestamp is that instant, and the result is a new object. A date-time string with an offset is that exact instant. `timeZone` applies to a `YYYY-MM-DD` string, which is midnight in that zone. A value that is not a real date returns `undefined`. An unusable `timeZone` throws `RangeError`.
 
 A date-only midnight uses compatible disambiguation. A daylight-saving gap that skips midnight moves forward to the first instant that exists, which is why `2024-09-08` in `America/Santiago` is `2024-09-08T04:00:00.000Z`. A repeated midnight keeps the earlier instant.
 

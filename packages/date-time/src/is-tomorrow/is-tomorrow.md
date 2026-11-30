@@ -66,7 +66,7 @@ isTomorrow({
 
 ## Edge cases
 
-Tomorrow is the next calendar day in `timeZone`, not a 24-hour offset. An instant equal to `now` is today, not tomorrow. A value that is not a real date returns `undefined`.
+Tomorrow is the next calendar day in `timeZone`, not a 24-hour offset. An instant equal to `now` is today, not tomorrow. A value that is not a real date returns `false`.
 
 ## Related
 

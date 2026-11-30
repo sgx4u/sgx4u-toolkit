@@ -89,7 +89,7 @@ Friday 27 November 2026 is inside the first range and Monday 30 November is excl
 
 ## Edge cases
 
-The calendar day of `later` is excluded. The result is negative when `later` is before `earlier`. A holiday in the range is skipped. 3660 consecutive days with no business day throws `RangeError`. An invalid date throws `RangeError`.
+The calendar day of `later` is excluded. The result is negative when `later` is before `earlier`. A holiday in the range is skipped. 3660 consecutive days with no business day throws `RangeError`. A date that is not usable returns `undefined`.
 
 ## Related
 

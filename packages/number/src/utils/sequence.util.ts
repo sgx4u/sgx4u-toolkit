@@ -4,8 +4,9 @@ import { addDecimal } from "./decimal-arithmetic.util.js";
 /**
  * Builds `[start, end)` or `[start, end]` using decimal steps.
  *
- * Throws `RangeError` when `step` is zero, has the wrong sign, or the
- * sequence would be longer than {@link maximumSequenceLength}.
+ * Throws `RangeError` when `start`, `end`, or `step` is not finite, `step`
+ * is zero or has the wrong sign, or the sequence would be longer than
+ * {@link maximumSequenceLength}.
  */
 export function createNumericSequence({
     start,

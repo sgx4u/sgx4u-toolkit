@@ -66,7 +66,7 @@ isYesterday({
 
 ## Edge cases
 
-Yesterday is the previous calendar day in `timeZone`, not a 24-hour offset. 20:00 UTC on 26 November is already 27 November in Asia/Kolkata, so noon UTC that day is yesterday there. A value that is not a real date returns `undefined`.
+Yesterday is the previous calendar day in `timeZone`, not a 24-hour offset. 20:00 UTC on 26 November is already 27 November in Asia/Kolkata, so noon UTC that day is yesterday there. A value that is not a real date returns `false`.
 
 ## Related
 

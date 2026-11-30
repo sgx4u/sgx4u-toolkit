@@ -10,6 +10,7 @@ import type { IsBusinessDayArgumentsType } from "./is-business-day.type.js";
  *
  * A business day is a day whose ISO weekday is in `workingDays` and that
  * `holidays` does not match. The default working week is Monday through Friday.
+ * A value that is not a real date returns `false`.
  *
  * @throws {@link TypeError} When `workingDays` or `businessHours` has the wrong type.
  * @throws {@link RangeError} When `timeZone` is not usable.
