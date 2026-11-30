@@ -32,7 +32,7 @@ fromJulianDate(2440587.5)?.toISOString();
 
 ## Edge cases
 
-A non-finite `julianDate`, or a value outside the range `Date` can store, returns `undefined`.
+A non-finite `julianDate`, or a value outside the range `Date` can store, returns `undefined`. The result is rounded to the nearest millisecond, so a date converted with `toJulianDate` and back stays on the same millisecond for civil years 0 through 9999, where a Julian Date has sub-millisecond resolution.
 
 ## Related
 

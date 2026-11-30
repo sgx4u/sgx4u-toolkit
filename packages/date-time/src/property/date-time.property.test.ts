@@ -48,6 +48,21 @@ const finiteInstant = fc
     })
     .map((epochMilliseconds) => new Date(epochMilliseconds));
 
+function utcYearStart(year: number): number {
+    const date = new Date(0);
+    date.setUTCFullYear(year, 0, 1);
+    date.setUTCHours(0, 0, 0, 0);
+    return date.getTime();
+}
+
+/** Every millisecond in years 0 through 9999, where a Julian Date still has sub-millisecond resolution. */
+const civilYearInstant = fc
+    .integer({
+        min: utcYearStart(0),
+        max: utcYearStart(10_000) - 1,
+    })
+    .map((epochMilliseconds) => new Date(epochMilliseconds));
+
 const clockDuration = fc.record({
     hours: fc.integer({ min: 0, max: 48 }),
     minutes: fc.integer({ min: 0, max: 59 }),
@@ -256,23 +271,16 @@ describe("property tests", () => {
         );
     });
 
-    it("returns a Julian date within one millisecond of the original instant", () => {
+    it("round-trips a Julian date to the same millisecond for every civil-year instant", () => {
         fc.assert(
-            fc.property(finiteInstant, (date) => {
+            fc.property(civilYearInstant, (date) => {
                 const julian = toJulianDate(date);
-                expect(
-                    Math.abs(
-                        fromJulianDate(julian!)!.getTime() - date.getTime(),
-                    ),
-                ).toBeLessThanOrEqual(1);
+                expect(julian).toBeDefined();
+                expect(fromJulianDate(julian!)!.getTime()).toBe(date.getTime());
             }),
-            { numRuns: 30, seed: propertySeed },
+            { numRuns: 80, seed: propertySeed },
         );
     });
-
-    it.todo(
-        "round-trips a Julian date to the same millisecond; 1961-04-14T03:24:52.508Z currently drifts by 1ms",
-    );
 
     it("round-trips HTTP and RFC 2822 text at whole seconds", () => {
         const wholeSecond = fc
