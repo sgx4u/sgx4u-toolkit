@@ -80,6 +80,8 @@ export type RetryOptionsType<Value> = {
     /**
      * Delay before attempt 2, in milliseconds, before jitter and the cap.
      *
+     * Must not be greater than `maximumDelay`, including its default.
+     *
      * @defaultValue 500
      */
     minimumDelay?: number;

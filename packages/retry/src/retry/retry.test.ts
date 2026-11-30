@@ -441,6 +441,17 @@ describe("retry", () => {
 
     it("throws when options are not usable", async () => {
         expect(() => retry(null as never)).toThrow(TypeError);
+        expect(() => retry([() => "done"] as never)).toThrow(
+            "`options` must be an object; received",
+        );
+        expect(() =>
+            retry({ run: () => "done", minimumDelay: 600, maximumDelay: 500 }),
+        ).toThrow(
+            "`minimumDelay` must be less than or equal to `maximumDelay` (500); received 600.",
+        );
+        expect(() =>
+            retry({ run: () => "done", minimumDelay: 40_000 }),
+        ).toThrow(RangeError);
         expect(() => retry({ run: "nope" as never })).toThrow(/run/);
         expect(() => retry({ run: () => "done", retries: -1 })).toThrow(
             RangeError,
@@ -677,7 +688,7 @@ describe("retry", () => {
                         const delays: number[] = [];
                         const promise = retry({
                             retries: 1,
-                            minimumDelay: 50,
+                            minimumDelay: Math.min(50, maximumDelay),
                             maximumDelay,
                             jitter: "full",
                             random: () => randomUnit,

@@ -167,6 +167,14 @@ describe("getBackoffDelay", () => {
         });
     });
 
+    it("throws a TypeError when options is not a plain object", () => {
+        expect(() => getBackoffDelay(null as never)).toThrow(TypeError);
+        expect(() => getBackoffDelay("2" as never)).toThrow(TypeError);
+        expect(() => getBackoffDelay([2] as never)).toThrow(
+            "`options` must be an object; received",
+        );
+    });
+
     it("throws when attempt is not a positive integer", () => {
         expect(() => getBackoffDelay({ attempt: 0 })).toThrow(RangeError);
         expect(() => getBackoffDelay({ attempt: 1.5 })).toThrow(RangeError);
@@ -180,6 +188,26 @@ describe("getBackoffDelay", () => {
     });
 
     it("throws when a delay option is out of range", () => {
+        expect(() =>
+            getBackoffDelay({
+                attempt: 2,
+                minimumDelay: 600,
+                maximumDelay: 500,
+            }),
+        ).toThrow(
+            "`minimumDelay` must be less than or equal to `maximumDelay` (500); received 600.",
+        );
+        expect(() =>
+            getBackoffDelay({ attempt: 2, minimumDelay: 40_000 }),
+        ).toThrow(RangeError);
+        expect(
+            getBackoffDelay({
+                attempt: 2,
+                minimumDelay: 500,
+                maximumDelay: 500,
+                jitter: "none",
+            }),
+        ).toBe(500);
         expect(() =>
             getBackoffDelay({ attempt: 2, minimumDelay: -1, jitter: "none" }),
         ).toThrow(RangeError);
@@ -248,7 +276,7 @@ describe("getBackoffDelay", () => {
                 ) => {
                     const delay = getBackoffDelay({
                         attempt,
-                        minimumDelay,
+                        minimumDelay: Math.min(minimumDelay, maximumDelay),
                         maximumDelay,
                         factor,
                         jitter,

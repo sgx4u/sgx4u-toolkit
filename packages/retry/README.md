@@ -192,16 +192,16 @@ A missing or malformed header returns `undefined`. `isRetryableStatus` returns `
 
 These functions throw. The message names the argument and the value received.
 
-| Function                                 | Error                     | Why                                                                                                                            |
-| ---------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `retry`, `createRetry`, `createLLMRetry` | `TypeError`               | `options` is not an object, or an option has the wrong type.                                                                   |
-| `retry`, `createRetry`, `createLLMRetry` | `RangeError`              | A count or a delay is out of range, or `getRetryDelay` returns a value that is not a finite number greater than or equal to 0. |
-| `getBackoffDelay`                        | `TypeError`, `RangeError` | An option has the wrong type, or a number is out of range. `random` returning a non-finite number is a `RangeError`.           |
-| `getRetryAfter`, `getRateLimitReset`     | `TypeError`, `RangeError` | `now` is not a number, or `now` is not finite.                                                                                 |
-| `withTimeout`                            | `TypeError`, `RangeError` | `run` is not a function, `signal` is not an `AbortSignal`, or `timeout` is negative or not finite.                             |
-| `createLimiter`                          | `TypeError`, `RangeError` | An option has the wrong type, a limit is out of range, or `interval` is missing while `maximumCallsPerInterval` is set.        |
-| `limiter.schedule`                       | `TypeError`               | `task` is not a function, or the per-call options are not an object.                                                           |
-| `limiter.schedule`                       | `RangeError`              | The queue is already full. The promise rejects.                                                                                |
+| Function                                 | Error                     | Why                                                                                                                                                                           |
+| ---------------------------------------- | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `retry`, `createRetry`, `createLLMRetry` | `TypeError`               | `options` is not an object, or an option has the wrong type.                                                                                                                  |
+| `retry`, `createRetry`, `createLLMRetry` | `RangeError`              | A count or a delay is out of range, `minimumDelay` is greater than `maximumDelay`, or `getRetryDelay` returns a value that is not a finite number greater than or equal to 0. |
+| `getBackoffDelay`                        | `TypeError`, `RangeError` | An option has the wrong type, a number is out of range, or `minimumDelay` is greater than `maximumDelay`. `random` returning a non-finite number is a `RangeError`.           |
+| `getRetryAfter`, `getRateLimitReset`     | `TypeError`, `RangeError` | `now` is not a number, or `now` is not finite.                                                                                                                                |
+| `withTimeout`                            | `TypeError`, `RangeError` | `run` is not a function, `signal` is not an `AbortSignal`, or `timeout` is negative or not finite.                                                                            |
+| `createLimiter`                          | `TypeError`, `RangeError` | An option has the wrong type, a limit is out of range, or `interval` is missing while `maximumCallsPerInterval` is set.                                                       |
+| `limiter.schedule`                       | `TypeError`               | `task` is not a function, or the per-call options are not an object.                                                                                                          |
+| `limiter.schedule`                       | `RangeError`              | The queue is already full. The promise rejects.                                                                                                                               |
 
 A caller abort rejects with `signal.reason`. A timeout rejects with a `TimeoutError` `DOMException`.
 

@@ -4,6 +4,7 @@ import {
     defaultMinimumDelayMilliseconds,
 } from "../constants/retry-defaults.constants.js";
 import {
+    assertDelayRange,
     assertNonNegativeNumber,
     assertPositiveInteger,
     assertPositiveNumber,
@@ -22,8 +23,8 @@ import type {
  * jitter. The same options always return the same delay when `random` does.
  * `options` is not modified.
  *
- * @throws {@link TypeError} When an option has the wrong type.
- * @throws {@link RangeError} When a number option is out of range, or `random` does not return a finite number.
+ * @throws {@link TypeError} When `options` is not an object, or an option has the wrong type.
+ * @throws {@link RangeError} When a number option is out of range, `minimumDelay` is greater than `maximumDelay`, or `random` does not return a finite number.
  * @example
  * getBackoffDelay({ attempt: 3, jitter: "none" }); // 1000
  */
@@ -49,7 +50,11 @@ type ResolvedBackoffOptionsType = {
 function resolveBackoffOptions(
     options: GetBackoffDelayOptionsType,
 ): ResolvedBackoffOptionsType {
-    if (options === null || typeof options !== "object") {
+    if (
+        options === null ||
+        typeof options !== "object" ||
+        Array.isArray(options)
+    ) {
         throw typeError({
             name: "options",
             requirement: "an object",
@@ -75,6 +80,8 @@ function resolveBackoffOptions(
                   name: "maximumDelay",
                   value: options.maximumDelay,
               });
+    assertDelayRange({ minimumDelay, maximumDelay });
+
     const factor =
         options.factor === undefined
             ? defaultBackoffFactor

@@ -35,7 +35,7 @@ function retry<Value>(options: RetryOptionsType<Value>): Promise<Value>;
 - **Type:** `number`
 - **Required:** no
 - **Default:** `500`
-- **Meaning:** Delay before attempt 2, in milliseconds, before jitter and the cap.
+- **Meaning:** Delay before attempt 2, in milliseconds, before jitter and the cap. Must not be greater than `maximumDelay`.
 
 ### `maximumDelay`
 
@@ -138,7 +138,7 @@ await retry({
 
 ## Edge cases
 
-`retries` of 0 calls `run` once. When the attempts run out, the last error is rethrown, or the last `Response` is returned. The promise is never fulfilled with `undefined` for that reason. A caller abort rejects with `signal.reason` and is not retried. A negative or non-integer `retries`, a non-finite delay, a `factor` that is not greater than 0, or an option of the wrong type throws `TypeError` or `RangeError`. The message names the argument and the received value. `getRetryDelay` returning a negative number or `NaN` throws `RangeError`. `shouldRetry` returning a non-boolean throws `TypeError`.
+`retries` of 0 calls `run` once. When the attempts run out, the last error is rethrown, or the last `Response` is returned. The promise is never fulfilled with `undefined` for that reason. A caller abort rejects with `signal.reason` and is not retried. A negative or non-integer `retries`, a non-finite delay, a `factor` that is not greater than 0, a `minimumDelay` greater than `maximumDelay`, an array or other non-object `options`, or an option of the wrong type throws `TypeError` or `RangeError`. The message names the argument and the received value. `getRetryDelay` returning a negative number or `NaN` throws `RangeError`. `shouldRetry` returning a non-boolean throws `TypeError`.
 
 ## Related
 

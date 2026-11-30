@@ -92,6 +92,15 @@ describe("createRetry", () => {
         expect(() => createRetry(null as never)).toThrow(TypeError);
         expect(() => createRetry([] as never)).toThrow(TypeError);
         expect(() => createRetry({ retries: -1 })).toThrow(RangeError);
+        expect(() =>
+            createRetry({ minimumDelay: 600, maximumDelay: 500 }),
+        ).toThrow(/minimumDelay/);
+        expect(() =>
+            createRetry({ maximumDelay: 100 }).retry({
+                run: () => "done",
+                minimumDelay: 200,
+            }),
+        ).toThrow(/minimumDelay/);
         expect(() => createRetry({ preset: "chat" as never })).toThrow(
             /preset/,
         );

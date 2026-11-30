@@ -28,7 +28,7 @@ function getBackoffDelay(options: GetBackoffDelayOptionsType): number;
 - **Type:** `number`
 - **Required:** no
 - **Default:** `500`
-- **Meaning:** Delay before attempt 2, before jitter and the cap.
+- **Meaning:** Delay before attempt 2, before jitter and the cap. Must not be greater than `maximumDelay`.
 
 ### `maximumDelay`
 
@@ -79,7 +79,7 @@ getBackoffDelay({
 
 ## Edge cases
 
-The delay before attempt 2 is `minimumDelay`. Later attempts use `minimumDelay * factor^(attempt - 2)`, then the cap, then jitter. The result stays inside 0 and `maximumDelay` inclusive. A product that overflows is the cap. `options` is not modified. The same options return the same delay when `random` does. `attempt` below 1, a fractional `attempt`, a negative delay, or a `factor` that is not greater than 0 throws `RangeError`. A value of the wrong type throws `TypeError`. `random` returning a non-finite number throws `RangeError`.
+The delay before attempt 2 is `minimumDelay`. Later attempts use `minimumDelay * factor^(attempt - 2)`, then the cap, then jitter. The result stays inside 0 and `maximumDelay` inclusive. A product that overflows is the cap. `options` is not modified. The same options return the same delay when `random` does. `attempt` below 1, a fractional `attempt`, a negative delay, a `minimumDelay` greater than `maximumDelay`, or a `factor` that is not greater than 0 throws `RangeError`. A value of the wrong type, or `options` that is not a plain object (an array included), throws `TypeError`. `random` returning a non-finite number throws `RangeError`.
 
 ## Related
 

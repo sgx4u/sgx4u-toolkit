@@ -10,6 +10,7 @@ import {
     defaultRetryCount,
 } from "../constants/retry-defaults.constants.js";
 import {
+    assertDelayRange,
     assertNonNegativeInteger,
     assertNonNegativeNumber,
     assertPositiveNumber,
@@ -66,8 +67,8 @@ type ResolvedRetrySettingsType<Value> = {
  * minimum. Jitter is added on top of it and cannot shorten it.
  * `maximumDelay` and `maximumElapsedTime` can.
  *
- * @throws {@link TypeError} When an option has the wrong type.
- * @throws {@link RangeError} When a number option is out of range, or `getRetryDelay` returns a value that is not a finite number.
+ * @throws {@link TypeError} When `options` is not an object, or an option has the wrong type.
+ * @throws {@link RangeError} When a number option is out of range, `minimumDelay` is greater than `maximumDelay`, or `getRetryDelay` returns a value that is not a finite number.
  * @example
  * await retry({ run: async () => "done", retries: 0 }); // "done"
  */
@@ -79,7 +80,11 @@ export function retry<Value>(options: RetryOptionsType<Value>): Promise<Value> {
 function resolveRetrySettings<Value>(
     options: RetryOptionsType<Value>,
 ): ResolvedRetrySettingsType<Value> {
-    if (options === null || typeof options !== "object") {
+    if (
+        options === null ||
+        typeof options !== "object" ||
+        Array.isArray(options)
+    ) {
         throw typeError({
             name: "options",
             requirement: "an object",
@@ -116,6 +121,8 @@ function resolveRetrySettings<Value>(
                   name: "maximumDelay",
                   value: options.maximumDelay,
               });
+    assertDelayRange({ minimumDelay, maximumDelay });
+
     const factor =
         options.factor === undefined
             ? defaultBackoffFactor
