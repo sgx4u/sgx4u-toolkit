@@ -235,6 +235,8 @@ export function pushJSONText(
 export function finishJSONReader(state: ReaderState): void {
     if (state.failed || state.stopped) return;
 
+    // A document that is only `12` is complete JSON. The same digits at the
+    // end of an open container stay pending, because another digit may arrive.
     const rootCompleteNumber =
         state.stack.length === 0 &&
         state.token.kind === "number" &&

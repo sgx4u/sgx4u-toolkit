@@ -14,6 +14,8 @@ export interface CreateJSONStreamOptions<Output> {
      *
      * Issues are placed on the last update. An incomplete stream is not
      * validated.
+     *
+     * @defaultValue omitted
      */
     schema?: StandardSchemaV1<unknown, Output>;
 

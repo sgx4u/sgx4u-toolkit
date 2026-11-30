@@ -13,6 +13,8 @@ export interface ParseNDJSONStreamOptions<Output> {
      * Standard Schema checked for each complete line.
      *
      * A line that is still incomplete is not validated.
+     *
+     * @defaultValue omitted
      */
     schema?: StandardSchemaV1<unknown, Output>;
 

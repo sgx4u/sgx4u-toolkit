@@ -12,6 +12,8 @@ export interface ParseLLMJSONOptions<Output> {
      * Standard Schema checked after a value is read.
      *
      * Omitted means the value is not validated. `issues` is then empty.
+     *
+     * @defaultValue omitted
      */
     schema?: StandardSchemaV1<unknown, Output>;
 
