@@ -1,6 +1,9 @@
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { splitAt } from "./split-at.js";
 import type { SplitAtArgumentsType } from "./split-at.type.js";
+import { drop } from "../drop/drop.js";
+import { take } from "../take/take.js";
 
 function* oneNumber(): Generator<number> {
     yield 1;
@@ -74,5 +77,24 @@ describe("splitAt", () => {
         expect(() =>
             splitAt({ array: "no", index: Number.NEGATIVE_INFINITY }),
         ).toThrow(RangeError);
+    });
+
+    it("agrees with take and drop for a non-negative index", () => {
+        fc.assert(
+            fc.property(
+                fc.array(fc.integer(), { maxLength: 20 }),
+                fc.nat({ max: 25 }),
+                (values, index) => {
+                    const parts = splitAt({ array: values, index });
+                    expect(parts?.[0]).toEqual(
+                        take({ array: values, count: index }),
+                    );
+                    expect(parts?.[1]).toEqual(
+                        drop({ array: values, count: index }),
+                    );
+                },
+            ),
+            { numRuns: 25, seed: 1 },
+        );
     });
 });

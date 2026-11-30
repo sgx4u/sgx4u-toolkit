@@ -1,3 +1,4 @@
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { getPermutations } from "./get-permutations.js";
 
@@ -49,6 +50,34 @@ describe("getPermutations", () => {
     it("throws when size is not a non-negative integer", () => {
         expect(() => getPermutations({ array: [1], size: -1 })).toThrow(
             RangeError,
+        );
+    });
+
+    it("returns one permutation for every way to order size indexes", () => {
+        fc.assert(
+            fc.property(
+                fc.array(fc.integer(), { maxLength: 6 }),
+                fc.option(fc.nat({ max: 7 }), { nil: undefined }),
+                (values, size) => {
+                    const permutations = getPermutations(
+                        size === undefined
+                            ? { array: values }
+                            : { array: values, size },
+                    );
+                    const chosen = size === undefined ? values.length : size;
+                    if (chosen > values.length) {
+                        expect(permutations).toEqual([]);
+                        return;
+                    }
+
+                    let expected = 1;
+                    for (let index = 0; index < chosen; index += 1) {
+                        expected *= values.length - index;
+                    }
+                    expect(permutations).toHaveLength(expected);
+                },
+            ),
+            { numRuns: 25, seed: 1 },
         );
     });
 });
