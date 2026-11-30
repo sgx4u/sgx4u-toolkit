@@ -9,13 +9,22 @@ import type { StripHiddenCharactersOptions } from "../strip-hidden-characters/st
 
 /** Defaults bound by {@link createUnicodeGuard}. */
 export interface UnicodeGuardOptions {
-    /** Default `mode` for `guardText`. */
+    /**
+     * Default `mode` for `guardText`. The other methods keep their own modes.
+     * @defaultValue "strip"
+     */
     mode?: GuardTextOptions["mode"];
 
-    /** Default keep policy. */
+    /**
+     * Default keep policy, copied at creation.
+     * @defaultValue emoji sequences, script joiners, and directional marks in right-to-left text kept; bidi controls removed
+     */
     keep?: KeepPolicy;
 
-    /** Default normalization for `guardText` and `stripHiddenCharacters`. */
+    /**
+     * Default normalization for `guardText` and `stripHiddenCharacters`.
+     * @defaultValue false
+     */
     normalize?: GuardTextOptions["normalize"];
 }
 
@@ -27,18 +36,23 @@ export interface UnicodeGuardOptions {
  * A value passed on a call replaces the bound value for that call.
  */
 export interface UnicodeGuard {
+    /** `guardText` with the bound defaults. A call replaces any bound field. */
     guardText: (text: string, options?: GuardTextOptions) => GuardTextResult;
+    /** Lists hidden characters. Always uses detect mode. */
     findHiddenCharacters: (
         text: string,
         options?: FindHiddenCharactersOptions,
     ) => GuardTextResult["removed"];
+    /** Strips hidden characters. Ignores a bound `mode` of `"detect"` or `"escape"`. */
     stripHiddenCharacters: (
         text: string,
         options?: StripHiddenCharactersOptions,
     ) => string;
+    /** Reports whether any hidden character would be removed. */
     hasHiddenCharacters: (
         text: string,
         options?: HasHiddenCharactersOptions,
     ) => boolean;
+    /** Decodes tag-character smuggling. Takes no bound options. */
     revealHiddenText: (text: string) => string | undefined;
 }

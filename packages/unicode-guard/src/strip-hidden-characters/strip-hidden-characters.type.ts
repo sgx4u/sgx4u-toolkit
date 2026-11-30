@@ -5,7 +5,10 @@ import type {
 
 /** Options for {@link stripHiddenCharacters}. */
 export interface StripHiddenCharactersOptions {
-    /** Exceptions to the default removal policy. */
+    /**
+     * Exceptions to the default removal policy.
+     * @defaultValue the `KeepPolicy` defaults
+     */
     keep?: KeepPolicy;
 
     /**

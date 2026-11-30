@@ -31,7 +31,8 @@ function skipBackward(
  * UTS #39 §3.1.1 rule A1: `$LJ $T* ZWNJ $RJ`.
  *
  * Transparent characters are allowed only before the non-joiner. The matched
- * characters must share one script.
+ * characters must share one script. The identifier-profile NFC precondition
+ * is not applied, because the scan is not limited to normalized identifiers.
  */
 export function matchesJoinerRuleA1(
     text: string,

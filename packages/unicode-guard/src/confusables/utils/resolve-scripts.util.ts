@@ -1,6 +1,11 @@
 import { unicodeScriptNames } from "../../data/script-names.data.js";
 import { readCodePoint } from "../../utils/read-code-point.util.js";
 
+/**
+ * UTS #39 augmented-script identifiers, spelled out instead of Jpan, Kore,
+ * Hanb, and Hntl. They are used only to compute the intersection. Public
+ * results use Unicode Script long names.
+ */
 const japaneseCover = "Japanese";
 const koreanCover = "Korean";
 const hanWithBopomofoCover = "HanWithBopomofo";

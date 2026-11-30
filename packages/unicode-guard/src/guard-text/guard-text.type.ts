@@ -58,7 +58,10 @@ export interface GuardTextOptions {
      */
     mode?: GuardTextMode;
 
-    /** Exceptions to the default removal policy. */
+    /**
+     * Exceptions to the default removal policy.
+     * @defaultValue the `KeepPolicy` defaults
+     */
     keep?: KeepPolicy;
 
     /**
