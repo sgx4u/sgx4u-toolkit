@@ -1,7 +1,7 @@
 import type {
     BooleanCapitalizationType,
     BooleanFormatStyleType,
-} from "../types/format-options.type.js";
+} from "../format-boolean/format-boolean.type.js";
 
 /** Styles `formatBoolean` accepts, in documentation order. */
 export const booleanFormatStyles: readonly BooleanFormatStyleType[] = [

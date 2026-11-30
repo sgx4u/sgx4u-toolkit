@@ -1,7 +1,7 @@
 import { countBooleanValues } from "../utils/count-boolean-values.util.js";
 
 /**
- * Reports the negation of `all`.
+ * Reports the negation of `all`, and an empty list is `false`.
  *
  * An empty list is `false`, because `all([])` is `true`. A non-boolean
  * entry returns `undefined`. The array is left unchanged.

@@ -5,7 +5,7 @@ import {
 import type {
     BooleanCapitalizationType,
     BooleanFormatStyleType,
-} from "../types/format-options.type.js";
+} from "../format-boolean/format-boolean.type.js";
 import { describeReceived } from "./describe-received.util.js";
 
 /** Style, locale, and capitalization after validation. */

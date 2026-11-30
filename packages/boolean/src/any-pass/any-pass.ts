@@ -2,7 +2,7 @@ import type { PredicateType } from "../types/predicate.type.js";
 import { assertPredicates } from "../utils/assert-predicates.util.js";
 
 /**
- * Returns a predicate that is true when any predicate is true.
+ * Returns a predicate that is true when any predicate is true, and an empty list is always false.
  *
  * An empty list returns a predicate that is always `false`. Evaluation stops
  * at the first `true`. If a predicate throws, that exception propagates.

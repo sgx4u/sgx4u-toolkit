@@ -16,18 +16,3 @@ export function localeLowerCase({
         return text.toLowerCase();
     }
 }
-
-/** A structurally invalid tag uses `toUpperCase()` instead of throwing. */
-export function localeUpperCase({
-    text,
-    locale,
-}: {
-    text: string;
-    locale: string;
-}): string {
-    try {
-        return text.toLocaleUpperCase(locale);
-    } catch {
-        return text.toUpperCase();
-    }
-}
