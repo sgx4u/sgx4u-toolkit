@@ -15,6 +15,8 @@ export type JoinItemsArgumentsType<Item> = {
      *
      * When this is omitted, `separator` is used there too. Two items use
      * only this value when it is set.
+     *
+     * @defaultValue the `separator`
      */
     lastSeparator?: string;
 

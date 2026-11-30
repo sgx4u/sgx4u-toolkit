@@ -1,6 +1,7 @@
 import type { PredicateType } from "../types/iteratee.type.js";
 
 export type TakeWhileArgumentsType<Item> = {
+    /** The array to copy from. A non-array returns `undefined`. */
     array: readonly Item[];
 
     /**

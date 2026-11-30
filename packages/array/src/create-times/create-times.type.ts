@@ -10,6 +10,8 @@ export type CreateTimesArgumentsType<Item> = {
      * Maps an index to a value.
      *
      * When this is omitted, the result is the indexes themselves.
+     *
+     * @defaultValue the index
      */
     mapper?: (index: number) => Item;
 };
