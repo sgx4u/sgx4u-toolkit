@@ -7,7 +7,7 @@ import type {
     RedactionStyleType,
 } from "../types/redaction-finding.type.js";
 import { builtInDetectorsByName } from "./built-in-detectors.util.js";
-import { describeReceived } from "./describe-received.util.js";
+import { describeReceived } from "@sgx4u/internal";
 
 /** Options after defaults and checks. */
 export interface RedactionSettingsType {

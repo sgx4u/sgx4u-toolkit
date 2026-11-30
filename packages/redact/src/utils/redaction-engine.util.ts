@@ -1,7 +1,7 @@
 import type { RedactionDetectorType } from "../types/redaction-detector.type.js";
 import type { RedactionFindingType } from "../types/redaction-finding.type.js";
 import type { CollisionCheckType } from "./collision-index.util.js";
-import { describeReceived } from "./describe-received.util.js";
+import { describeReceived } from "@sgx4u/internal";
 import { maskValue } from "./mask-value.util.js";
 import type { RedactionSettingsType } from "./redaction-settings.util.js";
 import { assignPlaceholder, type VaultStateType } from "./vault.util.js";

@@ -1,5 +1,5 @@
 import { CollisionIndex } from "../utils/collision-index.util.js";
-import { describeReceived } from "../utils/describe-received.util.js";
+import { describeReceived } from "@sgx4u/internal";
 import {
     findCandidates,
     replaceFindings,

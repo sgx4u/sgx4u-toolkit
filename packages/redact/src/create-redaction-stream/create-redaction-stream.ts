@@ -4,7 +4,7 @@ import {
     CollisionIndex,
 } from "../utils/collision-index.util.js";
 import { StemCollisionIndex } from "../utils/stem-collision-index.util.js";
-import { describeReceived } from "../utils/describe-received.util.js";
+import { describeReceived } from "@sgx4u/internal";
 import { hasPendingStart } from "../utils/pending-match.util.js";
 import {
     type CandidateType,

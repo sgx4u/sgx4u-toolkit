@@ -1,6 +1,6 @@
 import type { RedactionVaultType } from "../types/redaction-vault.type.js";
 import type { CollisionCheckType } from "./collision-index.util.js";
-import { describeReceived } from "./describe-received.util.js";
+import { describeReceived } from "@sgx4u/internal";
 import type { RedactionSettingsType } from "./redaction-settings.util.js";
 
 /** A vault being filled, with the reverse lookup that keeps one placeholder per value. */

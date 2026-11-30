@@ -704,6 +704,9 @@ importers:
       '@sgx4u/eslint-config':
         specifier: workspace:*
         version: link:../config/eslint-config
+      '@sgx4u/internal':
+        specifier: workspace:*
+        version: link:../internal
       '@sgx4u/tsconfig':
         specifier: workspace:*
         version: link:../config/tsconfig
