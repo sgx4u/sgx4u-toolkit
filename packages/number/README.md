@@ -231,7 +231,7 @@ When the config includes `currency`, `formatCurrency` and `getCurrencySymbol` no
 
 `randomInteger`, `randomNumber`, `randomGaussian`, `randomBigInt`, `createUniqueRandomInteger`, and `createSeededRandom` are not cryptographically secure. Pass `random` to inject a float in `[0, 1)`. `createNumber({ random })` binds that default for the instance.
 
-`randomInteger` includes `upper` by default. `randomNumber` excludes `upper` by default.
+`randomInteger` includes `upper` by default. `randomNumber` excludes `upper` by default. A `randomInteger` span wider than 2^52 is drawn so every integer in the span can appear, and that draw may read `random` more than once. A narrower span still uses one sample.
 
 `randomIntegerSecure` and `randomNumberSecure` use `crypto.getRandomValues`. They throw when that function is missing.
 
@@ -335,7 +335,7 @@ Ordinal text in the root formatter is first-class for English (`st`, `nd`, `rd`,
 
 ### Random numbers
 
-- [`randomInteger`](./src/random-integer/random-integer.md) Returns an integer in the range. `includeUpper` defaults to `true`. Not cryptographically secure. Pass `random` to supply a float in `[0, 1)`.
+- [`randomInteger`](./src/random-integer/random-integer.md) Returns an integer in the range. `includeUpper` defaults to `true`. Not cryptographically secure. Pass `random` to supply a float in `[0, 1)`. A span wider than 2^52 may read `random` more than once so every integer in the span can appear.
 - [`randomNumber`](./src/random-number/random-number.md) Returns a float in the range. `includeUpper` defaults to `false`. Not cryptographically secure.
 - [`createUniqueRandomInteger`](./src/create-unique-random-integer/create-unique-random-integer.md) Returns a function that yields each integer in the range once, then starts again. Not cryptographically secure.
 - [`createSeededRandom`](./src/create-seeded-random/create-seeded-random.md) Returns a deterministic generator for a numeric or string seed. The same seed produces the same sequence. Not for secrets.
