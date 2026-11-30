@@ -32,7 +32,7 @@ describe("escapeHTML", () => {
                     expect(unescapeHTML(escapeHTML(value))).toBe(value);
                 },
             ),
-            { numRuns: 30 },
+            { numRuns: 30, seed: 20_261_130 },
         );
     });
 });

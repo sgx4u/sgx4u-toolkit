@@ -9,7 +9,7 @@ describe("decodeBase64", () => {
             fc.property(fc.string({ maxLength: 20 }), (value) => {
                 expect(decodeBase64(encodeBase64(value) ?? "")).toBe(value);
             }),
-            { numRuns: 15 },
+            { numRuns: 15, seed: 20_261_130 },
         );
     });
 });

@@ -17,7 +17,7 @@ describe("encodeBase64", () => {
             property(arbitraryString({ maxLength: 30 }), (value) => {
                 expect(decodeBase64(encodeBase64(value))).toBe(value);
             }),
-            { numRuns: 20 },
+            { numRuns: 20, seed: 20_261_130 },
         );
     });
 });

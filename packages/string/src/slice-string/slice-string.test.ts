@@ -37,7 +37,7 @@ describe("sliceString", () => {
                     expect(left + middle + right).toBe(value);
                 },
             ),
-            { numRuns: 25 },
+            { numRuns: 25, seed: 20_261_130 },
         );
     });
 });

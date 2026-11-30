@@ -67,7 +67,7 @@ describe("unicode and invalid input", () => {
                     expect(toKebabCase(once)).toBe(once);
                 },
             ),
-            { numRuns: 20 },
+            { numRuns: 20, seed: 20_261_130 },
         );
     });
 });

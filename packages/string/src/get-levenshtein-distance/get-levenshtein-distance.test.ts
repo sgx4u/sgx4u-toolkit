@@ -37,7 +37,7 @@ describe("getLevenshteinDistance", () => {
                     expect(distance === 0).toBe(same);
                 },
             ),
-            { numRuns: 25 },
+            { numRuns: 25, seed: 20_261_130 },
         );
     });
 });

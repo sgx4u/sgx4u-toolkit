@@ -106,6 +106,16 @@ describe("escapeRegExp with a RegExp.escape implementation", () => {
         });
         expect(escapeRegExp("a.b")).toBe("\\x61\\.b");
     });
+
+    it("uses the ES2025 fallback when the native function is missing", () => {
+        Object.defineProperty(RegExp, "escape", {
+            value: undefined,
+            configurable: true,
+            writable: true,
+        });
+        expect(escapeRegExp("a.b")).toBe("\\x61\\.b");
+        expect(escapeRegExp("a.b")).toBe(escapeRegExpFallback("a.b"));
+    });
 });
 
 describe("escapeRegExpFallback line terminators", () => {

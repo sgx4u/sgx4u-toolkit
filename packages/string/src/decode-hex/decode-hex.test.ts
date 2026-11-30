@@ -10,7 +10,7 @@ describe("decodeHex", () => {
             fc.property(fc.string({ maxLength: 20 }), (value) => {
                 expect(decodeHex(encodeHex(value) ?? "")).toBe(value);
             }),
-            { numRuns: 15 },
+            { numRuns: 15, seed: 20_261_130 },
         );
     });
 });

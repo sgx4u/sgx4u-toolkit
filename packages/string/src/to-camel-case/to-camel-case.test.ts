@@ -117,7 +117,7 @@ describe("unicode and invalid input", () => {
                     expect(toCamelCase(snake)).toBe(camel);
                 },
             ),
-            { numRuns: 20 },
+            { numRuns: 20, seed: 20_261_130 },
         );
     });
 });

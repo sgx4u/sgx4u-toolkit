@@ -150,7 +150,7 @@ describe("truncate", () => {
                     }
                 },
             ),
-            { numRuns: 40 },
+            { numRuns: 40, seed: 20_261_130 },
         );
     });
 });

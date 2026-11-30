@@ -63,7 +63,7 @@ describe("slugify", () => {
                 const once = slugify(value);
                 expect(slugify(once)).toBe(once);
             }),
-            { numRuns: 30 },
+            { numRuns: 30, seed: 20_261_130 },
         );
     });
 });

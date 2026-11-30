@@ -64,7 +64,7 @@ describe("unicode and invalid input", () => {
                     expect(toNoCase(once)).toBe(once);
                 },
             ),
-            { numRuns: 20 },
+            { numRuns: 20, seed: 20_261_130 },
         );
     });
 });

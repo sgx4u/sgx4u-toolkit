@@ -19,7 +19,7 @@ describe("normalizeUnicode", () => {
                 const once = normalizeUnicode(value);
                 expect(normalizeUnicode(once ?? "")).toBe(once);
             }),
-            { numRuns: 30 },
+            { numRuns: 30, seed: 20_261_130 },
         );
     });
 });
