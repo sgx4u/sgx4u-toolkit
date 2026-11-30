@@ -9,7 +9,7 @@ import type {
     PathSegmentType,
     PathStyleType,
 } from "../types/path.type.js";
-import { describeReceived, formatExpectedError } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 import { readChoice } from "../utils/describe-received.util.js";
 
 import {
@@ -137,10 +137,16 @@ function readExclude(value: unknown): readonly (string | RegExp)[] {
     }
 
     const patterns: (string | RegExp)[] = [];
-    for (const pattern of value) {
+    for (let index = 0; index < value.length; index += 1) {
+        const pattern = value[index];
         if (typeof pattern !== "string" && !isRegExpValue(pattern)) {
             throw new TypeError(
-                `\`exclude\` must list strings and regular expressions; received ${describeReceived(pattern)}.`,
+                formatExpectedError(
+                    "convertKeys",
+                    `exclude[${index}]`,
+                    "a string or a regular expression",
+                    pattern,
+                ),
             );
         }
 
