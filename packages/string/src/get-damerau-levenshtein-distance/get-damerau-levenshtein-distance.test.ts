@@ -21,164 +21,37 @@ describe("unicode and invalid input", () => {
     it("returns the invalid-input result for null", () => {
         expect(getDamerauLevenshteinDistance(null as never)).toBeUndefined();
     });
-    it("accepts an empty string", () => {
-        expect(
-            getDamerauLevenshteinDistance({ first: "", second: "ba" }) ===
-                undefined ||
-                typeof getDamerauLevenshteinDistance({
-                    first: "",
-                    second: "ba",
-                }) === "string" ||
-                typeof getDamerauLevenshteinDistance({
-                    first: "",
-                    second: "ba",
-                }) === "boolean" ||
-                typeof getDamerauLevenshteinDistance({
-                    first: "",
-                    second: "ba",
-                }) === "number" ||
-                Array.isArray(
-                    getDamerauLevenshteinDistance({ first: "", second: "ba" }),
-                ) ||
-                (typeof getDamerauLevenshteinDistance({
-                    first: "",
-                    second: "ba",
-                }) === "object" &&
-                    getDamerauLevenshteinDistance({
-                        first: "",
-                        second: "ba",
-                    }) !== null),
-        ).toBe(true);
-    });
-    it("accepts a family emoji grapheme", () => {
-        expect(
-            getDamerauLevenshteinDistance({ first: "👨‍👩‍👧", second: "ba" }) ===
-                undefined ||
-                typeof getDamerauLevenshteinDistance({
-                    first: "👨‍👩‍👧",
-                    second: "ba",
-                }) === "string" ||
-                typeof getDamerauLevenshteinDistance({
-                    first: "👨‍👩‍👧",
-                    second: "ba",
-                }) === "boolean" ||
-                typeof getDamerauLevenshteinDistance({
-                    first: "👨‍👩‍👧",
-                    second: "ba",
-                }) === "number" ||
-                Array.isArray(
-                    getDamerauLevenshteinDistance({
-                        first: "👨‍👩‍👧",
-                        second: "ba",
-                    }),
-                ) ||
-                (typeof getDamerauLevenshteinDistance({
-                    first: "👨‍👩‍👧",
-                    second: "ba",
-                }) === "object" &&
-                    getDamerauLevenshteinDistance({
-                        first: "👨‍👩‍👧",
-                        second: "ba",
-                    }) !== null),
-        ).toBe(true);
-    });
-    it("accepts a combining mark", () => {
-        expect(
-            getDamerauLevenshteinDistance({
+    it.each([
+        {
+            input: { first: "", second: "ba" },
+            expected: 2,
+            scenario: "an empty string",
+        },
+        {
+            input: { first: "👨‍👩‍👧", second: "ba" },
+            expected: 2,
+            scenario: "a family emoji grapheme",
+        },
+        {
+            input: {
                 first: "e\u0301",
                 second: "ba",
-            }) === undefined ||
-                typeof getDamerauLevenshteinDistance({
-                    first: "e\u0301",
-                    second: "ba",
-                }) === "string" ||
-                typeof getDamerauLevenshteinDistance({
-                    first: "e\u0301",
-                    second: "ba",
-                }) === "boolean" ||
-                typeof getDamerauLevenshteinDistance({
-                    first: "e\u0301",
-                    second: "ba",
-                }) === "number" ||
-                Array.isArray(
-                    getDamerauLevenshteinDistance({
-                        first: "e\u0301",
-                        second: "ba",
-                    }),
-                ) ||
-                (typeof getDamerauLevenshteinDistance({
-                    first: "e\u0301",
-                    second: "ba",
-                }) === "object" &&
-                    getDamerauLevenshteinDistance({
-                        first: "e\u0301",
-                        second: "ba",
-                    }) !== null),
-        ).toBe(true);
-    });
-    it("accepts Arabic text", () => {
-        expect(
-            getDamerauLevenshteinDistance({ first: "مرحبا", second: "ba" }) ===
-                undefined ||
-                typeof getDamerauLevenshteinDistance({
-                    first: "مرحبا",
-                    second: "ba",
-                }) === "string" ||
-                typeof getDamerauLevenshteinDistance({
-                    first: "مرحبا",
-                    second: "ba",
-                }) === "boolean" ||
-                typeof getDamerauLevenshteinDistance({
-                    first: "مرحبا",
-                    second: "ba",
-                }) === "number" ||
-                Array.isArray(
-                    getDamerauLevenshteinDistance({
-                        first: "مرحبا",
-                        second: "ba",
-                    }),
-                ) ||
-                (typeof getDamerauLevenshteinDistance({
-                    first: "مرحبا",
-                    second: "ba",
-                }) === "object" &&
-                    getDamerauLevenshteinDistance({
-                        first: "مرحبا",
-                        second: "ba",
-                    }) !== null),
-        ).toBe(true);
-    });
-    it("accepts CJK text", () => {
-        expect(
-            getDamerauLevenshteinDistance({ first: "你好", second: "ba" }) ===
-                undefined ||
-                typeof getDamerauLevenshteinDistance({
-                    first: "你好",
-                    second: "ba",
-                }) === "string" ||
-                typeof getDamerauLevenshteinDistance({
-                    first: "你好",
-                    second: "ba",
-                }) === "boolean" ||
-                typeof getDamerauLevenshteinDistance({
-                    first: "你好",
-                    second: "ba",
-                }) === "number" ||
-                Array.isArray(
-                    getDamerauLevenshteinDistance({
-                        first: "你好",
-                        second: "ba",
-                    }),
-                ) ||
-                (typeof getDamerauLevenshteinDistance({
-                    first: "你好",
-                    second: "ba",
-                }) === "object" &&
-                    getDamerauLevenshteinDistance({
-                        first: "你好",
-                        second: "ba",
-                    }) !== null),
-        ).toBe(true);
+            },
+            expected: 2,
+            scenario: "a combining mark",
+        },
+        {
+            input: { first: "مرحبا", second: "ba" },
+            expected: 5,
+            scenario: "Arabic text",
+        },
+        {
+            input: { first: "你好", second: "ba" },
+            expected: 2,
+            scenario: "CJK text",
+        },
+    ])("returns the exact result for $scenario", ({ input, expected }) => {
+        expect(getDamerauLevenshteinDistance(input)).toEqual(expected);
     });
     it("throws when unit is unknown", () => {
         expect(() =>

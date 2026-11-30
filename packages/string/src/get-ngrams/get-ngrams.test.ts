@@ -12,32 +12,34 @@ describe("unicode and invalid input", () => {
     it("returns the invalid-input result for null", () => {
         expect(getNgrams(null as never)).toBeUndefined();
     });
-    it("accepts an empty string", () => {
-        expect(
-            getNgrams("") === undefined || Array.isArray(getNgrams("")),
-        ).toBe(true);
-    });
-    it("accepts a family emoji grapheme", () => {
-        expect(
-            getNgrams("👨‍👩‍👧") === undefined || Array.isArray(getNgrams("👨‍👩‍👧")),
-        ).toBe(true);
-    });
-    it("accepts a combining mark", () => {
-        expect(
-            getNgrams("e\u0301") === undefined ||
-                Array.isArray(getNgrams("e\u0301")),
-        ).toBe(true);
-    });
-    it("accepts Arabic text", () => {
-        expect(
-            getNgrams("مرحبا") === undefined ||
-                Array.isArray(getNgrams("مرحبا")),
-        ).toBe(true);
-    });
-    it("accepts CJK text", () => {
-        expect(
-            getNgrams("你好") === undefined || Array.isArray(getNgrams("你好")),
-        ).toBe(true);
+    it.each([
+        {
+            input: "",
+            expected: [],
+            scenario: "an empty string",
+        },
+        {
+            input: "👨‍👩‍👧",
+            expected: [],
+            scenario: "a family emoji grapheme",
+        },
+        {
+            input: "e\u0301",
+            expected: [],
+            scenario: "a combining mark",
+        },
+        {
+            input: "مرحبا",
+            expected: ["مر", "رح", "حب", "با"],
+            scenario: "Arabic text",
+        },
+        {
+            input: "你好",
+            expected: ["你好"],
+            scenario: "CJK text",
+        },
+    ])("returns the exact result for $scenario", ({ input, expected }) => {
+        expect(getNgrams(input)).toEqual(expected);
     });
     it("throws when unit is unknown", () => {
         expect(() => getNgrams({ value: "a", unit: "nope" as never })).toThrow(

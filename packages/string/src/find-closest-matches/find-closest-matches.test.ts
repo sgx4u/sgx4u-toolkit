@@ -16,210 +16,69 @@ describe("unicode and invalid input", () => {
     it("returns the invalid-input result for null", () => {
         expect(findClosestMatches(null as never)).toBeUndefined();
     });
-    it("accepts an empty string", () => {
-        expect(
-            findClosestMatches({
+    it.each([
+        {
+            input: {
                 value: "",
                 candidates: ["car", "dog", "cot"],
                 limit: 2,
-            }) === undefined ||
-                typeof findClosestMatches({
-                    value: "",
-                    candidates: ["car", "dog", "cot"],
-                    limit: 2,
-                }) === "string" ||
-                typeof findClosestMatches({
-                    value: "",
-                    candidates: ["car", "dog", "cot"],
-                    limit: 2,
-                }) === "boolean" ||
-                typeof findClosestMatches({
-                    value: "",
-                    candidates: ["car", "dog", "cot"],
-                    limit: 2,
-                }) === "number" ||
-                Array.isArray(
-                    findClosestMatches({
-                        value: "",
-                        candidates: ["car", "dog", "cot"],
-                        limit: 2,
-                    }),
-                ) ||
-                (typeof findClosestMatches({
-                    value: "",
-                    candidates: ["car", "dog", "cot"],
-                    limit: 2,
-                }) === "object" &&
-                    findClosestMatches({
-                        value: "",
-                        candidates: ["car", "dog", "cot"],
-                        limit: 2,
-                    }) !== null),
-        ).toBe(true);
-    });
-    it("accepts a family emoji grapheme", () => {
-        expect(
-            findClosestMatches({
+            },
+            expected: [
+                { value: "car", index: 0, score: 0 },
+                { value: "dog", index: 1, score: 0 },
+            ],
+            scenario: "an empty string",
+        },
+        {
+            input: {
                 value: "👨‍👩‍👧",
                 candidates: ["car", "dog", "cot"],
                 limit: 2,
-            }) === undefined ||
-                typeof findClosestMatches({
-                    value: "👨‍👩‍👧",
-                    candidates: ["car", "dog", "cot"],
-                    limit: 2,
-                }) === "string" ||
-                typeof findClosestMatches({
-                    value: "👨‍👩‍👧",
-                    candidates: ["car", "dog", "cot"],
-                    limit: 2,
-                }) === "boolean" ||
-                typeof findClosestMatches({
-                    value: "👨‍👩‍👧",
-                    candidates: ["car", "dog", "cot"],
-                    limit: 2,
-                }) === "number" ||
-                Array.isArray(
-                    findClosestMatches({
-                        value: "👨‍👩‍👧",
-                        candidates: ["car", "dog", "cot"],
-                        limit: 2,
-                    }),
-                ) ||
-                (typeof findClosestMatches({
-                    value: "👨‍👩‍👧",
-                    candidates: ["car", "dog", "cot"],
-                    limit: 2,
-                }) === "object" &&
-                    findClosestMatches({
-                        value: "👨‍👩‍👧",
-                        candidates: ["car", "dog", "cot"],
-                        limit: 2,
-                    }) !== null),
-        ).toBe(true);
-    });
-    it("accepts a combining mark", () => {
-        expect(
-            findClosestMatches({
+            },
+            expected: [
+                { value: "car", index: 0, score: 0 },
+                { value: "dog", index: 1, score: 0 },
+            ],
+            scenario: "a family emoji grapheme",
+        },
+        {
+            input: {
                 value: "e\u0301",
                 candidates: ["car", "dog", "cot"],
                 limit: 2,
-            }) === undefined ||
-                typeof findClosestMatches({
-                    value: "e\u0301",
-                    candidates: ["car", "dog", "cot"],
-                    limit: 2,
-                }) === "string" ||
-                typeof findClosestMatches({
-                    value: "e\u0301",
-                    candidates: ["car", "dog", "cot"],
-                    limit: 2,
-                }) === "boolean" ||
-                typeof findClosestMatches({
-                    value: "e\u0301",
-                    candidates: ["car", "dog", "cot"],
-                    limit: 2,
-                }) === "number" ||
-                Array.isArray(
-                    findClosestMatches({
-                        value: "e\u0301",
-                        candidates: ["car", "dog", "cot"],
-                        limit: 2,
-                    }),
-                ) ||
-                (typeof findClosestMatches({
-                    value: "e\u0301",
-                    candidates: ["car", "dog", "cot"],
-                    limit: 2,
-                }) === "object" &&
-                    findClosestMatches({
-                        value: "e\u0301",
-                        candidates: ["car", "dog", "cot"],
-                        limit: 2,
-                    }) !== null),
-        ).toBe(true);
-    });
-    it("accepts Arabic text", () => {
-        expect(
-            findClosestMatches({
+            },
+            expected: [
+                { value: "car", index: 0, score: 0 },
+                { value: "dog", index: 1, score: 0 },
+            ],
+            scenario: "a combining mark",
+        },
+        {
+            input: {
                 value: "مرحبا",
                 candidates: ["car", "dog", "cot"],
                 limit: 2,
-            }) === undefined ||
-                typeof findClosestMatches({
-                    value: "مرحبا",
-                    candidates: ["car", "dog", "cot"],
-                    limit: 2,
-                }) === "string" ||
-                typeof findClosestMatches({
-                    value: "مرحبا",
-                    candidates: ["car", "dog", "cot"],
-                    limit: 2,
-                }) === "boolean" ||
-                typeof findClosestMatches({
-                    value: "مرحبا",
-                    candidates: ["car", "dog", "cot"],
-                    limit: 2,
-                }) === "number" ||
-                Array.isArray(
-                    findClosestMatches({
-                        value: "مرحبا",
-                        candidates: ["car", "dog", "cot"],
-                        limit: 2,
-                    }),
-                ) ||
-                (typeof findClosestMatches({
-                    value: "مرحبا",
-                    candidates: ["car", "dog", "cot"],
-                    limit: 2,
-                }) === "object" &&
-                    findClosestMatches({
-                        value: "مرحبا",
-                        candidates: ["car", "dog", "cot"],
-                        limit: 2,
-                    }) !== null),
-        ).toBe(true);
-    });
-    it("accepts CJK text", () => {
-        expect(
-            findClosestMatches({
+            },
+            expected: [
+                { value: "car", index: 0, score: 0 },
+                { value: "dog", index: 1, score: 0 },
+            ],
+            scenario: "Arabic text",
+        },
+        {
+            input: {
                 value: "你好",
                 candidates: ["car", "dog", "cot"],
                 limit: 2,
-            }) === undefined ||
-                typeof findClosestMatches({
-                    value: "你好",
-                    candidates: ["car", "dog", "cot"],
-                    limit: 2,
-                }) === "string" ||
-                typeof findClosestMatches({
-                    value: "你好",
-                    candidates: ["car", "dog", "cot"],
-                    limit: 2,
-                }) === "boolean" ||
-                typeof findClosestMatches({
-                    value: "你好",
-                    candidates: ["car", "dog", "cot"],
-                    limit: 2,
-                }) === "number" ||
-                Array.isArray(
-                    findClosestMatches({
-                        value: "你好",
-                        candidates: ["car", "dog", "cot"],
-                        limit: 2,
-                    }),
-                ) ||
-                (typeof findClosestMatches({
-                    value: "你好",
-                    candidates: ["car", "dog", "cot"],
-                    limit: 2,
-                }) === "object" &&
-                    findClosestMatches({
-                        value: "你好",
-                        candidates: ["car", "dog", "cot"],
-                        limit: 2,
-                    }) !== null),
-        ).toBe(true);
+            },
+            expected: [
+                { value: "car", index: 0, score: 0 },
+                { value: "dog", index: 1, score: 0 },
+            ],
+            scenario: "CJK text",
+        },
+    ])("returns the exact result for $scenario", ({ input, expected }) => {
+        expect(findClosestMatches(input)).toEqual(expected);
     });
 });
 

@@ -13,159 +13,34 @@ describe("unicode and invalid input", () => {
     it("returns the invalid-input result for null", () => {
         expect(getLongestCommonSubsequence(null as never)).toBeUndefined();
     });
-    it("accepts an empty string", () => {
-        expect(
-            getLongestCommonSubsequence({ first: "", second: "ace" }) ===
-                undefined ||
-                typeof getLongestCommonSubsequence({
-                    first: "",
-                    second: "ace",
-                }) === "string" ||
-                typeof getLongestCommonSubsequence({
-                    first: "",
-                    second: "ace",
-                }) === "boolean" ||
-                typeof getLongestCommonSubsequence({
-                    first: "",
-                    second: "ace",
-                }) === "number" ||
-                Array.isArray(
-                    getLongestCommonSubsequence({ first: "", second: "ace" }),
-                ) ||
-                (typeof getLongestCommonSubsequence({
-                    first: "",
-                    second: "ace",
-                }) === "object" &&
-                    getLongestCommonSubsequence({
-                        first: "",
-                        second: "ace",
-                    }) !== null),
-        ).toBe(true);
-    });
-    it("accepts a family emoji grapheme", () => {
-        expect(
-            getLongestCommonSubsequence({ first: "👨‍👩‍👧", second: "ace" }) ===
-                undefined ||
-                typeof getLongestCommonSubsequence({
-                    first: "👨‍👩‍👧",
-                    second: "ace",
-                }) === "string" ||
-                typeof getLongestCommonSubsequence({
-                    first: "👨‍👩‍👧",
-                    second: "ace",
-                }) === "boolean" ||
-                typeof getLongestCommonSubsequence({
-                    first: "👨‍👩‍👧",
-                    second: "ace",
-                }) === "number" ||
-                Array.isArray(
-                    getLongestCommonSubsequence({ first: "👨‍👩‍👧", second: "ace" }),
-                ) ||
-                (typeof getLongestCommonSubsequence({
-                    first: "👨‍👩‍👧",
-                    second: "ace",
-                }) === "object" &&
-                    getLongestCommonSubsequence({
-                        first: "👨‍👩‍👧",
-                        second: "ace",
-                    }) !== null),
-        ).toBe(true);
-    });
-    it("accepts a combining mark", () => {
-        expect(
-            getLongestCommonSubsequence({ first: "e\u0301", second: "ace" }) ===
-                undefined ||
-                typeof getLongestCommonSubsequence({
-                    first: "e\u0301",
-                    second: "ace",
-                }) === "string" ||
-                typeof getLongestCommonSubsequence({
-                    first: "e\u0301",
-                    second: "ace",
-                }) === "boolean" ||
-                typeof getLongestCommonSubsequence({
-                    first: "e\u0301",
-                    second: "ace",
-                }) === "number" ||
-                Array.isArray(
-                    getLongestCommonSubsequence({
-                        first: "e\u0301",
-                        second: "ace",
-                    }),
-                ) ||
-                (typeof getLongestCommonSubsequence({
-                    first: "e\u0301",
-                    second: "ace",
-                }) === "object" &&
-                    getLongestCommonSubsequence({
-                        first: "e\u0301",
-                        second: "ace",
-                    }) !== null),
-        ).toBe(true);
-    });
-    it("accepts Arabic text", () => {
-        expect(
-            getLongestCommonSubsequence({ first: "مرحبا", second: "ace" }) ===
-                undefined ||
-                typeof getLongestCommonSubsequence({
-                    first: "مرحبا",
-                    second: "ace",
-                }) === "string" ||
-                typeof getLongestCommonSubsequence({
-                    first: "مرحبا",
-                    second: "ace",
-                }) === "boolean" ||
-                typeof getLongestCommonSubsequence({
-                    first: "مرحبا",
-                    second: "ace",
-                }) === "number" ||
-                Array.isArray(
-                    getLongestCommonSubsequence({
-                        first: "مرحبا",
-                        second: "ace",
-                    }),
-                ) ||
-                (typeof getLongestCommonSubsequence({
-                    first: "مرحبا",
-                    second: "ace",
-                }) === "object" &&
-                    getLongestCommonSubsequence({
-                        first: "مرحبا",
-                        second: "ace",
-                    }) !== null),
-        ).toBe(true);
-    });
-    it("accepts CJK text", () => {
-        expect(
-            getLongestCommonSubsequence({ first: "你好", second: "ace" }) ===
-                undefined ||
-                typeof getLongestCommonSubsequence({
-                    first: "你好",
-                    second: "ace",
-                }) === "string" ||
-                typeof getLongestCommonSubsequence({
-                    first: "你好",
-                    second: "ace",
-                }) === "boolean" ||
-                typeof getLongestCommonSubsequence({
-                    first: "你好",
-                    second: "ace",
-                }) === "number" ||
-                Array.isArray(
-                    getLongestCommonSubsequence({
-                        first: "你好",
-                        second: "ace",
-                    }),
-                ) ||
-                (typeof getLongestCommonSubsequence({
-                    first: "你好",
-                    second: "ace",
-                }) === "object" &&
-                    getLongestCommonSubsequence({
-                        first: "你好",
-                        second: "ace",
-                    }) !== null),
-        ).toBe(true);
+    it.each([
+        {
+            input: { first: "", second: "ace" },
+            expected: "",
+            scenario: "an empty string",
+        },
+        {
+            input: { first: "👨‍👩‍👧", second: "ace" },
+            expected: "",
+            scenario: "a family emoji grapheme",
+        },
+        {
+            input: { first: "e\u0301", second: "ace" },
+            expected: "",
+            scenario: "a combining mark",
+        },
+        {
+            input: { first: "مرحبا", second: "ace" },
+            expected: "",
+            scenario: "Arabic text",
+        },
+        {
+            input: { first: "你好", second: "ace" },
+            expected: "",
+            scenario: "CJK text",
+        },
+    ])("returns the exact result for $scenario", ({ input, expected }) => {
+        expect(getLongestCommonSubsequence(input)).toEqual(expected);
     });
     it("throws when unit is unknown", () => {
         expect(() =>

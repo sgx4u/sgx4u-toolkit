@@ -27,26 +27,34 @@ describe("unicode and invalid input", () => {
     it("returns the invalid-input result for null", () => {
         expect(endsWith(null as never)).toBe(false);
     });
-    it("accepts an empty string", () => {
-        expect(typeof endsWith({ value: "", search: "lo" })).toBe("boolean");
-    });
-    it("accepts a family emoji grapheme", () => {
-        expect(typeof endsWith({ value: "👨‍👩‍👧", search: "lo" })).toBe("boolean");
-    });
-    it("accepts a combining mark", () => {
-        expect(typeof endsWith({ value: "e\u0301", search: "lo" })).toBe(
-            "boolean",
-        );
-    });
-    it("accepts Arabic text", () => {
-        expect(typeof endsWith({ value: "مرحبا", search: "lo" })).toBe(
-            "boolean",
-        );
-    });
-    it("accepts CJK text", () => {
-        expect(typeof endsWith({ value: "你好", search: "lo" })).toBe(
-            "boolean",
-        );
+    it.each([
+        {
+            input: { value: "", search: "lo" },
+            expected: false,
+            scenario: "an empty string",
+        },
+        {
+            input: { value: "👨‍👩‍👧", search: "lo" },
+            expected: false,
+            scenario: "a family emoji grapheme",
+        },
+        {
+            input: { value: "e\u0301", search: "lo" },
+            expected: false,
+            scenario: "a combining mark",
+        },
+        {
+            input: { value: "مرحبا", search: "lo" },
+            expected: false,
+            scenario: "Arabic text",
+        },
+        {
+            input: { value: "你好", search: "lo" },
+            expected: false,
+            scenario: "CJK text",
+        },
+    ])("returns the exact result for $scenario", ({ input, expected }) => {
+        expect(endsWith(input)).toEqual(expected);
     });
     it("throws when locale is empty or not text", () => {
         expect(() =>

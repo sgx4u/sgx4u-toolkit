@@ -13,20 +13,34 @@ describe("unicode and invalid input", () => {
     it("returns the invalid-input result for null", () => {
         expect(escapeCSV(null as never)).toBeUndefined();
     });
-    it("accepts an empty string", () => {
-        expect(typeof escapeCSV("")).toBe("string");
-    });
-    it("accepts a family emoji grapheme", () => {
-        expect(typeof escapeCSV("👨‍👩‍👧")).toBe("string");
-    });
-    it("accepts a combining mark", () => {
-        expect(typeof escapeCSV("e\u0301")).toBe("string");
-    });
-    it("accepts Arabic text", () => {
-        expect(typeof escapeCSV("مرحبا")).toBe("string");
-    });
-    it("accepts CJK text", () => {
-        expect(typeof escapeCSV("你好")).toBe("string");
+    it.each([
+        {
+            input: "",
+            expected: "",
+            scenario: "an empty string",
+        },
+        {
+            input: "👨‍👩‍👧",
+            expected: "👨\u200d👩\u200d👧",
+            scenario: "a family emoji grapheme",
+        },
+        {
+            input: "e\u0301",
+            expected: "e\u0301",
+            scenario: "a combining mark",
+        },
+        {
+            input: "مرحبا",
+            expected: "مرحبا",
+            scenario: "Arabic text",
+        },
+        {
+            input: "你好",
+            expected: "你好",
+            scenario: "CJK text",
+        },
+    ])("returns the exact result for $scenario", ({ input, expected }) => {
+        expect(escapeCSV(input)).toEqual(expected);
     });
 });
 

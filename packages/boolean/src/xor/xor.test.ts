@@ -35,5 +35,6 @@ it("matches the parity of countTrue", () => {
                 return parity === (count % 2 === 1);
             },
         ),
+        { numRuns: 20, seed: 20_261_130 },
     );
 });

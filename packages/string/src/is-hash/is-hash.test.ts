@@ -15,30 +15,34 @@ describe("unicode and invalid input", () => {
     it("returns the invalid-input result for null", () => {
         expect(isHash(null as never)).toBe(false);
     });
-    it("accepts an empty string", () => {
-        expect(typeof isHash({ value: "".repeat(16), algorithm: "md5" })).toBe(
-            "boolean",
-        );
-    });
-    it("accepts a family emoji grapheme", () => {
-        expect(
-            typeof isHash({ value: "👨‍👩‍👧".repeat(16), algorithm: "md5" }),
-        ).toBe("boolean");
-    });
-    it("accepts a combining mark", () => {
-        expect(
-            typeof isHash({ value: "e\u0301".repeat(16), algorithm: "md5" }),
-        ).toBe("boolean");
-    });
-    it("accepts Arabic text", () => {
-        expect(
-            typeof isHash({ value: "مرحبا".repeat(16), algorithm: "md5" }),
-        ).toBe("boolean");
-    });
-    it("accepts CJK text", () => {
-        expect(
-            typeof isHash({ value: "你好".repeat(16), algorithm: "md5" }),
-        ).toBe("boolean");
+    it.each([
+        {
+            input: { value: "".repeat(16), algorithm: "md5" },
+            expected: false,
+            scenario: "an empty string",
+        },
+        {
+            input: { value: "👨‍👩‍👧".repeat(16), algorithm: "md5" },
+            expected: false,
+            scenario: "a family emoji grapheme",
+        },
+        {
+            input: { value: "e\u0301".repeat(16), algorithm: "md5" },
+            expected: false,
+            scenario: "a combining mark",
+        },
+        {
+            input: { value: "مرحبا".repeat(16), algorithm: "md5" },
+            expected: false,
+            scenario: "Arabic text",
+        },
+        {
+            input: { value: "你好".repeat(16), algorithm: "md5" },
+            expected: false,
+            scenario: "CJK text",
+        },
+    ])("returns the exact result for $scenario", ({ input, expected }) => {
+        expect(isHash(input)).toEqual(expected);
     });
 });
 

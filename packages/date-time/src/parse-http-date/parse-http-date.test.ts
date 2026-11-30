@@ -11,21 +11,6 @@ const longWeekdays = [
     "Saturday",
 ] as const;
 
-/**
- * Century used for an RFC 850 year, matching `parseHTTPDateText`.
- *
- * @param year - The two-digit year.
- * @param now - The instant the parser uses for the window.
- * @returns The four-digit year.
- */
-function expandRFC850Year(year: number, now: number): number {
-    if (year >= 50) return 1900 + year;
-    const candidate = 2000 + year;
-    const currentYear = new Date(now).getUTCFullYear();
-    if (candidate - currentYear > 50) return 1900 + year;
-    return candidate;
-}
-
 describe("parseHTTPDate", () => {
     it("parses IMF-fixdate, including leap day and the year bounds", () => {
         expect(
@@ -46,23 +31,29 @@ describe("parseHTTPDate", () => {
     });
 
     it("parses RFC 850 and asctime", () => {
-        expect(
-            parseHTTPDate("Thursday, 01-Jan-70 00:00:00 GMT")?.toISOString(),
-        ).toBe("1970-01-01T00:00:00.000Z");
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date("2026-06-15T00:00:00Z"));
+        try {
+            expect(
+                parseHTTPDate(
+                    "Thursday, 01-Jan-70 00:00:00 GMT",
+                )?.toISOString(),
+            ).toBe("1970-01-01T00:00:00.000Z");
+            expect(
+                parseHTTPDate(
+                    "Thursday, 26-Nov-26 00:00:00 GMT",
+                )?.toISOString(),
+            ).toBe("2026-11-26T00:00:00.000Z");
 
-        const year = expandRFC850Year(26, Date.now());
-        const november = new Date(Date.UTC(year, 10, 26));
-        const weekday = longWeekdays[november.getUTCDay()];
-        expect(
-            parseHTTPDate(`${weekday}, 26-Nov-26 00:00:00 GMT`)?.toISOString(),
-        ).toBe(november.toISOString());
-
-        expect(parseHTTPDate("Thu Nov 26 22:00:00 2026")?.toISOString()).toBe(
-            "2026-11-26T22:00:00.000Z",
-        );
-        expect(parseHTTPDate("Thu Nov  5 00:00:00 2026")?.toISOString()).toBe(
-            "2026-11-05T00:00:00.000Z",
-        );
+            expect(
+                parseHTTPDate("Thu Nov 26 22:00:00 2026")?.toISOString(),
+            ).toBe("2026-11-26T22:00:00.000Z");
+            expect(
+                parseHTTPDate("Thu Nov  5 00:00:00 2026")?.toISOString(),
+            ).toBe("2026-11-05T00:00:00.000Z");
+        } finally {
+            vi.useRealTimers();
+        }
     });
 
     it("returns undefined for text that does not match", () => {

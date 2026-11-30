@@ -18,60 +18,34 @@ describe("unicode and invalid input", () => {
     it("returns the invalid-input result for null", () => {
         expect(escapeHTMLEntities(null as never)).toBeUndefined();
     });
-    it("accepts an empty string", () => {
-        expect(
-            escapeHTMLEntities("") === undefined ||
-                typeof escapeHTMLEntities("") === "string" ||
-                typeof escapeHTMLEntities("") === "boolean" ||
-                typeof escapeHTMLEntities("") === "number" ||
-                Array.isArray(escapeHTMLEntities("")) ||
-                (typeof escapeHTMLEntities("") === "object" &&
-                    escapeHTMLEntities("") !== null),
-        ).toBe(true);
-    });
-    it("accepts a family emoji grapheme", () => {
-        expect(
-            escapeHTMLEntities("👨‍👩‍👧") === undefined ||
-                typeof escapeHTMLEntities("👨‍👩‍👧") === "string" ||
-                typeof escapeHTMLEntities("👨‍👩‍👧") === "boolean" ||
-                typeof escapeHTMLEntities("👨‍👩‍👧") === "number" ||
-                Array.isArray(escapeHTMLEntities("👨‍👩‍👧")) ||
-                (typeof escapeHTMLEntities("👨‍👩‍👧") === "object" &&
-                    escapeHTMLEntities("👨‍👩‍👧") !== null),
-        ).toBe(true);
-    });
-    it("accepts a combining mark", () => {
-        expect(
-            escapeHTMLEntities("e\u0301") === undefined ||
-                typeof escapeHTMLEntities("e\u0301") === "string" ||
-                typeof escapeHTMLEntities("e\u0301") === "boolean" ||
-                typeof escapeHTMLEntities("e\u0301") === "number" ||
-                Array.isArray(escapeHTMLEntities("e\u0301")) ||
-                (typeof escapeHTMLEntities("e\u0301") === "object" &&
-                    escapeHTMLEntities("e\u0301") !== null),
-        ).toBe(true);
-    });
-    it("accepts Arabic text", () => {
-        expect(
-            escapeHTMLEntities("مرحبا") === undefined ||
-                typeof escapeHTMLEntities("مرحبا") === "string" ||
-                typeof escapeHTMLEntities("مرحبا") === "boolean" ||
-                typeof escapeHTMLEntities("مرحبا") === "number" ||
-                Array.isArray(escapeHTMLEntities("مرحبا")) ||
-                (typeof escapeHTMLEntities("مرحبا") === "object" &&
-                    escapeHTMLEntities("مرحبا") !== null),
-        ).toBe(true);
-    });
-    it("accepts CJK text", () => {
-        expect(
-            escapeHTMLEntities("你好") === undefined ||
-                typeof escapeHTMLEntities("你好") === "string" ||
-                typeof escapeHTMLEntities("你好") === "boolean" ||
-                typeof escapeHTMLEntities("你好") === "number" ||
-                Array.isArray(escapeHTMLEntities("你好")) ||
-                (typeof escapeHTMLEntities("你好") === "object" &&
-                    escapeHTMLEntities("你好") !== null),
-        ).toBe(true);
+    it.each([
+        {
+            input: "",
+            expected: "",
+            scenario: "an empty string",
+        },
+        {
+            input: "👨‍👩‍👧",
+            expected: "👨&zwj;👩&zwj;👧",
+            scenario: "a family emoji grapheme",
+        },
+        {
+            input: "e\u0301",
+            expected: "e\u0301",
+            scenario: "a combining mark",
+        },
+        {
+            input: "مرحبا",
+            expected: "مرحبا",
+            scenario: "Arabic text",
+        },
+        {
+            input: "你好",
+            expected: "你好",
+            scenario: "CJK text",
+        },
+    ])("returns the exact result for $scenario", ({ input, expected }) => {
+        expect(escapeHTMLEntities(input)).toEqual(expected);
     });
 });
 

@@ -1,3 +1,4 @@
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { getPairs } from "./get-pairs.js";
 
@@ -21,5 +22,29 @@ describe("getPairs", () => {
 
     it("returns undefined when the input is not an array", () => {
         expect(getPairs(null as never)).toBeUndefined();
+    });
+
+    it("returns undefined for a non-array object or typed array", () => {
+        expect(getPairs({} as never)).toBeUndefined();
+        expect(getPairs(new Uint8Array([1]) as never)).toBeUndefined();
+        expect(getPairs("text" as never)).toBeUndefined();
+    });
+
+    it("returns one pair for every two indexes", () => {
+        fc.assert(
+            fc.property(fc.array(fc.integer(), { maxLength: 8 }), (values) => {
+                const pairs = getPairs(values);
+                const count = (values.length * (values.length - 1)) / 2;
+                expect(pairs).toHaveLength(count);
+                if (values.length >= 2) {
+                    expect(pairs?.[0]).toEqual([values[0], values[1]]);
+                    expect(pairs?.at(-1)).toEqual([
+                        values[values.length - 2],
+                        values[values.length - 1],
+                    ]);
+                }
+            }),
+            { numRuns: 25, seed: 1 },
+        );
     });
 });

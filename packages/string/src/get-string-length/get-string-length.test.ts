@@ -35,60 +35,34 @@ describe("unicode and invalid input", () => {
     it("returns the invalid-input result for null", () => {
         expect(getStringLength(null as never)).toBeUndefined();
     });
-    it("accepts an empty string", () => {
-        expect(
-            getStringLength({ value: "" }) === undefined ||
-                typeof getStringLength({ value: "" }) === "string" ||
-                typeof getStringLength({ value: "" }) === "boolean" ||
-                typeof getStringLength({ value: "" }) === "number" ||
-                Array.isArray(getStringLength({ value: "" })) ||
-                (typeof getStringLength({ value: "" }) === "object" &&
-                    getStringLength({ value: "" }) !== null),
-        ).toBe(true);
-    });
-    it("accepts a family emoji grapheme", () => {
-        expect(
-            getStringLength({ value: "👨‍👩‍👧" }) === undefined ||
-                typeof getStringLength({ value: "👨‍👩‍👧" }) === "string" ||
-                typeof getStringLength({ value: "👨‍👩‍👧" }) === "boolean" ||
-                typeof getStringLength({ value: "👨‍👩‍👧" }) === "number" ||
-                Array.isArray(getStringLength({ value: "👨‍👩‍👧" })) ||
-                (typeof getStringLength({ value: "👨‍👩‍👧" }) === "object" &&
-                    getStringLength({ value: "👨‍👩‍👧" }) !== null),
-        ).toBe(true);
-    });
-    it("accepts a combining mark", () => {
-        expect(
-            getStringLength({ value: "e\u0301" }) === undefined ||
-                typeof getStringLength({ value: "e\u0301" }) === "string" ||
-                typeof getStringLength({ value: "e\u0301" }) === "boolean" ||
-                typeof getStringLength({ value: "e\u0301" }) === "number" ||
-                Array.isArray(getStringLength({ value: "e\u0301" })) ||
-                (typeof getStringLength({ value: "e\u0301" }) === "object" &&
-                    getStringLength({ value: "e\u0301" }) !== null),
-        ).toBe(true);
-    });
-    it("accepts Arabic text", () => {
-        expect(
-            getStringLength({ value: "مرحبا" }) === undefined ||
-                typeof getStringLength({ value: "مرحبا" }) === "string" ||
-                typeof getStringLength({ value: "مرحبا" }) === "boolean" ||
-                typeof getStringLength({ value: "مرحبا" }) === "number" ||
-                Array.isArray(getStringLength({ value: "مرحبا" })) ||
-                (typeof getStringLength({ value: "مرحبا" }) === "object" &&
-                    getStringLength({ value: "مرحبا" }) !== null),
-        ).toBe(true);
-    });
-    it("accepts CJK text", () => {
-        expect(
-            getStringLength({ value: "你好" }) === undefined ||
-                typeof getStringLength({ value: "你好" }) === "string" ||
-                typeof getStringLength({ value: "你好" }) === "boolean" ||
-                typeof getStringLength({ value: "你好" }) === "number" ||
-                Array.isArray(getStringLength({ value: "你好" })) ||
-                (typeof getStringLength({ value: "你好" }) === "object" &&
-                    getStringLength({ value: "你好" }) !== null),
-        ).toBe(true);
+    it.each([
+        {
+            input: { value: "" },
+            expected: 0,
+            scenario: "an empty string",
+        },
+        {
+            input: { value: "👨‍👩‍👧" },
+            expected: 1,
+            scenario: "a family emoji grapheme",
+        },
+        {
+            input: { value: "e\u0301" },
+            expected: 1,
+            scenario: "a combining mark",
+        },
+        {
+            input: { value: "مرحبا" },
+            expected: 5,
+            scenario: "Arabic text",
+        },
+        {
+            input: { value: "你好" },
+            expected: 2,
+            scenario: "CJK text",
+        },
+    ])("returns the exact result for $scenario", ({ input, expected }) => {
+        expect(getStringLength(input)).toEqual(expected);
     });
     it("throws when unit is unknown", () => {
         expect(() =>

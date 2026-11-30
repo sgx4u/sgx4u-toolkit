@@ -1,6 +1,8 @@
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import type { IsDisjointArgumentsType } from "./is-disjoint.type.js";
 import { isDisjoint } from "./is-disjoint.js";
+import { getIntersection } from "../get-intersection/get-intersection.js";
 
 function* generate(): Generator<number, void, unknown> {
     yield 1;
@@ -59,6 +61,24 @@ describe("isDisjoint", () => {
         sparse[1] = 2;
         expect(isDisjoint({ first: sparse, second: [undefined] })).toBe(false);
         expect(isDisjoint({ first: sparse, second: [1] })).toBe(true);
+    });
+
+    it("is true exactly when the intersection is empty", () => {
+        fc.assert(
+            fc.property(
+                fc.array(fc.integer(), { maxLength: 12 }),
+                fc.array(fc.integer(), { maxLength: 12 }),
+                (first, second) => {
+                    const intersection = getIntersection({
+                        arrays: [first, second],
+                    });
+                    expect(isDisjoint({ first, second })).toBe(
+                        intersection?.length === 0,
+                    );
+                },
+            ),
+            { numRuns: 25, seed: 1 },
+        );
     });
 });
 

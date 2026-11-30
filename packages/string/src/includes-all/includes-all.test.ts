@@ -18,30 +18,34 @@ describe("unicode and invalid input", () => {
     it("returns the invalid-input result for null", () => {
         expect(includesAll(null as never)).toBe(false);
     });
-    it("accepts an empty string", () => {
-        expect(typeof includesAll({ value: "", searches: ["he", "lo"] })).toBe(
-            "boolean",
-        );
-    });
-    it("accepts a family emoji grapheme", () => {
-        expect(
-            typeof includesAll({ value: "👨‍👩‍👧", searches: ["he", "lo"] }),
-        ).toBe("boolean");
-    });
-    it("accepts a combining mark", () => {
-        expect(
-            typeof includesAll({ value: "e\u0301", searches: ["he", "lo"] }),
-        ).toBe("boolean");
-    });
-    it("accepts Arabic text", () => {
-        expect(
-            typeof includesAll({ value: "مرحبا", searches: ["he", "lo"] }),
-        ).toBe("boolean");
-    });
-    it("accepts CJK text", () => {
-        expect(
-            typeof includesAll({ value: "你好", searches: ["he", "lo"] }),
-        ).toBe("boolean");
+    it.each([
+        {
+            input: { value: "", searches: ["he", "lo"] },
+            expected: false,
+            scenario: "an empty string",
+        },
+        {
+            input: { value: "👨‍👩‍👧", searches: ["he", "lo"] },
+            expected: false,
+            scenario: "a family emoji grapheme",
+        },
+        {
+            input: { value: "e\u0301", searches: ["he", "lo"] },
+            expected: false,
+            scenario: "a combining mark",
+        },
+        {
+            input: { value: "مرحبا", searches: ["he", "lo"] },
+            expected: false,
+            scenario: "Arabic text",
+        },
+        {
+            input: { value: "你好", searches: ["he", "lo"] },
+            expected: false,
+            scenario: "CJK text",
+        },
+    ])("returns the exact result for $scenario", ({ input, expected }) => {
+        expect(includesAll(input)).toEqual(expected);
     });
     it("throws when locale is empty or not text", () => {
         expect(() =>

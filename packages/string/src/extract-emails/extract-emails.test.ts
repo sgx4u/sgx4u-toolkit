@@ -15,34 +15,34 @@ describe("unicode and invalid input", () => {
     it("returns the invalid-input result for null", () => {
         expect(extractEmails(null as never)).toBeUndefined();
     });
-    it("accepts an empty string", () => {
-        expect(
-            extractEmails("") === undefined || Array.isArray(extractEmails("")),
-        ).toBe(true);
-    });
-    it("accepts a family emoji grapheme", () => {
-        expect(
-            extractEmails("👨‍👩‍👧") === undefined ||
-                Array.isArray(extractEmails("👨‍👩‍👧")),
-        ).toBe(true);
-    });
-    it("accepts a combining mark", () => {
-        expect(
-            extractEmails("e\u0301") === undefined ||
-                Array.isArray(extractEmails("e\u0301")),
-        ).toBe(true);
-    });
-    it("accepts Arabic text", () => {
-        expect(
-            extractEmails("مرحبا") === undefined ||
-                Array.isArray(extractEmails("مرحبا")),
-        ).toBe(true);
-    });
-    it("accepts CJK text", () => {
-        expect(
-            extractEmails("你好") === undefined ||
-                Array.isArray(extractEmails("你好")),
-        ).toBe(true);
+    it.each([
+        {
+            input: "",
+            expected: [],
+            scenario: "an empty string",
+        },
+        {
+            input: "👨‍👩‍👧",
+            expected: [],
+            scenario: "a family emoji grapheme",
+        },
+        {
+            input: "e\u0301",
+            expected: [],
+            scenario: "a combining mark",
+        },
+        {
+            input: "مرحبا",
+            expected: [],
+            scenario: "Arabic text",
+        },
+        {
+            input: "你好",
+            expected: [],
+            scenario: "CJK text",
+        },
+    ])("returns the exact result for $scenario", ({ input, expected }) => {
+        expect(extractEmails(input)).toEqual(expected);
     });
 });
 
