@@ -14,29 +14,33 @@ describe("unicode and invalid input", () => {
     it("returns the invalid-input result for null", () => {
         expect(equalsNormalized(null as never)).toBe(false);
     });
-    it("accepts an empty string", () => {
-        expect(typeof equalsNormalized({ first: "", second: "e\u0301" })).toBe(
-            "boolean",
-        );
-    });
-    it("accepts a family emoji grapheme", () => {
-        expect(
-            typeof equalsNormalized({ first: "👨‍👩‍👧", second: "e\u0301" }),
-        ).toBe("boolean");
-    });
-    it("accepts a combining mark", () => {
-        expect(
-            typeof equalsNormalized({ first: "e\u0301", second: "e\u0301" }),
-        ).toBe("boolean");
-    });
-    it("accepts Arabic text", () => {
-        expect(
-            typeof equalsNormalized({ first: "مرحبا", second: "e\u0301" }),
-        ).toBe("boolean");
-    });
-    it("accepts CJK text", () => {
-        expect(
-            typeof equalsNormalized({ first: "你好", second: "e\u0301" }),
-        ).toBe("boolean");
+    it.each([
+        {
+            input: { first: "", second: "e\u0301" },
+            expected: false,
+            scenario: "an empty string",
+        },
+        {
+            input: { first: "👨‍👩‍👧", second: "e\u0301" },
+            expected: false,
+            scenario: "a family emoji grapheme",
+        },
+        {
+            input: { first: "e\u0301", second: "e\u0301" },
+            expected: true,
+            scenario: "a combining mark",
+        },
+        {
+            input: { first: "مرحبا", second: "e\u0301" },
+            expected: false,
+            scenario: "Arabic text",
+        },
+        {
+            input: { first: "你好", second: "e\u0301" },
+            expected: false,
+            scenario: "CJK text",
+        },
+    ])("returns the exact result for $scenario", ({ input, expected }) => {
+        expect(equalsNormalized(input)).toEqual(expected);
     });
 });

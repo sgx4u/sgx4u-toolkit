@@ -14,80 +14,34 @@ describe("unicode and invalid input", () => {
     it("returns the invalid-input result for null", () => {
         expect(padStart(null as never)).toBeUndefined();
     });
-    it("accepts an empty string", () => {
-        expect(
-            padStart({ value: "", maximumLength: 3 }) === undefined ||
-                typeof padStart({ value: "", maximumLength: 3 }) === "string" ||
-                typeof padStart({ value: "", maximumLength: 3 }) ===
-                    "boolean" ||
-                typeof padStart({ value: "", maximumLength: 3 }) === "number" ||
-                Array.isArray(padStart({ value: "", maximumLength: 3 })) ||
-                (typeof padStart({ value: "", maximumLength: 3 }) ===
-                    "object" &&
-                    padStart({ value: "", maximumLength: 3 }) !== null),
-        ).toBe(true);
-    });
-    it("accepts a family emoji grapheme", () => {
-        expect(
-            padStart({ value: "👨‍👩‍👧", maximumLength: 3 }) === undefined ||
-                typeof padStart({ value: "👨‍👩‍👧", maximumLength: 3 }) ===
-                    "string" ||
-                typeof padStart({ value: "👨‍👩‍👧", maximumLength: 3 }) ===
-                    "boolean" ||
-                typeof padStart({ value: "👨‍👩‍👧", maximumLength: 3 }) ===
-                    "number" ||
-                Array.isArray(padStart({ value: "👨‍👩‍👧", maximumLength: 3 })) ||
-                (typeof padStart({ value: "👨‍👩‍👧", maximumLength: 3 }) ===
-                    "object" &&
-                    padStart({ value: "👨‍👩‍👧", maximumLength: 3 }) !== null),
-        ).toBe(true);
-    });
-    it("accepts a combining mark", () => {
-        expect(
-            padStart({ value: "e\u0301", maximumLength: 3 }) === undefined ||
-                typeof padStart({ value: "e\u0301", maximumLength: 3 }) ===
-                    "string" ||
-                typeof padStart({ value: "e\u0301", maximumLength: 3 }) ===
-                    "boolean" ||
-                typeof padStart({ value: "e\u0301", maximumLength: 3 }) ===
-                    "number" ||
-                Array.isArray(
-                    padStart({ value: "e\u0301", maximumLength: 3 }),
-                ) ||
-                (typeof padStart({ value: "e\u0301", maximumLength: 3 }) ===
-                    "object" &&
-                    padStart({ value: "e\u0301", maximumLength: 3 }) !== null),
-        ).toBe(true);
-    });
-    it("accepts Arabic text", () => {
-        expect(
-            padStart({ value: "مرحبا", maximumLength: 3 }) === undefined ||
-                typeof padStart({ value: "مرحبا", maximumLength: 3 }) ===
-                    "string" ||
-                typeof padStart({ value: "مرحبا", maximumLength: 3 }) ===
-                    "boolean" ||
-                typeof padStart({ value: "مرحبا", maximumLength: 3 }) ===
-                    "number" ||
-                Array.isArray(padStart({ value: "مرحبا", maximumLength: 3 })) ||
-                (typeof padStart({ value: "مرحبا", maximumLength: 3 }) ===
-                    "object" &&
-                    padStart({ value: "مرحبا", maximumLength: 3 }) !== null),
-        ).toBe(true);
-    });
-    it("accepts CJK text", () => {
-        expect(
-            padStart({ value: "你好", maximumLength: 3 }) === undefined ||
-                typeof padStart({ value: "你好", maximumLength: 3 }) ===
-                    "string" ||
-                typeof padStart({ value: "你好", maximumLength: 3 }) ===
-                    "boolean" ||
-                typeof padStart({ value: "你好", maximumLength: 3 }) ===
-                    "number" ||
-                Array.isArray(padStart({ value: "你好", maximumLength: 3 })) ||
-                (typeof padStart({ value: "你好", maximumLength: 3 }) ===
-                    "object" &&
-                    padStart({ value: "你好", maximumLength: 3 }) !== null),
-        ).toBe(true);
+    it.each([
+        {
+            input: { value: "", maximumLength: 3 },
+            expected: "   ",
+            scenario: "an empty string",
+        },
+        {
+            input: { value: "👨‍👩‍👧", maximumLength: 3 },
+            expected: "  👨\u200d👩\u200d👧",
+            scenario: "a family emoji grapheme",
+        },
+        {
+            input: { value: "e\u0301", maximumLength: 3 },
+            expected: "  e\u0301",
+            scenario: "a combining mark",
+        },
+        {
+            input: { value: "مرحبا", maximumLength: 3 },
+            expected: "مرحبا",
+            scenario: "Arabic text",
+        },
+        {
+            input: { value: "你好", maximumLength: 3 },
+            expected: " 你好",
+            scenario: "CJK text",
+        },
+    ])("returns the exact result for $scenario", ({ input, expected }) => {
+        expect(padStart(input)).toEqual(expected);
     });
     it("throws when maximumLength is negative", () => {
         expect(() => padStart({ value: "a", maximumLength: -1 })).toThrow(

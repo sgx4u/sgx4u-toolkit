@@ -11,6 +11,16 @@ describe("getEarliestDate", () => {
         expect(dates[0]).toBe("2024-01-02T00:00:00Z");
     });
 
+    it("returns the only date, and that instant when two dates are equal", () => {
+        expect(
+            getEarliestDate({ dates: ["2024-01-02T00:00:00Z"] })?.toISOString(),
+        ).toBe("2024-01-02T00:00:00.000Z");
+        expect(
+            getEarliestDate({
+                dates: ["2024-01-02T00:00:00Z", "2024-01-02T00:00:00Z"],
+            })?.toISOString(),
+        ).toBe("2024-01-02T00:00:00.000Z");
+    });
     it("throws when dates is not an array", () => {
         expect(() => getEarliestDate({ dates: null as never })).toThrow(
             TypeError,

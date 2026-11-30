@@ -15,66 +15,34 @@ describe("unicode and invalid input", () => {
     it("throws when null is passed in place of the options", () => {
         expect(() => formatCount(null as never)).toThrow(TypeError);
     });
-    it("accepts an empty string", () => {
-        expect(
-            formatCount({ value: "", count: 2 }) === undefined ||
-                typeof formatCount({ value: "", count: 2 }) === "string" ||
-                typeof formatCount({ value: "", count: 2 }) === "boolean" ||
-                typeof formatCount({ value: "", count: 2 }) === "number" ||
-                Array.isArray(formatCount({ value: "", count: 2 })) ||
-                (typeof formatCount({ value: "", count: 2 }) === "object" &&
-                    formatCount({ value: "", count: 2 }) !== null),
-        ).toBe(true);
-    });
-    it("accepts a family emoji grapheme", () => {
-        expect(
-            formatCount({ value: "👨‍👩‍👧", count: 2 }) === undefined ||
-                typeof formatCount({ value: "👨‍👩‍👧", count: 2 }) === "string" ||
-                typeof formatCount({ value: "👨‍👩‍👧", count: 2 }) === "boolean" ||
-                typeof formatCount({ value: "👨‍👩‍👧", count: 2 }) === "number" ||
-                Array.isArray(formatCount({ value: "👨‍👩‍👧", count: 2 })) ||
-                (typeof formatCount({ value: "👨‍👩‍👧", count: 2 }) === "object" &&
-                    formatCount({ value: "👨‍👩‍👧", count: 2 }) !== null),
-        ).toBe(true);
-    });
-    it("accepts a combining mark", () => {
-        expect(
-            formatCount({ value: "e\u0301", count: 2 }) === undefined ||
-                typeof formatCount({ value: "e\u0301", count: 2 }) ===
-                    "string" ||
-                typeof formatCount({ value: "e\u0301", count: 2 }) ===
-                    "boolean" ||
-                typeof formatCount({ value: "e\u0301", count: 2 }) ===
-                    "number" ||
-                Array.isArray(formatCount({ value: "e\u0301", count: 2 })) ||
-                (typeof formatCount({ value: "e\u0301", count: 2 }) ===
-                    "object" &&
-                    formatCount({ value: "e\u0301", count: 2 }) !== null),
-        ).toBe(true);
-    });
-    it("accepts Arabic text", () => {
-        expect(
-            formatCount({ value: "مرحبا", count: 2 }) === undefined ||
-                typeof formatCount({ value: "مرحبا", count: 2 }) === "string" ||
-                typeof formatCount({ value: "مرحبا", count: 2 }) ===
-                    "boolean" ||
-                typeof formatCount({ value: "مرحبا", count: 2 }) === "number" ||
-                Array.isArray(formatCount({ value: "مرحبا", count: 2 })) ||
-                (typeof formatCount({ value: "مرحبا", count: 2 }) ===
-                    "object" &&
-                    formatCount({ value: "مرحبا", count: 2 }) !== null),
-        ).toBe(true);
-    });
-    it("accepts CJK text", () => {
-        expect(
-            formatCount({ value: "你好", count: 2 }) === undefined ||
-                typeof formatCount({ value: "你好", count: 2 }) === "string" ||
-                typeof formatCount({ value: "你好", count: 2 }) === "boolean" ||
-                typeof formatCount({ value: "你好", count: 2 }) === "number" ||
-                Array.isArray(formatCount({ value: "你好", count: 2 })) ||
-                (typeof formatCount({ value: "你好", count: 2 }) === "object" &&
-                    formatCount({ value: "你好", count: 2 }) !== null),
-        ).toBe(true);
+    it.each([
+        {
+            input: { value: "", count: 2 },
+            expected: "2 s",
+            scenario: "an empty string",
+        },
+        {
+            input: { value: "👨‍👩‍👧", count: 2 },
+            expected: "2 👨\u200d👩\u200d👧s",
+            scenario: "a family emoji grapheme",
+        },
+        {
+            input: { value: "e\u0301", count: 2 },
+            expected: "2 e\u0301s",
+            scenario: "a combining mark",
+        },
+        {
+            input: { value: "مرحبا", count: 2 },
+            expected: "2 مرحباs",
+            scenario: "Arabic text",
+        },
+        {
+            input: { value: "你好", count: 2 },
+            expected: "2 你好s",
+            scenario: "CJK text",
+        },
+    ])("returns the exact result for $scenario", ({ input, expected }) => {
+        expect(formatCount(input)).toEqual(expected);
     });
     it("throws when locale is empty or not text", () => {
         expect(() =>

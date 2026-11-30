@@ -1,3 +1,4 @@
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { zip } from "../zip/zip.js";
 import { unzip } from "./unzip.js";
@@ -103,5 +104,30 @@ describe("unzip", () => {
                 arrays.map((array) => array.slice(0, shortest)),
             );
         }
+    });
+
+    it("recovers the shortest prefixes after zip", () => {
+        fc.assert(
+            fc.property(
+                fc.array(fc.integer(), { maxLength: 12 }),
+                fc.array(fc.integer(), { maxLength: 12 }),
+                (left, right) => {
+                    const zipped = zip({
+                        arrays: [left, right],
+                        mode: "shortest",
+                    });
+                    const columns = unzip(zipped ?? []);
+                    const width = Math.min(left.length, right.length);
+                    if (width === 0) {
+                        expect(columns ?? []).toEqual([]);
+                        return;
+                    }
+
+                    expect(columns?.[0]).toEqual(left.slice(0, width));
+                    expect(columns?.[1]).toEqual(right.slice(0, width));
+                },
+            ),
+            { numRuns: 25, seed: 1 },
+        );
     });
 });

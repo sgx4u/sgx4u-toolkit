@@ -15,60 +15,34 @@ describe("unicode and invalid input", () => {
     it("returns the invalid-input result for null", () => {
         expect(toKebabCase(null as never)).toBeUndefined();
     });
-    it("accepts an empty string", () => {
-        expect(
-            toKebabCase("") === undefined ||
-                typeof toKebabCase("") === "string" ||
-                typeof toKebabCase("") === "boolean" ||
-                typeof toKebabCase("") === "number" ||
-                Array.isArray(toKebabCase("")) ||
-                (typeof toKebabCase("") === "object" &&
-                    toKebabCase("") !== null),
-        ).toBe(true);
-    });
-    it("accepts a family emoji grapheme", () => {
-        expect(
-            toKebabCase("👨‍👩‍👧") === undefined ||
-                typeof toKebabCase("👨‍👩‍👧") === "string" ||
-                typeof toKebabCase("👨‍👩‍👧") === "boolean" ||
-                typeof toKebabCase("👨‍👩‍👧") === "number" ||
-                Array.isArray(toKebabCase("👨‍👩‍👧")) ||
-                (typeof toKebabCase("👨‍👩‍👧") === "object" &&
-                    toKebabCase("👨‍👩‍👧") !== null),
-        ).toBe(true);
-    });
-    it("accepts a combining mark", () => {
-        expect(
-            toKebabCase("e\u0301") === undefined ||
-                typeof toKebabCase("e\u0301") === "string" ||
-                typeof toKebabCase("e\u0301") === "boolean" ||
-                typeof toKebabCase("e\u0301") === "number" ||
-                Array.isArray(toKebabCase("e\u0301")) ||
-                (typeof toKebabCase("e\u0301") === "object" &&
-                    toKebabCase("e\u0301") !== null),
-        ).toBe(true);
-    });
-    it("accepts Arabic text", () => {
-        expect(
-            toKebabCase("مرحبا") === undefined ||
-                typeof toKebabCase("مرحبا") === "string" ||
-                typeof toKebabCase("مرحبا") === "boolean" ||
-                typeof toKebabCase("مرحبا") === "number" ||
-                Array.isArray(toKebabCase("مرحبا")) ||
-                (typeof toKebabCase("مرحبا") === "object" &&
-                    toKebabCase("مرحبا") !== null),
-        ).toBe(true);
-    });
-    it("accepts CJK text", () => {
-        expect(
-            toKebabCase("你好") === undefined ||
-                typeof toKebabCase("你好") === "string" ||
-                typeof toKebabCase("你好") === "boolean" ||
-                typeof toKebabCase("你好") === "number" ||
-                Array.isArray(toKebabCase("你好")) ||
-                (typeof toKebabCase("你好") === "object" &&
-                    toKebabCase("你好") !== null),
-        ).toBe(true);
+    it.each([
+        {
+            input: "",
+            expected: "",
+            scenario: "an empty string",
+        },
+        {
+            input: "👨‍👩‍👧",
+            expected: "👨\u200d👩\u200d👧",
+            scenario: "a family emoji grapheme",
+        },
+        {
+            input: "e\u0301",
+            expected: "e\u0301",
+            scenario: "a combining mark",
+        },
+        {
+            input: "مرحبا",
+            expected: "مرحبا",
+            scenario: "Arabic text",
+        },
+        {
+            input: "你好",
+            expected: "你好",
+            scenario: "CJK text",
+        },
+    ])("returns the exact result for $scenario", ({ input, expected }) => {
+        expect(toKebabCase(input)).toEqual(expected);
     });
     it("throws when locale is empty or not text", () => {
         expect(() => toKebabCase({ value: "a", locale: "" })).toThrow(
@@ -93,7 +67,7 @@ describe("unicode and invalid input", () => {
                     expect(toKebabCase(once)).toBe(once);
                 },
             ),
-            { numRuns: 20 },
+            { numRuns: 20, seed: 20_261_130 },
         );
     });
 });

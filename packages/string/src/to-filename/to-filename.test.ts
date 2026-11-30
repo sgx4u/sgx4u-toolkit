@@ -63,20 +63,34 @@ describe("unicode and invalid input", () => {
     it("returns the invalid-input result for null", () => {
         expect(toFilename(null as never)).toBeUndefined();
     });
-    it("accepts an empty string", () => {
-        expect(typeof toFilename("")).toBe("string");
-    });
-    it("accepts a family emoji grapheme", () => {
-        expect(typeof toFilename("👨‍👩‍👧")).toBe("string");
-    });
-    it("accepts a combining mark", () => {
-        expect(typeof toFilename("e\u0301")).toBe("string");
-    });
-    it("accepts Arabic text", () => {
-        expect(typeof toFilename("مرحبا")).toBe("string");
-    });
-    it("accepts CJK text", () => {
-        expect(typeof toFilename("你好")).toBe("string");
+    it.each([
+        {
+            input: "",
+            expected: "_",
+            scenario: "an empty string",
+        },
+        {
+            input: "👨‍👩‍👧",
+            expected: "👨\u200d👩\u200d👧",
+            scenario: "a family emoji grapheme",
+        },
+        {
+            input: "e\u0301",
+            expected: "e\u0301",
+            scenario: "a combining mark",
+        },
+        {
+            input: "مرحبا",
+            expected: "مرحبا",
+            scenario: "Arabic text",
+        },
+        {
+            input: "你好",
+            expected: "你好",
+            scenario: "CJK text",
+        },
+    ])("returns the exact result for $scenario", ({ input, expected }) => {
+        expect(toFilename(input)).toEqual(expected);
     });
 });
 

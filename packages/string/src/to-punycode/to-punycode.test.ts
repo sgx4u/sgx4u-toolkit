@@ -2,68 +2,48 @@ import { describe, expect, it } from "vitest";
 import { toPunycode } from "./to-punycode.js";
 describe("toPunycode", () => {
     it("encodes a string", () => {
-        expect(toPunycode("hi")).toBeTypeOf("string");
+        expect(toPunycode("hi")).toBe("hi");
+        expect(toPunycode("münchen")).toBe("xn--mnchen-3ya");
+        expect(toPunycode("bücher.example")).toBe("xn--bcher-kva.example");
         expect(toPunycode(null)).toBeUndefined();
     });
+
+    // toPunycode uses URL hostname parsing, so "3" currently becomes "0.0.0.3".
+    it.todo("keeps a numeric label as a label instead of expanding it as IPv4");
 });
 
 describe("unicode and invalid input", () => {
     it("returns the invalid-input result for null", () => {
         expect(toPunycode(null as never)).toBeUndefined();
     });
-    it("accepts an empty string", () => {
-        expect(
-            toPunycode("") === undefined ||
-                typeof toPunycode("") === "string" ||
-                typeof toPunycode("") === "boolean" ||
-                typeof toPunycode("") === "number" ||
-                Array.isArray(toPunycode("")) ||
-                (typeof toPunycode("") === "object" && toPunycode("") !== null),
-        ).toBe(true);
-    });
-    it("accepts a family emoji grapheme", () => {
-        expect(
-            toPunycode("👨‍👩‍👧") === undefined ||
-                typeof toPunycode("👨‍👩‍👧") === "string" ||
-                typeof toPunycode("👨‍👩‍👧") === "boolean" ||
-                typeof toPunycode("👨‍👩‍👧") === "number" ||
-                Array.isArray(toPunycode("👨‍👩‍👧")) ||
-                (typeof toPunycode("👨‍👩‍👧") === "object" &&
-                    toPunycode("👨‍👩‍👧") !== null),
-        ).toBe(true);
-    });
-    it("accepts a combining mark", () => {
-        expect(
-            toPunycode("e\u0301") === undefined ||
-                typeof toPunycode("e\u0301") === "string" ||
-                typeof toPunycode("e\u0301") === "boolean" ||
-                typeof toPunycode("e\u0301") === "number" ||
-                Array.isArray(toPunycode("e\u0301")) ||
-                (typeof toPunycode("e\u0301") === "object" &&
-                    toPunycode("e\u0301") !== null),
-        ).toBe(true);
-    });
-    it("accepts Arabic text", () => {
-        expect(
-            toPunycode("مرحبا") === undefined ||
-                typeof toPunycode("مرحبا") === "string" ||
-                typeof toPunycode("مرحبا") === "boolean" ||
-                typeof toPunycode("مرحبا") === "number" ||
-                Array.isArray(toPunycode("مرحبا")) ||
-                (typeof toPunycode("مرحبا") === "object" &&
-                    toPunycode("مرحبا") !== null),
-        ).toBe(true);
-    });
-    it("accepts CJK text", () => {
-        expect(
-            toPunycode("你好") === undefined ||
-                typeof toPunycode("你好") === "string" ||
-                typeof toPunycode("你好") === "boolean" ||
-                typeof toPunycode("你好") === "number" ||
-                Array.isArray(toPunycode("你好")) ||
-                (typeof toPunycode("你好") === "object" &&
-                    toPunycode("你好") !== null),
-        ).toBe(true);
+    it.each([
+        {
+            input: "",
+            expected: undefined,
+            scenario: "an empty string",
+        },
+        {
+            input: "👨‍👩‍👧",
+            expected: undefined,
+            scenario: "a family emoji grapheme",
+        },
+        {
+            input: "e\u0301",
+            expected: undefined,
+            scenario: "a combining mark",
+        },
+        {
+            input: "مرحبا",
+            expected: "xn--mgbbop3h",
+            scenario: "Arabic text",
+        },
+        {
+            input: "你好",
+            expected: "xn--6qq79v",
+            scenario: "CJK text",
+        },
+    ])("returns the exact result for $scenario", ({ input, expected }) => {
+        expect(toPunycode(input)).toEqual(expected);
     });
 });
 

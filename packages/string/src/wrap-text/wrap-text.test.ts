@@ -19,78 +19,34 @@ describe("unicode and invalid input", () => {
     it("returns the invalid-input result for null", () => {
         expect(wrapText(null as never)).toBeUndefined();
     });
-    it("accepts an empty string", () => {
-        expect(
-            wrapText({ value: "", maximumWidth: 8 }) === undefined ||
-                typeof wrapText({ value: "", maximumWidth: 8 }) === "string" ||
-                typeof wrapText({ value: "", maximumWidth: 8 }) === "boolean" ||
-                typeof wrapText({ value: "", maximumWidth: 8 }) === "number" ||
-                Array.isArray(wrapText({ value: "", maximumWidth: 8 })) ||
-                (typeof wrapText({ value: "", maximumWidth: 8 }) === "object" &&
-                    wrapText({ value: "", maximumWidth: 8 }) !== null),
-        ).toBe(true);
-    });
-    it("accepts a family emoji grapheme", () => {
-        expect(
-            wrapText({ value: "👨‍👩‍👧", maximumWidth: 8 }) === undefined ||
-                typeof wrapText({ value: "👨‍👩‍👧", maximumWidth: 8 }) ===
-                    "string" ||
-                typeof wrapText({ value: "👨‍👩‍👧", maximumWidth: 8 }) ===
-                    "boolean" ||
-                typeof wrapText({ value: "👨‍👩‍👧", maximumWidth: 8 }) ===
-                    "number" ||
-                Array.isArray(wrapText({ value: "👨‍👩‍👧", maximumWidth: 8 })) ||
-                (typeof wrapText({ value: "👨‍👩‍👧", maximumWidth: 8 }) ===
-                    "object" &&
-                    wrapText({ value: "👨‍👩‍👧", maximumWidth: 8 }) !== null),
-        ).toBe(true);
-    });
-    it("accepts a combining mark", () => {
-        expect(
-            wrapText({ value: "e\u0301", maximumWidth: 8 }) === undefined ||
-                typeof wrapText({ value: "e\u0301", maximumWidth: 8 }) ===
-                    "string" ||
-                typeof wrapText({ value: "e\u0301", maximumWidth: 8 }) ===
-                    "boolean" ||
-                typeof wrapText({ value: "e\u0301", maximumWidth: 8 }) ===
-                    "number" ||
-                Array.isArray(
-                    wrapText({ value: "e\u0301", maximumWidth: 8 }),
-                ) ||
-                (typeof wrapText({ value: "e\u0301", maximumWidth: 8 }) ===
-                    "object" &&
-                    wrapText({ value: "e\u0301", maximumWidth: 8 }) !== null),
-        ).toBe(true);
-    });
-    it("accepts Arabic text", () => {
-        expect(
-            wrapText({ value: "مرحبا", maximumWidth: 8 }) === undefined ||
-                typeof wrapText({ value: "مرحبا", maximumWidth: 8 }) ===
-                    "string" ||
-                typeof wrapText({ value: "مرحبا", maximumWidth: 8 }) ===
-                    "boolean" ||
-                typeof wrapText({ value: "مرحبا", maximumWidth: 8 }) ===
-                    "number" ||
-                Array.isArray(wrapText({ value: "مرحبا", maximumWidth: 8 })) ||
-                (typeof wrapText({ value: "مرحبا", maximumWidth: 8 }) ===
-                    "object" &&
-                    wrapText({ value: "مرحبا", maximumWidth: 8 }) !== null),
-        ).toBe(true);
-    });
-    it("accepts CJK text", () => {
-        expect(
-            wrapText({ value: "你好", maximumWidth: 8 }) === undefined ||
-                typeof wrapText({ value: "你好", maximumWidth: 8 }) ===
-                    "string" ||
-                typeof wrapText({ value: "你好", maximumWidth: 8 }) ===
-                    "boolean" ||
-                typeof wrapText({ value: "你好", maximumWidth: 8 }) ===
-                    "number" ||
-                Array.isArray(wrapText({ value: "你好", maximumWidth: 8 })) ||
-                (typeof wrapText({ value: "你好", maximumWidth: 8 }) ===
-                    "object" &&
-                    wrapText({ value: "你好", maximumWidth: 8 }) !== null),
-        ).toBe(true);
+    it.each([
+        {
+            input: { value: "", maximumWidth: 8 },
+            expected: "",
+            scenario: "an empty string",
+        },
+        {
+            input: { value: "👨‍👩‍👧", maximumWidth: 8 },
+            expected: "👨\u200d👩\u200d👧",
+            scenario: "a family emoji grapheme",
+        },
+        {
+            input: { value: "e\u0301", maximumWidth: 8 },
+            expected: "e\u0301",
+            scenario: "a combining mark",
+        },
+        {
+            input: { value: "مرحبا", maximumWidth: 8 },
+            expected: "مرحبا",
+            scenario: "Arabic text",
+        },
+        {
+            input: { value: "你好", maximumWidth: 8 },
+            expected: "你好",
+            scenario: "CJK text",
+        },
+    ])("returns the exact result for $scenario", ({ input, expected }) => {
+        expect(wrapText(input)).toEqual(expected);
     });
 });
 

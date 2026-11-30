@@ -1,6 +1,8 @@
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import type { PartitionArgumentsType } from "./partition.type.js";
 import { partition } from "./partition.js";
+import { rejectItems } from "../reject-items/reject-items.js";
 
 function* generate(): Generator<number, void, unknown> {
     yield 1;
@@ -92,5 +94,27 @@ describe("partition", () => {
         expect(() =>
             partition({ array: "text" as never, predicate: null as never }),
         ).toThrow(TypeError);
+    });
+
+    it("puts every item in exactly one bucket and agrees with rejectItems", () => {
+        fc.assert(
+            fc.property(fc.array(fc.integer(), { maxLength: 20 }), (values) => {
+                const isEven = (item: number) => item % 2 === 0;
+                const parts = partition({
+                    array: values,
+                    predicate: isEven,
+                });
+                const rejected = rejectItems({
+                    array: values,
+                    predicate: isEven,
+                });
+                expect(parts?.[0]).toEqual(values.filter(isEven));
+                expect(parts?.[1]).toEqual(rejected);
+                expect(
+                    [...(parts?.[0] ?? []), ...(parts?.[1] ?? [])].sort(),
+                ).toEqual([...values].sort());
+            }),
+            { numRuns: 25, seed: 1 },
+        );
     });
 });
