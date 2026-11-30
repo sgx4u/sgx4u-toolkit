@@ -4,7 +4,7 @@ import { createNumericSequence } from "../utils/sequence.util.js";
 /**
  * Creates the closed sequence `[start, end]`. `end` is included when it lands on a step.
  *
- * @throws {@link RangeError} When `step` is 0, has the wrong sign, is not finite, or the sequence is longer than 1000000.
+ * @throws {@link RangeError} When `start`, `end`, or `step` is not finite, `step` is 0 or has the wrong sign, or the sequence is longer than 1000000.
  */
 export function createInclusiveRange(
     createInclusiveRangeArguments: CreateInclusiveRangeArgumentsType,
