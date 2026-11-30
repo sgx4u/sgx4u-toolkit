@@ -26,7 +26,9 @@ export type EqualOptionsType = {
 
 /** Details passed to an equality comparator. */
 export type EqualVisitType = {
+    /** The first value at this step. */
     first: unknown;
+    /** The second value at this step. */
     second: unknown;
     /** The key or index being compared. Omitted at the root. */
     key?: PropertyKey;

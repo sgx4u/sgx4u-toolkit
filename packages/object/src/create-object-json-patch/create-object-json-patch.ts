@@ -35,33 +35,33 @@ export function createObjectJSONPatch(
     const prototypeKeys = readObjectConfig(config).prototypeKeys;
 
     function applyJSONPatchBound(
-        createObjectJsonPatchArguments: ApplyJSONPatchArgumentsType,
+        createObjectJSONPatchArguments: ApplyJSONPatchArgumentsType,
     ): unknown {
         if (
-            !isPlainObjectValue(createObjectJsonPatchArguments) ||
-            createObjectJsonPatchArguments.prototypeKeys !== undefined
+            !isPlainObjectValue(createObjectJSONPatchArguments) ||
+            createObjectJSONPatchArguments.prototypeKeys !== undefined
         ) {
-            return applyJSONPatch(createObjectJsonPatchArguments);
+            return applyJSONPatch(createObjectJSONPatchArguments);
         }
 
         return applyJSONPatch({
-            ...createObjectJsonPatchArguments,
+            ...createObjectJSONPatchArguments,
             prototypeKeys,
         });
     }
 
     function applyJSONMergePatchBound(
-        createObjectJsonPatchArguments: ApplyJSONMergePatchArgumentsType,
+        createObjectJSONPatchArguments: ApplyJSONMergePatchArgumentsType,
     ): unknown {
         if (
-            !isPlainObjectValue(createObjectJsonPatchArguments) ||
-            createObjectJsonPatchArguments.prototypeKeys !== undefined
+            !isPlainObjectValue(createObjectJSONPatchArguments) ||
+            createObjectJSONPatchArguments.prototypeKeys !== undefined
         ) {
-            return applyJSONMergePatch(createObjectJsonPatchArguments);
+            return applyJSONMergePatch(createObjectJSONPatchArguments);
         }
 
         return applyJSONMergePatch({
-            ...createObjectJsonPatchArguments,
+            ...createObjectJSONPatchArguments,
             prototypeKeys,
         });
     }

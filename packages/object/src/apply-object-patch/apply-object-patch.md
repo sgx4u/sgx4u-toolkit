@@ -1,6 +1,6 @@
 # `applyObjectPatch`
 
-Applies an `ObjectDiffType` without mutating the input.
+Applies a structural diff without mutating `object`.
 
 ## Import
 
@@ -16,7 +16,38 @@ function applyObjectPatch(
 ): unknown;
 ```
 
-## Behavior
+## Parameters
+
+### `object`
+
+- **Type:** `unknown`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The value the patch is applied to. It is not mutated.
+
+### `patch`
+
+- **Type:** `unknown`
+- **Required:** yes
+- **Default:**
+- **Meaning:** A diff produced by `diffObjects`, or any value to validate. A value that is not an `ObjectDiffType` makes the function return `undefined`.
+
+## Examples
+
+```ts
+applyObjectPatch({
+    object: { id: 1 },
+    patch: {
+        kind: "object",
+        properties: { id: { from: 1, kind: "changed", to: 2 } },
+    },
+})
+// { id: 2 }
+```
+
+## Edge cases
+
+`"unchanged"` returns `object`. `"added"` and `"changed"` return the new value. `"removed"` returns `undefined`. An object diff copies the object and applies each property. An array diff rebuilds by original index: removed indexes are omitted, added indexes are inserted, and the other indexes are kept. An invalid patch returns `undefined`.
 
 An invalid patch returns `undefined`. The `kind` discriminators are checked recursively. A cycle in the patch is invalid.
 
@@ -28,26 +59,14 @@ An array diff rebuilds by the original index. A removed index is omitted and lat
 
 `undefined` means either the patch removed the root or the patch was invalid.
 
-## Examples
+`{ kind: "unchanged" }`: The same reference.
+Root `"removed"`: `undefined`.
+Unknown `kind`, bad index, or incomplete field: `undefined`.
+Added index on an existing array slot: The new value, then the original element.
+Removed index: That element is omitted.
 
-```ts
-applyObjectPatch({
-    object: { id: 1 },
-    patch: {
-        kind: "object",
-        properties: { id: { from: 1, kind: "changed", to: 2 } },
-    },
-}); // { id: 2 }
-```
+## Related
 
-`applyObjectPatch({ object: first, patch: diffObjects({ first, second }) })` deep-equals `second` for nested objects and for arrays whose diff is an index change plus a tail insertion or deletion.
-
-## Edge cases
-
-| Patch                                          | Result                                   |
-| ---------------------------------------------- | ---------------------------------------- |
-| `{ kind: "unchanged" }`                        | The same reference                       |
-| Root `"removed"`                               | `undefined`                              |
-| Unknown `kind`, bad index, or incomplete field | `undefined`                              |
-| Added index on an existing array slot          | The new value, then the original element |
-| Removed index                                  | That element is omitted                  |
+- [`revertObjectPatch`](../revert-object-patch/revert-object-patch.md) Use it when you need to undo that diff.
+- [`createJSONPatch`](../create-json-patch/create-json-patch.md) Use it when you need an RFC 6902 patch.
+- [`applyJSONPatch`](../apply-json-patch/apply-json-patch.md) Use it when you need to apply an RFC 6902 patch.

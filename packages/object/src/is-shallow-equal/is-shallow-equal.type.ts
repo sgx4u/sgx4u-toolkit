@@ -1,5 +1,7 @@
 export type IsShallowEqualArgumentsType = {
+    /** The first value. */
     first: unknown;
+    /** The second value. */
     second: unknown;
 
     /**

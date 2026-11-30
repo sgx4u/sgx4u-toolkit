@@ -18,8 +18,9 @@ export type InvertByArgumentsType = {
     object: unknown;
 
     /**
-     * Computes the group for one entry. Omit it to group by `String(value)`.
+     * Computes the group for one entry.
      *
+     * @defaultValue `(value) => String(value)`
      * @throws {TypeError} When the property is present and is not a function.
      */
     iteratee?: InvertByIterateeType;

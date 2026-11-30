@@ -1,6 +1,6 @@
 # `formatObjectPath`
 
-Formats segments as a dot path or a JSON Pointer. This is the inverse of `parseObjectPath` for the segments that reader produces, with one limit: a number is written as `[n]` in a dot path, and the dot reader does not accept that bracket text. A JSON Pointer round-trips, including indexes. The segment array is not mutated.
+Formats segments as a dot path or a JSON Pointer.
 
 ## Import
 
@@ -16,27 +16,30 @@ function formatObjectPath(
 ): string | undefined;
 ```
 
-## Options
+## Parameters
 
 ### `segments`
 
 - **Type:** `readonly PathSegmentType[]`
+- **Required:** yes
 - **Default:**
-- **Meaning:** Segments to format. A non-array returns `undefined`.
+- **Meaning:** Segments to format. A value that is not an array returns `undefined`. A segment that is not a string or a finite number returns `undefined`.
 
 ### `pathStyle`
 
-- **Type:** `"dot"` or `"json-pointer"`
+- **Type:** `PathStyleType`
+- **Required:** no
 - **Default:** `"dot"`
-- **Meaning:** How the segments are written. An unknown value raises `RangeError`.
+- **Meaning:** How the segments are written.
 
 ### `pathDelimiter`
 
 - **Type:** `string`
+- **Required:** no
 - **Default:** `"."`
-- **Meaning:** Separator for a dot path. An empty string raises `RangeError`.
+- **Meaning:** Separator used by a dot path.
 
-## Example
+## Examples
 
 ```ts
 formatObjectPath({ segments: ["a", "b", 0] });
@@ -48,10 +51,18 @@ formatObjectPath({ segments: ["a", "b"], pathStyle: "json-pointer" });
 
 ## Edge cases
 
-| Case                                              | Result                                                                          |
-| ------------------------------------------------- | ------------------------------------------------------------------------------- |
-| String segments `["a", "b"]`                      | `"a.b"`, which `parseObjectPath` reads back as `["a", "b"]`.                    |
-| A number in a dot path                            | `[n]`, for example `"a.b[0]"`. `parseObjectPath("a.b[0]")` returns `undefined`. |
-| A number in a JSON Pointer                        | `"/a/0"`, which parses back to `["a", 0]`.                                      |
-| A segment that is not a string or a finite number | `undefined`.                                                                    |
-| `segments` is not an array                        | `undefined`.                                                                    |
+This is the inverse of `parseObjectPath` for segments that function produces. A number is written as `[n]` in a dot path and as a decimal token in a pointer. String segments escape the delimiter. The segment array is not mutated. A non-array `segments` returns `undefined`. A segment that is not a string or a finite number returns `undefined`.
+
+String segments `["a", "b"]`: `"a.b"`, which `parseObjectPath` reads back as `["a", "b"]`.
+A number in a dot path is written as `[n]`, for example `"a.b[0]"`. `parseObjectPath("a.b[0]")` returns `["a", "b", 0]`.
+A number in a JSON Pointer: `"/a/0"`, which parses back to `["a", 0]`.
+A segment that is not a string or a finite number: `undefined`.
+`segments` is not an array: `undefined`.
+
+Throws `RangeError` when `pathStyle` is unknown or `pathDelimiter` is empty.
+
+## Related
+
+- [`parseJSONPointer`](../parse-json-pointer/parse-json-pointer.md) Use it when the text is an RFC 6901 pointer.
+- [`formatJSONPointer`](../format-json-pointer/format-json-pointer.md) Use it when you need an RFC 6901 pointer.
+- [`parseObjectPath`](../parse-object-path/parse-object-path.md) Use it when you have path text and need segments.

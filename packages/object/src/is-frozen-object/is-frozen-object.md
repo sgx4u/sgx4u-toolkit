@@ -1,6 +1,6 @@
 # `isFrozenObject`
 
-Reports whether a value is a frozen object. Primitives return false.
+Reports whether `value` is a frozen object.
 
 ## Import
 
@@ -11,21 +11,32 @@ import { isFrozenObject } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function isFrozenObject(value);
+function isFrozenObject(value: unknown): boolean;
 ```
 
-The input is not mutated. Invalid values return `false` for predicates and `undefined` for readers that cannot interpret the value. These functions do not throw.
+## Parameters
 
-## Example
+### `value`
+
+- **Type:** `unknown`
+- **Required:** yes
+- **Default:**
+- **Meaning:** Uses `Object.isFrozen`. Primitives, `null`, and functions return `false`. The function does not throw.
+
+## Examples
 
 ```ts
-isFrozenObject(Object.freeze({ id: 1 })); // true
+isFrozenObject(Object.freeze({ id: 1 }))
+// true
 ```
 
 ## Edge cases
 
-| Value                      | Result                                                                                                      |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `null`, a number, a string | PredicateType returns `false`. A key list returns `undefined`.                                              |
-| An array                   | Not a plain object. `isObjectLike` returns `true`.                                                          |
-| A cycle                    | `isJSONValue` returns `false`. `hasCircularReference` returns `true`. `isDeepFrozen` visits the cycle once. |
+An array: Not a plain object. `isObjectLike` returns `true`.
+A cycle: `isJSONValue` returns `false`. `hasCircularReference` returns `true`. `isDeepFrozen` visits the cycle once.
+
+## Related
+
+- [`isDeepFrozen`](../is-deep-frozen/is-deep-frozen.md) Use it when nested objects must be frozen too.
+- [`freezeDeep`](../freeze-deep/freeze-deep.md) Use it when you want to freeze the graph.
+- [`sealDeep`](../seal-deep/seal-deep.md) Use it when you want to seal the graph.

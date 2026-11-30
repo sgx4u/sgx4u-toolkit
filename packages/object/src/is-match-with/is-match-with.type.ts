@@ -1,8 +1,9 @@
-import type { MatchVisitType } from "../is-match/is-match.type.js";
+import type { MatchVisitType } from "../utils/match.util.js";
 
-export type { MatchVisitType } from "../is-match/is-match.type.js";
+export type { MatchVisitType } from "../utils/match.util.js";
 
 export type IsMatchWithArgumentsType = {
+    /** The value to test. A non-object returns `false`. */
     object: unknown;
 
     /**

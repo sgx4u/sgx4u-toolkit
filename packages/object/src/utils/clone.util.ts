@@ -25,6 +25,7 @@ import {
 
 /** Details passed to a `cloneDeepWith` customizer. */
 export type CloneVisitType = {
+    /** The value about to be cloned. */
     value: unknown;
     /** The key or index that led here. Omitted at the root. */
     key?: PropertyKey;

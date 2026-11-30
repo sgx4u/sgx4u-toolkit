@@ -1,11 +1,11 @@
 # `sortKeys`
 
-Copies a plain object so its keys are in sorted insertion order. Arrays keep their element order. When `deep` is true, which is the default, plain objects inside arrays are sorted too.
+Copies a plain object with its keys in sorted order.
 
 ## Import
 
 ```ts
-import { sortKeys, type SortKeysArgumentsType } from "@sgx4u/object";
+import { sortKeys } from "@sgx4u/object";
 ```
 
 ## Signature
@@ -14,9 +14,49 @@ import { sortKeys, type SortKeysArgumentsType } from "@sgx4u/object";
 function sortKeys(sortKeysArguments: SortKeysArgumentsType): unknown;
 ```
 
-The default compare is `localeCompare` with `{ numeric: true }`. `"a2"` comes before `"a10"`. Set `numeric` to `false` for lexicographic order, where `"a10"` comes before `"a2"`. `locale` is a string or a list of locale names and is passed through to `localeCompare`. Omit it to use the runtime locale.
+## Parameters
 
-`order` defaults to `"ascending"`. `"descending"` calls the compare function with the arguments swapped. A custom `compare(left, right)` replaces the default.
+### `object`
+
+- **Type:** `unknown`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The plain object or array to copy. `null` and primitives return `undefined`. Arrays keep element order.
+
+### `deep`
+
+- **Type:** `boolean`
+- **Required:** no
+- **Default:** `true`
+- **Meaning:** When true, also sort keys of nested plain objects and of objects inside arrays.
+
+### `locale`
+
+- **Type:** `string | readonly string[]`
+- **Required:** no
+- **Default:** The runtime locale.
+- **Meaning:** Locales passed to `localeCompare` when `compare` is omitted. A string or a readonly list of locale names.
+
+### `numeric`
+
+- **Type:** `boolean`
+- **Required:** no
+- **Default:** `true`
+- **Meaning:** Passed to `localeCompare` as `{ numeric }` when `compare` is omitted. Numeric order puts `"a2"` before `"a10"`.
+
+### `order`
+
+- **Type:** `SortOrderType`
+- **Required:** no
+- **Default:** `"ascending"`
+- **Meaning:** Whether sorted keys run from low to high.
+
+### `compare`
+
+- **Type:** `KeyCompareType`
+- **Required:** no
+- **Default:** omitted. Keys are ordered with `localeCompare`.
+- **Meaning:** Replaces the default `localeCompare` ordering.
 
 ## Examples
 
@@ -32,6 +72,10 @@ sortKeys({
 
 ## Edge cases
 
+The default order is `localeCompare` with `{ numeric: true }`, so `"a2"` comes before `"a10"`. Pass `locale` as a string or a list of locale names. `order: "descending"` swaps the compare arguments. A custom `compare` replaces that default. Arrays keep their element order; when `deep` is true, plain objects inside them are sorted. A repeated reference stays shared, and a cycle points at the new container. Dangerous keys are skipped. The input is not mutated. `null` and primitives return `undefined`.
+
 `compare` throws `TypeError` when the property is present and is not a function. An unknown `order` throws `RangeError`. A `locale` that is not a string or a list of strings throws `RangeError`.
 
 `null` and primitives return `undefined`. The input is not mutated. A null-prototype object stays null-prototype. Dangerous keys are skipped. A cycle points at the new container.
+
+Throws `TypeError` when `compare` is present and is not a function. Throws `RangeError` when `order` or `locale` is invalid.
