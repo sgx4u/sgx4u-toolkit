@@ -415,6 +415,7 @@ Invalid dates, durations, and unparseable text return `undefined`. `is*`, `does*
 - `endOfUnit` — TypeError When `unit` is not a string. RangeError When `unit`, `weekStartsOn`, or `timeZone` is invalid.
 - `findAvailableSlots` — RangeError When the step does not move forward or the result would exceed 100000 slots, or `timeZone` is unusable.
 - `findClosestDate` — TypeError When `candidates` is not an array. RangeError When `target` or a candidate is not a real date.
+- `findClosestDateIndex` — TypeError When `candidates` is not an array. RangeError When `target` or a candidate is not a real date.
 - `findDatesInText` — TypeError When `text` is not a string. RangeError When `timeZone` is not a usable zone.
 - `formatDate` — TypeError When `pattern` is not a string. RangeError When the zone or a token is invalid.
 - `formatDateRange` — RangeError When `start` is after `end`, or the zone is unusable.
