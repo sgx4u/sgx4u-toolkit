@@ -1,0 +1,72 @@
+# `createRedactionStream`
+
+Returns a `TransformStream` that redacts text as it flows, catching values split across chunks.
+
+## Import
+
+```ts
+import { createRedactionStream } from "@sgx4u/redact/stream";
+```
+
+## Signature
+
+```ts
+function createRedactionStream(
+    argumentsObject?: CreateRedactionStreamArgumentsType,
+): RedactionStreamType;
+```
+
+## Parameters
+
+### `detectors`
+
+- **Type:** `readonly (RedactionDetectorNameType | RedactionDetectorType)[]`
+- **Required:** no
+- **Default:** Every built-in detector.
+- **Meaning:** The same as for `redact`.
+
+### `style`
+
+- **Type:** `"placeholder" | "mask"`
+- **Required:** no
+- **Default:** `"placeholder"`
+- **Meaning:** The same as for `redact`.
+
+### `vault`
+
+- **Type:** `RedactionVaultType`
+- **Required:** no
+- **Default:** A new, empty vault.
+- **Meaning:** A vault from an earlier call. It is copied; the stream fills the copy, which it returns as `vault`.
+
+### `formatPlaceholder`
+
+- **Type:** `(entityType: string, index: number) => string`
+- **Required:** no
+- **Default:** `<ENTITY_TYPE_N>`
+- **Meaning:** The same as for `redact`.
+
+### `holdBack`
+
+- **Type:** `number`
+- **Required:** no
+- **Default:** The longest `maximumLength` of the detectors plus 8: 329 for the built-in detectors. A custom detector without `maximumLength` counts as 256.
+- **Meaning:** Characters held back at the end of the text received so far, so a value split across chunks is still found. JWTs and PEM private key blocks are held back until they end, up to 16 400 characters, whatever this is set to.
+
+## Examples
+
+```ts
+const { stream, vault } = createRedactionStream();
+const redacted = textStream.pipeThrough(stream);
+// "Mail jane@exa" + "mple.com" comes out as "Mail <EMAIL_ADDRESS_1>"
+// once the stream has seen enough text after the address.
+```
+
+## Edge cases
+
+Text is held back until no match can still change, then written out, so output lags input by up to `holdBack` characters and everything left is written when the input closes. For any split of the input, the joined output and the vault equal what `redact` returns for the whole text. The one exception is placeholder collisions: the stream keeps a new placeholder clear of the text it has received so far, while `redact` sees the whole text, so a later chunk that already contains, say, `<EMAIL_ADDRESS_1>` can differ. The stream keeps the received text for that check, so its memory grows with the input. Whitespace is not a safe cut, because phone numbers, card numbers, Aadhaar numbers, and PEM blocks contain spaces. A chunk that is not a string errors the stream with `TypeError`. The function throws `TypeError` for an option or vault of the wrong type, and `RangeError` for an unknown detector name or style, or a `holdBack` that is not a non-negative integer.
+
+## Related
+
+- [`redact`](../redact/redact.md) redacts text that is already complete.
+- [`createRestorationStream`](../create-restoration-stream/create-restoration-stream.md) restores the model's streamed reply.

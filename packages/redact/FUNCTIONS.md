@@ -1,7 +1,86 @@
 # Function reference
 
-Every export of `@sgx4u/redact`. A function that takes one value takes that value directly. A function that takes several takes one flat object. Optional fields show their default in the parameters column.
+Every export of `@sgx4u/redact`. Guides for each function are linked from the [package README](./README.md).
 
-| Function                                                              | Parameters | Returns             | Description                                      |
-| --------------------------------------------------------------------- | ---------- | ------------------- | ------------------------------------------------ |
-| [`packageIdentifier`](./src/package-identifier/package-identifier.md) | none       | `PackageIdentifier` | Returns the public package name `@sgx4u/redact`. |
+Each function takes one flat object. A string input never makes a function throw; a programming mistake such as an unknown detector name, a wrong option type, or a malformed vault throws a `TypeError` or `RangeError` that names the argument and the received value.
+
+## Redact and restore
+
+| Function                                                     | Parameters                                                 | Returns            | Description                                                                                 |
+| ------------------------------------------------------------ | ---------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------- |
+| [`redact`](./src/redact/redact.md)                           | `{ text, detectors?, style?, vault?, formatPlaceholder? }` | `RedactResultType` | Replaces personal data and secrets in text with reversible placeholders or masks.           |
+| [`restore`](./src/restore/restore.md)                        | `{ text, vault }`                                          | `string`           | Replaces every placeholder the vault knows with its original value.                         |
+| [`createRedactor`](./src/create-redactor/create-redactor.md) | `{ detectors?, style?, formatPlaceholder? }`               | `RedactorType`     | Returns `redact` and `restore` with default detectors, style, and placeholder format bound. |
+
+## Streams
+
+Import these from `@sgx4u/redact/stream`. They are not part of the root entry.
+
+| Function                                                                                  | Parameters                                                      | Returns                           | Description                                                                                                         |
+| ----------------------------------------------------------------------------------------- | --------------------------------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| [`createRedactionStream`](./src/create-redaction-stream/create-redaction-stream.md)       | `{ detectors?, style?, vault?, formatPlaceholder?, holdBack? }` | `RedactionStreamType`             | Returns a `TransformStream` that redacts text as it flows, catching values split across chunks.                     |
+| [`createRestorationStream`](./src/create-restoration-stream/create-restoration-stream.md) | `{ vault }`                                                     | `TransformStream<string, string>` | Returns a `TransformStream` that restores placeholders in model output, including placeholders split across chunks. |
+
+## Detectors
+
+Each detector is a `RedactionDetectorType` constant. Pass it in `detectors` to use only that detector; a name such as `"phone"` pulls in every detector it stands for.
+
+| Detector                                                                   | Entity type     | Description                                                                                                            |
+| -------------------------------------------------------------------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| [`emailDetector`](./src/email-detector/email-detector.md)                  | `EMAIL_ADDRESS` | Finds email addresses and confirms each with `isEmail` from `@sgx4u/string`.                                           |
+| [`creditCardDetector`](./src/credit-card-detector/credit-card-detector.md) | `CREDIT_CARD`   | Finds payment card numbers and confirms each with `isCreditCard` from `@sgx4u/string` (Luhn check and issuer lengths). |
+| [`IPAddressDetector`](./src/ip-address-detector/ip-address-detector.md)    | `IP_ADDRESS`    | Finds IPv4 and IPv6 addresses and confirms each with `isIPv4` or `isIPv6` from `@sgx4u/string`.                        |
+| [`aadhaarDetector`](./src/aadhaar-detector/aadhaar-detector.md)            | `IN_AADHAAR`    | Finds Aadhaar numbers and confirms each with `isAadhaar` from `@sgx4u/india` (Verhoeff check digit).                   |
+| [`PANDetector`](./src/pan-detector/pan-detector.md)                        | `IN_PAN`        | Finds uppercase PANs and confirms each with `isPAN` from `@sgx4u/india` (known holder type).                           |
+| [`UPIIDDetector`](./src/upi-id-detector/upi-id-detector.md)                | `IN_UPI_ID`     | Finds UPI IDs such as `name@okaxis` and confirms each with `isUPIID` from `@sgx4u/india`.                              |
+
+### Phone numbers (`"phone"`)
+
+Every phone detector has the entity type `PHONE_NUMBER`.
+
+| Detector                                                                            | Entity type    | Description                                                                                                                    |
+| ----------------------------------------------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| [`E164PhoneNumberDetector`](./src/phone-number-detectors/phone-number-detectors.md) | `PHONE_NUMBER` | Finds compact international numbers such as `+442079460958` and confirms each with `isE164` from `@sgx4u/string`.              |
+| [`INPhoneNumberDetector`](./src/phone-number-detectors/phone-number-detectors.md)   | `PHONE_NUMBER` | Finds Indian mobile numbers and confirms each with `isIndianMobileNumber` from `@sgx4u/india`.                                 |
+| [`NANPPhoneNumberDetector`](./src/phone-number-detectors/phone-number-detectors.md) | `PHONE_NUMBER` | Finds formatted North American numbers (US, Canada, and the rest of the NANP), such as `(202) 555-0143` and `+1 202-555-0143`. |
+| [`GBPhoneNumberDetector`](./src/phone-number-detectors/phone-number-detectors.md)   | `PHONE_NUMBER` | Finds UK numbers in national or `+44` form, such as `020 7946 0958` and `+44 7700 900123`.                                     |
+| [`DEPhoneNumberDetector`](./src/phone-number-detectors/phone-number-detectors.md)   | `PHONE_NUMBER` | Finds German numbers in national or `+49` form, such as `030 23125000` and `+49 152 28817386`.                                 |
+| [`FRPhoneNumberDetector`](./src/phone-number-detectors/phone-number-detectors.md)   | `PHONE_NUMBER` | Finds French numbers written in pairs, such as `01 99 00 12 34` and `+33 6 39 98 12 34`.                                       |
+| [`AUPhoneNumberDetector`](./src/phone-number-detectors/phone-number-detectors.md)   | `PHONE_NUMBER` | Finds Australian numbers in national or `+61` form, such as `(02) 5550 1234` and `0491 570 156`.                               |
+| [`SGPhoneNumberDetector`](./src/phone-number-detectors/phone-number-detectors.md)   | `PHONE_NUMBER` | Finds Singapore numbers with `+65`, or written 4-4, such as `+65 6123 4567` and `9123 4567`.                                   |
+| [`AEPhoneNumberDetector`](./src/phone-number-detectors/phone-number-detectors.md)   | `PHONE_NUMBER` | Finds United Arab Emirates numbers in national or `+971` form, such as `050 123 4567` and `+971 4 123 4567`.                   |
+
+### Secrets (`"secrets"`)
+
+| Detector                                                                | Entity type         | Description                                                                                                                                      |
+| ----------------------------------------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [`privateKeyDetector`](./src/secret-detectors/secret-detectors.md)      | `PRIVATE_KEY`       | Finds PEM private key blocks (`BEGIN ... PRIVATE KEY`), using the gitleaks `private-key` rule.                                                   |
+| [`openAIAPIKeyDetector`](./src/secret-detectors/secret-detectors.md)    | `OPENAI_API_KEY`    | Finds OpenAI API keys, using the gitleaks `openai-api-key` rule.                                                                                 |
+| [`anthropicAPIKeyDetector`](./src/secret-detectors/secret-detectors.md) | `ANTHROPIC_API_KEY` | Finds Anthropic API and admin keys, using the gitleaks `anthropic-api-key` and `anthropic-admin-api-key` rules.                                  |
+| [`AWSAccessKeyIDDetector`](./src/secret-detectors/secret-detectors.md)  | `AWS_ACCESS_KEY_ID` | Finds AWS access key IDs, using the gitleaks `aws-access-token` rule.                                                                            |
+| [`GitHubTokenDetector`](./src/secret-detectors/secret-detectors.md)     | `GITHUB_TOKEN`      | Finds GitHub tokens: personal access, OAuth, app user and server tokens (`ghp_`, `gho_`, `ghu_`, `ghs_`), and fine-grained `github_pat_` tokens. |
+| [`stripeAPIKeyDetector`](./src/secret-detectors/secret-detectors.md)    | `STRIPE_API_KEY`    | Finds Stripe secret and restricted keys, using the gitleaks `stripe-access-token` rule.                                                          |
+| [`slackTokenDetector`](./src/secret-detectors/secret-detectors.md)      | `SLACK_TOKEN`       | Finds Slack bot (`xoxb-`), user (`xoxp-`, `xoxe-`), and app-level (`xapp-`) tokens, using the gitleaks Slack token rules.                        |
+| [`slackWebhookURLDetector`](./src/secret-detectors/secret-detectors.md) | `SLACK_WEBHOOK_URL` | Finds Slack incoming webhook, workflow, and trigger URLs, using the gitleaks `slack-webhook-url` rule.                                           |
+| [`googleAPIKeyDetector`](./src/secret-detectors/secret-detectors.md)    | `GOOGLE_API_KEY`    | Finds Google API keys (`AIza...`), using the gitleaks `gcp-api-key` rule.                                                                        |
+| [`JWTDetector`](./src/secret-detectors/secret-detectors.md)             | `JWT`               | Finds JSON Web Tokens with the gitleaks `jwt` rule and confirms each with `isJWT` from `@sgx4u/string`.                                          |
+
+## Types
+
+| Type                                   | Description                                                                                        |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `RedactArgumentsType`                  | Arguments of `redact`.                                                                             |
+| `RedactResultType`                     | `{ text, vault, findings }` from `redact`.                                                         |
+| `RestoreArgumentsType`                 | Arguments of `restore`.                                                                            |
+| `CreateRedactorArgumentsType`          | Defaults stored by `createRedactor`.                                                               |
+| `RedactorType`                         | `{ redact, restore }` from `createRedactor`.                                                       |
+| `RedactionDetectorType`                | `{ entityType, find, mask?, maximumLength? }`, the shape of a built-in or custom detector.         |
+| `RedactionMatchType`                   | `{ start, end }`, one match a detector found.                                                      |
+| `RedactionDetectorNameType`            | `"secrets" \| "email" \| "creditCard" \| "aadhaar" \| "PAN" \| "UPIID" \| "phone" \| "ipAddress"`. |
+| `RedactionVaultType`                   | `{ originalValuesByPlaceholder, lastIndexByEntityType }`, a JSON-serializable vault.               |
+| `RedactionFindingType`                 | `{ entityType, start, end, placeholder }`, one redacted value. It carries no original value.       |
+| `RedactionStyleType`                   | `"placeholder" \| "mask"`.                                                                         |
+| `FormatPlaceholderType`                | `(entityType, index) => string`.                                                                   |
+| `CreateRedactionStreamArgumentsType`   | Arguments of `createRedactionStream`, from `@sgx4u/redact/stream`.                                 |
+| `RedactionStreamType`                  | `{ stream, vault }` from `createRedactionStream`, from `@sgx4u/redact/stream`.                     |
+| `CreateRestorationStreamArgumentsType` | Arguments of `createRestorationStream`, from `@sgx4u/redact/stream`.                               |
