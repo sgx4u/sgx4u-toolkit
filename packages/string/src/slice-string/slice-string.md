@@ -1,6 +1,6 @@
 # `sliceString`
 
-Slices a string in graphemes, code points, or code units. Indexes match `String.prototype.slice`.
+Returns a slice of `value` in the chosen unit.
 
 ## Import
 
@@ -11,33 +11,36 @@ import { sliceString } from "@sgx4u/string";
 ## Signature
 
 ```ts
-function sliceString(options: {
-    value: string;
-    start?: number;
-    end?: number;
-    unit?: "grapheme" | "codePoint" | "codeUnit";
-}): string | undefined;
+function sliceString(options: SliceStringOptionsType): string | undefined;
 ```
 
-## Options
+## Parameters
 
 ### `value`
 
+- **Type:** `string`
+- **Required:** yes
 - **Default:**
 - **Meaning:** Text to slice. A non-string returns `undefined`.
 
 ### `start`
 
-- **Default:** `0`
+- **Type:** `number`
+- **Required:** no
+- **Default:** 0
 - **Meaning:** Start index in `unit`. Negative indexes count from the end.
 
 ### `end`
 
+- **Type:** `number`
+- **Required:** no
 - **Default:** the length
-- **Meaning:** Exclusive end index. Negative indexes count from the end.
+- **Meaning:** Exclusive end. Omit to keep the tail.
 
 ### `unit`
 
+- **Type:** `StringUnitType`
+- **Required:** no
 - **Default:** `"grapheme"`
 - **Meaning:** `"grapheme"`, `"codePoint"`, or `"codeUnit"`.
 
@@ -45,8 +48,10 @@ function sliceString(options: {
 
 ```ts
 sliceString({ value: "hello", start: 1, end: 4 });
+// "ell"
 ```
 
 ## Edge cases
 
 Out-of-range indexes are clamped. A non-string returns `undefined`.
+

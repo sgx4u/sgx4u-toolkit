@@ -1,6 +1,6 @@
 # `startsWith`
 
-Reports whether a string starts with a search string. `position` is counted in the chosen unit.
+Reports whether `value` starts with `search` at `position`.
 
 ## Import
 
@@ -11,43 +11,50 @@ import { startsWith } from "@sgx4u/string";
 ## Signature
 
 ```ts
-function startsWith(options: {
-    value: string;
-    search: string;
-    position?: number;
-    ignoreCase?: boolean;
-}): boolean;
+function startsWith(options: StartsWithOptionsType): boolean;
 ```
 
-## Options
+## Parameters
 
 ### `value`
 
+- **Type:** `string`
+- **Required:** yes
 - **Default:**
 - **Meaning:** Text to test. A non-string returns `false`.
 
 ### `search`
 
+- **Type:** `string`
+- **Required:** yes
 - **Default:**
 - **Meaning:** Text to find at `position`. An empty search matches.
 
 ### `position`
 
-- **Default:** `0`
+- **Type:** `number`
+- **Required:** no
+- **Default:** 0
 - **Meaning:** Start index in `unit`. A negative position is clamped to 0.
 
 ### `unit`
 
+- **Type:** `StringUnitType`
+- **Required:** no
 - **Default:** `"grapheme"`
 - **Meaning:** `"grapheme"`, `"codePoint"`, or `"codeUnit"`.
 
 ### `ignoreCase`
 
-- **Default:** `false`
+- **Type:** `boolean`
+- **Required:** no
+- **Default:** false
 - **Meaning:** Ignore case and keep accents, using sensitivity `"accent"`.
 
 ### `locale`
 
+- **Type:** `LocaleArgumentType`
+- **Required:** no
 - **Default:** the runtime locale
 - **Meaning:** Locale for the collator and grapheme boundaries.
 
@@ -55,8 +62,14 @@ function startsWith(options: {
 
 ```ts
 startsWith({ value: "hello", search: "he" });
+// true
 ```
 
 ## Edge cases
 
 A non-string returns `false`.
+
+## Related
+
+- [`endsWith`](../ends-with/ends-with.md) Checks the end.
+

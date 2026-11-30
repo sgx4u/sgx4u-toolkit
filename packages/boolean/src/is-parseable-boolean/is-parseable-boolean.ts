@@ -1,11 +1,10 @@
-import type { IsParseableBooleanInputType } from "../types/parse-options.type.js";
+import type { IsParseableBooleanInputType } from "./is-parseable-boolean.type.js";
 import { normalizeParseRequest } from "../utils/normalize-parse-request.util.js";
 import { readBooleanToken } from "../utils/read-boolean-token.util.js";
 import { resolveParseSettings } from "../utils/resolve-parse-settings.util.js";
 
 /**
- * Reports whether `parseBoolean` would return `true` or `false` for this
- * call if `fallback` were omitted.
+ * Reports whether `parseBoolean` would return a boolean for the same value, ignoring `fallback`.
  *
  * The argument is the value alone, or one flat object that owns `value`
  * and the same options as `parseBoolean`, except `fallback`. A fallback on

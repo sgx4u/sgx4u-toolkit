@@ -1,6 +1,6 @@
 # `isMatchWith`
 
-Reports whether `object` matches `specification`, asking `comparator` at each step. Return a boolean to decide that step. Return `undefined` to use the default `isMatch` rule, including partial objects, partial arrays, and deep equality for other values.
+Reports whether `object` matches `specification`, with a comparator.
 
 ## Import
 
@@ -11,26 +11,35 @@ import { isMatchWith } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function isMatchWith(isMatchWithArguments: IsMatchWithArgumentsType): boolean;
+function isMatchWith(
+    isMatchWithArguments: IsMatchWithArgumentsType,
+): boolean;
 ```
 
-## Options
+## Parameters
 
 ### `object`
 
-- **Meaning:** The value being tested.
+- **Type:** `unknown`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The value to test. A non-object returns `false`.
 
 ### `specification`
 
-- **Meaning:** The required structure.
+- **Type:** `unknown`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The required structure. Extra keys on `object` are allowed. `null` matches only `null`.
 
 ### `comparator`
 
-- **Meaning:** `(details: MatchVisitType) => boolean | undefined`. Required.
+- **Type:** `(details: MatchVisitType) => boolean | undefined`
+- **Required:** yes
+- **Default:**
+- **Meaning:** Return a boolean to decide this step. Return `undefined` to use the default `isMatch` rule.
 
-`details.key` is omitted at the root. `details.path` is the path from the root. A `comparator` that is not a function throws `TypeError`.
-
-## Example
+## Examples
 
 ```ts
 isMatchWith({
@@ -46,8 +55,16 @@ isMatchWith({
 
 ## Edge cases
 
-| Comparator                  | Result                                                        |
-| --------------------------- | ------------------------------------------------------------- |
-| Returns `undefined`         | Default `isMatch` rule for that step, then the walk continues |
-| Returns `false` at the root | `false`, with no further walk                                 |
-| Not a function              | `TypeError`                                                   |
+`undefined` from `comparator` keeps the default `isMatch` rule for that step. A boolean decides the step.
+
+Returns `undefined`: Default `isMatch` rule for that step, then the walk continues.
+Returns `false` at the root: `false`, with no further walk.
+Not a function: `TypeError`.
+
+Throws `TypeError` when `comparator` is not a function.
+
+## Related
+
+- [`isEqual`](../is-equal/is-equal.md) Use it when the comparison is deep.
+- [`isShallowEqual`](../is-shallow-equal/is-shallow-equal.md) Use it when only one level should be compared.
+- [`isEqualWith`](../is-equal-with/is-equal-with.md) Use it when a comparator should decide some pairs.

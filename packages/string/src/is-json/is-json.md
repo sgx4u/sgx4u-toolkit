@@ -1,6 +1,6 @@
 # `isJSON`
 
-Reports whether a string is valid JSON. It does not throw. An empty string returns `false`. `null` as JSON text returns `true`.
+Reports whether `value` is text that `JSON.parse` accepts.
 
 ## Import
 
@@ -14,12 +14,23 @@ import { isJSON } from "@sgx4u/string";
 function isJSON(value: unknown): boolean;
 ```
 
+## Parameters
+
+### `value`
+
+- **Type:** `unknown`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The text this function reads.
+
 ## Examples
 
 ```ts
 isJSON("value");
+// false
 ```
 
 ## Edge cases
 
 A non-string returns `false`.
+

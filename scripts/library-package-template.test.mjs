@@ -103,6 +103,10 @@ test("a generated library scaffolds one folder per function", () => {
     assert.match(implementation, /@remarks/);
     assert.match(implementation, /@example/);
     assert.match(implementation, /: PackageIdentifier/);
+    assert.match(
+        implementation,
+        /Returns the public package name `@sgx4u\/\{\{packageName\}\}`/,
+    );
 
     const typesTemplate = readTemplate(
         "src/package-identifier/package-identifier.type.ts.hbs",
@@ -119,9 +123,25 @@ test("a generated library scaffolds one folder per function", () => {
     );
     assert.match(guide, /## Import/);
     assert.match(guide, /## Signature/);
-    assert.match(guide, /## Accepted inputs/);
+    assert.match(guide, /## Parameters/);
+    assert.doesNotMatch(guide, /## Accepted inputs/);
+    assert.match(
+        guide,
+        /packageIdentifier\(\);\n\/\/ "@sgx4u\/\{\{packageName\}\}"/,
+    );
     assert.match(guide, /## Examples/);
     assert.match(guide, /## Edge cases/);
+    assert.doesNotMatch(guide, /## Related/);
+
+    const functionReference = readTemplate("FUNCTIONS.md.hbs");
+    assert.match(
+        functionReference,
+        /\[`packageIdentifier`\]\(\.\/src\/package-identifier\/package-identifier\.md\)/,
+    );
+    assert.match(
+        functionReference,
+        /Returns the public package name `@sgx4u\/\{\{packageName\}\}`/,
+    );
 
     const manifest = readTemplate("package.json.hbs");
     assert.match(manifest, /"!src\/\*\*\/\*\.test\.ts"/);
@@ -139,4 +159,130 @@ test("a generated function folder has no barrel index", () => {
         () => readTemplate("src/package-identifier/index.ts.hbs"),
         /ENOENT/,
     );
+});
+
+/**
+ * Renders the package template's `{{#if (eq ...)}}` and `{{#unless (eq ...)}}`
+ * blocks, then its `{{name}}` tokens. The blocks in `package.json.hbs` are
+ * not nested, so the first match of each block is the whole block.
+ *
+ * @param {string} template
+ * @param {Record<string, string>} answers
+ */
+function renderPackageTemplate(template, answers) {
+    const blockPattern =
+        /\{\{#if \(eq (\w+) "([^"]+)"\)\}\}([\s\S]*?)\{\{\/if\}\}|\{\{#unless \(eq (\w+) "([^"]+)"\)\}\}([\s\S]*?)\{\{\/unless\}\}/g;
+    const withoutBlocks = template.replace(
+        blockPattern,
+        (
+            _match,
+            ifKey,
+            ifValue,
+            ifBody,
+            unlessKey,
+            unlessValue,
+            unlessBody,
+        ) => {
+            if (ifKey) {
+                return answers[ifKey] === ifValue ? ifBody : "";
+            }
+            return answers[unlessKey] === unlessValue ? "" : unlessBody;
+        },
+    );
+    return withoutBlocks.replace(/\{\{(\w+)\}\}/g, (_match, name) => {
+        const value = answers[name];
+        assert.equal(typeof value, "string", name);
+        return value;
+    });
+}
+
+test("a generated manifest is valid for each kind and runtime", () => {
+    const template = readTemplate("package.json.hbs");
+    const vitestConfig = readTemplate("vitest.config.ts.hbs");
+    assert.match(vitestConfig, /lines: 90/);
+    assert.match(vitestConfig, /branches: 84/);
+
+    const cases = [
+        {
+            packageKind: "regular",
+            runtimeName: "universal",
+            packageDirectory: "packages/example",
+        },
+        {
+            packageKind: "regular",
+            runtimeName: "edge",
+            packageDirectory: "packages/example",
+        },
+        {
+            packageKind: "regular",
+            runtimeName: "node",
+            packageDirectory: "packages/example",
+        },
+        {
+            packageKind: "config",
+            runtimeName: "node",
+            packageDirectory: "packages/config/example",
+        },
+    ];
+
+    for (const answers of cases) {
+        const manifest = JSON.parse(
+            renderPackageTemplate(template, {
+                ...answers,
+                packageName: "example",
+            }),
+        );
+        assert.equal(manifest.name, "@sgx4u/example");
+        assert.equal(manifest.version, "0.0.0");
+        assert.equal(manifest.scripts.test, "vitest run --coverage");
+        assert.ok(
+            manifest.devDependencies["@vitest/coverage-v8"] === "catalog:",
+        );
+
+        if (answers.packageKind === "config") {
+            assert.equal(manifest.private, true);
+            assert.equal(manifest.license, undefined);
+            assert.equal(manifest.sideEffects, undefined);
+            assert.equal(manifest.files, undefined);
+            assert.equal(manifest.main, undefined);
+            assert.equal(manifest.exports["."].require, undefined);
+            assert.equal(manifest.scripts["check:package"], undefined);
+            assert.equal(manifest["size-limit"], undefined);
+            assert.equal(manifest.engines, undefined);
+            assert.equal(manifest.devDependencies["@types/node"], "catalog:");
+            continue;
+        }
+
+        assert.equal(manifest.sideEffects, false);
+        assert.ok(manifest.files.includes("FUNCTIONS.md"));
+        assert.ok(manifest.files.includes("!src/**/*.md"));
+        assert.equal(manifest.private, undefined);
+        assert.equal(manifest.license, "MIT");
+        assert.deepEqual(manifest.engines, { node: ">=22.12" });
+        assert.equal(
+            manifest.scripts["check:package"],
+            "publint && attw --pack . && size-limit",
+        );
+        assert.equal(manifest.exports["."].import.types, "./dist/index.d.ts");
+        assert.equal(manifest.exports["."].require.types, "./dist/index.d.cts");
+        assert.deepEqual(
+            manifest["size-limit"].map((entry) => entry.name),
+            ["packageIdentifier", "root"],
+        );
+        assert.ok(
+            manifest["size-limit"].every(
+                (entry) => entry.limit === "0.5 kB" && entry.brotli === true,
+            ),
+        );
+        assert.equal(manifest.devDependencies["size-limit"], "catalog:");
+        assert.equal(
+            manifest.devDependencies["@size-limit/preset-small-lib"],
+            "catalog:",
+        );
+        if (answers.runtimeName === "node") {
+            assert.equal(manifest.devDependencies["@types/node"], "catalog:");
+        } else {
+            assert.equal(manifest.devDependencies["@types/node"], undefined);
+        }
+    }
 });

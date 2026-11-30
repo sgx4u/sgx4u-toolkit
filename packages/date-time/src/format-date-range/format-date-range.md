@@ -1,6 +1,6 @@
 # `formatDateRange`
 
-Formats two dates as a localized range and collapses shared parts.
+Formats two dates as a range, collapsing shared parts.
 
 ## Import
 

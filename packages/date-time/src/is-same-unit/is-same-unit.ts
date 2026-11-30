@@ -1,5 +1,3 @@
-import type { DateInputType } from "../types/date-input.type.js";
-import type { TimeUnitType, WeekdayType } from "../types/time.type.js";
 import { startOfInstant } from "../utils/arithmetic.util.js";
 import { readDateInput } from "../utils/date-input.util.js";
 import {
@@ -7,15 +5,7 @@ import {
     resolveWeekStartsOn,
 } from "../utils/time-zone.util.js";
 import { assertTimeUnit } from "../utils/unit.util.js";
-
-export type IsSameUnitArgumentsType = {
-    first: DateInputType;
-    second: DateInputType;
-    unit: TimeUnitType;
-    timeZone?: string;
-    /** ISO weekday that starts the week. */
-    weekStartsOn?: WeekdayType;
-};
+import type { IsSameUnitArgumentsType } from "./is-same-unit.type.js";
 
 /**
  * Reports whether two dates fall in the same unit in a time zone.

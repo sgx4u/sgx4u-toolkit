@@ -1,6 +1,6 @@
 # `isMimeType`
 
-Reports whether a string is a MIME type/subtype with no spaces.
+Reports whether `value` is a media type of `type/subtype`.
 
 ## Import
 
@@ -14,12 +14,23 @@ import { isMimeType } from "@sgx4u/string";
 function isMimeType(value: unknown): boolean;
 ```
 
+## Parameters
+
+### `value`
+
+- **Type:** `unknown`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The text this function reads.
+
 ## Examples
 
 ```ts
 isMimeType("value");
+// false
 ```
 
 ## Edge cases
 
 A non-string returns `false`.
+

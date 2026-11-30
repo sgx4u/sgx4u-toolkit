@@ -26,6 +26,8 @@ export type GetPathArgumentsType<
      * Returned when the path is missing or illegal.
      *
      * A present value of `undefined` does not select this default.
+     *
+     * @defaultValue `undefined`
      */
     defaultValue?: DefaultValue;
 

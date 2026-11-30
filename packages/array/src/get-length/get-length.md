@@ -1,6 +1,6 @@
 # `getLength`
 
-Returns the length of a real array, a typed array, a string, or another array-like value. A valid length is an integer from `0` through `2^53 - 1`. Functions are excluded. Plain objects, `null`, and other values return `undefined`. The value is not mutated, and the function does not throw.
+Returns the length of an array, a typed array, or an array-like value.
 
 ## Import
 
@@ -19,28 +19,29 @@ function getLength(value: unknown): number | undefined;
 ### `value`
 
 - **Type:** `unknown`
+- **Required:** yes
+- **Default:**
 - **Meaning:** An array, a typed array, a string, or an array-like object.
 
 ## Examples
 
 ```ts
-getLength([1, 2]); // 2
-getLength("text"); // 4
-getLength(new Uint8Array([1])); // 1
-getLength({ length: 2 }); // 2
-getLength({}); // undefined
+getLength([1, 2]);
+// 2
+getLength("text");
+// 4
+getLength(new Uint8Array([1]));
+// 1
+getLength({ length: 2 });
+// 2
+getLength({});
+// undefined
 ```
 
 ## Edge cases
 
-| Value                               | Result      |
-| ----------------------------------- | ----------- |
-| `[]`, `""`                          | `0`         |
-| `[1]`, `"text"`                     | `1`, `4`    |
-| `new Uint8Array([1])`               | `1`         |
-| `{ length: 2 }`                     | `2`         |
-| `{ length: 1.5 }`, `{ length: -1 }` | `undefined` |
-| `null`, `{}`, a function            | `undefined` |
-| `new Set([1])`, a generator         | `undefined` |
+Returns the length of a real array, a typed array, a string, or another array-like value. A valid length is an integer from `0` through `2^53 - 1`. Functions are excluded. Plain objects, `null`, and other values return `undefined`. The value is not mutated, and the function does not throw.
+
+When `[]`, `""`, the result is `0`. When `[1]`, `"text"`, the result is `1`, `4`. When `new Uint8Array([1])`, the result is `1`. When `{ length: 2 }`, the result is `2`. When `{ length: 1.5 }`, `{ length: -1 }`, the result is `undefined`. When `null`, `{}`, a function, the result is `undefined`. When `new Set([1])`, a generator, the result is `undefined`.
 
 The function does not throw.

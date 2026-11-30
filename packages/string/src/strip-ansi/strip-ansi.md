@@ -1,6 +1,6 @@
 # `stripANSI`
 
-Removes ANSI CSI, OSC, and similar escape sequences.
+Removes ANSI escape sequences from `value`.
 
 ## Import
 
@@ -14,12 +14,23 @@ import { stripANSI } from "@sgx4u/string";
 function stripANSI(value: unknown): string | undefined;
 ```
 
+## Parameters
+
+### `value`
+
+- **Type:** `unknown`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The text this function reads.
+
 ## Examples
 
 ```ts
 stripANSI("\u001b[31mred\u001b[0m");
+// "red"
 ```
 
 ## Edge cases
 
 A non-string returns `undefined`.
+

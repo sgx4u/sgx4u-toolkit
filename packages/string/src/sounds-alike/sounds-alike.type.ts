@@ -3,7 +3,9 @@ export type SoundsAlikeAlgorithmType =
     "soundex" | "metaphone" | "double-metaphone";
 
 export type SoundsAlikeOptionsType = {
+    /** The first string. */
     first: string;
+    /** The second string. */
     second: string;
     /**
      * Which code to compare.

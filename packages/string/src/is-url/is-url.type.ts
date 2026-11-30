@@ -1,4 +1,5 @@
 export type IsURLOptionsType = {
+    /** The text this function reads. */
     value: string;
     /**
      * Protocol names that are accepted, without a trailing colon.

@@ -4,8 +4,10 @@ export type ReplaceItemArgumentsType<Item> = {
     /** The array is not mutated. */
     array: readonly Item[];
 
+    /** Item to find. */
     item: Item;
 
+    /** Value written in place of a match. */
     replacement: Item;
 
     /**

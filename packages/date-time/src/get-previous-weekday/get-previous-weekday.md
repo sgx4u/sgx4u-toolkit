@@ -1,6 +1,6 @@
 # `getPreviousWeekday`
 
-Returns the start of the previous day that falls on a weekday.
+Returns the start of the previous day that falls on `weekday`.
 
 ## Import
 

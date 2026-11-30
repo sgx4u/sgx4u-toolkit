@@ -11,3 +11,7 @@ Added: `createObject` returns the root functions with `config` bound in. A field
 Added: `createJSONPatch` builds an RFC 6902 patch from two values. `@sgx4u/object/json-patch` also applies that patch and an RFC 7396 merge patch. `createObjectJSONPatch` binds the same config shape.
 
 Added: `canonicalizeJSON` writes RFC 8785 canonical JSON. `hashObject` returns a lowercase hex digest. `fnv1a64` is synchronous and is not a cryptographic hash. `sha256` returns a promise. `createObjectHash` validates the shared config.
+
+Added: `CloneVisitType`, `EqualVisitType`, `MatchVisitType`, and `MergeVisitType` name the value passed to a `cloneDeepWith` customizer, an `isEqualWith` comparator, an `isMatchWith` comparator, and a `mergeDeep` customizer. `InvertMapType`, `InvertGroupsType`, `InvertByIterateeType`, and `ZippedObjectType` name the `invert` result, the `invertBy` iteratee, and the `zipObject` result.
+
+Changed: `applyJSONPatch`, `applyJSONMergePatch`, `createJSONPatch`, `createJSONMergePatch`, `parseJSON`, and `stringifyJSON` spell `JSON` in the arguments name used by a `TypeError`. The message for a non-object argument now says `applyJSONPatchArguments` (and the same pattern for the other functions).

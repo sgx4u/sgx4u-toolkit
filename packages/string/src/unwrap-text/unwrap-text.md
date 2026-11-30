@@ -1,6 +1,6 @@
 # `unwrapText`
 
-Joins wrapped lines. A newline between words becomes a space. A blank line stays a paragraph break.
+Joins wrapped lines back into paragraphs.
 
 ## Import
 
@@ -14,18 +14,27 @@ import { unwrapText } from "@sgx4u/string";
 function unwrapText(value: unknown): string | undefined;
 ```
 
-## Options
+## Parameters
 
 ### `value`
 
+- **Type:** `unknown`
+- **Required:** yes
+- **Default:**
 - **Meaning:** Wrapped text. A non-string returns `undefined`.
 
 ## Examples
 
 ```ts
 unwrapText("hello\nworld");
+// "hello world"
 ```
 
 ## Edge cases
 
 A non-string returns `undefined`.
+
+## Related
+
+- [`wrapText`](../wrap-text/wrap-text.md) Breaks text onto lines.
+

@@ -8,6 +8,7 @@ import type { DateInputType } from "../types/date-input.type.js";
 export type ParseDateWithPatternArgumentsType = TimeZoneOptionsType &
     LocaleOptionsType &
     DisambiguationOptionsType & {
+        /** The text to parse. */
         value: string;
         /** The CLDR-style pattern. */
         pattern: string;

@@ -156,7 +156,7 @@ object.mergeDeep({ objects: [{ tags: ["a"] }, { tags: ["b"] }] });
 | Predicates         | `isPlainObject`, `isJSONValue`, `hasCircularReference` |
 | Keys               | `getObjectKeys`, `fromObjectEntries`, `getObjectSize`  |
 | Pick and omit      | `pick`, `omitPaths`, `splitObject`                     |
-| PathsType          | `getPath`, `setPath`, `applyPathUpdates`               |
+| Paths              | `getPath`, `setPath`, `applyPathUpdates`               |
 | Merge              | `assign`, `mergeDeep`, `defaultsDeep`, `zipObject`     |
 | Clone and equality | `cloneDeep`, `isEqual`, `isMatch`                      |
 | Lock               | `freezeDeep`, `sealDeep`, `preventExtensionsDeep`      |

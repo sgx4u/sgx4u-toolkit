@@ -1,6 +1,6 @@
 # `doesCronMatch`
 
-Reports whether a cron schedule fires at an instant.
+Reports whether a schedule fires at a date.
 
 ## Import
 

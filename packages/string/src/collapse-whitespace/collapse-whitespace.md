@@ -1,6 +1,6 @@
 # `collapseWhitespace`
 
-Collapses each Unicode whitespace run to one space and trims the ends.
+Collapses each whitespace run to one ASCII space and trims the ends.
 
 ## Import
 
@@ -14,12 +14,23 @@ import { collapseWhitespace } from "@sgx4u/string";
 function collapseWhitespace(value: unknown): string | undefined;
 ```
 
+## Parameters
+
+### `value`
+
+- **Type:** `unknown`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The text this function reads.
+
 ## Examples
 
 ```ts
 collapseWhitespace("  a   b  ");
+// "a b"
 ```
 
 ## Edge cases
 
 A non-string returns `undefined`.
+

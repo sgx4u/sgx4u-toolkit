@@ -1,6 +1,6 @@
 # `allPass`
 
-Returns a predicate that is true when every predicate returns true. An empty list returns a predicate that is always `true`. Evaluation is left to right and stops on the first `false`. If a predicate throws, that exception propagates. The input list is not copied or mutated. The result is `PredicateType<Value>` and does not narrow `Value`.
+Returns a predicate that is true when every predicate is true, and an empty list is always true.
 
 ## Import
 
@@ -16,16 +16,31 @@ function allPass<Value>(
 ): PredicateType<Value>;
 ```
 
+## Parameters
+
+### `predicates`
+
+- **Type:** `readonly PredicateType<Value>[]`
+- **Required:** yes
+- **Default:**
+- **Meaning:** Predicates called left to right with the same value. Evaluation stops at the first `false`. The list is not copied or mutated. The returned predicate does not narrow `Value`.
+
 ## Examples
 
 ```ts
-allPass([])(1); // true
+allPass([])(1);
+// true
+
+allPass([(value: number) => value > 0, (value: number) => value < 10])(4);
+// true
 ```
 
 ## Edge cases
 
-| Call                            | Result                                     |
-| ------------------------------- | ------------------------------------------ |
-| `[]`                            | a predicate that is always `true`          |
-| A non-array                     | throws `TypeError`                         |
-| An entry that is not a function | throws `TypeError` at this call, not later |
+An empty list returns a predicate that is always `true`. `allPass` throws `TypeError` when `predicates` is not an array, or when any entry is not a function. That throw happens when the combinator is built, not when the returned predicate runs. A predicate that throws does so on its own. The combinator does not catch it.
+
+## Related
+
+- [`all`](../all/all.md) combines booleans instead of predicates.
+- [`anyPass`](../any-pass/any-pass.md) is true when any predicate is true.
+- [`nonePass`](../none-pass/none-pass.md) is true when no predicate is true.

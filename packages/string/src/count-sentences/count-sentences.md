@@ -12,26 +12,43 @@ import { countSentences } from "@sgx4u/string";
 
 ```ts
 function countSentences(value: string): number | undefined;
+function countSentences(options: CountSentencesOptionsType): number | undefined;
 ```
 
-## Options
+## Parameters
 
 ### `value`
 
+- **Type:** `string`
+- **Required:** yes
 - **Default:**
-- **Meaning:** Text to count. A bare string is also accepted.
+- **Meaning:** The text to split into sentences.
 
 ### `locale`
 
-- **Default:** the runtime locale
-- **Meaning:** Locale passed to the sentence segmenter.
+- **Type:** `LocaleArgumentType`
+- **Required:** no
+- **Default:** The runtime locale, read on each call.
+- **Meaning:** Locale passed to `Intl.Segmenter`.
 
 ## Examples
 
 ```ts
 countSentences("Hello. World.");
+// 2
 ```
 
 ## Edge cases
 
 An empty string returns 0.
+
+## Related
+
+- [`countWords`](../count-words/count-words.md) Counts words.
+- [`countLines`](../count-lines/count-lines.md) Counts lines.
+- [`countBytes`](../count-bytes/count-bytes.md) Counts UTF-8 bytes.
+- [`getStringLength`](../get-string-length/get-string-length.md) Counts a chosen unit.
+- [`splitWords`](../split-words/split-words.md) Returns the words.
+- [`splitLines`](../split-lines/split-lines.md) Returns the lines.
+- [`splitSentences`](../split-sentences/split-sentences.md) Returns the sentences.
+

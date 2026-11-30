@@ -1,6 +1,6 @@
 # `diffArraySequence`
 
-Returns a sequence patch that turns `first` into `second`. The runs are `keep`, `insert`, and `remove`, built from a longest common subsequence. Items in a keep run come from `second`.
+Returns a sequence patch that turns `first` into `second`.
 
 ## Import
 
@@ -22,14 +22,23 @@ function diffArraySequence<Item>(
 
 ### `first`
 
+- **Type:** `readonly Item[]`
+- **Required:** yes
+- **Default:**
 - **Meaning:** The previous sequence.
 
 ### `second`
 
+- **Type:** `readonly Item[]`
+- **Required:** yes
+- **Default:**
 - **Meaning:** The next sequence.
 
 ### `equals`
 
+- **Type:** `EqualsType<Item>`
+- **Required:** no
+- **Default:** SameValueZero
 - **Meaning:** Optional comparer. Defaults to SameValueZero.
 
 ## Examples
@@ -41,10 +50,8 @@ diffArraySequence({ first: [1, 2, 3], second: [1, 3, 4] });
 
 ## Edge cases
 
-| Input                       | Result             |
-| --------------------------- | ------------------ |
-| Either side is not an array | `undefined`        |
-| Both sides are empty        | `[]`               |
-| `equals` is not a function  | Throws `TypeError` |
+The runs are `keep`, `insert`, and `remove`, built from a longest common subsequence. Items in a keep run come from `second`.
+
+When either side is not an array, the result is `undefined`. When both sides are empty, the result is `[]`. When `equals` is not a function, the function throws `TypeError`.
 
 The patch is a new array. The inputs are not mutated. Apply the patch with `applyArrayPatch`, which matches keep and remove runs with SameValueZero.

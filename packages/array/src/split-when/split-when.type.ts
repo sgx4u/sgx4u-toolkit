@@ -1,6 +1,7 @@
 import type { PredicateType } from "../types/iteratee.type.js";
 
 export type SplitWhenArgumentsType<Item> = {
+    /** The array to split. A non-array returns `undefined`. */
     array: readonly Item[];
 
     /**

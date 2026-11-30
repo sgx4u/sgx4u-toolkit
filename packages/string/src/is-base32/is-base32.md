@@ -1,6 +1,6 @@
 # `isBase32`
 
-Reports whether a string is base32. Padding is optional.
+Reports whether `value` is RFC 4648 Base32.
 
 ## Import
 
@@ -14,12 +14,23 @@ import { isBase32 } from "@sgx4u/string";
 function isBase32(value: unknown): boolean;
 ```
 
+## Parameters
+
+### `value`
+
+- **Type:** `unknown`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The text this function reads.
+
 ## Examples
 
 ```ts
 isBase32("value");
+// true
 ```
 
 ## Edge cases
 
 A non-string returns `false`.
+

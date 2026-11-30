@@ -1,6 +1,6 @@
 # `atString`
 
-Returns one grapheme, code point, or code unit. A negative index counts from the end. Out of range returns `undefined`.
+Returns one unit at `index`.
 
 ## Import
 
@@ -11,26 +11,29 @@ import { atString } from "@sgx4u/string";
 ## Signature
 
 ```ts
-function atString(options: {
-    value: string;
-    index: number;
-}): string | undefined;
+function atString(options: AtStringOptionsType): string | undefined;
 ```
 
-## Options
+## Parameters
 
 ### `value`
 
+- **Type:** `string`
+- **Required:** yes
 - **Default:**
 - **Meaning:** Text to index. A non-string returns `undefined`.
 
 ### `index`
 
+- **Type:** `number`
+- **Required:** yes
 - **Default:**
-- **Meaning:** Unit index. Negative indexes count from the end. Out of range returns `undefined`.
+- **Meaning:** The index. Negative values count from the end.
 
 ### `unit`
 
+- **Type:** `StringUnitType`
+- **Required:** no
 - **Default:** `"grapheme"`
 - **Meaning:** `"grapheme"`, `"codePoint"`, or `"codeUnit"`.
 
@@ -38,8 +41,10 @@ function atString(options: {
 
 ```ts
 atString({ value: "hi", index: 0 });
+// "h"
 ```
 
 ## Edge cases
 
 A non-string returns `undefined`, not an empty string.
+

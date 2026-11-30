@@ -1,6 +1,6 @@
 # `isNullPrototypeObject`
 
-Reports whether a value is an object whose prototype is null.
+Reports whether `value` is an object whose prototype is `null`.
 
 ## Import
 
@@ -11,21 +11,32 @@ import { isNullPrototypeObject } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function isNullPrototypeObject(value);
+function isNullPrototypeObject(value: unknown): boolean;
 ```
 
-The input is not mutated. Invalid values return `false` for predicates and `undefined` for readers that cannot interpret the value. These functions do not throw.
+## Parameters
 
-## Example
+### `value`
+
+- **Type:** `unknown`
+- **Required:** yes
+- **Default:**
+- **Meaning:** `Object.create(null)` returns `true`. Ordinary objects, arrays, and primitives return `false`. The function does not throw.
+
+## Examples
 
 ```ts
-isNullPrototypeObject(Object.create(null)); // true
+isNullPrototypeObject(Object.create(null))
+// true
 ```
 
 ## Edge cases
 
-| Value                      | Result                                                                                                      |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `null`, a number, a string | PredicateType returns `false`. A key list returns `undefined`.                                              |
-| An array                   | Not a plain object. `isObjectLike` returns `true`.                                                          |
-| A cycle                    | `isJSONValue` returns `false`. `hasCircularReference` returns `true`. `isDeepFrozen` visits the cycle once. |
+An array: Not a plain object. `isObjectLike` returns `true`.
+A cycle: `isJSONValue` returns `false`. `hasCircularReference` returns `true`. `isDeepFrozen` visits the cycle once.
+
+## Related
+
+- [`isJSONObject`](../is-json-object/is-json-object.md) Use it when the plain object is also JSON data.
+- [`isPlainObject`](../is-plain-object/is-plain-object.md) Use it when the value is a plain object or a null-prototype object.
+- [`isObjectLike`](../is-object-like/is-object-like.md) Use it when any non-null object counts, including arrays and class instances.

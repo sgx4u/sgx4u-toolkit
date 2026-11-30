@@ -1,7 +1,7 @@
 import type { DurationType } from "../types/duration.type.js";
-import type { DateInputType } from "../types/date-input.type.js";
+
 import type { IntervalType } from "../types/interval.type.js";
-import type { TimeZoneOptionsType } from "../types/options.type.js";
+
 import { addDurationToInstant } from "../utils/arithmetic.util.js";
 import {
     clockMilliseconds,
@@ -11,17 +11,9 @@ import {
 import { rangeError } from "../utils/error.util.js";
 import { readInterval } from "../utils/interval.util.js";
 import { resolveTimeZone } from "../utils/time-zone.util.js";
+import type { SplitIntervalArgumentsType } from "./split-interval.type.js";
 
 const maximumPieceCount = 100_000;
-
-export type SplitIntervalArgumentsType = TimeZoneOptionsType & {
-    /** The inclusive start of the half-open interval to split. */
-    start: DateInputType;
-    /** The exclusive end of the half-open interval to split. */
-    end: DateInputType;
-    /** A positive duration for each piece except the last. */
-    step: DurationType;
-};
 
 /**
  * Splits an interval into consecutive pieces of `step`.

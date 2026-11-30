@@ -1,6 +1,6 @@
 # `getLongestCommonSubsequence`
 
-Returns a longest common subsequence. The match does not have to be contiguous.
+Returns the longest common subsequence of two strings.
 
 ## Import
 
@@ -11,18 +11,48 @@ import { getLongestCommonSubsequence } from "@sgx4u/string";
 ## Signature
 
 ```ts
-function getLongestCommonSubsequence(options: {
-    first: string;
-    second: string;
-}): string | undefined;
+function getLongestCommonSubsequence(
+    options: GetLongestCommonSubsequenceOptionsType,
+): string | undefined;
 ```
+
+## Parameters
+
+### `first`
+
+- **Type:** `string`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The first string.
+
+### `second`
+
+- **Type:** `string`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The second string.
+
+### `unit`
+
+- **Type:** `StringUnitType`
+- **Required:** no
+- **Default:** `"grapheme"`
+- **Meaning:** The unit the subsequence is built from.
 
 ## Examples
 
 ```ts
 getLongestCommonSubsequence({ first: "abc", second: "ac" });
+// "ac"
 ```
 
 ## Edge cases
 
 A non-string returns `undefined`.
+
+## Related
+
+- [`getLongestCommonPrefix`](../get-longest-common-prefix/get-longest-common-prefix.md) Returns the shared start.
+- [`getLongestCommonSuffix`](../get-longest-common-suffix/get-longest-common-suffix.md) Returns the shared end.
+- [`getLongestCommonSubstring`](../get-longest-common-substring/get-longest-common-substring.md) Returns the longest shared slice.
+

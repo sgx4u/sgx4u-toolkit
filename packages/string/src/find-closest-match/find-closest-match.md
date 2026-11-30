@@ -1,6 +1,6 @@
 # `findClosestMatch`
 
-Returns the closest candidate. The highest score wins, and an earlier candidate wins a tie.
+Returns the candidate closest to `value`.
 
 ## Import
 
@@ -11,19 +11,53 @@ import { findClosestMatch } from "@sgx4u/string";
 ## Signature
 
 ```ts
-function findClosestMatch(options: {
-    value: string;
-    candidates: readonly string[];
-    minimumScore?: number;
-}): ClosestMatchType | undefined;
+function findClosestMatch(
+    options: FindClosestMatchOptionsType,
+): ClosestMatchType | undefined;
 ```
+
+## Parameters
+
+### `value`
+
+- **Type:** `string`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The text to compare with each candidate.
+
+### `candidates`
+
+- **Type:** `readonly string[]`
+- **Required:** yes
+- **Default:**
+- **Meaning:** Candidates in the order they should break ties.
+
+### `algorithm`
+
+- **Type:** `SimilarityAlgorithmType`
+- **Required:** no
+- **Default:** `"jaro-winkler"`
+- **Meaning:** The score used to rank candidates.
+
+### `minimumScore`
+
+- **Type:** `number`
+- **Required:** no
+- **Default:** 0
+- **Meaning:** Scores strictly below this number are skipped. A score equal to `minimumScore` is still eligible. `0` keeps every finite score.
 
 ## Examples
 
 ```ts
 findClosestMatch({ value: "cat", candidates: ["car", "dog"] });
+// {"value":"car","index":0,"score":0.8222222222222222}
 ```
 
 ## Edge cases
 
 An empty candidate list returns `undefined`.
+
+## Related
+
+- [`findClosestMatches`](../find-closest-matches/find-closest-matches.md) Returns several candidates, best first.
+

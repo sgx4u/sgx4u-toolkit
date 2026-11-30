@@ -1,6 +1,6 @@
 # `isSlug`
 
-Reports whether a string is a lowercase slug: letters, digits, and single hyphens, with no leading or trailing hyphen.
+Reports whether `value` is a slug.
 
 ## Import
 
@@ -14,12 +14,23 @@ import { isSlug } from "@sgx4u/string";
 function isSlug(value: unknown): boolean;
 ```
 
+## Parameters
+
+### `value`
+
+- **Type:** `unknown`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The text this function reads.
+
 ## Examples
 
 ```ts
 isSlug("value");
+// true
 ```
 
 ## Edge cases
 
 A non-string returns `false`.
+

@@ -1,5 +1,5 @@
 import type { EscapeHTMLEntitiesOptionsType } from "./escape-html-entities.type.js";
-import { escapeHTMLCall } from "./html-entity-codec.js";
+import { escapeHTMLCall } from "../utils/html-entity-codec.util.js";
 
 export type {
     EscapeHTMLEntitiesOptionsType,

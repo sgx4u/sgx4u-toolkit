@@ -1,6 +1,7 @@
 import type { StringUnitType } from "../types/string-unit.type.js";
 
 export type GetStringLengthOptionsType = {
+    /** The text this function reads. */
     value: string;
     /**
      * The unit to count.

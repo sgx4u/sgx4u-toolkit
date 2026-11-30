@@ -1,19 +1,12 @@
-import type { IntervalType } from "../types/interval.type.js";
 import type { TimeZoneTransitionType } from "../types/time-zone.type.js";
 import { MILLISECONDS_PER_DAY } from "../constants/time.constant.js";
 import { rangeError } from "../utils/error.util.js";
 import { readInterval } from "../utils/interval.util.js";
 import { assertTimeZoneName } from "../utils/time-zone.util.js";
 import { transitionsBetween } from "../utils/transition.util.js";
+import type { GetTimeZoneTransitionsArgumentsType } from "./get-time-zone-transitions.type.js";
 
 const maximumSpan = 50 * 365.25 * MILLISECONDS_PER_DAY;
-
-export type GetTimeZoneTransitionsArgumentsType = {
-    /** The half-open interval to scan. */
-    interval: IntervalType;
-    /** An IANA name or a fixed offset. */
-    timeZone: string;
-};
 
 /**
  * Returns every offset change inside an interval.

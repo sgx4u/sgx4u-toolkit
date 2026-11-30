@@ -25,6 +25,9 @@ export type MergeDeepArgumentsType = {
     /**
      * Replaces the default rule when it returns anything other than
      * `undefined`. `undefined` keeps the default merge for that key.
+     *
+     * @defaultValue omitted. The default merge rule is used.
+     * @throws {TypeError} When the property is present and is not a function.
      */
     customizer?: (details: MergeVisitType) => unknown;
 

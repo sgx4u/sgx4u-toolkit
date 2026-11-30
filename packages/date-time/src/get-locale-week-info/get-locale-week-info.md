@@ -1,6 +1,6 @@
 # `getLocaleWeekInfo`
 
-Returns the week rules the runtime reports for a locale.
+Returns the week rules `Intl` reports for a locale.
 
 ## Import
 

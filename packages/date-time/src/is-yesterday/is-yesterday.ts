@@ -1,15 +1,7 @@
-import type { DateInputType } from "../types/date-input.type.js";
 import { readDateInput, resolveNow } from "../utils/date-input.util.js";
 import { addGregorianDays } from "../utils/gregorian.util.js";
 import { readDateParts, resolveTimeZone } from "../utils/time-zone.util.js";
-
-export type IsYesterdayArgumentsType = {
-    date: DateInputType;
-    /** The instant to use instead of the current time. */
-    now?: DateInputType;
-    /** Zone used to read calendar days. */
-    timeZone?: string;
-};
+import type { IsYesterdayArgumentsType } from "./is-yesterday.type.js";
 
 /**
  * Reports whether a date falls on the calendar day before today.

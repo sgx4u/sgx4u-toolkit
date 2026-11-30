@@ -1,6 +1,6 @@
 # `isNormalized`
 
-Reports whether a string is already in a Unicode normalization form. The default form is NFC. The check is `value === value.normalize(form)`.
+Reports whether `value` is already in the requested normalization form.
 
 ## Import
 
@@ -12,23 +12,24 @@ import { isNormalized } from "@sgx4u/string";
 
 ```ts
 function isNormalized(value: string): boolean;
-function isNormalized(options: {
-    value: string;
-    form?: "NFC" | "NFD" | "NFKC" | "NFKD";
-}): boolean;
+function isNormalized(options: IsNormalizedOptionsType): boolean;
 ```
 
-## Options
+## Parameters
 
 ### `value`
 
+- **Type:** `string`
+- **Required:** yes
 - **Default:**
 - **Meaning:** The text to test. A non-string returns `false`.
 
 ### `form`
 
+- **Type:** `UnicodeFormType`
+- **Required:** no
 - **Default:** `"NFC"`
-- **Meaning:** `NFC`, `NFD`, `NFKC`, or `NFKD`.
+- **Meaning:** Normalization form to compare against.
 
 ## Examples
 
@@ -41,3 +42,4 @@ isNormalized({ value: "e\u0301", form: "NFD" }); // true
 ## Edge cases
 
 An empty string returns `true`. A non-string returns `false`. An unknown `form` throws `RangeError`. A `form` that is not a string throws `TypeError`. The input is not changed.
+

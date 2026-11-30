@@ -1,6 +1,6 @@
 # `getNextWeekday`
 
-Returns the start of the next day that falls on a weekday.
+Returns the start of the next day that falls on `weekday`.
 
 ## Import
 

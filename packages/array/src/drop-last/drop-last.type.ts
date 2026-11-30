@@ -1,4 +1,5 @@
 export type DropLastArgumentsType<Item> = {
+    /** The array to copy from. A non-array returns `undefined`. */
     array: readonly Item[];
 
     /**

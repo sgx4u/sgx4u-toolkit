@@ -1,6 +1,6 @@
 # `surround`
 
-Wraps a string. `suffix` defaults to `prefix`.
+Wraps `value` with `prefix` and `suffix`.
 
 ## Import
 
@@ -11,36 +11,40 @@ import { surround } from "@sgx4u/string";
 ## Signature
 
 ```ts
-function surround(options: {
-    value: string;
-    prefix: string;
-    suffix?: string;
-}): string | undefined;
+function surround(options: SurroundOptionsType): string | undefined;
 ```
 
-## Options
+## Parameters
 
 ### `value`
 
+- **Type:** `string`
+- **Required:** yes
 - **Default:**
 - **Meaning:** Text to wrap. A non-string returns `undefined`.
 
 ### `prefix`
 
+- **Type:** `string`
+- **Required:** yes
 - **Default:**
 - **Meaning:** Text placed before `value`.
 
 ### `suffix`
 
-- **Default:** `prefix`
+- **Type:** `string`
+- **Required:** no
+- **Default:** the prefix
 - **Meaning:** Text placed after `value`.
 
 ## Examples
 
 ```ts
 surround({ value: "a", prefix: "*" });
+// "*a*"
 ```
 
 ## Edge cases
 
 A non-string returns `undefined`.
+

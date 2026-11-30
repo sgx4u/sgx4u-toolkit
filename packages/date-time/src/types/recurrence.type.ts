@@ -26,8 +26,15 @@ export type RecurrenceWeekdayType = {
  * `count` and `until` cannot both be set.
  */
 export type RecurrenceRuleType = {
+    /** The first instant the rule can produce. */
     start: Date;
+    /**
+     * The time zone the rule is evaluated in.
+     *
+     * @defaultValue `"UTC"`. The rule is floating.
+     */
     timeZone?: string;
+    /** How often the rule repeats. */
     frequency: RecurrenceFrequencyType;
     /**
      * Number of frequency steps between occurrences.
@@ -35,7 +42,17 @@ export type RecurrenceRuleType = {
      * @defaultValue `1`
      */
     interval?: number;
+    /**
+     * Stop after this many occurrences.
+     *
+     * @defaultValue No count limit. Cannot be combined with `until`.
+     */
     count?: number;
+    /**
+     * The last instant that may be included.
+     *
+     * @defaultValue No end. Cannot be combined with `count`.
+     */
     until?: Date;
     /**
      * Weekday the week starts on, the `WKST` part.
@@ -43,14 +60,23 @@ export type RecurrenceRuleType = {
      * @defaultValue `1`
      */
     weekStart?: WeekdayType;
+    /** Months to keep, from 1 through 12. The `BYMONTH` part. */
     byMonth?: readonly number[];
+    /** ISO week numbers to keep. The `BYWEEKNO` part. */
     byWeekNumber?: readonly number[];
+    /** Days of the year to keep. The `BYYEARDAY` part. */
     byYearDay?: readonly number[];
+    /** Days of the month to keep. The `BYMONTHDAY` part. */
     byMonthDay?: readonly number[];
+    /** Weekdays to keep. The `BYDAY` part. */
     byWeekday?: readonly RecurrenceWeekdayType[];
+    /** Hours to keep, from 0 through 23. The `BYHOUR` part. */
     byHour?: readonly number[];
+    /** Minutes to keep, from 0 through 59. The `BYMINUTE` part. */
     byMinute?: readonly number[];
+    /** Seconds to keep, from 0 through 59. The `BYSECOND` part. */
     bySecond?: readonly number[];
+    /** Positions to keep after the other filters. The `BYSETPOS` part. */
     bySetPosition?: readonly number[];
     /** Extra instants to include, the `RDATE` lines. */
     additionalDates?: readonly Date[];

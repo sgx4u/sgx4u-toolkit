@@ -1,6 +1,6 @@
 # `indiaHolidays`
 
-National holidays of India for one year, shaped for `holidays`.
+National holidays of India for one year, as `{ date, name }`.
 
 ## Import
 

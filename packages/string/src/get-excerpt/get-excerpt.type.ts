@@ -1,4 +1,5 @@
 export type GetExcerptOptionsType = {
+    /** The text this function reads. */
     value: string;
     /**
      * Maximum graphemes in the result, including the omission.

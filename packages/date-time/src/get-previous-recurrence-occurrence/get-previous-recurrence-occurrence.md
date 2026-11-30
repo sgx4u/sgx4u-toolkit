@@ -1,6 +1,6 @@
 # `getPreviousRecurrenceOccurrence`
 
-Returns the previous occurrence of a recurrence rule.
+Returns the previous occurrence of a rule.
 
 ## Import
 

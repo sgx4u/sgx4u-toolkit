@@ -1,6 +1,6 @@
 # `shuffleItems`
 
-Returns a new array with the same items in a random order. The shuffle is Fisher–Yates on a copy, so the input is left unchanged.
+Returns a new array with the same items in a random order.
 
 ## Import
 
@@ -23,14 +23,23 @@ function shuffleItems<Item>(
 
 ### `array`
 
+- **Type:** `readonly Item[]`
+- **Required:** yes
+- **Default:**
 - **Meaning:** Items to reorder.
 
 ### `random`
 
+- **Type:** `() => number`
+- **Required:** no
+- **Default:** `Math.random`
 - **Meaning:** Optional function that returns a number in `[0, 1)`. Ignored when `seed` is finite. Defaults to `Math.random`.
 
 ### `seed`
 
+- **Type:** `number`
+- **Required:** no
+- **Default:** No seed. `random` supplies the numbers.
 - **Meaning:** Optional finite number. A finite seed selects a deterministic generator.
 
 ## Examples
@@ -44,13 +53,8 @@ Two calls with the same array and the same seed return the same permutation.
 
 ## Edge cases
 
-| Input                                                             | Result                                |
-| ----------------------------------------------------------------- | ------------------------------------- |
-| `[]`                                                              | `[]`                                  |
-| A value that is not an array, or `{ array }` that is not an array | `undefined`                           |
-| A sparse hole                                                     | The hole is `undefined` in the result |
-| `seed` that is not finite                                         | Throws `RangeError`                   |
-| `random` that is not a function                                   | Throws `TypeError`                    |
-| `random` that returns a number outside `[0, 1)`                   | Throws `RangeError`                   |
+The shuffle is Fisher–Yates on a copy, so the input is left unchanged.
+
+When `[]`, the result is `[]`. When a value that is not an array, or `{ array }` that is not an array, the result is `undefined`. When a sparse hole, the result is the hole is `undefined` in the result. When `seed` that is not finite, the function throws `RangeError`. When `random` that is not a function, the function throws `TypeError`. When `random` that returns a number outside `[0, 1)`, the function throws `RangeError`.
 
 The result is a new array. A frozen input is not mutated.

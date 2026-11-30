@@ -1,6 +1,6 @@
 # `parseTimeOfDay`
 
-Parses a clock time into hour, minute, second, and millisecond.
+Parses a time of day.
 
 ## Import
 

@@ -18,6 +18,8 @@ export type {
 export type { CaseNameType } from "./types/case-name.type.js";
 export type { StringConfigType } from "./types/string-config.type.js";
 export type { CaseConversionOptionsType } from "./types/case-conversion.type.js";
+export type { LocaleArgumentType } from "./utils/locale.util.js";
+export type { QuoteStyleType } from "./types/quote-style.type.js";
 export { atString } from "./at-string/at-string.js";
 export type { AtStringOptionsType } from "./at-string/at-string.type.js";
 export { capitalize } from "./capitalize/capitalize.js";
@@ -33,6 +35,7 @@ export { countLines } from "./count-lines/count-lines.js";
 export { countOccurrences } from "./count-occurrences/count-occurrences.js";
 export type { CountOccurrencesOptionsType } from "./count-occurrences/count-occurrences.type.js";
 export { countSentences } from "./count-sentences/count-sentences.js";
+export type { CountSentencesOptionsType } from "./count-sentences/count-sentences.type.js";
 export { countWords } from "./count-words/count-words.js";
 export type { CountWordsOptionsType } from "./count-words/count-words.type.js";
 export { decodeBase64 } from "./decode-base64/decode-base64.js";
@@ -71,6 +74,7 @@ export { extractURLs } from "./extract-urls/extract-urls.js";
 export { findClosestMatch } from "./find-closest-match/find-closest-match.js";
 export type { FindClosestMatchOptionsType } from "./find-closest-match/find-closest-match.type.js";
 export { findClosestMatches } from "./find-closest-matches/find-closest-matches.js";
+export type { FindClosestMatchesOptionsType } from "./find-closest-matches/find-closest-matches.type.js";
 export { formatCount } from "./format-count/format-count.js";
 export type { FormatCountOptionsType } from "./format-count/format-count.type.js";
 export { formatCreditCardNumber } from "./format-credit-card-number/format-credit-card-number.js";
@@ -88,11 +92,15 @@ export type { GetDiceCoefficientOptionsType } from "./get-dice-coefficient/get-d
 export { getDisplayWidth } from "./get-display-width/get-display-width.js";
 export type { GetDisplayWidthOptionsType } from "./get-display-width/get-display-width.type.js";
 export { getDoubleMetaphone } from "./get-double-metaphone/get-double-metaphone.js";
+export type { DoubleMetaphoneCodeType } from "./get-double-metaphone/get-double-metaphone.type.js";
 export { getExcerpt } from "./get-excerpt/get-excerpt.js";
+export type { GetExcerptOptionsType } from "./get-excerpt/get-excerpt.type.js";
 export { getHammingDistance } from "./get-hamming-distance/get-hamming-distance.js";
 export type { GetHammingDistanceOptionsType } from "./get-hamming-distance/get-hamming-distance.type.js";
 export { getIndefiniteArticle } from "./get-indefinite-article/get-indefinite-article.js";
+export type { GetIndefiniteArticleOptionsType } from "./get-indefinite-article/get-indefinite-article.type.js";
 export { getInitials } from "./get-initials/get-initials.js";
+export type { GetInitialsOptionsType } from "./get-initials/get-initials.type.js";
 export { getJaroWinklerSimilarity } from "./get-jaro-winkler-similarity/get-jaro-winkler-similarity.js";
 export type { GetJaroWinklerSimilarityOptionsType } from "./get-jaro-winkler-similarity/get-jaro-winkler-similarity.type.js";
 export { getLevenshteinDistance } from "./get-levenshtein-distance/get-levenshtein-distance.js";
@@ -109,8 +117,12 @@ export type { GetNgramsOptionsType } from "./get-ngrams/get-ngrams.type.js";
 export { getOrdinal } from "./get-ordinal/get-ordinal.js";
 export type { GetOrdinalOptionsType } from "./get-ordinal/get-ordinal.type.js";
 export { getPluralCategory } from "./get-plural-category/get-plural-category.js";
-export type { GetPluralCategoryOptionsType } from "./get-plural-category/get-plural-category.type.js";
+export type {
+    GetPluralCategoryOptionsType,
+    PluralCategoryType,
+} from "./get-plural-category/get-plural-category.type.js";
 export { getReadingTime } from "./get-reading-time/get-reading-time.js";
+export type { GetReadingTimeOptionsType } from "./get-reading-time/get-reading-time.type.js";
 export { getSimilarity } from "./get-similarity/get-similarity.js";
 export type { GetSimilarityOptionsType } from "./get-similarity/get-similarity.type.js";
 export { getSoundex } from "./get-soundex/get-soundex.js";
@@ -179,6 +191,10 @@ export { isEmptyString } from "./is-empty-string/is-empty-string.js";
 export { isFQDN } from "./is-fqdn/is-fqdn.js";
 export type { IsFQDNOptionsType } from "./is-fqdn/is-fqdn.type.js";
 export { isHash } from "./is-hash/is-hash.js";
+export type {
+    HashAlgorithmType,
+    IsHashOptionsType,
+} from "./is-hash/is-hash.type.js";
 export { isHexColor } from "./is-hex-color/is-hex-color.js";
 export type { IsHexColorOptionsType } from "./is-hex-color/is-hex-color.type.js";
 export { isHexadecimal } from "./is-hexadecimal/is-hexadecimal.js";
@@ -215,15 +231,18 @@ export { isNumericString } from "./is-numeric-string/is-numeric-string.js";
 export type { IsNumericStringOptionsType } from "./is-numeric-string/is-numeric-string.type.js";
 export { isPascalCase } from "./is-pascal-case/is-pascal-case.js";
 export { isPlural } from "./is-plural/is-plural.js";
+export type { IsPluralOptionsType } from "./is-plural/is-plural.type.js";
 export { isPort } from "./is-port/is-port.js";
 export { isRGBColor } from "./is-rgb-color/is-rgb-color.js";
 export { isSemVer } from "./is-sem-ver/is-sem-ver.js";
 export type { IsSemVerOptionsType } from "./is-sem-ver/is-sem-ver.type.js";
 export { isSingular } from "./is-singular/is-singular.js";
+export type { IsSingularOptionsType } from "./is-singular/is-singular.type.js";
 export { isSlug } from "./is-slug/is-slug.js";
 export { isSnakeCase } from "./is-snake-case/is-snake-case.js";
 export { isString } from "./is-string/is-string.js";
 export { isStrongPassword } from "./is-strong-password/is-strong-password.js";
+export type { IsStrongPasswordOptionsType } from "./is-strong-password/is-strong-password.type.js";
 export { isTrainCase } from "./is-train-case/is-train-case.js";
 export { isULID } from "./is-ulid/is-ulid.js";
 export { isUpperCase } from "./is-upper-case/is-upper-case.js";
@@ -273,7 +292,10 @@ export type { SliceStringOptionsType } from "./slice-string/slice-string.type.js
 export { slugify } from "./slugify/slugify.js";
 export type { SlugifyOptionsType } from "./slugify/slugify.type.js";
 export { soundsAlike } from "./sounds-alike/sounds-alike.js";
-export type { SoundsAlikeOptionsType } from "./sounds-alike/sounds-alike.type.js";
+export type {
+    SoundsAlikeAlgorithmType,
+    SoundsAlikeOptionsType,
+} from "./sounds-alike/sounds-alike.type.js";
 export { splitCodePoints } from "./split-code-points/split-code-points.js";
 export { splitGraphemes } from "./split-graphemes/split-graphemes.js";
 export { splitLines } from "./split-lines/split-lines.js";
@@ -339,6 +361,7 @@ export { uncapitalize } from "./uncapitalize/uncapitalize.js";
 export type { UncapitalizeOptionsType } from "./uncapitalize/uncapitalize.type.js";
 export { unescapeHTML } from "./unescape-html/unescape-html.js";
 export { unquoteString } from "./unquote-string/unquote-string.js";
+export type { UnquoteStringOptionsType } from "./unquote-string/unquote-string.type.js";
 export { unwrapText } from "./unwrap-text/unwrap-text.js";
 export { wrapText } from "./wrap-text/wrap-text.js";
 export type { WrapTextOptionsType } from "./wrap-text/wrap-text.type.js";

@@ -16,7 +16,7 @@ const stringifyCircularValues: readonly StringifyCircularType[] = [
     "replace",
 ];
 
-type JsonWriteType = {
+type JSONWriteType = {
     circular: StringifyCircularType;
     gap: string;
     stable: boolean;
@@ -44,7 +44,7 @@ type ResolvedStringifyType = {
  * @throws {TypeError} When a nested bigint is serialized.
  */
 export function stringifyJSON(
-    stringifyJsonArguments: StringifyJSONArgumentsType,
+    stringifyJSONArguments: StringifyJSONArgumentsType,
 ): string | undefined;
 export function stringifyJSON(value: unknown): string | undefined;
 /**
@@ -54,7 +54,7 @@ export function stringifyJSON(valueOrArguments: unknown): string | undefined {
     const resolved = resolveStringify(valueOrArguments);
     if (isOmittedRoot(resolved.value)) return undefined;
 
-    const writer: JsonWriteType = {
+    const writer: JSONWriteType = {
         circular: readChoice({
             value: resolved.circular,
             name: "circular",
@@ -157,7 +157,7 @@ function encode({
     indent: string;
     ancestors: Set<object>;
     ignoreToJSON: boolean;
-    writer: JsonWriteType;
+    writer: JSONWriteType;
 }): string | undefined {
     if (!ignoreToJSON && isObjectLikeValue(value)) {
         const toJSON = readToJSON(value);
@@ -258,7 +258,7 @@ function encodeArray({
     value: unknown[];
     indent: string;
     ancestors: Set<object>;
-    writer: JsonWriteType;
+    writer: JSONWriteType;
 }): string {
     const childIndent = writer.gap.length === 0 ? "" : indent + writer.gap;
     const parts: string[] = [];
@@ -299,7 +299,7 @@ function encodeObject({
     value: object;
     indent: string;
     ancestors: Set<object>;
-    writer: JsonWriteType;
+    writer: JSONWriteType;
 }): string {
     const keys = Object.keys(value);
     if (writer.stable) {

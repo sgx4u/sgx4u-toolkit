@@ -1,6 +1,6 @@
 # `hasHalfWidthCharacter`
 
-Reports whether a string contains a halfwidth character such as halfwidth katakana.
+Reports whether `value` contains a halfwidth character.
 
 ## Import
 
@@ -14,12 +14,23 @@ import { hasHalfWidthCharacter } from "@sgx4u/string";
 function hasHalfWidthCharacter(value: unknown): boolean;
 ```
 
+## Parameters
+
+### `value`
+
+- **Type:** `unknown`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The text this function reads.
+
 ## Examples
 
 ```ts
 hasHalfWidthCharacter("ｱ");
+// true
 ```
 
 ## Edge cases
 
 ASCII and fullwidth hiragana return `false`.
+

@@ -6,5 +6,6 @@ import type {
 
 export type GetFiscalYearArgumentsType = FiscalYearOptionsType &
     TimeZoneOptionsType & {
+        /** The date to label. */
         date: DateInputType;
     };

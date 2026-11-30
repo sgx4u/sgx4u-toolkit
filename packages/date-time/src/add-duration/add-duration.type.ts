@@ -18,6 +18,7 @@ export type AddDurationOptionsType = TimeZoneOptionsType &
     };
 
 export type AddDurationArgumentsType = AddDurationOptionsType & {
+    /** The starting instant. */
     date: DateInputType;
     /** Every field must share one sign. */
     duration: DurationType;

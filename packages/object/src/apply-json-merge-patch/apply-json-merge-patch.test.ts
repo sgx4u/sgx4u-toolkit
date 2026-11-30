@@ -86,7 +86,7 @@ describe("applyJSONMergePatch", () => {
         expect(polluted()).toBeUndefined();
     });
 
-    it("throws when applyJsonMergePatchArguments or prototypeKeys is invalid", () => {
+    it("throws when applyJSONMergePatchArguments or prototypeKeys is invalid", () => {
         expect(() => applyJSONMergePatch(null as never)).toThrow(TypeError);
         expect(() =>
             applyJSONMergePatch({

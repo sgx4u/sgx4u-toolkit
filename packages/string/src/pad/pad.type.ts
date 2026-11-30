@@ -1,6 +1,7 @@
 import type { StringUnitType } from "../types/string-unit.type.js";
 
 export type PadOptionsType = {
+    /** The text this function reads. */
     value: string;
     /** The length to reach, in `unit`. */
     maximumLength: number;

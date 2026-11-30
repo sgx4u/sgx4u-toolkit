@@ -1,6 +1,6 @@
 # `formatList`
 
-Formats a list with `Intl.ListFormat`. An empty list returns an empty string.
+Formats `values` with `Intl.ListFormat`.
 
 ## Import
 
@@ -11,33 +11,36 @@ import { formatList } from "@sgx4u/string";
 ## Signature
 
 ```ts
-function formatList(options: {
-    values: readonly string[];
-    locale?: string;
-    type?: "conjunction" | "disjunction" | "unit";
-    style?: "long" | "short" | "narrow";
-}): string | undefined;
+function formatList(options: FormatListOptionsType): string | undefined;
 ```
 
-## Options
+## Parameters
 
 ### `values`
 
+- **Type:** `readonly string[]`
+- **Required:** yes
 - **Default:**
 - **Meaning:** Strings to format. An empty array returns `""`. A non-string element throws `TypeError`.
 
 ### `locale`
 
+- **Type:** `LocaleArgumentType`
+- **Required:** no
 - **Default:** the runtime locale
 - **Meaning:** Locale passed to `Intl.ListFormat`.
 
 ### `type`
 
+- **Type:** `"conjunction" | "disjunction" | "unit"`
+- **Required:** no
 - **Default:** `"conjunction"`
 - **Meaning:** `"conjunction"`, `"disjunction"`, or `"unit"`.
 
 ### `style`
 
+- **Type:** `"long" | "short" | "narrow"`
+- **Required:** no
 - **Default:** `"long"`
 - **Meaning:** `"long"`, `"short"`, or `"narrow"`.
 
@@ -45,8 +48,10 @@ function formatList(options: {
 
 ```ts
 formatList({ values: ["a", "b"] });
+// "a and b"
 ```
 
 ## Edge cases
 
 A non-string element throws `TypeError`.
+

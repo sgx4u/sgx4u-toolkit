@@ -1,11 +1,5 @@
-import type { DateInputType } from "../types/date-input.type.js";
 import { readDateInput, resolveNow } from "../utils/date-input.util.js";
-
-export type IsFutureArgumentsType = {
-    date: DateInputType;
-    /** The instant to use instead of the current time. */
-    now?: DateInputType;
-};
+import type { IsFutureArgumentsType } from "./is-future.type.js";
 
 /**
  * Reports whether a date is strictly after now.

@@ -1,6 +1,6 @@
 # `stripIndent`
 
-Removes the common indent. A first line with no indent stays as it is, and leading or trailing newlines are kept. `dedent` also drops one leading and one trailing newline.
+Removes the common indent and keeps a first line that has no indent.
 
 ## Import
 
@@ -14,12 +14,28 @@ import { stripIndent } from "@sgx4u/string";
 function stripIndent(value: unknown): string | undefined;
 ```
 
+## Parameters
+
+### `value`
+
+- **Type:** `unknown`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The text this function reads.
+
 ## Examples
 
 ```ts
 stripIndent("a\n  b");
+// "a\nb"
 ```
 
 ## Edge cases
 
 A non-string returns `undefined`.
+
+## Related
+
+- [`dedent`](../dedent/dedent.md) Removes the common indent and one surrounding newline.
+- [`indent`](../indent/indent.md) Adds an indent to every non-empty line.
+

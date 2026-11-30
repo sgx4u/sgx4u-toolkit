@@ -25,5 +25,6 @@ export type FormatDateWithStyleOptionsType = TimeZoneOptionsType &
 
 export type FormatDateWithStyleArgumentsType =
     FormatDateWithStyleOptionsType & {
+        /** The instant to format. */
         date: DateInputType;
     };

@@ -10,6 +10,12 @@ import type {
  * the overnight part that starts that day.
  */
 export type WeeklyScheduleType = {
+    /** Opening ranges for each ISO weekday that is open. */
     hours: Partial<Record<WeekdayType, readonly TimeRangeType[]>>;
+    /**
+     * Whole calendar days that are closed, including an overnight range that starts that day.
+     *
+     * @defaultValue No extra closures.
+     */
     closures?: readonly CalendarDateType[];
 };

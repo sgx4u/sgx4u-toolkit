@@ -1,6 +1,6 @@
 # `getLongestCommonSubsequence`
 
-Returns one longest common subsequence. Result items come from `first`. When several subsequences have the same length, earlier items of `first` are preferred.
+Returns one longest common subsequence.
 
 ## Import
 
@@ -20,14 +20,23 @@ function getLongestCommonSubsequence<Item>(
 
 ### `first`
 
+- **Type:** `readonly Item[]`
+- **Required:** yes
+- **Default:**
 - **Meaning:** The first sequence. Result items come from here.
 
 ### `second`
 
+- **Type:** `readonly Item[]`
+- **Required:** yes
+- **Default:**
 - **Meaning:** The second sequence.
 
 ### `equals`
 
+- **Type:** `EqualsType<Item>`
+- **Required:** no
+- **Default:** SameValueZero
 - **Meaning:** Optional comparer. Defaults to SameValueZero.
 
 ## Examples
@@ -39,10 +48,8 @@ getLongestCommonSubsequence({ first: [1, 2, 3, 4], second: [2, 4, 6] });
 
 ## Edge cases
 
-| Input                                      | Result             |
-| ------------------------------------------ | ------------------ |
-| Either side is not an array                | `undefined`        |
-| Nothing in common, or either side is empty | `[]`               |
-| `equals` is not a function                 | Throws `TypeError` |
+Result items come from `first`. When several subsequences have the same length, earlier items of `first` are preferred.
+
+When either side is not an array, the result is `undefined`. When nothing in common, or either side is empty, the result is `[]`. When `equals` is not a function, the function throws `TypeError`.
 
 The result is a new array. The inputs are not mutated.

@@ -1,6 +1,6 @@
 # `trim`
 
-Trims Unicode whitespace, or a set of graphemes, from both ends. `trimStart` and `trimEnd` trim one end.
+Trims graphemes from both ends of `value`.
 
 ## Import
 
@@ -12,14 +12,38 @@ import { trim } from "@sgx4u/string";
 
 ```ts
 function trim(value: string): string | undefined;
+function trim(options: TrimOptionsType): string | undefined;
 ```
+
+## Parameters
+
+### `value`
+
+- **Type:** `string`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The text this function reads.
+
+### `characters`
+
+- **Type:** `string`
+- **Required:** no
+- **Default:**
+- **Meaning:** Graphemes to remove. Omit to remove Unicode whitespace.
 
 ## Examples
 
 ```ts
 trim("  hello  ");
+// "hello"
 ```
 
 ## Edge cases
 
 A non-breaking space is whitespace. A non-string returns `undefined`.
+
+## Related
+
+- [`trimStart`](../trim-start/trim-start.md) Trims the start only.
+- [`trimEnd`](../trim-end/trim-end.md) Trims the end only.
+

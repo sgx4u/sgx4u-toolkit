@@ -1,6 +1,6 @@
 # `zipObject`
 
-Builds an object by pairing each key with the value at the same index. Extra keys are set to `undefined`. Extra values are ignored. The inputs are left unchanged.
+Builds an object by pairing keys and values at the same index.
 
 ## Import
 
@@ -16,13 +16,23 @@ function zipObject(
 ): ZippedObjectType | undefined;
 ```
 
-## Options
+## Parameters
 
-`keys` is the list of property names. A non-array returns `undefined`. A string, number, or symbol is used. Any other entry is skipped. Number keys are stored as strings.
+### `keys`
 
-`values` is the list of paired values. When it is omitted or is not an array, every accepted key is set to `undefined`.
+- **Type:** `readonly unknown[]`
+- **Required:** yes
+- **Default:**
+- **Meaning:** Property names, paired by index. A non-array makes `zipObject` return `undefined`. An entry that is not a string, number, or symbol is skipped.
 
-## Example
+### `values`
+
+- **Type:** `readonly unknown[]`
+- **Required:** no
+- **Default:** omitted. Every key is set to `undefined`.
+- **Meaning:** Values paired with `keys`. Extra values are ignored. A value that is not an array sets every key to `undefined`.
+
+## Examples
 
 ```ts
 zipObject({ keys: ["a", "b"], values: [1] });
@@ -31,11 +41,11 @@ zipObject({ keys: ["a", "b"], values: [1] });
 
 ## Edge cases
 
-| Input                                   | Result                                               |
-| --------------------------------------- | ---------------------------------------------------- |
-| More keys than values                   | The extra keys are own properties set to `undefined` |
-| More values than keys                   | The extra values are ignored                         |
-| `values` is not an array                | Every key is `undefined`                             |
-| A hole in `values`                      | That key is `undefined`                              |
-| `__proto__`, `prototype`, `constructor` | Skipped                                              |
-| `keys` is not an array                  | `undefined`                                          |
+Extra keys are set to `undefined`. Extra values are ignored. When `values` is not an array, every key is set to `undefined`. Dangerous keys are skipped. The inputs are not mutated.
+
+More keys than values: The extra keys are own properties set to `undefined`.
+More values than keys: The extra values are ignored.
+`values` is not an array: Every key is `undefined`.
+A hole in `values`: That key is `undefined`.
+`__proto__`, `prototype`, `constructor`: Skipped.
+`keys` is not an array: `undefined`.

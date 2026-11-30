@@ -1,6 +1,6 @@
 # `quoteString`
 
-Wraps a string in quotes and escapes that quote and backslashes.
+Wraps `value` in quotes and escapes that quote and backslashes inside it.
 
 ## Import
 
@@ -12,21 +12,22 @@ import { quoteString } from "@sgx4u/string";
 
 ```ts
 function quoteString(value: string): string | undefined;
-function quoteString(options: {
-    value: string;
-    style?: "double" | "single" | "backtick";
-}): string | undefined;
+function quoteString(options: QuoteStringOptionsType): string | undefined;
 ```
 
-## Options
+## Parameters
 
 ### `value`
 
+- **Type:** `string`
+- **Required:** yes
 - **Default:**
 - **Meaning:** Text to quote. A non-string returns `undefined`.
 
 ### `style`
 
+- **Type:** `QuoteStyleType`
+- **Required:** no
 - **Default:** `"double"`
 - **Meaning:** `"double"`, `"single"`, or `"backtick"`.
 
@@ -34,8 +35,14 @@ function quoteString(options: {
 
 ```ts
 quoteString({ value: "a" });
+// "\"a\""
 ```
 
 ## Edge cases
 
 An unknown style throws `RangeError`.
+
+## Related
+
+- [`unquoteString`](../unquote-string/unquote-string.md) Removes one matching quote pair.
+

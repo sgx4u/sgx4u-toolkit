@@ -1,7 +1,7 @@
 import { countBooleanValues } from "../utils/count-boolean-values.util.js";
 
 /**
- * Reports whether an even number of entries are `true`.
+ * Reports whether an even number of entries are `true`, and an empty list is `true`.
  *
  * For two values this is also equivalence. For three or more it is parity,
  * not "all equal": `xnor` of three `true` values is `false`. Use `areEqual`

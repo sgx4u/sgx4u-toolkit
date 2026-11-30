@@ -1,5 +1,5 @@
-import { matchesSpecification } from "../is-match/is-match.js";
-import type { MatchVisitType } from "../is-match/is-match.type.js";
+import { matchesSpecification } from "../utils/match.util.js";
+import type { MatchVisitType } from "../utils/match.util.js";
 import { assertFunction } from "../utils/describe-received.util.js";
 import { isObjectLikeValue } from "../utils/value-kind.util.js";
 import type { IsMatchWithArgumentsType } from "./is-match-with.type.js";

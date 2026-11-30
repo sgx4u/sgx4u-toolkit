@@ -1,6 +1,6 @@
 # `addToTimeOfDay`
 
-Adds a duration to a time of day and reports how many calendar days the result crossed.
+Adds a duration to a time of day, wrapping past midnight.
 
 ## Import
 

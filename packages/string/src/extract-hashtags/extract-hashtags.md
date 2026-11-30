@@ -1,6 +1,6 @@
 # `extractHashtags`
 
-Extracts hashtags of `#` plus letters or digits.
+Finds hashtags in `value`.
 
 ## Import
 
@@ -14,12 +14,23 @@ import { extractHashtags } from "@sgx4u/string";
 function extractHashtags(value: unknown): string[] | undefined;
 ```
 
+## Parameters
+
+### `value`
+
+- **Type:** `unknown`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The text this function reads.
+
 ## Examples
 
 ```ts
 extractHashtags("#Hello");
+// ["#Hello"]
 ```
 
 ## Edge cases
 
 No matches returns an empty array.
+

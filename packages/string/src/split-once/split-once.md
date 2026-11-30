@@ -1,6 +1,6 @@
 # `splitOnce`
 
-Splits on the first or last occurrence of a separator. A missing separator returns `undefined`.
+Splits `value` on the first or last `separator`.
 
 ## Import
 
@@ -11,27 +11,29 @@ import { splitOnce } from "@sgx4u/string";
 ## Signature
 
 ```ts
-function splitOnce(options: {
-    value: string;
-    separator: string;
-    from?: "start" | "end";
-}): [string, string] | undefined;
+function splitOnce(options: SplitOnceOptionsType): [string, string] | undefined;
 ```
 
-## Options
+## Parameters
 
 ### `value`
 
+- **Type:** `string`
+- **Required:** yes
 - **Default:**
 - **Meaning:** Text to split. A non-string returns `undefined`.
 
 ### `separator`
 
+- **Type:** `string`
+- **Required:** yes
 - **Default:**
-- **Meaning:** Literal separator. An empty separator throws `RangeError`.
+- **Meaning:** The literal separator. An empty string throws.
 
 ### `from`
 
+- **Type:** `"start" | "end"`
+- **Required:** no
 - **Default:** `"start"`
 - **Meaning:** `"start"` uses the first match. `"end"` uses the last.
 
@@ -39,8 +41,10 @@ function splitOnce(options: {
 
 ```ts
 splitOnce({ value: "a-b-c", separator: "-" });
+// ["a","b-c"]
 ```
 
 ## Edge cases
 
 An empty separator throws `RangeError`.
+

@@ -1,6 +1,6 @@
 # `addDuration`
 
-Adds a duration, moving calendar units on the wall clock and clock units as elapsed time.
+Adds a duration to a date.
 
 ## Import
 

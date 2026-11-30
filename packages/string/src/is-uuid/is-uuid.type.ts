@@ -1,6 +1,7 @@
 import type { UUIDVersionType } from "../types/string-unit.type.js";
 
 export type IsUUIDOptionsType = {
+    /** The text this function reads. */
     value: string;
     /**
      * Which RFC 9562 version to accept.

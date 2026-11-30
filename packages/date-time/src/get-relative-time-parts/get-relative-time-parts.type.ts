@@ -3,6 +3,7 @@ import type { NowOptionsType } from "../types/options.type.js";
 import type { TimeUnitType } from "../types/time.type.js";
 
 export type GetRelativeTimePartsArgumentsType = NowOptionsType & {
+    /** The date to describe. */
     date: DateInputType;
     /**
      * `"auto"` picks the unit from the elapsed time. Weeks are never chosen automatically.

@@ -6,5 +6,6 @@ import type {
 
 export type GetFiscalQuarterArgumentsType = FiscalYearOptionsType &
     TimeZoneOptionsType & {
+        /** The date to read. */
         date: DateInputType;
     };
