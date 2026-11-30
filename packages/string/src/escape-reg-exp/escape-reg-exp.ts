@@ -15,6 +15,8 @@ const syntaxCharacters: ReadonlySet<number> = new Set([
     0x7b, 0x7c, 0x7d,
 ]);
 
+const spaceSeparatorExpression = /^\p{Zs}$/u;
+
 const controlEscapes: Readonly<Record<number, string>> = {
     0x09: "\\t",
     0x0a: "\\n",
@@ -140,7 +142,7 @@ function isPatternWhiteSpace(codePoint: number): boolean {
         return true;
     }
 
-    return /^\p{Zs}$/u.test(String.fromCodePoint(codePoint));
+    return spaceSeparatorExpression.test(String.fromCodePoint(codePoint));
 }
 
 /** @returns `true` for a UTF-16 surrogate code point. */

@@ -75,4 +75,23 @@ describe("includesAny option checks", () => {
             }),
         ).toBe(true);
     });
+
+    it("folds the text once with the search locale", () => {
+        expect(
+            includesAny({
+                value: "I",
+                searches: ["x", "ı"],
+                ignoreCase: true,
+                locale: "tr-TR",
+            }),
+        ).toBe(true);
+        expect(
+            includesAny({
+                value: "I",
+                searches: ["ı"],
+                ignoreCase: true,
+                locale: "en",
+            }),
+        ).toBe(false);
+    });
 });
