@@ -1,14 +1,29 @@
-/**
- * Public entry. Re-exports only.
- *
- * Re-export each function and its public types from that function's file.
- * The folder is kebab-case and holds `<name>.ts`, `<name>.type.ts`,
- * `<name>.test.ts`, and `<name>.md`. It has no `index.ts`. Add
- * `constants/*.constants.ts`, `data/*.data.ts`, or `utils/*.util.ts` only
- * when more than one function uses that shared code. Drop `<name>.type.ts`
- * and its re-export when the function has no public type. `FUNCTIONS.md`
- * lists every export. The guide's first sentence, the JSDoc summary, and
- * that row's description say the same thing.
- */
-export { packageIdentifier } from "./package-identifier/package-identifier.js";
-export type { PackageIdentifier } from "./package-identifier/package-identifier.type.js";
+/** Import one name and a bundler can drop the rest. */
+
+export { createLimiter } from "./create-limiter/create-limiter.js";
+export type {
+    CreateLimiterOptionsType,
+    LimiterScheduleOptionsType,
+    LimiterType,
+} from "./create-limiter/create-limiter.type.js";
+export { createRetry } from "./create-retry/create-retry.js";
+export { getBackoffDelay } from "./get-backoff-delay/get-backoff-delay.js";
+export type {
+    GetBackoffDelayOptionsType,
+    JitterModeType,
+} from "./get-backoff-delay/get-backoff-delay.type.js";
+export { getRetryAfter } from "./get-retry-after/get-retry-after.js";
+export type { GetRetryAfterOptionsType } from "./get-retry-after/get-retry-after.type.js";
+export { isRetryableStatus } from "./is-retryable-status/is-retryable-status.js";
+export type { RetryPresetType } from "./is-retryable-status/is-retryable-status.type.js";
+export { retry } from "./retry/retry.js";
+export type {
+    CreateRetryOptionsType,
+    RetryFailureContextType,
+    RetryInstanceType,
+    RetryNotificationType,
+    RetryOptionsType,
+    RetryRunContextType,
+} from "./retry/retry.type.js";
+export { withTimeout } from "./with-timeout/with-timeout.js";
+export type { WithTimeoutOptionsType } from "./with-timeout/with-timeout.type.js";

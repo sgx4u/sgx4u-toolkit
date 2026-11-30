@@ -1,0 +1,279 @@
+import { describe, expect, it, vi } from "vitest";
+import { createLLMRetry } from "../rate-limit-headers.js";
+
+describe("createLLMRetry", () => {
+    it("retries 529 and a GitHub 403 that carries a reset", async () => {
+        const client = createLLMRetry({
+            retries: 1,
+            minimumDelay: 0,
+            jitter: "none",
+        });
+        let overloadedCalls = 0;
+        await expect(
+            client.retry({
+                run: () => {
+                    overloadedCalls += 1;
+                    if (overloadedCalls === 1) {
+                        return new Response(null, { status: 529 });
+                    }
+                    return "ok";
+                },
+            }),
+        ).resolves.toBe("ok");
+
+        let githubCalls = 0;
+        await expect(
+            client.retry({
+                run: () => {
+                    githubCalls += 1;
+                    if (githubCalls === 1) {
+                        return new Response(null, {
+                            status: 403,
+                            headers: {
+                                "x-ratelimit-remaining": "0",
+                                "x-ratelimit-reset": String(
+                                    Math.floor(Date.now() / 1_000) + 1,
+                                ),
+                                "x-github-request-id": "example",
+                            },
+                        });
+                    }
+                    return "ok";
+                },
+            }),
+        ).resolves.toBe("ok");
+        expect(githubCalls).toBe(2);
+    });
+
+    it("waits for the longer of Retry-After and a rate-limit reset", async () => {
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date("2026-11-26T22:00:00.000Z"));
+        try {
+            const client = createLLMRetry({
+                retries: 1,
+                minimumDelay: 0,
+                maximumDelay: 400_000,
+                jitter: "none",
+                random: () => 0,
+            });
+            const delays: number[] = [];
+            const promise = client.retry({
+                run: ({ attempt }) => {
+                    if (attempt === 1) {
+                        return new Response(null, {
+                            status: 429,
+                            headers: {
+                                "retry-after": "2",
+                                "x-ratelimit-reset-requests": "6m0s",
+                            },
+                        });
+                    }
+                    return "done";
+                },
+                onRetry: ({ delay }) => {
+                    delays.push(delay);
+                },
+            });
+            await vi.advanceTimersByTimeAsync(360_000);
+            await expect(promise).resolves.toBe("done");
+            expect(delays).toEqual([360_000]);
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it("reads a Gemini body once and skips a per-day quota", async () => {
+        let reads = 0;
+        const client = createLLMRetry({
+            retries: 1,
+            minimumDelay: 0,
+            jitter: "none",
+            readBody: async () => {
+                reads += 1;
+                return {
+                    error: {
+                        details: [
+                            {
+                                "@type":
+                                    "type.googleapis.com/google.rpc.RetryInfo",
+                                retryDelay: "14s",
+                            },
+                            {
+                                "@type":
+                                    "type.googleapis.com/google.rpc.QuotaFailure",
+                                violations: [{ quotaId: "RequestsPerDay" }],
+                            },
+                        ],
+                    },
+                };
+            },
+        });
+        const response = await client.retry({
+            run: () => new Response(null, { status: 429 }),
+        });
+        expect((response as Response).status).toBe(429);
+        expect(reads).toBe(1);
+    });
+
+    it("does not retry an Anthropic spend cap that has no reset header", async () => {
+        let calls = 0;
+        const client = createLLMRetry({
+            retries: 3,
+            minimumDelay: 0,
+            jitter: "none",
+            readBody: async () => ({
+                type: "error",
+                error: {
+                    type: "rate_limit_error",
+                    message: "You have exceeded your spend limit.",
+                },
+            }),
+        });
+        const response = await client.retry({
+            run: () => {
+                calls += 1;
+                return new Response(null, { status: 429 });
+            },
+        });
+        expect((response as Response).status).toBe(429);
+        expect(calls).toBe(1);
+    });
+
+    it("uses a caller delay when it is longer than the headers", async () => {
+        vi.useFakeTimers();
+        try {
+            const delays: number[] = [];
+            const client = createLLMRetry({
+                retries: 1,
+                minimumDelay: 0,
+                maximumDelay: 5_000,
+                jitter: "none",
+                getRetryDelay: () => 80,
+            });
+            const promise = client.retry({
+                run: ({ attempt }) => {
+                    if (attempt === 1) {
+                        return new Response(null, {
+                            status: 429,
+                            headers: { "retry-after": "0" },
+                        });
+                    }
+                    return "done";
+                },
+                onRetry: ({ delay }) => {
+                    delays.push(delay);
+                },
+            });
+            await vi.advanceTimersByTimeAsync(80);
+            await expect(promise).resolves.toBe("done");
+            expect(delays).toEqual([80]);
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it("retries a network TypeError and a Gemini retryDelay", async () => {
+        const network = createLLMRetry({
+            retries: 1,
+            minimumDelay: 0,
+            jitter: "none",
+        });
+        let networkCalls = 0;
+        await expect(
+            network.retry({
+                run: () => {
+                    networkCalls += 1;
+                    if (networkCalls === 1) throw new TypeError("fetch failed");
+                    return "ok";
+                },
+            }),
+        ).resolves.toBe("ok");
+        expect(networkCalls).toBe(2);
+
+        let timeoutCalls = 0;
+        await expect(
+            network.retry({
+                retries: 0,
+                run: () => {
+                    timeoutCalls += 1;
+                    throw new DOMException(
+                        "The operation was aborted due to timeout",
+                        "TimeoutError",
+                    );
+                },
+            }),
+        ).rejects.toMatchObject({ name: "TimeoutError" });
+        expect(timeoutCalls).toBe(1);
+
+        vi.useFakeTimers();
+        try {
+            const client = createLLMRetry({
+                retries: 1,
+                minimumDelay: 0,
+                maximumDelay: 20_000,
+                jitter: "none",
+                readBody: async () => ({
+                    error: {
+                        details: [
+                            {
+                                "@type":
+                                    "type.googleapis.com/google.rpc.RetryInfo",
+                                retryDelay: "14s",
+                            },
+                        ],
+                    },
+                }),
+            });
+            const delays: number[] = [];
+            const promise = client.retry({
+                run: ({ attempt }) => {
+                    if (attempt === 1) {
+                        return new Response(null, { status: 429 });
+                    }
+                    return "done";
+                },
+                onRetry: ({ delay }) => {
+                    delays.push(delay);
+                },
+            });
+            await vi.advanceTimersByTimeAsync(14_000);
+            await expect(promise).resolves.toBe("done");
+            expect(delays).toEqual([14_000]);
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it("lets a caller shouldRetry replace the preset decision", async () => {
+        let calls = 0;
+        const client = createLLMRetry({
+            retries: 2,
+            minimumDelay: 0,
+            jitter: "none",
+            shouldRetry: () => false,
+        });
+        await expect(
+            client.retry({
+                run: () => {
+                    calls += 1;
+                    throw new TypeError("offline");
+                },
+            }),
+        ).rejects.toThrow("offline");
+        expect(calls).toBe(1);
+    });
+
+    it("throws when options are not usable", () => {
+        expect(() => createLLMRetry(null as never)).toThrow(TypeError);
+        expect(() => createLLMRetry({ readBody: true as never })).toThrow(
+            /readBody/,
+        );
+        expect(() => createLLMRetry({ shouldRetry: true as never })).toThrow(
+            /shouldRetry/,
+        );
+        expect(() => createLLMRetry({ getRetryDelay: true as never })).toThrow(
+            /getRetryDelay/,
+        );
+        expect(() => createLLMRetry({ retries: -1 })).toThrow(RangeError);
+    });
+});

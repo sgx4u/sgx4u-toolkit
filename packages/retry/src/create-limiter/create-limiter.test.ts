@@ -1,0 +1,214 @@
+import { describe, expect, it, vi } from "vitest";
+import { createLimiter } from "../index.js";
+
+describe("createLimiter", () => {
+    it("runs tasks that can start immediately", async () => {
+        const limiter = createLimiter();
+        await expect(limiter.schedule(async () => "done")).resolves.toBe(
+            "done",
+        );
+        expect(limiter.activeCount).toBe(0);
+        expect(limiter.pendingCount).toBe(0);
+    });
+
+    it("runs at most concurrency tasks at once, first in first out", async () => {
+        vi.useFakeTimers();
+        try {
+            const limiter = createLimiter({ concurrency: 1 });
+            const order: string[] = [];
+            let releaseFirst: (() => void) | undefined;
+            const first = limiter.schedule(
+                () =>
+                    new Promise<string>((resolve) => {
+                        releaseFirst = () => {
+                            order.push("first");
+                            resolve("first");
+                        };
+                    }),
+            );
+            const second = limiter.schedule(async () => {
+                order.push("second");
+                return "second";
+            });
+
+            expect(limiter.activeCount).toBe(1);
+            expect(limiter.pendingCount).toBe(1);
+
+            releaseFirst?.();
+            await vi.advanceTimersByTimeAsync(0);
+            await expect(first).resolves.toBe("first");
+            await expect(second).resolves.toBe("second");
+            expect(order).toEqual(["first", "second"]);
+            expect(limiter.activeCount).toBe(0);
+            expect(limiter.pendingCount).toBe(0);
+            expect(vi.getTimerCount()).toBe(0);
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it("starts at most maximumCallsPerInterval tasks in a rolling window", async () => {
+        vi.useFakeTimers();
+        try {
+            const limiter = createLimiter({
+                maximumCallsPerInterval: 2,
+                interval: 1_000,
+            });
+            const starts: number[] = [];
+            const tasks = [1, 2, 3].map((label) =>
+                limiter.schedule(async () => {
+                    starts.push(label);
+                    return label;
+                }),
+            );
+
+            await vi.advanceTimersByTimeAsync(0);
+            expect(starts).toEqual([1, 2]);
+            expect(limiter.pendingCount).toBe(1);
+            expect(vi.getTimerCount()).toBe(1);
+
+            await vi.advanceTimersByTimeAsync(999);
+            expect(starts).toEqual([1, 2]);
+            await vi.advanceTimersByTimeAsync(1);
+            await Promise.all(tasks);
+            expect(starts).toEqual([1, 2, 3]);
+            expect(vi.getTimerCount()).toBe(0);
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it("removes an aborted queued task and rejects with the reason", async () => {
+        vi.useFakeTimers();
+        try {
+            const limiter = createLimiter({ concurrency: 1 });
+            let releaseFirst: (() => void) | undefined;
+            const first = limiter.schedule(
+                () =>
+                    new Promise<string>((resolve) => {
+                        releaseFirst = () => resolve("first");
+                    }),
+            );
+            const controller = new AbortController();
+            let secondStarted = false;
+            const second = limiter.schedule(
+                async () => {
+                    secondStarted = true;
+                    return "second";
+                },
+                { signal: controller.signal },
+            );
+            expect(limiter.pendingCount).toBe(1);
+            controller.abort("dropped");
+            await expect(second).rejects.toBe("dropped");
+            expect(limiter.pendingCount).toBe(0);
+            expect(secondStarted).toBe(false);
+
+            releaseFirst?.();
+            await expect(first).resolves.toBe("first");
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it("rejects a queued task when the queue is full", async () => {
+        const limiter = createLimiter({
+            concurrency: 1,
+            maximumQueueLength: 0,
+        });
+        let releaseFirst: (() => void) | undefined;
+        const first = limiter.schedule(
+            () =>
+                new Promise<string>((resolve) => {
+                    releaseFirst = () => resolve("first");
+                }),
+        );
+        await expect(limiter.schedule(async () => "second")).rejects.toThrow(
+            RangeError,
+        );
+        await expect(limiter.schedule(async () => "second")).rejects.toThrow(
+            /maximumQueueLength/,
+        );
+        releaseFirst?.();
+        await expect(first).resolves.toBe("first");
+    });
+
+    it("rejects immediately when the signal is already aborted", async () => {
+        const limiter = createLimiter();
+        const controller = new AbortController();
+        controller.abort("nope");
+        let called = false;
+        await expect(
+            limiter.schedule(
+                async () => {
+                    called = true;
+                    return "done";
+                },
+                { signal: controller.signal },
+            ),
+        ).rejects.toBe("nope");
+        expect(called).toBe(false);
+        expect(limiter.pendingCount).toBe(0);
+    });
+
+    it("aborts the signal passed to a running task", async () => {
+        const limiter = createLimiter();
+        const controller = new AbortController();
+        let aborted = false;
+        const promise = limiter.schedule(
+            (signal) =>
+                new Promise((resolve) => {
+                    signal.addEventListener("abort", () => {
+                        aborted = true;
+                        resolve("late");
+                    });
+                }),
+            { signal: controller.signal },
+        );
+        controller.abort("stop");
+        await expect(promise).resolves.toBe("late");
+        expect(aborted).toBe(true);
+    });
+
+    it("rejects when the task throws", async () => {
+        const limiter = createLimiter({ concurrency: 1 });
+        await expect(
+            limiter.schedule(async () => {
+                throw new Error("task");
+            }),
+        ).rejects.toThrow("task");
+        await expect(limiter.schedule(async () => "next")).resolves.toBe(
+            "next",
+        );
+    });
+
+    it("throws when options are not usable", () => {
+        expect(() => createLimiter(null as never)).toThrow(TypeError);
+        expect(() => createLimiter({ concurrency: 0 })).toThrow(RangeError);
+        expect(() => createLimiter({ concurrency: 1.5 })).toThrow(RangeError);
+        expect(() => createLimiter({ maximumCallsPerInterval: 1 })).toThrow(
+            /interval/,
+        );
+        expect(() =>
+            createLimiter({ maximumCallsPerInterval: 0, interval: 10 }),
+        ).toThrow(RangeError);
+        expect(() =>
+            createLimiter({ maximumCallsPerInterval: 1, interval: 0 }),
+        ).toThrow(/interval/);
+        expect(() => createLimiter({ maximumQueueLength: -1 })).toThrow(
+            RangeError,
+        );
+        expect(() => createLimiter({ interval: -5 })).toThrow(RangeError);
+
+        const limiter = createLimiter({
+            concurrency: Number.POSITIVE_INFINITY,
+        });
+        expect(() => limiter.schedule("nope" as never)).toThrow(/task/);
+        expect(() =>
+            limiter.schedule(async () => "done", null as never),
+        ).toThrow(/options/);
+        expect(() =>
+            limiter.schedule(async () => "done", { signal: "x" as never }),
+        ).toThrow(/signal/);
+    });
+});
