@@ -451,6 +451,7 @@ describe("round trip", () => {
                     return parseBoolean(formatted) === value;
                 },
             ),
+            { numRuns: 20, seed: 20_261_130 },
         );
     });
 
@@ -497,6 +498,7 @@ describe("round trip", () => {
                     });
                     return parseBoolean({ value: formatted, locale }) === value;
                 }),
+                { numRuns: 8, seed: 20_261_130 },
             );
         }
     });

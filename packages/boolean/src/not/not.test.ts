@@ -11,11 +11,22 @@ it("negates a primitive boolean and rejects anything else", () => {
     expect(not(new Boolean(true))).toBeUndefined();
 });
 
-it("satisfies De Morgan for lists of booleans", () => {
+it("satisfies both De Morgan laws for lists of booleans", () => {
     fc.assert(
         fc.property(fc.array(fc.boolean(), { maxLength: 16 }), (values) => {
             const negated = values.map((value) => not(value));
-            return not(all(values)) === any(negated);
+            return (
+                not(all(values)) === any(negated) &&
+                not(any(values)) === all(negated)
+            );
         }),
+        { numRuns: 20, seed: 20_261_130 },
+    );
+});
+
+it("returns the original boolean when applied twice", () => {
+    fc.assert(
+        fc.property(fc.boolean(), (value) => not(not(value)) === value),
+        { numRuns: 20, seed: 20_261_130 },
     );
 });

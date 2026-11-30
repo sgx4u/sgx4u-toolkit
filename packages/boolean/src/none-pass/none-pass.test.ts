@@ -26,4 +26,7 @@ it("stops at the first true", () => {
 
 it("throws when the list is not an array of functions", () => {
     expect(() => nonePass(null as never)).toThrow(/nonePass requires an array/);
+    expect(() => nonePass([(() => true) as never, true as never])).toThrow(
+        /Entry 1/,
+    );
 });
