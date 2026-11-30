@@ -4,6 +4,7 @@ export type UpdateWhereArgumentsType<Item> = {
     /** The array is not mutated. */
     array: readonly Item[];
 
+    /** Selects items to update. */
     predicate: PredicateType<Item>;
 
     /**

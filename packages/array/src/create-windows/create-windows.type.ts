@@ -1,5 +1,7 @@
 export type CreateWindowsArgumentsType<Item> = {
+    /** Items the windows are copied from. */
     array: readonly Item[];
+    /** Length of a full window. Must be a positive finite integer. */
     size: number;
     /**
      * How many items to move before the next window starts.

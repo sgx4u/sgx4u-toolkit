@@ -4,7 +4,7 @@
 export type { ArrayConfigType } from "./types/config.type.js";
 
 export { createAsyncArray } from "./create-async-array/create-async-array.js";
-export type { AsyncArrayToolkitType } from "./create-async-array/create-async-array.js";
+export type { AsyncArrayToolkitType } from "./create-async-array/create-async-array.type.js";
 export { everyAsync } from "./every-async/every-async.js";
 export type { EveryAsyncArgumentsType } from "./every-async/every-async.type.js";
 export { filterAsync } from "./filter-async/filter-async.js";

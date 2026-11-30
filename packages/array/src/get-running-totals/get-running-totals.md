@@ -1,6 +1,6 @@
 # `getRunningTotals`
 
-Returns the inclusive prefix sums of the finite numbers in an array.
+Returns the inclusive prefix sums of the numbers in the array.
 
 ## Import
 
@@ -20,25 +20,31 @@ function getRunningTotals<Item>(
 
 ### `array`
 
+- **Type:** `readonly Item[]`
+- **Required:** yes
+- **Default:**
 - **Meaning:** Values to accumulate.
 
 ### `by`
 
+- **Type:** `IterateeType<Item, number>`
+- **Required:** no
+- **Default:** The item.
 - **Meaning:** Optional property key or function that returns a finite number.
 
 ## Examples
 
 ```ts
-getRunningTotals({ array: [1, 2, 3] }); // [1, 3, 6]
-getRunningTotals({ array: [] }); // undefined
+getRunningTotals({ array: [1, 2, 3] });
+// [1, 3, 6]
+getRunningTotals({ array: [] });
+// undefined
 ```
 
 ## Edge cases
 
-| Input                                         | Result                |
-| --------------------------------------------- | --------------------- |
-| `[]`, or `array` is not an array              | `undefined`, not `[]` |
-| An item or `by` result is not a finite number | Throws `TypeError`    |
-| `by` is not an iteratee                       | Throws `TypeError`    |
+Returns the inclusive prefix sums of the finite numbers in an array.
+
+When `[]`, or `array` is not an array, the result is `undefined`, not `[]`. When an item or `by` result is not a finite number, the function throws `TypeError`. When `by` is not an iteratee, the function throws `TypeError`.
 
 The result is a new array. The input is not mutated.

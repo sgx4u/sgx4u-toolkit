@@ -23,14 +23,23 @@ function sampleItem<Item>(
 
 ### `array`
 
+- **Type:** `readonly Item[]`
+- **Required:** yes
+- **Default:**
 - **Meaning:** Items to draw from.
 
 ### `random`
 
+- **Type:** `() => number`
+- **Required:** no
+- **Default:** `Math.random`
 - **Meaning:** Optional function that returns a number in `[0, 1)`. Ignored when `seed` is finite. Defaults to `Math.random`.
 
 ### `seed`
 
+- **Type:** `number`
+- **Required:** no
+- **Default:** No seed. `random` supplies the numbers.
 - **Meaning:** Optional finite number. A finite seed selects a deterministic generator.
 
 ## Examples
@@ -38,19 +47,12 @@ function sampleItem<Item>(
 ```ts
 sampleItem([1, 2, 3]);
 sampleItem({ array: [1, 2, 3], seed: 1 });
-sampleItem([]); // undefined
+sampleItem([]);
+// undefined
 ```
 
 ## Edge cases
 
-| Input                                           | Result                                   |
-| ----------------------------------------------- | ---------------------------------------- |
-| `[]`                                            | `undefined`                              |
-| A value that is not an array                    | `undefined`                              |
-| A one-item array                                | That item                                |
-| A sparse hole                                   | The hole is `undefined` and can be drawn |
-| `seed` that is not finite                       | Throws `RangeError`                      |
-| `random` that is not a function                 | Throws `TypeError`                       |
-| `random` that returns a number outside `[0, 1)` | Throws `RangeError`                      |
+When `[]`, the result is `undefined`. When a value that is not an array, the result is `undefined`. When a one-item array, the result is That item. When a sparse hole, the result is the hole is `undefined` and can be drawn. When `seed` that is not finite, the function throws `RangeError`. When `random` that is not a function, the function throws `TypeError`. When `random` that returns a number outside `[0, 1)`, the function throws `RangeError`.
 
 The input array is not mutated.

@@ -1,6 +1,12 @@
 # `createCombinatorics`
 
-Returns the combinatorics helpers. Import it from `@sgx4u/array/combinatorics`.
+Returns a frozen set of combinatorics helpers.
+
+## Import
+
+```ts
+import { createCombinatorics } from "@sgx4u/array/combinatorics";
+```
 
 ## Signature
 
@@ -12,7 +18,58 @@ function createCombinatorics(
 
 These functions do not read the config. Invalid config still throws at creation, so a shared `ArrayConfigType` fails in one place.
 
-## Example
+## Parameters
+
+### `equals`
+
+- **Type:** `EqualsType<unknown>`
+- **Required:** no
+- **Default:** SameValueZero
+- **Meaning:** Equality used by unique, set, search, diff, and toggle functions.
+
+### `locale`
+
+- **Type:** `string | readonly string[]`
+- **Required:** no
+- **Default:** The runtime locale.
+- **Meaning:** BCP 47 language tag or list, used by `sortBy`, `sortNatural`, and `createComparator`.
+
+### `numeric`
+
+- **Type:** `boolean`
+- **Required:** no
+- **Default:** `false`
+- **Meaning:** When true, string keys that contain numbers are compared as numbers (`"item2"` before `"item10"`).
+
+### `sensitivity`
+
+- **Type:** `"base" | "accent" | "case" | "variant"`
+- **Required:** no
+- **Default:** `"variant"`
+- **Meaning:** Collator sensitivity for locale-aware sorts.
+
+### `nulls`
+
+- **Type:** `"first" | "last"`
+- **Required:** no
+- **Default:** `"last"`
+- **Meaning:** Where nullish sort keys, and `NaN` keys, go.
+
+### `random`
+
+- **Type:** `() => number`
+- **Required:** no
+- **Default:** `Math.random`
+- **Meaning:** Source of randomness for shuffle and sample. Must return a number in `[0, 1)`. A per-call `seed` wins over this function.
+
+### `concurrency`
+
+- **Type:** `number`
+- **Required:** no
+- **Default:** `Infinity`
+- **Meaning:** Maximum number of in-flight promises for async helpers on `createAsyncArray`.
+
+## Examples
 
 ```ts
 import { createCombinatorics } from "@sgx4u/array/combinatorics";
@@ -23,5 +80,7 @@ combinatorics.getPairs([1, 2, 3]);
 ```
 
 ## Edge cases
+
+Returns the combinatorics helpers. Import it from `@sgx4u/array/combinatorics`.
 
 `createCombinatorics({ concurrency: 0 })` throws `RangeError`. The returned object is frozen.

@@ -1,8 +1,6 @@
 # `groupByKeys`
 
-Groups items once for each key, nesting one plain object per key. The deepest value is an `Item[]`. An empty `keys` list returns a shallow copy of the array. The return type is `unknown` because the depth follows `keys`.
-
-Record keys are `String(key)`, so distinct objects share `"[object Object]"`. A symbol uses `Symbol.prototype.toString`. The first key sees the original array. Later keys see the group produced by the previous key, and the index restarts inside that group.
+Groups items once for each key, nesting one plain object per key.
 
 ## Import
 
@@ -23,11 +21,15 @@ function groupByKeys<Item>(
 ### `array`
 
 - **Type:** `readonly Item[]`
+- **Required:** yes
+- **Default:**
 - **Meaning:** Items to group.
 
 ### `keys`
 
 - **Type:** `readonly IterateeType<Item>[]`
+- **Required:** yes
+- **Default:**
 - **Meaning:** One iteratee per nesting level, from the outside inward.
 
 ## Examples
@@ -45,8 +47,8 @@ groupByKeys({
 
 ## Edge cases
 
-- A non-object returns `undefined`. A non-array `array` returns `undefined` when every key is an iteratee.
-- `keys` must be an array. Any other value throws `TypeError`, including when `array` is also invalid.
-- An entry that is not a property key or a function throws `TypeError`.
-- `keys: []` returns a new array. Holes in that copy are `undefined`.
-- The input is not mutated.
+Record keys are `String(key)`, so distinct objects share `"[object Object]"`. A symbol uses `Symbol.prototype.toString`. The first key sees the original array. Later keys see the group produced by the previous key, and the index restarts inside that group.
+
+The deepest value is an `Item[]`. An empty `keys` list returns a shallow copy of the array. The return type is `unknown` because the depth follows `keys`.
+
+A non-object returns `undefined`. A non-array `array` returns `undefined` when every key is an iteratee. `keys` must be an array. Any other value throws `TypeError`, including when `array` is also invalid. An entry that is not a property key or a function throws `TypeError`. `keys: []` returns a new array. Holes in that copy are `undefined`. The input is not mutated.

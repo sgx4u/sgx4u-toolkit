@@ -1,6 +1,6 @@
 # `isTypedArray`
 
-Reports whether a value is a typed array. `DataView` is an `ArrayBuffer` view and is not a typed array. Ordinary arrays are not typed arrays. The value is not mutated, and the function does not throw.
+Reports whether `value` is a typed array.
 
 ## Import
 
@@ -19,25 +19,27 @@ function isTypedArray(value: unknown): boolean;
 ### `value`
 
 - **Type:** `unknown`
+- **Required:** yes
+- **Default:**
 - **Meaning:** Any value. `Uint8Array`, `Int32Array`, and the other typed arrays match.
 
 ## Examples
 
 ```ts
-isTypedArray(new Uint8Array([1])); // true
-isTypedArray(new Int32Array([1])); // true
-isTypedArray(new DataView(new ArrayBuffer(8))); // false
-isTypedArray([1]); // false
+isTypedArray(new Uint8Array([1]));
+// true
+isTypedArray(new Int32Array([1]));
+// true
+isTypedArray(new DataView(new ArrayBuffer(8)));
+// false
+isTypedArray([1]);
+// false
 ```
 
 ## Edge cases
 
-| Value                                      | Result  |
-| ------------------------------------------ | ------- |
-| `Uint8Array`, `Int32Array`, `Float64Array` | `true`  |
-| `new DataView(new ArrayBuffer(8))`         | `false` |
-| `[]`, `[1]`                                | `false` |
-| `null`, `{}`, `"text"`                     | `false` |
-| `new Set([1])`, a generator                | `false` |
+Reports whether a value is a typed array. `DataView` is an `ArrayBuffer` view and is not a typed array. Ordinary arrays are not typed arrays. The value is not mutated, and the function does not throw.
+
+When `Uint8Array`, `Int32Array`, `Float64Array`, the result is `true`. When `new DataView(new ArrayBuffer(8))`, the result is `false`. When `[]`, `[1]`, the result is `false`. When `null`, `{}`, `"text"`, the result is `false`. When `new Set([1])`, a generator, the result is `false`.
 
 The function does not throw. A typed array cannot be frozen with `Object.freeze` when it has elements; the check only reads the value.

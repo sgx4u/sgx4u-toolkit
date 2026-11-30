@@ -1,6 +1,7 @@
 import type { EqualsType } from "../types/equals.type.js";
 
 export type GetLastIndexOfArgumentsType<Item> = {
+    /** The array to search. A non-array returns `undefined`. */
     array: readonly Item[];
 
     /** Value to find. `NaN` matches `NaN` under the default equality. */

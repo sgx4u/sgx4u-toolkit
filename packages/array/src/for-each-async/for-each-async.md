@@ -1,8 +1,6 @@
 # `forEachAsync`
 
-Visits every item. The promise resolves to `undefined`.
-
-The returned promise rejects when `array` is not an array, when `visitor` is not a function, when `concurrency` is unusable, or when `signal` is already aborted. `stopOnError` defaults to `true`.
+Visits every item.
 
 ## Import
 
@@ -22,22 +20,37 @@ function forEachAsync<Item>(
 
 ### `array`
 
+- **Type:** `readonly Item[]`
+- **Required:** yes
+- **Default:**
 - **Meaning:** Items to visit.
 
 ### `visitor`
 
+- **Type:** `( item: Item, index: number, array: readonly Item[], ) => unknown | Promise<unknown>`
+- **Required:** yes
+- **Default:**
 - **Meaning:** `(item, index, array) => ignored result or promise`.
 
 ### `concurrency`
 
+- **Type:** `number`
+- **Required:** no
+- **Default:** `Infinity`
 - **Meaning:** Maximum visits in flight. Defaults to `Infinity`.
 
 ### `signal`
 
+- **Type:** `AbortSignal`
+- **Required:** no
+- **Default:** No signal. The call is not aborted.
 - **Meaning:** Aborts before new work starts.
 
 ### `stopOnError`
 
+- **Type:** `boolean`
+- **Required:** no
+- **Default:** `true`
 - **Meaning:** Defaults to `true`. `false` rejects with `AggregateError` after every visit settles.
 
 ## Examples
@@ -54,11 +67,10 @@ await forEachAsync({
 
 ## Edge cases
 
-| Input                       | Result                       |
-| --------------------------- | ---------------------------- |
-| An empty array              | Resolves to `undefined`      |
-| `array` is not an array     | Rejects with `TypeError`     |
-| `visitor` is not a function | Rejects with `TypeError`     |
-| `signal` is already aborted | Rejects with `signal.reason` |
+The returned promise rejects when `array` is not an array, when `visitor` is not a function, when `concurrency` is unusable, or when `signal` is already aborted. `stopOnError` defaults to `true`.
+
+The promise resolves to `undefined`.
+
+When an empty array, the result is Resolves to `undefined`. When `array` is not an array, the result is Rejects with `TypeError`. When `visitor` is not a function, the result is Rejects with `TypeError`. When `signal` is already aborted, the result is Rejects with `signal.reason`.
 
 The input array is not mutated.
