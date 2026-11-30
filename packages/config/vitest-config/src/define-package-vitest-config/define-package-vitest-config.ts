@@ -9,8 +9,9 @@ import { defineConfig, type ViteUserConfig } from "vitest/config";
  * `test.environment` to `"node"` and includes every file under `src` whose
  * name ends in `.test.ts`. A `test` object on `options` replaces those
  * fields one at a time, so `environment` stays `"node"` unless the caller
- * sets it. Other top-level fields are copied onto the result. `options` is
- * left unchanged.
+ * sets it. A field set to `undefined` also replaces the preset, because
+ * the objects are spread. Other top-level fields are copied onto the
+ * result. `options` is left unchanged.
  *
  * @throws {@link TypeError} When `options` is `null`, an array, a function, or a promise. Those values would skip the defaults if they were returned unchanged.
  * @example

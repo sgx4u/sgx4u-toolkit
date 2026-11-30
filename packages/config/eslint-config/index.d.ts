@@ -12,6 +12,9 @@ import type { Linter } from "eslint";
 export type PackageRuntimeType = "universal" | "edge" | "node";
 
 export type PackageLintOptionsType = {
+    /**
+     * Selects the globals and the import bans. See {@link PackageRuntimeType}.
+     */
     runtime: PackageRuntimeType;
 
     /**
