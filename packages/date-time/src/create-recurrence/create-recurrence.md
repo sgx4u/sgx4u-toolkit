@@ -127,4 +127,15 @@ function createRecurrence<
 
 ```ts
 const recurrence = createRecurrence({ timeZone: "UTC" });
+recurrence.isValidRecurrenceRule("DTSTART:20261126T090000Z\nRRULE:FREQ=DAILY");
+// true
 ```
+
+## Edge cases
+
+Omitting `config` keeps the built-in defaults. A field with the wrong type throws a `TypeError`. A time zone, locale, weekday, or other setting this runtime cannot use throws a `RangeError`.
+
+## Related
+
+- [`createDateTime`](../create-date-time/create-date-time.md) binds the same config for the root functions.
+- [`parseRecurrenceRule`](../parse-recurrence-rule/parse-recurrence-rule.md) parses one rule without a bound config.

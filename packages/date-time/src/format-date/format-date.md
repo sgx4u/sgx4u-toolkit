@@ -1,6 +1,6 @@
 # `formatDate`
 
-Formats a date with Unicode CLDR field tokens such as `yyyy-MM-dd HH:mm`.
+Formats a date with Unicode CLDR field tokens.
 
 ## Import
 

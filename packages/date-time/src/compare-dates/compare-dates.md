@@ -1,6 +1,6 @@
 # `compareDates`
 
-Compares two instants for `Array#sort`.
+Compares two instants.
 
 ## Import
 

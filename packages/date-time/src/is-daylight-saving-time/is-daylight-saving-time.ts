@@ -1,16 +1,10 @@
-import type { DateInputType } from "../types/date-input.type.js";
 import { readDateInput } from "../utils/date-input.util.js";
 import {
     instantFromWallTime,
     readDateParts,
     resolveTimeZone,
 } from "../utils/time-zone.util.js";
-
-export type IsDaylightSavingTimeArgumentsType = {
-    date: DateInputType;
-    /** Zone used for the offset comparison. */
-    timeZone?: string;
-};
+import type { IsDaylightSavingTimeArgumentsType } from "./is-daylight-saving-time.type.js";
 
 /**
  * Reports whether an instant is in daylight saving time.

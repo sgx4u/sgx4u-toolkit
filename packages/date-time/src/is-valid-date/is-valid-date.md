@@ -1,6 +1,6 @@
 # `isValidDate`
 
-Reports whether a value is a real date.
+Reports whether `value` is a real date.
 
 ## Import
 

@@ -1,8 +1,11 @@
 import type { DateInputType } from "../types/date-input.type.js";
 
 export type IsBetweenArgumentsType = {
+    /** The date to test. */
     date: DateInputType;
+    /** One end of the range. */
     start: DateInputType;
+    /** The other end of the range. */
     end: DateInputType;
     /**
      * Whether the start instant itself counts.

@@ -31,6 +31,7 @@ export type HolidayDateRuleType =
 
 /** One named holiday and the rule that places it. */
 export type HolidayRuleType = {
+    /** The holiday's name. */
     name: string;
     /**
      * Classification shown to callers.
@@ -38,6 +39,7 @@ export type HolidayRuleType = {
      * @defaultValue `"public"`
      */
     type?: HolidayCategoryType;
+    /** The rule that places the holiday on the calendar. */
     date: HolidayDateRuleType;
     /**
      * Substitute day when the holiday falls on a weekend.
@@ -61,8 +63,12 @@ export type HolidayRuleType = {
 
 /** A holiday as it falls in one year, including the substitute day. */
 export type HolidayType = {
+    /** The holiday's name. */
     name: string;
+    /** How the holiday is classified. */
     type: HolidayCategoryType;
+    /** The calendar date the rule names. */
     date: CalendarDateType;
+    /** The date to close, after a weekend observance rule. */
     observedDate: CalendarDateType;
 };

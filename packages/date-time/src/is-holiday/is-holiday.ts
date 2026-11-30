@@ -4,36 +4,10 @@ import { readDateInput } from "../utils/date-input.util.js";
 import { isDateValue } from "../utils/date-value.util.js";
 import { typeError } from "../utils/error.util.js";
 import { readDateParts, resolveTimeZone } from "../utils/time-zone.util.js";
-
-export type IsHolidayArgumentsType = {
-    date: DateInputType;
-    /**
-     * Holidays to match. A bare date has no name. Omit it for none.
-     *
-     * @defaultValue `[]`
-     */
-    holidays?: readonly (ConfiguredHolidayType | DateInputType)[];
-    /**
-     * Zone used to read the calendar day.
-     *
-     * @defaultValue The system time zone.
-     */
-    timeZone?: string;
-    /**
-     * When `true`, the result is `{ isHoliday, name? }` instead of a boolean.
-     *
-     * @defaultValue `false`
-     */
-    includeName?: boolean;
-};
-
-/** A holiday check that also carries the matched name. */
-export type HolidayCheckType = {
-    /** Whether the calendar day is in `holidays`. */
-    isHoliday: boolean;
-    /** The first matched holiday's name, when it has one. */
-    name?: string;
-};
+import type {
+    IsHolidayArgumentsType,
+    HolidayCheckType,
+} from "./is-holiday.type.js";
 
 /**
  * Reports whether a date is one of the given holidays.

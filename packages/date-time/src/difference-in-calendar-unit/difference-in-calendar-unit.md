@@ -1,6 +1,6 @@
 # `differenceInCalendarUnit`
 
-Counts calendar boundaries crossed between two instants.
+Counts calendar boundaries crossed between two dates.
 
 ## Import
 

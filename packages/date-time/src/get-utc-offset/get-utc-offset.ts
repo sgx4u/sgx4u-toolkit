@@ -1,12 +1,6 @@
-import type { DateInputType } from "../types/date-input.type.js";
 import { readDateInput } from "../utils/date-input.util.js";
 import { assertTimeZoneName, readDateParts } from "../utils/time-zone.util.js";
-
-export type GetUTCOffsetArgumentsType = {
-    date: DateInputType;
-    /** An IANA name or a fixed offset. */
-    timeZone: string;
-};
+import type { GetUTCOffsetArgumentsType } from "./get-utc-offset.type.js";
 
 /**
  * Returns the offset from UTC, in minutes, for an instant in a zone.

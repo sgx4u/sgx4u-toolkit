@@ -1,6 +1,6 @@
 # `unitedStatesHolidays`
 
-United States federal holidays for one year, shaped for `holidays`.
+United States federal holidays for one year, as `{ date, name }`.
 
 ## Import
 

@@ -1,10 +1,5 @@
-import type { DateInputType } from "../types/date-input.type.js";
 import { readDateInput } from "../utils/date-input.util.js";
-
-export type IsSameInstantArgumentsType = {
-    first: DateInputType;
-    second: DateInputType;
-};
+import type { IsSameInstantArgumentsType } from "./is-same-instant.type.js";
 
 /**
  * Reports whether two values are the same millisecond.

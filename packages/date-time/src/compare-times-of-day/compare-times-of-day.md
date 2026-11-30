@@ -1,6 +1,6 @@
 # `compareTimesOfDay`
 
-Compares two times of day on a 24-hour clock.
+Compares two times of day.
 
 ## Import
 

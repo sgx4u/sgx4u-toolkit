@@ -6,6 +6,7 @@ import type {
 
 export type GetWeekOfYearArgumentsType = TimeZoneOptionsType &
     WeekOptionsType & {
+        /** The date to read. */
         date: DateInputType;
         /**
          * How many days of the year the first week must contain.

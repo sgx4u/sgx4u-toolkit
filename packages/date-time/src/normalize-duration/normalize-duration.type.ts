@@ -20,5 +20,6 @@ export type NormalizeDurationOptionsType = TimeZoneOptionsType & {
 };
 
 export type NormalizeDurationArgumentsType = NormalizeDurationOptionsType & {
+    /** The duration to balance. */
     duration: DurationType;
 };

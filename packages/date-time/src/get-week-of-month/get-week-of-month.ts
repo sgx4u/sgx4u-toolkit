@@ -1,5 +1,3 @@
-import type { DateInputType } from "../types/date-input.type.js";
-import type { WeekdayType } from "../types/time.type.js";
 import { readDateInput } from "../utils/date-input.util.js";
 import {
     readDateParts,
@@ -7,14 +5,7 @@ import {
     resolveWeekStartsOn,
 } from "../utils/time-zone.util.js";
 import { weekOfMonth } from "../utils/week.util.js";
-
-export type GetWeekOfMonthArgumentsType = {
-    date: DateInputType;
-    /** Zone used to read the calendar day. */
-    timeZone?: string;
-    /** ISO weekday that starts the week. */
-    weekStartsOn?: WeekdayType;
-};
+import type { GetWeekOfMonthArgumentsType } from "./get-week-of-month.type.js";
 
 /**
  * Returns the week of the month, from 1 through 6.

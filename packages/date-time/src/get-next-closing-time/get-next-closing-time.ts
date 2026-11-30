@@ -1,15 +1,7 @@
-import type { DateInputType } from "../types/date-input.type.js";
-import type { WeeklyScheduleType } from "../types/schedule.type.js";
 import { resolveDateInput } from "../utils/date-input.util.js";
 import { nextClosing } from "../utils/opening-hours.util.js";
 import { resolveTimeZone } from "../utils/time-zone.util.js";
-
-export type GetNextClosingTimeArgumentsType = {
-    date: DateInputType;
-    /** Weekly hours and optional closures. */
-    schedule: WeeklyScheduleType;
-    timeZone?: string;
-};
+import type { GetNextClosingTimeArgumentsType } from "./get-next-closing-time.type.js";
 
 /**
  * Returns the next time a weekly schedule closes.

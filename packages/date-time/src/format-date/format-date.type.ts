@@ -6,6 +6,7 @@ import type {
 
 export type FormatDateArgumentsType = TimeZoneOptionsType &
     LocaleOptionsType & {
+        /** The instant to format. */
         date: DateInputType;
         /** A pattern such as `yyyy-MM-dd HH:mm`. */
         pattern: string;

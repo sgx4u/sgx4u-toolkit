@@ -18,5 +18,6 @@ export type FormatISODateTimeOptionsType = TimeZoneOptionsType & {
 };
 
 export type FormatISODateTimeArgumentsType = FormatISODateTimeOptionsType & {
+    /** The instant to format. */
     date: DateInputType;
 };

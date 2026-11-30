@@ -1,6 +1,6 @@
 # `isHoliday`
 
-Reports whether a calendar day is in a holiday list.
+Reports whether a date is one of the given holidays.
 
 ## Import
 
