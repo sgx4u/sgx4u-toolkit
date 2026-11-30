@@ -60,6 +60,7 @@
         "@size-limit/preset-small-lib": "catalog:",
         "@vitest/coverage-v8": "catalog:",
         "eslint": "catalog:",
+        "fast-check": "catalog:",
         "publint": "catalog:",
         "size-limit": "catalog:",
         "tsdown": "catalog:",
