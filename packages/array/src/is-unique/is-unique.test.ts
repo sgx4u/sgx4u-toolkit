@@ -1,6 +1,8 @@
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import type { IsUniqueArgumentsType } from "./is-unique.type.js";
 import { isUnique } from "./is-unique.js";
+import { getUniqueItems } from "../get-unique-items/get-unique-items.js";
 
 function* generate(): Generator<number, void, unknown> {
     yield 1;
@@ -77,6 +79,18 @@ describe("isUnique", () => {
         repeated[0] = 1;
         repeated[2] = 1;
         expect(isUnique({ array: repeated })).toBe(false);
+    });
+
+    it("matches getUniqueItems keeping every item", () => {
+        fc.assert(
+            fc.property(fc.array(fc.integer(), { maxLength: 20 }), (values) => {
+                const unique = getUniqueItems(values);
+                expect(isUnique({ array: values })).toBe(
+                    unique?.length === values.length,
+                );
+            }),
+            { numRuns: 25, seed: 1 },
+        );
     });
 });
 

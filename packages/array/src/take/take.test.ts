@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { drop } from "../drop/drop.js";
 import { take } from "./take.js";
 import type { TakeArgumentsType } from "./take.type.js";
+import fc from "fast-check";
 
 function* oneNumber(): Generator<number> {
     yield 1;
@@ -53,5 +55,22 @@ describe("take", () => {
             take({ array: [1], count: "2" as unknown as number }),
         ).toThrow(TypeError);
         expect(() => take({ array: "no", count: -1 })).toThrow(RangeError);
+    });
+
+    it("concatenates with drop to recover the original items", () => {
+        fc.assert(
+            fc.property(
+                fc.array(fc.integer(), { maxLength: 20 }),
+                fc.nat({ max: 25 }),
+                (values, count) => {
+                    const taken = take({ array: values, count });
+                    const dropped = drop({ array: values, count });
+                    expect([...(taken ?? []), ...(dropped ?? [])]).toEqual(
+                        values,
+                    );
+                },
+            ),
+            { numRuns: 25, seed: 1 },
+        );
     });
 });
