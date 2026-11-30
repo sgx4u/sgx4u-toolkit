@@ -13,6 +13,6 @@ it("requires strictly more trues than falses", () => {
 it("returns undefined for a non-boolean rather than reporting no majority", () => {
     expect(isMajorityTrue([true, "x"])).toBeUndefined();
     expect(() => isMajorityTrue(true as never)).toThrow(
-        /isMajorityTrue requires an array/,
+        /isMajorityTrue: expected "values" to be an array/,
     );
 });

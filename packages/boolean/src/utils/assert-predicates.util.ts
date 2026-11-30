@@ -1,5 +1,5 @@
 import type { PredicateType } from "../types/predicate.type.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 /**
  * Checks that `predicates` is an array of functions.
@@ -19,7 +19,12 @@ export function assertPredicates({
 }): readonly PredicateType<unknown>[] {
     if (!Array.isArray(predicates)) {
         throw new TypeError(
-            `${functionName} requires an array of functions. Received ${describeReceived(predicates)}.`,
+            formatExpectedError(
+                functionName,
+                "predicates",
+                "an array of functions",
+                predicates,
+            ),
         );
     }
 
@@ -28,7 +33,12 @@ export function assertPredicates({
 
         if (typeof entry !== "function") {
             throw new TypeError(
-                `${functionName} requires every entry to be a function. Entry ${index} is ${describeReceived(entry)}.`,
+                formatExpectedError(
+                    functionName,
+                    `predicates[${index}]`,
+                    "a function",
+                    entry,
+                ),
             );
         }
     }

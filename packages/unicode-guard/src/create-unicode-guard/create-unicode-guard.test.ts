@@ -106,18 +106,18 @@ describe("createUnicodeGuard", () => {
             TypeError,
         );
         expect(() => createUnicodeGuard({ mode: "drop" as "strip" })).toThrow(
-            /mode must be/,
+            /expected "options.mode" to be/,
         );
         const guard = createUnicodeGuard();
         expect(() => guard.guardText("a", null as unknown as object)).toThrow(
-            /options must be an object/,
+            /expected "options" to be an object/,
         );
         expect(() =>
             guard.findHiddenCharacters("a", 1 as unknown as object),
         ).toThrow(TypeError);
         expect(() =>
             guard.stripHiddenCharacters("a", null as unknown as object),
-        ).toThrow(/options must be an object/);
+        ).toThrow(/expected "options" to be an object/);
         expect(() =>
             guard.hasHiddenCharacters("a", 1 as unknown as object),
         ).toThrow(TypeError);

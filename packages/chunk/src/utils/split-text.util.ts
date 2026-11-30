@@ -21,6 +21,8 @@ export function splitTextToFit(splitArguments: {
     maxTokens: number;
     countTokens: CountTokensType;
     segmenters: TextSegmentersType;
+    functionName: string;
+    optionPrefix: string;
 }): TextSpanType[] {
     return splitRegion(splitArguments);
 }
@@ -130,9 +132,19 @@ function splitRegion(splitArguments: {
     maxTokens: number;
     countTokens: CountTokensType;
     segmenters: TextSegmentersType;
+    functionName: string;
+    optionPrefix: string;
 }): TextSpanType[] {
-    const { text, start, end, maxTokens, countTokens, segmenters } =
-        splitArguments;
+    const {
+        text,
+        start,
+        end,
+        maxTokens,
+        countTokens,
+        segmenters,
+        functionName,
+        optionPrefix,
+    } = splitArguments;
     if (start >= end) return [];
 
     const slice = text.slice(start, end);
@@ -141,7 +153,7 @@ function splitRegion(splitArguments: {
     const parts = nextBoundaries(text, start, end, segmenters);
     if (parts === undefined) {
         throw new RangeError(
-            `maxTokens must fit every grapheme. Received maxTokens ${maxTokens} for a grapheme of ${countTokens(slice)} tokens at offset ${start}.`,
+            `${functionName}: expected "${optionPrefix}.maxTokens" to fit every grapheme, but received maxTokens ${maxTokens} for a grapheme of ${countTokens(slice)} tokens at offset ${start}.`,
         );
     }
 
@@ -154,6 +166,8 @@ function splitRegion(splitArguments: {
             maxTokens,
             countTokens,
             segmenters,
+            functionName,
+            optionPrefix,
         });
         for (const piece of nested) pieces.push(piece);
     }

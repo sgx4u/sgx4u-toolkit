@@ -322,7 +322,9 @@ describe("chunkText", () => {
         ).toThrow(/overlapTokens/);
         expect(() =>
             chunkText({ text, maxTokens: 10, overlapTokens: 10 }),
-        ).toThrow(/overlapTokens must be less than maxTokens/);
+        ).toThrow(
+            /expected "options.overlapTokens" to be less than "options.maxTokens"/,
+        );
         expect(() =>
             chunkText({
                 text,
@@ -359,6 +361,6 @@ describe("chunkText", () => {
                 maxTokens: 10,
                 overlapTokens: 0,
             }),
-        ).toThrow(/text must be a string/);
+        ).toThrow(/expected "options.text" to be a string/);
     });
 });

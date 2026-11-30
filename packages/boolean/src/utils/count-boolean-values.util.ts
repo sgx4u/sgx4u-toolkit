@@ -1,4 +1,4 @@
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 /** How many entries were `true` and how many were `false`. */
 export type BooleanCountsType = {
@@ -27,7 +27,7 @@ export function countBooleanValues({
 }): BooleanCountsType | undefined {
     if (!Array.isArray(values)) {
         throw new TypeError(
-            `${functionName} requires an array. Received ${describeReceived(values)}.`,
+            formatExpectedError(functionName, "values", "an array", values),
         );
     }
 

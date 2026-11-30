@@ -35,9 +35,9 @@ it("stops at the first false and lets a predicate throw", () => {
 
 it("throws when the list or an entry is not a function", () => {
     expect(() => allPass(undefined as never)).toThrow(
-        /allPass requires an array/,
+        /allPass: expected "predicates" to be an array of functions/,
     );
     expect(() =>
         allPass([((value: number) => value > 0) as never, true as never]),
-    ).toThrow(/Entry 1/);
+    ).toThrow(/predicates\[1\]/);
 });

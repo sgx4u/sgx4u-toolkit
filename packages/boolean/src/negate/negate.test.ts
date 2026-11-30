@@ -42,7 +42,9 @@ it("propagates a throw and rejects a non-function", () => {
         throw new Error("boom");
     });
     expect(() => exploding(1)).toThrow("boom");
-    expect(() => negate(true as never)).toThrow(/predicate must be a function/);
+    expect(() => negate(true as never)).toThrow(
+        /negate: expected "predicate" to be a function/,
+    );
 });
 
 describe("negate received-value wording", () => {
@@ -80,7 +82,7 @@ describe("negate received-value wording", () => {
     ])("names $scenario in the error message", ({ value, received }) => {
         expect(() => negate(value as never)).toThrow(
             new TypeError(
-                `predicate must be a function. Received ${received}.`,
+                `negate: expected "predicate" to be a function, but received ${received}.`,
             ),
         );
     });

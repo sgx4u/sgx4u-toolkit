@@ -10,5 +10,7 @@ it("is the negation of any", () => {
 it("returns undefined for a non-boolean and throws for a non-array", () => {
     expect(nor([false, ""])).toBeUndefined();
     expect(() => nor([] as never)).not.toThrow();
-    expect(() => nor("" as never)).toThrow(/nor requires an array/);
+    expect(() => nor("" as never)).toThrow(
+        /nor: expected "values" to be an array/,
+    );
 });

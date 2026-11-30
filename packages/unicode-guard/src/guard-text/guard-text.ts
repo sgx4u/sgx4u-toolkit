@@ -16,6 +16,15 @@ export function guardText(
     text: string,
     options?: GuardTextOptions,
 ): GuardTextResult {
-    assertString(text, "text");
-    return scanHiddenCharacters(text, readGuardOptions(options));
+    return guardTextWithName(text, options, "guardText");
+}
+
+/** Same as {@link guardText}, with the public function name written into errors. */
+export function guardTextWithName(
+    text: string,
+    options: GuardTextOptions | undefined,
+    functionName: string,
+): GuardTextResult {
+    assertString(text, "text", functionName);
+    return scanHiddenCharacters(text, readGuardOptions(options, functionName));
 }

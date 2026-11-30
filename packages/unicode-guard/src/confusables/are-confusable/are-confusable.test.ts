@@ -58,6 +58,6 @@ describe("areConfusable", () => {
         ).toThrow(TypeError);
         expect(() =>
             areConfusable({ first: 1 as unknown as string, second: "a" }),
-        ).toThrow(/first must be a string/);
+        ).toThrow(/expected "options.first" to be a string/);
     });
 });

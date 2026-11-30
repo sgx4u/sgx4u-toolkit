@@ -25,7 +25,7 @@ import {
     createTextSegmenters,
     type TextSegmentersType,
 } from "../utils/text-segmenters.util.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 import { isWhitespaceOnly } from "../utils/is-whitespace-only.util.js";
 
@@ -65,8 +65,13 @@ interface ChunkDraftType {
 export function chunkMarkdown(
     chunkMarkdownArguments: ChunkArgumentsType,
 ): ChunkType[] {
-    assertOptionsRecord(chunkMarkdownArguments, "options");
-    const resolved = resolveChunkOptions(undefined, chunkMarkdownArguments);
+    assertOptionsRecord(chunkMarkdownArguments, "options", "chunkMarkdown");
+    const resolved = resolveChunkOptions(
+        undefined,
+        chunkMarkdownArguments,
+        "chunkMarkdown",
+        "options",
+    );
     return chunkMarkdownWithOptions(chunkMarkdownArguments.text, resolved);
 }
 
@@ -81,7 +86,12 @@ export function chunkMarkdownWithOptions(
 ): ChunkType[] {
     if (typeof markdown !== "string") {
         throw new TypeError(
-            `text must be a string. Received ${describeReceived(markdown)}.`,
+            formatExpectedError(
+                resolved.functionName,
+                `${resolved.optionPrefix}.text`,
+                "a string",
+                markdown,
+            ),
         );
     }
     if (isWhitespaceOnly(markdown)) return [];
@@ -382,6 +392,8 @@ function plainPieces(
         maxTokens: resolved.maxTokens,
         countTokens: resolved.countTokens,
         segmenters,
+        functionName: resolved.functionName,
+        optionPrefix: resolved.optionPrefix,
     });
     return spans.map((span, index) =>
         exactPiece(

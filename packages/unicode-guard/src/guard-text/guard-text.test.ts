@@ -314,21 +314,21 @@ describe("guardText", () => {
     it("throws TypeError when the text or an option has the wrong type", () => {
         expect(() => guardText(1 as unknown as string)).toThrow(TypeError);
         expect(() => guardText("a", { mode: "drop" as "strip" })).toThrow(
-            /mode must be/,
+            /expected "options.mode" to be/,
         );
         expect(() => guardText("a", { normalize: "NFD" as "NFC" })).toThrow(
-            /normalize must be/,
+            /expected "options.normalize" to be/,
         );
         expect(() => guardText("a", { keep: [] as unknown as object })).toThrow(
-            /keep must be an object/,
+            /expected "options.keep" to be an object/,
         );
         expect(() =>
             guardText("a", {
                 keep: { emojiSequences: "yes" as unknown as boolean },
             }),
-        ).toThrow(/keep\.emojiSequences must be a boolean/);
+        ).toThrow(/expected "options.keep.emojiSequences" to be a boolean/);
         expect(() => guardText("a", null as unknown as object)).toThrow(
-            /options must be an object/,
+            /guardText: expected "options" to be an object/,
         );
         expect(() => guardText(1n as unknown as string)).toThrow(/1n/);
         expect(() => guardText(Symbol("mark") as unknown as string)).toThrow(

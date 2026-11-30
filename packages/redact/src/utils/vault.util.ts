@@ -1,6 +1,6 @@
 import type { RedactionVaultType } from "../types/redaction-vault.type.js";
 import type { CollisionCheckType } from "./collision-index.util.js";
-import { describeReceived } from "@sgx4u/internal";
+import { describeReceived, formatExpectedError } from "@sgx4u/internal";
 import type { RedactionSettingsType } from "./redaction-settings.util.js";
 
 /** A vault being filled, with the reverse lookup that keeps one placeholder per value. */
@@ -55,7 +55,12 @@ export function readVault(
 ): RedactionVaultType {
     if (isVault(vault)) return vault;
     throw new TypeError(
-        `${functionName} vault must be { originalValuesByPlaceholder, lastIndexByEntityType }. Received ${describeReceived(vault)}.`,
+        formatExpectedError(
+            functionName,
+            "vault",
+            "{ originalValuesByPlaceholder, lastIndexByEntityType }",
+            vault,
+        ),
     );
 }
 
@@ -92,7 +97,7 @@ export function assignPlaceholder({
         placeholder = formatPlaceholder({ settings, entityType, index });
         if (triedPlaceholders.has(placeholder)) {
             throw new RangeError(
-                `${settings.functionName} formatPlaceholder must return a different placeholder for each index. Received ${describeReceived(placeholder)} twice.`,
+                `${settings.functionName}: expected "formatPlaceholder" to return a different placeholder for each index, but received ${describeReceived(placeholder)} twice.`,
             );
         }
         triedPlaceholders.add(placeholder);
@@ -121,7 +126,7 @@ function formatPlaceholder({
         return placeholder;
     }
     throw new TypeError(
-        `${settings.functionName} formatPlaceholder must return a non-empty string. Received ${describeReceived(placeholder)}.`,
+        `${settings.functionName}: expected "formatPlaceholder" to return a non-empty string, but received ${describeReceived(placeholder)}.`,
     );
 }
 

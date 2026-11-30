@@ -29,12 +29,16 @@ import type {
 export async function parseLLMJSON<Output = unknown>(
     options: ParseLLMJSONOptions<Output>,
 ): Promise<LLMJSONResult<Output> | undefined> {
-    assertOptionsObject(options, "options");
-    assertText(options.text);
-    assertSchema(options.schema);
-    assertBooleanOption(options.repair, "repair");
-    assertBooleanOption(options.partial, "partial");
-    const maximumDepth = assertMaximumDepth(options.maximumDepth);
+    assertOptionsObject(options, "parseLLMJSON", "options");
+    assertText(options.text, "parseLLMJSON", "options.text");
+    assertSchema(options.schema, "parseLLMJSON", "options.schema");
+    assertBooleanOption(options.repair, "parseLLMJSON", "options.repair");
+    assertBooleanOption(options.partial, "parseLLMJSON", "options.partial");
+    const maximumDepth = assertMaximumDepth(
+        options.maximumDepth,
+        "parseLLMJSON",
+        "options.maximumDepth",
+    );
     const repair = options.repair ?? true;
     const partial = options.partial ?? false;
 

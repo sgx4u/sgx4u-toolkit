@@ -33,7 +33,7 @@ function fakeStream(options: { cancelFails: boolean }): {
 describe("openJSONSource", () => {
     it("ends without reading again once the reader was released", async () => {
         const { stream, calls } = fakeStream({ cancelFails: false });
-        const iterator = openJSONSource(stream);
+        const iterator = openJSONSource(stream, "createJSONStream", "source");
 
         await expect(iterator.next()).resolves.toEqual({
             done: false,
@@ -50,7 +50,7 @@ describe("openJSONSource", () => {
 
     it("releases the lock even when cancel rejects", async () => {
         const { stream, calls } = fakeStream({ cancelFails: true });
-        const iterator = openJSONSource(stream);
+        const iterator = openJSONSource(stream, "createJSONStream", "source");
 
         await expect(iterator.return?.()).rejects.toThrow("cancel failed");
         expect(calls).toEqual(["cancel", "releaseLock"]);
@@ -62,7 +62,7 @@ describe("openJSONSource", () => {
                 controller.enqueue("x");
             },
         });
-        const iterator = openJSONSource(source);
+        const iterator = openJSONSource(source, "createJSONStream", "source");
 
         await iterator.next();
         expect(source.locked).toBe(true);

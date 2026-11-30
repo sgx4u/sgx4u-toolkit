@@ -18,7 +18,7 @@ import { isRegisteredSequence } from "../utils/registered-ideographic-variation.
  * isRegisteredIdeographicVariation("\u3402\u{E0100}"); // true
  */
 export function isRegisteredIdeographicVariation(sequence: string): boolean {
-    assertString(sequence, "sequence");
+    assertString(sequence, "sequence", "isRegisteredIdeographicVariation");
 
     const base = readCodePoint(sequence, 0);
     if (base === undefined) return false;

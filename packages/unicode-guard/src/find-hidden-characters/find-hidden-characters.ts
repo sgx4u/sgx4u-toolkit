@@ -1,4 +1,4 @@
-import { guardText } from "../guard-text/guard-text.js";
+import { guardTextWithName } from "../guard-text/guard-text.js";
 import type {
     GuardTextOptions,
     RemovedHiddenCharacter,
@@ -17,8 +17,11 @@ export function findHiddenCharacters(
     text: string,
     options?: FindHiddenCharactersOptions,
 ): RemovedHiddenCharacter[] {
-    if (options !== undefined) assertOptionsObject(options, "options");
+    if (options !== undefined) {
+        assertOptionsObject(options, "options", "findHiddenCharacters");
+    }
     const guardOptions: GuardTextOptions = { mode: "detect" };
     if (options?.keep !== undefined) guardOptions.keep = options.keep;
-    return guardText(text, guardOptions).removed;
+    return guardTextWithName(text, guardOptions, "findHiddenCharacters")
+        .removed;
 }

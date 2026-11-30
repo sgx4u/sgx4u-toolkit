@@ -178,7 +178,7 @@ describe("options", () => {
         ).toThrow(RangeError);
         expect(() =>
             parseBoolean({ value: "yes", truthyWords: ["no"] }),
-        ).toThrow(/overlap on "no"/);
+        ).toThrow(/not to overlap, but received "no"/);
         expect(() =>
             parseBoolean({
                 value: "a",
@@ -207,7 +207,7 @@ describe("options", () => {
                 truthyWords: ["maybe"],
                 falsyWords: ["Maybe"],
             }),
-        ).toThrow(/overlap on "maybe"/);
+        ).toThrow(/not to overlap, but received "maybe"/);
         expect(() =>
             parseBoolean({
                 value: "hayır",

@@ -19,7 +19,7 @@ import { isRegisteredSequence } from "../utils/registered-ideographic-variation.
  * stripUnregisteredIdeographicVariations("\u4E00\u{E0120}"); // "\u4E00"
  */
 export function stripUnregisteredIdeographicVariations(text: string): string {
-    assertString(text, "text");
+    assertString(text, "text", "stripUnregisteredIdeographicVariations");
 
     let result = "";
     let previousCodePoint: number | undefined;

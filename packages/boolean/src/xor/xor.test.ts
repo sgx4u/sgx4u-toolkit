@@ -13,7 +13,9 @@ it("is true for an odd number of trues, which is not exactly one", () => {
 
 it("returns undefined for a non-boolean and throws for a non-array", () => {
     expect(xor([true, "true"])).toBeUndefined();
-    expect(() => xor({} as never)).toThrow(/xor requires an array/);
+    expect(() => xor({} as never)).toThrow(
+        /xor: expected "values" to be an array/,
+    );
 });
 
 it("matches the parity of countTrue", () => {

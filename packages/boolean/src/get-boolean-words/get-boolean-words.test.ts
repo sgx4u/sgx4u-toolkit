@@ -62,7 +62,9 @@ it("returns new arrays each call", () => {
 
 it("throws when the argument or an option has the wrong type", () => {
     expect(() => getBooleanWords(null as never)).toThrow(TypeError);
-    expect(() => getBooleanWords("fr" as never)).toThrow(/requires an object/);
+    expect(() => getBooleanWords("fr" as never)).toThrow(
+        /getBooleanWords: expected "input" to be an object/,
+    );
     expect(() => getBooleanWords([] as never)).toThrow(TypeError);
     expect(() => getBooleanWords({ locale: 1 as never })).toThrow(/locale/);
     expect(() => getBooleanWords({ category: "both" as never })).toThrow(

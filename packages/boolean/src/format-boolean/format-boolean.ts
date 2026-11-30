@@ -1,7 +1,7 @@
 import { englishStyleWords } from "../constants/format-styles.constants.js";
 import { localeWordsByLanguage } from "../data/locale-words.data.js";
 import { resolveFormatOptions } from "../utils/resolve-format-options.util.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 import { languageSubtag } from "../utils/language-subtag.util.js";
 import type {
@@ -30,7 +30,7 @@ export function formatBoolean(
 ): string | undefined {
     if (typeof input !== "object" || input === null || Array.isArray(input)) {
         throw new TypeError(
-            `formatBoolean requires an object with value. Received ${describeReceived(input)}.`,
+            formatExpectedError("formatBoolean", "input", "an object", input),
         );
     }
 
@@ -38,6 +38,10 @@ export function formatBoolean(
         style: input.style,
         locale: input.locale,
         capitalization: input.capitalization,
+        functionName: "formatBoolean",
+        stylePath: "style",
+        localePath: "locale",
+        capitalizationPath: "capitalization",
     });
     if (typeof input.value !== "boolean") return undefined;
 

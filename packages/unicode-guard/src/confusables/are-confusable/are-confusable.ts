@@ -13,9 +13,9 @@ import type { AreConfusableOptions } from "./are-confusable.type.js";
  * areConfusable({ first: "a", second: "\u0430" }); // true
  */
 export function areConfusable(options: AreConfusableOptions): boolean {
-    assertOptionsObject(options, "options");
-    assertString(options.first, "first");
-    assertString(options.second, "second");
+    assertOptionsObject(options, "options", "areConfusable");
+    assertString(options.first, "options.first", "areConfusable");
+    assertString(options.second, "options.second", "areConfusable");
     if (options.first === options.second) return false;
     return (
         toConfusableSkeleton(options.first) ===

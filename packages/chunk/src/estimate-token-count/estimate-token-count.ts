@@ -1,4 +1,4 @@
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 /**
  * Estimates a token count from ASCII characters and non-ASCII code points.
@@ -16,7 +16,7 @@ import { describeReceived } from "@sgx4u/internal";
 export function estimateTokenCount(text: string): number {
     if (typeof text !== "string") {
         throw new TypeError(
-            `text must be a string. Received ${describeReceived(text)}.`,
+            formatExpectedError("estimateTokenCount", "text", "a string", text),
         );
     }
 

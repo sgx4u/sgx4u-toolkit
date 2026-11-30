@@ -1,6 +1,6 @@
 import type { RGBColor } from "../parse-color/parse-color.type.js";
 import { parseColor } from "../parse-color/parse-color.js";
-import { describeReceived } from "@sgx4u/internal";
+import { describeReceived, formatExpectedError } from "@sgx4u/internal";
 
 /**
  * Reads a CSS color string or an RGB color object.
@@ -23,7 +23,12 @@ export function readColorArgument({
 
     if (typeof value !== "object" || value === null) {
         throw new TypeError(
-            `${functionName} ${argumentName} must be a string or an RGB color. Received ${describeReceived(value)}.`,
+            formatExpectedError(
+                functionName,
+                argumentName,
+                "a string or an RGB color",
+                value,
+            ),
         );
     }
 
@@ -34,13 +39,18 @@ export function readColorArgument({
         typeof record.blue !== "number"
     ) {
         throw new TypeError(
-            `${functionName} ${argumentName} red, green, and blue must be numbers. Received ${describeReceived(value)}.`,
+            `${functionName}: expected "${argumentName}.red", "${argumentName}.green", and "${argumentName}.blue" to be numbers, but received ${describeReceived(value)}.`,
         );
     }
 
     if (record.alpha !== undefined && typeof record.alpha !== "number") {
         throw new TypeError(
-            `${functionName} ${argumentName} alpha must be a number. Received ${describeReceived(record.alpha)}.`,
+            formatExpectedError(
+                functionName,
+                `${argumentName}.alpha`,
+                "a number",
+                record.alpha,
+            ),
         );
     }
 
@@ -74,7 +84,7 @@ export function readColorPair(
 ): { foreground: RGBColor; background: RGBColor } | undefined {
     if (typeof value !== "object" || value === null) {
         throw new TypeError(
-            `${functionName} requires an object. Received ${describeReceived(value)}.`,
+            formatExpectedError(functionName, "options", "an object", value),
         );
     }
 

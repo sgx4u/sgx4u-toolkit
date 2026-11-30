@@ -11,7 +11,7 @@ import type {
     ChunkPresetType,
     CountTokensType,
 } from "../chunk-text/chunk-text.type.js";
-import { describeReceived } from "@sgx4u/internal";
+import { describeReceived, formatExpectedError } from "@sgx4u/internal";
 
 /** Sizes and counters after presets and explicit fields are applied. */
 export interface ResolvedChunkOptionsType {
@@ -20,6 +20,10 @@ export interface ResolvedChunkOptionsType {
     countTokens: CountTokensType;
     locale: string;
     preset: ChunkPresetType;
+    /** Public function name written into thrown errors. */
+    functionName: string;
+    /** Option path prefix, such as `options` or `config`. */
+    optionPrefix: string;
 }
 
 /** Fields a factory or a call may set. `text` is ignored here. */
@@ -36,6 +40,8 @@ export interface ChunkOptionLayerType {
  */
 export function guardCountTokens(
     countTokens: CountTokensType,
+    functionName: string,
+    countTokensPath: string,
 ): CountTokensType {
     return (text: string): number => {
         const tokenCount = countTokens(text);
@@ -45,7 +51,7 @@ export function guardCountTokens(
             tokenCount < 0
         ) {
             throw new RangeError(
-                `countTokens must return a non-negative finite number. Received ${describeReceived(tokenCount)}.`,
+                `${functionName}: expected "${countTokensPath}" to return a non-negative finite number, but received ${describeReceived(tokenCount)}.`,
             );
         }
         return tokenCount;
@@ -61,6 +67,8 @@ export function guardCountTokens(
 export function applyChunkOptionLayer(
     current: ResolvedChunkOptionsType,
     layer: ChunkOptionLayerType,
+    functionName: string,
+    optionPrefix: string,
 ): ResolvedChunkOptionsType {
     let maxTokens = current.maxTokens;
     let overlapTokens = current.overlapTokens;
@@ -79,7 +87,12 @@ export function applyChunkOptionLayer(
             preset = "default";
         } else {
             throw new TypeError(
-                `preset must be "default" or "openai". Received ${describeReceived(layer.preset)}.`,
+                formatExpectedError(
+                    functionName,
+                    `${optionPrefix}.preset`,
+                    '"default" or "openai"',
+                    layer.preset,
+                ),
             );
         }
     }
@@ -93,7 +106,12 @@ export function applyChunkOptionLayer(
     if (layer.countTokens !== undefined) {
         if (typeof layer.countTokens !== "function") {
             throw new TypeError(
-                `countTokens must be a function. Received ${describeReceived(layer.countTokens)}.`,
+                formatExpectedError(
+                    functionName,
+                    `${optionPrefix}.countTokens`,
+                    "a function",
+                    layer.countTokens,
+                ),
             );
         }
         countTokens = layer.countTokens;
@@ -101,13 +119,26 @@ export function applyChunkOptionLayer(
     if (layer.locale !== undefined) {
         if (typeof layer.locale !== "string") {
             throw new TypeError(
-                `locale must be a string. Received ${describeReceived(layer.locale)}.`,
+                formatExpectedError(
+                    functionName,
+                    `${optionPrefix}.locale`,
+                    "a string",
+                    layer.locale,
+                ),
             );
         }
         locale = layer.locale;
     }
 
-    return { maxTokens, overlapTokens, countTokens, locale, preset };
+    return {
+        maxTokens,
+        overlapTokens,
+        countTokens,
+        locale,
+        preset,
+        functionName: current.functionName,
+        optionPrefix: current.optionPrefix,
+    };
 }
 
 /** The built-in 800 / 120 pair, the estimate, and locale `"en"`. */
@@ -118,6 +149,8 @@ export function defaultChunkOptions(): ResolvedChunkOptionsType {
         countTokens: estimateTokenCount,
         locale: defaultLocale,
         preset: "default",
+        functionName: "",
+        optionPrefix: "",
     };
 }
 
@@ -130,27 +163,45 @@ export function defaultChunkOptions(): ResolvedChunkOptionsType {
  */
 export function finalizeChunkOptions(
     options: ResolvedChunkOptionsType,
+    functionName: string,
+    optionPrefix: string,
 ): ResolvedChunkOptionsType {
     if (!isPositiveInteger(options.maxTokens)) {
         throw new RangeError(
-            `maxTokens must be a positive integer. Received ${describeReceived(options.maxTokens)}.`,
+            formatExpectedError(
+                functionName,
+                `${optionPrefix}.maxTokens`,
+                "a positive integer",
+                options.maxTokens,
+            ),
         );
     }
     if (!Number.isInteger(options.overlapTokens) || options.overlapTokens < 0) {
         throw new RangeError(
-            `overlapTokens must be an integer greater than or equal to 0. Received ${describeReceived(options.overlapTokens)}.`,
+            formatExpectedError(
+                functionName,
+                `${optionPrefix}.overlapTokens`,
+                "an integer greater than or equal to 0",
+                options.overlapTokens,
+            ),
         );
     }
     if (options.overlapTokens >= options.maxTokens) {
         throw new RangeError(
-            `overlapTokens must be less than maxTokens. Received overlapTokens ${options.overlapTokens}, maxTokens ${options.maxTokens}.`,
+            `${functionName}: expected "${optionPrefix}.overlapTokens" to be less than "${optionPrefix}.maxTokens" (${options.maxTokens}), but received ${options.overlapTokens}.`,
         );
     }
-    assertLocale(options.locale);
+    assertLocale(options.locale, functionName, `${optionPrefix}.locale`);
 
     return {
         ...options,
-        countTokens: guardCountTokens(options.countTokens),
+        functionName,
+        optionPrefix,
+        countTokens: guardCountTokens(
+            options.countTokens,
+            functionName,
+            `${optionPrefix}.countTokens`,
+        ),
     };
 }
 
@@ -163,13 +214,25 @@ export function finalizeChunkOptions(
 export function resolveChunkOptions(
     bound: ChunkOptionLayerType | undefined,
     call: ChunkArgumentsType | ChunkOptionLayerType,
+    functionName: string,
+    optionPrefix: string,
 ): ResolvedChunkOptionsType {
     let resolved = defaultChunkOptions();
     if (bound !== undefined) {
-        resolved = applyChunkOptionLayer(resolved, bound);
+        resolved = applyChunkOptionLayer(
+            resolved,
+            bound,
+            functionName,
+            optionPrefix,
+        );
     }
-    resolved = applyChunkOptionLayer(resolved, call);
-    return finalizeChunkOptions(resolved);
+    resolved = applyChunkOptionLayer(
+        resolved,
+        call,
+        functionName,
+        optionPrefix,
+    );
+    return finalizeChunkOptions(resolved, functionName, optionPrefix);
 }
 
 /**
@@ -180,10 +243,16 @@ export function resolveChunkOptions(
 export function assertOptionsRecord(
     value: unknown,
     parameterName: string,
+    functionName: string,
 ): void {
     if (typeof value !== "object" || value === null || Array.isArray(value)) {
         throw new TypeError(
-            `${parameterName} must be an object. Received ${describeReceived(value)}.`,
+            formatExpectedError(
+                functionName,
+                parameterName,
+                "an object",
+                value,
+            ),
         );
     }
 }
@@ -192,12 +261,21 @@ function isPositiveInteger(value: number): boolean {
     return Number.isInteger(value) && value > 0;
 }
 
-function assertLocale(locale: string): void {
+function assertLocale(
+    locale: string,
+    functionName: string,
+    localePath: string,
+): void {
     try {
         new Intl.Segmenter(locale, { granularity: "grapheme" });
     } catch (error) {
         throw new RangeError(
-            `locale must be a valid locale tag. Received ${describeReceived(locale)}.`,
+            formatExpectedError(
+                functionName,
+                localePath,
+                "a valid locale tag",
+                locale,
+            ),
             { cause: error },
         );
     }

@@ -12,5 +12,7 @@ it("returns undefined for a non-boolean and throws for a non-array", () => {
     const values = [false];
     any(values);
     expect(values).toEqual([false]);
-    expect(() => any(1 as never)).toThrow(/any requires an array/);
+    expect(() => any(1 as never)).toThrow(
+        /any: expected "values" to be an array/,
+    );
 });

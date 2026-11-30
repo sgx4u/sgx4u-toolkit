@@ -1,5 +1,5 @@
 import { CollisionIndex } from "../utils/collision-index.util.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 import {
     findCandidates,
     replaceFindings,
@@ -27,7 +27,7 @@ export function redact(argumentsObject: RedactArgumentsType): RedactResultType {
     const { text } = argumentsObject;
     if (typeof text !== "string") {
         throw new TypeError(
-            `redact text must be a string. Received ${describeReceived(text)}.`,
+            formatExpectedError("redact", "text", "a string", text),
         );
     }
 

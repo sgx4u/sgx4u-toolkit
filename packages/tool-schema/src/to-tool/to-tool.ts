@@ -34,10 +34,10 @@ import type { ToToolOptionsType, ToToolResultType } from "./to-tool.type.js";
 export function toTool(
     options: ToToolOptionsType,
 ): ToToolResultType | undefined {
-    const settings = readToolSchemaSettings(options);
-    const record = asOptionsRecord(options);
-    const description = readToolDescription(record);
-    const format = readOpenAIToolFormat(settings.provider, record);
+    const settings = readToolSchemaSettings(options, "toTool");
+    const record = asOptionsRecord(options, "toTool");
+    const description = readToolDescription(record, "toTool");
+    const format = readOpenAIToolFormat(settings.provider, record, "toTool");
     if (!toolNameMatchesProvider(settings.provider, options.name))
         return undefined;
 

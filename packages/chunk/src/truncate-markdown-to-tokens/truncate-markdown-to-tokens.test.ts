@@ -353,19 +353,21 @@ describe("truncateMarkdownToTokens", () => {
                 countTokens: countWords,
                 marker: () => 12 as unknown as string,
             }),
-        ).toThrow(/marker must return a string/);
+        ).toThrow(/expected "options.marker" to return a string/);
         expect(() =>
             truncateMarkdownToTokens({
                 markdown: "Hello there.\n\nMore text here.\n",
                 maxTokens: 1,
                 countTokens: countWords,
             }),
-        ).toThrow(/marker must fit within maxTokens/);
+        ).toThrow(
+            /expected "options.marker" to fit within "options.maxTokens"/,
+        );
         expect(() =>
             truncateMarkdownToTokens({
                 markdown: 4 as unknown as string,
                 maxTokens: 10,
             }),
-        ).toThrow(/markdown must be a string/);
+        ).toThrow(/expected "options.markdown" to be a string/);
     });
 });

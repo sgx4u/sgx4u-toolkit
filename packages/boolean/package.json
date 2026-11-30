@@ -90,7 +90,7 @@
             "name": "parseBoolean",
             "path": "dist/index.js",
             "import": "{ parseBoolean }",
-            "limit": "2.3 kB",
+            "limit": "2.45 kB",
             "brotli": true
         },
         {
@@ -104,13 +104,13 @@
             "name": "createBoolean",
             "path": "dist/index.js",
             "import": "{ createBoolean }",
-            "limit": "4 kB",
+            "limit": "4.25 kB",
             "brotli": true
         },
         {
             "name": "root",
             "path": "dist/index.js",
-            "limit": "4.25 kB",
+            "limit": "4.45 kB",
             "brotli": true
         }
     ],

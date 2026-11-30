@@ -82,7 +82,7 @@ describe("stripHiddenCharacters", () => {
         );
         expect(() =>
             stripHiddenCharacters("a", { normalize: "NFD" as "NFC" }),
-        ).toThrow(/normalize must be/);
+        ).toThrow(/expected "options.normalize" to be/);
     });
 
     it.each([
@@ -104,7 +104,9 @@ describe("stripHiddenCharacters", () => {
         { text: new Date(), received: "a Date", scenario: "a Date" },
     ])("names $scenario as the received text", ({ text, received }) => {
         expect(() => stripHiddenCharacters(text as never)).toThrow(
-            new TypeError(`text must be a string. Received ${received}.`),
+            new TypeError(
+                `stripHiddenCharacters: expected "text" to be a string, but received ${received}.`,
+            ),
         );
     });
 });
@@ -148,7 +150,9 @@ describe("stripHiddenCharacters received-value wording", () => {
         },
     ])("names $scenario in the error message", ({ value, received }) => {
         expect(() => stripHiddenCharacters(value as never)).toThrow(
-            new TypeError(`text must be a string. Received ${received}.`),
+            new TypeError(
+                `stripHiddenCharacters: expected "text" to be a string, but received ${received}.`,
+            ),
         );
     });
 });

@@ -2,7 +2,7 @@ import { isPlainObject } from "@sgx4u/object";
 import { checkToolSchema } from "../check-tool-schema/check-tool-schema.js";
 import { toTool } from "../to-tool/to-tool.js";
 import { toToolSchema } from "../to-tool-schema/to-tool-schema.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 import { readToolSchemaSettings } from "../utils/read-tool-schema-settings.util.js";
 import type {
@@ -33,11 +33,19 @@ export function createToolSchema(
 ): ToolSchemaInstanceType {
     if (!isPlainObject(options)) {
         throw new TypeError(
-            `options must be an object. Received ${describeReceived(options)}.`,
+            formatExpectedError(
+                "createToolSchema",
+                "options",
+                "an object",
+                options,
+            ),
         );
     }
 
-    const settings = readToolSchemaSettings({ ...options, schema: {} });
+    const settings = readToolSchemaSettings(
+        { ...options, schema: {} },
+        "createToolSchema",
+    );
     const defaults = Object.freeze({
         provider: settings.provider,
         lossy: settings.lossy,

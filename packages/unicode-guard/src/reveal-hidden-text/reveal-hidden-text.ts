@@ -15,7 +15,7 @@ import { assertString } from "../utils/read-guard-options.util.js";
  * revealHiddenText("a\u{E0068}\u{E0069}"); // "hi"
  */
 export function revealHiddenText(text: string): string | undefined {
-    assertString(text, "text");
+    assertString(text, "text", "revealHiddenText");
 
     let hidden = "";
     let index = 0;

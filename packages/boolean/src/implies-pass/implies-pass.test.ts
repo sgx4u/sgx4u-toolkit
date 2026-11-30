@@ -26,15 +26,17 @@ it("skips the consequent when the antecedent is false", () => {
 });
 
 it("throws when the argument or either predicate is not a function", () => {
-    expect(() => impliesPass(null as never)).toThrow(/requires an object/);
+    expect(() => impliesPass(null as never)).toThrow(
+        /impliesPass: expected "input" to be an object/,
+    );
     expect(() => impliesPass(true as never)).toThrow(TypeError);
     expect(() =>
         impliesPass({ antecedent: true, consequent: () => true } as never),
-    ).toThrow(/antecedent must be a function/);
+    ).toThrow(/expected "antecedent" to be a function/);
     expect(() =>
         impliesPass({ antecedent: () => true, consequent: false } as never),
-    ).toThrow(/consequent must be a function/);
+    ).toThrow(/expected "consequent" to be a function/);
     expect(() => impliesPass([] as never)).toThrow(
-        /antecedent must be a function/,
+        /expected "antecedent" to be a function/,
     );
 });

@@ -31,10 +31,10 @@ import type { ToOpenAIToolOptionsType } from "./to-openai-tool.type.js";
 export function toOpenAITool(
     options: ToOpenAIToolOptionsType,
 ): ToToolResultType | undefined {
-    const settings = readToolSchemaSettings(options, "openai");
-    const record = asOptionsRecord(options);
-    const description = readToolDescription(record);
-    const format = readOpenAIToolFormat("openai", record);
+    const settings = readToolSchemaSettings(options, "toOpenAITool", "openai");
+    const record = asOptionsRecord(options, "toOpenAITool");
+    const description = readToolDescription(record, "toOpenAITool");
+    const format = readOpenAIToolFormat("openai", record, "toOpenAITool");
     if (!isOpenAIToolName(options.name)) return undefined;
     const name = options.name;
 

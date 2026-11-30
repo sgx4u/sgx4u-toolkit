@@ -7,7 +7,7 @@ import type {
     RedactionStyleType,
 } from "../types/redaction-finding.type.js";
 import { builtInDetectorsByName } from "./built-in-detectors.util.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 /** Options after defaults and checks. */
 export interface RedactionSettingsType {
@@ -44,7 +44,12 @@ export function readRedactionSettings(
 ): RedactionSettingsType {
     if (typeof options !== "object" || options === null) {
         throw new TypeError(
-            `${functionName} requires an object. Received ${describeReceived(options)}.`,
+            formatExpectedError(
+                functionName,
+                "argumentsObject",
+                "an object",
+                options,
+            ),
         );
     }
     const { detectors, style, formatPlaceholder } =
@@ -77,13 +82,18 @@ function readDetectors(
 ): readonly RedactionDetectorType[] {
     if (!Array.isArray(value)) {
         throw new TypeError(
-            `${functionName} detectors must be an array. Received ${describeReceived(value)}.`,
+            formatExpectedError(functionName, "detectors", "an array", value),
         );
     }
 
     const detectors = new Set<RedactionDetectorType>();
-    for (const item of value as unknown[]) {
-        for (const detector of readDetector(item, functionName)) {
+    const items = value as unknown[];
+    for (let index = 0; index < items.length; index += 1) {
+        for (const detector of readDetector(
+            items[index],
+            functionName,
+            index,
+        )) {
             detectors.add(detector);
         }
     }
@@ -93,11 +103,17 @@ function readDetectors(
 function readDetector(
     value: unknown,
     functionName: string,
+    index: number,
 ): readonly RedactionDetectorType[] {
     if (typeof value === "string") {
         if (!Object.hasOwn(builtInDetectorsByName, value)) {
             throw new RangeError(
-                `${functionName} detectors has an unknown name. Received ${describeReceived(value)}.`,
+                formatExpectedError(
+                    functionName,
+                    `detectors[${index}]`,
+                    "a known detector name",
+                    value,
+                ),
             );
         }
         return builtInDetectorsByName[value as RedactionDetectorNameType];
@@ -105,7 +121,12 @@ function readDetector(
 
     if (!isDetector(value)) {
         throw new TypeError(
-            `${functionName} detectors items must be a detector name or { entityType, find }. Received ${describeReceived(value)}.`,
+            formatExpectedError(
+                functionName,
+                `detectors[${index}]`,
+                "a detector name or { entityType, find }",
+                value,
+            ),
         );
     }
     return [value];
@@ -131,7 +152,12 @@ function readStyle(value: unknown, functionName: string): RedactionStyleType {
     if (value === undefined) return "placeholder";
     if (value === "placeholder" || value === "mask") return value;
     throw new RangeError(
-        `${functionName} style must be "placeholder" or "mask". Received ${describeReceived(value)}.`,
+        formatExpectedError(
+            functionName,
+            "style",
+            '"placeholder" or "mask"',
+            value,
+        ),
     );
 }
 
@@ -142,6 +168,11 @@ function readFormatPlaceholder(
     if (value === undefined) return formatDefaultPlaceholder;
     if (typeof value === "function") return value as FormatPlaceholderType;
     throw new TypeError(
-        `${functionName} formatPlaceholder must be a function. Received ${describeReceived(value)}.`,
+        formatExpectedError(
+            functionName,
+            "formatPlaceholder",
+            "a function",
+            value,
+        ),
     );
 }
