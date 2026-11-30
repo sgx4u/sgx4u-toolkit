@@ -1,9 +1,11 @@
 /**
  * A short label for `value` inside an error message.
  *
- * The label is a type name for objects, so building the message cannot throw.
+ * Strings are quoted. Other values use a type name so building the message
+ * cannot throw.
  */
 export function describeReceived(value: unknown): string {
+    if (typeof value === "string") return JSON.stringify(value);
     if (typeof value === "bigint") return `${value}n`;
     if (typeof value === "symbol") return value.toString();
 

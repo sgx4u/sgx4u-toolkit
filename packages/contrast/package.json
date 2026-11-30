@@ -77,6 +77,13 @@
             "brotli": true
         },
         {
+            "name": "getRelativeLuminance",
+            "path": "dist/index.js",
+            "import": "{ getRelativeLuminance }",
+            "limit": "8 kB",
+            "brotli": true
+        },
+        {
             "name": "root",
             "path": "dist/index.js",
             "limit": "8 kB",
