@@ -12,7 +12,7 @@
 <p align="center">
     <a href="./.github/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sgx4u/sgx4u-toolkit/ci.yml?branch=develop&style=for-the-badge&label=ci&labelColor=353535" alt="ci" /></a>
     <a href="./LICENSE"><img src="https://img.shields.io/github/license/sgx4u/sgx4u-toolkit?style=for-the-badge&labelColor=353535&color=4f46e5" alt="License: MIT" /></a>
-    <a href="./package.json"><img src="https://img.shields.io/badge/node-%3E%3D24-339933?style=for-the-badge&logo=nodedotjs&logoColor=white&labelColor=353535" alt="Node &gt;=24" /></a>
+    <a href="./package.json"><img src="https://img.shields.io/badge/node-22.22%20%7C%2024.11%20%7C%2026-339933?style=for-the-badge&logo=nodedotjs&logoColor=white&labelColor=353535" alt="Node 22.22, 24.11, or 26" /></a>
 </p>
 
 <p align="center">
@@ -140,7 +140,7 @@ Import the export you need from the package. The package README lists the export
 
 <h2 id="development">🛠️ Development</h2>
 
-Install Node 24 (`.nvmrc`) and pnpm 11.25.0 (the `packageManager` field in `package.json`). The workspace `engines.node` range is `>=24`.
+Install Node 24 (`.nvmrc`) and pnpm 11.25.0 (the `packageManager` field in `package.json`). The workspace `engines.node` range is `^22.22.1 || ^24.11.0 || >=26`. That is the range tsdown, ESLint, and lint-staged all accept, so CI can install on the current Node 22 release and on Node 24 without turning `engineStrict` off. Node 24.0 through 24.10 is outside the range because tsdown requires 24.11 or newer on that line. A published library stays on `>=22.12`, which is the runtime it ships.
 
 ```sh
 pnpm install
