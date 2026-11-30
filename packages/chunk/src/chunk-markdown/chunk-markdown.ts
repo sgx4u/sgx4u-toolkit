@@ -51,7 +51,15 @@ interface ChunkDraftType {
  * Fenced code, tables, and list items stay whole until that block alone
  * exceeds `maxTokens`. A fence then splits by lines and is reopened. A table
  * splits by rows and repeats its header. `headingPath` is the outline at the
- * start of the chunk. Empty or whitespace-only text returns an empty list.
+ * start of the chunk.
+ *
+ * @returns An empty list when `text` is empty or whitespace only.
+ * @throws {TypeError} When the options are not an object, `text` is not a string, or `countTokens`, `locale`, or `preset` has the wrong type.
+ * @throws {RangeError} When a size is out of range, `locale` is rejected, `countTokens` returns a bad number, or one grapheme exceeds `maxTokens`.
+ * @example
+ * chunkMarkdown({ text: "# Guide\n\nHello.\n", maxTokens: 40, overlapTokens: 0 })[0]
+ *     ?.headingPath;
+ * // ["Guide"]
  */
 export function chunkMarkdown(
     chunkMarkdownArguments: ChunkArgumentsType,

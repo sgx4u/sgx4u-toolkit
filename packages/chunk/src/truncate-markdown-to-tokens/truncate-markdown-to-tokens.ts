@@ -32,6 +32,13 @@ interface TruncationStopType {
  * on lines, and a paragraph, list item, or blockquote on sentences. The
  * result does not end on a heading. When the input already fits, it is
  * returned unchanged.
+ *
+ * @returns `truncated: false` and the original string when the input already fits.
+ * @throws {TypeError} When the options are not an object, `markdown` is not a string, or `countTokens` or `marker` has the wrong type.
+ * @throws {RangeError} When `maxTokens` or `minimumCodeLines` is not a positive integer, `countTokens` returns a bad number, or the marker cannot fit in `maxTokens`.
+ * @example
+ * truncateMarkdownToTokens({ markdown: "", maxTokens: 10 }).truncated;
+ * // false
  */
 export function truncateMarkdownToTokens(
     truncateArguments: TruncateMarkdownToTokensArgumentsType,

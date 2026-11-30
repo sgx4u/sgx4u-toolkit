@@ -17,8 +17,15 @@ import type { ChunkArgumentsType, ChunkType } from "./chunk-text.type.js";
  * Splits text into token-bounded chunks with source offsets.
  *
  * Each chunk is an exact slice of `text`. Overlap starts on a sentence
- * boundary and stays within `overlapTokens` and `maxTokens`. Empty or
- * whitespace-only text returns an empty list. The input string is not changed.
+ * boundary and stays within `overlapTokens` and `maxTokens`. The input
+ * string is not changed.
+ *
+ * @returns An empty list when `text` is empty or whitespace only.
+ * @throws {TypeError} When the options are not an object, `text` is not a string, or `countTokens`, `locale`, or `preset` has the wrong type.
+ * @throws {RangeError} When a size is out of range, `locale` is rejected, `countTokens` returns a bad number, or one grapheme exceeds `maxTokens`.
+ * @example
+ * chunkText({ text: "hello", maxTokens: 10, overlapTokens: 0 })[0]?.tokenCount;
+ * // 2
  */
 export function chunkText(chunkTextArguments: ChunkArgumentsType): ChunkType[] {
     assertOptionsRecord(chunkTextArguments, "options");
