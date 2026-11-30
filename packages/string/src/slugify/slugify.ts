@@ -34,7 +34,7 @@ type SlugifySettingsType = {
  * @throws {@link TypeError} When an option has the wrong type.
  * @throws {@link RangeError} When `separator` is empty, or `maximumLength` is negative or not an integer.
  * @example
- * slugify("Café au lait");
+ * slugify("Café au lait"); // "cafe-au-lait"
  */
 export function slugify(value: string): string;
 /**

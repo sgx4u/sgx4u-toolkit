@@ -68,7 +68,7 @@ type ToFilenameSettingsType = {
  * @throws {@link TypeError} When an option has the wrong type.
  * @throws {@link RangeError} When `maximumLength` is below 1 or is not an integer.
  * @example
- * toFilename("CON.txt");
+ * toFilename("CON.txt"); // "CON_.txt"
  */
 export function toFilename(value: string): string;
 /**

@@ -25,6 +25,8 @@ export type SlugifyOptionsType = {
      * When omitted, the slug is not shortened. `0` produces an empty slug.
      * A negative length is rejected. The slice never cuts a grapheme, and a
      * trailing separator left by the slice is removed.
+     *
+     * @defaultValue The slug is not shortened.
      */
     maximumLength?: number;
 };

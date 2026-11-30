@@ -5,7 +5,7 @@
  *
  * @returns The string without a leading BOM, or `undefined` when `value` is not a string.
  * @example
- * stripBOM("\uFEFFhello");
+ * stripBOM("\uFEFFhello"); // "hello"
  */
 export function stripBOM(value: unknown): string | undefined {
     if (typeof value !== "string") return undefined;

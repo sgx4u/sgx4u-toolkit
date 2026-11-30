@@ -15,7 +15,7 @@ import type { IsAlphaOptionsType } from "./is-alpha.type.js";
  * @throws {@link TypeError} When `locale` is present and is not a string.
  * @throws {@link RangeError} When `locale` is empty.
  * @example
- * isAlpha("Héllo");
+ * isAlpha("Héllo"); // true
  */
 export function isAlpha(value: unknown): boolean;
 export function isAlpha(options: IsAlphaOptionsType): boolean;

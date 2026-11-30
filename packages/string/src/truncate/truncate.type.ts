@@ -26,6 +26,10 @@ export type TruncateOptionsType = {
      * @defaultValue `"grapheme"`
      */
     unit?: StringUnitType;
-    /** When `location` is `"end"`, trim the kept text back to the last match. */
+    /**
+     * When `location` is `"end"`, trim the kept text back to the last match.
+     *
+     * @defaultValue The kept text is not trimmed back.
+     */
     separator?: string | RegExp;
 };

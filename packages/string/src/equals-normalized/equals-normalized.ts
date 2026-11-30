@@ -12,7 +12,7 @@ const forms = ["NFC", "NFD", "NFKC", "NFKD"] as const;
  * @throws {@link TypeError} When `form` is present and is not a string.
  * @throws {@link RangeError} When `form` is unknown.
  * @example
- * equalsNormalized({ first: "é", second: "e\u0301" });
+ * equalsNormalized({ first: "é", second: "e\u0301" }); // true
  */
 export function equalsNormalized(
     options: EqualsNormalizedOptionsType,

@@ -24,7 +24,7 @@ type MaskCreditCardSettingsType = {
  * @throws {@link TypeError} When an option has the wrong type.
  * @throws {@link RangeError} When `unmaskedEndLength` is negative or not an integer, or `maskCharacter` is empty.
  * @example
- * maskCreditCard("4111 1111 1111 1111");
+ * maskCreditCard("4111 1111 1111 1111"); // "**** **** **** 1111"
  */
 export function maskCreditCard(value: string): string | undefined;
 /**

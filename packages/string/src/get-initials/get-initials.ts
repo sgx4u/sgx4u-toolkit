@@ -12,7 +12,7 @@ import type { GetInitialsOptionsType } from "./get-initials.type.js";
  * @throws {@link TypeError} When an option has the wrong type.
  * @throws {@link RangeError} When `maximumLength` is negative or not an integer, or `locale` is empty.
  * @example
- * getInitials("Mary Jane Watson");
+ * getInitials("Mary Jane Watson"); // "MJ"
  */
 export function getInitials(value: string): string | undefined;
 /** @returns The initials, or `undefined` when `value` is not a string. */

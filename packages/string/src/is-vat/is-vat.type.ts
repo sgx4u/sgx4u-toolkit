@@ -4,6 +4,8 @@ export type IsVATOptionsType = {
     /**
      * Expected prefix. When omitted, the prefix is the first two letters
      * of `value`. An unknown code throws `RangeError`.
+     *
+     * @defaultValue The first two letters of `value`.
      */
     country?: string;
 };

@@ -11,7 +11,7 @@ import { mod97 } from "../utils/checksum.util.js";
  * `false`. The input is not changed.
  *
  * @example
- * isIBAN("GB82 WEST 1234 5698 7654 32");
+ * isIBAN("GB82 WEST 1234 5698 7654 32"); // true
  */
 export function isIBAN(value: unknown): boolean {
     if (typeof value !== "string") return false;
