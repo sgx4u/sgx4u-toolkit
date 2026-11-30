@@ -1,4 +1,5 @@
 import type { RedactionDetectorType } from "../types/redaction-detector.type.js";
+import { CollisionIndex } from "../utils/collision-index.util.js";
 import { describeValue } from "../utils/describe-value.util.js";
 import { hasPendingStart } from "../utils/pending-match.util.js";
 import {
@@ -99,7 +100,7 @@ class StreamRedactor {
     readonly #holdBack: number;
     #context = "";
     #pending = "";
-    #receivedText = "";
+    readonly #collisions = new CollisionIndex("");
     #position = 0;
 
     constructor({
@@ -118,7 +119,7 @@ class StreamRedactor {
 
     write(chunk: string): string {
         this.#pending += chunk;
-        this.#receivedText += chunk;
+        this.#collisions.append(chunk);
         return this.#emit(false);
     }
 
@@ -145,10 +146,13 @@ class StreamRedactor {
             segmentStart: offset,
             segmentEnd: cut,
             positionOffset: this.#position - offset,
-            findings: selectFindings(settled),
+            findings: selectFindings({
+                candidates: settled,
+                textLength: buffer.length,
+            }),
             settings: this.#settings,
             state: this.#state,
-            collisionText: this.#receivedText,
+            collisions: this.#collisions,
         });
 
         const written = buffer.slice(offset, cut);

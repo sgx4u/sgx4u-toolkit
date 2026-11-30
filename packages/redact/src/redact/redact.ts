@@ -1,3 +1,4 @@
+import { CollisionIndex } from "../utils/collision-index.util.js";
 import { describeValue } from "../utils/describe-value.util.js";
 import {
     findCandidates,
@@ -38,10 +39,13 @@ export function redact(argumentsObject: RedactArgumentsType): RedactResultType {
         segmentStart: 0,
         segmentEnd: text.length,
         positionOffset: 0,
-        findings: selectFindings(candidates),
+        findings: selectFindings({
+            candidates,
+            textLength: text.length,
+        }),
         settings,
         state,
-        collisionText: text,
+        collisions: new CollisionIndex(text),
     });
 
     return {

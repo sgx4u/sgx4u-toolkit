@@ -1,5 +1,6 @@
 import type { RedactionDetectorType } from "../types/redaction-detector.type.js";
 import type { RedactionFindingType } from "../types/redaction-finding.type.js";
+import type { CollisionIndex } from "./collision-index.util.js";
 import { describeValue } from "./describe-value.util.js";
 import { maskValue } from "./mask-value.util.js";
 import type { RedactionSettingsType } from "./redaction-settings.util.js";
@@ -50,9 +51,13 @@ export function findCandidates({
  * Choices only interact inside a group of candidates that overlap, so the
  * result for one group does not depend on text outside it.
  */
-export function selectFindings(
-    candidates: readonly CandidateType[],
-): CandidateType[] {
+export function selectFindings({
+    candidates,
+    textLength,
+}: {
+    candidates: readonly CandidateType[];
+    textLength: number;
+}): CandidateType[] {
     const byPriority = [...candidates].sort(
         (first, second) =>
             second.end - second.start - (first.end - first.start) ||
@@ -60,20 +65,23 @@ export function selectFindings(
             first.start - second.start,
     );
 
+    // Every kept finding is at least as long as a later candidate, so if
+    // they overlap, the finding covers the candidate's first or last
+    // position. Checking those two positions is enough.
+    const isTaken = new Uint8Array(textLength);
     const selected: CandidateType[] = [];
     for (const candidate of byPriority) {
-        const insertAt = findInsertPosition(selected, candidate.start);
-        const previous = selected[insertAt - 1];
-        const next = selected[insertAt];
-        const overlapsPrevious =
-            previous !== undefined && previous.end > candidate.start;
-        const overlapsNext = next !== undefined && next.start < candidate.end;
-        if (!overlapsPrevious && !overlapsNext) {
-            selected.splice(insertAt, 0, candidate);
+        if (
+            isTaken[candidate.start] === 1 ||
+            isTaken[candidate.end - 1] === 1
+        ) {
+            continue;
         }
+        isTaken.fill(1, candidate.start, candidate.end);
+        selected.push(candidate);
     }
 
-    return selected;
+    return selected.sort((first, second) => first.start - second.start);
 }
 
 /**
@@ -92,7 +100,7 @@ export function replaceFindings({
     findings,
     settings,
     state,
-    collisionText,
+    collisions,
 }: {
     text: string;
     segmentStart: number;
@@ -101,7 +109,7 @@ export function replaceFindings({
     findings: readonly CandidateType[];
     settings: RedactionSettingsType;
     state: VaultStateType;
-    collisionText: string;
+    collisions: CollisionIndex;
 }): { text: string; findings: RedactionFindingType[] } {
     let output = "";
     let cursor = segmentStart;
@@ -118,7 +126,7 @@ export function replaceFindings({
                       settings,
                       entityType,
                       value,
-                      collisionText,
+                      collisions,
                   });
 
         output += text.slice(cursor, finding.start) + placeholder;
@@ -165,19 +173,4 @@ function isRange({
         (start as number) < (end as number) &&
         (end as number) <= length
     );
-}
-
-/** Index of the first selected finding that starts at or after `start`. */
-function findInsertPosition(
-    selected: readonly CandidateType[],
-    start: number,
-): number {
-    let low = 0;
-    let high = selected.length;
-    while (low < high) {
-        const middle = (low + high) >>> 1;
-        if ((selected[middle] as CandidateType).start < start) low = middle + 1;
-        else high = middle;
-    }
-    return low;
 }

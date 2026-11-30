@@ -1,4 +1,5 @@
 import type { RedactionVaultType } from "../types/redaction-vault.type.js";
+import type { CollisionIndex } from "./collision-index.util.js";
 import { describeValue } from "./describe-value.util.js";
 import type { RedactionSettingsType } from "./redaction-settings.util.js";
 
@@ -55,7 +56,7 @@ export function readVault(vault: unknown): RedactionVaultType {
 /**
  * Returns the placeholder for `value`, reusing the one the vault already
  * has. A new one takes the next index whose placeholder is neither in the
- * vault nor anywhere in `collisionText`.
+ * vault nor anywhere in the text `collisions` indexes.
  *
  * @throws {@link TypeError} When `formatPlaceholder` returns an empty or non-string value.
  * @throws {@link RangeError} When `formatPlaceholder` returns the same text for two indexes.
@@ -65,13 +66,13 @@ export function assignPlaceholder({
     settings,
     entityType,
     value,
-    collisionText,
+    collisions,
 }: {
     state: VaultStateType;
     settings: RedactionSettingsType;
     entityType: string;
     value: string;
-    collisionText: string;
+    collisions: CollisionIndex;
 }): string {
     const existing = state.placeholderByValue.get(value);
     if (existing !== undefined) return existing;
@@ -91,7 +92,7 @@ export function assignPlaceholder({
         triedPlaceholders.add(placeholder);
     } while (
         Object.hasOwn(vault.originalValuesByPlaceholder, placeholder) ||
-        collisionText.includes(placeholder)
+        collisions.includes(placeholder)
     );
 
     setOwnValue(vault.originalValuesByPlaceholder, placeholder, value);
