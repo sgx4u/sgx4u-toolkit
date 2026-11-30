@@ -44,7 +44,7 @@ function someAsync<Item>(
 - **Type:** `AbortSignal`
 - **Required:** no
 - **Default:** No signal. The call is not aborted.
-- **Meaning:** Aborts before new work starts.
+- **Meaning:** Aborts before new work starts. Work already in flight is not cancelled. An abort rejects with `signal.reason`.
 
 ### `stopOnError`
 
@@ -64,10 +64,10 @@ await someAsync({ array: [], predicate: async () => true });
 
 ## Edge cases
 
-The returned promise rejects when `array` is not an array, when `predicate` is not a function, when `concurrency` is unusable, or when `signal` is already aborted. `stopOnError` defaults to `true`.
+The returned promise rejects when `array` is not an array, when `predicate` is not a function, when `concurrency` is unusable, or when `signal` aborts before every item settles. An abort rejects with `signal.reason`. `stopOnError` defaults to `true`, so the first predicate failure rejects the promise with that failure.
 
-An empty array resolves to `false`.
+An empty array resolves to `false`. Unlike `Array#some`, a `true` result does not stop the remaining predicates. Every item is visited unless the run is aborted or a predicate fails while `stopOnError` is `true`.
 
-When empty array, the result is `false`. When no predicate returns `true`, the result is `false`. When `array` is not an array, the result is Rejects with `TypeError`. When `predicate` is not a function, the result is Rejects with `TypeError`. When `signal` is already aborted, the result is Rejects with `signal.reason`.
+When empty array, the result is `false`. When no predicate returns `true`, the result is `false`. When `array` is not an array, the result is Rejects with `TypeError`. When `predicate` is not a function, the result is Rejects with `TypeError`. When `concurrency` is unusable, the result is Rejects with `TypeError` or `RangeError`. When `stopOnError: false` and a predicate throws, the result is Rejects with `AggregateError` after the other items settle. When `signal` is already aborted, or aborts before every item settles, the result is Rejects with `signal.reason`.
 
 The input array is not mutated.
