@@ -12,6 +12,20 @@ Added: `indiaHolidays`, `unitedStatesHolidays`, and `unitedKingdomHolidays` retu
 
 Fixed: `getNextRecurrenceOccurrence` returns the next occurrence without building every later candidate through the following 20 years.
 
+Fixed: `addBusinessHours` rejects a calendar with no working day without scanning 3660 closed days.
+
+Fixed: `addBusinessDays` rejects a calendar with no working day without scanning 3660 closed days.
+
+Fixed: `getNextBusinessDay` rejects a calendar with no working day without scanning 3660 closed days.
+
+Fixed: `getPreviousBusinessDay` rejects a calendar with no working day without scanning 3660 closed days.
+
+Fixed: `getNextBusinessHoursStart` rejects a calendar with no working day without scanning 3660 closed days.
+
+Fixed: `differenceInBusinessHours` rejects a calendar with no working day without scanning 3660 closed days.
+
+Fixed: `listBusinessDaysInInterval` rejects an interval of more than 100000 business days without visiting each day.
+
 Breaking: `IsBetweenOptions` and the other option aliases are now exported as `<Name>ArgumentsType`.
 
 ```ts

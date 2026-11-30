@@ -113,6 +113,17 @@ describe("listBusinessDaysInInterval", () => {
         ).toEqual([]);
     });
 
+    it("returns nothing when no weekday is a working day", () => {
+        expect(
+            listBusinessDaysInInterval({
+                start: new Date("2026-11-26T00:00:00Z"),
+                end: new Date("2026-12-01T00:00:00Z"),
+                workingDays: [],
+                timeZone: "UTC",
+            }),
+        ).toEqual([]);
+    });
+
     it("drops holidays and can treat Saturday as a business day", () => {
         expect(
             listBusinessDaysInInterval({
