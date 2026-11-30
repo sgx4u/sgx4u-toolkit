@@ -53,5 +53,4 @@ sliceString({ value: "hello", start: 1, end: 4 });
 
 ## Edge cases
 
-Out-of-range indexes are clamped. A non-string returns `undefined`.
-
+Out-of-range indexes are clamped. A non-string returns `undefined`. An option with the wrong type throws `TypeError`. A non-integer index or an unknown `unit` throws `RangeError`.

@@ -9,6 +9,8 @@ import type { GetInitialsOptionsType } from "./get-initials.type.js";
  * Returns the first grapheme of each word, sliced to `maximumLength`.
  *
  * @returns The initials, or `undefined` when `value` is not a string.
+ * @throws {@link TypeError} When an option has the wrong type.
+ * @throws {@link RangeError} When `maximumLength` is negative or not an integer, or `locale` is empty.
  * @example
  * getInitials("Mary Jane Watson");
  */

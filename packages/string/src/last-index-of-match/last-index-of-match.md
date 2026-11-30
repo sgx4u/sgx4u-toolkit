@@ -67,7 +67,7 @@ lastIndexOfMatch({ value: "ababa", search: "ba" });
 
 ## Edge cases
 
-A non-string returns `undefined`, not -1.
+A non-string returns `undefined`, not -1. An option with the wrong type throws `TypeError`. A non-integer `fromIndex`, an unknown `unit`, or an empty `locale` throws `RangeError`.
 
 ## Related
 
@@ -76,4 +76,3 @@ A non-string returns `undefined`, not -1.
 - [`includesAny`](../includes-any/includes-any.md) Reports whether any search appears.
 - [`indexOfMatch`](../index-of-match/index-of-match.md) Returns the first unit index.
 - [`countOccurrences`](../count-occurrences/count-occurrences.md) Counts non-overlapping matches.
-

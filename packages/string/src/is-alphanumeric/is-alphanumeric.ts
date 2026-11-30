@@ -11,6 +11,7 @@ import type { IsAlphanumericOptionsType } from "./is-alphanumeric.type.js";
  * An empty string returns `false`. The input is not changed.
  *
  * @throws {@link TypeError} When `locale` is present and is not a string.
+ * @throws {@link RangeError} When `locale` is empty.
  */
 export function isAlphanumeric(value: unknown): boolean;
 export function isAlphanumeric(options: IsAlphanumericOptionsType): boolean;

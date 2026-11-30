@@ -8,6 +8,7 @@ import type { SwapCaseOptionsType } from "./swap-case.type.js";
  * Characters that are not cased stay as they are. The input is not changed.
  *
  * @returns The swapped string, or `undefined` when `value` is not a string.
+ * @throws {@link TypeError} When `locale` is present and is not a string or a list of strings.
  * @throws {@link RangeError} When `locale` is empty.
  */
 export function swapCase(value: string): string | undefined;

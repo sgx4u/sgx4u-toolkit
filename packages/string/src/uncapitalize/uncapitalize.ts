@@ -9,6 +9,7 @@ import type { UncapitalizeOptionsType } from "./uncapitalize.type.js";
  * The input is not changed.
  *
  * @returns The new string, or `undefined` when `value` is not a string.
+ * @throws {@link TypeError} When `locale` is present and is not a string or a list of strings.
  * @throws {@link RangeError} When `locale` is empty.
  */
 export function uncapitalize(value: string): string | undefined;

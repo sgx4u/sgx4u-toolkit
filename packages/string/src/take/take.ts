@@ -9,7 +9,8 @@ import type { TakeOptionsType } from "./take.type.js";
  * `count` of 0 returns an empty string. The input is not changed.
  *
  * @returns The new string, or `undefined` when `value` is not a string.
- * @throws {@link RangeError} When `count` is negative or not an integer.
+ * @throws {@link TypeError} When an option has the wrong type.
+ * @throws {@link RangeError} When `count` is negative or not an integer, or `unit` is not a known unit.
  */
 export function take(options: TakeOptionsType): string | undefined {
     const resolved = readOptionsCall({

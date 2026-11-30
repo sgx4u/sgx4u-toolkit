@@ -47,5 +47,4 @@ getNgrams("abcd");
 
 ## Edge cases
 
-A size larger than the string returns an empty array.
-
+A size larger than the string returns an empty array. A `size` or `unit` of the wrong type throws `TypeError`. A `size` below 1 or not an integer, or an unknown `unit`, throws `RangeError`.

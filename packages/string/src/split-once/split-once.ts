@@ -9,6 +9,7 @@ import type { SplitOnceOptionsType } from "./split-once.type.js";
  * `undefined`. An empty separator throws, because it would match everywhere.
  * The input is not changed.
  *
+ * @throws {@link TypeError} When an option has the wrong type.
  * @throws {@link RangeError} When `separator` is empty or `from` is unknown.
  */
 export function splitOnce(

@@ -40,7 +40,7 @@ isSingular("cat");
 
 ## Edge cases
 
-`cats` returns `false`. `sheep` returns `true`.
+`cats` returns `false`. `sheep` returns `true`. A `locale` of the wrong type throws `TypeError`. A locale that is not English throws `RangeError`.
 
 ## Related
 
@@ -48,4 +48,3 @@ isSingular("cat");
 - [`singularize`](../singularize/singularize.md) Returns the singular.
 - [`isPlural`](../is-plural/is-plural.md) Reports whether a noun is plural.
 - [`getPluralCategory`](../get-plural-category/get-plural-category.md) Returns the `Intl.PluralRules` category.
-

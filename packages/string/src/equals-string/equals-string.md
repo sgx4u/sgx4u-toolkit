@@ -53,7 +53,7 @@ equalsString({ first: "a", second: "a" });
 
 ## Edge cases
 
-A non-string returns `false`. An unknown sensitivity throws `RangeError`. The default sensitivity is `variant`.
+A non-string returns `false`. An option with the wrong type throws `TypeError`. An unknown sensitivity or an empty `locale` throws `RangeError`. The default sensitivity is `variant`.
 
 ## Related
 
@@ -61,4 +61,3 @@ A non-string returns `false`. An unknown sensitivity throws `RangeError`. The de
 - [`compareNatural`](../compare-natural/compare-natural.md) Compares with numeric collation.
 - [`equalsIgnoreCase`](../equals-ignore-case/equals-ignore-case.md) Reports equality after case folding.
 - [`equalsNormalized`](../equals-normalized/equals-normalized.md) Reports equality after Unicode normalization.
-

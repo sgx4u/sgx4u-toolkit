@@ -46,10 +46,9 @@ indent({ value: "a\nb" });
 
 ## Edge cases
 
-A negative `count` throws `RangeError`. Empty lines stay empty.
+A negative `count` throws `RangeError`. An option with the wrong type throws `TypeError`. Empty lines stay empty.
 
 ## Related
 
 - [`dedent`](../dedent/dedent.md) Removes the common indent and one surrounding newline.
 - [`stripIndent`](../strip-indent/strip-indent.md) Removes the common indent and keeps a first line that has none.
-

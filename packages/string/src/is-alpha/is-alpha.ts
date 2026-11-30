@@ -13,6 +13,7 @@ import type { IsAlphaOptionsType } from "./is-alpha.type.js";
  * is not changed.
  *
  * @throws {@link TypeError} When `locale` is present and is not a string.
+ * @throws {@link RangeError} When `locale` is empty.
  * @example
  * isAlpha("Héllo");
  */

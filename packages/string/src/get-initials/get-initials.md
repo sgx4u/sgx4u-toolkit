@@ -47,5 +47,4 @@ getInitials("Mary Jane Watson");
 
 ## Edge cases
 
-Pass `maximumLength: 3` for `MJW`.
-
+Pass `maximumLength: 3` for `MJW`. An option with the wrong type throws `TypeError`. A negative or non-integer `maximumLength`, or an empty `locale`, throws `RangeError`.

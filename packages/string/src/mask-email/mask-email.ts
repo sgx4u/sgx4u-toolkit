@@ -21,6 +21,8 @@ type MaskEmailSettingsType = {
 /**
  * Masks the local part of an email address.
  *
+ * @throws {@link TypeError} When an option has the wrong type.
+ * @throws {@link RangeError} When `unmaskedLocalLength` is negative or not an integer, or `maskCharacter` is empty.
  * `jane@example.com` becomes `j***@example.com` with the defaults. The
  * address is split on the first `@`. When there is no `@`, the result is
  * `undefined`. A local part shorter than `unmaskedLocalLength` stays
