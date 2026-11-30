@@ -16,6 +16,8 @@ Fixed: `listRecurrenceOccurrences` expands a weekly rule inside the week that st
 
 Fixed: `getObservedDate` throws a `RangeError` when `policy` is `"next-weekday"` and `workingDays` leaves no open weekday, instead of searching forever.
 
+Fixed: `compareDurations` names `second` in the `RangeError` when that duration has months or years and `relativeTo` is missing.
+
 Fixed: `addBusinessHours` rejects a calendar with no working day without scanning 3660 closed days.
 
 Fixed: `addBusinessDays` rejects a calendar with no working day without scanning 3660 closed days.
