@@ -58,3 +58,19 @@ describe("randomIntegerSecure without a crypto implementation", () => {
         }
     });
 });
+
+describe("randomIntegerSecure with a crypto object that cannot produce values", () => {
+    it("throws a TypeError when getRandomValues is missing", () => {
+        vi.stubGlobal("crypto", { getRandomValues: 1 });
+        try {
+            expect(() => randomIntegerSecure({ lower: 0, upper: 1 })).toThrow(
+                TypeError,
+            );
+            expect(() => randomIntegerSecure({ lower: 0, upper: 1 })).toThrow(
+                "crypto.getRandomValues must be a function. Received number.",
+            );
+        } finally {
+            vi.unstubAllGlobals();
+        }
+    });
+});

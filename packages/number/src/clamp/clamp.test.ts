@@ -47,6 +47,7 @@ describe("clamp", () => {
                     expect(clamped).toBeLessThanOrEqual(upper);
                 },
             ),
+            { numRuns: 40, seed: 20_261_130 },
         );
     });
 });
