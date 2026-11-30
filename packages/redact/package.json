@@ -1,7 +1,7 @@
 {
     "name": "@sgx4u/redact",
     "version": "0.0.0",
-    "description": "TODO: one sentence describing @sgx4u/redact.",
+    "description": "Finds personal data and secrets in text and replaces them with reversible placeholders or masks, also across stream chunks.",
     "license": "MIT",
     "author": "Subhajit Ghosh",
     "type": "module",
@@ -21,6 +21,17 @@
                 "default": "./dist/index.cjs"
             }
         },
+        "./stream": {
+            "@sgx4u/source": "./src/stream/index.ts",
+            "import": {
+                "types": "./dist/stream.d.ts",
+                "default": "./dist/stream.js"
+            },
+            "require": {
+                "types": "./dist/stream.d.cts",
+                "default": "./dist/stream.cjs"
+            }
+        },
         "./package.json": "./package.json"
     },
     "files": [
@@ -29,7 +40,8 @@
         "!src/**/*.test.ts",
         "!src/**/*.md",
         "README.md",
-        "FUNCTIONS.md"
+        "FUNCTIONS.md",
+        "THIRD-PARTY-NOTICES.md"
     ],
     "scripts": {
         "build": "tsdown",
@@ -37,7 +49,12 @@
         "typecheck": "tsc --noEmit",
         "test": "vitest run --coverage",
         "lint": "eslint . --max-warnings 0",
-        "check:package": "publint && attw --pack . && size-limit"
+        "check:package": "publint && attw --pack . --profile node16 && size-limit --config ./size-limit.config.js",
+        "size": "size-limit --config ./size-limit.config.js"
+    },
+    "dependencies": {
+        "@sgx4u/india": "workspace:^",
+        "@sgx4u/string": "workspace:^"
     },
     "devDependencies": {
         "@arethetypeswrong/cli": "catalog:",
@@ -48,6 +65,7 @@
         "@size-limit/preset-small-lib": "catalog:",
         "@vitest/coverage-v8": "catalog:",
         "eslint": "catalog:",
+        "fast-check": "catalog:",
         "publint": "catalog:",
         "size-limit": "catalog:",
         "tsdown": "catalog:",
@@ -66,20 +84,5 @@
     "bugs": "https://github.com/sgx4u/sgx4u-toolkit/issues",
     "engines": {
         "node": ">=22.12"
-    },
-    "size-limit": [
-        {
-            "name": "packageIdentifier",
-            "path": "dist/index.js",
-            "import": "{ packageIdentifier }",
-            "limit": "0.5 kB",
-            "brotli": true
-        },
-        {
-            "name": "root",
-            "path": "dist/index.js",
-            "limit": "0.5 kB",
-            "brotli": true
-        }
-    ]
+    }
 }
