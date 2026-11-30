@@ -7,6 +7,8 @@ describe("repairJSON", () => {
         expect(repairJSON("null")).toBe("null");
         expect(repairJSON("true")).toBe("true");
         expect(repairJSON("  12  ")).toBe("12");
+        expect(repairJSON('"[\"')).toBe('"[\"');
+        expect(JSON.parse(repairJSON('"[\"') ?? "")).toBe("[");
     });
 
     it("returns valid JSON unchanged aside from outer whitespace", () => {
