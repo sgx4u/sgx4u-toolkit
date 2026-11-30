@@ -186,7 +186,7 @@ export function assertPositiveNumber({
  * A minimum above the cap would be cut down to the cap on every attempt,
  * so the minimum the caller asked for could never happen.
  *
- * @throws {@link RangeError} When `minimumDelay` is greater than `maximumDelay`.
+ * @throws {@link RangeError} When `options.minimumDelay` is greater than `options.maximumDelay`.
  */
 export function assertDelayRange({
     functionName,
@@ -201,8 +201,8 @@ export function assertDelayRange({
 
     throw rangeError({
         functionName: functionName,
-        name: "minimumDelay",
-        requirement: `less than or equal to \`maximumDelay\` (${maximumDelay})`,
+        name: "options.minimumDelay",
+        requirement: `less than or equal to \`options.maximumDelay\` (${maximumDelay})`,
         received: minimumDelay,
     });
 }

@@ -40,7 +40,7 @@ export function createLLMRetry(
         Array.isArray(options)
     ) {
         throw typeError({
-            functionName: "createLlmRetry",
+            functionName: "createLLMRetry",
             name: "options",
             requirement: "an object",
             received: options,
@@ -52,8 +52,8 @@ export function createLLMRetry(
         typeof options.readBody !== "function"
     ) {
         throw typeError({
-            functionName: "createLlmRetry",
-            name: "readBody",
+            functionName: "createLLMRetry",
+            name: "options.readBody",
             requirement: "a function",
             received: options.readBody,
         });
@@ -64,8 +64,8 @@ export function createLLMRetry(
         typeof options.shouldRetry !== "function"
     ) {
         throw typeError({
-            functionName: "createLlmRetry",
-            name: "shouldRetry",
+            functionName: "createLLMRetry",
+            name: "options.shouldRetry",
             requirement: "a function",
             received: options.shouldRetry,
         });
@@ -76,8 +76,8 @@ export function createLLMRetry(
         typeof options.getRetryDelay !== "function"
     ) {
         throw typeError({
-            functionName: "createLlmRetry",
-            name: "getRetryDelay",
+            functionName: "createLLMRetry",
+            name: "options.getRetryDelay",
             requirement: "a function",
             received: options.getRetryDelay,
         });

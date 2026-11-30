@@ -78,7 +78,7 @@ export function createLimiter(
         ) {
             throw typeError({
                 functionName: "createLimiter",
-                name: "signal",
+                name: "options.signal",
                 requirement: "an AbortSignal",
                 received: callerSignal,
             });
@@ -283,7 +283,7 @@ function resolveLimiterOptions(
             ? undefined
             : assertPositiveInteger({
                   functionName: "createLimiter",
-                  name: "maximumCallsPerInterval",
+                  name: "options.maximumCallsPerInterval",
                   value: options.maximumCallsPerInterval,
               });
     const interval =
@@ -291,15 +291,15 @@ function resolveLimiterOptions(
             ? undefined
             : assertPositiveNumber({
                   functionName: "createLimiter",
-                  name: "interval",
+                  name: "options.interval",
                   value: options.interval,
               });
     if (maximumCallsPerInterval !== undefined && interval === undefined) {
         throw rangeError({
             functionName: "createLimiter",
-            name: "interval",
+            name: "options.interval",
             requirement:
-                "a finite number greater than 0 when maximumCallsPerInterval is set",
+                "a finite number greater than 0 when `options.maximumCallsPerInterval` is set",
             received: undefined,
         });
     }
@@ -309,7 +309,7 @@ function resolveLimiterOptions(
             ? undefined
             : assertNonNegativeInteger({
                   functionName: "createLimiter",
-                  name: "maximumQueueLength",
+                  name: "options.maximumQueueLength",
                   value: options.maximumQueueLength,
               });
 
@@ -328,7 +328,7 @@ function readConcurrency(value: number | undefined): number {
 
     return assertPositiveInteger({
         functionName: "createLimiter",
-        name: "concurrency",
+        name: "options.concurrency",
         value,
     });
 }
