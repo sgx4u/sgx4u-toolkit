@@ -1,4 +1,5 @@
 export type SplitAtArgumentsType<Item> = {
+    /** The array to split. A non-array returns `undefined`. */
     array: readonly Item[];
 
     /**

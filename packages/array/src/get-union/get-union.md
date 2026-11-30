@@ -1,6 +1,6 @@
 # `getUnion`
 
-Keeps the first-seen item from every array. One membership is shared, so a later array cannot add a value an earlier array already had. `by`, when set, wins over `equals`: the key is compared with SameValueZero, and the stored value is the original item. An empty list returns `[]`.
+Keeps the first-seen item from every array.
 
 ## Import
 
@@ -21,19 +21,22 @@ function getUnion<Item>(
 ### `arrays`
 
 - **Type:** `readonly (readonly Item[])[]`
+- **Required:** yes
 - **Default:**
 - **Meaning:** Arrays to combine, from left to right.
 
 ### `by`
 
 - **Type:** `IterateeType<Item>`
-- **Default:**
+- **Required:** no
+- **Default:** Items are compared with `equals`.
 - **Meaning:** When set, uniqueness uses this key. `equals` is ignored.
 
 ### `equals`
 
 - **Type:** `EqualsType<Item>`
-- **Default:** SameValueZero
+- **Required:** no
+- **Default:** SameValueZero (`NaN` equals `NaN`, and `-0` equals `0`)
 - **Meaning:** Used only when `by` is omitted.
 
 ## Examples
@@ -50,8 +53,6 @@ getUnion({
 
 ## Edge cases
 
-- `null`, `{}`, a string, a `Uint8Array`, a `Set`, and a generator return `undefined`.
-- A list that is not an array, or a slot that is not an array, returns `undefined`.
-- An invalid `by` throws `TypeError`. When `by` is omitted, a non-function `equals` throws `TypeError`.
-- `NaN` matches `NaN`, and `-0` matches `0`, unless a custom `equals` says otherwise.
-- One array returns its unique items. The inputs are not mutated.
+One membership is shared, so a later array cannot add a value an earlier array already had. `by`, when set, wins over `equals`: the key is compared with SameValueZero, and the stored value is the original item. An empty list returns `[]`.
+
+`null`, `{}`, a string, a `Uint8Array`, a `Set`, and a generator return `undefined`. A list that is not an array, or a slot that is not an array, returns `undefined`. An invalid `by` throws `TypeError`. When `by` is omitted, a non-function `equals` throws `TypeError`. `NaN` matches `NaN`, and `-0` matches `0`, unless a custom `equals` says otherwise. One array returns its unique items. The inputs are not mutated.

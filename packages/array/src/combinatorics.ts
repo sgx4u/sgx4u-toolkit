@@ -4,7 +4,7 @@
 export type { ArrayConfigType } from "./types/config.type.js";
 
 export { createCombinatorics } from "./create-combinatorics/create-combinatorics.js";
-export type { CombinatoricsToolkitType } from "./create-combinatorics/create-combinatorics.js";
+export type { CombinatoricsToolkitType } from "./create-combinatorics/create-combinatorics.type.js";
 export { getCartesianProduct } from "./get-cartesian-product/get-cartesian-product.js";
 export type { GetCartesianProductArgumentsType } from "./get-cartesian-product/get-cartesian-product.type.js";
 export { getCombinations } from "./get-combinations/get-combinations.js";

@@ -10,6 +10,8 @@ export type GetMinArgumentsType<Item> = {
      * Reads the number to compare from one item.
      *
      * When omitted, the items themselves are compared with `<`.
+     *
+     * @defaultValue the item
      */
     by?: IterateeType<Item, number>;
 };

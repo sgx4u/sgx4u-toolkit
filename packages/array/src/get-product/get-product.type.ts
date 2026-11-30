@@ -7,6 +7,8 @@ export type GetProductArgumentsType<Item> = {
      * Reads the number to multiply from one item.
      *
      * Omit it when the items are already finite numbers.
+     *
+     * @defaultValue the item
      */
     by?: IterateeType<Item, number>;
 };

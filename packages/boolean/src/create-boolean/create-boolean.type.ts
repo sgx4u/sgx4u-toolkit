@@ -24,11 +24,67 @@ import type { not } from "../not/not.js";
 import type { toggle } from "../toggle/toggle.js";
 import type { xnor } from "../xnor/xnor.js";
 import type { xor } from "../xor/xor.js";
-import type { BooleanConfigType } from "../types/boolean-config.type.js";
 import type {
-    IsParseableBooleanInputType,
+    BooleanCapitalizationType,
+    BooleanFormatStyleType,
+} from "../format-boolean/format-boolean.type.js";
+import type { IsParseableBooleanInputType } from "../is-parseable-boolean/is-parseable-boolean.type.js";
+import type {
+    BooleanParseOptionsType,
     ParseBooleanInputType,
-} from "../types/parse-options.type.js";
+} from "../parse-boolean/parse-boolean.type.js";
+
+/**
+ * Defaults stored by `createBoolean`.
+ *
+ * Every field is optional. A value passed on a later call replaces the
+ * stored one. There is no module-level copy of this object.
+ */
+export type BooleanConfigType = BooleanParseOptionsType & {
+    /**
+     * Default locale for parsing, formatting, and `getBooleanWords`.
+     *
+     * @defaultValue "en"
+     */
+    locale?: string;
+
+    /**
+     * Default extra words that parse as `true`.
+     *
+     * @defaultValue []
+     */
+    truthyWords?: readonly string[];
+
+    /**
+     * Default extra words that parse as `false`.
+     *
+     * @defaultValue []
+     */
+    falsyWords?: readonly string[];
+
+    /**
+     * Boolean returned when a parse does not recognize its value.
+     *
+     * When omitted, that parse returns `undefined`.
+     *
+     * @defaultValue undefined
+     */
+    fallback?: boolean;
+
+    /**
+     * Default `formatBoolean` style.
+     *
+     * @defaultValue "true-false"
+     */
+    formatStyle?: BooleanFormatStyleType;
+
+    /**
+     * Default `formatBoolean` capitalization.
+     *
+     * @defaultValue "lower"
+     */
+    formatCapitalization?: BooleanCapitalizationType;
+};
 
 /**
  * Result of `parseBoolean` on an instance.

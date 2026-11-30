@@ -1,6 +1,6 @@
 # `getProduct`
 
-Returns the product of the finite numbers in an array. An empty array returns `1`.
+Returns the product of the numbers in the array.
 
 ## Import
 
@@ -20,27 +20,33 @@ function getProduct<Item>(
 
 ### `array`
 
+- **Type:** `readonly Item[]`
+- **Required:** yes
+- **Default:**
 - **Meaning:** Values to multiply.
 
 ### `by`
 
+- **Type:** `IterateeType<Item, number>`
+- **Required:** no
+- **Default:** The item.
 - **Meaning:** Optional property key or function that returns the number to multiply. Omit it when the items are already finite numbers.
 
 ## Examples
 
 ```ts
-getProduct({ array: [2, 3, 4] }); // 24
-getProduct({ array: [] }); // 1
-getProduct({ array: [0, 5] }); // 0
+getProduct({ array: [2, 3, 4] });
+// 24
+getProduct({ array: [] });
+// 1
+getProduct({ array: [0, 5] });
+// 0
 ```
 
 ## Edge cases
 
-| Input                                                       | Result             |
-| ----------------------------------------------------------- | ------------------ |
-| `[]`                                                        | `1`                |
-| `array` is not an array                                     | `undefined`        |
-| An item is not a finite number and `by` is omitted          | Throws `TypeError` |
-| `by` is not an iteratee, or does not return a finite number | Throws `TypeError` |
+Returns the product of the finite numbers in an array. An empty array returns `1`.
+
+When `[]`, the result is `1`. When `array` is not an array, the result is `undefined`. When an item is not a finite number and `by` is omitted, the function throws `TypeError`. When `by` is not an iteratee, or does not return a finite number, the function throws `TypeError`.
 
 The input array is not mutated.

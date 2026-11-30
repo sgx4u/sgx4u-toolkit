@@ -1,6 +1,6 @@
 # `findIndexes`
 
-Returns every index whose item satisfies `predicate`, in order. An empty array, and an array with no match, return a new empty array. A hole is passed to `predicate` as `undefined`. The array is not mutated. When the argument is an arguments object, `predicate` is checked before `array`.
+Returns every index whose item satisfies `predicate`, in order.
 
 ## Import
 
@@ -21,11 +21,15 @@ function findIndexes<Item>(
 ### `array`
 
 - **Type:** `readonly Item[]`
+- **Required:** yes
+- **Default:**
 - **Meaning:** The array to scan. A non-array returns `undefined` after `predicate` is checked.
 
 ### `predicate`
 
 - **Type:** `PredicateType<Item>`
+- **Required:** yes
+- **Default:**
 - **Meaning:** Called as `predicate(item, index, array)`. A non-function throws.
 
 ## Examples
@@ -34,22 +38,18 @@ function findIndexes<Item>(
 findIndexes({
     array: [1, 2, 1],
     predicate: (item) => item === 1,
-}); // [0, 2]
+});
+// [0, 2]
 
-findIndexes({ array: [], predicate: () => true }); // []
+findIndexes({ array: [], predicate: () => true });
+// []
 ```
 
 ## Edge cases
 
-| Call                                           | Result                                    |
-| ---------------------------------------------- | ----------------------------------------- |
-| no matches                                     | a new `[]`                                |
-| an empty array                                 | a new `[]`                                |
-| a hole, when the predicate accepts `undefined` | that index                                |
-| `null`, `"text"`                               | `undefined`                               |
-| a non-array with a valid predicate             | `undefined`                               |
-| `{}`, a typed array, a `Set`, a generator      | throws `TypeError`                        |
-| `predicate` that is not a function             | throws, even when `array` is not an array |
+An empty array, and an array with no match, return a new empty array. A hole is passed to `predicate` as `undefined`. The array is not mutated. When the argument is an arguments object, `predicate` is checked before `array`.
+
+When no matches, the result is a new `[]`. When an empty array, the result is a new `[]`. When a hole, when the predicate accepts `undefined`, the result is that index. When `null`, `"text"`, the result is `undefined`. When a non-array with a valid predicate, the result is `undefined`. When `{}`, a typed array, a `Set`, a generator, the function throws `TypeError`. When `predicate` that is not a function, the function throws throws, even when `array` is not an array.
 
 ```text
 `predicate` must be a function; received "no".

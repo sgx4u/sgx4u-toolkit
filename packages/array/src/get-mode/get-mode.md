@@ -1,8 +1,6 @@
 # `getMode`
 
-Returns every item whose frequency is maximal, in first-seen order. When every item appears once, every item is a mode.
-
-Keys use SameValueZero. When `by` is set, frequency is of the key and each mode is the first item of that key. Numbers are not required.
+Returns every item whose frequency is maximal, in first-seen order.
 
 ## Import
 
@@ -22,28 +20,35 @@ function getMode<Item>(
 
 ### `array`
 
+- **Type:** `readonly Item[]`
+- **Required:** yes
+- **Default:**
 - **Meaning:** Items to count.
 
 ### `by`
 
+- **Type:** `IterateeType<Item>`
+- **Required:** no
+- **Default:** The item.
 - **Meaning:** Optional property key or function. Omit it to count the items themselves.
 
 ## Examples
 
 ```ts
-getMode({ array: ["a", "b", "a"] }); // ["a"]
-getMode({ array: ["a", "b"] }); // ["a", "b"]
-getMode({ array: [] }); // undefined
+getMode({ array: ["a", "b", "a"] });
+// ["a"]
+getMode({ array: ["a", "b"] });
+// ["a", "b"]
+getMode({ array: [] });
+// undefined
 ```
 
 ## Edge cases
 
-| Input                            | Result                              |
-| -------------------------------- | ----------------------------------- |
-| `[]`, or `array` is not an array | `undefined`                         |
-| Every item appears once          | A new array of every item, in order |
-| `NaN`                            | `NaN` matches `NaN`                 |
-| A sparse hole                    | Counted as `undefined`              |
-| `by` is not an iteratee          | Throws `TypeError`                  |
+Keys use SameValueZero. When `by` is set, frequency is of the key and each mode is the first item of that key. Numbers are not required.
+
+When every item appears once, every item is a mode.
+
+When `[]`, or `array` is not an array, the result is `undefined`. When every item appears once, the result is a new array of every item, in order. When `NaN`, the result is `NaN` matches `NaN`. When a sparse hole, the result is Counted as `undefined`. When `by` is not an iteratee, the function throws `TypeError`.
 
 The result is a new array. The input is not mutated.

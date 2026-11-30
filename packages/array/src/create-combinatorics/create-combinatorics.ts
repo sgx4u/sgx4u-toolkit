@@ -1,24 +1,11 @@
 import type { ArrayConfigType } from "../types/config.type.js";
+import type { CombinatoricsToolkitType } from "./create-combinatorics.type.js";
 import { resolveArrayConfig } from "../utils/config.util.js";
 import { getCartesianProduct } from "../get-cartesian-product/get-cartesian-product.js";
 import { getCombinations } from "../get-combinations/get-combinations.js";
 import { getPairs } from "../get-pairs/get-pairs.js";
 import { getPermutations } from "../get-permutations/get-permutations.js";
 import { getPowerSet } from "../get-power-set/get-power-set.js";
-
-/**
- * The combinatorics helpers.
- *
- * `createCombinatorics` validates `ArrayConfigType` and ignores fields these
- * functions do not read.
- */
-export type CombinatoricsToolkitType = {
-    readonly getCartesianProduct: typeof getCartesianProduct;
-    readonly getCombinations: typeof getCombinations;
-    readonly getPairs: typeof getPairs;
-    readonly getPermutations: typeof getPermutations;
-    readonly getPowerSet: typeof getPowerSet;
-};
 
 /**
  * Returns a frozen set of combinatorics helpers.

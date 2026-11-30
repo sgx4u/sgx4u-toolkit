@@ -1,7 +1,7 @@
 import { countBooleanValues } from "../utils/count-boolean-values.util.js";
 
 /**
- * Reports whether `true` strictly outnumbers `false`.
+ * Reports whether `true` strictly outnumbers `false`, and a tie or an empty list is `false`.
  *
  * A tie is `false`. An empty list is `false`. The name asks a question
  * about the list. A non-boolean entry still returns `undefined`, so a bad

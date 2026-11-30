@@ -1,6 +1,6 @@
 # `sampleWeighted`
 
-Draws items with probability proportional to a weight. The result is a new array of `count` items.
+Draws items with probability proportional to their weight.
 
 ## Import
 
@@ -20,29 +20,45 @@ function sampleWeighted<Item>(
 
 ### `array`
 
+- **Type:** `readonly Item[]`
+- **Required:** yes
+- **Default:**
 - **Meaning:** Items to draw from.
 
 ### `weight`
 
+- **Type:** `IterateeType<Item, number>`
+- **Required:** yes
+- **Default:**
 - **Meaning:** A property key or a function. It must return a finite number greater than or equal to 0.
 
 ### `count`
 
+- **Type:** `number`
+- **Required:** no
+- **Default:** `1`
 - **Meaning:** How many items to draw. Defaults to `1`.
 
 ### `replacement`
 
+- **Type:** `boolean`
+- **Required:** no
+- **Default:** `false`
 - **Meaning:** When `true`, drawn items keep their weight. Defaults to `false`.
 
 ### `random`
 
+- **Type:** `() => number`
+- **Required:** no
+- **Default:** `Math.random`
 - **Meaning:** Optional function that returns a number in `[0, 1)`. Ignored when `seed` is finite. Defaults to `Math.random`.
 
 ### `seed`
 
+- **Type:** `number`
+- **Required:** no
+- **Default:** No seed. `random` supplies the numbers.
 - **Meaning:** Optional finite number. A finite seed selects a deterministic generator.
-
-Without replacement, the function picks an item proportional to the current weights and then sets that item's weight to 0. With replacement, the weights stay.
 
 ## Examples
 
@@ -57,28 +73,23 @@ sampleWeighted({
 sampleWeighted({
     array: ["a", "b"],
     weight: () => 0,
-}); // undefined
+});
+// undefined
 
 sampleWeighted({
     array: ["a", "b"],
     weight: () => 1,
     count: 0,
-}); // []
+});
+// []
 ```
 
 ## Edge cases
 
-| Input                                                                     | Result                                                                                                   |
-| ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Every weight is 0, or the array is empty, and `count` is not 0            | `undefined`                                                                                              |
-| `count` is `0`                                                            | `[]`, including when every weight is 0                                                                   |
-| `array` is not an array                                                   | `undefined`                                                                                              |
-| A weight is not finite or is negative                                     | Throws `RangeError`: `` `weight` must return a finite number greater than or equal to 0; received ... `` |
-| `weight` is not a property key or a function                              | Throws `TypeError`                                                                                       |
-| `replacement` is false and `count` exceeds the number of positive weights | Throws `RangeError`                                                                                      |
-| `count` is not a finite integer greater than or equal to 0                | Throws `TypeError` or `RangeError`                                                                       |
-| `replacement` is not a boolean                                            | Throws `TypeError`                                                                                       |
-| `seed` is not finite                                                      | Throws `RangeError`                                                                                      |
-| `random` is not a function, or returns a number outside `[0, 1)`          | Throws `TypeError` or `RangeError`                                                                       |
+Without replacement, the function picks an item proportional to the current weights and then sets that item's weight to 0. With replacement, the weights stay.
+
+Draws items with probability proportional to a weight. The result is a new array of `count` items.
+
+When every weight is 0, or the array is empty, and `count` is not 0, the result is `undefined`. When `count` is `0`, the result is `[]`, including when every weight is 0. When `array` is not an array, the result is `undefined`. When a weight is not finite or is negative, the function throws `RangeError`: `` `weight` must return a finite number greater than or equal to 0; received ... ``. When `weight` is not a property key or a function, the function throws `TypeError`. When `replacement` is false and `count` exceeds the number of positive weights, the function throws `RangeError`. When `count` is not a finite integer greater than or equal to 0, the function throws `TypeError` or `RangeError`. When `replacement` is not a boolean, the function throws `TypeError`. When `seed` is not finite, the function throws `RangeError`. When `random` is not a function, or returns a number outside `[0, 1)`, the function throws `TypeError` or `RangeError`.
 
 A weight of 0 is never drawn. The input array is not mutated. The result is a new array.

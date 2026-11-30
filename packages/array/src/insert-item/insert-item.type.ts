@@ -9,5 +9,6 @@ export type InsertItemArgumentsType<Item> = {
      */
     index: number;
 
+    /** Item to insert. */
     item: Item;
 };

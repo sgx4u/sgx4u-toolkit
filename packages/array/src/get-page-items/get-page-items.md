@@ -1,6 +1,6 @@
 # `getPageItems`
 
-Returns only the items on one page. `page` is 1-based. A page past the end returns `[]` when the array is valid, not `undefined`.
+Returns the items on one page and nothing else.
 
 ## Import
 
@@ -20,32 +20,38 @@ function getPageItems<Item>(
 
 ### `array`
 
+- **Type:** `readonly Item[]`
+- **Required:** yes
+- **Default:**
 - **Meaning:** Items to page.
 
 ### `page`
 
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
 - **Meaning:** 1-based page number. A finite integer greater than or equal to 1.
 
 ### `pageSize`
 
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
 - **Meaning:** Maximum items on a page. A positive integer.
 
 ## Examples
 
 ```ts
-getPageItems({ array: ["a", "b", "c"], page: 2, pageSize: 2 }); // ["c"]
-getPageItems({ array: ["a"], page: 3, pageSize: 1 }); // []
+getPageItems({ array: ["a", "b", "c"], page: 2, pageSize: 2 });
+// ["c"]
+getPageItems({ array: ["a"], page: 3, pageSize: 1 });
+// []
 ```
 
 ## Edge cases
 
-| Input                                 | Result                                   |
-| ------------------------------------- | ---------------------------------------- |
-| `array` is not an array               | `undefined`                              |
-| Page past the end, or an empty source | `[]`                                     |
-| `page` is less than 1                 | Throws `RangeError`                      |
-| `page` is not a finite integer        | Throws `TypeError` or `RangeError`       |
-| `pageSize` is not a positive integer  | Throws `TypeError` or `RangeError`       |
-| A sparse hole                         | The hole is `undefined` in a dense array |
+Returns only the items on one page. `page` is 1-based. A page past the end returns `[]` when the array is valid, not `undefined`.
+
+When `array` is not an array, the result is `undefined`. When page past the end, or an empty source, the result is `[]`. When `page` is less than 1, the function throws `RangeError`. When `page` is not a finite integer, the function throws `TypeError` or `RangeError`. When `pageSize` is not a positive integer, the function throws `TypeError` or `RangeError`. When a sparse hole, the result is the hole is `undefined` in a dense array.
 
 The result is a new array. The input is not mutated.

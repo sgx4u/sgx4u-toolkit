@@ -1,7 +1,7 @@
 import { countBooleanValues } from "../utils/count-boolean-values.util.js";
 
 /**
- * Reports whether every entry is the same boolean.
+ * Reports whether every entry is the same boolean, and an empty list is `true`.
  *
  * This is the question most callers mean by "xnor" once a list has more
  * than two values. An empty list is `true`, and so is a list of one
