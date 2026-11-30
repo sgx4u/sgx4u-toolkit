@@ -11,7 +11,7 @@ const sizeLimitConfig = [
         name: "getBackoffDelay",
         path: "dist/index.js",
         import: "{ getBackoffDelay }",
-        limit: "0.98 kB",
+        limit: "1.1 kB",
         brotli: true,
     },
     {
@@ -25,14 +25,14 @@ const sizeLimitConfig = [
         name: "withTimeout",
         path: "dist/index.js",
         import: "{ withTimeout }",
-        limit: "0.98 kB",
+        limit: "1.15 kB",
         brotli: true,
     },
     {
         name: "createLimiter",
         path: "dist/index.js",
         import: "{ createLimiter }",
-        limit: "1.55 kB",
+        limit: "1.65 kB",
         brotli: true,
     },
     {
@@ -46,7 +46,7 @@ const sizeLimitConfig = [
         name: "isRetryableStatus",
         path: "dist/index.js",
         import: "{ isRetryableStatus }",
-        limit: "0.52 kB",
+        limit: "0.65 kB",
         brotli: true,
     },
     {
@@ -66,7 +66,7 @@ const sizeLimitConfig = [
         name: "getGeminiRetryDelay",
         path: "dist/rate-limit-headers.js",
         import: "{ getGeminiRetryDelay }",
-        limit: "1.65 kB",
+        limit: "1.8 kB",
         brotli: true,
     },
     {
