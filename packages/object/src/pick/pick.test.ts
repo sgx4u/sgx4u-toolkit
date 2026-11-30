@@ -1,5 +1,7 @@
+import fc from "fast-check";
 import { afterEach, describe, expect, it } from "vitest";
 import { pick } from "./pick.js";
+import { omit } from "../omit/omit.js";
 
 function sparseTriple(): number[] {
     const values: number[] = [];
@@ -109,5 +111,35 @@ describe("pick", () => {
         expect(Object.getPrototypeOf(result)).toBe(Object.prototype);
         expect(({} as { polluted?: unknown }).polluted).toBeUndefined();
         expect(payload.ok).toBe(1);
+    });
+
+    it("partitions own string keys with omit", () => {
+        fc.assert(
+            fc.property(
+                fc.dictionary(fc.stringMatching(/^[a-z]{1,8}$/), fc.integer(), {
+                    maxKeys: 8,
+                }),
+                (object) => {
+                    const keys = Object.keys(object);
+                    const picked = pick({
+                        object,
+                        keys: keys.filter((_, index) => index % 2 === 0),
+                    });
+                    const omitted = omit({
+                        object,
+                        keys: keys.filter((_, index) => index % 2 === 0),
+                    });
+                    expect({ ...(omitted ?? {}), ...(picked ?? {}) }).toEqual(
+                        object,
+                    );
+                    expect(
+                        Object.keys(picked ?? []).every(
+                            (key) => !Object.hasOwn(omitted ?? {}, key),
+                        ),
+                    ).toBe(true);
+                },
+            ),
+            { numRuns: 25, seed: 1 },
+        );
     });
 });

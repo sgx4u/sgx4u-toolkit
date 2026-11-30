@@ -192,6 +192,25 @@ describe("applyObjectPatch", () => {
             }),
         ).toBeUndefined();
     });
+
+    it("rebinding a cycle keeps an enumerable symbol pointing at the copy", () => {
+        const self = Symbol("self");
+        const first: Record<PropertyKey, unknown> = { x: 1 };
+        first[self] = first;
+        const second: Record<PropertyKey, unknown> = { x: 2 };
+        second[self] = second;
+
+        const applied = applyObjectPatch({
+            object: first,
+            patch: diffObjects({ first, includeSymbols: true, second }),
+        }) as Record<PropertyKey, unknown>;
+
+        expect(applied).not.toBe(first);
+        expect(applied.x).toBe(2);
+        expect(applied[self]).toBe(applied);
+        expect(first[self]).toBe(first);
+        expect(first.x).toBe(1);
+    });
 });
 
 describe("applyObjectPatch validation and nested diffs", () => {
