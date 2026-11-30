@@ -62,6 +62,38 @@ export function readColorArgument({
     };
 }
 
+/**
+ * Reads the foreground and background of a contrast call.
+ *
+ * Both colors are type-checked even when one string is not a color. The
+ * argument object is not modified.
+ */
+export function readColorPair(
+    value: unknown,
+    functionName: string,
+): { foreground: RGBColor; background: RGBColor } | undefined {
+    if (typeof value !== "object" || value === null) {
+        throw new TypeError(
+            `${functionName} requires an object. Received ${describeReceived(value)}.`,
+        );
+    }
+
+    const record = value as Record<string, unknown>;
+    const foreground = readColorArgument({
+        value: record.foreground,
+        argumentName: "foreground",
+        functionName,
+    });
+    const background = readColorArgument({
+        value: record.background,
+        argumentName: "background",
+        functionName,
+    });
+    if (foreground === undefined || background === undefined) return undefined;
+
+    return { foreground, background };
+}
+
 function isSrgbChannel(value: number): boolean {
     return Number.isFinite(value) && value >= 0 && value <= 255;
 }

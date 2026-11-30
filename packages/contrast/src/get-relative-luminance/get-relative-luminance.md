@@ -43,3 +43,4 @@ Black is 0 and white is 1. The result is not rounded. Each channel is divided by
 ## Related
 
 - [`parseColor`](../parse-color/parse-color.md) returns the channels this function reads from a string.
+- [`getContrastRatio`](../get-contrast-ratio/get-contrast-ratio.md) compares the luminance of two colors.

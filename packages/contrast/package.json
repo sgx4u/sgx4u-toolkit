@@ -84,6 +84,13 @@
             "brotli": true
         },
         {
+            "name": "getContrastRatio",
+            "path": "dist/index.js",
+            "import": "{ getContrastRatio }",
+            "limit": "8 kB",
+            "brotli": true
+        },
+        {
             "name": "root",
             "path": "dist/index.js",
             "limit": "8 kB",

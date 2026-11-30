@@ -12,8 +12,9 @@ A function that takes one value takes it directly. A function that takes several
 
 `RGBColor` is `{ red: number; green: number; blue: number; alpha?: number }`. `alpha` defaults to `1` when a contrast function reads a color object.
 
-## Luminance
+## Luminance and contrast
 
-| Function                                                                         | Parameters                  | Returns               | Description                                               |
-| -------------------------------------------------------------------------------- | --------------------------- | --------------------- | --------------------------------------------------------- |
-| [`getRelativeLuminance`](./src/get-relative-luminance/get-relative-luminance.md) | `color: string \| RGBColor` | `number \| undefined` | Returns the WCAG 2.2 relative luminance of an sRGB color. |
+| Function                                                                         | Parameters                                                           | Returns               | Description                                                                |
+| -------------------------------------------------------------------------------- | -------------------------------------------------------------------- | --------------------- | -------------------------------------------------------------------------- |
+| [`getRelativeLuminance`](./src/get-relative-luminance/get-relative-luminance.md) | `color: string \| RGBColor`                                          | `number \| undefined` | Returns the WCAG 2.2 relative luminance of an sRGB color.                  |
+| [`getContrastRatio`](./src/get-contrast-ratio/get-contrast-ratio.md)             | `{ foreground: string \| RGBColor, background: string \| RGBColor }` | `number \| undefined` | Returns the WCAG 2.2 contrast ratio between a foreground and a background. |
