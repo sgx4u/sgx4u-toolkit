@@ -9,10 +9,6 @@ inputs:
         description: Use the pnpm store cache. Release publishes pass false.
         required: false
         default: "true"
-    install-args:
-        description: Extra arguments for pnpm install
-        required: false
-        default: ""
 runs:
     using: composite
     steps:
@@ -27,7 +23,7 @@ runs:
 
         - name: Install dependencies
           shell: bash
-          run: pnpm install --frozen-lockfile ${{ inputs.install-args }}
+          run: pnpm install --frozen-lockfile
 
         # Callers pass cache credentials as *_INPUT. A missing value leaves the
         # cache off instead of writing an empty token into the job environment.
