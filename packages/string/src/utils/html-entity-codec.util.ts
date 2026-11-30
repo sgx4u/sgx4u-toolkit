@@ -153,13 +153,18 @@ export function unescapeHTMLCall({
  * reference is left in place.
  *
  * @param level - Which names are recognized.
+ * @param isAttributeValue - Applies the HTML attribute-value rule: a name
+ * without its semicolon stays as text when `=` or an ASCII letter or digit
+ * follows it, so `?a=1&copy=2` keeps `&copy`.
  */
 export function unescapeHTMLText({
     value,
     level,
+    isAttributeValue = false,
 }: {
     value: string;
     level: HtmlEntityLevelType;
+    isAttributeValue?: boolean;
 }): string {
     let decoded = "";
     for (let index = 0; index < value.length;) {
@@ -169,7 +174,12 @@ export function unescapeHTMLText({
             continue;
         }
 
-        const reference = readReference({ value, index, level });
+        const reference = readReference({
+            value,
+            index,
+            level,
+            isAttributeValue,
+        });
         if (reference === undefined) {
             decoded += "&";
             index += 1;
@@ -261,16 +271,19 @@ type DecodedReferenceType = {
  * Reads one character reference that starts at `index`.
  *
  * @param level - Which names are recognized.
+ * @param isAttributeValue - Whether the attribute-value rule applies.
  * @returns The reference, or `undefined` when the text is not one.
  */
 function readReference({
     value,
     index,
     level,
+    isAttributeValue,
 }: {
     value: string;
     index: number;
     level: HtmlEntityLevelType;
+    isAttributeValue: boolean;
 }): DecodedReferenceType | undefined {
     const rest = value.slice(index + 1);
     const numeric = readNumericReference(rest);
@@ -281,7 +294,7 @@ function readReference({
         };
     }
 
-    return readNamedReference({ rest, index, level });
+    return readNamedReference({ rest, index, level, isAttributeValue });
 }
 
 /** A numeric reference and how many characters of the body it consumed. */
@@ -339,16 +352,20 @@ function isUnicodeScalar(codePoint: number): boolean {
  * Reads a named character reference.
  *
  * @param level - Which names are recognized.
+ * @param isAttributeValue - Whether a name without its semicolon is kept
+ * as text when `=` or an ASCII letter or digit follows it.
  * @returns The reference, or `undefined` when the name is not allowed.
  */
 function readNamedReference({
     rest,
     index,
     level,
+    isAttributeValue,
 }: {
     rest: string;
     index: number;
     level: HtmlEntityLevelType;
+    isAttributeValue: boolean;
 }): DecodedReferenceType | undefined {
     const matched = /^([A-Za-z][A-Za-z0-9]*)/u.exec(rest);
     if (matched === null) return undefined;
@@ -365,6 +382,12 @@ function readNamedReference({
     // legacy name at the start: `&notit;` reads as `&not` then `it;`.
     const optional = longestOptionalReference({ raw, level });
     if (optional === undefined) return undefined;
+    if (
+        isAttributeValue &&
+        /^[=A-Za-z0-9]/u.test(rest.charAt(optional.name.length))
+    ) {
+        return undefined;
+    }
 
     return { text: optional.text, nextIndex: index + 1 + optional.name.length };
 }

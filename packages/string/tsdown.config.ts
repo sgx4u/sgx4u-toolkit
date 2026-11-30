@@ -13,6 +13,7 @@ const libraryConfig: UserConfig = defineLibraryConfig({
         index: "src/index.ts",
         transliterate: "src/transliterate.ts",
         "html-entities": "src/html-entities.ts",
+        "html-parser": "src/html-parser.ts",
         "validators/locale": "src/validators/locale.ts",
     },
 });
