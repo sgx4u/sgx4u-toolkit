@@ -124,7 +124,7 @@ Rules were checked on `2026-11-30` (`rulesCheckedAt`).
 
 ### OpenAI strict
 
-[Structured outputs](https://platform.openai.com/docs/guides/structured-outputs) and [function calling](https://platform.openai.com/docs/guides/function-calling). Every object gets `additionalProperties: false`, and every property is listed in `required`. An optional property becomes a union with `null`. `nullable: true` becomes that union. `oneOf` becomes `anyOf`. The root must be an object and must not use `anyOf`. Local `$ref` and `$defs` stay, including recursion.
+[Structured outputs](https://platform.openai.com/docs/guides/structured-outputs) and [function calling](https://platform.openai.com/docs/guides/function-calling). Every object gets `additionalProperties: false`, and every property is listed in `required`. An optional property becomes a union with `null`. `nullable: true` becomes that union. `oneOf` becomes `anyOf`. The root must be an object and must not use `anyOf`. Local `$ref` and `$defs` stay, including recursion. A root `definitions` moves into `$defs`, and `#/definitions/...` references are rewritten to `#/$defs/...`. A reference to a `definitions` name that `$defs` already has is removed with a warning instead of being pointed at the other schema.
 
 `fineTuned: true` also drops `minLength`, `maxLength`, `pattern`, `format`, numeric bounds (including `exclusiveMinimum` and `exclusiveMaximum`), `patternProperties`, `minItems`, and `maxItems`. The fine-tuned list on the structured-outputs page names `minimum`, `maximum`, and `multipleOf`, and does not name the exclusive bounds. This package drops those too.
 
@@ -140,7 +140,7 @@ Warnings, without changing the schema, fire above 5000 properties, 10 nesting le
 
 ### Gemini
 
-[Structured output](https://ai.google.dev/gemini-api/docs/structured-output). The schema is JSON Schema for `parametersJsonSchema` or `responseJsonSchema`, not the legacy OpenAPI `parameters` / `responseSchema` pair. Those two fields are mutually exclusive. `minLength`, `maxLength`, `minProperties`, `maxProperties`, `uniqueItems`, `contains`, `minContains`, and `maxContains` are removed because Google strips them. `pattern` is not in the supported list and is not in the stripped list, so it is removed too. `const` becomes `enum`. `$ref` stays. A recursive `$ref` warns: required recursion can return `400 INVALID_ARGUMENT`.
+[Structured output](https://ai.google.dev/gemini-api/docs/structured-output). The schema is JSON Schema for `parametersJsonSchema` or `responseJsonSchema`, not the legacy OpenAPI `parameters` / `responseSchema` pair. Those two fields are mutually exclusive. `minLength`, `maxLength`, `minProperties`, `maxProperties`, `uniqueItems`, `contains`, `minContains`, and `maxContains` are removed because Google strips them. `pattern` is not in the supported list and is not in the stripped list, so it is removed too. `const` becomes `enum`. `$ref` stays. A recursive `$ref` warns: required recursion can return `400 INVALID_ARGUMENT`. A root `definitions` moves into `$defs`, and `#/definitions/...` references are rewritten to `#/$defs/...`. A reference to a `definitions` name that `$defs` already has is removed with a warning instead of being pointed at the other schema.
 
 Google does not publish a numeric depth. Nesting past 10 levels warns and asks you to flatten. Names start with a letter or underscore and then use letters, digits, underscores, dots, colons, or dashes, at most 128 characters.
 

@@ -1,4 +1,5 @@
 import { isPlainObject } from "@sgx4u/object";
+import { parseJSONPointer } from "@sgx4u/object/json-patch";
 import type { JsonSchemaObjectType } from "../types/json-schema-object.type.js";
 import type { ProviderRulesType } from "../types/provider-rules.type.js";
 import type {
@@ -33,6 +34,11 @@ interface TransformState {
     lossy: ToolSchemaLossyModeType;
     warnings: RecordedSchemaWarning[];
     recursivePointers: ReadonlySet<string>;
+    /**
+     * Root `definitions` names that clashed with `$defs` and were dropped,
+     * or `undefined` when the root `definitions` is not moved.
+     */
+    droppedDefinitionNames: ReadonlySet<string> | undefined;
     path: (string | number)[];
     stack: object[];
 }
@@ -103,6 +109,7 @@ export function transformSchemaDocument(
         lossy,
         warnings,
         recursivePointers: findRecursiveSchemaPointers(document),
+        droppedDefinitionNames: findDroppedDefinitionNames(document, rules),
         path: [],
         stack: [],
     };
@@ -110,6 +117,31 @@ export function transformSchemaDocument(
         schema: transformSchemaObject(document, state),
         warnings,
     };
+}
+
+/**
+ * Root `definitions` names that `moveDefinitions` will drop because the
+ * root `$defs` already has them.
+ *
+ * Returns `undefined` when the root `definitions` stays where it is, so
+ * `#/definitions` references are left alone.
+ */
+function findDroppedDefinitionNames(
+    document: JsonSchemaObjectType,
+    rules: ProviderRulesType,
+): ReadonlySet<string> | undefined {
+    if (!rules.moveDefinitionsToDefs || !isPlainObject(document.definitions)) {
+        return undefined;
+    }
+    const definitions =
+        isPlainObject(document.$defs) && rules.keptKeywords.has("$defs")
+            ? document.$defs
+            : {};
+    return new Set(
+        Object.keys(document.definitions).filter((name) =>
+            Object.hasOwn(definitions, name),
+        ),
+    );
 }
 
 /** Whether `node` describes an object, including a nullable object. */
@@ -529,7 +561,47 @@ function applyReference(
             false,
         );
     }
-    setOwn(output, "$ref", reference);
+    const retargeted = retargetDefinitionsReference(
+        reference,
+        state,
+        sentences,
+    );
+    if (retargeted !== undefined) setOwn(output, "$ref", retargeted);
+}
+
+/**
+ * The `$ref` to write once the root `definitions` has moved into `$defs`.
+ *
+ * `#/definitions` and `#/definitions/...` become `#/$defs...`. A reference
+ * to a name that was dropped for a `$defs` clash is removed with a warning
+ * and returns `undefined`, because pointing it at the `$defs` entry of the
+ * same name would silently swap in a different schema.
+ */
+function retargetDefinitionsReference(
+    reference: string,
+    state: TransformState,
+    sentences: string[],
+): string | undefined {
+    const dropped = state.droppedDefinitionNames;
+    const prefix = "#/definitions";
+    if (
+        dropped === undefined ||
+        (reference !== prefix && !reference.startsWith(`${prefix}/`))
+    ) {
+        return reference;
+    }
+    const name = parseJSONPointer(reference.slice(1))?.[1];
+    if (name !== undefined && dropped.has(String(name))) {
+        removeKeyword(
+            state,
+            sentences,
+            "$ref",
+            `Removed a $ref to definitions.${String(name)} because that definition was dropped for a $defs name clash.`,
+            true,
+        );
+        return undefined;
+    }
+    return `#/$defs${reference.slice(prefix.length)}`;
 }
 
 function rewriteOneOf(

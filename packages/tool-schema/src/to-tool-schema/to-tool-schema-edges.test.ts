@@ -631,3 +631,179 @@ describe("cyclic JavaScript input", () => {
         expect((cyclic.properties as { self: unknown }).self).toBe(cyclic);
     });
 });
+
+describe("definitions moved into $defs", () => {
+    const nodeSchema = {
+        type: "object",
+        properties: { node: { $ref: "#/definitions/Node" } },
+        required: ["node"],
+        definitions: { Node: { type: "string" } },
+    };
+
+    it.each([{ provider: "openai" as const }, { provider: "gemini" as const }])(
+        "retargets #/definitions references for $provider",
+        ({ provider }) => {
+            const result = toToolSchema({
+                schema: nodeSchema,
+                provider,
+                lossy: "drop",
+            });
+            const schema = result?.jsonSchema as {
+                properties: { node: { $ref?: string } };
+                $defs?: Record<string, unknown>;
+                definitions?: unknown;
+            };
+
+            expect(schema.properties.node.$ref).toBe("#/$defs/Node");
+            expect(schema.$defs).toEqual({ Node: { type: "string" } });
+            expect(schema.definitions).toBeUndefined();
+        },
+    );
+
+    it("keeps definitions and the original pointer for Anthropic", () => {
+        const result = toToolSchema({
+            schema: nodeSchema,
+            provider: "anthropic",
+            lossy: "drop",
+        });
+        const schema = result?.jsonSchema as {
+            properties: { node: { $ref?: string } };
+            definitions?: Record<string, unknown>;
+            $defs?: unknown;
+        };
+
+        expect(schema.properties.node.$ref).toBe("#/definitions/Node");
+        expect(schema.definitions).toEqual({ Node: { type: "string" } });
+        expect(schema.$defs).toBeUndefined();
+    });
+
+    it("retargets a pointer into a definition and the whole definitions map", () => {
+        const result = toToolSchema({
+            schema: {
+                type: "object",
+                properties: {
+                    inner: { $ref: "#/definitions/Box/properties/size" },
+                    all: { $ref: "#/definitions" },
+                },
+                required: ["inner", "all"],
+                definitions: {
+                    Box: {
+                        type: "object",
+                        properties: { size: { type: "number" } },
+                        required: ["size"],
+                    },
+                },
+            },
+            provider: "gemini",
+            lossy: "drop",
+        });
+        const properties = result?.jsonSchema?.properties as Record<
+            string,
+            { $ref?: string }
+        >;
+
+        expect(properties.inner?.$ref).toBe("#/$defs/Box/properties/size");
+        expect(properties.all?.$ref).toBe("#/$defs");
+    });
+
+    it("decodes an escaped definition name before checking for a clash", () => {
+        const result = toToolSchema({
+            schema: {
+                type: "object",
+                properties: { node: { $ref: "#/definitions/a~1b" } },
+                required: ["node"],
+                $defs: { "a/b": { type: "number" } },
+                definitions: { "a/b": { type: "string" } },
+            },
+            provider: "gemini",
+            lossy: "drop",
+        });
+        const node = (
+            result?.jsonSchema?.properties as { node: Record<string, unknown> }
+        ).node;
+
+        expect(node.$ref).toBeUndefined();
+    });
+
+    it("leaves #/definitions references alone when there is no root definitions", () => {
+        const result = toToolSchema({
+            schema: {
+                type: "object",
+                properties: { node: { $ref: "#/definitions/Node" } },
+                required: ["node"],
+            },
+            provider: "openai",
+            lossy: "drop",
+        });
+        const node = (
+            result?.jsonSchema?.properties as { node: { $ref?: string } }
+        ).node;
+
+        expect(node.$ref).toBe("#/definitions/Node");
+    });
+
+    it.each([{ provider: "openai" as const }, { provider: "gemini" as const }])(
+        "drops a reference to a clashing definitions name with a warning for $provider",
+        ({ provider }) => {
+            const result = toToolSchema({
+                schema: {
+                    type: "object",
+                    properties: {
+                        old: { $ref: "#/definitions/Node" },
+                        kept: { $ref: "#/definitions/Extra" },
+                        current: { $ref: "#/$defs/Node" },
+                    },
+                    required: ["old", "kept", "current"],
+                    $defs: { Node: { type: "number" } },
+                    definitions: {
+                        Node: { type: "string" },
+                        Extra: { type: "boolean" },
+                    },
+                },
+                provider,
+                lossy: "drop",
+            });
+            const properties = result?.jsonSchema?.properties as Record<
+                string,
+                { $ref?: string }
+            >;
+
+            expect(properties.old?.$ref).toBeUndefined();
+            expect(properties.kept?.$ref).toBe("#/$defs/Extra");
+            expect(properties.current?.$ref).toBe("#/$defs/Node");
+            expect(result?.jsonSchema?.$defs).toEqual({
+                Node: { type: "number" },
+                Extra: { type: "boolean" },
+            });
+            expect(result?.warnings).toEqual(
+                expect.arrayContaining([
+                    expect.objectContaining({
+                        path: "/definitions/Node",
+                        action: "dropped",
+                    }),
+                    expect.objectContaining({
+                        path: "/properties/old/$ref",
+                        keyword: "$ref",
+                        action: "dropped",
+                    }),
+                ]),
+            );
+        },
+    );
+
+    it("withholds the schema in error mode when a clashing reference is dropped", () => {
+        const result = toToolSchema({
+            schema: {
+                type: "object",
+                properties: { old: { $ref: "#/definitions/Node" } },
+                required: ["old"],
+                $defs: { Node: { type: "number" } },
+                definitions: { Node: { type: "string" } },
+            },
+            provider: "openai",
+            lossy: "error",
+        });
+
+        expect(result?.jsonSchema).toBeUndefined();
+    });
+});
