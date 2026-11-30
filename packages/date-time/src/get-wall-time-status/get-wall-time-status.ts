@@ -1,4 +1,3 @@
-import type { DatePartsInputType } from "../types/time.type.js";
 import type { WallTimeStatusType } from "../types/time-zone.type.js";
 import { rangeError } from "../utils/error.util.js";
 import {
@@ -6,15 +5,7 @@ import {
     instantFromWallTime,
 } from "../utils/time-zone.util.js";
 import { readValidatedParts } from "../utils/validated-parts.util.js";
-
-export type GetWallTimeStatusArgumentsType = {
-    /**
-     * The wall-clock fields. Omitted fields default to their minimum.
-     */
-    parts: DatePartsInputType;
-    /** An IANA name or a fixed offset. */
-    timeZone: string;
-};
+import type { GetWallTimeStatusArgumentsType } from "./get-wall-time-status.type.js";
 
 /**
  * Reports whether a wall time exists once, never, or twice.

@@ -11,3 +11,5 @@ export type MonthNameOptionsType = LocaleOptionsType & {
      */
     context?: "format" | "standalone";
 };
+
+export type GetMonthNamesArgumentsType = MonthNameOptionsType;

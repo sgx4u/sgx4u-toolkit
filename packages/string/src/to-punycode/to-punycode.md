@@ -1,6 +1,6 @@
 # `toPunycode`
 
-The ASCII hostname, or `undefined` when the input is not a domain.
+Converts a domain or label to ASCII punycode.
 
 ## Import
 
@@ -14,12 +14,27 @@ import { toPunycode } from "@sgx4u/string";
 function toPunycode(value: unknown): string | undefined;
 ```
 
+## Parameters
+
+### `value`
+
+- **Type:** `unknown`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The text this function reads.
+
 ## Examples
 
 ```ts
 toPunycode("hi");
+// "hi"
 ```
 
 ## Edge cases
 
 A non-string returns `undefined`.
+
+## Related
+
+- [`fromPunycode`](../from-punycode/from-punycode.md) Converts punycode to Unicode.
+

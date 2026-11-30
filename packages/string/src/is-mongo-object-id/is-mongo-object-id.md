@@ -1,6 +1,6 @@
 # `isMongoObjectId`
 
-Reports whether a string is 24 hexadecimal characters.
+Reports whether `value` is a MongoDB ObjectId.
 
 ## Import
 
@@ -14,12 +14,23 @@ import { isMongoObjectId } from "@sgx4u/string";
 function isMongoObjectId(value: unknown): boolean;
 ```
 
+## Parameters
+
+### `value`
+
+- **Type:** `unknown`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The text this function reads.
+
 ## Examples
 
 ```ts
 isMongoObjectId("value");
+// false
 ```
 
 ## Edge cases
 
 A non-string returns `false`.
+

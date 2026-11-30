@@ -11,22 +11,38 @@ import { getPercentageChange } from "@sgx4u/number";
 ## Signature
 
 ```ts
-function getPercentageChange(parameters: {
-    from: number;
-    to: number;
-}): number | undefined;
+function getPercentageChange(
+    getPercentageChangeArguments: GetPercentageChangeArgumentsType,
+): number | undefined;
 ```
+
+## Parameters
+
+### `from`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The starting number. Zero returns `undefined`.
+
+### `to`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The ending number.
 
 ## Examples
 
 ```ts
 getPercentageChange({ from: 50, to: 75 });
+// 50
 ```
 
 ## Edge cases
 
-- Invalid input returns `undefined` or `false`, and does not throw, unless this guide says otherwise.
+The function does not throw for the inputs described above.
 
 ## Related
 
-- `getPercentage`
+- [`getPercentage`](../get-percentage/get-percentage.md) Returns `100 * part / whole`, so a quarter of a whole is `25`.

@@ -1,10 +1,6 @@
 # `sealDeep`
 
-Seals `value` and every nested object with `Object.seal`, then returns the same reference. The walk matches `freezeDeep`: map and set contents are included, cycles are visited once, and primitives and functions are returned as-is. Existing properties stay writable. The only mutation is the seal itself.
-
-`{ value, circular }` is options only when `circular` is an own key and the object has no other string keys. `{ value: something }` alone is sealed as data.
-
-`"throw"` raises `RangeError` on a cycle before any object is sealed. `"skip"` and `"replace"` seal the cycle once, the same as `"preserve"`.
+Seals `value` and every nested object.
 
 ## Import
 
@@ -18,21 +14,16 @@ import { sealDeep } from "@sgx4u/object";
 function sealDeep(value: unknown): unknown;
 ```
 
-## Options
+## Parameters
 
 ### `value`
 
+- **Type:** `unknown`
+- **Required:** yes
 - **Default:**
-- **Meaning:** The value to seal when the argument is options.
+- **Meaning:** Pass a value, or `{ value, circular }` when `circular` is an own key. `{ value: something }` alone is data. Map and set contents are sealed. Cycles are visited once. The same reference is returned. Primitives and functions are returned as-is. Existing properties stay writable. The only mutation is the seal itself.
 
-### `circular`
-
-- **Default:** `"preserve"`
-- **Meaning:** An own `circular` key selects the options form. `"throw"` rejects a cycle.
-
-Unknown `circular` throws `RangeError`.
-
-## Example
+## Examples
 
 ```ts
 const value = { id: 1 };
@@ -42,10 +33,16 @@ sealDeep(value);
 
 ## Edge cases
 
-| Input                                          | Result                                 |
-| ---------------------------------------------- | -------------------------------------- |
-| A plain object                                 | Sealed, and still writable             |
-| Nested objects, arrays, map values, set values | Sealed                                 |
-| A cycle with the default policy                | Sealed once                            |
-| `circular: "throw"` and a cycle                | `RangeError`. The value stays unsealed |
-| `{ value: data }` with no `circular` key       | That object is sealed as data          |
+A plain object: Sealed, and still writable.
+Nested objects, arrays, map values, set values: Sealed.
+A cycle with the default policy: Sealed once.
+`circular: "throw"` and a cycle: `RangeError`. The value stays unsealed.
+`{ value: data }` with no `circular` key: That object is sealed as data.
+
+Throws `RangeError` when `circular` is unknown, or when `circular` is `"throw"` and a cycle is found.
+
+## Related
+
+- [`preventExtensionsDeep`](../prevent-extensions-deep/prevent-extensions-deep.md) Use it when you want to stop new properties without sealing.
+- [`isFrozenObject`](../is-frozen-object/is-frozen-object.md) Use it when only the value itself must be frozen.
+- [`isDeepFrozen`](../is-deep-frozen/is-deep-frozen.md) Use it when nested objects must be frozen too.

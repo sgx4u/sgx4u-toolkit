@@ -14,18 +14,27 @@ import { isNonPositive } from "@sgx4u/number";
 function isNonPositive(value: unknown): boolean;
 ```
 
+## Parameters
+
+### `value`
+
+- **Type:** `unknown`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The value to read.
+
 ## Examples
 
 ```ts
 isNonPositive(0);
+// true
 ```
 
 ## Edge cases
 
-- Non-numbers return `false`.
-- The function does not throw.
+A value that fails the check returns `false`.
 
 ## Related
 
-- `isNonNegative`
-- `isNegative`
+- [`isNonNegative`](../is-non-negative/is-non-negative.md) Reports whether `value` is a number greater than or equal to zero.
+- [`isNegative`](../is-negative/is-negative.md) Reports whether `value` is a number less than zero.

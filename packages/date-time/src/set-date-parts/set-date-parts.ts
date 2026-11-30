@@ -1,10 +1,5 @@
-import type { DateInputType } from "../types/date-input.type.js";
 import type { DatePartsInputType } from "../types/time.type.js";
-import type {
-    DisambiguationOptionsType,
-    OverflowType,
-    TimeZoneOptionsType,
-} from "../types/options.type.js";
+
 import { setPartsOnInstant } from "../utils/arithmetic.util.js";
 import { readDateInput } from "../utils/date-input.util.js";
 import { rangeError, typeError } from "../utils/error.util.js";
@@ -12,18 +7,7 @@ import {
     resolveDisambiguation,
     resolveTimeZone,
 } from "../utils/time-zone.util.js";
-
-export type SetDatePartsArgumentsType = TimeZoneOptionsType &
-    DisambiguationOptionsType & {
-        date: DateInputType;
-        parts: Partial<DatePartsInputType>;
-        /**
-         * What to do when the day does not exist in the resulting month.
-         *
-         * @defaultValue `"constrain"`
-         */
-        overflow?: OverflowType;
-    };
+import type { SetDatePartsArgumentsType } from "./set-date-parts.type.js";
 
 /**
  * Returns a date with some wall-clock fields replaced.

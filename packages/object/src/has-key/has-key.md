@@ -1,6 +1,6 @@
 # `hasKey`
 
-Reports whether an object has a key. Inherited keys count only when inherited is true.
+Reports whether `object` has `key`.
 
 ## Import
 
@@ -11,21 +11,48 @@ import { hasKey } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function hasKey({ object, key, inherited = false });
+function hasKey(hasKeyArguments: HasKeyArgumentsType): boolean;
 ```
 
-The input is not mutated. Invalid values return `false` for predicates and `undefined` for readers that cannot interpret the value. These functions do not throw.
+## Parameters
 
-## Example
+### `object`
+
+- **Type:** `unknown`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The value to inspect. `null` and primitives return `false`.
+
+### `key`
+
+- **Type:** `PropertyKey`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The property name to look up.
+
+### `inherited`
+
+- **Type:** `boolean`
+- **Required:** no
+- **Default:** `false`
+- **Meaning:** When true, inherited properties count.
+
+## Examples
 
 ```ts
-hasKey({ object: {}, key: "toString", inherited: true }); // true
+hasKey({ object: {}, key: "toString", inherited: true })
+// true
 ```
 
 ## Edge cases
 
-| Value                      | Result                                                                                                      |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `null`, a number, a string | PredicateType returns `false`. A key list returns `undefined`.                                              |
-| An array                   | Not a plain object. `isObjectLike` returns `true`.                                                          |
-| A cycle                    | `isJSONValue` returns `false`. `hasCircularReference` returns `true`. `isDeepFrozen` visits the cycle once. |
+Own properties are checked with `Object.hasOwn`. Inherited properties are checked with `in` only when `inherited` is true. `null` returns `false` instead of throwing.
+
+An array: Not a plain object. `isObjectLike` returns `true`.
+A cycle: `isJSONValue` returns `false`. `hasCircularReference` returns `true`. `isDeepFrozen` visits the cycle once.
+
+## Related
+
+- [`hasPath`](../has-path/has-path.md) Use it when the question is about a nested path.
+- [`getObjectKeys`](../get-object-keys/get-object-keys.md) Use it when you need the key list, not a yes or no.
+- [`hasOwnKey`](../has-own-key/has-own-key.md) Use it when only an own property counts.

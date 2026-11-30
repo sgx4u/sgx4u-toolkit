@@ -1,14 +1,14 @@
+import type { DividePreciseArgumentsType } from "./divide-precise.type.js";
 import { divideDecimal } from "../utils/decimal-arithmetic.util.js";
 
 /**
  * Divides two decimal values. A divisor of `0` or `-0` returns `undefined`. A repeating result is rounded to 15 fractional digits, ties away from zero.
  */
-export function dividePrecise(parameters: {
-    first: number;
-    second: number;
-}): number | undefined {
+export function dividePrecise(
+    dividePreciseArguments: DividePreciseArgumentsType,
+): number | undefined {
     return divideDecimal({
-        first: parameters.first,
-        second: parameters.second,
+        first: dividePreciseArguments.first,
+        second: dividePreciseArguments.second,
     });
 }

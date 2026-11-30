@@ -2,6 +2,7 @@
  * The check is a practical address shape. It is not an RFC 5322 parser.
  */
 export type IsEmailOptionsType = {
+    /** The text this function reads. */
     value: string;
     /**
      * When `true`, `Name <user@example.com>` is accepted.

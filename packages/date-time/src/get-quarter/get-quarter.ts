@@ -1,12 +1,6 @@
-import type { DateInputType } from "../types/date-input.type.js";
 import { readDateInput } from "../utils/date-input.util.js";
 import { readDateParts, resolveTimeZone } from "../utils/time-zone.util.js";
-
-export type GetQuarterArgumentsType = {
-    date: DateInputType;
-    /** Zone used to read the calendar month. */
-    timeZone?: string;
-};
+import type { GetQuarterArgumentsType } from "./get-quarter.type.js";
 
 /**
  * Returns the calendar quarter, from 1 through 4.

@@ -1,6 +1,6 @@
 # `unitedKingdomHolidays`
 
-England and Wales bank holidays for one year, shaped for `holidays`.
+England and Wales bank holidays for one year, as `{ date, name }`.
 
 ## Import
 

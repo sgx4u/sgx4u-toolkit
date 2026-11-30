@@ -6,9 +6,15 @@ export type ConvertCaseOptionsType = Omit<
     CaseConversionOptionsType,
     "value"
 > & {
+    /** The text this function reads. */
     value: string;
+    /** The case to convert to. */
     case: CaseNameType;
-    /** Title-case style. Used when `case` is `"title"`. */
+    /**
+     * Title-case style. Used when `case` is `"title"`.
+     *
+     * @defaultValue `"capitalize-every-word"`
+     */
     style?: TitleCaseStyleType;
     /** Title-case small words. Used when `case` is `"title"`. */
     smallWords?: readonly string[];

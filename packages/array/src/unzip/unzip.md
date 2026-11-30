@@ -1,8 +1,6 @@
 # `unzip`
 
-Turns an array of tuples into columns. This is the inverse of `zip` when every row has the same length. The input is not mutated.
-
-The result has one column per cell of the longest row. A slot that is not an array counts as an empty row. A shorter row contributes `undefined` for each missing cell.
+Turns an array of tuples into columns.
 
 ## Import
 
@@ -23,6 +21,8 @@ A non-array argument returns `undefined`.
 ### `array`
 
 - **Type:** `readonly unknown[]`
+- **Required:** yes
+- **Default:**
 - **Meaning:** Rows. Each row should be an array. Pass the array itself, not an arguments object.
 
 ## Examples
@@ -31,9 +31,11 @@ A non-array argument returns `undefined`.
 unzip([
     [1, 2],
     [3, 4],
-]); // [[1, 3], [2, 4]]
+]);
+// [[1, 3], [2, 4]]
 
-unzip([[1, 2], [3]]); // [[1, 3], [2, undefined]]
+unzip([[1, 2], [3]]);
+// [[1, 3], [2, undefined]]
 
 unzip(
     zip({
@@ -49,10 +51,8 @@ unzip(
 
 ## Edge cases
 
-- `null`, `{}`, a string, a typed array, a `Set`, or a generator returns `undefined`.
-- An empty list returns a new `[]`.
-- A non-array row is an empty row. It does not throw.
-- A hole in a row becomes `undefined`.
-- `unzip(zip({ arrays, mode: "shortest" }))` restores each input truncated to the shortest length when that length is greater than `0`.
-- Zipping arrays whose shortest length is `0` produces no tuples, so `unzip` returns `[]` rather than a list of empty arrays.
-- The input is not mutated. Each column is a new array.
+The result has one column per cell of the longest row. A slot that is not an array counts as an empty row. A shorter row contributes `undefined` for each missing cell.
+
+This is the inverse of `zip` when every row has the same length. The input is not mutated.
+
+`null`, `{}`, a string, a typed array, a `Set`, or a generator returns `undefined`. An empty list returns a new `[]`. A non-array row is an empty row. It does not throw. A hole in a row becomes `undefined`. `unzip(zip({ arrays, mode: "shortest" }))` restores each input truncated to the shortest length when that length is greater than `0`. Zipping arrays whose shortest length is `0` produces no tuples, so `unzip` returns `[]` rather than a list of empty arrays. The input is not mutated. Each column is a new array.

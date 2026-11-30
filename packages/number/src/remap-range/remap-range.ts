@@ -1,14 +1,10 @@
+import type { RemapRangeArgumentsType } from "./remap-range.type.js";
 /**
  * Maps `value` linearly from `[fromStart, fromEnd]` onto `[toStart, toEnd]`. `amount` is not involved; the source position is the ratio. Set `clamp` to clamp the input to the source range first.
  */
-export function remapRange(parameters: {
-    value: number;
-    fromStart: number;
-    fromEnd: number;
-    toStart: number;
-    toEnd: number;
-    clamp?: boolean;
-}): number | undefined {
+export function remapRange(
+    remapRangeArguments: RemapRangeArgumentsType,
+): number | undefined {
     const {
         value,
         fromStart,
@@ -16,7 +12,7 @@ export function remapRange(parameters: {
         toStart,
         toEnd,
         clamp: shouldClamp = false,
-    } = parameters;
+    } = remapRangeArguments;
     if (
         ![value, fromStart, fromEnd, toStart, toEnd].every((entry) =>
             Number.isFinite(entry),

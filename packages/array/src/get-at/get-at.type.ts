@@ -1,4 +1,5 @@
 export type GetAtArgumentsType<Item> = {
+    /** The array to read. A non-array returns `undefined`. */
     array: readonly Item[];
 
     /**

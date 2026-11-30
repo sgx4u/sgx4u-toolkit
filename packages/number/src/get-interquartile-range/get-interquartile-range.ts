@@ -1,5 +1,6 @@
 import { getQuartiles } from "../get-quartiles/get-quartiles.js";
 
+/** Returns the distance between the upper and lower quartiles. */
 export function getInterquartileRange(
     values: readonly number[],
 ): number | undefined {

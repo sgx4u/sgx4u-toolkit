@@ -1,6 +1,6 @@
 # `getLongestCommonPrefix`
 
-Returns the shared leading items. Result items come from `first`.
+Returns the shared leading items.
 
 ## Import
 
@@ -20,28 +20,36 @@ function getLongestCommonPrefix<Item>(
 
 ### `first`
 
+- **Type:** `readonly Item[]`
+- **Required:** yes
+- **Default:**
 - **Meaning:** The first sequence. Result items come from here.
 
 ### `second`
 
+- **Type:** `readonly Item[]`
+- **Required:** yes
+- **Default:**
 - **Meaning:** The second sequence.
 
 ### `equals`
 
+- **Type:** `EqualsType<Item>`
+- **Required:** no
+- **Default:** SameValueZero
 - **Meaning:** Optional comparer. Defaults to SameValueZero.
 
 ## Examples
 
 ```ts
-getLongestCommonPrefix({ first: [1, 2, 3], second: [1, 2, 9] }); // [1, 2]
+getLongestCommonPrefix({ first: [1, 2, 3], second: [1, 2, 9] });
+// [1, 2]
 ```
 
 ## Edge cases
 
-| Input                                           | Result             |
-| ----------------------------------------------- | ------------------ |
-| Either side is not an array                     | `undefined`        |
-| The first items differ, or either side is empty | `[]`               |
-| `equals` is not a function                      | Throws `TypeError` |
+Result items come from `first`.
+
+When either side is not an array, the result is `undefined`. When the first items differ, or either side is empty, the result is `[]`. When `equals` is not a function, the function throws `TypeError`.
 
 The result is a new array. The inputs are not mutated.

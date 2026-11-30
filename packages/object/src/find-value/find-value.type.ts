@@ -1,6 +1,7 @@
 import type { PathSegmentType } from "../types/path.type.js";
 
 export type FindValueArgumentsType = {
+    /** The value to search. A primitive is visited once. */
     object: unknown;
     /**
      * Returns true when this node is the match.

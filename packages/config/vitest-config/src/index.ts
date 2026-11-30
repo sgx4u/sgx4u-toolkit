@@ -1,5 +1,4 @@
 /**
- * Each function lives in a kebab-case folder with the implementation, the
- * test, and a folder `index.ts`. This file re-exports that folder.
+ * Public entry for `@sgx4u/vitest-config`. Re-exports only.
  */
-export { definePackageVitestConfig } from "./define-package-vitest-config/index.js";
+export { definePackageVitestConfig } from "./define-package-vitest-config/define-package-vitest-config.js";

@@ -3,9 +3,7 @@ import { readDateInput, resolveNow } from "../utils/date-input.util.js";
 import { typeError } from "../utils/error.util.js";
 import { parseEnglishRange } from "../utils/natural-language.util.js";
 import { resolveTimeZone } from "../utils/time-zone.util.js";
-import type { ParseNaturalDateArgumentsType } from "../parse-natural-date/parse-natural-date.type.js";
-
-export type ParseNaturalDateRangeArgumentsType = ParseNaturalDateArgumentsType;
+import type { ParseNaturalDateRangeArgumentsType } from "./parse-natural-date-range.type.js";
 
 /**
  * Parses an English date range.

@@ -1,6 +1,6 @@
 # `unitedKingdomHolidayRules`
 
-Lists bank holidays for England and Wales, moving a weekend holiday to the next free weekday.
+Bank holidays for England and Wales.
 
 ## Import
 
@@ -15,9 +15,9 @@ import { getHolidaysInYear } from "@sgx4u/date-time";
 const unitedKingdomHolidayRules: readonly HolidayRuleType[];
 ```
 
-## Options
+## Parameters
 
-This function has no options.
+This value has no parameters.
 
 ## Examples
 

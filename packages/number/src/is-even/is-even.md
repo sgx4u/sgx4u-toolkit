@@ -14,18 +14,27 @@ import { isEven } from "@sgx4u/number";
 function isEven(value: unknown): boolean;
 ```
 
+## Parameters
+
+### `value`
+
+- **Type:** `unknown`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The value to read.
+
 ## Examples
 
 ```ts
 isEven(2);
+// true
 ```
 
 ## Edge cases
 
-- Non-numbers return `false`.
-- The function does not throw.
+The function does not throw for the inputs described above.
 
 ## Related
 
-- `isOdd`
-- `isInteger`
+- [`isOdd`](../is-odd/is-odd.md) Reports whether `value` is a finite odd integer.
+- [`isInteger`](../is-integer/is-integer.md) Reports whether `value` is an integer number.

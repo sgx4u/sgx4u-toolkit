@@ -8,6 +8,7 @@
 export type Base64PaddingType = "required" | "optional";
 
 export type IsBase64OptionsType = {
+    /** The text this function reads. */
     value: string;
     /**
      * When `true`, the alphabet uses `-` and `_` instead of `+` and `/`.

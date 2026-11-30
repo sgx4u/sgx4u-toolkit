@@ -8,6 +8,7 @@ export type CountdownOptionsType = Omit<
 >;
 
 export type GetCountdownPartsArgumentsType = NowOptionsType & {
+    /** The instant being counted down to. */
     target: DateInputType;
     /**
      * Days are 24-hour stretches of elapsed time.

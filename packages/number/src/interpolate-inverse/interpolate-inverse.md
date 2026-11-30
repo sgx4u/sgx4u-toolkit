@@ -11,24 +11,46 @@ import { interpolateInverse } from "@sgx4u/number";
 ## Signature
 
 ```ts
-function interpolateInverse(parameters: {
-    start: number;
-    end: number;
-    value: number;
-}): number | undefined;
+function interpolateInverse(
+    interpolateInverseArguments: InterpolateInverseArgumentsType,
+): number | undefined;
 ```
+
+## Parameters
+
+### `start`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** Start of the interval.
+
+### `end`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** End of the interval.
+
+### `value`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The number whose position between `start` and `end` is returned.
 
 ## Examples
 
 ```ts
 interpolateInverse({ start: 0, end: 10, value: 5 });
+// 0.5
 ```
 
 ## Edge cases
 
-- Invalid input returns `undefined` or `false`, and does not throw, unless this guide says otherwise.
+Input the function cannot use returns `undefined`.
 
 ## Related
 
-- `interpolateLinear`
-- `normalize`
+- [`interpolateLinear`](../interpolate-linear/interpolate-linear.md) Returns `start + (end - start) * amount`.
+- [`normalize`](../normalize/normalize.md) Maps `value` from `[start, end]` onto `[0, 1]`.

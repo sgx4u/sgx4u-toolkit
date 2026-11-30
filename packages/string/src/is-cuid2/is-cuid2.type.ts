@@ -1,4 +1,5 @@
 export type IsCUID2OptionsType = {
+    /** The text this function reads. */
     value: string;
     /**
      * Expected length, counting every character.

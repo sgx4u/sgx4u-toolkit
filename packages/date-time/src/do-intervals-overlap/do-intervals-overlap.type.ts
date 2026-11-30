@@ -11,6 +11,8 @@ export type DoIntervalsOverlapOptionsType = {
 };
 
 export type DoIntervalsOverlapArgumentsType = DoIntervalsOverlapOptionsType & {
+    /** The first interval. */
     first: IntervalType;
+    /** The second interval. */
     second: IntervalType;
 };

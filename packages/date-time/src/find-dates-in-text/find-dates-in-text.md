@@ -1,6 +1,6 @@
 # `findDatesInText`
 
-Finds English date phrases in a longer text and returns each match with its index.
+Finds English date phrases in a longer text.
 
 ## Import
 

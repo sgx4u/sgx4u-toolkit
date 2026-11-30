@@ -6,10 +6,12 @@ import type {
     TrailingZeroDisplayType,
     UseGroupingType,
 } from "../types/format-display.type.js";
-import type { NumberConfigType } from "../types/number-config.type.js";
 import type { QuantileMethodType } from "../types/quantile-method.type.js";
 import type { RoundingModeType } from "../types/rounding-mode.type.js";
-import type { NumberInstanceType } from "./create-number.type.js";
+import type {
+    NumberConfigType,
+    NumberInstanceType,
+} from "./create-number.type.js";
 import { defaultRelativeTolerance } from "../constants/number-defaults.constants.js";
 import { quantileMethods } from "../constants/quantile-methods.constants.js";
 import { roundingModes } from "../constants/rounding-modes.constants.js";
@@ -259,12 +261,12 @@ export function createNumber<
             formatDefaults(bound),
         ),
         formatCurrency: (
-            parameters: Omit<
+            formatCurrencyArguments: Omit<
                 Parameters<typeof formatCurrency>[0],
                 "currency"
             > & { currency?: string },
         ): ReturnType<typeof formatCurrency> => {
-            const currency = parameters.currency ?? bound.currency;
+            const currency = formatCurrencyArguments.currency ?? bound.currency;
             if (currency === undefined) {
                 throw new RangeError(
                     "currency is required. Received no currency.",
@@ -273,7 +275,7 @@ export function createNumber<
 
             return formatCurrency(
                 merge({
-                    parameters: { ...parameters, currency },
+                    callArguments: { ...formatCurrencyArguments, currency },
                     defaults: {
                         ...formatDefaults(bound),
                         currencyDisplay: bound.currencyDisplay,
@@ -302,12 +304,13 @@ export function createNumber<
         fromRomanNumeral,
         getAbsolute,
         getCurrencySymbol: (
-            parameters: Omit<
+            getCurrencySymbolArguments: Omit<
                 Parameters<typeof getCurrencySymbol>[0],
                 "currency"
             > & { currency?: string },
         ): ReturnType<typeof getCurrencySymbol> => {
-            const currency = parameters.currency ?? bound.currency;
+            const currency =
+                getCurrencySymbolArguments.currency ?? bound.currency;
             if (currency === undefined) {
                 throw new RangeError(
                     "currency is required. Received no currency.",
@@ -316,7 +319,10 @@ export function createNumber<
 
             return getCurrencySymbol(
                 merge({
-                    parameters: { ...parameters, currency },
+                    callArguments: {
+                        ...getCurrencySymbolArguments,
+                        currency,
+                    },
                     defaults: {
                         currencyDisplay: bound.currencyDisplay,
                         ...(bound.locale === undefined
@@ -498,20 +504,23 @@ function formatDefaults(bound: BoundConfigType): {
     };
 }
 
-function withDefaults<Parameters extends object, Result>(
-    targetFunction: (parameters: Parameters) => Result,
-    defaults: { [Key in keyof Parameters]?: Parameters[Key] | undefined },
-): (parameters: Parameters) => Result {
-    return (parameters) => targetFunction(merge({ parameters, defaults }));
+function withDefaults<ArgumentRecord extends object, Result>(
+    targetFunction: (callArguments: ArgumentRecord) => Result,
+    defaults: {
+        [Key in keyof ArgumentRecord]?: ArgumentRecord[Key] | undefined;
+    },
+): (callArguments: ArgumentRecord) => Result {
+    return (callArguments) =>
+        targetFunction(merge({ callArguments, defaults }));
 }
 
-function merge<Parameters extends object>({
-    parameters,
+function merge<ArgumentRecord extends object>({
+    callArguments,
     defaults,
 }: {
-    parameters: Parameters;
-    defaults: Partial<Parameters>;
-}): Parameters {
+    callArguments: ArgumentRecord;
+    defaults: Partial<ArgumentRecord>;
+}): ArgumentRecord {
     const merged: Record<string, unknown> = {};
     for (const [key, value] of Object.entries(defaults)) {
         if (value !== undefined) {
@@ -519,13 +528,13 @@ function merge<Parameters extends object>({
         }
     }
 
-    for (const [key, value] of Object.entries(parameters)) {
+    for (const [key, value] of Object.entries(callArguments)) {
         if (value !== undefined) {
             merged[key] = value;
         }
     }
 
-    return merged as Parameters;
+    return merged as ArgumentRecord;
 }
 
 function validateConfig(config: NumberConfigType): void {

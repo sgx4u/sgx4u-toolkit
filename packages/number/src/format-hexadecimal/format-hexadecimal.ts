@@ -1,21 +1,20 @@
+import type { FormatHexadecimalArgumentsType } from "./format-hexadecimal.type.js";
 import { toBase } from "../to-base/to-base.js";
 
 /**
  * Formats an integer as hexadecimal. `prefix` defaults to `true` and `uppercase` defaults to `false`.
  */
-export function formatHexadecimal(parameters: {
-    value: number | bigint;
-    prefix?: boolean;
-    minimumDigits?: number;
-    uppercase?: boolean;
-}): string | undefined {
+export function formatHexadecimal(
+    formatHexadecimalArguments: FormatHexadecimalArgumentsType,
+): string | undefined {
     const digits = toBase({
-        value: parameters.value,
+        value: formatHexadecimalArguments.value,
         base: 16,
-        prefix: parameters.prefix ?? true,
-        minimumDigits: parameters.minimumDigits ?? 1,
+        prefix: formatHexadecimalArguments.prefix ?? true,
+        minimumDigits: formatHexadecimalArguments.minimumDigits ?? 1,
     });
-    if (digits === undefined || parameters.uppercase !== true) return digits;
+    if (digits === undefined || formatHexadecimalArguments.uppercase !== true)
+        return digits;
 
     const negative = digits.startsWith("-");
     const body = negative ? digits.slice(1) : digits;

@@ -1,13 +1,6 @@
-import type { DateInputType } from "../types/date-input.type.js";
-import type { IntervalType } from "../types/interval.type.js";
 import { readDateInput } from "../utils/date-input.util.js";
 import { isIntervalValue } from "../utils/interval.util.js";
-
-export type IsWithinIntervalArgumentsType = {
-    date: DateInputType;
-    /** The half-open interval. */
-    interval: IntervalType;
-};
+import type { IsWithinIntervalArgumentsType } from "./is-within-interval.type.js";
 
 /**
  * Reports whether a date is inside a half-open interval.

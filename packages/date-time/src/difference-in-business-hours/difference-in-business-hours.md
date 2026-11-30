@@ -1,6 +1,6 @@
 # `differenceInBusinessHours`
 
-Returns the signed number of working hours between two instants.
+Returns the working hours between two dates.
 
 ## Import
 

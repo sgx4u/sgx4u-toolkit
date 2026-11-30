@@ -1,10 +1,6 @@
 # `paginate`
 
-Returns one page of items plus the metadata for a pager. `page` is 1-based.
-
-`pageCount` is `0` when the source is empty, and otherwise `Math.ceil(totalCount / pageSize)`. `offset` is `(page - 1) * pageSize`. `hasPreviousPage` is `page > 1 && totalCount > 0`. `hasNextPage` is `page < pageCount`.
-
-A page past the end has `items: []` and still reports that metadata.
+Returns one page of items plus the metadata for a pager.
 
 ## Import
 
@@ -26,14 +22,23 @@ function paginate<Item>(
 
 ### `array`
 
+- **Type:** `readonly Item[]`
+- **Required:** yes
+- **Default:**
 - **Meaning:** Items to page.
 
 ### `page`
 
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
 - **Meaning:** 1-based page number. A finite integer greater than or equal to 1.
 
 ### `pageSize`
 
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
 - **Meaning:** Maximum items on a page. A positive integer.
 
 ## Examples
@@ -48,15 +53,12 @@ paginate({ array: ["a"], page: 3, pageSize: 1 });
 
 ## Edge cases
 
-| Input                                | Result                                                              |
-| ------------------------------------ | ------------------------------------------------------------------- |
-| `array` is not an array              | `undefined`                                                         |
-| Empty source                         | `pageCount` is `0`, `items` is `[]`, both neighbour flags are false |
-| Page past the end                    | `items` is `[]`. Metadata stays accurate                            |
-| `pageSize` is `1`                    | One item per page, except a short last page                         |
-| `page` is less than 1                | Throws `RangeError`                                                 |
-| `page` is not a finite integer       | Throws `TypeError` or `RangeError`                                  |
-| `pageSize` is not a positive integer | Throws `TypeError` or `RangeError`                                  |
-| A sparse hole                        | The hole is an `undefined` element in a dense `items` array         |
+A page past the end has `items: []` and still reports that metadata.
+
+`pageCount` is `0` when the source is empty, and otherwise `Math.ceil(totalCount / pageSize)`. `offset` is `(page - 1) * pageSize`. `hasPreviousPage` is `page > 1 && totalCount > 0`. `hasNextPage` is `page < pageCount`.
+
+`page` is 1-based.
+
+When `array` is not an array, the result is `undefined`. When empty source, the result is `pageCount` is `0`, `items` is `[]`, both neighbour flags are false. When page past the end, the result is `items` is `[]`. Metadata stays accurate. When `pageSize` is `1`, the result is One item per page, except a short last page. When `page` is less than 1, the function throws `RangeError`. When `page` is not a finite integer, the function throws `TypeError` or `RangeError`. When `pageSize` is not a positive integer, the function throws `TypeError` or `RangeError`. When a sparse hole, the result is the hole is an `undefined` element in a dense `items` array.
 
 `items` is a new array. The input is not mutated.

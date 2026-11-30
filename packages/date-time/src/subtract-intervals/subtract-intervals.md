@@ -1,6 +1,6 @@
 # `subtractIntervals`
 
-Returns the remaining pieces of an interval after other intervals are removed.
+Returns the parts of the source interval that `removed` does not cover.
 
 ## Import
 

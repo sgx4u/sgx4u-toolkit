@@ -10,7 +10,9 @@ export type LocaleNumberSymbolsType = {
     group: string;
     /** Sign used before a positive number when a sign is shown. */
     plusSign: string;
+    /** Sign used before a negative number. */
     minusSign: string;
+    /** Character after a percentage. */
     percentSign: string;
     /** Word or symbol used for positive infinity. */
     infinity: string;

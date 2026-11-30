@@ -16,7 +16,10 @@ export type DifferenceInUnitOptionsType = TimeZoneOptionsType & {
 };
 
 export type DifferenceInUnitArgumentsType = DifferenceInUnitOptionsType & {
+    /** The end instant. */
     later: DateInputType;
+    /** The start instant. */
     earlier: DateInputType;
+    /** The unit to count. */
     unit: TimeUnitType;
 };

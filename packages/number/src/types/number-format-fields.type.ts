@@ -19,9 +19,29 @@ export type NumberFormatFieldsType = {
      * @defaultValue The runtime locale.
      */
     locale?: string | readonly string[];
+    /**
+     * Minimum number of digits after the decimal point.
+     *
+     * @defaultValue The `Intl` default for the locale.
+     */
     minimumFractionDigits?: number;
+    /**
+     * Maximum number of digits after the decimal point.
+     *
+     * @defaultValue The `Intl` default for the locale.
+     */
     maximumFractionDigits?: number;
+    /**
+     * Minimum number of significant digits.
+     *
+     * @defaultValue The `Intl` default for the locale.
+     */
     minimumSignificantDigits?: number;
+    /**
+     * Maximum number of significant digits.
+     *
+     * @defaultValue The `Intl` default for the locale.
+     */
     maximumSignificantDigits?: number;
     /**
      * When grouping separators are shown.

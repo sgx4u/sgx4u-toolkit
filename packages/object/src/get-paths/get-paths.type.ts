@@ -19,6 +19,8 @@ export type GetPathsArgumentsType = {
      * Used for a path that is missing, illegal, or a sparse hole.
      *
      * A present value of `undefined` does not select this default.
+     *
+     * @defaultValue `undefined`
      */
     defaultValue?: unknown;
 

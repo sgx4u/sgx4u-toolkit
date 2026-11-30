@@ -11,28 +11,66 @@ import { formatBytes } from "@sgx4u/number";
 ## Signature
 
 ```ts
-function formatBytes(parameters: {
-    value: number;
-    locale?: string | readonly string[];
-    standard?: ByteStandardType;
-    bits?: boolean;
-    signed?: boolean;
-    maximumFractionDigits?: number;
-}): string | undefined;
+function formatBytes(
+    formatBytesArguments: FormatBytesArgumentsType,
+): string | undefined;
 ```
+
+## Parameters
+
+### `value`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The byte count, or the bit count when `bits` is true.
+
+### `locale`
+
+- **Type:** `string | readonly string[]`
+- **Required:** no
+- **Default:** The runtime locale, read on each call.
+- **Meaning:** Locale or locale list passed to `Intl`.
+
+### `standard`
+
+- **Type:** `ByteStandardType`
+- **Required:** no
+- **Default:** `"SI"`
+- **Meaning:** `"SI"` steps by 1000. `"IEC"` steps by 1024.
+
+### `bits`
+
+- **Type:** `boolean`
+- **Required:** no
+- **Default:** `false`
+- **Meaning:** Whether `value` counts bits instead of bytes.
+
+### `signed`
+
+- **Type:** `boolean`
+- **Required:** no
+- **Default:** `false`
+- **Meaning:** Whether a positive value keeps a plus sign.
+
+### `maximumFractionDigits`
+
+- **Type:** `number`
+- **Required:** no
+- **Default:** `2`
+- **Meaning:** Maximum number of digits after the decimal point.
 
 ## Examples
 
 ```ts
-formatBytes({ value: 1340 });
+formatBytes({ value: 1024, bits: true, standard: "IEC", locale: "en-US" });
+// "1 Kibit"
 ```
 
 ## Edge cases
 
-- A non-finite value returns `undefined`.
-- IEC byte units use kibibyte names when `Intl` has them, and `KiB` otherwise.
-- IEC bit counts use the `Kibit` symbol. `Intl` has no kibibit unit, so the SI `kilobit` name is not used for a 1024 scale.
+Input the function cannot use returns `undefined`.
 
 ## Related
 
-- `parseBytes`
+- [`parseBytes`](../parse-bytes/parse-bytes.md) Parses a byte or bit size into a count of bytes.

@@ -1,4 +1,5 @@
 export type IsNanoIDOptionsType = {
+    /** The text this function reads. */
     value: string;
     /**
      * Expected number of characters.

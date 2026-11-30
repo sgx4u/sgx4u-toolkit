@@ -1,13 +1,7 @@
-import type { DateInputType } from "../types/date-input.type.js";
 import type { TimeOfDayType } from "../types/time.type.js";
 import { readDateInput } from "../utils/date-input.util.js";
 import { readDateParts, resolveTimeZone } from "../utils/time-zone.util.js";
-
-export type GetTimeOfDayArgumentsType = {
-    date: DateInputType;
-    /** Zone used to read wall-clock fields. */
-    timeZone?: string;
-};
+import type { GetTimeOfDayArgumentsType } from "./get-time-of-day.type.js";
 
 /**
  * Returns the wall-clock time of a date in a zone.

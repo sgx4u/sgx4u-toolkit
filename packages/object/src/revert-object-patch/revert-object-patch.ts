@@ -1,7 +1,4 @@
-import {
-    applyDiff,
-    isObjectDiff,
-} from "../apply-object-patch/apply-object-patch.js";
+import { applyDiff, isObjectDiff } from "../utils/object-diff.util.js";
 import type { ObjectDiffType } from "../types/object-diff.type.js";
 import { writeOwnProperty } from "../utils/dangerous-key.util.js";
 import type { RevertObjectPatchArgumentsType } from "./revert-object-patch.type.js";

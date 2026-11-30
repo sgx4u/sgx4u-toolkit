@@ -1,3 +1,4 @@
+import type { CreateInclusiveRangeArgumentsType } from "./create-inclusive-range.type.js";
 import { createNumericSequence } from "../utils/sequence.util.js";
 
 /**
@@ -5,15 +6,13 @@ import { createNumericSequence } from "../utils/sequence.util.js";
  *
  * @throws {@link RangeError} When `step` is 0, has the wrong sign, is not finite, or the sequence is longer than 1000000.
  */
-export function createInclusiveRange(parameters: {
-    start: number;
-    end: number;
-    step?: number;
-}): number[] {
+export function createInclusiveRange(
+    createInclusiveRangeArguments: CreateInclusiveRangeArgumentsType,
+): number[] {
     return createNumericSequence({
-        start: parameters.start,
-        end: parameters.end,
-        step: parameters.step ?? 1,
+        start: createInclusiveRangeArguments.start,
+        end: createInclusiveRangeArguments.end,
+        step: createInclusiveRangeArguments.step ?? 1,
         includeEnd: true,
     });
 }

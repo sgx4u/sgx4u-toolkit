@@ -1,3 +1,4 @@
+import type { AreAlmostEqualArgumentsType } from "./are-almost-equal.type.js";
 import {
     defaultAbsoluteTolerance,
     defaultRelativeTolerance,
@@ -9,18 +10,15 @@ import {
  * @example
  * areAlmostEqual({ first: 0.1 + 0.2, second: 0.3 });
  */
-export function areAlmostEqual(parameters: {
-    first: number;
-    second: number;
-    absoluteTolerance?: number;
-    relativeTolerance?: number;
-}): boolean {
+export function areAlmostEqual(
+    areAlmostEqualArguments: AreAlmostEqualArgumentsType,
+): boolean {
     const {
         first,
         second,
         absoluteTolerance = defaultAbsoluteTolerance,
         relativeTolerance = defaultRelativeTolerance,
-    } = parameters;
+    } = areAlmostEqualArguments;
     if (!Number.isFinite(first) || !Number.isFinite(second)) return false;
 
     const difference = Math.abs(first - second);

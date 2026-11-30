@@ -1,3 +1,4 @@
+import type { FromBaseArgumentsType } from "./from-base.type.js";
 import { integerFromDigits } from "../utils/base-digits.util.js";
 
 /**
@@ -5,12 +6,11 @@ import { integerFromDigits } from "../utils/base-digits.util.js";
  *
  * @throws {@link RangeError} When `base` is outside 2 to 36.
  */
-export function fromBase(parameters: {
-    value: string;
-    base: number;
-}): number | bigint | undefined {
+export function fromBase(
+    fromBaseArguments: FromBaseArgumentsType,
+): number | bigint | undefined {
     return integerFromDigits({
-        value: parameters.value,
-        base: parameters.base,
+        value: fromBaseArguments.value,
+        base: fromBaseArguments.base,
     });
 }

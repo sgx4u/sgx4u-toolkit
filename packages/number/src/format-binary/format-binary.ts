@@ -1,17 +1,16 @@
+import type { FormatBinaryArgumentsType } from "./format-binary.type.js";
 import { toBase } from "../to-base/to-base.js";
 
 /**
  * Formats an integer as binary. `prefix` defaults to `true`.
  */
-export function formatBinary(parameters: {
-    value: number | bigint;
-    prefix?: boolean;
-    minimumDigits?: number;
-}): string | undefined {
+export function formatBinary(
+    formatBinaryArguments: FormatBinaryArgumentsType,
+): string | undefined {
     return toBase({
-        value: parameters.value,
+        value: formatBinaryArguments.value,
         base: 2,
-        prefix: parameters.prefix ?? true,
-        minimumDigits: parameters.minimumDigits ?? 1,
+        prefix: formatBinaryArguments.prefix ?? true,
+        minimumDigits: formatBinaryArguments.minimumDigits ?? 1,
     });
 }

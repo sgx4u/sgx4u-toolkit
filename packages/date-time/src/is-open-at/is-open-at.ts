@@ -1,15 +1,7 @@
-import type { DateInputType } from "../types/date-input.type.js";
-import type { WeeklyScheduleType } from "../types/schedule.type.js";
 import { readDateInput } from "../utils/date-input.util.js";
 import { scheduleIsOpen } from "../utils/opening-hours.util.js";
 import { resolveTimeZone } from "../utils/time-zone.util.js";
-
-export type IsOpenAtArgumentsType = {
-    date: DateInputType;
-    /** Weekly hours and optional closures. */
-    schedule: WeeklyScheduleType;
-    timeZone?: string;
-};
+import type { IsOpenAtArgumentsType } from "./is-open-at.type.js";
 
 /**
  * Reports whether a weekly schedule is open at a date.

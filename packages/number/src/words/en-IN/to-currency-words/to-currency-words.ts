@@ -1,3 +1,4 @@
+import type { ToCurrencyWordsArgumentsType } from "./to-currency-words.type.js";
 import { indianWords } from "../indian-words.data.js";
 import { spellCurrency } from "../../spell-number.util.js";
 
@@ -6,17 +7,15 @@ import { spellCurrency } from "../../spell-number.util.js";
  *
  * @throws {@link RangeError} When `currency` is not a three-letter code and is not in the locale table.
  */
-export function toCurrencyWords(parameters: {
-    value: number;
-    currency: string;
-    style?: "plain" | "cheque";
-}): string | undefined {
-    const style = parameters.style ?? "plain";
+export function toCurrencyWords(
+    toCurrencyWordsArguments: ToCurrencyWordsArgumentsType,
+): string | undefined {
+    const style = toCurrencyWordsArguments.style ?? "plain";
     if (style !== "plain" && style !== "cheque") return undefined;
 
     return spellCurrency({
-        value: parameters.value,
-        currency: parameters.currency,
+        value: toCurrencyWordsArguments.value,
+        currency: toCurrencyWordsArguments.currency,
         style,
         language: indianWords,
     });

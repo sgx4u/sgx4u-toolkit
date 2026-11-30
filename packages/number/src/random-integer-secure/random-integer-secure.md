@@ -11,24 +11,46 @@ import { randomIntegerSecure } from "@sgx4u/number";
 ## Signature
 
 ```ts
-function randomIntegerSecure(parameters: {
-    lower: number;
-    upper: number;
-    includeUpper?: boolean;
-}): number;
+function randomIntegerSecure(
+    randomIntegerSecureArguments: RandomIntegerSecureArgumentsType,
+): number;
 ```
+
+## Parameters
+
+### `lower`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** Inclusive lower bound. Must be an integer.
+
+### `upper`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** Upper bound. Included when `includeUpper` is true.
+
+### `includeUpper`
+
+- **Type:** `boolean`
+- **Required:** no
+- **Default:** `true`
+- **Meaning:** Whether `upper` is a possible result.
 
 ## Examples
 
 ```ts
-randomIntegerSecure({ lower: 0, upper: 1 });
+randomIntegerSecure({ lower: 10, upper: 12 });
+// 11
 ```
 
 ## Edge cases
 
-- Invalid input returns `undefined` or `false`, and does not throw, unless this guide says otherwise.
+A call throws a `TypeError` when `crypto.getRandomValues` is missing. A call throws a `RangeError` when the range is invalid.
 
 ## Related
 
-- `randomInteger`
-- `randomNumberSecure`
+- [`randomInteger`](../random-integer/random-integer.md) Returns an integer in the range.
+- [`randomNumberSecure`](../random-number-secure/random-number-secure.md) Returns a float in the range using `crypto.getRandomValues`.

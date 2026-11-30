@@ -14,18 +14,27 @@ import { getMaximum } from "@sgx4u/number";
 function getMaximum(values: readonly number[]): number | undefined;
 ```
 
+## Parameters
+
+### `values`
+
+- **Type:** `readonly number[]`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The numbers to combine. The list is not mutated.
+
 ## Examples
 
 ```ts
 getMaximum([3, 1, 2]);
+// 3
 ```
 
 ## Edge cases
 
-- An empty list or any non-finite value returns `undefined`.
-- `0` is greater than `-0`, matching `Math.max`.
+The function does not throw for the inputs described above.
 
 ## Related
 
-- `getMinimum`
-- `getExtent`
+- [`getMinimum`](../get-minimum/get-minimum.md) Returns the smallest finite number in `values`.
+- [`getExtent`](../get-extent/get-extent.md) Returns the minimum and maximum of `values`.

@@ -1,4 +1,4 @@
-import type { QuantileMethodType } from "../types/quantile-method.type.js";
+import type { GetQuantileArgumentsType } from "./get-quantile.type.js";
 import { defaultQuantileMethod } from "../constants/number-defaults.constants.js";
 import {
     assertProbability,
@@ -11,18 +11,16 @@ import {
  *
  * @throws {@link RangeError} When `probability` is outside 0 to 1 or `method` is unknown.
  */
-export function getQuantile(parameters: {
-    values: readonly number[];
-    probability: number;
-    method?: QuantileMethodType;
-}): number | undefined {
-    const method = parameters.method ?? defaultQuantileMethod;
-    assertProbability(parameters.probability);
+export function getQuantile(
+    getQuantileArguments: GetQuantileArgumentsType,
+): number | undefined {
+    const method = getQuantileArguments.method ?? defaultQuantileMethod;
+    assertProbability(getQuantileArguments.probability);
     assertQuantileMethod({ method });
 
     return quantileOf({
-        values: parameters.values,
-        probability: parameters.probability,
+        values: getQuantileArguments.values,
+        probability: getQuantileArguments.probability,
         method,
     });
 }

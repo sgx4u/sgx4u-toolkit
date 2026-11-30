@@ -1,6 +1,6 @@
 # `getNextRecurrenceOccurrence`
 
-Returns the next occurrence of a recurrence rule.
+Returns the next occurrence of a rule.
 
 ## Import
 

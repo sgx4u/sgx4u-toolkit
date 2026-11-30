@@ -1,6 +1,6 @@
 # `parseCronExpression`
 
-Parses a cron expression into a schedule.
+Parses a cron expression.
 
 ## Import
 

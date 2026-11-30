@@ -1,6 +1,6 @@
 # `listRecurrenceOccurrences`
 
-Lists occurrences of a recurrence rule inside an interval.
+Lists occurrences inside an interval.
 
 ## Import
 

@@ -1,3 +1,4 @@
+import type { FormatScientificNotationArgumentsType } from "./format-scientific-notation.type.js";
 import { formatFiniteNumber } from "../utils/format-number.util.js";
 
 /**
@@ -5,23 +6,22 @@ import { formatFiniteNumber } from "../utils/format-number.util.js";
  *
  * @throws {@link RangeError} When `locale` is invalid.
  */
-export function formatScientificNotation(parameters: {
-    value: number;
-    locale?: string | readonly string[];
-    maximumSignificantDigits?: number;
-}): string | undefined {
+export function formatScientificNotation(
+    formatScientificNotationArguments: FormatScientificNotationArgumentsType,
+): string | undefined {
     return formatFiniteNumber({
-        value: parameters.value,
+        value: formatScientificNotationArguments.value,
         request: {
             notation: "scientific",
-            ...(parameters.locale === undefined
+            ...(formatScientificNotationArguments.locale === undefined
                 ? {}
-                : { locale: parameters.locale }),
-            ...(parameters.maximumSignificantDigits === undefined
+                : { locale: formatScientificNotationArguments.locale }),
+            ...(formatScientificNotationArguments.maximumSignificantDigits ===
+            undefined
                 ? {}
                 : {
                       maximumSignificantDigits:
-                          parameters.maximumSignificantDigits,
+                          formatScientificNotationArguments.maximumSignificantDigits,
                   }),
         },
     });

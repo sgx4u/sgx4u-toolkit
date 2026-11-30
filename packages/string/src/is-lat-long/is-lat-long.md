@@ -1,6 +1,6 @@
 # `isLatLong`
 
-Reports whether a string is `latitude, longitude` with latitude -90..90 and longitude -180..180.
+Reports whether `value` is a `latitude, longitude` pair.
 
 ## Import
 
@@ -14,12 +14,23 @@ import { isLatLong } from "@sgx4u/string";
 function isLatLong(value: unknown): boolean;
 ```
 
+## Parameters
+
+### `value`
+
+- **Type:** `unknown`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The text this function reads.
+
 ## Examples
 
 ```ts
 isLatLong("value");
+// false
 ```
 
 ## Edge cases
 
 A non-string returns `false`.
+

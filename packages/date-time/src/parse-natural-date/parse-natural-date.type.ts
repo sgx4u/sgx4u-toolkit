@@ -5,6 +5,7 @@ import type {
 
 export type ParseNaturalDateArgumentsType = NowOptionsType &
     TimeZoneOptionsType & {
+        /** The English phrase. */
         text: string;
         /**
          * A month and day with no year resolve to the next occurrence.

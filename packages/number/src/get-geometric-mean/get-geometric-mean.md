@@ -14,17 +14,27 @@ import { getGeometricMean } from "@sgx4u/number";
 function getGeometricMean(values: readonly number[]): number | undefined;
 ```
 
+## Parameters
+
+### `values`
+
+- **Type:** `readonly number[],`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The numbers to combine. The list is not mutated.
+
 ## Examples
 
 ```ts
 getGeometricMean([1, 4]);
+// 2
 ```
 
 ## Edge cases
 
-- Invalid input returns `undefined` or `false`, and does not throw, unless this guide says otherwise.
+The function does not throw for the inputs described above.
 
 ## Related
 
-- `getHarmonicMean`
-- `mean`
+- [`getHarmonicMean`](../get-harmonic-mean/get-harmonic-mean.md) Returns the harmonic mean.
+- [`mean`](../mean/mean.md) Returns the arithmetic mean.

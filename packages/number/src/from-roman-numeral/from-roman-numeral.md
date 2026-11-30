@@ -14,16 +14,26 @@ import { fromRomanNumeral } from "@sgx4u/number";
 function fromRomanNumeral(value: string): number | undefined;
 ```
 
+## Parameters
+
+### `value`
+
+- **Type:** `string`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The value to read.
+
 ## Examples
 
 ```ts
 fromRomanNumeral("IV");
+// 4
 ```
 
 ## Edge cases
 
-- Invalid input returns `undefined` or `false`, and does not throw, unless this guide says otherwise.
+The function does not throw for the inputs described above.
 
 ## Related
 
-- `toRomanNumeral`
+- [`toRomanNumeral`](../to-roman-numeral/to-roman-numeral.md) Converts an integer to a Roman numeral.

@@ -1,8 +1,6 @@
 # `filterAsync`
 
-Keeps the items whose predicate returns true, in input order. The predicate may return a promise.
-
-The returned promise rejects when `array` is not an array, when `predicate` is not a function, when `concurrency` is unusable, or when `signal` is already aborted. `stopOnError` defaults to `true`.
+Keeps the items whose predicate returns true, in input order.
 
 ## Import
 
@@ -22,22 +20,37 @@ function filterAsync<Item>(
 
 ### `array`
 
+- **Type:** `readonly Item[]`
+- **Required:** yes
+- **Default:**
 - **Meaning:** Items to test.
 
 ### `predicate`
 
+- **Type:** `( item: Item, index: number, array: readonly Item[], ) => boolean | Promise<boolean>`
+- **Required:** yes
+- **Default:**
 - **Meaning:** `(item, index, array) => boolean or promise`.
 
 ### `concurrency`
 
+- **Type:** `number`
+- **Required:** no
+- **Default:** `Infinity`
 - **Meaning:** Maximum calls in flight. Defaults to `Infinity`.
 
 ### `signal`
 
+- **Type:** `AbortSignal`
+- **Required:** no
+- **Default:** No signal. The call is not aborted.
 - **Meaning:** Aborts before new work starts.
 
 ### `stopOnError`
 
+- **Type:** `boolean`
+- **Required:** no
+- **Default:** `true`
 - **Meaning:** When `true` (the default), the first failure rejects the promise. When `false`, failures reject with `AggregateError` at the end.
 
 ## Examples
@@ -46,18 +59,16 @@ function filterAsync<Item>(
 await filterAsync({
     array: [1, 2, 3, 4],
     predicate: async (item) => item % 2 === 0,
-}); // [2, 4]
+});
+// [2, 4]
 ```
 
 ## Edge cases
 
-| Input                                    | Result                                     |
-| ---------------------------------------- | ------------------------------------------ |
-| No item matches, or the array is empty   | `[]`                                       |
-| `array` is not an array                  | Rejects with `TypeError`                   |
-| `predicate` is not a function            | Rejects with `TypeError`                   |
-| `concurrency` is unusable                | Rejects with `TypeError` or `RangeError`   |
-| `signal` is already aborted              | Rejects with `signal.reason`               |
-| A predicate returns a truthy non-boolean | The item is not kept. Only `true` keeps it |
+The returned promise rejects when `array` is not an array, when `predicate` is not a function, when `concurrency` is unusable, or when `signal` is already aborted. `stopOnError` defaults to `true`.
+
+The predicate may return a promise.
+
+When no item matches, or the array is empty, the result is `[]`. When `array` is not an array, the result is Rejects with `TypeError`. When `predicate` is not a function, the result is Rejects with `TypeError`. When `concurrency` is unusable, the result is Rejects with `TypeError` or `RangeError`. When `signal` is already aborted, the result is Rejects with `signal.reason`. When a predicate returns a truthy non-boolean, the result is the item is not kept. Only `true` keeps it.
 
 The input is not mutated. The result is a new array.

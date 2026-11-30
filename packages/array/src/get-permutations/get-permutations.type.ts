@@ -6,6 +6,8 @@ export type GetPermutationsArgumentsType<Item> = {
      *
      * Defaults to the array length. `0` returns `[[]]`. A size greater than
      * the length returns `[]`.
+     *
+     * @defaultValue the array length
      */
     size?: number;
 };

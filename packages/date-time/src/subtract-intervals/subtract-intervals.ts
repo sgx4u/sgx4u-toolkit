@@ -1,16 +1,7 @@
-import type { DateInputType } from "../types/date-input.type.js";
 import type { IntervalType } from "../types/interval.type.js";
 import { typeError } from "../utils/error.util.js";
 import { readInterval, subtractIntervalList } from "../utils/interval.util.js";
-
-export type SubtractIntervalsArgumentsType = {
-    /** The inclusive start of the interval to cut. */
-    start: DateInputType;
-    /** The exclusive end of the interval to cut. */
-    end: DateInputType;
-    /** Intervals to take away from `start` through `end`. */
-    removed: readonly IntervalType[];
-};
+import type { SubtractIntervalsArgumentsType } from "./subtract-intervals.type.js";
 
 /**
  * Returns the parts of the source interval that `removed` does not cover.

@@ -1,12 +1,13 @@
+import type { MedianByArgumentsType } from "./median-by.type.js";
 import { median } from "../median/median.js";
 
-export function medianBy<Item>(parameters: {
-    values: readonly Item[];
-    iteratee: (item: Item, index: number) => number;
-}): number | undefined {
+/** Returns the median of the numbers returned by `iteratee`. */
+export function medianBy<Item>(
+    medianByArguments: MedianByArgumentsType<Item>,
+): number | undefined {
     return median(
-        parameters.values.map((item, index) =>
-            parameters.iteratee(item, index),
+        medianByArguments.values.map((item, index) =>
+            medianByArguments.iteratee(item, index),
         ),
     );
 }

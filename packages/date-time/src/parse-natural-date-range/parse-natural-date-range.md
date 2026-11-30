@@ -1,6 +1,6 @@
 # `parseNaturalDateRange`
 
-Parses an English date range into a half-open interval.
+Parses an English date range.
 
 ## Import
 

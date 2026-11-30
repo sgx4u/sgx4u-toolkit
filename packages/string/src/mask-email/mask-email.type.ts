@@ -3,6 +3,7 @@
  * `undefined`.
  */
 export type MaskEmailOptionsType = {
+    /** The text this function reads. */
     value: string;
     /**
      * The mask text. The first grapheme replaces each masked grapheme.

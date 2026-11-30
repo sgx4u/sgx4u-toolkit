@@ -1,6 +1,6 @@
 # `dropLast`
 
-Returns part of a string measured in graphemes by default. A count of 0 returns the string unchanged.
+Removes `count` units from the end of `value`, measured in `unit`.
 
 ## Import
 
@@ -11,26 +11,29 @@ import { dropLast } from "@sgx4u/string";
 ## Signature
 
 ```ts
-function dropLast(options: {
-    value: string;
-    count: number;
-}): string | undefined;
+function dropLast(options: DropLastOptionsType): string | undefined;
 ```
 
-## Options
+## Parameters
 
 ### `value`
 
+- **Type:** `string`
+- **Required:** yes
 - **Default:**
 - **Meaning:** Text to read. A non-string returns `undefined`.
 
 ### `count`
 
+- **Type:** `number`
+- **Required:** yes
 - **Default:**
-- **Meaning:** How many units to remove from the end. `0` returns the string unchanged.
+- **Meaning:** How many units to take or drop.
 
 ### `unit`
 
+- **Type:** `StringUnitType`
+- **Required:** no
 - **Default:** `"grapheme"`
 - **Meaning:** `"grapheme"`, `"codePoint"`, or `"codeUnit"`.
 
@@ -38,8 +41,16 @@ function dropLast(options: {
 
 ```ts
 dropLast({ value: "hello", count: 2 });
+// "hel"
 ```
 
 ## Edge cases
 
 A negative count throws `RangeError`.
+
+## Related
+
+- [`drop`](../drop/drop.md) Removes units from the start.
+- [`take`](../take/take.md) Keeps units from the start.
+- [`takeLast`](../take-last/take-last.md) Keeps units from the end.
+

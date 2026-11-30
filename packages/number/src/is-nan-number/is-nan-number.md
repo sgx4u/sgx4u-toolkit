@@ -1,6 +1,6 @@
 # `isNaNNumber`
 
-Reports whether a value is the number `NaN`.
+Reports whether `value` is the number `NaN`. The name avoids the global `isNaN`, which coerces its argument. `"NaN"` and `undefined` return `false`.
 
 ## Import
 
@@ -14,19 +14,27 @@ import { isNaNNumber } from "@sgx4u/number";
 function isNaNNumber(value: unknown): boolean;
 ```
 
+## Parameters
+
+### `value`
+
+- **Type:** `unknown`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The value to read.
+
 ## Examples
 
 ```ts
-isNaNNumber(Number.NaN); // true
-isNaNNumber("NaN"); // false
+isNaNNumber(Number.NaN);
+// true
 ```
 
 ## Edge cases
 
-- The global `isNaN` coerces strings. This function does not.
-- Infinities return `false`.
+The function does not throw for the inputs described above.
 
 ## Related
 
-- `isNumber`
-- `isFiniteNumber`
+- [`isNumber`](../is-number/is-number.md) Reports whether `value` is a number.
+- [`isFiniteNumber`](../is-finite-number/is-finite-number.md) Reports whether `value` is a finite number.

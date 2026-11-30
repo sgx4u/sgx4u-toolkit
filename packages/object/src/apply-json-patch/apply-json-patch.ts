@@ -60,33 +60,33 @@ type EditResultType = EditSuccessType | EditFailureType;
  * `undefined` means the patch failed. A successful result of `undefined` is
  * not distinguished from failure.
  *
- * @throws {TypeError} When `applyJsonPatchArguments` is not a plain object.
+ * @throws {TypeError} When `applyJSONPatchArguments` is not a plain object.
  * @throws {RangeError} When the patch is malformed, `strict` is not a boolean, or `prototypeKeys` is unknown.
  * @throws {RangeError} When `prototypeKeys` is `"throw"` and a segment is dangerous.
  */
 export function applyJSONPatch(
-    applyJsonPatchArguments: ApplyJSONPatchArgumentsType,
+    applyJSONPatchArguments: ApplyJSONPatchArgumentsType,
 ): unknown {
-    if (!isPlainObjectValue(applyJsonPatchArguments)) {
+    if (!isPlainObjectValue(applyJSONPatchArguments)) {
         throw new TypeError(
-            `\`applyJsonPatchArguments\` must be a plain object; received ${describeReceived(applyJsonPatchArguments)}.`,
+            `\`applyJSONPatchArguments\` must be a plain object; received ${describeReceived(applyJSONPatchArguments)}.`,
         );
     }
 
-    const issue = jsonPatchIssue(applyJsonPatchArguments.patch);
+    const issue = jsonPatchIssue(applyJSONPatchArguments.patch);
     if (issue !== undefined) {
         throw new RangeError(issue);
     }
 
-    const strict = readStrict(applyJsonPatchArguments.strict);
+    const strict = readStrict(applyJSONPatchArguments.strict);
     const prototypeKeys = readChoice({
-        value: applyJsonPatchArguments.prototypeKeys,
+        value: applyJSONPatchArguments.prototypeKeys,
         name: "prototypeKeys",
         allowed: prototypeKeyValues,
         fallback: "skip",
     });
-    const patch = readJSONPatchOperations(applyJsonPatchArguments.patch);
-    let current = applyJsonPatchArguments.object;
+    const patch = readJSONPatchOperations(applyJSONPatchArguments.patch);
+    let current = applyJSONPatchArguments.object;
     for (const operation of patch) {
         const step = applyOperation({
             current,

@@ -1,14 +1,6 @@
-import type { DateInputType } from "../types/date-input.type.js";
 import { readDateInput, resolveNow } from "../utils/date-input.util.js";
 import { readDateParts, resolveTimeZone } from "../utils/time-zone.util.js";
-
-export type IsTodayArgumentsType = {
-    date: DateInputType;
-    /** The instant to use instead of the current time. */
-    now?: DateInputType;
-    /** Zone used to read calendar days. */
-    timeZone?: string;
-};
+import type { IsTodayArgumentsType } from "./is-today.type.js";
 
 /**
  * Reports whether a date falls on today's calendar day in a time zone.

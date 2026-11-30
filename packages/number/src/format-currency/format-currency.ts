@@ -1,13 +1,4 @@
-import type {
-    CompactDisplayType,
-    CurrencyDisplayType,
-    CurrencySignType,
-    NumberNotationType,
-    SignDisplayType,
-    TrailingZeroDisplayType,
-    UseGroupingType,
-} from "../types/format-display.type.js";
-import type { RoundingModeType } from "../types/rounding-mode.type.js";
+import type { FormatCurrencyArgumentsType } from "./format-currency.type.js";
 import { formatFiniteNumber } from "../utils/format-number.util.js";
 
 /**
@@ -15,25 +6,10 @@ import { formatFiniteNumber } from "../utils/format-number.util.js";
  *
  * @throws {@link RangeError} When `currency` is missing or `locale`, `currency`, `numberingSystem`, or `roundingMode` is invalid.
  */
-export function formatCurrency(parameters: {
-    value: number;
-    currency: string;
-    currencyDisplay?: CurrencyDisplayType;
-    currencySign?: CurrencySignType;
-    locale?: string | readonly string[];
-    minimumFractionDigits?: number;
-    maximumFractionDigits?: number;
-    minimumSignificantDigits?: number;
-    maximumSignificantDigits?: number;
-    useGrouping?: UseGroupingType;
-    numberingSystem?: string;
-    roundingMode?: RoundingModeType;
-    signDisplay?: SignDisplayType;
-    trailingZeroDisplay?: TrailingZeroDisplayType;
-    notation?: NumberNotationType;
-    compactDisplay?: CompactDisplayType;
-}): string | undefined {
-    const { value, ...request } = parameters;
+export function formatCurrency(
+    formatCurrencyArguments: FormatCurrencyArgumentsType,
+): string | undefined {
+    const { value, ...request } = formatCurrencyArguments;
     return formatFiniteNumber({
         value,
         request: { ...request, style: "currency" },

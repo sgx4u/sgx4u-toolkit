@@ -14,17 +14,27 @@ import { getMinimumBigInt } from "@sgx4u/number";
 function getMinimumBigInt(values: readonly bigint[]): bigint | undefined;
 ```
 
+## Parameters
+
+### `values`
+
+- **Type:** `readonly bigint[],`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The numbers to combine. The list is not mutated.
+
 ## Examples
 
 ```ts
-getMinimumBigInt([3n, 1n]);
+getMinimumBigInt([3n, 1n, 2n]);
+// 1n
 ```
 
 ## Edge cases
 
-- Invalid input returns `undefined` or `false`, and does not throw, unless this guide says otherwise.
+The function does not throw for the inputs described above.
 
 ## Related
 
-- `getMaximumBigInt`
-- `getMinimum`
+- [`getMaximumBigInt`](../get-maximum-big-int/get-maximum-big-int.md) Returns the largest bigint.
+- [`getMinimum`](../get-minimum/get-minimum.md) Returns the smallest finite number in `values`.

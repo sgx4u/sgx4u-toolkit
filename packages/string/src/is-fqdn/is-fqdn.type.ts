@@ -1,4 +1,5 @@
 export type IsFQDNOptionsType = {
+    /** The text this function reads. */
     value: string;
     /**
      * When `true`, the name needs a dot and a top-level label of at least

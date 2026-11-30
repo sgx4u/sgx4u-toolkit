@@ -3,7 +3,9 @@ import type { EqualVisitType } from "../utils/equal.util.js";
 export type { EqualVisitType } from "../utils/equal.util.js";
 
 export type IsEqualWithArgumentsType = {
+    /** The first value. */
     first: unknown;
+    /** The second value. */
     second: unknown;
 
     /**

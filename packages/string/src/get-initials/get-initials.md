@@ -1,6 +1,6 @@
 # `getInitials`
 
-Returns the first grapheme of each word, limited to `maximumLength`. The default is 2, so `Mary Jane Watson` is `MJ`.
+Returns the first grapheme of each word, sliced to `maximumLength`.
 
 ## Import
 
@@ -12,14 +12,40 @@ import { getInitials } from "@sgx4u/string";
 
 ```ts
 function getInitials(value: string): string | undefined;
+function getInitials(options: GetInitialsOptionsType): string | undefined;
 ```
+
+## Parameters
+
+### `value`
+
+- **Type:** `string`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The text this function reads.
+
+### `maximumLength`
+
+- **Type:** `number`
+- **Required:** no
+- **Default:** 2
+- **Meaning:** How many initials to keep.
+
+### `locale`
+
+- **Type:** `LocaleArgumentType`
+- **Required:** no
+- **Default:** the runtime locale
+- **Meaning:** Locale used for grapheme boundaries and uppercase.
 
 ## Examples
 
 ```ts
 getInitials("Mary Jane Watson");
+// "MJ"
 ```
 
 ## Edge cases
 
 Pass `maximumLength: 3` for `MJW`.
+

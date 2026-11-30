@@ -1,6 +1,6 @@
 # `getStandardDeviation`
 
-Returns the square root of the variance. The `sample` rule matches `getVariance`: population variance by default, and `undefined` when a sample variance needs two items and fewer are present.
+Returns the standard deviation of the numbers in the array.
 
 ## Import
 
@@ -20,33 +20,40 @@ function getStandardDeviation<Item>(
 
 ### `array`
 
+- **Type:** `readonly Item[]`
+- **Required:** yes
+- **Default:**
 - **Meaning:** Values to measure.
 
 ### `by`
 
+- **Type:** `IterateeType<Item, number>`
+- **Required:** no
+- **Default:** The item.
 - **Meaning:** Optional property key or function that returns a finite number.
 
 ### `sample`
 
+- **Type:** `boolean`
+- **Required:** no
+- **Default:** `false`
 - **Meaning:** When `true`, use the sample variance. Defaults to `false`.
 
 ## Examples
 
 ```ts
-getStandardDeviation({ array: [1, 2, 3], sample: true }); // 1
-getStandardDeviation({ array: [4] }); // 0
-getStandardDeviation({ array: [] }); // undefined
+getStandardDeviation({ array: [1, 2, 3], sample: true });
+// 1
+getStandardDeviation({ array: [4] });
+// 0
+getStandardDeviation({ array: [] });
+// undefined
 ```
 
 ## Edge cases
 
-| Input                                         | Result             |
-| --------------------------------------------- | ------------------ |
-| The variance is `undefined`                   | `undefined`        |
-| `[]`, or `array` is not an array              | `undefined`        |
-| One item, population                          | `0`                |
-| Fewer than two items, `sample: true`          | `undefined`        |
-| An item or `by` result is not a finite number | Throws `TypeError` |
-| `sample` is not a boolean                     | Throws `TypeError` |
+Returns the square root of the variance. The `sample` rule matches `getVariance`: population variance by default, and `undefined` when a sample variance needs two items and fewer are present.
+
+When the variance is `undefined`, the result is `undefined`. When `[]`, or `array` is not an array, the result is `undefined`. When one item, population, the result is `0`. When fewer than two items, `sample: true`, the result is `undefined`. When an item or `by` result is not a finite number, the function throws `TypeError`. When `sample` is not a boolean, the function throws `TypeError`.
 
 The input array is not mutated.

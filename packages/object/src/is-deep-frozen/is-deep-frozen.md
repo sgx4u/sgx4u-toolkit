@@ -1,6 +1,6 @@
 # `isDeepFrozen`
 
-Reports whether a value is frozen all the way down, including map and set contents. Primitives return true.
+Reports whether `value` is frozen all the way down.
 
 ## Import
 
@@ -11,21 +11,32 @@ import { isDeepFrozen } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function isDeepFrozen(value);
+function isDeepFrozen(value: unknown): boolean;
 ```
 
-The input is not mutated. Invalid values return `false` for predicates and `undefined` for readers that cannot interpret the value. These functions do not throw.
+## Parameters
 
-## Example
+### `value`
+
+- **Type:** `unknown`
+- **Required:** yes
+- **Default:**
+- **Meaning:** Primitives, including `null`, return `true`. A frozen object that holds a mutable nested object returns `false`. Map and set contents are included. Cycles are visited once. `WeakMap` and `WeakSet` contents cannot be read, so only the container is checked. The function does not throw.
+
+## Examples
 
 ```ts
-isDeepFrozen(1); // true
+isDeepFrozen(1)
+// true
 ```
 
 ## Edge cases
 
-| Value                      | Result                                                                                                      |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `null`, a number, a string | PredicateType returns `false`. A key list returns `undefined`.                                              |
-| An array                   | Not a plain object. `isObjectLike` returns `true`.                                                          |
-| A cycle                    | `isJSONValue` returns `false`. `hasCircularReference` returns `true`. `isDeepFrozen` visits the cycle once. |
+An array: Not a plain object. `isObjectLike` returns `true`.
+A cycle: `isJSONValue` returns `false`. `hasCircularReference` returns `true`. `isDeepFrozen` visits the cycle once.
+
+## Related
+
+- [`freezeDeep`](../freeze-deep/freeze-deep.md) Use it when you want to freeze the graph.
+- [`sealDeep`](../seal-deep/seal-deep.md) Use it when you want to seal the graph.
+- [`preventExtensionsDeep`](../prevent-extensions-deep/prevent-extensions-deep.md) Use it when you want to stop new properties without sealing.

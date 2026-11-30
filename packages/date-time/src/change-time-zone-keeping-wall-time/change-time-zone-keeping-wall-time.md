@@ -1,6 +1,6 @@
 # `changeTimeZoneKeepingWallTime`
 
-Keeps the clock reading of an instant and places that same reading in another time zone.
+Keeps the clock reading and moves it into another time zone.
 
 ## Import
 

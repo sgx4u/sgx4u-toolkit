@@ -14,16 +14,26 @@ import { getMode } from "@sgx4u/number";
 function getMode(values: readonly number[]): number | undefined;
 ```
 
+## Parameters
+
+### `values`
+
+- **Type:** `readonly number[]`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The numbers to combine. The list is not mutated.
+
 ## Examples
 
 ```ts
 getMode([1, 2, 2, 3]);
+// 2
 ```
 
 ## Edge cases
 
-- Invalid input returns `undefined` or `false`, and does not throw, unless this guide says otherwise.
+The function does not throw for the inputs described above.
 
 ## Related
 
-- `getModes`
+- [`getModes`](../get-modes/get-modes.md) Returns every finite value with the highest frequency, sorted ascending.

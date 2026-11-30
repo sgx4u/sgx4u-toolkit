@@ -1,6 +1,6 @@
 # `extractEmails`
 
-Extracts email-shaped spans in order. A non-string returns `undefined`.
+Finds email addresses in `value`.
 
 ## Import
 
@@ -14,12 +14,28 @@ import { extractEmails } from "@sgx4u/string";
 function extractEmails(value: unknown): string[] | undefined;
 ```
 
+## Parameters
+
+### `value`
+
+- **Type:** `unknown`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The text this function reads.
+
 ## Examples
 
 ```ts
 extractEmails("a@b.co");
+// ["a@b.co"]
 ```
 
 ## Edge cases
 
 An empty result is `[]`, not `undefined`.
+
+## Related
+
+- [`isEmail`](../is-email/is-email.md) Checks one address.
+- [`maskEmail`](../mask-email/mask-email.md) Hides part of an address.
+

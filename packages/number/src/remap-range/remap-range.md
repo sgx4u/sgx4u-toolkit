@@ -11,27 +11,67 @@ import { remapRange } from "@sgx4u/number";
 ## Signature
 
 ```ts
-function remapRange(parameters: {
-    value: number;
-    fromStart: number;
-    fromEnd: number;
-    toStart: number;
-    toEnd: number;
-    clamp?: boolean;
-}): number | undefined;
+function remapRange(
+    remapRangeArguments: RemapRangeArgumentsType,
+): number | undefined;
 ```
+
+## Parameters
+
+### `value`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The number to map from the source range onto the target range.
+
+### `fromStart`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** Start of the source range.
+
+### `fromEnd`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** End of the source range.
+
+### `toStart`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** Start of the target range.
+
+### `toEnd`
+
+- **Type:** `number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** End of the target range.
+
+### `clamp`
+
+- **Type:** `boolean`
+- **Required:** no
+- **Default:** `false`
+- **Meaning:** Whether to clamp `value` to the source range before mapping.
 
 ## Examples
 
 ```ts
 remapRange({ value: 5, fromStart: 0, fromEnd: 10, toStart: 0, toEnd: 100 });
+// 50
 ```
 
 ## Edge cases
 
-- Invalid input returns `undefined` or `false`, and does not throw, unless this guide says otherwise.
+Input the function cannot use returns `undefined`.
 
 ## Related
 
-- `normalize`
-- `interpolateLinear`
+- [`normalize`](../normalize/normalize.md) Maps `value` from `[start, end]` onto `[0, 1]`.
+- [`interpolateLinear`](../interpolate-linear/interpolate-linear.md) Returns `start + (end - start) * amount`.

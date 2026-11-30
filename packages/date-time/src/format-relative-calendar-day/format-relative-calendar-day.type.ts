@@ -15,5 +15,6 @@ export type FormatRelativeCalendarDayOptionsType = NowOptionsType &
 
 export type FormatRelativeCalendarDayArgumentsType =
     FormatRelativeCalendarDayOptionsType & {
+        /** The date to describe. */
         date: DateInputType;
     };

@@ -11,23 +11,38 @@ import { parseBytes } from "@sgx4u/number";
 ## Signature
 
 ```ts
-function parseBytes(parameters: {
-    value: string;
-    standard?: "SI" | "IEC" | "auto";
-}): number | undefined;
+function parseBytes(
+    parseBytesArguments: ParseBytesArgumentsType,
+): number | undefined;
 ```
+
+## Parameters
+
+### `value`
+
+- **Type:** `string`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The byte or bit size text, such as `"1.34 kB"` or `"1 KiB"`.
+
+### `standard`
+
+- **Type:** `"SI" | "IEC" | "auto"`
+- **Required:** no
+- **Default:** `"auto"`
+- **Meaning:** `"auto"` follows the unit text. `"SI"` and `"IEC"` force that scale.
 
 ## Examples
 
 ```ts
 parseBytes({ value: "1.34 kB" });
+// 1340
 ```
 
 ## Edge cases
 
-- `kB` is SI. `KB` is ambiguous: `auto` uses 1024, `SI` uses 1000, and `IEC` uses 1024.
-- `MiB` is always 1024-based.
+A call throws a `RangeError` when `standard` is not `"SI"`, `"IEC"`, or `"auto"`. Input the function cannot use returns `undefined`.
 
 ## Related
 
-- `formatBytes`
+- [`formatBytes`](../format-bytes/format-bytes.md) Formats a byte count, or a bit count when `bits` is true.

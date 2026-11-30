@@ -14,17 +14,27 @@ import { median } from "@sgx4u/number";
 function median(values: readonly number[]): number | undefined;
 ```
 
+## Parameters
+
+### `values`
+
+- **Type:** `readonly number[]`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The numbers to combine. The list is not mutated.
+
 ## Examples
 
 ```ts
-median([1, 100, 3]);
+median(values);
+// 2
 ```
 
 ## Edge cases
 
-- Invalid input returns `undefined` or `false`, and does not throw, unless this guide says otherwise.
+The function does not throw for the inputs described above.
 
 ## Related
 
-- `mean`
-- `getQuartiles`
+- [`mean`](../mean/mean.md) Returns the arithmetic mean.
+- [`getQuartiles`](../get-quartiles/get-quartiles.md) Returns the 25%, 50%, and 75% points using the linear quantile method.

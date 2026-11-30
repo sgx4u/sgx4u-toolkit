@@ -1,6 +1,6 @@
 # `isNumber`
 
-Reports whether a value is a number, including `NaN` and infinities.
+Reports whether `value` is a number. `NaN`, `Infinity`, and `-Infinity` are numbers. Use `isFiniteNumber` when the value must be usable in arithmetic.
 
 ## Import
 
@@ -14,21 +14,28 @@ import { isNumber } from "@sgx4u/number";
 function isNumber(value: unknown): value is number;
 ```
 
+## Parameters
+
+### `value`
+
+- **Type:** `unknown`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The value to read.
+
 ## Examples
 
 ```ts
-isNumber(1); // true
-isNumber(Number.NaN); // true
-isNumber("1"); // false
+isNumber(0);
+// true
 ```
 
 ## Edge cases
 
-- `NaN` and both infinities return `true`.
-- Strings, bigints, booleans, `null`, and `undefined` return `false`.
+A value that fails the check returns `false`.
 
 ## Related
 
-- `isFiniteNumber`
-- `isNaNNumber`
-- `parseNumber`
+- [`isFiniteNumber`](../is-finite-number/is-finite-number.md) Reports whether `value` is a finite number.
+- [`isNaNNumber`](../is-nan-number/is-nan-number.md) Reports whether `value` is the number `NaN`.
+- [`parseNumber`](../parse-number/parse-number.md) Parses a finite number or a plain decimal string.

@@ -25,3 +25,30 @@ Fixed: `getNextBusinessHoursStart` rejects a calendar with no working day withou
 Fixed: `differenceInBusinessHours` rejects a calendar with no working day without scanning 3660 closed days.
 
 Fixed: `listBusinessDaysInInterval` rejects an interval of more than 100000 business days without visiting each day.
+
+Breaking: `IsBetweenOptions` and the other option aliases are now exported as `<Name>ArgumentsType`.
+
+```ts
+import type {
+    IsBetweenArgumentsType,
+    GetNextWeekdayArgumentsType,
+    GetNextAnniversaryArgumentsType,
+    IsWeekendArgumentsType,
+    GetWeekOfYearArgumentsType,
+    GetSeasonArgumentsType,
+    RemoveDuplicateDatesArgumentsType,
+    RoundToUnitArgumentsType,
+    SortDatesArgumentsType,
+    ParseISODateTimeArgumentsType,
+    FormatISODateTimeArgumentsType,
+    FormatISODateTimeOptionsType,
+} from "@sgx4u/date-time";
+```
+
+`IsBetweenOptions` is `IsBetweenArgumentsType`. `WeekdayStepOptions` is `GetNextWeekdayArgumentsType`. `NextAnniversaryOptions` is `GetNextAnniversaryArgumentsType`. `IsWeekendOptions` is `IsWeekendArgumentsType`. `WeekOfYearOptions` is `GetWeekOfYearArgumentsType`. `GetSeasonOptions` is `GetSeasonArgumentsType`. `RemoveDuplicateDatesOptions` is `RemoveDuplicateDatesArgumentsType`. `RoundToUnitOptions` is `RoundToUnitArgumentsType`. `SortDatesOptions` is `SortDatesArgumentsType`. `ParseISODateTimeOptions` is `ParseISODateTimeArgumentsType`. The name `FormatISODateTimeOptionsType` is the options without `date`. The previous export under that name was `FormatISODateTimeArgumentsType`.
+
+Added: `AddDurationArgumentsType` and every other function argument type are exported from the same entry as the function. `HolidayRuleType`, `WeeklyScheduleType`, `TimeZoneTransitionType`, and `TimeRangeType` are exported from the root entry.
+
+Fixed: `getMonthNames` uses `context`. `"standalone"` returns the month name used alone, and `"format"` returns the name used inside a date. An unknown `context` throws a `RangeError`.
+
+Changed: `createRecurrence` names the `getPreviousRecurrenceOccurrence` parameter `getPreviousRecurrenceOccurrenceArguments`.

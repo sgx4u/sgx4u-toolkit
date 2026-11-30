@@ -1,6 +1,6 @@
 # `isValidTimeZone`
 
-Reports whether a value is a zone this runtime can use.
+Reports whether `timeZone` is a zone this runtime can use.
 
 ## Import
 

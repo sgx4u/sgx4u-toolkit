@@ -1,12 +1,16 @@
+import type { IncreaseByPercentageArgumentsType } from "./increase-by-percentage.type.js";
 import { addDecimal } from "../utils/decimal-arithmetic.util.js";
 import { applyPercentage } from "../apply-percentage/apply-percentage.js";
 
-export function increaseByPercentage(parameters: {
-    value: number;
-    percent: number;
-}): number | undefined {
-    const delta = applyPercentage(parameters);
+/** Adds a percentage of `value` to `value`. */
+export function increaseByPercentage(
+    increaseByPercentageArguments: IncreaseByPercentageArgumentsType,
+): number | undefined {
+    const delta = applyPercentage(increaseByPercentageArguments);
     if (delta === undefined) return undefined;
 
-    return addDecimal({ first: parameters.value, second: delta });
+    return addDecimal({
+        first: increaseByPercentageArguments.value,
+        second: delta,
+    });
 }

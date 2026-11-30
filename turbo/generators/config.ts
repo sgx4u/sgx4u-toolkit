@@ -299,7 +299,7 @@ export default function generator(plop: PlopTypes.NodePlopAPI): void {
                         "",
                         `Summary: First release of ${packageName}.`,
                         "",
-                        `Added: \`packageIdentifier\` returns \`${packageName}\`.`,
+                        `Added: \`packageIdentifier\` returns the public package name \`${packageName}\`.`,
                         "",
                     ].join("\n"),
                 );

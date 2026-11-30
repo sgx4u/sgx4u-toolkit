@@ -1,6 +1,6 @@
 # `isInteger`
 
-Reports whether a value is an integer number.
+Reports whether `value` is an integer number.
 
 ## Import
 
@@ -14,19 +14,27 @@ import { isInteger } from "@sgx4u/number";
 function isInteger(value: unknown): value is number;
 ```
 
+## Parameters
+
+### `value`
+
+- **Type:** `unknown`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The value to read.
+
 ## Examples
 
 ```ts
-isInteger(-3); // true
-isInteger(1.5); // false
+isInteger(0);
+// true
 ```
 
 ## Edge cases
 
-- `1.0` is an integer.
-- `NaN` and non-numbers return `false`.
+A value that fails the check returns `false`.
 
 ## Related
 
-- `isSafeInteger`
-- `parseInteger`
+- [`isSafeInteger`](../is-safe-integer/is-safe-integer.md) Reports whether `value` is a safe integer.
+- [`parseInteger`](../parse-integer/parse-integer.md) Parses a finite integer with `parseNumber`.

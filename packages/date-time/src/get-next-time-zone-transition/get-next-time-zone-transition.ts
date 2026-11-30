@@ -1,18 +1,11 @@
-import type { DateInputType } from "../types/date-input.type.js";
 import type { TimeZoneTransitionType } from "../types/time-zone.type.js";
 import { MILLISECONDS_PER_DAY } from "../constants/time.constant.js";
 import { resolveDateInput } from "../utils/date-input.util.js";
 import { assertTimeZoneName } from "../utils/time-zone.util.js";
 import { transitionsBetween } from "../utils/transition.util.js";
+import type { GetNextTimeZoneTransitionArgumentsType } from "./get-next-time-zone-transition.type.js";
 
 const searchWindow = 2 * 365.25 * MILLISECONDS_PER_DAY;
-
-export type GetNextTimeZoneTransitionArgumentsType = {
-    /** A transition at this exact instant is not returned. */
-    date: DateInputType;
-    /** An IANA name or a fixed offset. */
-    timeZone: string;
-};
 
 /**
  * Returns the next offset change, searching up to two years ahead.

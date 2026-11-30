@@ -1,11 +1,4 @@
-import type {
-    CompactDisplayType,
-    NumberNotationType,
-    SignDisplayType,
-    TrailingZeroDisplayType,
-    UseGroupingType,
-} from "../types/format-display.type.js";
-import type { RoundingModeType } from "../types/rounding-mode.type.js";
+import type { FormatCompactNumberArgumentsType } from "./format-compact-number.type.js";
 import { formatFiniteNumber } from "../utils/format-number.util.js";
 
 /**
@@ -16,22 +9,14 @@ import { formatFiniteNumber } from "../utils/format-number.util.js";
  * @example
  * formatCompactNumber({ value: 1200000, locale: "en-IN" });
  */
-export function formatCompactNumber(parameters: {
-    value: number;
-    locale?: string | readonly string[];
-    minimumFractionDigits?: number;
-    maximumFractionDigits?: number;
-    minimumSignificantDigits?: number;
-    maximumSignificantDigits?: number;
-    useGrouping?: UseGroupingType;
-    numberingSystem?: string;
-    roundingMode?: RoundingModeType;
-    signDisplay?: SignDisplayType;
-    trailingZeroDisplay?: TrailingZeroDisplayType;
-    notation?: NumberNotationType;
-    compactDisplay?: CompactDisplayType;
-}): string | undefined {
-    const { value, compactDisplay = "short", ...request } = parameters;
+export function formatCompactNumber(
+    formatCompactNumberArguments: FormatCompactNumberArgumentsType,
+): string | undefined {
+    const {
+        value,
+        compactDisplay = "short",
+        ...request
+    } = formatCompactNumberArguments;
     return formatFiniteNumber({
         value,
         request: {

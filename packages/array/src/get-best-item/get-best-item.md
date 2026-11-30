@@ -1,6 +1,6 @@
 # `getBestItem`
 
-Returns the item that wins a left-to-right comparison. The first item is the champion. Each later item replaces it when `isBetter(candidate, champion)` is true.
+Returns the item that wins a left-to-right comparison.
 
 ## Import
 
@@ -20,10 +20,16 @@ function getBestItem<Item>(
 
 ### `array`
 
+- **Type:** `readonly Item[]`
+- **Required:** yes
+- **Default:**
 - **Meaning:** Items to compare.
 
 ### `isBetter`
 
+- **Type:** `(candidate: Item, champion: Item) => boolean`
+- **Required:** yes
+- **Default:**
 - **Meaning:** Function `(candidate, champion) => boolean`.
 
 ## Examples
@@ -32,17 +38,17 @@ function getBestItem<Item>(
 getBestItem({
     array: ["aa", "b", "ccc"],
     isBetter: (candidate, champion) => candidate.length > champion.length,
-}); // "ccc"
+});
+// "ccc"
 
-getBestItem({ array: [], isBetter: () => true }); // undefined
+getBestItem({ array: [], isBetter: () => true });
+// undefined
 ```
 
 ## Edge cases
 
-| Input                            | Result             |
-| -------------------------------- | ------------------ |
-| `[]`, or `array` is not an array | `undefined`        |
-| `isBetter` always returns false  | The first item     |
-| `isBetter` is not a function     | Throws `TypeError` |
+The first item is the champion. Each later item replaces it when `isBetter(candidate, champion)` is true.
+
+When `[]`, or `array` is not an array, the result is `undefined`. When `isBetter` always returns false, the result is the first item. When `isBetter` is not a function, the function throws `TypeError`.
 
 The input array is not mutated.

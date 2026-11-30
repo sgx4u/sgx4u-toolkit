@@ -13,5 +13,6 @@ export type CreateHolidayPredicateOptionsType = TimeZoneOptionsType & {
 
 export type CreateHolidayPredicateArgumentsType =
     CreateHolidayPredicateOptionsType & {
+        /** The holiday rules. */
         rules: readonly HolidayRuleType[];
     };

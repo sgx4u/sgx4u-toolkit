@@ -1,8 +1,6 @@
 import { rangeError } from "../utils/error.util.js";
 import { resolveWeekStartsOn } from "../utils/time-zone.util.js";
-import type { WeekdayNameOptionsType } from "./get-weekday-names.type.js";
-
-export type GetWeekdayNamesArgumentsType = WeekdayNameOptionsType;
+import type { GetWeekdayNamesArgumentsType } from "./get-weekday-names.type.js";
 
 /**
  * Returns the 7 weekday names, starting on `startsOn`.

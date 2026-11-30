@@ -1,3 +1,4 @@
+import type { RandomNumberArgumentsType } from "./random-number.type.js";
 import { randomRealBetween } from "../utils/random-source.util.js";
 
 /**
@@ -8,16 +9,13 @@ import { randomRealBetween } from "../utils/random-source.util.js";
  * @example
  * randomNumber({ lower: 0, upper: 1, random: () => 0.5 });
  */
-export function randomNumber(parameters: {
-    lower: number;
-    upper: number;
-    includeUpper?: boolean;
-    random?: () => number;
-}): number {
+export function randomNumber(
+    randomNumberArguments: RandomNumberArgumentsType,
+): number {
     return randomRealBetween({
-        lower: parameters.lower,
-        upper: parameters.upper,
-        includeUpper: parameters.includeUpper ?? false,
-        random: parameters.random ?? Math.random,
+        lower: randomNumberArguments.lower,
+        upper: randomNumberArguments.upper,
+        includeUpper: randomNumberArguments.includeUpper ?? false,
+        random: randomNumberArguments.random ?? Math.random,
     });
 }

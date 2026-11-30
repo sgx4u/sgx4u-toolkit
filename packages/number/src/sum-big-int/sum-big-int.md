@@ -14,16 +14,26 @@ import { sumBigInt } from "@sgx4u/number";
 function sumBigInt(values: readonly bigint[]): bigint;
 ```
 
+## Parameters
+
+### `values`
+
+- **Type:** `readonly bigint[]`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The numbers to combine. The list is not mutated.
+
 ## Examples
 
 ```ts
-sumBigInt([1n, 2n]);
+sumBigInt([]);
+// 0n
 ```
 
 ## Edge cases
 
-- Invalid input returns `undefined` or `false`, and does not throw, unless this guide says otherwise.
+The function does not throw for the inputs described above.
 
 ## Related
 
-- `sum`
+- [`sum`](../sum/sum.md) Sums finite numbers with `sumPrecise`.

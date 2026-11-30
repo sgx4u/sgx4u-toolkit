@@ -1,12 +1,7 @@
-import type { DateInputType } from "../types/date-input.type.js";
-import type { TimeZoneOptionsType } from "../types/options.type.js";
 import { readDateInput } from "../utils/date-input.util.js";
 import { formatCalendarText } from "../utils/iso.util.js";
 import { readDateParts, resolveTimeZone } from "../utils/time-zone.util.js";
-
-export type FormatISODateArgumentsType = TimeZoneOptionsType & {
-    date: DateInputType;
-};
+import type { FormatISODateArgumentsType } from "./format-iso-date.type.js";
 
 /**
  * Formats the calendar date in a time zone as `YYYY-MM-DD`.

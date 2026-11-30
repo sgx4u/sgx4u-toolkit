@@ -1,6 +1,6 @@
 # `removePrefix`
 
-Returns a new string with `prefix` applied once.
+Returns `value` with `prefix` applied once.
 
 ## Import
 
@@ -11,21 +11,22 @@ import { removePrefix } from "@sgx4u/string";
 ## Signature
 
 ```ts
-function removePrefix(options: {
-    value: string;
-    prefix: string;
-}): string | undefined;
+function removePrefix(options: RemovePrefixOptionsType): string | undefined;
 ```
 
-## Options
+## Parameters
 
 ### `value`
 
+- **Type:** `string`
+- **Required:** yes
 - **Default:**
 - **Meaning:** Text to edit. A non-string returns `undefined`.
 
 ### `prefix`
 
+- **Type:** `string`
+- **Required:** yes
 - **Default:**
 - **Meaning:** Removed once when `value` starts with it.
 
@@ -33,8 +34,16 @@ function removePrefix(options: {
 
 ```ts
 removePrefix({ value: "hello", prefix: "x" });
+// "hello"
 ```
 
 ## Edge cases
 
 A non-string returns `undefined`.
+
+## Related
+
+- [`ensurePrefix`](../ensure-prefix/ensure-prefix.md) Adds a prefix once.
+- [`ensureSuffix`](../ensure-suffix/ensure-suffix.md) Adds a suffix once.
+- [`removeSuffix`](../remove-suffix/remove-suffix.md) Removes a suffix once.
+

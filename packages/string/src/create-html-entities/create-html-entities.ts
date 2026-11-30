@@ -2,7 +2,7 @@ import {
     escapeHTMLCall,
     readHtmlEntityLevel,
     unescapeHTMLCall,
-} from "../escape-html-entities/html-entity-codec.js";
+} from "../utils/html-entity-codec.util.js";
 import { describeReceived } from "../utils/describe-received.util.js";
 import { isOptionsRecord } from "../utils/assertions.util.js";
 import type {

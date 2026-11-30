@@ -1,6 +1,6 @@
 # `ensureSuffix`
 
-Returns a new string with `suffix` applied once.
+Returns `value` with `suffix` applied once.
 
 ## Import
 
@@ -11,21 +11,22 @@ import { ensureSuffix } from "@sgx4u/string";
 ## Signature
 
 ```ts
-function ensureSuffix(options: {
-    value: string;
-    suffix: string;
-}): string | undefined;
+function ensureSuffix(options: EnsureSuffixOptionsType): string | undefined;
 ```
 
-## Options
+## Parameters
 
 ### `value`
 
+- **Type:** `string`
+- **Required:** yes
 - **Default:**
 - **Meaning:** Text to edit. A non-string returns `undefined`.
 
 ### `suffix`
 
+- **Type:** `string`
+- **Required:** yes
 - **Default:**
 - **Meaning:** Text added when `value` does not already end with it.
 
@@ -33,8 +34,16 @@ function ensureSuffix(options: {
 
 ```ts
 ensureSuffix({ value: "hello", suffix: "x" });
+// "hellox"
 ```
 
 ## Edge cases
 
 A non-string returns `undefined`.
+
+## Related
+
+- [`ensurePrefix`](../ensure-prefix/ensure-prefix.md) Adds a prefix once.
+- [`removePrefix`](../remove-prefix/remove-prefix.md) Removes a prefix once.
+- [`removeSuffix`](../remove-suffix/remove-suffix.md) Removes a suffix once.
+

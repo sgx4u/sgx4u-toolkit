@@ -14,17 +14,27 @@ import { getExtent } from "@sgx4u/number";
 function getExtent(values: readonly number[]): NumberExtentType | undefined;
 ```
 
+## Parameters
+
+### `values`
+
+- **Type:** `readonly number[],`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The numbers to combine. The list is not mutated.
+
 ## Examples
 
 ```ts
 getExtent([3, 1, 2]);
+// { minimum: 1, maximum: 3 }
 ```
 
 ## Edge cases
 
-- Invalid input returns `undefined` or `false`, and does not throw, unless this guide says otherwise.
+The function does not throw for the inputs described above.
 
 ## Related
 
-- `getMinimum`
-- `getMaximum`
+- [`getMinimum`](../get-minimum/get-minimum.md) Returns the smallest finite number in `values`.
+- [`getMaximum`](../get-maximum/get-maximum.md) Returns the largest finite number in `values`.

@@ -1,6 +1,6 @@
 # `getMetaphone`
 
-Returns an English Metaphone code from the published 1990 rule summary. This implementation encodes `Robert` as `RBRT`, `Rupert` as `RPRT`, and `Smith` as `SM0`.
+Returns the original Metaphone code of an English word.
 
 ## Import
 
@@ -14,6 +14,15 @@ import { getMetaphone } from "@sgx4u/string";
 function getMetaphone(value: unknown): string | undefined;
 ```
 
+## Parameters
+
+### `value`
+
+- **Type:** `unknown`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The text this function reads.
+
 ## Examples
 
 ```ts
@@ -25,3 +34,10 @@ getMetaphone("Smith"); // "SM0"
 ## Edge cases
 
 A string with no letters returns `undefined`.
+
+## Related
+
+- [`getSoundex`](../get-soundex/get-soundex.md) Returns an American Soundex code.
+- [`getDoubleMetaphone`](../get-double-metaphone/get-double-metaphone.md) Returns a primary and an alternate code.
+- [`soundsAlike`](../sounds-alike/sounds-alike.md) Compares two phonetic codes.
+

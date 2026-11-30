@@ -1,22 +1,22 @@
+import type { FromFractionArgumentsType } from "./from-fraction.type.js";
 import { divideDecimal } from "../utils/decimal-arithmetic.util.js";
 
 /**
  * Divides a numerator by a denominator. A denominator of zero returns `undefined`.
  */
-export function fromFraction(parameters: {
-    numerator: number;
-    denominator: number;
-}): number | undefined {
+export function fromFraction(
+    fromFractionArguments: FromFractionArgumentsType,
+): number | undefined {
     if (
-        !Number.isFinite(parameters.numerator) ||
-        !Number.isFinite(parameters.denominator) ||
-        parameters.denominator === 0
+        !Number.isFinite(fromFractionArguments.numerator) ||
+        !Number.isFinite(fromFractionArguments.denominator) ||
+        fromFractionArguments.denominator === 0
     ) {
         return undefined;
     }
 
     return divideDecimal({
-        first: parameters.numerator,
-        second: parameters.denominator,
+        first: fromFractionArguments.numerator,
+        second: fromFractionArguments.denominator,
     });
 }

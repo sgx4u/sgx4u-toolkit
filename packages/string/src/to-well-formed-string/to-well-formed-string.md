@@ -1,6 +1,6 @@
 # `toWellFormedString`
 
-Returns a well-formed copy of a string, replacing lone surrogates.
+Replaces lone surrogates the way `String.prototype.toWellFormed` does.
 
 ## Import
 
@@ -14,12 +14,23 @@ import { toWellFormedString } from "@sgx4u/string";
 function toWellFormedString(value: unknown): string | undefined;
 ```
 
+## Parameters
+
+### `value`
+
+- **Type:** `unknown`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The text this function reads.
+
 ## Examples
 
 ```ts
 toWellFormedString("ok");
+// "ok"
 ```
 
 ## Edge cases
 
 A lone surrogate is replaced. A non-string returns `undefined`.
+

@@ -11,23 +11,39 @@ import { meanBy } from "@sgx4u/number";
 ## Signature
 
 ```ts
-function meanBy<Item>(parameters: {
-    values: readonly Item[];
-    iteratee: (item: Item, index: number) => number;
-}): number | undefined;
+function meanBy<Item>(
+    meanByArguments: MeanByArgumentsType<Item>,
+): number | undefined;
 ```
+
+## Parameters
+
+### `values`
+
+- **Type:** `readonly Item[]`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The items to read.
+
+### `iteratee`
+
+- **Type:** `(item: Item, index: number) => number`
+- **Required:** yes
+- **Default:**
+- **Meaning:** Reads a number from each item. `index` is the position in `values`.
 
 ## Examples
 
 ```ts
 meanBy({ values: [1, 3], iteratee: (item) => item });
+// 2
 ```
 
 ## Edge cases
 
-- Invalid input returns `undefined` or `false`, and does not throw, unless this guide says otherwise.
+Input the function cannot use returns `undefined`.
 
 ## Related
 
-- `mean`
-- `sumBy`
+- [`mean`](../mean/mean.md) Returns the arithmetic mean.
+- [`sumBy`](../sum-by/sum-by.md) Sums the finite numbers returned by `iteratee`.

@@ -2,6 +2,7 @@ import type { LocaleArgumentType } from "../utils/locale.util.js";
 
 /** Options shared by the programming case converters. */
 export type CaseConversionOptionsType = {
+    /** The text this function reads. */
     value: string;
     /**
      * Locale passed to casing.

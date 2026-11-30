@@ -1,7 +1,5 @@
-import { MILLISECONDS_PER_DAY } from "../constants/time.constant.js";
-import type { BusinessCalendarType } from "../types/business.type.js";
-import type { DateInputType } from "../types/date-input.type.js";
 import type { WeekdayType } from "../types/time.type.js";
+import { MILLISECONDS_PER_DAY } from "../constants/time.constant.js";
 import {
     startOfInstant,
     addDurationToInstant,
@@ -13,20 +11,14 @@ import {
 } from "../utils/business.util.js";
 import { rangeError } from "../utils/error.util.js";
 import {
-    UTCEpochMilliseconds,
     addGregorianDays,
+    UTCEpochMilliseconds,
 } from "../utils/gregorian.util.js";
 import { readInterval } from "../utils/interval.util.js";
 import { readDateParts } from "../utils/time-zone.util.js";
+import type { ListBusinessDaysInIntervalArgumentsType } from "./list-business-days-in-interval.type.js";
 
 const maximumResultCount = 100_000;
-
-export type ListBusinessDaysInIntervalArgumentsType = BusinessCalendarType & {
-    /** The inclusive start of the half-open interval. */
-    start: DateInputType;
-    /** The exclusive end of the half-open interval. */
-    end: DateInputType;
-};
 
 /**
  * Lists the start of each business day that overlaps an interval.

@@ -1,14 +1,15 @@
+import type { ToOrdinalWordsArgumentsType } from "./to-ordinal-words.type.js";
 import { indianWords } from "../indian-words.data.js";
 import { spellCardinal } from "../../spell-number.util.js";
 
 /**
  * Spells an integer as an ordinal. This is `toWords` with `kind: "ordinal"`.
  */
-export function toOrdinalWords(parameters: {
-    value: number | bigint;
-}): string | undefined {
+export function toOrdinalWords(
+    toOrdinalWordsArguments: ToOrdinalWordsArgumentsType,
+): string | undefined {
     return spellCardinal({
-        value: parameters.value,
+        value: toOrdinalWordsArguments.value,
         language: indianWords,
         ordinal: true,
     });

@@ -1,12 +1,11 @@
+import type { InterpolateInverseArgumentsType } from "./interpolate-inverse.type.js";
 /**
  * Returns the amount that maps `start` to `end` through `value`. When all three are equal the result is `0`.
  */
-export function interpolateInverse(parameters: {
-    start: number;
-    end: number;
-    value: number;
-}): number | undefined {
-    const { start, end, value } = parameters;
+export function interpolateInverse(
+    interpolateInverseArguments: InterpolateInverseArgumentsType,
+): number | undefined {
+    const { start, end, value } = interpolateInverseArguments;
     if (
         !Number.isFinite(start) ||
         !Number.isFinite(end) ||

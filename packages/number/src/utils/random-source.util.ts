@@ -306,7 +306,13 @@ function readCrypto(): CryptoSourceType {
         candidate === undefined ||
         typeof candidate.getRandomValues !== "function"
     ) {
-        throw new Error("crypto.getRandomValues is not available.");
+        const received =
+            candidate === undefined
+                ? "undefined"
+                : typeof candidate.getRandomValues;
+        throw new TypeError(
+            `crypto.getRandomValues must be a function. Received ${received}.`,
+        );
     }
 
     return candidate;
