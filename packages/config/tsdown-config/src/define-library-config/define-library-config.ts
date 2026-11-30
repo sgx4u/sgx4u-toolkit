@@ -12,8 +12,10 @@ import { defineConfig, type UserConfig } from "tsdown";
  * The caller writes the package `exports` map. `options` is left unchanged.
  *
  * Each field on `options` replaces that preset field. Arrays and nested
- * objects are replaced, not merged. `fixedExtension` stays false when the
- * caller overrides `platform` and leaves `fixedExtension` unset.
+ * objects are replaced, not merged. A field set to `undefined` also
+ * replaces the preset, because `options` is spread over it.
+ * `fixedExtension` stays false when the caller overrides `platform` and
+ * leaves `fixedExtension` unset.
  *
  * @throws {@link TypeError} When `options` is `null`, an array, a function, or a promise.
  * @example
