@@ -35,7 +35,7 @@ repairJSON('{"a": "hi');
 
 ## Edge cases
 
-Already-valid JSON is returned with only the outer whitespace removed, so `JSON.parse` sees the same value, including `-0`. The repair closes an open string, array, or object, drops a trailing incomplete number such as `1.` or `1e`, and keeps a lexically complete number such as `12`. A trailing backslash inside a string is dropped and the string is closed. `undefined` when no object or array can be read, or when the slice still is not a value, such as `[1,,2]`. A non-string `text` throws `TypeError`. The output is always accepted by `JSON.parse` when it is not `undefined`.
+Already-valid JSON is returned with only the outer whitespace removed, so `JSON.parse` sees the same value, including `-0`. The repair closes an open string, array, or object, drops a trailing incomplete number such as `1.` or `1e`, and keeps a lexically complete number such as `12`. A trailing backslash inside a string is dropped and the string is closed. A JSON string, number, or literal is kept even though it has no braces. `undefined` when the text is not JSON and no object or array can be repaired, such as `[1,,2]`. A non-string `text` throws `TypeError`. The output is always accepted by `JSON.parse` when it is not `undefined`.
 
 ## Related
 

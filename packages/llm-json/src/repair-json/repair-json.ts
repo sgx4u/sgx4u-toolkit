@@ -19,10 +19,15 @@ import { readJSONValue } from "../utils/read-json-value.util.js";
 export function repairJSON(text: string): string | undefined {
     assertText(text);
     const extracted = extractJSON(text);
-    if (extracted === undefined) return undefined;
+    // A JSON string, number, or literal has no `{` or `[`, so extraction
+    // misses it. The whole text is still valid JSON and must be kept.
+    const candidate =
+        extracted === undefined ? trimOuterWhitespace(text) : extracted;
+    if (candidate.length === 0) return undefined;
 
-    const trimmed = trimOuterWhitespace(extracted);
+    const trimmed = trimOuterWhitespace(candidate);
     if (isStrictJSON(trimmed)) return trimmed;
+    if (extracted === undefined) return undefined;
 
     const read = readJSONValue(trimmed, {
         mode: "repair",

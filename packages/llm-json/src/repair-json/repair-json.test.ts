@@ -2,6 +2,13 @@ import { describe, expect, it } from "vitest";
 import { repairJSON } from "../index.js";
 
 describe("repairJSON", () => {
+    it("keeps a valid JSON primitive that has no object or array", () => {
+        expect(repairJSON('""')).toBe('""');
+        expect(repairJSON("null")).toBe("null");
+        expect(repairJSON("true")).toBe("true");
+        expect(repairJSON("  12  ")).toBe("12");
+    });
+
     it("returns valid JSON unchanged aside from outer whitespace", () => {
         expect(repairJSON('  {"a":1,"b":[true,null]}  ')).toBe(
             '{"a":1,"b":[true,null]}',
