@@ -6,13 +6,21 @@ import {
 } from "./dangerous-key.util.js";
 import { isPlainObjectValue } from "./value-kind.util.js";
 
-/** Applies a patch that has already been validated. */
+/**
+ * Applies a patch that has already been validated.
+ *
+ * `replacements` maps each source container to the copy built for it. A
+ * cycle that the diff treats as unchanged is pointed at that copy, so the
+ * result does not keep the pre-patch object.
+ */
 export function applyDiff({
     object,
     patch,
+    replacements = new Map<object, object>(),
 }: {
     object: unknown;
     patch: ObjectDiffType;
+    replacements?: Map<object, object>;
 }): unknown {
     switch (patch.kind) {
         case "unchanged":
@@ -24,9 +32,17 @@ export function applyDiff({
         case "changed":
             return patch.to;
         case "object":
-            return applyProperties({ object, properties: patch.properties });
+            return applyProperties({
+                object,
+                properties: patch.properties,
+                replacements,
+            });
         case "array":
-            return applyItems({ object, items: patch.items });
+            return applyItems({
+                object,
+                items: patch.items,
+                replacements,
+            });
     }
 }
 
@@ -181,15 +197,20 @@ function isSafeIndex(index: number): boolean {
 function applyProperties({
     object,
     properties,
+    replacements,
 }: {
     object: unknown;
     properties: Record<string, ObjectDiffType>;
+    replacements: Map<object, object>;
 }): Record<string, unknown> {
     const copy = copyPlain(object);
+    if (isPlainObjectValue(object)) replacements.set(object, copy);
+
     for (const [key, diff] of Object.entries(properties)) {
-        applyProperty({ target: copy, key, diff });
+        applyProperty({ target: copy, key, diff, replacements });
     }
 
+    rebindCopy({ copy, replacements });
     return copy;
 }
 
@@ -202,10 +223,12 @@ function applyProperty({
     target,
     key,
     diff,
+    replacements,
 }: {
     target: Record<string, unknown>;
     key: string;
     diff: ObjectDiffType;
+    replacements: Map<object, object>;
 }): void {
     if (diff.kind === "unchanged") return;
     if (diff.kind === "removed") {
@@ -241,7 +264,7 @@ function applyProperty({
     writeOwnProperty({
         target,
         key,
-        value: applyDiff({ object: current, patch: diff }),
+        value: applyDiff({ object: current, patch: diff, replacements }),
         prototypeKeys: "keep",
     });
 }
@@ -259,9 +282,11 @@ function applyProperty({
 function applyItems({
     object,
     items,
+    replacements,
 }: {
     object: unknown;
     items: Array<{ index: number; diff: ObjectDiffType }>;
+    replacements: Map<object, object>;
 }): unknown[] {
     const source = Array.isArray(object) ? object : [];
     const byIndex = new Map<number, ObjectDiffType>();
@@ -274,10 +299,19 @@ function applyItems({
     }
 
     const result: unknown[] = [];
+    if (Array.isArray(object)) replacements.set(object, result);
+
     for (let index = 0; index <= maxIndex; index += 1) {
-        appendIndex({ result, source, index, diff: byIndex.get(index) });
+        appendIndex({
+            result,
+            source,
+            index,
+            diff: byIndex.get(index),
+            replacements,
+        });
     }
 
+    rebindCopy({ copy: result, replacements });
     return result;
 }
 
@@ -291,17 +325,17 @@ function appendIndex({
     source,
     index,
     diff,
+    replacements,
 }: {
     result: unknown[];
     source: unknown[];
     index: number;
     diff: ObjectDiffType | undefined;
+    replacements: Map<object, object>;
 }): void {
     const hasOriginal = index < source.length;
     if (diff === undefined || diff.kind === "unchanged") {
-        if (hasOriginal) {
-            result.push(source[index]);
-        }
+        if (hasOriginal) appendSourceElement({ result, source, index });
 
         return;
     }
@@ -309,9 +343,7 @@ function appendIndex({
     if (diff.kind === "removed") return;
     if (diff.kind === "added") {
         result.push(diff.value);
-        if (hasOriginal) {
-            result.push(source[index]);
-        }
+        if (hasOriginal) appendSourceElement({ result, source, index });
 
         return;
     }
@@ -322,7 +354,64 @@ function appendIndex({
     }
 
     const current = hasOriginal ? source[index] : undefined;
-    result.push(applyDiff({ object: current, patch: diff }));
+    result.push(applyDiff({ object: current, patch: diff, replacements }));
+}
+
+/**
+ * Copies one source element, leaving a hole when the index is missing.
+ *
+ * `push(undefined)` would store an own `undefined` and stop matching the hole.
+ */
+function appendSourceElement({
+    result,
+    source,
+    index,
+}: {
+    result: unknown[];
+    source: unknown[];
+    index: number;
+}): void {
+    if (Object.hasOwn(source, index)) {
+        result.push(source[index]);
+        return;
+    }
+
+    result.length += 1;
+}
+
+/**
+ * Points copied properties at the new containers instead of the inputs.
+ *
+ * The diff records a cycle as unchanged, so the shallow copy still holds the
+ * original object. Replacing that reference keeps the cycle on the result.
+ */
+function rebindCopy({
+    copy,
+    replacements,
+}: {
+    copy: object;
+    replacements: Map<object, object>;
+}): void {
+    const keys: PropertyKey[] = Object.keys(copy);
+    for (const symbol of Object.getOwnPropertySymbols(copy)) {
+        const descriptor = Object.getOwnPropertyDescriptor(copy, symbol);
+        if (descriptor?.enumerable === true) keys.push(symbol);
+    }
+
+    for (const key of keys) {
+        const value = readOwnProperty({ value: copy, key });
+        if (typeof value !== "object" || value === null) continue;
+
+        const replacement = replacements.get(value);
+        if (replacement === undefined) continue;
+
+        writeOwnProperty({
+            target: copy,
+            key,
+            value: replacement,
+            prototypeKeys: "keep",
+        });
+    }
 }
 
 /**

@@ -6,6 +6,18 @@ function* generate(): Generator<number, void, unknown> {
 }
 
 describe("zipToObject", () => {
+    it("stores a __proto__ key as an own property", () => {
+        const result = zipToObject({
+            keys: ["__proto__"],
+            values: [1],
+        });
+
+        expect(Object.getPrototypeOf(result)).toBe(Object.prototype);
+        expect(
+            Object.getOwnPropertyDescriptor(result, "__proto__")?.value,
+        ).toBe(1);
+    });
+
     it("pairs keys with values", () => {
         expect(zipToObject({ keys: ["a", "b"], values: [1, 2] })).toEqual({
             a: 1,

@@ -25,16 +25,14 @@ export function getWeekdayNames(
     }
 
     const startsOn = resolveWeekStartsOn(getWeekdayNamesArguments.startsOn);
+    const formatter = new Intl.DateTimeFormat(getWeekdayNamesArguments.locale, {
+        weekday: width,
+        timeZone: "UTC",
+    });
     const names: string[] = [];
     for (let offset = 0; offset < 7; offset += 1) {
         const day = 3 + ((startsOn - 1 + offset) % 7);
-        const date = new Date(Date.UTC(2000, 0, day));
-        names.push(
-            new Intl.DateTimeFormat(getWeekdayNamesArguments.locale, {
-                weekday: width,
-                timeZone: "UTC",
-            }).format(date),
-        );
+        names.push(formatter.format(new Date(Date.UTC(2000, 0, day))));
     }
 
     return names;

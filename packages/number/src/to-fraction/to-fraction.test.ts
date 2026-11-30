@@ -118,8 +118,47 @@ describe("toFraction scenarios", () => {
             value: 1e20,
             maximumDenominator: 10,
         },
+        {
+            scenario: "a magnitude that is not an integer",
+            value: Number.MAX_VALUE,
+            maximumDenominator: 10,
+        },
     ])("returns undefined for $scenario", ({ value, maximumDenominator }) => {
         expect(toFraction({ value, maximumDenominator })).toBeUndefined();
+    });
+});
+
+describe("toFraction below an absolute cutoff", () => {
+    it("keeps a tiny value when the denominator limit can represent it", () => {
+        expect(
+            toFraction({ value: 5e-13, maximumDenominator: 1e15 }),
+        ).toEqual({
+            numerator: 1,
+            denominator: 2_000_000_000_000,
+        });
+    });
+
+    it("stays at zero over one when the default limit cannot represent it", () => {
+        expect(toFraction({ value: 5e-13 })).toEqual({
+            numerator: 0,
+            denominator: 1,
+        });
+    });
+
+    it("snaps a value that is only one unit in the last place from an integer", () => {
+        expect(toFraction({ value: 1 + Number.EPSILON })).toEqual({
+            numerator: 1,
+            denominator: 1,
+        });
+    });
+
+    it("stops when the next continued-fraction term is not a safe integer", () => {
+        expect(toFraction({ value: 1e-20, maximumDenominator: 10000 })).toEqual(
+            {
+                numerator: 0,
+                denominator: 1,
+            },
+        );
     });
 });
 

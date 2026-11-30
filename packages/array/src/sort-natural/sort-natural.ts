@@ -16,7 +16,7 @@ import { readArgumentRecord } from "../utils/argument-record.util.js";
  *
  * @returns The sorted copy, or `undefined` when `array` is not an array.
  * @throws {@link TypeError} When `by` is present and is not an iteratee, or `locale` has the wrong type.
- * @throws {@link RangeError} When `direction`, `nulls`, or `locale` is not an allowed value.
+ * @throws {@link RangeError} When `direction`, `nulls`, `sensitivity`, or `locale` is not an allowed value.
  */
 export function sortNatural<Item>(
     sortNaturalArguments: SortNaturalArgumentsType<Item>,
@@ -52,6 +52,10 @@ export function sortNatural(
 
     if (resolved.nulls !== undefined) {
         forwarded.nulls = resolved.nulls;
+    }
+
+    if (resolved.sensitivity !== undefined) {
+        forwarded.sensitivity = resolved.sensitivity;
     }
 
     return sortBy(forwarded);

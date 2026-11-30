@@ -5,6 +5,7 @@ import {
     readArray,
     readArgumentRecord,
 } from "../utils/argument-record.util.js";
+import { assignOwnProperty } from "../utils/record.util.js";
 
 /**
  * Groups items by a key, keeping the first-seen group order.
@@ -102,7 +103,7 @@ function groupIntoRecord<Item>({
 
     const result: Record<string, Item[]> = {};
     for (const [key, items] of groups) {
-        result[key] = items;
+        assignOwnProperty({ target: result, key, value: items });
     }
 
     return result;

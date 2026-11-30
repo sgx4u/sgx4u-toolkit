@@ -168,6 +168,17 @@ describe("getPreviousCronRuns system clock, invalid now, and invalid schedule", 
         ).toBeUndefined();
     });
 
+    it("returns undefined when startDate is not a date", () => {
+        expect(
+            getPreviousCronRuns({
+                schedule: "0 9 * * *",
+                now: "2026-06-15T10:00:00Z",
+                startDate: "nope",
+                timeZone: "UTC",
+            }),
+        ).toBeUndefined();
+    });
+
     it("returns no runs when the schedule text cannot be parsed", () => {
         expect(
             getPreviousCronRuns({

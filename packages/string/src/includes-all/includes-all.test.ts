@@ -77,4 +77,24 @@ describe("includesAll option checks", () => {
             }),
         ).toBe(true);
     });
+
+    it("folds the text once with the search locale", () => {
+        expect(includesAll({ value: "hello", searches: [] })).toBe(true);
+        expect(
+            includesAll({
+                value: "I",
+                searches: ["ı", "I"],
+                ignoreCase: true,
+                locale: "tr-TR",
+            }),
+        ).toBe(true);
+        expect(
+            includesAll({
+                value: "I",
+                searches: ["ı"],
+                ignoreCase: true,
+                locale: "en",
+            }),
+        ).toBe(false);
+    });
 });

@@ -32,11 +32,13 @@ export function compareDurations({
         duration: first,
         relativeTo,
         timeZone,
+        argumentName: "first",
     });
     const right = durationMilliseconds({
         duration: second,
         relativeTo,
         timeZone,
+        argumentName: "second",
     });
     if (left === undefined || right === undefined) return undefined;
 
@@ -57,10 +59,12 @@ function durationMilliseconds({
     duration,
     relativeTo,
     timeZone,
+    argumentName,
 }: {
     duration: DurationType;
     relativeTo: DateInputType | undefined;
     timeZone: string | undefined;
+    argumentName: "first" | "second";
 }): number | undefined {
     const checked = readDuration(duration);
     if (checked === undefined) return undefined;
@@ -70,7 +74,7 @@ function durationMilliseconds({
         relativeTo === undefined
     ) {
         throw rangeError({
-            argumentName: "first",
+            argumentName,
             requirement: "free of months and years, or pass `relativeTo`",
             value: duration,
         });

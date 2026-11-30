@@ -55,6 +55,29 @@ describe("flattenDeep", () => {
         expect(array).toEqual([1, nested]);
     });
 
+    it("does not loop when an array contains itself", () => {
+        const array: unknown[] = [1, 2];
+        array.push(array);
+
+        expect(flattenDeep(array)).toEqual([1, 2]);
+    });
+
+    it("skips a back-reference to an ancestor that is not the root", () => {
+        const outer: unknown[] = [1];
+        const inner: unknown[] = [2, outer];
+        outer.push(inner);
+
+        expect(flattenDeep(outer)).toEqual([1, 2]);
+    });
+
+    it("opens a nested array again when it is not an ancestor", () => {
+        const shared = [2];
+        const first = [1, shared];
+        const second = [3, shared];
+
+        expect(flattenDeep([first, second])).toEqual([1, 2, 3, 2]);
+    });
+
     it("treats a sparse hole as undefined", () => {
         // eslint-disable-next-line no-sparse-arrays -- hole under test
         const array = [1, , [3]] as unknown[];

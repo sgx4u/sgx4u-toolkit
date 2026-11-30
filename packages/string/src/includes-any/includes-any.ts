@@ -1,8 +1,8 @@
-import { includes } from "../includes/includes.js";
 import { readBoolean } from "../utils/assertions.util.js";
 import { describeReceived } from "../utils/describe-received.util.js";
 import { readLocale } from "../utils/locale.util.js";
 import { readOptionsCall } from "../utils/read-call.util.js";
+import { foldSearchText } from "../utils/search.util.js";
 import type { IncludesAnyOptionsType } from "./includes-any.type.js";
 
 /**
@@ -30,16 +30,23 @@ export function includesAny(options: IncludesAnyOptionsType): boolean {
         return false;
     }
 
-    const value = resolved.record.value;
-    const locale = resolved.options.locale;
+    const searches = resolved.options.searches;
+    if (searches.length === 0) return false;
 
-    return resolved.options.searches.some((search) =>
-        includes({
-            value,
-            search,
-            ignoreCase: resolved.options.ignoreCase,
-            ...(locale === undefined ? {} : { locale }),
-        }),
+    const haystack = foldSearchText({
+        value: resolved.record.value,
+        ignoreCase: resolved.options.ignoreCase,
+        locale: resolved.options.locale,
+    });
+
+    return searches.some((search) =>
+        haystack.includes(
+            foldSearchText({
+                value: search,
+                ignoreCase: resolved.options.ignoreCase,
+                locale: resolved.options.locale,
+            }),
+        ),
     );
 }
 
