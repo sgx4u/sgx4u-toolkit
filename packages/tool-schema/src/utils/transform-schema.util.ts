@@ -264,7 +264,7 @@ function transformSchemaObject(
                 );
             }
         }
-        closeObject(output, node, state);
+        closeObject(output, node, state, sentences);
         if (sentences.length > 0) appendSentences(output, sentences);
         return output;
     } finally {
@@ -740,6 +740,7 @@ function closeObject(
     output: JsonSchemaObjectType,
     original: JsonSchemaObjectType,
     state: TransformState,
+    sentences: string[],
 ): void {
     const rules = state.rules;
     const objectSchema =
@@ -750,18 +751,24 @@ function closeObject(
         objectSchema;
     if (!closes && !forbidsExtras) return;
 
-    if (forbidsExtras && original.additionalProperties !== false) {
-        const lostSchema = isPlainObject(original.additionalProperties);
+    if (forbidsExtras && isPlainObject(original.additionalProperties)) {
+        setOwn(output, "additionalProperties", false);
+        removeKeyword(
+            state,
+            sentences,
+            "additionalProperties",
+            "Extra properties are not allowed. The schema they had to match was removed.",
+            true,
+        );
+    } else if (forbidsExtras && original.additionalProperties !== false) {
         setOwn(output, "additionalProperties", false);
         recordWarning(
             state,
             state.path,
             "additionalProperties",
             "rewritten",
-            lostSchema
-                ? "Replaced additionalProperties with false."
-                : "Set additionalProperties to false.",
-            lostSchema,
+            "Set additionalProperties to false.",
+            false,
         );
     } else if (forbidsExtras) {
         setOwn(output, "additionalProperties", false);

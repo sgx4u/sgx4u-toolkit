@@ -807,3 +807,86 @@ describe("definitions moved into $defs", () => {
         expect(result?.jsonSchema).toBeUndefined();
     });
 });
+
+describe("schema-valued additionalProperties", () => {
+    const mapSchema = {
+        type: "object",
+        description: "Labels",
+        properties: { name: { type: "string" } },
+        required: ["name"],
+        additionalProperties: { type: "string" },
+    };
+    const sentence =
+        "Extra properties are not allowed. The schema they had to match was removed.";
+
+    it("describes the replaced schema in describe mode", () => {
+        const result = toToolSchema({
+            schema: mapSchema,
+            provider: "openai",
+            lossy: "describe",
+        });
+
+        expect(result?.jsonSchema?.additionalProperties).toBe(false);
+        expect(result?.jsonSchema?.description).toBe(`Labels ${sentence}`);
+        expect(result?.warnings).toContainEqual({
+            path: "/additionalProperties",
+            keyword: "additionalProperties",
+            provider: "openai",
+            action: "described",
+            message: sentence,
+        });
+    });
+
+    it("drops the schema with a warning and leaves the description in drop mode", () => {
+        const result = toToolSchema({
+            schema: mapSchema,
+            provider: "openai",
+            lossy: "drop",
+        });
+
+        expect(result?.jsonSchema?.additionalProperties).toBe(false);
+        expect(result?.jsonSchema?.description).toBe("Labels");
+        expect(result?.warnings).toContainEqual(
+            expect.objectContaining({
+                path: "/additionalProperties",
+                action: "dropped",
+            }),
+        );
+    });
+
+    it("withholds the schema in error mode", () => {
+        const result = toToolSchema({
+            schema: mapSchema,
+            provider: "openai",
+            lossy: "error",
+        });
+
+        expect(result?.jsonSchema).toBeUndefined();
+        expect(result?.warnings).toContainEqual(
+            expect.objectContaining({ path: "/additionalProperties" }),
+        );
+    });
+
+    it("sets a missing additionalProperties to false without a sentence", () => {
+        const result = toToolSchema({
+            schema: {
+                type: "object",
+                description: "Labels",
+                properties: { name: { type: "string" } },
+                required: ["name"],
+            },
+            provider: "openai",
+            lossy: "describe",
+        });
+
+        expect(result?.jsonSchema?.additionalProperties).toBe(false);
+        expect(result?.jsonSchema?.description).toBe("Labels");
+        expect(result?.warnings).toContainEqual(
+            expect.objectContaining({
+                path: "/additionalProperties",
+                action: "rewritten",
+                message: "Set additionalProperties to false.",
+            }),
+        );
+    });
+});
