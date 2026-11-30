@@ -70,7 +70,7 @@ getNextRecurrenceOccurrence({
 
 ## Edge cases
 
-`includeNow` defaults to `false`, so an occurrence at `now` is skipped. The result is `undefined` when the rule has no occurrence ahead, including after `count` or `until`. A floating rule, one without `timeZone`, is evaluated in UTC.
+`includeNow` defaults to `false`, so an occurrence at `now` is skipped. The result is `undefined` when the rule has no occurrence ahead, including after `count` or `until`. A floating rule, one without `timeZone`, is evaluated in UTC. A yearly rule with `byYearDay` expands those days of the year, the same way [`listRecurrenceOccurrences`](../list-recurrence-occurrences/list-recurrence-occurrences.md) does.
 
 ## Related
 
