@@ -264,7 +264,7 @@ export type NumberInstanceType<
     formatBytes: typeof formatBytes;
     formatCompactNumber: typeof formatCompactNumber;
     formatCurrency: (
-        parameters: Config extends { currency: string }
+        formatCurrencyArguments: Config extends { currency: string }
             ? Omit<Parameters<typeof formatCurrency>[0], "currency"> & {
                   currency?: string;
               }
@@ -284,7 +284,7 @@ export type NumberInstanceType<
     fromRomanNumeral: typeof fromRomanNumeral;
     getAbsolute: typeof getAbsolute;
     getCurrencySymbol: (
-        parameters: Config extends { currency: string }
+        getCurrencySymbolArguments: Config extends { currency: string }
             ? Omit<Parameters<typeof getCurrencySymbol>[0], "currency"> & {
                   currency?: string;
               }

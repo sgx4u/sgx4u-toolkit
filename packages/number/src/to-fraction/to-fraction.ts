@@ -1,15 +1,17 @@
-import type { FractionType } from "./to-fraction.type.js";
+import type {
+    FractionType,
+    ToFractionArgumentsType,
+} from "./to-fraction.type.js";
 
 /**
  * Approximates `value` with a continued fraction whose denominator is at most `maximumDenominator`.
  */
-export function toFraction(parameters: {
-    value: number;
-    maximumDenominator?: number;
-}): FractionType | undefined {
+export function toFraction(
+    toFractionArguments: ToFractionArgumentsType,
+): FractionType | undefined {
     return approximateFraction({
-        value: parameters.value,
-        maximumDenominator: parameters.maximumDenominator ?? 10000,
+        value: toFractionArguments.value,
+        maximumDenominator: toFractionArguments.maximumDenominator ?? 10000,
     });
 }
 

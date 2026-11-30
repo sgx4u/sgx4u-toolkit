@@ -1,20 +1,15 @@
+import type { IsInRangeArgumentsType } from "./is-in-range.type.js";
 /**
  * Reports whether `value` lies in the range. The range is half-open `[start, end)` unless `includeStart` or `includeEnd` says otherwise.
  */
-export function isInRange(parameters: {
-    value: number;
-    start: number;
-    end: number;
-    includeStart?: boolean;
-    includeEnd?: boolean;
-}): boolean {
+export function isInRange(isInRangeArguments: IsInRangeArgumentsType): boolean {
     const {
         value,
         start,
         end,
         includeStart = true,
         includeEnd = false,
-    } = parameters;
+    } = isInRangeArguments;
     if (
         !Number.isFinite(value) ||
         !Number.isFinite(start) ||

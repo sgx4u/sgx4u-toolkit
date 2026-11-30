@@ -1,4 +1,5 @@
 import type { LocaleNumberSymbolsType } from "../types/locale-number-symbols.type.js";
+import type { GetLocaleNumberSymbolsArgumentsType } from "./get-locale-number-symbols.type.js";
 import { assertLocale, readLocaleSymbols } from "../utils/intl-locale.util.js";
 
 /**
@@ -6,14 +7,14 @@ import { assertLocale, readLocaleSymbols } from "../utils/intl-locale.util.js";
  *
  * @throws {@link RangeError} When `locale` is invalid.
  */
-export function getLocaleNumberSymbols(parameters: {
-    locale?: string | readonly string[];
-}): LocaleNumberSymbolsType {
-    if (parameters.locale !== undefined) {
-        assertLocale({ locale: parameters.locale });
+export function getLocaleNumberSymbols(
+    getLocaleNumberSymbolsArguments: GetLocaleNumberSymbolsArgumentsType,
+): LocaleNumberSymbolsType {
+    if (getLocaleNumberSymbolsArguments.locale !== undefined) {
+        assertLocale({ locale: getLocaleNumberSymbolsArguments.locale });
     }
 
-    const symbols = readLocaleSymbols(parameters.locale);
+    const symbols = readLocaleSymbols(getLocaleNumberSymbolsArguments.locale);
     return {
         decimal: symbols.decimal,
         group: symbols.group,

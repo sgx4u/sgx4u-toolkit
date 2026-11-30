@@ -1,3 +1,4 @@
+import type { ToBaseArgumentsType } from "./to-base.type.js";
 import { digitsFromInteger } from "../utils/base-digits.util.js";
 
 /**
@@ -8,16 +9,13 @@ import { digitsFromInteger } from "../utils/base-digits.util.js";
  * @example
  * toBase({ value: 255, base: 16, prefix: true });
  */
-export function toBase(parameters: {
-    value: number | bigint;
-    base: number;
-    prefix?: boolean;
-    minimumDigits?: number;
-}): string | undefined {
+export function toBase(
+    toBaseArguments: ToBaseArgumentsType,
+): string | undefined {
     return digitsFromInteger({
-        value: parameters.value,
-        base: parameters.base,
-        prefix: parameters.prefix ?? false,
-        minimumDigits: parameters.minimumDigits ?? 1,
+        value: toBaseArguments.value,
+        base: toBaseArguments.base,
+        prefix: toBaseArguments.prefix ?? false,
+        minimumDigits: toBaseArguments.minimumDigits ?? 1,
     });
 }

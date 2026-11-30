@@ -1,4 +1,5 @@
 import type { ByteStandardSettingType } from "../types/byte-standard.type.js";
+import type { ParseBytesArgumentsType } from "./parse-bytes.type.js";
 import { parseBytesText } from "../utils/parse-text.util.js";
 
 /**
@@ -6,10 +7,10 @@ import { parseBytesText } from "../utils/parse-text.util.js";
  *
  * @throws {@link RangeError} When `standard` is not `"SI"`, `"IEC"`, or `"auto"`.
  */
-export function parseBytes(parameters: {
-    value: string;
-    standard?: "SI" | "IEC" | "auto";
-}): number | undefined {
-    const standard: ByteStandardSettingType = parameters.standard ?? "auto";
-    return parseBytesText({ value: parameters.value, standard });
+export function parseBytes(
+    parseBytesArguments: ParseBytesArgumentsType,
+): number | undefined {
+    const standard: ByteStandardSettingType =
+        parseBytesArguments.standard ?? "auto";
+    return parseBytesText({ value: parseBytesArguments.value, standard });
 }

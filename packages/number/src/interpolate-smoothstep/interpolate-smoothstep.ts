@@ -1,12 +1,11 @@
+import type { InterpolateSmoothstepArgumentsType } from "./interpolate-smoothstep.type.js";
 /**
  * Interpolates with the Hermite smoothstep curve after clamping `amount` to `[0, 1]`.
  */
-export function interpolateSmoothstep(parameters: {
-    start: number;
-    end: number;
-    amount: number;
-}): number | undefined {
-    const { start, end, amount } = parameters;
+export function interpolateSmoothstep(
+    interpolateSmoothstepArguments: InterpolateSmoothstepArgumentsType,
+): number | undefined {
+    const { start, end, amount } = interpolateSmoothstepArguments;
     if (
         !Number.isFinite(start) ||
         !Number.isFinite(end) ||

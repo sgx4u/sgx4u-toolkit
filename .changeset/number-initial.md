@@ -16,6 +16,8 @@ Added: `@sgx4u/number/words/en` and `@sgx4u/number/words/en-IN` spell and parse 
 
 Changed: `randomIntegerSecure` and `randomNumberSecure` throw `TypeError` when `crypto.getRandomValues` is missing. The message names that function and the value that was received.
 
+Added: `ClampArgumentsType` and the other object-argument types are exported from the same entry as the function. Each object parameter is named for that function, such as `clampArguments`. A call still passes one object.
+
 Breaking: `formatCompactNumber` no longer accepts `notation`.
 
 ```js

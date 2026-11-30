@@ -1,3 +1,4 @@
+import type { CeilNumberArgumentsType } from "./ceil-number.type.js";
 import { roundNumber } from "../round-number/round-number.js";
 
 /**
@@ -5,13 +6,12 @@ import { roundNumber } from "../round-number/round-number.js";
  *
  * @throws {@link RangeError} When `precision` is not an integer from -308 to 308.
  */
-export function ceilNumber(parameters: {
-    value: number;
-    precision?: number;
-}): number | undefined {
+export function ceilNumber(
+    ceilNumberArguments: CeilNumberArgumentsType,
+): number | undefined {
     return roundNumber({
-        value: parameters.value,
-        precision: parameters.precision ?? 0,
+        value: ceilNumberArguments.value,
+        precision: ceilNumberArguments.precision ?? 0,
         mode: "ceil",
     });
 }

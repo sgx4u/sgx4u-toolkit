@@ -1,14 +1,11 @@
+import type { ClampArgumentsType } from "./clamp.type.js";
 /**
  * Clamps `value` to the inclusive interval `[lower, upper]`. `-0` is preserved when it is the bound that is hit or the value already inside the interval.
  *
  * @throws {@link RangeError} When `lower` is greater than `upper`.
  */
-export function clamp(parameters: {
-    value: number;
-    lower: number;
-    upper: number;
-}): number | undefined {
-    const { value, lower, upper } = parameters;
+export function clamp(clampArguments: ClampArgumentsType): number | undefined {
+    const { value, lower, upper } = clampArguments;
     if (lower > upper) {
         throw new RangeError(
             `lower must not be greater than upper. Received lower ${String(lower)}, upper ${String(upper)}.`,

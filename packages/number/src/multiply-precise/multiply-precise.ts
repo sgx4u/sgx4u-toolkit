@@ -1,3 +1,4 @@
+import type { MultiplyPreciseArgumentsType } from "./multiply-precise.type.js";
 import { multiplyDecimal } from "../utils/decimal-arithmetic.util.js";
 
 /**
@@ -6,12 +7,11 @@ import { multiplyDecimal } from "../utils/decimal-arithmetic.util.js";
  * @example
  * multiplyPrecise({ first: 0.1, second: 0.2 });
  */
-export function multiplyPrecise(parameters: {
-    first: number;
-    second: number;
-}): number | undefined {
+export function multiplyPrecise(
+    multiplyPreciseArguments: MultiplyPreciseArgumentsType,
+): number | undefined {
     return multiplyDecimal({
-        first: parameters.first,
-        second: parameters.second,
+        first: multiplyPreciseArguments.first,
+        second: multiplyPreciseArguments.second,
     });
 }

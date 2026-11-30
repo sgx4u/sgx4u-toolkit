@@ -1,4 +1,5 @@
 import type { ByteStandardType } from "../types/byte-standard.type.js";
+import type { FormatBytesArgumentsType } from "./format-bytes.type.js";
 import { formatNumberText } from "../utils/format-number.util.js";
 import { getNumberFormatter } from "../utils/intl-locale.util.js";
 
@@ -38,7 +39,15 @@ const internationalSystemSymbols = [
     "PB",
     "EB",
 ] as const;
-const binaryPrefixSymbols = ["B", "KiB", "MiB", "GiB", "TiB", "PiB", "EiB"] as const;
+const binaryPrefixSymbols = [
+    "B",
+    "KiB",
+    "MiB",
+    "GiB",
+    "TiB",
+    "PiB",
+    "EiB",
+] as const;
 const internationalSystemBitSymbols = [
     "bit",
     "kbit",
@@ -61,25 +70,23 @@ const binaryPrefixBitSymbols = [
 /**
  * Formats a byte count, or a bit count when `bits` is true. SI steps by 1000 and IEC by 1024. A unit the runtime cannot name falls back to an English symbol such as `KiB`.
  */
-export function formatBytes(parameters: {
-    value: number;
-    locale?: string | readonly string[];
-    standard?: ByteStandardType;
-    bits?: boolean;
-    signed?: boolean;
-    maximumFractionDigits?: number;
-}): string | undefined {
+export function formatBytes(
+    formatBytesArguments: FormatBytesArgumentsType,
+): string | undefined {
     return formatByteSize({
-        value: parameters.value,
-        standard: parameters.standard ?? "SI",
-        bits: parameters.bits ?? false,
-        signed: parameters.signed ?? false,
-        ...(parameters.locale === undefined
+        value: formatBytesArguments.value,
+        standard: formatBytesArguments.standard ?? "SI",
+        bits: formatBytesArguments.bits ?? false,
+        signed: formatBytesArguments.signed ?? false,
+        ...(formatBytesArguments.locale === undefined
             ? {}
-            : { locale: parameters.locale }),
-        ...(parameters.maximumFractionDigits === undefined
+            : { locale: formatBytesArguments.locale }),
+        ...(formatBytesArguments.maximumFractionDigits === undefined
             ? {}
-            : { maximumFractionDigits: parameters.maximumFractionDigits }),
+            : {
+                  maximumFractionDigits:
+                      formatBytesArguments.maximumFractionDigits,
+              }),
     });
 }
 

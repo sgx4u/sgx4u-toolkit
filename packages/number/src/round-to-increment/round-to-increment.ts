@@ -1,4 +1,4 @@
-import type { RoundingModeType } from "../types/rounding-mode.type.js";
+import type { RoundToIncrementArgumentsType } from "./round-to-increment.type.js";
 import { defaultRoundingMode } from "../constants/number-defaults.constants.js";
 import {
     divideDecimal,
@@ -12,12 +12,14 @@ import { roundNumber } from "../round-number/round-number.js";
  *
  * @throws {@link RangeError} When `mode` is unknown.
  */
-export function roundToIncrement(parameters: {
-    value: number;
-    increment: number;
-    mode?: RoundingModeType;
-}): number | undefined {
-    const { value, increment, mode = defaultRoundingMode } = parameters;
+export function roundToIncrement(
+    roundToIncrementArguments: RoundToIncrementArgumentsType,
+): number | undefined {
+    const {
+        value,
+        increment,
+        mode = defaultRoundingMode,
+    } = roundToIncrementArguments;
     assertRoundingMode({ mode, argumentName: "mode" });
     if (
         !Number.isFinite(value) ||

@@ -1,3 +1,4 @@
+import type { RandomGaussianArgumentsType } from "./random-gaussian.type.js";
 import { readUnitSample } from "../utils/random-source.util.js";
 
 /**
@@ -6,14 +7,12 @@ import { readUnitSample } from "../utils/random-source.util.js";
  * @example
  * randomGaussian({ mean: 0, standardDeviation: 1, random: () => 0.5 });
  */
-export function randomGaussian(parameters: {
-    mean?: number;
-    standardDeviation?: number;
-    random?: () => number;
-}): number | undefined {
-    const mean = parameters.mean ?? 0;
-    const standardDeviation = parameters.standardDeviation ?? 1;
-    const random = parameters.random ?? Math.random;
+export function randomGaussian(
+    randomGaussianArguments: RandomGaussianArgumentsType,
+): number | undefined {
+    const mean = randomGaussianArguments.mean ?? 0;
+    const standardDeviation = randomGaussianArguments.standardDeviation ?? 1;
+    const random = randomGaussianArguments.random ?? Math.random;
     if (
         !Number.isFinite(mean) ||
         !Number.isFinite(standardDeviation) ||

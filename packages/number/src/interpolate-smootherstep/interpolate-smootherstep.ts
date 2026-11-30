@@ -1,12 +1,11 @@
+import type { InterpolateSmootherstepArgumentsType } from "./interpolate-smootherstep.type.js";
 /**
  * Interpolates with the Ken Perlin smootherstep curve after clamping `amount` to `[0, 1]`.
  */
-export function interpolateSmootherstep(parameters: {
-    start: number;
-    end: number;
-    amount: number;
-}): number | undefined {
-    const { start, end, amount } = parameters;
+export function interpolateSmootherstep(
+    interpolateSmootherstepArguments: InterpolateSmootherstepArgumentsType,
+): number | undefined {
+    const { start, end, amount } = interpolateSmootherstepArguments;
     if (
         !Number.isFinite(start) ||
         !Number.isFinite(end) ||

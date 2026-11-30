@@ -1,3 +1,4 @@
+import type { CreateUniqueRandomIntegerArgumentsType } from "./create-unique-random-integer.type.js";
 import { createUniqueIntegerSource } from "../utils/random-source.util.js";
 
 /**
@@ -8,16 +9,13 @@ import { createUniqueIntegerSource } from "../utils/random-source.util.js";
  * @example
  * const next = createUniqueRandomInteger({ lower: 1, upper: 2, random: () => 0 });
  */
-export function createUniqueRandomInteger(parameters: {
-    lower: number;
-    upper: number;
-    includeUpper?: boolean;
-    random?: () => number;
-}): () => number {
+export function createUniqueRandomInteger(
+    createUniqueRandomIntegerArguments: CreateUniqueRandomIntegerArgumentsType,
+): () => number {
     return createUniqueIntegerSource({
-        lower: parameters.lower,
-        upper: parameters.upper,
-        includeUpper: parameters.includeUpper ?? true,
-        random: parameters.random ?? Math.random,
+        lower: createUniqueRandomIntegerArguments.lower,
+        upper: createUniqueRandomIntegerArguments.upper,
+        includeUpper: createUniqueRandomIntegerArguments.includeUpper ?? true,
+        random: createUniqueRandomIntegerArguments.random ?? Math.random,
     });
 }

@@ -1,3 +1,4 @@
+import type { RandomBigIntArgumentsType } from "./random-big-int.type.js";
 import { randomBigIntBetween } from "../utils/random-source.util.js";
 
 /**
@@ -8,16 +9,13 @@ import { randomBigIntBetween } from "../utils/random-source.util.js";
  * @example
  * randomBigInt({ lower: 1n, upper: 3n, random: () => 0 });
  */
-export function randomBigInt(parameters: {
-    lower: bigint;
-    upper: bigint;
-    includeUpper?: boolean;
-    random?: () => number;
-}): bigint {
+export function randomBigInt(
+    randomBigIntArguments: RandomBigIntArgumentsType,
+): bigint {
     return randomBigIntBetween({
-        lower: parameters.lower,
-        upper: parameters.upper,
-        includeUpper: parameters.includeUpper ?? true,
-        random: parameters.random ?? Math.random,
+        lower: randomBigIntArguments.lower,
+        upper: randomBigIntArguments.upper,
+        includeUpper: randomBigIntArguments.includeUpper ?? true,
+        random: randomBigIntArguments.random ?? Math.random,
     });
 }

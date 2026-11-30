@@ -1,4 +1,4 @@
-import type { RoundingModeType } from "../types/rounding-mode.type.js";
+import type { RoundNumberArgumentsType } from "./round-number.type.js";
 import { defaultRoundingMode } from "../constants/number-defaults.constants.js";
 import {
     assertPrecision,
@@ -11,15 +11,13 @@ import {
  *
  * @throws {@link RangeError} When `mode` is unknown or `precision` is not an integer from -308 to 308.
  */
-export function roundNumber(parameters: {
-    value: number;
-    precision?: number;
-    mode?: RoundingModeType;
-}): number | undefined {
-    const precision = parameters.precision ?? 0;
-    const mode = parameters.mode ?? defaultRoundingMode;
+export function roundNumber(
+    roundNumberArguments: RoundNumberArgumentsType,
+): number | undefined {
+    const precision = roundNumberArguments.precision ?? 0;
+    const mode = roundNumberArguments.mode ?? defaultRoundingMode;
     assertPrecision({ precision, argumentName: "precision" });
     assertRoundingMode({ mode, argumentName: "mode" });
 
-    return roundDecimal({ value: parameters.value, precision, mode });
+    return roundDecimal({ value: roundNumberArguments.value, precision, mode });
 }

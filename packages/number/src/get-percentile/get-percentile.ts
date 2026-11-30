@@ -1,4 +1,4 @@
-import type { QuantileMethodType } from "../types/quantile-method.type.js";
+import type { GetPercentileArgumentsType } from "./get-percentile.type.js";
 import { defaultQuantileMethod } from "../constants/number-defaults.constants.js";
 import {
     assertPercentile,
@@ -11,18 +11,16 @@ import {
  *
  * @throws {@link RangeError} When `percentile` is outside 0 to 100 or `method` is unknown.
  */
-export function getPercentile(parameters: {
-    values: readonly number[];
-    percentile: number;
-    method?: QuantileMethodType;
-}): number | undefined {
-    const method = parameters.method ?? defaultQuantileMethod;
-    assertPercentile(parameters.percentile);
+export function getPercentile(
+    getPercentileArguments: GetPercentileArgumentsType,
+): number | undefined {
+    const method = getPercentileArguments.method ?? defaultQuantileMethod;
+    assertPercentile(getPercentileArguments.percentile);
     assertQuantileMethod({ method });
 
     return quantileOf({
-        values: parameters.values,
-        probability: parameters.percentile / 100,
+        values: getPercentileArguments.values,
+        probability: getPercentileArguments.percentile / 100,
         method,
     });
 }

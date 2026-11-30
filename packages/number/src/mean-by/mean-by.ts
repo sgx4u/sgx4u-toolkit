@@ -1,12 +1,12 @@
+import type { MeanByArgumentsType } from "./mean-by.type.js";
 import { mean } from "../mean/mean.js";
 
-export function meanBy<Item>(parameters: {
-    values: readonly Item[];
-    iteratee: (item: Item, index: number) => number;
-}): number | undefined {
+export function meanBy<Item>(
+    meanByArguments: MeanByArgumentsType<Item>,
+): number | undefined {
     return mean(
-        parameters.values.map((item, index) =>
-            parameters.iteratee(item, index),
+        meanByArguments.values.map((item, index) =>
+            meanByArguments.iteratee(item, index),
         ),
     );
 }

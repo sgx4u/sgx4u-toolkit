@@ -1,4 +1,4 @@
-import type { CurrencyDisplayType } from "../types/format-display.type.js";
+import type { GetCurrencySymbolArgumentsType } from "./get-currency-symbol.type.js";
 import { currencySymbolText } from "../utils/format-number.util.js";
 
 /**
@@ -6,14 +6,12 @@ import { currencySymbolText } from "../utils/format-number.util.js";
  *
  * @throws {@link RangeError} When `currency` or `locale` is invalid.
  */
-export function getCurrencySymbol(parameters: {
-    currency: string;
-    locale?: string | readonly string[];
-    currencyDisplay?: CurrencyDisplayType;
-}): string | undefined {
+export function getCurrencySymbol(
+    getCurrencySymbolArguments: GetCurrencySymbolArgumentsType,
+): string | undefined {
     return currencySymbolText({
-        currency: parameters.currency,
-        locale: parameters.locale,
-        currencyDisplay: parameters.currencyDisplay ?? "symbol",
+        currency: getCurrencySymbolArguments.currency,
+        locale: getCurrencySymbolArguments.locale,
+        currencyDisplay: getCurrencySymbolArguments.currencyDisplay ?? "symbol",
     });
 }

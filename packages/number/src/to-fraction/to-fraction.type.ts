@@ -9,3 +9,17 @@ export type FractionType = {
     /** Size of one part. Never zero on a returned fraction. */
     denominator: number;
 };
+
+/** Arguments for `toFraction`. */
+export type ToFractionArgumentsType = {
+    /**
+     * The finite number to approximate.
+     */
+    value: number;
+    /**
+     * Largest allowed denominator.
+     *
+     * @defaultValue `10000`
+     */
+    maximumDenominator?: number;
+};

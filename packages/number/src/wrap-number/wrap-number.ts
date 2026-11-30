@@ -1,3 +1,4 @@
+import type { WrapNumberArgumentsType } from "./wrap-number.type.js";
 /**
  * Maps `value` into the half-open interval `[lower, upper)`. Useful for angles and cyclic indexes.
  *
@@ -6,12 +7,10 @@
  * @example
  * wrapNumber({ value: 370, lower: 0, upper: 360 });
  */
-export function wrapNumber(parameters: {
-    value: number;
-    lower: number;
-    upper: number;
-}): number | undefined {
-    const { value, lower, upper } = parameters;
+export function wrapNumber(
+    wrapNumberArguments: WrapNumberArgumentsType,
+): number | undefined {
+    const { value, lower, upper } = wrapNumberArguments;
     if (!(lower < upper)) {
         throw new RangeError(
             `lower must be less than upper. Received lower ${String(lower)}, upper ${String(upper)}.`,
