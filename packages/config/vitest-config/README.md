@@ -2,6 +2,8 @@
 
 Vitest preset: Node environment, tests in `src/**/*.test.ts`.
 
+[`definePackageVitestConfig`](./src/define-package-vitest-config/define-package-vitest-config.md) is the only export. The parameter list is in [FUNCTIONS.md](./FUNCTIONS.md).
+
 Universal, edge, and node packages use this environment. The test runner is Node. Which imports the source may use is enforced by `@sgx4u/eslint-config`.
 
 This package's export map lists `@sgx4u/source` before `import`, pointing at `src/index.ts`. TypeScript uses that condition when `customConditions` includes `@sgx4u/source`, which `@sgx4u/tsconfig/base.json` sets. Other resolvers load `dist`. `types` stays under `import`, after `@sgx4u/source`, so the source condition stays reachable.
