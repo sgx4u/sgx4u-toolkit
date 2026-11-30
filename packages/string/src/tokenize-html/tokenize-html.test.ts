@@ -499,6 +499,11 @@ describe("tokenizeHTML character references", () => {
             value: "j<",
             scenario: "numeric references",
         },
+        {
+            html: "<a href='&#x80;&#xDFFF;&#0'>",
+            value: "\u20ac\ufffd\ufffd",
+            scenario: "remapped and replaced numeric references",
+        },
     ])("decodes $scenario in an attribute value", ({ html, value }) => {
         expect(tokenize(html)).toEqual([
             { start: "a", attributes: [["href", value]] },
@@ -525,6 +530,17 @@ describe("tokenizeHTML character references", () => {
             html: "&#60;&#x3c&#X3C;",
             text: "<<<",
             scenario: "numeric references",
+        },
+        {
+            html: "&#0;&#xD800;&#x110000;",
+            text: "\ufffd\ufffd\ufffd",
+            scenario: "numeric references browsers replace with U+FFFD",
+        },
+        {
+            html: "&#x80;&#x81;&#x9F;&#xFDD0;&#1;",
+            text: "\u20ac\u0081\u0178\ufdd0\u0001",
+            scenario:
+                "numeric references in the Windows-1252 remap range and others that pass through",
         },
         { html: "&unknown;", text: "&unknown;", scenario: "an unknown name" },
     ])("decodes $scenario in text", ({ html, text }) => {

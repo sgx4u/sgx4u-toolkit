@@ -60,7 +60,7 @@ The tokenizer itself switches content models after a start tag, because this pac
 
 `<![CDATA[` is a bogus comment, as it is outside foreign content. The doctype states are reduced to finding the first `>`, which is where each of them ends the token. The comment less-than-sign states only report nested-comment parse errors and do not change the data, so they are not tracked.
 
-Character references are decoded with the same codec as `unescapeHTMLEntities` at the `html5` level, including legacy names without `;`. In an attribute value, a legacy name without `;` followed by `=` or an ASCII letter or digit stays as text, so `?a=1&copy=2` keeps `&copy`. Numeric references follow the codec, not the specification: `&#0;`, a surrogate, or a value above `U+10FFFF` stays as written instead of becoming `U+FFFD`, and `&#128;` through `&#159;` are not remapped to Windows-1252 characters.
+Character references are decoded with the same codec as `unescapeHTMLEntities` at the `html5` level, including legacy names without `;`. In an attribute value, a legacy name without `;` followed by `=` or an ASCII letter or digit stays as text, so `?a=1&copy=2` keeps `&copy`. Numeric references follow the [numeric character reference end state](https://html.spec.whatwg.org/multipage/parsing.html#numeric-character-reference-end-state): `&#0;`, a surrogate, or a value above `U+10FFFF` becomes `U+FFFD`, and `&#128;` through `&#159;` are remapped to their Windows-1252 characters, so `&#x80;` is `€`. The five code points Windows-1252 leaves unmapped, such as `&#x81;`, stay as they are, as do noncharacters and other controls. Two references to the halves of a surrogate pair become two `U+FFFD`, so decoded text never contains a lone surrogate.
 
 ## Edge cases
 

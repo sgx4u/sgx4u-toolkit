@@ -152,8 +152,10 @@ export function unescapeHTMLCall({
  * optional-semicolon list and the level allows that name. When the letters
  * before a semicolon are not a name, the longest such legacy name at their
  * start is used, so `&notit;` becomes `¬it;`. Decimal and hexadecimal
- * numeric references may omit the semicolon. An unknown reference is left
- * in place.
+ * numeric references may omit the semicolon and are decoded as browsers
+ * decode them: zero, a surrogate, or a value above `U+10FFFF` becomes
+ * `U+FFFD`, and `0x80` to `0x9F` are read as Windows-1252. An unknown
+ * reference is left in place.
  *
  * @param level - Which names are recognized.
  * @param isAttributeValue - Applies the HTML attribute-value rule: a name
@@ -314,41 +316,52 @@ type NumericReferenceType = {
  * @returns The character, or `undefined` when the text is not numeric.
  */
 function readNumericReference(rest: string): NumericReferenceType | undefined {
-    const hex = /^#x([0-9A-Fa-f]+);?/iu.exec(rest);
-    if (hex !== null) {
-        const codePoint = Number.parseInt(hex[1] as string, 16);
-        if (!isUnicodeScalar(codePoint)) return undefined;
+    const match = /^#(?:[xX]([0-9A-Fa-f]+)|([0-9]+));?/u.exec(rest);
+    if (match === null) return undefined;
 
-        return {
-            text: String.fromCodePoint(codePoint),
-            consumed: hex[0].length,
-        };
-    }
-
-    const decimal = /^#([0-9]+);?/u.exec(rest);
-    if (decimal === null) return undefined;
-
-    const codePoint = Number(decimal[1]);
-    if (!isUnicodeScalar(codePoint)) return undefined;
+    const [reference, hexadecimal, decimal] = match;
+    const codePoint =
+        hexadecimal === undefined
+            ? Number(decimal)
+            : Number.parseInt(hexadecimal, 16);
 
     return {
-        text: String.fromCodePoint(codePoint),
-        consumed: decimal[0].length,
+        text: numericCharacter(codePoint),
+        consumed: reference.length,
     };
 }
 
 /**
- * Whether `codePoint` can be encoded as one Unicode scalar value.
- *
- * @param codePoint - A parsed number, which may be `NaN`.
+ * Windows-1252 characters for the C1 code points `0x80` to `0x9F`, as the
+ * HTML specification remaps them. A gap leaves the code point unchanged.
  */
-function isUnicodeScalar(codePoint: number): boolean {
-    return (
-        Number.isInteger(codePoint) &&
-        codePoint > 0 &&
-        codePoint <= 0x10ffff &&
-        (codePoint < 0xd800 || codePoint > 0xdfff)
-    );
+const windows1252Characters =
+    "\u20ac\u0081\u201a\u0192\u201e\u2026\u2020\u2021\u02c6\u2030\u0160\u2039\u0152\u008d\u017d\u008f" +
+    "\u0090\u2018\u2019\u201c\u201d\u2022\u2013\u2014\u02dc\u2122\u0161\u203a\u0153\u009d\u017e\u0178";
+
+/**
+ * The character a numeric reference to `codePoint` stands for.
+ *
+ * Follows the numeric character reference end state of the HTML
+ * specification: zero, a surrogate, or a value above `U+10FFFF` becomes
+ * `U+FFFD`, and `0x80` to `0x9F` are read as Windows-1252. Noncharacters
+ * and other controls are kept.
+ *
+ * @param codePoint - A non-negative integer, possibly past the safe range.
+ */
+function numericCharacter(codePoint: number): string {
+    if (
+        codePoint === 0 ||
+        codePoint > 0x10ffff ||
+        (codePoint >= 0xd800 && codePoint <= 0xdfff)
+    ) {
+        return "\ufffd";
+    }
+    if (codePoint >= 0x80 && codePoint <= 0x9f) {
+        return windows1252Characters.charAt(codePoint - 0x80);
+    }
+
+    return String.fromCodePoint(codePoint);
 }
 
 /**
