@@ -1,6 +1,6 @@
 # `isMap`
 
-Reports whether a value is a Map, including a Map from another realm.
+Reports whether `value` is a `Map`.
 
 ## Import
 
@@ -11,21 +11,32 @@ import { isMap } from "@sgx4u/object";
 ## Signature
 
 ```ts
-function isMap(value);
+function isMap(value: unknown): value is Map<unknown, unknown>;
 ```
 
-The input is not mutated. Invalid values return `false` for predicates and `undefined` for readers that cannot interpret the value. These functions do not throw.
+## Parameters
 
-## Example
+### `value`
+
+- **Type:** `unknown`
+- **Required:** yes
+- **Default:**
+- **Meaning:** The check uses the `[object Map]` tag, so a `Map` from another realm returns `true`. The function does not throw.
+
+## Examples
 
 ```ts
-isMap(new Map()); // true
+isMap(new Map())
+// true
 ```
 
 ## Edge cases
 
-| Value                      | Result                                                                                                      |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `null`, a number, a string | PredicateType returns `false`. A key list returns `undefined`.                                              |
-| An array                   | Not a plain object. `isObjectLike` returns `true`.                                                          |
-| A cycle                    | `isJSONValue` returns `false`. `hasCircularReference` returns `true`. `isDeepFrozen` visits the cycle once. |
+An array: Not a plain object. `isObjectLike` returns `true`.
+A cycle: `isJSONValue` returns `false`. `hasCircularReference` returns `true`. `isDeepFrozen` visits the cycle once.
+
+## Related
+
+- [`isSet`](../is-set/is-set.md) Use it when the value is a `Set`.
+- [`isWeakMap`](../is-weak-map/is-weak-map.md) Use it when the value is a `WeakMap`.
+- [`isWeakSet`](../is-weak-set/is-weak-set.md) Use it when the value is a `WeakSet`.

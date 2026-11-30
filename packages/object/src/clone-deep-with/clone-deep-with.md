@@ -1,13 +1,11 @@
 # `cloneDeepWith`
 
-Deep-copies `value` by calling `cloneDeepValue`, and asks `customizer` before the default clone of each node. Return `cloneContinue` to keep the default clone. Return `undefined` to store `undefined`. `undefined` does not mean continue. Any other return value is stored as-is and is not cloned further.
-
-`cloneContinue` is a unique symbol. Dangerous keys are skipped. The input is left unchanged. A cycle with `circular: "throw"` raises `RangeError` from `cloneDeepValue`.
+Deep-copies `value`, asking `customizer` at every node.
 
 ## Import
 
 ```ts
-import { cloneContinue, cloneDeepWith } from "@sgx4u/object";
+import { cloneDeepWith, cloneContinue } from "@sgx4u/object";
 ```
 
 ## Signature
@@ -16,35 +14,39 @@ import { cloneContinue, cloneDeepWith } from "@sgx4u/object";
 function cloneDeepWith(
     cloneDeepWithArguments: CloneDeepWithArgumentsType,
 ): unknown;
-
-const cloneContinue: unique symbol;
 ```
 
-## Options
+## Parameters
 
 ### `value`
 
+- **Type:** `unknown`
+- **Required:** yes
 - **Default:**
 - **Meaning:** The value to copy.
 
 ### `customizer`
 
+- **Type:** `(details: CloneVisitType) => unknown`
+- **Required:** yes
 - **Default:**
-- **Meaning:** `(details: CloneVisitType) => unknown`. Required.
+- **Meaning:** Called before the default clone of each value. Return `cloneContinue` to keep the default clone. Return `undefined` to store `undefined`. Any other return value is used as-is and is not cloned further.
 
 ### `circular`
 
+- **Type:** `CircularPolicyType`
+- **Required:** no
 - **Default:** `"preserve"`
-- **Meaning:** `"preserve"`, `"skip"`, `"throw"`, or `"replace"`.
+- **Meaning:** What to do when a nested value points at an ancestor.
 
 ### `prototypes`
 
+- **Type:** `PrototypePolicyType`
+- **Required:** no
 - **Default:** `"strip"`
-- **Meaning:** `"strip"` or `"keep"`.
+- **Meaning:** How a class instance is copied.
 
-A `customizer` that is not a function throws `TypeError`. Unknown `circular` or `prototypes` throws `RangeError`.
-
-## Example
+## Examples
 
 ```ts
 cloneDeepWith({
@@ -56,10 +58,17 @@ cloneDeepWith({
 
 ## Edge cases
 
-| Customizer result                    | Stored value                        |
-| ------------------------------------ | ----------------------------------- |
-| `cloneContinue`                      | The default deep clone              |
-| `undefined`                          | `undefined`                         |
-| Any other value                      | That value, with no further cloning |
-| Missing or non-function `customizer` | `TypeError`                         |
-| `circular: "throw"` and a cycle      | `RangeError`                        |
+When the customizer returns `cloneContinue`, the default clone proceeds. When it returns `undefined`, the clone stores `undefined`. Dangerous keys are skipped. The input is not mutated.
+
+`cloneContinue`: The default deep clone.
+`undefined`: `undefined`.
+Any other value: That value, with no further cloning.
+Missing or non-function `customizer`: `TypeError`.
+`circular: "throw"` and a cycle: `RangeError`.
+
+Throws `TypeError` when `customizer` is not a function. Throws `RangeError` when `circular` or `prototypes` is unknown, or when `circular` is `"throw"` and `cloneDeepValue` finds a cycle.
+
+## Related
+
+- [`clone`](../clone/clone.md) Use it when one level of copying is enough.
+- [`cloneDeep`](../clone-deep/clone-deep.md) Use it when nested values must be copied too.

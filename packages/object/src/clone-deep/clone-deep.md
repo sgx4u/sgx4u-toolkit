@@ -1,10 +1,6 @@
 # `cloneDeep`
 
-Deep-copies a value by calling `cloneDeepValue`. Pass the value directly, or pass an options object.
-
-An argument is read as options when it is a plain object, it owns `value`, and every own string key is one of `value`, `circular`, `prototypes`, and `prototypeKeys`. That check is `isParameterRecord`. An object whose keys are only that set is options, so the function copies `value` rather than the object itself. To copy a value with exactly those keys, give it another own key, or pass it as the `value` of an options object.
-
-`circular: "throw"` raises `RangeError` when `cloneDeepValue` finds a cycle. The input is left unchanged.
+Deep-copies `value`.
 
 ## Import
 
@@ -18,31 +14,16 @@ import { cloneDeep } from "@sgx4u/object";
 function cloneDeep(value: unknown): unknown;
 ```
 
-## Options
+## Parameters
 
 ### `value`
 
+- **Type:** `unknown`
+- **Required:** yes
 - **Default:**
-- **Meaning:** The value to copy. Required on the options object.
+- **Meaning:** Pass a value, or `{ value, circular, prototypes, prototypeKeys }`. The object form is recognized with `readParameterRecord` when the argument owns `value` and its own string keys are only that allowed set. To copy an object that has exactly those keys, give it another own key, or pass it as the `value` of an options object. The input is not mutated.
 
-### `circular`
-
-- **Default:** `"preserve"`
-- **Meaning:** `"preserve"`, `"skip"`, `"throw"`, or `"replace"`.
-
-### `prototypes`
-
-- **Default:** `"strip"`
-- **Meaning:** `"strip"` copies a class instance onto a plain object. `"keep"` reuses its prototype.
-
-### `prototypeKeys`
-
-- **Default:** `"skip"`
-- **Meaning:** `"skip"`, `"throw"`, or `"keep"` for dangerous keys.
-
-Unknown `circular`, `prototypes`, or `prototypeKeys` throws `RangeError`.
-
-## Example
+## Examples
 
 ```ts
 cloneDeep({ a: { b: 1 } });
@@ -52,11 +33,16 @@ cloneDeep({ value: box, circular: "preserve" });
 
 ## Edge cases
 
-| Input                               | Result                                                                                   |
-| ----------------------------------- | ---------------------------------------------------------------------------------------- |
-| A cycle with `circular: "preserve"` | The clone points at itself. It is deep-equal to the source and is not the same reference |
-| `circular: "throw"` and a cycle     | `RangeError` from `cloneDeepValue`                                                       |
-| `{ value: 1 }`                      | `1`, because the object is options                                                       |
-| `{ value: 1, extra: true }`         | A copy of that object, because of the extra key                                          |
-| A class instance                    | Own enumerable fields on a plain object, unless `prototypes` is `"keep"`                 |
-| JSON `__proto__`                    | Dropped. `({}).polluted` stays falsy                                                     |
+A cycle with `circular: "preserve"`: The clone points at itself. It is deep-equal to the source and is not the same reference.
+`circular: "throw"` and a cycle: `RangeError` from `cloneDeepValue`.
+`{ value: 1 }`: `1`, because the object is options.
+`{ value: 1, extra: true }`: A copy of that object, because of the extra key.
+A class instance: Own enumerable fields on a plain object, unless `prototypes` is `"keep"`.
+JSON `__proto__`: Dropped. `({}).polluted` stays falsy.
+
+Throws `RangeError` when `circular`, `prototypes`, or `prototypeKeys` is unknown, or when `circular` is `"throw"` and `cloneDeepValue` finds a cycle.
+
+## Related
+
+- [`cloneDeepWith`](../clone-deep-with/clone-deep-with.md) Use it when a customizer should replace some nodes.
+- [`clone`](../clone/clone.md) Use it when one level of copying is enough.

@@ -1,10 +1,6 @@
 # `preventExtensionsDeep`
 
-Prevents extensions on `value` and every nested object, then returns the same reference. The walk matches `freezeDeep`. Existing properties stay configurable, so the object is not sealed. Primitives and functions are returned as-is. The only mutation is `Object.preventExtensions`.
-
-`{ value, circular }` is options only when `circular` is an own key and the object has no other string keys. `{ value: something }` alone is locked as data.
-
-`"throw"` raises `RangeError` on a cycle before any object is locked. `"skip"` and `"replace"` lock the cycle once, the same as `"preserve"`.
+Prevents extensions on `value` and every nested object.
 
 ## Import
 
@@ -18,21 +14,16 @@ import { preventExtensionsDeep } from "@sgx4u/object";
 function preventExtensionsDeep(value: unknown): unknown;
 ```
 
-## Options
+## Parameters
 
 ### `value`
 
+- **Type:** `unknown`
+- **Required:** yes
 - **Default:**
-- **Meaning:** The value to lock when the argument is options.
+- **Meaning:** Pass a value, or `{ value, circular }` when `circular` is an own key. `{ value: something }` alone is data. Map and set contents are included. Cycles are visited once. The same reference is returned. Primitives and functions are returned as-is. Existing properties stay configurable. The only mutation is `Object.preventExtensions`.
 
-### `circular`
-
-- **Default:** `"preserve"`
-- **Meaning:** An own `circular` key selects the options form. `"throw"` rejects a cycle.
-
-Unknown `circular` throws `RangeError`.
-
-## Example
+## Examples
 
 ```ts
 const value = { id: 1 };
@@ -42,10 +33,16 @@ preventExtensionsDeep(value);
 
 ## Edge cases
 
-| Input                             | Result                                                         |
-| --------------------------------- | -------------------------------------------------------------- |
-| A plain object                    | Not extensible, and not sealed                                 |
-| Nested objects and set values     | Not extensible                                                 |
-| A cycle with `circular: "throw"`  | `RangeError`. The value stays extensible                       |
-| `{ value, circular: "preserve" }` | The inner value is locked. The options object stays extensible |
-| `null` or a number                | Returned as-is                                                 |
+A plain object: Not extensible, and not sealed.
+Nested objects and set values: Not extensible.
+A cycle with `circular: "throw"`: `RangeError`. The value stays extensible.
+`{ value, circular: "preserve" }`: The inner value is locked. The options object stays extensible.
+`null` or a number: Returned as-is.
+
+Throws `RangeError` when `circular` is unknown, or when `circular` is `"throw"` and a cycle is found.
+
+## Related
+
+- [`isFrozenObject`](../is-frozen-object/is-frozen-object.md) Use it when only the value itself must be frozen.
+- [`isDeepFrozen`](../is-deep-frozen/is-deep-frozen.md) Use it when nested objects must be frozen too.
+- [`freezeDeep`](../freeze-deep/freeze-deep.md) Use it when you want to freeze the graph.
