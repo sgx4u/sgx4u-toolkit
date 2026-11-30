@@ -7,7 +7,7 @@ import type { ImpliesInputType } from "./implies.type.js";
  * The result is `!antecedent || consequent`. Either value not being a
  * primitive boolean returns `undefined`. The call takes one flat object.
  *
- * @throws {TypeError} When `input` is not a non-null object.
+ * @throws {@link TypeError} When `input` is not a non-null object.
  * @example
  * implies({ antecedent: false, consequent: false }); // true
  */

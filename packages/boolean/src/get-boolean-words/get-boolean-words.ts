@@ -22,7 +22,7 @@ const booleanWordCategories = ["truthy", "falsy", "all"] as const;
  * the English lists alone. `category` clears the side that was not asked
  * for. The stored table is not mutated.
  *
- * @throws {TypeError} When `input` is not an object, `locale` is not a string, or `category` is not `"truthy"`, `"falsy"`, or `"all"`.
+ * @throws {@link TypeError} When `input` is not an object, `locale` is not a string, or `category` is not `"truthy"`, `"falsy"`, or `"all"`.
  * @example
  * getBooleanWords({ locale: "fr", category: "truthy" }).truthy.at(-1); // "oui"
  */
@@ -40,7 +40,7 @@ export function getBooleanWords(
     return words;
 }
 
-/** @throws {TypeError} When `input` is not a non-array object. */
+/** @throws {@link TypeError} When `input` is not a non-array object. */
 function assertWordInput(
     input: GetBooleanWordsInputType | undefined,
 ): asserts input is GetBooleanWordsInputType | undefined {
@@ -54,7 +54,7 @@ function assertWordInput(
 
 /**
  * @returns `"en"` when omitted.
- * @throws {TypeError} When `locale` is not a string.
+ * @throws {@link TypeError} When `locale` is not a string.
  */
 function readWordLocale(locale: unknown): string {
     if (locale === undefined) return "en";
@@ -69,7 +69,7 @@ function readWordLocale(locale: unknown): string {
 
 /**
  * @returns `"all"` when omitted.
- * @throws {TypeError} When `category` is not a known value.
+ * @throws {@link TypeError} When `category` is not a known value.
  */
 function readCategory(category: unknown): BooleanWordCategoryType {
     if (category === undefined) return "all";
