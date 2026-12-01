@@ -1,4 +1,4 @@
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 import { readOptionsCall } from "../utils/read-call.util.js";
 import type { MatchesOptionsType } from "./matches.type.js";
@@ -42,6 +42,11 @@ function readPattern(value: unknown): string | RegExp {
     if (typeof value === "string" || value instanceof RegExp) return value;
 
     throw new TypeError(
-        `pattern must be a string or a RegExp. Received ${describeReceived(value)}.`,
+        formatExpectedError(
+            "matches",
+            "pattern",
+            "a string or a regular expression",
+            value,
+        ),
     );
 }

@@ -1,4 +1,4 @@
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 import { matchesIPv4 } from "../is-ipv4/is-ipv4.js";
 import { matchesIPv6 } from "../is-ipv6/is-ipv6.js";
@@ -45,12 +45,12 @@ function readIPVersion(value: unknown): IPVersionType {
     if (value === 4 || value === 6) return value;
     if (typeof value === "number" || typeof value === "string") {
         throw new RangeError(
-            `version must be 4, 6, or "any". Received ${describeReceived(value)}.`,
+            formatExpectedError("isIP", "version", '4, 6, or "any"', value),
         );
     }
 
     throw new TypeError(
-        `version must be a number or a string. Received ${describeReceived(value)}.`,
+        formatExpectedError("isIP", "version", "a number or a string", value),
     );
 }
 

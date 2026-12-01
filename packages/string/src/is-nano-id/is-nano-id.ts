@@ -58,10 +58,14 @@ function readNanoIDOptions(
             minimum: 1,
             maximum: undefined,
             fallback: 21,
+            functionName: "isNanoID",
         }),
         alphabet:
-            readOptionalString({ name: "alphabet", value: record.alphabet }) ??
-            defaultAlphabet,
+            readOptionalString({
+                name: "alphabet",
+                value: record.alphabet,
+                functionName: "isNanoID",
+            }) ?? defaultAlphabet,
     };
 }
 

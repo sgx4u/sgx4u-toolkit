@@ -22,6 +22,7 @@ export function repeatString(
                 value: record.count,
                 minimum: 0,
                 maximum: undefined,
+                functionName: "repeatString",
             }),
         }),
     });

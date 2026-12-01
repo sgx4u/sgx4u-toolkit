@@ -16,7 +16,11 @@ export function ensureSuffix(
     const resolved = readOptionsCall({
         options,
         readOptions: (record) => ({
-            affix: readRequiredString({ name: "suffix", value: record.suffix }),
+            affix: readRequiredString({
+                name: "suffix",
+                value: record.suffix,
+                functionName: "ensureSuffix",
+            }),
         }),
     });
     if (resolved === undefined || typeof resolved.record.value !== "string") {

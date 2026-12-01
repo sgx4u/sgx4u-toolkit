@@ -21,11 +21,13 @@ export function isNumericString(valueOrOptions: unknown): boolean {
                 name: "allowSign",
                 value: record.allowSign,
                 fallback: false,
+                functionName: "isNumericString",
             }),
             allowDecimal: readBoolean({
                 name: "allowDecimal",
                 value: record.allowDecimal,
                 fallback: false,
+                functionName: "isNumericString",
             }),
         }),
     });

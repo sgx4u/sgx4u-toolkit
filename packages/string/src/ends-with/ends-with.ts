@@ -29,6 +29,7 @@ export function endsWith(options: EndsWithOptionsType): boolean {
             search: readRequiredString({
                 name: "search",
                 value: record.search,
+                functionName: "endsWith",
             }),
             position:
                 record.position === undefined
@@ -38,14 +39,19 @@ export function endsWith(options: EndsWithOptionsType): boolean {
                           value: record.position,
                           minimum: Number.MIN_SAFE_INTEGER,
                           maximum: Number.MAX_SAFE_INTEGER,
+                          functionName: "endsWith",
                       }),
-            unit: readUnit({ value: record.unit }),
+            unit: readUnit({ value: record.unit, functionName: "endsWith" }),
             ignoreCase: readBoolean({
                 name: "ignoreCase",
                 value: record.ignoreCase,
                 fallback: false,
+                functionName: "endsWith",
             }),
-            locale: readLocale(record.locale),
+            locale: readLocale({
+                value: record.locale,
+                functionName: "endsWith",
+            }),
         }),
     });
     if (resolved === undefined || typeof resolved.record.value !== "string") {

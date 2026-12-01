@@ -30,6 +30,7 @@ export function quoteString(valueOrOptions: unknown): string | undefined {
                 value: record.style,
                 allowed: quoteStyles,
                 fallback: "double",
+                functionName: "quoteString",
             }),
         }),
     });

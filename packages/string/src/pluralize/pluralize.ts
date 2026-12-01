@@ -57,7 +57,14 @@ function readPluralizeOptions(
     record: Record<string, unknown>,
 ): PluralizeSettingsType {
     return {
-        count: readCount({ value: record.count, fallback: 2 }),
-        locale: readEnglishLocale(record.locale),
+        count: readCount({
+            value: record.count,
+            fallback: 2,
+            functionName: "pluralize",
+        }),
+        locale: readEnglishLocale({
+            value: record.locale,
+            functionName: "pluralize",
+        }),
     };
 }

@@ -54,16 +54,19 @@ function readFQDNOptions(
             name: "requireTopLevelDomain",
             value: record.requireTopLevelDomain,
             fallback: true,
+            functionName: "isFQDN",
         }),
         allowUnderscore: readBoolean({
             name: "allowUnderscore",
             value: record.allowUnderscore,
             fallback: false,
+            functionName: "isFQDN",
         }),
         allowWildcard: readBoolean({
             name: "allowWildcard",
             value: record.allowWildcard,
             fallback: false,
+            functionName: "isFQDN",
         }),
     };
 }

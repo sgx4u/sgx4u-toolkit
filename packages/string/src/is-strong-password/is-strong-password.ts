@@ -63,26 +63,31 @@ function readPasswordOptions(
             minimum: 1,
             maximum: undefined,
             fallback: 8,
+            functionName: "isStrongPassword",
         }),
         requireLowercase: readBoolean({
             name: "requireLowercase",
             value: record.requireLowercase,
             fallback: true,
+            functionName: "isStrongPassword",
         }),
         requireUppercase: readBoolean({
             name: "requireUppercase",
             value: record.requireUppercase,
             fallback: true,
+            functionName: "isStrongPassword",
         }),
         requireNumber: readBoolean({
             name: "requireNumber",
             value: record.requireNumber,
             fallback: true,
+            functionName: "isStrongPassword",
         }),
         requireSymbol: readBoolean({
             name: "requireSymbol",
             value: record.requireSymbol,
             fallback: true,
+            functionName: "isStrongPassword",
         }),
     };
 }

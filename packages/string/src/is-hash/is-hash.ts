@@ -1,4 +1,4 @@
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 import { readOptionsCall } from "../utils/read-call.util.js";
 import type { HashAlgorithmType, IsHashOptionsType } from "./is-hash.type.js";
@@ -64,20 +64,30 @@ export function isHash(value: unknown): boolean {
 function readHashAlgorithm(value: unknown): HashAlgorithmType {
     if (value === undefined) {
         throw new RangeError(
-            `algorithm is required. Expected one of ${algorithmNames.join(", ")}.`,
+            formatExpectedError(
+                "isHash",
+                "algorithm",
+                `one of ${algorithmNames.join(", ")}`,
+                value,
+            ),
         );
     }
 
     if (typeof value !== "string") {
         throw new TypeError(
-            `algorithm must be a string. Received ${describeReceived(value)}.`,
+            formatExpectedError("isHash", "algorithm", "a string", value),
         );
     }
 
     const normalized = value.toLowerCase();
     if (!Object.hasOwn(hashLengthByAlgorithm, normalized)) {
         throw new RangeError(
-            `algorithm must be one of ${algorithmNames.join(", ")}. Received ${JSON.stringify(value)}.`,
+            formatExpectedError(
+                "isHash",
+                "algorithm",
+                `one of ${algorithmNames.join(", ")}`,
+                value,
+            ),
         );
     }
 

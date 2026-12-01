@@ -32,6 +32,7 @@ export function isSemVer(valueOrOptions: unknown): boolean {
                 name: "allowPrefixV",
                 value: record.allowPrefixV,
                 fallback: false,
+                functionName: "isSemVer",
             }),
         }),
     });

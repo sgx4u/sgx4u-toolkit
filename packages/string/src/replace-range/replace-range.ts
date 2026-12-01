@@ -24,18 +24,24 @@ export function replaceRange(
                 value: record.start,
                 minimum: Number.MIN_SAFE_INTEGER,
                 maximum: Number.MAX_SAFE_INTEGER,
+                functionName: "replaceRange",
             }),
             end: readInteger({
                 name: "end",
                 value: record.end,
                 minimum: Number.MIN_SAFE_INTEGER,
                 maximum: Number.MAX_SAFE_INTEGER,
+                functionName: "replaceRange",
             }),
             replacement: readRequiredString({
                 name: "replacement",
                 value: record.replacement,
+                functionName: "replaceRange",
             }),
-            unit: readUnit({ value: record.unit }),
+            unit: readUnit({
+                value: record.unit,
+                functionName: "replaceRange",
+            }),
         }),
     });
     if (resolved === undefined || typeof resolved.record.value !== "string") {
@@ -56,7 +62,7 @@ export function replaceRange(
     });
     if (start > end) {
         throw new RangeError(
-            `start must not be after end. Received start ${start} and end ${end}.`,
+            `replaceRange: expected "start" not to be after "end", but received start ${start} and end ${end}.`,
         );
     }
 

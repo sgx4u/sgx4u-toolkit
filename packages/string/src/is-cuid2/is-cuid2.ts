@@ -26,6 +26,7 @@ export function isCUID2(valueOrOptions: unknown): boolean {
                 minimum: 1,
                 maximum: undefined,
                 fallback: 24,
+                functionName: "isCUID2",
             }),
         }),
     });

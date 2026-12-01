@@ -27,5 +27,9 @@ export function toSnakeCase(
 ): string | undefined;
 /** @returns The converted string, or `undefined` when `value` is not a string. */
 export function toSnakeCase(valueOrOptions: unknown): string | undefined {
-    return convertCase({ valueOrOptions, caseName: "snake" });
+    return convertCase({
+        valueOrOptions,
+        caseName: "snake",
+        functionName: "toSnakeCase",
+    });
 }

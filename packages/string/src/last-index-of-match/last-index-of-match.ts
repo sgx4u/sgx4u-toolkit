@@ -11,5 +11,5 @@ import type { IndexOfMatchOptionsType } from "../index-of-match/index-of-match.t
 export function lastIndexOfMatch(
     options: IndexOfMatchOptionsType,
 ): number | undefined {
-    return findIndex({ options, last: true });
+    return findIndex({ options, last: true, functionName: "lastIndexOfMatch" });
 }

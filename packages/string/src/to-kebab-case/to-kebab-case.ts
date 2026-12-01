@@ -27,5 +27,9 @@ export function toKebabCase(
 ): string | undefined;
 /** @returns The converted string, or `undefined` when `value` is not a string. */
 export function toKebabCase(valueOrOptions: unknown): string | undefined {
-    return convertCase({ valueOrOptions, caseName: "kebab" });
+    return convertCase({
+        valueOrOptions,
+        caseName: "kebab",
+        functionName: "toKebabCase",
+    });
 }

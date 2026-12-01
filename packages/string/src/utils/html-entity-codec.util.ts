@@ -40,15 +40,18 @@ let longestOptionalNameLength: number | undefined;
 export function readHtmlEntityLevel({
     value,
     fallback,
+    functionName,
 }: {
     value: unknown;
     fallback: HtmlEntityLevelType;
+    functionName: string;
 }): HtmlEntityLevelType {
     return readEnum({
         name: "level",
         value,
         allowed: htmlEntityLevels,
         fallback,
+        functionName,
     });
 }
 
@@ -98,14 +101,20 @@ export function escapeHTMLText({
 export function escapeHTMLCall({
     valueOrOptions,
     fallback,
+    functionName,
 }: {
     valueOrOptions: unknown;
     fallback: HtmlEntityLevelType;
+    functionName: string;
 }): string | undefined {
     const resolved = readStringCall({
         valueOrOptions,
         readOptions: (record) => ({
-            level: readHtmlEntityLevel({ value: record.level, fallback }),
+            level: readHtmlEntityLevel({
+                value: record.level,
+                fallback,
+                functionName,
+            }),
         }),
     });
     if (resolved === undefined) return undefined;
@@ -127,14 +136,20 @@ export function escapeHTMLCall({
 export function unescapeHTMLCall({
     valueOrOptions,
     fallback,
+    functionName,
 }: {
     valueOrOptions: unknown;
     fallback: HtmlEntityLevelType;
+    functionName: string;
 }): string | undefined {
     const resolved = readStringCall({
         valueOrOptions,
         readOptions: (record) => ({
-            level: readHtmlEntityLevel({ value: record.level, fallback }),
+            level: readHtmlEntityLevel({
+                value: record.level,
+                fallback,
+                functionName,
+            }),
         }),
     });
     if (resolved === undefined) return undefined;

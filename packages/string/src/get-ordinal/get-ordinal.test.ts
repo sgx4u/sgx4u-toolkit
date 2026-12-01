@@ -152,7 +152,9 @@ describe("getOrdinal invalid options description", () => {
         },
     ])("names $scenario in the error message", ({ options, received }) => {
         expect(() => getOrdinal(options as never)).toThrow(
-            new TypeError(`count must be a number. Received ${received}.`),
+            new TypeError(
+                `getOrdinal: expected "count" to be a number, but received ${received}.`,
+            ),
         );
     });
 
@@ -194,7 +196,9 @@ describe("getOrdinal invalid options description", () => {
         },
     ])("names $scenario in the error message", ({ options, received }) => {
         expect(() => getOrdinal(options as never)).toThrow(
-            new TypeError(`count must be a number. Received ${received}.`),
+            new TypeError(
+                `getOrdinal: expected "count" to be a number, but received ${received}.`,
+            ),
         );
     });
 
@@ -212,7 +216,9 @@ describe("getOrdinal invalid options description", () => {
         );
         revoke();
         expect(() => getOrdinal({ count: proxy } as never)).toThrow(
-            new TypeError("count must be a number. Received an object."),
+            new TypeError(
+                'getOrdinal: expected "count" to be a number, but received an object.',
+            ),
         );
     });
 });

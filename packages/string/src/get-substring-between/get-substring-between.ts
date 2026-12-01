@@ -18,13 +18,22 @@ export function getSubstringBetween(
     const resolved = readOptionsCall({
         options,
         readOptions: (record) => ({
-            start: readRequiredString({ name: "start", value: record.start }),
-            end: readRequiredString({ name: "end", value: record.end }),
+            start: readRequiredString({
+                name: "start",
+                value: record.start,
+                functionName: "getSubstringBetween",
+            }),
+            end: readRequiredString({
+                name: "end",
+                value: record.end,
+                functionName: "getSubstringBetween",
+            }),
             missing: readEnum({
                 name: "missing",
                 value: record.missing,
                 allowed: ["empty", "whole"] as const,
                 fallback: "empty",
+                functionName: "getSubstringBetween",
             }),
         }),
     });

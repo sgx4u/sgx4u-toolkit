@@ -27,5 +27,9 @@ export function toCamelCase(
 ): string | undefined;
 /** @returns The converted string, or `undefined` when `value` is not a string. */
 export function toCamelCase(valueOrOptions: unknown): string | undefined {
-    return convertCase({ valueOrOptions, caseName: "camel" });
+    return convertCase({
+        valueOrOptions,
+        caseName: "camel",
+        functionName: "toCamelCase",
+    });
 }

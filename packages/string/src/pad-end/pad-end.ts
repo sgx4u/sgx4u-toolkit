@@ -10,7 +10,11 @@ import type { PadEndOptionsType } from "./pad-end.type.js";
  * @throws {@link RangeError} When `maximumLength` is negative or not an integer.
  */
 export function padEnd(options: PadEndOptionsType): string | undefined {
-    const resolved = readPadCall({ options, alignFallback: undefined });
+    const resolved = readPadCall({
+        options,
+        alignFallback: undefined,
+        functionName: "padEnd",
+    });
     if (resolved === undefined) return undefined;
 
     return padToLength({
@@ -19,5 +23,6 @@ export function padEnd(options: PadEndOptionsType): string | undefined {
         padString: resolved.padString,
         align: "end",
         unit: resolved.unit,
+        functionName: "padEnd",
     });
 }

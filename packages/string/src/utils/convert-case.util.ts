@@ -19,23 +19,27 @@ import { splitIntoWords, type WordSplitOptionsType } from "./words.util.js";
 export function convertCase({
     valueOrOptions,
     caseName,
+    functionName,
 }: {
     valueOrOptions: unknown;
     caseName: Exclude<CaseNameType, "title" | "sentence">;
+    functionName: string;
 }): string | undefined {
     const resolved = readStringCall({
         valueOrOptions,
         readOptions: (record) => ({
-            locale: readLocale(record.locale),
+            locale: readLocale({ value: record.locale, functionName }),
             keepConsecutiveUppercase: readBoolean({
                 name: "keepConsecutiveUppercase",
                 value: record.keepConsecutiveUppercase,
                 fallback: false,
+                functionName,
             }),
             mergeAmbiguousCharacters: readBoolean({
                 name: "mergeAmbiguousCharacters",
                 value: record.mergeAmbiguousCharacters,
                 fallback: false,
+                functionName,
             }),
         }),
     });

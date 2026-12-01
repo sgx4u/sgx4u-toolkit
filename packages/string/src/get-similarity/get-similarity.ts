@@ -58,6 +58,7 @@ function readSimilarityOptions(record: Record<string, unknown>): {
             value: record.algorithm,
             allowed: similarityAlgorithms,
             fallback: "jaro-winkler",
+            functionName: "getSimilarity",
         }),
     };
 }

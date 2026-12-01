@@ -31,11 +31,13 @@ export function isHexColor(valueOrOptions: unknown): boolean {
                 name: "allowShort",
                 value: record.allowShort,
                 fallback: true,
+                functionName: "isHexColor",
             }),
             allowAlpha: readBoolean({
                 name: "allowAlpha",
                 value: record.allowAlpha,
                 fallback: true,
+                functionName: "isHexColor",
             }),
         }),
     });

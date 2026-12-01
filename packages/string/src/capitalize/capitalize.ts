@@ -22,11 +22,15 @@ export function capitalize(valueOrOptions: unknown): string | undefined {
     const resolved = readStringCall({
         valueOrOptions,
         readOptions: (record) => ({
-            locale: readLocale(record.locale),
+            locale: readLocale({
+                value: record.locale,
+                functionName: "capitalize",
+            }),
             restToLowerCase: readBoolean({
                 name: "restToLowerCase",
                 value: record.restToLowerCase,
                 fallback: true,
+                functionName: "capitalize",
             }),
         }),
     });

@@ -21,11 +21,13 @@ export function indent(options: IndentOptionsType): string | undefined {
                 minimum: 0,
                 maximum: undefined,
                 fallback: 1,
+                functionName: "indent",
             }),
             character:
                 readOptionalString({
                     name: "character",
                     value: record.character,
+                    functionName: "indent",
                 }) ?? " ",
         }),
     });

@@ -1,4 +1,4 @@
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 import {
     englishOrdinal,
@@ -21,11 +21,14 @@ import type { GetOrdinalOptionsType } from "./get-ordinal.type.js";
 export function getOrdinal(options: GetOrdinalOptionsType): string {
     if (!isOptionsRecord(options)) {
         throw new TypeError(
-            `count must be a number. Received ${describeReceived(options)}.`,
+            formatExpectedError("getOrdinal", "count", "a number", options),
         );
     }
 
-    const count = readOrdinalCount(options.count);
-    readEnglishLocale(options.locale);
+    const count = readOrdinalCount({
+        value: options.count,
+        functionName: "getOrdinal",
+    });
+    readEnglishLocale({ value: options.locale, functionName: "getOrdinal" });
     return englishOrdinal(count);
 }

@@ -1,5 +1,5 @@
 import { readBoolean } from "../utils/assertions.util.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 import { readLocale } from "../utils/locale.util.js";
 import { readOptionsCall } from "../utils/read-call.util.js";
@@ -24,8 +24,12 @@ export function includesAny(options: IncludesAnyOptionsType): boolean {
                 name: "ignoreCase",
                 value: record.ignoreCase,
                 fallback: false,
+                functionName: "includesAny",
             }),
-            locale: readLocale(record.locale),
+            locale: readLocale({
+                value: record.locale,
+                functionName: "includesAny",
+            }),
         }),
     });
     if (resolved === undefined || typeof resolved.record.value !== "string") {
@@ -60,15 +64,26 @@ export function includesAny(options: IncludesAnyOptionsType): boolean {
 function readSearches(value: unknown): readonly string[] {
     if (!Array.isArray(value)) {
         throw new TypeError(
-            `searches must be an array of strings. Received ${describeReceived(value)}.`,
+            formatExpectedError(
+                "includesAny",
+                "searches",
+                "an array of strings",
+                value,
+            ),
         );
     }
 
     const searches: string[] = [];
-    for (const search of value) {
+    for (let index = 0; index < value.length; index += 1) {
+        const search = value[index];
         if (typeof search !== "string") {
             throw new TypeError(
-                `searches must be an array of strings. Received ${describeReceived(search)}.`,
+                formatExpectedError(
+                    "includesAny",
+                    `searches[${index}]`,
+                    "a string",
+                    search,
+                ),
             );
         }
 

@@ -7,6 +7,7 @@ import {
 import { readFiniteNumber, readInteger } from "./assertions.util.js";
 import { getNumberFormat } from "./intl-cache.util.js";
 import { readLocale, type LocaleArgumentType } from "./locale.util.js";
+import { formatExpectedError } from "@sgx4u/internal";
 
 const uncountableSet = new Set(uncountableWords);
 const pluralToSingular = new Map(
@@ -48,13 +49,24 @@ const singularsEndingInS: ReadonlySet<string> = new Set([
  * @param locale - A locale already checked by `readLocale`, or `undefined` for the English default.
  * @throws {@link RangeError} When the locale is not English.
  */
-export function assertEnglishLocale(locale: LocaleArgumentType): void {
+export function assertEnglishLocale({
+    locale,
+    functionName,
+}: {
+    locale: LocaleArgumentType;
+    functionName: string;
+}): void {
     const tag = (
         typeof locale === "string" ? locale : (locale[0] as string)
     ).toLocaleLowerCase("en");
     if (tag !== "en" && !tag.startsWith("en-")) {
         throw new RangeError(
-            `locale must be an English language tag. Received ${JSON.stringify(typeof locale === "string" ? locale : tag)}.`,
+            formatExpectedError(
+                functionName,
+                "locale",
+                "an English language tag",
+                locale,
+            ),
         );
     }
 }
@@ -64,11 +76,19 @@ export function assertEnglishLocale(locale: LocaleArgumentType): void {
  *
  * @param value - Omitted means `en`.
  */
-export function readEnglishLocale(value: unknown): LocaleArgumentType {
+export function readEnglishLocale({
+    value,
+    functionName,
+}: {
+    value: unknown;
+    functionName: string;
+}): LocaleArgumentType {
     // `readLocale` only returns `undefined` for an omitted value, handled above.
     const locale =
-        value === undefined ? "en" : (readLocale(value) as LocaleArgumentType);
-    assertEnglishLocale(locale);
+        value === undefined
+            ? "en"
+            : (readLocale({ value, functionName }) as LocaleArgumentType);
+    assertEnglishLocale({ locale, functionName });
 
     return locale;
 }
@@ -251,20 +271,29 @@ export function englishArticle(word: string): string {
 export function readCount({
     value,
     fallback,
+    functionName,
 }: {
     value: unknown;
     fallback?: number | undefined;
+    functionName: string;
 }): number {
-    return readFiniteNumber({ name: "count", value, fallback });
+    return readFiniteNumber({ name: "count", value, fallback, functionName });
 }
 
 /** Reads an integer count for ordinals. */
-export function readOrdinalCount(value: unknown): number {
+export function readOrdinalCount({
+    value,
+    functionName,
+}: {
+    value: unknown;
+    functionName: string;
+}): number {
     return readInteger({
         name: "count",
         value,
         minimum: Number.MIN_SAFE_INTEGER,
         maximum: Number.MAX_SAFE_INTEGER,
+        functionName,
     });
 }
 

@@ -1,5 +1,5 @@
 import { isOptionsRecord, readEnum } from "../utils/assertions.util.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 import type {
     InterpolateMissingType,
@@ -54,12 +54,14 @@ function readInterpolateOptions(
             value: record.pattern,
             allowed: patterns,
             fallback: "curly",
+            functionName: "interpolate",
         }),
         missing: readEnum({
             name: "missing",
             value: record.missing,
             allowed: missingModes,
             fallback: "empty",
+            functionName: "interpolate",
         }),
         values: readValues(record.values),
     };
@@ -69,7 +71,7 @@ function readInterpolateOptions(
 function readValues(value: unknown): Record<string, unknown> {
     if (typeof value !== "object" || value === null || Array.isArray(value)) {
         throw new TypeError(
-            `values must be an object. Received ${describeReceived(value)}.`,
+            formatExpectedError("interpolate", "values", "an object", value),
         );
     }
 

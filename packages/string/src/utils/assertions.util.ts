@@ -1,10 +1,25 @@
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 /** Whether `value` is a non-null object that is not an array. */
 export function isOptionsRecord(
     value: unknown,
 ): value is Record<string, unknown> {
     return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/** Lists allowed strings in error-message order. */
+function formatAllowedList(allowed: readonly string[]): string {
+    if (allowed.length === 1) return JSON.stringify(allowed[0]);
+    if (allowed.length === 2) {
+        return `${JSON.stringify(allowed[0])} or ${JSON.stringify(allowed[1])}`;
+    }
+
+    const last = allowed[allowed.length - 1];
+    const head = allowed
+        .slice(0, -1)
+        .map((value) => JSON.stringify(value))
+        .join(", ");
+    return `${head}, or ${JSON.stringify(last)}`;
 }
 
 /**
@@ -18,14 +33,16 @@ export function isOptionsRecord(
 export function readOptionalString({
     name,
     value,
+    functionName,
 }: {
     name: string;
     value: unknown;
+    functionName: string;
 }): string | undefined {
     if (value === undefined) return undefined;
     if (typeof value !== "string") {
         throw new TypeError(
-            `${name} must be a string. Received ${describeReceived(value)}.`,
+            formatExpectedError(functionName, name, "a string", value),
         );
     }
 
@@ -41,13 +58,15 @@ export function readOptionalString({
 export function readRequiredString({
     name,
     value,
+    functionName,
 }: {
     name: string;
     value: unknown;
+    functionName: string;
 }): string {
     if (typeof value !== "string") {
         throw new TypeError(
-            `${name} must be a string. Received ${describeReceived(value)}.`,
+            formatExpectedError(functionName, name, "a string", value),
         );
     }
 
@@ -66,15 +85,17 @@ export function readFiniteNumber({
     name,
     value,
     fallback,
+    functionName,
 }: {
     name: string;
     value: unknown;
     fallback?: number | undefined;
+    functionName: string;
 }): number {
     if (value === undefined) {
         if (fallback === undefined) {
             throw new TypeError(
-                `${name} must be a number. Received undefined.`,
+                formatExpectedError(functionName, name, "a number", undefined),
             );
         }
 
@@ -83,13 +104,13 @@ export function readFiniteNumber({
 
     if (typeof value !== "number") {
         throw new TypeError(
-            `${name} must be a number. Received ${describeReceived(value)}.`,
+            formatExpectedError(functionName, name, "a number", value),
         );
     }
 
     if (!Number.isFinite(value)) {
         throw new RangeError(
-            `${name} must be a finite number. Received ${describeReceived(value)}.`,
+            formatExpectedError(functionName, name, "a finite number", value),
         );
     }
 
@@ -112,27 +133,29 @@ export function readInteger({
     minimum,
     maximum,
     fallback,
+    functionName,
 }: {
     name: string;
     value: unknown;
     minimum: number;
     maximum: number | undefined;
     fallback?: number | undefined;
+    functionName: string;
 }): number {
-    const number = readFiniteNumber({ name, value, fallback });
+    const number = readFiniteNumber({ name, value, fallback, functionName });
     if (!Number.isInteger(number)) {
         throw new RangeError(
-            `${name} must be an integer. Received ${describeReceived(number)}.`,
+            formatExpectedError(functionName, name, "an integer", number),
         );
     }
 
     if (number < minimum || (maximum !== undefined && number > maximum)) {
         const range =
             maximum === undefined
-                ? `at least ${minimum}`
-                : `from ${minimum} through ${maximum}`;
+                ? `at least ${String(minimum)}`
+                : `from ${String(minimum)} through ${String(maximum)}`;
         throw new RangeError(
-            `${name} must be ${range}. Received ${describeReceived(number)}.`,
+            formatExpectedError(functionName, name, range, number),
         );
     }
 
@@ -154,22 +177,29 @@ export function readEnum<Value extends string>({
     value,
     allowed,
     fallback,
+    functionName,
 }: {
     name: string;
     value: unknown;
     allowed: readonly Value[];
     fallback: Value;
+    functionName: string;
 }): Value {
     if (value === undefined) return fallback;
     if (typeof value !== "string") {
         throw new TypeError(
-            `${name} must be a string. Received ${describeReceived(value)}.`,
+            formatExpectedError(functionName, name, "a string", value),
         );
     }
 
     if (!allowed.includes(value as Value)) {
         throw new RangeError(
-            `${name} must be one of ${allowed.join(", ")}. Received ${JSON.stringify(value)}.`,
+            formatExpectedError(
+                functionName,
+                name,
+                formatAllowedList(allowed),
+                value,
+            ),
         );
     }
 
@@ -187,15 +217,17 @@ export function readBoolean({
     name,
     value,
     fallback,
+    functionName,
 }: {
     name: string;
     value: unknown;
     fallback: boolean;
+    functionName: string;
 }): boolean {
     if (value === undefined) return fallback;
     if (typeof value !== "boolean") {
         throw new TypeError(
-            `${name} must be a boolean. Received ${describeReceived(value)}.`,
+            formatExpectedError(functionName, name, "a boolean", value),
         );
     }
 

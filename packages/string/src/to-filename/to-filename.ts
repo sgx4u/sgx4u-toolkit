@@ -99,6 +99,7 @@ function readToFilenameOptions(
         readOptionalString({
             name: "replacement",
             value: record.replacement,
+            functionName: "toFilename",
         }) ?? "-";
 
     return {
@@ -109,6 +110,7 @@ function readToFilenameOptions(
             minimum: 1,
             maximum: undefined,
             fallback: 255,
+            functionName: "toFilename",
         }),
     };
 }

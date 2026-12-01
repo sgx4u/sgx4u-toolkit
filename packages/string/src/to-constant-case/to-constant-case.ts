@@ -27,5 +27,9 @@ export function toConstantCase(
 ): string | undefined;
 /** @returns The converted string, or `undefined` when `value` is not a string. */
 export function toConstantCase(valueOrOptions: unknown): string | undefined {
-    return convertCase({ valueOrOptions, caseName: "constant" });
+    return convertCase({
+        valueOrOptions,
+        caseName: "constant",
+        functionName: "toConstantCase",
+    });
 }

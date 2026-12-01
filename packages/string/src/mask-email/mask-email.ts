@@ -3,7 +3,7 @@ import {
     readInteger,
     readOptionalString,
 } from "../utils/assertions.util.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 import { readStringCall } from "../utils/read-call.util.js";
 import { splitIntoUnits } from "../utils/units.util.js";
@@ -62,11 +62,13 @@ function readMaskEmailOptions(
             minimum: 0,
             maximum: undefined,
             fallback: 1,
+            functionName: "maskEmail",
         }),
         unmaskedDomain: readBoolean({
             name: "unmaskedDomain",
             value: record.unmaskedDomain,
             fallback: true,
+            functionName: "maskEmail",
         }),
     };
 }
@@ -74,10 +76,19 @@ function readMaskEmailOptions(
 /** @returns The first grapheme of the mask. */
 function readMaskGrapheme(value: unknown): string {
     const maskCharacter =
-        readOptionalString({ name: "maskCharacter", value }) ?? "*";
+        readOptionalString({
+            name: "maskCharacter",
+            value,
+            functionName: "maskEmail",
+        }) ?? "*";
     if (maskCharacter.length === 0) {
         throw new RangeError(
-            `maskCharacter must not be empty. Received ${describeReceived(maskCharacter)}.`,
+            formatExpectedError(
+                "maskEmail",
+                "maskCharacter",
+                "a non-empty string",
+                maskCharacter,
+            ),
         );
     }
 

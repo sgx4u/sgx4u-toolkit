@@ -28,11 +28,13 @@ export function truncateToBytes(
                 value: record.maximumBytes,
                 minimum: 0,
                 maximum: undefined,
+                functionName: "truncateToBytes",
             }),
             omission:
                 readOptionalString({
                     name: "omission",
                     value: record.omission,
+                    functionName: "truncateToBytes",
                 }) ?? "\u2026",
         }),
     });

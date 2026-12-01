@@ -24,6 +24,7 @@ export function getPluralCategory(
         value: options.type,
         allowed: pluralTypes,
         fallback: "cardinal",
+        functionName: "getPluralCategory",
     });
     const locale = readCategoryLocale(options.locale);
     if (typeof options.count !== "number" || !Number.isFinite(options.count)) {
@@ -40,5 +41,5 @@ export function getPluralCategory(
 function readCategoryLocale(value: unknown): LocaleArgumentType | undefined {
     if (value === undefined) return undefined;
 
-    return readLocale(value);
+    return readLocale({ value: value, functionName: "getPluralCategory" });
 }

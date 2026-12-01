@@ -2,7 +2,7 @@ import type { CaseNameType } from "../types/case-name.type.js";
 import type { CaseConversionOptionsType } from "../types/case-conversion.type.js";
 import type { TitleCaseStyleType } from "../types/string-unit.type.js";
 import { readBoolean, readEnum } from "../utils/assertions.util.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 import { readLocale, type LocaleArgumentType } from "../utils/locale.util.js";
 import { readOptionsCall } from "../utils/read-call.util.js";
@@ -88,22 +88,28 @@ function readConvertCaseOptions(record: Record<string, unknown>): {
 } {
     return {
         caseName: readCaseName(record.case),
-        locale: readLocale(record.locale),
+        locale: readLocale({
+            value: record.locale,
+            functionName: "convertCase",
+        }),
         keepConsecutiveUppercase: readBoolean({
             name: "keepConsecutiveUppercase",
             value: record.keepConsecutiveUppercase,
             fallback: false,
+            functionName: "convertCase",
         }),
         mergeAmbiguousCharacters: readBoolean({
             name: "mergeAmbiguousCharacters",
             value: record.mergeAmbiguousCharacters,
             fallback: false,
+            functionName: "convertCase",
         }),
         style: readEnum({
             name: "style",
             value: record.style,
             allowed: titleStyles,
             fallback: "capitalize-every-word",
+            functionName: "convertCase",
         }),
         smallWords: readSmallWords(record.smallWords),
     };
@@ -118,7 +124,7 @@ function readConvertCaseOptions(record: Record<string, unknown>): {
 function readCaseName(value: unknown): CaseNameType {
     if (value === undefined) {
         throw new TypeError(
-            `case must be a string. Received ${describeReceived(value)}.`,
+            formatExpectedError("convertCase", "case", "a string", value),
         );
     }
 
@@ -127,6 +133,7 @@ function readCaseName(value: unknown): CaseNameType {
         value,
         allowed: caseNames,
         fallback: "camel",
+        functionName: "convertCase",
     });
 }
 
@@ -140,15 +147,26 @@ function readSmallWords(value: unknown): readonly string[] | undefined {
     if (value === undefined) return undefined;
     if (!Array.isArray(value)) {
         throw new TypeError(
-            `smallWords must be an array of strings. Received ${describeReceived(value)}.`,
+            formatExpectedError(
+                "convertCase",
+                "smallWords",
+                "an array of strings",
+                value,
+            ),
         );
     }
 
     const words: string[] = [];
-    for (const entry of value) {
+    for (let index = 0; index < value.length; index += 1) {
+        const entry = value[index];
         if (typeof entry !== "string") {
             throw new TypeError(
-                `smallWords must be an array of strings. Received ${describeReceived(entry)}.`,
+                formatExpectedError(
+                    "convertCase",
+                    `smallWords[${index}]`,
+                    "a string",
+                    entry,
+                ),
             );
         }
 

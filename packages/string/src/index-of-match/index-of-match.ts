@@ -24,7 +24,7 @@ import type { IndexOfMatchOptionsType } from "./index-of-match.type.js";
 export function indexOfMatch(
     options: IndexOfMatchOptionsType,
 ): number | undefined {
-    return findIndex({ options, last: false });
+    return findIndex({ options, last: false, functionName: "indexOfMatch" });
 }
 
 /**
@@ -36,9 +36,11 @@ export function indexOfMatch(
 export function findIndex({
     options,
     last,
+    functionName,
 }: {
     options: unknown;
     last: boolean;
+    functionName: string;
 }): number | undefined {
     const resolved = readOptionsCall({
         options,
@@ -46,6 +48,7 @@ export function findIndex({
             search: readRequiredString({
                 name: "search",
                 value: record.search,
+                functionName,
             }),
             fromIndex: Object.hasOwn(record, "fromIndex")
                 ? readInteger({
@@ -53,15 +56,17 @@ export function findIndex({
                       value: record.fromIndex,
                       minimum: Number.MIN_SAFE_INTEGER,
                       maximum: Number.MAX_SAFE_INTEGER,
+                      functionName,
                   })
                 : undefined,
-            unit: readUnit({ value: record.unit }),
+            unit: readUnit({ value: record.unit, functionName }),
             ignoreCase: readBoolean({
                 name: "ignoreCase",
                 value: record.ignoreCase,
                 fallback: false,
+                functionName,
             }),
-            locale: readLocale(record.locale),
+            locale: readLocale({ value: record.locale, functionName }),
         }),
     });
     if (resolved === undefined || typeof resolved.record.value !== "string") {

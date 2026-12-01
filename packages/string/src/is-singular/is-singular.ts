@@ -43,5 +43,10 @@ export function isSingular(valueOrOptions: unknown): boolean {
 function readIsSingularOptions(record: Record<string, unknown>): {
     locale: ReturnType<typeof readEnglishLocale>;
 } {
-    return { locale: readEnglishLocale(record.locale) };
+    return {
+        locale: readEnglishLocale({
+            value: record.locale,
+            functionName: "isSingular",
+        }),
+    };
 }

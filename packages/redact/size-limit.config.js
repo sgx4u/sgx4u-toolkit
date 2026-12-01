@@ -46,7 +46,7 @@ const sizeLimitConfig = [
         name: "creditCardDetector",
         path: "dist/index.js",
         import: "{ creditCardDetector }",
-        limit: "2.05 kB",
+        limit: "2.15 kB",
         brotli: true,
     },
     {
@@ -67,7 +67,7 @@ const sizeLimitConfig = [
         name: "emailDetector",
         path: "dist/index.js",
         import: "{ emailDetector }",
-        limit: "2.55 kB",
+        limit: "2.65 kB",
         brotli: true,
     },
     {

@@ -21,7 +21,10 @@ export function reverseString(valueOrOptions: unknown): string | undefined {
     const resolved = readStringCall({
         valueOrOptions,
         readOptions: (record) => ({
-            unit: readUnit({ value: record.unit }),
+            unit: readUnit({
+                value: record.unit,
+                functionName: "reverseString",
+            }),
         }),
     });
     if (resolved === undefined) return undefined;

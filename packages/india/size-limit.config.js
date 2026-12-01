@@ -74,14 +74,14 @@ const sizeLimitConfig = [
         name: "isPINCode",
         path: "dist/index.js",
         import: "{ isPINCode }",
-        limit: "1.2 kB",
+        limit: "1.35 kB",
         brotli: true,
     },
     {
         name: "getPINCodeRegion",
         path: "dist/index.js",
         import: "{ getPINCodeRegion }",
-        limit: "1.6 kB",
+        limit: "1.7 kB",
         brotli: true,
     },
     {
@@ -143,7 +143,7 @@ const sizeLimitConfig = [
         name: "PINCodeSchema",
         path: "dist/schema.js",
         import: "{ PINCodeSchema }",
-        limit: "1.3 kB",
+        limit: "1.35 kB",
         brotli: true,
     },
     {

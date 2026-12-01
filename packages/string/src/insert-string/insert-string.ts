@@ -24,12 +24,17 @@ export function insertString(
                 value: record.index,
                 minimum: Number.MIN_SAFE_INTEGER,
                 maximum: Number.MAX_SAFE_INTEGER,
+                functionName: "insertString",
             }),
             insertion: readRequiredString({
                 name: "insertion",
                 value: record.insertion,
+                functionName: "insertString",
             }),
-            unit: readUnit({ value: record.unit }),
+            unit: readUnit({
+                value: record.unit,
+                functionName: "insertString",
+            }),
         }),
     });
     if (resolved === undefined || typeof resolved.record.value !== "string") {

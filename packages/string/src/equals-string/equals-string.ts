@@ -24,8 +24,12 @@ export function equalsString(options: EqualsStringOptionsType): boolean {
                 value: record.sensitivity,
                 allowed: sensitivities,
                 fallback: "variant",
+                functionName: "equalsString",
             }),
-            locale: readLocale(record.locale),
+            locale: readLocale({
+                value: record.locale,
+                functionName: "equalsString",
+            }),
         }),
     });
     if (

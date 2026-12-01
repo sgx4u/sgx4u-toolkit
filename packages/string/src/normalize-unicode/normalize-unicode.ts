@@ -30,6 +30,7 @@ export function normalizeUnicode(valueOrOptions: unknown): string | undefined {
                 value: record.form,
                 allowed: forms,
                 fallback: "NFC",
+                functionName: "normalizeUnicode",
             }),
         }),
     });
