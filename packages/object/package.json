@@ -115,13 +115,13 @@
             "name": "cloneDeep",
             "path": "dist/index.js",
             "import": "{ cloneDeep }",
-            "limit": "2 kB"
+            "limit": "2.15 kB"
         },
         {
             "name": "mergeDeep",
             "path": "dist/index.js",
             "import": "{ mergeDeep }",
-            "limit": "2.5 kB"
+            "limit": "2.7 kB"
         },
         {
             "name": "isEqual",
@@ -155,7 +155,7 @@
         {
             "name": "json-patch",
             "path": "dist/json-patch.js",
-            "limit": "4.1 kB"
+            "limit": "4.4 kB"
         },
         {
             "name": "hash",

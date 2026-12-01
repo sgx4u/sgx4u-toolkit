@@ -194,6 +194,17 @@ describe("convertKeys argument validation and traversal edges", () => {
         ).toThrow(TypeError);
     });
 
+    it("names the exclude entry path when an item is not a string or regular expression", () => {
+        expect(() =>
+            convertKeys({
+                object: { some_key: 1 },
+                exclude: ["user_id", /keep/, 1] as never,
+            }),
+        ).toThrow(
+            'convertKeys: expected "exclude[2]" to be a string or a regular expression, but received 1.',
+        );
+    });
+
     it("throws a RangeError for a stop path that cannot be parsed", () => {
         expect(() =>
             convertKeys({ object: { some_key: 1 }, stopPaths: ["a..b"] }),

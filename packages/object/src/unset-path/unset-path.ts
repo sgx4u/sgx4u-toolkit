@@ -40,18 +40,21 @@ export function unsetPath(unsetPathArguments: UnsetPathArgumentsType): unknown {
     if (resolved === undefined) return undefined;
 
     const pathStyle = readChoice({
+        functionName: "unsetPath",
         value: resolved.pathStyle,
         name: "pathStyle",
         allowed: pathStyleValues,
         fallback: "dot",
     });
     const prototypeKeys = readChoice({
+        functionName: "unsetPath",
         value: resolved.prototypeKeys,
         name: "prototypeKeys",
         allowed: prototypeKeyValues,
         fallback: "skip",
     });
     const pathDelimiter = readPathDelimiter({
+        functionName: "unsetPath",
         value: resolved.pathDelimiter,
         fallback: defaultPathDelimiter,
     });
@@ -65,6 +68,7 @@ export function unsetPath(unsetPathArguments: UnsetPathArgumentsType): unknown {
     if (segments === undefined) return undefined;
 
     return unsetPathSegments({
+        functionName: "unsetPath",
         root: resolved.object,
         segments,
         prototypeKeys,

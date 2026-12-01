@@ -54,7 +54,9 @@ describe("unsetPath", () => {
                 path: "a",
                 pathDelimiter: "",
             }),
-        ).toThrow('`pathDelimiter` must be a non-empty string; received "".');
+        ).toThrow(
+            'unsetPath: expected "pathDelimiter" to be a non-empty string, but received "".',
+        );
         expect(() =>
             unsetPath({
                 object: { __proto__: { polluted: true } } as {

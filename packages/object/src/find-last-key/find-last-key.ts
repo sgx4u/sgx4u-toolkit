@@ -1,6 +1,6 @@
 import { readArgumentRecord } from "../utils/argument-record.util.js";
 import { readOwnProperty } from "../utils/dangerous-key.util.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 import { assertFunction } from "../utils/describe-received.util.js";
 
 import { isPlainObjectValue } from "../utils/value-kind.util.js";
@@ -25,11 +25,17 @@ export function findLastKey(
         readArgumentRecord<FindLastKeyArgumentsType>(findLastKeyArguments);
     if (resolved === undefined) {
         throw new TypeError(
-            `\`findLastKeyArguments\` must be a plain object; received ${describeReceived(findLastKeyArguments)}.`,
+            formatExpectedError(
+                "findLastKey",
+                "findLastKeyArguments",
+                "a plain object",
+                findLastKeyArguments,
+            ),
         );
     }
 
     assertFunction({
+        functionName: "findLastKey",
         value: resolved.predicate,
         name: "predicate",
     });

@@ -57,12 +57,14 @@ export function parseObjectPath(
     if (record === undefined) return undefined;
 
     const pathStyle = readChoice({
+        functionName: "parseObjectPath",
         value: record.pathStyle,
         name: "pathStyle",
         allowed: pathStyleValues,
         fallback: "dot",
     });
     const pathDelimiter = readPathDelimiter({
+        functionName: "parseObjectPath",
         value: record.pathDelimiter,
         fallback: defaultPathDelimiter,
     });

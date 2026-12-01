@@ -43,6 +43,7 @@ export function splitObject(
     for (const key of Object.keys(resolved.object)) {
         const target = selected.has(key) ? picked : omitted;
         writeOwnProperty({
+            functionName: "splitObject",
             target,
             key,
             value: readOwnProperty({ value: resolved.object, key }),

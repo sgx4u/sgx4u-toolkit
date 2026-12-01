@@ -16,8 +16,9 @@ import {
  * @throws {@link RangeError} When `circular` is unknown, or when `circular` is `"throw"` and a cycle is found.
  */
 export function freezeDeep(value: unknown): unknown {
-    const resolved = resolveLockArgument(value);
+    const resolved = resolveLockArgument(value, "freezeDeep");
     lockObjectGraph({
+        functionName: "freezeDeep",
         value: resolved.target,
         circular: resolved.circular,
         lock: Object.freeze,

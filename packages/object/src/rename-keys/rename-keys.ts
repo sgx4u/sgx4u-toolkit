@@ -1,5 +1,5 @@
 import type { RenameKeysArgumentsType } from "./rename-keys.type.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 import {
     createDictionary,
@@ -52,7 +52,12 @@ export function renameKeys(
 function readMapping(value: unknown): Readonly<Record<string, unknown>> {
     if (!isPlainObjectValue(value)) {
         throw new TypeError(
-            `\`mapping\` must be a plain object; received ${describeReceived(value)}.`,
+            formatExpectedError(
+                "renameKeys",
+                "mapping",
+                "a plain object",
+                value,
+            ),
         );
     }
 
@@ -152,6 +157,7 @@ function renameObject({
             clones,
         });
         writeOwnProperty({
+            functionName: "renameKeys",
             target: result,
             key: renamedKey({ mapping, key }),
             value: stored,

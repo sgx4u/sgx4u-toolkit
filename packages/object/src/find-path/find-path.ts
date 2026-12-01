@@ -5,7 +5,7 @@ import {
 import type { PathSegmentType, PathStyleType } from "../types/path.type.js";
 import { readArgumentRecord } from "../utils/argument-record.util.js";
 import { readOwnProperty } from "../utils/dangerous-key.util.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 import {
     assertFunction,
     readChoice,
@@ -42,18 +42,29 @@ export function findPath(
         readArgumentRecord<FindPathArgumentsType>(findPathArguments);
     if (resolved === undefined) {
         throw new TypeError(
-            `\`findPathArguments\` must be a plain object; received ${describeReceived(findPathArguments)}.`,
+            formatExpectedError(
+                "findPath",
+                "findPathArguments",
+                "a plain object",
+                findPathArguments,
+            ),
         );
     }
 
-    assertFunction({ value: resolved.predicate, name: "predicate" });
+    assertFunction({
+        functionName: "findPath",
+        value: resolved.predicate,
+        name: "predicate",
+    });
     const pathStyle = readChoice({
+        functionName: "findPath",
         value: resolved.pathStyle,
         name: "pathStyle",
         allowed: pathStyleValues,
         fallback: "dot",
     });
     const pathDelimiter = readPathDelimiter({
+        functionName: "findPath",
         value: resolved.pathDelimiter,
         fallback: defaultPathDelimiter,
     });

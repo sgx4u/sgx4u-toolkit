@@ -3,7 +3,7 @@ import type {
     SortKeysArgumentsType,
     SortOrderType,
 } from "./sort-keys.type.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 import { assertFunction, readChoice } from "../utils/describe-received.util.js";
 
 import {
@@ -78,6 +78,7 @@ function resolveSortState(
     sortKeysArguments: Record<string, unknown>,
 ): SortStateType {
     const order = readChoice({
+        functionName: "sortKeys",
         value: sortKeysArguments.order,
         name: "order",
         allowed: sortOrderValues,
@@ -125,7 +126,7 @@ function readCompare({
  * @throws {@link TypeError} When `value` is not a function.
  */
 function assertedCompare(value: unknown): KeyCompareType {
-    assertFunction({ value, name: "compare" });
+    assertFunction({ functionName: "sortKeys", value, name: "compare" });
     return value as KeyCompareType;
 }
 
@@ -146,7 +147,12 @@ function readLocale(value: unknown): string | readonly string[] | undefined {
     }
 
     throw new RangeError(
-        `\`locale\` must be a string or an array of strings; received ${describeReceived(value)}.`,
+        formatExpectedError(
+            "sortKeys",
+            "locale",
+            "a string or an array of strings",
+            value,
+        ),
     );
 }
 
@@ -268,6 +274,7 @@ function sortObject({
     const keys = Object.keys(source).sort(state.compare);
     for (const key of keys) {
         writeOwnProperty({
+            functionName: "sortKeys",
             target: result,
             key,
             value: sortChild({ value: source[key], state, clones }),
