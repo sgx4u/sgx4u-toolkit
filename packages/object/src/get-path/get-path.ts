@@ -49,18 +49,21 @@ export function getPath<
     }
 
     const pathStyle = readChoice({
+        functionName: "getPath",
         value: resolved.pathStyle,
         name: "pathStyle",
         allowed: pathStyleValues,
         fallback: "dot",
     });
     const prototypeKeys = readChoice({
+        functionName: "getPath",
         value: resolved.prototypeKeys,
         name: "prototypeKeys",
         allowed: prototypeKeyValues,
         fallback: "skip",
     });
     const pathDelimiter = readPathDelimiter({
+        functionName: "getPath",
         value: resolved.pathDelimiter,
         fallback: defaultPathDelimiter,
     });

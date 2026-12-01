@@ -21,8 +21,11 @@ export function randomGaussian(
         return undefined;
     }
 
-    const first = Math.max(readUnitSample(random), Number.MIN_VALUE);
-    const second = readUnitSample(random);
+    const first = Math.max(
+        readUnitSample({ random, functionName: "randomGaussian" }),
+        Number.MIN_VALUE,
+    );
+    const second = readUnitSample({ random, functionName: "randomGaussian" });
     const magnitude = Math.sqrt(-2 * Math.log(first)) * standardDeviation;
     return mean + magnitude * Math.cos(Math.PI * 2 * second);
 }

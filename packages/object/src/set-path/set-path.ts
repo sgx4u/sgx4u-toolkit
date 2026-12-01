@@ -41,18 +41,21 @@ export function setPath(setPathArguments: SetPathArgumentsType): unknown {
     if (resolved === undefined) return undefined;
 
     const pathStyle = readChoice({
+        functionName: "setPath",
         value: resolved.pathStyle,
         name: "pathStyle",
         allowed: pathStyleValues,
         fallback: "dot",
     });
     const prototypeKeys = readChoice({
+        functionName: "setPath",
         value: resolved.prototypeKeys,
         name: "prototypeKeys",
         allowed: prototypeKeyValues,
         fallback: "skip",
     });
     const pathDelimiter = readPathDelimiter({
+        functionName: "setPath",
         value: resolved.pathDelimiter,
         fallback: defaultPathDelimiter,
     });
@@ -66,6 +69,7 @@ export function setPath(setPathArguments: SetPathArgumentsType): unknown {
     if (segments === undefined) return undefined;
 
     return setPathSegments({
+        functionName: "setPath",
         root: resolved.object,
         segments,
         value: resolved.value,

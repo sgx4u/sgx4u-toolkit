@@ -1,3 +1,4 @@
+import { describeReceived } from "@sgx4u/internal";
 import type { ClampBigIntArgumentsType } from "./clamp-big-int.type.js";
 /**
  * Clamps a bigint to an inclusive range.
@@ -10,7 +11,7 @@ export function clampBigInt(
     const { value, lower, upper } = clampBigIntArguments;
     if (lower > upper) {
         throw new RangeError(
-            `lower must not be greater than upper. Received lower ${lower.toString()}n, upper ${upper.toString()}n.`,
+            `clampBigInt: expected "lower" not to be greater than "upper", but received lower ${describeReceived(lower)}, upper ${describeReceived(upper)}.`,
         );
     }
 

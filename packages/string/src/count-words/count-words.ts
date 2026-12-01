@@ -20,7 +20,10 @@ export function countWords(valueOrOptions: unknown): number | undefined {
     const resolved = readStringCall({
         valueOrOptions,
         readOptions: (record) => ({
-            locale: readLocale(record.locale),
+            locale: readLocale({
+                value: record.locale,
+                functionName: "countWords",
+            }),
         }),
     });
     if (resolved === undefined) return undefined;

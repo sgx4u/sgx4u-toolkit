@@ -3,7 +3,7 @@ import {
     defaultPathDelimiter,
 } from "../constants/object-options.constants.js";
 import type { CircularPolicyType } from "../types/object-config.type.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 import { readChoice } from "../utils/describe-received.util.js";
 
 import {
@@ -94,12 +94,14 @@ function resolveFlattenState(
 ): FlattenStateType {
     return {
         arrays: readChoice({
+            functionName: "flattenObject",
             value: flattenObjectArguments.arrays,
             name: "arrays",
             allowed: flattenArrayValues,
             fallback: "index",
         }),
         circular: readChoice({
+            functionName: "flattenObject",
             value: flattenObjectArguments.circular,
             name: "circular",
             allowed: circularValues,
@@ -122,7 +124,12 @@ function readDelimiter(value: unknown): string {
     if (typeof value === "string" && value.length > 0) return value;
 
     throw new RangeError(
-        `\`delimiter\` must be a non-empty string; received ${describeReceived(value)}.`,
+        formatExpectedError(
+            "flattenObject",
+            "delimiter",
+            "a non-empty string",
+            value,
+        ),
     );
 }
 
@@ -143,7 +150,12 @@ function readMaxDepth(value: unknown): number {
     }
 
     throw new RangeError(
-        `\`maxDepth\` must be a non-negative number; received ${describeReceived(value)}.`,
+        formatExpectedError(
+            "flattenObject",
+            "maxDepth",
+            "a non-negative number",
+            value,
+        ),
     );
 }
 
@@ -158,7 +170,7 @@ function readPrefix(value: unknown): string {
     if (typeof value === "string") return value;
 
     throw new RangeError(
-        `\`prefix\` must be a string; received ${describeReceived(value)}.`,
+        formatExpectedError("flattenObject", "prefix", "a string", value),
     );
 }
 
@@ -184,7 +196,7 @@ function walkFlat({
     if (isObjectAncestor({ value, ancestors })) {
         if (state.circular === "throw") {
             throw new RangeError(
-                '`circular` is "throw" and a nested value points at an ancestor.',
+                `flattenObject: expected no cycle when "circular" is "throw", but received a value that points at an ancestor.`,
             );
         }
 
@@ -302,5 +314,11 @@ function assignFlat({
 }): void {
     if (isDangerousKey(key)) return;
 
-    writeOwnProperty({ target: result, key, value, prototypeKeys: "skip" });
+    writeOwnProperty({
+        functionName: "flattenObject",
+        target: result,
+        key,
+        value,
+        prototypeKeys: "skip",
+    });
 }

@@ -1,7 +1,7 @@
 import type { PathSegmentType } from "../types/path.type.js";
 import { readArgumentRecord } from "../utils/argument-record.util.js";
 import { readOwnProperty } from "../utils/dangerous-key.util.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 import { assertFunction } from "../utils/describe-received.util.js";
 
 import {
@@ -31,11 +31,20 @@ export function findValue(findValueArguments: FindValueArgumentsType): unknown {
         readArgumentRecord<FindValueArgumentsType>(findValueArguments);
     if (resolved === undefined) {
         throw new TypeError(
-            `\`findValueArguments\` must be a plain object; received ${describeReceived(findValueArguments)}.`,
+            formatExpectedError(
+                "findValue",
+                "findValueArguments",
+                "a plain object",
+                findValueArguments,
+            ),
         );
     }
 
-    assertFunction({ value: resolved.predicate, name: "predicate" });
+    assertFunction({
+        functionName: "findValue",
+        value: resolved.predicate,
+        name: "predicate",
+    });
     const found = searchValue({
         value: resolved.object,
         path: [],

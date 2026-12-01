@@ -36,6 +36,8 @@ export type CloneVisitType = {
 };
 
 export type CloneDeepOptionsType = {
+    /** Public function whose options produced this clone. */
+    functionName: string;
     /** What to do when a value points at an ancestor. */
     circular: CircularPolicyType;
     /** How to copy a class instance. */
@@ -82,6 +84,7 @@ export function cloneShallowValue<Value>(value: Value): Value {
     const target = createDictionary(value);
     for (const key of Object.keys(value)) {
         writeOwnProperty({
+            functionName: "cloneShallowValue",
             target,
             key,
             value: (value as Record<string, unknown>)[key],
@@ -153,7 +156,12 @@ function cloneNode({
     if (!isObjectLikeValue(value)) return value;
     if (isWeakMapValue(value) || isWeakSetValue(value)) return value;
     if (frame.ancestors.has(value)) {
-        return cyclingValue({ value, circular: options.circular, frame });
+        return cyclingValue({
+            value,
+            circular: options.circular,
+            frame,
+            functionName: options.functionName,
+        });
     }
 
     if (frame.clones.has(value)) return frame.clones.get(value);
@@ -228,14 +236,16 @@ function cyclingValue({
     value,
     circular,
     frame,
+    functionName,
 }: {
     value: object;
     circular: CircularPolicyType;
     frame: CloneFrameType;
+    functionName: string;
 }): unknown {
     if (circular === "throw") {
         throw new RangeError(
-            "`circular` blocked a cycle. The value points at an ancestor.",
+            `${functionName}: expected no cycle when "circular" is "throw", but received a value that points at an ancestor.`,
         );
     }
 
@@ -436,6 +446,7 @@ function cloneError({
 
     for (const key of Object.keys(value)) {
         writeOwnProperty({
+            functionName: options.functionName,
             target: cloned,
             key,
             value: cloneChild({
@@ -475,6 +486,7 @@ function cloneRecord({
     frame.ancestors.add(value);
     for (const key of Object.keys(value)) {
         writeOwnProperty({
+            functionName: options.functionName,
             target,
             key,
             value: cloneChild({

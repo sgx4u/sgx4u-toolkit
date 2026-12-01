@@ -16,8 +16,9 @@ import {
  * @throws {@link RangeError} When `circular` is unknown, or when `circular` is `"throw"` and a cycle is found.
  */
 export function preventExtensionsDeep(value: unknown): unknown {
-    const resolved = resolveLockArgument(value);
+    const resolved = resolveLockArgument(value, "preventExtensionsDeep");
     lockObjectGraph({
+        functionName: "preventExtensionsDeep",
         value: resolved.target,
         circular: resolved.circular,
         lock: Object.preventExtensions,

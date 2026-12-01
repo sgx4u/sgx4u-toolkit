@@ -31,17 +31,20 @@ export function truncateToDisplayWidth(
                 value: record.maximumWidth,
                 minimum: 0,
                 maximum: undefined,
+                functionName: "truncateToDisplayWidth",
             }),
             omission:
                 readOptionalString({
                     name: "omission",
                     value: record.omission,
+                    functionName: "truncateToDisplayWidth",
                 }) ?? "\u2026",
             location: readEnum({
                 name: "location",
                 value: record.location,
                 allowed: locations,
                 fallback: "end",
+                functionName: "truncateToDisplayWidth",
             }),
         }),
     });

@@ -18,7 +18,10 @@ export function equalsIgnoreCase(
     const resolved = readOptionsCall({
         options,
         readOptions: (record) => ({
-            locale: readLocale(record.locale),
+            locale: readLocale({
+                value: record.locale,
+                functionName: "equalsIgnoreCase",
+            }),
         }),
     });
     if (

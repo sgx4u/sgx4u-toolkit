@@ -137,7 +137,7 @@
             "name": "wrapText",
             "path": "dist/index.js",
             "import": "{ wrapText }",
-            "limit": "2.35 kB"
+            "limit": "2.45 kB"
         },
         {
             "name": "getDisplayWidth",
@@ -179,7 +179,7 @@
             "name": "createString",
             "path": "dist/index.js",
             "import": "{ createString }",
-            "limit": "25.45 kB"
+            "limit": "27 kB"
         },
         {
             "name": "Root entry",
@@ -194,7 +194,7 @@
         {
             "name": "html entities",
             "path": "dist/html-entities.js",
-            "limit": "12.45 kB"
+            "limit": "12.7 kB"
         },
         {
             "name": "html parser",

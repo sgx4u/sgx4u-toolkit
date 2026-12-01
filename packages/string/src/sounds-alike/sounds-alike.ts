@@ -29,6 +29,7 @@ export function soundsAlike(options: SoundsAlikeOptionsType): boolean {
         value: options.algorithm,
         allowed: algorithms,
         fallback: "double-metaphone",
+        functionName: "soundsAlike",
     });
     if (
         typeof options.first !== "string" ||

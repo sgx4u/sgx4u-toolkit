@@ -8,7 +8,7 @@ import {
     readBoolean,
     readOptionalString,
 } from "../utils/assertions.util.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 import type { LocaleArgumentType } from "../utils/locale.util.js";
 import { readLocale } from "../utils/locale.util.js";
@@ -68,29 +68,39 @@ export function createTransliterate(
 ): TransliterateToolkitType {
     if (!isOptionsRecord(config)) {
         throw new TypeError(
-            `config must be an object. Received ${describeReceived(config)}.`,
+            formatExpectedError(
+                "createTransliterate",
+                "config",
+                "an object",
+                config,
+            ),
         );
     }
 
     for (const key of Object.keys(config)) {
         if (!stringConfigKeys.has(key)) {
             throw new RangeError(
-                `Unknown string config key ${JSON.stringify(key)}.`,
+                `createTransliterate: expected "config" not to contain the unknown key ${JSON.stringify(key)}.`,
             );
         }
     }
 
     const bound: BoundSlugType = {
-        locale: readLocale(config.locale),
+        locale: readLocale({
+            value: config.locale,
+            functionName: "createTransliterate",
+        }),
         separator:
             readOptionalString({
                 name: "slugifySeparator",
                 value: config.slugifySeparator,
+                functionName: "createTransliterate",
             }) ?? "-",
         lowerCase: readBoolean({
             name: "slugifyLowerCase",
             value: config.slugifyLowerCase,
             fallback: true,
+            functionName: "createTransliterate",
         }),
     };
     const toolkit: TransliterateToolkitType = {
@@ -131,7 +141,10 @@ function transliterateBound({
     }
 
     const locale = Object.hasOwn(valueOrOptions, "locale")
-        ? readLocale(valueOrOptions.locale)
+        ? readLocale({
+              value: valueOrOptions.locale,
+              functionName: "createTransliterate",
+          })
         : boundLocale;
     if (typeof valueOrOptions.value !== "string") return undefined;
 
@@ -162,12 +175,16 @@ function slugifyBound({
     }
 
     const locale = Object.hasOwn(valueOrOptions, "locale")
-        ? readLocale(valueOrOptions.locale)
+        ? readLocale({
+              value: valueOrOptions.locale,
+              functionName: "createTransliterate",
+          })
         : bound.locale;
     const separator = Object.hasOwn(valueOrOptions, "separator")
         ? (readOptionalString({
               name: "separator",
               value: valueOrOptions.separator,
+              functionName: "createTransliterate",
           }) ?? "")
         : bound.separator;
     const lowerCase = Object.hasOwn(valueOrOptions, "lowerCase")
@@ -175,6 +192,7 @@ function slugifyBound({
               name: "lowerCase",
               value: valueOrOptions.lowerCase,
               fallback: bound.lowerCase,
+              functionName: "createTransliterate",
           })
         : bound.lowerCase;
     if (typeof valueOrOptions.value !== "string") return undefined;

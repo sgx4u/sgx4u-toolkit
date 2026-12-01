@@ -33,19 +33,23 @@ export function mergeDeep(
 
     const customizer = readCustomizer(mergeDeepArguments.customizer);
     const options: MergeOptionsType = {
+        functionName: "mergeDeep",
         arrayMerge: readChoice({
+            functionName: "mergeDeep",
             value: mergeDeepArguments.arrayMerge,
             name: "arrayMerge",
             allowed: arrayMergeValues,
             fallback: "replace",
         }),
         circular: readChoice({
+            functionName: "mergeDeep",
             value: mergeDeepArguments.circular,
             name: "circular",
             allowed: circularValues,
             fallback: "preserve",
         }),
         prototypeKeys: readChoice({
+            functionName: "mergeDeep",
             value: mergeDeepArguments.prototypeKeys,
             name: "prototypeKeys",
             allowed: prototypeKeyValues,
@@ -71,6 +75,6 @@ function readCustomizer(
 ): ((details: MergeVisitType) => unknown) | undefined {
     if (value === undefined) return undefined;
 
-    assertFunction({ value, name: "customizer" });
+    assertFunction({ functionName: "mergeDeep", value, name: "customizer" });
     return value as (details: MergeVisitType) => unknown;
 }

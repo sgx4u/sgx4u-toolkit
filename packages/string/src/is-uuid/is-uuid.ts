@@ -1,5 +1,5 @@
 import { readBoolean } from "../utils/assertions.util.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 import { readStringCall } from "../utils/read-call.util.js";
 import type { UUIDVersionType } from "../types/string-unit.type.js";
@@ -62,6 +62,7 @@ function readUUIDOptions(
             name: "allowURN",
             value: record.allowURN,
             fallback: false,
+            functionName: "isUUID",
         }),
     };
 }
@@ -86,12 +87,17 @@ function readUUIDVersion(value: unknown): UUIDVersionType {
 
     if (typeof value === "number" || typeof value === "string") {
         throw new RangeError(
-            `version must be 1 through 8, "any", "nil", or "max". Received ${describeReceived(value)}.`,
+            formatExpectedError(
+                "isUUID",
+                "version",
+                '1 through 8, "any", "nil", or "max"',
+                value,
+            ),
         );
     }
 
     throw new TypeError(
-        `version must be a number or a string. Received ${describeReceived(value)}.`,
+        formatExpectedError("isUUID", "version", "a number or a string", value),
     );
 }
 

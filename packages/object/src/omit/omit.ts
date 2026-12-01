@@ -61,6 +61,7 @@ function copyRemainingKeys({
         }
 
         writeOwnProperty({
+            functionName: "omit",
             target: result,
             key,
             value: readOwnProperty({ value: source, key }),

@@ -1,4 +1,4 @@
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 /** A locale argument accepted by `Intl`. */
 export type LocaleArgumentType = string | readonly string[];
@@ -13,12 +13,25 @@ export type LocaleArgumentType = string | readonly string[];
  * @throws {@link TypeError} When `value` is present and is not a string or a list of strings.
  * @throws {@link RangeError} When a string is empty, or the list is empty or contains an empty string.
  */
-export function readLocale(value: unknown): LocaleArgumentType | undefined {
+export function readLocale({
+    value,
+    functionName,
+    parameterPath = "locale",
+}: {
+    value: unknown;
+    functionName: string;
+    parameterPath?: string | undefined;
+}): LocaleArgumentType | undefined {
     if (value === undefined) return undefined;
     if (typeof value === "string") {
         if (value.length === 0) {
             throw new RangeError(
-                'locale must be a non-empty string. Received "".',
+                formatExpectedError(
+                    functionName,
+                    parameterPath,
+                    "a non-empty string",
+                    value,
+                ),
             );
         }
 
@@ -28,21 +41,37 @@ export function readLocale(value: unknown): LocaleArgumentType | undefined {
     if (Array.isArray(value)) {
         if (value.length === 0) {
             throw new RangeError(
-                "locale must contain at least one language tag. Received an empty array.",
+                formatExpectedError(
+                    functionName,
+                    parameterPath,
+                    "a non-empty list of language tags",
+                    value,
+                ),
             );
         }
 
         const locales: string[] = [];
-        for (const entry of value) {
+        for (let index = 0; index < value.length; index += 1) {
+            const entry = value[index];
             if (typeof entry !== "string") {
                 throw new TypeError(
-                    `locale must be a string or a list of strings. Received ${describeReceived(entry)} in the list.`,
+                    formatExpectedError(
+                        functionName,
+                        `${parameterPath}[${String(index)}]`,
+                        "a string",
+                        entry,
+                    ),
                 );
             }
 
             if (entry.length === 0) {
                 throw new RangeError(
-                    'locale must not contain an empty string. Received "".',
+                    formatExpectedError(
+                        functionName,
+                        `${parameterPath}[${String(index)}]`,
+                        "a non-empty string",
+                        entry,
+                    ),
                 );
             }
 
@@ -53,7 +82,12 @@ export function readLocale(value: unknown): LocaleArgumentType | undefined {
     }
 
     throw new TypeError(
-        `locale must be a string or a list of strings. Received ${describeReceived(value)}.`,
+        formatExpectedError(
+            functionName,
+            parameterPath,
+            "a string or a list of strings",
+            value,
+        ),
     );
 }
 

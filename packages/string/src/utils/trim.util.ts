@@ -15,15 +15,20 @@ export type TrimCallType = {
  * @returns The call, or `undefined` when the text is not a string.
  * @throws {@link TypeError} When `characters` is present and is not a string.
  */
-export function readTrimCall(
-    valueOrOptions: unknown,
-): TrimCallType | undefined {
+export function readTrimCall({
+    valueOrOptions,
+    functionName,
+}: {
+    valueOrOptions: unknown;
+    functionName: string;
+}): TrimCallType | undefined {
     const resolved = readStringCall({
         valueOrOptions,
         readOptions: (record) => ({
             characters: readOptionalString({
                 name: "characters",
                 value: record.characters,
+                functionName,
             }),
         }),
     });

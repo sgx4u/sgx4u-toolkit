@@ -34,11 +34,15 @@ export function splitWords(valueOrOptions: unknown): string[] | undefined {
     const resolved = readStringCall({
         valueOrOptions,
         readOptions: (record) => ({
-            locale: readLocale(record.locale),
+            locale: readLocale({
+                value: record.locale,
+                functionName: "splitWords",
+            }),
             mergeAmbiguousCharacters: readBoolean({
                 name: "mergeAmbiguousCharacters",
                 value: record.mergeAmbiguousCharacters,
                 fallback: false,
+                functionName: "splitWords",
             }),
         }),
     });

@@ -17,5 +17,6 @@ export function randomNumber(
         upper: randomNumberArguments.upper,
         includeUpper: randomNumberArguments.includeUpper ?? false,
         random: randomNumberArguments.random ?? Math.random,
+        functionName: "randomNumber",
     });
 }

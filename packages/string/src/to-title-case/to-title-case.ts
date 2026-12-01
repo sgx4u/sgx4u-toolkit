@@ -1,5 +1,5 @@
 import { readEnum } from "../utils/assertions.util.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 import { joinTitleCase } from "../utils/case-join.util.js";
 import { readLocale } from "../utils/locale.util.js";
@@ -34,29 +34,42 @@ export function toTitleCase(valueOrOptions: unknown): string | undefined {
         valueOrOptions,
         readOptions: (record) => {
             const smallWords = record.smallWords;
-            if (
-                smallWords !== undefined &&
-                (!Array.isArray(smallWords) ||
-                    smallWords.some((word) => typeof word !== "string"))
-            ) {
+            if (smallWords !== undefined && !Array.isArray(smallWords)) {
                 throw new TypeError(
-                    `smallWords must be an array of strings. Received ${describeReceived(
-                        Array.isArray(smallWords)
-                            ? smallWords.find(
-                                  (word) => typeof word !== "string",
-                              )
-                            : smallWords,
-                    )}.`,
+                    formatExpectedError(
+                        "toTitleCase",
+                        "smallWords",
+                        "an array of strings",
+                        smallWords,
+                    ),
                 );
+            }
+            if (Array.isArray(smallWords)) {
+                for (let index = 0; index < smallWords.length; index += 1) {
+                    if (typeof smallWords[index] !== "string") {
+                        throw new TypeError(
+                            formatExpectedError(
+                                "toTitleCase",
+                                `smallWords[${index}]`,
+                                "a string",
+                                smallWords[index],
+                            ),
+                        );
+                    }
+                }
             }
 
             return {
-                locale: readLocale(record.locale),
+                locale: readLocale({
+                    value: record.locale,
+                    functionName: "toTitleCase",
+                }),
                 style: readEnum({
                     name: "style",
                     value: record.style,
                     allowed: styles,
                     fallback: "capitalize-every-word",
+                    functionName: "toTitleCase",
                 }),
                 smallWords: smallWords as readonly string[] | undefined,
             };

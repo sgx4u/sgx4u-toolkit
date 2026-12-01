@@ -9,7 +9,9 @@ describe("createRange", () => {
             0, 0.1, 0.2,
         ]);
         expect(createRange({ start: 3, end: 0, step: -1 })).toEqual([3, 2, 1]);
-        expect(() => createRange({ end: 2, step: 0 })).toThrow(RangeError);
+        expect(() => createRange({ end: 2, step: 0 })).toThrow(
+            'createRange: expected "step" to be a non-zero number, but received 0.',
+        );
         expect(() => createRange({ start: 0, end: 2, step: -1 })).toThrow(
             RangeError,
         );

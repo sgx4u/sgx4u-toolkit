@@ -11,7 +11,11 @@ import type { PadOptionsType } from "./pad.type.js";
  * @throws {@link RangeError} When `maximumLength` is negative or not an integer, `align` is unknown, or `padString` is empty.
  */
 export function pad(options: PadOptionsType): string | undefined {
-    const resolved = readPadCall({ options, alignFallback: "center" });
+    const resolved = readPadCall({
+        options,
+        alignFallback: "center",
+        functionName: "pad",
+    });
     if (resolved === undefined) return undefined;
 
     return padToLength({
@@ -20,5 +24,6 @@ export function pad(options: PadOptionsType): string | undefined {
         padString: resolved.padString,
         align: resolved.align,
         unit: resolved.unit,
+        functionName: "pad",
     });
 }

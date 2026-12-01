@@ -43,5 +43,10 @@ export function isPlural(valueOrOptions: unknown): boolean {
 function readIsPluralOptions(record: Record<string, unknown>): {
     locale: ReturnType<typeof readEnglishLocale>;
 } {
-    return { locale: readEnglishLocale(record.locale) };
+    return {
+        locale: readEnglishLocale({
+            value: record.locale,
+            functionName: "isPlural",
+        }),
+    };
 }

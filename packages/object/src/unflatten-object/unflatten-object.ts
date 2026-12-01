@@ -3,7 +3,7 @@ import {
     prototypeKeyValues,
 } from "../constants/object-options.constants.js";
 import type { PrototypeKeysType } from "../types/object-config.type.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 import { readChoice } from "../utils/describe-received.util.js";
 
 import {
@@ -88,6 +88,7 @@ function resolveUnflattenState(
 ): UnflattenStateType {
     return {
         arrays: readChoice({
+            functionName: "unflattenObject",
             value: unflattenObjectArguments.arrays,
             name: "arrays",
             allowed: unflattenArrayValues,
@@ -95,6 +96,7 @@ function resolveUnflattenState(
         }),
         delimiter: readDelimiter(unflattenObjectArguments.delimiter),
         prototypeKeys: readChoice({
+            functionName: "unflattenObject",
             value: unflattenObjectArguments.prototypeKeys,
             name: "prototypeKeys",
             allowed: prototypeKeyValues,
@@ -115,7 +117,12 @@ function readDelimiter(value: unknown): string {
     if (typeof value === "string" && value.length > 0) return value;
 
     throw new RangeError(
-        `\`delimiter\` must be a non-empty string; received ${describeReceived(value)}.`,
+        formatExpectedError(
+            "unflattenObject",
+            "delimiter",
+            "a non-empty string",
+            value,
+        ),
     );
 }
 
@@ -164,6 +171,7 @@ function insertPath({
 
     // `splitFlatKey` always returns at least one segment.
     writeOwnProperty({
+        functionName: "unflattenObject",
         target: node,
         key: segments[segments.length - 1] as string,
         value,
@@ -191,7 +199,7 @@ function rejectDangerousPath({
 
         if (prototypeKeys === "throw") {
             throw new RangeError(
-                `\`prototypeKeys\` blocked the dangerous key "${segment}".`,
+                `unflattenObject: expected no dangerous key when "prototypeKeys" is "throw", but received "${segment}."`,
             );
         }
 
@@ -221,6 +229,7 @@ function childTrie({
 
     const child = createTrie(state);
     writeOwnProperty({
+        functionName: "unflattenObject",
         target: node,
         key: segment,
         value: child,
@@ -293,6 +302,7 @@ function finalizeNode({
     const record: Record<string, unknown> = {};
     for (const key of keys) {
         writeOwnProperty({
+            functionName: "unflattenObject",
             target: record,
             key,
             value: finalizeNode({ value: trie[key], state }),

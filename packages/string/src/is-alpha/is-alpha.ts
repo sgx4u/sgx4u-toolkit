@@ -3,6 +3,7 @@ import { letterGraphemePattern } from "../utils/letter-script.util.js";
 import { readStringCall } from "../utils/read-call.util.js";
 import { splitIntoUnits } from "../utils/units.util.js";
 import type { IsAlphaOptionsType } from "./is-alpha.type.js";
+import { formatExpectedError } from "@sgx4u/internal";
 
 /**
  * Reports whether every grapheme in `value` is a letter.
@@ -49,9 +50,20 @@ export function isAlpha(valueOrOptions: unknown): boolean {
  * @throws {@link RangeError} When `value` is `""`.
  */
 function readLetterLocale(value: unknown): string | undefined {
-    const locale = readOptionalString({ name: "locale", value });
+    const locale = readOptionalString({
+        name: "locale",
+        value,
+        functionName: "isAlpha",
+    });
     if (locale === "") {
-        throw new RangeError('locale must be a non-empty string. Received "".');
+        throw new RangeError(
+            formatExpectedError(
+                "isAlpha",
+                "locale",
+                "a non-empty string",
+                locale,
+            ),
+        );
     }
 
     return locale;

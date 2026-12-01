@@ -26,7 +26,10 @@ export function toSentenceCase(valueOrOptions: unknown): string | undefined {
     const resolved = readStringCall({
         valueOrOptions,
         readOptions: (record) => ({
-            locale: readLocale(record.locale),
+            locale: readLocale({
+                value: record.locale,
+                functionName: "toSentenceCase",
+            }),
         }),
     });
     if (resolved === undefined) return undefined;

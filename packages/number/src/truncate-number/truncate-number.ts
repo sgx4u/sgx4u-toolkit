@@ -1,5 +1,5 @@
 import type { TruncateNumberArgumentsType } from "./truncate-number.type.js";
-import { roundNumber } from "../round-number/round-number.js";
+import { assertPrecision, roundDecimal } from "../utils/round-decimal.util.js";
 
 /**
  * Rounds `value` toward zero at `precision` decimal places.
@@ -12,9 +12,15 @@ import { roundNumber } from "../round-number/round-number.js";
 export function truncateNumber(
     truncateNumberArguments: TruncateNumberArgumentsType,
 ): number | undefined {
-    return roundNumber({
+    const precision = truncateNumberArguments.precision ?? 0;
+    assertPrecision({
+        precision,
+        argumentName: "precision",
+        functionName: "truncateNumber",
+    });
+    return roundDecimal({
         value: truncateNumberArguments.value,
-        precision: truncateNumberArguments.precision ?? 0,
+        precision,
         mode: "trunc",
     });
 }

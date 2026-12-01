@@ -1,5 +1,5 @@
 import { readRequiredString } from "../utils/assertions.util.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 import { readOptionsCall } from "../utils/read-call.util.js";
 import type { ReplaceAllOccurrencesOptionsType } from "./replace-all-occurrences.type.js";
@@ -23,6 +23,7 @@ export function replaceAllOccurrences(
             replacement: readRequiredString({
                 name: "replacement",
                 value: record.replacement,
+                functionName: "replaceAllOccurrences",
             }),
         }),
     });
@@ -56,6 +57,11 @@ function readPattern(value: unknown): string | RegExp {
     if (typeof value === "string" || value instanceof RegExp) return value;
 
     throw new TypeError(
-        `pattern must be a string or a RegExp. Received ${describeReceived(value)}.`,
+        formatExpectedError(
+            "replaceAllOccurrences",
+            "pattern",
+            "a string or a regular expression",
+            value,
+        ),
     );
 }

@@ -33,7 +33,11 @@ export function mapKeys(
         })
     )
         return undefined;
-    assertFunction({ value: mapKeysArguments.mapper, name: "mapper" });
+    assertFunction({
+        functionName: "mapKeys",
+        value: mapKeysArguments.mapper,
+        name: "mapper",
+    });
     if (!isPlainObjectValue(mapKeysArguments.object)) return undefined;
 
     return mapKeyContainer({
@@ -137,6 +141,7 @@ function mapKeyObject({
         const value = source[key];
         const stored = mapKeyChild({ value, mapper, deep, clones });
         writeOwnProperty({
+            functionName: "mapKeys",
             target: result,
             key: mapper(key, value, source),
             value: stored,

@@ -16,7 +16,10 @@ import type {
 export function createSeededRandom(
     createSeededRandomArguments: CreateSeededRandomArgumentsType,
 ): SeededRandomType {
-    const random = createMulberry32(createSeededRandomArguments.seed);
+    const random = createMulberry32({
+        seed: createSeededRandomArguments.seed,
+        functionName: "createSeededRandom",
+    });
     return {
         random,
         randomInteger: (range) =>
@@ -25,6 +28,7 @@ export function createSeededRandom(
                 upper: range.upper,
                 includeUpper: range.includeUpper ?? true,
                 random,
+                functionName: "randomInteger",
             }),
         randomNumber: (range) =>
             randomRealBetween({
@@ -32,6 +36,7 @@ export function createSeededRandom(
                 upper: range.upper,
                 includeUpper: range.includeUpper ?? false,
                 random,
+                functionName: "randomNumber",
             }),
     };
 }

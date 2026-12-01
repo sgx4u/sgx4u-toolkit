@@ -1,3 +1,4 @@
+import { formatExpectedError } from "@sgx4u/internal";
 import type { StringUnitType } from "../types/string-unit.type.js";
 import type { TruncationLocationType } from "../types/string-unit.type.js";
 import {
@@ -20,13 +21,22 @@ export function repeatPad({
     padString,
     count,
     unit,
+    functionName,
 }: {
     padString: string;
     count: number;
     unit: StringUnitType;
+    functionName: string;
 }): string {
     if (padString.length === 0) {
-        throw new RangeError('padString must not be empty. Received "".');
+        throw new RangeError(
+            formatExpectedError(
+                functionName,
+                "padString",
+                "a non-empty string",
+                padString,
+            ),
+        );
     }
 
     const padUnits = splitIntoUnits({ value: padString, unit });
@@ -50,28 +60,34 @@ export function padToLength({
     padString,
     align,
     unit,
+    functionName,
 }: {
     value: string;
     maximumLength: number;
     padString: string;
     align: "start" | "end" | "center";
     unit: StringUnitType;
+    functionName: string;
 }): string {
     const length = splitIntoUnits({ value, unit }).length;
     if (length >= maximumLength) return value;
 
     const deficit = maximumLength - length;
     if (align === "end") {
-        return value + repeatPad({ padString, count: deficit, unit });
+        return (
+            value + repeatPad({ padString, count: deficit, unit, functionName })
+        );
     }
 
     if (align === "start") {
-        return repeatPad({ padString, count: deficit, unit }) + value;
+        return (
+            repeatPad({ padString, count: deficit, unit, functionName }) + value
+        );
     }
 
     const startCount = Math.floor(deficit / 2);
     const padding = splitIntoUnits({
-        value: repeatPad({ padString, count: deficit, unit }),
+        value: repeatPad({ padString, count: deficit, unit, functionName }),
         unit,
     });
     return (
@@ -90,9 +106,11 @@ export function padToLength({
 export function readPadCall({
     options,
     alignFallback,
+    functionName,
 }: {
     options: unknown;
     alignFallback: "start" | "end" | "center" | undefined;
+    functionName: string;
 }):
     | {
           value: string;
@@ -110,11 +128,13 @@ export function readPadCall({
                 value: record.maximumLength,
                 minimum: 0,
                 maximum: undefined,
+                functionName,
             }),
             padString:
                 readOptionalString({
                     name: "padString",
                     value: record.padString,
+                    functionName,
                 }) ?? " ",
             align:
                 alignFallback === undefined
@@ -124,8 +144,9 @@ export function readPadCall({
                           value: record.align,
                           allowed: ["start", "end", "center"] as const,
                           fallback: alignFallback,
+                          functionName,
                       }),
-            unit: readUnit({ value: record.unit }),
+            unit: readUnit({ value: record.unit, functionName }),
         }),
     });
     if (resolved === undefined || typeof resolved.record.value !== "string") {

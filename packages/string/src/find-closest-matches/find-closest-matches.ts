@@ -3,7 +3,7 @@ import {
     readFiniteNumber,
     readInteger,
 } from "../utils/assertions.util.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 import { readOptionsCall } from "../utils/read-call.util.js";
 import type {
@@ -71,11 +71,13 @@ function readFindClosestMatchesOptions(
             value: record.algorithm,
             allowed: similarityAlgorithms,
             fallback: "jaro-winkler",
+            functionName: "findClosestMatches",
         }),
         minimumScore: readFiniteNumber({
             name: "minimumScore",
             value: record.minimumScore,
             fallback: 0,
+            functionName: "findClosestMatches",
         }),
         limit: readInteger({
             name: "limit",
@@ -83,6 +85,7 @@ function readFindClosestMatchesOptions(
             minimum: 0,
             maximum: undefined,
             fallback: 5,
+            functionName: "findClosestMatches",
         }),
         candidates: readCandidates(record.candidates),
     };
@@ -92,7 +95,12 @@ function readFindClosestMatchesOptions(
 function readCandidates(value: unknown): readonly unknown[] {
     if (!Array.isArray(value)) {
         throw new TypeError(
-            `candidates must be an array. Received ${describeReceived(value)}.`,
+            formatExpectedError(
+                "findClosestMatches",
+                "candidates",
+                "an array",
+                value,
+            ),
         );
     }
 

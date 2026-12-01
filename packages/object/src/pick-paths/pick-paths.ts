@@ -42,12 +42,14 @@ export function pickPaths(pickPathsArguments: PickPathsArgumentsType): unknown {
     }
 
     const pathStyle = readChoice({
+        functionName: "pickPaths",
         value: resolved.pathStyle,
         name: "pathStyle",
         allowed: pathStyleValues,
         fallback: "dot",
     });
     const pathDelimiter = readPathDelimiter({
+        functionName: "pickPaths",
         value: resolved.pathDelimiter,
         fallback: defaultPathDelimiter,
     });
@@ -74,6 +76,7 @@ export function pickPaths(pickPathsArguments: PickPathsArgumentsType): unknown {
             continue;
         }
         result = setPathSegments({
+            functionName: "pickPaths",
             root: result,
             segments,
             value: lookup.value,

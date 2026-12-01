@@ -54,6 +54,7 @@ export function invert(
 ): InvertResultType | undefined {
     const resolved = resolveInvert(objectOrArguments);
     const policy = readChoice({
+        functionName: "invert",
         value: resolved.duplicateValues,
         name: "duplicateValues",
         allowed: duplicateValuePolicies,
@@ -125,12 +126,13 @@ function invertPlain({
 
             if (policy === "throw") {
                 throw new RangeError(
-                    `\`duplicateValues\` is "throw" and ${describeReceived(inverted)} is already used.`,
+                    `invert: expected no duplicate value when "duplicateValues" is "throw", but received ${describeReceived(inverted)}.`,
                 );
             }
         }
 
         writeOwnProperty({
+            functionName: "invert",
             target: result,
             key: inverted,
             value: key,
@@ -179,6 +181,7 @@ function appendGroup({
     }
 
     writeOwnProperty({
+        functionName: "invert",
         target: result,
         key,
         value: [originalKey],

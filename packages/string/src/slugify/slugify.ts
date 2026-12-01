@@ -4,7 +4,7 @@ import {
     readInteger,
     readOptionalString,
 } from "../utils/assertions.util.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 import { readStringCall } from "../utils/read-call.util.js";
 import { splitIntoUnits } from "../utils/units.util.js";
@@ -64,11 +64,19 @@ function readSlugifyOptions(
     record: Record<string, unknown>,
 ): SlugifySettingsType {
     const separator =
-        readOptionalString({ name: "separator", value: record.separator }) ??
-        "-";
+        readOptionalString({
+            name: "separator",
+            value: record.separator,
+            functionName: "slugify",
+        }) ?? "-";
     if (separator.length === 0) {
         throw new RangeError(
-            `separator must not be empty. Received ${describeReceived(separator)}.`,
+            formatExpectedError(
+                "slugify",
+                "separator",
+                "a non-empty string",
+                separator,
+            ),
         );
     }
 
@@ -78,6 +86,7 @@ function readSlugifyOptions(
             name: "lowerCase",
             value: record.lowerCase,
             fallback: true,
+            functionName: "slugify",
         }),
         maximumLength: readOptionalMaximumLength(record.maximumLength),
     };
@@ -92,6 +101,7 @@ function readOptionalMaximumLength(value: unknown): number | undefined {
         value,
         minimum: 0,
         maximum: undefined,
+        functionName: "slugify",
     });
 }
 

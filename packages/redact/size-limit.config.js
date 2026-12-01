@@ -219,7 +219,7 @@ const sizeLimitConfig = [
     {
         name: "stream",
         path: "dist/stream.js",
-        limit: "9.1 kB",
+        limit: "9.25 kB",
         brotli: true,
     },
 ];

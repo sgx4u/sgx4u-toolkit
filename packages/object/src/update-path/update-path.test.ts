@@ -82,7 +82,9 @@ describe("updatePath", () => {
                 path: "a",
                 updater: "no",
             } as unknown as UpdatePathArgumentsType),
-        ).toThrow('`updater` must be a function; received "no".');
+        ).toThrow(
+            'updatePath: expected "updater" to be a function, but received "no".',
+        );
     });
 
     it("throws when a dangerous write is rejected and does not pollute", () => {

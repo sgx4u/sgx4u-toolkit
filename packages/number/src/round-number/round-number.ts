@@ -16,8 +16,16 @@ export function roundNumber(
 ): number | undefined {
     const precision = roundNumberArguments.precision ?? 0;
     const mode = roundNumberArguments.mode ?? defaultRoundingMode;
-    assertPrecision({ precision, argumentName: "precision" });
-    assertRoundingMode({ mode, argumentName: "mode" });
+    assertPrecision({
+        precision,
+        argumentName: "precision",
+        functionName: "roundNumber",
+    });
+    assertRoundingMode({
+        mode,
+        argumentName: "mode",
+        functionName: "roundNumber",
+    });
 
     return roundDecimal({ value: roundNumberArguments.value, precision, mode });
 }

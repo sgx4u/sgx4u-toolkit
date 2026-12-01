@@ -50,17 +50,19 @@ export function writeOwnProperty({
     key,
     value,
     prototypeKeys,
+    functionName,
 }: {
     target: object;
     key: PropertyKey;
     value: unknown;
     prototypeKeys: PrototypeKeysType;
+    functionName: string;
 }): "written" | "skipped" {
     if (isDangerousKey(key)) {
         if (prototypeKeys === "skip") return "skipped";
         if (prototypeKeys === "throw") {
             throw new RangeError(
-                `\`prototypeKeys\` blocked the dangerous key "${String(key)}".`,
+                `${functionName}: expected no dangerous key when "prototypeKeys" is "throw", but received "${String(key)}".`,
             );
         }
         Object.defineProperty(target, key, {
@@ -105,9 +107,11 @@ export function createDictionary(
 export function copyEnumerableProperties({
     source,
     prototypeKeys,
+    functionName,
 }: {
     source: object;
     prototypeKeys: PrototypeKeysType;
+    functionName: string;
 }): Record<string, unknown> {
     const target = createDictionary(source);
     for (const key of Object.keys(source)) {
@@ -116,6 +120,7 @@ export function copyEnumerableProperties({
             key,
             value: (source as Record<string, unknown>)[key],
             prototypeKeys,
+            functionName,
         });
     }
 

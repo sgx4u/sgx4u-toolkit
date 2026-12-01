@@ -1,5 +1,5 @@
 import { readEnum, readFiniteNumber } from "../utils/assertions.util.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 import { readOptionsCall } from "../utils/read-call.util.js";
 import type {
@@ -65,11 +65,13 @@ function readFindClosestMatchOptions(
             value: record.algorithm,
             allowed: similarityAlgorithms,
             fallback: "jaro-winkler",
+            functionName: "findClosestMatch",
         }),
         minimumScore: readFiniteNumber({
             name: "minimumScore",
             value: record.minimumScore,
             fallback: 0,
+            functionName: "findClosestMatch",
         }),
         candidates: readCandidates(record.candidates),
     };
@@ -79,7 +81,12 @@ function readFindClosestMatchOptions(
 function readCandidates(value: unknown): readonly unknown[] {
     if (!Array.isArray(value)) {
         throw new TypeError(
-            `candidates must be an array. Received ${describeReceived(value)}.`,
+            formatExpectedError(
+                "findClosestMatch",
+                "candidates",
+                "an array",
+                value,
+            ),
         );
     }
 

@@ -24,8 +24,14 @@ export function getStringLength(
     const resolved = readStringCall({
         valueOrOptions: options,
         readOptions: (record) => ({
-            unit: readUnit({ value: record.unit }),
-            locale: readLocaleOption(record),
+            unit: readUnit({
+                value: record.unit,
+                functionName: "getStringLength",
+            }),
+            locale: readLocaleOption({
+                record: record,
+                functionName: "getStringLength",
+            }),
         }),
     });
     if (resolved === undefined) return undefined;

@@ -26,23 +26,34 @@ export function highlightMatches(valueOrOptions: unknown): string | undefined {
         valueOrOptions,
         readOptions: (record) => ({
             query:
-                readOptionalString({ name: "query", value: record.query }) ??
-                "",
+                readOptionalString({
+                    name: "query",
+                    value: record.query,
+                    functionName: "highlightMatches",
+                }) ?? "",
             prefix:
-                readOptionalString({ name: "prefix", value: record.prefix }) ??
-                "<mark>",
+                readOptionalString({
+                    name: "prefix",
+                    value: record.prefix,
+                    functionName: "highlightMatches",
+                }) ?? "<mark>",
             suffix:
-                readOptionalString({ name: "suffix", value: record.suffix }) ??
-                "</mark>",
+                readOptionalString({
+                    name: "suffix",
+                    value: record.suffix,
+                    functionName: "highlightMatches",
+                }) ?? "</mark>",
             ignoreCase: readBoolean({
                 name: "ignoreCase",
                 value: record.ignoreCase,
                 fallback: true,
+                functionName: "highlightMatches",
             }),
             escapeValue: readBoolean({
                 name: "escapeValue",
                 value: record.escapeValue,
                 fallback: true,
+                functionName: "highlightMatches",
             }),
         }),
     });

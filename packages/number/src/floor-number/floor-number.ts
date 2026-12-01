@@ -1,5 +1,5 @@
 import type { FloorNumberArgumentsType } from "./floor-number.type.js";
-import { roundNumber } from "../round-number/round-number.js";
+import { assertPrecision, roundDecimal } from "../utils/round-decimal.util.js";
 
 /**
  * Rounds `value` toward negative infinity at `precision` decimal places.
@@ -9,9 +9,15 @@ import { roundNumber } from "../round-number/round-number.js";
 export function floorNumber(
     floorNumberArguments: FloorNumberArgumentsType,
 ): number | undefined {
-    return roundNumber({
+    const precision = floorNumberArguments.precision ?? 0;
+    assertPrecision({
+        precision,
+        argumentName: "precision",
+        functionName: "floorNumber",
+    });
+    return roundDecimal({
         value: floorNumberArguments.value,
-        precision: floorNumberArguments.precision ?? 0,
+        precision,
         mode: "floor",
     });
 }

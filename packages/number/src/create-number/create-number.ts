@@ -150,6 +150,7 @@ import { toRomanNumeral } from "../to-roman-numeral/to-roman-numeral.js";
 import { toSignificantDigits } from "../to-significant-digits/to-significant-digits.js";
 import { truncateNumber } from "../truncate-number/truncate-number.js";
 import { wrapNumber } from "../wrap-number/wrap-number.js";
+import { formatExpectedError } from "@sgx4u/internal";
 
 type BoundConfigType = {
     locale?: string | readonly string[];
@@ -269,7 +270,12 @@ export function createNumber<
             const currency = formatCurrencyArguments.currency ?? bound.currency;
             if (currency === undefined) {
                 throw new RangeError(
-                    "currency is required. Received no currency.",
+                    formatExpectedError(
+                        "formatCurrency",
+                        "currency",
+                        "a currency code",
+                        undefined,
+                    ),
                 );
             }
 
@@ -313,7 +319,12 @@ export function createNumber<
                 getCurrencySymbolArguments.currency ?? bound.currency;
             if (currency === undefined) {
                 throw new RangeError(
-                    "currency is required. Received no currency.",
+                    formatExpectedError(
+                        "getCurrencySymbol",
+                        "currency",
+                        "a currency code",
+                        undefined,
+                    ),
                 );
             }
 
@@ -539,51 +550,64 @@ function merge<ArgumentRecord extends object>({
 
 function validateConfig(config: NumberConfigType): void {
     if (config.locale !== undefined) {
-        assertLocale({ locale: config.locale });
+        assertLocale({
+            locale: config.locale,
+            argumentName: "config.locale",
+            functionName: "createNumber",
+        });
     }
 
     if (config.currency !== undefined) {
-        assertCurrency({ currency: config.currency, locale: config.locale });
+        assertCurrency({
+            currency: config.currency,
+            locale: config.locale,
+            argumentName: "config.currency",
+            functionName: "createNumber",
+        });
     }
 
     if (config.numberingSystem !== undefined) {
-        assertNumberingSystem({ numberingSystem: config.numberingSystem });
+        assertNumberingSystem({
+            numberingSystem: config.numberingSystem,
+            argumentName: "config.numberingSystem",
+            functionName: "createNumber",
+        });
     }
 
     assertMember({
         value: config.roundingMode,
         allowed: roundingModeValues,
-        argumentName: "roundingMode",
+        argumentName: "config.roundingMode",
     });
     assertMember({
         value: config.currencyDisplay,
         allowed: currencyDisplays,
-        argumentName: "currencyDisplay",
+        argumentName: "config.currencyDisplay",
     });
     assertMember({
         value: config.signDisplay,
         allowed: signDisplays,
-        argumentName: "signDisplay",
+        argumentName: "config.signDisplay",
     });
     assertMember({
         value: config.trailingZeroDisplay,
         allowed: trailingZeroDisplays,
-        argumentName: "trailingZeroDisplay",
+        argumentName: "config.trailingZeroDisplay",
     });
     assertMember({
         value: config.compactDisplay,
         allowed: compactDisplays,
-        argumentName: "compactDisplay",
+        argumentName: "config.compactDisplay",
     });
     assertMember({
         value: config.byteStandard,
         allowed: byteStandards,
-        argumentName: "byteStandard",
+        argumentName: "config.byteStandard",
     });
     assertMember({
         value: config.percentileMethod,
         allowed: quantileMethodValues,
-        argumentName: "percentileMethod",
+        argumentName: "config.percentileMethod",
     });
     if (
         config.useGrouping !== undefined &&
@@ -591,23 +615,33 @@ function validateConfig(config: NumberConfigType): void {
         !groupingValues.has(config.useGrouping)
     ) {
         throw new RangeError(
-            `useGrouping must be a boolean, "always", "min2", or "auto". Received ${JSON.stringify(config.useGrouping)}.`,
+            formatExpectedError(
+                "createNumber",
+                "config.useGrouping",
+                'a boolean, "always", "min2", or "auto"',
+                config.useGrouping,
+            ),
         );
     }
 
     if (config.random !== undefined && typeof config.random !== "function") {
         throw new TypeError(
-            `random must be a function. Received ${typeof config.random}.`,
+            formatExpectedError(
+                "createNumber",
+                "config.random",
+                "a function",
+                config.random,
+            ),
         );
     }
 
     assertTolerance({
         value: config.absoluteTolerance,
-        argumentName: "absoluteTolerance",
+        argumentName: "config.absoluteTolerance",
     });
     assertTolerance({
         value: config.relativeTolerance,
-        argumentName: "relativeTolerance",
+        argumentName: "config.relativeTolerance",
     });
 }
 
@@ -622,7 +656,12 @@ function assertMember({
 }): void {
     if (value !== undefined && !allowed.has(value)) {
         throw new RangeError(
-            `${argumentName} is invalid. Received ${JSON.stringify(value)}.`,
+            formatExpectedError(
+                "createNumber",
+                argumentName,
+                "one of the allowed values",
+                value,
+            ),
         );
     }
 }
@@ -636,7 +675,12 @@ function assertTolerance({
 }): void {
     if (value !== undefined && (!Number.isFinite(value) || value < 0)) {
         throw new RangeError(
-            `${argumentName} must be a finite number of at least 0. Received ${String(value)}.`,
+            formatExpectedError(
+                "createNumber",
+                argumentName,
+                "a finite number of at least 0",
+                value,
+            ),
         );
     }
 }

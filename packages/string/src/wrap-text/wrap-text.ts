@@ -27,20 +27,26 @@ export function wrapText(options: WrapTextOptionsType): string | undefined {
                 value: record.maximumWidth,
                 minimum: 1,
                 maximum: undefined,
+                functionName: "wrapText",
             }),
             breakLongWords: readBoolean({
                 name: "breakLongWords",
                 value: record.breakLongWords,
                 fallback: true,
+                functionName: "wrapText",
             }),
             newline:
                 readOptionalString({
                     name: "newline",
                     value: record.newline,
+                    functionName: "wrapText",
                 }) ?? "\n",
             indent:
-                readOptionalString({ name: "indent", value: record.indent }) ??
-                "",
+                readOptionalString({
+                    name: "indent",
+                    value: record.indent,
+                    functionName: "wrapText",
+                }) ?? "",
         }),
     });
     if (resolved === undefined || typeof resolved.record.value !== "string") {

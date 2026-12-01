@@ -30,6 +30,7 @@ export function startsWith(options: StartsWithOptionsType): boolean {
             search: readRequiredString({
                 name: "search",
                 value: record.search,
+                functionName: "startsWith",
             }),
             position: readInteger({
                 name: "position",
@@ -37,14 +38,19 @@ export function startsWith(options: StartsWithOptionsType): boolean {
                 minimum: Number.MIN_SAFE_INTEGER,
                 maximum: Number.MAX_SAFE_INTEGER,
                 fallback: 0,
+                functionName: "startsWith",
             }),
-            unit: readUnit({ value: record.unit }),
+            unit: readUnit({ value: record.unit, functionName: "startsWith" }),
             ignoreCase: readBoolean({
                 name: "ignoreCase",
                 value: record.ignoreCase,
                 fallback: false,
+                functionName: "startsWith",
             }),
-            locale: readLocale(record.locale),
+            locale: readLocale({
+                value: record.locale,
+                functionName: "startsWith",
+            }),
         }),
     });
     if (resolved === undefined || typeof resolved.record.value !== "string") {

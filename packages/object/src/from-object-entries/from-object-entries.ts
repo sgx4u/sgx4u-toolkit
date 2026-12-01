@@ -22,6 +22,7 @@ export function fromObjectEntries(
 
         const key = entry[0];
         writeOwnProperty({
+            functionName: "fromObjectEntries",
             target: result,
             key,
             value: entry[1],

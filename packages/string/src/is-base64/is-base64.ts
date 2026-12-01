@@ -33,12 +33,14 @@ export function isBase64(valueOrOptions: unknown): boolean {
                 name: "urlSafe",
                 value: record.urlSafe,
                 fallback: false,
+                functionName: "isBase64",
             }),
             padding: readEnum({
                 name: "padding",
                 value: record.padding,
                 allowed: paddingModes,
                 fallback: "optional",
+                functionName: "isBase64",
             }),
         }),
     });

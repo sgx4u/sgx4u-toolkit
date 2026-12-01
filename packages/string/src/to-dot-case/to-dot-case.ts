@@ -27,5 +27,9 @@ export function toDotCase(
 ): string | undefined;
 /** @returns The converted string, or `undefined` when `value` is not a string. */
 export function toDotCase(valueOrOptions: unknown): string | undefined {
-    return convertCase({ valueOrOptions, caseName: "dot" });
+    return convertCase({
+        valueOrOptions,
+        caseName: "dot",
+        functionName: "toDotCase",
+    });
 }

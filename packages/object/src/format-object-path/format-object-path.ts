@@ -40,12 +40,14 @@ export function formatObjectPath(
     if (!Array.isArray(resolved.segments)) return undefined;
 
     const pathStyle = readChoice({
+        functionName: "formatObjectPath",
         value: resolved.pathStyle,
         name: "pathStyle",
         allowed: pathStyleValues,
         fallback: "dot",
     });
     const pathDelimiter = readPathDelimiter({
+        functionName: "formatObjectPath",
         value: resolved.pathDelimiter,
         fallback: defaultPathDelimiter,
     });

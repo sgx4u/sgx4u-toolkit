@@ -1,4 +1,4 @@
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 import { readParameterRecord } from "../utils/parameter-record.util.js";
 import type { CreateEmptyObjectArgumentsType } from "./create-empty-object.type.js";
@@ -31,14 +31,24 @@ export function createEmptyObject(
         })
     ) {
         throw new TypeError(
-            `\`createEmptyObject\` expected \`{ prototype }\`; received ${describeReceived(createEmptyObjectArguments)}.`,
+            formatExpectedError(
+                "createEmptyObject",
+                "createEmptyObjectArguments",
+                'an object with "prototype"',
+                createEmptyObjectArguments,
+            ),
         );
     }
 
     const prototype = createEmptyObjectArguments.prototype;
     if (!isPrototype(prototype)) {
         throw new TypeError(
-            `\`prototype\` must be an object or null; received ${describeReceived(prototype)}.`,
+            formatExpectedError(
+                "createEmptyObject",
+                "prototype",
+                "an object or null",
+                prototype,
+            ),
         );
     }
 

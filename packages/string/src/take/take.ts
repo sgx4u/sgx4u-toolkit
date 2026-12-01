@@ -21,8 +21,9 @@ export function take(options: TakeOptionsType): string | undefined {
                 value: record.count,
                 minimum: 0,
                 maximum: undefined,
+                functionName: "take",
             }),
-            unit: readUnit({ value: record.unit }),
+            unit: readUnit({ value: record.unit, functionName: "take" }),
         }),
     });
     if (resolved === undefined || typeof resolved.record.value !== "string") {

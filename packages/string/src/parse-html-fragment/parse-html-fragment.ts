@@ -94,6 +94,7 @@ export function parseHTMLFragment(
                 minimum: 1,
                 maximum: undefined,
                 fallback: defaultMaximumDepth,
+                functionName: "parseHTMLFragment",
             }),
         }),
     });

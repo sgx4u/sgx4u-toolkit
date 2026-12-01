@@ -1,3 +1,4 @@
+import { describeReceived } from "@sgx4u/internal";
 import type { WrapNumberArgumentsType } from "./wrap-number.type.js";
 /**
  * Maps `value` into the half-open interval `[lower, upper)`. Useful for angles and cyclic indexes.
@@ -13,7 +14,7 @@ export function wrapNumber(
     const { value, lower, upper } = wrapNumberArguments;
     if (!(lower < upper)) {
         throw new RangeError(
-            `lower must be less than upper. Received lower ${String(lower)}, upper ${String(upper)}.`,
+            `wrapNumber: expected "lower" to be less than "upper", but received lower ${describeReceived(lower)}, upper ${describeReceived(upper)}.`,
         );
     }
 

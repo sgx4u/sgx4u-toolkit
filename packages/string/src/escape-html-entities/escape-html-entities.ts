@@ -28,5 +28,9 @@ export function escapeHTMLEntities(
 export function escapeHTMLEntities(
     valueOrOptions: unknown,
 ): string | undefined {
-    return escapeHTMLCall({ valueOrOptions, fallback: "html5" });
+    return escapeHTMLCall({
+        valueOrOptions,
+        fallback: "html5",
+        functionName: "escapeHTMLEntities",
+    });
 }

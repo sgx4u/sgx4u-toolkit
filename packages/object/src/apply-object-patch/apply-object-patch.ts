@@ -26,6 +26,7 @@ export function applyObjectPatch(
     if (!isObjectDiff(resolved.patch)) return undefined;
 
     return applyDiff({
+        functionName: "applyObjectPatch",
         object: resolved.object,
         patch: resolved.patch,
     });

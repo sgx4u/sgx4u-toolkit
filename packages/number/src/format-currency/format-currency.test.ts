@@ -40,7 +40,7 @@ describe("formatCurrency", () => {
             formatCurrency({ value: Number.NaN, currency: "USD" }),
         ).toBeUndefined();
         expect(() => formatCurrency({ value: 1, currency: "US" })).toThrow(
-            RangeError,
+            'formatCurrency: expected "currency" to be a valid currency code, but received "US".',
         );
     });
 });

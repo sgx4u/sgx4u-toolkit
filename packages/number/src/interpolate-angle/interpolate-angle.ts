@@ -1,3 +1,4 @@
+import { formatExpectedError } from "@sgx4u/internal";
 import type { InterpolateAngleArgumentsType } from "./interpolate-angle.type.js";
 /**
  * Interpolates the shortest path around a circle. `unit` is `radians` by default, or `degrees`.
@@ -13,7 +14,12 @@ export function interpolateAngle(
     const { start, end, amount, unit = "radians" } = interpolateAngleArguments;
     if (unit !== "radians" && unit !== "degrees") {
         throw new RangeError(
-            `unit must be "radians" or "degrees". Received ${JSON.stringify(unit)}.`,
+            formatExpectedError(
+                "interpolateAngle",
+                "unit",
+                '"radians" or "degrees"',
+                unit,
+            ),
         );
     }
 

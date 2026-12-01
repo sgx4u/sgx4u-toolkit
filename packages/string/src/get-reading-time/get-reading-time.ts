@@ -1,6 +1,6 @@
 import type { ReadingTimeType } from "../types/string-unit.type.js";
 import { readFiniteNumber } from "../utils/assertions.util.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 import { readStringCall } from "../utils/read-call.util.js";
 import { splitIntoWords } from "../utils/words.util.js";
@@ -36,10 +36,16 @@ export function getReadingTime(
                 name: "wordsPerMinute",
                 value: record.wordsPerMinute,
                 fallback: 200,
+                functionName: "getReadingTime",
             });
             if (wordsPerMinute <= 0) {
                 throw new RangeError(
-                    `wordsPerMinute must be greater than 0. Received ${describeReceived(wordsPerMinute)}.`,
+                    formatExpectedError(
+                        "getReadingTime",
+                        "wordsPerMinute",
+                        "a number greater than 0",
+                        wordsPerMinute,
+                    ),
                 );
             }
 

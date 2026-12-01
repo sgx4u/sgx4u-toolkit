@@ -16,5 +16,6 @@ export function formatPercent(
     return formatFiniteNumber({
         value,
         request: { ...request, style: "percent" },
+        functionName: "formatPercent",
     });
 }

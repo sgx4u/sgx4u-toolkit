@@ -15,8 +15,11 @@ export function getQuantile(
     getQuantileArguments: GetQuantileArgumentsType,
 ): number | undefined {
     const method = getQuantileArguments.method ?? defaultQuantileMethod;
-    assertProbability(getQuantileArguments.probability);
-    assertQuantileMethod({ method });
+    assertProbability({
+        probability: getQuantileArguments.probability,
+        functionName: "getQuantile",
+    });
+    assertQuantileMethod({ method, functionName: "getQuantile" });
 
     return quantileOf({
         values: getQuantileArguments.values,

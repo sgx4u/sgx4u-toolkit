@@ -13,5 +13,6 @@ export function formatCurrency(
     return formatFiniteNumber({
         value,
         request: { ...request, style: "currency" },
+        functionName: "formatCurrency",
     });
 }

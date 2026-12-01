@@ -1,3 +1,4 @@
+import { describeReceived } from "@sgx4u/internal";
 import type { ClampArgumentsType } from "./clamp.type.js";
 /**
  * Clamps `value` to the inclusive interval `[lower, upper]`. `-0` is preserved when it is the bound that is hit or the value already inside the interval.
@@ -8,7 +9,7 @@ export function clamp(clampArguments: ClampArgumentsType): number | undefined {
     const { value, lower, upper } = clampArguments;
     if (lower > upper) {
         throw new RangeError(
-            `lower must not be greater than upper. Received lower ${String(lower)}, upper ${String(upper)}.`,
+            `clamp: expected "lower" not to be greater than "upper", but received lower ${describeReceived(lower)}, upper ${describeReceived(upper)}.`,
         );
     }
 

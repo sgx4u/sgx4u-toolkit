@@ -21,8 +21,9 @@ export function atString(options: AtStringOptionsType): string | undefined {
                 value: record.index,
                 minimum: Number.MIN_SAFE_INTEGER,
                 maximum: Number.MAX_SAFE_INTEGER,
+                functionName: "atString",
             }),
-            unit: readUnit({ value: record.unit }),
+            unit: readUnit({ value: record.unit, functionName: "atString" }),
         }),
     });
     if (resolved === undefined || typeof resolved.record.value !== "string") {

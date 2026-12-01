@@ -1,4 +1,4 @@
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 import { isOptionsRecord } from "../utils/assertions.util.js";
 import type { FormatSprintfOptionsType } from "./format-sprintf.type.js";
@@ -35,13 +35,23 @@ export function formatSprintf(
 ): string | undefined {
     if (!isOptionsRecord(options)) {
         throw new TypeError(
-            `values must be an array. Received ${describeReceived(options)}.`,
+            formatExpectedError(
+                "formatSprintf",
+                "options",
+                "an object with a values array",
+                options,
+            ),
         );
     }
 
     if (!Array.isArray(options.values)) {
         throw new TypeError(
-            `values must be an array. Received ${describeReceived(options.values)}.`,
+            formatExpectedError(
+                "formatSprintf",
+                "values",
+                "an array",
+                options.values,
+            ),
         );
     }
 
@@ -77,7 +87,7 @@ function formatTemplate({
         const parsed = readSpecifier({ template, start: index });
         if (parsed === undefined) {
             throw new RangeError(
-                `template has an unknown specifier ${JSON.stringify(template.slice(index))}.`,
+                `formatSprintf: expected "template" to use a supported specifier, but received ${JSON.stringify(template.slice(index))}.`,
             );
         }
 
@@ -94,7 +104,7 @@ function formatTemplate({
 
         if (argumentIndex < 0 || argumentIndex >= values.length) {
             throw new RangeError(
-                `template is missing an argument for ${JSON.stringify(template.slice(index, parsed.end))}.`,
+                `formatSprintf: expected "values" to include an argument for ${JSON.stringify(template.slice(index, parsed.end))}, but received ${values.length === 1 ? "1 value" : `${values.length} values`}.`,
             );
         }
         result += formatArgument({

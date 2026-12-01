@@ -86,7 +86,7 @@ describe("setPath", () => {
                 pathStyle: "bad",
             } as unknown as SetPathArgumentsType),
         ).toThrow(
-            '`pathStyle` must be "dot" or "json-pointer"; received "bad".',
+            'setPath: expected "pathStyle" to be "dot" or "json-pointer", but received "bad".',
         );
         expect(() =>
             setPath({

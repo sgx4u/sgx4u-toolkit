@@ -129,7 +129,7 @@ describe("parseObjectPath", () => {
                 pathStyle: "bad",
             } as unknown as ParseObjectPathArgumentsType),
         ).toThrow(
-            '`pathStyle` must be "dot" or "json-pointer"; received "bad".',
+            'parseObjectPath: expected "pathStyle" to be "dot" or "json-pointer", but received "bad".',
         );
         expect(() => parseObjectPath({ path: "a", pathDelimiter: "" })).toThrow(
             RangeError,

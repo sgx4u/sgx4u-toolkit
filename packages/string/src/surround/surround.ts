@@ -20,10 +20,12 @@ export function surround(options: SurroundOptionsType): string | undefined {
             prefix: readRequiredString({
                 name: "prefix",
                 value: record.prefix,
+                functionName: "surround",
             }),
             suffix: readOptionalString({
                 name: "suffix",
                 value: record.suffix,
+                functionName: "surround",
             }),
         }),
     });

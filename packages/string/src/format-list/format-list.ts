@@ -1,5 +1,5 @@
 import { readEnum } from "../utils/assertions.util.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 import { getListFormat } from "../utils/intl-cache.util.js";
 import { readLocale } from "../utils/locale.util.js";
@@ -20,33 +20,49 @@ export function formatList(options: FormatListOptionsType): string | undefined {
     const resolved = readOptionsCall({
         options,
         readOptions: (record) => ({
-            locale: readLocale(record.locale),
+            locale: readLocale({
+                value: record.locale,
+                functionName: "formatList",
+            }),
             type: readEnum({
                 name: "type",
                 value: record.type,
                 allowed: ["conjunction", "disjunction", "unit"] as const,
                 fallback: "conjunction",
+                functionName: "formatList",
             }),
             style: readEnum({
                 name: "style",
                 value: record.style,
                 allowed: ["long", "short", "narrow"] as const,
                 fallback: "long",
+                functionName: "formatList",
             }),
         }),
     });
     if (resolved === undefined) return undefined;
     if (!Array.isArray(resolved.record.values)) {
         throw new TypeError(
-            `values must be an array of strings. Received ${describeReceived(resolved.record.values)}.`,
+            formatExpectedError(
+                "formatList",
+                "values",
+                "an array of strings",
+                resolved.record.values,
+            ),
         );
     }
 
     const values: string[] = [];
-    for (const entry of resolved.record.values) {
+    for (let index = 0; index < resolved.record.values.length; index += 1) {
+        const entry = resolved.record.values[index];
         if (typeof entry !== "string") {
             throw new TypeError(
-                `values must be an array of strings. Received ${describeReceived(entry)}.`,
+                formatExpectedError(
+                    "formatList",
+                    `values[${index}]`,
+                    "a string",
+                    entry,
+                ),
             );
         }
 

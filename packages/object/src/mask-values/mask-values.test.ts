@@ -184,7 +184,7 @@ describe("maskValues option errors name what was received", () => {
                 }),
             ).toThrow(
                 new RangeError(
-                    `\`pathDelimiter\` must be a non-empty string; ${expectedText}.`,
+                    `maskValues: expected "pathDelimiter" to be a non-empty string, but ${expectedText}.`,
                 ),
             );
         },
@@ -199,7 +199,7 @@ describe("maskValues option errors name what was received", () => {
             }),
         ).toThrow(
             new RangeError(
-                '`pathStyle` must be "dot" or "json-pointer"; received 1.',
+                'maskValues: expected "pathStyle" to be "dot" or "json-pointer", but received 1.',
             ),
         );
     });
@@ -251,7 +251,7 @@ describe("maskValues received-value wording", () => {
             }),
         ).toThrow(
             new RangeError(
-                `\`pathDelimiter\` must be a non-empty string; received ${received}.`,
+                `maskValues: expected "pathDelimiter" to be a non-empty string, but received ${received}.`,
             ),
         );
     });

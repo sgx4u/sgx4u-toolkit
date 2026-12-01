@@ -15,11 +15,21 @@ const stringUnits = ["grapheme", "codePoint", "codeUnit"] as const;
 export function readUnit({
     value,
     fallback = "grapheme",
+    functionName,
+    parameterPath = "unit",
 }: {
     value: unknown;
     fallback?: StringUnitType | undefined;
+    functionName: string;
+    parameterPath?: string | undefined;
 }): StringUnitType {
-    return readEnum({ name: "unit", value, allowed: stringUnits, fallback });
+    return readEnum({
+        name: parameterPath,
+        value,
+        allowed: stringUnits,
+        fallback,
+        functionName,
+    });
 }
 
 /**
@@ -112,10 +122,20 @@ export function sliceUnits({
  *
  * @returns The locale, or `undefined` when the key was omitted.
  */
-export function readLocaleOption(
-    record: Record<string, unknown>,
-): LocaleArgumentType | undefined {
+export function readLocaleOption({
+    record,
+    functionName,
+    parameterPath = "locale",
+}: {
+    record: Record<string, unknown>;
+    functionName: string;
+    parameterPath?: string | undefined;
+}): LocaleArgumentType | undefined {
     if (!Object.hasOwn(record, "locale")) return undefined;
 
-    return readLocale(record.locale);
+    return readLocale({
+        value: record.locale,
+        functionName,
+        parameterPath,
+    });
 }

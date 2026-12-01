@@ -4,7 +4,7 @@ import {
     prototypeKeyValues,
 } from "../constants/object-options.constants.js";
 import { readArgumentRecord } from "../utils/argument-record.util.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 import {
     assertFunction,
     readChoice,
@@ -43,24 +43,36 @@ export function updatePath(
         readArgumentRecord<UpdatePathArgumentsType>(updatePathArguments);
     if (resolved === undefined) {
         throw new TypeError(
-            `\`updatePathArguments\` must be a plain object; received ${describeReceived(updatePathArguments)}.`,
+            formatExpectedError(
+                "updatePath",
+                "updatePathArguments",
+                "a plain object",
+                updatePathArguments,
+            ),
         );
     }
 
-    assertFunction({ value: resolved.updater, name: "updater" });
+    assertFunction({
+        functionName: "updatePath",
+        value: resolved.updater,
+        name: "updater",
+    });
     const pathStyle = readChoice({
+        functionName: "updatePath",
         value: resolved.pathStyle,
         name: "pathStyle",
         allowed: pathStyleValues,
         fallback: "dot",
     });
     const prototypeKeys = readChoice({
+        functionName: "updatePath",
         value: resolved.prototypeKeys,
         name: "prototypeKeys",
         allowed: prototypeKeyValues,
         fallback: "skip",
     });
     const pathDelimiter = readPathDelimiter({
+        functionName: "updatePath",
         value: resolved.pathDelimiter,
         fallback: defaultPathDelimiter,
     });
@@ -81,6 +93,7 @@ export function updatePath(
     });
     const current = lookup.found ? lookup.value : undefined;
     return setPathSegments({
+        functionName: "updatePath",
         root: resolved.object,
         segments,
         value: resolved.updater(current),

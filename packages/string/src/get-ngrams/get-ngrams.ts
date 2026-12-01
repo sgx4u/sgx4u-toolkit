@@ -54,8 +54,9 @@ function readNgramOptions(
             minimum: 1,
             maximum: undefined,
             fallback: 2,
+            functionName: "getNgrams",
         }),
-        unit: readUnit({ value: record.unit }),
+        unit: readUnit({ value: record.unit, functionName: "getNgrams" }),
     };
 }
 

@@ -1,3 +1,4 @@
+import { formatExpectedError } from "@sgx4u/internal";
 import type { ByteStandardSettingType } from "../types/byte-standard.type.js";
 import {
     assertCurrency,
@@ -35,12 +36,14 @@ export function parsePlainNumber(value: unknown): number | undefined {
 export function parseLocaleNumberText({
     value,
     locale,
+    functionName,
 }: {
     value: string;
     locale?: string | readonly string[] | undefined;
+    functionName: string;
 }): number | undefined {
     if (locale !== undefined) {
-        assertLocale({ locale });
+        assertLocale({ locale, functionName });
     }
 
     const normalized = normalizeLocaleNumber({
@@ -61,16 +64,18 @@ export function parseLocaleNumberText({
 export function parsePercentText({
     value,
     locale,
+    functionName,
 }: {
     value: string | number;
     locale?: string | readonly string[] | undefined;
+    functionName: string;
 }): number | undefined {
     if (typeof value === "number") {
         return Number.isFinite(value) ? value / 100 : undefined;
     }
     if (typeof value !== "string") return undefined;
     if (locale !== undefined) {
-        assertLocale({ locale });
+        assertLocale({ locale, functionName });
     }
 
     const normalized = normalizeLocaleNumber({
@@ -93,17 +98,19 @@ export function parseCurrencyText({
     value,
     locale,
     currency,
+    functionName,
 }: {
     value: string;
     locale?: string | readonly string[] | undefined;
     currency?: string | undefined;
+    functionName: string;
 }): number | undefined {
     if (locale !== undefined) {
-        assertLocale({ locale });
+        assertLocale({ locale, functionName });
     }
 
     if (currency !== undefined) {
-        assertCurrency({ currency, locale });
+        assertCurrency({ currency, locale, functionName });
     }
 
     let text = value.replace(formatCharacterPattern, "");
@@ -115,7 +122,7 @@ export function parseCurrencyText({
         text = stripLooseAffixes(text);
     }
 
-    return parseLocaleNumberText({ value: text, locale });
+    return parseLocaleNumberText({ value: text, locale, functionName });
 }
 
 /**
@@ -127,13 +134,20 @@ export function parseCurrencyText({
 export function parseBytesText({
     value,
     standard,
+    functionName,
 }: {
     value: string;
     standard: ByteStandardSettingType;
+    functionName: string;
 }): number | undefined {
     if (standard !== "SI" && standard !== "IEC" && standard !== "auto") {
         throw new RangeError(
-            `standard must be "SI", "IEC", or "auto". Received ${JSON.stringify(standard)}.`,
+            formatExpectedError(
+                functionName,
+                "standard",
+                '"SI", "IEC", or "auto"',
+                standard,
+            ),
         );
     }
 

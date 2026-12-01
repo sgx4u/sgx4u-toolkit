@@ -20,5 +20,6 @@ export function formatEngineeringNotation(
                 ? {}
                 : { locale: formatEngineeringNotationArguments.locale }),
         },
+        functionName: "formatEngineeringNotation",
     });
 }

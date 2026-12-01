@@ -73,21 +73,25 @@ function readEmailOptions(
             name: "allowDisplayName",
             value: record.allowDisplayName,
             fallback: false,
+            functionName: "isEmail",
         }),
         requireTopLevelDomain: readBoolean({
             name: "requireTopLevelDomain",
             value: record.requireTopLevelDomain,
             fallback: true,
+            functionName: "isEmail",
         }),
         allowIPDomain: readBoolean({
             name: "allowIPDomain",
             value: record.allowIPDomain,
             fallback: false,
+            functionName: "isEmail",
         }),
         allowUTF8LocalPart: readBoolean({
             name: "allowUTF8LocalPart",
             value: record.allowUTF8LocalPart,
             fallback: true,
+            functionName: "isEmail",
         }),
     };
 }

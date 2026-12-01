@@ -6,6 +6,7 @@ import {
 import { readOptionalString } from "../utils/assertions.util.js";
 import { readStringCall } from "../utils/read-call.util.js";
 import type { IsVATOptionsType } from "./is-vat.type.js";
+import { formatExpectedError } from "@sgx4u/internal";
 
 export type { IsVATOptionsType } from "./is-vat.type.js";
 
@@ -52,13 +53,22 @@ export function isVAT(valueOrOptions: unknown): boolean {
  * @throws {@link RangeError} When the code is not a known VAT prefix.
  */
 function readVatCountry(value: unknown): string | undefined {
-    const country = readOptionalString({ name: "country", value });
+    const country = readOptionalString({
+        name: "country",
+        value,
+        functionName: "isVAT",
+    });
     if (country === undefined) return undefined;
 
     const code = country.toUpperCase();
     if (!rulesByCode.has(code)) {
         throw new RangeError(
-            `country must be a known VAT country. Received ${JSON.stringify(code)}.`,
+            formatExpectedError(
+                "isVAT",
+                "country",
+                "a known VAT country",
+                code,
+            ),
         );
     }
 

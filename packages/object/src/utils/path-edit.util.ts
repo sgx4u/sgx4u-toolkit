@@ -97,11 +97,13 @@ export function setPathSegments({
     segments,
     value,
     prototypeKeys,
+    functionName,
 }: {
     root: unknown;
     segments: readonly PathSegmentType[];
     value: unknown;
     prototypeKeys: PrototypeKeysType;
+    functionName: string;
 }): PathEditType {
     return writeSegments({
         current: root,
@@ -109,6 +111,7 @@ export function setPathSegments({
         index: 0,
         value,
         prototypeKeys,
+        functionName,
         mode: "set",
         nullPrototype:
             isObjectLikeValue(root) && Object.getPrototypeOf(root) === null,
@@ -128,14 +131,17 @@ export function unsetPathSegments({
     root,
     segments,
     prototypeKeys,
+    functionName,
 }: {
     root: unknown;
     segments: readonly PathSegmentType[];
     prototypeKeys: PrototypeKeysType;
+    functionName: string;
 }): PathEditType {
     if (segments.length === 0) return { result: root, changed: false };
 
     return writeSegments({
+        functionName,
         current: root,
         segments,
         index: 0,
@@ -213,6 +219,7 @@ function writeSegments({
     index,
     value,
     prototypeKeys,
+    functionName,
     mode,
     nullPrototype,
 }: {
@@ -221,6 +228,7 @@ function writeSegments({
     index: number;
     value: unknown;
     prototypeKeys: PrototypeKeysType;
+    functionName: string;
     mode: "set" | "unset";
     nullPrototype: boolean;
 }): PathEditType {
@@ -232,7 +240,7 @@ function writeSegments({
     if (isDangerousKey(segment)) {
         if (prototypeKeys === "throw") {
             throw new RangeError(
-                `\`prototypeKeys\` blocked the dangerous key "${String(segment)}".`,
+                `${functionName}: expected no dangerous key when "prototypeKeys" is "throw", but received "${String(segment)}".`,
             );
         }
 
@@ -245,6 +253,7 @@ function writeSegments({
     const numericIndex = arrayIndexFromSegment(segment);
     if (Array.isArray(current) && numericIndex !== undefined) {
         return writeArrayIndex({
+            functionName,
             current,
             segments,
             index,
@@ -264,6 +273,7 @@ function writeSegments({
             segment,
             value,
             prototypeKeys,
+            functionName,
             mode,
             isLast,
         });
@@ -274,6 +284,7 @@ function writeSegments({
     const created =
         numericIndex !== undefined ? [] : emptyRecord(nullPrototype);
     return writeSegments({
+        functionName,
         current: created,
         segments,
         index,
@@ -312,6 +323,7 @@ function writeArrayIndex({
     numericIndex,
     value,
     prototypeKeys,
+    functionName,
     mode,
     isLast,
 }: {
@@ -321,6 +333,7 @@ function writeArrayIndex({
     numericIndex: number;
     value: unknown;
     prototypeKeys: PrototypeKeysType;
+    functionName: string;
     mode: "set" | "unset";
     isLast: boolean;
 }): PathEditType {
@@ -343,6 +356,7 @@ function writeArrayIndex({
               changed: !(hasIndex && Object.is(childCurrent, value)),
           }
         : writeSegments({
+              functionName,
               current: childCurrent,
               segments,
               index: index + 1,
@@ -374,6 +388,7 @@ function writeObjectKey({
     segment,
     value,
     prototypeKeys,
+    functionName,
     mode,
     isLast,
 }: {
@@ -383,6 +398,7 @@ function writeObjectKey({
     segment: PathSegmentType;
     value: unknown;
     prototypeKeys: PrototypeKeysType;
+    functionName: string;
     mode: "set" | "unset";
     isLast: boolean;
 }): PathEditType {
@@ -391,7 +407,11 @@ function writeObjectKey({
     if (mode === "unset" && isLast) {
         if (!hasKey) return { result: current, changed: false };
 
-        const copy = copyPropertyRecord({ value: current, prototypeKeys });
+        const copy = copyPropertyRecord({
+            value: current,
+            prototypeKeys,
+            functionName,
+        });
         delete (copy as Record<PropertyKey, unknown>)[key];
         return { result: copy, changed: true };
     }
@@ -405,6 +425,7 @@ function writeObjectKey({
               changed: !(hasKey && Object.is(childCurrent, value)),
           }
         : writeSegments({
+              functionName,
               current: childCurrent,
               segments,
               index: index + 1,
@@ -417,6 +438,7 @@ function writeObjectKey({
     if (Array.isArray(current)) {
         const copy = current.slice();
         writeOwnProperty({
+            functionName,
             target: copy,
             key,
             value: child.result,
@@ -426,8 +448,13 @@ function writeObjectKey({
         return { result: copy, changed: true };
     }
 
-    const copy = copyPropertyRecord({ value: current, prototypeKeys });
+    const copy = copyPropertyRecord({
+        value: current,
+        prototypeKeys,
+        functionName,
+    });
     writeOwnProperty({
+        functionName,
         target: copy,
         key,
         value: child.result,
@@ -465,11 +492,17 @@ function isPropertyRecord(value: unknown): value is object {
 function copyPropertyRecord({
     value,
     prototypeKeys,
+    functionName,
 }: {
     value: object;
     prototypeKeys: PrototypeKeysType;
+    functionName: string;
 }): object {
     if (Array.isArray(value)) return value.slice();
 
-    return copyEnumerableProperties({ source: value, prototypeKeys });
+    return copyEnumerableProperties({
+        source: value,
+        prototypeKeys,
+        functionName,
+    });
 }
