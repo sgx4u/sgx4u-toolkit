@@ -32,7 +32,10 @@ import type { ObjectJSONPatchType } from "./create-object-json-patch.type.js";
 export function createObjectJSONPatch(
     config?: ObjectConfigType,
 ): ObjectJSONPatchType {
-    const prototypeKeys = readObjectConfig(config).prototypeKeys;
+    const prototypeKeys = readObjectConfig(
+        config,
+        "createObjectJSONPatch",
+    ).prototypeKeys;
 
     function applyJSONPatchBound(
         createObjectJSONPatchArguments: ApplyJSONPatchArgumentsType,

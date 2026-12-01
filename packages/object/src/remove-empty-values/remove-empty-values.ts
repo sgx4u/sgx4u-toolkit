@@ -1,6 +1,6 @@
 import { emptyValueNames } from "../constants/object-options.constants.js";
 import type { EmptyValueType } from "../types/object-config.type.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 import { formatAllowedList } from "../utils/describe-received.util.js";
 
 import {
@@ -81,13 +81,18 @@ function readEmptyValues(value: unknown): readonly EmptyValueType[] {
     if (value === undefined) return ["undefined"];
     if (!Array.isArray(value)) {
         throw new RangeError(
-            `\`emptyValues\` must be an array of ${formatAllowedList(emptyValueNames)}; received ${describeReceived(value)}.`,
+            formatExpectedError(
+                "removeEmptyValues",
+                "emptyValues",
+                `an array of ${formatAllowedList(emptyValueNames)}`,
+                value,
+            ),
         );
     }
 
     const selected: EmptyValueType[] = [];
-    for (const item of value) {
-        selected.push(readEmptyValue(item));
+    for (let index = 0; index < value.length; index += 1) {
+        selected.push(readEmptyValue(value[index], index));
     }
 
     return selected;
@@ -98,11 +103,16 @@ function readEmptyValues(value: unknown): readonly EmptyValueType[] {
  *
  * @throws {@link RangeError} When `value` is not a known name.
  */
-function readEmptyValue(value: unknown): EmptyValueType {
+function readEmptyValue(value: unknown, index: number): EmptyValueType {
     if (typeof value === "string" && isEmptyValueName(value)) return value;
 
     throw new RangeError(
-        `\`emptyValues\` must list ${formatAllowedList(emptyValueNames)}; received ${describeReceived(value)}.`,
+        formatExpectedError(
+            "removeEmptyValues",
+            `emptyValues[${index}]`,
+            formatAllowedList(emptyValueNames),
+            value,
+        ),
     );
 }
 
@@ -193,6 +203,7 @@ function cleanObject({
         }
 
         writeOwnProperty({
+            functionName: "removeEmptyValues",
             target: result,
             key,
             value: cleaned,

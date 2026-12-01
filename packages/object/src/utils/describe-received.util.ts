@@ -1,4 +1,4 @@
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 /**
  * Formats allowed string values the way option errors list them.
@@ -23,13 +23,15 @@ export function formatAllowedList(allowed: readonly string[]): string {
 export function assertFunction({
     value,
     name,
+    functionName,
 }: {
     value: unknown;
     name: string;
+    functionName: string;
 }): (...argumentList: never[]) => unknown {
     if (typeof value !== "function") {
         throw new TypeError(
-            `\`${name}\` must be a function; received ${describeReceived(value)}.`,
+            formatExpectedError(functionName, name, "a function", value),
         );
     }
 
@@ -50,11 +52,13 @@ export function readChoice<Choice extends string>({
     name,
     allowed,
     fallback,
+    functionName,
 }: {
     value: unknown;
     name: string;
     allowed: readonly Choice[];
     fallback: Choice;
+    functionName: string;
 }): Choice {
     if (value === undefined) return fallback;
 
@@ -63,7 +67,12 @@ export function readChoice<Choice extends string>({
     if (choice !== undefined) return choice;
 
     throw new RangeError(
-        `\`${name}\` must be ${formatAllowedList(allowed)}; received ${describeReceived(value)}.`,
+        formatExpectedError(
+            functionName,
+            name,
+            formatAllowedList(allowed),
+            value,
+        ),
     );
 }
 
@@ -102,15 +111,19 @@ export function readChoiceOrSkip<Choice extends string>({
 export function readPathDelimiter({
     value,
     fallback,
+    functionName,
+    name = "pathDelimiter",
 }: {
     value: unknown;
     fallback: string;
+    functionName: string;
+    name?: string;
 }): string {
     if (value === undefined) return fallback;
     if (typeof value === "string" && value.length > 0) return value;
 
     throw new RangeError(
-        `\`pathDelimiter\` must be a non-empty string; received ${describeReceived(value)}.`,
+        formatExpectedError(functionName, name, "a non-empty string", value),
     );
 }
 

@@ -14,5 +14,6 @@ export function createInclusiveRange(
         end: createInclusiveRangeArguments.end,
         step: createInclusiveRangeArguments.step ?? 1,
         includeEnd: true,
+        functionName: "createInclusiveRange",
     });
 }

@@ -1,10 +1,17 @@
+import { describeReceived, formatExpectedError } from "@sgx4u/internal";
 import { maximumSequenceLength } from "../constants/number-defaults.constants.js";
 
 /** Function that returns a float in `[0, 1)`. Not cryptographically secure. */
 export type RandomSourceType = () => number;
 
 /** Reads one sample and throws when it is outside `[0, 1)`. */
-export function readUnitSample(random: RandomSourceType): number {
+export function readUnitSample({
+    random,
+    functionName,
+}: {
+    random: RandomSourceType;
+    functionName: string;
+}): number {
     const sample = random();
     if (
         typeof sample !== "number" ||
@@ -13,7 +20,7 @@ export function readUnitSample(random: RandomSourceType): number {
         Number.isNaN(sample)
     ) {
         throw new RangeError(
-            `random must return a number in [0, 1). Received ${String(sample)}.`,
+            `${functionName}: expected "random" to return a number in [0, 1), but received ${describeReceived(sample)}.`,
         );
     }
 
@@ -29,28 +36,30 @@ function readIntegerSpan({
     lower,
     upper,
     includeUpper,
+    functionName,
 }: {
     lower: number;
     upper: number;
     includeUpper: boolean;
+    functionName: string;
 }): number {
     if (!Number.isInteger(lower) || !Number.isInteger(upper)) {
         throw new RangeError(
-            `lower and upper must be integers. Received lower ${String(lower)}, upper ${String(upper)}.`,
+            `${functionName}: expected "lower" and "upper" to be integers, but received lower ${describeReceived(lower)}, upper ${describeReceived(upper)}.`,
         );
     }
 
     const maximum = includeUpper ? upper : upper - 1;
     if (lower > maximum) {
         throw new RangeError(
-            `lower must not be greater than upper. Received lower ${String(lower)}, upper ${String(upper)}.`,
+            `${functionName}: expected "lower" not to be greater than "upper", but received lower ${describeReceived(lower)}, upper ${describeReceived(upper)}.`,
         );
     }
 
     const span = maximum - lower + 1;
     if (!Number.isSafeInteger(span)) {
         throw new RangeError(
-            `the integer span must be a safe integer. Received span ${String(span)}.`,
+            `${functionName}: expected the integer span to be a safe integer, but received ${describeReceived(span)}.`,
         );
     }
 
@@ -85,46 +94,60 @@ export function randomIntegerBetween({
     upper,
     includeUpper,
     random,
+    functionName,
 }: {
     lower: number;
     upper: number;
     includeUpper: boolean;
     random: RandomSourceType;
+    functionName: string;
 }): number {
-    const span = readIntegerSpan({ lower, upper, includeUpper });
+    const span = readIntegerSpan({ lower, upper, includeUpper, functionName });
 
-    return lower + integerBelowSpan({ span, random });
+    return lower + integerBelowSpan({ span, random, functionName });
 }
 
 /** Integer in `[0, span)`. */
 function integerBelowSpan({
     span,
     random,
+    functionName,
 }: {
     span: number;
     random: RandomSourceType;
+    functionName: string;
 }): number {
     if (span <= directIntegerSpanLimit) {
-        return Math.floor(readUnitSample(random) * span);
+        return Math.floor(readUnitSample({ random, functionName }) * span);
     }
 
     const acceptanceLimit = uniformIntegerSpace - (uniformIntegerSpace % span);
-    let sample = read53BitSample(random);
+    let sample = read53BitSample({ random, functionName });
     for (
         let attempt = 0;
         attempt < maximumUniformDrawAttempts && sample >= acceptanceLimit;
         attempt += 1
     ) {
-        sample = read53BitSample(random);
+        sample = read53BitSample({ random, functionName });
     }
 
     return sample % span;
 }
 
 /** Integer in `[0, 2^53)` from two unit samples. */
-function read53BitSample(random: RandomSourceType): number {
-    const high = Math.floor(readUnitSample(random) * 0x1_0000_0000);
-    const low = Math.floor(readUnitSample(random) * 0x1_0000_0000);
+function read53BitSample({
+    random,
+    functionName,
+}: {
+    random: RandomSourceType;
+    functionName: string;
+}): number {
+    const high = Math.floor(
+        readUnitSample({ random, functionName }) * 0x1_0000_0000,
+    );
+    const low = Math.floor(
+        readUnitSample({ random, functionName }) * 0x1_0000_0000,
+    );
 
     return (high & 0x1f_ffff) * 0x1_0000_0000 + low;
 }
@@ -140,25 +163,27 @@ export function randomRealBetween({
     upper,
     includeUpper,
     random,
+    functionName,
 }: {
     lower: number;
     upper: number;
     includeUpper: boolean;
     random: RandomSourceType;
+    functionName: string;
 }): number {
     if (!Number.isFinite(lower) || !Number.isFinite(upper) || lower > upper) {
         throw new RangeError(
-            `lower must be a finite number less than or equal to upper. Received lower ${String(lower)}, upper ${String(upper)}.`,
+            `${functionName}: expected "lower" to be a finite number less than or equal to "upper", but received lower ${describeReceived(lower)}, upper ${describeReceived(upper)}.`,
         );
     }
 
     if (!includeUpper && lower === upper) {
         throw new RangeError(
-            `lower must be less than upper when includeUpper is false. Received ${String(lower)}.`,
+            `${functionName}: expected "lower" to be less than "upper" when "includeUpper" is false, but received ${describeReceived(lower)}.`,
         );
     }
 
-    const sample = readUnitSample(random);
+    const sample = readUnitSample({ random, functionName });
     if (lower === upper) return lower;
 
     const result = lower + sample * (upper - lower);
@@ -178,14 +203,16 @@ export function randomIntegerSecureBetween({
     lower,
     upper,
     includeUpper,
+    functionName,
 }: {
     lower: number;
     upper: number;
     includeUpper: boolean;
+    functionName: string;
 }): number {
-    const span = readIntegerSpan({ lower, upper, includeUpper });
+    const span = readIntegerSpan({ lower, upper, includeUpper, functionName });
 
-    return lower + randomBelow(span);
+    return lower + randomBelow({ span, functionName });
 }
 
 /** Cryptographically secure float in the requested range. */
@@ -193,18 +220,24 @@ export function randomRealSecureBetween({
     lower,
     upper,
     includeUpper,
+    functionName,
 }: {
     lower: number;
     upper: number;
     includeUpper: boolean;
+    functionName: string;
 }): number {
     return randomRealBetween({
         lower,
         upper,
         includeUpper,
         random: () => {
-            return randomBelow(0x20_0000_0000_0000) / 0x20_0000_0000_0000;
+            return (
+                randomBelow({ span: 0x20_0000_0000_0000, functionName }) /
+                0x20_0000_0000_0000
+            );
         },
+        functionName,
     });
 }
 
@@ -219,11 +252,13 @@ export function createUniqueIntegerSource({
     upper,
     includeUpper,
     random,
+    functionName,
 }: {
     lower: number;
     upper: number;
     includeUpper: boolean;
     random: RandomSourceType;
+    functionName: string;
 }): () => number {
     const maximum = includeUpper ? upper : upper - 1;
     if (
@@ -232,25 +267,25 @@ export function createUniqueIntegerSource({
         lower > maximum
     ) {
         throw new RangeError(
-            `lower and upper must be integers with lower not greater than the included end. Received lower ${String(lower)}, upper ${String(upper)}.`,
+            `${functionName}: expected "lower" and "upper" to be integers with "lower" not greater than the included end, but received lower ${describeReceived(lower)}, upper ${describeReceived(upper)}.`,
         );
     }
 
     const span = maximum - lower + 1;
     if (!Number.isSafeInteger(span) || span > maximumSequenceLength) {
         throw new RangeError(
-            `the integer span must be from 1 to ${String(maximumSequenceLength)}. Received span ${String(span)}.`,
+            `${functionName}: expected the integer span to be from 1 to ${String(maximumSequenceLength)}, but received ${describeReceived(span)}.`,
         );
     }
 
-    let bag = shuffleRange({ lower, span, random });
+    let bag = shuffleRange({ lower, span, random, functionName });
     let index = 0;
     return () => {
         // The index always points inside the bag.
         const value = Number(bag[index]);
         index += 1;
         if (index >= bag.length) {
-            bag = shuffleRange({ lower, span, random });
+            bag = shuffleRange({ lower, span, random, functionName });
             index = 0;
         }
 
@@ -262,8 +297,14 @@ export function createUniqueIntegerSource({
  * Mulberry32 generator. The same seed returns the same sequence.
  * Not cryptographically secure.
  */
-export function createMulberry32(seed: number | string): RandomSourceType {
-    let state = hashSeed(seed);
+export function createMulberry32({
+    seed,
+    functionName,
+}: {
+    seed: number | string;
+    functionName: string;
+}): RandomSourceType {
+    let state = hashSeed({ seed, functionName });
     return () => {
         state = (state + 0x6d2b79f5) >>> 0;
         let mixed = state;
@@ -282,25 +323,33 @@ export function randomBigIntBetween({
     upper,
     includeUpper,
     random,
+    functionName,
 }: {
     lower: bigint;
     upper: bigint;
     includeUpper: boolean;
     random: RandomSourceType;
+    functionName: string;
 }): bigint {
     const maximum = includeUpper ? upper : upper - 1n;
     if (lower > maximum) {
         throw new RangeError(
-            `lower must not be greater than upper. Received lower ${lower.toString()}n, upper ${upper.toString()}n.`,
+            `${functionName}: expected "lower" not to be greater than "upper", but received lower ${describeReceived(lower)}, upper ${describeReceived(upper)}.`,
         );
     }
 
     const span = maximum - lower + 1n;
-    return lower + randomBigIntBelow({ span, random });
+    return lower + randomBigIntBelow({ span, random, functionName });
 }
 
-function randomBelow(span: number): number {
-    const cryptoSource = readCrypto();
+function randomBelow({
+    span,
+    functionName,
+}: {
+    span: number;
+    functionName: string;
+}): number {
+    const cryptoSource = readCrypto(functionName);
     const space = 0x20_0000_0000_0000;
     const limit = space - (space % span);
     let sample = random53(cryptoSource);
@@ -322,9 +371,11 @@ function random53(cryptoSource: CryptoSourceType): number {
 function randomBigIntBelow({
     span,
     random,
+    functionName,
 }: {
     span: bigint;
     random: RandomSourceType;
+    functionName: string;
 }): bigint {
     if (span <= 1n) return 0n;
 
@@ -337,7 +388,9 @@ function randomBigIntBelow({
         sample = 0n;
         for (let index = 0; index < chunks; index += 1) {
             const piece = BigInt(
-                Math.floor(readUnitSample(random) * 0x1_0000_0000),
+                Math.floor(
+                    readUnitSample({ random, functionName }) * 0x1_0000_0000,
+                ),
             );
             sample = (sample << 32n) | (piece & 0xffff_ffffn);
         }
@@ -350,18 +403,21 @@ type CryptoSourceType = {
     getRandomValues<View extends ArrayBufferView>(view: View): View;
 };
 
-function readCrypto(): CryptoSourceType {
+function readCrypto(functionName: string): CryptoSourceType {
     const candidate = (globalThis as { crypto?: CryptoSourceType }).crypto;
     if (
         candidate === undefined ||
         typeof candidate.getRandomValues !== "function"
     ) {
         const received =
-            candidate === undefined
-                ? "undefined"
-                : typeof candidate.getRandomValues;
+            candidate === undefined ? undefined : candidate.getRandomValues;
         throw new TypeError(
-            `crypto.getRandomValues must be a function. Received ${received}.`,
+            formatExpectedError(
+                functionName,
+                "crypto.getRandomValues",
+                "a function",
+                received,
+            ),
         );
     }
 
@@ -383,17 +439,21 @@ function shuffleRange({
     lower,
     span,
     random,
+    functionName,
 }: {
     lower: number;
     span: number;
     random: RandomSourceType;
+    functionName: string;
 }): number[] {
     const values = Array.from(
         { length: span },
         (_unused, index) => lower + index,
     );
     for (let index = values.length - 1; index > 0; index -= 1) {
-        const swapIndex = Math.floor(readUnitSample(random) * (index + 1));
+        const swapIndex = Math.floor(
+            readUnitSample({ random, functionName }) * (index + 1),
+        );
         const current = Number(values[index]);
         values[index] = Number(values[swapIndex]);
         values[swapIndex] = current;
@@ -402,11 +462,22 @@ function shuffleRange({
     return values;
 }
 
-function hashSeed(seed: number | string): number {
+function hashSeed({
+    seed,
+    functionName,
+}: {
+    seed: number | string;
+    functionName: string;
+}): number {
     if (typeof seed === "number") {
         if (!Number.isFinite(seed)) {
             throw new RangeError(
-                `seed must be a finite number or a string. Received ${String(seed)}.`,
+                formatExpectedError(
+                    functionName,
+                    "seed",
+                    "a finite number or a string",
+                    seed,
+                ),
             );
         }
 

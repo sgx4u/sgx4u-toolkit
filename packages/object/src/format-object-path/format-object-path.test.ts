@@ -149,11 +149,13 @@ describe("formatObjectPath", () => {
                 pathStyle: "bad",
             } as unknown as FormatObjectPathArgumentsType),
         ).toThrow(
-            '`pathStyle` must be "dot" or "json-pointer"; received "bad".',
+            'formatObjectPath: expected "pathStyle" to be "dot" or "json-pointer", but received "bad".',
         );
         expect(() =>
             formatObjectPath({ segments: ["a"], pathDelimiter: "" }),
-        ).toThrow('`pathDelimiter` must be a non-empty string; received "".');
+        ).toThrow(
+            'formatObjectPath: expected "pathDelimiter" to be a non-empty string, but received "".',
+        );
     });
 });
 

@@ -1,4 +1,5 @@
 /** One named power in a number-word scale. */
+import { formatExpectedError } from "@sgx4u/internal";
 export type WordScaleType = {
     value: bigint;
     name: string;
@@ -134,16 +135,18 @@ export function spellCurrency({
     currency,
     style,
     language,
+    functionName,
 }: {
     value: number;
     currency: string;
     style: "plain" | "cheque";
     language: WordLanguageType;
+    functionName: string;
 }): string | undefined {
     if (!Number.isFinite(value)) return undefined;
     if (style === "cheque" && value < 0) return undefined;
 
-    const names = currencyNames({ currency, language });
+    const names = currencyNames({ currency, language, functionName });
     const negative = value < 0;
     const absolute = Math.abs(value);
     const roundedText = absolute.toFixed(2);
@@ -193,15 +196,22 @@ export function spellCurrency({
 function currencyNames({
     currency,
     language,
+    functionName,
 }: {
     currency: string;
     language: WordLanguageType;
+    functionName: string;
 }): CurrencyUnitNamesType {
     const known = language.currencies[currency];
     if (known !== undefined) return known;
     if (!/^[A-Z]{3}$/.test(currency)) {
         throw new RangeError(
-            `currency must be a known currency code. Received ${JSON.stringify(currency)}.`,
+            formatExpectedError(
+                functionName,
+                "currency",
+                "a known currency code",
+                currency,
+            ),
         );
     }
 

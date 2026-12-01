@@ -1,3 +1,4 @@
+import { formatExpectedError } from "@sgx4u/internal";
 import { maximumPrecisionMagnitude } from "../constants/number-defaults.constants.js";
 import { roundingModes } from "../constants/rounding-modes.constants.js";
 import type { RoundingModeType } from "../types/rounding-mode.type.js";
@@ -13,13 +14,20 @@ const roundingModeSet: ReadonlySet<string> = new Set(roundingModes);
 export function assertRoundingMode({
     mode,
     argumentName,
+    functionName,
 }: {
     mode: string;
     argumentName: string;
+    functionName: string;
 }): RoundingModeType {
     if (!roundingModeSet.has(mode)) {
         throw new RangeError(
-            `${argumentName} must be a rounding mode. Received ${JSON.stringify(mode)}.`,
+            formatExpectedError(
+                functionName,
+                argumentName,
+                "a rounding mode",
+                mode,
+            ),
         );
     }
 
@@ -35,16 +43,23 @@ export function assertRoundingMode({
 export function assertPrecision({
     precision,
     argumentName,
+    functionName,
 }: {
     precision: number;
     argumentName: string;
+    functionName: string;
 }): void {
     if (
         !Number.isInteger(precision) ||
         Math.abs(precision) > maximumPrecisionMagnitude
     ) {
         throw new RangeError(
-            `${argumentName} must be an integer from -${String(maximumPrecisionMagnitude)} to ${String(maximumPrecisionMagnitude)}. Received ${String(precision)}.`,
+            formatExpectedError(
+                functionName,
+                argumentName,
+                `an integer from -${String(maximumPrecisionMagnitude)} to ${String(maximumPrecisionMagnitude)}`,
+                precision,
+            ),
         );
     }
 }

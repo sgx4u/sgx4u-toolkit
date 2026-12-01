@@ -1,5 +1,5 @@
 import { readArgumentRecord } from "../utils/argument-record.util.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 import { assertFunction } from "../utils/describe-received.util.js";
 
 import {
@@ -34,11 +34,20 @@ export function omitBy(
     const resolved = readArgumentRecord<OmitByArgumentsType>(omitByArguments);
     if (resolved === undefined) {
         throw new TypeError(
-            `\`omitByArguments\` must be a plain object; received ${describeReceived(omitByArguments)}.`,
+            formatExpectedError(
+                "omitBy",
+                "omitByArguments",
+                "a plain object",
+                omitByArguments,
+            ),
         );
     }
 
-    assertFunction({ value: resolved.predicate, name: "predicate" });
+    assertFunction({
+        functionName: "omitBy",
+        value: resolved.predicate,
+        name: "predicate",
+    });
     if (!isPlainObjectValue(resolved.object)) return undefined;
 
     const dropped = keysToDrop({
@@ -83,6 +92,7 @@ function copyRemainingKeys({
         }
 
         writeOwnProperty({
+            functionName: "omitBy",
             target: result,
             key,
             value: readOwnProperty({ value: source, key }),

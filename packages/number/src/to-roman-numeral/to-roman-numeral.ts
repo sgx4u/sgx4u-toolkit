@@ -1,3 +1,4 @@
+import { formatExpectedError } from "@sgx4u/internal";
 import type { ToRomanNumeralArgumentsType } from "./to-roman-numeral.type.js";
 import { romanFromInteger } from "../utils/roman-numeral.util.js";
 
@@ -12,7 +13,12 @@ export function toRomanNumeral(
     const style = toRomanNumeralArguments.style ?? "standard";
     if (style !== "standard" && style !== "extended") {
         throw new RangeError(
-            `style must be "standard" or "extended". Received ${JSON.stringify(style)}.`,
+            formatExpectedError(
+                "toRomanNumeral",
+                "style",
+                '"standard" or "extended"',
+                style,
+            ),
         );
     }
 

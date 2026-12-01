@@ -41,6 +41,7 @@ export function pick(
         }
 
         writeOwnProperty({
+            functionName: "pick",
             target: result,
             key,
             value: readOwnProperty({ value: resolved.object, key }),

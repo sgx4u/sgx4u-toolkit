@@ -10,5 +10,5 @@ import { jsonPatchIssue } from "../utils/json-patch.util.js";
  * The function does not throw.
  */
 export function isValidJSONPatch(value: unknown): boolean {
-    return jsonPatchIssue(value) === undefined;
+    return jsonPatchIssue(value, "isValidJSONPatch") === undefined;
 }

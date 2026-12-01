@@ -71,6 +71,7 @@ function copyEnumerableKeys({
 }): void {
     for (const key of Object.keys(source)) {
         writeOwnProperty({
+            functionName: "defaults",
             target,
             key,
             value: readOwnProperty({ value: source, key }),
@@ -98,6 +99,7 @@ function fillMissingKeys({
         }
 
         writeOwnProperty({
+            functionName: "defaults",
             target,
             key,
             value: readOwnProperty({ value: source, key }),

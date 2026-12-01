@@ -26,6 +26,7 @@ export function revertObjectPatch(
     if (!isObjectDiff(resolved.patch)) return undefined;
 
     return applyDiff({
+        functionName: "revertObjectPatch",
         object: resolved.object,
         patch: invertDiff(resolved.patch),
     });
@@ -63,6 +64,7 @@ function invertProperties(
     const inverted = Object.create(null) as Record<string, ObjectDiffType>;
     for (const [key, diff] of Object.entries(properties)) {
         writeOwnProperty({
+            functionName: "revertObjectPatch",
             target: inverted,
             key,
             value: invertDiff(diff),

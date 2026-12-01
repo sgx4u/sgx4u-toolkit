@@ -10,5 +10,10 @@ export function formatNumberRange(
     formatNumberRangeArguments: FormatNumberRangeArgumentsType,
 ): string | undefined {
     const { start, end, ...request } = formatNumberRangeArguments;
-    return formatFiniteRange({ start, end, request });
+    return formatFiniteRange({
+        start,
+        end,
+        request,
+        functionName: "formatNumberRange",
+    });
 }

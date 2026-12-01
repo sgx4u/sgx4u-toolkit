@@ -10,7 +10,7 @@ describe("wrapNumber", () => {
             wrapNumber({ value: Number.NaN, lower: 0, upper: 1 }),
         ).toBeUndefined();
         expect(() => wrapNumber({ value: 1, lower: 1, upper: 1 })).toThrow(
-            RangeError,
+            'wrapNumber: expected "lower" to be less than "upper", but received lower 1, upper 1.',
         );
     });
 });

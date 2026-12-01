@@ -112,7 +112,7 @@ describe("applyPathUpdates", () => {
                 prototypeKeys: "bad",
             } as unknown as ApplyPathUpdatesArgumentsType),
         ).toThrow(
-            '`prototypeKeys` must be "skip", "throw", or "keep"; received "bad".',
+            'applyPathUpdates: expected "prototypeKeys" to be "skip", "throw", or "keep", but received "bad".',
         );
         const object = {};
         expect(() =>

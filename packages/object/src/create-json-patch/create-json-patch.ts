@@ -1,6 +1,6 @@
 import type { JSONPatchOperationType } from "../types/json-patch.type.js";
 import type { PathSegmentType } from "../types/path.type.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 import {
     cloneJSONData,
@@ -34,7 +34,12 @@ export function createJSONPatch(
 ): JSONPatchOperationType[] {
     if (!isPlainObjectValue(createJSONPatchArguments)) {
         throw new TypeError(
-            `\`createJSONPatchArguments\` must be a plain object; received ${describeReceived(createJSONPatchArguments)}.`,
+            formatExpectedError(
+                "createJSONPatch",
+                "createJSONPatchArguments",
+                "a plain object",
+                createJSONPatchArguments,
+            ),
         );
     }
 

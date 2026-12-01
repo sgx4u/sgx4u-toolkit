@@ -16,5 +16,6 @@ export function parseCurrency(
         value: parseCurrencyArguments.value,
         locale: parseCurrencyArguments.locale,
         currency: parseCurrencyArguments.currency,
+        functionName: "parseCurrency",
     });
 }

@@ -78,7 +78,7 @@ describe("pickPaths", () => {
                 pathStyle: "bad",
             } as unknown as PickPathsArgumentsType),
         ).toThrow(
-            '`pathStyle` must be "dot" or "json-pointer"; received "bad".',
+            'pickPaths: expected "pathStyle" to be "dot" or "json-pointer", but received "bad".',
         );
         expect(() =>
             pickPaths({
@@ -86,7 +86,9 @@ describe("pickPaths", () => {
                 paths: ["a"],
                 pathDelimiter: "",
             }),
-        ).toThrow('`pathDelimiter` must be a non-empty string; received "".');
+        ).toThrow(
+            'pickPaths: expected "pathDelimiter" to be a non-empty string, but received "".',
+        );
     });
 
     it("does not set Object.prototype from a __proto__ path or a JSON payload", () => {

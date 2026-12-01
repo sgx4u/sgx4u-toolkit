@@ -18,7 +18,13 @@ export function fromMap(map: unknown): Record<string, unknown> | undefined {
             continue;
         }
 
-        writeOwnProperty({ target: result, key, value, prototypeKeys: "skip" });
+        writeOwnProperty({
+            functionName: "fromMap",
+            target: result,
+            key,
+            value,
+            prototypeKeys: "skip",
+        });
     }
 
     return result;

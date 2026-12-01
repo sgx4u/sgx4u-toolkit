@@ -17,5 +17,6 @@ export function toBase(
         base: toBaseArguments.base,
         prefix: toBaseArguments.prefix ?? false,
         minimumDigits: toBaseArguments.minimumDigits ?? 1,
+        functionName: "toBase",
     });
 }

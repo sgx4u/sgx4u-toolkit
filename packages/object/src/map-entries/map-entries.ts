@@ -2,7 +2,7 @@ import type {
     EntryMapperType,
     MapEntriesArgumentsType,
 } from "./map-entries.type.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 import { assertFunction } from "../utils/describe-received.util.js";
 
 import {
@@ -46,7 +46,11 @@ export function mapEntries(
         })
     )
         return undefined;
-    assertFunction({ value: mapEntriesArguments.mapper, name: "mapper" });
+    assertFunction({
+        functionName: "mapEntries",
+        value: mapEntriesArguments.mapper,
+        name: "mapper",
+    });
     if (!isPlainObjectValue(mapEntriesArguments.object)) return undefined;
 
     return mapEntryContainer({
@@ -197,12 +201,18 @@ function writeMappedEntry({
     if (mapped === mapSkip) return;
     if (!isMappedPair(mapped)) {
         throw new TypeError(
-            `\`mapper\` must return a [key, value] pair or mapSkip; received ${describeReceived(mapped)}.`,
+            formatExpectedError(
+                "mapEntries",
+                "mapper",
+                "a function that returns a [key, value] pair or mapSkip",
+                mapped,
+            ),
         );
     }
 
     const key = mapped[0];
     writeOwnProperty({
+        functionName: "mapEntries",
         target: result,
         key,
         value: mapped[1],

@@ -1,5 +1,5 @@
 import { readArgumentRecord } from "../utils/argument-record.util.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 import { assertFunction } from "../utils/describe-received.util.js";
 
 import {
@@ -35,11 +35,20 @@ export function pickBy(
     const resolved = readArgumentRecord<PickByArgumentsType>(pickByArguments);
     if (resolved === undefined) {
         throw new TypeError(
-            `\`pickByArguments\` must be a plain object; received ${describeReceived(pickByArguments)}.`,
+            formatExpectedError(
+                "pickBy",
+                "pickByArguments",
+                "a plain object",
+                pickByArguments,
+            ),
         );
     }
 
-    assertFunction({ value: resolved.predicate, name: "predicate" });
+    assertFunction({
+        functionName: "pickBy",
+        value: resolved.predicate,
+        name: "predicate",
+    });
     if (!isPlainObjectValue(resolved.object)) return undefined;
 
     const result = createDictionary(resolved.object);
@@ -49,7 +58,13 @@ export function pickBy(
             continue;
         }
 
-        writeOwnProperty({ target: result, key, value, prototypeKeys: "keep" });
+        writeOwnProperty({
+            functionName: "pickBy",
+            target: result,
+            key,
+            value,
+            prototypeKeys: "keep",
+        });
     }
 
     return result;

@@ -13,5 +13,6 @@ export function getCurrencySymbol(
         currency: getCurrencySymbolArguments.currency,
         locale: getCurrencySymbolArguments.locale,
         currencyDisplay: getCurrencySymbolArguments.currencyDisplay ?? "symbol",
+        functionName: "getCurrencySymbol",
     });
 }

@@ -12,5 +12,6 @@ export function parsePercent(
     return parsePercentText({
         value: parsePercentArguments.value,
         locale: parsePercentArguments.locale,
+        functionName: "parsePercent",
     });
 }

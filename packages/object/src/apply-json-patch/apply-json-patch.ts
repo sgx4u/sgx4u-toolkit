@@ -8,7 +8,7 @@ import {
     readOwnProperty,
     writeOwnProperty,
 } from "../utils/dangerous-key.util.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 import { readChoice } from "../utils/describe-received.util.js";
 
 import { cloneJSONData, jsonDataAreEqual } from "../utils/json-data.util.js";
@@ -68,17 +68,26 @@ export function applyJSONPatch(
 ): unknown {
     if (!isPlainObjectValue(applyJSONPatchArguments)) {
         throw new TypeError(
-            `\`applyJSONPatchArguments\` must be a plain object; received ${describeReceived(applyJSONPatchArguments)}.`,
+            formatExpectedError(
+                "applyJSONPatch",
+                "applyJSONPatchArguments",
+                "a plain object",
+                applyJSONPatchArguments,
+            ),
         );
     }
 
-    const issue = jsonPatchIssue(applyJSONPatchArguments.patch);
+    const issue = jsonPatchIssue(
+        applyJSONPatchArguments.patch,
+        "applyJSONPatch",
+    );
     if (issue !== undefined) {
         throw new RangeError(issue);
     }
 
     const strict = readStrict(applyJSONPatchArguments.strict);
     const prototypeKeys = readChoice({
+        functionName: "applyJSONPatch",
         value: applyJSONPatchArguments.prototypeKeys,
         name: "prototypeKeys",
         allowed: prototypeKeyValues,
@@ -528,7 +537,7 @@ function guardSegment({
     if (!isDangerousKey(segment)) return "write";
     if (prototypeKeys === "throw") {
         throw new RangeError(
-            `\`prototypeKeys\` blocked the dangerous key "${String(segment)}".`,
+            `applyJSONPatch: expected no dangerous key when "prototypeKeys" is "throw", but received "${String(segment)}."`,
         );
     }
 
@@ -582,10 +591,12 @@ function assignChild({
     }
 
     const copy = copyEnumerableProperties({
+        functionName: "applyJSONPatch",
         source: container as object,
         prototypeKeys: "keep",
     });
     writeOwnProperty({
+        functionName: "applyJSONPatch",
         target: copy,
         key: segment,
         value: childValue,
@@ -626,6 +637,7 @@ function editChild({
     if (mode !== "add" && !Object.hasOwn(container, segment)) return failed();
 
     const copy = copyEnumerableProperties({
+        functionName: "applyJSONPatch",
         source: container,
         prototypeKeys: "keep",
     });
@@ -635,6 +647,7 @@ function editChild({
     }
 
     writeOwnProperty({
+        functionName: "applyJSONPatch",
         target: copy,
         key: segment,
         value: cloneJSONData(value),
@@ -730,7 +743,7 @@ function readStrict(value: unknown): boolean {
     if (typeof value === "boolean") return value;
 
     throw new RangeError(
-        `\`strict\` must be a boolean; received ${describeReceived(value)}.`,
+        formatExpectedError("applyJSONPatch", "strict", "a boolean", value),
     );
 }
 

@@ -15,7 +15,10 @@ const lockFields = ["value", "circular"] as const;
  *
  * @throws {@link RangeError} When the options form has an unknown `circular` value.
  */
-export function resolveLockArgument(input: unknown): {
+export function resolveLockArgument(
+    input: unknown,
+    functionName: string,
+): {
     circular: CircularPolicyType;
     target: unknown;
 } {
@@ -31,6 +34,7 @@ export function resolveLockArgument(input: unknown): {
                 name: "circular",
                 allowed: circularValues,
                 fallback: "preserve",
+                functionName,
             }),
             target: record.value,
         };
@@ -52,13 +56,15 @@ export function lockObjectGraph({
     value,
     circular,
     lock,
+    functionName,
 }: {
     value: unknown;
     circular: CircularPolicyType;
     lock: (target: object) => object;
+    functionName: string;
 }): void {
     if (circular === "throw") {
-        assertAcyclic({ value, ancestors: new Set() });
+        assertAcyclic({ value, ancestors: new Set(), functionName });
     }
 
     lockNode({ value, seen: new Set(), lock });
@@ -72,14 +78,16 @@ export function lockObjectGraph({
 function assertAcyclic({
     value,
     ancestors,
+    functionName,
 }: {
     value: unknown;
     ancestors: Set<object>;
+    functionName: string;
 }): void {
     if (!isObjectLikeValue(value)) return;
     if (ancestors.has(value)) {
         throw new RangeError(
-            "`circular` blocked a cycle. The value points at an ancestor.",
+            `${functionName}: expected no cycle when "circular" is "throw", but received a value that points at an ancestor.`,
         );
     }
 
@@ -87,7 +95,7 @@ function assertAcyclic({
     forEachChild({
         value,
         visit: (child) => {
-            assertAcyclic({ value: child, ancestors });
+            assertAcyclic({ value: child, ancestors, functionName });
         },
     });
     ancestors.delete(value);

@@ -18,5 +18,6 @@ export function toCurrencyWords(
         currency: toCurrencyWordsArguments.currency,
         style,
         language: indianWords,
+        functionName: "toCurrencyWords",
     });
 }

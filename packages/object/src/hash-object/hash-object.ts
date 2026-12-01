@@ -1,4 +1,4 @@
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 import { isPlainObjectValue } from "../utils/value-kind.util.js";
 import { canonicalizeJSON } from "../canonicalize-json/canonicalize-json.js";
@@ -51,7 +51,12 @@ export function hashObject(
 ): string | undefined | Promise<string | undefined> {
     if (!isPlainObjectValue(hashObjectArguments)) {
         throw new TypeError(
-            `\`hashObjectArguments\` must be a plain object; received ${describeReceived(hashObjectArguments)}.`,
+            formatExpectedError(
+                "hashObject",
+                "hashObjectArguments",
+                "a plain object",
+                hashObjectArguments,
+            ),
         );
     }
 
@@ -66,7 +71,12 @@ export function hashObject(
 
     if (typeof algorithm === "string") {
         throw new RangeError(
-            `\`algorithm\` must be "fnv1a64" or "sha256"; received ${describeReceived(algorithm)}.`,
+            formatExpectedError(
+                "hashObject",
+                "algorithm",
+                '"fnv1a64" or "sha256"',
+                algorithm,
+            ),
         );
     }
 

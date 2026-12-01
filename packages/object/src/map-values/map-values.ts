@@ -34,7 +34,11 @@ export function mapValues(
         })
     )
         return undefined;
-    assertFunction({ value: mapValuesArguments.mapper, name: "mapper" });
+    assertFunction({
+        functionName: "mapValues",
+        value: mapValuesArguments.mapper,
+        name: "mapper",
+    });
     if (!isPlainObjectValue(mapValuesArguments.object)) return undefined;
 
     return mapValueContainer({
@@ -140,6 +144,7 @@ function mapValueObject({
             clones,
         });
         writeOwnProperty({
+            functionName: "mapValues",
             target: result,
             key,
             value: mapper(prepared, key, source),

@@ -44,6 +44,7 @@ function cloneShallowError(value: Error): Error {
 
     for (const key of Object.keys(value)) {
         writeOwnProperty({
+            functionName: "clone",
             target: cloned,
             key,
             value: (value as unknown as Record<string, unknown>)[key],

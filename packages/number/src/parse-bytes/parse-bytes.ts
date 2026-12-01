@@ -12,5 +12,9 @@ export function parseBytes(
 ): number | undefined {
     const standard: ByteStandardSettingType =
         parseBytesArguments.standard ?? "auto";
-    return parseBytesText({ value: parseBytesArguments.value, standard });
+    return parseBytesText({
+        value: parseBytesArguments.value,
+        standard,
+        functionName: "parseBytes",
+    });
 }

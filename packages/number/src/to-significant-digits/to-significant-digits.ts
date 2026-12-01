@@ -1,3 +1,4 @@
+import { formatExpectedError } from "@sgx4u/internal";
 import type { ToSignificantDigitsArgumentsType } from "./to-significant-digits.type.js";
 import { defaultRoundingMode } from "../constants/number-defaults.constants.js";
 import { assertRoundingMode } from "../utils/round-decimal.util.js";
@@ -16,10 +17,19 @@ export function toSignificantDigits(
         digits,
         mode = defaultRoundingMode,
     } = toSignificantDigitsArguments;
-    assertRoundingMode({ mode, argumentName: "mode" });
+    assertRoundingMode({
+        mode,
+        argumentName: "mode",
+        functionName: "toSignificantDigits",
+    });
     if (!Number.isInteger(digits) || digits < 1) {
         throw new RangeError(
-            `digits must be a positive integer. Received ${String(digits)}.`,
+            formatExpectedError(
+                "toSignificantDigits",
+                "digits",
+                "a positive integer",
+                digits,
+            ),
         );
     }
 

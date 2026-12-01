@@ -32,7 +32,7 @@ const sizeLimitConfig = [
         name: "ceilNumber",
         path: "dist/index.js",
         import: "{ ceilNumber }",
-        limit: "1 kB",
+        limit: "1.2 kB",
         brotli: true,
     },
     {
@@ -88,7 +88,7 @@ const sizeLimitConfig = [
         name: "createSeededRandom",
         path: "dist/index.js",
         import: "{ createSeededRandom }",
-        limit: "1 kB",
+        limit: "1.3 kB",
         brotli: true,
     },
     {
@@ -123,7 +123,7 @@ const sizeLimitConfig = [
         name: "floorNumber",
         path: "dist/index.js",
         import: "{ floorNumber }",
-        limit: "1 kB",
+        limit: "1.2 kB",
         brotli: true,
     },
     {
@@ -144,7 +144,7 @@ const sizeLimitConfig = [
         name: "formatCompactNumber",
         path: "dist/index.js",
         import: "{ formatCompactNumber }",
-        limit: "1 kB",
+        limit: "1.3 kB",
         brotli: true,
     },
     {
@@ -158,7 +158,7 @@ const sizeLimitConfig = [
         name: "formatEngineeringNotation",
         path: "dist/index.js",
         import: "{ formatEngineeringNotation }",
-        limit: "1 kB",
+        limit: "1.3 kB",
         brotli: true,
     },
     {
@@ -179,7 +179,7 @@ const sizeLimitConfig = [
         name: "formatNumberRange",
         path: "dist/index.js",
         import: "{ formatNumberRange }",
-        limit: "1 kB",
+        limit: "1.3 kB",
         brotli: true,
     },
     {
@@ -200,21 +200,21 @@ const sizeLimitConfig = [
         name: "formatPercent",
         path: "dist/index.js",
         import: "{ formatPercent }",
-        limit: "1 kB",
+        limit: "1.25 kB",
         brotli: true,
     },
     {
         name: "formatScientificNotation",
         path: "dist/index.js",
         import: "{ formatScientificNotation }",
-        limit: "1 kB",
+        limit: "1.3 kB",
         brotli: true,
     },
     {
         name: "formatUnit",
         path: "dist/index.js",
         import: "{ formatUnit }",
-        limit: "1 kB",
+        limit: "1.25 kB",
         brotli: true,
     },
     {
@@ -375,7 +375,7 @@ const sizeLimitConfig = [
         name: "getNumberFormatParts",
         path: "dist/index.js",
         import: "{ getNumberFormatParts }",
-        limit: "1 kB",
+        limit: "1.25 kB",
         brotli: true,
     },
     {
@@ -690,7 +690,7 @@ const sizeLimitConfig = [
         name: "parseCurrency",
         path: "dist/index.js",
         import: "{ parseCurrency }",
-        limit: "1.6 kB",
+        limit: "1.95 kB",
         brotli: true,
     },
     {
@@ -739,7 +739,7 @@ const sizeLimitConfig = [
         name: "parsePercent",
         path: "dist/index.js",
         import: "{ parsePercent }",
-        limit: "1.3 kB",
+        limit: "1.65 kB",
         brotli: true,
     },
     {
@@ -802,14 +802,14 @@ const sizeLimitConfig = [
         name: "roundNumber",
         path: "dist/index.js",
         import: "{ roundNumber }",
-        limit: "1 kB",
+        limit: "1.25 kB",
         brotli: true,
     },
     {
         name: "roundToIncrement",
         path: "dist/index.js",
         import: "{ roundToIncrement }",
-        limit: "1.3 kB",
+        limit: "1.6 kB",
         brotli: true,
     },
     {
@@ -900,14 +900,14 @@ const sizeLimitConfig = [
         name: "toSignificantDigits",
         path: "dist/index.js",
         import: "{ toSignificantDigits }",
-        limit: "1.1 kB",
+        limit: "1.45 kB",
         brotli: true,
     },
     {
         name: "truncateNumber",
         path: "dist/index.js",
         import: "{ truncateNumber }",
-        limit: "1 kB",
+        limit: "1.2 kB",
         brotli: true,
     },
     {

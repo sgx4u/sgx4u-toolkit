@@ -9,7 +9,7 @@ import {
 import type { PrototypeKeysType } from "../types/object-config.type.js";
 import type { PathStyleType } from "../types/path.type.js";
 import { readOwnProperty } from "./dangerous-key.util.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 import { readChoice, readPathDelimiter } from "./describe-received.util.js";
 
 import { isPlainObjectValue } from "./value-kind.util.js";
@@ -42,7 +42,10 @@ export type BoundObjectConfigType = {
  * @param config - The caller config, or `undefined` for the defaults.
  * @throws {@link RangeError} When a known option has a value this package does not accept.
  */
-export function readObjectConfig(config: unknown): BoundObjectConfigType {
+export function readObjectConfig(
+    config: unknown,
+    functionName: string,
+): BoundObjectConfigType {
     if (config === undefined) {
         return {
             pathDelimiter: defaultPathDelimiter,
@@ -53,55 +56,70 @@ export function readObjectConfig(config: unknown): BoundObjectConfigType {
 
     if (!isPlainObjectValue(config)) {
         throw new TypeError(
-            `\`config\` must be a plain object; received ${describeReceived(config)}.`,
+            formatExpectedError(
+                functionName,
+                "config",
+                "a plain object",
+                config,
+            ),
         );
     }
 
     const pathStyle = readNamedChoice({
         config,
-        name: "pathStyle",
+        name: "config.pathStyle",
         allowed: pathStyleValues,
         fallback: "dot",
+        functionName,
     });
     const pathDelimiter = readPathDelimiter({
         value: ownOption({ config, key: "pathDelimiter" }),
         fallback: defaultPathDelimiter,
+        functionName,
+        name: "config.pathDelimiter",
     });
     const prototypeKeys = readNamedChoice({
         config,
-        name: "prototypeKeys",
+        name: "config.prototypeKeys",
         allowed: prototypeKeyValues,
         fallback: "skip",
+        functionName,
     });
     readNamedChoice({
         config,
-        name: "arrayMerge",
+        name: "config.arrayMerge",
         allowed: arrayMergeValues,
         fallback: "replace",
+        functionName,
     });
     readNamedChoice({
         config,
-        name: "circular",
+        name: "config.circular",
         allowed: circularValues,
         fallback: "preserve",
+        functionName,
     });
     readNamedChoice({
         config,
-        name: "prototypes",
+        name: "config.prototypes",
         allowed: prototypePolicyValues,
         fallback: "strip",
+        functionName,
     });
     assertBooleanOption({
         value: ownOption({ config, key: "includeSymbols" }),
-        name: "includeSymbols",
+        name: "config.includeSymbols",
+        functionName,
     });
     assertBooleanOption({
         value: ownOption({ config, key: "includeNonEnumerable" }),
-        name: "includeNonEnumerable",
+        name: "config.includeNonEnumerable",
+        functionName,
     });
     assertBooleanOption({
         value: ownOption({ config, key: "preserveConsecutiveUppercase" }),
-        name: "preserveConsecutiveUppercase",
+        name: "config.preserveConsecutiveUppercase",
+        functionName,
     });
     return { pathDelimiter, pathStyle, prototypeKeys };
 }
@@ -117,17 +135,21 @@ function readNamedChoice<Choice extends string>({
     name,
     allowed,
     fallback,
+    functionName,
 }: {
     config: object;
     name: string;
     allowed: readonly Choice[];
     fallback: Choice;
+    functionName: string;
 }): Choice {
+    const optionName = name.slice(name.lastIndexOf(".") + 1);
     return readChoice({
-        value: ownOption({ config, key: name }),
+        value: ownOption({ config, key: optionName }),
         name,
         allowed,
         fallback,
+        functionName,
     });
 }
 
@@ -152,13 +174,15 @@ function ownOption({ config, key }: { config: object; key: string }): unknown {
 function assertBooleanOption({
     value,
     name,
+    functionName,
 }: {
     value: unknown;
     name: string;
+    functionName: string;
 }): void {
     if (value === undefined || typeof value === "boolean") return;
 
-    rejectOption({ name, value });
+    rejectOption({ name, value, functionName });
 }
 
 /**
@@ -169,11 +193,13 @@ function assertBooleanOption({
 function rejectOption({
     name,
     value,
+    functionName,
 }: {
     name: string;
     value: unknown;
+    functionName: string;
 }): never {
     throw new RangeError(
-        `\`${name}\` is invalid; received ${describeReceived(value)}.`,
+        formatExpectedError(functionName, name, "a boolean", value),
     );
 }
