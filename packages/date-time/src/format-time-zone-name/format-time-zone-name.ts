@@ -31,9 +31,14 @@ export function formatTimeZoneName({
     style = "long",
     at,
 }: FormatTimeZoneNameArgumentsType): string | undefined {
-    const zone = assertTimeZoneName({ timeZone, argumentName: "timeZone" });
+    const zone = assertTimeZoneName({
+        functionName: "formatTimeZoneName",
+        timeZone,
+        argumentName: "timeZone",
+    });
     if (!(styles as readonly string[]).includes(style)) {
         throw rangeError({
+            functionName: "formatTimeZoneName",
             argumentName: "style",
             requirement: "a time zone name style",
             value: style,
@@ -43,7 +48,11 @@ export function formatTimeZoneName({
     const instant =
         at === undefined
             ? resolveNow()
-            : readDateInput({ value: at, timeZone: zone });
+            : readDateInput({
+                  functionName: "formatTimeZoneName",
+                  value: at,
+                  timeZone: zone,
+              });
     if (instant === undefined) return undefined;
 
     const part = new Intl.DateTimeFormat(locale, {

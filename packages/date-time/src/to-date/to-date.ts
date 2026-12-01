@@ -20,8 +20,12 @@ export function toDate({
     date,
     timeZone,
 }: ToDateArgumentsType): Date | undefined {
-    const zone = resolveTimeZone({ timeZone });
-    const resolved = readDateInput({ value: date, timeZone: zone });
+    const zone = resolveTimeZone({ functionName: "toDate", timeZone });
+    const resolved = readDateInput({
+        functionName: "toDate",
+        value: date,
+        timeZone: zone,
+    });
     if (resolved === undefined) return undefined;
 
     return new Date(resolved.getTime());

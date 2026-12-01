@@ -34,6 +34,7 @@ export function differenceInCalendarUnit({
 }: DifferenceInCalendarUnitArgumentsType): number | undefined {
     if (typeof unit !== "string") {
         throw typeError({
+            functionName: "differenceInCalendarUnit",
             argumentName: "unit",
             requirement: "a calendar unit",
             value: unit,
@@ -42,25 +43,41 @@ export function differenceInCalendarUnit({
 
     if (!(calendarUnitNames as readonly string[]).includes(unit)) {
         throw rangeError({
+            functionName: "differenceInCalendarUnit",
             argumentName: "unit",
             requirement: "a calendar unit",
             value: unit,
         });
     }
 
-    const zone = resolveTimeZone({ timeZone });
-    const laterInstant = readDateInput({ value: later, timeZone: zone });
-    const earlierInstant = readDateInput({ value: earlier, timeZone: zone });
+    const zone = resolveTimeZone({
+        functionName: "differenceInCalendarUnit",
+        timeZone,
+    });
+    const laterInstant = readDateInput({
+        functionName: "differenceInCalendarUnit",
+        value: later,
+        timeZone: zone,
+    });
+    const earlierInstant = readDateInput({
+        functionName: "differenceInCalendarUnit",
+        value: earlier,
+        timeZone: zone,
+    });
 
     if (laterInstant === undefined || earlierInstant === undefined) {
         return undefined;
     }
 
     return calendarBoundariesBetween({
+        functionName: "differenceInCalendarUnit",
         laterEpoch: laterInstant.getTime(),
         earlierEpoch: earlierInstant.getTime(),
         unit,
         timeZone: zone,
-        weekStartsOn: resolveWeekStartsOn(weekStartsOn),
+        weekStartsOn: resolveWeekStartsOn({
+            weekStartsOn: weekStartsOn,
+            functionName: "differenceInCalendarUnit",
+        }),
     });
 }

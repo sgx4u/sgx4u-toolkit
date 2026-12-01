@@ -23,7 +23,10 @@ import type { GetFiscalYearIntervalArgumentsType } from "./get-fiscal-year-inter
 export function getFiscalYearInterval(
     getFiscalYearIntervalArguments: GetFiscalYearIntervalArgumentsType,
 ): IntervalType | undefined {
-    const settings = readFiscalSettings(getFiscalYearIntervalArguments);
+    const settings = readFiscalSettings({
+        options: getFiscalYearIntervalArguments,
+        functionName: "getFiscalYearInterval",
+    });
     if (
         typeof getFiscalYearIntervalArguments.fiscalYear !== "number" ||
         !Number.isInteger(getFiscalYearIntervalArguments.fiscalYear)
@@ -32,6 +35,7 @@ export function getFiscalYearInterval(
     }
 
     const timeZone = resolveTimeZone({
+        functionName: "getFiscalYearInterval",
         timeZone: getFiscalYearIntervalArguments.timeZone,
     });
     const startYear = fiscalStartCalendarYear({
@@ -39,6 +43,7 @@ export function getFiscalYearInterval(
         settings,
     });
     const start = instantFromWallTime({
+        functionName: "getFiscalYearInterval",
         parts: {
             year: startYear,
             month: settings.startMonth,
@@ -52,6 +57,7 @@ export function getFiscalYearInterval(
         disambiguation: "compatible",
     });
     const end = instantFromWallTime({
+        functionName: "getFiscalYearInterval",
         parts: {
             year: startYear + 1,
             month: settings.startMonth,

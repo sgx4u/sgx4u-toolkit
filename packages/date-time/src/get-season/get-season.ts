@@ -40,6 +40,7 @@ export function getSeason({
 }: GetSeasonArgumentsType): SeasonType | undefined {
     if (hemisphere !== "northern" && hemisphere !== "southern") {
         throw rangeError({
+            functionName: "getSeason",
             argumentName: "hemisphere",
             requirement: `"northern" or "southern"`,
             value: hemisphere,
@@ -48,14 +49,19 @@ export function getSeason({
 
     if (method !== "meteorological" && method !== "astronomical") {
         throw rangeError({
+            functionName: "getSeason",
             argumentName: "method",
             requirement: `"meteorological" or "astronomical"`,
             value: method,
         });
     }
 
-    const zone = resolveTimeZone({ timeZone });
-    const instant = readDateInput({ value: date, timeZone: zone });
+    const zone = resolveTimeZone({ functionName: "getSeason", timeZone });
+    const instant = readDateInput({
+        functionName: "getSeason",
+        value: date,
+        timeZone: zone,
+    });
     if (instant === undefined) return undefined;
 
     const parts = readDateParts({

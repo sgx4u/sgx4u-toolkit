@@ -16,8 +16,12 @@ export function getQuarter({
     date,
     timeZone,
 }: GetQuarterArgumentsType): 1 | 2 | 3 | 4 | undefined {
-    const zone = resolveTimeZone({ timeZone });
-    const instant = readDateInput({ value: date, timeZone: zone });
+    const zone = resolveTimeZone({ functionName: "getQuarter", timeZone });
+    const instant = readDateInput({
+        functionName: "getQuarter",
+        value: date,
+        timeZone: zone,
+    });
     if (instant === undefined) return undefined;
 
     const parts = readDateParts({

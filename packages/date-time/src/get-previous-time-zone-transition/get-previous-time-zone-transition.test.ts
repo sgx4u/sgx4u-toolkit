@@ -53,7 +53,7 @@ describe("getPreviousTimeZoneTransition", () => {
                 date: "2026-01-15T00:00:00Z",
                 timeZone: "Mars/Base",
             }),
-        ).toThrow("`timeZone`");
+        ).toThrow('"timeZone"');
         expect(() =>
             getPreviousTimeZoneTransition({
                 date: "2026-01-15T00:00:00Z",
@@ -65,12 +65,12 @@ describe("getPreviousTimeZoneTransition", () => {
                 date: "2026-01-15T00:00:00Z",
                 timeZone: 5 as never,
             }),
-        ).toThrow("`timeZone`");
+        ).toThrow('"timeZone"');
         expect(() =>
             getPreviousTimeZoneTransition({
                 date: "nope",
                 timeZone: "America/New_York",
             }),
-        ).toThrow("`date`");
+        ).toThrow('"date"');
     });
 });

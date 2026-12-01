@@ -17,6 +17,7 @@ import { parseDurationWords } from "../utils/duration-text.util.js";
 export function parseDurationText(value: string): DurationType | undefined {
     if (typeof value !== "string") {
         throw typeError({
+            functionName: "parseDurationText",
             argumentName: "value",
             requirement: "a string",
             value,

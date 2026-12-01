@@ -18,9 +18,12 @@ export function clampDate({
     start,
     end,
 }: ClampDateArgumentsType): Date | undefined {
-    const instant = readDateInput({ value: date });
-    const startDate = readDateInput({ value: start });
-    const endDate = readDateInput({ value: end });
+    const instant = readDateInput({ functionName: "clampDate", value: date });
+    const startDate = readDateInput({
+        functionName: "clampDate",
+        value: start,
+    });
+    const endDate = readDateInput({ functionName: "clampDate", value: end });
     if (
         instant === undefined ||
         startDate === undefined ||
@@ -31,7 +34,7 @@ export function clampDate({
 
     if (startDate.getTime() > endDate.getTime()) {
         throw new RangeError(
-            "`start` must be at or before `end`; received a start after the end.",
+            'clampDate: expected "start" to be at or before "end", but received a start after the end.',
         );
     }
 

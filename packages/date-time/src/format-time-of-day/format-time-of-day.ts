@@ -36,6 +36,7 @@ export function formatTimeOfDay({
         precision !== "millisecond"
     ) {
         throw rangeError({
+            functionName: "formatTimeOfDay",
             argumentName: "precision",
             requirement: `"minute", "second", or "millisecond"`,
             value: precision,
@@ -44,6 +45,7 @@ export function formatTimeOfDay({
 
     if (hourCycle !== undefined && hourCycle !== "h12" && hourCycle !== "h23") {
         throw rangeError({
+            functionName: "formatTimeOfDay",
             argumentName: "hourCycle",
             requirement: `"h12" or "h23"`,
             value: hourCycle,

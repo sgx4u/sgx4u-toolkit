@@ -22,8 +22,15 @@ export function toExcelSerialDate({
     dateSystem: dateSystemInput,
 }: ToExcelSerialDateArgumentsType): number | undefined {
     const dateSystem = readDateSystem(dateSystemInput);
-    const zone = resolveTimeZone({ timeZone });
-    const resolved = readDateInput({ value: date, timeZone: zone });
+    const zone = resolveTimeZone({
+        functionName: "toExcelSerialDate",
+        timeZone,
+    });
+    const resolved = readDateInput({
+        functionName: "toExcelSerialDate",
+        value: date,
+        timeZone: zone,
+    });
     if (resolved === undefined) return undefined;
 
     const parts = readDateParts({
@@ -33,6 +40,7 @@ export function toExcelSerialDate({
     const serial = serialFromParts({ parts, dateSystem });
     if (dateSystem === 1900 && serial < 1) {
         throw rangeError({
+            functionName: "toExcelSerialDate",
             argumentName: "date",
             requirement: "a date on or after 1900-01-01",
             value: date,
@@ -41,6 +49,7 @@ export function toExcelSerialDate({
 
     if (dateSystem === 1904 && serial < 0) {
         throw rangeError({
+            functionName: "toExcelSerialDate",
             argumentName: "date",
             requirement: "a date on or after 1904-01-01",
             value: date,
@@ -58,6 +67,7 @@ export function readDateSystem(value: 1900 | 1904 | undefined): 1900 | 1904 {
     if (value === undefined) return 1900;
     if (value !== 1900 && value !== 1904) {
         throw rangeError({
+            functionName: "toExcelSerialDate",
             argumentName: "dateSystem",
             requirement: "1900 or 1904",
             value,

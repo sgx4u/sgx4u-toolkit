@@ -15,6 +15,7 @@ import { parseRFC2822Text } from "../utils/rfc2822.util.js";
 export function parseRFC2822Date(value: string): Date | undefined {
     if (typeof value !== "string") {
         throw typeError({
+            functionName: "parseRFC2822Date",
             argumentName: "value",
             requirement: "a string",
             value,

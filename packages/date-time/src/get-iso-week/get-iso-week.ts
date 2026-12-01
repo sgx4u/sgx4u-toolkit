@@ -15,8 +15,12 @@ export function getISOWeek({
     date,
     timeZone,
 }: GetISOWeekArgumentsType): number | undefined {
-    const zone = resolveTimeZone({ timeZone });
-    const instant = readDateInput({ value: date, timeZone: zone });
+    const zone = resolveTimeZone({ functionName: "getISOWeek", timeZone });
+    const instant = readDateInput({
+        functionName: "getISOWeek",
+        value: date,
+        timeZone: zone,
+    });
     if (instant === undefined) return undefined;
 
     const parts = readDateParts({

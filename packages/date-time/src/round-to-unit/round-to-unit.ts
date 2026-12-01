@@ -27,19 +27,28 @@ export function roundToUnit({
 }: RoundToUnitArgumentsType): Date | undefined {
     if (mode !== "nearest" && mode !== "down" && mode !== "up") {
         throw rangeError({
+            functionName: "roundToUnit",
             argumentName: "mode",
             requirement: `"nearest", "down", or "up"`,
             value: mode,
         });
     }
 
-    const zone = resolveTimeZone({ timeZone });
-    const resolved = readDateInput({ value: date, timeZone: zone });
+    const zone = resolveTimeZone({ functionName: "roundToUnit", timeZone });
+    const resolved = readDateInput({
+        functionName: "roundToUnit",
+        value: date,
+        timeZone: zone,
+    });
     if (resolved === undefined) return undefined;
 
-    const boundaryUnit = assertBoundaryUnit({ value: unit });
+    const boundaryUnit = assertBoundaryUnit({
+        functionName: "roundToUnit",
+        value: unit,
+    });
     return new Date(
         roundInstant({
+            functionName: "roundToUnit",
             epochMilliseconds: resolved.getTime(),
             unit: boundaryUnit as TimeUnitType,
             timeZone: zone,

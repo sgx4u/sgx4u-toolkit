@@ -23,9 +23,14 @@ export function getNextOpeningTime({
     schedule,
     timeZone,
 }: GetNextOpeningTimeArgumentsType): Date | undefined {
-    const zone = resolveTimeZone({ timeZone });
+    const zone = resolveTimeZone({
+        functionName: "getNextOpeningTime",
+        timeZone,
+    });
     const opening = nextOpening({
+        functionName: "getNextOpeningTime",
         epochMilliseconds: resolveDateInput({
+            functionName: "getNextOpeningTime",
             value: date,
             argumentName: "date",
             timeZone: zone,

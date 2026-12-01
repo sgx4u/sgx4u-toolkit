@@ -17,11 +17,16 @@ import type { GetFiscalQuarterArgumentsType } from "./get-fiscal-quarter.type.js
 export function getFiscalQuarter(
     getFiscalQuarterArguments: GetFiscalQuarterArgumentsType,
 ): 1 | 2 | 3 | 4 | undefined {
-    const settings = readFiscalSettings(getFiscalQuarterArguments);
+    const settings = readFiscalSettings({
+        options: getFiscalQuarterArguments,
+        functionName: "getFiscalQuarter",
+    });
     const timeZone = resolveTimeZone({
+        functionName: "getFiscalQuarter",
         timeZone: getFiscalQuarterArguments.timeZone,
     });
     const instant = readDateInput({
+        functionName: "getFiscalQuarter",
         value: getFiscalQuarterArguments.date,
         timeZone,
     });

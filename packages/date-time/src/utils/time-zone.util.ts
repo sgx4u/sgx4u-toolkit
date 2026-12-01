@@ -71,15 +71,17 @@ export function isAcceptedTimeZone(timeZone: unknown): boolean {
  * @throws {@link RangeError} When `timeZone` is not a known zone or offset.
  */
 export function resolveTimeZone({
+    functionName,
     timeZone,
     argumentName = "timeZone",
 }: {
     timeZone: string | undefined;
     argumentName?: string | undefined;
+    functionName: string;
 }): string {
     if (timeZone === undefined) return readSystemTimeZone();
 
-    return assertTimeZoneName({ timeZone, argumentName });
+    return assertTimeZoneName({ functionName, timeZone, argumentName });
 }
 
 /**
@@ -128,7 +130,9 @@ export function instantFromWallTime({
     parts,
     timeZone,
     disambiguation,
+    functionName,
 }: {
+    functionName: string;
     parts: Required<DatePartsInputType>;
     timeZone: string;
     disambiguation: DisambiguationType;
@@ -178,6 +182,7 @@ export function instantFromWallTime({
         }
 
         return chooseInstant({
+            functionName: functionName,
             matches,
             candidates: matches,
             disambiguation,
@@ -201,6 +206,7 @@ export function instantFromWallTime({
     }
 
     return chooseInstant({
+        functionName: functionName,
         matches,
         candidates,
         disambiguation,
@@ -216,14 +222,18 @@ export function instantFromWallTime({
  * @throws {@link RangeError} When `timeZone` is not a known zone or offset.
  */
 export function assertTimeZoneName({
+    functionName,
     timeZone,
     argumentName = "timeZone",
 }: {
     timeZone: unknown;
     argumentName?: string | undefined;
+    functionName: string;
 }): string {
     if (typeof timeZone !== "string") {
         throw typeError({
+            functionName,
+
             argumentName,
             requirement: "an IANA time zone or ±HH:mm offset",
             value: timeZone,
@@ -231,9 +241,13 @@ export function assertTimeZoneName({
     }
 
     if (!isAcceptedTimeZone(timeZone)) {
-        throw new RangeError(
-            `\`${argumentName}\` must be an IANA time zone or ±HH:mm offset; received ${JSON.stringify(timeZone)}.`,
-        );
+        throw rangeError({
+            functionName,
+
+            argumentName,
+            requirement: "an IANA time zone or ±HH:mm offset",
+            value: timeZone,
+        });
     }
 
     return timeZone;
@@ -244,13 +258,21 @@ export function assertTimeZoneName({
  * @throws {@link TypeError} When `value` is not a string.
  * @throws {@link RangeError} When `value` is not one of the four modes.
  */
-export function resolveDisambiguation(
-    value: DisambiguationType | undefined,
-): DisambiguationType {
+export function resolveDisambiguation({
+    value,
+    functionName,
+    parameterPath = "disambiguation",
+}: {
+    value: DisambiguationType | undefined;
+    functionName: string;
+    parameterPath?: string | undefined;
+}): DisambiguationType {
     if (value === undefined) return "compatible";
     if (typeof value !== "string") {
         throw typeError({
-            argumentName: "disambiguation",
+            functionName,
+
+            argumentName: parameterPath,
             requirement: `"compatible", "earlier", "later", or "reject"`,
             value,
         });
@@ -263,7 +285,9 @@ export function resolveDisambiguation(
         value !== "reject"
     ) {
         throw rangeError({
-            argumentName: "disambiguation",
+            functionName,
+
+            argumentName: parameterPath,
             requirement: `"compatible", "earlier", "later", or "reject"`,
             value,
         });
@@ -450,7 +474,9 @@ function chooseInstant({
     disambiguation,
     timeZone,
     parts,
+    functionName,
 }: {
+    functionName: string;
     matches: readonly number[];
     candidates: readonly number[];
     disambiguation: DisambiguationType;
@@ -465,7 +491,12 @@ function chooseInstant({
 
     if (orderedMatches.length > 1) {
         if (disambiguation === "reject") {
-            throw ambiguousTimeError({ timeZone, parts, status: "repeated" });
+            throw ambiguousTimeError({
+                functionName: functionName,
+                timeZone,
+                parts,
+                status: "repeated",
+            });
         }
 
         return (
@@ -479,11 +510,21 @@ function chooseInstant({
     const earlier = orderedCandidates[0];
     const later = orderedCandidates[orderedCandidates.length - 1];
     if (earlier === undefined || later === undefined || earlier === later) {
-        throw ambiguousTimeError({ timeZone, parts, status: "skipped" });
+        throw ambiguousTimeError({
+            functionName: functionName,
+            timeZone,
+            parts,
+            status: "skipped",
+        });
     }
 
     if (disambiguation === "reject") {
-        throw ambiguousTimeError({ timeZone, parts, status: "skipped" });
+        throw ambiguousTimeError({
+            functionName: functionName,
+            timeZone,
+            parts,
+            status: "skipped",
+        });
     }
 
     if (disambiguation === "earlier") return earlier;
@@ -504,14 +545,16 @@ function ambiguousTimeError({
     timeZone,
     parts,
     status,
+    functionName,
 }: {
+    functionName: string;
     timeZone: string;
     parts: Required<DatePartsInputType>;
     status: "skipped" | "repeated";
 }): RangeError {
     const wallTime = `${String(parts.year)}-${String(parts.month).padStart(2, "0")}-${String(parts.day).padStart(2, "0")} ${String(parts.hour).padStart(2, "0")}:${String(parts.minute).padStart(2, "0")}`;
     return new RangeError(
-        `\`parts\` is a ${status} time in ${JSON.stringify(timeZone)}; received ${wallTime}.`,
+        `${functionName}: expected "parts" not to be a ${status} time in ${JSON.stringify(timeZone)}, but received ${wallTime}.`,
     );
 }
 
@@ -540,9 +583,12 @@ function formatterFor(timeZone: string): Intl.DateTimeFormat {
 
         return formatter;
     } catch {
-        throw new RangeError(
-            `\`timeZone\` must be an IANA time zone or ±HH:mm offset; received ${JSON.stringify(timeZone)}.`,
-        );
+        throw rangeError({
+            functionName: "resolveTimeZone",
+            argumentName: "timeZone",
+            requirement: "an IANA time zone or ±HH:mm offset",
+            value: timeZone,
+        });
     }
 }
 
@@ -553,13 +599,21 @@ function formatterFor(timeZone: string): Intl.DateTimeFormat {
  * @throws {@link TypeError} When the value is not a number.
  * @throws {@link RangeError} When the value is not an ISO weekday.
  */
-export function resolveWeekStartsOn(
-    weekStartsOn: WeekdayType | undefined,
-): WeekdayType {
+export function resolveWeekStartsOn({
+    weekStartsOn,
+    functionName,
+    parameterPath = "weekStartsOn",
+}: {
+    weekStartsOn: WeekdayType | undefined;
+    functionName: string;
+    parameterPath?: string | undefined;
+}): WeekdayType {
     if (weekStartsOn === undefined) return 1;
     if (typeof weekStartsOn !== "number") {
         throw typeError({
-            argumentName: "weekStartsOn",
+            functionName,
+
+            argumentName: parameterPath,
             requirement: "an ISO weekday from 1 to 7",
             value: weekStartsOn,
         });
@@ -571,7 +625,9 @@ export function resolveWeekStartsOn(
         weekStartsOn > 7
     ) {
         throw rangeError({
-            argumentName: "weekStartsOn",
+            functionName,
+
+            argumentName: parameterPath,
             requirement: "an ISO weekday from 1 to 7",
             value: weekStartsOn,
         });

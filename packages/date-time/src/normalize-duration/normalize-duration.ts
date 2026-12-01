@@ -62,6 +62,7 @@ export function normalizeDuration({
     if (checked === undefined) return undefined;
     if (!isTimeUnit(largestUnitInput)) {
         throw rangeError({
+            functionName: "normalizeDuration",
             argumentName: "largestUnit",
             requirement: "a time unit",
             value: largestUnitInput,
@@ -69,11 +70,19 @@ export function normalizeDuration({
     }
 
     if (relativeTo !== undefined) {
-        const zone = resolveTimeZone({ timeZone });
-        const start = readDateInput({ value: relativeTo, timeZone: zone });
+        const zone = resolveTimeZone({
+            functionName: "normalizeDuration",
+            timeZone,
+        });
+        const start = readDateInput({
+            functionName: "normalizeDuration",
+            value: relativeTo,
+            timeZone: zone,
+        });
         if (start === undefined) return undefined;
 
         const end = addDurationToInstant({
+            functionName: "normalizeDuration",
             epochMilliseconds: start.getTime(),
             duration: checked,
             timeZone: zone,
@@ -81,6 +90,7 @@ export function normalizeDuration({
             overflow: "constrain",
         });
         return durationBetweenInstants({
+            functionName: "normalizeDuration",
             laterEpoch: end,
             earlierEpoch: start.getTime(),
             timeZone: zone,

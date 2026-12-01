@@ -28,15 +28,21 @@ export function changeTimeZoneKeepingWallTime({
     disambiguation,
 }: ChangeTimeZoneKeepingWallTimeArgumentsType): Date | undefined {
     const source = assertTimeZoneName({
+        functionName: "changeTimeZoneKeepingWallTime",
         timeZone: fromTimeZone,
         argumentName: "fromTimeZone",
     });
     const target = assertTimeZoneName({
+        functionName: "changeTimeZoneKeepingWallTime",
         timeZone: toTimeZone,
         argumentName: "toTimeZone",
     });
 
-    const instant = readDateInput({ value: date, timeZone: source });
+    const instant = readDateInput({
+        functionName: "changeTimeZoneKeepingWallTime",
+        value: date,
+        timeZone: source,
+    });
     if (instant === undefined) return undefined;
 
     const parts = readDateParts({
@@ -45,9 +51,13 @@ export function changeTimeZoneKeepingWallTime({
     });
     return new Date(
         instantFromWallTime({
+            functionName: "changeTimeZoneKeepingWallTime",
             parts,
             timeZone: target,
-            disambiguation: resolveDisambiguation(disambiguation),
+            disambiguation: resolveDisambiguation({
+                value: disambiguation,
+                functionName: "changeTimeZoneKeepingWallTime",
+            }),
         }),
     );
 }

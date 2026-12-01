@@ -31,25 +31,38 @@ export function getPreviousCronRuns({
     if (parsed === undefined) return [];
 
     const count = assertIntegerInRange({
+        functionName: "getPreviousCronRuns",
         value: requestedCount ?? 1,
         argumentName: "count",
         minimum: 1,
         maximum: 1_000,
     });
-    const zone = resolveTimeZone({ timeZone });
+    const zone = resolveTimeZone({
+        functionName: "getPreviousCronRuns",
+        timeZone,
+    });
     const before =
         now === undefined
             ? resolveNow().getTime()
-            : readDateInput({ value: now, timeZone: zone })?.getTime();
+            : readDateInput({
+                  functionName: "getPreviousCronRuns",
+                  value: now,
+                  timeZone: zone,
+              })?.getTime();
     if (before === undefined) return undefined;
 
     const earliest =
         startDate === undefined
             ? undefined
-            : readDateInput({ value: startDate, timeZone: zone })?.getTime();
+            : readDateInput({
+                  functionName: "getPreviousCronRuns",
+                  value: startDate,
+                  timeZone: zone,
+              })?.getTime();
     if (startDate !== undefined && earliest === undefined) return undefined;
 
     return earlierCronRuns({
+        functionName: "getPreviousCronRuns",
         schedule: parsed,
         before,
         count,

@@ -42,7 +42,7 @@ describe("parseUTCOffset", () => {
             TypeError,
         );
         expect(() => parseUTCOffset(null as unknown as string)).toThrow(
-            "`value` must be a string; received null.",
+            'parseUTCOffset: expected "value" to be a string, but received null.',
         );
     });
 });

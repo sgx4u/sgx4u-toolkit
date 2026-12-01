@@ -19,11 +19,16 @@ import type { GetFiscalYearArgumentsType } from "./get-fiscal-year.type.js";
 export function getFiscalYear(
     getFiscalYearArguments: GetFiscalYearArgumentsType,
 ): number | undefined {
-    const settings = readFiscalSettings(getFiscalYearArguments);
+    const settings = readFiscalSettings({
+        options: getFiscalYearArguments,
+        functionName: "getFiscalYear",
+    });
     const timeZone = resolveTimeZone({
+        functionName: "getFiscalYear",
         timeZone: getFiscalYearArguments.timeZone,
     });
     const instant = readDateInput({
+        functionName: "getFiscalYear",
         value: getFiscalYearArguments.date,
         timeZone,
     });

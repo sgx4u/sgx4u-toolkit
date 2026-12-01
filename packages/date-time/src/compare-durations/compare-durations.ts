@@ -74,20 +74,29 @@ function durationMilliseconds({
         relativeTo === undefined
     ) {
         throw rangeError({
+            functionName: "compareDurations",
             argumentName,
-            requirement: "free of months and years, or pass `relativeTo`",
+            requirement: 'free of months and years, or pass "relativeTo"',
             value: duration,
         });
     }
 
     if (relativeTo !== undefined) {
-        const zone = resolveTimeZone({ timeZone });
-        const start = readDateInput({ value: relativeTo, timeZone: zone });
+        const zone = resolveTimeZone({
+            functionName: "compareDurations",
+            timeZone,
+        });
+        const start = readDateInput({
+            functionName: "compareDurations",
+            value: relativeTo,
+            timeZone: zone,
+        });
         if (start === undefined) return undefined;
 
         return (
             Math.trunc(
                 addDurationToInstant({
+                    functionName: "compareDurations",
                     epochMilliseconds: start.getTime(),
                     duration: checked,
                     timeZone: zone,

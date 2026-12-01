@@ -23,9 +23,14 @@ export function getNextClosingTime({
     schedule,
     timeZone,
 }: GetNextClosingTimeArgumentsType): Date | undefined {
-    const zone = resolveTimeZone({ timeZone });
+    const zone = resolveTimeZone({
+        functionName: "getNextClosingTime",
+        timeZone,
+    });
     const closing = nextClosing({
+        functionName: "getNextClosingTime",
         epochMilliseconds: resolveDateInput({
+            functionName: "getNextClosingTime",
             value: date,
             argumentName: "date",
             timeZone: zone,

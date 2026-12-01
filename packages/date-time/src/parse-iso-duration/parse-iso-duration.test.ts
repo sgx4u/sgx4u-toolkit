@@ -53,7 +53,7 @@ describe("parseISODuration", () => {
             TypeError,
         );
         expect(() => parseISODuration(60 as unknown as string)).toThrow(
-            "`value` must be a string; received 60.",
+            'parseISODuration: expected "value" to be a string, but received 60.',
         );
     });
 });

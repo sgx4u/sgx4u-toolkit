@@ -26,18 +26,32 @@ export function parseNaturalDate({
 }: ParseNaturalDateArgumentsType): Date | undefined {
     if (typeof text !== "string") {
         throw typeError({
+            functionName: "parseNaturalDate",
             argumentName: "text",
             requirement: "a string",
             value: text,
         });
     }
 
-    const zone = resolveTimeZone({ timeZone });
+    const zone = resolveTimeZone({
+        functionName: "parseNaturalDate",
+        timeZone,
+    });
     const now =
         nowInput === undefined
             ? resolveNow().getTime()
-            : readDateInput({ value: nowInput, timeZone: zone })?.getTime();
+            : readDateInput({
+                  functionName: "parseNaturalDate",
+                  value: nowInput,
+                  timeZone: zone,
+              })?.getTime();
     if (now === undefined) return undefined;
 
-    return parseEnglishDate({ text, now, timeZone: zone, preferFuture });
+    return parseEnglishDate({
+        functionName: "parseNaturalDate",
+        text,
+        now,
+        timeZone: zone,
+        preferFuture,
+    });
 }

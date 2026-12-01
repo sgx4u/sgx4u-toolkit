@@ -134,7 +134,9 @@ describe("formatRelativeCalendarDay", () => {
                 now: "2026-01-02T00:00:00Z",
                 timeStyle: "long" as "short",
             }),
-        ).toThrow('`timeStyle` must be "short" or "medium"; received "long".');
+        ).toThrow(
+            'formatRelativeCalendarDay: expected "timeStyle" to be "short" or "medium", but received "long".',
+        );
         expect(
             formatRelativeCalendarDay({
                 date: "nope",

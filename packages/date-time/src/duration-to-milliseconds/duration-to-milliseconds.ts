@@ -29,20 +29,29 @@ export function durationToMilliseconds({
         relativeTo === undefined
     ) {
         throw rangeError({
+            functionName: "durationToMilliseconds",
             argumentName: "duration",
-            requirement: "free of months and years, or pass `relativeTo`",
+            requirement: 'free of months and years, or pass "relativeTo"',
             value: duration,
         });
     }
 
     if (relativeTo !== undefined) {
-        const zone = resolveTimeZone({ timeZone });
-        const start = readDateInput({ value: relativeTo, timeZone: zone });
+        const zone = resolveTimeZone({
+            functionName: "durationToMilliseconds",
+            timeZone,
+        });
+        const start = readDateInput({
+            functionName: "durationToMilliseconds",
+            value: relativeTo,
+            timeZone: zone,
+        });
         if (start === undefined) return undefined;
 
         return (
             Math.trunc(
                 addDurationToInstant({
+                    functionName: "durationToMilliseconds",
                     epochMilliseconds: start.getTime(),
                     duration: checked,
                     timeZone: zone,

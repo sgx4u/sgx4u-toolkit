@@ -11,8 +11,11 @@ import type { IsAfterArgumentsType } from "./is-after.type.js";
  * isAfter({ date: "2024-01-02T00:00:00Z", reference: "2024-01-01T00:00:00Z" }); // true
  */
 export function isAfter({ date, reference }: IsAfterArgumentsType): boolean {
-    const dateInstant = readDateInput({ value: date });
-    const referenceInstant = readDateInput({ value: reference });
+    const dateInstant = readDateInput({ functionName: "isAfter", value: date });
+    const referenceInstant = readDateInput({
+        functionName: "isAfter",
+        value: reference,
+    });
     if (dateInstant === undefined || referenceInstant === undefined) {
         return false;
     }

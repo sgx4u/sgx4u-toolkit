@@ -19,6 +19,7 @@ const timeExpression =
 export function parseTimeOfDay(value: string): TimeOfDayType | undefined {
     if (typeof value !== "string") {
         throw typeError({
+            functionName: "parseTimeOfDay",
             argumentName: "value",
             requirement: "a string",
             value,

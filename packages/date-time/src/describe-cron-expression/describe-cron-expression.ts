@@ -17,6 +17,7 @@ export function describeCronExpression({
 }: DescribeCronExpressionArgumentsType): string {
     if (hourCycle !== "h12" && hourCycle !== "h23") {
         throw rangeError({
+            functionName: "describeCronExpression",
             argumentName: "hourCycle",
             requirement: `"h12" or "h23"`,
             value: hourCycle,

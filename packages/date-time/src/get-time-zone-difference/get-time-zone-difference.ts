@@ -20,15 +20,22 @@ export function getTimeZoneDifference({
     at,
 }: GetTimeZoneDifferenceArgumentsType): number | undefined {
     const first = assertTimeZoneName({
+        functionName: "getTimeZoneDifference",
         timeZone: firstTimeZone,
         argumentName: "firstTimeZone",
     });
     const second = assertTimeZoneName({
+        functionName: "getTimeZoneDifference",
         timeZone: secondTimeZone,
         argumentName: "secondTimeZone",
     });
     const instant =
-        at === undefined ? resolveNow() : readDateInput({ value: at });
+        at === undefined
+            ? resolveNow()
+            : readDateInput({
+                  functionName: "getTimeZoneDifference",
+                  value: at,
+              });
     if (instant === undefined) return undefined;
 
     const epochMilliseconds = instant.getTime();

@@ -25,8 +25,12 @@ export function getAge({
     timeZone,
     leapDayBirthdayInCommonYears,
 }: GetAgeArgumentsType): number | undefined {
-    const zone = resolveTimeZone({ timeZone });
-    const birth = readDateInput({ value: birthDate, timeZone: zone });
+    const zone = resolveTimeZone({ functionName: "getAge", timeZone });
+    const birth = readDateInput({
+        functionName: "getAge",
+        value: birthDate,
+        timeZone: zone,
+    });
     const reference = readNow({ now, timeZone: zone });
     if (birth === undefined || reference === undefined) return undefined;
     if (birth.getTime() > reference.getTime()) return undefined;
@@ -72,6 +76,7 @@ export function readLeapDayPolicy(
     if (value === undefined) return "march-1";
     if (value !== "march-1" && value !== "february-28") {
         throw rangeError({
+            functionName: "getAge",
             argumentName: "leapDayBirthdayInCommonYears",
             requirement: `"march-1" or "february-28"`,
             value,
@@ -91,5 +96,5 @@ function readNow({
 }): Date | undefined {
     if (now === undefined) return new Date(Date.now());
 
-    return readDateInput({ value: now, timeZone });
+    return readDateInput({ functionName: "getAge", value: now, timeZone });
 }

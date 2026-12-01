@@ -27,13 +27,17 @@ export function createHolidayPredicate({
 }: CreateHolidayPredicateArgumentsType): (date: Date) => boolean {
     if (!Array.isArray(rules)) {
         throw typeError({
+            functionName: "createHolidayPredicate",
             argumentName: "rules",
             requirement: "an array of holiday rules",
             value: rules,
         });
     }
 
-    const zone = resolveTimeZone({ timeZone });
+    const zone = resolveTimeZone({
+        functionName: "createHolidayPredicate",
+        timeZone,
+    });
     const matchObserved = matchObservedDate ?? true;
     const cache = new Map<number, HolidayType[]>();
 

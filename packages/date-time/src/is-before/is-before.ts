@@ -11,8 +11,14 @@ import type { IsBeforeArgumentsType } from "./is-before.type.js";
  * isBefore({ date: "2024-01-01T00:00:00Z", reference: "2024-01-02T00:00:00Z" }); // true
  */
 export function isBefore({ date, reference }: IsBeforeArgumentsType): boolean {
-    const dateInstant = readDateInput({ value: date });
-    const referenceInstant = readDateInput({ value: reference });
+    const dateInstant = readDateInput({
+        functionName: "isBefore",
+        value: date,
+    });
+    const referenceInstant = readDateInput({
+        functionName: "isBefore",
+        value: reference,
+    });
     if (dateInstant === undefined || referenceInstant === undefined) {
         return false;
     }

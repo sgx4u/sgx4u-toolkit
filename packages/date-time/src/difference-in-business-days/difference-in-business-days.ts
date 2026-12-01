@@ -29,16 +29,19 @@ export function differenceInBusinessDays({
     timeZone,
 }: DifferenceInBusinessDaysArgumentsType): number | undefined {
     const resolved = resolveBusinessCalendar({
+        functionName: "differenceInBusinessDays",
         workingDays,
         businessHours,
         holidays,
         timeZone,
     });
     const laterInstant = readDateInput({
+        functionName: "differenceInBusinessDays",
         value: later,
         timeZone: resolved.timeZone,
     });
     const earlierInstant = readDateInput({
+        functionName: "differenceInBusinessDays",
         value: earlier,
         timeZone: resolved.timeZone,
     });
@@ -48,6 +51,7 @@ export function differenceInBusinessDays({
     }
 
     return businessDaysBetween({
+        functionName: "differenceInBusinessDays",
         laterEpoch: laterInstant.getTime(),
         earlierEpoch: earlierInstant.getTime(),
         calendar: resolved,

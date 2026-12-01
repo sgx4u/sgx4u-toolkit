@@ -28,8 +28,15 @@ export function formatRFC2822Date({
     date,
     timeZone,
 }: FormatRFC2822DateArgumentsType): string | undefined {
-    const zone = resolveTimeZone({ timeZone });
-    const resolved = readDateInput({ value: date, timeZone: zone });
+    const zone = resolveTimeZone({
+        functionName: "formatRFC2822Date",
+        timeZone,
+    });
+    const resolved = readDateInput({
+        functionName: "formatRFC2822Date",
+        value: date,
+        timeZone: zone,
+    });
     if (resolved === undefined) return undefined;
 
     const parts = readDateParts({

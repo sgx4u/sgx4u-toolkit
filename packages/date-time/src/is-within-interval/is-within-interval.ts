@@ -24,7 +24,10 @@ export function isWithinInterval({
 }: IsWithinIntervalArgumentsType): boolean {
     if (!isIntervalValue(interval)) return false;
 
-    const instant = readDateInput({ value: date });
+    const instant = readDateInput({
+        functionName: "isWithinInterval",
+        value: date,
+    });
     if (instant === undefined) return false;
 
     const instantTime = instant.getTime();

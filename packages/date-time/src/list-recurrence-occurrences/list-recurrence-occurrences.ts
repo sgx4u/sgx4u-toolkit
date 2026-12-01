@@ -30,15 +30,18 @@ export function listRecurrenceOccurrences({
     limit: limitInput,
 }: ListRecurrenceOccurrencesArgumentsType): Date[] {
     const interval = readInterval({
+        functionName: "listRecurrenceOccurrences",
         value: { start, end },
         argumentName: "interval",
     });
     const limit = assertInteger({
+        functionName: "listRecurrenceOccurrences",
         value: limitInput ?? 1000,
         argumentName: "limit",
     });
     if (limit < 1) {
         throw rangeError({
+            functionName: "listRecurrenceOccurrences",
             argumentName: "limit",
             requirement: "a positive integer",
             value: limit,
@@ -46,6 +49,7 @@ export function listRecurrenceOccurrences({
     }
 
     return occurrencesBetween({
+        functionName: "listRecurrenceOccurrences",
         rule,
         start: interval.start.getTime(),
         end: interval.end.getTime(),

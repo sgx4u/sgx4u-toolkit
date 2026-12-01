@@ -116,7 +116,9 @@ describe("parseISODate", () => {
         ).toThrow(TypeError);
         expect(() =>
             parseISODate({ value: null as unknown as string }),
-        ).toThrow("`value` must be a string; received null.");
+        ).toThrow(
+            'parseISODate: expected "value" to be a string, but received null.',
+        );
         expect(() =>
             parseISODate({ value: "2026-11-26", timeZone: "Mars/Base" }),
         ).toThrow(RangeError);

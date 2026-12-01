@@ -26,15 +26,17 @@ export function getHoliday({
 }: GetHolidayArgumentsType): HolidayType | undefined {
     if (!Array.isArray(rules)) {
         throw typeError({
+            functionName: "getHoliday",
             argumentName: "rules",
             requirement: "an array of holiday rules",
             value: rules,
         });
     }
 
-    const zone = resolveTimeZone({ timeZone });
+    const zone = resolveTimeZone({ functionName: "getHoliday", timeZone });
     const parts = readDateParts({
         epochMilliseconds: resolveDateInput({
+            functionName: "getHoliday",
             value: date,
             argumentName: "date",
             timeZone: zone,

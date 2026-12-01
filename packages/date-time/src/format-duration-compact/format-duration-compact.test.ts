@@ -50,7 +50,9 @@ describe("formatDurationCompact", () => {
                 duration: { hours: 1 },
                 maximumUnitCount: 0,
             }),
-        ).toThrow("`maximumUnitCount` must be a positive integer; received 0.");
+        ).toThrow(
+            'formatDurationCompact: expected "maximumUnitCount" to be a positive integer, but received 0.',
+        );
         expect(
             formatDurationCompact({ duration: { hours: 1, days: -1 } }),
         ).toBeUndefined();

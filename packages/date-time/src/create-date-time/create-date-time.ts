@@ -187,7 +187,10 @@ import type { DateTimeInstanceType } from "./create-date-time.type.js";
 export function createDateTime<
     const Config extends DateTimeConfigType = DateTimeConfigType,
 >(config?: Config): DateTimeInstanceType<Config> {
-    const frozen = freezeDateTimeConfig(config);
+    const frozen = freezeDateTimeConfig({
+        config,
+        functionName: "createDateTime",
+    });
     return {
         addBusinessDays(addBusinessDaysArguments) {
             return addBusinessDaysFunction(

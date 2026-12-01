@@ -19,7 +19,15 @@ export function getIntervalIntersection({
     second,
 }: GetIntervalIntersectionArgumentsType): IntervalType | undefined {
     return intersectionOf({
-        first: readInterval({ value: first, argumentName: "first" }),
-        second: readInterval({ value: second, argumentName: "second" }),
+        first: readInterval({
+            functionName: "getIntervalIntersection",
+            value: first,
+            argumentName: "first",
+        }),
+        second: readInterval({
+            functionName: "getIntervalIntersection",
+            value: second,
+            argumentName: "second",
+        }),
     });
 }

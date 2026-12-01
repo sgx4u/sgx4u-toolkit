@@ -36,20 +36,27 @@ export function getNthWeekdayOfMonth({
     occurrence,
     timeZone,
 }: GetNthWeekdayOfMonthArgumentsType): Date | undefined {
-    const yearNumber = assertInteger({ value: year, argumentName: "year" });
+    const yearNumber = assertInteger({
+        functionName: "getNthWeekdayOfMonth",
+        value: year,
+        argumentName: "year",
+    });
     const monthNumber = assertIntegerInRange({
+        functionName: "getNthWeekdayOfMonth",
         value: month,
         argumentName: "month",
         minimum: 1,
         maximum: 12,
     });
     const weekdayNumber = assertIntegerInRange({
+        functionName: "getNthWeekdayOfMonth",
         value: weekday,
         argumentName: "weekday",
         minimum: 1,
         maximum: 7,
     });
     const occurrenceNumber = assertInteger({
+        functionName: "getNthWeekdayOfMonth",
         value: occurrence,
         argumentName: "occurrence",
     });
@@ -59,6 +66,7 @@ export function getNthWeekdayOfMonth({
         occurrenceNumber < -5
     ) {
         throw rangeError({
+            functionName: "getNthWeekdayOfMonth",
             argumentName: "occurrence",
             requirement: "an integer from 1 to 5 or -5 to -1",
             value: occurrenceNumber,
@@ -92,6 +100,7 @@ export function getNthWeekdayOfMonth({
     });
     return new Date(
         instantFromWallTime({
+            functionName: "getNthWeekdayOfMonth",
             parts: {
                 year: calendar.year,
                 month: calendar.month,
@@ -101,7 +110,10 @@ export function getNthWeekdayOfMonth({
                 second: 0,
                 millisecond: 0,
             },
-            timeZone: resolveTimeZone({ timeZone }),
+            timeZone: resolveTimeZone({
+                functionName: "getNthWeekdayOfMonth",
+                timeZone,
+            }),
             disambiguation: "compatible",
         }),
     );

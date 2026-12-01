@@ -42,7 +42,7 @@ describe("getQuarter", () => {
         ).toBeUndefined();
         expect(() =>
             getQuarter({ date: "2026-11-26T00:00:00Z", timeZone: "Mars/Base" }),
-        ).toThrow("`timeZone`");
+        ).toThrow('"timeZone"');
     });
 
     it("uses the system zone when timeZone is omitted", () => {

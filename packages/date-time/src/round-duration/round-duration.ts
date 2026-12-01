@@ -39,11 +39,13 @@ export function roundDuration({
     if (checked === undefined) return undefined;
 
     const unit = assertTimeUnit({
+        functionName: "roundDuration",
         value: smallestUnitInput,
         argumentName: "smallestUnit",
     });
     if (mode !== "nearest" && mode !== "down" && mode !== "up") {
         throw rangeError({
+            functionName: "roundDuration",
             argumentName: "mode",
             requirement: `"nearest", "down", or "up"`,
             value: mode,
@@ -95,6 +97,7 @@ function lengthOfOneUnit({
     if (fixed !== undefined) return fixed;
     if (roundDurationArguments.relativeTo === undefined) {
         throw rangeError({
+            functionName: "roundDuration",
             argumentName: "smallestUnit",
             requirement:
                 "a clock unit, or pass `relativeTo` for a calendar unit",

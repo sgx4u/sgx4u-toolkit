@@ -14,6 +14,7 @@ import { parseHTTPDateText } from "../utils/http-date.util.js";
 export function parseHTTPDate(value: string): Date | undefined {
     if (typeof value !== "string") {
         throw typeError({
+            functionName: "parseHTTPDate",
             argumentName: "value",
             requirement: "a string",
             value,

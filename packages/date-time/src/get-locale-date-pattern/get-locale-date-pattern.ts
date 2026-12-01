@@ -18,9 +18,10 @@ export function getLocaleDatePattern({
     locale,
     style = "short",
 }: GetLocaleDatePatternArgumentsType = {}): string {
-    assertLocale(locale);
+    assertLocale({ locale: locale, functionName: "getLocaleDatePattern" });
     if (style !== "short" && style !== "medium") {
         throw rangeError({
+            functionName: "getLocaleDatePattern",
             argumentName: "style",
             requirement: `"short" or "medium"`,
             value: style,

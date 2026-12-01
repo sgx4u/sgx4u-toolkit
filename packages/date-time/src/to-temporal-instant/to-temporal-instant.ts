@@ -30,11 +30,14 @@ export function toTemporalInstant(
     ).Temporal;
     if (temporal?.Instant?.fromEpochMilliseconds === undefined) {
         throw new TypeError(
-            "`Temporal` is not available on the global object; received undefined.",
+            'toTemporalInstant: expected "Temporal" to be available on the global object, but received undefined.',
         );
     }
 
-    const resolved = readDateInput({ value: date });
+    const resolved = readDateInput({
+        functionName: "toTemporalInstant",
+        value: date,
+    });
     if (resolved === undefined) return undefined;
 
     return temporal.Instant.fromEpochMilliseconds(resolved.getTime());

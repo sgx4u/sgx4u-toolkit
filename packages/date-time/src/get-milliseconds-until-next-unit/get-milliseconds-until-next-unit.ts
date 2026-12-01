@@ -29,20 +29,34 @@ export function getMillisecondsUntilNextUnit({
     timeZone,
     weekStartsOn,
 }: GetMillisecondsUntilNextUnitArgumentsType): number | undefined {
-    const zone = resolveTimeZone({ timeZone });
+    const zone = resolveTimeZone({
+        functionName: "getMillisecondsUntilNextUnit",
+        timeZone,
+    });
     const reference =
         now === undefined
             ? resolveNow()
-            : readDateInput({ value: now, timeZone: zone });
+            : readDateInput({
+                  functionName: "getMillisecondsUntilNextUnit",
+                  value: now,
+                  timeZone: zone,
+              });
     if (reference === undefined) return undefined;
 
     const current = reference.getTime();
     const nextBoundary =
         endOfInstant({
+            functionName: "getMillisecondsUntilNextUnit",
             epochMilliseconds: current,
-            unit: assertTimeUnit({ value: unit }),
+            unit: assertTimeUnit({
+                functionName: "getMillisecondsUntilNextUnit",
+                value: unit,
+            }),
             timeZone: zone,
-            weekStartsOn: resolveWeekStartsOn(weekStartsOn),
+            weekStartsOn: resolveWeekStartsOn({
+                weekStartsOn: weekStartsOn,
+                functionName: "getMillisecondsUntilNextUnit",
+            }),
         }) + 1;
     return nextBoundary - current;
 }

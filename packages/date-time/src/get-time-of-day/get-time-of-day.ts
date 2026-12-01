@@ -18,8 +18,12 @@ export function getTimeOfDay({
     date,
     timeZone,
 }: GetTimeOfDayArgumentsType): TimeOfDayType | undefined {
-    const zone = resolveTimeZone({ timeZone });
-    const instant = readDateInput({ value: date, timeZone: zone });
+    const zone = resolveTimeZone({ functionName: "getTimeOfDay", timeZone });
+    const instant = readDateInput({
+        functionName: "getTimeOfDay",
+        value: date,
+        timeZone: zone,
+    });
     if (instant === undefined) return undefined;
 
     const parts = readDateParts({

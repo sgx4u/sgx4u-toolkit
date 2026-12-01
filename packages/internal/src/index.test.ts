@@ -153,8 +153,17 @@ describe("describeReceived", () => {
         },
         {
             value: new Date(Number.NaN),
-            expected: "a Date",
+            expected: "Invalid Date",
             scenario: "an Invalid Date",
+        },
+        {
+            value: new (class extends Date {
+                public override getTime(): number {
+                    throw new Error("getTime failed");
+                }
+            })(),
+            expected: "Invalid Date",
+            scenario: "a Date whose getTime throws",
         },
         { value: new Map(), expected: "a Map", scenario: "a Map" },
         { value: new Set(), expected: "a Set", scenario: "a Set" },

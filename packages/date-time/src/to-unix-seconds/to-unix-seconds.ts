@@ -9,7 +9,10 @@ import { readDateInput } from "../utils/date-input.util.js";
  * toUnixSeconds("1970-01-01T00:00:01.900Z"); // 1
  */
 export function toUnixSeconds(date: DateInputType): number | undefined {
-    const resolved = readDateInput({ value: date });
+    const resolved = readDateInput({
+        functionName: "toUnixSeconds",
+        value: date,
+    });
     if (resolved === undefined) return undefined;
 
     return Math.floor(resolved.getTime() / 1000);

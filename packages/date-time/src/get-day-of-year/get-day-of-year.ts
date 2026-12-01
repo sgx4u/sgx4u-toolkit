@@ -15,8 +15,12 @@ export function getDayOfYear({
     date,
     timeZone,
 }: GetDayOfYearArgumentsType): number | undefined {
-    const zone = resolveTimeZone({ timeZone });
-    const instant = readDateInput({ value: date, timeZone: zone });
+    const zone = resolveTimeZone({ functionName: "getDayOfYear", timeZone });
+    const instant = readDateInput({
+        functionName: "getDayOfYear",
+        value: date,
+        timeZone: zone,
+    });
     if (instant === undefined) return undefined;
 
     const parts = readDateParts({

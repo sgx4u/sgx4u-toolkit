@@ -22,6 +22,7 @@ export function getHolidaysInYear({
     if (typeof year !== "number" || !Number.isInteger(year)) return undefined;
     if (!Array.isArray(rules)) {
         throw typeError({
+            functionName: "getHolidaysInYear",
             argumentName: "rules",
             requirement: "an array of holiday rules",
             value: rules,

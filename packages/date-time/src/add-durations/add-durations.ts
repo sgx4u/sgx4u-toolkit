@@ -35,8 +35,9 @@ export function addDurations({
 
     if (!isDurationValue(sum)) {
         throw rangeError({
+            functionName: "addDurations",
             argumentName: "first",
-            requirement: "a duration that can be added to `second`",
+            requirement: 'a duration that can be added to "second"',
             value: first,
         });
     }

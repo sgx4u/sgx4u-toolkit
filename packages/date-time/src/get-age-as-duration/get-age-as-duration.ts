@@ -31,8 +31,15 @@ export function getAgeAsDuration({
     timeZone,
     leapDayBirthdayInCommonYears,
 }: GetAgeArgumentsType): DurationType | undefined {
-    const zone = resolveTimeZone({ timeZone });
-    const birth = readDateInput({ value: birthDate, timeZone: zone });
+    const zone = resolveTimeZone({
+        functionName: "getAgeAsDuration",
+        timeZone,
+    });
+    const birth = readDateInput({
+        functionName: "getAgeAsDuration",
+        value: birthDate,
+        timeZone: zone,
+    });
     const reference = readNow({ now, timeZone: zone });
     if (birth === undefined || reference === undefined) return undefined;
     if (birth.getTime() > reference.getTime()) return undefined;
@@ -70,6 +77,7 @@ export function getAgeAsDuration({
     let cursor = afterYears;
     while (months < 12) {
         const next = addGregorianMonths({
+            functionName: "getAgeAsDuration",
             year: cursor.year,
             month: cursor.month,
             day: cursor.day,
@@ -129,5 +137,9 @@ function readNow({
 }): Date | undefined {
     if (now === undefined) return new Date(Date.now());
 
-    return readDateInput({ value: now, timeZone });
+    return readDateInput({
+        functionName: "getAgeAsDuration",
+        value: now,
+        timeZone,
+    });
 }

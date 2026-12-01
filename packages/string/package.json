@@ -161,13 +161,13 @@
             "name": "isEmail",
             "path": "dist/index.js",
             "import": "{ isEmail }",
-            "limit": "1.7 kB"
+            "limit": "1.75 kB"
         },
         {
             "name": "isURL",
             "path": "dist/index.js",
             "import": "{ isURL }",
-            "limit": "1.75 kB"
+            "limit": "1.8 kB"
         },
         {
             "name": "pluralize",

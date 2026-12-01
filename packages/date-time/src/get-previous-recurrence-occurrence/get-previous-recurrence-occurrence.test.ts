@@ -53,7 +53,7 @@ describe("getPreviousRecurrenceOccurrence", () => {
         ).toThrow(RangeError);
         expect(() =>
             getPreviousRecurrenceOccurrence({ rule: daily, now: "nope" }),
-        ).toThrow("`now`");
+        ).toThrow('"now"');
         expect(() =>
             getPreviousRecurrenceOccurrence({
                 rule: daily,
@@ -65,7 +65,7 @@ describe("getPreviousRecurrenceOccurrence", () => {
                 rule: daily,
                 now: null as never,
             }),
-        ).toThrow("`now`");
+        ).toThrow('"now"');
     });
 
     it("excludes now and evaluates a floating rule in UTC", () => {

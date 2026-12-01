@@ -26,20 +26,29 @@ export function parseNaturalDateRange({
 }: ParseNaturalDateRangeArgumentsType): IntervalType | undefined {
     if (typeof text !== "string") {
         throw typeError({
+            functionName: "parseNaturalDateRange",
             argumentName: "text",
             requirement: "a string",
             value: text,
         });
     }
 
-    const zone = resolveTimeZone({ timeZone });
+    const zone = resolveTimeZone({
+        functionName: "parseNaturalDateRange",
+        timeZone,
+    });
     const now =
         nowInput === undefined
             ? resolveNow().getTime()
-            : readDateInput({ value: nowInput, timeZone: zone })?.getTime();
+            : readDateInput({
+                  functionName: "parseNaturalDateRange",
+                  value: nowInput,
+                  timeZone: zone,
+              })?.getTime();
     if (now === undefined) return undefined;
 
     const parsed = parseEnglishRange({
+        functionName: "parseNaturalDateRange",
         text,
         now,
         timeZone: zone,

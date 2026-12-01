@@ -19,8 +19,12 @@ export function getDateParts({
     date,
     timeZone,
 }: GetDatePartsArgumentsType): DatePartsType | undefined {
-    const zone = resolveTimeZone({ timeZone });
-    const instant = readDateInput({ value: date, timeZone: zone });
+    const zone = resolveTimeZone({ functionName: "getDateParts", timeZone });
+    const instant = readDateInput({
+        functionName: "getDateParts",
+        value: date,
+        timeZone: zone,
+    });
     if (instant === undefined) return undefined;
 
     return readDateParts({

@@ -34,17 +34,23 @@ export function addBusinessDays({
     }
 
     const resolved = resolveBusinessCalendar({
+        functionName: "addBusinessDays",
         workingDays,
         businessHours,
         holidays,
         timeZone,
     });
 
-    const start = readDateInput({ value: date, timeZone: resolved.timeZone });
+    const start = readDateInput({
+        functionName: "addBusinessDays",
+        value: date,
+        timeZone: resolved.timeZone,
+    });
     if (start === undefined) return undefined;
 
     return new Date(
         addBusinessInstant({
+            functionName: "addBusinessDays",
             epochMilliseconds: start.getTime(),
             amount,
             calendar: resolved,

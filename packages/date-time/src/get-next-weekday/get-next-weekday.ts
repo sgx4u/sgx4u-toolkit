@@ -42,15 +42,18 @@ export function stepToWeekday({
     direction: 1 | -1;
 }): Date | undefined {
     const checkedWeekday = assertIntegerInRange({
+        functionName: "getNextWeekday",
         value: weekdayArguments.weekday,
         argumentName: "weekday",
         minimum: 1,
         maximum: 7,
     }) as WeekdayType;
     const timeZone = resolveTimeZone({
+        functionName: "getNextWeekday",
         timeZone: weekdayArguments.timeZone,
     });
     const instant = readDateInput({
+        functionName: "getNextWeekday",
         value: weekdayArguments.date,
         timeZone,
     });
@@ -76,6 +79,7 @@ export function stepToWeekday({
     });
     return new Date(
         instantFromWallTime({
+            functionName: "getNextWeekday",
             parts: {
                 year: target.year,
                 month: target.month,

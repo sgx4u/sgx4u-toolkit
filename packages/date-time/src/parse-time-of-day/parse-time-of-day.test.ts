@@ -89,7 +89,11 @@ describe("parseTimeOfDay error message for the received value", () => {
             value: Symbol("label"),
             received: "Symbol(label)",
         },
-        { scenario: "a function", value: () => 1, received: "a function" },
+        {
+            scenario: "a function",
+            value: () => 1,
+            received: "a function named value",
+        },
         { scenario: "a valid date", value: new Date(0), received: "a Date" },
         {
             scenario: "an invalid date",
@@ -101,11 +105,11 @@ describe("parseTimeOfDay error message for the received value", () => {
             value: dateWithBrokenClock,
             received: "Invalid Date",
         },
-        { scenario: "a plain object", value: {}, received: "[object Object]" },
-        { scenario: "an array", value: [], received: "[object Array]" },
+        { scenario: "a plain object", value: {}, received: "an object" },
+        { scenario: "an array", value: [], received: "an array of length 0" },
     ])("names $scenario in the message", ({ value, received }) => {
         expect(() => parseTimeOfDay(value as never)).toThrow(
-            `\`value\` must be a string; received ${received}.`,
+            `parseTimeOfDay: expected "value" to be a string, but received ${received}.`,
         );
     });
 });

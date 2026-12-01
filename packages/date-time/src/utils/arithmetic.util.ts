@@ -47,7 +47,9 @@ export function addDurationToInstant({
     timeZone,
     disambiguation,
     overflow,
+    functionName,
 }: {
+    functionName: string;
     epochMilliseconds: number;
     duration: DurationType;
     timeZone: string;
@@ -58,6 +60,7 @@ export function addDurationToInstant({
     if (hasCalendarUnits(duration)) {
         const parts = readDateParts({ epochMilliseconds, timeZone });
         const withMonths = addGregorianMonths({
+            functionName: functionName,
             year: parts.year,
             month: parts.month,
             day: parts.day,
@@ -71,6 +74,7 @@ export function addDurationToInstant({
             dayCount: (duration.weeks ?? 0) * 7 + (duration.days ?? 0),
         });
         instant = instantFromWallTime({
+            functionName: functionName,
             parts: {
                 year: withDays.year,
                 month: withDays.month,
@@ -101,7 +105,9 @@ export function setPartsOnInstant({
     timeZone,
     disambiguation,
     overflow,
+    functionName,
 }: {
+    functionName: string;
     epochMilliseconds: number;
     parts: Partial<DatePartsInputType>;
     timeZone: string;
@@ -116,13 +122,14 @@ export function setPartsOnInstant({
     if (!isRealGregorianDay({ year, month, day })) {
         if (overflow === "reject" || day < 1 || month < 1 || month > 12) {
             throw new RangeError(
-                `\`parts\` must be a real wall time; received ${String(year)}-${String(month)}-${String(day)}.`,
+                `${functionName}: expected "parts" to be a real wall time, but received ${String(year)}-${String(month)}-${String(day)}.`,
             );
         }
         day = maximumDay;
     }
 
     return instantFromWallTime({
+        functionName: functionName,
         parts: {
             year,
             month,
@@ -150,7 +157,9 @@ export function startOfInstant({
     unit,
     timeZone,
     weekStartsOn,
+    functionName,
 }: {
+    functionName: string;
     epochMilliseconds: number;
     unit: TimeUnitType | "decade";
     timeZone: string;
@@ -161,6 +170,7 @@ export function startOfInstant({
     const parts = readDateParts({ epochMilliseconds, timeZone });
     const aligned = alignPartsToUnitStart({ parts, unit, weekStartsOn });
     return wallInstantContaining({
+        functionName: functionName,
         parts: aligned,
         timeZone,
         epochMilliseconds,
@@ -177,20 +187,30 @@ export function endOfInstant({
     unit,
     timeZone,
     weekStartsOn,
+    functionName,
 }: {
+    functionName: string;
     epochMilliseconds: number;
     unit: TimeUnitType | "decade";
     timeZone: string;
     weekStartsOn: WeekdayType;
 }): number {
     const start = startOfInstant({
+        functionName: functionName,
         epochMilliseconds,
         unit,
         timeZone,
         weekStartsOn,
     });
 
-    return nextUnitStart({ startEpoch: start, unit, timeZone }) - 1;
+    return (
+        nextUnitStart({
+            functionName: functionName,
+            startEpoch: start,
+            unit,
+            timeZone,
+        }) - 1
+    );
 }
 
 /**
@@ -212,7 +232,9 @@ export function roundInstant({
     weekStartsOn,
     increment,
     mode,
+    functionName,
 }: {
+    functionName: string;
     epochMilliseconds: number;
     unit: TimeUnitType;
     timeZone: string;
@@ -222,6 +244,7 @@ export function roundInstant({
 }): number {
     if (!Number.isInteger(increment) || increment < 1) {
         throw rangeError({
+            functionName,
             argumentName: "increment",
             requirement: "a positive integer",
             value: increment,
@@ -232,13 +255,15 @@ export function roundInstant({
         const divisor = CLOCK_UNIT_DIVISOR[unit];
         if (divisor % increment !== 0) {
             throw rangeError({
+                functionName,
                 argumentName: "increment",
-                requirement: `a divisor of ${String(divisor)} for \`${unit}\``,
+                requirement: `a divisor of ${String(divisor)} for "${unit}"`,
                 value: increment,
             });
         }
 
         return roundClockInstant({
+            functionName: functionName,
             epochMilliseconds,
             unit,
             timeZone,
@@ -248,6 +273,7 @@ export function roundInstant({
     }
 
     return roundCalendarInstant({
+        functionName: functionName,
         epochMilliseconds,
         unit,
         timeZone,
@@ -273,7 +299,9 @@ export function differenceInInstantUnit({
     unit,
     timeZone,
     rounding,
+    functionName,
 }: {
+    functionName: string;
     laterEpoch: number;
     earlierEpoch: number;
     unit: TimeUnitType;
@@ -292,18 +320,21 @@ export function differenceInInstantUnit({
     const forwardLater = sign > 0 ? laterEpoch : earlierEpoch;
     const forwardEarlier = sign > 0 ? earlierEpoch : laterEpoch;
     const whole = largestFittingUnits({
+        functionName: functionName,
         earlierEpoch: forwardEarlier,
         laterEpoch: forwardLater,
         unit,
         timeZone,
     });
     const cursor = addWholeUnits({
+        functionName: functionName,
         epochMilliseconds: forwardEarlier,
         unit,
         amount: whole,
         timeZone,
     });
     const next = addWholeUnits({
+        functionName: functionName,
         epochMilliseconds: forwardEarlier,
         unit,
         amount: whole + 1,
@@ -341,14 +372,20 @@ export function durationBetweenInstants({
     timeZone,
     largestUnit,
     smallestUnit,
+    functionName,
 }: {
+    functionName: string;
     laterEpoch: number;
     earlierEpoch: number;
     timeZone: string;
     largestUnit: TimeUnitType;
     smallestUnit: TimeUnitType;
 }): DurationType {
-    const fields = durationFieldsBetween({ largestUnit, smallestUnit });
+    const fields = durationFieldsBetween({
+        functionName,
+        largestUnit,
+        smallestUnit,
+    });
     let cursor = earlierEpoch;
     const duration: DurationType = {};
     for (const [index, fieldName] of fields.entries()) {
@@ -356,6 +393,7 @@ export function durationBetweenInstants({
         const isLast = index === fields.length - 1;
         if (!isLast || isCalendarUnit(unit)) {
             const whole = differenceInInstantUnit({
+                functionName: functionName,
                 laterEpoch,
                 earlierEpoch: cursor,
                 unit,
@@ -365,6 +403,7 @@ export function durationBetweenInstants({
             if (whole !== 0) {
                 duration[fieldName] = whole;
                 cursor = addDurationToInstant({
+                    functionName: functionName,
                     epochMilliseconds: cursor,
                     duration: { [fieldName]: whole },
                     timeZone,
@@ -400,7 +439,9 @@ export function calendarBoundariesBetween({
     unit,
     timeZone,
     weekStartsOn,
+    functionName,
 }: {
+    functionName: string;
     laterEpoch: number;
     earlierEpoch: number;
     unit: TimeUnitType;
@@ -426,12 +467,14 @@ export function calendarBoundariesBetween({
 
     if (unit === "week") {
         const laterStart = startOfInstant({
+            functionName: functionName,
             epochMilliseconds: laterEpoch,
             unit: "week",
             timeZone,
             weekStartsOn,
         });
         const earlierStart = startOfInstant({
+            functionName: functionName,
             epochMilliseconds: earlierEpoch,
             unit: "week",
             timeZone,
@@ -444,12 +487,14 @@ export function calendarBoundariesBetween({
     }
 
     const laterStart = startOfInstant({
+        functionName: functionName,
         epochMilliseconds: laterEpoch,
         unit: "day",
         timeZone,
         weekStartsOn,
     });
     const earlierStart = startOfInstant({
+        functionName: functionName,
         epochMilliseconds: earlierEpoch,
         unit: "day",
         timeZone,
@@ -537,7 +582,9 @@ function nextUnitStart({
     startEpoch,
     unit,
     timeZone,
+    functionName,
 }: {
+    functionName: string;
     startEpoch: number;
     unit: TimeUnitType | "decade";
     timeZone: string;
@@ -546,6 +593,7 @@ function nextUnitStart({
 
     const duration = oneUnitDuration(unit);
     return addDurationToInstant({
+        functionName: functionName,
         epochMilliseconds: startEpoch,
         duration,
         timeZone,
@@ -578,7 +626,9 @@ function roundClockInstant({
     timeZone,
     increment,
     mode,
+    functionName,
 }: {
+    functionName: string;
     epochMilliseconds: number;
     unit: "hour" | "minute" | "second" | "millisecond";
     timeZone: string;
@@ -592,6 +642,7 @@ function roundClockInstant({
     const rounded = roundToStep({ value: position, step, mode });
     const parent = parentUnit(unit);
     const parentStart = startOfInstant({
+        functionName: functionName,
         epochMilliseconds,
         unit: parent,
         timeZone,
@@ -600,6 +651,7 @@ function roundClockInstant({
     const parentLength = CLOCK_UNIT_DIVISOR[unit] * unitMilliseconds;
     if (rounded >= parentLength) {
         return nextUnitStart({
+            functionName: functionName,
             startEpoch: parentStart,
             unit: parent,
             timeZone,
@@ -665,7 +717,9 @@ function roundCalendarInstant({
     weekStartsOn,
     increment,
     mode,
+    functionName,
 }: {
+    functionName: string;
     epochMilliseconds: number;
     unit: CalendarUnitType;
     timeZone: string;
@@ -674,18 +728,21 @@ function roundCalendarInstant({
     mode: RoundModeType;
 }): number {
     const currentStart = startOfInstant({
+        functionName: functionName,
         epochMilliseconds,
         unit,
         timeZone,
         weekStartsOn,
     });
     const origin = calendarGridOrigin({
+        functionName: functionName,
         epochMilliseconds,
         unit,
         timeZone,
         weekStartsOn,
     });
     const index = largestFittingUnits({
+        functionName: functionName,
         earlierEpoch: origin,
         laterEpoch: currentStart,
         unit,
@@ -693,12 +750,14 @@ function roundCalendarInstant({
     });
     const gridIndex = Math.floor(index / increment) * increment;
     const lower = addWholeUnits({
+        functionName: functionName,
         epochMilliseconds: origin,
         unit,
         amount: gridIndex,
         timeZone,
     });
     const upper = addWholeUnits({
+        functionName: functionName,
         epochMilliseconds: origin,
         unit,
         amount: gridIndex + increment,
@@ -720,7 +779,9 @@ function calendarGridOrigin({
     unit,
     timeZone,
     weekStartsOn,
+    functionName,
 }: {
+    functionName: string;
     epochMilliseconds: number;
     unit: CalendarUnitType;
     timeZone: string;
@@ -728,6 +789,7 @@ function calendarGridOrigin({
 }): number {
     if (unit === "week") {
         return startOfInstant({
+            functionName: functionName,
             epochMilliseconds,
             unit: "week",
             timeZone,
@@ -738,6 +800,7 @@ function calendarGridOrigin({
     const parts = readDateParts({ epochMilliseconds, timeZone });
     if (unit === "year" || unit === "month" || unit === "quarter") {
         return instantFromWallTime({
+            functionName: functionName,
             parts: {
                 year: parts.year,
                 month: 1,
@@ -753,6 +816,7 @@ function calendarGridOrigin({
     }
 
     return startOfInstant({
+        functionName: functionName,
         epochMilliseconds,
         unit: "day",
         timeZone,
@@ -770,7 +834,9 @@ function largestFittingUnits({
     laterEpoch,
     unit,
     timeZone,
+    functionName,
 }: {
+    functionName: string;
     earlierEpoch: number;
     laterEpoch: number;
     unit: CalendarUnitType;
@@ -779,6 +845,7 @@ function largestFittingUnits({
     let high = 1;
     while (
         addWholeUnits({
+            functionName: functionName,
             epochMilliseconds: earlierEpoch,
             unit,
             amount: high,
@@ -796,6 +863,7 @@ function largestFittingUnits({
         const middle = Math.floor((low + high + 1) / 2);
         if (
             addWholeUnits({
+                functionName: functionName,
                 epochMilliseconds: earlierEpoch,
                 unit,
                 amount: middle,
@@ -820,7 +888,9 @@ function addWholeUnits({
     unit,
     amount,
     timeZone,
+    functionName,
 }: {
+    functionName: string;
     epochMilliseconds: number;
     unit: CalendarUnitType;
     amount: number;
@@ -829,6 +899,7 @@ function addWholeUnits({
     if (amount === 0) return epochMilliseconds;
     if (unit === "week") {
         return addDurationToInstant({
+            functionName: functionName,
             epochMilliseconds,
             duration: { weeks: amount },
             timeZone,
@@ -839,6 +910,7 @@ function addWholeUnits({
 
     if (unit === "day") {
         return addDurationToInstant({
+            functionName: functionName,
             epochMilliseconds,
             duration: { days: amount },
             timeZone,
@@ -854,6 +926,7 @@ function addWholeUnits({
               ? amount * 3
               : amount;
     return addDurationToInstant({
+        functionName: functionName,
         epochMilliseconds,
         duration: { months },
         timeZone,
@@ -874,17 +947,21 @@ function wallInstantContaining({
     parts,
     timeZone,
     epochMilliseconds,
+    functionName,
 }: {
+    functionName: string;
     parts: Required<DatePartsInputType>;
     timeZone: string;
     epochMilliseconds: number;
 }): number {
     const earlier = instantFromWallTime({
+        functionName: functionName,
         parts,
         timeZone,
         disambiguation: "earlier",
     });
     const later = instantFromWallTime({
+        functionName: functionName,
         parts,
         timeZone,
         disambiguation: "later",
@@ -927,7 +1004,9 @@ function roundToStep({
 function durationFieldsBetween({
     largestUnit,
     smallestUnit,
+    functionName,
 }: {
+    functionName: string;
     largestUnit: TimeUnitType;
     smallestUnit: TimeUnitType;
 }): (keyof DurationType)[] {
@@ -949,8 +1028,9 @@ function durationFieldsBetween({
     );
     if (largestIndex < 0 || smallestIndex < 0 || smallestIndex < largestIndex) {
         throw rangeError({
+            functionName,
             argumentName: "smallestUnit",
-            requirement: `a unit no larger than \`${largestUnit}\``,
+            requirement: `a unit no larger than "${largestUnit}"`,
             value: smallestUnit,
         });
     }

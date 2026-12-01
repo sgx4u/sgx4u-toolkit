@@ -14,5 +14,9 @@ import type { GetLatestDateArgumentsType } from "./get-latest-date.type.js";
 export function getLatestDate({
     dates,
 }: GetLatestDateArgumentsType): Date | undefined {
-    return extremeDate({ dates, direction: "latest" });
+    return extremeDate({
+        functionName: "getLatestDate",
+        dates,
+        direction: "latest",
+    });
 }

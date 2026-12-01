@@ -37,9 +37,13 @@ const weekdayTokens = ["MO", "TU", "WE", "TH", "FR", "SA", "SU"] as const;
  *
  * @throws {@link TypeError} When `value` is not a string.
  */
-export function parseRecurrenceText(
-    value: string,
-): RecurrenceRuleType | undefined {
+export function parseRecurrenceText({
+    value,
+    functionName,
+}: {
+    value: string;
+    functionName: string;
+}): RecurrenceRuleType | undefined {
     if (/\b(RSCALE|SKIP)\b/i.test(value)) return undefined;
 
     const lines = value
@@ -54,7 +58,7 @@ export function parseRecurrenceText(
     const excluded: Date[] = [];
     for (const line of lines) {
         if (/^DTSTART/i.test(line)) {
-            const parsed = parseStart(line);
+            const parsed = parseStart({ line, functionName });
             if (parsed === undefined) return undefined;
 
             start = parsed.start;
@@ -69,7 +73,7 @@ export function parseRecurrenceText(
                 if (
                     name === undefined ||
                     raw === undefined ||
-                    !applyPart({ rule, name, raw })
+                    !applyPart({ functionName: functionName, rule, name, raw })
                 ) {
                     return undefined;
                 }
@@ -79,7 +83,7 @@ export function parseRecurrenceText(
         }
 
         if (/^RDATE/i.test(line)) {
-            const dates = parseDateList({ line, timeZone });
+            const dates = parseDateList({ functionName, line, timeZone });
             if (dates === undefined) return undefined;
 
             additional.push(...dates);
@@ -87,7 +91,7 @@ export function parseRecurrenceText(
         }
 
         if (/^EXDATE/i.test(line)) {
-            const dates = parseDateList({ line, timeZone });
+            const dates = parseDateList({ functionName, line, timeZone });
             if (dates === undefined) return undefined;
 
             excluded.push(...dates);
@@ -193,13 +197,16 @@ export function occurrencesBetween({
     start,
     end,
     limit,
+    functionName,
 }: {
+    functionName: string;
     rule: RecurrenceRuleType;
     start: number;
     end: number;
     limit: number;
 }): Date[] {
     const generated = generateOccurrences({
+        functionName: functionName,
         rule,
         untilEpoch: end,
         maximum: (rule.count ?? limit) + 1,
@@ -209,6 +216,7 @@ export function occurrencesBetween({
     );
     if (inside.length > limit) {
         throw rangeError({
+            functionName,
             argumentName: "limit",
             requirement: `at most ${limit} occurrences`,
             value: limit,
@@ -229,13 +237,16 @@ export function adjacentOccurrence({
     now,
     direction,
     includeNow,
+    functionName,
 }: {
+    functionName: string;
     rule: RecurrenceRuleType;
     now: number;
     direction: 1 | -1;
     includeNow: boolean;
 }): Date | undefined {
     const horizon = addDurationToInstant({
+        functionName: functionName,
         epochMilliseconds: now,
         duration: { years: direction * 20 },
         timeZone: rule.timeZone ?? "UTC",
@@ -248,6 +259,7 @@ export function adjacentOccurrence({
     const stopAtInstant =
         direction > 0 ? now + (includeNow ? 0 : 1) : undefined;
     const found = generateOccurrences({
+        functionName: functionName,
         rule,
         untilEpoch: Math.max(start, end),
         maximum: rule.count ?? 10_000,
@@ -273,7 +285,9 @@ function generateOccurrences({
     untilEpoch,
     maximum,
     stopAtInstant,
+    functionName,
 }: {
+    functionName: string;
     rule: RecurrenceRuleType;
     untilEpoch: number;
     maximum: number;
@@ -292,6 +306,7 @@ function generateOccurrences({
         index += 1
     ) {
         const period = movePeriod({
+            functionName: functionName,
             epochMilliseconds: rule.start.getTime(),
             frequency: rule.frequency,
             steps: interval * index,
@@ -310,6 +325,7 @@ function generateOccurrences({
         }
 
         let candidates = expandPeriod({
+            functionName: functionName,
             periodStart: period,
             rule,
             timeZone,
@@ -365,7 +381,9 @@ function expandPeriod({
     periodStart,
     rule,
     timeZone,
+    functionName,
 }: {
+    functionName: string;
     periodStart: number;
     rule: RecurrenceRuleType;
     timeZone: string;
@@ -386,7 +404,12 @@ function expandPeriod({
         if (!isDayAllowed({ day, rule })) continue;
 
         for (const time of timesOfDay) {
-            const instant = readWallTimeInstant({ day, time, timeZone });
+            const instant = readWallTimeInstant({
+                functionName: functionName,
+                day,
+                time,
+                timeZone,
+            });
             if (instant !== undefined) instants.push(instant);
         }
     }
@@ -436,13 +459,16 @@ function readWallTimeInstant({
     day,
     time,
     timeZone,
+    functionName,
 }: {
+    functionName: string;
     day: { year: number; month: number; day: number };
     time: { hour: number; minute: number; second: number };
     timeZone: string;
 }): number | undefined {
     try {
         const instant = instantFromWallTime({
+            functionName: functionName,
             parts: { ...day, ...time, millisecond: 0 },
             timeZone,
             disambiguation: "compatible",
@@ -766,7 +792,9 @@ function movePeriod({
     frequency,
     steps,
     timeZone,
+    functionName,
 }: {
+    functionName: string;
     epochMilliseconds: number;
     frequency: RecurrenceFrequencyType;
     steps: number;
@@ -789,6 +817,7 @@ function movePeriod({
                       ? { minutes: steps }
                       : { seconds: steps };
     return addDurationToInstant({
+        functionName: functionName,
         epochMilliseconds,
         duration,
         timeZone,
@@ -815,9 +844,13 @@ function dayOfYear({
 }
 
 /** @param line - A `DTSTART` line. */
-function parseStart(
-    line: string,
-): { start: Date; timeZone?: string } | undefined {
+function parseStart({
+    line,
+    functionName,
+}: {
+    line: string;
+    functionName: string;
+}): { start: Date; timeZone?: string } | undefined {
     const match = /^DTSTART(?:;TZID=([^:]+))?:(\d{8}(?:T\d{6}Z?)?)$/i.exec(
         line.trim(),
     );
@@ -825,6 +858,7 @@ function parseStart(
 
     const zone = match[1];
     const stamp = parseStamp({
+        functionName: functionName,
         stamp: match[2] as string,
         timeZone: zone ?? "UTC",
     });
@@ -832,7 +866,10 @@ function parseStart(
 
     return zone === undefined
         ? { start: stamp }
-        : { start: stamp, timeZone: resolveTimeZone({ timeZone: zone }) };
+        : {
+              start: stamp,
+              timeZone: resolveTimeZone({ functionName, timeZone: zone }),
+          };
 }
 
 /**
@@ -840,9 +877,11 @@ function parseStart(
  * @param timeZone - The rule zone used when a stamp has none.
  */
 function parseDateList({
+    functionName,
     line,
     timeZone,
 }: {
+    functionName: string;
     line: string;
     timeZone: string | undefined;
 }): Date[] | undefined {
@@ -850,6 +889,7 @@ function parseDateList({
     const dates: Date[] = [];
     for (const stamp of text.split(",")) {
         const parsed = parseStamp({
+            functionName: functionName,
             stamp: stamp.trim(),
             timeZone: timeZone ?? "UTC",
         });
@@ -865,7 +905,9 @@ function parseDateList({
 function parseStamp({
     stamp,
     timeZone,
+    functionName,
 }: {
+    functionName: string;
     stamp: string;
     timeZone: string;
 }): Date | undefined {
@@ -878,6 +920,7 @@ function parseStamp({
     try {
         return new Date(
             instantFromWallTime({
+                functionName: functionName,
                 parts: {
                     year: Number(match[1]),
                     month: Number(match[2]),
@@ -901,7 +944,9 @@ function applyPart({
     rule,
     name,
     raw,
+    functionName,
 }: {
+    functionName: string;
     rule: Partial<RecurrenceRuleType>;
     name: string;
     raw: string;
@@ -934,7 +979,11 @@ function applyPart({
     }
 
     if (key === "UNTIL") {
-        const until = parseStamp({ stamp: raw, timeZone: "UTC" });
+        const until = parseStamp({
+            functionName: functionName,
+            stamp: raw,
+            timeZone: "UTC",
+        });
         if (until === undefined) return false;
 
         rule.until = until;

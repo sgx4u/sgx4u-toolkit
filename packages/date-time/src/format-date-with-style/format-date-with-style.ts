@@ -27,8 +27,15 @@ export function formatDateWithStyle({
     numberingSystem,
     hourCycle,
 }: FormatDateWithStyleArgumentsType): string | undefined {
-    const zone = resolveTimeZone({ timeZone });
-    const instant = readDateInput({ value: date, timeZone: zone });
+    const zone = resolveTimeZone({
+        functionName: "formatDateWithStyle",
+        timeZone,
+    });
+    const instant = readDateInput({
+        functionName: "formatDateWithStyle",
+        value: date,
+        timeZone: zone,
+    });
     if (instant === undefined) return undefined;
 
     const formatOptions: Intl.DateTimeFormatOptions = { timeZone: zone };

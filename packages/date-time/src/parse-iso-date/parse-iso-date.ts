@@ -24,6 +24,7 @@ export function parseISODate({
 }: ParseISODateArgumentsType): Date | undefined {
     if (typeof value !== "string") {
         throw typeError({
+            functionName: "parseISODate",
             argumentName: "value",
             requirement: "a string",
             value,
@@ -35,6 +36,7 @@ export function parseISODate({
 
     return new Date(
         instantFromWallTime({
+            functionName: "parseISODate",
             parts: {
                 ...calendar,
                 hour: 0,
@@ -42,7 +44,10 @@ export function parseISODate({
                 second: 0,
                 millisecond: 0,
             },
-            timeZone: resolveTimeZone({ timeZone }),
+            timeZone: resolveTimeZone({
+                functionName: "parseISODate",
+                timeZone,
+            }),
             disambiguation: "compatible",
         }),
     );

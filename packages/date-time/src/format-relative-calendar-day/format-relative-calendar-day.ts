@@ -31,23 +31,36 @@ export function formatRelativeCalendarDay({
 }: FormatRelativeCalendarDayArgumentsType): string | undefined {
     if (timeStyle !== "short" && timeStyle !== "medium") {
         throw rangeError({
+            functionName: "formatRelativeCalendarDay",
             argumentName: "timeStyle",
             requirement: `"short" or "medium"`,
             value: timeStyle,
         });
     }
 
-    const zone = resolveTimeZone({ timeZone });
-    const instant = readDateInput({ value: date, timeZone: zone });
+    const zone = resolveTimeZone({
+        functionName: "formatRelativeCalendarDay",
+        timeZone,
+    });
+    const instant = readDateInput({
+        functionName: "formatRelativeCalendarDay",
+        value: date,
+        timeZone: zone,
+    });
     if (instant === undefined) return undefined;
 
     const reference =
         now === undefined
             ? resolveNow()
-            : readDateInput({ value: now, timeZone: zone });
+            : readDateInput({
+                  functionName: "formatRelativeCalendarDay",
+                  value: now,
+                  timeZone: zone,
+              });
     if (reference === undefined) return undefined;
 
     const dayDifference = calendarBoundariesBetween({
+        functionName: "formatRelativeCalendarDay",
         laterEpoch: instant.getTime(),
         earlierEpoch: reference.getTime(),
         unit: "day",

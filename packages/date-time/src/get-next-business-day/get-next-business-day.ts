@@ -23,16 +23,22 @@ export function getNextBusinessDay({
     timeZone,
 }: GetNextBusinessDayArgumentsType): Date | undefined {
     const resolved = resolveBusinessCalendar({
+        functionName: "getNextBusinessDay",
         workingDays,
         businessHours,
         holidays,
         timeZone,
     });
-    const instant = readDateInput({ value: date, timeZone: resolved.timeZone });
+    const instant = readDateInput({
+        functionName: "getNextBusinessDay",
+        value: date,
+        timeZone: resolved.timeZone,
+    });
     if (instant === undefined) return undefined;
 
     return new Date(
         adjacentBusinessDayStart({
+            functionName: "getNextBusinessDay",
             epochMilliseconds: instant.getTime(),
             direction: 1,
             calendar: resolved,

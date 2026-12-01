@@ -10,16 +10,28 @@ import { rangeError, typeError } from "./error.util.js";
 export function assertTimeUnit({
     value,
     argumentName = "unit",
+    functionName,
 }: {
+    functionName: string;
     value: unknown;
     argumentName?: string | undefined;
 }): TimeUnitType {
     if (typeof value !== "string") {
-        throw typeError({ argumentName, requirement: "a time unit", value });
+        throw typeError({
+            functionName,
+            argumentName,
+            requirement: "a time unit",
+            value,
+        });
     }
 
     if (!isTimeUnit(value)) {
-        throw rangeError({ argumentName, requirement: "a time unit", value });
+        throw rangeError({
+            functionName,
+            argumentName,
+            requirement: "a time unit",
+            value,
+        });
     }
 
     return value;
@@ -34,13 +46,15 @@ export function assertTimeUnit({
 export function assertBoundaryUnit({
     value,
     argumentName = "unit",
+    functionName,
 }: {
     value: unknown;
     argumentName?: string | undefined;
+    functionName: string;
 }): TimeUnitType | "decade" {
     if (value === "decade") return "decade";
 
-    return assertTimeUnit({ value, argumentName });
+    return assertTimeUnit({ value, argumentName, functionName });
 }
 
 /** @returns `true` when `value` is a {@link TimeUnitType}. */

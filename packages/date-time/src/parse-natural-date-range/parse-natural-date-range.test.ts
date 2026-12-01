@@ -117,7 +117,9 @@ describe("parseNaturalDateRange", () => {
         ).toThrow(TypeError);
         expect(() =>
             parseNaturalDateRange({ text: null as unknown as string, ...now }),
-        ).toThrow("`text` must be a string; received null.");
+        ).toThrow(
+            'parseNaturalDateRange: expected "text" to be a string, but received null.',
+        );
         expect(() =>
             parseNaturalDateRange({
                 text: "next week",

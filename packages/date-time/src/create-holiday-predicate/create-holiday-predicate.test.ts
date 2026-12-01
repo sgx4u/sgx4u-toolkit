@@ -47,7 +47,7 @@ describe("createHolidayPredicate", () => {
             TypeError,
         );
         expect(() => createHolidayPredicate({ rules: null as never })).toThrow(
-            "`rules` must be an array of holiday rules; received null.",
+            'createHolidayPredicate: expected "rules" to be an array of holiday rules, but received null.',
         );
     });
 });

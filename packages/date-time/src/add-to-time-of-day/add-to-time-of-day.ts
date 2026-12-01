@@ -30,6 +30,7 @@ export function addToTimeOfDay({
 
     if ((checked.years ?? 0) !== 0 || (checked.months ?? 0) !== 0) {
         throw rangeError({
+            functionName: "addToTimeOfDay",
             argumentName: "duration",
             requirement: "free of months and years",
             value: duration,

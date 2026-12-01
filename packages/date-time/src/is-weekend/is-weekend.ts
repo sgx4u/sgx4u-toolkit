@@ -22,12 +22,16 @@ export function isWeekend({
     workingDays,
     timeZone,
 }: IsWeekendArgumentsType): boolean {
-    const zone = resolveTimeZone({ timeZone });
+    const zone = resolveTimeZone({ functionName: "isWeekend", timeZone });
     const open =
         workingDays === undefined
             ? defaultWorkingDays
-            : assertWorkingDays(workingDays);
-    const instant = readDateInput({ value: date, timeZone: zone });
+            : assertWorkingDays({ workingDays, functionName: "isWeekend" });
+    const instant = readDateInput({
+        functionName: "isWeekend",
+        value: date,
+        timeZone: zone,
+    });
     if (instant === undefined) return false;
 
     const parts = readDateParts({

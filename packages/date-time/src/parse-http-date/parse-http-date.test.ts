@@ -81,7 +81,7 @@ describe("parseHTTPDate", () => {
             TypeError,
         );
         expect(() => parseHTTPDate(0 as unknown as string)).toThrow(
-            "`value` must be a string; received 0.",
+            'parseHTTPDate: expected "value" to be a string, but received 0.',
         );
     });
 });

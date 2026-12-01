@@ -41,7 +41,7 @@ describe("addDurations", () => {
         expect(() =>
             addDurations({ first: { hours: 1 }, second: { days: -1 } }),
         ).toThrow(
-            "`first` must be a duration that can be added to `second`; received [object Object].",
+            'addDurations: expected "first" to be a duration that can be added to "second", but received an object.',
         );
         expect(
             addDurations({ first: null as never, second: { hours: 1 } }),

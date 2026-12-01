@@ -21,16 +21,22 @@ export function getNextBusinessHoursStart({
     timeZone,
 }: GetNextBusinessHoursStartArgumentsType): Date | undefined {
     const resolved = resolveBusinessCalendar({
+        functionName: "getNextBusinessHoursStart",
         workingDays,
         businessHours,
         holidays,
         timeZone,
     });
-    const instant = readDateInput({ value: date, timeZone: resolved.timeZone });
+    const instant = readDateInput({
+        functionName: "getNextBusinessHoursStart",
+        value: date,
+        timeZone: resolved.timeZone,
+    });
     if (instant === undefined) return undefined;
 
     return new Date(
         nextBusinessOpening({
+            functionName: "getNextBusinessHoursStart",
             epochMilliseconds: instant.getTime(),
             calendar: resolved,
         }),

@@ -33,6 +33,7 @@ export function getObservedDate({
 }: GetObservedDateArgumentsType): CalendarDateType {
     if (!(policies as readonly string[]).includes(policy)) {
         throw rangeError({
+            functionName: "getObservedDate",
             argumentName: "policy",
             requirement: "an observance policy",
             value: policy,
@@ -47,6 +48,7 @@ export function getObservedDate({
         !Number.isInteger(date.day)
     ) {
         throw typeError({
+            functionName: "getObservedDate",
             argumentName: "date",
             requirement: "a calendar date",
             value: date,
@@ -56,11 +58,15 @@ export function getObservedDate({
     const open =
         workingDays === undefined
             ? defaultWorkingDays
-            : assertWorkingDays(workingDays);
+            : assertWorkingDays({
+                  workingDays,
+                  functionName: "getObservedDate",
+              });
     const weekendDays = weekendFromWorkingDays(open);
 
     if (policy === "next-weekday" && weekendDays.length === 7) {
         throw rangeError({
+            functionName: "getObservedDate",
             argumentName: "workingDays",
             requirement: "at least one open weekday",
             value: workingDays ?? [],

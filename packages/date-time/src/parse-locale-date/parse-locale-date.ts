@@ -28,6 +28,7 @@ export function parseLocaleDate({
 }: ParseLocaleDateArgumentsType): Date | undefined {
     if (typeof value !== "string") {
         throw typeError({
+            functionName: "parseLocaleDate",
             argumentName: "value",
             requirement: "a string",
             value,
@@ -35,7 +36,7 @@ export function parseLocaleDate({
     }
 
     if (locale !== undefined) {
-        assertLocale(locale);
+        assertLocale({ locale: locale, functionName: "parseLocaleDate" });
     }
 
     const pattern = getLocaleDatePattern({
@@ -56,8 +57,12 @@ export function parseLocaleDate({
 
     return new Date(
         instantFromWallTime({
+            functionName: "parseLocaleDate",
             parts: { ...fields, hour: 0, minute: 0, second: 0, millisecond: 0 },
-            timeZone: resolveTimeZone({ timeZone }),
+            timeZone: resolveTimeZone({
+                functionName: "parseLocaleDate",
+                timeZone,
+            }),
             disambiguation: "compatible",
         }),
     );

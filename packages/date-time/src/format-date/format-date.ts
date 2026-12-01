@@ -30,18 +30,24 @@ export function formatDate({
 }: FormatDateArgumentsType): string | undefined {
     if (typeof pattern !== "string") {
         throw typeError({
+            functionName: "formatDate",
             argumentName: "pattern",
             requirement: "a string",
             value: pattern,
         });
     }
 
-    const zone = resolveTimeZone({ timeZone });
-    const resolved = readDateInput({ value: date, timeZone: zone });
+    const zone = resolveTimeZone({ functionName: "formatDate", timeZone });
+    const resolved = readDateInput({
+        functionName: "formatDate",
+        value: date,
+        timeZone: zone,
+    });
     if (resolved === undefined) return undefined;
 
     const instant = resolved.getTime();
     return formatWithPattern({
+        functionName: "formatDate",
         parts: readDateParts({ epochMilliseconds: instant, timeZone: zone }),
         pattern,
         locale,

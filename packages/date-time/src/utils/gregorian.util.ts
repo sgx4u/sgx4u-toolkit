@@ -211,7 +211,9 @@ export function addGregorianMonths({
     day,
     monthCount,
     overflow,
+    functionName,
 }: {
+    functionName: string;
     year: number;
     month: number;
     day: number;
@@ -228,7 +230,7 @@ export function addGregorianMonths({
     if (day > maximumDay) {
         if (overflow === "reject") {
             throw new RangeError(
-                `\`duration\` lands on day ${String(day)} of ${String(nextYear)}-${String(nextMonth).padStart(2, "0")}, which is not a real day.`,
+                `${functionName}: expected "duration" to land on a real day, but received day ${String(day)} of ${String(nextYear)}-${String(nextMonth).padStart(2, "0")}.`,
             );
         }
 

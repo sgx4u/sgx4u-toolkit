@@ -24,8 +24,15 @@ export function isDaylightSavingTime({
     date,
     timeZone,
 }: IsDaylightSavingTimeArgumentsType): boolean {
-    const zone = resolveTimeZone({ timeZone });
-    const instant = readDateInput({ value: date, timeZone: zone });
+    const zone = resolveTimeZone({
+        functionName: "isDaylightSavingTime",
+        timeZone,
+    });
+    const instant = readDateInput({
+        functionName: "isDaylightSavingTime",
+        value: date,
+        timeZone: zone,
+    });
     if (instant === undefined) return false;
 
     const year = readDateParts({
@@ -34,6 +41,7 @@ export function isDaylightSavingTime({
     }).year;
     const january = new Date(
         instantFromWallTime({
+            functionName: "isDaylightSavingTime",
             parts: {
                 year,
                 month: 1,
@@ -49,6 +57,7 @@ export function isDaylightSavingTime({
     );
     const july = new Date(
         instantFromWallTime({
+            functionName: "isDaylightSavingTime",
             parts: {
                 year,
                 month: 7,

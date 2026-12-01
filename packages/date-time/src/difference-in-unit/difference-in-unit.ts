@@ -37,23 +37,36 @@ export function differenceInUnit({
         rounding !== "round"
     ) {
         throw rangeError({
+            functionName: "differenceInUnit",
             argumentName: "rounding",
             requirement: `"truncate", "floor", "ceil", or "round"`,
             value: rounding,
         });
     }
 
-    const zone = resolveTimeZone({ timeZone });
-    const laterInstant = readDateInput({ value: later, timeZone: zone });
-    const earlierInstant = readDateInput({ value: earlier, timeZone: zone });
+    const zone = resolveTimeZone({
+        functionName: "differenceInUnit",
+        timeZone,
+    });
+    const laterInstant = readDateInput({
+        functionName: "differenceInUnit",
+        value: later,
+        timeZone: zone,
+    });
+    const earlierInstant = readDateInput({
+        functionName: "differenceInUnit",
+        value: earlier,
+        timeZone: zone,
+    });
     if (laterInstant === undefined || earlierInstant === undefined) {
         return undefined;
     }
 
     return differenceInInstantUnit({
+        functionName: "differenceInUnit",
         laterEpoch: laterInstant.getTime(),
         earlierEpoch: earlierInstant.getTime(),
-        unit: assertTimeUnit({ value: unit }),
+        unit: assertTimeUnit({ functionName: "differenceInUnit", value: unit }),
         timeZone: zone,
         rounding,
     });

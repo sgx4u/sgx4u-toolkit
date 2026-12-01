@@ -6,18 +6,28 @@ import { rangeError, typeError } from "./error.util.js";
  * @throws {@link RangeError} When `value` is `NaN` or an infinity.
  */
 export function assertFiniteNumber({
+    functionName,
     value,
     argumentName,
 }: {
     value: unknown;
     argumentName: string;
+    functionName: string;
 }): number {
     if (typeof value !== "number") {
-        throw typeError({ argumentName, requirement: "a number", value });
+        throw typeError({
+            functionName,
+
+            argumentName,
+            requirement: "a number",
+            value,
+        });
     }
 
     if (!Number.isFinite(value)) {
         throw rangeError({
+            functionName,
+
             argumentName,
             requirement: "a finite number",
             value,
@@ -33,15 +43,23 @@ export function assertFiniteNumber({
  * @throws {@link RangeError} When `value` is not a finite integer.
  */
 export function assertInteger({
+    functionName,
     value,
     argumentName,
 }: {
     value: unknown;
     argumentName: string;
+    functionName: string;
 }): number {
-    const numberValue = assertFiniteNumber({ value, argumentName });
+    const numberValue = assertFiniteNumber({
+        functionName,
+        value,
+        argumentName,
+    });
     if (!Number.isInteger(numberValue)) {
         throw rangeError({
+            functionName,
+
             argumentName,
             requirement: "an integer",
             value: numberValue,
@@ -59,6 +77,7 @@ export function assertInteger({
  * @throws {@link RangeError} When `value` is outside the range or not an integer.
  */
 export function assertIntegerInRange({
+    functionName,
     value,
     argumentName,
     minimum,
@@ -68,10 +87,17 @@ export function assertIntegerInRange({
     argumentName: string;
     minimum: number;
     maximum: number;
+    functionName: string;
 }): number {
-    const integerValue = assertInteger({ value, argumentName });
+    const integerValue = assertInteger({
+        functionName,
+        value,
+        argumentName,
+    });
     if (integerValue < minimum || integerValue > maximum) {
         throw rangeError({
+            functionName,
+
             argumentName,
             requirement: `an integer from ${String(minimum)} to ${String(maximum)}`,
             value: integerValue,

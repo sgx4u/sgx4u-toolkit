@@ -51,8 +51,14 @@ export function createMonthCalendarGrid({
         return undefined;
     }
 
-    const weekStart = resolveWeekStartsOn(weekStartsOn);
-    const zone = resolveTimeZone({ timeZone });
+    const weekStart = resolveWeekStartsOn({
+        weekStartsOn: weekStartsOn,
+        functionName: "createMonthCalendarGrid",
+    });
+    const zone = resolveTimeZone({
+        functionName: "createMonthCalendarGrid",
+        timeZone,
+    });
     const firstWeekday = ISOWeekdayNumber({
         year: yearNumber,
         month: monthNumber,
@@ -86,6 +92,7 @@ export function createMonthCalendarGrid({
             days.push({
                 date: new Date(
                     instantFromWallTime({
+                        functionName: "createMonthCalendarGrid",
                         parts: {
                             year: calendar.year,
                             month: calendar.month,

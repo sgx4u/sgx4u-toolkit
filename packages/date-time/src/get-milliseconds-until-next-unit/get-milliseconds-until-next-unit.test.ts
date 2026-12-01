@@ -95,13 +95,17 @@ describe("getMillisecondsUntilNextUnit", () => {
                 unit: "decade" as never,
                 now: "2026-01-01T00:00:00Z",
             }),
-        ).toThrow("`unit` must be a time unit");
+        ).toThrow(
+            'getMillisecondsUntilNextUnit: expected "unit" to be a time unit',
+        );
         expect(() =>
             getMillisecondsUntilNextUnit({ unit: null as never, now: 0 }),
         ).toThrow(TypeError);
         expect(() =>
             getMillisecondsUntilNextUnit({ unit: null as never, now: 0 }),
-        ).toThrow("`unit` must be a time unit");
+        ).toThrow(
+            'getMillisecondsUntilNextUnit: expected "unit" to be a time unit',
+        );
         expect(
             getMillisecondsUntilNextUnit({ unit: "hour", now: "nope" }),
         ).toBeUndefined();

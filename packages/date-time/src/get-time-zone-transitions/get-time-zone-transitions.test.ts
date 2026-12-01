@@ -64,7 +64,7 @@ describe("getTimeZoneTransitions", () => {
                 interval: { start, end },
                 timeZone: "UTC",
             }),
-        ).toThrow("`interval`");
+        ).toThrow('"interval"');
         expect(() =>
             getTimeZoneTransitions({
                 interval: {
@@ -73,13 +73,13 @@ describe("getTimeZoneTransitions", () => {
                 },
                 timeZone: "UTC",
             }),
-        ).toThrow("`interval`");
+        ).toThrow('"interval"');
         expect(() =>
             getTimeZoneTransitions({
                 interval: springDay,
                 timeZone: "Mars/Base",
             }),
-        ).toThrow("`timeZone`");
+        ).toThrow('"timeZone"');
         expect(() =>
             getTimeZoneTransitions({
                 interval: null as never,
@@ -91,7 +91,7 @@ describe("getTimeZoneTransitions", () => {
                 interval: null as never,
                 timeZone: "UTC",
             }),
-        ).toThrow("`interval`");
+        ).toThrow('"interval"');
     });
 
     it("includes a span of exactly 50 years", () => {

@@ -19,11 +19,12 @@ export function parseRecurrenceRule(
 ): RecurrenceRuleType | undefined {
     if (typeof value !== "string") {
         throw typeError({
+            functionName: "parseRecurrenceRule",
             argumentName: "value",
             requirement: "a string",
             value,
         });
     }
 
-    return parseRecurrenceText(value);
+    return parseRecurrenceText({ value, functionName: "parseRecurrenceRule" });
 }

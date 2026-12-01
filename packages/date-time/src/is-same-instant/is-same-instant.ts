@@ -13,8 +13,14 @@ export function isSameInstant({
     first,
     second,
 }: IsSameInstantArgumentsType): boolean {
-    const firstInstant = readDateInput({ value: first });
-    const secondInstant = readDateInput({ value: second });
+    const firstInstant = readDateInput({
+        functionName: "isSameInstant",
+        value: first,
+    });
+    const secondInstant = readDateInput({
+        functionName: "isSameInstant",
+        value: second,
+    });
     if (firstInstant === undefined || secondInstant === undefined) return false;
 
     return firstInstant.getTime() === secondInstant.getTime();

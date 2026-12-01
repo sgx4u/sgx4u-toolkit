@@ -28,6 +28,7 @@ export function divideInterval({
 
     if (partCount < 1) {
         throw rangeError({
+            functionName: "divideInterval",
             argumentName: "partCount",
             requirement: "a positive integer",
             value: partCount,

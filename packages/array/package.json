@@ -103,7 +103,7 @@
             "name": "getUniqueItems",
             "path": "dist/index.js",
             "import": "{ getUniqueItems }",
-            "limit": "1 kB"
+            "limit": "1.15 kB"
         },
         {
             "name": "partition",

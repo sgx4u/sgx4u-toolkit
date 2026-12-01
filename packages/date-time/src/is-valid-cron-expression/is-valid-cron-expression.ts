@@ -17,6 +17,7 @@ export function isValidCronExpression({
 }: IsValidCronExpressionArgumentsType): boolean {
     if (typeof expression !== "string") {
         throw typeError({
+            functionName: "isValidCronExpression",
             argumentName: "expression",
             requirement: "a string",
             value: expression,

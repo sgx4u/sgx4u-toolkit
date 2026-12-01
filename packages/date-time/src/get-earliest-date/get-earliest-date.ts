@@ -14,5 +14,9 @@ import type { GetEarliestDateArgumentsType } from "./get-earliest-date.type.js";
 export function getEarliestDate({
     dates,
 }: GetEarliestDateArgumentsType): Date | undefined {
-    return extremeDate({ dates, direction: "earliest" });
+    return extremeDate({
+        functionName: "getEarliestDate",
+        dates,
+        direction: "earliest",
+    });
 }

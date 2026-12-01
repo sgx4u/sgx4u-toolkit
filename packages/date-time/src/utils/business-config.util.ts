@@ -14,12 +14,19 @@ import { rangeError, typeError } from "./error.util.js";
  * @throws {@link TypeError} When `workingDays` is not an array.
  * @throws {@link RangeError} When a day is outside 1 through 7.
  */
-export function assertWorkingDays(
-    workingDays: readonly WeekdayType[],
-): readonly WeekdayType[] {
+export function assertWorkingDays({
+    workingDays,
+    functionName,
+    parameterPath = "workingDays",
+}: {
+    workingDays: readonly WeekdayType[];
+    functionName: string;
+    parameterPath?: string | undefined;
+}): readonly WeekdayType[] {
     if (!Array.isArray(workingDays)) {
         throw typeError({
-            argumentName: "workingDays",
+            functionName,
+            argumentName: parameterPath,
             requirement: "an array of ISO weekdays",
             value: workingDays,
         });
@@ -27,8 +34,9 @@ export function assertWorkingDays(
 
     for (const [index, day] of workingDays.entries()) {
         assertIntegerInRange({
+            functionName,
             value: day,
-            argumentName: `workingDays[${String(index)}]`,
+            argumentName: `${parameterPath}[${String(index)}]`,
             minimum: 1,
             maximum: 7,
         });
@@ -45,12 +53,19 @@ export function assertWorkingDays(
  * @throws {@link TypeError} When `businessHours` is not an array.
  * @throws {@link RangeError} When a bound is not a time of day.
  */
-export function assertBusinessHours(
-    businessHours: readonly TimeRangeType[],
-): readonly TimeRangeType[] {
+export function assertBusinessHours({
+    businessHours,
+    functionName,
+    parameterPath = "businessHours",
+}: {
+    businessHours: readonly TimeRangeType[];
+    functionName: string;
+    parameterPath?: string | undefined;
+}): readonly TimeRangeType[] {
     if (!Array.isArray(businessHours)) {
         throw typeError({
-            argumentName: "businessHours",
+            functionName,
+            argumentName: parameterPath,
             requirement: "an array of time ranges",
             value: businessHours,
         });
@@ -62,7 +77,8 @@ export function assertBusinessHours(
             readBound(range?.end) === undefined
         ) {
             throw rangeError({
-                argumentName: "businessHours",
+                functionName,
+                argumentName: parameterPath,
                 requirement: "ranges of HH:mm",
                 value: range,
             });

@@ -74,7 +74,7 @@
             "name": "estimateTokenCount",
             "path": "dist/index.js",
             "import": "{ estimateTokenCount }",
-            "limit": "0.48 kB",
+            "limit": "0.55 kB",
             "brotli": true
         },
         {
@@ -95,7 +95,7 @@
             "name": "truncateMarkdownToTokens",
             "path": "dist/index.js",
             "import": "{ truncateMarkdownToTokens }",
-            "limit": "3.20 kB",
+            "limit": "3.35 kB",
             "brotli": true
         },
         {

@@ -19,12 +19,15 @@ export type ClosestDateMatchType = {
 export function closestDate({
     target,
     candidates,
+    functionName,
 }: {
+    functionName: string;
     target: unknown;
     candidates: readonly unknown[];
 }): ClosestDateMatchType | undefined {
     if (!Array.isArray(candidates)) {
         throw typeError({
+            functionName,
             argumentName: "candidates",
             requirement: "an array of dates",
             value: candidates,
@@ -32,6 +35,7 @@ export function closestDate({
     }
 
     const targetTime = resolveDateInput({
+        functionName,
         value: target,
         argumentName: "target",
     }).getTime();
@@ -39,6 +43,7 @@ export function closestDate({
     let bestDistance = Number.POSITIVE_INFINITY;
     for (const [index, value] of candidates.entries()) {
         const date = resolveDateInput({
+            functionName,
             value,
             argumentName: `candidates[${String(index)}]`,
         });
@@ -65,12 +70,15 @@ export function closestDate({
 export function extremeDate({
     dates,
     direction,
+    functionName,
 }: {
+    functionName: string;
     dates: readonly unknown[];
     direction: "earliest" | "latest";
 }): Date | undefined {
     if (!Array.isArray(dates)) {
         throw typeError({
+            functionName,
             argumentName: "dates",
             requirement: "an array of dates",
             value: dates,
@@ -80,6 +88,7 @@ export function extremeDate({
     let chosen: Date | undefined;
     for (const [index, value] of dates.entries()) {
         const date = resolveDateInput({
+            functionName,
             value,
             argumentName: `dates[${String(index)}]`,
         });

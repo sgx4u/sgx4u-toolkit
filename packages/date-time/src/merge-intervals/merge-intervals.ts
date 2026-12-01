@@ -24,5 +24,9 @@ export function mergeIntervals({
 }: MergeIntervalsArgumentsType): IntervalType[] | undefined {
     if (!Array.isArray(intervals)) return undefined;
 
-    return mergeIntervalList({ intervals, mergeTouching });
+    return mergeIntervalList({
+        functionName: "mergeIntervals",
+        intervals,
+        mergeTouching,
+    });
 }

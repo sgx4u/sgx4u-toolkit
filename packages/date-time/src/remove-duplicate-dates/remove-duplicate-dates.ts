@@ -25,19 +25,33 @@ export function removeDuplicateDates({
 }: RemoveDuplicateDatesArgumentsType): Date[] | undefined {
     if (!Array.isArray(dates)) return undefined;
 
-    const unit = assertTimeUnit({ value: unitInput });
-    const zone = resolveTimeZone({ timeZone });
+    const unit = assertTimeUnit({
+        functionName: "removeDuplicateDates",
+        value: unitInput,
+    });
+    const zone = resolveTimeZone({
+        functionName: "removeDuplicateDates",
+        timeZone,
+    });
     const seen = new Set<number>();
     const unique: Date[] = [];
     for (const value of dates) {
-        const date = readDateInput({ value, timeZone: zone });
+        const date = readDateInput({
+            functionName: "removeDuplicateDates",
+            value,
+            timeZone: zone,
+        });
         if (date === undefined) return undefined;
 
         const key = startOfInstant({
+            functionName: "removeDuplicateDates",
             epochMilliseconds: date.getTime(),
             unit,
             timeZone: zone,
-            weekStartsOn: resolveWeekStartsOn(undefined),
+            weekStartsOn: resolveWeekStartsOn({
+                weekStartsOn: undefined,
+                functionName: "removeDuplicateDates",
+            }),
         });
         if (seen.has(key)) {
             continue;

@@ -64,7 +64,7 @@ describe("getUTCOffset", () => {
                 timeZone: "Mars/Base",
             }),
         ).toThrow(
-            '`timeZone` must be an IANA time zone or ±HH:mm offset; received "Mars/Base".',
+            'getUTCOffset: expected "timeZone" to be an IANA time zone or ±HH:mm offset, but received "Mars/Base".',
         );
         expect(() =>
             getUTCOffset({

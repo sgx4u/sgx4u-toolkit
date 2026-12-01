@@ -15,17 +15,26 @@ export type FiscalSettingsType = {
  * @throws {@link TypeError} When the options or the start month are missing.
  * @throws {@link RangeError} When the start month is outside 1 through 12.
  */
-export function readFiscalSettings(
+export function readFiscalSettings({
+    options,
+    functionName,
+    pathPrefix = "",
+}: {
     options:
         | {
               fiscalYearStartMonth?: number;
               fiscalYearLabel?: FiscalYearLabelType;
           }
-        | undefined,
-): FiscalSettingsType {
+        | undefined;
+    functionName: string;
+    pathPrefix?: string | undefined;
+}): FiscalSettingsType {
+    const prefix = pathPrefix;
     if (options === undefined || options === null) {
         throw typeError({
-            argumentName: "options",
+            functionName,
+
+            argumentName: prefix + "options",
             requirement: "an object with fiscalYearStartMonth",
             value: options,
         });
@@ -33,7 +42,9 @@ export function readFiscalSettings(
 
     if (options.fiscalYearStartMonth === undefined) {
         throw typeError({
-            argumentName: "fiscalYearStartMonth",
+            functionName,
+
+            argumentName: prefix + "fiscalYearStartMonth",
             requirement: "a month from 1 to 12",
             value: undefined,
         });
@@ -42,7 +53,9 @@ export function readFiscalSettings(
     const label = options.fiscalYearLabel ?? "end-year";
     if (label !== "start-year" && label !== "end-year") {
         throw rangeError({
-            argumentName: "fiscalYearLabel",
+            functionName,
+
+            argumentName: prefix + "fiscalYearLabel",
             requirement: `"start-year" or "end-year"`,
             value: label,
         });
@@ -50,8 +63,9 @@ export function readFiscalSettings(
 
     return {
         startMonth: assertIntegerInRange({
+            functionName,
             value: options.fiscalYearStartMonth,
-            argumentName: "fiscalYearStartMonth",
+            argumentName: prefix + "fiscalYearStartMonth",
             minimum: 1,
             maximum: 12,
         }),

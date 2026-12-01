@@ -133,7 +133,9 @@ describe("getNextCronRuns", () => {
                 count: 0,
                 now: "2026-01-01T00:00:00Z",
             }),
-        ).toThrow("`count` must be an integer from 1 to 1000");
+        ).toThrow(
+            'getNextCronRuns: expected "count" to be an integer from 1 to 1000',
+        );
         expect(() =>
             getNextCronRuns({
                 schedule: "* * * * *",
