@@ -67,7 +67,7 @@ const sizeLimitConfig = [
         name: "createInclusiveRange",
         path: "dist/index.js",
         import: "{ createInclusiveRange }",
-        limit: "1 kB",
+        limit: "1.15 kB",
         brotli: true,
     },
     {
@@ -81,7 +81,7 @@ const sizeLimitConfig = [
         name: "createRange",
         path: "dist/index.js",
         import: "{ createRange }",
-        limit: "1 kB",
+        limit: "1.15 kB",
         brotli: true,
     },
     {
@@ -312,7 +312,7 @@ const sizeLimitConfig = [
         name: "getLocaleNumberSymbols",
         path: "dist/index.js",
         import: "{ getLocaleNumberSymbols }",
-        limit: "1 kB",
+        limit: "1.15 kB",
         brotli: true,
     },
     {

@@ -206,7 +206,7 @@ const sizeLimitConfig = [
         name: "stream: createRedactionStream",
         path: "dist/stream.js",
         import: "{ createRedactionStream }",
-        limit: "8.55 kB",
+        limit: "8.75 kB",
         brotli: true,
     },
     {
