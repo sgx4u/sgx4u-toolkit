@@ -1,5 +1,5 @@
 import type { CeilNumberArgumentsType } from "./ceil-number.type.js";
-import { roundNumber } from "../round-number/round-number.js";
+import { assertPrecision, roundDecimal } from "../utils/round-decimal.util.js";
 
 /**
  * Rounds `value` toward positive infinity at `precision` decimal places.
@@ -9,9 +9,15 @@ import { roundNumber } from "../round-number/round-number.js";
 export function ceilNumber(
     ceilNumberArguments: CeilNumberArgumentsType,
 ): number | undefined {
-    return roundNumber({
+    const precision = ceilNumberArguments.precision ?? 0;
+    assertPrecision({
+        precision,
+        argumentName: "precision",
+        functionName: "ceilNumber",
+    });
+    return roundDecimal({
         value: ceilNumberArguments.value,
-        precision: ceilNumberArguments.precision ?? 0,
+        precision,
         mode: "ceil",
     });
 }

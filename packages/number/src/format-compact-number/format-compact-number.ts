@@ -24,5 +24,6 @@ export function formatCompactNumber(
             compactDisplay,
             notation: "compact",
         },
+        functionName: "formatCompactNumber",
     });
 }

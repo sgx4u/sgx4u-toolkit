@@ -17,7 +17,7 @@ describe("clamp", () => {
             clamp({ value: Number.NaN, lower: 0, upper: 1 }),
         ).toBeUndefined();
         expect(() => clamp({ value: 1, lower: 2, upper: 1 })).toThrow(
-            RangeError,
+            'clamp: expected "lower" not to be greater than "upper", but received lower 2, upper 1.',
         );
         assert(
             property(

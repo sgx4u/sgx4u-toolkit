@@ -13,5 +13,6 @@ export function createBigIntRange(
         start: createBigIntRangeArguments.start,
         end: createBigIntRangeArguments.end,
         step: createBigIntRangeArguments.step ?? 1n,
+        functionName: "createBigIntRange",
     });
 }

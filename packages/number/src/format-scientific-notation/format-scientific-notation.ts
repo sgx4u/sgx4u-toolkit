@@ -24,5 +24,6 @@ export function formatScientificNotation(
                           formatScientificNotationArguments.maximumSignificantDigits,
                   }),
         },
+        functionName: "formatScientificNotation",
     });
 }

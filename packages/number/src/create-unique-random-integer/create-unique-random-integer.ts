@@ -17,5 +17,6 @@ export function createUniqueRandomInteger(
         upper: createUniqueRandomIntegerArguments.upper,
         includeUpper: createUniqueRandomIntegerArguments.includeUpper ?? true,
         random: createUniqueRandomIntegerArguments.random ?? Math.random,
+        functionName: "createUniqueRandomInteger",
     });
 }

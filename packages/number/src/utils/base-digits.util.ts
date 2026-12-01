@@ -1,3 +1,4 @@
+import { formatExpectedError } from "@sgx4u/internal";
 const digitAlphabet = "0123456789abcdefghijklmnopqrstuvwxyz";
 const markerBases: Readonly<Record<string, number>> = { b: 2, o: 8, x: 16 };
 
@@ -10,16 +11,23 @@ export function digitsFromInteger({
     base,
     prefix,
     minimumDigits,
+    functionName,
 }: {
     value: number | bigint;
     base: number;
     prefix: boolean;
     minimumDigits: number;
+    functionName: string;
 }): string | undefined {
-    assertBase(base);
+    assertBase({ base, functionName });
     if (!Number.isInteger(minimumDigits) || minimumDigits < 1) {
         throw new RangeError(
-            `minimumDigits must be an integer of at least 1. Received ${String(minimumDigits)}.`,
+            formatExpectedError(
+                functionName,
+                "minimumDigits",
+                "an integer of at least 1",
+                minimumDigits,
+            ),
         );
     }
 
@@ -59,11 +67,13 @@ export function digitsFromInteger({
 export function integerFromDigits({
     value,
     base,
+    functionName,
 }: {
     value: string;
     base: number;
+    functionName: string;
 }): number | bigint | undefined {
-    assertBase(base);
+    assertBase({ base, functionName });
     const trimmed = value.trim();
     const match = /^([+-])?(?:0([box]))?([0-9a-z]+)$/i.exec(trimmed);
     if (match === null) return undefined;
@@ -92,10 +102,21 @@ export function integerFromDigits({
     return integer;
 }
 
-function assertBase(base: number): void {
+function assertBase({
+    base,
+    functionName,
+}: {
+    base: number;
+    functionName: string;
+}): void {
     if (!Number.isInteger(base) || base < 2 || base > 36) {
         throw new RangeError(
-            `base must be an integer from 2 to 36. Received ${String(base)}.`,
+            formatExpectedError(
+                functionName,
+                "base",
+                "an integer from 2 to 36",
+                base,
+            ),
         );
     }
 }

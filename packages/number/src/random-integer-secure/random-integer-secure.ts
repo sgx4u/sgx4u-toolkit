@@ -14,5 +14,6 @@ export function randomIntegerSecure(
         lower: randomIntegerSecureArguments.lower,
         upper: randomIntegerSecureArguments.upper,
         includeUpper: randomIntegerSecureArguments.includeUpper ?? true,
+        functionName: "randomIntegerSecure",
     });
 }

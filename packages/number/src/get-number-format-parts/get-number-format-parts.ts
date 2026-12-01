@@ -10,5 +10,9 @@ export function getNumberFormatParts(
     getNumberFormatPartsArguments: GetNumberFormatPartsArgumentsType,
 ): Intl.NumberFormatPart[] | undefined {
     const { value, ...request } = getNumberFormatPartsArguments;
-    return formatFiniteParts({ value, request });
+    return formatFiniteParts({
+        value,
+        request,
+        functionName: "getNumberFormatParts",
+    });
 }

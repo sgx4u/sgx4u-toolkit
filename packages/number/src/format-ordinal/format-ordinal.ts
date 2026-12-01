@@ -12,5 +12,6 @@ export function formatOrdinal(
     return formatOrdinalText({
         value: formatOrdinalArguments.value,
         locale: formatOrdinalArguments.locale,
+        functionName: "formatOrdinal",
     });
 }

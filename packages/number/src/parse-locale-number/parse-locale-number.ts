@@ -15,5 +15,6 @@ export function parseLocaleNumber(
     return parseLocaleNumberText({
         value: parseLocaleNumberArguments.value,
         locale: parseLocaleNumberArguments.locale,
+        functionName: "parseLocaleNumber",
     });
 }

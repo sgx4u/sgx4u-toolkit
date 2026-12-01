@@ -1,3 +1,4 @@
+import { formatExpectedError } from "@sgx4u/internal";
 import { quantileMethods } from "../constants/quantile-methods.constants.js";
 import type { QuantileMethodType } from "../types/quantile-method.type.js";
 
@@ -7,13 +8,20 @@ const quantileMethodSet: ReadonlySet<string> = new Set(quantileMethods);
 export function assertQuantileMethod({
     method,
     argumentName = "method",
+    functionName,
 }: {
     method: string;
     argumentName?: string | undefined;
+    functionName: string;
 }): QuantileMethodType {
     if (!quantileMethodSet.has(method)) {
         throw new RangeError(
-            `${argumentName} must be a quantile method. Received ${JSON.stringify(method)}.`,
+            formatExpectedError(
+                functionName,
+                argumentName,
+                "a quantile method",
+                method,
+            ),
         );
     }
 
@@ -21,19 +29,41 @@ export function assertQuantileMethod({
 }
 
 /** Throws when `percentile` is outside 0 to 100. */
-export function assertPercentile(percentile: number): void {
+export function assertPercentile({
+    percentile,
+    functionName,
+}: {
+    percentile: number;
+    functionName: string;
+}): void {
     if (!Number.isFinite(percentile) || percentile < 0 || percentile > 100) {
         throw new RangeError(
-            `percentile must be a number from 0 to 100. Received ${String(percentile)}.`,
+            formatExpectedError(
+                functionName,
+                "percentile",
+                "a number from 0 to 100",
+                percentile,
+            ),
         );
     }
 }
 
 /** Throws when `probability` is outside 0 to 1. */
-export function assertProbability(probability: number): void {
+export function assertProbability({
+    probability,
+    functionName,
+}: {
+    probability: number;
+    functionName: string;
+}): void {
     if (!Number.isFinite(probability) || probability < 0 || probability > 1) {
         throw new RangeError(
-            `probability must be a number from 0 to 1. Received ${String(probability)}.`,
+            formatExpectedError(
+                functionName,
+                "probability",
+                "a number from 0 to 1",
+                probability,
+            ),
         );
     }
 }
