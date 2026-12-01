@@ -100,7 +100,7 @@ describe("getPath", () => {
                 prototypeKeys: "bad",
             } as unknown as GetPathArgumentsType),
         ).toThrow(
-            '`prototypeKeys` must be "skip", "throw", or "keep"; received "bad".',
+            'getPath: expected "prototypeKeys" to be "skip", "throw", or "keep", but received "bad".',
         );
         expect(() =>
             getPath({

@@ -35,12 +35,14 @@ export function maskValues(
     if (!isObjectLikeValue(resolved.object)) return undefined;
 
     const pathStyle = readChoice({
+        functionName: "maskValues",
         value: resolved.pathStyle,
         name: "pathStyle",
         allowed: pathStyleValues,
         fallback: "dot",
     });
     const pathDelimiter = readPathDelimiter({
+        functionName: "maskValues",
         value: resolved.pathDelimiter,
         fallback: defaultPathDelimiter,
     });
@@ -89,6 +91,7 @@ function maskFoundPath({
     if (!lookup.found) return current;
 
     return setPathSegments({
+        functionName: "maskValues",
         root: current,
         segments,
         value: replaceWith,

@@ -3,7 +3,7 @@ import {
     readOwnProperty,
     writeOwnProperty,
 } from "../utils/dangerous-key.util.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 
 import {
     cloneJSONData,
@@ -38,7 +38,12 @@ export function createJSONMergePatch(
 ): JSONValueType | undefined {
     if (!isPlainObjectValue(createJSONMergePatchArguments)) {
         throw new TypeError(
-            `\`createJSONMergePatchArguments\` must be a plain object; received ${describeReceived(createJSONMergePatchArguments)}.`,
+            formatExpectedError(
+                "createJSONMergePatch",
+                "createJSONMergePatchArguments",
+                "a plain object",
+                createJSONMergePatchArguments,
+            ),
         );
     }
 
@@ -85,6 +90,7 @@ function diffObjects({
     for (const key of Object.keys(first)) {
         if (!Object.hasOwn(second, key)) {
             writeOwnProperty({
+                functionName: "createJSONMergePatch",
                 target: patch,
                 key,
                 value: null,
@@ -100,6 +106,7 @@ function diffObjects({
             if (copied === undefined) return undefined;
 
             writeOwnProperty({
+                functionName: "createJSONMergePatch",
                 target: patch,
                 key,
                 value: copied,
@@ -117,6 +124,7 @@ function diffObjects({
             }
 
             writeOwnProperty({
+                functionName: "createJSONMergePatch",
                 target: patch,
                 key,
                 value: child,
@@ -133,6 +141,7 @@ function diffObjects({
         if (copied === undefined) return undefined;
 
         writeOwnProperty({
+            functionName: "createJSONMergePatch",
             target: patch,
             key,
             value: copied,

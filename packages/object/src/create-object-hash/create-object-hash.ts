@@ -18,7 +18,7 @@ import type { ObjectHashType } from "./create-object-hash.type.js";
  * @throws {@link RangeError} When a checked option has an unknown value, including an empty `pathDelimiter`.
  */
 export function createObjectHash(config?: ObjectConfigType): ObjectHashType {
-    readObjectConfig(config);
+    readObjectConfig(config, "createObjectHash");
     return Object.freeze({
         canonicalizeJSON,
         hashObject,

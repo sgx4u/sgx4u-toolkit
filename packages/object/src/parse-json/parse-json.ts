@@ -107,7 +107,11 @@ function resolveParse(
 function readReviver(reviver: unknown): JSONReviverType | undefined {
     if (reviver === undefined) return undefined;
 
-    assertFunction({ value: reviver, name: "reviver" });
+    assertFunction({
+        functionName: "parseJSON",
+        value: reviver,
+        name: "reviver",
+    });
     return reviver as JSONReviverType;
 }
 
@@ -165,6 +169,7 @@ function dropDangerous({
         const current = readOwnProperty({ value, key });
         const next = dropDangerous({ value: current, copies });
         writeOwnProperty({
+            functionName: "parseJSON",
             target: copy,
             key,
             value: next,

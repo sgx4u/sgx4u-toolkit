@@ -106,9 +106,11 @@ describe("removeEmptyValues", () => {
         expect(() =>
             removeEmptyValues({
                 object: { a: 1 },
-                emptyValues: ["zero" as "null"],
+                emptyValues: ["undefined", "null", "zero" as "null"],
             }),
-        ).toThrow(RangeError);
+        ).toThrow(
+            'removeEmptyValues: expected "emptyValues[2]" to be "undefined", "null", "emptyString", "emptyArray", "emptyObject", or "nan", but received "zero".',
+        );
     });
 
     it("cleans an array root and points a cycle at the copy", () => {
@@ -152,7 +154,9 @@ describe("removeEmptyValues argument and array edges", () => {
     it("throws a RangeError when emptyValues is not an array", () => {
         expect(() =>
             removeEmptyValues({ object: {}, emptyValues: "null" as never }),
-        ).toThrow(RangeError);
+        ).toThrow(
+            'removeEmptyValues: expected "emptyValues" to be an array of "undefined", "null", "emptyString", "emptyArray", "emptyObject", or "nan", but received "null".',
+        );
     });
 
     it("treats a hole in an array as undefined and removes it", () => {

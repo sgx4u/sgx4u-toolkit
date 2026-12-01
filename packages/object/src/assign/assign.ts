@@ -52,6 +52,7 @@ function copyEnumerableKeys({
 }): void {
     for (const key of Object.keys(source)) {
         writeOwnProperty({
+            functionName: "assign",
             target,
             key,
             value: readOwnProperty({ value: source, key }),

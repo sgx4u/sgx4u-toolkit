@@ -40,12 +40,14 @@ export function getPaths(
     }
 
     const pathStyle = readChoice({
+        functionName: "getPaths",
         value: resolved.pathStyle,
         name: "pathStyle",
         allowed: pathStyleValues,
         fallback: "dot",
     });
     const pathDelimiter = readPathDelimiter({
+        functionName: "getPaths",
         value: resolved.pathDelimiter,
         fallback: defaultPathDelimiter,
     });

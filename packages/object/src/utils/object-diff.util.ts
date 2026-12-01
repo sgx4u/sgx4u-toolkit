@@ -17,10 +17,12 @@ export function applyDiff({
     object,
     patch,
     replacements = new Map<object, object>(),
+    functionName,
 }: {
     object: unknown;
     patch: ObjectDiffType;
     replacements?: Map<object, object>;
+    functionName: string;
 }): unknown {
     switch (patch.kind) {
         case "unchanged":
@@ -36,12 +38,14 @@ export function applyDiff({
                 object,
                 properties: patch.properties,
                 replacements,
+                functionName,
             });
         case "array":
             return applyItems({
                 object,
                 items: patch.items,
                 replacements,
+                functionName,
             });
     }
 }
@@ -198,19 +202,21 @@ function applyProperties({
     object,
     properties,
     replacements,
+    functionName,
 }: {
     object: unknown;
     properties: Record<string, ObjectDiffType>;
     replacements: Map<object, object>;
+    functionName: string;
 }): Record<string, unknown> {
-    const copy = copyPlain(object);
+    const copy = copyPlain(object, functionName);
     if (isPlainObjectValue(object)) replacements.set(object, copy);
 
     for (const [key, diff] of Object.entries(properties)) {
-        applyProperty({ target: copy, key, diff, replacements });
+        applyProperty({ target: copy, key, diff, replacements, functionName });
     }
 
-    rebindCopy({ copy, replacements });
+    rebindCopy({ copy, replacements, functionName });
     return copy;
 }
 
@@ -224,11 +230,13 @@ function applyProperty({
     key,
     diff,
     replacements,
+    functionName,
 }: {
     target: Record<string, unknown>;
     key: string;
     diff: ObjectDiffType;
     replacements: Map<object, object>;
+    functionName: string;
 }): void {
     if (diff.kind === "unchanged") return;
     if (diff.kind === "removed") {
@@ -238,6 +246,7 @@ function applyProperty({
 
     if (diff.kind === "added") {
         writeOwnProperty({
+            functionName,
             target,
             key,
             value: diff.value,
@@ -249,6 +258,7 @@ function applyProperty({
 
     if (diff.kind === "changed") {
         writeOwnProperty({
+            functionName,
             target,
             key,
             value: diff.to,
@@ -262,9 +272,15 @@ function applyProperty({
         ? readOwnProperty({ value: target, key })
         : undefined;
     writeOwnProperty({
+        functionName,
         target,
         key,
-        value: applyDiff({ object: current, patch: diff, replacements }),
+        value: applyDiff({
+            object: current,
+            patch: diff,
+            replacements,
+            functionName,
+        }),
         prototypeKeys: "keep",
     });
 }
@@ -283,10 +299,12 @@ function applyItems({
     object,
     items,
     replacements,
+    functionName,
 }: {
     object: unknown;
     items: Array<{ index: number; diff: ObjectDiffType }>;
     replacements: Map<object, object>;
+    functionName: string;
 }): unknown[] {
     const source = Array.isArray(object) ? object : [];
     const byIndex = new Map<number, ObjectDiffType>();
@@ -308,10 +326,11 @@ function applyItems({
             index,
             diff: byIndex.get(index),
             replacements,
+            functionName,
         });
     }
 
-    rebindCopy({ copy: result, replacements });
+    rebindCopy({ copy: result, replacements, functionName });
     return result;
 }
 
@@ -326,12 +345,14 @@ function appendIndex({
     index,
     diff,
     replacements,
+    functionName,
 }: {
     result: unknown[];
     source: unknown[];
     index: number;
     diff: ObjectDiffType | undefined;
     replacements: Map<object, object>;
+    functionName: string;
 }): void {
     const hasOriginal = index < source.length;
     if (diff === undefined || diff.kind === "unchanged") {
@@ -354,7 +375,9 @@ function appendIndex({
     }
 
     const current = hasOriginal ? source[index] : undefined;
-    result.push(applyDiff({ object: current, patch: diff, replacements }));
+    result.push(
+        applyDiff({ object: current, patch: diff, replacements, functionName }),
+    );
 }
 
 /**
@@ -388,9 +411,11 @@ function appendSourceElement({
 function rebindCopy({
     copy,
     replacements,
+    functionName,
 }: {
     copy: object;
     replacements: Map<object, object>;
+    functionName: string;
 }): void {
     // copyPlain only copies enumerable data symbols; a rebuilt array has none.
     const keys: PropertyKey[] = [
@@ -406,6 +431,7 @@ function rebindCopy({
         if (replacement === undefined) continue;
 
         writeOwnProperty({
+            functionName,
             target: copy,
             key,
             value: replacement,
@@ -419,12 +445,16 @@ function rebindCopy({
  *
  * A null prototype stays null. A value that is not a plain object yields `{}`.
  */
-function copyPlain(object: unknown): Record<string, unknown> {
+function copyPlain(
+    object: unknown,
+    functionName: string,
+): Record<string, unknown> {
     if (!isPlainObjectValue(object)) return {};
 
     const target = createDictionary(object);
     for (const key of Object.keys(object)) {
         writeOwnProperty({
+            functionName,
             target,
             key,
             value: readOwnProperty({ value: object, key }),
@@ -436,6 +466,7 @@ function copyPlain(object: unknown): Record<string, unknown> {
         const descriptor = Object.getOwnPropertyDescriptor(object, symbol);
         if (descriptor?.enumerable === true && "value" in descriptor) {
             writeOwnProperty({
+                functionName,
                 target,
                 key: symbol,
                 value: descriptor.value,

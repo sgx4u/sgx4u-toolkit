@@ -54,7 +54,11 @@ function readIteratee(
 ): InvertByIterateeType | undefined {
     if (!Object.hasOwn(invertByArguments, "iteratee")) return undefined;
 
-    assertFunction({ value: invertByArguments.iteratee, name: "iteratee" });
+    assertFunction({
+        functionName: "invertBy",
+        value: invertByArguments.iteratee,
+        name: "iteratee",
+    });
     return invertByArguments.iteratee as InvertByIterateeType;
 }
 
@@ -108,6 +112,7 @@ function appendKey({
     }
 
     writeOwnProperty({
+        functionName: "invertBy",
         target: result,
         key: group,
         value: [key],

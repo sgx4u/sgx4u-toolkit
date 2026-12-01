@@ -1,7 +1,7 @@
 import type { PathSegmentType } from "../types/path.type.js";
 import { readArgumentRecord } from "../utils/argument-record.util.js";
 import { forEachChild } from "../utils/child.util.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 import { assertFunction } from "../utils/describe-received.util.js";
 
 import { isObjectLikeValue } from "../utils/value-kind.util.js";
@@ -40,11 +40,20 @@ export function walkObject(walkObjectArguments: WalkObjectArgumentsType): void {
         readArgumentRecord<WalkObjectArgumentsType>(walkObjectArguments);
     if (resolved === undefined) {
         throw new TypeError(
-            `\`walkObjectArguments\` must be a plain object; received ${describeReceived(walkObjectArguments)}.`,
+            formatExpectedError(
+                "walkObject",
+                "walkObjectArguments",
+                "a plain object",
+                walkObjectArguments,
+            ),
         );
     }
 
-    assertFunction({ value: resolved.visitor, name: "visitor" });
+    assertFunction({
+        functionName: "walkObject",
+        value: resolved.visitor,
+        name: "visitor",
+    });
     const maxDepth =
         typeof resolved.maxDepth === "number"
             ? resolved.maxDepth

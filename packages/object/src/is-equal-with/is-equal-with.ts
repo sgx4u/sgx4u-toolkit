@@ -49,6 +49,6 @@ export function isEqualWith(
 function readComparator(
     value: unknown,
 ): (details: EqualVisitType) => boolean | undefined {
-    assertFunction({ value, name: "comparator" });
+    assertFunction({ functionName: "isEqualWith", value, name: "comparator" });
     return value as (details: EqualVisitType) => boolean | undefined;
 }

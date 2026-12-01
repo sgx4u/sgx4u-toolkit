@@ -56,6 +56,7 @@ export function stringifyJSON(valueOrArguments: unknown): string | undefined {
 
     const writer: JSONWriteType = {
         circular: readChoice({
+            functionName: "stringifyJSON",
             value: resolved.circular,
             name: "circular",
             allowed: stringifyCircularValues,
@@ -341,7 +342,7 @@ function encodeObject({
 function circularText(circular: StringifyCircularType): string | undefined {
     if (circular === "throw") {
         throw new RangeError(
-            "`circular` blocked a cycle. The value points at an ancestor.",
+            `stringifyJSON: expected no cycle when "circular" is "throw", but received a value that points at an ancestor.`,
         );
     }
 

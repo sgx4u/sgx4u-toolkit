@@ -190,13 +190,13 @@ describe("missing or non-object arguments", () => {
         });
     });
 
-    describe.each(throwFunctions)("$name", ({ call, argumentsName }) => {
+    describe.each(throwFunctions)("$name", ({ call, argumentsName, name }) => {
         it.each(exampleValues)(
             "throws TypeError naming the arguments object for $scenario",
             ({ value, received }) => {
                 expect(() => call(value)).toThrow(
                     new TypeError(
-                        `\`${argumentsName}\` must be a plain object; received ${received}.`,
+                        `${name}: expected "${argumentsName}" to be a plain object, but received ${received}.`,
                     ),
                 );
             },
@@ -212,7 +212,7 @@ describe("missing or non-object arguments", () => {
                         return (
                             error instanceof TypeError &&
                             error.message.startsWith(
-                                `\`${argumentsName}\` must be a plain object; received `,
+                                `${name}: expected "${argumentsName}" to be a plain object, but received `,
                             ) &&
                             !error.message.includes("Cannot read properties")
                         );

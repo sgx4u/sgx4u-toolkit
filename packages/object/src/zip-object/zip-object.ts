@@ -35,6 +35,7 @@ export function zipObject(
         }
 
         writeOwnProperty({
+            functionName: "zipObject",
             target: result,
             key,
             value: valueAt({ values, index }),

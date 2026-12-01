@@ -53,18 +53,21 @@ export function applyPathUpdates(
     if (resolved === undefined) return undefined;
 
     const pathStyle = readChoice({
+        functionName: "applyPathUpdates",
         value: resolved.pathStyle,
         name: "pathStyle",
         allowed: pathStyleValues,
         fallback: "dot",
     });
     const prototypeKeys = readChoice({
+        functionName: "applyPathUpdates",
         value: resolved.prototypeKeys,
         name: "prototypeKeys",
         allowed: prototypeKeyValues,
         fallback: "skip",
     });
     const pathDelimiter = readPathDelimiter({
+        functionName: "applyPathUpdates",
         value: resolved.pathDelimiter,
         fallback: defaultPathDelimiter,
     });
@@ -112,6 +115,7 @@ function applyUpdates({
             continue;
         }
         current = setPathSegments({
+            functionName: "applyPathUpdates",
             root: current,
             segments,
             value: update.value,

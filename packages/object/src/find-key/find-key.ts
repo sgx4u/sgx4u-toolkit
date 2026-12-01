@@ -1,6 +1,6 @@
 import { readArgumentRecord } from "../utils/argument-record.util.js";
 import { readOwnProperty } from "../utils/dangerous-key.util.js";
-import { describeReceived } from "@sgx4u/internal";
+import { formatExpectedError } from "@sgx4u/internal";
 import { assertFunction } from "../utils/describe-received.util.js";
 
 import { isPlainObjectValue } from "../utils/value-kind.util.js";
@@ -24,11 +24,20 @@ export function findKey(
     const resolved = readArgumentRecord<FindKeyArgumentsType>(findKeyArguments);
     if (resolved === undefined) {
         throw new TypeError(
-            `\`findKeyArguments\` must be a plain object; received ${describeReceived(findKeyArguments)}.`,
+            formatExpectedError(
+                "findKey",
+                "findKeyArguments",
+                "a plain object",
+                findKeyArguments,
+            ),
         );
     }
 
-    assertFunction({ value: resolved.predicate, name: "predicate" });
+    assertFunction({
+        functionName: "findKey",
+        value: resolved.predicate,
+        name: "predicate",
+    });
     if (!isPlainObjectValue(resolved.object)) return undefined;
 
     for (const key of Object.keys(resolved.object)) {

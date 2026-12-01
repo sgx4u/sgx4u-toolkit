@@ -44,6 +44,6 @@ export function isMatchWith(
 function readComparator(
     value: unknown,
 ): (details: MatchVisitType) => boolean | undefined {
-    assertFunction({ value, name: "comparator" });
+    assertFunction({ functionName: "isMatchWith", value, name: "comparator" });
     return value as (details: MatchVisitType) => boolean | undefined;
 }

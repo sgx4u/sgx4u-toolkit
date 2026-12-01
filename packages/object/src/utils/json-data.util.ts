@@ -98,6 +98,7 @@ function cloneNode({
     seen.set(value, copy);
     for (const key of Object.keys(value)) {
         writeOwnProperty({
+            functionName: "cloneJSONData",
             target: copy,
             key,
             value: cloneNode({ value: readOwnProperty({ value, key }), seen }),

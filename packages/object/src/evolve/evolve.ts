@@ -63,6 +63,7 @@ function evolvePlain({
         }
 
         writeOwnProperty({
+            functionName: "evolve",
             target: result,
             key,
             value: next.value,
@@ -121,6 +122,7 @@ function copyEnumerableSymbols({
         const descriptor = Object.getOwnPropertyDescriptor(source, symbol);
         if (descriptor?.enumerable === true && "value" in descriptor) {
             writeOwnProperty({
+                functionName: "evolve",
                 target,
                 key: symbol,
                 value: descriptor.value,
