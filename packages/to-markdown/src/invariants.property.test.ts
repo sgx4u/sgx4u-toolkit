@@ -1,0 +1,180 @@
+import fc from "fast-check";
+import { describe, expect, it } from "vitest";
+
+import { toMarkdown } from "./index.js";
+
+const propertyParameters = { numRuns: 200, seed: 20_261_130 };
+
+// Tags and text pieces that cover every converter path. The text alphabet
+// holds Markdown syntax characters but no letters that could spell a tag.
+const htmlPiece = fc.constantFrom(
+    "<p>",
+    "</p>",
+    "<div>",
+    "</div>",
+    "<b>",
+    "</b>",
+    "<em>",
+    "</em>",
+    "<del>",
+    "</del>",
+    "<code>",
+    "</code>",
+    "<pre>",
+    "</pre>",
+    '<pre class="lang-x">',
+    "<blockquote>",
+    "</blockquote>",
+    "<ul>",
+    "<ol start=3>",
+    "</ul>",
+    "</ol>",
+    "<li>",
+    "</li>",
+    "<dl>",
+    "</dl>",
+    "<dt>",
+    "<dd>",
+    "<h2>",
+    "</h2>",
+    "<hr>",
+    "<br>",
+    '<a href="/x (y">',
+    "</a>",
+    '<img src="i" alt="[a]">',
+    "<td>",
+    " ",
+    "\n",
+    "a",
+    "b",
+    "1.",
+    "*",
+    "_",
+    "`",
+    "#",
+    "-",
+    "[",
+    "]",
+    "\\",
+    "&amp;",
+    "&lt;",
+    "|",
+);
+const htmlLike = fc
+    .array(htmlPiece, { maxLength: 40 })
+    .map((pieces) => pieces.join(""));
+
+const marker = "ZZHIDDENZZ";
+
+/** Writes text as HTML that decodes back to the same text. */
+function toHTMLText(text: string): string {
+    return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
+}
+
+describe("toMarkdown invariants", () => {
+    it("never throws for any string and returns a string", () => {
+        fc.assert(
+            fc.property(fc.oneof(fc.string(), htmlLike), (html) => {
+                expect(typeof toMarkdown(html)).toBe("string");
+            }),
+            propertyParameters,
+        );
+    });
+
+    it("returns the same Markdown for the same input", () => {
+        fc.assert(
+            fc.property(htmlLike, (html) => {
+                expect(toMarkdown(html)).toBe(toMarkdown(html));
+            }),
+            propertyParameters,
+        );
+    });
+
+    it("never outputs the text of a script, style, or comment", () => {
+        fc.assert(
+            fc.property(
+                htmlLike,
+                htmlLike,
+                fc.constantFrom(
+                    `<script>${marker}</script>`,
+                    `<style>${marker}</style>`,
+                    `<!--${marker}-->`,
+                    `<template><p>${marker}</p></template>`,
+                ),
+                (before, after, hidden) => {
+                    expect(
+                        toMarkdown(`${before}${hidden}${after}`),
+                    ).not.toContain(marker);
+                },
+            ),
+            propertyParameters,
+        );
+    });
+
+    it("keeps plain words with whitespace collapsed", () => {
+        const word = fc.stringMatching(/^[a-z0-9]{1,8}$/);
+        const space = fc.constantFrom(" ", "\n", "\t", "  ");
+        fc.assert(
+            fc.property(
+                fc.array(fc.tuple(word, space), {
+                    minLength: 1,
+                    maxLength: 10,
+                }),
+                (parts) => {
+                    const text = parts
+                        .map(([value, gap]) => value + gap)
+                        .join("");
+                    expect(toMarkdown(text)).toBe(
+                        parts.map(([value]) => value).join(" "),
+                    );
+                },
+            ),
+            propertyParameters,
+        );
+    });
+
+    it("keeps every character of escaped text once escapes are removed", () => {
+        fc.assert(
+            fc.property(fc.string({ unit: "grapheme-ascii" }), (text) => {
+                const markdown = toMarkdown(`<p>${toHTMLText(text)}</p>`);
+                const unescaped = markdown.replace(/\\([!-/:-@[-`{-~])/g, "$1");
+                expect(unescaped).toBe(
+                    text.replace(/[\t\n\f\r ]+/g, " ").trim(),
+                );
+            }),
+            propertyParameters,
+        );
+    });
+
+    it("never puts unescaped text at a line start that would start a block", () => {
+        fc.assert(
+            fc.property(
+                fc.array(
+                    fc.constantFrom(
+                        "# ",
+                        "> ",
+                        "- ",
+                        "+ ",
+                        "* ",
+                        "1. ",
+                        "2) ",
+                        "---",
+                        "===",
+                        "a",
+                        " ",
+                    ),
+                    { maxLength: 6 },
+                ),
+                (pieces) => {
+                    const markdown = toMarkdown(
+                        `<p>${pieces.join("").replace(">", "&gt;")}</p>`,
+                    );
+                    expect(markdown).not.toMatch(
+                        /^(?:#{1,6}(?: |$)|>|[-+*](?: |$)|\d{1,9}[.)](?: |$)|-{3,}$|={1,}$)/,
+                    );
+                },
+            ),
+            propertyParameters,
+        );
+    });
+});

@@ -851,6 +851,10 @@ importers:
         version: 5.1.2(@types/node@26.6.8)(@vitest/coverage-v8@5.1.2)(vite@8.3.8(@types/node@26.6.8)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
   packages/to-markdown:
+    dependencies:
+      '@sgx4u/string':
+        specifier: workspace:^
+        version: link:../string
     devDependencies:
       '@arethetypeswrong/cli':
         specifier: 'catalog:'
@@ -858,6 +862,9 @@ importers:
       '@sgx4u/eslint-config':
         specifier: workspace:*
         version: link:../config/eslint-config
+      '@sgx4u/internal':
+        specifier: workspace:*
+        version: link:../internal
       '@sgx4u/tsconfig':
         specifier: workspace:*
         version: link:../config/tsconfig
@@ -876,6 +883,9 @@ importers:
       eslint:
         specifier: 'catalog:'
         version: 10.15.0(jiti@2.7.0)(supports-color@7.2.0)
+      fast-check:
+        specifier: 'catalog:'
+        version: 4.11.0
       publint:
         specifier: 'catalog:'
         version: 0.3.25
