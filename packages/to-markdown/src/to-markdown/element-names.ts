@@ -23,8 +23,8 @@ export const alwaysDroppedElementNames: readonly string[] = [
  *
  * Any other element is a block: it ends the current paragraph. Unknown
  * and custom elements are blocks, because most of them wrap layout.
- * Table cells are inline here so a row becomes one line until tables are
- * converted to GFM.
+ * Table cells are inline so a cell outside a table stays in its paragraph.
+ * Inside a table, `renderTable` reads the cells itself.
  */
 const inlineElementNames: ReadonlySet<string> = new Set([
     "a",

@@ -77,13 +77,13 @@
             "name": "toMarkdown",
             "path": "dist/index.js",
             "import": "{ toMarkdown }",
-            "limit": "18.5 kB",
+            "limit": "19.5 kB",
             "brotli": true
         },
         {
             "name": "root",
             "path": "dist/index.js",
-            "limit": "18.5 kB",
+            "limit": "19.5 kB",
             "brotli": true
         }
     ]

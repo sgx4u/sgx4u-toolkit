@@ -217,7 +217,7 @@ function renderImage(
     return `![${alternativeText}](${formatDestination(source)}${title})`;
 }
 
-function readAttribute(
+export function readAttribute(
     node: HTMLElementNodeType,
     name: string,
 ): string | undefined {
