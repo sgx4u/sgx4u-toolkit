@@ -1,8 +1,11 @@
 import { createSanitizer } from "../create-sanitizer/create-sanitizer.js";
 import type { SanitizerType } from "../create-sanitizer/create-sanitizer.type.js";
 
-/** The default sanitizer, built on the first call. */
-let defaultSanitizer: SanitizerType | undefined;
+/**
+ * The default sanitizer, built when this module loads so a later
+ * `Object.prototype` mutation cannot change its policy.
+ */
+const defaultSanitizer: SanitizerType = createSanitizer();
 
 /**
  * Returns `html` with everything outside the default allowlist removed.
@@ -21,6 +24,5 @@ let defaultSanitizer: SanitizerType | undefined;
  * // "<p>Hi</p>"
  */
 export function sanitizeHTML(html: string): string {
-    defaultSanitizer ??= createSanitizer();
     return defaultSanitizer.sanitizeHTML(html);
 }

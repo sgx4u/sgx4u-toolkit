@@ -8,7 +8,11 @@ import {
     defaultPlainElements,
     urlAttributes,
 } from "../constants/sanitizer-policy.constants.js";
-import { createSanitizer, defaultSanitizerConfig } from "../index.js";
+import {
+    createSanitizer,
+    defaultSanitizerConfig,
+    sanitizeHTML,
+} from "../index.js";
 import type {
     SanitizerConfigType,
     SanitizerElementEntryType,
@@ -283,11 +287,95 @@ describe("createSanitizer", () => {
         );
     });
 
-    it("throws a RangeError when idPrefix is an empty string", () => {
-        expect(() => createSanitizer({ idPrefix: "" })).toThrow(RangeError);
-        expect(() => createSanitizer({ idPrefix: "" })).toThrow(
-            /config\.idPrefix.*a non-empty string, or false/s,
+    it.each([
+        { scenario: "an empty string", value: "" },
+        {
+            scenario: "a short prefix with no hyphen or underscore",
+            value: "on",
+        },
+        { scenario: "a prefix of an identifier", value: "co" },
+        { scenario: "a built-in name", value: "cookie" },
+        {
+            scenario: "a prefix that does not end in a hyphen or underscore",
+            value: "user-content",
+        },
+        { scenario: "a prefix that starts with a hyphen", value: "-note" },
+        { scenario: "a prefix that starts with a digit", value: "1-" },
+        { scenario: "a prefix with a space", value: "a b-" },
+        { scenario: "a prefix with a NUL", value: "a\u0000-" },
+        { scenario: "a prefix with a DEL character", value: "a\u007F-" },
+        { scenario: "a prefix that is only a hyphen", value: "-" },
+        { scenario: "a lone surrogate", value: "\uD800-" },
+    ])("throws a RangeError when idPrefix is $scenario", ({ value }) => {
+        expect(() => createSanitizer({ idPrefix: value })).toThrow(RangeError);
+        expect(() => createSanitizer({ idPrefix: value })).toThrow(
+            /config\.idPrefix.*ends with a hyphen or underscore, or false/s,
         );
+    });
+
+    it("accepts a custom prefix that ends with a hyphen or underscore", () => {
+        expect(createSanitizer({ idPrefix: "note-" }).config.idPrefix).toBe(
+            "note-",
+        );
+        expect(createSanitizer({ idPrefix: "x_" }).config.idPrefix).toBe("x_");
+    });
+
+    it("ignores config fields inherited from Object.prototype", () => {
+        const prototype = Object.prototype as Record<string, unknown>;
+        const keys = [
+            "allowedURLSchemes",
+            "comments",
+            "dataAttributes",
+            "attributes",
+            "idPrefix",
+        ] as const;
+        const previous = new Map<
+            string,
+            { present: boolean; value: unknown }
+        >();
+        for (const key of keys) {
+            previous.set(key, {
+                present: Object.hasOwn(prototype, key),
+                value: prototype[key],
+            });
+        }
+        try {
+            prototype.allowedURLSchemes = ["blob"];
+            prototype.comments = true;
+            prototype.dataAttributes = true;
+            prototype.attributes = ["id", "target"];
+            prototype.idPrefix = false;
+
+            const { config } = createSanitizer();
+            expect(config.allowedURLSchemes).toEqual([
+                "http",
+                "https",
+                "mailto",
+            ]);
+            expect(config.comments).toBe(false);
+            expect(config.dataAttributes).toBe(false);
+            expect(config.idPrefix).toBe("user-content-");
+            expect(config.needsDomClobberingDenylist).toBe(false);
+            expect(sanitizeHTML('<a href="blob:x">y</a>')).toBe("<a>y</a>");
+            expect(sanitizeHTML("<!-- a -->b")).toBe("b");
+            expect(
+                attributesOf(
+                    createSanitizer({ elements: [{ name: "p" }] }).config
+                        .elements,
+                    "p",
+                ),
+            ).toEqual(["dir", "lang", "title"]);
+        } finally {
+            for (const key of keys) {
+                const saved = previous.get(key);
+                if (saved === undefined) continue;
+                if (saved.present) {
+                    prototype[key] = saved.value;
+                } else {
+                    delete prototype[key];
+                }
+            }
+        }
     });
 
     it("keeps comments and dataAttributes when the caller opts in", () => {
@@ -359,7 +447,7 @@ describe("createSanitizer", () => {
         {
             field: "idPrefix",
             value: 1,
-            expected: "a non-empty string, or false",
+            expected: "a string, or false",
         },
         {
             field: "removeElements",
