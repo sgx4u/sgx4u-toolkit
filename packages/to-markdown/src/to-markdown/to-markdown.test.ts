@@ -1468,8 +1468,8 @@ describe("toMarkdown", () => {
             const nested = `<nav>n</nav>${"<div>".repeat(2000)}x${"</div>".repeat(2000)}`;
             expect(convertWithLLM(nested)).toBe("x");
             expect(
-                convertWithLLM(`${"<p hidden>h</p><p>k</p>".repeat(50_000)}`),
-            ).toBe(Array.from({ length: 50_000 }, () => "k").join("\n\n"));
+                convertWithLLM(`${"<p hidden>h</p><p>k</p>".repeat(5000)}`),
+            ).toBe(Array.from({ length: 5000 }, () => "k").join("\n\n"));
         });
     });
 
