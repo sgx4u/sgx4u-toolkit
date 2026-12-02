@@ -45,6 +45,31 @@ describe("toMarkdown", () => {
                 expected: "x",
             },
             {
+                scenario: "a paragraph of only a no-break space",
+                html: "<p>&nbsp;</p><p>x</p>",
+                expected: "x",
+            },
+            {
+                scenario: "a paragraph of only zero-width characters",
+                html: "<p>&#8203;&#8205;&#65279;</p><p>x</p>",
+                expected: "x",
+            },
+            {
+                scenario: "a heading of only a no-break space",
+                html: "<h2>&nbsp;</h2><p>x</p>",
+                expected: "x",
+            },
+            {
+                scenario: "a quote of only a no-break space",
+                html: "<blockquote><p>&nbsp;</p></blockquote>",
+                expected: "",
+            },
+            {
+                scenario: "a no-break space next to a word, kept",
+                html: "<p>&nbsp;a</p>",
+                expected: "\u00A0a",
+            },
+            {
                 scenario: "a whole document with head and body",
                 html: "<!doctype html><html><head><title>T</title></head><body><p>x</p></body></html>",
                 expected: "x",
@@ -232,6 +257,192 @@ describe("toMarkdown", () => {
         ])("converts $scenario", ({ html, expected }) => {
             expect(toMarkdown(html)).toBe(expected);
         });
+
+        it.each([
+            {
+                scenario: "two b elements",
+                html: "<p><b>a</b><b>b</b></p>",
+                expected: "**ab**",
+            },
+            {
+                scenario: "strong and b",
+                html: "<p><b>a</b><strong>b</strong></p>",
+                expected: "**ab**",
+            },
+            {
+                scenario: "three emphasis elements",
+                html: "<p><i>a</i><em>b</em><i>c</i></p>",
+                expected: "*abc*",
+            },
+            {
+                scenario: "del and s",
+                html: "<p><del>a</del><s>b</s></p>",
+                expected: "~~ab~~",
+            },
+            {
+                scenario: "code and kbd",
+                html: "<p><code>a</code><kbd>b</kbd></p>",
+                expected: "`ab`",
+            },
+            {
+                scenario: "formatting nested in joined formatting",
+                html: "<p><b><i>a</i></b><b><i>b</i></b></p>",
+                expected: "***ab***",
+            },
+            {
+                scenario: "a comment between them",
+                html: "<p><b>a</b><!-- c --><b>b</b></p>",
+                expected: "**ab**",
+            },
+            {
+                scenario: "a removed element between them",
+                html: "<p><b>a</b><script>x</script><b>b</b></p>",
+                expected: "**ab**",
+            },
+        ])(
+            "joins neighbouring marks into one run for $scenario",
+            ({ html, expected }) => {
+                expect(toMarkdown(html)).toBe(expected);
+            },
+        );
+
+        it.each([
+            {
+                scenario: "a space between them",
+                html: "<p><b>a</b> <b>b</b></p>",
+                expected: "**a** **b**",
+            },
+            {
+                scenario: "different marks",
+                html: "<p><b>a</b><i>b</i></p>",
+                expected: "**a***b*",
+            },
+            {
+                scenario: "a link between them",
+                html: '<p><b>a</b><a href="/x">l</a><b>b</b></p>',
+                expected: "**a**[l](/x)**b**",
+            },
+        ])("keeps marks apart for $scenario", ({ html, expected }) => {
+            expect(toMarkdown(html)).toBe(expected);
+        });
+
+        it("does not change the parsed tree when it joins marks", () => {
+            const html = "<p><b>a</b><b>b</b></p>";
+            expect(toMarkdown(html)).toBe(toMarkdown(html));
+            expect(toMarkdown({ html, dropElements: ["b"] }).markdown).toBe("");
+        });
+
+        it("joins a long run of marks in linear time", () => {
+            expect(toMarkdown("<b>x</b>".repeat(20_000))).toBe(
+                `**${"x".repeat(20_000)}**`,
+            );
+        });
+
+        it.each([
+            {
+                scenario: "a no-break space before the closing delimiter",
+                html: "<strong>Note:&nbsp;</strong>text",
+                expected: "**Note:**\u00A0text",
+            },
+            {
+                scenario: "a no-break space after the opening delimiter",
+                html: "a<b>&nbsp;x</b>",
+                expected: "a\u00A0**x**",
+            },
+            {
+                scenario: "an ideographic space and an em space",
+                html: "<i>\u3000x\u2003</i>y",
+                expected: "\u3000*x*\u2003y",
+            },
+            {
+                scenario: "a link with no-break spaces around its text",
+                html: '<a href="/x">&nbsp;x&nbsp;</a>',
+                expected: "\u00A0[x](/x)\u00A0",
+            },
+            {
+                scenario: "formatting around a no-break space only",
+                html: "a<b>&nbsp;</b>b",
+                expected: "a\u00A0b",
+            },
+        ])("keeps $scenario outside the delimiters", ({ html, expected }) => {
+            expect(toMarkdown(html)).toBe(expected);
+        });
+
+        it.each([
+            {
+                scenario: "bold",
+                html: "<p><b>a<br><br>b</b></p>",
+                expected: "**a**\n\n**b**",
+            },
+            {
+                scenario: "emphasis",
+                html: "<p><i>a<br> <br>b</i></p>",
+                expected: "*a*\n\n*b*",
+            },
+            {
+                scenario: "a link",
+                html: '<p><a href="/x">a<br><br>b</a></p>',
+                expected: "[a](/x)\n\n[b](/x)",
+            },
+            {
+                scenario: "a heading",
+                html: "<h2><b>a<br><br>b</b></h2>",
+                expected: "## **a** **b**",
+            },
+            {
+                scenario: "a table cell",
+                html: "<table><tr><td><b>a<br><br>b</b></table>",
+                expected: "| **a** **b** |\n| --- |",
+            },
+            {
+                scenario: "one line break, which stays inside",
+                html: "<p><b>a<br>b</b></p>",
+                expected: "**a\\\nb**",
+            },
+        ])(
+            "writes each paragraph of $scenario with its own delimiters",
+            ({ html, expected }) => {
+                expect(toMarkdown(html)).toBe(expected);
+            },
+        );
+
+        it.each([
+            {
+                scenario: "a colon",
+                html: "Price<b>:</b> 5",
+                expected: "Price: 5",
+            },
+            {
+                scenario: "a full stop between words",
+                html: "a<i>.</i>b",
+                expected: "a.b",
+            },
+            {
+                scenario: "an emoji",
+                html: "a<b>\u{1F525}</b>b",
+                expected: "a\u{1F525}b",
+            },
+            {
+                scenario: "strikethrough of a symbol",
+                html: "a<del>*</del>b",
+                expected: "a\\*b",
+            },
+            {
+                scenario: "a digit, which carries meaning",
+                html: "<b>1</b>",
+                expected: "**1**",
+            },
+            {
+                scenario: "letters outside the Latin alphabet",
+                html: "<b>\u65E5\u672C</b>",
+                expected: "**\u65E5\u672C**",
+            },
+        ])(
+            "writes no formatting around text without a letter or digit for $scenario",
+            ({ html, expected }) => {
+                expect(toMarkdown(html)).toBe(expected);
+            },
+        );
     });
 
     describe("inline code", () => {
@@ -375,6 +586,62 @@ describe("toMarkdown", () => {
             },
         ])("converts $scenario", ({ html, expected }) => {
             expect(toMarkdown(html)).toBe(expected);
+        });
+
+        it.each([
+            {
+                scenario: "text that ends in an exclamation mark",
+                html: '<p>Hi!<a href="/x">there</a></p>',
+                expected: "Hi\\![there](/x)",
+            },
+            {
+                scenario: "an exclamation mark inside a span",
+                html: '<p><span>Hi!</span><a href="/x">there</a></p>',
+                expected: "Hi\\![there](/x)",
+            },
+            {
+                scenario: "an empty link",
+                html: '<p>!<a href="/x"></a></p>',
+                expected: "\\![](/x)",
+            },
+            {
+                scenario: "a space before the link",
+                html: '<p>Hi! <a href="/x">there</a></p>',
+                expected: "Hi! [there](/x)",
+            },
+            {
+                scenario: "bold around the link",
+                html: '<p>Hi!<b><a href="/x">there</a></b></p>',
+                expected: "Hi!**[there](/x)**",
+            },
+            {
+                scenario: "an image, which does start with an exclamation mark",
+                html: '<p>Hi!<img src="/i.png" alt="x"></p>',
+                expected: "Hi!![x](/i.png)",
+            },
+            {
+                scenario: "an exclamation mark that is not last",
+                html: '<p>Hi!!<a href="/x">there</a>!</p>',
+                expected: "Hi!\\![there](/x)!",
+            },
+        ])(
+            "keeps an exclamation mark from making an image for $scenario",
+            ({ html, expected }) => {
+                expect(toMarkdown(html)).toBe(expected);
+            },
+        );
+
+        it("escapes a backslash at the end of link text", () => {
+            // The space after it is moved out of the link, so the backslash
+            // would otherwise escape the closing bracket.
+            expect(toMarkdown('<p><a href="/x">a\\ </a>b</p>')).toBe(
+                "[a\\\\](/x) b",
+            );
+        });
+
+        it("writes many links in linear time", () => {
+            const links = '<a href="/x">y</a> '.repeat(30_000);
+            expect(toMarkdown(links)).toBe("[y](/x) ".repeat(30_000).trim());
         });
 
         it("resolves relative URLs against baseURL", () => {
