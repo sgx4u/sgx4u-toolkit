@@ -900,6 +900,81 @@ describe("schema-valued additionalProperties", () => {
     });
 });
 
+describe("optional properties accept null", () => {
+    const openAI = (property: Record<string, unknown>) =>
+        toToolSchema({
+            schema: { type: "object", properties: { value: property } },
+            provider: "openai",
+        })?.jsonSchema?.properties as Record<string, unknown>;
+
+    it("adds null to an enum when it widens the type", () => {
+        expect(openAI({ type: "string", enum: ["a", "b"] }).value).toEqual({
+            type: ["string", "null"],
+            enum: ["a", "b", null],
+        });
+        expect(
+            openAI({ type: ["string", "number"], enum: ["a", 1] }).value,
+        ).toEqual({
+            type: ["string", "number", "null"],
+            enum: ["a", 1, null],
+        });
+    });
+
+    it("turns a typed const into an enum that includes null", () => {
+        expect(openAI({ type: "string", const: "x" }).value).toEqual({
+            type: ["string", "null"],
+            enum: ["x", null],
+        });
+    });
+
+    it("adds a null branch to a union that sits beside the type", () => {
+        // The "enum with titles" pattern: type plus oneOf of consts.
+        expect(
+            openAI({
+                type: "string",
+                oneOf: [
+                    { const: "a", title: "A" },
+                    { const: "b", title: "B" },
+                ],
+            }).value,
+        ).toEqual({
+            type: ["string", "null"],
+            anyOf: [
+                { const: "a", title: "A" },
+                { const: "b", title: "B" },
+                { type: "null" },
+            ],
+            description: "Must match exactly one branch.",
+        });
+    });
+
+    it("does the same for nullable: true", () => {
+        expect(
+            openAI({ type: "string", enum: ["a"], nullable: true }).value,
+        ).toEqual({ type: ["string", "null"], enum: ["a", null] });
+    });
+
+    it("leaves a value list that already allows null alone", () => {
+        expect(
+            openAI({ type: ["string", "null"], enum: ["a", null] }).value,
+        ).toEqual({ type: ["string", "null"], enum: ["a", null] });
+    });
+
+    it("does not touch a required property", () => {
+        const result = toToolSchema({
+            schema: {
+                type: "object",
+                properties: { value: { type: "string", enum: ["a"] } },
+                required: ["value"],
+            },
+            provider: "openai",
+        });
+        expect(
+            (result?.jsonSchema?.properties as Record<string, unknown>).value,
+        ).toEqual({ type: "string", enum: ["a"] });
+    });
+});
+
 describe("annotations", () => {
     const schema = {
         $schema: "https://json-schema.org/draft/2020-12/schema",
