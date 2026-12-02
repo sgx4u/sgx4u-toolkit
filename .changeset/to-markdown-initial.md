@@ -2,6 +2,6 @@
 "@sgx4u/to-markdown": minor
 ---
 
-Summary: First release of @sgx4u/to-markdown.
+Summary: First release of @sgx4u/to-markdown, which converts HTML to Markdown without a DOM.
 
-Added: `packageIdentifier` returns the public package name `@sgx4u/to-markdown`.
+Added: `toMarkdown` converts HTML to Markdown synchronously on every runtime: headings, paragraphs, line breaks, rules, emphasis, strikethrough, inline code, links, and images, with scripts, styles, and comments removed and text escaped only where it would become Markdown syntax.
