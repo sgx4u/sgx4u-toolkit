@@ -160,15 +160,15 @@ pnpm build
 pnpm check
 ```
 
-| Command             | What it runs                                                                                                                       |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm dev`          | `turbo run dev`. The task stays running. A library that builds with tsdown runs `tsdown --watch`.                                  |
-| `pnpm lint`         | Package lint tasks, then root ESLint. The root config ignores `packages/**`, so package sources are linted once.                   |
-| `pnpm typecheck`    | Package typecheck tasks, then `tsc --noEmit` for the generator.                                                                    |
-| `pnpm test`         | Package tests, then `node --test` on `scripts/*.test.mjs`.                                                                         |
-| `pnpm build`        | `turbo run build`.                                                                                                                 |
-| `pnpm check`        | `turbo boundaries`, sherif, `scripts/check-links.mjs`, `turbo run check:package` (publint and attw), and `scripts/check-pack.mjs`. |
-| `pnpm format:check` | Prettier. `pnpm format` writes the same format.                                                                                    |
+| Command             | What it runs                                                                                                                                                                                |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm dev`          | `turbo run dev`. The task stays running. A library that builds with tsdown runs `tsdown --watch`.                                                                                           |
+| `pnpm lint`         | Package lint tasks, then root ESLint. The root config ignores `packages/**`, so package sources are linted once.                                                                            |
+| `pnpm typecheck`    | Package typecheck tasks, then `tsc --noEmit` for the generator.                                                                                                                             |
+| `pnpm test`         | Package tests, then `node --test` on `scripts/*.test.mjs`.                                                                                                                                  |
+| `pnpm build`        | `turbo run build`.                                                                                                                                                                          |
+| `pnpm check`        | `turbo boundaries`, sherif, `scripts/check-links.mjs`, `turbo run typecheck`, `tsc --noEmit` for the generator, `turbo run check:package` (publint and attw), and `scripts/check-pack.mjs`. |
+| `pnpm format:check` | Prettier. `pnpm format` writes the same format.                                                                                                                                             |
 
 `pnpm changeset` adds a release note for a published package. The format is in [.changeset/README.md](./.changeset/README.md).
 
