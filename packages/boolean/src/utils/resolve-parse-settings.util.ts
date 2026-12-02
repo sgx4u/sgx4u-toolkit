@@ -233,11 +233,6 @@ export function resolveParseSettings(
     };
 }
 
-/** The dotted path of option `name` under `pathPrefix`, for error messages. */
-function optionPath(pathPrefix: string, name: string): string {
-    return pathPrefix === "" ? name : `${pathPrefix}.${name}`;
-}
-
 /**
  * Records `word` on one side, or ignores an empty or duplicate word.
  *
@@ -277,6 +272,11 @@ function addWord({
 
     sameSide.add(word);
     bucket.add(word);
+}
+
+/** The dotted path of option `name` under `pathPrefix`, for error messages. */
+function optionPath(pathPrefix: string, name: string): string {
+    return pathPrefix === "" ? name : `${pathPrefix}.${name}`;
 }
 
 /**
