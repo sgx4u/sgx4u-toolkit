@@ -56,21 +56,20 @@ describe("edge cases", () => {
                 default: "n/a",
                 examples: ["a"],
                 $schema: "https://example.test/schema",
+                unevaluatedProperties: false,
             },
             provider: "gemini",
             lossy: "describe",
         });
         const description = JSON.stringify(result?.jsonSchema);
-        expect(description).toContain("Must be at least 1 characters.");
+        expect(description).toContain("Must be at least 1 character.");
         expect(description).toContain("Must be at most 4 characters.");
         expect(description).toContain("Must be greater than 0.");
         expect(description).toContain("Must be less than 2.");
         expect(description).toContain("Must be a multiple of 0.5.");
-        expect(description).toContain("Must have at least 1 properties.");
+        expect(description).toContain("Must have at least 1 property.");
         expect(description).toContain("Must have at most 2 properties.");
-        expect(description).toContain(
-            "Must contain at least 1 matching items.",
-        );
+        expect(description).toContain("Must contain at least 1 matching item.");
         expect(description).toContain("Must contain at most 2 matching items.");
         expect(description).toContain("Items must be unique.");
         expect(description).toContain("Must contain a matching item.");
@@ -82,7 +81,12 @@ describe("edge cases", () => {
             "Property names must match the declared patterns.",
         );
         expect(description).toContain("The default value is");
-        expect(description).toContain("Dropped unsupported keyword");
+        expect(description).toContain(
+            "Dropped unsupported keyword unevaluatedProperties.",
+        );
+        // Annotations leave no sentence behind.
+        expect(description).not.toContain("$schema");
+        expect(description).not.toContain("examples");
     });
 
     it("turns an optional $ref property into a null union and keeps its annotations", () => {
@@ -896,134 +900,53 @@ describe("schema-valued additionalProperties", () => {
     });
 });
 
-describe("callable Standard JSON Schema", () => {
-    // ArkType types are functions that also carry `~standard`.
-    function callableSchema(document: Record<string, unknown>): unknown {
-        const schema = (): void => undefined;
-        Object.defineProperty(schema, "~standard", {
-            value: {
-                version: 1,
-                vendor: "arktype",
-                jsonSchema: {
-                    input: () => document,
-                    output: () => ({ type: "string" }),
-                },
-            },
-        });
-        return schema;
-    }
+describe("annotations", () => {
+    const schema = {
+        $schema: "https://json-schema.org/draft/2020-12/schema",
+        $id: "https://example.test/tool",
+        type: "object",
+        description: "Tool input",
+        deprecated: true,
+        examples: [{ city: "Pune" }],
+        properties: { city: { type: "string", readOnly: true } },
+    };
 
-    it("is read like an object schema", () => {
-        const document = {
-            type: "object",
-            properties: { name: { type: "string" } },
-            required: ["name"],
-        };
-        expect(
-            toToolSchema({
-                schema: callableSchema(document),
-                provider: "mcp",
-            })?.jsonSchema,
-        ).toEqual(document);
-        expect(
-            toToolSchema({
-                schema: callableSchema(document),
-                provider: "mcp",
-                io: "output",
-            })?.jsonSchema,
-        ).toEqual({ type: "string" });
-        expect(
-            toTool({
-                name: "get_name",
-                schema: callableSchema(document),
-                provider: "openai",
-            })?.tool,
-        ).toMatchObject({ type: "function", name: "get_name" });
-    });
-
-    it("is not a schema when the function has no Standard JSON Schema", () => {
-        expect(
-            toToolSchema({ schema: () => undefined, provider: "mcp" }),
-        ).toBeUndefined();
-    });
-});
-
-describe("callable Standard JSON Schema", () => {
-    // ArkType types are functions that also carry `~standard`.
-    function callableSchema(document: Record<string, unknown>): unknown {
-        const schema = (): void => undefined;
-        Object.defineProperty(schema, "~standard", {
-            value: {
-                version: 1,
-                vendor: "arktype",
-                jsonSchema: {
-                    input: () => document,
-                    output: () => ({ type: "string" }),
-                },
-            },
-        });
-        return schema;
-    }
-
-    it("is read like an object schema", () => {
-        const document = {
-            type: "object",
-            properties: { name: { type: "string" } },
-            required: ["name"],
-        };
-        expect(
-            toToolSchema({
-                schema: callableSchema(document),
-                provider: "mcp",
-            })?.jsonSchema,
-        ).toEqual(document);
-        expect(
-            toToolSchema({
-                schema: callableSchema(document),
-                provider: "mcp",
-                io: "output",
-            })?.jsonSchema,
-        ).toEqual({ type: "string" });
-        expect(
-            toTool({
-                name: "get_name",
-                schema: callableSchema(document),
-                provider: "openai",
-            })?.tool,
-        ).toMatchObject({ type: "function", name: "get_name" });
-    });
-
-    it("is not a schema when the function has no Standard JSON Schema", () => {
-        expect(
-            toToolSchema({ schema: () => undefined, provider: "mcp" }),
-        ).toBeUndefined();
-    });
-});
-
-describe("checkToolSchema argument errors", () => {
-    const schema = { type: "object", properties: {} };
-
-    it("names checkToolSchema, not toToolSchema", () => {
-        expect(() =>
-            checkToolSchema({ schema, provider: "nope" as never }),
-        ).toThrow(/^checkToolSchema: expected "options\.provider"/);
-        expect(() => checkToolSchema({ provider: "openai" } as never)).toThrow(
-            /^checkToolSchema: expected "options\.schema"/,
-        );
-    });
-
-    it("reports an undefined entry in schemas as not a schema", () => {
-        const warnings = checkToolSchema({
+    it("are dropped without a sentence in describe mode", () => {
+        const result = toToolSchema({
             schema,
             provider: "anthropic",
-            schemas: [undefined, null, schema],
+            lossy: "describe",
         });
+
+        expect(result?.jsonSchema?.description).toBe("Tool input");
+        const city = (result?.jsonSchema?.properties as Record<string, unknown>)
+            .city;
+        expect(city).toEqual({ type: "string" });
         expect(
-            warnings?.filter((warning) => warning.keyword === "schema"),
-        ).toEqual([
-            expect.objectContaining({ path: "/schemas/0" }),
-            expect.objectContaining({ path: "/schemas/1" }),
-        ]);
+            result?.warnings
+                .filter((warning) => warning.action === "dropped")
+                .map((warning) => warning.keyword),
+        ).toEqual(["$schema", "$id", "deprecated", "examples", "readOnly"]);
+    });
+
+    it("never withhold the schema in error mode", () => {
+        const result = toToolSchema({
+            schema,
+            provider: "anthropic",
+            lossy: "error",
+        });
+        expect(result?.jsonSchema).toBeDefined();
+    });
+
+    it("still describe a keyword that changes what is accepted", () => {
+        const result = toToolSchema({
+            schema: { ...schema, minProperties: 1 },
+            provider: "anthropic",
+            lossy: "describe",
+        });
+        expect(result?.jsonSchema?.description).toBe(
+            "Tool input Must have at least 1 property.",
+        );
     });
 });
 

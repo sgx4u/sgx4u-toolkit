@@ -76,7 +76,8 @@ const numericKeywords = new Set([
 /**
  * Annotations that do not change what the schema accepts.
  *
- * Dropping one does not withhold the schema in `"error"` mode.
+ * Dropping one does not withhold the schema in `"error"` mode, and
+ * `"describe"` mode adds no sentence for it.
  */
 const annotationKeywords = new Set([
     "$schema",
@@ -236,13 +237,26 @@ function transformSchemaObject(
                 continue;
             }
             if (!rules.keptKeywords.has(key)) {
-                removeKeyword(
-                    state,
-                    sentences,
-                    key,
-                    describeDroppedKeyword(key, value),
-                    !annotationKeywords.has(key),
-                );
+                if (annotationKeywords.has(key)) {
+                    // Nothing the model must follow is lost, so no sentence
+                    // is written, even in "describe" mode.
+                    recordWarning(
+                        state,
+                        state.path,
+                        key,
+                        "dropped",
+                        `Dropped the ${key} annotation.`,
+                        false,
+                    );
+                } else {
+                    removeKeyword(
+                        state,
+                        sentences,
+                        key,
+                        describeDroppedKeyword(key, value),
+                        true,
+                    );
+                }
                 continue;
             }
             copyKeptKeyword(output, key, value, state, sentences);
