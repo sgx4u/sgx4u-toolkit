@@ -1,7 +1,9 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { getHTMLAttributeURLScheme } from "../html-parser.js";
-import { parseHTMLFragment } from "../html-parser.js";
+import {
+    getHTMLAttributeURLScheme,
+    parseHTMLFragment,
+} from "../html-parser.js";
 
 const propertyParameters = { numRuns: 500, seed: 20_261_130 };
 
