@@ -15,3 +15,5 @@ Added: `truncateMarkdownToTokens` keeps a prefix of the Markdown within `maxToke
 Added: `createChunker` returns those functions with `maxTokens`, `overlapTokens`, `countTokens`, `locale`, and `preset` bound.
 
 Added: `ChunkType` is one chunk, with `text`, `index`, `start`, `end`, `tokenCount`, and `headingPath`.
+
+Fixed: `chunkMarkdown` and `chunkText` pack pieces by bisection, and `chunkMarkdown` returns a fitting document as one chunk without re-counting a growing prefix. A document of many short paragraphs with a large `maxTokens` now takes milliseconds, not hundreds of milliseconds that grew with the square of the paragraph count. The result is the same for `estimateTokenCount` and for any `countTokens` that never counts fewer tokens for a longer text. A counter that does can pack a shorter group than the longest one that fits, and each chunk still stays within `maxTokens`.
