@@ -1,4 +1,7 @@
-import type { HTMLNodeType } from "@sgx4u/string/html-parser";
+import {
+    getHTMLAttributeURLScheme,
+    type HTMLNodeType,
+} from "@sgx4u/string/html-parser";
 
 import { readAttribute, type HTMLElementNodeType } from "./render-inline.js";
 
@@ -128,7 +131,7 @@ function pruneImage(
         return undefined;
     }
 
-    return isUnreadableURL(readAttribute(node, "src"), dataSchemes)
+    return isUnreadableURL(readAttribute(node, "src"), unreadableImageSchemes)
         ? withoutAttribute(node, "src")
         : node;
 }
@@ -139,24 +142,32 @@ function pruneLink(node: HTMLElementNodeType): HTMLElementNodeType | undefined {
         return undefined;
     }
 
-    return isUnreadableURL(readAttribute(node, "href"), linkSchemes)
+    return isUnreadableURL(readAttribute(node, "href"), unreadableLinkSchemes)
         ? withoutAttribute(node, "href")
         : node;
 }
 
-const linkSchemes = /^(?:javascript|vbscript|data):/i;
-const dataSchemes = /^data:/i;
+const unreadableLinkSchemes: ReadonlySet<string> = new Set([
+    "javascript",
+    "vbscript",
+    "data",
+]);
+const unreadableImageSchemes: ReadonlySet<string> = new Set(["data"]);
 
 /**
- * Tells whether a URL has a scheme that is code or inline data.
- *
- * Browsers ignore leading control characters and spaces, and tabs and
- * newlines anywhere, so `java\tscript:` is still `javascript:`.
+ * Whether the URL uses a scheme in `schemes`, read the way a browser
+ * reads it, through {@link getHTMLAttributeURLScheme}.
  */
-function isUnreadableURL(value: string | undefined, schemes: RegExp): boolean {
-    return schemes.test(
-        (value ?? "").replace(/[\t\n\r]/g, "").replace(/^[\0-\x20]+/, ""),
-    );
+function isUnreadableURL(
+    value: string | undefined,
+    schemes: ReadonlySet<string>,
+): boolean {
+    if (value === undefined) {
+        return false;
+    }
+
+    const scheme = getHTMLAttributeURLScheme(value);
+    return scheme !== undefined && schemes.has(scheme);
 }
 
 function withoutAttribute(
