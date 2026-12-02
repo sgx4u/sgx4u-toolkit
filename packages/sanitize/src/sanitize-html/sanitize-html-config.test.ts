@@ -350,6 +350,14 @@ describe("sanitizeHTML with a custom config", () => {
             ).toBe('<a href="#/route">a</a><a href="#:~:text=foo">b</a>');
         });
 
+        it("does not rewrite hash-route or text-fragment usemap hashes", () => {
+            expect(
+                allowReferences.sanitizeHTML(
+                    '<img usemap="#/route"><img usemap="#:~:text=foo">',
+                ),
+            ).toBe('<img usemap="#/route"><img usemap="#:~:text=foo">');
+        });
+
         it("rewrites for, headers, ARIA IDREFs, and usemap hashes to match the prefix", () => {
             expect(
                 allowReferences.sanitizeHTML(
