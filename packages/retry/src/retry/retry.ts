@@ -8,6 +8,7 @@ import {
     defaultMaximumDelayMilliseconds,
     defaultMinimumDelayMilliseconds,
     defaultRetryCount,
+    maximumTimerDelayMilliseconds,
 } from "../constants/retry-defaults.constants.js";
 import {
     assertDelayRange,
@@ -126,6 +127,7 @@ function resolveRetrySettings<Value>(
                   functionName,
                   name: "options.maximumDelay",
                   value: options.maximumDelay,
+                  maximum: maximumTimerDelayMilliseconds,
               });
     assertDelayRange({ functionName, minimumDelay, maximumDelay });
 
@@ -145,6 +147,7 @@ function resolveRetrySettings<Value>(
                   functionName,
                   name: "options.timeout",
                   value: options.timeout,
+                  maximum: maximumTimerDelayMilliseconds,
               });
     const maximumElapsedTime =
         options.maximumElapsedTime === undefined

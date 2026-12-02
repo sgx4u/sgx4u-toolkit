@@ -740,4 +740,66 @@ describe("retry", () => {
         ).rejects.toMatchObject({ name: "TimeoutError" });
         expect(aborted).toBe(true);
     });
+
+    describe("timer range", () => {
+        const longest = 2_147_483_647;
+
+        it("rejects a timeout or maximum delay a timer would fire at once", () => {
+            // setTimeout turns a delay above 2^31 - 1 into 1 millisecond.
+            expect(() =>
+                retry({ run: () => "done", timeout: longest + 1 }),
+            ).toThrow(
+                'retry: expected "options.timeout" to be a finite number greater than or equal to 0 and less than or equal to 2147483647, but received 2147483648.',
+            );
+            expect(() =>
+                retry({
+                    run: () => "done",
+                    maximumDelay: longest + 1,
+                }),
+            ).toThrow(RangeError);
+            expect(() =>
+                retry({
+                    run: () => "done",
+                    minimumDelay: longest + 1,
+                    maximumDelay: longest + 2,
+                }),
+            ).toThrow(/maximumDelay/);
+        });
+
+        it("accepts the longest delay a timer allows", async () => {
+            await expect(
+                retry({
+                    run: () => "done",
+                    timeout: longest,
+                    minimumDelay: longest,
+                    maximumDelay: longest,
+                }),
+            ).resolves.toBe("done");
+        });
+
+        it("keeps a long timeout from firing early", async () => {
+            vi.useFakeTimers();
+            try {
+                let aborted = false;
+                const pending = retry({
+                    retries: 0,
+                    timeout: longest,
+                    run: ({ signal }) =>
+                        new Promise<string>((resolve) => {
+                            signal.addEventListener("abort", () => {
+                                aborted = true;
+                            });
+                            setTimeout(() => {
+                                resolve("done");
+                            }, longest - 1);
+                        }),
+                });
+                await vi.advanceTimersByTimeAsync(longest - 1);
+                await expect(pending).resolves.toBe("done");
+                expect(aborted).toBe(false);
+            } finally {
+                vi.useRealTimers();
+            }
+        });
+    });
 });

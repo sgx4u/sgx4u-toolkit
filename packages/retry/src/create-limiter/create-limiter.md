@@ -35,7 +35,7 @@ function createLimiter(options?: CreateLimiterOptionsType): LimiterType;
 - **Type:** `number`
 - **Required:** when `maximumCallsPerInterval` is set
 - **Default:**
-- **Meaning:** Length of the rolling window, in milliseconds. A finite number greater than 0.
+- **Meaning:** Length of the rolling window, in milliseconds. A finite number greater than 0 and at most `2147483647` (about 24.8 days), the longest delay a timer accepts.
 
 ### `maximumQueueLength`
 

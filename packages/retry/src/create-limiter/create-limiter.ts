@@ -1,3 +1,4 @@
+import { maximumTimerDelayMilliseconds } from "../constants/retry-defaults.constants.js";
 import {
     assertNonNegativeInteger,
     assertPositiveInteger,
@@ -293,6 +294,7 @@ function resolveLimiterOptions(
                   functionName: "createLimiter",
                   name: "options.interval",
                   value: options.interval,
+                  maximum: maximumTimerDelayMilliseconds,
               });
     if (maximumCallsPerInterval !== undefined && interval === undefined) {
         throw rangeError({

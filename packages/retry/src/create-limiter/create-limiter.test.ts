@@ -326,4 +326,19 @@ describe("createLimiter", () => {
             limiter.schedule(async () => "done", { signal: "x" as never }),
         ).toThrow(/signal/);
     });
+
+    it("rejects an interval a timer would fire at once", () => {
+        expect(() =>
+            createLimiter({
+                maximumCallsPerInterval: 1,
+                interval: 2_147_483_648,
+            }),
+        ).toThrow(RangeError);
+        expect(() =>
+            createLimiter({
+                maximumCallsPerInterval: 1,
+                interval: 2_147_483_647,
+            }),
+        ).not.toThrow();
+    });
 });

@@ -116,7 +116,7 @@ When `respectRetryAfter` is true (the default), a `Retry-After` or `getRetryDela
 
 <h2 id="timeouts">⏱️ Timeouts and the time budget</h2>
 
-`timeout` aborts the attempt's signal with a `TimeoutError` `DOMException`, the same error `AbortSignal.timeout` produces. `withTimeout` is that behavior on its own, with the timer cleared on every path.
+`timeout` aborts the attempt's signal with a `TimeoutError` `DOMException`, the same error `AbortSignal.timeout` produces. `withTimeout` is that behavior on its own, with the timer cleared on every path. A `timeout`, `maximumDelay`, or limiter `interval` above `2147483647` milliseconds (about 24.8 days) throws `RangeError`, because a timer would fire it after 1 millisecond.
 
 `maximumElapsedTime` is the budget from the start of `retry`. A wait is shortened so it ends inside the budget. The sum of the waits does not exceed it. An attempt whose `timeout` would end after the budget does not start. An attempt with no `timeout` can still run past the budget, because its end is not known in advance. If the budget blocks the first attempt, `retry` rejects with `TimeoutError`.
 
