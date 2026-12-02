@@ -1,7 +1,23 @@
+/**
+ * What to leave out of the Markdown.
+ *
+ * - `"default"` keeps everything that is readable text.
+ * - `"llm"` also drops page chrome, hidden content, empty links, and
+ *   tracking images, so a prompt holds only what the page says.
+ */
+export type ToMarkdownPresetType = "default" | "llm";
+
 /** Arguments for `toMarkdown` when it is called with an options object. */
 export interface ToMarkdownArgumentsType {
     /** The HTML to convert: a whole document or a fragment. */
     html: string;
+
+    /**
+     * The set of elements to leave out. See {@link ToMarkdownPresetType}.
+     *
+     * @defaultValue `"default"`
+     */
+    preset?: ToMarkdownPresetType;
 
     /**
      * Absolute URL that relative `href` and `src` values are resolved

@@ -42,6 +42,20 @@ const htmlPiece = fc.constantFrom(
     '<a href="/x (y">',
     "</a>",
     '<img src="i" alt="[a]">',
+    '<a href="javascript:x">',
+    '<img src="p" width="1" height="1">',
+    '<img src="data:i" alt="d">',
+    "<button>",
+    "</button>",
+    "<form>",
+    "</form>",
+    "<nav>",
+    "</nav>",
+    "<header>",
+    "<footer>",
+    "<p hidden>",
+    '<div aria-hidden="true">',
+    '<div role="banner">',
     "<td>",
     "</td>",
     "<td colspan=2>",
@@ -98,6 +112,61 @@ describe("toMarkdown invariants", () => {
         fc.assert(
             fc.property(htmlLike, (html) => {
                 expect(toMarkdown(html)).toBe(toMarkdown(html));
+            }),
+            propertyParameters,
+        );
+    });
+
+    it("never outputs what the llm preset removes, whatever surrounds it", () => {
+        fc.assert(
+            fc.property(
+                htmlLike,
+                htmlLike,
+                fc.constantFrom(
+                    `<nav>${marker}</nav>`,
+                    `<aside>${marker}</aside>`,
+                    `<form>${marker}</form>`,
+                    `<button>${marker}</button>`,
+                    `<dialog>${marker}</dialog>`,
+                    `<p hidden>${marker}</p>`,
+                    `<span aria-hidden="true">${marker}</span>`,
+                    `<div role="navigation">${marker}</div>`,
+                    `<li hidden>${marker}</li>`,
+                    `<script>${marker}</script>`,
+                ),
+                (before, after, removed) => {
+                    const { markdown } = toMarkdown({
+                        html: `${before}${removed}${after}`,
+                        preset: "llm",
+                    });
+
+                    expect(markdown).not.toContain(marker);
+                },
+            ),
+            propertyParameters,
+        );
+    });
+
+    it("never writes a javascript: link or an empty link with the llm preset", () => {
+        fc.assert(
+            fc.property(htmlLike, (html) => {
+                const { markdown } = toMarkdown({ html, preset: "llm" });
+
+                expect(markdown).not.toMatch(/\]\(javascript:/i);
+                expect(markdown).not.toContain("[](");
+            }),
+            propertyParameters,
+        );
+    });
+
+    it("is deterministic and never throws with the llm preset", () => {
+        fc.assert(
+            fc.property(fc.oneof(fc.string(), htmlLike), (html) => {
+                const first = toMarkdown({ html, preset: "llm" }).markdown;
+
+                expect(first).toBe(
+                    toMarkdown({ html, preset: "llm" }).markdown,
+                );
             }),
             propertyParameters,
         );
