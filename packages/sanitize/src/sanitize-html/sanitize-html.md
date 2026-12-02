@@ -73,7 +73,7 @@ docs.sanitizeHTML(
 
 ## Edge cases
 
-An element that is not allowed is dropped with everything inside it. That includes unknown and custom elements and the always-removed list: `script`, `style`, `iframe`, `object`, `embed`, `svg`, `math`, `template`, `noscript`, `textarea`, `title`, `form`, and the rest. The raw text inside `script`, `style`, `textarea`, `title`, `xmp`, and `noscript` is never parsed as markup, so it goes with the element. `plaintext` swallows the rest of the input. An element listed in `replaceWithChildrenElements` is replaced by its children.
+An element that is not allowed is dropped with everything inside it. That includes unknown and custom elements and the always-removed list: `script`, `style`, `iframe`, `object`, `embed`, `svg`, `math`, `html`, `head`, `body`, `fencedframe`, `portal`, `template`, `noscript`, `textarea`, `title`, `form`, and the rest. A config that names one of those in `elements` or `replaceWithChildrenElements` throws `RangeError`, rather than dropping them only at sanitize time, so a mistaken allowlist is visible when the sanitizer is created. The raw text inside `script`, `style`, `textarea`, `title`, `xmp`, and `noscript` is never parsed as markup, so it goes with the element. `plaintext` swallows the rest of the input. An element listed in `replaceWithChildrenElements` is replaced by its children.
 
 An `a` inside a kept `a` is replaced by its children. A browser would close the outer link at the inner one, so keeping both would give a different tree in the browser than here.
 

@@ -2,9 +2,13 @@
  * Element names that cannot be allowed or unwrapped in v0.
  *
  * They either execute script, load a nested browsing context, carry a
- * form that can exfiltrate, switch the parser into raw text, or open a
- * foreign content namespace. SVG and MathML stay on this list even when
- * a caller tries to opt in. The names are lowercase ASCII.
+ * form that can exfiltrate, switch the parser into raw text, open a
+ * foreign content namespace, merge attributes onto the document
+ * element, or expose a page capability such as a permission prompt.
+ * `createSanitizer` throws `RangeError` if a config names one of them
+ * in `elements` or `replaceWithChildrenElements`. SVG and MathML stay
+ * on this list even when a caller tries to opt in. The names are
+ * lowercase ASCII.
  */
 export const alwaysRemovedElements: readonly string[] = Object.freeze([
     "script",
@@ -34,6 +38,18 @@ export const alwaysRemovedElements: readonly string[] = Object.freeze([
     "xmp",
     "plaintext",
     "listing",
+    "html",
+    "head",
+    "body",
+    "fencedframe",
+    "portal",
+    "geolocation",
+    "usermedia",
+    "permission",
+    "selectedcontent",
+    "image",
+    "isindex",
+    "keygen",
 ]);
 
 /** Schemes that must never appear in `allowedURLSchemes`. */

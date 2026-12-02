@@ -43,6 +43,7 @@ const voidElements = new Set([
     "meta",
     "base",
     "input",
+    "keygen",
 ]);
 
 const propertyParameters = { numRuns: 1000, seed: 20_261_130 };
