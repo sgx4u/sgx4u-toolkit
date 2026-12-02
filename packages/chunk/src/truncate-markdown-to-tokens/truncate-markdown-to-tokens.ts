@@ -19,7 +19,7 @@ import type {
     TruncationOmittedType,
 } from "./truncate-markdown-to-tokens.type.js";
 
-interface TruncationStopType {
+export interface TruncationStopType {
     sourceEnd: number;
     body: string;
     reconstructed: boolean;
@@ -106,7 +106,8 @@ export function truncateMarkdownToTokensWithLocale(
     };
 }
 
-function buildStops(
+/** Exported only so tests can compare `selectStop` with a slower reference. */
+export function buildStops(
     markdown: string,
     blocks: readonly MarkdownBlockType[],
     minimumCodeLines: number,
@@ -232,7 +233,8 @@ function pushStop(stops: TruncationStopType[], stop: TruncationStopType): void {
     stops.push(stop);
 }
 
-function selectStop(selection: {
+/** Exported only so tests can compare it with a slower reference. */
+export function selectStop(selection: {
     stops: readonly TruncationStopType[];
     blocks: readonly MarkdownBlockType[];
     markdown: string;
@@ -242,6 +244,14 @@ function selectStop(selection: {
 }): { markdown: string; omittedBlocks: number; estimatedTokens: number } {
     const { stops, blocks, markdown, maxTokens, countTokens, marker } =
         selection;
+    // A kept document contains its source prefix, and a longer prefix never
+    // counts fewer tokens. So the first stop whose prefix alone is over the
+    // budget ends the candidates, and a bisection finds it. Scoring every
+    // stop instead costs the whole document per stop.
+    const candidateCount = countLeadingMatches(
+        stops,
+        (stop) => countTokens(markdown.slice(0, stop.sourceEnd)) <= maxTokens,
+    );
     let best:
         | {
               sourceEnd: number;
@@ -252,9 +262,19 @@ function selectStop(selection: {
           }
         | undefined;
 
-    for (const stop of stops) {
-        if (isOrphanHeadingStop(stop, blocks, markdown.length)) continue;
-        const omittedBlocks = countOmittedBlocks(blocks, stop.sourceEnd);
+    // Longest cut first: once a stop fits, every shorter one loses to it.
+    for (const stop of stops.slice(0, candidateCount).reverse()) {
+        if (best !== undefined && stop.sourceEnd < best.sourceEnd) break;
+        const includedBlocks = countLeadingMatches(
+            blocks,
+            (block) => block.end <= stop.sourceEnd,
+        );
+        if (
+            isOrphanHeadingStop(stop, blocks, includedBlocks, markdown.length)
+        ) {
+            continue;
+        }
+        const omittedBlocks = blocks.length - includedBlocks;
         const omittedTokens = countTokens(markdown.slice(stop.sourceEnd));
         const markerText =
             stop.body === markdown
@@ -295,34 +315,40 @@ function selectStop(selection: {
     );
 }
 
+/**
+ * Counts the leading items that match, by bisection. `matches` must hold for
+ * some number of items from the start and fail for every item after them.
+ */
+function countLeadingMatches<Item>(
+    items: readonly Item[],
+    matches: (item: Item) => boolean,
+): number {
+    let matchCount = 0;
+    let firstMissIndex = items.length;
+    while (matchCount < firstMissIndex) {
+        const middleIndex = Math.floor((matchCount + firstMissIndex) / 2);
+        if (matches(items[middleIndex] as Item)) {
+            matchCount = middleIndex + 1;
+        } else {
+            firstMissIndex = middleIndex;
+        }
+    }
+    return matchCount;
+}
+
 function isOrphanHeadingStop(
     stop: TruncationStopType,
     blocks: readonly MarkdownBlockType[],
+    includedBlocks: number,
     markdownLength: number,
 ): boolean {
     if (stop.sourceEnd <= 0 || stop.sourceEnd >= markdownLength) return false;
-    let lastIncluded: MarkdownBlockType | undefined;
-    for (const block of blocks) {
-        if (block.end <= stop.sourceEnd) lastIncluded = block;
-        else break;
-    }
+    const lastIncluded = blocks[includedBlocks - 1];
     return (
         lastIncluded !== undefined &&
         lastIncluded.kind === "heading" &&
         lastIncluded.end === stop.sourceEnd
     );
-}
-
-function countOmittedBlocks(
-    blocks: readonly MarkdownBlockType[],
-    sourceEnd: number,
-): number {
-    let included = 0;
-    for (const block of blocks) {
-        if (block.end <= sourceEnd) included += 1;
-        else break;
-    }
-    return blocks.length - included;
 }
 
 function renderMarker(
