@@ -34,6 +34,12 @@ Fixed: `differenceInBusinessHours` rejects a calendar with no working day withou
 
 Fixed: `listBusinessDaysInInterval` rejects an interval of more than 100000 business days without visiting each day.
 
+Fixed: `startOfUnit`, `endOfUnit`, `roundToUnit`, and `isSameUnit` keep their boundaries right on a day with a clock change. Rounding to an hour, minute, or second after the change no longer shifts by the change. The end of a day, week, month, quarter, or year no longer lands late when the zone skips midnight. A day that begins at a repeated midnight starts at the first one, so every instant of it is in the same day.
+
+Fixed: `getNextCronRuns` runs at midnight on the day after a day whose midnight the zone skips.
+
+Fixed: `differenceInBusinessHours`, `addBusinessHours`, `getNextBusinessHoursStart`, `isWithinBusinessHours`, `getNextOpeningTime`, `getNextClosingTime`, and `isOpenAt` count a day that starts at 01:00 as 23 hours. A window that starts or ends inside a skipped hour starts or ends where the gap ends, and a window inside the gap is empty. `differenceInBusinessHours` and `getNextBusinessHoursStart` no longer throw a `TypeError` for such a window.
+
 Breaking: `IsBetweenOptions` and the other option aliases are now exported as `<Name>ArgumentsType`.
 
 ```ts

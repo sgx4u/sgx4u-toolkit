@@ -1102,3 +1102,36 @@ function applyRounding({
 
     return sign * (whole + 1);
 }
+
+/**
+ * First instant of the civil day before or after the day that contains
+ * `dayStart`.
+ *
+ * Adding a day to a day start that daylight saving moved to 01:00 would
+ * keep the 01:00 and skip the real midnight of the next day.
+ *
+ * @param dayStart - Any instant of the day, usually its first.
+ * @param direction - `1` for the next day, `-1` for the previous day.
+ */
+export function adjacentDayStart({
+    dayStart,
+    direction,
+    timeZone,
+    functionName,
+}: {
+    functionName: string;
+    dayStart: number;
+    direction: 1 | -1;
+    timeZone: string;
+}): number {
+    const { year, month, day } = readDateParts({
+        epochMilliseconds: dayStart,
+        timeZone,
+    });
+
+    return startOfCivilDay({
+        functionName: functionName,
+        date: addGregorianDays({ year, month, day, dayCount: direction }),
+        timeZone,
+    });
+}
