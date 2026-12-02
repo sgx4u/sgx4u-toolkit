@@ -16,6 +16,7 @@ import {
     type MarkdownLineType,
 } from "../utils/parse-markdown-blocks.util.js";
 import { countLeadingFits } from "../utils/count-leading-fits.util.js";
+import { cutsProtectedBlock } from "../utils/cuts-protected-block.util.js";
 import {
     contentBudget,
     longestNaturalEnd,
@@ -828,22 +829,6 @@ function applyMarkdownOverlap(
         });
     }
     return overlapped;
-}
-
-function cutsProtectedBlock(
-    boundary: number,
-    contentStart: number,
-    blocks: readonly MarkdownBlockType[],
-): boolean {
-    for (const block of blocks) {
-        if (!isProtectedMarkdownBlock(block)) continue;
-        const overlaps = boundary < block.end && contentStart > block.start;
-        if (!overlaps) continue;
-        const coversBlock =
-            boundary <= block.start && contentStart >= block.end;
-        if (!coversBlock) return true;
-    }
-    return false;
 }
 
 function joinPieceText(pieces: readonly MarkdownPieceType[]): string {

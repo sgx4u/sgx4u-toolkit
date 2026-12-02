@@ -901,4 +901,25 @@ describe("chunkMarkdown", () => {
         );
         expect(measured.charactersCounted()).toBeLessThan(text.length * 64);
     });
+
+    it("keeps the counted text per chunk flat as the document grows", () => {
+        const prose = (sentences: number) =>
+            "The quick brown fox jumps over the lazy dog. ".repeat(sentences);
+        const countedPerCharacter = (text: string) => {
+            const measured = measureCountTokens(estimateTokenCount);
+            chunkMarkdown({
+                text,
+                maxTokens: 200,
+                overlapTokens: 20,
+                countTokens: measured.countTokens,
+            });
+            return measured.charactersCounted() / text.length;
+        };
+        // Bisection from the middle of the document counted half of it for
+        // every chunk, so this ratio grew with the document. A doubling
+        // search keeps it flat.
+        const small = countedPerCharacter(prose(1000));
+        const large = countedPerCharacter(prose(4000));
+        expect(large).toBeLessThan(small * 1.5);
+    });
 });
