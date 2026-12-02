@@ -1006,8 +1006,8 @@ describe("chunkMarkdown", () => {
         // Bisection from the middle of the document counted half of it for
         // every chunk, so this ratio grew with the document. A doubling
         // search keeps it flat.
-        const small = countedPerCharacter(prose(1000));
-        const large = countedPerCharacter(prose(4000));
-        expect(large).toBeLessThan(small * 1.5);
+        const small = countedPerCharacter(prose(150));
+        const large = countedPerCharacter(prose(1200));
+        expect(large).toBeLessThan(small * 1.25);
     });
 });
