@@ -11,6 +11,7 @@ import {
     type HTMLElementNodeType,
     type RenderOptionsType,
 } from "./render-inline.js";
+import { renderTable } from "./render-table.js";
 
 /** One finished Markdown block. */
 interface BlockType {
@@ -117,6 +118,16 @@ function renderBlockElement(
         case "dl":
             pushText(blocks, renderDefinitionList(node, options));
             break;
+        case "table": {
+            const table = renderTable(node, options);
+            // Each one is its own paragraph, so words from two places in
+            // the table do not run together.
+            for (const outsideNode of table.outsideNodes) {
+                blocks.push(...renderBlocks([outsideNode], options));
+            }
+            pushText(blocks, table.markdown);
+            break;
+        }
         default:
             // A container such as `div`, `section`, or a custom element.
             blocks.push(...renderBlocks(node.children, options));

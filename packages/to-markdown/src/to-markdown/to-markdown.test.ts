@@ -856,13 +856,342 @@ describe("toMarkdown", () => {
         });
     });
 
-    describe("tables before GFM table support", () => {
-        it("writes each row as a line of cell text", () => {
-            expect(
-                toMarkdown(
-                    "<table><tr><th>A</th><th>B</th></tr><tr><td>1</td><td>2</td></tr></table>",
-                ),
-            ).toBe("A B\n\n1 2");
+    describe("tables", () => {
+        it.each([
+            {
+                scenario: "a header row of th cells",
+                html: "<table><tr><th>A<th>B<tr><td>1<td>2</table>",
+                expected: "| A | B |\n| --- | --- |\n| 1 | 2 |",
+            },
+            {
+                scenario: "the first row as the header when it has no th",
+                html: "<table><tr><td>a<td>b<tr><td>1<td>2</table>",
+                expected: "| a | b |\n| --- | --- |\n| 1 | 2 |",
+            },
+            {
+                scenario: "a single column",
+                html: "<table><tr><td>a<tr><td>b</table>",
+                expected: "| a |\n| --- |\n| b |",
+            },
+            {
+                scenario: "thead, tbody, and tfoot in display order",
+                html: "<table><tfoot><tr><td>F</tfoot><tbody><tr><td>B</tbody><thead><tr><th>H</thead></table>",
+                expected: "| H |\n| --- |\n| B |\n| F |",
+            },
+            {
+                scenario:
+                    "the first thead row as the header and later ones as body rows",
+                html: "<table><thead><tr><th>H1<tr><th>H2</thead><tbody><tr><td>b</tbody></table>",
+                expected: "| H1 |\n| --- |\n| H2 |\n| b |",
+            },
+            {
+                scenario: "an empty thead using the first body row",
+                html: "<table><thead></thead><tbody><tr><td>a<td>b</tbody></table>",
+                expected: "| a | b |\n| --- | --- |",
+            },
+            {
+                scenario: "cells written without a tr",
+                html: "<table><td>a<td>b</table>",
+                expected: "| a | b |\n| --- | --- |",
+            },
+            {
+                scenario: "cells without a tr inside a tbody",
+                html: "<table><tbody><td>a<td>b</tbody></table>",
+                expected: "| a | b |\n| --- | --- |",
+            },
+            {
+                scenario: "implied end tags",
+                html: "<table><tr><td>a<td>b<tr><td>c<td>d</table>",
+                expected: "| a | b |\n| --- | --- |\n| c | d |",
+            },
+            {
+                scenario:
+                    "rows that follow a caption or colgroup in the parser tree",
+                html: "<table><caption>Cap<tr><td>x<td>y</table>",
+                expected: "Cap\n\n| x | y |\n| --- | --- |",
+            },
+            {
+                scenario: "a colgroup before the rows",
+                html: "<table><colgroup><col><col><tr><td>a<td>b</table>",
+                expected: "| a | b |\n| --- | --- |",
+            },
+            {
+                scenario: "a body row with fewer cells than the header",
+                html: "<table><tr><td>1<td>2<td>3<tr><td>only</table>",
+                expected: "| 1 | 2 | 3 |\n| --- | --- | --- |\n| only |",
+            },
+            {
+                scenario: "a header padded to the widest body row",
+                html: "<table><tr><td>1<tr><td>a<td>b<td>c</table>",
+                expected: "| 1 |  |  |\n| --- | --- | --- |\n| a | b | c |",
+            },
+            {
+                scenario: "empty cells",
+                html: "<table><tr><td>a<td></td><td>c</table>",
+                expected: "| a |  | c |\n| --- | --- | --- |",
+            },
+            {
+                scenario: "trailing empty cells trimmed from a body row",
+                html: "<table><tr><td>a<td>b<tr><td>x<td></td></table>",
+                expected: "| a | b |\n| --- | --- |\n| x |",
+            },
+            {
+                scenario: "nothing for a table with no text",
+                html: "<p>a</p><table><tr><td></td><td> </td></tr></table><p>b</p>",
+                expected: "a\n\nb",
+            },
+            {
+                scenario: "nothing for an empty table or a row without cells",
+                html: "<table></table><table><tr></tr></table>",
+                expected: "",
+            },
+            {
+                scenario: "align attributes",
+                html: "<table><tr><th align=left>A<th align=center>B<th align=right>C<th align=middle>D<th align=justify>E</table>",
+                expected:
+                    "| A | B | C | D | E |\n| :-- | :-: | --: | :-: | --- |",
+            },
+            {
+                scenario:
+                    "text-align in style, case-insensitively and with !important",
+                html: "<table><tr><th style='color:red; TEXT-ALIGN: Right !important'>A<th style='text-align:center'>B</table>",
+                expected: "| A | B |\n| --: | :-: |",
+            },
+            {
+                scenario: "the last valid text-align declaration",
+                html: "<table><tr><th style='text-align:left;text-align:bogus'>A<th style='text-align:left;text-align:right'>B</table>",
+                expected: "| A | B |\n| :-- | --: |",
+            },
+            {
+                scenario: "style over the align attribute",
+                html: "<table><tr><th align=left style='text-align:right'>A</table>",
+                expected: "| A |\n| --: |",
+            },
+            {
+                scenario:
+                    "alignment taken from the first cell in a column that has one",
+                html: "<table><tr><td>a<td>b<tr><td>1<td align=right>2</table>",
+                expected: "| a | b |\n| --- | --: |\n| 1 | 2 |",
+            },
+            {
+                scenario:
+                    "a style that only mentions text-align in another property",
+                html: "<table><tr><th style='x-text-align:right'>A</table>",
+                expected: "| A |\n| --- |",
+            },
+            {
+                scenario: "a pipe in text",
+                html: "<table><tr><td>a|b</table>",
+                expected: "| a\\|b |\n| --- |",
+            },
+            {
+                scenario: "a pipe in a code span",
+                html: "<table><tr><td><code>p|q</code></table>",
+                expected: "| `p\\|q` |\n| --- |",
+            },
+            {
+                scenario: "a pipe in a link destination and title",
+                html: "<table><tr><td><a href='/a|b' title='t|u'>l</a></table>",
+                expected: '| [l](/a\\|b "t\\|u") |\n| --- |',
+            },
+            {
+                scenario: "a backslash before a pipe",
+                html: "<table><tr><td>\\|</table>",
+                expected: "| \\\\\\| |\n| --- |",
+            },
+            {
+                scenario: "a trailing backslash",
+                html: "<table><tr><td>a\\<td>b</table>",
+                expected: "| a\\\\ | b |\n| --- | --- |",
+            },
+            {
+                scenario: "inline formatting in cells",
+                html: "<table><tr><td><b> x </b><td><i>y</i><td><del>z</del><td><img src='i.png' alt='A'></table>",
+                expected:
+                    "| **x** | *y* | ~~z~~ | ![A](i.png) |\n| --- | --- | --- | --- |",
+            },
+            {
+                scenario: "list-marker text in a cell left alone",
+                html: "<table><tr><td>- a<td># b<td>1. c<td>> d</table>",
+                expected:
+                    "| - a | # b | 1. c | > d |\n| --- | --- | --- | --- |",
+            },
+            {
+                scenario: "paragraphs and a list in a cell joined with spaces",
+                html: "<table><tr><td><p>one</p><p>two</p><ul><li>x</li><li>y</li></ul></table>",
+                expected: "| one two x y |\n| --- |",
+            },
+            {
+                scenario: "a br in a cell as a space",
+                html: "<table><tr><td>l1<br>l2<br><br>l3</table>",
+                expected: "| l1 l2 l3 |\n| --- |",
+            },
+            {
+                scenario: "pre in a cell as a code span",
+                html: "<table><tr><td><pre>a\nb</pre></table>",
+                expected: "| `a b` |\n| --- |",
+            },
+            {
+                scenario: "a heading and a rule in a cell",
+                html: "<table><tr><td><h3>T</h3><hr>x</table>",
+                expected: "| T x |\n| --- |",
+            },
+            {
+                scenario: "a nested table in a cell",
+                html: "<table><tr><td><table><tr><td>in1<td>in2</table><td>x</table>",
+                expected: "| in1 in2 | x |\n| --- | --- |",
+            },
+            {
+                scenario: "a dropped element in a cell",
+                html: "<table><tr><td>a<script>x</script>b<style>y</style></table>",
+                expected: "| ab |\n| --- |",
+            },
+            {
+                scenario: "colspan as empty slots after the cell",
+                html: "<table><tr><th colspan=2>Title<th>U<tr><td>a<td>b<td>c</table>",
+                expected:
+                    "| Title |  | U |\n| --- | --- | --- |\n| a | b | c |",
+            },
+            {
+                scenario: "colspan 0 and a non-numeric colspan as 1",
+                html: "<table><tr><td colspan=0>a<td colspan=x>b</table>",
+                expected: "| a | b |\n| --- | --- |",
+            },
+            {
+                scenario: "a leading plus and trailing text in colspan",
+                html: "<table><tr><td colspan='+2px'>a<td>b</table>",
+                expected: "| a |  | b |\n| --- | --- | --- |",
+            },
+            {
+                scenario: "a negative colspan as 1",
+                html: "<table><tr><td colspan=-3>a<td>b</table>",
+                expected: "| a | b |\n| --- | --- |",
+            },
+            {
+                scenario: "rowspan as an empty slot in the rows below",
+                html: "<table><tr><td rowspan=2>A<td>B<tr><td>C</table>",
+                expected: "| A | B |\n| --- | --- |\n|  | C |",
+            },
+            {
+                scenario: "rowspan 0 reaching the end of the section",
+                html: "<table><tr><td rowspan=0>A<td>B<tr><td>C<tr><td>D</table>",
+                expected: "| A | B |\n| --- | --- |\n|  | C |\n|  | D |",
+            },
+            {
+                scenario: "rowspan clipped at the end of the section",
+                html: "<table><thead><tr><th rowspan=2>A<th>B</thead><tbody><tr><td>1<td>2</tbody></table>",
+                expected: "| A | B |\n| --- | --- |\n| 1 | 2 |",
+            },
+            {
+                scenario: "rowspan and colspan together",
+                html: "<table><tr><td rowspan=2 colspan=2>A<td>B<tr><td>C<tr><td>1<td>2<td>3</table>",
+                expected:
+                    "| A |  | B |\n| --- | --- | --- |\n|  |  | C |\n| 1 | 2 | 3 |",
+            },
+            {
+                scenario: "rowspan past the last row",
+                html: "<table><tr><td rowspan=9>A<td>B</table>",
+                expected: "| A | B |\n| --- | --- |",
+            },
+            {
+                scenario: "spans ignored when they would add too many slots",
+                html: "<table><tr><td colspan=100>a<tr><td>b</table>",
+                expected: "| a |\n| --- |\n| b |",
+            },
+            {
+                scenario: "whitespace and comments between rows and cells",
+                html: "<table>\n <!-- c -->\n <tr>\n <!-- c --> <td>a</td> <td>b</td>\n </tr>\n</table>",
+                expected: "| a | b |\n| --- | --- |",
+            },
+            {
+                scenario:
+                    "an element and spaced text in a row outside its cells",
+                html: "<table><tr><div>d</div> <td>x</td> t </tr></table>",
+                expected: "d\n\nt\n\n| x |\n| --- |",
+            },
+            {
+                scenario: "an empty caption",
+                html: "<table><caption></caption><tr><td>x</td></tr></table>",
+                expected: "| x |\n| --- |",
+            },
+            {
+                scenario: "a caption as a paragraph before the table",
+                html: "<table><caption>Sales <b>2026</b></caption><tr><td>x</table>",
+                expected: "Sales **2026**\n\n| x |\n| --- |",
+            },
+            {
+                scenario: "a caption written before thead",
+                html: "<table><caption>C</caption><thead><tr><th>H</thead><tbody><tr><td>b</tbody></table>",
+                expected: "C\n\n| H |\n| --- |\n| b |",
+            },
+            {
+                scenario:
+                    "text outside the cells as separate paragraphs before the table",
+                html: "<table>hi<tr>stray<td>x</td></tr></table>",
+                expected: "hi\n\nstray\n\n| x |\n| --- |",
+            },
+            {
+                scenario: "an element outside the cells",
+                html: "<table><div>d</div><tr><td>x</table>",
+                expected: "d\n\n| x |\n| --- |",
+            },
+            {
+                scenario: "a dropped element directly in the table",
+                html: "<table><script>x</script><tr><td>a</table>",
+                expected: "| a |\n| --- |",
+            },
+            {
+                scenario: "a table inside a table without a cell",
+                html: "<table><table><tr><td>in</table><tr><td>out</table>",
+                expected: "| in |\n| --- |\n\n| out |\n| --- |",
+            },
+            {
+                scenario: "two tables in a row",
+                html: "<table><tr><td>a<td>b</table><table><tr><td>c</table>",
+                expected: "| a | b |\n| --- | --- |\n\n| c |\n| --- |",
+            },
+            {
+                scenario: "text before and after a table",
+                html: "<p>a</p><table><tr><td>x</table>b",
+                expected: "a\n\n| x |\n| --- |\n\nb",
+            },
+            {
+                scenario: "a table in a list item",
+                html: "<ul><li>item<table><tr><th>A<tr><td>1</table></li></ul>",
+                expected: "- item\n\n  | A |\n  | --- |\n  | 1 |",
+            },
+            {
+                scenario: "a table in a blockquote",
+                html: "<blockquote><table><tr><td>a<td>b</table></blockquote>",
+                expected: "> | a | b |\n> | --- | --- |",
+            },
+            {
+                scenario: "a table in a definition list",
+                html: "<dl><dt>T<dd><table><tr><td>a</table></dl>",
+                expected: "**T**\n: | a |\n  | --- |",
+            },
+            {
+                scenario: "cells outside any table as one paragraph",
+                html: "<tr><td>a<td>b</tr>",
+                expected: "a b",
+            },
+        ])("converts $scenario", ({ html, expected }) => {
+            expect(toMarkdown(html)).toBe(expected);
+        });
+
+        it("keeps the output close to the input size when spans are huge", () => {
+            const html = `<table><tr>${"<td colspan=1000>x</td>".repeat(5000)}</tr></table>`;
+            const markdown = toMarkdown(html) as string;
+            expect(markdown).toBe(
+                `| ${"x | ".repeat(4999)}x |\n| ${"--- | ".repeat(4999)}--- |`,
+            );
+        });
+
+        it("handles a wide row followed by many rows", () => {
+            const html = `<table><tr>${"<td rowspan=65534>x</td>".repeat(2000)}</tr>${"<tr><td>y</td></tr>".repeat(2000)}</table>`;
+            const lines = (toMarkdown(html) as string).split("\n");
+            expect(lines).toHaveLength(2002);
+            expect(lines.at(-1)).toBe("| y |");
         });
     });
 

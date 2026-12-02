@@ -43,6 +43,19 @@ const htmlPiece = fc.constantFrom(
     "</a>",
     '<img src="i" alt="[a]">',
     "<td>",
+    "</td>",
+    "<td colspan=2>",
+    "<td rowspan=2 align=right>",
+    "<th>",
+    "<tr>",
+    "</tr>",
+    "<table>",
+    "</table>",
+    "<thead>",
+    "<tbody>",
+    "<tfoot>",
+    "<caption>",
+    "<colgroup>",
     " ",
     "\n",
     "a",
@@ -177,4 +190,60 @@ describe("toMarkdown invariants", () => {
             propertyParameters,
         );
     });
+
+    it("writes every table row on one line with the header's cell count", () => {
+        const cellText = fc
+            .array(
+                fc.constantFrom("a", "|", "\\", "`", "*", "_", "<", "&", " "),
+                {
+                    maxLength: 8,
+                },
+            )
+            .map((characters) => `a${characters.join("")}`);
+        fc.assert(
+            fc.property(
+                fc.array(fc.array(cellText, { minLength: 1, maxLength: 4 }), {
+                    minLength: 1,
+                    maxLength: 4,
+                }),
+                (rows) => {
+                    const html = `<table>${rows
+                        .map(
+                            (cells) =>
+                                `<tr>${cells
+                                    .map(
+                                        (text) =>
+                                            `<td>${toHTMLText(text)}</td>`,
+                                    )
+                                    .join("")}</tr>`,
+                        )
+                        .join("")}</table>`;
+                    const lines = (toMarkdown(html) as string).split("\n");
+                    const width = Math.max(
+                        ...rows.map((cells) => cells.length),
+                    );
+
+                    expect(lines).toHaveLength(rows.length + 1);
+                    expect(countCellBoundaries(lines[0] ?? "")).toBe(width + 1);
+                    expect(countCellBoundaries(lines[1] ?? "")).toBe(width + 1);
+                    for (const line of lines) {
+                        expect(line.startsWith("| ")).toBe(true);
+                        expect(line.endsWith(" |")).toBe(true);
+                    }
+                },
+            ),
+            propertyParameters,
+        );
+    });
 });
+
+/** Counts the pipes that GFM reads as cell boundaries, skipping escaped ones. */
+function countCellBoundaries(line: string): number {
+    let count = 0;
+    for (let index = 0; index < line.length; index += 1) {
+        if (line[index] === "\\") index += 1;
+        else if (line[index] === "|") count += 1;
+    }
+
+    return count;
+}
