@@ -6,6 +6,7 @@ import {
     urlAttributes,
 } from "../constants/sanitizer-policy.constants.js";
 import { defaultSanitizerConfig } from "../default-sanitizer-config.js";
+import { toASCIILowerCase } from "../utils/to-ascii-lower-case.util.js";
 import {
     createSanitizerPolicy,
     sanitizeWithPolicy,
@@ -40,12 +41,11 @@ const allowedElementEntryKeys = new Set([
 const allowedAttributeEntryKeys = new Set(["name"]);
 
 /**
- * Returns a sanitizer that holds a validated, frozen policy.
+ * Returns a sanitizer that holds a validated, frozen policy and a `sanitizeHTML` method that applies it.
  *
  * An omitted `config`, or one with no fields, uses {@link defaultSanitizerConfig}.
  * An empty array on a field is a narrowing: `elements: []` allows no
- * elements. The returned object has the frozen `config` and a
- * `sanitizeHTML` method that applies it.
+ * elements.
  *
  * @param config - A partial policy. Unknown keys and unsafe values throw.
  * @returns A sanitizer with a frozen `config` and a `sanitizeHTML` method.
@@ -375,10 +375,10 @@ function readBooleanField(
  * with a letter, use only ASCII letters, digits, hyphens, and
  * underscores, and end with a hyphen or underscore. Ending with a
  * hyphen or underscore stops a short prefix such as `"co"` from
- * leaving `id="config"` unprefixed. Rejecting NUL and lone surrogates
- * keeps `startsWith` in line with the values that are written after
- * invalid scalars become U+FFFD, so a second pass does not double a
- * rewritten prefix.
+ * leaving `id="config"` unprefixed. The ASCII-only pattern also rules
+ * out NUL and lone surrogates, which keeps `startsWith` in line with
+ * the values that are written after invalid scalars become U+FFFD, so
+ * a second pass does not double a rewritten prefix.
  */
 function readIdPrefix(value: unknown, path: string): string | false {
     if (value === undefined) {
@@ -390,37 +390,18 @@ function readIdPrefix(value: unknown, path: string): string | false {
     if (typeof value !== "string") {
         throwTypeError(path, "a string, or false", value);
     }
-    if (!isValidIdPrefix(value)) {
+    if (!allowedIdPrefixPattern.test(value)) {
         throwRangeError(path, validIdPrefixExpected, value);
     }
     return value;
 }
 
-/** The `idPrefix` rule described in {@link readIdPrefix}. */
+/** The `idPrefix` rule described in {@link readIdPrefix}, for errors. */
 const validIdPrefixExpected =
     "a well-formed prefix that starts with a letter, contains only ASCII letters, digits, hyphens, or underscores, and ends with a hyphen or underscore, or false";
 
+/** The `idPrefix` rule described in {@link readIdPrefix}. */
 const allowedIdPrefixPattern = /^[A-Za-z][A-Za-z0-9_-]*[-_]$/u;
-
-/** Reports whether `value` contains a C0 or DEL control character. */
-function containsControlCharacter(value: string): boolean {
-    for (const char of value) {
-        const code = char.charCodeAt(0);
-        if (code <= 0x1f || code === 0x7f) {
-            return true;
-        }
-    }
-    return false;
-}
-
-/** Reports whether `value` is a usable `idPrefix` string. */
-function isValidIdPrefix(value: string): boolean {
-    return (
-        value === value.toWellFormed() &&
-        !containsControlCharacter(value) &&
-        allowedIdPrefixPattern.test(value)
-    );
-}
 
 /** Ensures `value` is an array and returns it. */
 function asArray(value: unknown, path: string): readonly unknown[] {
@@ -520,18 +501,6 @@ function isName({
         }
     }
     return true;
-}
-
-/** Lowercases A–Z only, leaving every other code unit unchanged. */
-function toASCIILowerCase(value: string): string {
-    let result = "";
-    for (const character of value) {
-        result +=
-            character >= "A" && character <= "Z"
-                ? String.fromCharCode(character.charCodeAt(0) + 32)
-                : character;
-    }
-    return result;
 }
 
 function throwTypeError(path: string, expected: string, value: unknown): never {
