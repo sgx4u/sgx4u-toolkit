@@ -3,6 +3,7 @@
  *
  * Re-exports only. The root entry does not import this module.
  */
+export { getHTMLAttributeURLScheme } from "./get-html-attribute-url-scheme/get-html-attribute-url-scheme.js";
 export { parseHTMLFragment } from "./parse-html-fragment/parse-html-fragment.js";
 export type {
     HTMLFragmentType,
