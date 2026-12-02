@@ -1,4 +1,7 @@
-import { defaultMinimumCodeLines } from "../constants/chunk-defaults.constants.js";
+import {
+    defaultLocale,
+    defaultMinimumCodeLines,
+} from "../constants/chunk-defaults.constants.js";
 import { estimateTokenCount } from "../estimate-token-count/estimate-token-count.js";
 import type { CountTokensType } from "../chunk-text/chunk-text.type.js";
 import {
@@ -6,6 +9,7 @@ import {
     type MarkdownBlockType,
 } from "../utils/parse-markdown-blocks.util.js";
 import {
+    assertLocale,
     assertOptionsRecord,
     guardCountTokens,
 } from "../utils/resolve-chunk-options.util.js";
@@ -35,27 +39,14 @@ export interface TruncationStopType {
  * returned unchanged.
  *
  * @returns `truncated: false` and the original string when the input already fits.
- * @throws {TypeError} When the options are not an object, `markdown` is not a string, or `countTokens` or `marker` has the wrong type.
- * @throws {RangeError} When `maxTokens` or `minimumCodeLines` is not a positive integer, `countTokens` returns a bad number, or the marker cannot fit in `maxTokens`.
+ * @throws {TypeError} When the options are not an object, `markdown` is not a string, or `countTokens`, `locale`, or `marker` has the wrong type.
+ * @throws {RangeError} When `maxTokens` or `minimumCodeLines` is not a positive integer, `locale` is rejected, `countTokens` returns a bad number, or the marker cannot fit in `maxTokens`.
  * @example
  * truncateMarkdownToTokens({ markdown: "", maxTokens: 10 }).truncated;
  * // false
  */
 export function truncateMarkdownToTokens(
     truncateArguments: TruncateMarkdownToTokensArgumentsType,
-): TruncateMarkdownToTokensResultType {
-    return truncateMarkdownToTokensWithLocale(truncateArguments, "en");
-}
-
-/**
- * Same as `truncateMarkdownToTokens`, with `locale` for sentence boundaries.
- *
- * The package entry always uses `"en"`. `createChunker` passes the locale
- * stored on the chunker. Sentence splits are the only place it applies.
- */
-export function truncateMarkdownToTokensWithLocale(
-    truncateArguments: TruncateMarkdownToTokensArgumentsType,
-    locale: string,
 ): TruncateMarkdownToTokensResultType {
     const functionName = "truncateMarkdownToTokens";
     assertOptionsRecord(truncateArguments, "options", functionName);
@@ -75,6 +66,7 @@ export function truncateMarkdownToTokensWithLocale(
         functionName,
         "options.countTokens",
     );
+    const locale = readLocale(truncateArguments.locale, functionName);
     const marker = readMarker(truncateArguments.marker, functionName);
 
     if (countTokens(markdown) <= maxTokens) {
@@ -88,7 +80,13 @@ export function truncateMarkdownToTokensWithLocale(
 
     const blocks = parseMarkdownBlocks(markdown);
     const segmenter = createTextSegmenters(locale).sentence;
-    const stops = buildStops(markdown, blocks, minimumCodeLines, segmenter);
+    const stops = buildStops(
+        markdown,
+        blocks,
+        minimumCodeLines,
+        segmenter,
+        locale,
+    );
     const selected = selectStop({
         stops,
         blocks,
@@ -112,13 +110,14 @@ export function buildStops(
     blocks: readonly MarkdownBlockType[],
     minimumCodeLines: number,
     sentenceSegmenter: Intl.Segmenter,
+    locale: string = defaultLocale,
 ): TruncationStopType[] {
     const stops: TruncationStopType[] = [
         { sourceEnd: 0, body: "", reconstructed: false },
     ];
 
     if (blocks.length === 0) {
-        pushGraphemeStops(stops, markdown);
+        pushGraphemeStops(stops, markdown, locale);
         return stops;
     }
 
@@ -211,8 +210,9 @@ function pushTableStops(
 function pushGraphemeStops(
     stops: TruncationStopType[],
     markdown: string,
+    locale: string,
 ): void {
-    const segmenter = new Intl.Segmenter("en", { granularity: "grapheme" });
+    const segmenter = new Intl.Segmenter(locale, { granularity: "grapheme" });
     for (const segment of segmenter.segment(markdown)) {
         const sourceEnd = segment.index + segment.segment.length;
         if (sourceEnd <= 0 || sourceEnd >= markdown.length) continue;
@@ -406,6 +406,22 @@ function readPositiveInteger(
             value,
         ),
     );
+}
+
+function readLocale(value: unknown, functionName: string): string {
+    if (value === undefined) return defaultLocale;
+    if (typeof value !== "string") {
+        throw new TypeError(
+            formatExpectedError(
+                functionName,
+                "options.locale",
+                "a string",
+                value,
+            ),
+        );
+    }
+    assertLocale(value, functionName, "options.locale");
+    return value;
 }
 
 function readCountTokens(

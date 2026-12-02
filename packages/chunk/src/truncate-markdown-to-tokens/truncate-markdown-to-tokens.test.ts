@@ -376,6 +376,43 @@ describe("truncateMarkdownToTokens", () => {
                 maxTokens: 10,
             }),
         ).toThrow(/expected "options.markdown" to be a string/);
+        expect(() =>
+            truncateMarkdownToTokens({
+                markdown: "hi",
+                maxTokens: 10,
+                locale: 4 as unknown as string,
+            }),
+        ).toThrow(/locale/);
+        expect(() =>
+            truncateMarkdownToTokens({
+                markdown: "hi",
+                maxTokens: 10,
+                locale: "not a locale !!!",
+            }),
+        ).toThrow(/locale/);
+    });
+
+    it("defaults locale to en and splits Greek questions only with the el locale", () => {
+        const markdown = "Πώς είσαι; Καλά είμαι.\n\nNext paragraph here.\n";
+        const options = {
+            markdown,
+            maxTokens: 3,
+            countTokens: countWords,
+            marker: null,
+        };
+        const english = truncateMarkdownToTokens(options);
+        const explicitEnglish = truncateMarkdownToTokens({
+            ...options,
+            locale: "en",
+        });
+        const greek = truncateMarkdownToTokens({
+            ...options,
+            locale: "el",
+        });
+        expect(explicitEnglish).toEqual(english);
+        expect(greek.truncated).toBe(true);
+        expect(greek.markdown).toBe("Πώς είσαι; ");
+        expect(english.markdown).not.toBe(greek.markdown);
     });
 });
 

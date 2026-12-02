@@ -41,6 +41,13 @@ export interface TruncateMarkdownToTokensArgumentsType {
     countTokens?: CountTokensType;
 
     /**
+     * BCP 47 tag passed to `Intl.Segmenter` for sentences and graphemes.
+     *
+     * @defaultValue "en"
+     */
+    locale?: string;
+
+    /**
      * Builds the omission marker, or `null` to append nothing.
      *
      * The default marker is
