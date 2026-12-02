@@ -17,3 +17,7 @@ Added: `KeepPolicy` chooses which of those exceptions to keep. `createUnicodeGua
 Added: `isRegisteredIdeographicVariation` and `stripUnregisteredIdeographicVariations` are exported from `@sgx4u/unicode-guard/ideographic-variation`. They check VS17 through VS256 against the Ideographic Variation Database of 2026-08-03, which the root entry does not import.
 
 Added: `toConfusableSkeleton`, `areConfusable`, `getScripts`, and `isMixedScript` are exported from `@sgx4u/unicode-guard/confusables`. The skeleton is NFD, the Unicode 17.0.0 confusable mapping, then NFD again. `isMixedScript` is false for a single script and for the UTS #39 highly restrictive sets (Latin with Han and Hiragana and Katakana, Latin with Han and Bopomofo, Latin with Han and Hangul).
+
+Changed: `stripHiddenCharacters` now writes a received function as `a function` or `a function named parse`, a plain object as `an object`, and other objects from their constructor name, such as `a Date`, instead of `Object.prototype.toString` tags. Other thrown errors that name a received value use the same labels.
+
+Changed: `guardText` now throws `guardText: expected "options.mode" to be "strip", "detect", or "escape", but received a function named parse.` Other thrown errors in the package use the same shape, including paths such as `options.keep.emojiSequences`.

@@ -29,3 +29,7 @@ Fixed: `isEqual` and `isShallowEqual` compare the wrapped value of a boxed boole
 Fixed: `setPath` creates a missing object with a null prototype when its parent has one.
 
 Fixed: `hasPath`, `hasKey`, `hasOwnKey`, `getPath`, `setPath`, `pick`, `omit`, `findKey`, `walkObject`, and the other arguments-object functions no longer throw a raw `TypeError: Cannot read properties of undefined` when the arguments value is missing or is not an object. Predicates return `false`. Writers and readers that already returned `undefined` for invalid input still do. Functions that require a callback throw a `TypeError` that names the arguments object. `diffObjects` reads a missing `first` and `second`.
+
+Changed: `maskValues` now writes a received plain object as `an object` instead of `[object Object]`. Other thrown errors that name a received value use the same labels: a function is `a function` or `a function named parse`, an array is `an array of length 3`, and other objects use their constructor name, such as `a Date` or `an Error`.
+
+Changed: `findKey` now throws `findKey: expected "findKeyArguments" to be a plain object, but received a function named parse.` Other thrown errors in the package use the same shape, including config paths such as `config.pathStyle`. Policy errors, such as a cycle when `circular` is `"throw"`, stay in the same sentence family.

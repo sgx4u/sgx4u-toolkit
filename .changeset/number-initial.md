@@ -31,3 +31,5 @@ formatCompactNumber({ value: 1200, compactDisplay: "short" });
 ```
 
 The function always formats in compact notation. A `notation` field was ignored.
+
+Changed: `clamp`, `formatCurrency`, `createRange`, and the other throwing exports now throw in one expected-received shape, such as `clamp: expected "lower" not to be greater than "upper", but received lower 2, upper 1.` `createNumber` config fields use paths such as `config.locale`. Shared validators take the public function name from the caller. Error classes are unchanged.
