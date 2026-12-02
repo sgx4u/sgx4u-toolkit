@@ -310,7 +310,7 @@ function formatCodeSpan(text: string): string {
 }
 
 /** Length of the longest run of `character` in `text`. */
-function longestRunLength(text: string, character: string): number {
+export function longestRunLength(text: string, character: string): number {
     let longest = 0;
     let current = 0;
     for (const textCharacter of text) {
@@ -326,7 +326,7 @@ function longestRunLength(text: string, character: string): number {
  *
  * Dropped elements and comments add nothing.
  */
-function collectText(
+export function collectText(
     node: HTMLElementNodeType,
     options: RenderOptionsType,
 ): string {
