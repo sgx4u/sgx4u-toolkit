@@ -1,5 +1,4 @@
 import { formatExpectedError } from "@sgx4u/internal";
-import { parseHTMLFragment } from "@sgx4u/string/html-parser";
 
 import {
     alwaysRejectedSchemeSet,
@@ -9,7 +8,7 @@ import {
 import { defaultSanitizerConfig } from "../default-sanitizer-config.js";
 import {
     createSanitizerPolicy,
-    serializeSanitizedNodes,
+    sanitizeWithPolicy,
 } from "../utils/serialize-sanitized-nodes.util.js";
 import type {
     ResolvedElementPolicyType,
@@ -156,11 +155,7 @@ export function createSanitizer(config?: SanitizerConfigType): SanitizerType {
                 );
             }
 
-            return serializeSanitizedNodes({
-                nodes: parseHTMLFragment(html).children,
-                policy,
-                isInsideLink: false,
-            });
+            return sanitizeWithPolicy(html, policy);
         },
     };
 }

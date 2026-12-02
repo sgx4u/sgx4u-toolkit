@@ -135,8 +135,9 @@ export interface ResolvedSanitizerConfigType {
      */
     readonly urlAttributes: readonly string[];
     /**
-     * True when `id` or `name` is allowed on any element. Until the
-     * DOM-clobbering denylist lands, `sanitizeHTML` drops `id` and `name`.
+     * True when `id` or `name` is allowed on any element. `sanitizeHTML`
+     * then drops an `id` or `name` whose value names a built-in property
+     * of `window`, `document`, or a form, such as `cookie` or `location`.
      */
     readonly needsDomClobberingDenylist: boolean;
 }

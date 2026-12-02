@@ -27,7 +27,7 @@
 
 `@sgx4u/sanitize` removes everything but a strict allowlist from untrusted HTML, without a DOM, so it can run on Workers, Deno, Bun, Node, and browsers. Config names follow the native Sanitizer API, plus `allowedURLSchemes`.
 
-`sanitizeHTML` parses the input with `@sgx4u/string/html-parser` and writes the output from the parsed tree, so the input is never echoed. Text and attribute values are escaped, every attribute is double-quoted, and every element is closed, so sanitizing the output again returns it unchanged. `createSanitizer` validates a config and returns `{ config, sanitizeHTML }`.
+`sanitizeHTML` parses the input with `@sgx4u/string/html-parser` and writes the output from the parsed tree, so the input is never echoed. Text and attribute values are escaped, every attribute is double-quoted, and every element is closed, so sanitizing the output again returns it unchanged, including when the config unwraps elements. `createSanitizer` validates a config and returns `{ config, sanitizeHTML }`.
 
 The default policy keeps a small set of typographic and structural elements. There is no `class`, `id`, `style`, `on*`, or `data-*` by default. Unknown elements are dropped with their subtree, unless the config lists them in `replaceWithChildrenElements`. `script`, `style`, `iframe`, `object`, `embed`, `svg`, `math`, and the rest of the always-removed list cannot be allowed or unwrapped. URL-bearing attributes, including each `srcset` candidate, only keep `http`, `https`, `mailto`, and relative URLs. A rejected URL drops the attribute, not the element. One rejected `srcset` candidate drops the whole `srcset`.
 
@@ -71,6 +71,17 @@ const httpsOnly = createSanitizer({
 httpsOnly.sanitizeHTML('<a href="http://example.com">x</a>');
 // "<a>x</a>"
 
+const docs = createSanitizer({
+    elements: ["p", "h2", { name: "a", attributes: ["href"] }],
+    attributes: ["id"],
+    replaceWithChildrenElements: ["div", "span"],
+    allowedURLSchemes: ["https", "tel"],
+});
+docs.sanitizeHTML(
+    '<div><h2 id="intro">Hi</h2><p id="cookie">Call <a href="tel:+15550100">us</a></p></div>',
+);
+// '<h2 id="intro">Hi</h2><p>Call <a href="tel:+15550100">us</a></p>'
+
 createSanitizer({
     ...defaultSanitizerConfig,
     attributes: [...defaultSanitizerConfig.attributes, "class"],
@@ -99,7 +110,7 @@ createSanitizer({ attributes: ["id"] }).config.needsDomClobberingDenylist;
 
 It does not allow SVG or MathML, sanitize CSS, honour `srcdoc`, ship a DOM-based browser path or `setHTML` wrapper, integrate Trusted Types, or minify or pretty-print markup. Event-handler attributes, `style`, and `srcdoc` cannot be allowed. `javascript`, `vbscript`, and `data` cannot be added to `allowedURLSchemes`.
 
-`id` and `name` are dropped even when the config allows them, until the DOM-clobbering denylist lands. The parser has no adoption agency or foster parenting, so a browser may re-nest the output, such as moving text that sits directly in a `table`; every node in the output is already allowed and escaped.
+`id` and `name` are off by default. When a config allows them, a value that names a built-in property of `window`, `document`, or a form (`cookie`, `location`, `submit`, and about 650 more) drops the attribute. The list is fixed at build time and cannot know a page's own globals, so allow `id` and `name` only when you need them. The parser has no adoption agency or foster parenting, so a browser may re-nest the output, such as moving text that sits directly in a `table`; every node in the output is already allowed and escaped.
 
 `sanitizeHTML` throws `TypeError` when `html` is not a string. `createSanitizer` throws `TypeError` when `config` is not an object, a field has the wrong type, or a key is unknown. It throws `RangeError` when a name is malformed, a forbidden element, attribute, or scheme is requested, or two fields conflict.
 

@@ -51,6 +51,32 @@ createSanitizer({ attributes: ["id"] }).config.needsDomClobberingDenylist;
 // true
 ```
 
+## How each field is applied
+
+| Field                         | What `sanitizeHTML` does with it                                                                                                             |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `elements`                    | Keeps these elements and only the attributes listed for them, plus the global `attributes`. Every other element is dropped with its subtree. |
+| `removeElements`              | Takes a name out of `elements`, so the element is dropped with its subtree.                                                                  |
+| `replaceWithChildrenElements` | Replaces the element with its children, then sanitizes the output again until a pass unwraps nothing.                                        |
+| `attributes`                  | Allowed on every kept element. An element entry adds its own.                                                                                |
+| `removeAttributes`            | Takes a name out of every kept element, and an entry's own `removeAttributes` takes it out of that element only.                             |
+| `allowedURLSchemes`           | Schemes a URL attribute may use, including each `srcset` candidate. Relative URLs are always kept.                                           |
+| `comments`                    | Keeps comments that re-parse as one comment.                                                                                                 |
+| `dataAttributes`              | Keeps `data-*` attributes with plain lowercase names.                                                                                        |
+
+```ts
+const docs = createSanitizer({
+    elements: ["p", "h2", { name: "a", attributes: ["href"] }],
+    attributes: ["id"],
+    replaceWithChildrenElements: ["div", "span"],
+    allowedURLSchemes: ["https", "tel"],
+});
+docs.sanitizeHTML(
+    '<div><h2 id="intro">Hi</h2><p id="cookie">Call <a href="tel:+15550100">us</a></p></div>',
+);
+// '<h2 id="intro">Hi</h2><p>Call <a href="tel:+15550100">us</a></p>'
+```
+
 ## Edge cases
 
 The returned object has `config` and `sanitizeHTML`. The method is described in [`sanitizeHTML`](../sanitize-html/sanitize-html.md).
@@ -59,4 +85,4 @@ The returned object has `config` and `sanitizeHTML`. The method is described in 
 
 A name that is not a valid HTML element or attribute, or a scheme that is not a valid scheme without a colon, throws `RangeError`. So do elements on the always-removed list (`script`, `style`, `iframe`, `object`, `embed`, `svg`, `math`, and the rest of that list) when they appear in `elements` or `replaceWithChildrenElements`, the attributes `style`, `srcdoc`, and any name that starts with `on` and is longer than two characters, and the schemes `javascript`, `vbscript`, and `data`. Uppercase names are accepted and lowercased with ASCII only, so a Kelvin sign is not a `k`. The same element cannot be both kept and unwrapped.
 
-The input object is not changed. The resolved `config` is frozen. Relative URLs are always allowed and must not be listed in `allowedURLSchemes`. When `id` or `name` ends up allowed on any element, `needsDomClobberingDenylist` is true. Until the DOM-clobbering denylist lands, `sanitizeHTML` drops `id` and `name` in that case.
+The input object is not changed. The resolved `config` is frozen. Relative URLs are always allowed and must not be listed in `allowedURLSchemes`. When `id` or `name` ends up allowed on any element, `needsDomClobberingDenylist` is true. `sanitizeHTML` then drops an `id` or `name` whose value names a built-in property of `window`, `document`, or a form, and keeps the element. See [`sanitizeHTML`](../sanitize-html/sanitize-html.md).
