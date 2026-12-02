@@ -95,7 +95,7 @@
             "name": "truncateMarkdownToTokens",
             "path": "dist/index.js",
             "import": "{ truncateMarkdownToTokens }",
-            "limit": "3.35 kB",
+            "limit": "3.45 kB",
             "brotli": true
         },
         {

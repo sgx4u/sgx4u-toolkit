@@ -25,9 +25,9 @@ A function that takes one value takes it directly. A function that takes several
 
 ## Truncation
 
-| Function                   | Parameters                                                                                                                                                                                               | Returns                                                                                    | Description                                                               |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
-| `truncateMarkdownToTokens` | `{ markdown: string, maxTokens: number, countTokens?: CountTokensType = estimateTokenCount, marker?: ((omitted: { blocks: number, tokens: number }) => string) \| null, minimumCodeLines?: number = 3 }` | `{ markdown: string, truncated: boolean, omittedBlocks: number, estimatedTokens: number }` | Keeps a token-bounded prefix of Markdown and appends one omission marker. |
+| Function                   | Parameters                                                                                                                                                                                                                       | Returns                                                                                    | Description                                                               |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| `truncateMarkdownToTokens` | `{ markdown: string, maxTokens: number, countTokens?: CountTokensType = estimateTokenCount, locale?: string = "en", marker?: ((omitted: { blocks: number, tokens: number }) => string) \| null, minimumCodeLines?: number = 3 }` | `{ markdown: string, truncated: boolean, omittedBlocks: number, estimatedTokens: number }` | Keeps a token-bounded prefix of Markdown and appends one omission marker. |
 
 The default `marker` is `` (omitted) => `<!-- truncated: ${omitted.blocks} blocks, ~${omitted.tokens} tokens omitted -->` ``.
 
@@ -64,4 +64,4 @@ Returns chunking functions with `config` bound in as the defaults.
 - **Type:** `ChunkPresetType`
 - **Default:** `"default"`
 
-A defined field on a later call replaces the stored default. An omitted field, or one set to `undefined`, keeps the stored default. `ChunkerType.truncateMarkdownToTokens` may omit `maxTokens`. The stored ceiling is used.
+A defined field on a later call replaces the stored default. An omitted field, or one set to `undefined`, keeps the stored default. `ChunkerType.truncateMarkdownToTokens` may omit `maxTokens`. The stored ceiling is used. A defined `locale` on that call replaces the stored locale.

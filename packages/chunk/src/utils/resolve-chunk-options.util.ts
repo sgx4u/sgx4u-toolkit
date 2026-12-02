@@ -261,7 +261,7 @@ function isPositiveInteger(value: number): boolean {
     return Number.isInteger(value) && value > 0;
 }
 
-function assertLocale(
+export function assertLocale(
     locale: string,
     functionName: string,
     localePath: string,

@@ -153,6 +153,27 @@ describe("createChunker", () => {
         expect(result.estimatedTokens).toBeLessThanOrEqual(12);
     });
 
+    it("lets a truncation call replace the bound locale", () => {
+        const markdown = "Πώς είσαι; Καλά είμαι.\n\nNext paragraph here.\n";
+        const chunker = createChunker({
+            maxTokens: 3,
+            overlapTokens: 0,
+            countTokens: countWords,
+            locale: "en",
+        });
+        const fromBound = chunker.truncateMarkdownToTokens({
+            markdown,
+            marker: null,
+        });
+        const fromCall = chunker.truncateMarkdownToTokens({
+            markdown,
+            marker: null,
+            locale: "el",
+        });
+        expect(fromCall.markdown).toBe("Πώς είσαι; ");
+        expect(fromBound.markdown).not.toBe(fromCall.markdown);
+    });
+
     it("throws at creation when the stored sizes cannot be used", () => {
         expect(() => createChunker({ maxTokens: 10 })).toThrow(RangeError);
         expect(() => createChunker([] as never)).toThrow(TypeError);

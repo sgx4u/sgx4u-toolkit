@@ -1,7 +1,7 @@
 import { chunkMarkdownWithOptions } from "../chunk-markdown/chunk-markdown.js";
 import { chunkTextWithOptions } from "../chunk-text/chunk-text.js";
 import type { ChunkArgumentsType } from "../chunk-text/chunk-text.type.js";
-import { truncateMarkdownToTokensWithLocale } from "../truncate-markdown-to-tokens/truncate-markdown-to-tokens.js";
+import { truncateMarkdownToTokens } from "../truncate-markdown-to-tokens/truncate-markdown-to-tokens.js";
 import {
     assertOptionsRecord,
     resolveChunkOptions,
@@ -80,25 +80,22 @@ export function createChunker(
                 "options",
                 "truncateMarkdownToTokens",
             );
-            return truncateMarkdownToTokensWithLocale(
-                {
-                    markdown: truncateArguments.markdown,
-                    maxTokens: truncateArguments.maxTokens ?? bound.maxTokens,
-                    ...(truncateArguments.countTokens !== undefined
-                        ? { countTokens: truncateArguments.countTokens }
-                        : { countTokens: bound.countTokens }),
-                    ...(truncateArguments.marker !== undefined
-                        ? { marker: truncateArguments.marker }
-                        : {}),
-                    ...(truncateArguments.minimumCodeLines !== undefined
-                        ? {
-                              minimumCodeLines:
-                                  truncateArguments.minimumCodeLines,
-                          }
-                        : {}),
-                },
-                bound.locale,
-            );
+            return truncateMarkdownToTokens({
+                markdown: truncateArguments.markdown,
+                maxTokens: truncateArguments.maxTokens ?? bound.maxTokens,
+                locale: truncateArguments.locale ?? bound.locale,
+                ...(truncateArguments.countTokens !== undefined
+                    ? { countTokens: truncateArguments.countTokens }
+                    : { countTokens: bound.countTokens }),
+                ...(truncateArguments.marker !== undefined
+                    ? { marker: truncateArguments.marker }
+                    : {}),
+                ...(truncateArguments.minimumCodeLines !== undefined
+                    ? {
+                          minimumCodeLines: truncateArguments.minimumCodeLines,
+                      }
+                    : {}),
+            });
         },
     };
 }
