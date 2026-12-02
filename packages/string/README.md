@@ -446,9 +446,10 @@ An unknown key throws `RangeError`. An empty locale throws `RangeError`. A local
 
 ### HTML parser
 
-`@sgx4u/string/html-parser` follows the WHATWG tokenizer states and builds a simplified tree. It is the shared parser for `@sgx4u/to-markdown` and `@sgx4u/sanitize`, so an outside security audit of `@sgx4u/sanitize` covers this subpath too.
+`@sgx4u/string/html-parser` follows the WHATWG tokenizer states and builds a simplified tree. It also reads the scheme of an attribute URL the way a browser does. It is the shared parser for `@sgx4u/to-markdown` and `@sgx4u/sanitize`, so an outside security audit of `@sgx4u/sanitize` covers this subpath too.
 
 - [`tokenizeHTML`](./src/tokenize-html/tokenize-html.md) Splits HTML into tokens by the WHATWG tokenizer states.
+- [`getHTMLAttributeURLScheme`](./src/get-html-attribute-url-scheme/get-html-attribute-url-scheme.md) Returns the lowercase scheme of an HTML attribute URL, the way a browser reads it, or `undefined` when the URL has no scheme.
 - [`parseHTMLFragment`](./src/parse-html-fragment/parse-html-fragment.md) Builds a tree from HTML with a tolerant, non-recursive tree builder.
 
 ### Locale validators
@@ -612,6 +613,7 @@ A bad option throws. A bad value returns `undefined` or `false`.
 - `createHTMLEntities` throws TypeError when `config` is not an object, or `level` is not a string; RangeError when `level` is unknown or a key is not `level`.
 - `escapeHTMLEntities` throws TypeError when `level` is present and is not a string; RangeError when `level` is not `xml`, `html4`, or `html5`.
 - `unescapeHTMLEntities` throws TypeError when `level` is present and is not a string; RangeError when `level` is not `xml`, `html4`, or `html5`.
+- `getHTMLAttributeURLScheme` throws TypeError when `value` is not a string, because `undefined` means a relative URL and bad input must not pass as one.
 - `parseHTMLFragment` throws TypeError when `maximumDepth` is present and is not a number; RangeError when `maximumDepth` is not an integer of at least 1.
 - `isPostalCode` throws TypeError when `country` is present and is not a string; RangeError when `country` is missing, empty, or not in the pattern table.
 - `isVAT` throws TypeError when `country` is present and is not a string; RangeError when `country` is not a known VAT prefix.
