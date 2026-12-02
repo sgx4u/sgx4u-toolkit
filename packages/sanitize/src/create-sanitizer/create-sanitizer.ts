@@ -49,7 +49,7 @@ const allowedAttributeEntryKeys = new Set(["name"]);
  *
  * @param config - A partial policy. Unknown keys and unsafe values throw.
  * @returns A sanitizer with a frozen `config` and a `sanitizeHTML` method.
- * @throws {@link TypeError} When `config` is not a plain object, a field has the wrong type, or a key is unknown.
+ * @throws {@link TypeError} When `config` or an entry is not a plain object, a field has the wrong type, or a key is unknown.
  * @throws {@link RangeError} When a name is malformed, `idPrefix` is invalid, a forbidden element, attribute, or scheme is requested, or two fields conflict.
  * @example
  * createSanitizer().sanitizeHTML('<a href="javascript:x()" onclick="y()">Hi</a>')
@@ -57,7 +57,7 @@ const allowedAttributeEntryKeys = new Set(["name"]);
  */
 export function createSanitizer(config?: SanitizerConfigType): SanitizerType {
     if (config !== undefined && !isPlainObject(config)) {
-        throwTypeError("config", "an object", config);
+        throwTypeError("config", "a plain object", config);
     }
 
     const record = (config ?? {}) as Record<string, unknown>;
@@ -117,6 +117,15 @@ export function createSanitizer(config?: SanitizerConfigType): SanitizerType {
             throwRangeError(
                 "config.replaceWithChildrenElements",
                 "an element that can be unwrapped",
+                name,
+            );
+        }
+        // The HTML Sanitizer API rejects this pair as well. Honouring
+        // either list would silently ignore the other.
+        if (removedNames.has(name)) {
+            throwRangeError(
+                "config.replaceWithChildrenElements",
+                "an element that is not also in config.removeElements",
                 name,
             );
         }
@@ -213,14 +222,18 @@ function buildElementPolicies({
         for (const name of removedAttributes) attributes.delete(name);
     }
 
-    return [...attributesByName.entries()]
-        .sort(([left], [right]) => left.localeCompare(right))
-        .map(([name, attributes]) =>
-            Object.freeze({
-                name,
-                attributes: Object.freeze([...attributes].sort()),
-            }),
-        );
+    return (
+        [...attributesByName.entries()]
+            // Code-unit order, as for the other sorted lists. `localeCompare`
+            // would make the order depend on the default locale.
+            .sort(([left], [right]) => (left < right ? -1 : 1))
+            .map(([name, attributes]) =>
+                Object.freeze({
+                    name,
+                    attributes: Object.freeze([...attributes].sort()),
+                }),
+            )
+    );
 }
 
 /** Reads element entries, or the default when the field is omitted. */
@@ -236,7 +249,9 @@ function readElementEntries({
     allowAttributeLists: boolean;
 }): { name: string; attributes: string[]; removeAttributes: string[] }[] {
     const entries = value === undefined ? fallback : asArray(value, path);
-    return entries.map((entry, index) =>
+    // `Array.from` visits holes as `undefined`, so a sparse array throws
+    // the usual TypeError instead of leaving a hole in the result.
+    return Array.from(entries, (entry, index) =>
         readElementEntry(entry, `${path}[${index}]`, allowAttributeLists),
     );
 }
@@ -446,9 +461,16 @@ function assertKnownKeys(
     }
 }
 
-/** A non-null object that is not an array. */
+/**
+ * An object whose prototype is `null` or ends the chain, as
+ * `Object.prototype` does in any realm. Arrays, maps, dates, and class
+ * instances are not plain, so their entries cannot be mistaken for an
+ * empty config.
+ */
 function isPlainObject(value: unknown): value is Record<string, unknown> {
-    return typeof value === "object" && value !== null && !Array.isArray(value);
+    if (typeof value !== "object" || value === null) return false;
+    const prototype: object | null = Object.getPrototypeOf(value);
+    return prototype === null || Object.getPrototypeOf(prototype) === null;
 }
 
 /** `style`, `srcdoc`, and any name that looks like an event handler. */
