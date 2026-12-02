@@ -40,6 +40,7 @@
         "check:package": "publint && attw --pack . --profile node16 && size-limit"
     },
     "dependencies": {
+        "@sgx4u/chunk": "workspace:^",
         "@sgx4u/string": "workspace:^"
     },
     "devDependencies": {

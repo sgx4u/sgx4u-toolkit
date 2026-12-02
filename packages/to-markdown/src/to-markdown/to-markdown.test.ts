@@ -1,6 +1,17 @@
+import { estimateTokenCount } from "@sgx4u/chunk";
 import { describe, expect, it } from "vitest";
 
 import { toMarkdown } from "../index.js";
+
+/** The result of a conversion that applied no budget. */
+function untrimmed(markdown: string, estimatedTokens?: number) {
+    return {
+        markdown,
+        truncated: false,
+        omittedBlocks: 0,
+        estimatedTokens: estimatedTokens ?? estimateTokenCount(markdown),
+    };
+}
 
 describe("toMarkdown", () => {
     describe("documents and paragraphs", () => {
@@ -1436,7 +1447,7 @@ describe("toMarkdown", () => {
                     html,
                     preset: undefined,
                 } as unknown as Parameters<typeof toMarkdown>[0]),
-            ).toEqual({ markdown: expected });
+            ).toEqual(untrimmed(expected));
         });
 
         it("adds dropElements and resolves baseURL on top of the preset", () => {
@@ -1447,7 +1458,7 @@ describe("toMarkdown", () => {
                     dropElements: ["SECTION"],
                     baseURL: "https://example.com/",
                 }),
-            ).toEqual({ markdown: "[a](https://example.com/a)" });
+            ).toEqual(untrimmed("[a](https://example.com/a)"));
         });
 
         it("decides whether a link is empty after dropElements", () => {
@@ -1475,9 +1486,9 @@ describe("toMarkdown", () => {
 
     describe("options object", () => {
         it("returns the Markdown in a result object", () => {
-            expect(toMarkdown({ html: "<b>x</b>" })).toEqual({
-                markdown: "**x**",
-            });
+            expect(toMarkdown({ html: "<b>x</b>" })).toEqual(
+                untrimmed("**x**"),
+            );
         });
 
         it("accepts explicit undefined for optional fields", () => {
@@ -1487,7 +1498,7 @@ describe("toMarkdown", () => {
                     baseURL: undefined,
                     dropElements: undefined,
                 } as unknown as Parameters<typeof toMarkdown>[0]),
-            ).toEqual({ markdown: "x" });
+            ).toEqual(untrimmed("x"));
         });
 
         it("does not change the options or the dropElements array", () => {
@@ -1640,6 +1651,342 @@ describe("toMarkdown", () => {
 
         it("handles a long run of line breaks", () => {
             expect(toMarkdown(`a${"<br>".repeat(50_000)}b`)).toBe("a\n\nb");
+        });
+    });
+
+    describe("token budget", () => {
+        const words = "word ".repeat(30);
+        const paragraphs = (count: number) =>
+            Array.from(
+                { length: count },
+                (_, index) => `<p>Paragraph ${index}. ${words}</p>`,
+            ).join("");
+        const codeBlock = (lines: number) =>
+            `<pre><code class="language-js">${Array.from(
+                { length: lines },
+                (_, index) => `line ${index};`,
+            ).join("\n")}</code></pre>`;
+
+        it("reports the token count when no budget is set", () => {
+            expect(toMarkdown({ html: "<p>hello</p>" })).toEqual({
+                markdown: "hello",
+                truncated: false,
+                omittedBlocks: 0,
+                estimatedTokens: estimateTokenCount("hello"),
+            });
+        });
+
+        it("returns the Markdown unchanged when it fits", () => {
+            const html = "<h1>T</h1><p>a b</p>";
+            const unbounded = toMarkdown({ html }).markdown;
+
+            expect(toMarkdown({ html, maxTokens: 100 })).toEqual(
+                untrimmed(unbounded),
+            );
+        });
+
+        it("fits when the Markdown is exactly the budget", () => {
+            const tokens = estimateTokenCount("hello world");
+
+            expect(
+                toMarkdown({ html: "hello world", maxTokens: tokens }),
+            ).toEqual(untrimmed("hello world"));
+        });
+
+        it("cuts at a block boundary and ends with the default marker", () => {
+            const result = toMarkdown({
+                html: `<h1>Title</h1>${paragraphs(20)}`,
+                maxTokens: 120,
+            });
+
+            expect(result.markdown).toMatch(
+                /^# Title\n\nParagraph 0\. word[\s\S]*\n\n<!-- truncated: \d+ blocks, ~\d+ tokens omitted -->$/,
+            );
+            expect(result.truncated).toBe(true);
+            expect(result.omittedBlocks).toBeGreaterThan(0);
+            expect(result.estimatedTokens).toBe(
+                estimateTokenCount(result.markdown),
+            );
+            expect(result.estimatedTokens).toBeLessThanOrEqual(120);
+        });
+
+        it("omits the marker with a null truncationMarker, without trailing blank lines", () => {
+            const result = toMarkdown({
+                html: `<p>a b c</p><h2>Head</h2>${paragraphs(1)}`,
+                maxTokens: 25,
+                truncationMarker: null,
+            });
+
+            expect(result).toEqual({
+                markdown: "a b c",
+                truncated: true,
+                omittedBlocks: 2,
+                estimatedTokens: estimateTokenCount("a b c"),
+            });
+        });
+
+        it("never ends on a heading whose section was cut", () => {
+            expect(
+                toMarkdown({
+                    html: `<p>a b c</p><h2>Head</h2>${paragraphs(1)}`,
+                    maxTokens: 25,
+                }),
+            ).toEqual({
+                markdown:
+                    "a b c\n\n<!-- truncated: 2 blocks, ~43 tokens omitted -->",
+                truncated: true,
+                omittedBlocks: 2,
+                estimatedTokens: 14,
+            });
+        });
+
+        it("writes the marker a truncationMarker function returns", () => {
+            const result = toMarkdown({
+                html: paragraphs(10),
+                maxTokens: 80,
+                truncationMarker: (omitted) => `[cut ${omitted.blocks}]`,
+            });
+
+            expect(result.truncated).toBe(true);
+            expect(
+                result.markdown.endsWith(`\n\n[cut ${result.omittedBlocks}]`),
+            ).toBe(true);
+        });
+
+        it("counts with a custom countTokens", () => {
+            const countWords = (text: string) =>
+                text.split(/\s+/).filter(Boolean).length;
+            const result = toMarkdown({
+                html: paragraphs(10),
+                maxTokens: 40,
+                countTokens: countWords,
+                truncationMarker: null,
+            });
+
+            expect(result.truncated).toBe(true);
+            expect(result.estimatedTokens).toBe(countWords(result.markdown));
+            expect(result.estimatedTokens).toBeLessThanOrEqual(40);
+        });
+
+        it("measures with countTokens even when no budget is set", () => {
+            expect(toMarkdown({ html: "a b c", countTokens: () => 7 })).toEqual(
+                untrimmed("a b c", 7),
+            );
+        });
+
+        it("keeps a table's header and cuts it by rows", () => {
+            const rows = Array.from(
+                { length: 30 },
+                (_, index) => `<tr><td>item ${index}<td>${index}`,
+            ).join("");
+            const result = toMarkdown({
+                html: `<table><tr><th>Name<th>Qty</th></tr>${rows}</table>`,
+                maxTokens: 50,
+            });
+
+            expect(
+                result.markdown.startsWith(
+                    "| Name | Qty |\n| --- | --- |\n| item 0 | 0 |",
+                ),
+            ).toBe(true);
+            expect(result.markdown).toContain("| item 7 | 7 |\n<!-- truncated");
+            expect(result.markdown).not.toContain("item 30");
+            expect(result.truncated).toBe(true);
+        });
+
+        it("closes a fenced code block it cuts and honors minimumCodeLines", () => {
+            const cut = toMarkdown({ html: codeBlock(40), maxTokens: 40 });
+            expect(cut.markdown).toMatch(
+                /^```js\nline 0;\n[\s\S]*line 11;\n```\n<!-- truncated/,
+            );
+
+            expect(
+                toMarkdown({
+                    html: `<p>intro</p>${codeBlock(40)}`,
+                    maxTokens: 40,
+                    minimumCodeLines: 30,
+                }).markdown,
+            ).toBe("intro\n\n<!-- truncated: 1 blocks, ~90 tokens omitted -->");
+        });
+
+        it("trims the output of the llm preset", () => {
+            const result = toMarkdown({
+                html: `<nav>skip me</nav>${paragraphs(10)}`,
+                preset: "llm",
+                maxTokens: 60,
+            });
+
+            expect(result.markdown).not.toContain("skip me");
+            expect(result.truncated).toBe(true);
+            expect(result.estimatedTokens).toBeLessThanOrEqual(60);
+        });
+
+        it("returns an empty string for empty input with a budget", () => {
+            expect(toMarkdown({ html: "", maxTokens: 5 })).toEqual(
+                untrimmed("", 0),
+            );
+        });
+
+        it("returns only the marker when the first block does not fit", () => {
+            expect(
+                toMarkdown({
+                    html: paragraphs(1),
+                    maxTokens: 20,
+                }),
+            ).toEqual({
+                markdown: "<!-- truncated: 1 blocks, ~41 tokens omitted -->",
+                truncated: true,
+                omittedBlocks: 1,
+                estimatedTokens: 12,
+            });
+        });
+
+        it("returns an empty string when nothing fits and there is no marker", () => {
+            expect(
+                toMarkdown({
+                    html: paragraphs(3),
+                    maxTokens: 1,
+                    truncationMarker: null,
+                }),
+            ).toEqual({
+                markdown: "",
+                truncated: true,
+                omittedBlocks: 3,
+                estimatedTokens: 0,
+            });
+        });
+
+        it("returns a plain string from the string form", () => {
+            expect(toMarkdown(paragraphs(1))).toBe(
+                `Paragraph 0. ${words.trim()}`,
+            );
+        });
+
+        it.each([
+            { value: 0, received: "0" },
+            { value: -3, received: "-3" },
+            { value: 1.5, received: "1.5" },
+            { value: Number.NaN, received: "NaN" },
+            { value: Number.POSITIVE_INFINITY, received: "Infinity" },
+            { value: "9", received: '"9"' },
+            { value: null, received: "null" },
+        ])(
+            "throws RangeError for maxTokens $received",
+            ({ value, received }) => {
+                expect(() =>
+                    toMarkdown({
+                        html: "x",
+                        maxTokens: value,
+                    } as unknown as Parameters<typeof toMarkdown>[0]),
+                ).toThrow(
+                    new RangeError(
+                        `toMarkdown: expected "options.maxTokens" to be a positive integer, but received ${received}.`,
+                    ),
+                );
+            },
+        );
+
+        it.each([0, 2.5, "3"])(
+            "throws RangeError for minimumCodeLines %j",
+            (value) => {
+                expect(() =>
+                    toMarkdown({
+                        html: "x",
+                        minimumCodeLines: value,
+                    } as unknown as Parameters<typeof toMarkdown>[0]),
+                ).toThrow(RangeError);
+            },
+        );
+
+        it.each([3, "f", null, {}])(
+            "throws TypeError for countTokens %j",
+            (value) => {
+                expect(() =>
+                    toMarkdown({
+                        html: "x",
+                        countTokens: value,
+                    } as unknown as Parameters<typeof toMarkdown>[0]),
+                ).toThrow(TypeError);
+            },
+        );
+
+        it("names the offending countTokens option and received value", () => {
+            expect(() =>
+                toMarkdown({
+                    html: "x",
+                    countTokens: 3,
+                } as unknown as Parameters<typeof toMarkdown>[0]),
+            ).toThrow(
+                new TypeError(
+                    'toMarkdown: expected "options.countTokens" to be a function, but received 3.',
+                ),
+            );
+        });
+
+        it.each([
+            { returned: -1, received: "-1" },
+            { returned: Number.NaN, received: "NaN" },
+            { returned: Number.POSITIVE_INFINITY, received: "Infinity" },
+            { returned: "3", received: '"3"' },
+        ])(
+            "throws RangeError when countTokens returns $received",
+            ({ returned, received }) => {
+                const countTokens = () => returned as unknown as number;
+
+                for (const maxTokens of [undefined, 5]) {
+                    expect(() =>
+                        toMarkdown({
+                            html: "x",
+                            countTokens,
+                            ...(maxTokens === undefined ? {} : { maxTokens }),
+                        }),
+                    ).toThrow(
+                        new RangeError(
+                            `toMarkdown: expected "countTokens" to return a non-negative finite number, but received ${received}.`,
+                        ),
+                    );
+                }
+            },
+        );
+
+        it.each(["no", 1, {}])(
+            "throws TypeError for truncationMarker %j",
+            (value) => {
+                expect(() =>
+                    toMarkdown({
+                        html: "x",
+                        truncationMarker: value,
+                    } as unknown as Parameters<typeof toMarkdown>[0]),
+                ).toThrow(
+                    new TypeError(
+                        `toMarkdown: expected "options.truncationMarker" to be a function or null, but received ${typeof value === "string" ? '"no"' : value === 1 ? "1" : "an object"}.`,
+                    ),
+                );
+            },
+        );
+
+        it("throws RangeError when the marker does not fit in the budget", () => {
+            expect(() =>
+                toMarkdown({ html: paragraphs(3), maxTokens: 5 }),
+            ).toThrow(
+                new RangeError(
+                    'toMarkdown: expected "truncationMarker" to fit within "maxTokens", but received marker token count 13 and maxTokens 5.',
+                ),
+            );
+        });
+
+        it("throws TypeError when the marker function returns a non-string", () => {
+            expect(() =>
+                toMarkdown({
+                    html: paragraphs(3),
+                    maxTokens: 40,
+                    truncationMarker: (() => 5) as unknown as () => string,
+                }),
+            ).toThrow(
+                new TypeError(
+                    'toMarkdown: expected "truncationMarker" to return a string, but received 5.',
+                ),
+            );
         });
     });
 });

@@ -852,6 +852,9 @@ importers:
 
   packages/to-markdown:
     dependencies:
+      '@sgx4u/chunk':
+        specifier: workspace:^
+        version: link:../chunk
       '@sgx4u/string':
         specifier: workspace:^
         version: link:../string

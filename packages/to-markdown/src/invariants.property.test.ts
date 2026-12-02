@@ -1,3 +1,4 @@
+import { estimateTokenCount } from "@sgx4u/chunk";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
@@ -301,6 +302,107 @@ describe("toMarkdown invariants", () => {
                     }
                 },
             ),
+            propertyParameters,
+        );
+    });
+});
+
+describe("toMarkdown token budget invariants", () => {
+    // The default marker needs 13 tokens, so these budgets always fit it. The
+    // budgets are small and the input long, so most runs trim.
+    const budget = fc.integer({ min: 20, max: 60 });
+    const sentence = fc
+        .array(fc.constantFrom("alpha", "beta", "gamma", "delta", "x", "42"), {
+            minLength: 1,
+            maxLength: 12,
+        })
+        .map((parts) => parts.join(" "));
+    const block = fc.oneof(
+        sentence.map((text) => `<p>${text}</p>`),
+        sentence.map((text) => `<h2>${text}</h2>`),
+        sentence.map((text) => `<ul><li>${text}<li>${text}</ul>`),
+        sentence.map((text) => `<blockquote>${text}</blockquote>`),
+        sentence.map((text) => `<pre><code>${text}\n${text}</code></pre>`),
+        sentence.map((text) => `<table><tr><th>${text}<tr><td>${text}</table>`),
+        sentence.map((text) => `<dl><dt>${text}<dd>${text}</dl>`),
+    );
+    const longHTML = fc
+        .array(block, { minLength: 1, maxLength: 30 })
+        .map((blocks) => blocks.join(""));
+
+    it("never exceeds the budget and reports a consistent result", () => {
+        fc.assert(
+            fc.property(
+                fc.oneof(longHTML, longHTML, htmlLike, fc.string()),
+                budget,
+                fc.constantFrom("llm", "default"),
+                (html, maxTokens, preset) => {
+                    const result = toMarkdown({ html, maxTokens, preset });
+
+                    expect(result.estimatedTokens).toBeLessThanOrEqual(
+                        maxTokens,
+                    );
+                    expect(result.estimatedTokens).toBe(
+                        estimateTokenCount(result.markdown),
+                    );
+                    expect(result.truncated).toBe(result.omittedBlocks > 0);
+                },
+            ),
+            propertyParameters,
+        );
+    });
+
+    it("returns the unbudgeted Markdown whenever the budget is large enough", () => {
+        fc.assert(
+            fc.property(htmlLike, (html) => {
+                const full = toMarkdown({ html });
+                const result = toMarkdown({
+                    html,
+                    maxTokens: Math.max(1, full.estimatedTokens),
+                });
+
+                expect(result).toEqual(full);
+            }),
+            propertyParameters,
+        );
+    });
+
+    it("never throws for a budget that fits the marker, even with no marker", () => {
+        fc.assert(
+            fc.property(
+                longHTML,
+                fc.integer({ min: 1, max: 50 }),
+                (html, maxTokens) => {
+                    const result = toMarkdown({
+                        html,
+                        maxTokens,
+                        truncationMarker: null,
+                    });
+
+                    expect(result.estimatedTokens).toBeLessThanOrEqual(
+                        maxTokens,
+                    );
+                    expect(result.markdown).toBe(result.markdown.trimEnd());
+                },
+            ),
+            propertyParameters,
+        );
+    });
+
+    it("keeps a trimmed result a prefix of the full Markdown when there is no marker", () => {
+        fc.assert(
+            fc.property(longHTML, budget, (html, maxTokens) => {
+                const full = toMarkdown({ html }).markdown;
+                const { markdown } = toMarkdown({
+                    html,
+                    maxTokens,
+                    truncationMarker: null,
+                });
+
+                expect(full.startsWith(markdown.replace(/```$/, ""))).toBe(
+                    true,
+                );
+            }),
             propertyParameters,
         );
     });
