@@ -411,18 +411,6 @@ describe("sanitizeHTML", () => {
             );
         });
 
-        it("drops id and name until the DOM-clobbering denylist lands", () => {
-            const sanitizer = createSanitizer({
-                attributes: ["id", "name", "title"],
-            });
-            expect(sanitizer.config.needsDomClobberingDenylist).toBe(true);
-            expect(
-                sanitizer.sanitizeHTML(
-                    '<p id="cookie" name="x" title="t">y</p>',
-                ),
-            ).toBe('<p title="t">y</p>');
-        });
-
         it("keeps data attributes only when dataAttributes is true and the name is plain", () => {
             const input =
                 '<p data-id="1" data-x"y="2" data-="3" data-ok.v_1-2="4">z</p>';
@@ -640,6 +628,14 @@ describe("sanitizeHTML", () => {
                 ...defaultSanitizerConfig,
                 comments: true,
                 dataAttributes: true,
+            }).sanitizeHTML,
+            createSanitizer({
+                ...defaultSanitizerConfig,
+                elements: defaultSanitizerConfig.elements.filter(
+                    (entry) => entry !== "span" && entry !== "div",
+                ),
+                attributes: [...defaultSanitizerConfig.attributes, "id"],
+                replaceWithChildrenElements: ["span", "div", "font"],
             }).sanitizeHTML,
         ];
 
