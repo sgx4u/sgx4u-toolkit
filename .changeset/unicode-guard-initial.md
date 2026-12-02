@@ -16,4 +16,8 @@ Added: `KeepPolicy` chooses which of those exceptions to keep. `createUnicodeGua
 
 Added: `isRegisteredIdeographicVariation` and `stripUnregisteredIdeographicVariations` are exported from `@sgx4u/unicode-guard/ideographic-variation`. They check VS17 through VS256 against the Ideographic Variation Database of 2026-08-03, which the root entry does not import.
 
-Added: `toConfusableSkeleton`, `areConfusable`, `getScripts`, and `isMixedScript` are exported from `@sgx4u/unicode-guard/confusables`. The skeleton is NFD, the Unicode 17.0.0 confusable mapping, then NFD again. `isMixedScript` is false for a single script and for the UTS #39 highly restrictive sets (Latin with Han and Hiragana and Katakana, Latin with Han and Bopomofo, Latin with Han and Hangul).
+Added: `toConfusableSkeleton`, `areConfusable`, `getScripts`, and `isMixedScript` are exported from `@sgx4u/unicode-guard/confusables`. The skeleton is NFD, removal of default-ignorable characters, the Unicode 17.0.0 confusable mapping, then NFD again. `isMixedScript` is false for a single script and for the UTS #39 highly restrictive sets (Latin with Han and Hiragana and Katakana, Latin with Han and Bopomofo, Latin with Han and Hangul).
+
+Fixed: `toConfusableSkeleton` and `areConfusable` remove default-ignorable characters after NFD and before the confusable mapping, as UTS #39 specifies, so `paypal` and `pay\u200Bpal` have the same skeleton.
+
+Fixed: `guardText`, `findHiddenCharacters`, `stripHiddenCharacters`, `hasHiddenCharacters`, `createUnicodeGuard`, `getScripts`, and `isMixedScript` skip a script that the JavaScript engine's Unicode data does not know, and no longer throw `SyntaxError` on an engine older than Unicode 17.0, such as Node 22.12.
