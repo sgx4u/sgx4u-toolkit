@@ -124,7 +124,7 @@ Rules were checked on `2026-11-30` (`rulesCheckedAt`).
 
 ### OpenAI strict
 
-[Structured outputs](https://platform.openai.com/docs/guides/structured-outputs) and [function calling](https://platform.openai.com/docs/guides/function-calling). Every object gets `additionalProperties: false`, and every property is listed in `required`. An optional property becomes a union with `null`. `nullable: true` becomes that union. `oneOf` becomes `anyOf`. The root must be an object and must not use `anyOf`. Local `$ref` and `$defs` stay, including recursion. A root `definitions` moves into `$defs`, and `#/definitions/...` references are rewritten to `#/$defs/...`. A reference to a `definitions` name that `$defs` already has is removed with a warning instead of being pointed at the other schema.
+[Structured outputs](https://platform.openai.com/docs/guides/structured-outputs) and [function calling](https://platform.openai.com/docs/guides/function-calling). Every object gets `additionalProperties: false`, and every property is listed in `required`. An optional property becomes a union with `null`, and its `enum`, `const`, or `anyOf` is widened to allow `null` too, so the model can really send it. `nullable: true` becomes that union. `oneOf` becomes `anyOf`. The root must be an object and must not use `anyOf`. Local `$ref` and `$defs` stay, including recursion. A root `definitions` moves into `$defs`, and `#/definitions/...` references are rewritten to `#/$defs/...`. A reference to a `definitions` name that `$defs` already has is removed with a warning instead of being pointed at the other schema.
 
 `fineTuned: true` also drops `minLength`, `maxLength`, `pattern`, `format`, numeric bounds (including `exclusiveMinimum` and `exclusiveMaximum`), `patternProperties`, `minItems`, and `maxItems`. The fine-tuned list on the structured-outputs page names `minimum`, `maximum`, and `multipleOf`, and does not name the exclusive bounds. This package drops those too.
 
@@ -164,7 +164,11 @@ Google does not publish a numeric depth. Nesting past 10 levels warns and asks y
 
 OpenAI's required-field and `additionalProperties: false` normalization still runs in `"error"` mode. It is how strict mode encodes the same object. Replacing a schema-valued `additionalProperties` does withhold the schema in `"error"` mode, because that schema is lost. `oneOf` rewritten to `anyOf` also withholds it, because the exclusive union is lost.
 
+A pure annotation (`$schema`, `$id`, `$comment`, `$anchor`, `$vocabulary`, `examples`, `example`, `deprecated`, `readOnly`, `writeOnly`) is dropped in every mode without a sentence, because nothing a model must follow is lost. The warning action is `"dropped"`, and `"error"` mode does not withhold the schema for it. Zod emits `$schema` on every schema, so a sentence for it would land in every description.
+
 A limit warning uses action `"warned"` and leaves the schema in place.
+
+A schema whose objects and arrays nest more than 500 levels deep is not converted: `jsonSchema` is `undefined` and one warning says why. The conversion recurses once per level, and a schema a couple of thousand levels deep would otherwise overflow the stack. No provider accepts anything near that depth.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 

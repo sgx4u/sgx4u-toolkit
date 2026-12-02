@@ -20,4 +20,16 @@ Added: `toGeminiToolSchema`, `toGeminiTool`, and `checkGeminiToolSchema` from `@
 
 Added: `toMCPToolSchema`, `toMCPTool`, and `checkMCPToolSchema` from `@sgx4u/tool-schema/mcp`.
 
+Fixed: `toToolSchema` and `toTool` read a callable Standard JSON Schema, such as an ArkType type. They returned `undefined` for it before.
+
+Fixed: `toToolSchema` and `toTool` let an optional OpenAI property that has an `enum`, a `const`, or an `anyOf` accept `null`. The type allowed `null`, but the value list did not, so the model could never send it.
+
+Fixed: `toToolSchema` and `toTool` no longer append "Dropped unsupported keyword" to the description for `$schema`, `$id`, `examples`, and the other pure annotations. Zod and Valibot emit `$schema` on every schema. A constraint of 1 now reads "1 character", "1 item", or "1 property".
+
+Fixed: `toToolSchema` and `toTool` find recursive `$ref` cycles in linear time. A ring of 1000 definitions took about 19 seconds. It now takes milliseconds.
+
+Fixed: `toToolSchema` and `toTool` return no schema and one warning for a schema nested more than 500 levels deep. They threw a stack overflow `RangeError` at about 1000 levels.
+
+Fixed: `checkToolSchema` names itself in argument errors, and an `undefined` entry in `schemas` adds the "not a schema" warning. It threw before.
+
 Added: `rulesCheckedAt` is the ISO date the provider rules were last checked. The first value is `2026-11-30`.
