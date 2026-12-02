@@ -22,8 +22,17 @@ export interface SanitizerPolicyType {
 /** Lowercase `data-` names that are safe to write back as attribute names. */
 const dataAttributePattern = /^data-[a-z0-9._-]+$/u;
 
+/** ASCII whitespace, used to split a space-separated URL list. */
+const asciiWhitespace = /[\t\n\f\r ]+/u;
+
 /** ASCII whitespace and commas, used to split a `srcset` value. */
 const srcsetSeparator = /[\t\n\f\r ,]+/u;
+
+/** URL attributes whose value is a list of space-separated URLs. */
+const spaceSeparatedURLAttributes = new Set(["archive", "itemtype", "ping"]);
+
+/** URL attributes written in the HTML `srcset` syntax. */
+const srcsetURLAttributes = new Set(["imagesrcset", "srcset"]);
 
 /** Builds the lookup sets for one resolved config. */
 export function createSanitizerPolicy(
@@ -218,24 +227,33 @@ function isAllowedAttribute(
         return true;
     }
 
-    // Every piece split on ASCII whitespace or a comma is checked as a URL,
-    // not only the candidates the HTML standard would read. A comma can end
-    // a candidate with no space after it, so `1x,javascript:x` is two pieces
-    // and Chromium will load the second. A comma inside a URL is also a
-    // split, so a value such as `a.png,data:x` is dropped. That is the
-    // fail-closed trade-off. One rejected piece drops the whole `srcset`,
-    // so the kept value is always the author's own string.
-    const urls =
-        attribute.name === "srcset"
-            ? attribute.value
-                  .split(srcsetSeparator)
-                  .filter((token) => token !== "")
-            : [attribute.value];
+    // One rejected piece drops the whole attribute, so a kept value is
+    // always the author's own string.
+    return readURLAttributeValues(attribute.name, attribute.value).every(
+        (url) => {
+            const scheme = getHTMLAttributeURLScheme(url);
+            return scheme === undefined || policy.allowedURLSchemes.has(scheme);
+        },
+    );
+}
 
-    return urls.every((url) => {
-        const scheme = getHTMLAttributeURLScheme(url);
-        return scheme === undefined || policy.allowedURLSchemes.has(scheme);
-    });
+/**
+ * Returns every URL-like piece of a URL attribute value.
+ *
+ * `srcset` and `imagesrcset` are split on ASCII whitespace and commas, as
+ * the srcset check does: a comma can start a new candidate with no space
+ * after it. `ping`, `archive`, and `itemtype` are space-separated URL lists, so
+ * `https://ok javascript:x` is two URLs. Every other URL attribute is one
+ * value.
+ */
+function readURLAttributeValues(name: string, value: string): string[] {
+    if (srcsetURLAttributes.has(name)) {
+        return value.split(srcsetSeparator).filter((token) => token !== "");
+    }
+    if (spaceSeparatedURLAttributes.has(name)) {
+        return value.split(asciiWhitespace).filter((token) => token !== "");
+    }
+    return [value];
 }
 
 /**

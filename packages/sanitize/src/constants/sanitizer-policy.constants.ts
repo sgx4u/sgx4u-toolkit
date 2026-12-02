@@ -44,20 +44,38 @@ export const alwaysRejectedSchemes: readonly string[] = Object.freeze([
 ]);
 
 /**
- * Attributes whose values are URLs, including each `srcset` candidate.
+ * Attributes whose values are URLs.
  *
- * `sanitizeHTML` applies the scheme allowlist to these names
- * when they are present on a kept element. A rejected URL drops the
- * attribute, not the element.
+ * This is the only list the sanitizer consults, and callers cannot
+ * replace it. Every name here is scheme-checked when a config allows
+ * the attribute; a name not on this list is not treated as a URL.
+ * `ping`, `archive`, and `itemtype` are space-separated URL lists.
+ * `srcset` and `imagesrcset` are split on ASCII whitespace and commas.
+ * A rejected URL, or one rejected piece of a list, drops the attribute,
+ * not the element.
  */
 export const urlAttributes: readonly string[] = Object.freeze([
-    "href",
-    "src",
-    "cite",
     "action",
+    "archive",
+    "background",
+    "cite",
+    "codebase",
+    "data",
+    "dynsrc",
     "formaction",
+    "href",
+    "icon",
+    "imagesrcset",
+    "itemid",
+    "itemtype",
+    "longdesc",
+    "lowsrc",
+    "manifest",
+    "ping",
     "poster",
+    "src",
     "srcset",
+    "usemap",
     "xlink:href",
 ]);
 

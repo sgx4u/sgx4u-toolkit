@@ -60,7 +60,7 @@ createSanitizer({ attributes: ["id"] }).config.needsDomClobberingDenylist;
 | `replaceWithChildrenElements` | Replaces the element with its children, then sanitizes the output once more so the parser can settle any new nesting. At most two parse-and-write passes run. |
 | `attributes`                  | Allowed on every kept element. An element entry adds its own.                                                                                                 |
 | `removeAttributes`            | Takes a name out of every kept element, and an entry's own `removeAttributes` takes it out of that element only.                                              |
-| `allowedURLSchemes`           | Schemes a URL attribute may use, including each `srcset` candidate. Relative URLs are always kept.                                                            |
+| `allowedURLSchemes`           | Schemes a URL attribute may use, including each `srcset` candidate and each `ping` URL. Relative URLs are always kept.                                        |
 | `comments`                    | Keeps comments that re-parse as one comment.                                                                                                                  |
 | `dataAttributes`              | Keeps `data-*` attributes with plain lowercase names.                                                                                                         |
 

@@ -37,6 +37,7 @@ export type XSSVectorConfigNameType =
     | "idName"
     | "srcset"
     | "https"
+    | "urlAttrs"
     | "unwrap"
     | "tel"
     | "data";
@@ -1474,6 +1475,42 @@ export const xssVectors: readonly XSSVectorType[] = [
         input: "<!--a--!>b-->",
         expected: "<!--a-->b--&gt;",
         config: "comments",
+    },
+    {
+        source: "portswigger",
+        scenario: "javascript ping",
+        input: '<a href="https://ok.example/" ping="javascript:alert(1)">x</a>',
+        expected: '<a href="https://ok.example/">x</a>',
+        config: "urlAttrs",
+    },
+    {
+        source: "portswigger",
+        scenario: "javascript URL later in a ping list",
+        input: '<a href="https://ok.example/" ping="https://ok.example/p javascript:alert(1)">x</a>',
+        expected: '<a href="https://ok.example/">x</a>',
+        config: "urlAttrs",
+    },
+    {
+        source: "portswigger",
+        scenario: "javascript background",
+        input: '<td background="javascript:alert(1)">x</td>',
+        expected: "<td>x</td>",
+        config: "urlAttrs",
+    },
+    {
+        source: "owasp",
+        scenario: "javascript lowsrc and longdesc",
+        input: '<img src="https://ok.example/a.png" lowsrc="javascript:alert(1)" longdesc="javascript:alert(1)">',
+        expected: '<img src="https://ok.example/a.png">',
+        config: "urlAttrs",
+    },
+    {
+        source: "portswigger",
+        scenario: "https ping is kept",
+        input: '<a href="https://ok.example/" ping="https://ok.example/p">x</a>',
+        expected:
+            '<a href="https://ok.example/" ping="https://ok.example/p">x</a>',
+        config: "urlAttrs",
     },
     {
         source: "portswigger",

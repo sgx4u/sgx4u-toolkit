@@ -66,6 +66,7 @@ describe("XSS vectors", () => {
                 "srcset",
                 "tel",
                 "unwrap",
+                "urlAttrs",
             ]);
         });
 
@@ -104,6 +105,14 @@ describe("XSS vectors", () => {
             {
                 scenario: "a data URL after a comma and a vertical tab",
                 output: '<img srcset="a.png 1x,\u000Bdata:x 2x">',
+            },
+            {
+                scenario: "a javascript URL later in ping",
+                output: '<a ping="https://ok.example/ javascript:x">x</a>',
+            },
+            {
+                scenario: "a javascript background",
+                output: '<td background="javascript:x">x</td>',
             },
             { scenario: "an svg element", output: "<svg></svg>" },
             { scenario: "a comment that is never closed", output: "<!-- x" },

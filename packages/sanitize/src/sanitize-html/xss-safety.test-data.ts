@@ -47,6 +47,25 @@ export const xssVectorSanitizers: Record<
         ],
         allowedURLSchemes: ["https"],
     }),
+    urlAttrs: createSanitizer({
+        ...defaultSanitizerConfig,
+        elements: [
+            ...defaultElementsWithout(["a", "img", "td"]),
+            { name: "a", attributes: ["href", "ping"] },
+            {
+                name: "img",
+                attributes: [
+                    "src",
+                    "lowsrc",
+                    "longdesc",
+                    "dynsrc",
+                    "srcset",
+                    "imagesrcset",
+                ],
+            },
+            { name: "td", attributes: ["background"] },
+        ],
+    }),
     unwrap: createSanitizer({
         ...defaultSanitizerConfig,
         elements: defaultElementsWithout(["span"]),
@@ -96,22 +115,33 @@ const forbiddenElements = new Set([
 ]);
 
 /** Attributes that must never appear, besides names that start with `on`. */
-const forbiddenAttributes = new Set([
-    "style",
-    "srcdoc",
-    "action",
-    "formaction",
-    "background",
-    "dynsrc",
-    "lowsrc",
-    "poster",
-    "xlink:href",
-    "target",
-    "rel",
-]);
+const forbiddenAttributes = new Set(["style", "srcdoc", "target", "rel"]);
 
 /** Attributes that hold a URL, or several in `srcset`. */
-const urlAttributes = new Set(["href", "src", "cite", "srcset"]);
+const urlAttributes = new Set([
+    "action",
+    "archive",
+    "background",
+    "cite",
+    "codebase",
+    "data",
+    "dynsrc",
+    "formaction",
+    "href",
+    "icon",
+    "imagesrcset",
+    "itemid",
+    "itemtype",
+    "longdesc",
+    "lowsrc",
+    "manifest",
+    "ping",
+    "poster",
+    "src",
+    "srcset",
+    "usemap",
+    "xlink:href",
+]);
 
 /**
  * Reads a URL scheme the way a browser does.
@@ -141,6 +171,22 @@ export function readOracleScheme(url: string): string | undefined {
  */
 function readOracleSrcsetTokens(value: string): string[] {
     return value.split(/[\t\n\f\r ,]+/u).filter((token) => token !== "");
+}
+
+/**
+ * Returns every URL-like piece of a URL attribute, independently of the
+ * sanitizer's own splitter: `srcset` and `imagesrcset` on whitespace and
+ * commas, `ping`, `archive`, and `itemtype` on whitespace, everything
+ * else as one value.
+ */
+function readOracleURLAttributeValues(name: string, value: string): string[] {
+    if (name === "srcset" || name === "imagesrcset") {
+        return readOracleSrcsetTokens(value);
+    }
+    if (name === "archive" || name === "itemtype" || name === "ping") {
+        return value.split(/[\t\n\f\r ]+/u).filter((token) => token !== "");
+    }
+    return [value];
 }
 
 /**
@@ -231,8 +277,7 @@ function findUnsafeNode(
                 return `attribute ${name} is not in the config`;
             }
             if (urlAttributes.has(name)) {
-                const urls =
-                    name === "srcset" ? readOracleSrcsetTokens(value) : [value];
+                const urls = readOracleURLAttributeValues(name, value);
                 for (const url of urls) {
                     const scheme = readOracleScheme(url);
                     if (scheme !== undefined && !allowedSchemes.has(scheme)) {
