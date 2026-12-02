@@ -1026,3 +1026,145 @@ describe("checkToolSchema argument errors", () => {
         ]);
     });
 });
+
+describe("callable Standard JSON Schema", () => {
+    // ArkType types are functions that also carry `~standard`.
+    function callableSchema(document: Record<string, unknown>): unknown {
+        const schema = (): void => undefined;
+        Object.defineProperty(schema, "~standard", {
+            value: {
+                version: 1,
+                vendor: "arktype",
+                jsonSchema: {
+                    input: () => document,
+                    output: () => ({ type: "string" }),
+                },
+            },
+        });
+        return schema;
+    }
+
+    it("is read like an object schema", () => {
+        const document = {
+            type: "object",
+            properties: { name: { type: "string" } },
+            required: ["name"],
+        };
+        expect(
+            toToolSchema({
+                schema: callableSchema(document),
+                provider: "mcp",
+            })?.jsonSchema,
+        ).toEqual(document);
+        expect(
+            toToolSchema({
+                schema: callableSchema(document),
+                provider: "mcp",
+                io: "output",
+            })?.jsonSchema,
+        ).toEqual({ type: "string" });
+        expect(
+            toTool({
+                name: "get_name",
+                schema: callableSchema(document),
+                provider: "openai",
+            })?.tool,
+        ).toMatchObject({ type: "function", name: "get_name" });
+    });
+
+    it("is not a schema when the function has no Standard JSON Schema", () => {
+        expect(
+            toToolSchema({ schema: () => undefined, provider: "mcp" }),
+        ).toBeUndefined();
+    });
+});
+
+describe("deeply nested input", () => {
+    function nested(levels: number, wrap: (inner: unknown) => unknown) {
+        let schema: unknown = { type: "string" };
+        for (let level = 0; level < levels; level += 1) {
+            schema = wrap(schema);
+        }
+        return schema as Record<string, unknown>;
+    }
+
+    it("returns no schema and a warning instead of overflowing the stack", () => {
+        const shapes = [
+            (inner: unknown) => ({
+                type: "object",
+                properties: { child: inner },
+            }),
+            (inner: unknown) => ({ type: "array", items: inner }),
+            (inner: unknown) => ({ anyOf: [inner] }),
+        ];
+        for (const provider of [
+            "openai",
+            "anthropic",
+            "gemini",
+            "mcp",
+        ] as const) {
+            for (const wrap of shapes) {
+                const result = toToolSchema({
+                    schema: nested(20_000, wrap),
+                    provider,
+                });
+                expect(result?.jsonSchema).toBeUndefined();
+                expect(result?.warnings).toEqual([
+                    {
+                        path: "",
+                        keyword: "schema",
+                        provider,
+                        action: "warned",
+                        message:
+                            "The schema nests objects or arrays more than 500 levels deep, so it was not converted.",
+                    },
+                ]);
+            }
+        }
+    });
+
+    it("still converts a schema 200 levels deep", () => {
+        const result = toToolSchema({
+            schema: nested(200, (inner) => ({
+                type: "object",
+                properties: { child: inner },
+            })),
+            provider: "openai",
+        });
+        expect(result?.jsonSchema).toBeDefined();
+    });
+
+    it("accepts a cyclic input of ordinary depth", () => {
+        const schema: Record<string, unknown> = { type: "object" };
+        schema.properties = { self: schema };
+        const result = toToolSchema({ schema, provider: "mcp" });
+        expect(result?.jsonSchema).toBeDefined();
+    });
+});
+
+describe("checkToolSchema argument errors", () => {
+    const schema = { type: "object", properties: {} };
+
+    it("names checkToolSchema, not toToolSchema", () => {
+        expect(() =>
+            checkToolSchema({ schema, provider: "nope" as never }),
+        ).toThrow(/^checkToolSchema: expected "options\.provider"/);
+        expect(() => checkToolSchema({ provider: "openai" } as never)).toThrow(
+            /^checkToolSchema: expected "options\.schema"/,
+        );
+    });
+
+    it("reports an undefined entry in schemas as not a schema", () => {
+        const warnings = checkToolSchema({
+            schema,
+            provider: "anthropic",
+            schemas: [undefined, null, schema],
+        });
+        expect(
+            warnings?.filter((warning) => warning.keyword === "schema"),
+        ).toEqual([
+            expect.objectContaining({ path: "/schemas/0" }),
+            expect.objectContaining({ path: "/schemas/1" }),
+        ]);
+    });
+});
