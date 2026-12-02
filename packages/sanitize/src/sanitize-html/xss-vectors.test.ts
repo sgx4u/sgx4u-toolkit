@@ -64,8 +64,11 @@ describe("XSS vectors", () => {
                 "https",
                 "idName",
                 "srcset",
+                "target",
+                "targetNoRel",
                 "tel",
                 "unwrap",
+                "urlAttrs",
             ]);
         });
 
@@ -105,6 +108,18 @@ describe("XSS vectors", () => {
                 scenario: "a data URL after a comma and a vertical tab",
                 output: '<img srcset="a.png 1x,\u000Bdata:x 2x">',
             },
+            {
+                scenario: "a javascript URL later in ping",
+                output: '<a ping="https://ok.example/ javascript:x">x</a>',
+            },
+            {
+                scenario: "a javascript background",
+                output: '<td background="javascript:x">x</td>',
+            },
+            {
+                scenario: "a target without noopener",
+                output: '<a href="https://example.com/" target="w">x</a>',
+            },
             { scenario: "an svg element", output: "<svg></svg>" },
             { scenario: "a comment that is never closed", output: "<!-- x" },
             { scenario: "a comment that opens with >", output: "<!--> x -->" },
@@ -128,6 +143,16 @@ describe("XSS vectors", () => {
             expect(
                 findUnsafeOutput('<a href="tel:1">y</a>', ["http"], config),
             ).toBe("href scheme tel");
+        });
+
+        it("accepts a forced rel when target is kept", () => {
+            expect(
+                findUnsafeOutput(
+                    '<a href="https://example.com/" target="w" rel="noopener noreferrer">x</a>',
+                    ["http", "https", "mailto"],
+                    xssVectorSanitizers.targetNoRel.config,
+                ),
+            ).toBeUndefined();
         });
 
         it("accepts markup inside a comment", () => {

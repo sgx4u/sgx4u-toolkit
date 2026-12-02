@@ -47,6 +47,39 @@ export const xssVectorSanitizers: Record<
         ],
         allowedURLSchemes: ["https"],
     }),
+    target: createSanitizer({
+        ...defaultSanitizerConfig,
+        elements: [
+            ...defaultElementsWithout(["a"]),
+            { name: "a", attributes: ["href", "target", "rel"] },
+        ],
+    }),
+    targetNoRel: createSanitizer({
+        ...defaultSanitizerConfig,
+        elements: [
+            ...defaultElementsWithout(["a"]),
+            { name: "a", attributes: ["href", "target"] },
+        ],
+    }),
+    urlAttrs: createSanitizer({
+        ...defaultSanitizerConfig,
+        elements: [
+            ...defaultElementsWithout(["a", "img", "td"]),
+            { name: "a", attributes: ["href", "ping"] },
+            {
+                name: "img",
+                attributes: [
+                    "src",
+                    "lowsrc",
+                    "longdesc",
+                    "dynsrc",
+                    "srcset",
+                    "imagesrcset",
+                ],
+            },
+            { name: "td", attributes: ["background"] },
+        ],
+    }),
     unwrap: createSanitizer({
         ...defaultSanitizerConfig,
         elements: defaultElementsWithout(["span"]),
@@ -96,22 +129,33 @@ const forbiddenElements = new Set([
 ]);
 
 /** Attributes that must never appear, besides names that start with `on`. */
-const forbiddenAttributes = new Set([
-    "style",
-    "srcdoc",
-    "action",
-    "formaction",
-    "background",
-    "dynsrc",
-    "lowsrc",
-    "poster",
-    "xlink:href",
-    "target",
-    "rel",
-]);
+const forbiddenAttributes = new Set(["style", "srcdoc"]);
 
 /** Attributes that hold a URL, or several in `srcset`. */
-const urlAttributes = new Set(["href", "src", "cite", "srcset"]);
+const urlAttributes = new Set([
+    "action",
+    "archive",
+    "background",
+    "cite",
+    "codebase",
+    "data",
+    "dynsrc",
+    "formaction",
+    "href",
+    "icon",
+    "imagesrcset",
+    "itemid",
+    "itemtype",
+    "longdesc",
+    "lowsrc",
+    "manifest",
+    "ping",
+    "poster",
+    "src",
+    "srcset",
+    "usemap",
+    "xlink:href",
+]);
 
 /**
  * Reads a URL scheme the way a browser does.
@@ -141,6 +185,33 @@ export function readOracleScheme(url: string): string | undefined {
  */
 function readOracleSrcsetTokens(value: string): string[] {
     return value.split(/[\t\n\f\r ,]+/u).filter((token) => token !== "");
+}
+
+/**
+ * Returns every URL-like piece of a URL attribute, independently of the
+ * sanitizer's own splitter: `srcset` and `imagesrcset` on whitespace and
+ * commas, `ping`, `archive`, and `itemtype` on whitespace, everything
+ * else as one value.
+ */
+function readOracleURLAttributeValues(name: string, value: string): string[] {
+    if (name === "srcset" || name === "imagesrcset") {
+        return readOracleSrcsetTokens(value);
+    }
+    if (name === "archive" || name === "itemtype" || name === "ping") {
+        return value.split(/[\t\n\f\r ]+/u).filter((token) => token !== "");
+    }
+    return [value];
+}
+
+/** Whether `rel` includes both tokens the sanitizer forces when `target` is kept. */
+function relHasNoopenerAndNoreferrer(value: string): boolean {
+    const tokens = new Set(
+        value
+            .split(/[\t\n\f\r ]+/u)
+            .filter((token) => token !== "")
+            .map((token) => token.toLowerCase()),
+    );
+    return tokens.has("noopener") && tokens.has("noreferrer");
 }
 
 /**
@@ -223,22 +294,39 @@ function findUnsafeNode(
                 return `attribute ${name}`;
             }
             const isData = name.startsWith("data-");
+            const isForcedRel =
+                name === "rel" &&
+                node.attributes.some(
+                    (attribute) => attribute.name === "target",
+                ) &&
+                relHasNoopenerAndNoreferrer(value);
             if (
                 policy !== undefined &&
                 !policy.attributes.includes(name) &&
-                !(isData && config?.dataAttributes === true)
+                !(isData && config?.dataAttributes === true) &&
+                !isForcedRel
             ) {
                 return `attribute ${name} is not in the config`;
             }
             if (urlAttributes.has(name)) {
-                const urls =
-                    name === "srcset" ? readOracleSrcsetTokens(value) : [value];
+                const urls = readOracleURLAttributeValues(name, value);
                 for (const url of urls) {
                     const scheme = readOracleScheme(url);
                     if (scheme !== undefined && !allowedSchemes.has(scheme)) {
                         return `${name} scheme ${scheme}`;
                     }
                 }
+            }
+        }
+        const hasTarget = node.attributes.some(
+            (attribute) => attribute.name === "target",
+        );
+        if (hasTarget) {
+            const rel = node.attributes.find(
+                (attribute) => attribute.name === "rel",
+            );
+            if (rel === undefined || !relHasNoopenerAndNoreferrer(rel.value)) {
+                return "target without rel=noopener noreferrer";
             }
         }
         const unsafeChild = findUnsafeNode(

@@ -28,7 +28,7 @@ import type { SanitizerElementEntryType } from "../index.js";
  * - URLs: http, https, mailto, relative (kept); rejected schemes in any
  *   case, with entities, control characters, or leading whitespace
  *   (attribute dropped, element kept); srcset with all good candidates,
- *   one bad candidate, commas inside a URL, and parenthesised descriptors
+ *   one bad candidate, commas inside a URL, and parenthesised descriptors; ping, background, lowsrc, and longdesc scheme-checked, including a later javascript URL in ping; target forces rel=noopener noreferrer, merged with an allowed rel
  * - comments: dropped by default; kept by config when they re-parse as one
  *   comment; dropped when their data could end the comment early
  * - text: escaped, including quotes, `&`, `<`, and `>`
@@ -43,6 +43,7 @@ const voidElements = new Set([
     "meta",
     "base",
     "input",
+    "keygen",
 ]);
 
 const propertyParameters = { numRuns: 1000, seed: 20_261_130 };
@@ -257,6 +258,173 @@ describe("sanitizeHTML", () => {
                     `<img src="a.png" srcset="${srcset}">`,
                 ),
             ).toBe('<img src="a.png">');
+        });
+    });
+
+    describe("URL-bearing attributes", () => {
+        const sanitizer = createSanitizer({
+            elements: [
+                ...defaultSanitizerConfig.elements.filter(
+                    (entry) =>
+                        entry !== "a" &&
+                        entry !== "img" &&
+                        entry !== "td" &&
+                        (typeof entry === "string" ||
+                            (entry.name !== "a" &&
+                                entry.name !== "img" &&
+                                entry.name !== "td")),
+                ),
+                { name: "a", attributes: ["href", "ping"] },
+                {
+                    name: "img",
+                    attributes: [
+                        "src",
+                        "lowsrc",
+                        "longdesc",
+                        "dynsrc",
+                        "srcset",
+                        "imagesrcset",
+                    ],
+                },
+                { name: "td", attributes: ["background"] },
+            ] satisfies SanitizerElementEntryType[],
+        });
+
+        it.each([
+            {
+                scenario: "ping",
+                input: '<a href="https://ok.example/" ping="https://ok.example/p">x</a>',
+                expected:
+                    '<a href="https://ok.example/" ping="https://ok.example/p">x</a>',
+            },
+            {
+                scenario: "background",
+                input: '<td background="https://ok.example/bg.png">x</td>',
+                expected: '<td background="https://ok.example/bg.png">x</td>',
+            },
+            {
+                scenario: "lowsrc",
+                input: '<img src="https://ok.example/a.png" lowsrc="https://ok.example/b.png">',
+                expected:
+                    '<img src="https://ok.example/a.png" lowsrc="https://ok.example/b.png">',
+            },
+            {
+                scenario: "longdesc",
+                input: '<img src="https://ok.example/a.png" longdesc="https://ok.example/d">',
+                expected:
+                    '<img src="https://ok.example/a.png" longdesc="https://ok.example/d">',
+            },
+        ])("keeps a safe $scenario URL", ({ input, expected }) => {
+            expect(sanitizer.sanitizeHTML(input)).toBe(expected);
+        });
+
+        it.each([
+            {
+                scenario: "ping",
+                input: '<a href="https://ok.example/" ping="javascript:alert(1)">x</a>',
+                expected: '<a href="https://ok.example/">x</a>',
+            },
+            {
+                scenario: "background",
+                input: '<td background="javascript:alert(1)">x</td>',
+                expected: "<td>x</td>",
+            },
+            {
+                scenario: "lowsrc",
+                input: '<img src="https://ok.example/a.png" lowsrc="javascript:alert(1)">',
+                expected: '<img src="https://ok.example/a.png">',
+            },
+            {
+                scenario: "longdesc",
+                input: '<img src="https://ok.example/a.png" longdesc="javascript:alert(1)">',
+                expected: '<img src="https://ok.example/a.png">',
+            },
+            {
+                scenario: "dynsrc",
+                input: '<img src="https://ok.example/a.png" dynsrc="javascript:alert(1)">',
+                expected: '<img src="https://ok.example/a.png">',
+            },
+            {
+                scenario: "a javascript URL later in ping",
+                input: '<a href="https://ok.example/" ping="https://ok.example/p javascript:alert(1)">x</a>',
+                expected: '<a href="https://ok.example/">x</a>',
+            },
+            {
+                scenario: "a javascript imagesrcset candidate",
+                input: '<img src="https://ok.example/a.png" imagesrcset="a.png 1x,javascript:alert(1) 2x">',
+                expected: '<img src="https://ok.example/a.png">',
+            },
+        ])("drops $scenario", ({ input, expected }) => {
+            expect(sanitizer.sanitizeHTML(input)).toBe(expected);
+        });
+    });
+
+    describe("target", () => {
+        const withRel = createSanitizer({
+            elements: [
+                ...defaultSanitizerConfig.elements.filter(
+                    (entry) =>
+                        entry !== "a" &&
+                        (typeof entry === "string" || entry.name !== "a"),
+                ),
+                { name: "a", attributes: ["href", "target", "rel"] },
+            ] satisfies SanitizerElementEntryType[],
+        });
+        const withoutRel = createSanitizer({
+            elements: [
+                ...defaultSanitizerConfig.elements.filter(
+                    (entry) =>
+                        entry !== "a" &&
+                        (typeof entry === "string" || entry.name !== "a"),
+                ),
+                { name: "a", attributes: ["href", "target"] },
+            ] satisfies SanitizerElementEntryType[],
+        });
+
+        it("writes rel=noopener noreferrer when target is kept and rel is not allowed", () => {
+            expect(
+                withoutRel.sanitizeHTML(
+                    '<a href="https://example.com/" target="victimwin">x</a>',
+                ),
+            ).toBe(
+                '<a href="https://example.com/" target="victimwin" rel="noopener noreferrer">x</a>',
+            );
+        });
+
+        it("merges noopener and noreferrer with an allowed rel", () => {
+            expect(
+                withRel.sanitizeHTML(
+                    '<a href="https://example.com/" target="_blank" rel="nofollow ugc">x</a>',
+                ),
+            ).toBe(
+                '<a href="https://example.com/" target="_blank" rel="nofollow ugc noopener noreferrer">x</a>',
+            );
+        });
+
+        it("does not duplicate tokens already present in any ASCII case", () => {
+            expect(
+                withRel.sanitizeHTML(
+                    '<a href="https://example.com/" target="w" rel="NOOPENER nofollow">x</a>',
+                ),
+            ).toBe(
+                '<a href="https://example.com/" target="w" rel="NOOPENER nofollow noreferrer">x</a>',
+            );
+        });
+
+        it("drops a disallowed author rel and writes only the forced tokens", () => {
+            expect(
+                withoutRel.sanitizeHTML(
+                    '<a href="https://example.com/" target="w" rel="nofollow">x</a>',
+                ),
+            ).toBe(
+                '<a href="https://example.com/" target="w" rel="noopener noreferrer">x</a>',
+            );
+        });
+
+        it("does not add rel when target is not kept", () => {
+            expect(
+                sanitizeHTML('<a href="https://example.com/" target="w">x</a>'),
+            ).toBe('<a href="https://example.com/">x</a>');
         });
     });
 

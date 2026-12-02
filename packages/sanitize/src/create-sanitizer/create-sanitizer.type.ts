@@ -129,9 +129,11 @@ export interface ResolvedSanitizerConfigType {
     /** Allowed schemes, lowercase, sorted, without a colon. */
     readonly allowedURLSchemes: readonly string[];
     /**
-     * Attributes whose values are URLs, including `srcset`.
+     * Attributes whose values are URLs, including `srcset`, `ping`, and
+     * the rest of the fixed list.
      *
-     * The list is fixed for v0. A rejected URL will drop the attribute.
+     * The list is the only source of truth and is not configurable. A
+     * rejected URL, or one rejected piece of a list, drops the attribute.
      */
     readonly urlAttributes: readonly string[];
     /**
