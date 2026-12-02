@@ -2,10 +2,12 @@ import { formatExpectedError } from "@sgx4u/internal";
 import { parseHTMLFragment } from "@sgx4u/string/html-parser";
 
 import { alwaysDroppedElementNames } from "./element-names.js";
+import { applyLLMPreset, llmDroppedElementNames } from "./llm-preset.js";
 import { renderDocument } from "./render-blocks.js";
 import type { RenderOptionsType } from "./render-inline.js";
 import type {
     ToMarkdownArgumentsType,
+    ToMarkdownPresetType,
     ToMarkdownResultType,
 } from "./to-markdown.type.js";
 
@@ -28,8 +30,8 @@ export function toMarkdown(html: string): string;
 /**
  * Converts HTML to Markdown with options.
  *
- * @throws {TypeError} When `html` is not a string, or `baseURL` or `dropElements` has the wrong type.
- * @throws {RangeError} When `baseURL` is not an absolute URL.
+ * @throws {TypeError} When `html` is not a string, `preset` is not a string, or `baseURL` or `dropElements` has the wrong type.
+ * @throws {RangeError} When `baseURL` is not an absolute URL, or `preset` is not `"default"` or `"llm"`.
  */
 export function toMarkdown(
     toMarkdownArguments: ToMarkdownArgumentsType,
@@ -38,10 +40,14 @@ export function toMarkdown(
     htmlOrArguments: string | ToMarkdownArgumentsType,
 ): string | ToMarkdownResultType {
     if (typeof htmlOrArguments === "string") {
-        return convert(htmlOrArguments, {
-            droppedElementNames: new Set(alwaysDroppedElementNames),
-            baseURL: undefined,
-        });
+        return convert(
+            htmlOrArguments,
+            {
+                droppedElementNames: new Set(alwaysDroppedElementNames),
+                baseURL: undefined,
+            },
+            "default",
+        );
     }
     if (
         typeof htmlOrArguments !== "object" ||
@@ -65,23 +71,55 @@ export function toMarkdown(
         );
     }
 
-    return { markdown: convert(html, readRenderOptions(htmlOrArguments)) };
+    const preset = readPreset(htmlOrArguments.preset);
+
+    return {
+        markdown: convert(
+            html,
+            readRenderOptions(htmlOrArguments, preset),
+            preset,
+        ),
+    };
 }
 
-function convert(html: string, options: RenderOptionsType): string {
-    return renderDocument(parseHTMLFragment(html).children, options);
+function convert(
+    html: string,
+    options: RenderOptionsType,
+    preset: ToMarkdownPresetType,
+): string {
+    const nodes = parseHTMLFragment(html).children;
+
+    return renderDocument(
+        preset === "llm"
+            ? applyLLMPreset(nodes, options.droppedElementNames)
+            : nodes,
+        options,
+    );
 }
 
 function readRenderOptions(
     toMarkdownArguments: ToMarkdownArgumentsType,
+    preset: ToMarkdownPresetType,
 ): RenderOptionsType {
     return {
         baseURL: readBaseURL(toMarkdownArguments.baseURL),
         droppedElementNames: new Set([
             ...alwaysDroppedElementNames,
+            ...(preset === "llm" ? llmDroppedElementNames : []),
             ...readDropElements(toMarkdownArguments.dropElements),
         ]),
     };
+}
+
+function readPreset(preset: unknown): ToMarkdownPresetType {
+    if (preset === undefined || preset === "default" || preset === "llm") {
+        return preset ?? "default";
+    }
+
+    const expected = 'either "default" or "llm"';
+    throw new (typeof preset === "string" ? RangeError : TypeError)(
+        formatExpectedError(functionName, "options.preset", expected, preset),
+    );
 }
 
 function readBaseURL(baseURL: unknown): string | undefined {

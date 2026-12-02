@@ -1195,6 +1195,284 @@ describe("toMarkdown", () => {
         });
     });
 
+    describe("the llm preset", () => {
+        const convertWithLLM = (html: string): string =>
+            toMarkdown({ html, preset: "llm" }).markdown;
+
+        it.each([
+            {
+                scenario: "a page-level header, nav, aside, and footer removed",
+                html: "<header><h1>Site</h1></header><nav><a href='/'>Home</a></nav><aside>ad</aside><p>Body</p><footer>© site</footer>",
+                expected: "Body",
+            },
+            {
+                scenario: "a header and footer kept inside an article",
+                html: "<article><header><h1>Title</h1></header><p>Body</p><footer>fine print</footer></article>",
+                expected: "# Title\n\nBody\n\nfine print",
+            },
+            {
+                scenario: "a header and footer kept inside main and section",
+                html: "<main><header>mh</header></main><section><footer>sf</footer></section>",
+                expected: "mh\n\nsf",
+            },
+            {
+                scenario:
+                    "a footer kept as the attribution of a quote or figure",
+                html: "<blockquote><p>q</p><footer>— source</footer></blockquote><figure><footer>caption</footer></figure>",
+                expected: "> q\n>\n> — source\n\ncaption",
+            },
+            {
+                scenario: "a page-level footer removed after an article",
+                html: "<article><p>a</p></article><footer>legal</footer>",
+                expected: "a",
+            },
+            {
+                scenario: "a footer inside a nav removed with the nav",
+                html: "<nav><footer>f</footer></nav><p>x</p>",
+                expected: "x",
+            },
+            {
+                scenario:
+                    "a form, button, and dialog removed with their content",
+                html: "<p>a <button>Click</button> b</p><form><p>in form</p></form><dialog open>modal</dialog><p>keep</p>",
+                expected: "a b\n\nkeep",
+            },
+            {
+                scenario: "the hidden attribute in any form",
+                html: "<p hidden>a</p><div hidden=''>b</div><span hidden=until-found>c</span><p>keep</p>",
+                expected: "keep",
+            },
+            {
+                scenario: "aria-hidden true without regard to case or spaces",
+                html: "<p aria-hidden='true'>a</p><p aria-hidden=' TRUE '>b</p><p aria-hidden='false'>keep</p><p aria-hidden>bare</p>",
+                expected: "keep\n\nbare",
+            },
+            {
+                scenario: "landmark roles for page chrome",
+                html: "<div role='navigation'>a</div><div role='Banner other'>b</div><div role='contentinfo'>c</div><div role=complementary>d</div><div role=main>keep</div><div role=''>also</div>",
+                expected: "keep\n\nalso",
+            },
+            {
+                scenario:
+                    "an empty link, a blank link, and a link around zero-width text",
+                html: "<p>x<a href='/1'></a><a href='/2'> </a><a href='/3'>&#8203;&#65279;</a>y</p>",
+                expected: "xy",
+            },
+            {
+                scenario: "a link around only a comment",
+                html: "<p>x<a href='/1'><!-- c --></a>y</p>",
+                expected: "xy",
+            },
+            {
+                scenario: "a link around only a hidden element",
+                html: "<p>x<a href='/1'><span hidden>h</span></a>y</p>",
+                expected: "xy",
+            },
+            {
+                scenario: "a link around only a dropped inline element",
+                html: "<p>x<a href='/1'><button>menu</button></a>y</p>",
+                expected: "xy",
+            },
+            {
+                scenario: "a link around an image kept",
+                html: "<p><a href='/1'><img src='i.png' alt='A'></a><a href='/2'><img src='j.png'></a></p>",
+                expected: "[![A](i.png)](/1)[![](j.png)](/2)",
+            },
+            {
+                scenario: "a link with an empty image removed",
+                html: "<p>x<a href='/1'><img alt=''></a>y</p>",
+                expected: "xy",
+            },
+            {
+                scenario: "a link that has text kept",
+                html: "<p><a href='/1'>read</a></p>",
+                expected: "[read](/1)",
+            },
+            {
+                scenario: "a link without href unchanged",
+                html: "<p><a name='top'>anchor</a></p>",
+                expected: "anchor",
+            },
+            {
+                scenario: "1x1 images removed by attributes",
+                html: "<p>a<img src='p.gif' width='1' height='1'>b<img src='q.gif' width=0 height=0 alt='z'>c<img src='r.gif' width=1px height=1PX>d</p>",
+                expected: "abcd",
+            },
+            {
+                scenario: "1x1 images removed by style",
+                html: "<p>a<img src='p.gif' style='width:1px;height:1px'>b<img src='q.gif' style='width:1px !important; height: 0'>c</p>",
+                expected: "abc",
+            },
+            {
+                scenario:
+                    "an image kept when only one side is 1 or the size is not a pixel count",
+                html: "<p><img src='a.gif' width=1><img src='b.gif' width=2 height=1><img src='c.gif' style='max-width:1px;max-height:1px'><img src='d.gif' width='1%' height='1%'></p>",
+                expected: "![](a.gif)![](b.gif)![](c.gif)![](d.gif)",
+            },
+            {
+                scenario: "style over the size attributes",
+                html: "<p><img src='a.gif' width=1 height=1 style='width:20px;height:20px'></p>",
+                expected: "![](a.gif)",
+            },
+            {
+                scenario: "a tracking pixel inside a link removing the link",
+                html: "<p><a href='/a'><img src='https://t.example/p.gif' width=1 height=1></a>after</p>",
+                expected: "after",
+            },
+            {
+                scenario: "an inline data image keeping only its alt text",
+                html: "<p><img src='data:image/gif;base64,R0lGOD' alt='Logo'>|<img src=' DATA:image/png;base64,AAA'>|<img src='d\tata:x' alt='Tab'></p>",
+                expected: "Logo||Tab",
+            },
+            {
+                scenario: "a link around a data image with no alt removed",
+                html: "<p>x<a href='/a'><img src='data:image/gif;base64,AAA'></a>y</p>",
+                expected: "xy",
+            },
+            {
+                scenario:
+                    "a data image with a normal alt inside a link keeping the link",
+                html: "<p><a href='/a'><img src='data:image/gif;base64,AAA' alt='Chart'></a></p>",
+                expected: "[Chart](/a)",
+            },
+            {
+                scenario:
+                    "javascript:, vbscript:, and data: links as plain text",
+                html: "<p><a href='javascript:alert(1)'>a</a> <a href=' JavaScript:x'>b</a> <a href='java\tscript:y'>c</a> <a href='\u0001javascript:z'>d</a> <a href='vbscript:x'>e</a> <a href='data:text/html,hi'>f</a></p>",
+                expected: "a b c d e f",
+            },
+            {
+                scenario: "links that only mention a scheme later kept",
+                html: "<p><a href='/javascript:ok'>g</a> <a href='https://x/?javascript:a'>h</a> <a href='mailto:me@example.com'>m</a></p>",
+                expected:
+                    "[g](/javascript:ok) [h](https://x/?javascript:a) [m](mailto:me@example.com)",
+            },
+            {
+                scenario: "an empty list item removed",
+                html: "<ul><li><a href='/x'></a></li><li>keep</li><li><button>b</button></li></ul>",
+                expected: "- keep",
+            },
+            {
+                scenario: "an ordered list renumbered after an empty item",
+                html: "<ol><li><button>b</button></li><li>a</li><li>b</li></ol>",
+                expected: "1. a\n2. b",
+            },
+            {
+                scenario: "an item with a nested list kept",
+                html: "<ul><li><ul><li>x</li></ul></li></ul>",
+                expected: "- - x",
+            },
+            {
+                scenario: "a list with only empty items removed",
+                html: "<p>a</p><ul><li><button>b</button></li></ul><p>c</p>",
+                expected: "a\n\nc",
+            },
+            {
+                scenario: "a table without its chrome",
+                html: "<table><tr><th>A<th>B<tr><td><a href='javascript:x'>c</a><td><button>b</button></table><nav><table><tr><td>nav</table></nav>",
+                expected: "| A | B |\n| --- | --- |\n| c |",
+            },
+            {
+                scenario: "a hidden row",
+                html: "<table><tr><th>A<tr hidden><td>x<tr><td>y</table>",
+                expected: "| A |\n| --- |\n| y |",
+            },
+            {
+                scenario: "a hidden cell",
+                html: "<table><tr><th>A<th hidden>B<tr><td>1<td hidden>2</table>",
+                expected: "| A |\n| --- |\n| 1 |",
+            },
+            {
+                scenario: "a table whose only content is chrome",
+                html: "<table><tr><td><nav>n</nav></td></tr></table><p>x</p>",
+                expected: "x",
+            },
+            {
+                scenario: "hidden content inside pre and code",
+                html: "<pre>a<span hidden>H</span>b</pre><p><code>c<b aria-hidden=true>d</b></code></p>",
+                expected: "```\nab\n```\n\n`c`",
+            },
+            {
+                scenario: "a definition list without hidden entries",
+                html: "<dl><dt>A<dd hidden>x<dd>y<dt hidden>B<dd>z</dl>",
+                expected: "**A**\n: y\n: z",
+            },
+            {
+                scenario: "a blockquote of only chrome",
+                html: "<blockquote><nav>n</nav></blockquote><p>x</p>",
+                expected: "x",
+            },
+            {
+                scenario: "hidden content next to text in a paragraph",
+                html: "<p>a<span hidden>H</span>b</p>",
+                expected: "ab",
+            },
+            {
+                scenario: "nested hidden inside kept elements",
+                html: "<div><div><p>keep</p><div role='navigation'><p>no</p></div></div></div>",
+                expected: "keep",
+            },
+            {
+                scenario: "a script and comment still removed",
+                html: "<p>a<script>x</script><!--c-->b</p>",
+                expected: "ab",
+            },
+        ])("converts $scenario", ({ html, expected }) => {
+            expect(convertWithLLM(html)).toBe(expected);
+        });
+
+        it("leaves everything in with the default preset", () => {
+            const html =
+                "<nav>n</nav><p hidden>h</p><p>a<a href='javascript:x'>b</a><a href='/e'></a><img src='p.gif' width=1 height=1></p><footer>f</footer>";
+            const expected =
+                "n\n\nh\n\na[b](javascript:x)[](/e)![](p.gif)\n\nf";
+
+            expect(toMarkdown(html)).toBe(expected);
+            expect(toMarkdown({ html, preset: "default" }).markdown).toBe(
+                expected,
+            );
+            expect(
+                toMarkdown({
+                    html,
+                    preset: undefined,
+                } as unknown as Parameters<typeof toMarkdown>[0]),
+            ).toEqual({ markdown: expected });
+        });
+
+        it("adds dropElements and resolves baseURL on top of the preset", () => {
+            expect(
+                toMarkdown({
+                    html: "<nav>n</nav><section>s</section><p><a href='/a'>a</a></p>",
+                    preset: "llm",
+                    dropElements: ["SECTION"],
+                    baseURL: "https://example.com/",
+                }),
+            ).toEqual({ markdown: "[a](https://example.com/a)" });
+        });
+
+        it("decides whether a link is empty after dropElements", () => {
+            expect(
+                toMarkdown({
+                    html: "<p>x<a href='/a'><mark>m</mark></a>y</p>",
+                    preset: "llm",
+                    dropElements: ["mark"],
+                }).markdown,
+            ).toBe("xy");
+        });
+
+        it("returns an empty string when only chrome is left", () => {
+            expect(convertWithLLM("<nav>a</nav><footer>b</footer>")).toBe("");
+        });
+
+        it("handles a deep tree and many nodes", () => {
+            const nested = `<nav>n</nav>${"<div>".repeat(2000)}x${"</div>".repeat(2000)}`;
+            expect(convertWithLLM(nested)).toBe("x");
+            expect(
+                convertWithLLM(`${"<p hidden>h</p><p>k</p>".repeat(5000)}`),
+            ).toBe(Array.from({ length: 5000 }, () => "k").join("\n\n"));
+        });
+    });
+
     describe("options object", () => {
         it("returns the Markdown in a result object", () => {
             expect(toMarkdown({ html: "<b>x</b>" })).toEqual({
@@ -1269,6 +1547,42 @@ describe("toMarkdown", () => {
                 expect(() => toMarkdown({ html: "", baseURL })).toThrow(
                     new RangeError(
                         `toMarkdown: expected "options.baseURL" to be an absolute URL, but received ${JSON.stringify(baseURL)}.`,
+                    ),
+                );
+            },
+        );
+
+        it.each([
+            { preset: 1, received: "1" },
+            { preset: null, received: "null" },
+            { preset: ["llm"], received: "an array of length 1" },
+            { preset: {}, received: "an object" },
+            { preset: true, received: "true" },
+        ])(
+            "throws TypeError when preset is $received",
+            ({ preset, received }) => {
+                expect(() =>
+                    toMarkdown({ html: "", preset } as unknown as {
+                        html: string;
+                    }),
+                ).toThrow(
+                    new TypeError(
+                        `toMarkdown: expected "options.preset" to be either "default" or "llm", but received ${received}.`,
+                    ),
+                );
+            },
+        );
+
+        it.each(["", "LLM", "llm ", "full"])(
+            "throws RangeError when preset is %j",
+            (preset) => {
+                expect(() =>
+                    toMarkdown({ html: "", preset } as unknown as {
+                        html: string;
+                    }),
+                ).toThrow(
+                    new RangeError(
+                        `toMarkdown: expected "options.preset" to be either "default" or "llm", but received ${JSON.stringify(preset)}.`,
                     ),
                 );
             },
