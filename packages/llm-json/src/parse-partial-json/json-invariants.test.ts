@@ -6,7 +6,7 @@ import {
     parsePartialJSON,
     repairJSON,
 } from "../index.js";
-import { createJSONStream } from "../stream.js";
+import { createJSONStream, parseNDJSONStream } from "../stream.js";
 
 const jsonValue = fc.jsonValue({ maxDepth: 3 });
 
@@ -326,6 +326,38 @@ describe("JSON invariants", () => {
                 },
             ),
             { numRuns: 40, seed: propertySeed },
+        );
+    });
+
+    it("never repeats an item when a JSON Lines stream ends mid-line", async () => {
+        await fc.assert(
+            fc.asyncProperty(
+                fc.jsonValue({ maxDepth: 3 }),
+                fc.integer({ min: 1, max: 60 }),
+                fc.array(fc.integer({ min: 1, max: 7 }), { maxLength: 30 }),
+                async (value, cut, widths) => {
+                    const line = JSON.stringify(value);
+                    const text = `${line}\n${line.slice(0, cut)}`;
+                    const chunks: string[] = [];
+                    let index = 0;
+                    for (const width of widths) {
+                        if (index >= text.length) break;
+                        chunks.push(text.slice(index, index + width));
+                        index += width;
+                    }
+                    if (index < text.length) chunks.push(text.slice(index));
+                    async function* source() {
+                        for (const chunk of chunks) yield chunk;
+                    }
+                    const items = await collect(
+                        parseNDJSONStream({ source: source() }),
+                    );
+                    for (let at = 1; at < items.length; at += 1) {
+                        expect(items[at]).not.toEqual(items[at - 1]);
+                    }
+                },
+            ),
+            { numRuns: 60, seed: propertySeed },
         );
     });
 

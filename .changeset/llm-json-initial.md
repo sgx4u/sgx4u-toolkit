@@ -18,6 +18,8 @@ Fixed: `createJSONStream` and `parseNDJSONStream` no longer yield an unchanged v
 
 Fixed: `createJSONStream` yields the complete value when text follows it, instead of yielding nothing when the value and the text arrive in one chunk. The read now ends at that text and cancels the source, so whether the value is yielded no longer depends on where chunks split.
 
+Fixed: `parseNDJSONStream` no longer yields an identical incomplete item a second time when the stream ends on an unfinished last line.
+
 Added: `parsePartialJSON` parses strict JSON that may be cut off. A pending number is dropped unless `truncatedNumber` is `"keep"`. Malformed text returns `undefined`, which is distinct from a partial value.
 
 Added: `parseLLMJSON` extracts, optionally repairs, parses, and validates against a Standard Schema. `createLLMJSON` returns that function with `schema`, `repair`, `partial`, and `maximumDepth` bound in.
