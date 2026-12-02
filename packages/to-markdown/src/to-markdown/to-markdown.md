@@ -26,6 +26,13 @@ function toMarkdown(
 - **Default:**
 - **Meaning:** The HTML to convert: a whole document or a fragment. Pass the string directly, or as the `html` field of an options object.
 
+### `preset`
+
+- **Type:** `"default" | "llm"`
+- **Required:** no
+- **Default:** `"default"`
+- **Meaning:** Which elements to leave out. `"default"` keeps every readable element. `"llm"` also removes page chrome, hidden content, empty links, and tracking images, so a prompt holds what the page says; the rules are in Edge cases. Any other string throws `RangeError`, and a value that is not a string throws `TypeError`.
+
 ### `baseURL`
 
 - **Type:** `string`
@@ -38,7 +45,7 @@ function toMarkdown(
 - **Type:** `readonly string[]`
 - **Required:** no
 - **Default:** `[]`
-- **Meaning:** More element names to remove with their content, such as `["nav", "footer"]`. ASCII letters are matched without regard to case. The always-removed elements below stay removed.
+- **Meaning:** More element names to remove with their content, such as `["nav", "footer"]`. ASCII letters are matched without regard to case. The always-removed elements below stay removed, and the `llm` preset's removals stay in place too.
 
 ## Examples
 
@@ -70,6 +77,12 @@ toMarkdown(
     '<table><tr><th align="right">Item</th><th>Note</th></tr><tr><td>A|B</td><td><b>new</b></td></tr></table>',
 );
 // "| Item | Note |\n| --: | --- |\n| A\\|B | **new** |"
+
+toMarkdown({
+    html: '<nav>Menu</nav><p>Hi <a href="javascript:void(0)">there</a>.</p><footer>© Acme</footer>',
+    preset: "llm",
+});
+// { markdown: "Hi there." }
 ````
 
 ## Edge cases
@@ -88,4 +101,6 @@ A table is written as a GFM pipe table. GFM requires a header row, so the header
 
 Spans are not representable in a pipe table, so they are laid out to keep every cell in its own column. A cell with `colspan` is followed by empty cells, and a cell with `rowspan` leaves an empty cell in each row below it; `rowspan="0"` reaches the end of its section (`thead`, `tbody`, or `tfoot`), and a span never reaches into another section. If honoring the spans would write more than four times as many cells as the HTML has, plus 64, which only hostile input does, all spans are ignored and each cell takes one column. Text inside a table that is not in a cell, such as a `caption` or stray text, is written as its own paragraph before the table, which is where a browser shows it.
 
-A first argument that is neither a string nor an options object throws `TypeError`. With an options object, a non-string `html`, a non-string `baseURL`, a `dropElements` that is not an array, or an entry that is not a string throws `TypeError`, and a `baseURL` that is not an absolute URL throws `RangeError`. Each message names the option path and the received value. An option set to `undefined` uses its default.
+The `llm` preset removes more, so that only what the page says reaches a prompt. It removes `nav`, `aside`, `form`, `button`, and `dialog` with their content, any element with the `hidden` attribute or `aria-hidden="true"`, and any element whose `role` includes `navigation`, `banner`, `contentinfo`, or `complementary`. A `header` or `footer` is removed only when it is not inside `article`, `aside`, `blockquote`, `figure`, `main`, `nav`, or `section`, because inside those it holds a title, a byline, or a quote's source, and removing it would delete content. A link with no visible text or image, such as an icon-only link whose icon was removed, is removed, and so is a list item that is left with nothing. A link whose `href` starts with `javascript:`, `vbscript:`, or `data:` keeps its text without the link; browsers ignore leading control characters and spaces and any tab or newline in a scheme, so `java<tab>script:` is caught too. An `img` that is 1×1 (or 0×0) by its `width` and `height` attributes, or by `width` and `height` in `style`, is removed as a tracking pixel, and an `img` with a `data:` source keeps only its alt text. The checks run after `dropElements`, so a link whose only content you dropped is removed as well. Whitespace is collapsed the same way in both presets.
+
+A first argument that is neither a string nor an options object throws `TypeError`. With an options object, a non-string `html`, a non-string `preset`, a non-string `baseURL`, a `dropElements` that is not an array, or an entry that is not a string throws `TypeError`, and a `baseURL` that is not an absolute URL throws `RangeError`. Each message names the option path and the received value. An option set to `undefined` uses its default.
