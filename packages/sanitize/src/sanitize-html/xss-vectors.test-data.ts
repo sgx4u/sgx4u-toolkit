@@ -1686,6 +1686,6 @@ export const xssVectors: readonly XSSVectorType[] = [
         source: "dompurify",
         scenario: "lone surrogate in text",
         input: "<p>a\ud800b</p>",
-        expected: "<p>a\ud800b</p>",
+        expected: "<p>a\uFFFDb</p>",
     },
 ];

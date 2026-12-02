@@ -46,7 +46,7 @@ sanitizeHTML("<b title='a\"b'>1 < 2</b>");
 
 ## How the output is written
 
-The input is parsed into a tree and the output is written from that tree. The input is never echoed. Element and attribute names are lowercase. Every attribute value is double-quoted and escaped, every non-void element gets an end tag, void elements such as `br` and `img` get none, and text is escaped. Because the output is written this way, `sanitizeHTML(sanitizeHTML(x))` equals `sanitizeHTML(x)`.
+The input is parsed into a tree and the output is written from that tree. The input is never echoed. Element and attribute names are lowercase. Every attribute value is double-quoted and escaped, every non-void element gets an end tag, void elements such as `br` and `img` get none, and text is escaped. U+0000 and lone surrogates in text and attribute values are written as U+FFFD, so the output is well-formed Unicode: a raw NUL would fail a PostgreSQL `text` insert, and a lone surrogate would fail a strict UTF-8 encoder. Because the output is written this way, `sanitizeHTML(sanitizeHTML(x))` equals `sanitizeHTML(x)`.
 
 When a pass unwraps an element, the output is parsed and sanitized once more, and that second pass is the last. Unwrapping moves children to a new parent, and the parser may close or split them there: an `li` that lands inside another `li` becomes its sibling, and a `div` inside a `p` closes the `p`. Re-reading the output lets the parser decide, so no list of such cases is needed. Teaching the serializer those pairs would copy the parser's close rules and miss any pair we forgot.
 
