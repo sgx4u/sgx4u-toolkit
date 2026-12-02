@@ -10,6 +10,8 @@ Added: `repairJSON` returns strict JSON text, including a JSON string, number, o
 
 Fixed: `repairJSON` and `parseLLMJSON` read the character after a `\u` escape with fewer than four hex digits as a normal string character. A short escape no longer swallows the closing quote or the next escape, so `{"a": "\u12"}` repairs to `{"a":""}`.
 
+Fixed: `parsePartialJSON` reports `truncatedAt` for a truncation inside nested arrays as the index of the open child. `[[1],[2,` gave `/2/1` and now gives `/1/1`.
+
 Added: `parsePartialJSON` parses strict JSON that may be cut off. A pending number is dropped unless `truncatedNumber` is `"keep"`. Malformed text returns `undefined`, which is distinct from a partial value.
 
 Added: `parseLLMJSON` extracts, optionally repairs, parses, and validates against a Standard Schema. `createLLMJSON` returns that function with `schema`, `repair`, `partial`, and `maximumDepth` bound in.

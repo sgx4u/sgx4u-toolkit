@@ -79,6 +79,19 @@ describe("strict JSON edges", () => {
         });
     });
 
+    it("points at the open child, not the next sibling, inside nested arrays", () => {
+        const pointerOf = (text: string) => parsePartialJSON(text)?.truncatedAt;
+        expect(pointerOf("[[1],[2,")).toBe("/1/1");
+        expect(pointerOf("[[1],[")).toBe("/1/0");
+        expect(pointerOf('[{"a":1},{"b":')).toBe("/1/b");
+        expect(pointerOf("[[[1],[2]],[[3],")).toBe("/1/1");
+        expect(pointerOf('{"x":[[1],[2,')).toBe("/x/1/1");
+        expect(pointerOf('[["a","b')).toBe("/0/1");
+        // The next sibling is still the answer when no child is open.
+        expect(pointerOf("[[1],")).toBe("/1");
+        expect(pointerOf("[1,2,3,")).toBe("/3");
+    });
+
     it("keeps a short unicode escape from swallowing the closing quote", () => {
         expect(repairJSON('{"a": "\\u12"}')).toBe('{"a":""}');
         expect(repairJSON('{"a": "\\u"}')).toBe('{"a":""}');

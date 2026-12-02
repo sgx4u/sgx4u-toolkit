@@ -916,9 +916,12 @@ function truncationPointer(state: ReaderState): string {
                 state.token.kind !== "none" ||
                 frame.phase === "value";
             if (valueStarted) {
-                const elementIndex = partialString
-                    ? frame.value.length - 1
-                    : frame.value.length;
+                // A child container is already the last element. A value
+                // that has not started yet is the next one.
+                const elementIndex =
+                    partialString || !isLast
+                        ? frame.value.length - 1
+                        : frame.value.length;
                 segments.push(String(elementIndex));
             }
             continue;

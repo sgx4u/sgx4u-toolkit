@@ -161,6 +161,50 @@ describe("JSON invariants", () => {
         },
     );
 
+    it(
+        "reports a truncation pointer whose parent exists in the full document",
+        () => {
+            const container = jsonValue.filter(
+                (value) => typeof value === "object" && value !== null,
+            );
+            fc.assert(
+                fc.property(container, (value) => {
+                    const text = JSON.stringify(value);
+                    for (let end = 1; end < text.length; end += 1) {
+                        const parsed = parsePartialJSON(text.slice(0, end));
+                        if (parsed === undefined || parsed.complete) continue;
+                        const segments = (parsed.truncatedAt ?? "")
+                            .split("/")
+                            .slice(1)
+                            .map((segment) =>
+                                segment
+                                    .replaceAll("~1", "/")
+                                    .replaceAll("~0", "~"),
+                            );
+                        const last = segments.pop();
+                        let node: unknown = value;
+                        for (const segment of segments) {
+                            node = (node as Record<string, unknown>)[segment];
+                        }
+                        expect(typeof node).toBe("object");
+                        if (last === undefined) continue;
+                        if (Array.isArray(node)) {
+                            expect(Number(last)).toBeLessThanOrEqual(
+                                node.length,
+                            );
+                        } else {
+                            expect(Object.hasOwn(node as object, last)).toBe(
+                                true,
+                            );
+                        }
+                    }
+                }),
+                { numRuns: 25, seed: propertySeed },
+            );
+        },
+        prefixPropertyTimeout,
+    );
+
     it("repairs valid JSON to the same value and always returns parseable text", () => {
         fc.assert(
             fc.property(jsonValue, (value) => {
