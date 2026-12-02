@@ -135,20 +135,20 @@ export interface ResolvedSanitizerConfigType {
      */
     readonly urlAttributes: readonly string[];
     /**
-     * True when `id` or `name` is allowed on any element, so a later
-     * sanitizing step must apply the DOM-clobbering denylist.
+     * True when `id` or `name` is allowed on any element. Until the
+     * DOM-clobbering denylist lands, `sanitizeHTML` drops `id` and `name`.
      */
     readonly needsDomClobberingDenylist: boolean;
 }
 
-/**
- * A validated sanitizer policy.
- *
- * `sanitizeHTML` is not on this object yet. Exporting a stub that returns
- * its input, or an empty string, would look like a sanitizer and would
- * not be one. The next PR adds the function here.
- */
+/** A validated sanitizer policy and the function that applies it. */
 export interface SanitizerType {
-    /** The frozen policy this instance will use. */
+    /** The frozen policy this instance uses. */
     readonly config: ResolvedSanitizerConfigType;
+    /**
+     * Returns `html` with everything outside `config` removed.
+     *
+     * @throws {@link TypeError} When `html` is not a string.
+     */
+    sanitizeHTML(html: string): string;
 }

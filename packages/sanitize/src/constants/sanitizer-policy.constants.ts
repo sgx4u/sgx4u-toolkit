@@ -46,7 +46,7 @@ export const alwaysRejectedSchemes: readonly string[] = Object.freeze([
 /**
  * Attributes whose values are URLs, including each `srcset` candidate.
  *
- * A later sanitizing step applies the scheme allowlist to these names
+ * `sanitizeHTML` applies the scheme allowlist to these names
  * when they are present on a kept element. A rejected URL drops the
  * attribute, not the element.
  */
@@ -137,3 +137,30 @@ export const alwaysRejectedSchemeSet: ReadonlySet<string> = new Set(
 );
 
 export const urlAttributeSet: ReadonlySet<string> = new Set(urlAttributes);
+
+/**
+ * Void elements, which the serializer writes without an end tag.
+ *
+ * The list matches the one in `parseHTMLFragment`, so a kept void
+ * element re-parses with no children.
+ */
+export const voidElementSet: ReadonlySet<string> = new Set([
+    "area",
+    "base",
+    "basefont",
+    "bgsound",
+    "br",
+    "col",
+    "embed",
+    "frame",
+    "hr",
+    "img",
+    "input",
+    "keygen",
+    "link",
+    "meta",
+    "param",
+    "source",
+    "track",
+    "wbr",
+]);

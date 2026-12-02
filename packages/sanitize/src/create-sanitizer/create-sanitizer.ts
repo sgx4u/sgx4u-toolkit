@@ -1,4 +1,5 @@
 import { formatExpectedError } from "@sgx4u/internal";
+import { parseHTMLFragment } from "@sgx4u/string/html-parser";
 
 import {
     alwaysRejectedSchemeSet,
@@ -6,8 +7,13 @@ import {
     urlAttributes,
 } from "../constants/sanitizer-policy.constants.js";
 import { defaultSanitizerConfig } from "../default-sanitizer-config.js";
+import {
+    createSanitizerPolicy,
+    serializeSanitizedNodes,
+} from "../utils/serialize-sanitized-nodes.util.js";
 import type {
     ResolvedElementPolicyType,
+    ResolvedSanitizerConfigType,
     SanitizerAttributeEntryType,
     SanitizerConfigType,
     SanitizerElementEntryType,
@@ -38,16 +44,16 @@ const allowedAttributeEntryKeys = new Set(["name"]);
  *
  * An omitted `config`, or one with no fields, uses {@link defaultSanitizerConfig}.
  * An empty array on a field is a narrowing: `elements: []` allows no
- * elements. The returned object exposes only `config`. `sanitizeHTML` is
- * added in a later pull request; this function does not sanitize HTML.
+ * elements. The returned object has the frozen `config` and a
+ * `sanitizeHTML` method that applies it.
  *
  * @param config - A partial policy. Unknown keys and unsafe values throw.
- * @returns A sanitizer whose `config` is frozen and safe to inspect.
+ * @returns A sanitizer with a frozen `config` and a `sanitizeHTML` method.
  * @throws {@link TypeError} When `config` is not a plain object, a field has the wrong type, or a key is unknown.
  * @throws {@link RangeError} When a name is malformed, a forbidden element, attribute, or scheme is requested, or two fields conflict.
  * @example
- * createSanitizer().config.allowedURLSchemes
- * // ["http", "https", "mailto"]
+ * createSanitizer().sanitizeHTML('<a href="javascript:x()" onclick="y()">Hi</a>')
+ * // "<a>Hi</a>"
  */
 export function createSanitizer(config?: SanitizerConfigType): SanitizerType {
     if (config !== undefined && !isPlainObject(config)) {
@@ -121,23 +127,41 @@ export function createSanitizer(config?: SanitizerConfigType): SanitizerType {
         removedAttributes,
     });
 
+    const resolvedConfig: ResolvedSanitizerConfigType = Object.freeze({
+        elements: Object.freeze(elements),
+        replaceWithChildrenElements: Object.freeze([...unwrapNameSet].sort()),
+        comments: comments ?? defaultSanitizerConfig.comments,
+        dataAttributes: dataAttributes ?? defaultSanitizerConfig.dataAttributes,
+        allowedURLSchemes: Object.freeze(allowedURLSchemes),
+        urlAttributes,
+        needsDomClobberingDenylist: elements.some(
+            (element) =>
+                element.attributes.includes("id") ||
+                element.attributes.includes("name"),
+        ),
+    });
+    const policy = createSanitizerPolicy(resolvedConfig);
+
     return {
-        config: Object.freeze({
-            elements: Object.freeze(elements),
-            replaceWithChildrenElements: Object.freeze(
-                [...unwrapNameSet].sort(),
-            ),
-            comments: comments ?? defaultSanitizerConfig.comments,
-            dataAttributes:
-                dataAttributes ?? defaultSanitizerConfig.dataAttributes,
-            allowedURLSchemes: Object.freeze(allowedURLSchemes),
-            urlAttributes,
-            needsDomClobberingDenylist: elements.some(
-                (element) =>
-                    element.attributes.includes("id") ||
-                    element.attributes.includes("name"),
-            ),
-        }),
+        config: resolvedConfig,
+        sanitizeHTML(html: string): string {
+            if (typeof html !== "string") {
+                throw new TypeError(
+                    formatExpectedError(
+                        "sanitizeHTML",
+                        "html",
+                        "a string",
+                        html,
+                    ),
+                );
+            }
+
+            return serializeSanitizedNodes({
+                nodes: parseHTMLFragment(html).children,
+                policy,
+                isInsideLink: false,
+            });
+        },
     };
 }
 

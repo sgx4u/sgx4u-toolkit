@@ -16,3 +16,4 @@ export type {
     SanitizerType,
 } from "./create-sanitizer/create-sanitizer.type.js";
 export { defaultSanitizerConfig } from "./default-sanitizer-config.js";
+export { sanitizeHTML } from "./sanitize-html/sanitize-html.js";

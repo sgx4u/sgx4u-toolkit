@@ -40,6 +40,9 @@
         "lint": "eslint . --max-warnings 0",
         "check:package": "publint && attw --pack . --profile node16 && size-limit"
     },
+    "dependencies": {
+        "@sgx4u/string": "workspace:^"
+    },
     "devDependencies": {
         "@arethetypeswrong/cli": "catalog:",
         "@sgx4u/eslint-config": "workspace:*",
@@ -69,10 +72,17 @@
     },
     "size-limit": [
         {
+            "name": "sanitizeHTML",
+            "path": "dist/index.js",
+            "import": "{ sanitizeHTML }",
+            "limit": "18.5 kB",
+            "brotli": true
+        },
+        {
             "name": "createSanitizer",
             "path": "dist/index.js",
             "import": "{ createSanitizer }",
-            "limit": "2.5 kB",
+            "limit": "18.4 kB",
             "brotli": true
         },
         {
@@ -85,7 +95,7 @@
         {
             "name": "root",
             "path": "dist/index.js",
-            "limit": "2.5 kB",
+            "limit": "18.5 kB",
             "brotli": true
         }
     ]

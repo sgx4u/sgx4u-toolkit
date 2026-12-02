@@ -803,6 +803,10 @@ importers:
         version: 5.1.2(@types/node@26.6.8)(@vitest/coverage-v8@5.1.2)(vite@8.3.8(@types/node@26.6.8)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
   packages/sanitize:
+    dependencies:
+      '@sgx4u/string':
+        specifier: workspace:^
+        version: link:../string
     devDependencies:
       '@arethetypeswrong/cli':
         specifier: 'catalog:'
