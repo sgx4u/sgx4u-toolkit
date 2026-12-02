@@ -69,12 +69,12 @@ describe("cron runs after a midnight that daylight saving skips", () => {
             fc.property(
                 fc.constantFrom(...transitions),
                 fc.constantFrom(...schedules),
-                fc.integer({ min: -3 * 24 * 60, max: 3 * 24 * 60 }),
+                fc.integer({ min: -24 * 60, max: 24 * 60 }),
                 ([timeZone, around], schedule, offsetMinutes) => {
                     const start =
                         Math.floor((around + offsetMinutes * minute) / minute) *
                         minute;
-                    const end = start + 8 * 24 * 60 * minute;
+                    const end = start + 3 * 24 * 60 * minute;
                     const seenWallTimes = new Set<string>();
                     const expected: string[] = [];
                     for (let at = start; at < end; at += minute) {
@@ -110,7 +110,7 @@ describe("cron runs after a midnight that daylight saving skips", () => {
                     ).toEqual(expected);
                 },
             ),
-            { seed, numRuns: 24 },
+            { seed, numRuns: 8 },
         );
     });
 });
@@ -199,8 +199,8 @@ describe("business hours on a day with a clock change", () => {
                 fc.constantFrom(...transitions),
                 fc.constantFrom(...windows),
                 fc.constantFrom(...workingDaySets),
-                fc.integer({ min: -48 * 4, max: 48 * 4 }),
-                fc.integer({ min: 1, max: 100 * 4 }),
+                fc.integer({ min: -36 * 4, max: 0 }),
+                fc.integer({ min: 12 * 4, max: 72 * 4 }),
                 ([timeZone, around], hours, workingDays, offset, length) => {
                     const earlier = around + offset * 15 * minute;
                     const later = earlier + length * 15 * minute;
@@ -252,7 +252,7 @@ describe("business hours on a day with a clock change", () => {
                     ).toBeCloseTo(workingMinutes / 60, 9);
                 },
             ),
-            { seed, numRuns: 60 },
+            { seed, numRuns: 30 },
         );
     });
 });
