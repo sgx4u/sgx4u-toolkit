@@ -47,7 +47,7 @@ isNanoID("value");
 
 ## Edge cases
 
-A non-string returns `false`.
+A non-string returns `false`. Throws `TypeError` when an option has the wrong type. Throws `RangeError` when `length` is not a positive integer.
 
 ## Related
 

@@ -39,4 +39,4 @@ formatSprintf({ template: "Hi %s", values: ["Ada"] });
 
 ## Edge cases
 
-A missing argument throws `RangeError`.
+A missing argument throws `RangeError`. Throws `TypeError` when `values` is not an array. `JSON.stringify` and `Number` may also throw for values they cannot convert.
