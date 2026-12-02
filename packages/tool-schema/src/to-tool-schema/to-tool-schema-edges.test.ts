@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { checkAnthropicToolSchema, toAnthropicTool } from "../anthropic.js";
-import { checkToolSchema, createToolSchema, toToolSchema } from "../index.js";
+import {
+    checkToolSchema,
+    createToolSchema,
+    toTool,
+    toToolSchema,
+} from "../index.js";
 import { checkGeminiToolSchema, toGeminiTool } from "../gemini.js";
 import { checkMCPToolSchema, toMCPTool } from "../mcp.js";
 import { checkOpenAIToolSchema, toOpenAITool } from "../openai.js";
@@ -888,5 +893,57 @@ describe("schema-valued additionalProperties", () => {
                 message: "Set additionalProperties to false.",
             }),
         );
+    });
+});
+
+describe("callable Standard JSON Schema", () => {
+    // ArkType types are functions that also carry `~standard`.
+    function callableSchema(document: Record<string, unknown>): unknown {
+        const schema = (): void => undefined;
+        Object.defineProperty(schema, "~standard", {
+            value: {
+                version: 1,
+                vendor: "arktype",
+                jsonSchema: {
+                    input: () => document,
+                    output: () => ({ type: "string" }),
+                },
+            },
+        });
+        return schema;
+    }
+
+    it("is read like an object schema", () => {
+        const document = {
+            type: "object",
+            properties: { name: { type: "string" } },
+            required: ["name"],
+        };
+        expect(
+            toToolSchema({
+                schema: callableSchema(document),
+                provider: "mcp",
+            })?.jsonSchema,
+        ).toEqual(document);
+        expect(
+            toToolSchema({
+                schema: callableSchema(document),
+                provider: "mcp",
+                io: "output",
+            })?.jsonSchema,
+        ).toEqual({ type: "string" });
+        expect(
+            toTool({
+                name: "get_name",
+                schema: callableSchema(document),
+                provider: "openai",
+            })?.tool,
+        ).toMatchObject({ type: "function", name: "get_name" });
+    });
+
+    it("is not a schema when the function has no Standard JSON Schema", () => {
+        expect(
+            toToolSchema({ schema: () => undefined, provider: "mcp" }),
+        ).toBeUndefined();
     });
 });
