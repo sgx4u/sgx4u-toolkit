@@ -21,6 +21,26 @@ function textStream(
 }
 
 describe("createJSONStream", () => {
+    it("does not repeat an update after a chunk that only names a key", async () => {
+        const updates = await collect(
+            createJSONStream().read(
+                textStream(['{"a":1,"b', '":', "[1,", "2]}"]),
+            ),
+        );
+        expect(updates).toEqual([
+            { value: { a: 1 }, complete: false },
+            { value: { a: 1, b: [1] }, complete: false },
+            { value: { a: 1, b: [1, 2] }, complete: true },
+        ]);
+        const nested = await collect(
+            createJSONStream().read(textStream(['{"a":{', '"b":', "1}}"])),
+        );
+        expect(nested.map((update) => update.value)).toEqual([
+            { a: {} },
+            { a: { b: 1 } },
+        ]);
+    });
+
     it("emits a value only when it grows and drops a pending number", async () => {
         const updates = await collect(
             createJSONStream().read(textStream(['{"a": 1', "2", "}"])),

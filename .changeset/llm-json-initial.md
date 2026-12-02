@@ -14,6 +14,8 @@ Fixed: `parsePartialJSON` reports `truncatedAt` for a truncation inside nested a
 
 Fixed: `parseLLMJSON`, `createLLMJSON`, `createJSONStream`, and `parseNDJSONStream` accept a callable Standard Schema, such as an ArkType type, instead of throwing `TypeError`.
 
+Fixed: `createJSONStream` and `parseNDJSONStream` no longer yield an unchanged value after a chunk that only names an object key.
+
 Added: `parsePartialJSON` parses strict JSON that may be cut off. A pending number is dropped unless `truncatedNumber` is `"keep"`. Malformed text returns `undefined`, which is distinct from a partial value.
 
 Added: `parseLLMJSON` extracts, optionally repairs, parses, and validates against a Standard Schema. `createLLMJSON` returns that function with `schema`, `repair`, `partial`, and `maximumDepth` bound in.

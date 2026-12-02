@@ -790,19 +790,21 @@ function commitPrimitive(state: ReaderState, value: unknown): Action {
         return "ok";
     }
 
-    prepareMutation(state);
     const frame = topFrame(state);
     if (frame === undefined) return "fail";
+    if (frame.kind === "object" && frame.phase === "key") {
+        // A key only names the next property. It leaves the value as it was,
+        // so a published snapshot must stay the same object.
+        if (typeof value !== "string") return "fail";
+        frame.key = value;
+        frame.phase = "colon";
+        return "ok";
+    }
+    prepareMutation(state);
     if (frame.kind === "array") {
         if (frame.phase !== "value") return "fail";
         frame.value.push(value);
         frame.phase = "comma";
-        return "ok";
-    }
-    if (frame.phase === "key") {
-        if (typeof value !== "string") return "fail";
-        frame.key = value;
-        frame.phase = "colon";
         return "ok";
     }
     if (frame.phase !== "value" || frame.key === undefined) return "fail";
