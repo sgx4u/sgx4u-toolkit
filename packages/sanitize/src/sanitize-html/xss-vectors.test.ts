@@ -116,6 +116,10 @@ describe("XSS vectors", () => {
                 scenario: "a javascript background",
                 output: '<td background="javascript:x">x</td>',
             },
+            {
+                scenario: "a target without noopener",
+                output: '<a href="https://example.com/" target="w">x</a>',
+            },
             { scenario: "an svg element", output: "<svg></svg>" },
             { scenario: "a comment that is never closed", output: "<!-- x" },
             { scenario: "a comment that opens with >", output: "<!--> x -->" },

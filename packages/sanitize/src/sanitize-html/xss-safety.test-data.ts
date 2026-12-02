@@ -318,6 +318,17 @@ function findUnsafeNode(
                 }
             }
         }
+        const hasTarget = node.attributes.some(
+            (attribute) => attribute.name === "target",
+        );
+        if (hasTarget) {
+            const rel = node.attributes.find(
+                (attribute) => attribute.name === "rel",
+            );
+            if (rel === undefined || !relHasNoopenerAndNoreferrer(rel.value)) {
+                return "target without rel=noopener noreferrer";
+            }
+        }
         const unsafeChild = findUnsafeNode(
             node.children,
             allowedSchemes,
