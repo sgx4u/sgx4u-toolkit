@@ -116,7 +116,7 @@ Serve the output as UTF-8 with an explicit charset. Fullwidth characters such as
 
 Comments stay off by default. When `comments` is `true`, a kept comment can contain text such as `<script>…</script>` or `</textarea>`, which is only a problem if the output is then embedded inside a raw-text element. Legacy IE 5 to 9 would also execute a kept `<!--[if IE]>` conditional comment.
 
-The parser has no adoption agency, foster parenting, implied `tbody`, or the SVG and MathML breakout rules a browser uses, so a browser may re-nest the output, such as moving text that sits directly in a `table`. Safety comes from the output grammar: every node is already allowed and escaped, so a different tree can change layout, not what runs. A parse5 differential test against this parser is possible future work; this package does not ship one.
+The parser has no adoption agency, foster parenting, implied `tbody`, or the SVG and MathML breakout rules a browser uses, so a browser may re-nest the output, such as moving text that sits directly in a `table`. Safety comes from the output grammar: every node is already allowed and escaped, so a different tree can change layout, not what runs. A parse5 differential test walks sanitized output through parse5 (a devDependency, not a runtime one) and checks that the tree has no disallowed elements, attributes, or URL schemes, that sanitizing the output again leaves it unchanged, and that sanitizing parse5's serialization stays safe. Input-side trees may still differ.
 
 Elements nested deeper than 512 levels are dropped, including their text, as `parseHTMLFragment` does. There is no input size cap. Callers should cap the input, for example at 1 MB.
 
