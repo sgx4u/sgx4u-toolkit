@@ -80,6 +80,9 @@ describe("toMarkdown", () => {
         });
 
         it("drops dropped elements inside code", () => {
+            expect(toMarkdown("<pre>a<script>x</script>b</pre>")).toBe(
+                "```\nab\n```",
+            );
             expect(toMarkdown("<code>a<style>x</style>b</code>")).toBe("`ab`");
         });
 
@@ -560,42 +563,309 @@ describe("toMarkdown", () => {
         });
     });
 
-    describe("elements without their own Markdown form yet", () => {
+    describe("lists", () => {
         it.each([
             {
-                scenario: "a table as one line of cell text per row",
-                html: "<table><tr><th>A</th><th>B</th></tr><tr><td>1</td><td>2</td></tr></table>",
-                expected: "A B\n\n1 2",
+                scenario: "an unordered list",
+                html: "<ul><li>a</li><li>b</li></ul>",
+                expected: "- a\n- b",
             },
             {
-                scenario: "list items as paragraphs",
-                html: "<ul><li>a</li><li>b<ol><li>c</li></ol></li></ul>",
-                expected: "a\n\nb\n\nc",
+                scenario: "an ordered list",
+                html: "<ol><li>a</li><li>b</li></ol>",
+                expected: "1. a\n2. b",
             },
             {
-                scenario: "a blockquote as paragraphs",
-                html: "<blockquote><p>a</p>b</blockquote>",
+                scenario: "an ordered list with start",
+                html: '<ol start="9"><li>a</li><li>b</li></ol>',
+                expected: "9. a\n10. b",
+            },
+            {
+                scenario: "start of zero",
+                html: '<ol start="0"><li>a</li></ol>',
+                expected: "0. a",
+            },
+            {
+                scenario: "a negative start as 1",
+                html: '<ol start="-2"><li>a</li></ol>',
+                expected: "1. a",
+            },
+            {
+                scenario: "a start above nine digits as 1",
+                html: '<ol start="1234567890"><li>a</li></ol>',
+                expected: "1. a",
+            },
+            {
+                scenario: "a non-numeric start as 1",
+                html: '<ol start="x"><li>a</li></ol>',
+                expected: "1. a",
+            },
+            {
+                scenario: "implied li end tags",
+                html: "<ul><li>a<li>b</ul>",
+                expected: "- a\n- b",
+            },
+            {
+                scenario: "a nested list",
+                html: "<ul><li>a<ul><li>b<ol><li>c</li></ol></li></ul></li></ul>",
+                expected: "- a\n  - b\n    1. c",
+            },
+            {
+                scenario: "nesting under a wide ordered marker",
+                html: '<ol start="10"><li>a<ul><li>b</li></ul></li></ol>',
+                expected: "10. a\n    - b",
+            },
+            {
+                scenario: "a list placed directly in a list",
+                html: "<ul><li>a</li><ul><li>b</li></ul></ul>",
+                expected: "- a\n  - b",
+            },
+            {
+                scenario: "text before the first item",
+                html: "<ul>intro<li>a</li></ul>",
+                expected: "- intro\n- a",
+            },
+            {
+                scenario: "an empty item",
+                html: "<ul><li></li><li>a</li></ul>",
+                expected: "-\n- a",
+            },
+            {
+                scenario: "a loose list when an item has two paragraphs",
+                html: "<ul><li><p>a</p><p>b</p></li><li>c</li></ul>",
+                expected: "- a\n\n  b\n\n- c",
+            },
+            {
+                scenario: "a code block in an item",
+                html: "<ul><li>run<pre>x\ny</pre></li></ul>",
+                expected: "- run\n\n  ```\n  x\n  y\n  ```",
+            },
+            {
+                scenario: "item text that looks like a list marker",
+                html: "<ul><li>- a</li><li>1. b</li></ul>",
+                expected: "- \\- a\n- 1\\. b",
+            },
+            {
+                scenario: "a second bullet list with the other marker",
+                html: "<ul><li>a</li></ul><ul><li>b</li></ul><ul><li>c</li></ul>",
+                expected: "- a\n\n* b\n\n- c",
+            },
+            {
+                scenario: "a second ordered list with the other delimiter",
+                html: '<ol><li>a</li></ol><ol start="5"><li>b</li></ol>',
+                expected: "1. a\n\n5) b",
+            },
+            {
+                scenario: "a list after other content with the first marker",
+                html: "<ul><li>a</li></ul><p>x</p><ul><li>b</li></ul>",
+                expected: "- a\n\nx\n\n- b",
+            },
+            {
+                scenario: "an ordered list after a bullet list unchanged",
+                html: "<ul><li>a</li></ul><ol><li>b</li></ol>",
+                expected: "- a\n\n1. b",
+            },
+            {
+                scenario: "a list after a dropped element still alternating",
+                html: "<ul><li>a</li></ul><script>x</script><ul><li>b</li></ul>",
+                expected: "- a\n\n* b",
+            },
+            {
+                scenario: "numbers kept within nine digits",
+                html: '<ol start="999999999"><li>a</li><li>b</li></ol>',
+                expected: "999999998. a\n999999999. b",
+            },
+            {
+                scenario: "a blank line in code does not make the list loose",
+                html: "<ul><li><pre>a\n\nb</pre></li><li>c</li></ul>",
+                expected: "- ```\n  a\n\n  b\n  ```\n- c",
+            },
+            {
+                scenario: "an empty list as nothing",
+                html: "<p>a</p><ul> </ul><p>b</p>",
                 expected: "a\n\nb",
             },
             {
-                scenario: "pre as a paragraph with whitespace collapsed",
-                html: "<pre>a  b\n c</pre>",
-                expected: "a b c",
-            },
-            {
-                scenario: "a definition list as paragraphs",
-                html: "<dl><dt>A</dt><dd>1</dd></dl>",
-                expected: "A\n\n1",
-            },
-            {
-                scenario: "list-marker text escaped inside a list item",
-                html: "<ul><li>- a</li><li>1. b</li></ul>",
-                expected: "\\- a\n\n1\\. b",
+                scenario: "an li outside a list as a block",
+                html: "<li>a</li><li>b</li>",
+                expected: "a\n\nb",
             },
         ])("converts $scenario", ({ html, expected }) => {
             expect(toMarkdown(html)).toBe(expected);
         });
     });
+
+    describe("blockquotes", () => {
+        it.each([
+            {
+                scenario: "a blockquote",
+                html: "<blockquote>a</blockquote>",
+                expected: "> a",
+            },
+            {
+                scenario: "paragraphs in a blockquote",
+                html: "<blockquote><p>a</p><p>b</p></blockquote>",
+                expected: "> a\n>\n> b",
+            },
+            {
+                scenario: "a nested blockquote",
+                html: "<blockquote>a<blockquote>b</blockquote></blockquote>",
+                expected: "> a\n>\n> > b",
+            },
+            {
+                scenario: "a list in a blockquote",
+                html: "<blockquote><ul><li>a</li><li>b</li></ul></blockquote>",
+                expected: "> - a\n> - b",
+            },
+            {
+                scenario: "a hard break in a blockquote",
+                html: "<blockquote>a<br>b</blockquote>",
+                expected: "> a\\\n> b",
+            },
+            {
+                scenario: "an empty blockquote as nothing",
+                html: "<blockquote> </blockquote>x",
+                expected: "x",
+            },
+        ])("converts $scenario", ({ html, expected }) => {
+            expect(toMarkdown(html)).toBe(expected);
+        });
+    });
+
+    describe("code blocks", () => {
+        it.each([
+            {
+                scenario: "pre",
+                html: "<pre>a  b\n  c</pre>",
+                expected: "```\na  b\n  c\n```",
+            },
+            {
+                scenario: "the newline after <pre> dropped",
+                html: "<pre>\nx\n</pre>",
+                expected: "```\nx\n```",
+            },
+            {
+                scenario: "only one leading newline dropped",
+                html: "<pre>\n\nx</pre>",
+                expected: "```\n\nx\n```",
+            },
+            {
+                scenario: "a language-x class on code",
+                html: '<pre><code class="hljs language-ts">x</code></pre>',
+                expected: "```ts\nx\n```",
+            },
+            {
+                scenario: "a lang-x class on pre",
+                html: '<pre class="lang-py">x</pre>',
+                expected: "```py\nx\n```",
+            },
+            {
+                scenario: "a language on code over one on pre",
+                html: '<pre class="lang-a"><code class="language-b">x</code></pre>',
+                expected: "```b\nx\n```",
+            },
+            {
+                scenario: "a class without a language",
+                html: '<pre><code class="hljs">x</code></pre>',
+                expected: "```\nx\n```",
+            },
+            {
+                scenario: "several code children without a language",
+                html: '<pre><code class="language-a">x</code><code>y</code></pre>',
+                expected: "```\nxy\n```",
+            },
+            {
+                scenario: "a language with a backtick dropped",
+                html: '<pre class="lang-a`b">x</pre>',
+                expected: "```\nx\n```",
+            },
+            {
+                scenario: "a fence longer than the backticks inside",
+                html: "<pre>```\nx\n````</pre>",
+                expected: "`````\n```\nx\n````\n`````",
+            },
+            {
+                scenario: "markup characters and entities kept as code",
+                html: "<pre>&lt;b&gt; *a* # b</pre>",
+                expected: "```\n<b> *a* # b\n```",
+            },
+            {
+                scenario: "formatting tags as their text and br as a newline",
+                html: "<pre><b>a</b><br>b</pre>",
+                expected: "```\na\nb\n```",
+            },
+            {
+                scenario: "an empty pre",
+                html: "<pre></pre>",
+                expected: "```\n```",
+            },
+        ])("converts $scenario", ({ html, expected }) => {
+            expect(toMarkdown(html)).toBe(expected);
+        });
+    });
+
+    describe("definition lists", () => {
+        it.each([
+            {
+                scenario: "a term and a description",
+                html: "<dl><dt>Term</dt><dd>Meaning</dd></dl>",
+                expected: "**Term**\n: Meaning",
+            },
+            {
+                scenario: "several descriptions and groups",
+                html: "<dl><dt>A</dt><dd>1</dd><dd>2</dd><dt>B</dt><dt>C</dt><dd>3</dd></dl>",
+                expected: "**A**\n: 1\n: 2\n\n**B**\n**C**\n: 3",
+            },
+            {
+                scenario: "a description with two paragraphs",
+                html: "<dl><dt>A</dt><dd><p>x</p><p>y</p></dd></dl>",
+                expected: "**A**\n: x\n\n  y",
+            },
+            {
+                scenario: "div groups",
+                html: "<dl><div><dt>A</dt><dd>1</dd></div><div><dt>B</dt><dd>2</dd></div></dl>",
+                expected: "**A**\n: 1\n\n**B**\n: 2",
+            },
+            {
+                scenario: "bold inside a term once",
+                html: "<dl><dt><b>A</b> b</dt><dd>1</dd></dl>",
+                expected: "**A b**\n: 1",
+            },
+            {
+                scenario: "a description before any term",
+                html: "<dl><dd>1</dd><dt>A</dt><dd>2</dd></dl>",
+                expected: ": 1\n\n**A**\n: 2",
+            },
+            {
+                scenario: "stray text as a description",
+                html: "<dl><dt>A</dt>loose</dl>",
+                expected: "**A**\n: loose",
+            },
+            {
+                scenario: "empty terms and descriptions skipped",
+                html: "<dl><dt> </dt><dd> </dd><dt>A</dt><dd>1</dd></dl>",
+                expected: "**A**\n: 1",
+            },
+            {
+                scenario: "an empty dl as nothing",
+                html: "<dl> </dl>x",
+                expected: "x",
+            },
+        ])("converts $scenario", ({ html, expected }) => {
+            expect(toMarkdown(html)).toBe(expected);
+        });
+    });
+
+    describe("tables before GFM table support", () => {
+        it("writes each row as a line of cell text", () => {
+            expect(
+                toMarkdown(
+                    "<table><tr><th>A</th><th>B</th></tr><tr><td>1</td><td>2</td></tr></table>",
+                ),
+            ).toBe("A B\n\n1 2");
+        });
+    });
+
     describe("options object", () => {
         it("returns the Markdown in a result object", () => {
             expect(toMarkdown({ html: "<b>x</b>" })).toEqual({

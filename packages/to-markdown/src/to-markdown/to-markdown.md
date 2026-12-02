@@ -42,7 +42,7 @@ function toMarkdown(
 
 ## Examples
 
-```ts
+````ts
 toMarkdown("<h1>Hi</h1><p>A <b>bold</b> move.</p>");
 // "# Hi\n\nA **bold** move."
 
@@ -60,7 +60,12 @@ toMarkdown({
 
 toMarkdown("<p>snake_case, 2 * 3, and # not a heading</p>");
 // "snake_case, 2 * 3, and # not a heading"
-```
+
+toMarkdown(
+    '<ul><li>One<ul><li>Nested</li></ul></li></ul><pre><code class="language-js">let x;</code></pre>',
+);
+// "- One\n  - Nested\n\n```js\nlet x;\n```"
+````
 
 ## Edge cases
 
@@ -72,6 +77,6 @@ Text is escaped only where a character could start Markdown syntax in its positi
 
 Links become `[text](url "title")`. Spaces and angle brackets in a URL are percent-encoded, a backslash is escaped so it keeps its meaning, and parentheses are escaped only when they are unbalanced. A link without `href` is its text, a link inside another link keeps only its text, and a link with no text stays as `[](url)`. Images become `![alt](src "title")`. An image without `src` is its alt text. Emphasis that is already open is not opened again, so `<b><strong>x</strong></b>` is `**x**`. Emphasis that ends with punctuation right before a letter, such as `<b>x.</b>y`, is not bold in CommonMark, which has no way to express it.
 
-Lists, blockquotes, `pre`, definition lists, and tables do not have their own Markdown form yet. Until the follow-up changes land, each of them is read as a container: list items, quoted paragraphs, and definition terms and descriptions become plain paragraphs, `pre` text is collapsed like any other text, and each table row becomes one line of cell text. Text that looks like a list marker is still escaped, so it cannot turn into a list by accident.
+`pre` becomes a fenced code block. The language comes from a `language-x` or `lang-x` class on its only `code` child, or on the `pre`. The fence is longer than any backtick run inside the code. Blockquotes prefix each line with `> `. Lists nest by indenting under the marker. `ol start` is kept when it has at most nine digits, as CommonMark requires, and is 1 otherwise, and numbering stops at 999999999. A list is loose, with blank lines between items, only when an item holds a block other than a nested list after its first block. Content placed directly inside a list, outside any `li`, joins the item before it. Two lists of the same kind in a row would read as one list in CommonMark, so the second uses `*` instead of `-`, or `)` instead of `.`. A definition list becomes a bold term and `: description` lines, the form Pandoc and PHP Markdown Extra read. Tables are not converted to GFM tables yet: each row becomes one line of cell text.
 
 A first argument that is neither a string nor an options object throws `TypeError`. With an options object, a non-string `html`, a non-string `baseURL`, a `dropElements` that is not an array, or an entry that is not a string throws `TypeError`, and a `baseURL` that is not an absolute URL throws `RangeError`. Each message names the option path and the received value. An option set to `undefined` uses its default.
