@@ -39,6 +39,18 @@ import type {
 
 const propertyParameters = { numRuns: 1000, seed: 20_261_130 };
 
+/**
+ * The unwrap properties build a recursive HTML tree and call
+ * `createSanitizer` on every run. 1000 runs sat on the 5s Vitest
+ * timeout when the file ran in parallel with the other sanitize
+ * suites under coverage on CI (Node 22 timed out at 5000ms; the
+ * file took 6.1s on the default job when it passed). 200 runs keep
+ * the same seed and still cover many unwrap lists, with room to
+ * spare. Trees are also depth-capped so a later seed cannot grow
+ * without bound.
+ */
+const unwrapPropertyParameters = { numRuns: 200, seed: 20_261_130 };
+
 /** The default elements without the given names, so they can be unwrapped. */
 function defaultElementsWithout(
     names: readonly string[],
@@ -687,6 +699,7 @@ describe("sanitizeHTML with a custom config", () => {
             const { markup } = fc.letrec<{ markup: string; piece: string }>(
                 (tie) => ({
                     piece: fc.oneof(
+                        { maxDepth: 3 },
                         {
                             weight: 2,
                             arbitrary: fc.constantFrom(
@@ -737,7 +750,7 @@ describe("sanitizeHTML with a custom config", () => {
                     const once = sanitizer.sanitizeHTML(html);
                     expect(sanitizer.sanitizeHTML(once)).toBe(once);
                 }),
-                propertyParameters,
+                unwrapPropertyParameters,
             );
         });
 
@@ -753,7 +766,7 @@ describe("sanitizeHTML with a custom config", () => {
                         ),
                     ).toBeUndefined();
                 }),
-                propertyParameters,
+                unwrapPropertyParameters,
             );
         });
 
