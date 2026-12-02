@@ -25,11 +25,11 @@
 
 `@sgx4u/to-markdown` turns HTML into Markdown that reads well in a prompt. It is pure TypeScript with no DOM, no native or WebAssembly build, and no async setup, so the same call gives the same output in Node, browsers, Deno, Bun, and Workers.
 
-Parsing comes from the shared `@sgx4u/string/html-parser` subpath, which decodes the full HTML5 character-reference table. That table is most of this package's size: importing `toMarkdown` costs about 17.6 kB brotli, of which about 14.9 kB is the parser.
+Parsing comes from the shared `@sgx4u/string/html-parser` subpath, which decodes the full HTML5 character-reference table. That table is most of this package's size: importing `toMarkdown` costs about 18.6 kB brotli, of which about 14.9 kB is the parser.
 
 Text is escaped only where a character could start Markdown syntax, so `snake_case` and `2 * 3` stay as written. This differs on purpose from `escapeMarkdown` in `@sgx4u/string`, which escapes every ASCII punctuation character.
 
-Experimental (`0.x`). Breaking changes may land in minor versions until 1.0.0. GFM tables come next, then an `llm` preset that removes page chrome and token-budget trimming. Until tables land, each table row is written as one line of cell text.
+Experimental (`0.x`). Breaking changes may land in minor versions until 1.0.0. An `llm` preset that removes page chrome comes next, then token-budget trimming.
 
 The parameter list for every export is in [FUNCTIONS.md](./FUNCTIONS.md).
 
@@ -73,7 +73,7 @@ toMarkdown({
 
 <h2 id="functions">📘 Functions</h2>
 
-- [`toMarkdown`](./src/to-markdown/to-markdown.md) converts HTML to Markdown without a DOM. It handles headings, paragraphs, line breaks, rules, bold, italic, strikethrough, inline code, links, images, lists, blockquotes, fenced code, and definition lists, and it always removes scripts, styles, embedded documents, and comments.
+- [`toMarkdown`](./src/to-markdown/to-markdown.md) converts HTML to Markdown without a DOM. It handles headings, paragraphs, line breaks, rules, bold, italic, strikethrough, inline code, links, images, lists, blockquotes, fenced code, definition lists, and GFM tables, and it always removes scripts, styles, embedded documents, and comments.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
