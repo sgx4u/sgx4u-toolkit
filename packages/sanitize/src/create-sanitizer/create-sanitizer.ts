@@ -50,7 +50,7 @@ const allowedAttributeEntryKeys = new Set(["name"]);
  * @param config - A partial policy. Unknown keys and unsafe values throw.
  * @returns A sanitizer with a frozen `config` and a `sanitizeHTML` method.
  * @throws {@link TypeError} When `config` is not a plain object, a field has the wrong type, or a key is unknown.
- * @throws {@link RangeError} When a name is malformed, a forbidden element, attribute, or scheme is requested, or two fields conflict.
+ * @throws {@link RangeError} When a name is malformed, `idPrefix` is invalid, a forbidden element, attribute, or scheme is requested, or two fields conflict.
  * @example
  * createSanitizer().sanitizeHTML('<a href="javascript:x()" onclick="y()">Hi</a>')
  * // "<a>Hi</a>"
@@ -70,44 +70,47 @@ export function createSanitizer(config?: SanitizerConfigType): SanitizerType {
         "config.dataAttributes",
     );
     const elementEntries = readElementEntries({
-        value: record.elements,
+        value: readOwnProperty(record, "elements"),
         path: "config.elements",
         fallback: defaultSanitizerConfig.elements,
         allowAttributeLists: true,
     });
     const removedNames = new Set(
         readElementEntries({
-            value: record.removeElements,
+            value: readOwnProperty(record, "removeElements"),
             path: "config.removeElements",
             fallback: defaultSanitizerConfig.removeElements,
             allowAttributeLists: false,
         }).map((entry) => entry.name),
     );
     const unwrapNames = readElementEntries({
-        value: record.replaceWithChildrenElements,
+        value: readOwnProperty(record, "replaceWithChildrenElements"),
         path: "config.replaceWithChildrenElements",
         fallback: defaultSanitizerConfig.replaceWithChildrenElements,
         allowAttributeLists: false,
     }).map((entry) => entry.name);
     const globalAttributes = new Set(
         readAttributeEntries(
-            record.attributes,
+            readOwnProperty(record, "attributes"),
             "config.attributes",
             defaultSanitizerConfig.attributes,
         ),
     );
     const removedAttributes = new Set(
         readAttributeEntries(
-            record.removeAttributes,
+            readOwnProperty(record, "removeAttributes"),
             "config.removeAttributes",
             defaultSanitizerConfig.removeAttributes,
         ),
     );
     const allowedURLSchemes = readSchemes(
-        record.allowedURLSchemes,
+        readOwnProperty(record, "allowedURLSchemes"),
         "config.allowedURLSchemes",
     );
-    const idPrefix = readIdPrefix(record.idPrefix, "config.idPrefix");
+    const idPrefix = readIdPrefix(
+        readOwnProperty(record, "idPrefix"),
+        "config.idPrefix",
+    );
 
     for (const name of unwrapNames) {
         if (alwaysRemovedElementSet.has(name)) {
@@ -256,25 +259,24 @@ function readElementEntry(
     }
 
     assertKnownKeys(value, allowedElementEntryKeys, path);
-    if (typeof value.name !== "string") {
-        throwTypeError(`${path}.name`, "a string", value.name);
+    const name = readOwnProperty(value, "name");
+    if (typeof name !== "string") {
+        throwTypeError(`${path}.name`, "a string", name);
     }
+    const attributes = readOwnProperty(value, "attributes");
+    const removeAttributes = readOwnProperty(value, "removeAttributes");
     if (
         !allowAttributeLists &&
-        (value.attributes !== undefined || value.removeAttributes !== undefined)
+        (attributes !== undefined || removeAttributes !== undefined)
     ) {
         throwTypeError(path, "an element name without attribute lists", value);
     }
 
     return {
-        name: readElementName(value.name, `${path}.name`),
-        attributes: readAttributeEntries(
-            value.attributes,
-            `${path}.attributes`,
-            [],
-        ),
+        name: readElementName(name, `${path}.name`),
+        attributes: readAttributeEntries(attributes, `${path}.attributes`, []),
         removeAttributes: readAttributeEntries(
-            value.removeAttributes,
+            removeAttributes,
             `${path}.removeAttributes`,
             [],
         ),
@@ -357,7 +359,7 @@ function readBooleanField(
     key: string,
     path: string,
 ): boolean | undefined {
-    const value = record[key];
+    const value = readOwnProperty(record, key);
     if (value === undefined) return undefined;
     if (typeof value !== "boolean") {
         throwTypeError(path, "a boolean", value);
@@ -367,7 +369,16 @@ function readBooleanField(
 
 /**
  * Reads `idPrefix`. `undefined` uses the default; `false` turns the
- * prefix off; a non-empty string is used as written.
+ * prefix off; a valid string is used as written.
+ *
+ * A string must be well-formed, contain no control characters, start
+ * with a letter, use only ASCII letters, digits, hyphens, and
+ * underscores, and end with a hyphen or underscore. Ending with a
+ * hyphen or underscore stops a short prefix such as `"co"` from
+ * leaving `id="config"` unprefixed. Rejecting NUL and lone surrogates
+ * keeps `startsWith` in line with the values that are written after
+ * invalid scalars become U+FFFD, so a second pass does not double a
+ * rewritten prefix.
  */
 function readIdPrefix(value: unknown, path: string): string | false {
     if (value === undefined) {
@@ -377,12 +388,38 @@ function readIdPrefix(value: unknown, path: string): string | false {
         return false;
     }
     if (typeof value !== "string") {
-        throwTypeError(path, "a non-empty string, or false", value);
+        throwTypeError(path, "a string, or false", value);
     }
-    if (value === "") {
-        throwRangeError(path, "a non-empty string, or false", value);
+    if (!isValidIdPrefix(value)) {
+        throwRangeError(path, validIdPrefixExpected, value);
     }
     return value;
+}
+
+/** The `idPrefix` rule described in {@link readIdPrefix}. */
+const validIdPrefixExpected =
+    "a well-formed prefix that starts with a letter, contains only ASCII letters, digits, hyphens, or underscores, and ends with a hyphen or underscore, or false";
+
+const allowedIdPrefixPattern = /^[A-Za-z][A-Za-z0-9_-]*[-_]$/u;
+
+/** Reports whether `value` contains a C0 or DEL control character. */
+function containsControlCharacter(value: string): boolean {
+    for (const char of value) {
+        const code = char.charCodeAt(0);
+        if (code <= 0x1f || code === 0x7f) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/** Reports whether `value` is a usable `idPrefix` string. */
+function isValidIdPrefix(value: string): boolean {
+    return (
+        value === value.toWellFormed() &&
+        !containsControlCharacter(value) &&
+        allowedIdPrefixPattern.test(value)
+    );
 }
 
 /** Ensures `value` is an array and returns it. */
@@ -398,10 +435,21 @@ function readNameString(value: unknown, path: string): string {
         throwTypeError(path, "a string or an object with a name", value);
     }
     assertKnownKeys(value, allowedAttributeEntryKeys, path);
-    if (typeof value.name !== "string") {
-        throwTypeError(`${path}.name`, "a string", value.name);
+    const name = readOwnProperty(value, "name");
+    if (typeof name !== "string") {
+        throwTypeError(`${path}.name`, "a string", name);
     }
-    return value.name;
+    return name;
+}
+
+/**
+ * Reads `key` only when it is an own property, so a value inherited
+ * from `Object.prototype` cannot change the policy.
+ */
+function readOwnProperty(record: object, key: string): unknown {
+    return Object.hasOwn(record, key)
+        ? (record as Record<string, unknown>)[key]
+        : undefined;
 }
 
 /** Throws when `record` has a key that is not in `allowed`. */

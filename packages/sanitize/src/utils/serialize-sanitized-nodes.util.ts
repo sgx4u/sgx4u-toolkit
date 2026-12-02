@@ -358,14 +358,19 @@ function prefixedNamedValue(value: string, prefix: string | false): string {
 }
 
 /**
- * Prefixes a same-document fragment (`#id`). Other URLs, and `#` alone,
- * are left unchanged.
+ * Prefixes a same-document fragment (`#id`). Other URLs, `#` alone,
+ * hash routes (`#/path`), and text fragments (`#:~:text=`) are left
+ * unchanged.
  */
 function prefixedFragment(value: string, prefix: string): string {
     if (value.length < 2 || !value.startsWith("#")) {
         return value;
     }
-    return `#${prefixedNamedValue(value.slice(1), prefix)}`;
+    const fragment = value.slice(1);
+    if (fragment.startsWith("/") || fragment.startsWith(":~:")) {
+        return value;
+    }
+    return `#${prefixedNamedValue(fragment, prefix)}`;
 }
 
 /** Prefixes each whitespace-separated id in an IDREF list. */

@@ -342,6 +342,14 @@ describe("sanitizeHTML with a custom config", () => {
             );
         });
 
+        it("does not rewrite hash-route or text-fragment hrefs", () => {
+            expect(
+                allowIDAndName.sanitizeHTML(
+                    '<a href="#/route">a</a><a href="#:~:text=foo">b</a>',
+                ),
+            ).toBe('<a href="#/route">a</a><a href="#:~:text=foo">b</a>');
+        });
+
         it("rewrites for, headers, ARIA IDREFs, and usemap hashes to match the prefix", () => {
             expect(
                 allowReferences.sanitizeHTML(
@@ -352,17 +360,17 @@ describe("sanitizeHTML with a custom config", () => {
             );
         });
 
-        it("drops a custom prefix that produces a built-in name", () => {
+        it("applies a custom prefix that ends with a hyphen", () => {
             const sanitizer = createSanitizer({
                 elements: ["p"],
                 attributes: ["id", "title"],
-                idPrefix: "on",
+                idPrefix: "note-",
             });
             expect(
-                sanitizer.sanitizeHTML('<p id="click" title="t">a</p>'),
-            ).toBe('<p title="t">a</p>');
-            expect(sanitizer.sanitizeHTML('<p id="intro">a</p>')).toBe(
-                '<p id="onintro">a</p>',
+                sanitizer.sanitizeHTML('<p id="intro" title="t">a</p>'),
+            ).toBe('<p id="note-intro" title="t">a</p>');
+            expect(sanitizer.sanitizeHTML('<p id="cookie">a</p>')).toBe(
+                '<p id="note-cookie">a</p>',
             );
         });
 
@@ -435,9 +443,12 @@ describe("sanitizeHTML with a custom config", () => {
         });
 
         it.each([
+            "ariaActionsElements",
             "browsingTopics",
             "caretRangeFromPoint",
             "featurePolicy",
+            "focusGroup",
+            "focusGroupStart",
             "onbeforecopy",
             "onbeforecut",
             "onbeforepaste",
@@ -448,6 +459,7 @@ describe("sanitizeHTML with a custom config", () => {
             "onscrollsnapchanging",
             "onwebkitfullscreenchange",
             "onwebkitfullscreenerror",
+            "scrollIntoViewIfNeeded",
             "webkitCancelFullScreen",
             "webkitCurrentFullScreenElement",
             "webkitExitFullscreen",
@@ -455,6 +467,8 @@ describe("sanitizeHTML with a custom config", () => {
             "webkitFullscreenEnabled",
             "webkitHidden",
             "webkitIsFullScreen",
+            "webkitRequestFullScreen",
+            "webkitRequestFullscreen",
             "webkitVisibilityState",
             "xmlEncoding",
             "xmlStandalone",

@@ -96,10 +96,15 @@ export interface SanitizerConfigType {
      * `headers`, and ARIA IDREF attributes that point at them.
      *
      * The default, `"user-content-"`, is what GitHub writes on heading
-     * ids. A value that already starts with the prefix is left unchanged,
-     * so a second sanitize pass does not double it. `false` turns the
-     * prefix off; the clobbering denylist still applies. An empty string
-     * is rejected.
+     * ids. A string must start with a letter, contain only ASCII letters,
+     * digits, hyphens, and underscores, end with a hyphen or underscore,
+     * and be well-formed with no control characters. Ending with a hyphen
+     * or underscore stops a short prefix such as `"co"` from leaving
+     * `id="config"` unprefixed. A value that already starts with the
+     * prefix is left unchanged, so a second sanitize pass does not double
+     * it. `false` turns the prefix off; the clobbering denylist still
+     * applies. An empty or invalid string throws `RangeError`; a
+     * non-string throws `TypeError`.
      *
      * @defaultValue "user-content-"
      */
