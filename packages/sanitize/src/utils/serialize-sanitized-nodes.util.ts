@@ -8,7 +8,6 @@ import {
 import { isDOMClobberingName } from "../constants/dom-clobbering-names.constants.js";
 import { voidElementSet } from "../constants/sanitizer-policy.constants.js";
 import type { ResolvedSanitizerConfigType } from "../create-sanitizer/create-sanitizer.type.js";
-import { readSrcsetURLs } from "./read-srcset-urls.util.js";
 
 /** The resolved config as lookup sets, built once per sanitizer. */
 export interface SanitizerPolicyType {
@@ -22,6 +21,9 @@ export interface SanitizerPolicyType {
 
 /** Lowercase `data-` names that are safe to write back as attribute names. */
 const dataAttributePattern = /^data-[a-z0-9._-]+$/u;
+
+/** ASCII whitespace as the HTML standard defines it. */
+const srcsetSeparator = /[\t\n\f\r ]+/u;
 
 /** Builds the lookup sets for one resolved config. */
 export function createSanitizerPolicy(
@@ -216,11 +218,17 @@ function isAllowedAttribute(
         return true;
     }
 
-    // One rejected candidate drops the whole `srcset`, not only that
-    // candidate, so the kept value is always the author's own string.
+    // Every whitespace-separated token is checked as if it were a URL, not
+    // only the ones the HTML standard reads as URLs. A `javascript:` token in
+    // descriptor position is inert in a standards-based browser, but a
+    // lenient `srcset` parser or an image proxy may read it as a candidate.
+    // One rejected token drops the whole `srcset`, so the kept value is
+    // always the author's own string.
     const urls =
         attribute.name === "srcset"
-            ? readSrcsetURLs(attribute.value)
+            ? attribute.value
+                  .split(srcsetSeparator)
+                  .map((token) => token.replaceAll(/^,+|,+$/gu, ""))
             : [attribute.value];
 
     return urls.every((url) => {

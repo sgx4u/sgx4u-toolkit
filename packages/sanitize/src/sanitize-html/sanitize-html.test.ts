@@ -467,8 +467,8 @@ describe("sanitizeHTML", () => {
             },
             { scenario: "trailing commas on a URL", srcset: "a.png,, b.png" },
             {
-                scenario: "a comma inside a parenthesised descriptor",
-                srcset: "a.png (x, javascript:y) 1x",
+                scenario: "a comma inside a URL",
+                srcset: "a.png,b,c 1x, https://x/w:3,h:2/c.png 2x",
             },
             { scenario: "whitespace only", srcset: " \t\n" },
         ])("keeps $scenario", ({ srcset }) => {
@@ -501,6 +501,14 @@ describe("sanitizeHTML", () => {
             {
                 scenario: "a bad candidate after a parenthesised descriptor",
                 srcset: "a.png (1x), data:x 2x",
+            },
+            {
+                scenario: "a dangerous token inside a parenthesised descriptor",
+                srcset: "a.png (x, javascript:y) 1x",
+            },
+            {
+                scenario: "a dangerous token after an invalid descriptor",
+                srcset: "a.png 1x,\u0000 javascript:x 2x",
             },
             {
                 scenario: "a data URL with commas",

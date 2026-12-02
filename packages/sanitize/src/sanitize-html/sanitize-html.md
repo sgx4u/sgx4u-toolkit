@@ -81,7 +81,7 @@ An attribute is kept only when the element's allowlist names it. Event handlers,
 
 URL attributes (`href`, `src`, `cite`, `srcset`, and the rest of the URL list) keep a value only when it is relative or its scheme is in `allowedURLSchemes`. The scheme is read the way a browser reads it: entities are already decoded, leading control characters and spaces are skipped, and tabs and newlines are ignored. A rejected URL drops the attribute, not the element.
 
-`srcset` is split into candidate URLs with the HTML standard's algorithm, so a comma inside a URL or inside parenthesised descriptors does not start a new candidate. If any candidate is rejected, the whole `srcset` attribute is dropped. Keeping the other candidates would mean writing a new value; dropping the attribute keeps the author's own string or nothing.
+`srcset` is split on ASCII whitespace, and the commas around each token are trimmed. Every token is checked as a URL, including the ones the HTML standard reads as descriptors, so `a.png 1x, javascript:x 2x` and `a.png (1x, javascript:x) 2x` are both dropped. A browser would ignore those tokens, but a lenient `srcset` parser or an image proxy might not. A comma inside a URL is kept, because the check is on the whole token. If any token is rejected, the whole `srcset` attribute is dropped. Keeping the other candidates would mean writing a new value; dropping the attribute keeps the author's own string or nothing.
 
 Comments are dropped unless `comments` is `true`. A kept comment is still dropped when its data could end the comment early or open another one. Doctypes and processing instructions are always dropped. `<![CDATA[` outside SVG or MathML is a bogus comment, as in a browser.
 
