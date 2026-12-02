@@ -18,6 +18,9 @@ type WaitingTaskType = {
     resolve: (value: unknown) => void;
     reject: (reason: unknown) => void;
     removeAbortListener: () => void;
+    queued: boolean;
+    previous: WaitingTaskType | undefined;
+    next: WaitingTaskType | undefined;
 };
 
 /**
@@ -40,7 +43,11 @@ export function createLimiter(
     options: CreateLimiterOptionsType = {},
 ): LimiterType {
     const limits = resolveLimiterOptions(options);
-    const queue: WaitingTaskType[] = [];
+    // A doubly linked list: starting the oldest task and dropping an
+    // aborted one are both constant time, however long the queue is.
+    let oldestWaiting: WaitingTaskType | undefined;
+    let newestWaiting: WaitingTaskType | undefined;
+    let waitingCount = 0;
     const startTimes: number[] = [];
     let activeTaskCount = 0;
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -92,17 +99,17 @@ export function createLimiter(
             }
 
             const canStartNow =
-                queue.length === 0 &&
+                waitingCount === 0 &&
                 activeTaskCount < limits.concurrency &&
                 rateAllows(Date.now());
             if (
                 !canStartNow &&
                 limits.maximumQueueLength !== undefined &&
-                queue.length >= limits.maximumQueueLength
+                waitingCount >= limits.maximumQueueLength
             ) {
                 reject(
                     new RangeError(
-                        `\`maximumQueueLength\` is ${limits.maximumQueueLength} and ${queue.length} tasks are already waiting.`,
+                        `\`maximumQueueLength\` is ${limits.maximumQueueLength} and ${waitingCount} tasks are already waiting.`,
                     ),
                 );
                 return;
@@ -119,14 +126,16 @@ export function createLimiter(
                 removeAbortListener: () => {
                     removeAbortListener();
                 },
+                queued: false,
+                previous: undefined,
+                next: undefined,
             };
 
             if (callerSignal !== undefined) {
                 const onAbort = (): void => {
-                    const index = queue.indexOf(entry);
-                    if (index === -1) return;
+                    if (!entry.queued) return;
 
-                    queue.splice(index, 1);
+                    unlinkWaiting(entry);
                     entry.removeAbortListener();
                     reject(callerSignal.reason);
                     // The wake-up timer belongs to the queue. Dropping the
@@ -142,7 +151,7 @@ export function createLimiter(
                 };
             }
 
-            queue.push(entry);
+            linkWaiting(entry);
             pump();
         });
     }
@@ -160,12 +169,12 @@ export function createLimiter(
 
         let now = Date.now();
         while (
-            queue.length > 0 &&
+            oldestWaiting !== undefined &&
             activeTaskCount < limits.concurrency &&
             rateAllows(now)
         ) {
-            const entry = queue.shift();
-            if (entry === undefined) break;
+            const entry = oldestWaiting;
+            unlinkWaiting(entry);
 
             entry.removeAbortListener();
             if (entry.callerSignal?.aborted) {
@@ -218,7 +227,7 @@ export function createLimiter(
 
     function armTimer(now: number): void {
         clearTimer();
-        if (queue.length === 0) return;
+        if (waitingCount === 0) return;
         if (limits.interval === undefined) return;
         if (activeTaskCount >= limits.concurrency && rateAllows(now)) return;
 
@@ -244,10 +253,39 @@ export function createLimiter(
         }
     }
 
+    function linkWaiting(entry: WaitingTaskType): void {
+        entry.queued = true;
+        entry.previous = newestWaiting;
+        if (newestWaiting === undefined) {
+            oldestWaiting = entry;
+        } else {
+            newestWaiting.next = entry;
+        }
+        newestWaiting = entry;
+        waitingCount += 1;
+    }
+
+    function unlinkWaiting(entry: WaitingTaskType): void {
+        entry.queued = false;
+        if (entry.previous === undefined) {
+            oldestWaiting = entry.next;
+        } else {
+            entry.previous.next = entry.next;
+        }
+        if (entry.next === undefined) {
+            newestWaiting = entry.previous;
+        } else {
+            entry.next.previous = entry.previous;
+        }
+        entry.previous = undefined;
+        entry.next = undefined;
+        waitingCount -= 1;
+    }
+
     return {
         schedule,
         get pendingCount() {
-            return queue.length;
+            return waitingCount;
         },
         get activeCount() {
             return activeTaskCount;

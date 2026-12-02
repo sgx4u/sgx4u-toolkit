@@ -341,4 +341,120 @@ describe("createLimiter", () => {
             }),
         ).not.toThrow();
     });
+
+    describe("a long queue", () => {
+        const queueLength = 600;
+
+        function countLongArrayScans(): {
+            scans: () => number;
+            restore: () => void;
+        } {
+            let scans = 0;
+            const methods = ["shift", "indexOf", "splice"] as const;
+            const spies = methods.map((method) => {
+                const original = Array.prototype[method] as (
+                    ...args: unknown[]
+                ) => unknown;
+                return vi
+                    .spyOn(Array.prototype, method)
+                    .mockImplementation(function (
+                        this: unknown[],
+                        ...args: unknown[]
+                    ) {
+                        if (this.length >= queueLength) scans += 1;
+                        return original.apply(this, args);
+                    });
+            });
+            return {
+                scans: () => scans,
+                restore: () => {
+                    for (const spy of spies) spy.mockRestore();
+                },
+            };
+        }
+
+        it("starts and drops waiting tasks without searching or shifting an array", async () => {
+            const counter = countLongArrayScans();
+            try {
+                const limiter = createLimiter({ concurrency: 1 });
+                let release: (() => void) | undefined;
+                const running = limiter.schedule(
+                    () =>
+                        new Promise<void>((resolve) => {
+                            release = resolve;
+                        }),
+                );
+                const controllers: AbortController[] = [];
+                const results: Array<Promise<number | undefined>> = [];
+                for (let index = 0; index < queueLength; index += 1) {
+                    const controller = new AbortController();
+                    controllers.push(controller);
+                    results.push(
+                        limiter
+                            .schedule(() => index, {
+                                signal: controller.signal,
+                            })
+                            .catch(() => undefined),
+                    );
+                }
+                expect(limiter.pendingCount).toBe(queueLength);
+
+                for (let index = queueLength - 1; index >= 0; index -= 2) {
+                    controllers[index]?.abort();
+                }
+                expect(limiter.pendingCount).toBe(queueLength / 2);
+
+                release?.();
+                await running;
+                const settled = await Promise.all(results);
+
+                expect(settled.filter((value) => value !== undefined)).toEqual(
+                    Array.from(
+                        { length: queueLength / 2 },
+                        (_, index) => index * 2,
+                    ),
+                );
+                expect(limiter.pendingCount).toBe(0);
+                expect(counter.scans()).toBe(0);
+            } finally {
+                counter.restore();
+            }
+        });
+    });
+
+    it("keeps first in, first out when waiting tasks are aborted from the front, middle, and back", async () => {
+        const limiter = createLimiter({ concurrency: 1 });
+        let release: (() => void) | undefined;
+        const running = limiter.schedule(
+            () =>
+                new Promise<void>((resolve) => {
+                    release = resolve;
+                }),
+        );
+        const controllers = [0, 1, 2, 3, 4].map(() => new AbortController());
+        const started: number[] = [];
+        const results = controllers.map((controller, index) =>
+            limiter
+                .schedule(
+                    () => {
+                        started.push(index);
+                        return index;
+                    },
+                    { signal: controller.signal },
+                )
+                .catch(() => -1),
+        );
+
+        controllers[2]?.abort();
+        controllers[0]?.abort();
+        controllers[4]?.abort();
+        expect(limiter.pendingCount).toBe(2);
+
+        release?.();
+        await running;
+
+        await expect(Promise.all(results)).resolves.toEqual([-1, 1, -1, 3, -1]);
+        expect(started).toEqual([1, 3]);
+        expect(limiter.pendingCount).toBe(0);
+    });
 });
