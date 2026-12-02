@@ -47,6 +47,45 @@ function toMarkdown(
 - **Default:** `[]`
 - **Meaning:** More element names to remove with their content, such as `["nav", "footer"]`. ASCII letters are matched without regard to case. The always-removed elements below stay removed, and the `llm` preset's removals stay in place too.
 
+### `maxTokens`
+
+- **Type:** `number`
+- **Required:** no
+- **Default:** `undefined`, which keeps the whole document
+- **Meaning:** Hard ceiling for the returned Markdown, marker included. Blocks are kept in order, and the first block that does not fit is cut once: a paragraph, list item, or quote at a sentence end, a table between rows with its header kept, and a fenced code block between lines, which then gets its closing fence. Nothing after that block is kept, and the output does not end on a heading. Sentence ends are found with the `"en"` locale. Must be a positive integer, or `RangeError` is thrown. Trimming comes from `truncateMarkdownToTokens` in `@sgx4u/chunk`.
+
+### `countTokens`
+
+- **Type:** `(text: string) => number`
+- **Required:** no
+- **Default:** `estimateTokenCount` from `@sgx4u/chunk`
+- **Meaning:** Counts tokens for the budget, the marker, and `estimatedTokens`. Pass a real tokenizer for exact limits. It must return a non-negative finite number, or `RangeError` is thrown. A value that is not a function throws `TypeError`. It is also used for `estimatedTokens` when no `maxTokens` is set.
+
+### `truncationMarker`
+
+- **Type:** `((omitted: { blocks: number; tokens: number }) => string) | null`
+- **Required:** no
+- **Default:** `` (omitted) => `<!-- truncated: ${omitted.blocks} blocks, ~${omitted.tokens} tokens omitted -->` ``
+- **Meaning:** Builds the one marker appended when `maxTokens` cuts the document. `null` appends nothing. The marker counts toward `maxTokens`, so a marker that cannot fit throws `RangeError`; with the default marker that needs a `maxTokens` of about 13 or more. Anything else that is not a function or `null` throws `TypeError`.
+
+### `minimumCodeLines`
+
+- **Type:** `number`
+- **Required:** no
+- **Default:** `3`
+- **Meaning:** Code lines a cut fenced block must keep, besides the opening and closing fence. A block with fewer lines, or one that cannot keep this many, is dropped whole. Must be a positive integer, or `RangeError` is thrown.
+
+## Result
+
+The options-object form returns `{ markdown, truncated, omittedBlocks, estimatedTokens }`.
+
+- `markdown` is the converted text.
+- `truncated` is `true` when `maxTokens` cut the document, and `false` otherwise.
+- `omittedBlocks` is the number of blocks that were not kept in full. It is `0` exactly when `truncated` is `false`.
+- `estimatedTokens` is `countTokens` of `markdown`. With `maxTokens` set it is never more than `maxTokens`.
+
+The string form returns only the Markdown, cut to the budget when a budget was configured by `createMarkdownConverter`.
+
 ## Examples
 
 ````ts
@@ -63,7 +102,7 @@ toMarkdown({
     baseURL: "https://example.com/",
     dropElements: ["nav"],
 });
-// { markdown: "[Docs](https://example.com/docs)" }
+// { markdown: "[Docs](https://example.com/docs)", truncated: false, omittedBlocks: 0, estimatedTokens: 8 }
 
 toMarkdown("<p>snake_case, 2 * 3, and # not a heading</p>");
 // "snake_case, 2 * 3, and # not a heading"
@@ -82,7 +121,18 @@ toMarkdown({
     html: '<nav>Menu</nav><p>Hi <a href="javascript:void(0)">there</a>.</p><footer>© Acme</footer>',
     preset: "llm",
 });
-// { markdown: "Hi there." }
+// { markdown: "Hi there.", truncated: false, omittedBlocks: 0, estimatedTokens: 3 }
+
+toMarkdown({
+    html: `<h1>Guide</h1>${"<p>Some long paragraph of text.</p>".repeat(50)}`,
+    maxTokens: 60,
+});
+// {
+//     markdown: "# Guide\n\nSome long paragraph of text.\n\n…five more…\n\n<!-- truncated: 44 blocks, ~330 tokens omitted -->",
+//     truncated: true,
+//     omittedBlocks: 44,
+//     estimatedTokens: 60,
+// }
 ````
 
 ## Edge cases
@@ -103,4 +153,6 @@ Spans are not representable in a pipe table, so they are laid out to keep every 
 
 The `llm` preset removes more, so that only what the page says reaches a prompt. It removes `nav`, `aside`, `form`, `button`, and `dialog` with their content, any element with the `hidden` attribute or `aria-hidden="true"`, and any element whose `role` includes `navigation`, `banner`, `contentinfo`, or `complementary`. A `header` or `footer` is removed only when it is not inside `article`, `aside`, `blockquote`, `figure`, `main`, `nav`, or `section`, because inside those it holds a title, a byline, or a quote's source, and removing it would delete content. A link with no visible text or image, such as an icon-only link whose icon was removed, is removed, and so is a list item that is left with nothing. A link whose `href` starts with `javascript:`, `vbscript:`, or `data:` keeps its text without the link; browsers ignore leading control characters and spaces and any tab or newline in a scheme, so `java<tab>script:` is caught too. An `img` that is 1×1 (or 0×0) by its `width` and `height` attributes, or by `width` and `height` in `style`, is removed as a tracking pixel, and an `img` with a `data:` source keeps only its alt text. The checks run after `dropElements`, so a link whose only content you dropped is removed as well. Whitespace is collapsed the same way in both presets.
 
-A first argument that is neither a string nor an options object throws `TypeError`. With an options object, a non-string `html`, a non-string `preset`, a non-string `baseURL`, a `dropElements` that is not an array, or an entry that is not a string throws `TypeError`, and a `baseURL` that is not an absolute URL throws `RangeError`. Each message names the option path and the received value. An option set to `undefined` uses its default.
+A first argument that is neither a string nor an options object throws `TypeError`. With an options object, a non-string `html`, a non-string `preset`, a non-string `baseURL`, a `dropElements` that is not an array, or an entry that is not a string throws `TypeError`, a `countTokens` that is not a function or a `truncationMarker` that is not a function or `null` also throws `TypeError`, and a `baseURL` that is not an absolute URL throws `RangeError`, as do a `maxTokens` or `minimumCodeLines` that is not a positive integer and a `countTokens` that returns anything but a non-negative finite number. Each message names the option path and the received value. An option set to `undefined` uses its default.
+
+`maxTokens`, `countTokens`, `truncationMarker`, and `minimumCodeLines` are checked on every call, even when the HTML fits. Text cut by `maxTokens` has no trailing blank lines. When nothing fits and the marker is `null`, the result is `""` with `truncated` set. A custom `truncationMarker` that returns something other than a string throws `TypeError`.
