@@ -239,10 +239,11 @@ Every function in `@sgx4u/string`. A call that needs one value takes that value 
 
 ## `@sgx4u/string/html-parser`
 
-| Name                                                                    | Parameters                                                              | Returns                                                  | Description                                                          |
-| ----------------------------------------------------------------------- | ----------------------------------------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------------------- |
-| [`parseHTMLFragment`](./src/parse-html-fragment/parse-html-fragment.md) | value: string (required); maximumDepth?: number (optional, default 512) | `HTMLFragmentType \| undefined`                          | Builds a tree from HTML with a tolerant, non-recursive tree builder. |
-| [`tokenizeHTML`](./src/tokenize-html/tokenize-html.md)                  | value: string (required)                                                | `Generator<HTMLTokenType, void, undefined> \| undefined` | Splits HTML into tokens by the WHATWG tokenizer states.              |
+| Name                                                                                                | Parameters                                                              | Returns                                                  | Description                                                                                                                   |
+| --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| [`getHTMLAttributeURLScheme`](./src/get-html-attribute-url-scheme/get-html-attribute-url-scheme.md) | value: string (required)                                                | `string \| undefined`                                    | Returns the lowercase scheme of an HTML attribute URL, the way a browser reads it, or `undefined` when the URL has no scheme. |
+| [`parseHTMLFragment`](./src/parse-html-fragment/parse-html-fragment.md)                             | value: string (required); maximumDepth?: number (optional, default 512) | `HTMLFragmentType \| undefined`                          | Builds a tree from HTML with a tolerant, non-recursive tree builder.                                                          |
+| [`tokenizeHTML`](./src/tokenize-html/tokenize-html.md)                                              | value: string (required)                                                | `Generator<HTMLTokenType, void, undefined> \| undefined` | Splits HTML into tokens by the WHATWG tokenizer states.                                                                       |
 
 ## `@sgx4u/string/validators/locale`
 
