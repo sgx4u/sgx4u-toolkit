@@ -167,7 +167,7 @@ describe("toMarkdown invariants", () => {
                 ),
                 (pieces) => {
                     const markdown = toMarkdown(
-                        `<p>${pieces.join("").replace(">", "&gt;")}</p>`,
+                        `<p>${pieces.join("").replaceAll(">", "&gt;")}</p>`,
                     );
                     expect(markdown).not.toMatch(
                         /^(?:#{1,6}(?: |$)|>|[-+*](?: |$)|\d{1,9}[.)](?: |$)|-{3,}$|={1,}$)/,

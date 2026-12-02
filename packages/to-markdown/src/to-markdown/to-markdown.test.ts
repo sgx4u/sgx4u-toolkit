@@ -319,6 +319,16 @@ describe("toMarkdown", () => {
                 expected: "[x](/a\\)b\\()",
             },
             {
+                scenario: "backslash escaped so it cannot escape what follows",
+                html: '<a href="/a\\)b\\">x</a>',
+                expected: "[x](/a\\\\\\)b\\\\)",
+            },
+            {
+                scenario: "backslash escaped with balanced parentheses",
+                html: '<a href="/a\\(b)">x</a>',
+                expected: "[x](/a\\\\(b))",
+            },
+            {
                 scenario:
                     "surrounding whitespace and newlines stripped from the URL",
                 html: '<a href=" \n/x\ty ">x</a>',

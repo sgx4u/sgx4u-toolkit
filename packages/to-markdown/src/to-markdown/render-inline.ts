@@ -256,8 +256,9 @@ function trimControlsAndSpaces(text: string): string {
  * Makes a URL safe as a link destination.
  *
  * Spaces and angle brackets are percent-encoded, which the URL means the
- * same way. Parentheses are escaped only when unbalanced, so
- * `Markdown_(language)` stays readable.
+ * same way. A backslash is always escaped, because CommonMark would read
+ * one before punctuation as an escape and change the URL. Parentheses are
+ * escaped only when unbalanced, so `Markdown_(language)` stays readable.
  */
 function formatDestination(url: string): string {
     const encoded = url.replace(
@@ -265,9 +266,10 @@ function formatDestination(url: string): string {
         (character) => `%${character.charCodeAt(0).toString(16).toUpperCase()}`,
     );
 
-    return hasBalancedParentheses(encoded)
-        ? encoded
-        : encoded.replace(/[()]/g, "\\$&");
+    return encoded.replace(
+        hasBalancedParentheses(encoded) ? /\\/g : /[()\\]/g,
+        "\\$&",
+    );
 }
 
 function hasBalancedParentheses(text: string): boolean {
