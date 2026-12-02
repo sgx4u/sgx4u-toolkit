@@ -42,7 +42,8 @@ export interface CreateChunkerArgumentsType {
      * Default BCP 47 tag for sentence, word, and grapheme boundaries.
      *
      * Also used when the chunker's `truncateMarkdownToTokens` splits a
-     * paragraph or list item. The standalone function uses `"en"`.
+     * paragraph or list item, unless that call passes its own `locale`.
+     * The standalone function defaults to `"en"`.
      *
      * @defaultValue "en"
      */
@@ -81,7 +82,7 @@ export interface ChunkerType {
     /** Splits Markdown. A defined call field replaces the stored default. */
     chunkMarkdown: (chunkMarkdownArguments: ChunkArgumentsType) => ChunkType[];
 
-    /** Trims Markdown. `maxTokens` and `countTokens` fall back to the chunker. */
+    /** Trims Markdown. `maxTokens`, `countTokens`, and `locale` fall back to the chunker. */
     truncateMarkdownToTokens: (
         truncateArguments: BoundTruncateMarkdownArgumentsType,
     ) => TruncateMarkdownToTokensResultType;

@@ -95,20 +95,20 @@
             "name": "truncateMarkdownToTokens",
             "path": "dist/index.js",
             "import": "{ truncateMarkdownToTokens }",
-            "limit": "3.35 kB",
+            "limit": "3.45 kB",
             "brotli": true
         },
         {
             "name": "createChunker",
             "path": "dist/index.js",
             "import": "{ createChunker }",
-            "limit": "6.05 kB",
+            "limit": "6.15 kB",
             "brotli": true
         },
         {
             "name": "root",
             "path": "dist/index.js",
-            "limit": "6.10 kB",
+            "limit": "6.20 kB",
             "brotli": true
         }
     ]
