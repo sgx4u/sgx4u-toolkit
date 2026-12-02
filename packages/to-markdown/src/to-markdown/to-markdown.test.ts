@@ -588,6 +588,44 @@ describe("toMarkdown", () => {
     describe("lists", () => {
         it.each([
             {
+                scenario: "a rule in a dash list item",
+                html: "<ul><li><hr></li></ul>",
+                expected: "- ***",
+            },
+            {
+                scenario: "a rule and a paragraph in a dash list item",
+                html: "<ul><li><hr><p>x</p></li></ul>",
+                expected: "- ***\n\n  x",
+            },
+            {
+                scenario: "a rule in a nested dash list item",
+                html: "<ul><li><ul><li><hr></li></ul></li></ul>",
+                expected: "- - ***",
+            },
+            {
+                scenario: "a rule in an asterisk list item",
+                html: "<ul><li>a</li></ul><ul><li><hr></li></ul>",
+                expected: "- a\n\n* ---",
+            },
+            {
+                scenario: "a rule in an ordered list item",
+                html: "<ol><li><hr></li></ol>",
+                expected: "1. ---",
+            },
+            {
+                scenario: "a dash run in a list item",
+                html: "<ul><li>--</li></ul>",
+                expected: "- \\--",
+            },
+        ])(
+            "keeps $scenario from reading as a thematic break",
+            ({ html, expected }) => {
+                expect(toMarkdown(html)).toBe(expected);
+            },
+        );
+
+        it.each([
+            {
                 scenario: "an unordered list",
                 html: "<ul><li>a</li><li>b</li></ul>",
                 expected: "- a\n- b",
