@@ -31,7 +31,8 @@ import type { SanitizerElementEntryType } from "../index.js";
  *   one bad candidate, commas inside a URL, and parenthesised descriptors; ping, background, lowsrc, and longdesc scheme-checked, including a later javascript URL in ping; target forces rel=noopener noreferrer, merged with an allowed rel
  * - comments: dropped by default; kept by config when they re-parse as one
  *   comment; dropped when their data could end the comment early
- * - text: escaped, including quotes, `&`, `<`, and `>`
+ * - text: escaped, including quotes, `&`, `<`, and `>`; U+0000 and lone
+ *   surrogates written as U+FFFD, including in attributes and comments
  * - properties: idempotence; no on* attribute, script or style element,
  *   or disallowed scheme in the output
  */
@@ -126,6 +127,18 @@ describe("sanitizeHTML", () => {
             expect(sanitizeHTML("<b title='a\"b&c<d>e'>x</b>")).toBe(
                 '<b title="a&quot;b&amp;c&lt;d&gt;e">x</b>',
             );
+        });
+
+        it("writes U+0000 and lone surrogates as U+FFFD in text and attributes", () => {
+            expect(sanitizeHTML("<p>a\u0000b</p>")).toBe("<p>a\uFFFDb</p>");
+            expect(sanitizeHTML("<p>&#0;</p>")).toBe("<p>\uFFFD</p>");
+            expect(sanitizeHTML('<p title="a\u0000b">x</p>')).toBe(
+                '<p title="a\uFFFDb">x</p>',
+            );
+            expect(sanitizeHTML('<p title="\uD800">\uDFFF</p>')).toBe(
+                '<p title="\uFFFD">\uFFFD</p>',
+            );
+            expect(sanitizeHTML("<p>👍</p>")).toBe("<p>👍</p>");
         });
 
         it("keeps data attributes only when dataAttributes is true and the name is plain", () => {
@@ -437,6 +450,15 @@ describe("sanitizeHTML", () => {
         it("keeps a comment when comments is true", () => {
             expect(sanitizer.sanitizeHTML("a<!-- note - here -->b")).toBe(
                 "a<!-- note - here -->b",
+            );
+        });
+
+        it("writes U+0000 and lone surrogates as U+FFFD in comment data", () => {
+            expect(sanitizer.sanitizeHTML("<!--a\u0000b-->")).toBe(
+                "<!--a\uFFFDb-->",
+            );
+            expect(sanitizer.sanitizeHTML("<!--\uD800x\uDFFF-->")).toBe(
+                "<!--\uFFFDx\uFFFD-->",
             );
         });
 

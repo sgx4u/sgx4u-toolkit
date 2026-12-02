@@ -176,7 +176,7 @@ function serializeSanitizedNodes({
 
         if (node.type === "comment") {
             if (policy.comments && isSerializableComment(node.data)) {
-                output += `<!--${node.data}-->`;
+                output += `<!--${replaceInvalidScalarValues(node.data)}-->`;
             }
             continue;
         }
@@ -441,7 +441,26 @@ function isSerializableComment(data: string): boolean {
     );
 }
 
-/** `escapeHTML` returns a string for every string input. */
+/**
+ * Maps U+0000 and lone surrogates to U+FFFD, then escapes markup.
+ *
+ * The HTML parser already does this in attributes and comments, but
+ * keeps a raw NUL in the data state (ordinary text). Writing every text
+ * and attribute value through this helper means the output never
+ * contains a NUL that would fail a PostgreSQL `text` insert, or a lone
+ * surrogate that a strict UTF-8 encoder would reject.
+ */
 function escapeText(value: string): string {
-    return escapeHTML(value) as string;
+    return escapeHTML(replaceInvalidScalarValues(value)) as string;
+}
+
+/**
+ * Maps U+0000 and lone surrogates to U+FFFD.
+ *
+ * `toWellFormed` is the same replacement `String.prototype.toWellFormed`
+ * makes. Comment data uses this without HTML escaping, because a comment
+ * must keep its raw text.
+ */
+function replaceInvalidScalarValues(value: string): string {
+    return value.replaceAll("\0", "\uFFFD").toWellFormed();
 }
