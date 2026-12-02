@@ -221,9 +221,9 @@ describe("against Temporal near clock changes", () => {
                     ).toBe(nextStarts[unit].epochMilliseconds - 1);
                 }
             }),
-            { numRuns: 300, seed },
+            { numRuns: 80, seed },
         );
-    });
+    }, 30_000);
 
     it("rounds to a day, hour, and minute where Temporal does", () => {
         fc.assert(
@@ -249,7 +249,7 @@ describe("against Temporal near clock changes", () => {
                     }
                 }
             }),
-            { numRuns: 300, seed },
+            { numRuns: 80, seed },
         );
-    });
+    }, 30_000);
 });

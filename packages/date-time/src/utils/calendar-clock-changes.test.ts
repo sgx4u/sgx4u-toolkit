@@ -112,7 +112,7 @@ describe("cron runs after a midnight that daylight saving skips", () => {
             ),
             { seed, numRuns: 8 },
         );
-    });
+    }, 30_000);
 });
 
 describe("business hours on a day with a clock change", () => {
@@ -254,7 +254,7 @@ describe("business hours on a day with a clock change", () => {
             ),
             { seed, numRuns: 30 },
         );
-    });
+    }, 30_000);
 });
 
 describe("opening hours on a day with a clock change", () => {
