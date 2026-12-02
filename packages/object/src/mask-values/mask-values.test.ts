@@ -256,3 +256,32 @@ describe("maskValues received-value wording", () => {
         );
     });
 });
+
+describe("maskValues batches", () => {
+    it("masks several paths under one parent without editing the input", () => {
+        const object = { user: { password: "a", token: "b", name: "Ada" } };
+        const result = maskValues({
+            object,
+            paths: ["user.password", "user.token"],
+        }) as typeof object;
+
+        expect(result.user.name).toBe("Ada");
+        expect(result.user.password).not.toBe("a");
+        expect(result.user.password).toBe(result.user.token);
+        expect(object.user.password).toBe("a");
+        expect(object.user.token).toBe("b");
+    });
+
+    it("does not edit the replacement value when a later path goes inside it", () => {
+        const replaceWith = { secret: "x" };
+        const result = maskValues({
+            object: { a: 1, b: { secret: 2 } },
+            paths: ["a", "a.secret"],
+            replaceWith,
+        }) as { a: { secret: unknown } };
+
+        expect(result.a).not.toBe(replaceWith);
+        expect(result.a).toEqual({ secret: replaceWith });
+        expect(replaceWith).toEqual({ secret: "x" });
+    });
+});
