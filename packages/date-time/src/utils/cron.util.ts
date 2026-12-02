@@ -260,6 +260,7 @@ export function upcomingCronRuns({
 }): Date[] {
     const runs: Date[] = [];
     if (
+        start % 1_000 === 0 &&
         cronMatches({ schedule, epochMilliseconds: start, timeZone }) &&
         !isLaterRepeatedInstant({
             functionName: functionName,
