@@ -880,9 +880,11 @@ function addNullToSchema(node: JsonSchemaObjectType): string | undefined {
 /**
  * Lets `enum`, `const`, and `anyOf` accept null once `type` does.
  *
- * Widening `type` alone leaves a value list or a union that still rejects
- * null, so the property could never be sent as null. A `const` becomes a
- * two-value enum, and a union gets a null branch.
+ * Widening `type` alone leaves a value list or a union that a JSON Schema
+ * validator still rejects null for. OpenAI's own optional-field example
+ * widens only `type`, so this is not something its decoder is known to need.
+ * It makes the schema consistent, and it is valid either way. A `const`
+ * becomes a two-value enum, and a union gets a null branch.
  */
 function allowNullValue(node: JsonSchemaObjectType): void {
     if (Array.isArray(node.enum)) {

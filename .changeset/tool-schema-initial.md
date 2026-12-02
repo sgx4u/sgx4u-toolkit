@@ -22,7 +22,7 @@ Added: `toMCPToolSchema`, `toMCPTool`, and `checkMCPToolSchema` from `@sgx4u/too
 
 Fixed: `toToolSchema` and `toTool` read a callable Standard JSON Schema, such as an ArkType type. They returned `undefined` for it before.
 
-Fixed: `toToolSchema` and `toTool` let an optional OpenAI property that has an `enum`, a `const`, or an `anyOf` accept `null`. The type allowed `null`, but the value list did not, so the model could never send it.
+Fixed: `toToolSchema` and `toTool` let an optional OpenAI property that has an `enum`, a `const`, or an `anyOf` accept `null`. The type allowed `null`, but the value list did not, so a JSON Schema validator rejected the `null` the schema invited. OpenAI's own optional-field example leaves the enum as is, and the widened form is valid under both readings.
 
 Fixed: `toToolSchema` and `toTool` no longer append "Dropped unsupported keyword" to the description for `$schema`, `$id`, `examples`, and the other pure annotations. Zod and Valibot emit `$schema` on every schema. A constraint of 1 now reads "1 character", "1 item", or "1 property".
 
