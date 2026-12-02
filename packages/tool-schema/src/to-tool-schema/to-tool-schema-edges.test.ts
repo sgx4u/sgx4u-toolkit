@@ -947,3 +947,82 @@ describe("callable Standard JSON Schema", () => {
         ).toBeUndefined();
     });
 });
+
+describe("callable Standard JSON Schema", () => {
+    // ArkType types are functions that also carry `~standard`.
+    function callableSchema(document: Record<string, unknown>): unknown {
+        const schema = (): void => undefined;
+        Object.defineProperty(schema, "~standard", {
+            value: {
+                version: 1,
+                vendor: "arktype",
+                jsonSchema: {
+                    input: () => document,
+                    output: () => ({ type: "string" }),
+                },
+            },
+        });
+        return schema;
+    }
+
+    it("is read like an object schema", () => {
+        const document = {
+            type: "object",
+            properties: { name: { type: "string" } },
+            required: ["name"],
+        };
+        expect(
+            toToolSchema({
+                schema: callableSchema(document),
+                provider: "mcp",
+            })?.jsonSchema,
+        ).toEqual(document);
+        expect(
+            toToolSchema({
+                schema: callableSchema(document),
+                provider: "mcp",
+                io: "output",
+            })?.jsonSchema,
+        ).toEqual({ type: "string" });
+        expect(
+            toTool({
+                name: "get_name",
+                schema: callableSchema(document),
+                provider: "openai",
+            })?.tool,
+        ).toMatchObject({ type: "function", name: "get_name" });
+    });
+
+    it("is not a schema when the function has no Standard JSON Schema", () => {
+        expect(
+            toToolSchema({ schema: () => undefined, provider: "mcp" }),
+        ).toBeUndefined();
+    });
+});
+
+describe("checkToolSchema argument errors", () => {
+    const schema = { type: "object", properties: {} };
+
+    it("names checkToolSchema, not toToolSchema", () => {
+        expect(() =>
+            checkToolSchema({ schema, provider: "nope" as never }),
+        ).toThrow(/^checkToolSchema: expected "options\.provider"/);
+        expect(() => checkToolSchema({ provider: "openai" } as never)).toThrow(
+            /^checkToolSchema: expected "options\.schema"/,
+        );
+    });
+
+    it("reports an undefined entry in schemas as not a schema", () => {
+        const warnings = checkToolSchema({
+            schema,
+            provider: "anthropic",
+            schemas: [undefined, null, schema],
+        });
+        expect(
+            warnings?.filter((warning) => warning.keyword === "schema"),
+        ).toEqual([
+            expect.objectContaining({ path: "/schemas/0" }),
+            expect.objectContaining({ path: "/schemas/1" }),
+        ]);
+    });
+});
