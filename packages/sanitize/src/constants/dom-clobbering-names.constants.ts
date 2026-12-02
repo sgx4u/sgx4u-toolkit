@@ -22,6 +22,8 @@
  * Chromium names that are not in this IDL snapshot live in
  * {@link chromiumDocumentClobberingNames}, beside this string, so a
  * later IDL refresh does not drop them and the two sources stay distinct.
+ * That extra list includes document-chain names and element-level names
+ * (`Element` / `HTMLElement`) that clobber on a `<form>` in Chromium.
  */
 const domClobberingNames = `
     ATTRIBUTE_NODE CDATA_SECTION_NODE COMMENT_NODE DOCUMENT_FRAGMENT_NODE DOCUMENT_NODE
@@ -142,23 +144,28 @@ const domClobberingNames = `
 `;
 
 /**
- * Names observed on Chromium 156's `document` prototype chain that are
- * not in the `@webref/idl` snapshot above.
+ * Names observed on Chromium's `document` prototype chain, and on
+ * `Element` / `HTMLElement`, that are not in the `@webref/idl` snapshot
+ * above. The element-level names clobber on a `<form>` when a control
+ * or image uses them as `id` or `name`.
  *
  * They are vendor-prefixed, legacy, or experimental, so they never
- * appear in the IDL, and each one really clobbers in Chromium (R&D
- * audit, December 2026). This list is not generated; it is kept next to
- * the IDL names so their provenance stays accurate.
+ * appear in the IDL, and each one really clobbers in Chromium. This
+ * list is not generated; it is kept next to the IDL names so their
+ * provenance stays accurate.
  */
 const chromiumDocumentClobberingNames = `
-    browsingTopics caretRangeFromPoint featurePolicy
+    ariaActionsElements browsingTopics caretRangeFromPoint featurePolicy
+    focusGroup focusGroupStart
     onbeforecopy onbeforecut onbeforepaste
     oncontentvisibilityautostatechange onmousewheel onsearch
     onscrollsnapchange onscrollsnapchanging
     onwebkitfullscreenchange onwebkitfullscreenerror
+    scrollIntoViewIfNeeded
     webkitCancelFullScreen webkitCurrentFullScreenElement
     webkitExitFullscreen webkitFullscreenElement webkitFullscreenEnabled
-    webkitHidden webkitIsFullScreen webkitVisibilityState
+    webkitHidden webkitIsFullScreen webkitRequestFullScreen
+    webkitRequestFullscreen webkitVisibilityState
     xmlEncoding xmlStandalone xmlVersion
 `;
 

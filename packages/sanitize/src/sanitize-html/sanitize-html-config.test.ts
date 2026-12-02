@@ -435,9 +435,12 @@ describe("sanitizeHTML with a custom config", () => {
         });
 
         it.each([
+            "ariaActionsElements",
             "browsingTopics",
             "caretRangeFromPoint",
             "featurePolicy",
+            "focusGroup",
+            "focusGroupStart",
             "onbeforecopy",
             "onbeforecut",
             "onbeforepaste",
@@ -448,6 +451,7 @@ describe("sanitizeHTML with a custom config", () => {
             "onscrollsnapchanging",
             "onwebkitfullscreenchange",
             "onwebkitfullscreenerror",
+            "scrollIntoViewIfNeeded",
             "webkitCancelFullScreen",
             "webkitCurrentFullScreenElement",
             "webkitExitFullscreen",
@@ -455,6 +459,8 @@ describe("sanitizeHTML with a custom config", () => {
             "webkitFullscreenEnabled",
             "webkitHidden",
             "webkitIsFullScreen",
+            "webkitRequestFullScreen",
+            "webkitRequestFullscreen",
             "webkitVisibilityState",
             "xmlEncoding",
             "xmlStandalone",
