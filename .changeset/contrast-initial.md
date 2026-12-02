@@ -19,3 +19,5 @@ Added: `getWCAGContrastLevel` returns `"AAA"`, `"AA"`, or `"fail"` for the stron
 Added: `getNearestPassingColor` returns the nearest lowercase `#rrggbb` whose contrast meets the same threshold. It searches OKLCH lightness and reduces chroma to stay inside sRGB. When neither black nor white can reach the threshold, it returns `undefined`.
 
 Added: `RGBColor`, `WCAGContrastLevelType`, `WCAGContrastUsageType`, and `WCAGContrastRatingType` describe a color and the WCAG level, usage, and rating.
+
+Fixed: `parseColor` and every function that reads a color string ignore only CSS whitespace (space, tab, line feed, carriage return, and form feed). A color with U+00A0, U+FEFF, a vertical tab, or another Unicode space around it or between components returned a color before, and now returns `undefined`, as a browser rejects it.
