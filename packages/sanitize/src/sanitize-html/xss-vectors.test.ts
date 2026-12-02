@@ -97,6 +97,13 @@ describe("XSS vectors", () => {
                 output: '<img srcset="a.png 1x, data:x 2x">',
             },
             { scenario: "an svg element", output: "<svg></svg>" },
+            { scenario: "a comment that is never closed", output: "<!-- x" },
+            { scenario: "a comment that opens with >", output: "<!--> x -->" },
+            { scenario: "a comment that nests", output: "<!-- a <!-- b -->" },
+            {
+                scenario: "a stray bracket after a comment",
+                output: "<!--a-->b<",
+            },
         ])("flags $scenario", ({ output }) => {
             expect(findUnsafeOutput(output)).toBeDefined();
         });
@@ -112,6 +119,12 @@ describe("XSS vectors", () => {
             expect(
                 findUnsafeOutput('<a href="tel:1">y</a>', ["http"], config),
             ).toBe("href scheme tel");
+        });
+
+        it("accepts markup inside a comment", () => {
+            expect(
+                findUnsafeOutput("<!-- <script>x</script> --><p>y</p>"),
+            ).toBeUndefined();
         });
 
         it("accepts safe output", () => {

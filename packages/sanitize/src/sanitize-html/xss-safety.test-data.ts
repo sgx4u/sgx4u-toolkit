@@ -166,10 +166,23 @@ export function findUnsafeOutput(
     allowedSchemes: readonly string[] = ["http", "https", "mailto"],
     config?: SanitizerType["config"],
 ): string | undefined {
-    // A kept comment may hold `<` in its data, so check the comments on
-    // their own and the rest of the string without them.
-    const comments = [...output.matchAll(/<!--([\s\S]*?)-->/gu)];
-    for (const [, data = ""] of comments) {
+    // A kept comment may hold `<` in its data, so each comment is checked on
+    // its own and the stray-`<` check runs on the text around the comments.
+    // The scan is by position, not a replace, so nothing is left to re-form.
+    let outsideComments = "";
+    let position = 0;
+    for (;;) {
+        const start = output.indexOf("<!--", position);
+        if (start === -1) {
+            outsideComments += output.slice(position);
+            break;
+        }
+        outsideComments += output.slice(position, start);
+        const end = output.indexOf("-->", start + "<!--".length);
+        if (end === -1) {
+            return "comment that is never closed";
+        }
+        const data = output.slice(start + "<!--".length, end);
         if (
             data.startsWith(">") ||
             data.startsWith("->") ||
@@ -179,10 +192,10 @@ export function findUnsafeOutput(
         ) {
             return `comment that ends or nests early: ${data}`;
         }
+        position = end + "-->".length;
     }
-    const withoutComments = output.replaceAll(/<!--[\s\S]*?-->/gu, "");
     const strayBracket = /<(?![a-z][a-z0-9]*[\s>]|\/[a-z][a-z0-9]*>)/u.exec(
-        withoutComments,
+        outsideComments,
     );
     if (strayBracket !== null) {
         return `stray < at ${strayBracket.index}`;
