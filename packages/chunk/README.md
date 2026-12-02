@@ -90,7 +90,7 @@ chunker.chunkText({ text: "hello" });
 
 <h2 id="chunking">✂️ Chunking</h2>
 
-`chunkText` splits at the largest natural boundary that fits: a blank line, a line break, a sentence, a word, then a grapheme. Adjacent pieces are packed up to `maxTokens`. Overlap starts on a sentence boundary, is never more than `overlapTokens`, and is shrunk so the chunk still fits. `text` is `input.slice(start, end)`. `headingPath` is empty.
+`chunkText` splits at the largest natural boundary that fits: a blank line, a line break, a sentence, a word, then a grapheme. A document that already fits is returned as one chunk. Adjacent pieces are packed up to `maxTokens` by bisection, so a custom `countTokens` must never count fewer tokens for a longer text than for a prefix of it. Overlap starts on a sentence boundary, is never more than `overlapTokens`, and is shrunk so the chunk still fits. `text` is `input.slice(start, end)`. `headingPath` is empty.
 
 `chunkMarkdown` uses the same options. It keeps an ATX or setext heading with the content that follows it. It does not split a fenced code block, a GFM table, or a list item unless that block alone exceeds `maxTokens`. A fence then splits on lines and each part is reopened with the same fence and info string. A table splits on rows and repeats the header and separator. Those parts set `start` and `end` to the original span, so `text` is longer than the slice. `headingPath` is the outline at the start of the chunk.
 
@@ -158,6 +158,8 @@ These functions throw. The message names the argument and the value received.
 ### `countTokens`
 
 - **Default:** `estimateTokenCount`
+
+A longer text must never count fewer tokens than a text it starts with. Packing and fence or table splits rely on that.
 
 ### `locale`
 

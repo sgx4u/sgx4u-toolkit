@@ -12,6 +12,24 @@ function countCodePoints(text: string): number {
     return [...text].length;
 }
 
+function measureCountTokens(countTokens: (text: string) => number) {
+    let charactersCounted = 0;
+    return {
+        countTokens: (text: string): number => {
+            charactersCounted += text.length;
+            return countTokens(text);
+        },
+        charactersCounted: () => charactersCounted,
+    };
+}
+
+function repeatedParagraphs(paragraphCount: number): string {
+    return Array.from(
+        { length: paragraphCount },
+        (_, index) => `Paragraph number ${index} has a short sentence.\n\n`,
+    ).join("");
+}
+
 const document = `# Guide
 
 Intro text stays here.
@@ -783,5 +801,104 @@ describe("chunkMarkdown", () => {
             })[1]?.start ?? 0,
         );
         expect(chunks.every((chunk) => chunk.tokenCount <= 4)).toBe(true);
+    });
+
+    it("returns a document that already fits as one unchanged chunk", () => {
+        const text = "# Guide\n\nHello there.\n";
+        const chunks = chunkMarkdown({
+            text,
+            maxTokens: 1_000,
+            overlapTokens: 0,
+        });
+        expect(chunks).toHaveLength(1);
+        expect(chunks[0]?.text).toBe(text);
+        expect(chunks[0]?.start).toBe(0);
+        expect(chunks[0]?.end).toBe(text.length);
+        expect(chunks[0]?.headingPath).toEqual(["Guide"]);
+        expect(chunks[0]?.tokenCount).toBe(estimateTokenCount(text));
+    });
+
+    it("counts a near-linear amount of text when many short paragraphs fit in one large budget", () => {
+        const text = repeatedParagraphs(1024);
+        const measured = measureCountTokens(estimateTokenCount);
+        const chunks = chunkMarkdown({
+            text,
+            maxTokens: 1_000_000,
+            overlapTokens: 0,
+            countTokens: measured.countTokens,
+        });
+        expect(chunks).toHaveLength(1);
+        expect(chunks[0]?.text).toBe(text);
+        // A linear pack would re-count a growing prefix, about half the
+        // paragraph count times the document length. The all-fit path
+        // should count the document only a handful of times.
+        expect(measured.charactersCounted()).toBeLessThan(text.length * 8);
+    });
+
+    it("counts a near-linear amount of text when packing many short paragraphs into a few large chunks", () => {
+        const text = repeatedParagraphs(1024);
+        const maxTokens = Math.max(1, Math.ceil(estimateTokenCount(text) / 2));
+        const measured = measureCountTokens(estimateTokenCount);
+        const chunks = chunkMarkdown({
+            text,
+            maxTokens,
+            overlapTokens: 0,
+            countTokens: measured.countTokens,
+        });
+        expect(chunks.length).toBeGreaterThan(1);
+        expect(chunks.every((chunk) => chunk.tokenCount <= maxTokens)).toBe(
+            true,
+        );
+        expect(
+            chunks.map((chunk) => text.slice(chunk.start, chunk.end)).join(""),
+        ).toBe(text);
+        // Linear packing of two half-sized groups is about a quarter of the
+        // paragraph count times the document length. Bisection stays well
+        // below that.
+        expect(measured.charactersCounted()).toBeLessThan(text.length * 64);
+    });
+
+    it("counts a near-linear amount of text when splitting a long fence under a large budget", () => {
+        const lineCount = 1024;
+        const lines = Array.from(
+            { length: lineCount },
+            (_, index) => `const value${index} = ${index};`,
+        );
+        const text = "```js\n" + lines.join("\n") + "\n```\n";
+        const maxTokens = Math.max(8, Math.ceil(estimateTokenCount(text) / 2));
+        const measured = measureCountTokens(estimateTokenCount);
+        const chunks = chunkMarkdown({
+            text,
+            maxTokens,
+            overlapTokens: 0,
+            countTokens: measured.countTokens,
+        });
+        expect(chunks.length).toBeGreaterThan(1);
+        expect(chunks.every((chunk) => chunk.tokenCount <= maxTokens)).toBe(
+            true,
+        );
+        expect(measured.charactersCounted()).toBeLessThan(text.length * 64);
+    });
+
+    it("counts a near-linear amount of text when splitting a long table under a large budget", () => {
+        const rowCount = 1024;
+        const rows = Array.from(
+            { length: rowCount },
+            (_, index) => `| item${index} | ${index} |`,
+        );
+        const text = `| name | cost |\n| ---- | ---- |\n${rows.join("\n")}\n`;
+        const maxTokens = Math.max(8, Math.ceil(estimateTokenCount(text) / 2));
+        const measured = measureCountTokens(estimateTokenCount);
+        const chunks = chunkMarkdown({
+            text,
+            maxTokens,
+            overlapTokens: 0,
+            countTokens: measured.countTokens,
+        });
+        expect(chunks.length).toBeGreaterThan(1);
+        expect(chunks.every((chunk) => chunk.tokenCount <= maxTokens)).toBe(
+            true,
+        );
+        expect(measured.charactersCounted()).toBeLessThan(text.length * 64);
     });
 });
