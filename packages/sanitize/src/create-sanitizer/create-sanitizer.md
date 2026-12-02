@@ -53,16 +53,16 @@ createSanitizer({ attributes: ["id"] }).config.needsDomClobberingDenylist;
 
 ## How each field is applied
 
-| Field                         | What `sanitizeHTML` does with it                                                                                                             |
-| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `elements`                    | Keeps these elements and only the attributes listed for them, plus the global `attributes`. Every other element is dropped with its subtree. |
-| `removeElements`              | Takes a name out of `elements`, so the element is dropped with its subtree.                                                                  |
-| `replaceWithChildrenElements` | Replaces the element with its children, then sanitizes the output again until a pass unwraps nothing.                                        |
-| `attributes`                  | Allowed on every kept element. An element entry adds its own.                                                                                |
-| `removeAttributes`            | Takes a name out of every kept element, and an entry's own `removeAttributes` takes it out of that element only.                             |
-| `allowedURLSchemes`           | Schemes a URL attribute may use, including each `srcset` candidate. Relative URLs are always kept.                                           |
-| `comments`                    | Keeps comments that re-parse as one comment.                                                                                                 |
-| `dataAttributes`              | Keeps `data-*` attributes with plain lowercase names.                                                                                        |
+| Field                         | What `sanitizeHTML` does with it                                                                                                                              |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `elements`                    | Keeps these elements and only the attributes listed for them, plus the global `attributes`. Every other element is dropped with its subtree.                  |
+| `removeElements`              | Takes a name out of `elements`, so the element is dropped with its subtree.                                                                                   |
+| `replaceWithChildrenElements` | Replaces the element with its children, then sanitizes the output once more so the parser can settle any new nesting. At most two parse-and-write passes run. |
+| `attributes`                  | Allowed on every kept element. An element entry adds its own.                                                                                                 |
+| `removeAttributes`            | Takes a name out of every kept element, and an entry's own `removeAttributes` takes it out of that element only.                                              |
+| `allowedURLSchemes`           | Schemes a URL attribute may use, including each `srcset` candidate. Relative URLs are always kept.                                                            |
+| `comments`                    | Keeps comments that re-parse as one comment.                                                                                                                  |
+| `dataAttributes`              | Keeps `data-*` attributes with plain lowercase names.                                                                                                         |
 
 ```ts
 const docs = createSanitizer({
