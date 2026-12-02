@@ -342,6 +342,14 @@ describe("sanitizeHTML with a custom config", () => {
             );
         });
 
+        it("does not rewrite hash-route or text-fragment hrefs", () => {
+            expect(
+                allowIDAndName.sanitizeHTML(
+                    '<a href="#/route">a</a><a href="#:~:text=foo">b</a>',
+                ),
+            ).toBe('<a href="#/route">a</a><a href="#:~:text=foo">b</a>');
+        });
+
         it("rewrites for, headers, ARIA IDREFs, and usemap hashes to match the prefix", () => {
             expect(
                 allowReferences.sanitizeHTML(
