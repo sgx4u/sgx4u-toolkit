@@ -21,6 +21,62 @@ function textStream(
 }
 
 describe("createJSONStream", () => {
+    it("yields the complete value when text follows it, wherever the chunks split", async () => {
+        const cases: [string[], unknown][] = [
+            [['{"a":1} junk'], { a: 1 }],
+            [['{"a":1}', " junk"], { a: 1 }],
+            [['{"a":', "1} ju", "nk"], { a: 1 }],
+            [['{"a":1} {"b":2}'], { a: 1 }],
+            [["[1,2] ]"], [1, 2]],
+            [['{"a":1}}'], { a: 1 }],
+            [['"s" t'], "s"],
+            [["12 x"], 12],
+        ];
+        for (const [chunks, value] of cases) {
+            const updates = await collect(
+                createJSONStream().read(textStream(chunks)),
+            );
+            expect(updates.at(-1)).toEqual({ value, complete: true });
+        }
+    });
+
+    it("validates the value once when text follows it", async () => {
+        const schema: StandardSchemaV1<unknown, { a: number }> = {
+            "~standard": {
+                version: 1,
+                vendor: "example",
+                validate: (value) => ({ value: value as { a: number } }),
+            },
+        };
+        for (const chunks of [['{"a":1} junk'], ['{"a":1}', " junk"]]) {
+            await expect(
+                collect(createJSONStream({ schema }).read(textStream(chunks))),
+            ).resolves.toEqual([
+                { value: { a: 1 }, complete: true, issues: [] },
+            ]);
+        }
+    });
+
+    it("cancels the source once text follows the complete value", async () => {
+        let cancelled = false;
+        const source = new ReadableStream<string>({
+            start(controller) {
+                controller.enqueue('{"a":1} junk');
+            },
+            cancel() {
+                cancelled = true;
+            },
+        });
+        await collect(createJSONStream().read(source));
+        expect(cancelled).toBe(true);
+    });
+
+    it("still ends without a value when the text is malformed inside the value", async () => {
+        await expect(
+            collect(createJSONStream().read(textStream(["12x"]))),
+        ).resolves.toEqual([]);
+    });
+
     it("does not repeat an update after a chunk that only names a key", async () => {
         const updates = await collect(
             createJSONStream().read(

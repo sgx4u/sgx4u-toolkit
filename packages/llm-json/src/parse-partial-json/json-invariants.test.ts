@@ -297,6 +297,38 @@ describe("JSON invariants", () => {
         );
     });
 
+    it("reads the same final value from a stream however text after it is split", async () => {
+        await fc.assert(
+            fc.asyncProperty(
+                fc.jsonValue({ maxDepth: 2 }),
+                fc.constantFrom(" junk", " ]", " {}", "\nx"),
+                fc.array(fc.integer({ min: 1, max: 6 }), { maxLength: 8 }),
+                async (value, trailing, widths) => {
+                    const text = JSON.stringify(value) + trailing;
+                    const chunks: string[] = [];
+                    let index = 0;
+                    for (const width of widths) {
+                        if (index >= text.length) break;
+                        chunks.push(text.slice(index, index + width));
+                        index += width;
+                    }
+                    if (index < text.length) chunks.push(text.slice(index));
+                    async function* source() {
+                        for (const chunk of chunks) yield chunk;
+                    }
+                    const updates = await collect(
+                        createJSONStream().read(source()),
+                    );
+                    expect(updates.at(-1)?.value).toEqual(
+                        JSON.parse(JSON.stringify(value)),
+                    );
+                    expect(updates.at(-1)?.complete).toBe(true);
+                },
+            ),
+            { numRuns: 40, seed: propertySeed },
+        );
+    });
+
     it("does not modify Object.prototype", () => {
         fc.assert(
             fc.property(jsonValue, (value) => {
