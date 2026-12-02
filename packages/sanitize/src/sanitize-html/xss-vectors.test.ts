@@ -61,6 +61,7 @@ describe("XSS vectors", () => {
                 "comments",
                 "data",
                 "default",
+                "https",
                 "idName",
                 "srcset",
                 "tel",
@@ -95,6 +96,14 @@ describe("XSS vectors", () => {
             {
                 scenario: "a data URL in srcset",
                 output: '<img srcset="a.png 1x, data:x 2x">',
+            },
+            {
+                scenario: "a javascript URL after a descriptor comma",
+                output: '<img srcset="a.png 1x,javascript:x 2x">',
+            },
+            {
+                scenario: "a data URL after a comma and a vertical tab",
+                output: '<img srcset="a.png 1x,\u000Bdata:x 2x">',
             },
             { scenario: "an svg element", output: "<svg></svg>" },
             { scenario: "a comment that is never closed", output: "<!-- x" },

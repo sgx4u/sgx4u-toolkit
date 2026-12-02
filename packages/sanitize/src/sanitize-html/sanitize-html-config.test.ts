@@ -219,6 +219,11 @@ describe("sanitizeHTML with a custom config", () => {
                     '<img srcset="a.png 1x, http://x/b.png 2x">',
                 ),
             ).toBe("<img>");
+            expect(
+                sanitizer.sanitizeHTML(
+                    '<img srcset="https://a.test/a.png 1x,http://tracker.example/pixel.gif 2x">',
+                ),
+            ).toBe("<img>");
         });
 
         it("still rejects javascript when the list is empty or wide", () => {

@@ -146,6 +146,11 @@ const urlValues = [
     "//example.com/x",
     "",
     "a.png 1x, javascript:alert(1) 2x",
+    "a.png 1x,javascript:alert(1) 2x",
+    "a.png 1x,data:text/html,x 2x",
+    "a.png 1x,\u000Bdata:text/html,x 2x",
+    "a.png,javascript:alert(1)",
+    "a.png 1x,http://example.com/x 2x",
     "a.png 1x, b.png 2x",
     "x`y",
     '"><script>alert(1)</script>',
@@ -155,10 +160,20 @@ const urlValues = [
 ];
 const quotes = ['"', "'", ""];
 
+const urlValueArbitrary = fc.oneof(
+    { weight: 3, arbitrary: fc.constantFrom(...urlValues) },
+    {
+        weight: 1,
+        arbitrary: fc
+            .tuple(fc.constantFrom(...urlValues), fc.constantFrom(...urlValues))
+            .map(([first, second]) => `${first},${second}`),
+    },
+);
+
 const attributeArbitrary = fc
     .tuple(
         fc.constantFrom(...attributeNames),
-        fc.constantFrom(...urlValues),
+        urlValueArbitrary,
         fc.constantFrom(...quotes),
         fc.constantFrom(" ", "\n", "/", "\t", "\f", ""),
         fc.constantFrom("=", " = ", "="),

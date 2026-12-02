@@ -22,8 +22,8 @@ export interface SanitizerPolicyType {
 /** Lowercase `data-` names that are safe to write back as attribute names. */
 const dataAttributePattern = /^data-[a-z0-9._-]+$/u;
 
-/** ASCII whitespace as the HTML standard defines it. */
-const srcsetSeparator = /[\t\n\f\r ]+/u;
+/** ASCII whitespace and commas, used to split a `srcset` value. */
+const srcsetSeparator = /[\t\n\f\r ,]+/u;
 
 /** Builds the lookup sets for one resolved config. */
 export function createSanitizerPolicy(
@@ -218,17 +218,18 @@ function isAllowedAttribute(
         return true;
     }
 
-    // Every whitespace-separated token is checked as if it were a URL, not
-    // only the ones the HTML standard reads as URLs. A `javascript:` token in
-    // descriptor position is inert in a standards-based browser, but a
-    // lenient `srcset` parser or an image proxy may read it as a candidate.
-    // One rejected token drops the whole `srcset`, so the kept value is
-    // always the author's own string.
+    // Every piece split on ASCII whitespace or a comma is checked as a URL,
+    // not only the candidates the HTML standard would read. A comma can end
+    // a candidate with no space after it, so `1x,javascript:x` is two pieces
+    // and Chromium will load the second. A comma inside a URL is also a
+    // split, so a value such as `a.png,data:x` is dropped. That is the
+    // fail-closed trade-off. One rejected piece drops the whole `srcset`,
+    // so the kept value is always the author's own string.
     const urls =
         attribute.name === "srcset"
             ? attribute.value
                   .split(srcsetSeparator)
-                  .map((token) => token.replaceAll(/^,+|,+$/gu, ""))
+                  .filter((token) => token !== "")
             : [attribute.value];
 
     return urls.every((url) => {

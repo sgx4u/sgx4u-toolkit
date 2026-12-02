@@ -39,6 +39,14 @@ export const xssVectorSanitizers: Record<
             { name: "img", attributes: ["src", "srcset"] },
         ],
     }),
+    https: createSanitizer({
+        ...defaultSanitizerConfig,
+        elements: [
+            ...defaultElementsWithout(["img"]),
+            { name: "img", attributes: ["src", "srcset"] },
+        ],
+        allowedURLSchemes: ["https"],
+    }),
     unwrap: createSanitizer({
         ...defaultSanitizerConfig,
         elements: defaultElementsWithout(["span"]),
@@ -123,32 +131,16 @@ export function readOracleScheme(url: string): string | undefined {
 }
 
 /**
- * Returns the tokens of a `srcset` value that are, or could be, URLs.
+ * Returns every non-empty piece of a `srcset` value after splitting on
+ * ASCII whitespace and commas.
  *
- * A candidate's URL is the first run of non-whitespace after the start or
- * after a comma, so `java<TAB>script:x` is the URL `java` and a
- * descriptor. Every token with a dangerous scheme is returned as well,
- * so the oracle errs on the side of flagging.
+ * This matches the sanitizer's fail-closed split, and stays independent
+ * of it: a comma with no space after it, such as `1x,javascript:x`, is
+ * two pieces, and a vertical tab stays attached so `readOracleScheme`
+ * can strip it as a leading control and still see the scheme.
  */
 function readOracleSrcsetTokens(value: string): string[] {
-    const tokens = value.split(/\s+/u).filter((token) => token !== "");
-    const urls: string[] = [];
-    let isURLNext = true;
-    for (const token of tokens) {
-        const trimmed = token.replaceAll(/^,+|,+$/gu, "");
-        const scheme = readOracleScheme(trimmed);
-        if (
-            isURLNext ||
-            token.startsWith(",") ||
-            scheme === "javascript" ||
-            scheme === "vbscript" ||
-            scheme === "data"
-        ) {
-            urls.push(trimmed);
-        }
-        isURLNext = token.endsWith(",");
-    }
-    return urls;
+    return value.split(/[\t\n\f\r ,]+/u).filter((token) => token !== "");
 }
 
 /**
