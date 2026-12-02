@@ -505,6 +505,11 @@ describe("toMarkdown", () => {
                 text: "a\\",
                 expected: "a\\\\",
             },
+            {
+                scenario: "a backslash before a space",
+                text: "a\\ b",
+                expected: "a\\\\ b",
+            },
             { scenario: "a hash mid-line", text: "a # b", expected: "a # b" },
             { scenario: "a pipe", text: "a | b", expected: "a | b" },
         ])("escapes $scenario only where needed", ({ text, expected }) => {
@@ -555,6 +560,12 @@ describe("toMarkdown", () => {
                 expected: "\\_ _ \\_",
             },
             { scenario: "a setext underline", text: "===", expected: "\\===" },
+            { scenario: "a lone dash", text: "-", expected: "\\-" },
+            {
+                scenario: "a short dash run, which underlines a heading",
+                text: "--",
+                expected: "\\--",
+            },
             {
                 scenario: "a table delimiter row",
                 text: "|---|:-:|",
