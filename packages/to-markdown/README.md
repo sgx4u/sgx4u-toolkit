@@ -7,7 +7,7 @@
 
 <h1 align="center">🌟 @sgx4u/to-markdown 🌟</h1>
 
-<h3 align="center">Replace this sentence with what <code>@sgx4u/to-markdown</code> does before the first release.</h3>
+<h3 align="center">Converts HTML to clean Markdown for LLM prompts and RAG, synchronously, without a DOM, on every runtime.</h3>
 
 <p align="center">
     <a href="../../.github/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sgx4u/sgx4u-toolkit/ci.yml?branch=develop&style=for-the-badge&label=ci&labelColor=353535" alt="ci" /></a>
@@ -23,19 +23,15 @@
 
 <h2 id="about">💫 About</h2>
 
-`packageIdentifier` returns `@sgx4u/to-markdown`. Replace the stub, and the sentence in the header, before the first release. The parameter list for every export is in [FUNCTIONS.md](./FUNCTIONS.md).
+`@sgx4u/to-markdown` turns HTML into Markdown that reads well in a prompt. It is pure TypeScript with no DOM, no native or WebAssembly build, and no async setup, so the same call gives the same output in Node, browsers, Deno, Bun, and Workers.
 
-Each function lives in its own kebab-case folder: `<name>.ts`,
-`<name>.type.ts` when the function has a public type, `<name>.test.ts`,
-and `<name>.md`. The folder has no `index.ts`. The guide headings, in
-order, are Import, Signature, Parameters, Examples, and Edge cases. Shared
-code lives in `constants/*.constants.ts`, `data/*.data.ts`, and
-`utils/*.util.ts` only when more than one function uses it. `src/index.ts`
-re-exports the public functions and their public types. `FUNCTIONS.md`
-lists every export. This package starts with that folder for
-`package-identifier`.
+Parsing comes from the shared `@sgx4u/string/html-parser` subpath, which decodes the full HTML5 character-reference table. That table is most of this package's size: importing `toMarkdown` costs about 16.8 kB brotli, of which about 14.9 kB is the parser.
 
-Experimental (`0.x`). Breaking changes may land in minor versions until 1.0.0.
+Text is escaped only where a character could start Markdown syntax, so `snake_case` and `2 * 3` stay as written. This differs on purpose from `escapeMarkdown` in `@sgx4u/string`, which escapes every ASCII punctuation character.
+
+Experimental (`0.x`). Breaking changes may land in minor versions until 1.0.0. Lists, blockquotes, fenced code, and definition lists come next, then GFM tables, an `llm` preset that removes page chrome, and token-budget trimming. Until then those elements fall back to plain paragraphs.
+
+The parameter list for every export is in [FUNCTIONS.md](./FUNCTIONS.md).
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -49,7 +45,7 @@ npm install @sgx4u/to-markdown    # npm
 yarn add @sgx4u/to-markdown       # yarn
 ```
 
-Requires Node `>=22.12`. The package publishes ESM (`import`) and CommonJS (`require`).
+Requires Node `>=22.12`. The package publishes ESM (`import`) and CommonJS (`require`). Its only runtime dependency is `@sgx4u/string`.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -58,9 +54,17 @@ Requires Node `>=22.12`. The package publishes ESM (`import`) and CommonJS (`req
 <h2 id="usage">💡 Usage</h2>
 
 ```ts
-import { packageIdentifier } from "@sgx4u/to-markdown";
+import { toMarkdown } from "@sgx4u/to-markdown";
 
-packageIdentifier(); // "@sgx4u/to-markdown"
+toMarkdown("<h1>Hi</h1><p>A <b>bold</b> move.</p>");
+// "# Hi\n\nA **bold** move."
+
+toMarkdown({
+    html: '<nav>Menu</nav><p>See <a href="/docs">the docs</a>.</p>',
+    baseURL: "https://example.com/",
+    dropElements: ["nav"],
+}).markdown;
+// "See [the docs](https://example.com/docs)."
 ```
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
@@ -69,7 +73,15 @@ packageIdentifier(); // "@sgx4u/to-markdown"
 
 <h2 id="functions">📘 Functions</h2>
 
-- [`packageIdentifier`](./src/package-identifier/package-identifier.md) returns the public package name `@sgx4u/to-markdown`. The stub exists so the new package typechecks, tests, and packs. Replace it before the first release.
+- [`toMarkdown`](./src/to-markdown/to-markdown.md) converts HTML to Markdown without a DOM. It handles headings, paragraphs, line breaks, rules, bold, italic, strikethrough, inline code, links, and images, and it always removes scripts, styles, embedded documents, and comments.
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+<br />
+
+<h2 id="conventions">📐 API conventions</h2>
+
+`toMarkdown` takes the HTML string directly, or one flat options object with an `html` field. It never throws for any HTML, including malformed HTML. It throws a built-in error only for a programming mistake, such as a first argument that is not a string or an object, or a `baseURL` that is not an absolute URL. The message names the argument and the received value. An option set to `undefined` uses its default.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
