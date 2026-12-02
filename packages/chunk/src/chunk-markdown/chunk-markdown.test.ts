@@ -901,6 +901,75 @@ describe("chunkMarkdown", () => {
         );
         expect(measured.charactersCounted()).toBeLessThan(text.length * 64);
     });
+    it("closes a chunk before a word that does not fit instead of cutting the word", () => {
+        const countCharacters = (text: string) => text.length;
+        const chunks = chunkMarkdown({
+            text: "alpha beta gamma delta epsilon zeta eta theta\n",
+            maxTokens: 24,
+            overlapTokens: 0,
+            countTokens: countCharacters,
+        });
+        expect(chunks.map((chunk) => chunk.text)).toEqual([
+            "alpha beta gamma delta ",
+            "epsilon zeta eta theta\n",
+        ]);
+        const heading = chunkMarkdown({
+            text: "# Title\n\nalpha beta gamma delta epsilon\n",
+            maxTokens: 20,
+            overlapTokens: 0,
+            countTokens: countCharacters,
+        });
+        expect(heading.map((chunk) => chunk.text)).toEqual([
+            "# Title\n\nalpha beta ",
+            "gamma delta epsilon\n",
+        ]);
+    });
+
+    it("still cuts inside a word that is longer than the whole ceiling", () => {
+        const chunks = chunkMarkdown({
+            text: "abcdefghijklmnopqrstuvwxyz\n",
+            maxTokens: 10,
+            overlapTokens: 0,
+            countTokens: (text) => text.length,
+        });
+        expect(chunks.map((chunk) => chunk.text).join("")).toBe(
+            "abcdefghijklmnopqrstuvwxyz\n",
+        );
+        expect(chunks.every((chunk) => chunk.tokenCount <= 10)).toBe(true);
+    });
+
+    it("never cuts a short word, however the prose and ceiling fall", () => {
+        const word = fc.stringMatching(/^[a-z]{1,6}$/u);
+        const paragraph = fc
+            .array(word, { minLength: 1, maxLength: 40 })
+            .map((words) => words.join(" "));
+        const blocks = fc
+            .array(paragraph, { minLength: 1, maxLength: 6 })
+            .map((paragraphs) => `${paragraphs.join("\n\n")}\n`);
+        fc.assert(
+            fc.property(
+                blocks,
+                fc.integer({ min: 12, max: 80 }),
+                fc.nat(6),
+                (text, maxTokens, overlap) => {
+                    const chunks = chunkMarkdown({
+                        text,
+                        maxTokens,
+                        overlapTokens: Math.min(overlap, maxTokens - 1),
+                        countTokens: (value) => value.length,
+                    });
+                    for (const chunk of chunks) {
+                        const before = text[chunk.end - 1] ?? "";
+                        const after = text[chunk.end] ?? "";
+                        expect(
+                            /[a-z]/u.test(before) && /[a-z]/u.test(after),
+                        ).toBe(false);
+                    }
+                },
+            ),
+            { numRuns: 200, seed: 20_261_130 },
+        );
+    });
 
     it("closes and reopens a fence with the document's own line break", () => {
         const body = "const a = 1;\r\nconst b = 2;\r\nconst c = 3;\r\n";
