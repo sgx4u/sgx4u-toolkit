@@ -19,6 +19,9 @@
  *
  * A browser can add properties later and a page can define its own
  * globals, so this list narrows the risk and does not remove it.
+ * Chromium names that are not in this IDL snapshot live in
+ * {@link chromiumDocumentClobberingNames}, beside this string, so a
+ * later IDL refresh does not drop them and the two sources stay distinct.
  */
 const domClobberingNames = `
     ATTRIBUTE_NODE CDATA_SECTION_NODE COMMENT_NODE DOCUMENT_FRAGMENT_NODE DOCUMENT_NODE
@@ -138,10 +141,34 @@ const domClobberingNames = `
     webkitMatchesSelector when window write writeln writingSuggestions
 `;
 
+/**
+ * Names observed on Chromium 156's `document` prototype chain that are
+ * not in the `@webref/idl` snapshot above.
+ *
+ * They are vendor-prefixed, legacy, or experimental, so they never
+ * appear in the IDL, and each one really clobbers in Chromium (R&D
+ * audit, December 2026). This list is not generated; it is kept next to
+ * the IDL names so their provenance stays accurate.
+ */
+const chromiumDocumentClobberingNames = `
+    browsingTopics caretRangeFromPoint featurePolicy
+    onbeforecopy onbeforecut onbeforepaste
+    oncontentvisibilityautostatechange onmousewheel onsearch
+    onscrollsnapchange onscrollsnapchanging
+    onwebkitfullscreenchange onwebkitfullscreenerror
+    webkitCancelFullScreen webkitCurrentFullScreenElement
+    webkitExitFullscreen webkitFullscreenElement webkitFullscreenEnabled
+    webkitHidden webkitIsFullScreen webkitVisibilityState
+    xmlEncoding xmlStandalone xmlVersion
+`;
+
 let domClobberingNameSet: ReadonlySet<string> | undefined;
 
 /** Reports whether `value` is the name of a built-in that `id` or `name` could clobber. */
 export function isDOMClobberingName(value: string): boolean {
-    domClobberingNameSet ??= new Set(domClobberingNames.trim().split(/\s+/u));
+    domClobberingNameSet ??= new Set([
+        ...domClobberingNames.trim().split(/\s+/u),
+        ...chromiumDocumentClobberingNames.trim().split(/\s+/u),
+    ]);
     return domClobberingNameSet.has(value);
 }
