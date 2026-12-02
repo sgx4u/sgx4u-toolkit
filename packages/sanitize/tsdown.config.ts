@@ -1,0 +1,12 @@
+import { defineLibraryConfig } from "@sgx4u/tsdown-config";
+import type { UserConfig } from "tsdown";
+
+/**
+ * tsdown config for this package.
+ *
+ * The binding is annotated so `isolatedDeclarations` can type the default
+ * export. Universal and edge libraries keep the neutral platform.
+ */
+const libraryConfig: UserConfig = defineLibraryConfig();
+
+export default libraryConfig;
