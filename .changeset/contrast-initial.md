@@ -8,6 +8,8 @@ Added: `parseColor` parses a CSS sRGB color into channels from 0 to 255 and an a
 
 Security: `parseColor` matches CSS numbers with a linear pattern, so a long invalid digit string with a trailing `e` is rejected without quadratic backtracking.
 
+Fixed: `parseColor` and every function that reads a color string ignore only CSS whitespace (space, tab, line feed, carriage return, and form feed). A color with U+00A0, U+FEFF, a vertical tab, or another Unicode space around it or between components returned a color before, and now returns `undefined`, as a browser rejects it.
+
 Added: `getRelativeLuminance` returns the WCAG 2.2 relative luminance of an sRGB color. An unrecognized color returns `undefined`.
 
 Added: `getContrastRatio` returns the WCAG 2.2 contrast ratio between a foreground and a background. The ratio is not rounded. A translucent background returns `undefined`.
@@ -19,5 +21,3 @@ Added: `getWCAGContrastLevel` returns `"AAA"`, `"AA"`, or `"fail"` for the stron
 Added: `getNearestPassingColor` returns the nearest lowercase `#rrggbb` whose contrast meets the same threshold. It searches OKLCH lightness and reduces chroma to stay inside sRGB. When neither black nor white can reach the threshold, it returns `undefined`.
 
 Added: `RGBColor`, `WCAGContrastLevelType`, `WCAGContrastUsageType`, and `WCAGContrastRatingType` describe a color and the WCAG level, usage, and rating.
-
-Fixed: `parseColor` and every function that reads a color string ignore only CSS whitespace (space, tab, line feed, carriage return, and form feed). A color with U+00A0, U+FEFF, a vertical tab, or another Unicode space around it or between components returned a color before, and now returns `undefined`, as a browser rejects it.
