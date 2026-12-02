@@ -197,6 +197,12 @@
             "limit": "12.7 kB"
         },
         {
+            "name": "getHTMLAttributeURLScheme",
+            "path": "dist/html-parser.js",
+            "import": "{ getHTMLAttributeURLScheme }",
+            "limit": "0.65 kB"
+        },
+        {
             "name": "html parser",
             "path": "dist/html-parser.js",
             "limit": "15.5 kB"
