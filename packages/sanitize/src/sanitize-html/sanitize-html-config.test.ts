@@ -6,6 +6,11 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { isDOMClobberingName } from "../constants/dom-clobbering-names.constants.js";
 import { createSanitizer, defaultSanitizerConfig } from "../index.js";
+import {
+    countSanitizePasses,
+    createSanitizerPolicy,
+    maximumSanitizePasses,
+} from "../utils/serialize-sanitized-nodes.util.js";
 import type {
     SanitizerConfigType,
     SanitizerElementEntryType,
@@ -403,6 +408,63 @@ describe("sanitizeHTML with a custom config", () => {
                 expect(sanitizer.sanitizeHTML(once)).toBe(once);
             },
         );
+    });
+
+    describe("re-parse bound", () => {
+        const unwrapSection = createUnwrappingSanitizer(["section"]);
+        const policy = createSanitizerPolicy(unwrapSection.config);
+        // A compact form of the adversarial input that used two passes at
+        // every size measured: unwrapping `section` inside `li` leaves
+        // `li` in `li`, which only settles on the next parse.
+        const worstInput = "<ul>" + "<li>a<section>".repeat(32) + "x</ul>";
+
+        it("uses at most two parse-and-write passes on the worst unwrapping input", () => {
+            const { output, passes } = countSanitizePasses(worstInput, policy);
+            expect(maximumSanitizePasses).toBe(2);
+            expect(passes).toBeLessThanOrEqual(maximumSanitizePasses);
+            expect(passes).toBe(2);
+            expect(unwrapSection.sanitizeHTML(output)).toBe(output);
+        });
+
+        it("keeps unwrapped children when two passes are allowed", () => {
+            expect(
+                unwrapSection.sanitizeHTML(
+                    "<ul><li>a<section><li>b</section></ul>",
+                ),
+            ).toBe("<ul><li>a</li><li>b</li></ul>");
+        });
+
+        it("drops remaining unwrapped elements with their subtree on the last pass", () => {
+            const { output, passes } = countSanitizePasses(
+                "<ul><li>a<section><li>b</section></ul>",
+                policy,
+                1,
+            );
+            expect(passes).toBe(1);
+            expect(output).toBe("<ul><li>a</li></ul>");
+            expect(unwrapSection.sanitizeHTML(output)).toBe(output);
+        });
+
+        it("drops a nested link with its subtree when a last pass cannot unwrap it", () => {
+            const nested = createSanitizer();
+            const { output, passes } = countSanitizePasses(
+                '<a href="/1">x<a href="/2">y</a></a>',
+                createSanitizerPolicy(nested.config),
+                1,
+            );
+            expect(passes).toBe(1);
+            expect(output).toBe('<a href="/1">x</a>');
+            expect(nested.sanitizeHTML(output)).toBe(output);
+        });
+
+        it("uses one pass when nothing is unwrapped", () => {
+            const { output, passes } = countSanitizePasses(
+                "<p>a</p>",
+                createSanitizerPolicy(createSanitizer().config),
+            );
+            expect(passes).toBe(1);
+            expect(output).toBe("<p>a</p>");
+        });
     });
 
     describe("properties", () => {

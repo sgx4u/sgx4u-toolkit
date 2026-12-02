@@ -43,40 +43,72 @@ export function createSanitizerPolicy(
 }
 
 /**
- * Sanitizes `html` until a pass unwraps nothing, then returns that pass.
+ * The number of parse-and-write passes `sanitizeWithPolicy` will run.
  *
- * One pass parses the input and writes the allowed part of the tree.
- * Dropping a subtree or an attribute cannot change how the rest parses,
- * so a pass that unwrapped nothing writes HTML that parses back to the
- * tree it wrote, and sanitizing it again returns it unchanged. Unwrapping
- * is different: it moves children to a new parent, and the parser may
- * then close or split them, as it does for an `li` inside an `li` or a
- * `p` that now holds a `div`. Instead of listing those cases, another
- * pass re-reads the output, so the parser makes the decision.
+ * The first pass unwraps. Only unwrapping can leave nesting the parser
+ * would close on its own, so one more pass is enough for the parser to
+ * settle that nesting. The last pass does not unwrap: any remaining
+ * unwrapped element, or nested `a`, is dropped with its subtree. That
+ * fail-closed rule keeps the work linear in the input length, even if a
+ * later change made a pass remove only one element.
+ */
+export const maximumSanitizePasses = 2;
+
+/**
+ * Sanitizes `html` in at most {@link maximumSanitizePasses} passes.
  *
- * The loop ends because the output of a pass holds no element from
- * `replaceWithChildrenElements`, and a nested `a` is the only other thing
- * a pass unwraps. Each pass that unwraps removes an element, and parsing
- * never adds one, so the element count falls on every repeat.
+ * A pass that unwraps nothing is already stable, because dropping a
+ * subtree or an attribute cannot change how the rest parses, and the
+ * input of that pass was itself the output of `parseHTMLFragment`. A
+ * pass that unwraps is followed by one more pass so the parser can close
+ * or split what unwrapping moved, for example an `li` inside an `li`.
+ * Teaching the serializer each of those pairs would copy the parser's
+ * close rules, and would miss any pair we forgot. The extra pass lets
+ * the parser decide.
  */
 export function sanitizeWithPolicy(
     html: string,
     policy: SanitizerPolicyType,
+    maximumPasses: number = maximumSanitizePasses,
 ): string {
-    let output = html;
-    const state = { didUnwrap: true };
+    return runSanitizePasses(html, policy, maximumPasses).output;
+}
 
-    while (state.didUnwrap) {
-        state.didUnwrap = false;
+/** Returns the output and the number of parse-and-write passes used. */
+export function countSanitizePasses(
+    html: string,
+    policy: SanitizerPolicyType,
+    maximumPasses: number = maximumSanitizePasses,
+): { output: string; passes: number } {
+    return runSanitizePasses(html, policy, maximumPasses);
+}
+
+function runSanitizePasses(
+    html: string,
+    policy: SanitizerPolicyType,
+    maximumPasses: number,
+): { output: string; passes: number } {
+    let output = html;
+    let passes = 0;
+
+    while (passes < maximumPasses) {
+        const state = {
+            didUnwrap: false,
+            dropRemaining: passes === maximumPasses - 1,
+        };
         output = serializeSanitizedNodes({
             nodes: parseHTMLFragment(output).children,
             policy,
             isInsideLink: false,
             state,
         });
+        passes += 1;
+        if (!state.didUnwrap) {
+            break;
+        }
     }
 
-    return output;
+    return { output, passes };
 }
 
 /**
@@ -98,7 +130,7 @@ function serializeSanitizedNodes({
     nodes: readonly HTMLNodeType[];
     policy: SanitizerPolicyType;
     isInsideLink: boolean;
-    state: { didUnwrap: boolean };
+    state: { didUnwrap: boolean; dropRemaining: boolean };
 }): string {
     let output = "";
 
@@ -120,12 +152,17 @@ function serializeSanitizedNodes({
 
         if (policy.unwrapElements.has(node.name) || isNestedLink) {
             state.didUnwrap = true;
-            output += serializeSanitizedNodes({
-                nodes: node.children,
-                policy,
-                isInsideLink,
-                state,
-            });
+            // The last pass drops leftovers with their subtree, so a
+            // crafted input cannot force another walk of the whole tree
+            // for each remaining element.
+            if (!state.dropRemaining) {
+                output += serializeSanitizedNodes({
+                    nodes: node.children,
+                    policy,
+                    isInsideLink,
+                    state,
+                });
+            }
             continue;
         }
 
