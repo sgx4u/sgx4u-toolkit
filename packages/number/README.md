@@ -347,7 +347,7 @@ Ordinal text in the root formatter is first-class for English (`st`, `nd`, `rd`,
 
 - [`sum`](./src/sum/sum.md) Sums finite numbers with sumPrecise. An empty list is `0`.
 - [`product`](./src/product/product.md) Multiplies finite numbers. An empty list is `1`.
-- [`mean`](./src/mean/mean.md) Returns the arithmetic mean. An empty list returns `undefined`.
+- [`mean`](./src/mean/mean.md) Returns the arithmetic mean, rounded once from the exact values. An empty list, a non-finite value, or a sum that overflows a double returns `undefined`.
 - [`median`](./src/median/median.md) Returns the median of a copy of `values`. The input is not mutated. An empty list or a non-finite value returns `undefined`.
 - [`getMode`](./src/get-mode/get-mode.md) Returns the unique most frequent finite value. An empty list or a tie returns `undefined`.
 - [`getModes`](./src/get-modes/get-modes.md) Returns every finite value with the highest frequency, sorted ascending. An empty list or a non-finite value returns an empty list.
