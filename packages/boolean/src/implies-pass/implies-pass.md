@@ -44,7 +44,7 @@ impliesPass({
 
 ## Edge cases
 
-When `antecedent` returns `false`, the result is `true` and `consequent` is not called. `impliesPass` throws `TypeError` when the argument is not a non-null object, or when either property is not a function. An array is an object whose fields are missing, so `impliesPass([])` throws `TypeError` because those fields are not functions. If either predicate throws, that exception propagates.
+When `antecedent` returns `false`, the result is `true` and `consequent` is not called. A truthy result from either predicate counts as `true`, and the returned predicate always returns a boolean. `impliesPass` throws `TypeError` when the argument is not a non-null object, or when either property is not a function. An array is an object whose fields are missing, so `impliesPass([])` throws `TypeError` because those fields are not functions. If either predicate throws, that exception propagates.
 
 ## Related
 
