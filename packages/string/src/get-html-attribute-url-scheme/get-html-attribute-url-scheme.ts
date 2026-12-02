@@ -53,21 +53,27 @@ export function getHTMLAttributeURLScheme(value: string): string | undefined {
         index += 1;
     }
 
-    let scheme = "";
+    let schemeStart = -1;
     for (; index < value.length; index += 1) {
         const character = value[index] as string;
         if (isTabOrLineBreak(character)) continue;
         if (character === ":") {
-            return scheme === "" ? undefined : scheme.toLowerCase();
-        }
-        if (!isSchemeCharacter({ character, isFirst: scheme === "" })) {
-            return undefined;
+            return schemeStart === -1
+                ? undefined
+                : readScheme(value.slice(schemeStart, index));
         }
 
-        scheme += character;
+        const isFirst = schemeStart === -1;
+        if (!isSchemeCharacter({ character, isFirst })) return undefined;
+        if (isFirst) schemeStart = index;
     }
 
     return undefined;
+}
+
+/** Drops the tabs and line breaks inside the scheme and lowercases it. */
+function readScheme(rawScheme: string): string {
+    return rawScheme.replace(/[\t\n\r]/g, "").toLowerCase();
 }
 
 /** Whether a URL parser drops the character wherever it appears. */

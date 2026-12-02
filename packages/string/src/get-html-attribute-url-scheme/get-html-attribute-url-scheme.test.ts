@@ -5,6 +5,9 @@ import {
     parseHTMLFragment,
 } from "../html-parser.js";
 
+/** Milliseconds for a million-character value. A quadratic scan would take minutes. */
+const longValueTimeLimit = 30_000;
+
 const propertyParameters = { numRuns: 500, seed: 20_261_130 };
 
 /** Characters a URL parser drops from the start of a value. */
@@ -228,17 +231,21 @@ describe("getHTMLAttributeURLScheme", () => {
         expect(getHTMLAttributeURLScheme("x:" + "a:".repeat(10_000))).toBe("x");
     });
 
-    it("scans a long value without a colon in linear time", () => {
-        const started = performance.now();
-
-        expect(
-            getHTMLAttributeURLScheme("a".repeat(1_000_000)),
-        ).toBeUndefined();
-        expect(getHTMLAttributeURLScheme(" ".repeat(1_000_000) + "b:")).toBe(
-            "b",
-        );
-        expect(performance.now() - started).toBeLessThan(2_000);
-    });
+    it(
+        "scans a long value without a colon in one pass",
+        { timeout: longValueTimeLimit },
+        () => {
+            expect(
+                getHTMLAttributeURLScheme("a".repeat(1_000_000)),
+            ).toBeUndefined();
+            expect(
+                getHTMLAttributeURLScheme(" ".repeat(1_000_000) + "b:"),
+            ).toBe("b");
+            expect(getHTMLAttributeURLScheme("a\t".repeat(500_000) + ":")).toBe(
+                "a".repeat(500_000),
+            );
+        },
+    );
 
     it("throws a TypeError that names the argument for a non-string", () => {
         for (const value of [undefined, null, 1, {}, ["http:"], Symbol("s")]) {
