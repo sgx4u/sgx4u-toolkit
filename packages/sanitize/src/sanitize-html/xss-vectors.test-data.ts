@@ -32,7 +32,14 @@ export type XSSVectorSourceType =
 
 /** The sanitizer a vector runs through; see `xssVectorSanitizers`. */
 export type XSSVectorConfigNameType =
-    "default" | "comments" | "idName" | "srcset" | "unwrap" | "tel" | "data";
+    | "default"
+    | "comments"
+    | "idName"
+    | "srcset"
+    | "https"
+    | "unwrap"
+    | "tel"
+    | "data";
 
 /** One input, the exact output expected for it, and where it comes from. */
 export interface XSSVectorType {
@@ -1479,8 +1486,43 @@ export const xssVectors: readonly XSSVectorType[] = [
         source: "portswigger",
         scenario: "srcset with a data candidate after a comma",
         input: '<img src="a.png" srcset="a.png,data:text/html,x 2x">',
-        expected: '<img src="a.png" srcset="a.png,data:text/html,x 2x">',
+        expected: '<img src="a.png">',
         config: "srcset",
+    },
+    {
+        source: "mxss",
+        scenario: "srcset javascript candidate with no space after the comma",
+        input: '<img src="a.png" srcset="a.png 1x,javascript:alert(1) 2x">',
+        expected: '<img src="a.png">',
+        config: "srcset",
+    },
+    {
+        source: "mxss",
+        scenario: "srcset data candidate with no space after the comma",
+        input: '<img src="a.png" srcset="a.png 1x,data:text/html,x 2x">',
+        expected: '<img src="a.png">',
+        config: "srcset",
+    },
+    {
+        source: "mxss",
+        scenario: "srcset data candidate after a comma and a vertical tab",
+        input: '<img src="a.png" srcset="a.png 1x,\u000Bdata:text/html,x 2x">',
+        expected: '<img src="a.png">',
+        config: "srcset",
+    },
+    {
+        source: "mxss",
+        scenario: "srcset javascript URL after a no-space comma",
+        input: '<img src="a.png" srcset="a.png,javascript:alert(1)">',
+        expected: '<img src="a.png">',
+        config: "srcset",
+    },
+    {
+        source: "mxss",
+        scenario: "srcset http candidate after a comma under https only",
+        input: '<img src="https://a.test/a.png" srcset="https://a.test/a.png 1x,http://tracker.example/pixel.gif 2x">',
+        expected: '<img src="https://a.test/a.png">',
+        config: "https",
     },
     {
         source: "mxss",

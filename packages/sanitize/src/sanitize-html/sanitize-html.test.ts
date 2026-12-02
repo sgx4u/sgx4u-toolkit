@@ -183,8 +183,8 @@ describe("sanitizeHTML", () => {
             },
             { scenario: "trailing commas on a URL", srcset: "a.png,, b.png" },
             {
-                scenario: "a comma inside a URL",
-                srcset: "a.png,b,c 1x, https://x/w:3,h:2/c.png 2x",
+                scenario: "commas inside a relative URL",
+                srcset: "a.png,b,c 1x, https://x/c.png 2x",
             },
             { scenario: "whitespace only", srcset: " \t\n" },
         ])("keeps $scenario", ({ srcset }) => {
@@ -225,6 +225,27 @@ describe("sanitizeHTML", () => {
             {
                 scenario: "a dangerous token after an invalid descriptor",
                 srcset: "a.png 1x,\u0000 javascript:x 2x",
+            },
+            {
+                scenario:
+                    "a javascript candidate with no space after the comma",
+                srcset: "a.png 1x,javascript:x 2x",
+            },
+            {
+                scenario: "a data candidate with no space after the comma",
+                srcset: "a.png 1x,data:x 2x",
+            },
+            {
+                scenario: "a data candidate after a comma and a vertical tab",
+                srcset: "a.png 1x,\u000Bdata:x 2x",
+            },
+            {
+                scenario: "a javascript URL after a no-space comma",
+                srcset: "a.png,javascript:x",
+            },
+            {
+                scenario: "a scheme-like piece after a comma in a URL",
+                srcset: "https://x/w:3,h:2/c.png 1x",
             },
             {
                 scenario: "a data URL with commas",
