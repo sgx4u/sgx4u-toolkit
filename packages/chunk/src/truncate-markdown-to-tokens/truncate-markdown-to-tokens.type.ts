@@ -30,6 +30,12 @@ export interface TruncateMarkdownToTokensArgumentsType {
     /**
      * Counts tokens for the budget, the marker, and `estimatedTokens`.
      *
+     * A longer text must never count fewer tokens than a text it starts
+     * with. The search for the cut relies on that to skip cuts that cannot
+     * fit, so it calls `countTokens` a few dozen times instead of once per
+     * cut. A counter that breaks the rule can get a shorter cut than the
+     * longest one that fits. The result never exceeds `maxTokens`.
+     *
      * @defaultValue estimateTokenCount
      */
     countTokens?: CountTokensType;
