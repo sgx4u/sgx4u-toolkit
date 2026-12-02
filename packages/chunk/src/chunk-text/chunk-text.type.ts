@@ -74,6 +74,12 @@ export interface ChunkArgumentsType {
     /**
      * Counts tokens for ceilings, overlap, and `ChunkType.tokenCount`.
      *
+     * A longer text must never count fewer tokens than a text it starts
+     * with. Packing, and the split of a fence or table, rely on that to
+     * measure a logarithmic number of prefixes instead of one per piece.
+     * A counter that breaks the rule can pack a shorter group than the
+     * longest one that fits. Each chunk still stays within `maxTokens`.
+     *
      * @defaultValue estimateTokenCount
      */
     countTokens?: CountTokensType;

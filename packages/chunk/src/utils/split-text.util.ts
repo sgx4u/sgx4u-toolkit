@@ -1,4 +1,5 @@
 import type { CountTokensType } from "../chunk-text/chunk-text.type.js";
+import { countLeadingFits } from "./count-leading-fits.util.js";
 import type { TextSegmentersType } from "./text-segmenters.util.js";
 
 /** A half-open UTF-16 range of the source string. */
@@ -275,33 +276,30 @@ export function packTextSpans(packArguments: {
     const { text, spans, maxTokens, overlapTokens, countTokens } =
         packArguments;
     const packed: TextSpanType[] = [];
-    let groupStart: number | undefined;
-    let groupEnd: number | undefined;
-    let budget = maxTokens;
+    let index = 0;
 
-    for (const span of spans) {
-        if (groupStart === undefined || groupEnd === undefined) {
-            budget = contentBudget(packed.length, maxTokens, overlapTokens);
-            groupStart = span.start;
-            groupEnd = span.end;
-            continue;
+    while (index < spans.length) {
+        const first = spans[index] as TextSpanType;
+        const budget = contentBudget(packed.length, maxTokens, overlapTokens);
+        let runEnd = index + 1;
+        while (runEnd < spans.length) {
+            const previous = spans[runEnd - 1] as TextSpanType;
+            const next = spans[runEnd] as TextSpanType;
+            if (next.start !== previous.end) break;
+            runEnd += 1;
         }
-        if (
-            span.start === groupEnd &&
-            countTokens(text.slice(groupStart, span.end)) <= budget
-        ) {
-            groupEnd = span.end;
-            continue;
-        }
-        packed.push({ start: groupStart, end: groupEnd });
-        budget = contentBudget(packed.length, maxTokens, overlapTokens);
-        groupStart = span.start;
-        groupEnd = span.end;
+        // The first span is always kept, as before. Further contiguous
+        // spans are accepted by bisection so a large budget does not
+        // re-count a growing prefix once per span.
+        const additional = countLeadingFits(runEnd - index - 1, (offset) => {
+            const last = spans[index + 1 + offset] as TextSpanType;
+            return countTokens(text.slice(first.start, last.end)) <= budget;
+        });
+        const last = spans[index + additional] as TextSpanType;
+        packed.push({ start: first.start, end: last.end });
+        index += 1 + additional;
     }
 
-    if (groupStart !== undefined && groupEnd !== undefined) {
-        packed.push({ start: groupStart, end: groupEnd });
-    }
     return packed;
 }
 

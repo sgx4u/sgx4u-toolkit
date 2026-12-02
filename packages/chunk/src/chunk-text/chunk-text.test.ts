@@ -12,6 +12,24 @@ function countCodePoints(text: string): number {
     return [...text].length;
 }
 
+function measureCountTokens(countTokens: (text: string) => number) {
+    let charactersCounted = 0;
+    return {
+        countTokens: (text: string): number => {
+            charactersCounted += text.length;
+            return countTokens(text);
+        },
+        charactersCounted: () => charactersCounted,
+    };
+}
+
+function repeatedParagraphs(paragraphCount: number): string {
+    return Array.from(
+        { length: paragraphCount },
+        (_, index) => `Paragraph number ${index} has a short sentence.\n\n`,
+    ).join("");
+}
+
 describe("chunkText", () => {
     it("returns an empty list for empty or whitespace-only text", () => {
         expect(chunkText({ text: "" })).toEqual([]);
@@ -362,5 +380,26 @@ describe("chunkText", () => {
                 overlapTokens: 0,
             }),
         ).toThrow(/expected "options.text" to be a string/);
+    });
+
+    it("counts a near-linear amount of text when packing many short paragraphs into a few large chunks", () => {
+        const text = repeatedParagraphs(1024);
+        const maxTokens = Math.max(1, Math.ceil(estimateTokenCount(text) / 2));
+        const measured = measureCountTokens(estimateTokenCount);
+        const chunks = chunkText({
+            text,
+            maxTokens,
+            overlapTokens: 0,
+            countTokens: measured.countTokens,
+        });
+        expect(chunks.length).toBeGreaterThan(1);
+        expect(chunks.every((chunk) => chunk.tokenCount <= maxTokens)).toBe(
+            true,
+        );
+        expect(chunks.map((chunk) => chunk.text).join("")).toBe(text);
+        // Linear packing of two half-sized groups is about a quarter of the
+        // paragraph count times the document length. Bisection stays well
+        // below that.
+        expect(measured.charactersCounted()).toBeLessThan(text.length * 64);
     });
 });

@@ -15,6 +15,7 @@ import {
     type MarkdownBlockType,
     type MarkdownLineType,
 } from "../utils/parse-markdown-blocks.util.js";
+import { countLeadingFits } from "../utils/count-leading-fits.util.js";
 import {
     contentBudget,
     longestNaturalEnd,
@@ -95,6 +96,21 @@ export function chunkMarkdownWithOptions(
         );
     }
     if (isWhitespaceOnly(markdown)) return [];
+
+    const tokenCount = resolved.countTokens(markdown);
+    if (tokenCount <= resolved.maxTokens) {
+        const blocks = parseMarkdownBlocks(markdown);
+        return [
+            {
+                text: markdown,
+                index: 0,
+                start: 0,
+                end: markdown.length,
+                tokenCount,
+                headingPath: [...(blocks[0]?.headingPath ?? [])],
+            },
+        ];
+    }
 
     const blocks = parseMarkdownBlocks(markdown);
     const segmenters = createTextSegmenters(resolved.locale);
@@ -181,39 +197,36 @@ function expandFence(
     const pieces: MarkdownPieceType[] = [];
     let lineIndex = 0;
     while (lineIndex < interior.length) {
-        let bestIndex = -1;
-        for (
-            let endIndex = lineIndex;
-            endIndex < interior.length;
-            endIndex += 1
-        ) {
-            const fromLine = interior[lineIndex] as MarkdownLineType;
-            const toLine = interior[endIndex] as MarkdownLineType;
-            const candidate = buildFencePiece(
-                markdown,
-                block,
-                fromLine,
-                toLine,
-                pieces.length === 0,
-                endIndex === interior.length - 1,
-            );
-            if (resolved.countTokens(candidate.text) <= resolved.maxTokens) {
-                bestIndex = endIndex;
-                continue;
-            }
-            break;
-        }
+        const fromLine = interior[lineIndex] as MarkdownLineType;
+        const isFirst = pieces.length === 0;
+        const fitCount = countLeadingFits(
+            interior.length - lineIndex,
+            (offset) => {
+                const endIndex = lineIndex + offset;
+                const toLine = interior[endIndex] as MarkdownLineType;
+                const candidate = buildFencePiece(
+                    markdown,
+                    block,
+                    fromLine,
+                    toLine,
+                    isFirst,
+                    endIndex === interior.length - 1,
+                );
+                return (
+                    resolved.countTokens(candidate.text) <= resolved.maxTokens
+                );
+            },
+        );
+        const bestIndex = lineIndex + fitCount - 1;
 
         if (bestIndex < lineIndex) {
-            const line = interior[lineIndex] as MarkdownLineType;
-            const isFirst = pieces.length === 0;
             const isLast = lineIndex === interior.length - 1;
             pieces.push(
                 ...plainPieces(
                     markdown,
                     block,
-                    isFirst ? block.start : line.start,
-                    isLast ? block.end : line.end,
+                    isFirst ? block.start : fromLine.start,
+                    isLast ? block.end : fromLine.end,
                     block.kind,
                     resolved,
                     segmenters,
@@ -223,7 +236,6 @@ function expandFence(
             continue;
         }
 
-        const fromLine = interior[lineIndex] as MarkdownLineType;
         const toLine = interior[bestIndex] as MarkdownLineType;
         pieces.push(
             buildFencePiece(
@@ -231,7 +243,7 @@ function expandFence(
                 block,
                 fromLine,
                 toLine,
-                pieces.length === 0,
+                isFirst,
                 bestIndex === interior.length - 1,
             ),
         );
@@ -263,39 +275,36 @@ function expandTable(
     const pieces: MarkdownPieceType[] = [];
     let rowIndex = 0;
     while (rowIndex < bodyRows.length) {
-        let bestIndex = -1;
-        for (
-            let endIndex = rowIndex;
-            endIndex < bodyRows.length;
-            endIndex += 1
-        ) {
-            const fromRow = bodyRows[rowIndex] as MarkdownLineType;
-            const toRow = bodyRows[endIndex] as MarkdownLineType;
-            const candidate = buildTablePiece(
-                markdown,
-                block,
-                fromRow,
-                toRow,
-                pieces.length === 0,
-                endIndex === bodyRows.length - 1,
-            );
-            if (resolved.countTokens(candidate.text) <= resolved.maxTokens) {
-                bestIndex = endIndex;
-                continue;
-            }
-            break;
-        }
+        const fromRow = bodyRows[rowIndex] as MarkdownLineType;
+        const isFirst = pieces.length === 0;
+        const fitCount = countLeadingFits(
+            bodyRows.length - rowIndex,
+            (offset) => {
+                const endIndex = rowIndex + offset;
+                const toRow = bodyRows[endIndex] as MarkdownLineType;
+                const candidate = buildTablePiece(
+                    markdown,
+                    block,
+                    fromRow,
+                    toRow,
+                    isFirst,
+                    endIndex === bodyRows.length - 1,
+                );
+                return (
+                    resolved.countTokens(candidate.text) <= resolved.maxTokens
+                );
+            },
+        );
+        const bestIndex = rowIndex + fitCount - 1;
 
         if (bestIndex < rowIndex) {
-            const row = bodyRows[rowIndex] as MarkdownLineType;
-            const isFirst = pieces.length === 0;
             const isLast = rowIndex === bodyRows.length - 1;
             pieces.push(
                 ...plainPieces(
                     markdown,
                     block,
-                    isFirst ? block.start : row.start,
-                    isLast ? block.end : row.end,
+                    isFirst ? block.start : fromRow.start,
+                    isLast ? block.end : fromRow.end,
                     "paragraph",
                     resolved,
                     segmenters,
@@ -305,7 +314,6 @@ function expandTable(
             continue;
         }
 
-        const fromRow = bodyRows[rowIndex] as MarkdownLineType;
         const toRow = bodyRows[bestIndex] as MarkdownLineType;
         pieces.push(
             buildTablePiece(
@@ -313,7 +321,7 @@ function expandTable(
                 block,
                 fromRow,
                 toRow,
-                pieces.length === 0,
+                isFirst,
                 bestIndex === bodyRows.length - 1,
             ),
         );
@@ -580,6 +588,9 @@ function packPieces(
             resolved.overlapTokens,
         );
         while (pending.length > 0) {
+            packFittingSafePieces(current, pending, resolved, budget);
+            if (pending.length === 0) break;
+
             const next = pending[0] as MarkdownPieceType;
             const leading = joinPieceText(current);
             const fitsWhole =
@@ -627,12 +638,6 @@ function packPieces(
                 break;
             }
 
-            if (fitsWhole) {
-                current.push(next);
-                pending.shift();
-                continue;
-            }
-
             const prefix = takePrefix(
                 next,
                 leading,
@@ -657,6 +662,49 @@ function packPieces(
     }
 
     return chunks;
+}
+
+/**
+ * Adds the longest prefix of pending pieces that can be packed without the
+ * heading-at-end rule, using a bisection so a large budget does not re-join
+ * and re-count a growing prefix once per piece.
+ *
+ * Headings that follow other content stay in `pending` for the heading rule.
+ */
+function packFittingSafePieces(
+    current: MarkdownPieceType[],
+    pending: MarkdownPieceType[],
+    resolved: ResolvedChunkOptionsType,
+    budget: number,
+): number {
+    const safeCount = countSafePackPieces(current, pending);
+    if (safeCount === 0) return 0;
+
+    const leading = joinPieceText(current);
+    const fitCount = countLeadingFits(safeCount, (index) => {
+        if (current.length === 0 && index === 0) return true;
+        return (
+            resolved.countTokens(
+                leading + joinPieceText(pending.slice(0, index + 1)),
+            ) <= budget
+        );
+    });
+    if (fitCount > 0) current.push(...pending.splice(0, fitCount));
+    return fitCount;
+}
+
+function countSafePackPieces(
+    current: readonly MarkdownPieceType[],
+    pending: readonly MarkdownPieceType[],
+): number {
+    let hasContent = current.some((piece) => piece.kind !== "heading");
+    let count = 0;
+    for (const piece of pending) {
+        if (piece.kind === "heading" && hasContent) break;
+        if (piece.kind !== "heading") hasContent = true;
+        count += 1;
+    }
+    return count;
 }
 
 function consecutiveHeadings(

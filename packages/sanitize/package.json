@@ -55,6 +55,7 @@
         "@vitest/coverage-v8": "catalog:",
         "eslint": "catalog:",
         "fast-check": "catalog:",
+        "parse5": "^8.1.1",
         "publint": "catalog:",
         "size-limit": "catalog:",
         "tsdown": "catalog:",
