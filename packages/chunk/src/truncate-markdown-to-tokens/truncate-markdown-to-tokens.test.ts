@@ -1,6 +1,13 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { estimateTokenCount, truncateMarkdownToTokens } from "../index.js";
+import { parseMarkdownBlocks } from "../utils/parse-markdown-blocks.util.js";
+import { createTextSegmenters } from "../utils/text-segmenters.util.js";
+import {
+    buildStops,
+    selectStop,
+    type TruncationStopType,
+} from "./truncate-markdown-to-tokens.js";
 
 function countWords(text: string): number {
     const trimmed = text.trim();
@@ -371,3 +378,279 @@ describe("truncateMarkdownToTokens", () => {
         ).toThrow(/expected "options.markdown" to be a string/);
     });
 });
+
+describe("truncateMarkdownToTokens cost", () => {
+    const fillerSentence = "The quick brown fox jumps over the lazy dog.";
+
+    const largeDocuments = [
+        {
+            scenario: "paragraph and list pairs",
+            markdown: Array.from(
+                { length: 1500 },
+                (_, index) =>
+                    `${fillerSentence} Second sentence ${index}.\n\n- item ${index}\n- other ${index}\n`,
+            ).join("\n"),
+        },
+        {
+            scenario: "one long code fence",
+            markdown: `\`\`\`\n${Array.from({ length: 3000 }, (_, index) => `line ${index}`).join("\n")}\n\`\`\`\n`,
+        },
+        {
+            scenario: "one long table",
+            markdown: `| Name | Price |\n| --- | --- |\n${Array.from({ length: 3000 }, (_, index) => `| Item ${index} | ${index} |`).join("\n")}\n`,
+        },
+        {
+            scenario: "one long paragraph of sentences",
+            markdown: `${Array.from({ length: 3000 }, (_, index) => `Sentence ${index}.`).join(" ")}\n`,
+        },
+        {
+            scenario: "many headings",
+            markdown: Array.from(
+                { length: 3000 },
+                (_, index) => `# Heading ${index}\n\nText ${index}.\n`,
+            ).join("\n"),
+        },
+    ];
+
+    it.each(largeDocuments)(
+        "counts about a constant number of document lengths for $scenario",
+        ({ markdown }) => {
+            let callCount = 0;
+            let countedCharacterCount = 0;
+            const result = truncateMarkdownToTokens({
+                markdown,
+                maxTokens: 100,
+                countTokens: (text) => {
+                    callCount += 1;
+                    countedCharacterCount += text.length;
+                    return estimateTokenCount(text);
+                },
+            });
+
+            expect(result.truncated).toBe(true);
+            expect(result.estimatedTokens).toBeLessThanOrEqual(100);
+            // Checking every cut point counted the document once per cut
+            // point: more than 1000 document lengths for each document here.
+            expect(callCount).toBeLessThan(120);
+            expect(countedCharacterCount).toBeLessThan(40 * markdown.length);
+        },
+    );
+});
+
+describe("truncateMarkdownToTokens against checking every cut point", () => {
+    const fragments = [
+        "# Heading\n\n",
+        "## Sub heading\n",
+        "First sentence. Second sentence here! Third?\n\n",
+        "Word ",
+        "\n\n",
+        "- item one\n- item two. More item text.\n",
+        "1. first\n2. second\n",
+        "> quoted words. And more.\n\n",
+        "```js\nconst a = 1;\nconst b = 2;\nconst c = 3;\nconst d = 4;\n```\n\n",
+        "```\nunclosed code\nstill code\nmore code\nlast code",
+        "| a | b |\n| - | - |\n| 1 | 2 |\n| 3 | 4 |\n| 5 | 6 |\n\n",
+        "x",
+        "é",
+        "\u{1F600}",
+        "\r\n",
+    ];
+
+    const markdownArbitrary = fc
+        .array(fc.constantFrom(...fragments), { minLength: 1, maxLength: 24 })
+        .map((parts) => parts.join(""));
+
+    const countWordsAndSymbols = (text: string): number =>
+        text.split(/\s+/).filter((word) => word.length > 0).length;
+
+    const counters = [
+        { scenario: "the default estimate", countTokens: estimateTokenCount },
+        { scenario: "a word count", countTokens: countWordsAndSymbols },
+        { scenario: "code points", countTokens: countCodePoints },
+    ];
+
+    const markers = [
+        {
+            scenario: "the default marker",
+            marker: (omitted: { blocks: number; tokens: number }) =>
+                `<!-- truncated: ${omitted.blocks} blocks, ~${omitted.tokens} tokens omitted -->`,
+        },
+        {
+            scenario: "a marker that shrinks as less is omitted",
+            marker: (omitted: { blocks: number; tokens: number }) =>
+                "…".repeat(Math.min(omitted.blocks, 6)),
+        },
+        { scenario: "no marker", marker: null },
+    ];
+
+    it.each(
+        counters.flatMap((counter) =>
+            markers.map((marker) => ({
+                scenario: `${counter.scenario} with ${marker.scenario}`,
+                countTokens: counter.countTokens,
+                marker: marker.marker,
+            })),
+        ),
+    )(
+        "picks the same cut as scoring every stop with $scenario",
+        ({ countTokens, marker }) => {
+            fc.assert(
+                fc.property(
+                    markdownArbitrary,
+                    fc.integer({ min: 1, max: 80 }),
+                    fc.integer({ min: 1, max: 3 }),
+                    (markdown, maxTokens, minimumCodeLines) => {
+                        const blocks = parseMarkdownBlocks(markdown);
+                        const stops = buildStops(
+                            markdown,
+                            blocks,
+                            minimumCodeLines,
+                            createTextSegmenters("en").sentence,
+                        );
+                        const selection = {
+                            stops,
+                            blocks,
+                            markdown,
+                            maxTokens,
+                            countTokens,
+                            marker,
+                        };
+                        expect(
+                            attempt(() => {
+                                const {
+                                    markdown,
+                                    omittedBlocks,
+                                    estimatedTokens,
+                                } = selectStop(selection);
+                                return {
+                                    markdown,
+                                    omittedBlocks,
+                                    estimatedTokens,
+                                };
+                            }),
+                        ).toEqual(
+                            attempt(() =>
+                                selectStopByScoringEveryStop(selection),
+                            ),
+                        );
+                    },
+                ),
+                { seed: 20_261_130, numRuns: 300 },
+            );
+        },
+    );
+
+    it("never exceeds the budget when countTokens shrinks as text grows", () => {
+        const wobblingCount = (text: string): number => text.length % 9;
+
+        fc.assert(
+            fc.property(
+                markdownArbitrary,
+                fc.integer({ min: 1, max: 12 }),
+                (markdown, maxTokens) => {
+                    const outcome = attempt(() =>
+                        truncateMarkdownToTokens({
+                            markdown,
+                            maxTokens,
+                            countTokens: wobblingCount,
+                            marker: null,
+                        }),
+                    );
+                    if ("errorName" in outcome) {
+                        expect(outcome.errorName).toBe("RangeError");
+                        return;
+                    }
+                    expect(outcome.value.estimatedTokens).toBeLessThanOrEqual(
+                        maxTokens,
+                    );
+                    expect(wobblingCount(outcome.value.markdown)).toBe(
+                        outcome.value.estimatedTokens,
+                    );
+                },
+            ),
+            { seed: 20_261_130, numRuns: 200 },
+        );
+    });
+});
+
+function attempt<Value>(
+    action: () => Value,
+): { value: Value } | { errorName: string } {
+    try {
+        return { value: action() };
+    } catch (error) {
+        return { errorName: (error as Error).name };
+    }
+}
+
+/**
+ * The selection as it was before it used a bisection: every stop is scored
+ * with the document-wide token counts and the longest one that fits wins.
+ */
+function selectStopByScoringEveryStop(selection: {
+    stops: readonly TruncationStopType[];
+    blocks: ReturnType<typeof parseMarkdownBlocks>;
+    markdown: string;
+    maxTokens: number;
+    countTokens: (text: string) => number;
+    marker: ((omitted: { blocks: number; tokens: number }) => string) | null;
+}): { markdown: string; omittedBlocks: number; estimatedTokens: number } {
+    const { stops, blocks, markdown, maxTokens, countTokens, marker } =
+        selection;
+    let best:
+        | (TruncationStopType & {
+              combined: string;
+              omittedBlocks: number;
+              estimatedTokens: number;
+          })
+        | undefined;
+
+    for (const stop of stops) {
+        const includedBlocks = blocks.filter(
+            (block) => block.end <= stop.sourceEnd,
+        );
+        const lastIncluded = includedBlocks.at(-1);
+        const endsOnHeading =
+            stop.sourceEnd > 0 &&
+            stop.sourceEnd < markdown.length &&
+            lastIncluded?.kind === "heading" &&
+            lastIncluded.end === stop.sourceEnd;
+        if (endsOnHeading) continue;
+
+        const omittedBlocks = blocks.length - includedBlocks.length;
+        const markerText =
+            marker === null || stop.body === markdown
+                ? ""
+                : marker({
+                      blocks: omittedBlocks,
+                      tokens: countTokens(markdown.slice(stop.sourceEnd)),
+                  });
+        const combined =
+            markerText.length === 0
+                ? stop.body
+                : stop.body.length === 0
+                  ? markerText
+                  : stop.body.endsWith("\n")
+                    ? `${stop.body}${markerText}`
+                    : `${stop.body}\n${markerText}`;
+        const estimatedTokens = countTokens(combined);
+        if (estimatedTokens > maxTokens) continue;
+
+        const isLonger = best === undefined || stop.sourceEnd > best.sourceEnd;
+        const replacesReconstructedTie =
+            best !== undefined &&
+            stop.sourceEnd === best.sourceEnd &&
+            !stop.reconstructed &&
+            best.reconstructed;
+        if (isLonger || replacesReconstructedTie) {
+            best = { ...stop, combined, omittedBlocks, estimatedTokens };
+        }
+    }
+
+    if (best === undefined) throw new RangeError("no stop fits");
+    return {
+        markdown: best.combined,
+        omittedBlocks: best.omittedBlocks,
+        estimatedTokens: best.estimatedTokens,
+    };
+}

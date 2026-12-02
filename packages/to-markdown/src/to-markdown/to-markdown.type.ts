@@ -1,3 +1,5 @@
+import type { CountTokensType, TruncationMarkerType } from "@sgx4u/chunk";
+
 /**
  * What to leave out of the Markdown.
  *
@@ -35,10 +37,53 @@ export interface ToMarkdownArgumentsType {
      * @defaultValue `[]`
      */
     dropElements?: readonly string[];
+
+    /**
+     * Hard ceiling for the returned Markdown, in tokens, marker included.
+     * The Markdown is trimmed to whole blocks, never ends on a heading, and
+     * ends with the omission marker.
+     *
+     * @defaultValue `undefined`, which returns the whole document
+     */
+    maxTokens?: number;
+
+    /**
+     * Counts tokens for the budget and for `estimatedTokens`. Must return
+     * a non-negative finite number.
+     *
+     * @defaultValue `estimateTokenCount` from `@sgx4u/chunk`
+     */
+    countTokens?: CountTokensType;
+
+    /**
+     * Builds the marker appended after trimmed Markdown from the number of
+     * omitted blocks and tokens, or `null` to append nothing. The marker's
+     * tokens count toward `maxTokens`.
+     *
+     * @defaultValue a marker like `<!-- truncated: 3 blocks, ~120 tokens omitted -->`
+     */
+    truncationMarker?: TruncationMarkerType | null;
+
+    /**
+     * Code lines a trimmed fence must keep besides the fence lines. A fence
+     * that cannot keep this many is dropped instead of cut.
+     *
+     * @defaultValue `3`
+     */
+    minimumCodeLines?: number;
 }
 
 /** What `toMarkdown` returns for an options object. */
 export interface ToMarkdownResultType {
     /** The Markdown. Empty when the HTML has no visible content. */
     markdown: string;
+
+    /** Whether `maxTokens` cut the Markdown. Always `false` without `maxTokens`. */
+    truncated: boolean;
+
+    /** Blocks that were not kept in full. A partly kept block counts. */
+    omittedBlocks: number;
+
+    /** `countTokens` of `markdown`. With `maxTokens` it is never above it. */
+    estimatedTokens: number;
 }

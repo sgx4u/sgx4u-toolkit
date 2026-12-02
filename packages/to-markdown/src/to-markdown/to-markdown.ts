@@ -1,13 +1,19 @@
 import { formatExpectedError } from "@sgx4u/internal";
 import { parseHTMLFragment } from "@sgx4u/string/html-parser";
 
+import { applyTokenBudget } from "./apply-token-budget.js";
 import { alwaysDroppedElementNames } from "./element-names.js";
 import { applyLLMPreset, llmDroppedElementNames } from "./llm-preset.js";
+import {
+    emptySettings,
+    mergeSettings,
+    readSettings,
+    type ConversionSettingsType,
+} from "./read-settings.js";
 import { renderDocument } from "./render-blocks.js";
 import type { RenderOptionsType } from "./render-inline.js";
 import type {
     ToMarkdownArgumentsType,
-    ToMarkdownPresetType,
     ToMarkdownResultType,
 } from "./to-markdown.type.js";
 
@@ -30,8 +36,11 @@ export function toMarkdown(html: string): string;
 /**
  * Converts HTML to Markdown with options.
  *
- * @throws {TypeError} When `html` is not a string, `preset` is not a string, or `baseURL` or `dropElements` has the wrong type.
- * @throws {RangeError} When `baseURL` is not an absolute URL, or `preset` is not `"default"` or `"llm"`.
+ * With `maxTokens` the Markdown is trimmed to the budget. The result
+ * always has the same four fields.
+ *
+ * @throws {TypeError} When `html` is not a string, or `preset`, `baseURL`, `dropElements`, `countTokens`, or `truncationMarker` has the wrong type.
+ * @throws {RangeError} When `baseURL` is not an absolute URL, `preset` is not `"default"` or `"llm"`, `maxTokens` or `minimumCodeLines` is not a positive integer, `countTokens` returns a bad number, or the marker does not fit in `maxTokens`.
  */
 export function toMarkdown(
     toMarkdownArguments: ToMarkdownArgumentsType,
@@ -39,15 +48,21 @@ export function toMarkdown(
 export function toMarkdown(
     htmlOrArguments: string | ToMarkdownArgumentsType,
 ): string | ToMarkdownResultType {
+    return convertWithDefaults(emptySettings, htmlOrArguments);
+}
+
+/**
+ * Runs one `toMarkdown` call on top of settings that were stored earlier.
+ *
+ * `createMarkdownConverter` passes what it stored. The package function
+ * passes nothing, so both share one code path and one set of errors.
+ */
+export function convertWithDefaults(
+    stored: ConversionSettingsType,
+    htmlOrArguments: string | ToMarkdownArgumentsType,
+): string | ToMarkdownResultType {
     if (typeof htmlOrArguments === "string") {
-        return convert(
-            htmlOrArguments,
-            {
-                droppedElementNames: new Set(alwaysDroppedElementNames),
-                baseURL: undefined,
-            },
-            "default",
-        );
+        return convertToString(htmlOrArguments, stored);
     }
     if (
         typeof htmlOrArguments !== "object" ||
@@ -70,23 +85,35 @@ export function toMarkdown(
             formatExpectedError(functionName, "options.html", "a string", html),
         );
     }
+    const settings = mergeSettings(
+        stored,
+        readSettings(htmlOrArguments, functionName, "options"),
+    );
 
-    const preset = readPreset(htmlOrArguments.preset);
-
-    return {
-        markdown: convert(
-            html,
-            readRenderOptions(htmlOrArguments, preset),
-            preset,
-        ),
-    };
+    return applyTokenBudget(renderHTML(html, settings), settings, functionName);
 }
 
-function convert(
+function convertToString(
     html: string,
-    options: RenderOptionsType,
-    preset: ToMarkdownPresetType,
+    settings: ConversionSettingsType,
 ): string {
+    const markdown = renderHTML(html, settings);
+
+    return settings.maxTokens === undefined
+        ? markdown
+        : applyTokenBudget(markdown, settings, functionName).markdown;
+}
+
+function renderHTML(html: string, settings: ConversionSettingsType): string {
+    const preset = settings.preset ?? "default";
+    const options: RenderOptionsType = {
+        baseURL: settings.baseURL,
+        droppedElementNames: new Set([
+            ...alwaysDroppedElementNames,
+            ...(preset === "llm" ? llmDroppedElementNames : []),
+            ...(settings.dropElements ?? []),
+        ]),
+    };
     const nodes = parseHTMLFragment(html).children;
 
     return renderDocument(
@@ -95,90 +122,4 @@ function convert(
             : nodes,
         options,
     );
-}
-
-function readRenderOptions(
-    toMarkdownArguments: ToMarkdownArgumentsType,
-    preset: ToMarkdownPresetType,
-): RenderOptionsType {
-    return {
-        baseURL: readBaseURL(toMarkdownArguments.baseURL),
-        droppedElementNames: new Set([
-            ...alwaysDroppedElementNames,
-            ...(preset === "llm" ? llmDroppedElementNames : []),
-            ...readDropElements(toMarkdownArguments.dropElements),
-        ]),
-    };
-}
-
-function readPreset(preset: unknown): ToMarkdownPresetType {
-    if (preset === undefined || preset === "default" || preset === "llm") {
-        return preset ?? "default";
-    }
-
-    const expected = 'either "default" or "llm"';
-    throw new (typeof preset === "string" ? RangeError : TypeError)(
-        formatExpectedError(functionName, "options.preset", expected, preset),
-    );
-}
-
-function readBaseURL(baseURL: unknown): string | undefined {
-    if (baseURL === undefined) {
-        return undefined;
-    }
-    if (typeof baseURL !== "string") {
-        throw new TypeError(
-            formatExpectedError(
-                functionName,
-                "options.baseURL",
-                "a string",
-                baseURL,
-            ),
-        );
-    }
-    try {
-        new URL(baseURL);
-    } catch {
-        throw new RangeError(
-            formatExpectedError(
-                functionName,
-                "options.baseURL",
-                "an absolute URL",
-                baseURL,
-            ),
-        );
-    }
-
-    return baseURL;
-}
-
-function readDropElements(dropElements: unknown): string[] {
-    if (dropElements === undefined) {
-        return [];
-    }
-    if (!Array.isArray(dropElements)) {
-        throw new TypeError(
-            formatExpectedError(
-                functionName,
-                "options.dropElements",
-                "an array of element names",
-                dropElements,
-            ),
-        );
-    }
-
-    return dropElements.map((name: unknown, index) => {
-        if (typeof name !== "string") {
-            throw new TypeError(
-                formatExpectedError(
-                    functionName,
-                    `options.dropElements[${index}]`,
-                    "a string",
-                    name,
-                ),
-            );
-        }
-        // The parser lowercases ASCII letters only, so this matches it.
-        return name.replace(/[A-Z]/g, (letter) => letter.toLowerCase());
-    });
 }
