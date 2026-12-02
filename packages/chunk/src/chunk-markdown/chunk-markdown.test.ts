@@ -902,6 +902,25 @@ describe("chunkMarkdown", () => {
         expect(measured.charactersCounted()).toBeLessThan(text.length * 64);
     });
 
+    it("closes and reopens a fence with the document's own line break", () => {
+        const body = "const a = 1;\r\nconst b = 2;\r\nconst c = 3;\r\n";
+        const text = `\`\`\`js\r\n${body}\`\`\`\r\n`;
+        const chunks = chunkMarkdown({
+            text,
+            maxTokens: 34,
+            overlapTokens: 0,
+            countTokens: (value) => value.length,
+        });
+        expect(chunks.map((chunk) => chunk.text)).toEqual([
+            "```js\r\nconst a = 1;\r\n```\r\n",
+            "```js\r\nconst b = 2;\r\n```\r\n",
+            "```js\r\nconst c = 3;\r\n```\r\n",
+        ]);
+        for (const chunk of chunks) {
+            expect(chunk.text.replaceAll("\r\n", "")).not.toContain("\n");
+        }
+    });
+
     it("keeps the counted text per chunk flat as the document grows", () => {
         const prose = (sentences: number) =>
             "The quick brown fox jumps over the lazy dog. ".repeat(sentences);
