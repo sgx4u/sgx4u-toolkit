@@ -11,7 +11,11 @@ const vitestConfig: ViteUserConfig = definePackageVitestConfig({
             provider: "v8",
             reporter: ["text"],
             include: ["src/**/*.ts"],
-            exclude: ["src/**/*.test.ts", "src/**/*.type.ts"],
+            exclude: [
+                "src/**/*.test.ts",
+                "src/**/*.test-data.ts",
+                "src/**/*.type.ts",
+            ],
             thresholds: {
                 lines: 95,
                 branches: 90,
