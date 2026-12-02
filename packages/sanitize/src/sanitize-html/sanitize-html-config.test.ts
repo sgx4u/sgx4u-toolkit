@@ -271,6 +271,21 @@ describe("sanitizeHTML with a custom config", () => {
             elements: ["p", { name: "a", attributes: ["name", "href"] }],
             attributes: ["id", "title"],
         });
+        const allowIDAndNameUnprefixed = createSanitizer({
+            elements: ["p", { name: "a", attributes: ["name", "href"] }],
+            attributes: ["id", "title"],
+            idPrefix: false,
+        });
+        const allowReferences = createSanitizer({
+            elements: [
+                "p",
+                "label",
+                "td",
+                { name: "a", attributes: ["name", "href"] },
+                { name: "img", attributes: ["usemap"] },
+            ],
+            attributes: ["id", "title", "for", "aria-labelledby", "headers"],
+        });
 
         it("are dropped by the default config", () => {
             expect(
@@ -278,13 +293,77 @@ describe("sanitizeHTML with a custom config", () => {
             ).toBe("<p>a</p>");
         });
 
-        it("are kept when the config allows them and the value is plain", () => {
+        it("prefixes kept values and same-document fragment hrefs by default", () => {
             expect(allowIDAndName.config.needsDomClobberingDenylist).toBe(true);
+            expect(allowIDAndName.config.idPrefix).toBe("user-content-");
             expect(
                 allowIDAndName.sanitizeHTML(
                     '<p id="intro-1">a</p><a name="section-1" href="#x">b</a>',
                 ),
-            ).toBe('<p id="intro-1">a</p><a name="section-1" href="#x">b</a>');
+            ).toBe(
+                '<p id="user-content-intro-1">a</p><a name="user-content-section-1" href="#user-content-x">b</a>',
+            );
+        });
+
+        it("keeps a built-in name after the default prefix is applied", () => {
+            expect(
+                allowIDAndName.sanitizeHTML('<p id="cookie" title="t">a</p>'),
+            ).toBe('<p id="user-content-cookie" title="t">a</p>');
+            expect(
+                allowIDAndName.sanitizeHTML(
+                    '<p id="&#99;ookie" title="t">a</p>',
+                ),
+            ).toBe('<p id="user-content-cookie" title="t">a</p>');
+        });
+
+        it("does not double the prefix when the value already starts with it", () => {
+            expect(
+                allowIDAndName.sanitizeHTML(
+                    '<p id="user-content-intro">a</p><a href="#user-content-x">b</a>',
+                ),
+            ).toBe(
+                '<p id="user-content-intro">a</p><a href="#user-content-x">b</a>',
+            );
+        });
+
+        it("leaves a fragment href alone when id and name are not allowed", () => {
+            expect(createSanitizer().sanitizeHTML('<a href="#top">x</a>')).toBe(
+                '<a href="#top">x</a>',
+            );
+        });
+
+        it("does not rewrite a non-fragment href or a bare hash", () => {
+            expect(
+                allowIDAndName.sanitizeHTML(
+                    '<a href="https://example.com/#x">a</a><a href="/path#x">b</a><a href="#">c</a>',
+                ),
+            ).toBe(
+                '<a href="https://example.com/#x">a</a><a href="/path#x">b</a><a href="#">c</a>',
+            );
+        });
+
+        it("rewrites for, headers, ARIA IDREFs, and usemap hashes to match the prefix", () => {
+            expect(
+                allowReferences.sanitizeHTML(
+                    '<p id="intro">a</p><label for="intro">b</label><td headers="intro other" aria-labelledby="intro">c</td><img usemap="#map">',
+                ),
+            ).toBe(
+                '<p id="user-content-intro">a</p><label for="user-content-intro">b</label><td headers="user-content-intro user-content-other" aria-labelledby="user-content-intro">c</td><img usemap="#user-content-map">',
+            );
+        });
+
+        it("drops a custom prefix that produces a built-in name", () => {
+            const sanitizer = createSanitizer({
+                elements: ["p"],
+                attributes: ["id", "title"],
+                idPrefix: "on",
+            });
+            expect(
+                sanitizer.sanitizeHTML('<p id="click" title="t">a</p>'),
+            ).toBe('<p title="t">a</p>');
+            expect(sanitizer.sanitizeHTML('<p id="intro">a</p>')).toBe(
+                '<p id="onintro">a</p>',
+            );
         });
 
         it.each([
@@ -301,16 +380,16 @@ describe("sanitizeHTML with a custom config", () => {
             { scenario: "prototype setter", value: "__proto__" },
             { scenario: "node type constant", value: "ELEMENT_NODE" },
         ])(
-            "drop the attribute but keep the element for a $scenario",
+            "drops the attribute when the prefix is off and the value is a $scenario",
             ({ value }) => {
                 expect(isDOMClobberingName(value)).toBe(true);
                 expect(
-                    allowIDAndName.sanitizeHTML(
+                    allowIDAndNameUnprefixed.sanitizeHTML(
                         `<p id="${value}" title="t">a</p>`,
                     ),
                 ).toBe('<p title="t">a</p>');
                 expect(
-                    allowIDAndName.sanitizeHTML(
+                    allowIDAndNameUnprefixed.sanitizeHTML(
                         `<a name="${value}" href="#x">a</a>`,
                     ),
                 ).toBe('<a href="#x">a</a>');
@@ -326,20 +405,76 @@ describe("sanitizeHTML with a custom config", () => {
             { scenario: "a built-in with a suffix", value: "cookie2" },
             { scenario: "a built-in with a space", value: " cookie" },
             { scenario: "an empty value", value: "" },
-        ])("keep a value that is $scenario", ({ value }) => {
-            expect(isDOMClobberingName(value)).toBe(false);
-            expect(allowIDAndName.sanitizeHTML(`<p id="${value}">a</p>`)).toBe(
-                `<p id="${value}">a</p>`,
+        ])(
+            "keeps a value that is $scenario when the prefix is off",
+            ({ value }) => {
+                expect(isDOMClobberingName(value)).toBe(false);
+                expect(
+                    allowIDAndNameUnprefixed.sanitizeHTML(
+                        `<p id="${value}">a</p>`,
+                    ),
+                ).toBe(`<p id="${value}">a</p>`);
+            },
+        );
+
+        it("keeps a non-clobbering value after the default prefix is applied", () => {
+            expect(allowIDAndName.sanitizeHTML('<p id="Cookie">a</p>')).toBe(
+                '<p id="user-content-Cookie">a</p>',
+            );
+            expect(allowIDAndName.sanitizeHTML('<p id="">a</p>')).toBe(
+                '<p id="">a</p>',
             );
         });
 
-        it("checks the decoded value", () => {
+        it("checks the decoded value when the prefix is off", () => {
             expect(
-                allowIDAndName.sanitizeHTML(
+                allowIDAndNameUnprefixed.sanitizeHTML(
                     '<p id="&#99;ookie" title="t">a</p>',
                 ),
             ).toBe('<p title="t">a</p>');
         });
+
+        it.each([
+            "browsingTopics",
+            "caretRangeFromPoint",
+            "featurePolicy",
+            "onbeforecopy",
+            "onbeforecut",
+            "onbeforepaste",
+            "oncontentvisibilityautostatechange",
+            "onmousewheel",
+            "onsearch",
+            "onscrollsnapchange",
+            "onscrollsnapchanging",
+            "onwebkitfullscreenchange",
+            "onwebkitfullscreenerror",
+            "webkitCancelFullScreen",
+            "webkitCurrentFullScreenElement",
+            "webkitExitFullscreen",
+            "webkitFullscreenElement",
+            "webkitFullscreenEnabled",
+            "webkitHidden",
+            "webkitIsFullScreen",
+            "webkitVisibilityState",
+            "xmlEncoding",
+            "xmlStandalone",
+            "xmlVersion",
+        ])(
+            "treats the Chromium document name %s as a clobbering value",
+            (value) => {
+                expect(isDOMClobberingName(value)).toBe(true);
+                expect(
+                    allowIDAndNameUnprefixed.sanitizeHTML(
+                        `<p id="${value}" title="t">a</p>`,
+                    ),
+                ).toBe('<p title="t">a</p>');
+                expect(
+                    allowIDAndName.sanitizeHTML(
+                        `<p id="${value}" title="t">a</p>`,
+                    ),
+                ).toBe(`<p id="user-content-${value}" title="t">a</p>`);
+            },
+        );
     });
 
     describe("replaceWithChildrenElements", () => {

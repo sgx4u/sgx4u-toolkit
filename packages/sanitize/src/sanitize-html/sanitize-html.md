@@ -68,7 +68,7 @@ const docs = createSanitizer({
 docs.sanitizeHTML(
     '<div><h2 id="intro">Hi</h2><p id="cookie">Call <a href="tel:+15550100">us</a></p></div>',
 );
-// '<h2 id="intro">Hi</h2><p>Call <a href="tel:+15550100">us</a></p>'
+// '<h2 id="user-content-intro">Hi</h2><p id="user-content-cookie">Call <a href="tel:+15550100">us</a></p>'
 ```
 
 ## Edge cases
@@ -77,7 +77,11 @@ An element that is not allowed is dropped with everything inside it. That includ
 
 An `a` inside a kept `a` is replaced by its children. A browser would close the outer link at the inner one, so keeping both would give a different tree in the browser than here.
 
-An attribute is kept only when the element's allowlist names it. Event handlers, `style`, and `srcdoc` can never be on that list. `id` and `name` are off by default. When the config allows them, the attribute is dropped, and the element kept, if its decoded value is a name that would clobber a built-in property: any member of `window`, `document`, or a `<form>` element, the interfaces they inherit from, and `Object.prototype` (`cookie`, `location`, `getElementById`, `submit`, `attributes`, `onclick`, `constructor`, `__proto__`, and about 650 more). Matching is exact and case-sensitive, as named lookup is, so `Cookie` and `cookie2` are kept. A page's own globals are unknown here and can still be clobbered. `data-*` attributes are kept only when `dataAttributes` is `true` and the name is `data-` followed by lowercase ASCII letters, digits, `.`, `_`, or `-`.
+An attribute is kept only when the element's allowlist names it. Event handlers, `style`, and `srcdoc` can never be on that list. `id` and `name` are off by default. When the config allows them, the written value is prefixed with `user-content-` (`idPrefix`, default `"user-content-"`), which is what GitHub writes on heading ids. A value that already starts with the prefix is left unchanged, so sanitizing twice does not double it. The clobbering denylist still runs on the final value, so a custom prefix that produces a built-in name such as `onclick` is dropped, and so is a built-in name when `idPrefix` is `false`. The denylist is the members of `window`, `document`, and a `<form>` element, the interfaces they inherit, `Object.prototype`, and a documented extra list of Chromium names that are not in the IDL. Matching is exact and case-sensitive. The prefix, not the list, is what stops a value such as `config` from shadowing a page global. Set `idPrefix: false` only when you need the unprefixed names and accept that risk.
+
+When the prefix is on and `id` or `name` is allowed, same-document fragment hrefs (`#intro`, not `https://example.com/#intro` and not `#` alone), `usemap` hashes, `for`, `headers`, and the ARIA IDREF attributes (`aria-labelledby`, `aria-describedby`, and the rest of that list) are rewritten with the same prefix, so a `label for="intro"` still points at the prefixed id. `form` and `list` are not rewritten: the elements that carry them (`input`, `button`, `select`, `textarea`, `output`) are always removed. Fragment hrefs are left alone when `id` and `name` are not allowed, so a link can still point at an id on the host page.
+
+`data-*` attributes are kept only when `dataAttributes` is `true` and the name is `data-` followed by lowercase ASCII letters, digits, `.`, `_`, or `-`.
 
 URL attributes keep a value only when it is relative or its scheme is in `allowedURLSchemes`. The list is fixed: `href`, `src`, `cite`, `srcset`, `ping`, `background`, `lowsrc`, `longdesc`, and the other URL-bearing names in HTML, including obsolete and vendor ones such as `dynsrc` and `manifest`. Callers cannot add or remove names. The scheme is read the way a browser reads it: entities are already decoded, leading control characters and spaces are skipped, and tabs and newlines are ignored. A rejected URL drops the attribute, not the element.
 

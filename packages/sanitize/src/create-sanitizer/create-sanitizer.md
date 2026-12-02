@@ -21,7 +21,7 @@ function createSanitizer(config?: SanitizerConfigType): SanitizerType;
 - **Type:** `SanitizerConfigType`
 - **Required:** no
 - **Default:** `defaultSanitizerConfig`
-- **Meaning:** A partial policy. An omitted field keeps the default. An empty array is a narrowing, so `elements: []` allows no elements. Unknown keys throw. Names follow the native Sanitizer API, plus `allowedURLSchemes`.
+- **Meaning:** A partial policy. An omitted field keeps the default. An empty array is a narrowing, so `elements: []` allows no elements. Unknown keys throw. Names follow the native Sanitizer API, plus `allowedURLSchemes` and `idPrefix`.
 
 ## Examples
 
@@ -53,16 +53,17 @@ createSanitizer({ attributes: ["id"] }).config.needsDomClobberingDenylist;
 
 ## How each field is applied
 
-| Field                         | What `sanitizeHTML` does with it                                                                                                                              |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `elements`                    | Keeps these elements and only the attributes listed for them, plus the global `attributes`. Every other element is dropped with its subtree.                  |
-| `removeElements`              | Takes a name out of `elements`, so the element is dropped with its subtree.                                                                                   |
-| `replaceWithChildrenElements` | Replaces the element with its children, then sanitizes the output once more so the parser can settle any new nesting. At most two parse-and-write passes run. |
-| `attributes`                  | Allowed on every kept element. An element entry adds its own.                                                                                                 |
-| `removeAttributes`            | Takes a name out of every kept element, and an entry's own `removeAttributes` takes it out of that element only.                                              |
-| `allowedURLSchemes`           | Schemes a URL attribute may use, including each `srcset` candidate and each `ping` URL. Relative URLs are always kept.                                        |
-| `comments`                    | Keeps comments that re-parse as one comment.                                                                                                                  |
-| `dataAttributes`              | Keeps `data-*` attributes with plain lowercase names.                                                                                                         |
+| Field                         | What `sanitizeHTML` does with it                                                                                                                                     |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `elements`                    | Keeps these elements and only the attributes listed for them, plus the global `attributes`. Every other element is dropped with its subtree.                         |
+| `removeElements`              | Takes a name out of `elements`, so the element is dropped with its subtree.                                                                                          |
+| `replaceWithChildrenElements` | Replaces the element with its children, then sanitizes the output once more so the parser can settle any new nesting. At most two parse-and-write passes run.        |
+| `attributes`                  | Allowed on every kept element. An element entry adds its own.                                                                                                        |
+| `removeAttributes`            | Takes a name out of every kept element, and an entry's own `removeAttributes` takes it out of that element only.                                                     |
+| `allowedURLSchemes`           | Schemes a URL attribute may use, including each `srcset` candidate and each `ping` URL. Relative URLs are always kept.                                               |
+| `idPrefix`                    | Prefix written on kept `id` and `name` values, and on `#fragment` hrefs, `for`, and ARIA IDREFs that point at them. Default `"user-content-"`. `false` turns it off. |
+| `comments`                    | Keeps comments that re-parse as one comment.                                                                                                                         |
+| `dataAttributes`              | Keeps `data-*` attributes with plain lowercase names.                                                                                                                |
 
 ```ts
 const docs = createSanitizer({
@@ -74,7 +75,7 @@ const docs = createSanitizer({
 docs.sanitizeHTML(
     '<div><h2 id="intro">Hi</h2><p id="cookie">Call <a href="tel:+15550100">us</a></p></div>',
 );
-// '<h2 id="intro">Hi</h2><p>Call <a href="tel:+15550100">us</a></p>'
+// '<h2 id="user-content-intro">Hi</h2><p id="user-content-cookie">Call <a href="tel:+15550100">us</a></p>'
 ```
 
 ## Edge cases
@@ -85,4 +86,4 @@ The returned object has `config` and `sanitizeHTML`. The method is described in 
 
 A name that is not a valid HTML element or attribute, or a scheme that is not a valid scheme without a colon, throws `RangeError`. So do elements on the always-removed list (`script`, `style`, `iframe`, `object`, `embed`, `svg`, `math`, `html`, `head`, `body`, `fencedframe`, `portal`, the permission elements, and the rest of that list) when they appear in `elements` or `replaceWithChildrenElements`, the attributes `style`, `srcdoc`, and any name that starts with `on` and is longer than two characters, and the schemes `javascript`, `vbscript`, and `data`. Uppercase names are accepted and lowercased with ASCII only, so a Kelvin sign is not a `k`. The same element cannot be both kept and unwrapped.
 
-The input object is not changed. The resolved `config` is frozen. Relative URLs are always allowed and must not be listed in `allowedURLSchemes`. When `id` or `name` ends up allowed on any element, `needsDomClobberingDenylist` is true. `sanitizeHTML` then drops an `id` or `name` whose value names a built-in property of `window`, `document`, or a form, and keeps the element. When `target` is kept, `sanitizeHTML` also writes `rel="noopener noreferrer"`. See [`sanitizeHTML`](../sanitize-html/sanitize-html.md).
+The input object is not changed. The resolved `config` is frozen. Relative URLs are always allowed and must not be listed in `allowedURLSchemes`. When `id` or `name` ends up allowed on any element, `needsDomClobberingDenylist` is true. `sanitizeHTML` then prefixes those values when `idPrefix` is a string, and drops an `id` or `name` whose final value names a built-in property of `window`, `document`, or a form. `idPrefix` defaults to `"user-content-"`; `false` turns the prefix off, and an empty string throws `RangeError`. When `target` is kept, `sanitizeHTML` also writes `rel="noopener noreferrer"`. See [`sanitizeHTML`](../sanitize-html/sanitize-html.md).
