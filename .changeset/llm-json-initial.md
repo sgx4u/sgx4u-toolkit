@@ -8,6 +8,8 @@ Added: `extractJSON` returns the first JSON object or array in model text, inclu
 
 Added: `repairJSON` returns strict JSON text, including a JSON string, number, or literal that has no braces. It fixes fences, trailing and missing commas, quotes, comments, Python and JavaScript literals, raw control characters, and a string that ends in a lone backslash. `undefined` when it cannot.
 
+Fixed: `repairJSON` and `parseLLMJSON` read the character after a `\u` escape with fewer than four hex digits as a normal string character. A short escape no longer swallows the closing quote or the next escape, so `{"a": "\u12"}` repairs to `{"a":""}`.
+
 Added: `parsePartialJSON` parses strict JSON that may be cut off. A pending number is dropped unless `truncatedNumber` is `"keep"`. Malformed text returns `undefined`, which is distinct from a partial value.
 
 Added: `parseLLMJSON` extracts, optionally repairs, parses, and validates against a Standard Schema. `createLLMJSON` returns that function with `schema`, `repair`, `partial`, and `maximumDepth` bound in.

@@ -432,10 +432,11 @@ function consumeUnicode(
 ): Action {
     if (!isHexDigit(character)) {
         if (state.mode === "repair") {
+            // The short escape is dropped, and the character that ended it is
+            // read as any other string character. It may be the closing
+            // quote or the start of the next escape.
             token.escape = "none";
-            token.text += character;
-            if (!isKeyPosition(state)) writePartialString(state, token);
-            return "ok";
+            return consumeString(state, token, character);
         }
         return "fail";
     }

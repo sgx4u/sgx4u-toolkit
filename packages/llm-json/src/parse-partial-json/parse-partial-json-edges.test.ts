@@ -79,6 +79,17 @@ describe("strict JSON edges", () => {
         });
     });
 
+    it("keeps a short unicode escape from swallowing the closing quote", () => {
+        expect(repairJSON('{"a": "\\u12"}')).toBe('{"a":""}');
+        expect(repairJSON('{"a": "\\u"}')).toBe('{"a":""}');
+        expect(repairJSON('{"a": "\\u12"')).toBe('{"a":""}');
+        expect(repairJSON("{'a': 'x\\u1'}")).toBe('{"a":"x"}');
+        expect(repairJSON('{"a": "\\u1\\n"}')).toBe('{"a":"\\n"}');
+        expect(repairJSON('{"a": "\\u12\\u0041"}')).toBe('{"a":"A"}');
+        expect(repairJSON('{"\\u1": 2}')).toBe('{"":2}');
+        expect(repairJSON('["\\u12", 1]')).toBe('["",1]');
+    });
+
     it("returns undefined when nesting passes maximumDepth", () => {
         expect(
             parsePartialJSON("[[[1]]]", { maximumDepth: 2 }),
