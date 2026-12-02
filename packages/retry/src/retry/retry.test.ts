@@ -802,4 +802,115 @@ describe("retry", () => {
             }
         });
     });
+
+    describe("discarded responses", () => {
+        function responseWithBody(status: number): {
+            response: Response;
+            cancelled: () => boolean;
+        } {
+            let cancelled = false;
+            const body = new ReadableStream<Uint8Array>({
+                cancel() {
+                    cancelled = true;
+                },
+            });
+            return {
+                response: new Response(body, { status }),
+                cancelled: () => cancelled,
+            };
+        }
+
+        it("cancels the body of a response the next attempt replaces", async () => {
+            const first = responseWithBody(503);
+            const second = responseWithBody(200);
+            const responses = [first, second];
+
+            const result = await retry({
+                ...instant,
+                run: ({ attempt }) =>
+                    (responses[attempt - 1] as typeof first).response,
+            });
+
+            expect(result).toBe(second.response);
+            expect(first.cancelled()).toBe(true);
+            expect(second.cancelled()).toBe(false);
+        });
+
+        it("leaves the response it returns after the retries run out", async () => {
+            const first = responseWithBody(503);
+            const last = responseWithBody(503);
+            const responses = [first, last];
+
+            const result = await retry({
+                ...instant,
+                retries: 1,
+                run: ({ attempt }) =>
+                    (responses[attempt - 1] as typeof first).response,
+            });
+
+            expect(result).toBe(last.response);
+            expect(first.cancelled()).toBe(true);
+            expect(last.cancelled()).toBe(false);
+        });
+
+        it("leaves the response it returns when the time budget ends the wait", async () => {
+            vi.useFakeTimers();
+            try {
+                const only = responseWithBody(503);
+                const pending = retry({
+                    retries: 5,
+                    minimumDelay: 100,
+                    maximumDelay: 100,
+                    jitter: "none",
+                    maximumElapsedTime: 100,
+                    run: () => only.response,
+                });
+                await vi.advanceTimersByTimeAsync(100);
+
+                await expect(pending).resolves.toBe(only.response);
+                expect(only.cancelled()).toBe(false);
+            } finally {
+                vi.useRealTimers();
+            }
+        });
+
+        it("cancels the body when an abort ends the wait", async () => {
+            vi.useFakeTimers();
+            try {
+                const only = responseWithBody(503);
+                const controller = new AbortController();
+                const pending = retry({
+                    retries: 3,
+                    minimumDelay: 1_000,
+                    jitter: "none",
+                    signal: controller.signal,
+                    run: () => only.response,
+                });
+                const rejection = expect(pending).rejects.toThrow("stop");
+                await vi.advanceTimersByTimeAsync(10);
+                controller.abort(new Error("stop"));
+
+                await rejection;
+                expect(only.cancelled()).toBe(true);
+            } finally {
+                vi.useRealTimers();
+            }
+        });
+
+        it("ignores a body the caller already read", async () => {
+            let calls = 0;
+            const result = await retry({
+                ...instant,
+                run: async () => {
+                    calls += 1;
+                    const response = new Response("busy", { status: 503 });
+                    if (calls === 1) await response.text();
+                    return calls === 1 ? response : "done";
+                },
+            });
+
+            expect(result).toBe("done");
+            expect(calls).toBe(2);
+        });
+    });
 });

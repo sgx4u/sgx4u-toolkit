@@ -253,38 +253,55 @@ async function executeRetry<Value>(
     const startedAt = Date.now();
     let lastFailure: AttemptFailureType | undefined;
 
-    for (let attempt = 1; ; attempt += 1) {
-        if (settings.signal?.aborted) throw settings.signal.reason;
+    try {
+        for (let attempt = 1; ; attempt += 1) {
+            if (settings.signal?.aborted) throw settings.signal.reason;
 
-        if (!attemptFitsBudget(settings, startedAt)) {
-            return settleExhausted(lastFailure);
+            if (!attemptFitsBudget(settings, startedAt)) {
+                return settleExhausted(lastFailure);
+            }
+
+            // The next attempt replaces the last failure, so its response
+            // can no longer be returned. Cancelling its body frees the
+            // connection instead of leaving it to the garbage collector.
+            discardResponse(lastFailure);
+
+            const outcome = await runAttempt({ settings, attempt });
+            if (outcome.kind === "value") return outcome.value;
+            if (outcome.kind === "abort") throw outcome.reason;
+
+            lastFailure = outcome.failure;
+            if (!outcome.retryable || attempt > settings.retries) {
+                return settleExhausted(lastFailure);
+            }
+            if (settings.signal?.aborted) throw settings.signal.reason;
+
+            const delay = await delayBeforeNextAttempt({
+                settings,
+                attempt,
+                failure: outcome.failure,
+                startedAt,
+            });
+            if (delay === undefined) return settleExhausted(lastFailure);
+
+            settings.onRetry?.({
+                error: outcome.failure.error,
+                attempt,
+                delay,
+            });
+            await waitForDelay(delay, settings.signal);
         }
-
-        const outcome = await runAttempt({ settings, attempt });
-        if (outcome.kind === "value") return outcome.value;
-        if (outcome.kind === "abort") throw outcome.reason;
-
-        lastFailure = outcome.failure;
-        if (!outcome.retryable || attempt > settings.retries) {
-            return settleExhausted(lastFailure);
-        }
-        if (settings.signal?.aborted) throw settings.signal.reason;
-
-        const delay = await delayBeforeNextAttempt({
-            settings,
-            attempt,
-            failure: outcome.failure,
-            startedAt,
-        });
-        if (delay === undefined) return settleExhausted(lastFailure);
-
-        settings.onRetry?.({
-            error: outcome.failure.error,
-            attempt,
-            delay,
-        });
-        await waitForDelay(delay, settings.signal);
+    } catch (error) {
+        // A throw means the last response is not returned either.
+        discardResponse(lastFailure);
+        throw error;
     }
+}
+
+function discardResponse(failure: AttemptFailureType | undefined): void {
+    // A body that is already read or locked rejects the cancel. That is
+    // fine: there is nothing left to free.
+    failure?.response?.body?.cancel().catch(() => undefined);
 }
 
 function readJitter(

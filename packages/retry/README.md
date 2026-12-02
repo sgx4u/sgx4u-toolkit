@@ -120,6 +120,8 @@ When `respectRetryAfter` is true (the default), a `Retry-After` or `getRetryDela
 
 `maximumElapsedTime` is the budget from the start of `retry`. A wait is shortened so it ends inside the budget. The sum of the waits does not exceed it. An attempt whose `timeout` would end after the budget does not start. An attempt with no `timeout` can still run past the budget, because its end is not known in advance. If the budget blocks the first attempt, `retry` rejects with `TimeoutError`.
 
+When `run` returns a `Response` that is retried, `retry` cancels that response's body as the next attempt starts, so a stalled connection is freed. The response `retry` returns is never cancelled.
+
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
