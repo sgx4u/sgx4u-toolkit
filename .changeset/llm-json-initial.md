@@ -12,6 +12,8 @@ Fixed: `repairJSON` and `parseLLMJSON` read the character after a `\u` escape wi
 
 Fixed: `parsePartialJSON` reports `truncatedAt` for a truncation inside nested arrays as the index of the open child. `[[1],[2,` gave `/2/1` and now gives `/1/1`.
 
+Fixed: `parseLLMJSON`, `createLLMJSON`, `createJSONStream`, and `parseNDJSONStream` accept a callable Standard Schema, such as an ArkType type, instead of throwing `TypeError`.
+
 Added: `parsePartialJSON` parses strict JSON that may be cut off. A pending number is dropped unless `truncatedNumber` is `"keep"`. Malformed text returns `undefined`, which is distinct from a partial value.
 
 Added: `parseLLMJSON` extracts, optionally repairs, parses, and validates against a Standard Schema. `createLLMJSON` returns that function with `schema`, `repair`, `partial`, and `maximumDepth` bound in.
