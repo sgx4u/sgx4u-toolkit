@@ -23,7 +23,7 @@ export type SanitizerAttributeEntryType = string | { name: string };
  *
  * An omitted field keeps the default. An empty array is a narrowing, not
  * a default: `elements: []` allows no elements. Unknown keys throw.
- * Names follow the native Sanitizer API, plus `allowedURLSchemes`.
+ * Names follow the native Sanitizer API, plus `allowedURLSchemes` and `idPrefix`.
  */
 export interface SanitizerConfigType {
     /**
@@ -89,6 +89,21 @@ export interface SanitizerConfigType {
      * @defaultValue ["http", "https", "mailto"]
      */
     allowedURLSchemes?: readonly string[];
+
+    /**
+     * Prefix written in front of kept `id` and `name` values, and in
+     * front of same-document `#fragment` hrefs, `usemap` hashes, `for`,
+     * `headers`, and ARIA IDREF attributes that point at them.
+     *
+     * The default, `"user-content-"`, is what GitHub writes on heading
+     * ids. A value that already starts with the prefix is left unchanged,
+     * so a second sanitize pass does not double it. `false` turns the
+     * prefix off; the clobbering denylist still applies. An empty string
+     * is rejected.
+     *
+     * @defaultValue "user-content-"
+     */
+    idPrefix?: string | false;
 }
 
 /** The default config after every field has been filled in. */
@@ -101,6 +116,7 @@ export type CompleteSanitizerConfigType = {
     readonly comments: boolean;
     readonly dataAttributes: boolean;
     readonly allowedURLSchemes: readonly string[];
+    readonly idPrefix: string | false;
 };
 
 /** One kept element and the attributes allowed on it. */
@@ -137,9 +153,15 @@ export interface ResolvedSanitizerConfigType {
      */
     readonly urlAttributes: readonly string[];
     /**
+     * Prefix applied to kept `id` and `name` values, or `false` when
+     * the prefix is off. See {@link SanitizerConfigType.idPrefix}.
+     */
+    readonly idPrefix: string | false;
+    /**
      * True when `id` or `name` is allowed on any element. `sanitizeHTML`
-     * then drops an `id` or `name` whose value names a built-in property
-     * of `window`, `document`, or a form, such as `cookie` or `location`.
+     * then applies {@link idPrefix} when it is a string, and drops an
+     * `id` or `name` whose final value names a built-in property of
+     * `window`, `document`, or a form, such as `cookie` or `location`.
      */
     readonly needsDomClobberingDenylist: boolean;
 }

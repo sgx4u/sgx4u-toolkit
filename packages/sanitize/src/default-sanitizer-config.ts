@@ -52,4 +52,5 @@ export const defaultSanitizerConfig: CompleteSanitizerConfigType =
         comments: false,
         dataAttributes: false,
         allowedURLSchemes: Object.freeze([...defaultAllowedURLSchemes]),
+        idPrefix: "user-content-",
     });

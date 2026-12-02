@@ -63,6 +63,7 @@ describe("XSS vectors", () => {
                 "default",
                 "https",
                 "idName",
+                "idNameUnprefixed",
                 "srcset",
                 "target",
                 "targetNoRel",

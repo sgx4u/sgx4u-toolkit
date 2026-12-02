@@ -61,6 +61,7 @@ describe("defaultSanitizerConfig", () => {
         ]);
         expect(defaultSanitizerConfig.comments).toBe(false);
         expect(defaultSanitizerConfig.dataAttributes).toBe(false);
+        expect(defaultSanitizerConfig.idPrefix).toBe("user-content-");
         expect(names).toEqual(
             expect.arrayContaining([...defaultPlainElements, "a", "img"]),
         );
@@ -82,6 +83,7 @@ describe("createSanitizer", () => {
         ]);
         expect(fromOmitted.config.urlAttributes).toEqual([...urlAttributes]);
         expect(fromOmitted.config.needsDomClobberingDenylist).toBe(false);
+        expect(fromOmitted.config.idPrefix).toBe("user-content-");
         expect(fromOmitted.config.comments).toBe(false);
         expect(fromOmitted.config.dataAttributes).toBe(false);
         expect(fromOmitted.config.replaceWithChildrenElements).toEqual([]);
@@ -271,6 +273,23 @@ describe("createSanitizer", () => {
         ).toBe(false);
     });
 
+    it("defaults idPrefix to user-content- and accepts false or a custom string", () => {
+        expect(createSanitizer().config.idPrefix).toBe("user-content-");
+        expect(createSanitizer({ idPrefix: false }).config.idPrefix).toBe(
+            false,
+        );
+        expect(createSanitizer({ idPrefix: "note-" }).config.idPrefix).toBe(
+            "note-",
+        );
+    });
+
+    it("throws a RangeError when idPrefix is an empty string", () => {
+        expect(() => createSanitizer({ idPrefix: "" })).toThrow(RangeError);
+        expect(() => createSanitizer({ idPrefix: "" })).toThrow(
+            /config\.idPrefix.*a non-empty string, or false/s,
+        );
+    });
+
     it("keeps comments and dataAttributes when the caller opts in", () => {
         const { config } = createSanitizer({
             comments: true,
@@ -337,6 +356,11 @@ describe("createSanitizer", () => {
         { field: "elements", value: "p", expected: "an array" },
         { field: "attributes", value: "href", expected: "an array" },
         { field: "allowedURLSchemes", value: "http", expected: "an array" },
+        {
+            field: "idPrefix",
+            value: 1,
+            expected: "a non-empty string, or false",
+        },
         {
             field: "removeElements",
             value: { name: "img" },
@@ -607,7 +631,7 @@ describe("createSanitizer", () => {
                         .string({ minLength: 1, maxLength: 12 })
                         .filter(
                             (key) =>
-                                !/^(elements|removeElements|replaceWithChildrenElements|attributes|removeAttributes|comments|dataAttributes|allowedURLSchemes)$/.test(
+                                !/^(elements|removeElements|replaceWithChildrenElements|attributes|removeAttributes|comments|dataAttributes|allowedURLSchemes|idPrefix)$/.test(
                                     key,
                                 ),
                         ),

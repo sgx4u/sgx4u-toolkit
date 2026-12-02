@@ -76,14 +76,14 @@
             "name": "sanitizeHTML",
             "path": "dist/index.js",
             "import": "{ sanitizeHTML }",
-            "limit": "21.5 kB",
+            "limit": "21.8 kB",
             "brotli": true
         },
         {
             "name": "createSanitizer",
             "path": "dist/index.js",
             "import": "{ createSanitizer }",
-            "limit": "21.4 kB",
+            "limit": "21.8 kB",
             "brotli": true
         },
         {
@@ -96,7 +96,7 @@
         {
             "name": "root",
             "path": "dist/index.js",
-            "limit": "21.5 kB",
+            "limit": "21.9 kB",
             "brotli": true
         }
     ]

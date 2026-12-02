@@ -80,7 +80,7 @@ const docs = createSanitizer({
 docs.sanitizeHTML(
     '<div><h2 id="intro">Hi</h2><p id="cookie">Call <a href="tel:+15550100">us</a></p></div>',
 );
-// '<h2 id="intro">Hi</h2><p>Call <a href="tel:+15550100">us</a></p>'
+// '<h2 id="user-content-intro">Hi</h2><p id="user-content-cookie">Call <a href="tel:+15550100">us</a></p>'
 
 createSanitizer({
     ...defaultSanitizerConfig,
@@ -110,7 +110,7 @@ createSanitizer({ attributes: ["id"] }).config.needsDomClobberingDenylist;
 
 It does not allow SVG or MathML, sanitize CSS, honour `srcdoc`, ship a DOM-based browser path or `setHTML` wrapper, integrate Trusted Types, or minify or pretty-print markup. Event-handler attributes, `style`, and `srcdoc` cannot be allowed. `javascript`, `vbscript`, and `data` cannot be added to `allowedURLSchemes`.
 
-`id` and `name` are off by default. When a config allows them, a value that names a built-in property of `window`, `document`, or a form (`cookie`, `location`, `submit`, and about 650 more) drops the attribute. The list is fixed at build time and cannot know a page's own globals, so allow `id` and `name` only when you need them. The parser has no adoption agency or foster parenting, so a browser may re-nest the output, such as moving text that sits directly in a `table`; every node in the output is already allowed and escaped.
+`id` and `name` are off by default. When a config allows them, kept values are prefixed with `user-content-` so they cannot clobber `window`, `document`, or a page's own globals. A value that already starts with the prefix is left unchanged. Set `idPrefix: false` to turn the prefix off; the built-in denylist then drops exact names such as `cookie` or `location`, but it cannot protect app globals. Same-document `#fragment` hrefs, `for`, `headers`, and ARIA IDREF attributes are rewritten to match when `id` or `name` is allowed, so a `href="#intro"` still points at the prefixed id. `form` and `list` are not rewritten: the elements that use them are always removed. The parser has no adoption agency or foster parenting, so a browser may re-nest the output, such as moving text that sits directly in a `table`; every node in the output is already allowed and escaped.
 
 `sanitizeHTML` throws `TypeError` when `html` is not a string. `createSanitizer` throws `TypeError` when `config` is not an object, a field has the wrong type, or a key is unknown. It throws `RangeError` when a name is malformed, a forbidden element, attribute, or scheme is requested, or two fields conflict.
 

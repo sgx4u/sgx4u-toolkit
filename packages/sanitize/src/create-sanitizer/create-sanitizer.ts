@@ -28,6 +28,7 @@ const allowedConfigKeys = new Set([
     "comments",
     "dataAttributes",
     "allowedURLSchemes",
+    "idPrefix",
 ]);
 
 const allowedElementEntryKeys = new Set([
@@ -106,6 +107,7 @@ export function createSanitizer(config?: SanitizerConfigType): SanitizerType {
         record.allowedURLSchemes,
         "config.allowedURLSchemes",
     );
+    const idPrefix = readIdPrefix(record.idPrefix, "config.idPrefix");
 
     for (const name of unwrapNames) {
         if (alwaysRemovedElementSet.has(name)) {
@@ -132,6 +134,7 @@ export function createSanitizer(config?: SanitizerConfigType): SanitizerType {
         comments: comments ?? defaultSanitizerConfig.comments,
         dataAttributes: dataAttributes ?? defaultSanitizerConfig.dataAttributes,
         allowedURLSchemes: Object.freeze(allowedURLSchemes),
+        idPrefix,
         urlAttributes,
         needsDomClobberingDenylist: elements.some(
             (element) =>
@@ -358,6 +361,26 @@ function readBooleanField(
     if (value === undefined) return undefined;
     if (typeof value !== "boolean") {
         throwTypeError(path, "a boolean", value);
+    }
+    return value;
+}
+
+/**
+ * Reads `idPrefix`. `undefined` uses the default; `false` turns the
+ * prefix off; a non-empty string is used as written.
+ */
+function readIdPrefix(value: unknown, path: string): string | false {
+    if (value === undefined) {
+        return defaultSanitizerConfig.idPrefix;
+    }
+    if (value === false) {
+        return false;
+    }
+    if (typeof value !== "string") {
+        throwTypeError(path, "a non-empty string, or false", value);
+    }
+    if (value === "") {
+        throwRangeError(path, "a non-empty string, or false", value);
     }
     return value;
 }

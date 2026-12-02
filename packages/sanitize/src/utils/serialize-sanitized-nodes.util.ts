@@ -17,6 +17,9 @@ export interface SanitizerPolicyType {
     readonly allowedURLSchemes: ReadonlySet<string>;
     readonly comments: boolean;
     readonly dataAttributes: boolean;
+    readonly idPrefix: string | false;
+    /** True when `id` or `name` is allowed, so references should be rewritten. */
+    readonly prefixIdReferences: boolean;
 }
 
 /** Lowercase `data-` names that are safe to write back as attribute names. */
@@ -34,6 +37,22 @@ const spaceSeparatedURLAttributes = new Set(["archive", "itemtype", "ping"]);
 /** URL attributes written in the HTML `srcset` syntax. */
 const srcsetURLAttributes = new Set(["imagesrcset", "srcset"]);
 
+/**
+ * Attributes whose values are one or more element ids, as a space-separated
+ * list. `for` is handled on its own because it is a single id.
+ */
+const idReferenceListAttributes = new Set([
+    "aria-activedescendant",
+    "aria-controls",
+    "aria-describedby",
+    "aria-details",
+    "aria-errormessage",
+    "aria-flowto",
+    "aria-labelledby",
+    "aria-owns",
+    "headers",
+]);
+
 /** Builds the lookup sets for one resolved config. */
 export function createSanitizerPolicy(
     config: ResolvedSanitizerConfigType,
@@ -50,6 +69,10 @@ export function createSanitizerPolicy(
         allowedURLSchemes: new Set(config.allowedURLSchemes),
         comments: config.comments,
         dataAttributes: config.dataAttributes,
+        idPrefix: config.idPrefix,
+        prefixIdReferences:
+            typeof config.idPrefix === "string" &&
+            config.needsDomClobberingDenylist,
     };
 }
 
@@ -225,8 +248,9 @@ function attributesToWrite(
 ): readonly { name: string; value: string }[] {
     const kept: { name: string; value: string }[] = [];
     for (const attribute of attributes) {
-        if (isAllowedAttribute(attribute, allowedAttributes, policy)) {
-            kept.push(attribute);
+        const written = writtenAttribute(attribute, allowedAttributes, policy);
+        if (written !== undefined) {
+            kept.push(written);
         }
     }
     return withForcedRel(kept);
@@ -273,7 +297,87 @@ function toASCIILowerCase(value: string): string {
     return result;
 }
 
-/** Checks the name, then the clobbering list or the URL scheme, whichever the attribute needs. */
+/**
+ * Returns the attribute to write, or `undefined` to drop it.
+ *
+ * `id` and `name` are prefixed when `idPrefix` is a string, then checked
+ * against the clobbering denylist on the final value, so `id="cookie"`
+ * becomes `user-content-cookie` and is kept, while a custom prefix that
+ * produces a built-in name is still dropped. Same-document `#fragment`
+ * hrefs, `usemap` hashes, `for`, `headers`, and ARIA IDREF lists are
+ * prefixed only when `id` or `name` is allowed, so a link to a host-page
+ * id is left alone when the sanitizer is not also prefixing ids.
+ */
+function writtenAttribute(
+    attribute: { name: string; value: string },
+    allowedAttributes: ReadonlySet<string>,
+    policy: SanitizerPolicyType,
+): { name: string; value: string } | undefined {
+    if (!isAllowedAttribute(attribute, allowedAttributes, policy)) {
+        return undefined;
+    }
+
+    if (attribute.name === "id" || attribute.name === "name") {
+        const value = prefixedNamedValue(attribute.value, policy.idPrefix);
+        if (isDOMClobberingName(value)) {
+            return undefined;
+        }
+        return { name: attribute.name, value };
+    }
+
+    if (policy.prefixIdReferences && typeof policy.idPrefix === "string") {
+        if (attribute.name === "href" || attribute.name === "usemap") {
+            return {
+                name: attribute.name,
+                value: prefixedFragment(attribute.value, policy.idPrefix),
+            };
+        }
+        if (attribute.name === "for") {
+            return {
+                name: attribute.name,
+                value: prefixedNamedValue(attribute.value, policy.idPrefix),
+            };
+        }
+        if (idReferenceListAttributes.has(attribute.name)) {
+            return {
+                name: attribute.name,
+                value: prefixedNamedTokenList(attribute.value, policy.idPrefix),
+            };
+        }
+    }
+
+    return attribute;
+}
+
+/** Prefixes `value` unless it is empty or already starts with `prefix`. */
+function prefixedNamedValue(value: string, prefix: string | false): string {
+    if (prefix === false || value === "" || value.startsWith(prefix)) {
+        return value;
+    }
+    return prefix + value;
+}
+
+/**
+ * Prefixes a same-document fragment (`#id`). Other URLs, and `#` alone,
+ * are left unchanged.
+ */
+function prefixedFragment(value: string, prefix: string): string {
+    if (value.length < 2 || !value.startsWith("#")) {
+        return value;
+    }
+    return `#${prefixedNamedValue(value.slice(1), prefix)}`;
+}
+
+/** Prefixes each whitespace-separated id in an IDREF list. */
+function prefixedNamedTokenList(value: string, prefix: string): string {
+    return value
+        .split(asciiWhitespace)
+        .filter((token) => token !== "")
+        .map((token) => prefixedNamedValue(token, prefix))
+        .join(" ");
+}
+
+/** Checks the name, then the URL scheme, whichever the attribute needs. */
 function isAllowedAttribute(
     attribute: { name: string; value: string },
     allowedAttributes: ReadonlySet<string>,
@@ -285,12 +389,6 @@ function isAllowedAttribute(
 
     if (!isAllowedName) {
         return false;
-    }
-
-    // An `id` or `name` that names a built-in would clobber it, so the
-    // attribute goes, not the element.
-    if (attribute.name === "id" || attribute.name === "name") {
-        return !isDOMClobberingName(attribute.value);
     }
 
     if (!policy.urlAttributes.has(attribute.name)) {

@@ -32,6 +32,16 @@ export const xssVectorSanitizers: Record<
             { name: "img", attributes: ["src", "alt", "name"] },
         ],
     }),
+    idNameUnprefixed: createSanitizer({
+        ...defaultSanitizerConfig,
+        attributes: [...defaultSanitizerConfig.attributes, "id"],
+        elements: [
+            ...defaultElementsWithout(["a", "img"]),
+            { name: "a", attributes: ["href", "name"] },
+            { name: "img", attributes: ["src", "alt", "name"] },
+        ],
+        idPrefix: false,
+    }),
     srcset: createSanitizer({
         ...defaultSanitizerConfig,
         elements: [

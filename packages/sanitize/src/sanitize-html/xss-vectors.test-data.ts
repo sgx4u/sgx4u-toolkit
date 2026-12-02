@@ -35,6 +35,7 @@ export type XSSVectorConfigNameType =
     | "default"
     | "comments"
     | "idName"
+    | "idNameUnprefixed"
     | "srcset"
     | "https"
     | "urlAttrs"
@@ -1391,56 +1392,77 @@ export const xssVectors: readonly XSSVectorType[] = [
         source: "dompurify",
         scenario: "image named cookie",
         input: "<img name=cookie src=x>",
-        expected: '<img src="x">',
+        expected: '<img name="user-content-cookie" src="x">',
         config: "idName",
     },
     {
         source: "dompurify",
         scenario: "link with a location id",
         input: '<a id=location href="#x">x</a>',
-        expected: '<a href="#x">x</a>',
+        expected: '<a id="user-content-location" href="#user-content-x">x</a>',
         config: "idName",
     },
     {
         source: "dompurify",
         scenario: "image named getElementById",
         input: "<img name=getElementById src=x>",
-        expected: '<img src="x">',
+        expected: '<img name="user-content-getElementById" src="x">',
         config: "idName",
     },
     {
         source: "dompurify",
         scenario: "link with a defaultView id",
         input: "<a id=defaultView>x</a>",
-        expected: "<a>x</a>",
+        expected: '<a id="user-content-defaultView">x</a>',
         config: "idName",
     },
     {
         source: "dompurify",
         scenario: "link named constructor",
         input: "<a name=constructor>x</a>",
-        expected: "<a>x</a>",
+        expected: '<a name="user-content-constructor">x</a>',
         config: "idName",
     },
     {
         source: "dompurify",
         scenario: "link with a proto name",
         input: "<a name=__proto__>x</a>",
-        expected: "<a>x</a>",
+        expected: '<a name="user-content-__proto__">x</a>',
         config: "idName",
     },
     {
         source: "dompurify",
         scenario: "link with an entity-encoded clobbering name",
         input: '<a id="&#99;ookie">x</a>',
-        expected: "<a>x</a>",
+        expected: '<a id="user-content-cookie">x</a>',
         config: "idName",
     },
     {
         source: "dompurify",
         scenario: "link with a plain id",
         input: '<a id="section-1" href="#x">x</a>',
-        expected: '<a id="section-1" href="#x">x</a>',
+        expected: '<a id="user-content-section-1" href="#user-content-x">x</a>',
+        config: "idName",
+    },
+    {
+        source: "dompurify",
+        scenario: "image named cookie when the prefix is off",
+        input: "<img name=cookie src=x>",
+        expected: '<img src="x">',
+        config: "idNameUnprefixed",
+    },
+    {
+        source: "dompurify",
+        scenario: "image named caretRangeFromPoint when the prefix is off",
+        input: "<img name=caretRangeFromPoint src=x>",
+        expected: '<img src="x">',
+        config: "idNameUnprefixed",
+    },
+    {
+        source: "dompurify",
+        scenario: "plain id already carrying the prefix",
+        input: '<a id="user-content-section-1" href="#user-content-x">x</a>',
+        expected: '<a id="user-content-section-1" href="#user-content-x">x</a>',
         config: "idName",
     },
     {
