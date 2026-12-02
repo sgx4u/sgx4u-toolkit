@@ -1,4 +1,5 @@
 import { unicodeScriptNames } from "../../data/script-names.data.js";
+import { scriptPattern } from "../../utils/script-pattern.util.js";
 import { readCodePoint } from "../../utils/read-code-point.util.js";
 
 /**
@@ -23,7 +24,6 @@ interface AugmentedScriptSet {
     augmented: ReadonlySet<string>;
 }
 
-const extensionPatternByScript = new Map<string, RegExp>();
 const extensionsByCodePoint = new Map<number, readonly string[]>();
 
 /**
@@ -93,16 +93,15 @@ function collectScriptSets(text: string): AugmentedScriptSet[] {
 }
 
 function intersectAugmented(sets: readonly AugmentedScriptSet[]): Set<string> {
-    const first = sets[0];
-    if (first === undefined) return new Set();
-    let current = new Set(first.augmented);
-    for (let index = 1; index < sets.length; index += 1) {
-        const next = sets[index]?.augmented;
-        if (next === undefined) continue;
-        current = new Set([...current].filter((name) => next.has(name)));
-        if (current.size === 0) return current;
+    let current: Set<string> | undefined;
+    for (const { augmented } of sets) {
+        current =
+            current === undefined
+                ? new Set(augmented)
+                : new Set([...current].filter((name) => augmented.has(name)));
+        if (current.size === 0) break;
     }
-    return current;
+    return current ?? new Set();
 }
 
 function sorted(names: Iterable<string>): string[] {
@@ -125,7 +124,7 @@ function explicitExtensions(codePoint: number): readonly string[] {
     const character = String.fromCodePoint(codePoint);
     const names: string[] = [];
     for (const scriptName of unicodeScriptNames) {
-        if (extensionPattern(scriptName).test(character))
+        if (scriptPattern("Script_Extensions", scriptName)?.test(character))
             names.push(scriptName);
     }
     extensionsByCodePoint.set(codePoint, names);
@@ -147,12 +146,4 @@ function augment(explicit: readonly string[]): AugmentedScriptSet {
     if (explicit.includes("Bopomofo")) augmented.add(hanWithBopomofoCover);
     if (explicit.includes("Latin")) augmented.add(hanWithLatinCover);
     return { explicit, augmented };
-}
-
-function extensionPattern(scriptName: string): RegExp {
-    const cached = extensionPatternByScript.get(scriptName);
-    if (cached !== undefined) return cached;
-    const pattern = new RegExp(`\\p{Script_Extensions=${scriptName}}`, "u");
-    extensionPatternByScript.set(scriptName, pattern);
-    return pattern;
 }
