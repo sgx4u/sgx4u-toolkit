@@ -168,9 +168,12 @@ describe("createSanitizer", () => {
         ]);
     });
 
-    it("does not expose sanitizeHTML on the returned sanitizer", () => {
-        expect(createSanitizer()).not.toHaveProperty("sanitizeHTML");
-        expect(Object.keys(createSanitizer())).toEqual(["config"]);
+    it("returns the config and a sanitizeHTML method", () => {
+        expect(Object.keys(createSanitizer())).toEqual([
+            "config",
+            "sanitizeHTML",
+        ]);
+        expect(typeof createSanitizer().sanitizeHTML).toBe("function");
     });
 
     it("freezes the resolved config so a caller cannot widen it later", () => {
