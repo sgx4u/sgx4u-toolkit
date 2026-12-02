@@ -64,6 +64,8 @@ describe("XSS vectors", () => {
                 "https",
                 "idName",
                 "srcset",
+                "target",
+                "targetNoRel",
                 "tel",
                 "unwrap",
                 "urlAttrs",
@@ -137,6 +139,16 @@ describe("XSS vectors", () => {
             expect(
                 findUnsafeOutput('<a href="tel:1">y</a>', ["http"], config),
             ).toBe("href scheme tel");
+        });
+
+        it("accepts a forced rel when target is kept", () => {
+            expect(
+                findUnsafeOutput(
+                    '<a href="https://example.com/" target="w" rel="noopener noreferrer">x</a>',
+                    ["http", "https", "mailto"],
+                    xssVectorSanitizers.targetNoRel.config,
+                ),
+            ).toBeUndefined();
         });
 
         it("accepts markup inside a comment", () => {

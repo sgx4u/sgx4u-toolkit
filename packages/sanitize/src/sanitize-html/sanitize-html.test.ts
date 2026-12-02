@@ -28,7 +28,7 @@ import type { SanitizerElementEntryType } from "../index.js";
  * - URLs: http, https, mailto, relative (kept); rejected schemes in any
  *   case, with entities, control characters, or leading whitespace
  *   (attribute dropped, element kept); srcset with all good candidates,
- *   one bad candidate, commas inside a URL, and parenthesised descriptors; ping, background, lowsrc, and longdesc scheme-checked, including a later javascript URL in ping
+ *   one bad candidate, commas inside a URL, and parenthesised descriptors; ping, background, lowsrc, and longdesc scheme-checked, including a later javascript URL in ping; target forces rel=noopener noreferrer, merged with an allowed rel
  * - comments: dropped by default; kept by config when they re-parse as one
  *   comment; dropped when their data could end the comment early
  * - text: escaped, including quotes, `&`, `<`, and `>`
@@ -356,6 +356,75 @@ describe("sanitizeHTML", () => {
             },
         ])("drops $scenario", ({ input, expected }) => {
             expect(sanitizer.sanitizeHTML(input)).toBe(expected);
+        });
+    });
+
+    describe("target", () => {
+        const withRel = createSanitizer({
+            elements: [
+                ...defaultSanitizerConfig.elements.filter(
+                    (entry) =>
+                        entry !== "a" &&
+                        (typeof entry === "string" || entry.name !== "a"),
+                ),
+                { name: "a", attributes: ["href", "target", "rel"] },
+            ] satisfies SanitizerElementEntryType[],
+        });
+        const withoutRel = createSanitizer({
+            elements: [
+                ...defaultSanitizerConfig.elements.filter(
+                    (entry) =>
+                        entry !== "a" &&
+                        (typeof entry === "string" || entry.name !== "a"),
+                ),
+                { name: "a", attributes: ["href", "target"] },
+            ] satisfies SanitizerElementEntryType[],
+        });
+
+        it("writes rel=noopener noreferrer when target is kept and rel is not allowed", () => {
+            expect(
+                withoutRel.sanitizeHTML(
+                    '<a href="https://example.com/" target="victimwin">x</a>',
+                ),
+            ).toBe(
+                '<a href="https://example.com/" target="victimwin" rel="noopener noreferrer">x</a>',
+            );
+        });
+
+        it("merges noopener and noreferrer with an allowed rel", () => {
+            expect(
+                withRel.sanitizeHTML(
+                    '<a href="https://example.com/" target="_blank" rel="nofollow ugc">x</a>',
+                ),
+            ).toBe(
+                '<a href="https://example.com/" target="_blank" rel="nofollow ugc noopener noreferrer">x</a>',
+            );
+        });
+
+        it("does not duplicate tokens already present in any ASCII case", () => {
+            expect(
+                withRel.sanitizeHTML(
+                    '<a href="https://example.com/" target="w" rel="NOOPENER nofollow">x</a>',
+                ),
+            ).toBe(
+                '<a href="https://example.com/" target="w" rel="NOOPENER nofollow noreferrer">x</a>',
+            );
+        });
+
+        it("drops a disallowed author rel and writes only the forced tokens", () => {
+            expect(
+                withoutRel.sanitizeHTML(
+                    '<a href="https://example.com/" target="w" rel="nofollow">x</a>',
+                ),
+            ).toBe(
+                '<a href="https://example.com/" target="w" rel="noopener noreferrer">x</a>',
+            );
+        });
+
+        it("does not add rel when target is not kept", () => {
+            expect(
+                sanitizeHTML('<a href="https://example.com/" target="w">x</a>'),
+            ).toBe('<a href="https://example.com/">x</a>');
         });
     });
 

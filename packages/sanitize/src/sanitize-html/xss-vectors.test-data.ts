@@ -38,6 +38,8 @@ export type XSSVectorConfigNameType =
     | "srcset"
     | "https"
     | "urlAttrs"
+    | "target"
+    | "targetNoRel"
     | "unwrap"
     | "tel"
     | "data";
@@ -1475,6 +1477,22 @@ export const xssVectors: readonly XSSVectorType[] = [
         input: "<!--a--!>b-->",
         expected: "<!--a-->b--&gt;",
         config: "comments",
+    },
+    {
+        source: "portswigger",
+        scenario: "named target without rel",
+        input: '<a href="https://evil.example/p" target="victimwin">x</a>',
+        expected:
+            '<a href="https://evil.example/p" target="victimwin" rel="noopener noreferrer">x</a>',
+        config: "targetNoRel",
+    },
+    {
+        source: "portswigger",
+        scenario: "named target merges rel tokens",
+        input: '<a href="https://evil.example/p" target="victimwin" rel="nofollow">x</a>',
+        expected:
+            '<a href="https://evil.example/p" target="victimwin" rel="nofollow noopener noreferrer">x</a>',
+        config: "target",
     },
     {
         source: "portswigger",

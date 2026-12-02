@@ -182,10 +182,12 @@ function serializeSanitizedNodes({
         }
 
         output += `<${node.name}`;
-        for (const attribute of node.attributes) {
-            if (isAllowedAttribute(attribute, allowedAttributes, policy)) {
-                output += ` ${attribute.name}="${escapeText(attribute.value)}"`;
-            }
+        for (const attribute of attributesToWrite(
+            node.attributes,
+            allowedAttributes,
+            policy,
+        )) {
+            output += ` ${attribute.name}="${escapeText(attribute.value)}"`;
         }
         output += ">";
 
@@ -201,6 +203,74 @@ function serializeSanitizedNodes({
     }
 
     return output;
+}
+
+const requiredRelTokens = ["noopener", "noreferrer"] as const;
+
+/**
+ * Returns the attributes that will be written on one element.
+ *
+ * When `target` is kept, `rel` always includes `noopener` and
+ * `noreferrer`, even if `rel` is not on the allowlist. Named targets
+ * do not imply `noopener` in the browser, so a kept `target` without
+ * those tokens would leave `window.opener` set. Existing `rel` tokens
+ * are kept when `rel` itself is allowed, and the two required tokens
+ * are appended if they are missing. A `rel` that is not allowed is
+ * replaced by only those two tokens.
+ */
+function attributesToWrite(
+    attributes: readonly { name: string; value: string }[],
+    allowedAttributes: ReadonlySet<string>,
+    policy: SanitizerPolicyType,
+): readonly { name: string; value: string }[] {
+    const kept: { name: string; value: string }[] = [];
+    for (const attribute of attributes) {
+        if (isAllowedAttribute(attribute, allowedAttributes, policy)) {
+            kept.push(attribute);
+        }
+    }
+    return withForcedRel(kept);
+}
+
+/** Adds or merges `noopener noreferrer` when `target` is present. */
+function withForcedRel(
+    attributes: readonly { name: string; value: string }[],
+): readonly { name: string; value: string }[] {
+    if (!attributes.some((attribute) => attribute.name === "target")) {
+        return attributes;
+    }
+
+    const rel = attributes.find((attribute) => attribute.name === "rel");
+    const tokens =
+        rel === undefined
+            ? []
+            : rel.value.split(asciiWhitespace).filter((token) => token !== "");
+    const seen = new Set(tokens.map(toASCIILowerCase));
+    const merged = [...tokens];
+    for (const required of requiredRelTokens) {
+        if (!seen.has(required)) {
+            merged.push(required);
+        }
+    }
+    const value = merged.join(" ");
+    if (rel === undefined) {
+        return [...attributes, { name: "rel", value }];
+    }
+    return attributes.map((attribute) =>
+        attribute.name === "rel" ? { name: "rel", value } : attribute,
+    );
+}
+
+/** Lowercases A–Z only, leaving every other code unit unchanged. */
+function toASCIILowerCase(value: string): string {
+    let result = "";
+    for (const character of value) {
+        result +=
+            character >= "A" && character <= "Z"
+                ? String.fromCharCode(character.charCodeAt(0) + 32)
+                : character;
+    }
+    return result;
 }
 
 /** Checks the name, then the clobbering list or the URL scheme, whichever the attribute needs. */

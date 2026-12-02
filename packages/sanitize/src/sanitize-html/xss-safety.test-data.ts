@@ -47,6 +47,20 @@ export const xssVectorSanitizers: Record<
         ],
         allowedURLSchemes: ["https"],
     }),
+    target: createSanitizer({
+        ...defaultSanitizerConfig,
+        elements: [
+            ...defaultElementsWithout(["a"]),
+            { name: "a", attributes: ["href", "target", "rel"] },
+        ],
+    }),
+    targetNoRel: createSanitizer({
+        ...defaultSanitizerConfig,
+        elements: [
+            ...defaultElementsWithout(["a"]),
+            { name: "a", attributes: ["href", "target"] },
+        ],
+    }),
     urlAttrs: createSanitizer({
         ...defaultSanitizerConfig,
         elements: [
@@ -115,7 +129,7 @@ const forbiddenElements = new Set([
 ]);
 
 /** Attributes that must never appear, besides names that start with `on`. */
-const forbiddenAttributes = new Set(["style", "srcdoc", "target", "rel"]);
+const forbiddenAttributes = new Set(["style", "srcdoc"]);
 
 /** Attributes that hold a URL, or several in `srcset`. */
 const urlAttributes = new Set([
@@ -187,6 +201,17 @@ function readOracleURLAttributeValues(name: string, value: string): string[] {
         return value.split(/[\t\n\f\r ]+/u).filter((token) => token !== "");
     }
     return [value];
+}
+
+/** Whether `rel` includes both tokens the sanitizer forces when `target` is kept. */
+function relHasNoopenerAndNoreferrer(value: string): boolean {
+    const tokens = new Set(
+        value
+            .split(/[\t\n\f\r ]+/u)
+            .filter((token) => token !== "")
+            .map((token) => token.toLowerCase()),
+    );
+    return tokens.has("noopener") && tokens.has("noreferrer");
 }
 
 /**
@@ -269,10 +294,17 @@ function findUnsafeNode(
                 return `attribute ${name}`;
             }
             const isData = name.startsWith("data-");
+            const isForcedRel =
+                name === "rel" &&
+                node.attributes.some(
+                    (attribute) => attribute.name === "target",
+                ) &&
+                relHasNoopenerAndNoreferrer(value);
             if (
                 policy !== undefined &&
                 !policy.attributes.includes(name) &&
-                !(isData && config?.dataAttributes === true)
+                !(isData && config?.dataAttributes === true) &&
+                !isForcedRel
             ) {
                 return `attribute ${name} is not in the config`;
             }
