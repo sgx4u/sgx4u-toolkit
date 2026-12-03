@@ -4,7 +4,7 @@ ESLint flat config for `@sgx4u` packages. It turns on TypeScript recommended rul
 
 The rule covers a static `import`, `import()`, `require()`, and `import name = require(...)`. A dynamic specifier is checked when it is a string or a template literal with no `${}`. One built at run time cannot be checked. In the toolkit repository, `turbo boundaries` is the separate check for which packages may depend on each other. See [the runtime notes](../../../README.md#runtimes).
 
-`import` loads `index.js` with `index.d.ts`.
+`import` loads `index.js` with the declarations in `types.d.ts`. `index.js` is typechecked against them (`pnpm typecheck`).
 
 Peers are `eslint` at `^10.0.0` and `typescript` at `>=6`. This preset is a workspace dev dependency. It is not published.
 

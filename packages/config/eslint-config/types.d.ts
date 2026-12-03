@@ -1,4 +1,4 @@
-import type { Linter } from "eslint";
+import type { ConfigArray } from "typescript-eslint";
 
 /**
  * Runtime whose globals and import bans a package config applies.
@@ -58,7 +58,7 @@ export type RootLintOptionsType = {
  */
 export function definePackageConfig(
     options: PackageLintOptionsType,
-): Linter.Config[];
+): ConfigArray;
 
 /**
  * Returns a flat ESLint config for the repository root.
@@ -73,4 +73,4 @@ export function definePackageConfig(
  * @example
  * defineRootConfig({ rootDir: import.meta.dirname })
  */
-export function defineRootConfig(options: RootLintOptionsType): Linter.Config[];
+export function defineRootConfig(options: RootLintOptionsType): ConfigArray;
