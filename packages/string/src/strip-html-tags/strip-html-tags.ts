@@ -61,40 +61,6 @@ function readStripHTMLTagsOptions(record: Record<string, unknown>): {
     return { allowedTags: readAllowedTags(record.allowedTags) };
 }
 
-/** @returns A set of lowercase names. An omitted option is an empty set. */
-function readAllowedTags(value: unknown): ReadonlySet<string> {
-    if (value === undefined) return new Set();
-    if (!Array.isArray(value)) {
-        throw new TypeError(
-            formatExpectedError(
-                "stripHTMLTags",
-                "allowedTags",
-                "an array",
-                value,
-            ),
-        );
-    }
-
-    const names = new Set<string>();
-    for (let index = 0; index < value.length; index += 1) {
-        const entry = value[index];
-        if (typeof entry !== "string") {
-            throw new TypeError(
-                formatExpectedError(
-                    "stripHTMLTags",
-                    `allowedTags[${index}]`,
-                    "a string",
-                    entry,
-                ),
-            );
-        }
-
-        names.add(entry.toLocaleLowerCase("en"));
-    }
-
-    return names;
-}
-
 /**
  * @param allowedTags - Lowercase names to copy through.
  * @returns The scanned text.
@@ -134,6 +100,40 @@ function scanTags({
     }
 
     return result;
+}
+
+/** @returns A set of lowercase names. An omitted option is an empty set. */
+function readAllowedTags(value: unknown): ReadonlySet<string> {
+    if (value === undefined) return new Set();
+    if (!Array.isArray(value)) {
+        throw new TypeError(
+            formatExpectedError(
+                "stripHTMLTags",
+                "allowedTags",
+                "an array",
+                value,
+            ),
+        );
+    }
+
+    const names = new Set<string>();
+    for (let index = 0; index < value.length; index += 1) {
+        const entry = value[index];
+        if (typeof entry !== "string") {
+            throw new TypeError(
+                formatExpectedError(
+                    "stripHTMLTags",
+                    `allowedTags[${index}]`,
+                    "a string",
+                    entry,
+                ),
+            );
+        }
+
+        names.add(entry.toLocaleLowerCase("en"));
+    }
+
+    return names;
 }
 
 /** @returns The tag, or `undefined` when `<` does not open a finished tag. */

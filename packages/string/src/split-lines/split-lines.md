@@ -40,7 +40,7 @@ splitLines("a\nb");
 
 ## Edge cases
 
-`omitEmpty` drops empty lines. A non-string returns `undefined`.
+`omitEmpty` drops empty lines. A non-string returns `undefined`. Throws `TypeError` when `omitEmpty` is not a boolean.
 
 ## Related
 

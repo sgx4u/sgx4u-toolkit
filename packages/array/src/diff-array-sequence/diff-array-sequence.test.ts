@@ -71,3 +71,34 @@ describe("diffArraySequence with a missing arguments object", () => {
         expect(diffArraySequence(input as never)).toBeUndefined();
     });
 });
+
+describe("diffArraySequence shared prefix", () => {
+    it("compares each item of a shared prefix once", () => {
+        const items = Array.from({ length: 1000 }, (_, index) => index);
+        let comparisons = 0;
+        const patch = diffArraySequence({
+            first: items,
+            second: [...items, 1000],
+            equals: ({ left, right }) => {
+                comparisons += 1;
+                return left === right;
+            },
+        });
+        expect(patch).toEqual([
+            { type: "keep", items },
+            { type: "insert", items: [1000] },
+        ]);
+        expect(comparisons).toBe(1000);
+    });
+
+    it("gives the same patch as before when the arrays differ after a shared prefix", () => {
+        expect(
+            diffArraySequence({ first: [1, 2, 3, 4], second: [1, 2, 4, 3] }),
+        ).toEqual([
+            { type: "keep", items: [1, 2] },
+            { type: "insert", items: [4] },
+            { type: "keep", items: [3] },
+            { type: "remove", items: [4] },
+        ]);
+    });
+});

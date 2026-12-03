@@ -1,5 +1,7 @@
 # `stringifyJSON`
 
+Stringifies a value with `JSON.stringify` rules.
+
 ## Import
 
 ```ts
@@ -59,8 +61,6 @@ stringifyJSON({ stable: true, value: { b: 1, a: 2 } });
 
 ## Edge cases
 
-@throws {@link RangeError} When `circular` is not `"throw"`, `"skip"`, or `"replace"`, or when a cycle is rejected.
-
 `undefined`, a function, a symbol, or a bigint at the root returns `undefined`. A nested bigint throws `TypeError`, matching `JSON.stringify`. `toJSON`, boxed primitives, dates, holes, and indentation follow `JSON.stringify`.
 
 `stable: true` sorts object keys with the default string sort, which is UTF-16 code unit order, not `localeCompare`. Array order is unchanged.
@@ -76,7 +76,7 @@ Cycle, default `circular`: `RangeError`.
 `circular: "preserve"`: `RangeError`.
 `{ value: 1, extra: 2 }`: Stringified as data, not as options.
 
-Throws `TypeError` when a nested bigint is serialized.
+Throws `RangeError` when `circular` is not `"throw"`, `"skip"`, or `"replace"`, or when a cycle is rejected. Throws `TypeError` when a nested bigint is serialized.
 
 ## Related
 

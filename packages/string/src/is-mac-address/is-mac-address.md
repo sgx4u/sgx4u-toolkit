@@ -40,4 +40,4 @@ isMACAddress("value");
 
 ## Edge cases
 
-A non-string returns `false`.
+A non-string returns `false`. Throws `TypeError` when `format` is present and is not a string. Throws `RangeError` when `format` is not a known format.
