@@ -159,34 +159,6 @@ const unreadableLinkSchemes: ReadonlySet<string> = new Set([
 const unreadableImageSchemes: ReadonlySet<string> = new Set(["data"]);
 
 /**
- * Whether the URL uses a scheme in `schemes`, read the way a browser
- * reads it, through {@link getHTMLAttributeURLScheme}.
- */
-function isUnreadableURL(
-    value: string | undefined,
-    schemes: ReadonlySet<string>,
-): boolean {
-    if (value === undefined) {
-        return false;
-    }
-
-    const scheme = getHTMLAttributeURLScheme(value);
-    return scheme !== undefined && schemes.has(scheme);
-}
-
-function withoutAttribute(
-    node: HTMLElementNodeType,
-    name: string,
-): HTMLElementNodeType {
-    return {
-        ...node,
-        attributes: node.attributes.filter(
-            (attribute) => attribute.name !== name,
-        ),
-    };
-}
-
-/**
  * Tells whether nodes hold text or an image that shows something.
  *
  * Zero-width characters and spaces do not count, so a link around only
@@ -229,4 +201,32 @@ function readPixelSize(node: HTMLElementNodeType, name: string): number {
     const match = readAttribute(node, name)?.match(/^\s*(\d+)(?:px)?\s*$/i);
 
     return match?.[1] === undefined ? Infinity : Number(match[1]);
+}
+
+/**
+ * Whether the URL uses a scheme in `schemes`, read the way a browser
+ * reads it, through {@link getHTMLAttributeURLScheme}.
+ */
+function isUnreadableURL(
+    value: string | undefined,
+    schemes: ReadonlySet<string>,
+): boolean {
+    if (value === undefined) {
+        return false;
+    }
+
+    const scheme = getHTMLAttributeURLScheme(value);
+    return scheme !== undefined && schemes.has(scheme);
+}
+
+function withoutAttribute(
+    node: HTMLElementNodeType,
+    name: string,
+): HTMLElementNodeType {
+    return {
+        ...node,
+        attributes: node.attributes.filter(
+            (attribute) => attribute.name !== name,
+        ),
+    };
 }

@@ -42,6 +42,21 @@ export function escapeMarkdownText(text: string): string {
     );
 }
 
+/**
+ * Escapes the start of one finished line so it stays paragraph text.
+ *
+ * Markup this package emits never begins with a digit or with `#`, `>`,
+ * `+`, `-`, `=`, `|`, `:`, or a lone `*` followed by a space, so only text
+ * can match here.
+ */
+export function escapeLineStart(line: string): string {
+    if (blockStartPattern.test(line)) {
+        return `\\${line}`;
+    }
+
+    return line.replace(orderedListStartPattern, "$1\\$2");
+}
+
 function shouldEscapeCharacter(
     character: string,
     previous: string | undefined,
@@ -82,16 +97,12 @@ function shouldEscapeCharacter(
     }
 }
 
-function isWhitespace(character: string | undefined): boolean {
-    return character !== undefined && /\s/u.test(character);
-}
-
-function isWordCharacter(character: string | undefined): boolean {
-    return character !== undefined && /[\p{L}\p{N}]/u.test(character);
-}
-
 function isASCIIPunctuation(character: string): boolean {
     return /[!-/:-@[-`{-~]/.test(character);
+}
+
+function isWhitespace(character: string | undefined): boolean {
+    return character !== undefined && /\s/u.test(character);
 }
 
 /**
@@ -107,17 +118,6 @@ const blockStartPattern =
 
 const orderedListStartPattern = /^(\d{1,9})([.)])(?=[ \t]|$)/;
 
-/**
- * Escapes the start of one finished line so it stays paragraph text.
- *
- * Markup this package emits never begins with a digit or with `#`, `>`,
- * `+`, `-`, `=`, `|`, `:`, or a lone `*` followed by a space, so only text
- * can match here.
- */
-export function escapeLineStart(line: string): string {
-    if (blockStartPattern.test(line)) {
-        return `\\${line}`;
-    }
-
-    return line.replace(orderedListStartPattern, "$1\\$2");
+function isWordCharacter(character: string | undefined): boolean {
+    return character !== undefined && /[\p{L}\p{N}]/u.test(character);
 }
