@@ -424,25 +424,6 @@ function numericCharacter(codePoint: number): string {
 }
 
 /**
- * The replacement for `name` when `level` allows it.
- *
- * @param name - An entity name without the ampersand.
- * @param level - Which names are recognized.
- * @returns The replacement, or `undefined` when the name is not allowed.
- */
-function replacementFor({
-    name,
-    level,
-}: {
-    name: string;
-    level: HtmlEntityLevelType;
-}): string | undefined {
-    if (!nameAllowed({ name, level })) return undefined;
-
-    return html5NamedCharacters[name];
-}
-
-/**
  * The longest prefix of `raw` that may omit its semicolon.
  *
  * @param level - Which names are recognized.
@@ -471,6 +452,25 @@ function longestOptionalReference({
     }
 
     return undefined;
+}
+
+/**
+ * The replacement for `name` when `level` allows it.
+ *
+ * @param name - An entity name without the ampersand.
+ * @param level - Which names are recognized.
+ * @returns The replacement, or `undefined` when the name is not allowed.
+ */
+function replacementFor({
+    name,
+    level,
+}: {
+    name: string;
+    level: HtmlEntityLevelType;
+}): string | undefined {
+    if (!nameAllowed({ name, level })) return undefined;
+
+    return html5NamedCharacters[name];
 }
 
 /**

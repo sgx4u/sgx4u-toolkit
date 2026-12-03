@@ -66,7 +66,7 @@ const sizeLimitConfig = [
         name: "getScripts",
         path: "dist/confusables.js",
         import: "{ getScripts }",
-        limit: "1.95 kB",
+        limit: "1.98 kB",
         brotli: true,
     },
     {

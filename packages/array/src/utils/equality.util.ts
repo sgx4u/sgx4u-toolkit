@@ -76,27 +76,6 @@ export function uniqueInOrder<Item>({
 }
 
 /**
- * SameValueZero equality.
- *
- * `NaN` equals `NaN`. `-0` equals `0`. Objects compare by reference.
- */
-export function sameValueZero({
-    left,
-    right,
-}: {
-    left: unknown;
-    right: unknown;
-}): boolean {
-    return (
-        left === right ||
-        (typeof left === "number" &&
-            typeof right === "number" &&
-            Number.isNaN(left) &&
-            Number.isNaN(right))
-    );
-}
-
-/**
  * Builds an empty membership set.
  *
  * @param equals - The comparer. Pass `sameValueZero` to use a native `Set`.
@@ -128,6 +107,27 @@ export function createMembership<Item>(
             }
         },
     };
+}
+
+/**
+ * SameValueZero equality.
+ *
+ * `NaN` equals `NaN`. `-0` equals `0`. Objects compare by reference.
+ */
+export function sameValueZero({
+    left,
+    right,
+}: {
+    left: unknown;
+    right: unknown;
+}): boolean {
+    return (
+        left === right ||
+        (typeof left === "number" &&
+            typeof right === "number" &&
+            Number.isNaN(left) &&
+            Number.isNaN(right))
+    );
 }
 
 /**

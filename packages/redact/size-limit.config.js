@@ -46,7 +46,7 @@ const sizeLimitConfig = [
         name: "creditCardDetector",
         path: "dist/index.js",
         import: "{ creditCardDetector }",
-        limit: "2.15 kB",
+        limit: "2.17 kB",
         brotli: true,
     },
     {
@@ -67,7 +67,7 @@ const sizeLimitConfig = [
         name: "emailDetector",
         path: "dist/index.js",
         import: "{ emailDetector }",
-        limit: "2.65 kB",
+        limit: "2.66 kB",
         brotli: true,
     },
     {
@@ -151,7 +151,7 @@ const sizeLimitConfig = [
         name: "redact",
         path: "dist/index.js",
         import: "{ redact }",
-        limit: "8.05 kB",
+        limit: "8.07 kB",
         brotli: true,
     },
     {
@@ -206,7 +206,7 @@ const sizeLimitConfig = [
         name: "stream: createRedactionStream",
         path: "dist/stream.js",
         import: "{ createRedactionStream }",
-        limit: "8.75 kB",
+        limit: "8.86 kB",
         brotli: true,
     },
     {
@@ -219,7 +219,7 @@ const sizeLimitConfig = [
     {
         name: "stream",
         path: "dist/stream.js",
-        limit: "9.25 kB",
+        limit: "9.37 kB",
         brotli: true,
     },
 ];

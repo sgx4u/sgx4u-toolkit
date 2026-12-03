@@ -101,44 +101,6 @@ function readComparison<Item>({
 }
 
 /**
- * @returns First-seen items and how many arrays contain each key.
- */
-function presencesByKey<Item>({
-    arrays,
-    read,
-}: {
-    arrays: readonly (readonly Item[])[];
-    read: (item: Item, index: number, array: readonly Item[]) => unknown;
-}): PresenceType<Item>[] {
-    const presences: PresenceType<Item>[] = [];
-    const indexes = new Map<unknown, number>();
-    for (let arrayIndex = 0; arrayIndex < arrays.length; arrayIndex += 1) {
-        const array = arrays[arrayIndex] as readonly Item[];
-        const seenHere = new Set<unknown>();
-        for (let index = 0; index < array.length; index += 1) {
-            const item = array[index] as Item;
-            const key = read(item, index, array);
-            if (seenHere.has(key)) {
-                continue;
-            }
-
-            seenHere.add(key);
-            const groupIndex = indexes.get(key);
-            if (groupIndex === undefined) {
-                indexes.set(key, presences.length);
-                presences.push({ item, count: 1 });
-                continue;
-            }
-
-            const presence = presences[groupIndex] as PresenceType<Item>;
-            presence.count += 1;
-        }
-    }
-
-    return presences;
-}
-
-/**
  * @returns First-seen items and how many arrays contain each item.
  */
 function presencesByEquals<Item>({
@@ -174,6 +136,44 @@ function presencesByEquals<Item>({
                 presences.push({ item, count: 1 });
                 continue;
             }
+            presence.count += 1;
+        }
+    }
+
+    return presences;
+}
+
+/**
+ * @returns First-seen items and how many arrays contain each key.
+ */
+function presencesByKey<Item>({
+    arrays,
+    read,
+}: {
+    arrays: readonly (readonly Item[])[];
+    read: (item: Item, index: number, array: readonly Item[]) => unknown;
+}): PresenceType<Item>[] {
+    const presences: PresenceType<Item>[] = [];
+    const indexes = new Map<unknown, number>();
+    for (let arrayIndex = 0; arrayIndex < arrays.length; arrayIndex += 1) {
+        const array = arrays[arrayIndex] as readonly Item[];
+        const seenHere = new Set<unknown>();
+        for (let index = 0; index < array.length; index += 1) {
+            const item = array[index] as Item;
+            const key = read(item, index, array);
+            if (seenHere.has(key)) {
+                continue;
+            }
+
+            seenHere.add(key);
+            const groupIndex = indexes.get(key);
+            if (groupIndex === undefined) {
+                indexes.set(key, presences.length);
+                presences.push({ item, count: 1 });
+                continue;
+            }
+
+            const presence = presences[groupIndex] as PresenceType<Item>;
             presence.count += 1;
         }
     }

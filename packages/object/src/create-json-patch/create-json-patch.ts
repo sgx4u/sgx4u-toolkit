@@ -75,61 +75,6 @@ export function createJSONPatch(
 }
 
 /**
- * A `"replace"` operation at `segments`.
- *
- * @param value - The replacement value. A clone is stored.
- */
-function replaceOperation({
-    segments,
-    value,
-}: {
-    segments: readonly PathSegmentType[];
-    value: unknown;
-}): JSONPatchOperationType {
-    return {
-        op: "replace",
-        path: pointerFrom(segments),
-        value: cloneJSONData(value),
-    };
-}
-
-/** Appends the patch from `first` to `second` at `segments`. */
-function diffNode({
-    first,
-    second,
-    segments,
-    operations,
-}: {
-    first: unknown;
-    second: unknown;
-    segments: PathSegmentType[];
-    operations: JSONPatchOperationType[];
-}): void {
-    if (jsonDataAreEqual({ first, second })) return;
-    if (Array.isArray(first) && Array.isArray(second)) {
-        diffArray({ first, second, segments, operations });
-        return;
-    }
-
-    if (isPlainObjectValue(first) && isPlainObjectValue(second)) {
-        diffObject({ first, second, segments, operations });
-        return;
-    }
-
-    operations.push(replaceOperation({ segments, value: second }));
-}
-
-/**
- * Formats `segments` as a JSON Pointer.
- *
- * The segments this file builds are strings and safe indexes, which always
- * format.
- */
-function pointerFrom(segments: readonly PathSegmentType[]): string {
-    return formatJSONPointerText(segments) as string;
-}
-
-/**
  * Compares two arrays by index.
  *
  * Removes are emitted from the last extra index backward so earlier indexes
@@ -169,6 +114,32 @@ function diffArray({
             }),
         );
     }
+}
+
+/** Appends the patch from `first` to `second` at `segments`. */
+function diffNode({
+    first,
+    second,
+    segments,
+    operations,
+}: {
+    first: unknown;
+    second: unknown;
+    segments: PathSegmentType[];
+    operations: JSONPatchOperationType[];
+}): void {
+    if (jsonDataAreEqual({ first, second })) return;
+    if (Array.isArray(first) && Array.isArray(second)) {
+        diffArray({ first, second, segments, operations });
+        return;
+    }
+
+    if (isPlainObjectValue(first) && isPlainObjectValue(second)) {
+        diffObject({ first, second, segments, operations });
+        return;
+    }
+
+    operations.push(replaceOperation({ segments, value: second }));
 }
 
 /**
@@ -216,6 +187,25 @@ function diffObject({
     }
 }
 
+/**
+ * A `"replace"` operation at `segments`.
+ *
+ * @param value - The replacement value. A clone is stored.
+ */
+function replaceOperation({
+    segments,
+    value,
+}: {
+    segments: readonly PathSegmentType[];
+    value: unknown;
+}): JSONPatchOperationType {
+    return {
+        op: "replace",
+        path: pointerFrom(segments),
+        value: cloneJSONData(value),
+    };
+}
+
 /** A `"remove"` operation at `segments`. */
 function removeOperation(
     segments: readonly PathSegmentType[],
@@ -240,4 +230,14 @@ function addOperation({
         path: pointerFrom(segments),
         value: cloneJSONData(value),
     };
+}
+
+/**
+ * Formats `segments` as a JSON Pointer.
+ *
+ * The segments this file builds are strings and safe indexes, which always
+ * format.
+ */
+function pointerFrom(segments: readonly PathSegmentType[]): string {
+    return formatJSONPointerText(segments) as string;
 }
