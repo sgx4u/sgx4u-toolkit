@@ -199,51 +199,6 @@ function equalNode({
     });
 }
 
-/**
- * SameValueZero.
- *
- * `NaN` equals `NaN`. `+0` equals `-0`.
- */
-export function sameValueZero({
-    first,
-    second,
-}: {
-    first: unknown;
-    second: unknown;
-}): boolean {
-    return first === second || (first !== first && second !== second);
-}
-
-/**
- * Byte equality, including length.
- *
- * @returns `true` when the bytes match.
- */
-function bytesEqual({
-    first,
-    second,
-}: {
-    first: ArrayLike<number>;
-    second: ArrayLike<number>;
-}): boolean {
-    if (first.length !== second.length) return false;
-
-    for (let index = 0; index < first.length; index += 1) {
-        if (first[index] !== second[index]) return false;
-    }
-
-    return true;
-}
-
-/**
- * The bytes a view exposes.
- *
- * @param value - A view or typed array.
- */
-function viewBytes(value: ArrayBufferView): Uint8Array {
-    return new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
-}
-
 /** Whether two lists of pairs match under SameValueZero, order ignored. */
 function shallowEntriesEqual({
     first,
@@ -270,52 +225,97 @@ function shallowEntriesEqual({
 }
 
 /**
- * Whether two boxed primitives wrap the same value.
+ * Whether two maps contain the same entries under deep equality.
  *
- * A pair that is not boxed returns `true` so the caller can keep comparing
- * keys. `Object(1)` and `Object(2)` have no own keys, so key comparison
- * alone would call them equal.
+ * @returns `true` when every entry has a match.
  */
-function boxedPrimitivesMatch({
-    first,
-    second,
-}: {
-    first: object;
-    second: object;
-}): boolean {
-    const firstBoxed = readBoxedPrimitive(first);
-    const secondBoxed = readBoxedPrimitive(second);
-    if (firstBoxed === undefined || secondBoxed === undefined) return true;
-
-    return sameValueZero({
-        first: firstBoxed.value,
-        second: secondBoxed.value,
-    });
-}
-
-/** Whether two objects have the same selected keys and matching values. */
-function keysMatch({
+function mapsEqual({
     first,
     second,
     options,
-    valuesMatch,
+    seen,
+    path,
+    comparator,
 }: {
-    first: object;
-    second: object;
+    first: Map<unknown, unknown>;
+    second: Map<unknown, unknown>;
     options: EqualOptionsType;
-    valuesMatch: (left: unknown, right: unknown, key: PropertyKey) => boolean;
+    seen: WeakMap<object, WeakMap<object, true>>;
+    path: PathSegmentType[];
+    comparator: (details: EqualVisitType) => boolean | undefined;
 }): boolean {
-    const firstKeys = selectedKeys({ value: first, options });
-    const secondKeys = selectedKeys({ value: second, options });
-    if (firstKeys.length !== secondKeys.length) return false;
+    if (first.size !== second.size) return false;
 
-    const secondKeySet = new Set(secondKeys);
-    for (const key of firstKeys) {
-        if (!secondKeySet.has(key)) return false;
+    const unused = [...second.entries()];
+    for (const [key, value] of first) {
+        const valueLocation = locationForKey({ path, key });
+        const matchIndex = unused.findIndex(
+            ([otherKey, otherValue]) =>
+                equalNodeWith({
+                    first: key,
+                    second: otherKey,
+                    options,
+                    comparator,
+                    seen,
+                    path,
+                    key: undefined,
+                }) &&
+                equalNodeWith({
+                    first: value,
+                    second: otherValue,
+                    options,
+                    comparator,
+                    seen,
+                    path: valueLocation.path,
+                    key: valueLocation.key,
+                }),
+        );
+        if (matchIndex < 0) return false;
 
-        const left = (first as Record<PropertyKey, unknown>)[key];
-        const right = (second as Record<PropertyKey, unknown>)[key];
-        if (!valuesMatch(left, right, key)) return false;
+        unused.splice(matchIndex, 1);
+    }
+
+    return true;
+}
+
+/**
+ * Whether two sets contain the same values under deep equality.
+ *
+ * @returns `true` when every value has a match.
+ */
+function setsEqual({
+    first,
+    second,
+    options,
+    seen,
+    path,
+    comparator,
+}: {
+    first: Set<unknown>;
+    second: Set<unknown>;
+    options: EqualOptionsType;
+    seen: WeakMap<object, WeakMap<object, true>>;
+    path: PathSegmentType[];
+    comparator: (details: EqualVisitType) => boolean | undefined;
+}): boolean {
+    if (first.size !== second.size) return false;
+
+    const unused = [...second];
+    for (const value of first) {
+        const matchIndex = unused.findIndex((other) =>
+            equalNodeWith({
+                first: value,
+                second: other,
+                options,
+                comparator,
+                seen,
+                path,
+                key: undefined,
+            }),
+        );
+        if (matchIndex < 0) return false;
+
+        unused.splice(matchIndex, 1);
     }
 
     return true;
@@ -468,6 +468,82 @@ function equalNodeWith({
     });
 }
 
+/** Records a pair and reports whether it was already being compared. */
+function pairAlreadySeen({
+    seen,
+    first,
+    second,
+}: {
+    seen: WeakMap<object, WeakMap<object, true>>;
+    first: object;
+    second: object;
+}): boolean {
+    let partners = seen.get(first);
+    if (partners === undefined) {
+        partners = new WeakMap();
+        seen.set(first, partners);
+    }
+
+    if (partners.has(second)) return true;
+
+    partners.set(second, true);
+    return false;
+}
+
+/**
+ * Byte equality, including length.
+ *
+ * @returns `true` when the bytes match.
+ */
+function bytesEqual({
+    first,
+    second,
+}: {
+    first: ArrayLike<number>;
+    second: ArrayLike<number>;
+}): boolean {
+    if (first.length !== second.length) return false;
+
+    for (let index = 0; index < first.length; index += 1) {
+        if (first[index] !== second[index]) return false;
+    }
+
+    return true;
+}
+
+/**
+ * The bytes a view exposes.
+ *
+ * @param value - A view or typed array.
+ */
+function viewBytes(value: ArrayBufferView): Uint8Array {
+    return new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
+}
+
+/**
+ * Whether two boxed primitives wrap the same value.
+ *
+ * A pair that is not boxed returns `true` so the caller can keep comparing
+ * keys. `Object(1)` and `Object(2)` have no own keys, so key comparison
+ * alone would call them equal.
+ */
+function boxedPrimitivesMatch({
+    first,
+    second,
+}: {
+    first: object;
+    second: object;
+}): boolean {
+    const firstBoxed = readBoxedPrimitive(first);
+    const secondBoxed = readBoxedPrimitive(second);
+    if (firstBoxed === undefined || secondBoxed === undefined) return true;
+
+    return sameValueZero({
+        first: firstBoxed.value,
+        second: secondBoxed.value,
+    });
+}
+
 /**
  * The primitive inside a boxed boolean, number, string, or bigint.
  *
@@ -485,6 +561,49 @@ function readBoxedPrimitive(value: object): { value: unknown } | undefined {
     }
 
     return { value: (value as { valueOf: () => unknown }).valueOf() };
+}
+
+/**
+ * SameValueZero.
+ *
+ * `NaN` equals `NaN`. `+0` equals `-0`.
+ */
+export function sameValueZero({
+    first,
+    second,
+}: {
+    first: unknown;
+    second: unknown;
+}): boolean {
+    return first === second || (first !== first && second !== second);
+}
+
+/** Whether two objects have the same selected keys and matching values. */
+function keysMatch({
+    first,
+    second,
+    options,
+    valuesMatch,
+}: {
+    first: object;
+    second: object;
+    options: EqualOptionsType;
+    valuesMatch: (left: unknown, right: unknown, key: PropertyKey) => boolean;
+}): boolean {
+    const firstKeys = selectedKeys({ value: first, options });
+    const secondKeys = selectedKeys({ value: second, options });
+    if (firstKeys.length !== secondKeys.length) return false;
+
+    const secondKeySet = new Set(secondKeys);
+    for (const key of firstKeys) {
+        if (!secondKeySet.has(key)) return false;
+
+        const left = (first as Record<PropertyKey, unknown>)[key];
+        const right = (second as Record<PropertyKey, unknown>)[key];
+        if (!valuesMatch(left, right, key)) return false;
+    }
+
+    return true;
 }
 
 /**
@@ -512,125 +631,6 @@ function selectedKeys({
     }
 
     return keys;
-}
-
-/** Records a pair and reports whether it was already being compared. */
-function pairAlreadySeen({
-    seen,
-    first,
-    second,
-}: {
-    seen: WeakMap<object, WeakMap<object, true>>;
-    first: object;
-    second: object;
-}): boolean {
-    let partners = seen.get(first);
-    if (partners === undefined) {
-        partners = new WeakMap();
-        seen.set(first, partners);
-    }
-
-    if (partners.has(second)) return true;
-
-    partners.set(second, true);
-    return false;
-}
-
-/**
- * Whether two maps contain the same entries under deep equality.
- *
- * @returns `true` when every entry has a match.
- */
-function mapsEqual({
-    first,
-    second,
-    options,
-    seen,
-    path,
-    comparator,
-}: {
-    first: Map<unknown, unknown>;
-    second: Map<unknown, unknown>;
-    options: EqualOptionsType;
-    seen: WeakMap<object, WeakMap<object, true>>;
-    path: PathSegmentType[];
-    comparator: (details: EqualVisitType) => boolean | undefined;
-}): boolean {
-    if (first.size !== second.size) return false;
-
-    const unused = [...second.entries()];
-    for (const [key, value] of first) {
-        const valueLocation = locationForKey({ path, key });
-        const matchIndex = unused.findIndex(
-            ([otherKey, otherValue]) =>
-                equalNodeWith({
-                    first: key,
-                    second: otherKey,
-                    options,
-                    comparator,
-                    seen,
-                    path,
-                    key: undefined,
-                }) &&
-                equalNodeWith({
-                    first: value,
-                    second: otherValue,
-                    options,
-                    comparator,
-                    seen,
-                    path: valueLocation.path,
-                    key: valueLocation.key,
-                }),
-        );
-        if (matchIndex < 0) return false;
-
-        unused.splice(matchIndex, 1);
-    }
-
-    return true;
-}
-
-/**
- * Whether two sets contain the same values under deep equality.
- *
- * @returns `true` when every value has a match.
- */
-function setsEqual({
-    first,
-    second,
-    options,
-    seen,
-    path,
-    comparator,
-}: {
-    first: Set<unknown>;
-    second: Set<unknown>;
-    options: EqualOptionsType;
-    seen: WeakMap<object, WeakMap<object, true>>;
-    path: PathSegmentType[];
-    comparator: (details: EqualVisitType) => boolean | undefined;
-}): boolean {
-    if (first.size !== second.size) return false;
-
-    const unused = [...second];
-    for (const value of first) {
-        const matchIndex = unused.findIndex((other) =>
-            equalNodeWith({
-                first: value,
-                second: other,
-                options,
-                comparator,
-                seen,
-                path,
-                key: undefined,
-            }),
-        );
-        if (matchIndex < 0) return false;
-
-        unused.splice(matchIndex, 1);
-    }
-
-    return true;
 }
 
 /**

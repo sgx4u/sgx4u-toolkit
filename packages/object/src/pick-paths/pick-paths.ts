@@ -94,17 +94,6 @@ export function pickPaths(pickPathsArguments: PickPathsArgumentsType): unknown {
 }
 
 /**
- * An empty container of the same kind as `source`.
- *
- * @param source - An array, or any other object-like value.
- * @returns A new array for an array, otherwise a new dictionary that has the
- * same prototype kind as `source`.
- */
-function createMirror(source: object): object {
-    return Array.isArray(source) ? [] : createDictionary(source);
-}
-
-/**
  * Writes `value` into `result` along `segments`, mirroring `source`.
  *
  * Containers that `result` does not have yet are created like the container
@@ -168,6 +157,17 @@ function copyPath({
         value,
         prototypeKeys: "skip",
     });
+}
+
+/**
+ * An empty container of the same kind as `source`.
+ *
+ * @param source - An array, or any other object-like value.
+ * @returns A new array for an array, otherwise a new dictionary that has the
+ * same prototype kind as `source`.
+ */
+function createMirror(source: object): object {
+    return Array.isArray(source) ? [] : createDictionary(source);
 }
 
 /**
