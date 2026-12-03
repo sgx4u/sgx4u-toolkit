@@ -148,17 +148,16 @@ function renderInlineNode(
     if (node.type === "text") {
         return escapeMarkdownText(collapseWhitespace(node.text));
     }
-    if (node.type === "comment" || options.droppedElementNames.has(node.name)) {
-        return "";
-    }
 
-    switch (node.name) {
+    // Comments and dropped elements are skipped in mergeAdjacentMarks.
+    const element = node as HTMLElementNodeType;
+    switch (element.name) {
         case "br":
             return "\n";
         case "strong":
         case "b":
             return renderDelimited(
-                node,
+                element,
                 options,
                 state,
                 "isInsideStrong",
@@ -167,7 +166,7 @@ function renderInlineNode(
         case "em":
         case "i":
             return renderDelimited(
-                node,
+                element,
                 options,
                 state,
                 "isInsideEmphasis",
@@ -177,7 +176,7 @@ function renderInlineNode(
         case "s":
         case "strike":
             return renderDelimited(
-                node,
+                element,
                 options,
                 state,
                 "isInsideStrikethrough",
@@ -188,20 +187,24 @@ function renderInlineNode(
         case "samp":
         case "tt":
         case "pre":
-            return formatCodeSpan(collectText(node, options));
+            return formatCodeSpan(collectText(element, options));
         case "a":
-            return renderLink(node, options, state);
+            return renderLink(element, options, state);
         case "img":
-            return renderImage(node, options);
+            return renderImage(element, options);
         case "td":
         case "th":
             // Keeps the words of neighbouring cells apart.
-            return `${renderInlineContent(node.children, options, state)} `;
+            return `${renderInlineContent(element.children, options, state)} `;
         default: {
-            const content = renderInlineContent(node.children, options, state);
+            const content = renderInlineContent(
+                element.children,
+                options,
+                state,
+            );
             // A block inside inline content, such as a `div` in a link,
             // still separates words.
-            return isInlineElementName(node.name) ? content : ` ${content} `;
+            return isInlineElementName(element.name) ? content : ` ${content} `;
         }
     }
 }

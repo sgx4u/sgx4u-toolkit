@@ -395,6 +395,21 @@ describe("toMarkdown", () => {
                 expected: "| **a** **b** |\n| --- |",
             },
             {
+                scenario: "a no-break space as the later paragraph",
+                html: "<p><b>a<br><br>&nbsp;</b></p>",
+                expected: "**a**\n\n\u00A0",
+            },
+            {
+                scenario: "a no-break space as the earlier paragraph",
+                html: "<p><b>&nbsp;<br><br>a</b></p>",
+                expected: "\u00A0\n\n**a**",
+            },
+            {
+                scenario: "a link with a no-break space as the later paragraph",
+                html: '<p><a href="/x">a<br><br>&nbsp;</a></p>',
+                expected: "[a](/x)\n\n\u00A0",
+            },
+            {
                 scenario: "one line break, which stays inside",
                 html: "<p><b>a<br>b</b></p>",
                 expected: "**a\\\nb**",
