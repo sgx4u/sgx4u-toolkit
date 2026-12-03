@@ -254,11 +254,6 @@ function createRawText({
     return { type: "text", text, start, end };
 }
 
-function isASCIIAlpha(code: number): boolean {
-    const lowercase = code | 0x20;
-    return lowercase >= 0x61 && lowercase <= 0x7a;
-}
-
 /**
  * Reads a start or end tag from the tag name state through the attribute
  * states to its `>`.
@@ -564,15 +559,6 @@ function isAppropriateEndTag({
     );
 }
 
-function replaceNull(text: string): string {
-    return text.replaceAll("\0", "\uFFFD");
-}
-
-/** Whitespace, `/`, or `>`, which end a tag name. */
-function isTagNameEnd(code: number): boolean {
-    return isWhitespace(code) || code === solidus || code === greaterThanSign;
-}
-
 /** Lowercases ASCII letters and replaces U+0000 with U+FFFD, as tag and attribute names require. */
 function normalizeName(name: string): string {
     return replaceNull(name).replace(/[A-Z]/gu, (letter) =>
@@ -624,22 +610,6 @@ function createTagToken({
 /** Whitespace, `/`, `>`, or `=`, which end an attribute name after its first character. */
 function isAttributeNameEnd(code: number): boolean {
     return isTagNameEnd(code) || code === equalsSign;
-}
-
-/**
- * Tab, line feed, form feed, carriage return, or space.
- *
- * Carriage return is included because input preprocessing would have
- * turned it into a line feed.
- */
-function isWhitespace(code: number): boolean {
-    return (
-        code === 0x20 ||
-        code === 0x09 ||
-        code === 0x0a ||
-        code === 0x0c ||
-        code === 0x0d
-    );
 }
 
 /**
@@ -752,35 +722,6 @@ function readComment({
     });
 }
 
-/**
- * Whether `html` has `word` at `start`, comparing ASCII letters without case.
- *
- * @param word - Lowercase ASCII letters only. Setting bit `0x20` maps
- * only that letter's two cases onto it, so other characters never match.
- */
-function matchesLowercaseWord({
-    html,
-    start,
-    word,
-}: {
-    html: string;
-    start: number;
-    word: string;
-}): boolean {
-    if (start + word.length > html.length) return false;
-
-    for (let offset = 0; offset < word.length; offset += 1) {
-        if (
-            (html.charCodeAt(start + offset) | 0x20) !==
-            word.charCodeAt(offset)
-        ) {
-            return false;
-        }
-    }
-
-    return true;
-}
-
 /** Builds a comment token with U+0000 in its data replaced by U+FFFD. */
 function createComment({
     html,
@@ -798,6 +739,10 @@ function createComment({
     const data = replaceNull(html.slice(dataStart, dataEnd));
 
     return { token: { type: "comment", data, start, end }, end };
+}
+
+function replaceNull(text: string): string {
+    return text.replaceAll("\0", "\uFFFD");
 }
 
 /**
@@ -892,6 +837,27 @@ function readDoubleEscapedLessThan({
     return { state: scriptState.doubleEscaped, index: lettersEnd };
 }
 
+/** Whitespace, `/`, or `>`, which end a tag name. */
+function isTagNameEnd(code: number): boolean {
+    return isWhitespace(code) || code === solidus || code === greaterThanSign;
+}
+
+/**
+ * Tab, line feed, form feed, carriage return, or space.
+ *
+ * Carriage return is included because input preprocessing would have
+ * turned it into a line feed.
+ */
+function isWhitespace(code: number): boolean {
+    return (
+        code === 0x20 ||
+        code === 0x09 ||
+        code === 0x0a ||
+        code === 0x0c ||
+        code === 0x0d
+    );
+}
+
 /** Index of the first character at or after `start` that is not an ASCII letter. */
 function skipASCIIAlpha({
     html,
@@ -908,6 +874,11 @@ function skipASCIIAlpha({
     return index;
 }
 
+function isASCIIAlpha(code: number): boolean {
+    const lowercase = code | 0x20;
+    return lowercase >= 0x61 && lowercase <= 0x7a;
+}
+
 /** Whether `html[start, end)` is `script` in any ASCII case. */
 function isScriptName({
     html,
@@ -922,4 +893,33 @@ function isScriptName({
         end - start === 6 &&
         matchesLowercaseWord({ html, start, word: "script" })
     );
+}
+
+/**
+ * Whether `html` has `word` at `start`, comparing ASCII letters without case.
+ *
+ * @param word - Lowercase ASCII letters only. Setting bit `0x20` maps
+ * only that letter's two cases onto it, so other characters never match.
+ */
+function matchesLowercaseWord({
+    html,
+    start,
+    word,
+}: {
+    html: string;
+    start: number;
+    word: string;
+}): boolean {
+    if (start + word.length > html.length) return false;
+
+    for (let offset = 0; offset < word.length; offset += 1) {
+        if (
+            (html.charCodeAt(start + offset) | 0x20) !==
+            word.charCodeAt(offset)
+        ) {
+            return false;
+        }
+    }
+
+    return true;
 }
