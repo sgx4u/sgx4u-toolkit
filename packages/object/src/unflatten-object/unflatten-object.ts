@@ -107,20 +107,6 @@ function resolveUnflattenState(
 }
 
 /**
- * A new null-prototype node marked as part of the path tree.
- *
- * Leaf objects are not marked, so a stored object value is not walked again.
- *
- * @param state - Unflatten options. The node is recorded on `trieNodes`.
- * @returns An empty dictionary.
- */
-function createTrie(state: UnflattenStateType): Record<string, unknown> {
-    const node = Object.create(null) as Record<string, unknown>;
-    state.trieNodes.add(node);
-    return node;
-}
-
-/**
  * Writes one flat entry into the tree.
  *
  * A later key overwrites an earlier leaf or object at the same path. A longer
@@ -296,6 +282,20 @@ function childTrie({
         prototypeKeys: "keep",
     });
     return child;
+}
+
+/**
+ * A new null-prototype node marked as part of the path tree.
+ *
+ * Leaf objects are not marked, so a stored object value is not walked again.
+ *
+ * @param state - Unflatten options. The node is recorded on `trieNodes`.
+ * @returns An empty dictionary.
+ */
+function createTrie(state: UnflattenStateType): Record<string, unknown> {
+    const node = Object.create(null) as Record<string, unknown>;
+    state.trieNodes.add(node);
+    return node;
 }
 
 /** Reads `value` when it is a trie node created for this call. */

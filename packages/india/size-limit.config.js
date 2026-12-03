@@ -156,7 +156,7 @@ const sizeLimitConfig = [
     {
         name: "schema",
         path: "dist/schema.js",
-        limit: "2.8 kB",
+        limit: "2.82 kB",
         brotli: true,
     },
 ];

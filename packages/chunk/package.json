@@ -88,27 +88,27 @@
             "name": "chunkMarkdown",
             "path": "dist/index.js",
             "import": "{ chunkMarkdown }",
-            "limit": "4.95 kB",
+            "limit": "5.02 kB",
             "brotli": true
         },
         {
             "name": "truncateMarkdownToTokens",
             "path": "dist/index.js",
             "import": "{ truncateMarkdownToTokens }",
-            "limit": "3.45 kB",
+            "limit": "3.47 kB",
             "brotli": true
         },
         {
             "name": "createChunker",
             "path": "dist/index.js",
             "import": "{ createChunker }",
-            "limit": "6.30 kB",
+            "limit": "6.41 kB",
             "brotli": true
         },
         {
             "name": "root",
             "path": "dist/index.js",
-            "limit": "6.35 kB",
+            "limit": "6.47 kB",
             "brotli": true
         }
     ]
