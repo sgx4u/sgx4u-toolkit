@@ -98,49 +98,6 @@ export function findRecursiveSchemaPointers(
     return recursive;
 }
 
-/** The sources equal to `target` or under it. The root holds all but itself. */
-function sourcesInside(
-    target: string,
-    sources: readonly string[],
-): readonly string[] {
-    if (target === "") return sources.filter((source) => source !== "");
-
-    const start = lowerBound(sources, target);
-    const inside = sources[start] === target ? [target] : [];
-    // "/" and "0" are neighbors, so ["target/", "target0") is every pointer
-    // under `target`.
-    const under = lowerBound(sources, `${target}/`);
-    const end = lowerBound(sources, `${target}0`);
-    return inside.concat(sources.slice(under, end));
-}
-
-/** Index of the first element that is not less than `value`. */
-function lowerBound(sorted: readonly string[], value: string): number {
-    let low = 0;
-    let high = sorted.length;
-    while (low < high) {
-        const middle = (low + high) >>> 1;
-        if ((sorted[middle] as string) < value) low = middle + 1;
-        else high = middle;
-    }
-    return low;
-}
-
-/**
- * JSON Pointer target of a local `$ref`, or `undefined` when it is external.
- *
- * `"#"` is the whole document. `"#/"` plus a pointer is local. Any other
- * string, including a URL, is external.
- */
-export function referenceTargetPointer(reference: string): string | undefined {
-    if (reference === "#") return "";
-    if (!reference.startsWith("#/")) return undefined;
-
-    const segments = parseJSONPointer(reference.slice(1));
-    if (segments === undefined) return undefined;
-    return schemaPointer(segments);
-}
-
 function collectReferenceEdges(
     value: unknown,
     segments: (string | number)[],
@@ -177,4 +134,47 @@ function collectReferenceEdges(
     for (const key of Object.keys(value)) {
         collectReferenceEdges(value[key], [...segments, key], edges, seen);
     }
+}
+
+/**
+ * JSON Pointer target of a local `$ref`, or `undefined` when it is external.
+ *
+ * `"#"` is the whole document. `"#/"` plus a pointer is local. Any other
+ * string, including a URL, is external.
+ */
+export function referenceTargetPointer(reference: string): string | undefined {
+    if (reference === "#") return "";
+    if (!reference.startsWith("#/")) return undefined;
+
+    const segments = parseJSONPointer(reference.slice(1));
+    if (segments === undefined) return undefined;
+    return schemaPointer(segments);
+}
+
+/** The sources equal to `target` or under it. The root holds all but itself. */
+function sourcesInside(
+    target: string,
+    sources: readonly string[],
+): readonly string[] {
+    if (target === "") return sources.filter((source) => source !== "");
+
+    const start = lowerBound(sources, target);
+    const inside = sources[start] === target ? [target] : [];
+    // "/" and "0" are neighbors, so ["target/", "target0") is every pointer
+    // under `target`.
+    const under = lowerBound(sources, `${target}/`);
+    const end = lowerBound(sources, `${target}0`);
+    return inside.concat(sources.slice(under, end));
+}
+
+/** Index of the first element that is not less than `value`. */
+function lowerBound(sorted: readonly string[], value: string): number {
+    let low = 0;
+    let high = sorted.length;
+    while (low < high) {
+        const middle = (low + high) >>> 1;
+        if ((sorted[middle] as string) < value) low = middle + 1;
+        else high = middle;
+    }
+    return low;
 }
