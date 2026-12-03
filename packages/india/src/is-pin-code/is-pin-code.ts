@@ -1,4 +1,4 @@
-import { readPINCode } from "../utils/read-pin-code.util.js";
+import { readPinCode } from "../utils/read-pin-code.util.js";
 
 /**
  * Reports whether `value` is a six-digit Indian PIN code.
@@ -9,8 +9,8 @@ import { readPINCode } from "../utils/read-pin-code.util.js";
  *
  * @returns `false` when `value` is not a PIN code.
  * @example
- * isPINCode("700 001"); // true
+ * isPinCode("700 001"); // true
  */
-export function isPINCode(value: unknown): boolean {
-    return readPINCode(value) !== undefined;
+export function isPinCode(value: unknown): boolean {
+    return readPinCode(value) !== undefined;
 }

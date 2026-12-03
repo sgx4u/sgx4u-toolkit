@@ -3,7 +3,7 @@
  *
  * There is no public check digit. The last letter is not verified.
  */
-export type PANHolderType =
+export type PanHolderType =
     | "association of persons"
     | "body of individuals"
     | "company"
@@ -22,17 +22,17 @@ export type PANHolderType =
  * `A` association of persons, `T` trust, `B` body of individuals,
  * `L` local authority, `J` artificial juridical person, `G` government.
  */
-export type PANHolderTypeCode =
+export type PanHolderTypeCode =
     "A" | "B" | "C" | "F" | "G" | "H" | "J" | "L" | "P" | "T";
 
 /** A PAN parsed into its uppercase form and holder class. */
-export type ParsedPANType = {
+export type ParsedPanType = {
     /** Uppercase `AAAAA9999A` form. */
-    PAN: string;
+    pan: string;
 
     /** Holder class named by `holderTypeCode`. */
-    holderType: PANHolderType;
+    holderType: PanHolderType;
 
     /** Fourth character of `PAN`. */
-    holderTypeCode: PANHolderTypeCode;
+    holderTypeCode: PanHolderTypeCode;
 };

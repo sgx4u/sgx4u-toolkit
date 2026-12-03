@@ -40,4 +40,4 @@ The last four digits are the only visible characters. Grouped input is masked th
 ## Related
 
 - [`isAadhaar`](../is-aadhaar/is-aadhaar.md) is the check this mask uses.
-- [`maskPAN`](../mask-pan/mask-pan.md) masks a PAN instead, keeping its last four characters.
+- [`maskPan`](../mask-pan/mask-pan.md) masks a PAN instead, keeping its last four characters.

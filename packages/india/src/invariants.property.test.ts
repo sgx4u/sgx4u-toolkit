@@ -1,27 +1,27 @@
 import fc from "fast-check";
 import { describe, it } from "vitest";
 import {
-    getPINCodeRegion,
+    getPinCodeRegion,
     isAadhaar,
-    isGSTIN,
-    isIFSC,
+    isGstin,
+    isIfsc,
     isIndianMobileNumber,
-    isPAN,
-    isPINCode,
-    isUPIID,
+    isPan,
+    isPinCode,
+    isUpiId,
     maskAadhaar,
-    maskPAN,
+    maskPan,
     normalizeIndianMobileNumber,
-    parseGSTIN,
-    parseIFSC,
-    parsePAN,
+    parseGstin,
+    parseIfsc,
+    parsePan,
 } from "./index.js";
 import {
-    GSTINSchema,
-    IFSCSchema,
-    PANSchema,
-    PINCodeSchema,
-    UPIIDSchema,
+    GstinSchema,
+    IfscSchema,
+    PanSchema,
+    PinCodeSchema,
+    UpiIdSchema,
     aadhaarSchema,
     indianMobileNumberSchema,
 } from "./schema/index.js";
@@ -195,7 +195,7 @@ describe("invariants", () => {
         fc.assert(
             fc.property(gstinBody, (body) => {
                 const gstin = body + gstinCheckCharacter(body);
-                if (!isGSTIN(gstin) || parseGSTIN(gstin)?.GSTIN !== gstin) {
+                if (!isGstin(gstin) || parseGstin(gstin)?.gstin !== gstin) {
                     return false;
                 }
 
@@ -206,17 +206,17 @@ describe("invariants", () => {
                             gstin.slice(0, index) +
                             character +
                             gstin.slice(index + 1);
-                        if (isGSTIN(changed)) return false;
+                        if (isGstin(changed)) return false;
                     }
                     const withSpace =
                         gstin.slice(0, index) + " " + gstin.slice(index + 1);
-                    if (isGSTIN(withSpace)) return false;
+                    if (isGstin(withSpace)) return false;
                     // A letter that Unicode uppercases to `S` or `I` is not that
                     // letter.
                     const lookalike = uppercasesFrom[gstin.charAt(index)];
                     if (
                         lookalike !== undefined &&
-                        isGSTIN(
+                        isGstin(
                             gstin.slice(0, index) +
                                 lookalike +
                                 gstin.slice(index + 1),
@@ -236,10 +236,10 @@ describe("invariants", () => {
         fc.assert(
             fc.property(unknownValue, (value) => {
                 return (
-                    isPAN(value) === (parsePAN(value) !== undefined) &&
-                    isGSTIN(value) === (parseGSTIN(value) !== undefined) &&
-                    isIFSC(value) === (parseIFSC(value) !== undefined) &&
-                    isPINCode(value) === (getPINCodeRegion(value) !== undefined)
+                    isPan(value) === (parsePan(value) !== undefined) &&
+                    isGstin(value) === (parseGstin(value) !== undefined) &&
+                    isIfsc(value) === (parseIfsc(value) !== undefined) &&
+                    isPinCode(value) === (getPinCodeRegion(value) !== undefined)
                 );
             }),
             propertyParameters,
@@ -267,7 +267,7 @@ describe("invariants", () => {
         fc.assert(
             fc.property(unknownValue, (value) => {
                 const maskedAadhaar = maskAadhaar(value);
-                const maskedPAN = maskPAN(value);
+                const maskedPan = maskPan(value);
                 const aadhaarMatches =
                     maskedAadhaar === undefined
                         ? !isAadhaar(value)
@@ -279,10 +279,10 @@ describe("invariants", () => {
                                   .replaceAll("-", "")
                                   .slice(8)}`;
                 const panMatches =
-                    maskedPAN === undefined
-                        ? !isPAN(value)
+                    maskedPan === undefined
+                        ? !isPan(value)
                         : typeof value === "string" &&
-                          maskedPAN ===
+                          maskedPan ===
                               `XXXXXX${value.trim().toUpperCase().slice(6)}`;
                 return aadhaarMatches && panMatches;
             }),
@@ -295,11 +295,11 @@ describe("invariants", () => {
             fc.property(unknownValue, (value) => {
                 return (
                     schemaAgrees(aadhaarSchema, isAadhaar(value), value) &&
-                    schemaAgrees(PANSchema, isPAN(value), value) &&
-                    schemaAgrees(GSTINSchema, isGSTIN(value), value) &&
-                    schemaAgrees(IFSCSchema, isIFSC(value), value) &&
-                    schemaAgrees(UPIIDSchema, isUPIID(value), value) &&
-                    schemaAgrees(PINCodeSchema, isPINCode(value), value) &&
+                    schemaAgrees(PanSchema, isPan(value), value) &&
+                    schemaAgrees(GstinSchema, isGstin(value), value) &&
+                    schemaAgrees(IfscSchema, isIfsc(value), value) &&
+                    schemaAgrees(UpiIdSchema, isUpiId(value), value) &&
+                    schemaAgrees(PinCodeSchema, isPinCode(value), value) &&
                     schemaAgrees(
                         indianMobileNumberSchema,
                         isIndianMobileNumber(value),
@@ -316,24 +316,24 @@ describe("invariants", () => {
             fc.property(unknownValue, (value) => {
                 isAadhaar(value);
                 maskAadhaar(value);
-                isPAN(value);
-                parsePAN(value);
-                maskPAN(value);
-                isGSTIN(value);
-                parseGSTIN(value);
-                isIFSC(value);
-                parseIFSC(value);
-                isUPIID(value);
-                isPINCode(value);
-                getPINCodeRegion(value);
+                isPan(value);
+                parsePan(value);
+                maskPan(value);
+                isGstin(value);
+                parseGstin(value);
+                isIfsc(value);
+                parseIfsc(value);
+                isUpiId(value);
+                isPinCode(value);
+                getPinCodeRegion(value);
                 isIndianMobileNumber(value);
                 normalizeIndianMobileNumber(value);
                 aadhaarSchema["~standard"].validate(value);
-                PANSchema["~standard"].validate(value);
-                GSTINSchema["~standard"].validate(value);
-                IFSCSchema["~standard"].validate(value);
-                UPIIDSchema["~standard"].validate(value);
-                PINCodeSchema["~standard"].validate(value);
+                PanSchema["~standard"].validate(value);
+                GstinSchema["~standard"].validate(value);
+                IfscSchema["~standard"].validate(value);
+                UpiIdSchema["~standard"].validate(value);
+                PinCodeSchema["~standard"].validate(value);
                 indianMobileNumberSchema["~standard"].validate(value);
                 return true;
             }),

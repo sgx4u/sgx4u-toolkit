@@ -1,6 +1,6 @@
 # `PanDetector`
 
-Finds uppercase PANs and confirms each with `isPAN` from `@sgx4u/india` (known holder type).
+Finds uppercase PANs and confirms each with `isPan` from `@sgx4u/india` (known holder type).
 
 ## Import
 
@@ -35,7 +35,7 @@ redact({ text: "ABCPD1234F", detectors: [PanDetector], style: "mask" }).text;
 
 ## Edge cases
 
-The entity type is `IN_PAN`. Only uppercase PANs match: `isPAN` accepts lowercase, but a lowercase word such as `hello1234w` in running text is more often not a PAN. The fourth letter must be a known holder type, so `ABCDD1234F` is not matched. PAN has no public check digit. With `style: "mask"` the hint is `maskPAN`'s.
+The entity type is `IN_PAN`. Only uppercase PANs match: `isPan` accepts lowercase, but a lowercase word such as `hello1234w` in running text is more often not a PAN. The fourth letter must be a known holder type, so `ABCDD1234F` is not matched. PAN has no public check digit. With `style: "mask"` the hint is `maskPan`'s.
 
 ## Related
 

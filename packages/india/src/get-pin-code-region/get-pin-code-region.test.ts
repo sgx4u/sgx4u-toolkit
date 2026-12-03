@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getPINCodeRegion } from "../index.js";
+import { getPinCodeRegion } from "../index.js";
 
 const circles: readonly {
     prefix: string;
@@ -77,11 +77,11 @@ const circles: readonly {
     },
 ];
 
-describe("getPINCodeRegion", () => {
+describe("getPinCodeRegion", () => {
     it.each(circles)(
         "reads prefix $prefix as $region / $circle",
         ({ prefix, region, circle }) => {
-            expect(getPINCodeRegion(`${prefix}0000`)).toEqual({
+            expect(getPinCodeRegion(`${prefix}0000`)).toEqual({
                 region,
                 circle,
             });
@@ -89,15 +89,15 @@ describe("getPINCodeRegion", () => {
     );
 
     it("accepts one space between the halves", () => {
-        expect(getPINCodeRegion("110 001")).toEqual({
+        expect(getPinCodeRegion("110 001")).toEqual({
             region: "Northern",
             circle: "Delhi",
         });
     });
 
     it("returns undefined for an invalid PIN", () => {
-        expect(getPINCodeRegion("070001")).toBeUndefined();
-        expect(getPINCodeRegion("700-001")).toBeUndefined();
-        expect(getPINCodeRegion(null)).toBeUndefined();
+        expect(getPinCodeRegion("070001")).toBeUndefined();
+        expect(getPinCodeRegion("700-001")).toBeUndefined();
+        expect(getPinCodeRegion(null)).toBeUndefined();
     });
 });

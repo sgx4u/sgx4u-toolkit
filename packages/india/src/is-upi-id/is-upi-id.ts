@@ -1,4 +1,4 @@
-import { readUPIID } from "../utils/read-upi-id.util.js";
+import { readUpiId } from "../utils/read-upi-id.util.js";
 
 /**
  * Reports whether `value` has the lenient, low-confidence shape of a UPI ID.
@@ -11,8 +11,8 @@ import { readUPIID } from "../utils/read-upi-id.util.js";
  *
  * @returns `false` when `value` is not a string or the shape does not match.
  * @example
- * isUPIID("sample.user@oksbi"); // true
+ * isUpiId("sample.user@oksbi"); // true
  */
-export function isUPIID(value: unknown): boolean {
-    return readUPIID(value) !== undefined;
+export function isUpiId(value: unknown): boolean {
+    return readUpiId(value) !== undefined;
 }

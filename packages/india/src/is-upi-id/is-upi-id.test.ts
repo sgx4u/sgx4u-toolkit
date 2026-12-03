@@ -1,30 +1,30 @@
 import { describe, expect, it } from "vitest";
-import { isUPIID } from "../index.js";
+import { isUpiId } from "../index.js";
 
-describe("isUPIID", () => {
+describe("isUpiId", () => {
     it("accepts a local part and a letter handle", () => {
-        expect(isUPIID("sample.user@oksbi")).toBe(true);
-        expect(isUPIID("a.b-c_d1@OkSbi")).toBe(true);
-        expect(isUPIID(" ab@ok ")).toBe(true);
-        expect(isUPIID(`${"a".repeat(256)}@${"b".repeat(64)}`)).toBe(true);
+        expect(isUpiId("sample.user@oksbi")).toBe(true);
+        expect(isUpiId("a.b-c_d1@OkSbi")).toBe(true);
+        expect(isUpiId(" ab@ok ")).toBe(true);
+        expect(isUpiId(`${"a".repeat(256)}@${"b".repeat(64)}`)).toBe(true);
     });
 
     it("rejects an email address, a short part, and a second @", () => {
-        expect(isUPIID("user@gmail.com")).toBe(false);
-        expect(isUPIID("ab@ok.sbi")).toBe(false);
-        expect(isUPIID("a@ok")).toBe(false);
-        expect(isUPIID("ab@o")).toBe(false);
-        expect(isUPIID("ab@@ok")).toBe(false);
-        expect(isUPIID("ab@ok1")).toBe(false);
-        expect(isUPIID(`${"a".repeat(257)}@ok`)).toBe(false);
-        expect(isUPIID(`ab@${"b".repeat(65)}`)).toBe(false);
-        expect(isUPIID("")).toBe(false);
-        expect(isUPIID("sample.user")).toBe(false);
+        expect(isUpiId("user@gmail.com")).toBe(false);
+        expect(isUpiId("ab@ok.sbi")).toBe(false);
+        expect(isUpiId("a@ok")).toBe(false);
+        expect(isUpiId("ab@o")).toBe(false);
+        expect(isUpiId("ab@@ok")).toBe(false);
+        expect(isUpiId("ab@ok1")).toBe(false);
+        expect(isUpiId(`${"a".repeat(257)}@ok`)).toBe(false);
+        expect(isUpiId(`ab@${"b".repeat(65)}`)).toBe(false);
+        expect(isUpiId("")).toBe(false);
+        expect(isUpiId("sample.user")).toBe(false);
     });
 
     it("returns false for a non-string and does not throw", () => {
         for (const value of [null, undefined, 1, true, {}, [], 1n]) {
-            expect(isUPIID(value)).toBe(false);
+            expect(isUpiId(value)).toBe(false);
         }
     });
 });
