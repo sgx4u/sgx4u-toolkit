@@ -93,16 +93,16 @@
             "brotli": true
         },
         {
-            "name": "meetsWCAGContrast",
+            "name": "meetsWcagContrast",
             "path": "dist/index.js",
-            "import": "{ meetsWCAGContrast }",
+            "import": "{ meetsWcagContrast }",
             "limit": "3.47 kB",
             "brotli": true
         },
         {
-            "name": "getWCAGContrastLevel",
+            "name": "getWcagContrastLevel",
             "path": "dist/index.js",
-            "import": "{ getWCAGContrastLevel }",
+            "import": "{ getWcagContrastLevel }",
             "limit": "3.45 kB",
             "brotli": true
         },

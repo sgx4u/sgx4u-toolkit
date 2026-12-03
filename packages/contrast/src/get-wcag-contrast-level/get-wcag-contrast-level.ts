@@ -1,5 +1,5 @@
-import type { GetWCAGContrastLevelArgumentsType } from "./get-wcag-contrast-level.type.js";
-import type { WCAGContrastRatingType } from "../types/wcag-contrast.type.js";
+import type { GetWcagContrastLevelArgumentsType } from "./get-wcag-contrast-level.type.js";
+import type { WcagContrastRatingType } from "../types/wcag-contrast.type.js";
 import { getContrastRatio } from "../get-contrast-ratio/get-contrast-ratio.js";
 
 import { assertOptionsObject } from "../utils/read-color.util.js";
@@ -14,14 +14,14 @@ import { wcagContrastThreshold } from "../utils/wcag-contrast-threshold.util.js"
  * @returns `"fail"` when the ratio is below AA, or `undefined` when a color is unrecognized or the background is translucent.
  * @throws {TypeError} When the argument is not a non-array object, a color has the wrong type, or `usage` is not a known value.
  * @example
- * getWCAGContrastLevel({ foreground: "black", background: "white" }); // "AAA"
+ * getWcagContrastLevel({ foreground: "black", background: "white" }); // "AAA"
  */
-export function getWCAGContrastLevel(
-    options: GetWCAGContrastLevelArgumentsType,
-): WCAGContrastRatingType | undefined {
-    assertOptionsObject(options, "getWCAGContrastLevel");
+export function getWcagContrastLevel(
+    options: GetWcagContrastLevelArgumentsType,
+): WcagContrastRatingType | undefined {
+    assertOptionsObject(options, "getWcagContrastLevel");
 
-    const usage = readContrastUsage(options.usage, "getWCAGContrastLevel");
+    const usage = readContrastUsage(options.usage, "getWcagContrastLevel");
     const ratio = getContrastRatio(options);
     if (ratio === undefined) return undefined;
     if (ratio >= wcagContrastThreshold("AAA", usage)) return "AAA";

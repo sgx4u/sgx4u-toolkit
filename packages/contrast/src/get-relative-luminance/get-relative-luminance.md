@@ -11,14 +11,14 @@ import { getRelativeLuminance } from "@sgx4u/contrast";
 ## Signature
 
 ```ts
-function getRelativeLuminance(color: string | RGBColor): number | undefined;
+function getRelativeLuminance(color: string | RgbColor): number | undefined;
 ```
 
 ## Parameters
 
 ### `color`
 
-- **Type:** `string | RGBColor`
+- **Type:** `string | RgbColor`
 - **Required:** yes
 - **Default:**
 - **Meaning:** A CSS color string or an sRGB object. Channels are 0 to 255. A missing `alpha` is 1. Alpha does not change the luminance.

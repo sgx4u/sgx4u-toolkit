@@ -1,23 +1,23 @@
-import type { RGBColor } from "../parse-color/parse-color.type.js";
+import type { RgbColor } from "../parse-color/parse-color.type.js";
 import type {
-    WCAGContrastLevelType,
-    WCAGContrastUsageType,
+    WcagContrastLevelType,
+    WcagContrastUsageType,
 } from "../types/wcag-contrast.type.js";
 
-/** Colors and the WCAG threshold `meetsWCAGContrast` applies. */
-export type MeetsWCAGContrastArgumentsType = {
+/** Colors and the WCAG threshold `meetsWcagContrast` applies. */
+export type MeetsWcagContrastArgumentsType = {
     /** The color drawn on top. */
-    foreground: string | RGBColor;
+    foreground: string | RgbColor;
 
     /** The color behind `foreground`. A translucent background has no result. */
-    background: string | RGBColor;
+    background: string | RgbColor;
 
     /**
      * WCAG 2.2 level to test.
      *
      * @defaultValue "AA"
      */
-    level?: WCAGContrastLevelType;
+    level?: WcagContrastLevelType;
 
     /**
      * How the contrast is used.
@@ -28,5 +28,5 @@ export type MeetsWCAGContrastArgumentsType = {
      *
      * @defaultValue "normal-text"
      */
-    usage?: WCAGContrastUsageType;
+    usage?: WcagContrastUsageType;
 };

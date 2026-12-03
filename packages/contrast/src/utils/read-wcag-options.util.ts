@@ -1,6 +1,6 @@
 import type {
-    WCAGContrastLevelType,
-    WCAGContrastUsageType,
+    WcagContrastLevelType,
+    WcagContrastUsageType,
 } from "../types/wcag-contrast.type.js";
 import { formatExpectedError } from "@sgx4u/internal";
 
@@ -8,7 +8,7 @@ import { formatExpectedError } from "@sgx4u/internal";
 export function readContrastLevel(
     value: unknown,
     functionName: string,
-): WCAGContrastLevelType {
+): WcagContrastLevelType {
     if (value === undefined) return "AA";
     if (value === "AA" || value === "AAA") return value;
 
@@ -21,7 +21,7 @@ export function readContrastLevel(
 export function readContrastUsage(
     value: unknown,
     functionName: string,
-): WCAGContrastUsageType {
+): WcagContrastUsageType {
     if (value === undefined) return "normal-text";
     if (
         value === "normal-text" ||
