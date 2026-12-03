@@ -161,6 +161,42 @@ const repairLiterals = [
     "-Infinity",
 ] as const;
 
+/**
+ * The value a caller can show without changing it later.
+ *
+ * A number or literal that still touches the unscanned end is left out.
+ * Setting `published` makes the next edit copy the spine first.
+ */
+export function publishJSONSnapshot(state: ReaderState): {
+    value: unknown;
+    hasValue: boolean;
+    complete: boolean;
+    failed: boolean;
+} {
+    const hasValue = state.rootSet || state.stack.length > 0;
+    const value = state.stack.length > 0 ? state.stack[0]?.value : state.root;
+    const complete = isComplete(state);
+    if (hasValue && !state.failed) state.published = true;
+    return {
+        value,
+        hasValue,
+        complete,
+        failed: state.failed,
+    };
+}
+
+/** One-shot scan of `text`, optionally starting at `fromIndex`. */
+export function readJSONValue(
+    text: string,
+    options: JSONReadOptions,
+    fromIndex = 0,
+): JSONReadResult {
+    const state = createJSONReader(options);
+    pushJSONText(state, text, fromIndex);
+    if (!state.failed && !state.stopped) finishJSONReader(state);
+    return resultFromState(state);
+}
+
 /** Creates a reader. Nothing is scanned until text is pushed. */
 export function createJSONReader(options: JSONReadOptions): ReaderState {
     return {
@@ -263,42 +299,6 @@ export function finishJSONReader(state: ReaderState): void {
     }
 }
 
-/**
- * The value a caller can show without changing it later.
- *
- * A number or literal that still touches the unscanned end is left out.
- * Setting `published` makes the next edit copy the spine first.
- */
-export function publishJSONSnapshot(state: ReaderState): {
-    value: unknown;
-    hasValue: boolean;
-    complete: boolean;
-    failed: boolean;
-} {
-    const hasValue = state.rootSet || state.stack.length > 0;
-    const value = state.stack.length > 0 ? state.stack[0]?.value : state.root;
-    const complete = isComplete(state);
-    if (hasValue && !state.failed) state.published = true;
-    return {
-        value,
-        hasValue,
-        complete,
-        failed: state.failed,
-    };
-}
-
-/** One-shot scan of `text`, optionally starting at `fromIndex`. */
-export function readJSONValue(
-    text: string,
-    options: JSONReadOptions,
-    fromIndex = 0,
-): JSONReadResult {
-    const state = createJSONReader(options);
-    pushJSONText(state, text, fromIndex);
-    if (!state.failed && !state.stopped) finishJSONReader(state);
-    return resultFromState(state);
-}
-
 function resultFromState(state: ReaderState): JSONReadResult {
     if (state.failed || !state.rootSet) {
         return { ok: false, index: state.failureIndex };
@@ -377,6 +377,320 @@ function consumeCharacter(state: ReaderState, character: string): Action {
     return failOrStop(state);
 }
 
+function truncationPointer(state: ReaderState): string {
+    const segments: string[] = [];
+    for (let index = 0; index < state.stack.length; index += 1) {
+        const frame = state.stack[index];
+        if (frame === undefined) continue;
+        const isLast = index === state.stack.length - 1;
+        if (frame.kind === "array") {
+            const partialString =
+                isLast &&
+                state.token.kind === "string" &&
+                state.token.placed &&
+                frame.value.length > 0;
+            const valueStarted =
+                !isLast ||
+                partialString ||
+                state.token.kind !== "none" ||
+                frame.phase === "value";
+            if (valueStarted) {
+                // A child container is already the last element. A value
+                // that has not started yet is the next one.
+                const elementIndex =
+                    partialString || !isLast
+                        ? frame.value.length - 1
+                        : frame.value.length;
+                segments.push(String(elementIndex));
+            }
+            continue;
+        }
+        if (
+            frame.key !== undefined &&
+            (frame.phase === "colon" || frame.phase === "value" || !isLast)
+        ) {
+            segments.push(frame.key);
+        }
+    }
+    return joinJSONPointer(segments);
+}
+
+function resolveTokenAtEnd(state: ReaderState): void {
+    const token = state.token;
+    state.token = { kind: "none" };
+    if (token.kind === "none") return;
+    if (token.kind === "line-comment" || token.kind === "block-comment") return;
+    if (token.kind === "slash") {
+        state.failed = true;
+        state.failureIndex = state.consumedUntil;
+        return;
+    }
+    if (token.kind === "string") {
+        if (token.escape !== "none") {
+            // A trailing backslash or a short `\u` sequence is an incomplete
+            // escape. Drop it and close the string. Do not keep reading.
+            token.escape = "none";
+        }
+        if (isKeyPosition(state)) return;
+        if (!token.placed) commitPrimitive(state, token.text);
+        else advanceAfterPlacedValue(state);
+        return;
+    }
+    if (token.kind === "number") {
+        const atRoot = state.stack.length === 0;
+        const completeNumber = numberIsComplete(token.stage);
+        if (completeNumber && (atRoot || state.truncatedNumber === "keep")) {
+            commitPrimitive(state, JSON.parse(token.text));
+        }
+        return;
+    }
+    if (isKeyPosition(state)) {
+        commitPrimitive(state, token.text);
+        return;
+    }
+    const literal = lookupLiteral(token.text, state.mode);
+    if (literal.known) {
+        commitPrimitive(state, literal.value);
+        return;
+    }
+    // A cut-off `tru` is dropped like a cut-off number. Any other word in
+    // value position is not JSON.
+    if (isProperLiteralPrefix(token.text, state.mode)) return;
+    state.failed = true;
+    state.failureIndex = state.consumedUntil;
+}
+
+function consumeNumber(
+    state: ReaderState,
+    token: NumberToken,
+    character: string,
+): Action {
+    if (isValueDelimiter(character, state.mode)) {
+        if (!numberIsComplete(token.stage)) return "fail";
+        const value = JSON.parse(token.text);
+        state.token = { kind: "none" };
+        const committed = commitPrimitive(state, value);
+        if (committed === "fail") return "fail";
+        return "again";
+    }
+    return appendNumber(state, token, character);
+}
+
+function numberIsComplete(stage: NumberStage): boolean {
+    return (
+        stage === "zero" ||
+        stage === "integer" ||
+        stage === "fraction" ||
+        stage === "exponent-digit"
+    );
+}
+
+function consumeLiteral(
+    state: ReaderState,
+    token: LiteralToken,
+    character: string,
+): Action {
+    if (isValueDelimiter(character, state.mode)) {
+        return finishWord(state, token.text);
+    }
+    token.text += character;
+    return "ok";
+}
+
+function consumeSlash(state: ReaderState, character: string): Action {
+    if (character === "/") {
+        state.token = { kind: "line-comment" };
+        return "ok";
+    }
+    if (character === "*") {
+        state.token = { kind: "block-comment", sawStar: false };
+        return "ok";
+    }
+    return "fail";
+}
+
+function consumeComma(state: ReaderState): Action {
+    const frame = topFrame(state);
+    if (frame === undefined) return "fail";
+    if (frame.kind === "array") {
+        if (frame.phase !== "comma") return "fail";
+        frame.phase = "value";
+        return "ok";
+    }
+    if (frame.phase !== "comma") return "fail";
+    frame.phase = "key";
+    frame.key = undefined;
+    frame.afterComma = true;
+    return "ok";
+}
+
+function consumeColon(state: ReaderState): Action {
+    const frame = topFrame(state);
+    if (
+        frame === undefined ||
+        frame.kind !== "object" ||
+        frame.phase !== "colon"
+    ) {
+        return "fail";
+    }
+    frame.phase = "value";
+    return "ok";
+}
+
+function closeContainer(state: ReaderState, kind: "array" | "object"): Action {
+    const frame = topFrame(state);
+    if (frame === undefined || frame.kind !== kind) return "fail";
+    if (frame.kind === "array") {
+        if (frame.phase === "value" && frame.value.length > 0) {
+            if (state.mode !== "repair") return "fail";
+        }
+    } else {
+        if (frame.phase === "colon" || frame.phase === "value") return "fail";
+        if (
+            frame.phase === "key" &&
+            frame.afterComma &&
+            state.mode !== "repair"
+        ) {
+            return "fail";
+        }
+    }
+
+    state.stack.pop();
+    if (state.stack.length === 0) {
+        state.root = frame.value;
+        state.rootSet = true;
+        state.phase = "after";
+        state.valueEndIndex = state.cursor + 1;
+        return "ok";
+    }
+    return advanceAfterPlacedValue(state);
+}
+
+function openContainer(state: ReaderState, kind: "array" | "object"): Action {
+    const role = beginValue(state);
+    if (role === "stop") return "stop";
+    if (role !== "ok") return "fail";
+    if (state.stack.length + 1 > state.maximumDepth) return "fail";
+
+    prepareMutation(state);
+    if (kind === "array") {
+        const value: unknown[] = [];
+        attachContainer(state, value);
+        state.stack.push({ kind: "array", value, phase: "value" });
+        return "ok";
+    }
+    const value: object = {};
+    attachContainer(state, value);
+    state.stack.push({
+        kind: "object",
+        value,
+        phase: "key",
+        key: undefined,
+        afterComma: false,
+    });
+    return "ok";
+}
+
+function startString(state: ReaderState, quote: '"' | "'"): Action {
+    if (quote === "'" && state.mode !== "repair") return "fail";
+    const role = quoteRole(state);
+    if (role === "stop") return "stop";
+    if (role === "no") return "fail";
+    if (role === "key") prepareKey(state);
+    else prepareValue(state);
+    state.token = {
+        kind: "string",
+        quote,
+        text: "",
+        escape: "none",
+        hex: "",
+        placed: false,
+    };
+    return "ok";
+}
+
+function startNumber(state: ReaderState, character: string): Action {
+    const role = beginValue(state);
+    if (role === "stop") return "stop";
+    if (role !== "ok") return "fail";
+    state.token = {
+        kind: "number",
+        text: character,
+        stage:
+            character === "-"
+                ? "minus"
+                : character === "0"
+                  ? "zero"
+                  : "integer",
+    };
+    return "ok";
+}
+
+function isWordStart(state: ReaderState, character: string): boolean {
+    if (state.mode === "strict") {
+        return character === "t" || character === "f" || character === "n";
+    }
+    const code = character.charCodeAt(0);
+    return code > 0x20 && !isStructural(character) && !isDigit(character);
+}
+
+function startLiteral(state: ReaderState, character: string): Action {
+    const role = quoteRole(state);
+    if (role === "stop") return "stop";
+    if (role === "no") return "fail";
+    if (role === "key") {
+        if (state.mode !== "repair") return "fail";
+        prepareKey(state);
+    } else {
+        prepareValue(state);
+    }
+    state.token = { kind: "literal", text: character };
+    return "ok";
+}
+
+function failOrStop(state: ReaderState): Action {
+    if (
+        state.stopAfterValue &&
+        state.phase === "after" &&
+        state.stack.length === 0
+    ) {
+        return "stop";
+    }
+    return "fail";
+}
+
+function isProperLiteralPrefix(text: string, mode: JSONReadMode): boolean {
+    const words = mode === "repair" ? repairLiterals : strictLiterals;
+    for (const word of words) {
+        if (word.startsWith(text) && word !== text) return true;
+    }
+    return false;
+}
+
+function consumeUnicode(
+    state: ReaderState,
+    token: StringToken,
+    character: string,
+): Action {
+    if (!isHexDigit(character)) {
+        if (state.mode === "repair") {
+            // The short escape is dropped, and the character that ended it is
+            // read as any other string character. It may be the closing
+            // quote or the start of the next escape.
+            token.escape = "none";
+            return consumeString(state, token, character);
+        }
+        return "fail";
+    }
+    token.hex += character;
+    if (token.hex.length < 4) return "ok";
+    token.text += String.fromCharCode(Number.parseInt(token.hex, 16));
+    token.hex = "";
+    token.escape = "none";
+    if (!isKeyPosition(state)) writePartialString(state, token);
+    return "ok";
+}
+
 function consumeString(
     state: ReaderState,
     token: StringToken,
@@ -425,30 +739,6 @@ function consumeEscape(
     return "ok";
 }
 
-function consumeUnicode(
-    state: ReaderState,
-    token: StringToken,
-    character: string,
-): Action {
-    if (!isHexDigit(character)) {
-        if (state.mode === "repair") {
-            // The short escape is dropped, and the character that ended it is
-            // read as any other string character. It may be the closing
-            // quote or the start of the next escape.
-            token.escape = "none";
-            return consumeString(state, token, character);
-        }
-        return "fail";
-    }
-    token.hex += character;
-    if (token.hex.length < 4) return "ok";
-    token.text += String.fromCharCode(Number.parseInt(token.hex, 16));
-    token.hex = "";
-    token.escape = "none";
-    if (!isKeyPosition(state)) writePartialString(state, token);
-    return "ok";
-}
-
 function closeString(state: ReaderState, token: StringToken): Action {
     const text = token.text;
     const placed = token.placed;
@@ -460,20 +750,74 @@ function closeString(state: ReaderState, token: StringToken): Action {
     return advanceAfterPlacedValue(state);
 }
 
-function consumeNumber(
-    state: ReaderState,
-    token: NumberToken,
-    character: string,
-): Action {
-    if (isValueDelimiter(character, state.mode)) {
-        if (!numberIsComplete(token.stage)) return "fail";
-        const value = JSON.parse(token.text);
-        state.token = { kind: "none" };
-        const committed = commitPrimitive(state, value);
-        if (committed === "fail") return "fail";
-        return "again";
+function advanceAfterPlacedValue(state: ReaderState): Action {
+    if (state.stack.length === 0) {
+        state.phase = "after";
+        state.valueEndIndex = state.cursor + 1;
+        return "ok";
     }
-    return appendNumber(state, token, character);
+    const frame = topFrame(state);
+    if (frame === undefined) return "fail";
+    if (frame.kind === "array") {
+        frame.phase = "comma";
+        return "ok";
+    }
+    if (frame.phase === "value") {
+        frame.phase = "comma";
+        frame.key = undefined;
+        return "ok";
+    }
+    return "fail";
+}
+
+function writePartialString(state: ReaderState, token: StringToken): void {
+    if (state.stack.length === 0) {
+        state.root = token.text;
+        state.rootSet = true;
+        state.published = false;
+        token.placed = true;
+        return;
+    }
+
+    const frame = topFrame(state);
+    if (frame === undefined) return;
+    if (frame.kind === "object" && frame.phase === "key") return;
+
+    prepareMutation(state);
+    if (frame.kind === "array") {
+        if (!token.placed) frame.value.push(token.text);
+        else frame.value[frame.value.length - 1] = token.text;
+    } else if (frame.key !== undefined) {
+        defineOwnProperty(frame.value, frame.key, token.text);
+    }
+    token.placed = true;
+}
+
+function isValueDelimiter(character: string, mode: JSONReadMode): boolean {
+    if (isWhitespace(character)) return true;
+    if (
+        character === "," ||
+        character === "}" ||
+        character === "]" ||
+        character === ":" ||
+        character === "{" ||
+        character === "[" ||
+        character === '"'
+    ) {
+        return true;
+    }
+    if (mode === "repair" && (character === "/" || character === "'"))
+        return true;
+    return false;
+}
+
+function isWhitespace(character: string): boolean {
+    return (
+        character === " " ||
+        character === "\n" ||
+        character === "\r" ||
+        character === "\t"
+    );
 }
 
 function appendNumber(
@@ -564,16 +908,9 @@ function appendNumber(
     return "fail";
 }
 
-function consumeLiteral(
-    state: ReaderState,
-    token: LiteralToken,
-    character: string,
-): Action {
-    if (isValueDelimiter(character, state.mode)) {
-        return finishWord(state, token.text);
-    }
-    token.text += character;
-    return "ok";
+function isDigit(character: string): boolean {
+    const code = character.charCodeAt(0);
+    return code >= 48 && code <= 57;
 }
 
 function finishWord(state: ReaderState, text: string): Action {
@@ -590,194 +927,6 @@ function finishWord(state: ReaderState, text: string): Action {
     const committed = commitPrimitive(state, literal.value);
     if (committed === "fail") return "fail";
     return "again";
-}
-
-function consumeSlash(state: ReaderState, character: string): Action {
-    if (character === "/") {
-        state.token = { kind: "line-comment" };
-        return "ok";
-    }
-    if (character === "*") {
-        state.token = { kind: "block-comment", sawStar: false };
-        return "ok";
-    }
-    return "fail";
-}
-
-function startString(state: ReaderState, quote: '"' | "'"): Action {
-    if (quote === "'" && state.mode !== "repair") return "fail";
-    const role = quoteRole(state);
-    if (role === "stop") return "stop";
-    if (role === "no") return "fail";
-    if (role === "key") prepareKey(state);
-    else prepareValue(state);
-    state.token = {
-        kind: "string",
-        quote,
-        text: "",
-        escape: "none",
-        hex: "",
-        placed: false,
-    };
-    return "ok";
-}
-
-function startNumber(state: ReaderState, character: string): Action {
-    const role = beginValue(state);
-    if (role === "stop") return "stop";
-    if (role !== "ok") return "fail";
-    state.token = {
-        kind: "number",
-        text: character,
-        stage:
-            character === "-"
-                ? "minus"
-                : character === "0"
-                  ? "zero"
-                  : "integer",
-    };
-    return "ok";
-}
-
-function startLiteral(state: ReaderState, character: string): Action {
-    const role = quoteRole(state);
-    if (role === "stop") return "stop";
-    if (role === "no") return "fail";
-    if (role === "key") {
-        if (state.mode !== "repair") return "fail";
-        prepareKey(state);
-    } else {
-        prepareValue(state);
-    }
-    state.token = { kind: "literal", text: character };
-    return "ok";
-}
-
-function openContainer(state: ReaderState, kind: "array" | "object"): Action {
-    const role = beginValue(state);
-    if (role === "stop") return "stop";
-    if (role !== "ok") return "fail";
-    if (state.stack.length + 1 > state.maximumDepth) return "fail";
-
-    prepareMutation(state);
-    if (kind === "array") {
-        const value: unknown[] = [];
-        attachContainer(state, value);
-        state.stack.push({ kind: "array", value, phase: "value" });
-        return "ok";
-    }
-    const value: object = {};
-    attachContainer(state, value);
-    state.stack.push({
-        kind: "object",
-        value,
-        phase: "key",
-        key: undefined,
-        afterComma: false,
-    });
-    return "ok";
-}
-
-function closeContainer(state: ReaderState, kind: "array" | "object"): Action {
-    const frame = topFrame(state);
-    if (frame === undefined || frame.kind !== kind) return "fail";
-    if (frame.kind === "array") {
-        if (frame.phase === "value" && frame.value.length > 0) {
-            if (state.mode !== "repair") return "fail";
-        }
-    } else {
-        if (frame.phase === "colon" || frame.phase === "value") return "fail";
-        if (
-            frame.phase === "key" &&
-            frame.afterComma &&
-            state.mode !== "repair"
-        ) {
-            return "fail";
-        }
-    }
-
-    state.stack.pop();
-    if (state.stack.length === 0) {
-        state.root = frame.value;
-        state.rootSet = true;
-        state.phase = "after";
-        state.valueEndIndex = state.cursor + 1;
-        return "ok";
-    }
-    return advanceAfterPlacedValue(state);
-}
-
-function consumeComma(state: ReaderState): Action {
-    const frame = topFrame(state);
-    if (frame === undefined) return "fail";
-    if (frame.kind === "array") {
-        if (frame.phase !== "comma") return "fail";
-        frame.phase = "value";
-        return "ok";
-    }
-    if (frame.phase !== "comma") return "fail";
-    frame.phase = "key";
-    frame.key = undefined;
-    frame.afterComma = true;
-    return "ok";
-}
-
-function consumeColon(state: ReaderState): Action {
-    const frame = topFrame(state);
-    if (
-        frame === undefined ||
-        frame.kind !== "object" ||
-        frame.phase !== "colon"
-    ) {
-        return "fail";
-    }
-    frame.phase = "value";
-    return "ok";
-}
-
-function resolveTokenAtEnd(state: ReaderState): void {
-    const token = state.token;
-    state.token = { kind: "none" };
-    if (token.kind === "none") return;
-    if (token.kind === "line-comment" || token.kind === "block-comment") return;
-    if (token.kind === "slash") {
-        state.failed = true;
-        state.failureIndex = state.consumedUntil;
-        return;
-    }
-    if (token.kind === "string") {
-        if (token.escape !== "none") {
-            // A trailing backslash or a short `\u` sequence is an incomplete
-            // escape. Drop it and close the string. Do not keep reading.
-            token.escape = "none";
-        }
-        if (isKeyPosition(state)) return;
-        if (!token.placed) commitPrimitive(state, token.text);
-        else advanceAfterPlacedValue(state);
-        return;
-    }
-    if (token.kind === "number") {
-        const atRoot = state.stack.length === 0;
-        const completeNumber = numberIsComplete(token.stage);
-        if (completeNumber && (atRoot || state.truncatedNumber === "keep")) {
-            commitPrimitive(state, JSON.parse(token.text));
-        }
-        return;
-    }
-    if (isKeyPosition(state)) {
-        commitPrimitive(state, token.text);
-        return;
-    }
-    const literal = lookupLiteral(token.text, state.mode);
-    if (literal.known) {
-        commitPrimitive(state, literal.value);
-        return;
-    }
-    // A cut-off `tru` is dropped like a cut-off number. Any other word in
-    // value position is not JSON.
-    if (isProperLiteralPrefix(token.text, state.mode)) return;
-    state.failed = true;
-    state.failureIndex = state.consumedUntil;
 }
 
 function commitPrimitive(state: ReaderState, value: unknown): Action {
@@ -814,63 +963,53 @@ function commitPrimitive(state: ReaderState, value: unknown): Action {
     return "ok";
 }
 
-function advanceAfterPlacedValue(state: ReaderState): Action {
-    if (state.stack.length === 0) {
-        state.phase = "after";
-        state.valueEndIndex = state.cursor + 1;
-        return "ok";
-    }
+function isKeyPosition(state: ReaderState): boolean {
     const frame = topFrame(state);
-    if (frame === undefined) return "fail";
-    if (frame.kind === "array") {
-        frame.phase = "comma";
-        return "ok";
-    }
-    if (frame.phase === "value") {
-        frame.phase = "comma";
-        frame.key = undefined;
-        return "ok";
-    }
-    return "fail";
+    return frame?.kind === "object" && frame.phase === "key";
 }
 
-function writePartialString(state: ReaderState, token: StringToken): void {
-    if (state.stack.length === 0) {
-        state.root = token.text;
-        state.rootSet = true;
-        state.published = false;
-        token.placed = true;
-        return;
+function lookupLiteral(
+    text: string,
+    mode: JSONReadMode,
+): { known: true; value: unknown } | { known: false } {
+    if (text === "true") return { known: true, value: true };
+    if (text === "false") return { known: true, value: false };
+    if (text === "null") return { known: true, value: null };
+    if (mode === "repair") {
+        if (text === "True") return { known: true, value: true };
+        if (text === "False") return { known: true, value: false };
+        if (
+            text === "None" ||
+            text === "undefined" ||
+            text === "NaN" ||
+            text === "Infinity" ||
+            text === "-Infinity"
+        ) {
+            return { known: true, value: null };
+        }
     }
-
-    const frame = topFrame(state);
-    if (frame === undefined) return;
-    if (frame.kind === "object" && frame.phase === "key") return;
-
-    prepareMutation(state);
-    if (frame.kind === "array") {
-        if (!token.placed) frame.value.push(token.text);
-        else frame.value[frame.value.length - 1] = token.text;
-    } else if (frame.key !== undefined) {
-        defineOwnProperty(frame.value, frame.key, token.text);
-    }
-    token.placed = true;
+    return { known: false };
 }
 
-function attachContainer(state: ReaderState, value: object): void {
+function beginValue(state: ReaderState): "ok" | "stop" | "no" {
     if (state.stack.length === 0) {
-        state.root = value;
-        state.rootSet = true;
-        return;
+        if (state.phase === "after") {
+            return state.stopAfterValue ? "stop" : "no";
+        }
+        return "ok";
     }
     const frame = topFrame(state);
-    if (frame === undefined) return;
+    if (frame === undefined) return "no";
     if (frame.kind === "array") {
-        frame.value.push(value);
-        return;
+        if (frame.phase === "value") return "ok";
+        if (frame.phase === "comma" && state.mode === "repair") {
+            frame.phase = "value";
+            return "ok";
+        }
+        return "no";
     }
-    if (frame.key !== undefined)
-        defineOwnProperty(frame.value, frame.key, value);
+    if (frame.phase === "value") return "ok";
+    return "no";
 }
 
 /**
@@ -900,63 +1039,20 @@ function prepareMutation(state: ReaderState): void {
     state.published = false;
 }
 
-function truncationPointer(state: ReaderState): string {
-    const segments: string[] = [];
-    for (let index = 0; index < state.stack.length; index += 1) {
-        const frame = state.stack[index];
-        if (frame === undefined) continue;
-        const isLast = index === state.stack.length - 1;
-        if (frame.kind === "array") {
-            const partialString =
-                isLast &&
-                state.token.kind === "string" &&
-                state.token.placed &&
-                frame.value.length > 0;
-            const valueStarted =
-                !isLast ||
-                partialString ||
-                state.token.kind !== "none" ||
-                frame.phase === "value";
-            if (valueStarted) {
-                // A child container is already the last element. A value
-                // that has not started yet is the next one.
-                const elementIndex =
-                    partialString || !isLast
-                        ? frame.value.length - 1
-                        : frame.value.length;
-                segments.push(String(elementIndex));
-            }
-            continue;
-        }
-        if (
-            frame.key !== undefined &&
-            (frame.phase === "colon" || frame.phase === "value" || !isLast)
-        ) {
-            segments.push(frame.key);
-        }
-    }
-    return joinJSONPointer(segments);
-}
-
-function beginValue(state: ReaderState): "ok" | "stop" | "no" {
+function attachContainer(state: ReaderState, value: object): void {
     if (state.stack.length === 0) {
-        if (state.phase === "after") {
-            return state.stopAfterValue ? "stop" : "no";
-        }
-        return "ok";
+        state.root = value;
+        state.rootSet = true;
+        return;
     }
     const frame = topFrame(state);
-    if (frame === undefined) return "no";
+    if (frame === undefined) return;
     if (frame.kind === "array") {
-        if (frame.phase === "value") return "ok";
-        if (frame.phase === "comma" && state.mode === "repair") {
-            frame.phase = "value";
-            return "ok";
-        }
-        return "no";
+        frame.value.push(value);
+        return;
     }
-    if (frame.phase === "value") return "ok";
-    return "no";
+    if (frame.key !== undefined)
+        defineOwnProperty(frame.value, frame.key, value);
 }
 
 function quoteRole(state: ReaderState): "key" | "value" | "stop" | "no" {
@@ -979,12 +1075,6 @@ function quoteRole(state: ReaderState): "key" | "value" | "stop" | "no" {
     return "no";
 }
 
-function prepareValue(state: ReaderState): void {
-    const frame = topFrame(state);
-    if (frame?.kind === "array" && frame.phase === "comma")
-        frame.phase = "value";
-}
-
 function prepareKey(state: ReaderState): void {
     const frame = topFrame(state);
     if (frame?.kind === "object" && frame.phase === "comma") {
@@ -993,113 +1083,10 @@ function prepareKey(state: ReaderState): void {
     }
 }
 
-function failOrStop(state: ReaderState): Action {
-    if (
-        state.stopAfterValue &&
-        state.phase === "after" &&
-        state.stack.length === 0
-    ) {
-        return "stop";
-    }
-    return "fail";
-}
-
-function isKeyPosition(state: ReaderState): boolean {
+function prepareValue(state: ReaderState): void {
     const frame = topFrame(state);
-    return frame?.kind === "object" && frame.phase === "key";
-}
-
-function topFrame(state: ReaderState): Frame | undefined {
-    return state.stack[state.stack.length - 1];
-}
-
-function numberIsComplete(stage: NumberStage): boolean {
-    return (
-        stage === "zero" ||
-        stage === "integer" ||
-        stage === "fraction" ||
-        stage === "exponent-digit"
-    );
-}
-
-function lookupLiteral(
-    text: string,
-    mode: JSONReadMode,
-): { known: true; value: unknown } | { known: false } {
-    if (text === "true") return { known: true, value: true };
-    if (text === "false") return { known: true, value: false };
-    if (text === "null") return { known: true, value: null };
-    if (mode === "repair") {
-        if (text === "True") return { known: true, value: true };
-        if (text === "False") return { known: true, value: false };
-        if (
-            text === "None" ||
-            text === "undefined" ||
-            text === "NaN" ||
-            text === "Infinity" ||
-            text === "-Infinity"
-        ) {
-            return { known: true, value: null };
-        }
-    }
-    return { known: false };
-}
-
-function isProperLiteralPrefix(text: string, mode: JSONReadMode): boolean {
-    const words = mode === "repair" ? repairLiterals : strictLiterals;
-    for (const word of words) {
-        if (word.startsWith(text) && word !== text) return true;
-    }
-    return false;
-}
-
-function isWordStart(state: ReaderState, character: string): boolean {
-    if (state.mode === "strict") {
-        return character === "t" || character === "f" || character === "n";
-    }
-    const code = character.charCodeAt(0);
-    return code > 0x20 && !isStructural(character) && !isDigit(character);
-}
-
-function isValueDelimiter(character: string, mode: JSONReadMode): boolean {
-    if (isWhitespace(character)) return true;
-    if (
-        character === "," ||
-        character === "}" ||
-        character === "]" ||
-        character === ":" ||
-        character === "{" ||
-        character === "[" ||
-        character === '"'
-    ) {
-        return true;
-    }
-    if (mode === "repair" && (character === "/" || character === "'"))
-        return true;
-    return false;
-}
-
-function isWhitespace(character: string): boolean {
-    return (
-        character === " " ||
-        character === "\n" ||
-        character === "\r" ||
-        character === "\t"
-    );
-}
-
-function isDigit(character: string): boolean {
-    const code = character.charCodeAt(0);
-    return code >= 48 && code <= 57;
-}
-
-function isHexDigit(character: string): boolean {
-    const code = character.charCodeAt(0);
-    return (
-        (code >= 48 && code <= 57) ||
-        (code >= 65 && code <= 70) ||
-        (code >= 97 && code <= 102)
-    );
+    if (frame?.kind === "array" && frame.phase === "comma")
+        frame.phase = "value";
 }
 
 function isStructural(character: string): boolean {
@@ -1115,14 +1102,6 @@ function isStructural(character: string): boolean {
         character === "/" ||
         character === "\\"
     );
-}
-
-function replaceFrameValue(frame: Frame, clone: object): void {
-    if (frame.kind === "array") {
-        if (Array.isArray(clone)) frame.value = clone;
-        return;
-    }
-    frame.value = clone;
 }
 
 function simpleEscape(
@@ -1141,4 +1120,25 @@ function simpleEscape(
     // `\'` is not a JSON escape. Repair and single-quoted strings accept it.
     if (character === "'" && (mode === "repair" || quote === "'")) return "'";
     return undefined;
+}
+
+function isHexDigit(character: string): boolean {
+    const code = character.charCodeAt(0);
+    return (
+        (code >= 48 && code <= 57) ||
+        (code >= 65 && code <= 70) ||
+        (code >= 97 && code <= 102)
+    );
+}
+
+function replaceFrameValue(frame: Frame, clone: object): void {
+    if (frame.kind === "array") {
+        if (Array.isArray(clone)) frame.value = clone;
+        return;
+    }
+    frame.value = clone;
+}
+
+function topFrame(state: ReaderState): Frame | undefined {
+    return state.stack[state.stack.length - 1];
 }

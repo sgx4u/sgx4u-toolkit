@@ -11,16 +11,6 @@ const repositoryRoot = path.resolve(packageDirectory, "../../..");
 
 /**
  * @param {"universal" | "edge" | "node"} runtime
- */
-function configForRuntime(runtime) {
-    return definePackageConfig({
-        runtime,
-        rootDir: packageDirectory,
-    });
-}
-
-/**
- * @param {"universal" | "edge" | "node"} runtime
  * @param {string} sourceText
  */
 async function restrictedImportMessages(runtime, sourceText) {
@@ -40,6 +30,41 @@ async function restrictedImportMessages(runtime, sourceText) {
                 message.ruleId === "no-restricted-imports" ||
                 message.ruleId === "no-restricted-syntax",
         );
+}
+
+/**
+ * @param {import("eslint").Linter.Config[]} configs
+ * @param {string} rootDirectory
+ */
+function assertTsconfigRootDirectory(configs, rootDirectory) {
+    const parserConfig = configs.find(
+        (config) => config.languageOptions?.parser,
+    );
+    assert.ok(parserConfig);
+    assert.equal(
+        parserConfig.languageOptions.parserOptions.tsconfigRootDir,
+        rootDirectory,
+    );
+
+    const lastConfig = configs.at(-1);
+    assert.equal(lastConfig.files, undefined);
+    assert.equal(
+        lastConfig.languageOptions.parserOptions.tsconfigRootDir,
+        rootDirectory,
+    );
+
+    for (const config of configs) {
+        const parserOptions = config.languageOptions?.parserOptions;
+        if (
+            parserOptions == null ||
+            (!Object.hasOwn(parserOptions, "project") &&
+                !Object.hasOwn(parserOptions, "projectService"))
+        ) {
+            continue;
+        }
+
+        assert.equal(parserOptions.tsconfigRootDir, rootDirectory);
+    }
 }
 
 test("universal rejects Node built-ins, including subpaths", async () => {
@@ -253,38 +278,45 @@ test("rootDir is required and must be absolute", () => {
 });
 
 /**
- * @param {import("eslint").Linter.Config[]} configs
- * @param {string} rootDirectory
+ * @param {string} directory
+ * @returns {string[]}
  */
-function assertTsconfigRootDirectory(configs, rootDirectory) {
-    const parserConfig = configs.find(
-        (config) => config.languageOptions?.parser,
-    );
-    assert.ok(parserConfig);
-    assert.equal(
-        parserConfig.languageOptions.parserOptions.tsconfigRootDir,
-        rootDirectory,
-    );
+function listLintedSourceFiles(directory) {
+    /** @type {string[]} */
+    const relativeFiles = [];
 
-    const lastConfig = configs.at(-1);
-    assert.equal(lastConfig.files, undefined);
-    assert.equal(
-        lastConfig.languageOptions.parserOptions.tsconfigRootDir,
-        rootDirectory,
-    );
-
-    for (const config of configs) {
-        const parserOptions = config.languageOptions?.parserOptions;
-        if (
-            parserOptions == null ||
-            (!Object.hasOwn(parserOptions, "project") &&
-                !Object.hasOwn(parserOptions, "projectService"))
-        ) {
-            continue;
+    /**
+     * @param {string} currentDirectory
+     */
+    function walk(currentDirectory) {
+        for (const entry of readdirSync(currentDirectory, {
+            withFileTypes: true,
+        })) {
+            if (skippedDirectories.has(entry.name)) {
+                continue;
+            }
+            const absolutePath = path.join(currentDirectory, entry.name);
+            if (entry.isDirectory()) {
+                walk(absolutePath);
+                continue;
+            }
+            if (entry.name.endsWith(".d.ts")) {
+                continue;
+            }
+            if (!lintedSourceExtensions.has(path.extname(entry.name))) {
+                continue;
+            }
+            relativeFiles.push(
+                path
+                    .relative(directory, absolutePath)
+                    .split(path.sep)
+                    .join("/"),
+            );
         }
-
-        assert.equal(parserOptions.tsconfigRootDir, rootDirectory);
     }
+
+    walk(directory);
+    return relativeFiles.sort();
 }
 
 test("tsconfigRootDir applies to every file, not one glob", () => {
@@ -424,60 +456,6 @@ const skippedDirectories = new Set([
 const lintedSourceExtensions = new Set([".js", ".mjs", ".ts"]);
 
 /**
- * @param {string} directory
- * @returns {string[]}
- */
-function listLintedSourceFiles(directory) {
-    /** @type {string[]} */
-    const relativeFiles = [];
-
-    /**
-     * @param {string} currentDirectory
-     */
-    function walk(currentDirectory) {
-        for (const entry of readdirSync(currentDirectory, {
-            withFileTypes: true,
-        })) {
-            if (skippedDirectories.has(entry.name)) {
-                continue;
-            }
-            const absolutePath = path.join(currentDirectory, entry.name);
-            if (entry.isDirectory()) {
-                walk(absolutePath);
-                continue;
-            }
-            if (entry.name.endsWith(".d.ts")) {
-                continue;
-            }
-            if (!lintedSourceExtensions.has(path.extname(entry.name))) {
-                continue;
-            }
-            relativeFiles.push(
-                path
-                    .relative(directory, absolutePath)
-                    .split(path.sep)
-                    .join("/"),
-            );
-        }
-    }
-
-    walk(directory);
-    return relativeFiles.sort();
-}
-
-/**
- * @param {string} directory
- * @returns {string | undefined}
- */
-function eslintConfigPath(directory) {
-    for (const fileName of ["eslint.config.js", "eslint.config.mjs"]) {
-        const configPath = path.join(directory, fileName);
-        if (existsSync(configPath)) return configPath;
-    }
-    return undefined;
-}
-
-/**
  * @param {string} filePath
  */
 function configDirectoryFor(filePath) {
@@ -508,6 +486,28 @@ function parsingErrors(results) {
             )
             .map((message) => `${result.filePath}\n${message.message}`),
     );
+}
+
+/**
+ * @param {"universal" | "edge" | "node"} runtime
+ */
+function configForRuntime(runtime) {
+    return definePackageConfig({
+        runtime,
+        rootDir: packageDirectory,
+    });
+}
+
+/**
+ * @param {string} directory
+ * @returns {string | undefined}
+ */
+function eslintConfigPath(directory) {
+    for (const fileName of ["eslint.config.js", "eslint.config.mjs"]) {
+        const configPath = path.join(directory, fileName);
+        if (existsSync(configPath)) return configPath;
+    }
+    return undefined;
 }
 
 test("several configs in one process parse every file with that config's rootDir", async () => {
