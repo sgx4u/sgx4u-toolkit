@@ -27,6 +27,8 @@ type PassingCandidate = {
     lightnessDelta: number;
 };
 
+type ResolvedRgbColor = RGBColor & { alpha: number };
+
 /**
  * Returns the nearest sRGB color whose contrast against the background meets the WCAG threshold.
  *
@@ -49,7 +51,7 @@ export function getNearestPassingColor(
     if (colors === undefined) return undefined;
 
     const threshold = wcagContrastThreshold(level, usage);
-    if ((colors.background.alpha ?? 1) < 1) return undefined;
+    if (colors.background.alpha < 1) return undefined;
 
     const visibleForeground = compositeForeground(
         colors.foreground,
@@ -77,11 +79,11 @@ export function getNearestPassingColor(
     return chooseNearerCandidate(towardBlack, towardWhite);
 }
 
-function roundToOpaqueSrgb(color: RGBColor): RGBColor {
+function roundToOpaqueSrgb(color: RGBColor): ResolvedRgbColor {
     return {
-        red: clampByte(Math.round(color.red)),
-        green: clampByte(Math.round(color.green)),
-        blue: clampByte(Math.round(color.blue)),
+        red: Math.round(color.red),
+        green: Math.round(color.green),
+        blue: Math.round(color.blue),
         alpha: 1,
     };
 }
@@ -94,7 +96,7 @@ function searchLightness({
 }: {
     origin: OklchColor;
     targetLightness: number;
-    background: RGBColor;
+    background: ResolvedRgbColor;
     threshold: number;
 }): PassingCandidate | undefined {
     const endpoint = srgbFromOklch({ ...origin, lightness: targetLightness });
@@ -127,15 +129,15 @@ function searchLightness({
 }
 
 /** Lowercase `#rrggbb` for an 8-bit sRGB color. */
-function formatHexColor(color: RGBColor): string {
+function formatHexColor(color: ResolvedRgbColor): string {
     return `#${[color.red, color.green, color.blue]
         .map((channel) => channel.toString(16).padStart(2, "0"))
         .join("")}`;
 }
 
 function meetsThreshold(
-    foreground: RGBColor,
-    background: RGBColor,
+    foreground: ResolvedRgbColor,
+    background: ResolvedRgbColor,
     threshold: number,
 ): boolean {
     const ratio = contrastRatio(foreground, background);
@@ -157,10 +159,4 @@ function chooseNearerCandidate(
 
     // An equal lightness move prefers the lighter color so the choice is stable.
     return towardWhite.hex;
-}
-
-function clampByte(value: number): number {
-    if (value < 0) return 0;
-    if (value > 255) return 255;
-    return value;
 }

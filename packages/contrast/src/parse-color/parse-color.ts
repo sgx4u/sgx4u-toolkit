@@ -78,9 +78,8 @@ function parseFunctionalColor(text: string): ParsedColor | undefined {
     const match = colorFunctionPattern.exec(text);
     if (match === null) return undefined;
 
-    const name = match[1]?.toLowerCase();
-    const body = match[2];
-    if (name === undefined || body === undefined) return undefined;
+    const name = (match[1] as string).toLowerCase();
+    const body = match[2] as string;
 
     const parts = splitColorFunctionBody(body);
     if (parts === undefined) return undefined;
@@ -141,8 +140,7 @@ function splitColorFunctionBody(body: string): ColorFunctionParts | undefined {
     const slashPieces = trimmed.split("/");
     if (slashPieces.length > 2) return undefined;
 
-    const channelText = slashPieces[0];
-    if (channelText === undefined) return undefined;
+    const channelText = slashPieces[0] as string;
 
     const channels = channelText
         .trim()
@@ -168,8 +166,7 @@ function splitColorFunctionBody(body: string): ColorFunctionParts | undefined {
         };
     }
 
-    const alphaText = slashPieces[1];
-    if (alphaText === undefined) return undefined;
+    const alphaText = slashPieces[1] as string;
 
     const alpha = alphaText.trim();
     if (alpha.length === 0 || /\s/u.test(alpha)) return undefined;
@@ -249,8 +246,7 @@ function readHueDegrees(text: string): number | undefined {
     const match = huePattern.exec(text);
     if (match === null) return undefined;
 
-    const amountText = match[1];
-    if (amountText === undefined) return undefined;
+    const amountText = match[1] as string;
 
     const amount = Number(amountText);
     if (!Number.isFinite(amount)) return undefined;

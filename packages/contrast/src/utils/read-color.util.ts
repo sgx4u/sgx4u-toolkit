@@ -11,7 +11,12 @@ import { describeReceived, formatExpectedError } from "@sgx4u/internal";
 export function readColorPair(
     value: unknown,
     functionName: string,
-): { foreground: RGBColor; background: RGBColor } | undefined {
+):
+    | {
+          foreground: RGBColor & { alpha: number };
+          background: RGBColor & { alpha: number };
+      }
+    | undefined {
     assertOptionsObject(value, functionName);
 
     const record = value as Record<string, unknown>;
@@ -60,7 +65,7 @@ export function readColorArgument({
     value: unknown;
     argumentName: string;
     functionName: string;
-}): RGBColor | undefined {
+}): (RGBColor & { alpha: number }) | undefined {
     if (typeof value === "string") return parseColor(value);
 
     if (typeof value !== "object" || value === null || Array.isArray(value)) {

@@ -100,7 +100,7 @@ export function oklchFromSrgb(color: RGBColor): OklchColor {
  * Chroma is reduced at constant lightness and hue until the color is inside
  * the sRGB gamut, which is the CSS Color 4 gamut mapping.
  */
-export function srgbFromOklch(color: OklchColor): RGBColor {
+export function srgbFromOklch(color: OklchColor): RGBColor & { alpha: number } {
     const chroma = chromaInsideGamut(color);
     const [red, green, blue] = linearSrgbFromOklch({ ...color, chroma });
     return {
