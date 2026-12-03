@@ -1,7 +1,7 @@
 import type { IsParseableBooleanInputType } from "./is-parseable-boolean.type.js";
 import { normalizeParseRequest } from "../utils/normalize-parse-request.util.js";
 import { readBooleanToken } from "../utils/read-boolean-token.util.js";
-import { resolveParseSettings } from "../utils/resolve-parse-settings.util.js";
+import { resolveRequestSettings } from "../utils/resolve-parse-settings.util.js";
 
 /**
  * Reports whether `parseBoolean` would return a boolean for the same value, ignoring `fallback`.
@@ -22,10 +22,6 @@ export function isParseableBoolean(input: IsParseableBooleanInputType): boolean;
 export function isParseableBoolean(value: unknown): boolean;
 export function isParseableBoolean(valueOrInput: unknown): boolean {
     const request = normalizeParseRequest(valueOrInput);
-    const settings = resolveParseSettings(
-        request.options,
-        "isParseableBoolean",
-        "",
-    );
+    const settings = resolveRequestSettings(request, "isParseableBoolean");
     return readBooleanToken({ value: request.value, settings }) !== undefined;
 }

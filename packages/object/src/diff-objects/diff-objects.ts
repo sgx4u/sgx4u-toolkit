@@ -82,6 +82,24 @@ function diffNode({
     return { kind: "changed", from: first, to: second };
 }
 
+/** Whether this object pair is already being compared. */
+function isOnStack({
+    stack,
+    first,
+    second,
+}: {
+    stack: readonly DiffFrameType[];
+    first: unknown;
+    second: unknown;
+}): boolean {
+    if (typeof first !== "object" || first === null) return false;
+    if (typeof second !== "object" || second === null) return false;
+
+    return stack.some(
+        (frame) => frame.first === first && frame.second === second,
+    );
+}
+
 /**
  * Diffs two arrays by index.
  *
@@ -182,6 +200,61 @@ function diffRecords({
     return { kind: "object", properties };
 }
 
+/** Whether the enumerable symbol keys of two objects differ. */
+function symbolsDiffer({
+    first,
+    second,
+}: {
+    first: object;
+    second: object;
+}): boolean {
+    const left = enumerableSymbols(first);
+    const right = enumerableSymbols(second);
+    if (left.length !== right.length) return true;
+
+    const rightSet = new Set(right);
+    for (const symbol of left) {
+        if (!rightSet.has(symbol)) return true;
+        if (
+            !valuesAreEqual({
+                first: readOwnProperty({ value: first, key: symbol }),
+                second: readOwnProperty({ value: second, key: symbol }),
+                options: {
+                    includeNonEnumerable: false,
+                    includeSymbols: true,
+                },
+            })
+        ) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/**
+ * Own enumerable string keys of `first`, then keys only on `second`.
+ *
+ * @returns The key union, without duplicates.
+ */
+function unionKeys({
+    first,
+    second,
+}: {
+    first: Record<string, unknown>;
+    second: Record<string, unknown>;
+}): string[] {
+    const keys = Object.keys(first);
+    const seen = new Set(keys);
+    for (const key of Object.keys(second)) {
+        if (!seen.has(key)) {
+            keys.push(key);
+        }
+    }
+
+    return keys;
+}
+
 /** Diffs one string key. */
 function diffKey({
     first,
@@ -221,61 +294,6 @@ function diffKey({
 }
 
 /**
- * Own enumerable string keys of `first`, then keys only on `second`.
- *
- * @returns The key union, without duplicates.
- */
-function unionKeys({
-    first,
-    second,
-}: {
-    first: Record<string, unknown>;
-    second: Record<string, unknown>;
-}): string[] {
-    const keys = Object.keys(first);
-    const seen = new Set(keys);
-    for (const key of Object.keys(second)) {
-        if (!seen.has(key)) {
-            keys.push(key);
-        }
-    }
-
-    return keys;
-}
-
-/** Whether the enumerable symbol keys of two objects differ. */
-function symbolsDiffer({
-    first,
-    second,
-}: {
-    first: object;
-    second: object;
-}): boolean {
-    const left = enumerableSymbols(first);
-    const right = enumerableSymbols(second);
-    if (left.length !== right.length) return true;
-
-    const rightSet = new Set(right);
-    for (const symbol of left) {
-        if (!rightSet.has(symbol)) return true;
-        if (
-            !valuesAreEqual({
-                first: readOwnProperty({ value: first, key: symbol }),
-                second: readOwnProperty({ value: second, key: symbol }),
-                options: {
-                    includeNonEnumerable: false,
-                    includeSymbols: true,
-                },
-            })
-        ) {
-            return true;
-        }
-    }
-
-    return false;
-}
-
-/**
  * Enumerable own symbol keys.
  *
  * @returns The symbols, in `Object.getOwnPropertySymbols` order.
@@ -290,22 +308,4 @@ function enumerableSymbols(value: object): symbol[] {
     }
 
     return symbols;
-}
-
-/** Whether this object pair is already being compared. */
-function isOnStack({
-    stack,
-    first,
-    second,
-}: {
-    stack: readonly DiffFrameType[];
-    first: unknown;
-    second: unknown;
-}): boolean {
-    if (typeof first !== "object" || first === null) return false;
-    if (typeof second !== "object" || second === null) return false;
-
-    return stack.some(
-        (frame) => frame.first === first && frame.second === second,
-    );
 }

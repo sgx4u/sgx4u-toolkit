@@ -1,3 +1,4 @@
+import { assert, integer, property } from "fast-check";
 import { describe, expect, it } from "vitest";
 import { parseBytes } from "../index.js";
 
@@ -157,5 +158,32 @@ describe("parseBytes standards", () => {
         },
     ])("parses $scenario", ({ value, standard, expected }) => {
         expect(parseBytes({ value, standard })).toBe(expected);
+    });
+});
+
+describe("parseBytes keeps decimal sizes exact", () => {
+    it.each([
+        { value: "16.15 MB", expected: 16_150_000 },
+        { value: "65.9 MB", expected: 65_900_000 },
+        { value: "8.05 MB", expected: 8_050_000 },
+        { value: "0.1 GiB", expected: 107_374_182.4 },
+        { value: "1.1 kbit", expected: 137.5 },
+    ])("reads $value as $expected", ({ value, expected }) => {
+        expect(parseBytes({ value })).toBe(expected);
+    });
+
+    it("reads every size written with two decimals without a rounding error", () => {
+        assert(
+            property(integer({ min: 0, max: 1_000_000 }), (hundredths) => {
+                const text = `${String(hundredths / 100)} MB`;
+
+                expect(parseBytes({ value: text })).toBe(hundredths * 10_000);
+            }),
+            { numRuns: 300, seed: 20_261_203 },
+        );
+    });
+
+    it("returns undefined when the size is not a finite number of bytes", () => {
+        expect(parseBytes({ value: "1e308 EB" })).toBeUndefined();
     });
 });

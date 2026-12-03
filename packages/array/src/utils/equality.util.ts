@@ -2,27 +2,6 @@ import type { EqualsType } from "../types/equals.type.js";
 import { typeError } from "./errors.util.js";
 
 /**
- * SameValueZero equality.
- *
- * `NaN` equals `NaN`. `-0` equals `0`. Objects compare by reference.
- */
-export function sameValueZero({
-    left,
-    right,
-}: {
-    left: unknown;
-    right: unknown;
-}): boolean {
-    return (
-        left === right ||
-        (typeof left === "number" &&
-            typeof right === "number" &&
-            Number.isNaN(left) &&
-            Number.isNaN(right))
-    );
-}
-
-/**
  * Returns the caller's equality function, or SameValueZero.
  *
  * @throws {@link TypeError} When `equals` is present and is not a function.
@@ -44,6 +23,22 @@ export function resolveEquals<Item>(
     return equals;
 }
 
+/** Fills a membership set from `array`. */
+export function membershipFrom<Item>({
+    array,
+    equals,
+}: {
+    array: readonly Item[];
+    equals: EqualsType<Item>;
+}): MembershipType<Item> {
+    const membership = createMembership(equals);
+    for (let index = 0; index < array.length; index += 1) {
+        membership.add(array[index] as Item);
+    }
+
+    return membership;
+}
+
 /**
  * A set of items compared with `equals`.
  *
@@ -56,6 +51,50 @@ export type MembershipType<Item> = {
     /** Records `item` when no equal item is already present. */
     add: (item: Item) => void;
 };
+
+/**
+ * Drops duplicate items, keeping the first or last occurrence.
+ *
+ * The kept items stay in the order those occurrences appear. SameValueZero
+ * uses a `Map`. Any other comparer walks the items seen so far.
+ *
+ * @param array - The source array. It is not mutated.
+ * @returns A new array of the kept items.
+ */
+export function uniqueInOrder<Item>({
+    array,
+    equals,
+    keep,
+}: {
+    array: readonly Item[];
+    equals: EqualsType<Item>;
+    keep: "first" | "last";
+}): Item[] {
+    if (equals === sameValueZero) return uniqueSameValueZero({ array, keep });
+
+    return uniqueWithEquals({ array, equals, keep });
+}
+
+/**
+ * SameValueZero equality.
+ *
+ * `NaN` equals `NaN`. `-0` equals `0`. Objects compare by reference.
+ */
+export function sameValueZero({
+    left,
+    right,
+}: {
+    left: unknown;
+    right: unknown;
+}): boolean {
+    return (
+        left === right ||
+        (typeof left === "number" &&
+            typeof right === "number" &&
+            Number.isNaN(left) &&
+            Number.isNaN(right))
+    );
+}
 
 /**
  * Builds an empty membership set.
@@ -89,45 +128,6 @@ export function createMembership<Item>(
             }
         },
     };
-}
-
-/** Fills a membership set from `array`. */
-export function membershipFrom<Item>({
-    array,
-    equals,
-}: {
-    array: readonly Item[];
-    equals: EqualsType<Item>;
-}): MembershipType<Item> {
-    const membership = createMembership(equals);
-    for (let index = 0; index < array.length; index += 1) {
-        membership.add(array[index] as Item);
-    }
-
-    return membership;
-}
-
-/**
- * Drops duplicate items, keeping the first or last occurrence.
- *
- * The kept items stay in the order those occurrences appear. SameValueZero
- * uses a `Map`. Any other comparer walks the items seen so far.
- *
- * @param array - The source array. It is not mutated.
- * @returns A new array of the kept items.
- */
-export function uniqueInOrder<Item>({
-    array,
-    equals,
-    keep,
-}: {
-    array: readonly Item[];
-    equals: EqualsType<Item>;
-    keep: "first" | "last";
-}): Item[] {
-    if (equals === sameValueZero) return uniqueSameValueZero({ array, keep });
-
-    return uniqueWithEquals({ array, equals, keep });
 }
 
 /**

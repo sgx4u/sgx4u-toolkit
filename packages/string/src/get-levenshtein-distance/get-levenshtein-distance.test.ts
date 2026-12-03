@@ -132,3 +132,27 @@ describe("getLevenshteinDistance lengths", () => {
         },
     );
 });
+
+describe("getLevenshteinDistance shared ends", () => {
+    it("returns 0 quickly for two equal long strings", () => {
+        const value = "ab".repeat(25_000);
+        expect(
+            getLevenshteinDistance({
+                first: value,
+                second: value,
+                unit: "codeUnit",
+            }),
+        ).toBe(0);
+    });
+
+    it("counts only the edits between a long shared prefix and suffix", () => {
+        const edge = "x".repeat(25_000);
+        expect(
+            getLevenshteinDistance({
+                first: `${edge}kitten${edge}`,
+                second: `${edge}sitting${edge}`,
+                unit: "codeUnit",
+            }),
+        ).toBe(3);
+    });
+});

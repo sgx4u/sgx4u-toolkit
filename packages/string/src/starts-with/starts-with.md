@@ -67,7 +67,7 @@ startsWith({ value: "hello", search: "he" });
 
 ## Edge cases
 
-A non-string returns `false`.
+A non-string returns `false`. Throws `RangeError` when `position` is not an integer or `unit` is unknown. Throws `TypeError` when `search` is not a string.
 
 ## Related
 

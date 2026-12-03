@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseCurrency } from "../index.js";
+import { formatCurrency, parseCurrency } from "../index.js";
 
 describe("parseCurrency", () => {
     it("covers the documented behavior", () => {
@@ -47,7 +47,7 @@ describe("parseCurrency without a currency code", () => {
         {
             scenario: "a symbol after a minus sign",
             value: "-$5",
-            expected: undefined,
+            expected: -5,
         },
         { scenario: "only a symbol", value: "$", expected: undefined },
     ])("parses $scenario", ({ value, expected }) => {
@@ -58,5 +58,63 @@ describe("parseCurrency without a currency code", () => {
 describe("parseCurrency with the Indian locale", () => {
     it("parses a rupee amount with Indian grouping", () => {
         expect(parseCurrency({ value: "₹1,000", locale: "en-IN" })).toBe(1000);
+    });
+});
+
+describe("parseCurrency keeps the sign of an amount", () => {
+    it.each([
+        { scenario: "a trailing minus sign", value: "$5-", expected: -5 },
+        { scenario: "a Unicode minus sign", value: "\u2212$5", expected: -5 },
+        {
+            scenario: "a minus sign before a spaced symbol",
+            value: "- $5",
+            expected: -5,
+        },
+        { scenario: "a plus sign before a symbol", value: "+$5", expected: 5 },
+        {
+            scenario: "a minus sign and a code after the amount",
+            value: "5 USD-",
+            expected: -5,
+        },
+        { scenario: "an accounting amount", value: "($5)", expected: -5 },
+        {
+            scenario: "an accounting amount with decimals",
+            value: "($1,234.50)",
+            expected: -1234.5,
+        },
+        { scenario: "an accounting zero", value: "($0)", expected: 0 },
+        {
+            scenario: "a minus sign inside parentheses",
+            value: "(-$5)",
+            expected: undefined,
+        },
+        {
+            scenario: "a sign on both sides",
+            value: "-$5-",
+            expected: undefined,
+        },
+    ])("parses $scenario", ({ value, expected }) => {
+        expect(parseCurrency({ value, locale: "en-US" })).toBe(expected);
+    });
+
+    it("reads the accounting text that formatCurrency writes", () => {
+        const text = formatCurrency({
+            value: -1234.5,
+            currency: "USD",
+            locale: "en-US",
+            currencySign: "accounting",
+        });
+
+        expect(text).toBe("($1,234.50)");
+        expect(parseCurrency({ value: text ?? "", locale: "en-US" })).toBe(
+            -1234.5,
+        );
+        expect(
+            parseCurrency({
+                value: text ?? "",
+                locale: "en-US",
+                currency: "USD",
+            }),
+        ).toBe(-1234.5);
     });
 });

@@ -52,8 +52,13 @@ function shouldEscapeCharacter(
     switch (character) {
         case "\\":
             // A backslash only escapes the ASCII punctuation after it. At the
-            // end of the text the next character may be markup.
-            return next === undefined || isASCIIPunctuation(next);
+            // end of the text, or before whitespace that is trimmed later,
+            // the next character may be markup such as `]`.
+            return (
+                next === undefined ||
+                isASCIIPunctuation(next) ||
+                isWhitespace(next)
+            );
         case "*":
         case "~":
             // A delimiter with whitespace on both sides cannot open or close.
@@ -92,9 +97,13 @@ function isASCIIPunctuation(character: string): boolean {
 /**
  * A line that would start a heading, quote, list item, thematic break,
  * setext underline, or GFM table delimiter row.
+ *
+ * A line of dashes is a setext underline whatever its length, so `--` after
+ * a hard line break would turn the paragraph into a heading, and `- --` in
+ * a list item would read as a thematic break.
  */
 const blockStartPattern =
-    /^(?:#{1,6}(?:[ \t]|$)|>|[-+*](?:[ \t]|$)|=+[ \t]*$|([-*_])(?:[ \t]*\1){2,}[ \t]*$|(?=[^|]*\|)(?=[^-]*-)[|: \t-]+$)/;
+    /^(?:#{1,6}(?:[ \t]|$)|>|[+*](?:[ \t]|$)|-+[ \t]*$|-[ \t]|=+[ \t]*$|([-*_])(?:[ \t]*\1){2,}[ \t]*$|(?=[^|]*\|)(?=[^-]*-)[|: \t-]+$)/;
 
 const orderedListStartPattern = /^(\d{1,9})([.)])(?=[ \t]|$)/;
 

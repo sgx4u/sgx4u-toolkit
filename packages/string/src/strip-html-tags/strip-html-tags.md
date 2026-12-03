@@ -40,7 +40,7 @@ stripHTMLTags("<b>hi</b>");
 
 ## Edge cases
 
-`allowedTags` keeps those tags. Comments are removed.
+`allowedTags` keeps those tags. Comments are removed. Throws `TypeError` when `allowedTags` is present and is not an array of strings.
 
 ## Related
 

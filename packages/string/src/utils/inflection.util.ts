@@ -41,37 +41,6 @@ const singularsEndingInS: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * Whether `locale` is an English tag this package can inflect.
- *
- * `en` and regional English tags are accepted. Anything else is rejected
- * so a caller does not silently receive English morphology.
- *
- * @param locale - A locale already checked by `readLocale`, or `undefined` for the English default.
- * @throws {@link RangeError} When the locale is not English.
- */
-export function assertEnglishLocale({
-    locale,
-    functionName,
-}: {
-    locale: LocaleArgumentType;
-    functionName: string;
-}): void {
-    const tag = (
-        typeof locale === "string" ? locale : (locale[0] as string)
-    ).toLocaleLowerCase("en");
-    if (tag !== "en" && !tag.startsWith("en-")) {
-        throw new RangeError(
-            formatExpectedError(
-                functionName,
-                "locale",
-                "an English language tag",
-                locale,
-            ),
-        );
-    }
-}
-
-/**
  * Reads the inflection locale and requires English.
  *
  * @param value - Omitted means `en`.
@@ -91,113 +60,6 @@ export function readEnglishLocale({
     assertEnglishLocale({ locale, functionName });
 
     return locale;
-}
-
-/** Copies the casing of `original` onto `replacement`. */
-function matchCase({
-    original,
-    replacement,
-}: {
-    original: string;
-    replacement: string;
-}): string {
-    if (
-        original === original.toLocaleUpperCase("en") &&
-        /[A-Z]/u.test(original)
-    ) {
-        return replacement.toLocaleUpperCase("en");
-    }
-
-    const first = original.codePointAt(0);
-    if (
-        first !== undefined &&
-        String.fromCodePoint(first) !==
-            String.fromCodePoint(first).toLocaleLowerCase("en")
-    ) {
-        const graphemes = [...replacement];
-        return (
-            (graphemes[0] as string).toLocaleUpperCase("en") +
-            graphemes.slice(1).join("")
-        );
-    }
-
-    return replacement;
-}
-
-/**
- * Lowercase singular form, or the word itself when it is already singular.
- *
- * @param word - One English word, any case.
- */
-function toSingularLower(word: string): string {
-    const lower = word.toLocaleLowerCase("en");
-    if (uncountableSet.has(lower) || singularsEndingInS.has(lower)) {
-        return lower;
-    }
-
-    const irregular = pluralToSingular.get(lower);
-    if (irregular !== undefined) return irregular;
-    if (Object.hasOwn(irregularPlurals, lower)) return lower;
-    if (
-        lower.endsWith("ies") &&
-        lower.length > 4 &&
-        consonantYExpression.test(`${lower.slice(0, -3)}y`)
-    ) {
-        return `${lower.slice(0, -3)}y`;
-    }
-
-    if (lower.endsWith("es") && lower.length > 3) {
-        const stem = lower.slice(0, -2);
-        if (sibilantExpression.test(stem) && toPluralLower(stem) === lower) {
-            return stem;
-        }
-    }
-
-    if (lower.endsWith("s") && !lower.endsWith("ss") && lower.length > 3) {
-        const stem = lower.slice(0, -1);
-        if (toPluralLower(stem) === lower) return stem;
-    }
-
-    return lower;
-}
-
-/** Lowercase plural form of a singular word. */
-function toPluralLower(singular: string): string {
-    if (uncountableSet.has(singular)) return singular;
-
-    const irregular = irregularPlurals[singular];
-    if (irregular !== undefined) return irregular;
-    if (consonantYExpression.test(singular)) {
-        return `${singular.slice(0, -1)}ies`;
-    }
-
-    if (sibilantExpression.test(singular)) return `${singular}es`;
-
-    return `${singular}s`;
-}
-
-/**
- * The singular form of `word`, keeping the caller's casing.
- *
- * @param word - An English noun.
- */
-export function singularForm(word: string): string {
-    return matchCase({ original: word, replacement: toSingularLower(word) });
-}
-
-/**
- * The plural form of `word`, keeping the caller's casing.
- *
- * The word is reduced to a singular first, so a plural input is not
- * pluralized twice.
- *
- * @param word - An English noun.
- */
-export function pluralForm(word: string): string {
-    return matchCase({
-        original: word,
-        replacement: toPluralLower(toSingularLower(word)),
-    });
 }
 
 /**
@@ -314,4 +176,142 @@ export function formatEnglishCount({
     const formatted = getNumberFormat(locale).format(count);
     const noun = count === 1 ? singularForm(word) : pluralForm(word);
     return `${formatted} ${noun}`;
+}
+
+/**
+ * Whether `locale` is an English tag this package can inflect.
+ *
+ * `en` and regional English tags are accepted. Anything else is rejected
+ * so a caller does not silently receive English morphology.
+ *
+ * @param locale - A locale already checked by `readLocale`, or `undefined` for the English default.
+ * @throws {@link RangeError} When the locale is not English.
+ */
+export function assertEnglishLocale({
+    locale,
+    functionName,
+}: {
+    locale: LocaleArgumentType;
+    functionName: string;
+}): void {
+    const tag = (
+        typeof locale === "string" ? locale : (locale[0] as string)
+    ).toLocaleLowerCase("en");
+    if (tag !== "en" && !tag.startsWith("en-")) {
+        throw new RangeError(
+            formatExpectedError(
+                functionName,
+                "locale",
+                "an English language tag",
+                locale,
+            ),
+        );
+    }
+}
+
+/**
+ * The singular form of `word`, keeping the caller's casing.
+ *
+ * @param word - An English noun.
+ */
+export function singularForm(word: string): string {
+    return matchCase({ original: word, replacement: toSingularLower(word) });
+}
+
+/**
+ * The plural form of `word`, keeping the caller's casing.
+ *
+ * The word is reduced to a singular first, so a plural input is not
+ * pluralized twice.
+ *
+ * @param word - An English noun.
+ */
+export function pluralForm(word: string): string {
+    return matchCase({
+        original: word,
+        replacement: toPluralLower(toSingularLower(word)),
+    });
+}
+
+/** Copies the casing of `original` onto `replacement`. */
+function matchCase({
+    original,
+    replacement,
+}: {
+    original: string;
+    replacement: string;
+}): string {
+    if (
+        original === original.toLocaleUpperCase("en") &&
+        /[A-Z]/u.test(original)
+    ) {
+        return replacement.toLocaleUpperCase("en");
+    }
+
+    const first = original.codePointAt(0);
+    if (
+        first !== undefined &&
+        String.fromCodePoint(first) !==
+            String.fromCodePoint(first).toLocaleLowerCase("en")
+    ) {
+        const graphemes = [...replacement];
+        return (
+            (graphemes[0] as string).toLocaleUpperCase("en") +
+            graphemes.slice(1).join("")
+        );
+    }
+
+    return replacement;
+}
+
+/**
+ * Lowercase singular form, or the word itself when it is already singular.
+ *
+ * @param word - One English word, any case.
+ */
+function toSingularLower(word: string): string {
+    const lower = word.toLocaleLowerCase("en");
+    if (uncountableSet.has(lower) || singularsEndingInS.has(lower)) {
+        return lower;
+    }
+
+    const irregular = pluralToSingular.get(lower);
+    if (irregular !== undefined) return irregular;
+    if (Object.hasOwn(irregularPlurals, lower)) return lower;
+    if (
+        lower.endsWith("ies") &&
+        lower.length > 4 &&
+        consonantYExpression.test(`${lower.slice(0, -3)}y`)
+    ) {
+        return `${lower.slice(0, -3)}y`;
+    }
+
+    if (lower.endsWith("es") && lower.length > 3) {
+        const stem = lower.slice(0, -2);
+        if (sibilantExpression.test(stem) && toPluralLower(stem) === lower) {
+            return stem;
+        }
+    }
+
+    if (lower.endsWith("s") && !lower.endsWith("ss") && lower.length > 3) {
+        const stem = lower.slice(0, -1);
+        if (toPluralLower(stem) === lower) return stem;
+    }
+
+    return lower;
+}
+
+/** Lowercase plural form of a singular word. */
+function toPluralLower(singular: string): string {
+    if (uncountableSet.has(singular)) return singular;
+
+    const irregular = irregularPlurals[singular];
+    if (irregular !== undefined) return irregular;
+    if (consonantYExpression.test(singular)) {
+        return `${singular.slice(0, -1)}ies`;
+    }
+
+    if (sibilantExpression.test(singular)) return `${singular}es`;
+
+    return `${singular}s`;
 }

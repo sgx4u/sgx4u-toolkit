@@ -68,7 +68,7 @@ getNextOpeningTime({
 
 ## Edge cases
 
-An instant that is already inside open hours is not returned. WeekdayType `4` is Thursday. The search stops after 400 days and returns `undefined` when the schedule never opens. A range whose end is not after its start continues past midnight. A closure removes that calendar day.
+An instant that is already inside open hours is not returned. WeekdayType `4` is Thursday. The search stops after 400 days and returns `undefined` when the schedule never opens. A range whose end is not after its start continues past midnight. A closure removes that calendar day. A window is read on the wall clock. A boundary that a clock change skips moves to the end of the gap, so a window inside the gap is empty. A boundary in a repeated hour is its earlier occurrence.
 
 ## Related
 
