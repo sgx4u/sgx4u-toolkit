@@ -257,6 +257,44 @@ describe("secret detectors", () => {
 
     it.each([
         {
+            detector: GitHubTokenDetector,
+            value: join("ghr", "_", "a".repeat(36)),
+            scenario: "a GitHub refresh token",
+        },
+        {
+            detector: slackTokenDetector,
+            value: join("xox", "b-", "1".repeat(10), "-", "a".repeat(24)),
+            scenario: "a legacy Slack bot token",
+        },
+        {
+            detector: slackTokenDetector,
+            value: join("xoxe", ".xoxp-1-", "A".repeat(164)),
+            scenario: "a Slack configuration access token",
+        },
+        {
+            detector: slackTokenDetector,
+            value: join("xoxe", "-1-", "A".repeat(146)),
+            scenario: "a Slack configuration refresh token",
+        },
+        {
+            detector: slackTokenDetector,
+            value: join("xox", "s-", "1234-5678-9012-", "abcdef0123456789"),
+            scenario: "a legacy Slack token",
+        },
+        {
+            detector: slackTokenDetector,
+            value: join("xox", "a-2-", "a".repeat(32)),
+            scenario: "a legacy Slack workspace token",
+        },
+    ])(
+        "finds $scenario, a gitleaks rule that was not ported",
+        ({ detector, value }) => {
+            expect(findValues(detector, `token: ${value}\n`)).toEqual([value]);
+        },
+    );
+
+    it.each([
+        {
             detector: googleAPIKeyDetector,
             value: join(fakeSecrets.google, "a"),
             scenario: "a Google key that runs on into a longer token",
