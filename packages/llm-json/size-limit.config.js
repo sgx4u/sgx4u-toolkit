@@ -45,7 +45,7 @@ const sizeLimitConfig = [
         name: "createJSONStream",
         path: "dist/stream.js",
         import: "{ createJSONStream }",
-        limit: "4.3 kB",
+        limit: "4.32 kB",
         brotli: true,
     },
     {

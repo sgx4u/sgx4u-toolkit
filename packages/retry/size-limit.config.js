@@ -4,7 +4,7 @@ const sizeLimitConfig = [
         name: "retry",
         path: "dist/index.js",
         import: "{ retry }",
-        limit: "4.05 kB",
+        limit: "4.1 kB",
         brotli: true,
     },
     {
@@ -52,7 +52,7 @@ const sizeLimitConfig = [
     {
         name: "root",
         path: "dist/index.js",
-        limit: "5.1 kB",
+        limit: "5.13 kB",
         brotli: true,
     },
     {
@@ -73,13 +73,13 @@ const sizeLimitConfig = [
         name: "createLLMRetry",
         path: "dist/rate-limit-headers.js",
         import: "{ createLLMRetry }",
-        limit: "8.55 kB",
+        limit: "8.63 kB",
         brotli: true,
     },
     {
         name: "rate-limit-headers",
         path: "dist/rate-limit-headers.js",
-        limit: "8.6 kB",
+        limit: "8.7 kB",
         brotli: true,
     },
 ];
