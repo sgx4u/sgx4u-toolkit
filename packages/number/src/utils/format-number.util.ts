@@ -43,19 +43,6 @@ export function formatFiniteNumber({
     return formatNumberText({ value, request, functionName });
 }
 
-/** Formats a number that is already known to be finite. */
-export function formatNumberText({
-    value,
-    request = {},
-    functionName,
-}: {
-    value: number;
-    request?: FormatRequestType | undefined;
-    functionName: string;
-}): string {
-    return formatterFor({ request, functionName }).format(value);
-}
-
 /** Returns the parts `Intl` would use to format `value`. */
 export function formatFiniteParts({
     value,
@@ -183,6 +170,19 @@ export function formatOrdinalText({
     if (language === "de") return `${formatted}.`;
 
     return formatted;
+}
+
+/** Formats a number that is already known to be finite. */
+export function formatNumberText({
+    value,
+    request = {},
+    functionName,
+}: {
+    value: number;
+    request?: FormatRequestType | undefined;
+    functionName: string;
+}): string {
+    return formatterFor({ request, functionName }).format(value);
 }
 
 function formatterFor({
