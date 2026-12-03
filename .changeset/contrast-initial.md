@@ -25,3 +25,12 @@ Added: `RGBColor`, `WCAGContrastLevelType`, `WCAGContrastUsageType`, and `WCAGCo
 Changed: `parseColor` now writes a received function as `a function` or `a function named parse`, an array as `an array of length 3`, a plain object as `an object`, and other objects from their constructor name, such as `a Date`, instead of `Object.prototype.toString` tags. Other thrown errors that name a received value use the same labels.
 
 Changed: `parseColor` now throws `parseColor: expected "value" to be a string, but received a function named parse.` Other thrown errors in the package use the same shape, including paths such as `foreground` and `color.alpha`.
+
+Fixed: `getContrastRatio`, `meetsWCAGContrast`, `getWCAGContrastLevel`, and
+`getNearestPassingColor` now throw `TypeError` when `options` is an array,
+with the same message as for any other non-object. They previously treated
+an array as an options object and then threw about a missing `foreground`,
+and `meetsWCAGContrast` and `getWCAGContrastLevel` attributed that error to
+`getContrastRatio`. `getRelativeLuminance` now throws that `color` is not a
+string or an RGB color when it receives an array, instead of complaining
+that the array's channels are not numbers.

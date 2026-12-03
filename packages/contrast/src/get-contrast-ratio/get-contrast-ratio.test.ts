@@ -153,6 +153,11 @@ describe("getContrastRatio", () => {
         expect(() => getContrastRatio(null as never)).toThrow(
             /getContrastRatio: expected "options" to be an object, but received null./,
         );
+        expect(() => getContrastRatio([] as never)).toThrow(
+            new TypeError(
+                'getContrastRatio: expected "options" to be an object, but received an array of length 0.',
+            ),
+        );
         expect(() =>
             getContrastRatio({ foreground: 1, background: "white" } as never),
         ).toThrow(/expected "foreground" to be a string or an RGB color/);

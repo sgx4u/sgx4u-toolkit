@@ -12,11 +12,7 @@ export function readColorPair(
     value: unknown,
     functionName: string,
 ): { foreground: RGBColor; background: RGBColor } | undefined {
-    if (typeof value !== "object" || value === null) {
-        throw new TypeError(
-            formatExpectedError(functionName, "options", "an object", value),
-        );
-    }
+    assertOptionsObject(value, functionName);
 
     const record = value as Record<string, unknown>;
     const foreground = readColorArgument({
@@ -32,6 +28,20 @@ export function readColorPair(
     if (foreground === undefined || background === undefined) return undefined;
 
     return { foreground, background };
+}
+
+/**
+ * Throws when `value` is not a non-array object.
+ */
+export function assertOptionsObject(
+    value: unknown,
+    functionName: string,
+): asserts value is Record<string, unknown> {
+    if (typeof value !== "object" || value === null || Array.isArray(value)) {
+        throw new TypeError(
+            formatExpectedError(functionName, "options", "an object", value),
+        );
+    }
 }
 
 /**
@@ -53,7 +63,7 @@ export function readColorArgument({
 }): RGBColor | undefined {
     if (typeof value === "string") return parseColor(value);
 
-    if (typeof value !== "object" || value === null) {
+    if (typeof value !== "object" || value === null || Array.isArray(value)) {
         throw new TypeError(
             formatExpectedError(
                 functionName,

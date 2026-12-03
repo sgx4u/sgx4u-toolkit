@@ -9,9 +9,10 @@ import {
     contrastRatio,
     compositeForeground,
 } from "../utils/contrast-ratio.util.js";
-import { formatExpectedError } from "@sgx4u/internal";
-
-import { readColorPair } from "../utils/read-color.util.js";
+import {
+    assertOptionsObject,
+    readColorPair,
+} from "../utils/read-color.util.js";
 import {
     readContrastLevel,
     readContrastUsage,
@@ -33,23 +34,14 @@ type PassingCandidate = {
  * keeping the hue, and chroma is reduced until the color is inside sRGB.
  *
  * @returns The normalized foreground when it already passes, or `undefined` when neither black nor white can reach the threshold.
- * @throws {TypeError} When the argument is not an object, a color has the wrong type, or `level` or `usage` is not a known value.
+ * @throws {TypeError} When the argument is not a non-array object, a color has the wrong type, or `level` or `usage` is not a known value.
  * @example
  * getNearestPassingColor({ foreground: "red", background: "white" }); // "#ee0000"
  */
 export function getNearestPassingColor(
     options: GetNearestPassingColorArgumentsType,
 ): string | undefined {
-    if (typeof options !== "object" || options === null) {
-        throw new TypeError(
-            formatExpectedError(
-                "getNearestPassingColor",
-                "options",
-                "an object",
-                options,
-            ),
-        );
-    }
+    assertOptionsObject(options, "getNearestPassingColor");
 
     const level = readContrastLevel(options.level, "getNearestPassingColor");
     const usage = readContrastUsage(options.usage, "getNearestPassingColor");

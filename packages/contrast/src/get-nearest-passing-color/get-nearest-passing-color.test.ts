@@ -243,6 +243,11 @@ describe("getNearestPassingColor", () => {
 
     it("throws TypeError for a bad argument, level, or usage", () => {
         expect(() => getNearestPassingColor(null as never)).toThrow(TypeError);
+        expect(() => getNearestPassingColor([] as never)).toThrow(
+            new TypeError(
+                'getNearestPassingColor: expected "options" to be an object, but received an array of length 0.',
+            ),
+        );
         expect(() =>
             getNearestPassingColor({
                 foreground: "red",

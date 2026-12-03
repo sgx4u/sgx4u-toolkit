@@ -47,7 +47,7 @@ getContrastRatio({ foreground: "#777", background: "#777" });
 
 ## Edge cases
 
-The ratio is `(lighter + 0.05) / (darker + 0.05)`. It is not rounded, so a value below a threshold fails that threshold. For opaque colors the ratio is symmetric, lies from 1 to 21, is 21 for black and white, and is 1 when both colors are the same. A translucent foreground is composited with straight alpha, `foreground * alpha + background * (1 - alpha)`, and the ratio uses that opaque result. A background whose alpha is below 1 returns `undefined`. An unrecognized color returns `undefined`. The argument is not modified. A non-object, or a color of the wrong type, throws `TypeError`. The message names the argument and the received value. No string throws.
+The ratio is `(lighter + 0.05) / (darker + 0.05)`. It is not rounded, so a value below a threshold fails that threshold. For opaque colors the ratio is symmetric, lies from 1 to 21, is 21 for black and white, and is 1 when both colors are the same. A translucent foreground is composited with straight alpha, `foreground * alpha + background * (1 - alpha)`, and the ratio uses that opaque result. A background whose alpha is below 1 returns `undefined`. An unrecognized color returns `undefined`. The argument is not modified. A value that is not a non-array object, or a color of the wrong type, throws `TypeError`. The message names the argument and the received value. No string throws.
 
 ## Related
 
