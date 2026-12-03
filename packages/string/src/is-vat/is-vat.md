@@ -40,7 +40,7 @@ isVAT("DE123456789");
 
 ## Edge cases
 
-An unknown explicit country throws `RangeError`. A prefix that is not a known VAT country returns `false`.
+An unknown explicit country throws `RangeError`. A prefix that is not a known VAT country returns `false`. Throws `TypeError` when `country` is present and is not a string.
 
 ## Related
 

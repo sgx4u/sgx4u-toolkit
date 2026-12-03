@@ -43,6 +43,21 @@ export function escapeRegExp(value: unknown): string | undefined {
 }
 
 /**
+ * @returns The native escape function, or `undefined` when this runtime does not have one.
+ */
+function readNativeRegExpEscape(): ((text: string) => string) | undefined {
+    const candidate: unknown = Reflect.get(RegExp, "escape");
+    if (typeof candidate !== "function") return undefined;
+
+    return (text: string): string => {
+        const escaped: unknown = Reflect.apply(candidate, RegExp, [text]);
+        return typeof escaped === "string"
+            ? escaped
+            : escapeRegExpFallback(text);
+    };
+}
+
+/**
  * Escapes `value` with the ES2025 `RegExp.escape` algorithm.
  *
  * A leading ASCII letter or decimal digit becomes `\xHH` so it cannot be
@@ -68,21 +83,6 @@ export function escapeRegExpFallback(value: string): string {
     }
 
     return escaped;
-}
-
-/**
- * @returns The native escape function, or `undefined` when this runtime does not have one.
- */
-function readNativeRegExpEscape(): ((text: string) => string) | undefined {
-    const candidate: unknown = Reflect.get(RegExp, "escape");
-    if (typeof candidate !== "function") return undefined;
-
-    return (text: string): string => {
-        const escaped: unknown = Reflect.apply(candidate, RegExp, [text]);
-        return typeof escaped === "string"
-            ? escaped
-            : escapeRegExpFallback(text);
-    };
 }
 
 /**
@@ -127,6 +127,21 @@ function isASCIILetter(codePoint: number): boolean {
     );
 }
 
+/**
+ * @param width - `2` for `\x`, `4` for `\u`.
+ * @returns A lowercase hexadecimal escape.
+ */
+function formatHexadecimalEscape({
+    codePoint,
+    width,
+}: {
+    codePoint: number;
+    width: number;
+}): string {
+    const digits = codePoint.toString(16).padStart(width, "0");
+    return width === 2 ? `\\x${digits}` : `\\u${digits}`;
+}
+
 /** @returns `true` when the code point uses a hexadecimal escape. */
 function needsHexadecimalEscape(codePoint: number): boolean {
     return (
@@ -134,20 +149,6 @@ function needsHexadecimalEscape(codePoint: number): boolean {
         isPatternWhiteSpace(codePoint) ||
         isSurrogate(codePoint)
     );
-}
-
-/** White space and line terminators that are not already control escapes. */
-function isPatternWhiteSpace(codePoint: number): boolean {
-    if (codePoint === 0xfeff || codePoint === 0x2028 || codePoint === 0x2029) {
-        return true;
-    }
-
-    return spaceSeparatorExpression.test(String.fromCodePoint(codePoint));
-}
-
-/** @returns `true` for a UTF-16 surrogate code point. */
-function isSurrogate(codePoint: number): boolean {
-    return codePoint >= 0xd800 && codePoint <= 0xdfff;
 }
 
 /** @returns `\xHH` at or below `U+00FF`, otherwise `\uHHHH` for each code unit. */
@@ -173,17 +174,16 @@ function encodeForRegExpEscape({
     return encoded;
 }
 
-/**
- * @param width - `2` for `\x`, `4` for `\u`.
- * @returns A lowercase hexadecimal escape.
- */
-function formatHexadecimalEscape({
-    codePoint,
-    width,
-}: {
-    codePoint: number;
-    width: number;
-}): string {
-    const digits = codePoint.toString(16).padStart(width, "0");
-    return width === 2 ? `\\x${digits}` : `\\u${digits}`;
+/** White space and line terminators that are not already control escapes. */
+function isPatternWhiteSpace(codePoint: number): boolean {
+    if (codePoint === 0xfeff || codePoint === 0x2028 || codePoint === 0x2029) {
+        return true;
+    }
+
+    return spaceSeparatorExpression.test(String.fromCodePoint(codePoint));
+}
+
+/** @returns `true` for a UTF-16 surrogate code point. */
+function isSurrogate(codePoint: number): boolean {
+    return codePoint >= 0xd800 && codePoint <= 0xdfff;
 }

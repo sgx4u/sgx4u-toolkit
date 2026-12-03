@@ -39,4 +39,4 @@ getOrdinal({ count: 1 });
 
 ## Edge cases
 
-11, 12, and 13 use `th`. An unsupported locale throws `RangeError`.
+11, 12, and 13 use `th`. An unsupported locale throws `RangeError`. Throws `TypeError` when `count` is missing or is not a number, or the argument is not an object.

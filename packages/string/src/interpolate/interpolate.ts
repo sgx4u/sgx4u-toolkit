@@ -16,7 +16,7 @@ type InterpolateSettingsType = {
     pattern: InterpolatePatternType;
     /** Missing-key policy. */
     missing: InterpolateMissingType;
-    /** Own properties copied from the caller. The object is not changed. */
+    /** The caller's object. Only own properties are read, and it is not changed. */
     values: Record<string, unknown>;
 };
 
