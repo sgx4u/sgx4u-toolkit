@@ -98,3 +98,18 @@ describe("fromBase prefixes and signs", () => {
         expect(fromBase({ value: "-ff", base: 16 })).toBe(-255);
     });
 });
+
+describe("fromBase in a base without a native prefix", () => {
+    it.each([
+        { scenario: "base 36 text", value: "zz", base: 36, expected: 1295 },
+        { scenario: "base 3 text", value: "-2101", base: 3, expected: -64 },
+        {
+            scenario: "base 7 text past the safe range",
+            value: "1".repeat(30),
+            base: 7,
+            expected: (7n ** 30n - 1n) / 6n,
+        },
+    ])("reads $scenario", ({ value, base, expected }) => {
+        expect(fromBase({ value, base })).toBe(expected);
+    });
+});

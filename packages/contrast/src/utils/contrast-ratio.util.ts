@@ -5,6 +5,28 @@ import { relativeLuminance } from "./relative-luminance.util.js";
 const contrastOffset = 0.05;
 
 /**
+ * WCAG 2.2 contrast ratio of two opaque colors, or of a translucent
+ * foreground already composited by the caller.
+ *
+ * A translucent background returns `undefined` because the backdrop behind
+ * it is unknown. The ratio is not rounded.
+ */
+export function contrastRatio(
+    foreground: RGBColor,
+    background: RGBColor,
+): number | undefined {
+    if ((background.alpha ?? 1) < 1) return undefined;
+
+    const visibleForeground = compositeForeground(foreground, background);
+    const foregroundLuminance = relativeLuminance(visibleForeground);
+    const backgroundLuminance = relativeLuminance(background);
+    const lighter = Math.max(foregroundLuminance, backgroundLuminance);
+    const darker = Math.min(foregroundLuminance, backgroundLuminance);
+
+    return (lighter + contrastOffset) / (darker + contrastOffset);
+}
+
+/**
  * Source-over composite of a straight-alpha foreground onto a background.
  *
  * The result is a new opaque color. Neither argument is modified.
@@ -30,26 +52,4 @@ export function compositeForeground(
         blue: foreground.blue * alpha + background.blue * remaining,
         alpha: 1,
     };
-}
-
-/**
- * WCAG 2.2 contrast ratio of two opaque colors, or of a translucent
- * foreground already composited by the caller.
- *
- * A translucent background returns `undefined` because the backdrop behind
- * it is unknown. The ratio is not rounded.
- */
-export function contrastRatio(
-    foreground: RGBColor,
-    background: RGBColor,
-): number | undefined {
-    if ((background.alpha ?? 1) < 1) return undefined;
-
-    const visibleForeground = compositeForeground(foreground, background);
-    const foregroundLuminance = relativeLuminance(visibleForeground);
-    const backgroundLuminance = relativeLuminance(background);
-    const lighter = Math.max(foregroundLuminance, backgroundLuminance);
-    const darker = Math.min(foregroundLuminance, backgroundLuminance);
-
-    return (lighter + contrastOffset) / (darker + contrastOffset);
 }

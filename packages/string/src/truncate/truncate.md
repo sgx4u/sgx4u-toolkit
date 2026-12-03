@@ -67,7 +67,7 @@ truncate({ value: "hello world", maximumLength: 8 });
 
 ## Edge cases
 
-If the omission is longer than `maximumLength`, a unit-sliced omission is returned, or `""` when nothing fits. A negative `maximumLength`, an unknown `location`, or an unknown `unit` throws `RangeError`. `separator` is used only when `location` is `"end"`. The cut never falls inside a grapheme when `unit` is `"grapheme"`.
+If the omission is longer than `maximumLength`, a unit-sliced omission is returned, or `""` when nothing fits. A negative `maximumLength`, an unknown `location`, or an unknown `unit` throws `RangeError`. `separator` is used only when `location` is `"end"`. The cut never falls inside a grapheme when `unit` is `"grapheme"`. Throws `TypeError` when `separator` is neither a string nor a `RegExp`.
 
 ## Related
 

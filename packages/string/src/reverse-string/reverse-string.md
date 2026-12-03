@@ -40,4 +40,4 @@ reverseString("ab");
 
 ## Edge cases
 
-A non-string returns `undefined`.
+A non-string returns `undefined`. Throws `RangeError` when `unit` is unknown. Throws `TypeError` when `unit` is present and is not a string.

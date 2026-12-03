@@ -40,4 +40,4 @@ isSemVer("value");
 
 ## Edge cases
 
-A non-string returns `false`.
+A non-string returns `false`. Throws `TypeError` when `allowPrefixV` is present and is not a boolean.

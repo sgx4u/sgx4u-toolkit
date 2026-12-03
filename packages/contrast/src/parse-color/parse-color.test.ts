@@ -597,6 +597,94 @@ describe("parseColor", () => {
         });
     });
 
+    it("ignores only CSS whitespace around and inside a color", () => {
+        const red = { red: 255, green: 0, blue: 0, alpha: 1 };
+        for (const space of [" ", "\t", "\n", "\r", "\f", " \t\n"]) {
+            expect(parseColor(`${space}red${space}`)).toEqual(red);
+            expect(parseColor(`${space}#f00${space}`)).toEqual(red);
+            expect(
+                parseColor(`rgb(${space}255${space}0${space}0${space})`),
+            ).toEqual(red);
+            expect(parseColor(`rgb(255${space},${space}0${space},0)`)).toEqual(
+                red,
+            );
+            expect(
+                parseColor(`rgb(255 0 0${space}/${space}0.5${space})`),
+            ).toEqual({ ...red, alpha: 0.5 });
+        }
+    });
+
+    it.each([
+        ["a no-break space", "\u00A0"],
+        ["a vertical tab", "\u000B"],
+        ["a byte order mark", "\uFEFF"],
+        ["a line separator", "\u2028"],
+        ["an em space", "\u2003"],
+        ["an ogham space mark", "\u1680"],
+        ["an ideographic space", "\u3000"],
+    ])(
+        "rejects a color with %s, which CSS does not treat as whitespace",
+        (_name, space) => {
+            expect(parseColor(`${space}red`)).toBeUndefined();
+            expect(parseColor(`red${space}`)).toBeUndefined();
+            expect(parseColor(`${space}#f00`)).toBeUndefined();
+            expect(parseColor(`rgb(255${space}0${space}0)`)).toBeUndefined();
+            expect(parseColor(`rgb(${space}255 0 0)`)).toBeUndefined();
+            expect(parseColor(`rgb(255 0 0${space})`)).toBeUndefined();
+            expect(parseColor(`rgb(255,${space}0, 0)`)).toBeUndefined();
+            expect(parseColor(`rgb(255 0 0 /${space}0.5)`)).toBeUndefined();
+            expect(parseColor(`hsl(0${space}100%${space}50%)`)).toBeUndefined();
+        },
+    );
+
+    it("treats a non-CSS whitespace character as invalid wherever it replaces a separator", () => {
+        const template = ["rgb(255", "0", "0 / 0.5)"] as const;
+        fc.assert(
+            fc.property(
+                fc.constantFrom(
+                    "\u00A0",
+                    "\u000B",
+                    "\uFEFF",
+                    "\u2028",
+                    "\u3000",
+                ),
+                fc.constantFrom(" ", "\t", "\n", "\r", "\f"),
+                (nonCss, css) => {
+                    const valid = parseColor(template.join(css));
+                    expect(valid).toEqual({
+                        red: 255,
+                        green: 0,
+                        blue: 0,
+                        alpha: 0.5,
+                    });
+                    expect(parseColor(template.join(nonCss))).toBeUndefined();
+                },
+            ),
+            { numRuns: 20, seed: 20261203 },
+        );
+    });
+
+    it("matches the Web Platform Tests values for hsl and rgb colors", () => {
+        const cases: ReadonlyArray<readonly [string, number, number, number]> =
+            [
+                ["hsl(120 30% 50%)", 89, 166, 89],
+                ["hsl(60, 100%, 37.5%)", 191, 191, 0],
+                ["hsl(780, 100%, 37.5%)", 191, 191, 0],
+                ["hsl(-300, 100%, 37.5%)", 191, 191, 0],
+                ["hsl(300, 50%, 50%)", 191, 64, 191],
+                ["hsl(0, 0%, 12.5%)", 32, 32, 32],
+                ["hsl(120 0% 50%)", 128, 128, 128],
+                ["rgb(10%, 20%, 30%)", 26, 51, 77],
+            ];
+        for (const [input, red, green, blue] of cases) {
+            const color = parseColor(input);
+            expect(color).toBeDefined();
+            expect(Math.round(color?.red ?? Number.NaN)).toBe(red);
+            expect(Math.round(color?.green ?? Number.NaN)).toBe(green);
+            expect(Math.round(color?.blue ?? Number.NaN)).toBe(blue);
+        }
+    });
+
     it("rejects a long invalid number with a trailing e without quadratic backtracking", () => {
         const startedAt = performance.now();
         expect(

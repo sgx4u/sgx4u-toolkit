@@ -40,4 +40,4 @@ escapeCSV("a,b");
 
 ## Edge cases
 
-A plain field is returned unchanged.
+A plain field is returned unchanged. Throws `TypeError` when `delimiter` is present and is not a string. Throws `RangeError` when `delimiter` is empty.

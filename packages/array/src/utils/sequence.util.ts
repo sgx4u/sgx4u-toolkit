@@ -2,29 +2,32 @@ import type { ArrayPatchType } from "../types/patch.type.js";
 import type { EqualsType } from "../types/equals.type.js";
 
 /**
- * LCS lengths of every remaining suffix pair.
+ * LCS lengths of every remaining suffix pair from `start` onward.
  *
  * `table[row][column]` is the length of an LCS of `first` from `row` onward
  * and `second` from `column` onward. The extra last row and column are zero.
+ * Rows and columns before `start` are never read, so they stay empty.
  */
 function suffixLengths<Item>({
     first,
     second,
     equals,
+    start,
 }: {
     first: readonly Item[];
     second: readonly Item[];
     equals: EqualsType<Item>;
+    start: number;
 }): number[][] {
     const rowCount = first.length + 1;
     const columnCount = second.length + 1;
     const table: number[][] = [];
     for (let row = 0; row < rowCount; row += 1) {
-        table.push(new Array<number>(columnCount).fill(0));
+        table.push(row < start ? [] : new Array<number>(columnCount).fill(0));
     }
 
-    for (let row = first.length - 1; row >= 0; row -= 1) {
-        for (let column = second.length - 1; column >= 0; column -= 1) {
+    for (let row = first.length - 1; row >= start; row -= 1) {
+        for (let column = second.length - 1; column >= start; column -= 1) {
             const currentRow = table[row] as number[];
             if (
                 equals({
@@ -55,7 +58,8 @@ function suffixLengths<Item>({
  *
  * The walk takes a match when the items are equal. When they differ and
  * both skips preserve the same length, it skips `second`, which leaves the
- * earlier item of `first` available for a later match.
+ * earlier item of `first` available for a later match. The walk would take
+ * a shared prefix item by item anyway, so the table starts after it.
  *
  * @param first - The previous sequence. Result items come from here.
  */
@@ -68,10 +72,15 @@ export function longestCommonSubsequence<Item>({
     second: readonly Item[];
     equals: EqualsType<Item>;
 }): Item[] {
-    const table = suffixLengths({ first, second, equals });
-    const result: Item[] = [];
-    let row = 0;
-    let column = 0;
+    const result = commonPrefix({ first, second, equals });
+    const table = suffixLengths({
+        first,
+        second,
+        equals,
+        start: result.length,
+    });
+    let row = result.length;
+    let column = result.length;
     while (row < first.length && column < second.length) {
         if (
             equals({ left: first[row] as Item, right: second[column] as Item })
@@ -98,7 +107,8 @@ export function longestCommonSubsequence<Item>({
  * A sequence diff as keep, insert, and remove runs.
  *
  * The runs turn `first` into `second`. Adjacent operations of the same kind
- * are one run. Items in a keep run come from `second`.
+ * are one run. Items in a keep run come from `second`. A shared prefix is
+ * kept without building table rows for it.
  */
 export function sequencePatch<Item>({
     first,
@@ -109,13 +119,19 @@ export function sequencePatch<Item>({
     second: readonly Item[];
     equals: EqualsType<Item>;
 }): ArrayPatchType<Item>[] {
-    const table = suffixLengths({ first, second, equals });
+    const prefixLength = commonPrefix({ first, second, equals }).length;
+    const table = suffixLengths({
+        first,
+        second,
+        equals,
+        start: prefixLength,
+    });
     const operations: Array<{
         type: ArrayPatchType<Item>["type"];
         item: Item;
-    }> = [];
-    let row = 0;
-    let column = 0;
+    }> = second.slice(0, prefixLength).map((item) => ({ type: "keep", item }));
+    let row = prefixLength;
+    let column = prefixLength;
     while (row < first.length && column < second.length) {
         if (
             equals({ left: first[row] as Item, right: second[column] as Item })

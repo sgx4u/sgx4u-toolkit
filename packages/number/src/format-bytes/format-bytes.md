@@ -69,7 +69,7 @@ formatBytes({ value: 1024, bits: true, standard: "IEC", locale: "en-US" });
 
 ## Edge cases
 
-Input the function cannot use returns `undefined`.
+Input the function cannot use returns `undefined`. A size that rounds up to the next unit at the requested precision is written in that unit, so `999999` is `1 MB`, not `1,000 kB`.
 
 ## Related
 

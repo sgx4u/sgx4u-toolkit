@@ -31,7 +31,10 @@ export function splitTextToFit(splitArguments: {
 /**
  * Longest end offset of a natural prefix of `[start, end)` that `fits`.
  *
- * Returns `undefined` when even one grapheme fails `fits`. The prefix is
+ * The cut is a blank line, line break, sentence, or word boundary. It
+ * never lands inside a word, because the caller can close its chunk at
+ * the previous boundary and carry the whole word into the next chunk.
+ * Returns `undefined` when not even the first word fits. The prefix is
  * empty only when `start >= end`.
  */
 export function longestNaturalEnd(longestArguments: {
@@ -45,7 +48,7 @@ export function longestNaturalEnd(longestArguments: {
     if (start >= end) return undefined;
     if (fits(end)) return end;
 
-    const parts = nextBoundaries(text, start, end, segmenters);
+    const parts = nextWholeWordBoundaries(text, start, end, segmenters);
     if (parts === undefined) return undefined;
 
     let bestEnd: number | undefined;
@@ -151,7 +154,9 @@ function splitRegion(splitArguments: {
     const slice = text.slice(start, end);
     if (countTokens(slice) <= maxTokens) return [{ start, end }];
 
-    const parts = nextBoundaries(text, start, end, segmenters);
+    const parts =
+        nextWholeWordBoundaries(text, start, end, segmenters) ??
+        splitBySegmenter(text, start, end, segmenters.grapheme);
     if (parts === undefined) {
         throw new RangeError(
             `${functionName}: expected "${optionPrefix}.maxTokens" to fit every grapheme, but received maxTokens ${maxTokens} for a grapheme of ${countTokens(slice)} tokens at offset ${start}.`,
@@ -175,7 +180,7 @@ function splitRegion(splitArguments: {
     return pieces;
 }
 
-function nextBoundaries(
+function nextWholeWordBoundaries(
     text: string,
     start: number,
     end: number,
@@ -185,8 +190,7 @@ function nextBoundaries(
         splitByBlankLines(text, start, end) ??
         splitByLines(text, start, end) ??
         splitBySegmenter(text, start, end, segmenters.sentence) ??
-        splitBySegmenter(text, start, end, segmenters.word) ??
-        splitBySegmenter(text, start, end, segmenters.grapheme)
+        splitBySegmenter(text, start, end, segmenters.word)
     );
 }
 

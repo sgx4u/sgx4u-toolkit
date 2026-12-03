@@ -40,7 +40,7 @@ countWords("foo bar");
 
 ## Edge cases
 
-An empty string returns 0.
+An empty string returns 0. Throws `TypeError` when `locale` is not a string or a list of strings. Throws `RangeError` when `locale` is empty.
 
 ## Related
 

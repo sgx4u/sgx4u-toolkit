@@ -10,3 +10,13 @@ The `@sgx4u/source` export condition on this package, and on the libraries
 that import it, is resolved only in this workspace through TypeScript
 `customConditions`. A published install uses `dist`, which already contains
 the inlined helper.
+
+## Functions
+
+- `formatExpectedError(functionName, parameterPath, expected, value)` builds
+  the message for a thrown `TypeError` or `RangeError`, such as
+  `take: expected "count" to be a non-negative integer, but received -1.`
+- `describeReceived(value)` is the label for the received value in that
+  message. Strings are quoted. Other values get a type name, such as
+  `an array of length 3`, `a Date`, `Invalid Date`, or `a Map`. Building the
+  label never throws.

@@ -138,4 +138,10 @@ describe("withTimeout", () => {
             }),
         ).toThrow(/signal/);
     });
+
+    it("rejects a timeout a timer would fire at once", () => {
+        expect(() =>
+            withTimeout({ run: () => "done", timeout: 2_147_483_648 }),
+        ).toThrow(RangeError);
+    });
 });
