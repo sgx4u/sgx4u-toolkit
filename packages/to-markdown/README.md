@@ -25,7 +25,7 @@
 
 `@sgx4u/to-markdown` turns HTML into Markdown that reads well in a prompt. It is pure TypeScript with no DOM, no native or WebAssembly build, and no async setup, so the same call gives the same output in Node, browsers, Deno, Bun, and Workers.
 
-Parsing comes from the shared `@sgx4u/string/html-parser` subpath, which decodes the full HTML5 character-reference table. That table is most of this package's size: importing `toMarkdown` costs about 22.3 kB brotli, of which about 14.9 kB is the parser and about 3.1 kB is the token-budget trimming from `@sgx4u/chunk`.
+Parsing comes from the shared `@sgx4u/string/html-parser` subpath, which decodes the full HTML5 character-reference table. That table is most of this package's size: importing `toMarkdown` costs about 22.9 kB brotli, of which about 14.9 kB is the parser and about 3.1 kB is the token-budget trimming from `@sgx4u/chunk`.
 
 Text is escaped only where a character could start Markdown syntax, so `snake_case` and `2 * 3` stay as written. This differs on purpose from `escapeMarkdown` in `@sgx4u/string`, which escapes every ASCII punctuation character.
 

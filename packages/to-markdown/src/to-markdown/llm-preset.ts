@@ -3,7 +3,11 @@ import {
     type HTMLNodeType,
 } from "@sgx4u/string/html-parser";
 
-import { readAttribute, type HTMLElementNodeType } from "./render-inline.js";
+import {
+    hasVisibleCharacter,
+    readAttribute,
+    type HTMLElementNodeType,
+} from "./render-inline.js";
 
 /**
  * Elements the `llm` preset removes with their content, on top of the ones
@@ -191,7 +195,7 @@ function withoutAttribute(
 function hasVisibleContent(nodes: readonly HTMLNodeType[]): boolean {
     return nodes.some((node) => {
         if (node.type === "text") {
-            return /[^\s\u200B-\u200D\u2060\uFEFF]/.test(node.text);
+            return hasVisibleCharacter(node.text);
         }
         if (node.type === "comment") return false;
         if (node.name === "img") {
