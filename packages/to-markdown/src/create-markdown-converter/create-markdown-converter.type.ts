@@ -14,10 +14,10 @@ import type {
 export type MarkdownConverterConfigType = Omit<ToMarkdownArgumentsType, "html">;
 
 /** The function returned by `createMarkdownConverter`. */
-export interface MarkdownConverterType {
+export type MarkdownConverterType = {
     /** Converts HTML with the stored defaults. Returns only the Markdown. */
     toMarkdown: {
         (html: string): string;
         (toMarkdownArguments: ToMarkdownArgumentsType): ToMarkdownResultType;
     };
-}
+};

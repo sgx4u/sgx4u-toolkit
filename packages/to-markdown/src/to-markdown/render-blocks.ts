@@ -14,7 +14,7 @@ import {
 import { renderTable } from "./render-table.js";
 
 /** One finished Markdown block. */
-interface BlockType {
+type BlockType = {
     text: string;
     /**
      * The marker character when the block is a list. A list item joins a
@@ -22,7 +22,7 @@ interface BlockType {
      * another uses the other marker so the two do not merge.
      */
     listMarker?: ListMarkerType;
-}
+};
 
 type ListMarkerType = "-" | "*" | "." | ")";
 

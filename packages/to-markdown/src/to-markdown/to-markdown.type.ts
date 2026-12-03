@@ -10,7 +10,7 @@ import type { CountTokensType, TruncationMarkerType } from "@sgx4u/chunk";
 export type ToMarkdownPresetType = "default" | "llm";
 
 /** Arguments for `toMarkdown` when it is called with an options object. */
-export interface ToMarkdownArgumentsType {
+export type ToMarkdownArgumentsType = {
     /** The HTML to convert: a whole document or a fragment. */
     html: string;
 
@@ -71,10 +71,10 @@ export interface ToMarkdownArgumentsType {
      * @defaultValue `3`
      */
     minimumCodeLines?: number;
-}
+};
 
 /** What `toMarkdown` returns for an options object. */
-export interface ToMarkdownResultType {
+export type ToMarkdownResultType = {
     /** The Markdown. Empty when the HTML has no visible content. */
     markdown: string;
 
@@ -86,4 +86,4 @@ export interface ToMarkdownResultType {
 
     /** `countTokens` of `markdown`. With `maxTokens` it is never above it. */
     estimatedTokens: number;
-}
+};

@@ -6,12 +6,12 @@ import { escapeLineStart, escapeMarkdownText } from "./escape-markdown-text.js";
 export type HTMLElementNodeType = Extract<HTMLNodeType, { type: "element" }>;
 
 /** Settings that every renderer reads. */
-export interface RenderOptionsType {
+export type RenderOptionsType = {
     /** Lowercase names of elements removed with their content. */
     droppedElementNames: ReadonlySet<string>;
     /** Absolute URL for relative `href` and `src`, or `undefined` to keep them. */
     baseURL: string | undefined;
-}
+};
 
 /**
  * Which delimiters are already open around the current node.
@@ -19,12 +19,12 @@ export interface RenderOptionsType {
  * Nested `<b><b>x</b></b>` would otherwise emit `****x****`, and a link
  * inside a link is not valid Markdown.
  */
-export interface InlineStateType {
+export type InlineStateType = {
     isInsideLink: boolean;
     isInsideStrong: boolean;
     isInsideEmphasis: boolean;
     isInsideStrikethrough: boolean;
-}
+};
 
 export const initialInlineState: InlineStateType = {
     isInsideLink: false,

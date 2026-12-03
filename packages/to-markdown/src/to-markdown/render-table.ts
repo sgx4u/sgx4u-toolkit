@@ -10,18 +10,18 @@ import {
 
 type AlignmentType = "left" | "right" | "center";
 
-interface CellType {
+type CellType = {
     nodes: readonly HTMLNodeType[];
     columnSpan: number;
     rowSpan: number;
     alignment: AlignmentType | undefined;
-}
+};
 
-interface RowType {
+type RowType = {
     cells: CellType[];
     /** Rows share a section when a `rowspan` may reach from one to the other. */
     sectionId: number;
-}
+};
 
 /** A cell, or `undefined` for a slot that a span of another cell covers. */
 type SlotType = CellType | undefined;
@@ -44,10 +44,10 @@ const slotAllowance = 64;
  * or stray text. The caller renders those as blocks before the table,
  * which is where a browser puts them.
  */
-export interface RenderedTableType {
+export type RenderedTableType = {
     markdown: string;
     outsideNodes: HTMLNodeType[];
-}
+};
 
 /**
  * Renders a `table` as a GFM pipe table.

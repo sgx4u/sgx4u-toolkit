@@ -11,7 +11,7 @@ import type {
  * given, so a later call can tell "unset" from a value and fall back to
  * what a converter stored.
  */
-export interface ConversionSettingsType {
+export type ConversionSettingsType = {
     preset: ToMarkdownPresetType | undefined;
     baseURL: string | undefined;
     /** Lowercased element names. */
@@ -21,7 +21,7 @@ export interface ConversionSettingsType {
     /** `null` means no marker, which differs from `undefined`. */
     truncationMarker: TruncationMarkerType | null | undefined;
     minimumCodeLines: number | undefined;
-}
+};
 
 export const emptySettings: ConversionSettingsType = {
     preset: undefined,
