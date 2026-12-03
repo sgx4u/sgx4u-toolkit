@@ -171,6 +171,33 @@ describe("parseLLMJSON", () => {
             parseLLMJSON({ text: "{}", maximumDepth: 0 }),
         ).rejects.toThrow(RangeError);
     });
+
+    it("keeps a complete JSON string that contains a brace or bracket", async () => {
+        await expect(parseLLMJSON({ text: '"{"' })).resolves.toEqual({
+            value: "{",
+            complete: true,
+            issues: [],
+        });
+        await expect(parseLLMJSON({ text: '"["' })).resolves.toEqual({
+            value: "[",
+            complete: true,
+            issues: [],
+        });
+        await expect(
+            parseLLMJSON({ text: '  "foo [bar] {baz}"  ' }),
+        ).resolves.toEqual({
+            value: "foo [bar] {baz}",
+            complete: true,
+            issues: [],
+        });
+        await expect(
+            createLLMJSON().parseLLMJSON({ text: '"{"' }),
+        ).resolves.toEqual({
+            value: "{",
+            complete: true,
+            issues: [],
+        });
+    });
 });
 
 describe("createLLMJSON", () => {

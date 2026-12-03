@@ -1,6 +1,7 @@
 import { defaultMaximumDepth } from "../constants/default-maximum-depth.constants.js";
 import { extractJSON } from "../extract-json/extract-json.js";
 import { assertText } from "../utils/assert-json-options.util.js";
+import { isStrictJSON } from "../utils/is-strict-json.util.js";
 import { readJSONValue } from "../utils/read-json-value.util.js";
 
 /**
@@ -45,15 +46,6 @@ function trimOuterWhitespace(text: string): string {
     while (start < end && isJSONWhitespace(text[start])) start += 1;
     while (end > start && isJSONWhitespace(text[end - 1])) end -= 1;
     return text.slice(start, end);
-}
-
-function isStrictJSON(text: string): boolean {
-    try {
-        JSON.parse(text);
-        return true;
-    } catch {
-        return false;
-    }
 }
 
 function isJSONWhitespace(character: string | undefined): boolean {
