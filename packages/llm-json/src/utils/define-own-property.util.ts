@@ -28,8 +28,11 @@ export function cloneJSONContainer(value: object): object {
     const clone: object = {};
     const keys = Object.getOwnPropertyNames(value);
     for (const key of keys) {
-        const descriptor = Object.getOwnPropertyDescriptor(value, key);
-        if (descriptor) Object.defineProperty(clone, key, descriptor);
+        Object.defineProperty(
+            clone,
+            key,
+            Object.getOwnPropertyDescriptor(value, key)!,
+        );
     }
     return clone;
 }
