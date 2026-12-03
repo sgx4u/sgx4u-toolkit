@@ -1,5 +1,5 @@
 /** The India Post region and postal circle of a PIN code. */
-export type PINCodeRegionType = {
+export type PinCodeRegionType = {
     /**
      * Postal region named by the first digit.
      *

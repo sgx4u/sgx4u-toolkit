@@ -1,5 +1,5 @@
-import type { ParsedGSTINType } from "./parse-gstin.type.js";
-import { readGSTIN } from "../utils/read-gstin.util.js";
+import type { ParsedGstinType } from "./parse-gstin.type.js";
+import { readGstin } from "../utils/read-gstin.util.js";
 
 /**
  * Reads a GSTIN into its state, PAN, entity number, and check character.
@@ -11,8 +11,8 @@ import { readGSTIN } from "../utils/read-gstin.util.js";
  *
  * @returns `undefined` when `value` is not a regular GSTIN.
  * @example
- * parseGSTIN("27ABCPD1234F1ZC")?.stateName; // "Maharashtra"
+ * parseGstin("27ABCPD1234F1ZC")?.stateName; // "Maharashtra"
  */
-export function parseGSTIN(value: unknown): ParsedGSTINType | undefined {
-    return readGSTIN(value);
+export function parseGstin(value: unknown): ParsedGstinType | undefined {
+    return readGstin(value);
 }

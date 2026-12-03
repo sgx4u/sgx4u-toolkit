@@ -1,4 +1,4 @@
-import { readPAN } from "../utils/read-pan.util.js";
+import { readPan } from "../utils/read-pan.util.js";
 
 /**
  * Returns a valid PAN with every character masked except the last four.
@@ -8,10 +8,10 @@ import { readPAN } from "../utils/read-pan.util.js";
  *
  * @returns `undefined` when `value` is not a valid PAN.
  * @example
- * maskPAN("abcpd1234f"); // "XXXXXX234F"
+ * maskPan("abcpd1234f"); // "XXXXXX234F"
  */
-export function maskPAN(value: unknown): string | undefined {
-    const parsed = readPAN(value);
+export function maskPan(value: unknown): string | undefined {
+    const parsed = readPan(value);
     if (parsed === undefined) return undefined;
-    return `XXXXXX${parsed.PAN.slice(6)}`;
+    return `XXXXXX${parsed.pan.slice(6)}`;
 }
