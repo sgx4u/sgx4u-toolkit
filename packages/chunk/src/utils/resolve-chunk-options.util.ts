@@ -38,8 +38,11 @@ export interface ChunkOptionLayerType {
 /**
  * Resolves a call, optionally starting from factory defaults.
  *
- * `bound` is applied first. Fields on `call` then replace it, and a `preset`
- * on `call` resets both sizes before the call's explicit sizes apply.
+ * The token budget is `maxTokens` on the call, then a `maxTokens` stored
+ * on the factory, then the call's `preset`, then the factory's `preset`,
+ * then 800. `overlapTokens` uses the same order, so a preset still
+ * supplies the size that was not set explicitly. `countTokens` and
+ * `locale` are the call, then the factory, then the package default.
  */
 export function resolveChunkOptions(
     bound: ChunkOptionLayerType | undefined,
@@ -47,22 +50,149 @@ export function resolveChunkOptions(
     functionName: string,
     optionPrefix: string,
 ): ResolvedChunkOptionsType {
-    let resolved = defaultChunkOptions();
-    if (bound !== undefined) {
-        resolved = applyChunkOptionLayer(
-            resolved,
-            bound,
-            functionName,
-            optionPrefix,
-        );
-    }
-    resolved = applyChunkOptionLayer(
-        resolved,
-        call,
+    const stored = bound ?? {};
+    const callPreset = sizesForPreset(call.preset, functionName, optionPrefix);
+    const storedPreset = sizesForPreset(
+        stored.preset,
         functionName,
         optionPrefix,
     );
-    return finalizeChunkOptions(resolved, functionName, optionPrefix);
+
+    return finalizeChunkOptions(
+        {
+            maxTokens: firstDefined(
+                call.maxTokens,
+                stored.maxTokens,
+                callPreset?.maxTokens,
+                storedPreset?.maxTokens,
+                defaultMaxTokens,
+            ),
+            overlapTokens: firstDefined(
+                call.overlapTokens,
+                stored.overlapTokens,
+                callPreset?.overlapTokens,
+                storedPreset?.overlapTokens,
+                defaultOverlapTokens,
+            ),
+            countTokens: readCountTokens(
+                call.countTokens ?? stored.countTokens,
+                functionName,
+                optionPrefix,
+            ),
+            locale: readLocale(
+                call.locale ?? stored.locale,
+                functionName,
+                optionPrefix,
+            ),
+            preset: call.preset ?? stored.preset ?? "default",
+            functionName,
+            optionPrefix,
+        },
+        functionName,
+        optionPrefix,
+    );
+}
+
+/**
+ * Returns the size pair for `preset`, or `undefined` when it was omitted.
+ *
+ * @throws {TypeError} When `preset` is set and is not `"default"` or `"openai"`.
+ */
+function sizesForPreset(
+    preset: ChunkPresetType | undefined,
+    functionName: string,
+    optionPrefix: string,
+): { maxTokens: number; overlapTokens: number } | undefined {
+    if (preset === undefined) {
+        return undefined;
+    }
+    if (preset === "openai") {
+        return {
+            maxTokens: openAIMaxTokens,
+            overlapTokens: openAIOverlapTokens,
+        };
+    }
+    if (preset === "default") {
+        return {
+            maxTokens: defaultMaxTokens,
+            overlapTokens: defaultOverlapTokens,
+        };
+    }
+    throw new TypeError(
+        formatExpectedError(
+            functionName,
+            `${optionPrefix}.preset`,
+            '"default" or "openai"',
+            preset,
+        ),
+    );
+}
+
+/** Returns the first argument that is not `undefined`. */
+function firstDefined<ValueType>(
+    first: ValueType | undefined,
+    second: ValueType | undefined,
+    third: ValueType | undefined,
+    fourth: ValueType | undefined,
+    fallback: ValueType,
+): ValueType {
+    if (first !== undefined) return first;
+    if (second !== undefined) return second;
+    if (third !== undefined) return third;
+    if (fourth !== undefined) return fourth;
+    return fallback;
+}
+
+/**
+ * Returns `countTokens`, or the default counter when it is omitted.
+ *
+ * @throws {TypeError} When `countTokens` is set and is not a function.
+ */
+function readCountTokens(
+    countTokens: ChunkOptionLayerType["countTokens"],
+    functionName: string,
+    optionPrefix: string,
+): CountTokensType {
+    if (countTokens === undefined) {
+        return estimateTokenCount;
+    }
+    if (typeof countTokens !== "function") {
+        throw new TypeError(
+            formatExpectedError(
+                functionName,
+                `${optionPrefix}.countTokens`,
+                "a function",
+                countTokens,
+            ),
+        );
+    }
+    return countTokens;
+}
+
+/**
+ * Returns `locale`, or `"en"` when it is omitted.
+ *
+ * @throws {TypeError} When `locale` is set and is not a string.
+ */
+function readLocale(
+    locale: ChunkOptionLayerType["locale"],
+    functionName: string,
+    optionPrefix: string,
+): string {
+    if (locale === undefined) {
+        return defaultLocale;
+    }
+    if (typeof locale !== "string") {
+        throw new TypeError(
+            formatExpectedError(
+                functionName,
+                `${optionPrefix}.locale`,
+                "a string",
+                locale,
+            ),
+        );
+    }
+    return locale;
 }
 
 /**
@@ -85,102 +215,6 @@ export function assertOptionsRecord(
             ),
         );
     }
-}
-
-/** The built-in 800 / 120 pair, the estimate, and locale `"en"`. */
-export function defaultChunkOptions(): ResolvedChunkOptionsType {
-    return {
-        maxTokens: defaultMaxTokens,
-        overlapTokens: defaultOverlapTokens,
-        countTokens: estimateTokenCount,
-        locale: defaultLocale,
-        preset: "default",
-        functionName: "",
-        optionPrefix: "",
-    };
-}
-
-/**
- * Applies one options object onto `current`.
- *
- * A preset resets both sizes, then `maxTokens` and `overlapTokens` on that
- * same object replace the preset. The result is not validated.
- */
-export function applyChunkOptionLayer(
-    current: ResolvedChunkOptionsType,
-    layer: ChunkOptionLayerType,
-    functionName: string,
-    optionPrefix: string,
-): ResolvedChunkOptionsType {
-    let maxTokens = current.maxTokens;
-    let overlapTokens = current.overlapTokens;
-    let countTokens = current.countTokens;
-    let locale = current.locale;
-    let preset = current.preset;
-
-    if (layer.preset !== undefined) {
-        if (layer.preset === "openai") {
-            maxTokens = openAIMaxTokens;
-            overlapTokens = openAIOverlapTokens;
-            preset = "openai";
-        } else if (layer.preset === "default") {
-            maxTokens = defaultMaxTokens;
-            overlapTokens = defaultOverlapTokens;
-            preset = "default";
-        } else {
-            throw new TypeError(
-                formatExpectedError(
-                    functionName,
-                    `${optionPrefix}.preset`,
-                    '"default" or "openai"',
-                    layer.preset,
-                ),
-            );
-        }
-    }
-
-    if (layer.maxTokens !== undefined) {
-        maxTokens = layer.maxTokens;
-    }
-    if (layer.overlapTokens !== undefined) {
-        overlapTokens = layer.overlapTokens;
-    }
-    if (layer.countTokens !== undefined) {
-        if (typeof layer.countTokens !== "function") {
-            throw new TypeError(
-                formatExpectedError(
-                    functionName,
-                    `${optionPrefix}.countTokens`,
-                    "a function",
-                    layer.countTokens,
-                ),
-            );
-        }
-        countTokens = layer.countTokens;
-    }
-    if (layer.locale !== undefined) {
-        if (typeof layer.locale !== "string") {
-            throw new TypeError(
-                formatExpectedError(
-                    functionName,
-                    `${optionPrefix}.locale`,
-                    "a string",
-                    layer.locale,
-                ),
-            );
-        }
-        locale = layer.locale;
-    }
-
-    return {
-        maxTokens,
-        overlapTokens,
-        countTokens,
-        locale,
-        preset,
-        functionName: current.functionName,
-        optionPrefix: current.optionPrefix,
-    };
 }
 
 /**

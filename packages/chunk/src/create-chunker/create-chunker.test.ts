@@ -88,15 +88,62 @@ describe("createChunker", () => {
         expect(result.estimatedTokens).toBeLessThanOrEqual(2);
     });
 
-    it("applies a call preset after the stored sizes", () => {
-        const chunker = createChunker({ maxTokens: 50, overlapTokens: 0 });
-        const chunks = chunker.chunkText({
-            text: "One two. Three four. Five six. Seven eight.",
-            preset: "default",
-            countTokens: countWords,
+    it("keeps a stored maxTokens when a later call only sets a preset", () => {
+        const chunker = createChunker({
+            maxTokens: 2,
             overlapTokens: 0,
+            countTokens: countWords,
         });
-        expect(chunks).toHaveLength(1);
+        const text = "One two. Three four.";
+        const fromText = chunker.chunkText({ text, preset: "default" });
+        const fromMarkdown = chunker.chunkMarkdown({
+            text,
+            preset: "default",
+        });
+        expect(fromText).toHaveLength(2);
+        expect(fromMarkdown).toHaveLength(2);
+    });
+
+    it("keeps a stored overlapTokens when a later call only sets a preset", () => {
+        const text = "One two. ".repeat(400);
+        const chunker = createChunker({ overlapTokens: 0 });
+        const withoutPreset = chunker.chunkText({ text });
+        const withPreset = chunker.chunkText({ text, preset: "openai" });
+        expect(withoutPreset.length).toBeGreaterThan(1);
+        expect(withPreset.map((chunk) => chunk.start)).toEqual(
+            withoutPreset.map((chunk) => chunk.start),
+        );
+    });
+
+    it("applies a call preset's overlap when only maxTokens was stored", () => {
+        const text = "One two. ".repeat(400);
+        const withDefaultOverlap = createChunker({
+            maxTokens: 800,
+        }).chunkText({ text });
+        const withCallPreset = createChunker({ maxTokens: 800 }).chunkText({
+            text,
+            preset: "openai",
+        });
+        expect(withDefaultOverlap.length).toBeGreaterThan(1);
+        expect(withCallPreset[1]?.start).toBeLessThan(
+            withDefaultOverlap[1]?.start ?? 0,
+        );
+    });
+
+    it("lets a call preset replace a stored preset when sizes were not set explicitly", () => {
+        const text = "One two. ".repeat(400);
+        const chunker = createChunker({ preset: "openai" });
+        const fromStored = chunker.chunkText({ text });
+        const fromCall = chunker.chunkText({ text, preset: "default" });
+        expect(fromStored.length).toBeGreaterThan(1);
+        expect(fromStored[1]?.start).toBeLessThan(fromCall[1]?.start ?? 0);
+    });
+
+    it("throws when a call preset's overlap is not less than a stored maxTokens", () => {
+        const chunker = createChunker({ maxTokens: 200 });
+        expect(() =>
+            chunker.chunkText({ text: "hello", preset: "openai" }),
+        ).toThrow(/overlapTokens/);
     });
 
     it("uses package defaults when no config is passed", () => {
