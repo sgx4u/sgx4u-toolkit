@@ -8,6 +8,7 @@ import {
 import { isDOMClobberingName } from "../constants/dom-clobbering-names.constants.js";
 import { voidElementSet } from "../constants/sanitizer-policy.constants.js";
 import type { ResolvedSanitizerConfigType } from "../create-sanitizer/create-sanitizer.type.js";
+import { toASCIILowerCase } from "./to-ascii-lower-case.util.js";
 
 /** The resolved config as lookup sets, built once per sanitizer. */
 export interface SanitizerPolicyType {
@@ -285,18 +286,6 @@ function withForcedRel(
     );
 }
 
-/** Lowercases A–Z only, leaving every other code unit unchanged. */
-function toASCIILowerCase(value: string): string {
-    let result = "";
-    for (const character of value) {
-        result +=
-            character >= "A" && character <= "Z"
-                ? String.fromCharCode(character.charCodeAt(0) + 32)
-                : character;
-    }
-    return result;
-}
-
 /**
  * Returns the attribute to write, or `undefined` to drop it.
  *
@@ -462,9 +451,9 @@ function escapeText(value: string): string {
 /**
  * Maps U+0000 and lone surrogates to U+FFFD.
  *
- * `toWellFormed` is the same replacement `String.prototype.toWellFormed`
- * makes. Comment data uses this without HTML escaping, because a comment
- * must keep its raw text.
+ * `toWellFormed` replaces lone surrogates, and NUL is replaced first
+ * because `toWellFormed` keeps it. Comment data uses this without HTML
+ * escaping, because a comment must keep its raw text.
  */
 function replaceInvalidScalarValues(value: string): string {
     return value.replaceAll("\0", "\uFFFD").toWellFormed();
