@@ -10,20 +10,25 @@ export function levenshteinDistance({
     left: readonly string[];
     right: readonly string[];
 }): number {
-    if (left.length === 0) return right.length;
-    if (right.length === 0) return left.length;
+    const differing = removeSharedEnds({ left, right });
+    if (differing.left.length === 0) return differing.right.length;
+    if (differing.right.length === 0) return differing.left.length;
 
     let previous = Array.from(
-        { length: right.length + 1 },
+        { length: differing.right.length + 1 },
         (_, index) => index,
     );
-    for (let leftIndex = 0; leftIndex < left.length; leftIndex += 1) {
+    for (let leftIndex = 0; leftIndex < differing.left.length; leftIndex += 1) {
         const current = [leftIndex + 1];
-        const leftUnit = left[leftIndex];
-        for (let rightIndex = 0; rightIndex < right.length; rightIndex += 1) {
+        const leftUnit = differing.left[leftIndex];
+        for (
+            let rightIndex = 0;
+            rightIndex < differing.right.length;
+            rightIndex += 1
+        ) {
             const substitution =
                 (previous[rightIndex] as number) +
-                (leftUnit === right[rightIndex] ? 0 : 1);
+                (leftUnit === differing.right[rightIndex] ? 0 : 1);
             const deletion = (current[rightIndex] as number) + 1;
             const insertion = (previous[rightIndex + 1] as number) + 1;
             current.push(Math.min(substitution, deletion, insertion));
@@ -31,10 +36,57 @@ export function levenshteinDistance({
         previous = current;
     }
 
-    return previous[right.length] as number;
+    return previous[differing.right.length] as number;
 }
 
-/** Damerau-Levenshtein distance, including adjacent transpositions. */
+/**
+ * Removes the prefix and suffix both sequences share. Edits never need to
+ * touch them, so the distance of what is left is the distance of the
+ * whole, and equal or nearly equal inputs skip most of the table.
+ */
+function removeSharedEnds({
+    left,
+    right,
+}: {
+    left: readonly string[];
+    right: readonly string[];
+}): { left: readonly string[]; right: readonly string[] } {
+    let start = 0;
+    while (
+        start < left.length &&
+        start < right.length &&
+        left[start] === right[start]
+    ) {
+        start += 1;
+    }
+
+    let leftEnd = left.length;
+    let rightEnd = right.length;
+    while (
+        leftEnd > start &&
+        rightEnd > start &&
+        left[leftEnd - 1] === right[rightEnd - 1]
+    ) {
+        leftEnd -= 1;
+        rightEnd -= 1;
+    }
+
+    return {
+        left: left.slice(start, leftEnd),
+        right: right.slice(start, rightEnd),
+    };
+}
+
+/**
+ * Damerau-Levenshtein distance: insertions, deletions, substitutions, and
+ * transpositions of two adjacent units each cost 1, and text may still be
+ * edited between the swapped units, so `"ca"` to `"abc"` is 2.
+ *
+ * This is the unrestricted distance (Lowrance-Wagner), not the optimal
+ * string alignment variant, so it obeys the triangle inequality. The table
+ * holds `(left + 2) * (right + 2)` 32-bit integers after shared ends are
+ * removed.
+ */
 export function damerauLevenshteinDistance({
     left,
     right,
@@ -42,47 +94,53 @@ export function damerauLevenshteinDistance({
     left: readonly string[];
     right: readonly string[];
 }): number {
-    const leftLength = left.length;
-    const rightLength = right.length;
-    const distances: number[][] = Array.from(
-        { length: leftLength + 1 },
-        (_, leftIndex) => {
-            const row = Array.from({ length: rightLength + 1 }, () => 0);
-            row[0] = leftIndex;
-            return row;
-        },
-    );
-    const firstRow = distances[0] as number[];
-    for (let index = 0; index <= rightLength; index += 1) {
-        firstRow[index] = index;
+    const differing = removeSharedEnds({ left, right });
+    const leftLength = differing.left.length;
+    const rightLength = differing.right.length;
+    if (leftLength === 0) return rightLength;
+    if (rightLength === 0) return leftLength;
+
+    const impossibleDistance = leftLength + rightLength;
+    const width = rightLength + 2;
+    // Row and column 0 hold the impossible distance as a sentinel. Cell
+    // (leftIndex + 1, rightIndex + 1) holds the distance between prefixes.
+    const distances = new Int32Array((leftLength + 2) * width);
+    distances[0] = impossibleDistance;
+    for (let leftIndex = 0; leftIndex <= leftLength; leftIndex += 1) {
+        distances[(leftIndex + 1) * width] = impossibleDistance;
+        distances[(leftIndex + 1) * width + 1] = leftIndex;
     }
 
+    for (let rightIndex = 0; rightIndex <= rightLength; rightIndex += 1) {
+        distances[rightIndex + 1] = impossibleDistance;
+        distances[width + rightIndex + 1] = rightIndex;
+    }
+
+    const lastRowByUnit = new Map<string, number>();
     for (let leftIndex = 1; leftIndex <= leftLength; leftIndex += 1) {
+        const leftUnit = differing.left[leftIndex - 1] as string;
+        let lastMatchingColumn = 0;
         for (let rightIndex = 1; rightIndex <= rightLength; rightIndex += 1) {
-            const cost = left[leftIndex - 1] === right[rightIndex - 1] ? 0 : 1;
-            const row = distances[leftIndex] as number[];
-            const previousRow = distances[leftIndex - 1] as number[];
-            const deletion = (previousRow[rightIndex] as number) + 1;
-            const insertion = (row[rightIndex - 1] as number) + 1;
-            const substitution = (previousRow[rightIndex - 1] as number) + cost;
-            let best = Math.min(deletion, insertion, substitution);
-            if (
-                leftIndex > 1 &&
-                rightIndex > 1 &&
-                left[leftIndex - 1] === right[rightIndex - 2] &&
-                left[leftIndex - 2] === right[rightIndex - 1]
-            ) {
-                const transposeRow = distances[leftIndex - 2] as number[];
-                best = Math.min(
-                    best,
-                    (transposeRow[rightIndex - 2] as number) + 1,
-                );
-            }
-            row[rightIndex] = best;
+            const rightUnit = differing.right[rightIndex - 1] as string;
+            const swapRow = lastRowByUnit.get(rightUnit) ?? 0;
+            const swapColumn = lastMatchingColumn;
+            const cost = leftUnit === rightUnit ? 0 : 1;
+            if (cost === 0) lastMatchingColumn = rightIndex;
+
+            distances[(leftIndex + 1) * width + rightIndex + 1] = Math.min(
+                (distances[leftIndex * width + rightIndex] as number) + cost,
+                (distances[(leftIndex + 1) * width + rightIndex] as number) + 1,
+                (distances[leftIndex * width + rightIndex + 1] as number) + 1,
+                (distances[swapRow * width + swapColumn] as number) +
+                    (leftIndex - swapRow - 1) +
+                    1 +
+                    (rightIndex - swapColumn - 1),
+            );
         }
+        lastRowByUnit.set(leftUnit, leftIndex);
     }
 
-    return (distances[leftLength] as number[])[rightLength] as number;
+    return distances[(leftLength + 1) * width + rightLength + 1] as number;
 }
 
 /**

@@ -55,7 +55,7 @@ slugifyTransliterated("Привет мир"); // "privet-mir"
 
 ## Edge cases
 
-A `de` locale spells `Über` as `ueber`.
+A `de` locale spells `Über` as `ueber`. Throws `TypeError` when an option has the wrong type. Throws `RangeError` when `locale` is empty.
 
 ## Related
 

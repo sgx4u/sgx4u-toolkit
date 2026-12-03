@@ -40,7 +40,7 @@ quoteString({ value: "a" });
 
 ## Edge cases
 
-An unknown style throws `RangeError`.
+An unknown style throws `RangeError`. Throws `TypeError` when `style` is present and is not a string.
 
 ## Related
 
