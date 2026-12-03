@@ -4,7 +4,7 @@ import type { StandardSchemaV1 } from "../types/standard-schema.type.js";
 /**
  * Options for one `parseLLMJSON` call.
  */
-export interface ParseLLMJSONOptions<Output> {
+export type ParseLLMJSONOptions<Output> = {
     /** Model output that may wrap JSON in prose or a code fence. */
     text: string;
 
@@ -41,7 +41,7 @@ export interface ParseLLMJSONOptions<Output> {
      * @defaultValue 512
      */
     maximumDepth?: number;
-}
+};
 
 /**
  * A parsed model value.

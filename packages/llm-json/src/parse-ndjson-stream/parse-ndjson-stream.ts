@@ -134,12 +134,12 @@ async function* iterateNDJSON<Output>(input: {
     }
 }
 
-interface OpenLine {
+type OpenLine = {
     reader: ReaderState;
     blank: boolean;
     value: unknown;
     hasValue: boolean;
-}
+};
 
 function createLine(maximumDepth: number): OpenLine {
     return {

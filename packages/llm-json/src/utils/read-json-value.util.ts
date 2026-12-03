@@ -11,7 +11,7 @@ export type JSONReadMode = "strict" | "repair";
 export type TruncatedNumberMode = "drop" | "keep";
 
 /** Options for one scan. Callers validate public options before this. */
-export interface JSONReadOptions {
+export type JSONReadOptions = {
     mode: JSONReadMode;
     maximumDepth: number;
     truncatedNumber: TruncatedNumberMode;
@@ -21,23 +21,23 @@ export interface JSONReadOptions {
      * out of the slice.
      */
     stopAfterValue: boolean;
-}
+};
 
 /** A successful scan. `truncatedAt` is `""` when `complete` is true. */
-export interface JSONReadSuccess {
+export type JSONReadSuccess = {
     ok: true;
     value: unknown;
     complete: boolean;
     truncatedAt: string;
     /** Index just after the value, before trailing whitespace. */
     endIndex: number;
-}
+};
 
 /** The scan hit malformed text or ran out of value. `index` is where. */
-export interface JSONReadFailure {
+export type JSONReadFailure = {
     ok: false;
     index: number;
-}
+};
 
 export type JSONReadResult = JSONReadSuccess | JSONReadFailure;
 
@@ -53,38 +53,38 @@ type NumberStage =
 
 type StringEscape = "none" | "backslash" | "unicode";
 
-interface StringToken {
+type StringToken = {
     kind: "string";
     quote: '"' | "'";
     text: string;
     escape: StringEscape;
     hex: string;
     placed: boolean;
-}
+};
 
-interface NumberToken {
+type NumberToken = {
     kind: "number";
     text: string;
     stage: NumberStage;
-}
+};
 
-interface LiteralToken {
+type LiteralToken = {
     kind: "literal";
     text: string;
-}
+};
 
-interface SlashToken {
+type SlashToken = {
     kind: "slash";
-}
+};
 
-interface LineCommentToken {
+type LineCommentToken = {
     kind: "line-comment";
-}
+};
 
-interface BlockCommentToken {
+type BlockCommentToken = {
     kind: "block-comment";
     sawStar: boolean;
-}
+};
 
 type Token =
     | { kind: "none" }
@@ -95,26 +95,26 @@ type Token =
     | LineCommentToken
     | BlockCommentToken;
 
-interface ArrayFrame {
+type ArrayFrame = {
     kind: "array";
     value: unknown[];
     phase: "value" | "comma";
-}
+};
 
-interface ObjectFrame {
+type ObjectFrame = {
     kind: "object";
     value: object;
     phase: "key" | "colon" | "value" | "comma";
     key: string | undefined;
-    /** True after a comma, so a following `}` is a trailing comma. */
+    /** True after a comma, so a following `};` is a trailing comma. */
     afterComma: boolean;
-}
+};
 
 type Frame = ArrayFrame | ObjectFrame;
 
 type Action = "ok" | "fail" | "stop" | "again";
 
-export interface ReaderState {
+export type ReaderState = {
     mode: JSONReadMode;
     maximumDepth: number;
     truncatedNumber: TruncatedNumberMode;
@@ -145,7 +145,7 @@ export interface ReaderState {
      * container spine so the published value cannot change.
      */
     published: boolean;
-}
+};
 
 const strictLiterals = ["true", "false", "null"] as const;
 const repairLiterals = [

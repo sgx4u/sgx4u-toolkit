@@ -9,13 +9,13 @@ export type JSONStreamChunk = string | Uint8Array;
  * The shape is structural so a host stream is accepted without importing a
  * runtime.
  */
-export interface JSONReadableStream {
+export type JSONReadableStream = {
     getReader(): {
         read(): Promise<{ done: boolean; value?: JSONStreamChunk }>;
         cancel(): Promise<void>;
         releaseLock(): void;
     };
-}
+};
 
 /** Text or bytes, as a stream or any async iterable. */
 export type JSONStreamSource =

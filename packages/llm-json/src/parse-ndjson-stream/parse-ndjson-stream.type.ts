@@ -5,7 +5,7 @@ import type { JSONStreamSource } from "../utils/open-json-source.util.js";
 /**
  * Options for `parseNDJSONStream`.
  */
-export interface ParseNDJSONStreamOptions<Output> {
+export type ParseNDJSONStreamOptions<Output> = {
     /** A `ReadableStream` or async iterable of JSON Lines text or bytes. */
     source: JSONStreamSource;
 
@@ -24,14 +24,14 @@ export interface ParseNDJSONStreamOptions<Output> {
      * @defaultValue 512
      */
     maximumDepth?: number;
-}
+};
 
 /**
  * One JSON Lines record.
  *
  * `value` is `undefined` when the line is malformed. The stream continues.
  */
-export interface NDJSONStreamItem<Output> {
+export type NDJSONStreamItem<Output> = {
     /** The line's value, a partial of the unfinished last line, or `undefined`. */
     value: Output | DeepPartial<Output> | undefined;
 
@@ -43,4 +43,4 @@ export interface NDJSONStreamItem<Output> {
 
     /** Schema issues, or one issue when the line is not JSON. */
     issues: readonly StandardSchemaV1.Issue[];
-}
+};

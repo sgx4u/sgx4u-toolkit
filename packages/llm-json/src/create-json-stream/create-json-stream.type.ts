@@ -8,7 +8,7 @@ export type JSONStreamEmitMode = "changes" | "every-chunk";
 /**
  * Options for `createJSONStream`.
  */
-export interface CreateJSONStreamOptions<Output> {
+export type CreateJSONStreamOptions<Output> = {
     /**
      * Standard Schema checked once, when the value is complete.
      *
@@ -34,7 +34,7 @@ export interface CreateJSONStreamOptions<Output> {
      * @defaultValue 512
      */
     maximumDepth?: number;
-}
+};
 
 /**
  * One update from a JSON stream.
@@ -42,7 +42,7 @@ export interface CreateJSONStreamOptions<Output> {
  * `issues` is present on the last update when a schema was given and the
  * value is complete.
  */
-export interface JSONStreamUpdate<Output> {
+export type JSONStreamUpdate<Output> = {
     /** The value so far. A pending number is not included. */
     value: DeepPartial<Output>;
 
@@ -51,14 +51,14 @@ export interface JSONStreamUpdate<Output> {
 
     /** Schema issues. Present only on the final complete update. */
     issues?: readonly StandardSchemaV1.Issue[];
-}
+};
 
 /** A reader bound to the options from `createJSONStream`. */
-export interface JSONStream<Output> {
+export type JSONStream<Output> = {
     /**
      * Reads `source` and yields parsed updates.
      *
      * Cancelling the iteration releases the reader.
      */
     read(source: JSONStreamSource): AsyncIterable<JSONStreamUpdate<Output>>;
-}
+};

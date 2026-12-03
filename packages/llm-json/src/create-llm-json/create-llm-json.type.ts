@@ -12,7 +12,7 @@ import type { StandardSchemaV1 } from "../types/standard-schema.type.js";
  * default. Instances do not share objects, and nothing is written to
  * module state.
  */
-export interface CreateLLMJSONOptions<Output> {
+export type CreateLLMJSONOptions<Output> = {
     /**
      * Standard Schema checked after a value is read.
      *
@@ -44,11 +44,11 @@ export interface CreateLLMJSONOptions<Output> {
      * @defaultValue 512
      */
     maximumDepth?: number;
-}
+};
 
 /** `parseLLMJSON` with the defaults from `createLLMJSON` already applied. */
-export interface LLMJSONInstance<Output> {
+export type LLMJSONInstance<Output> = {
     parseLLMJSON: (
         options: ParseLLMJSONOptions<Output>,
     ) => Promise<LLMJSONResult<Output> | undefined>;
-}
+};
