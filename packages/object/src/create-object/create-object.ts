@@ -654,31 +654,12 @@ function readBoundConfig(
 }
 
 /**
- * Layers `next` over `config`.
+ * Drops `undefined` fields so optional properties stay omitted.
  *
- * @param next - A later config. Omitted repeats `config`.
- * @throws {@link TypeError} When `next` is present and is not a plain object.
+ * @returns The same fields, without `undefined`.
  */
-function mergeConfig({
-    config,
-    next,
-}: {
-    config: ObjectConfigType | undefined;
-    next: ObjectConfigType | undefined;
-}): ObjectConfigType | undefined {
-    if (next === undefined) return config;
-    if (!isPlainObjectValue(next)) {
-        throw new TypeError(
-            formatExpectedError(
-                "createObject",
-                "config",
-                "a plain object",
-                next,
-            ),
-        );
-    }
-
-    return { ...(config ?? {}), ...next };
+function pickDefined<Fields extends object>(value: Fields): Partial<Fields> {
+    return definedFields(value) as Partial<Fields>;
 }
 
 function bindDefaults<CallArguments extends object, Result>({
@@ -723,26 +704,32 @@ function bindValueForm({
     return implementation({ ...defaults, [requiredKey]: value });
 }
 
-/** Copies fields whose value is not `undefined`. */
-function definedFields(value: object): Record<string, unknown> {
-    const result: Record<string, unknown> = {};
-    for (const key of Object.keys(value)) {
-        const property = (value as Record<string, unknown>)[key];
-        if (property !== undefined) {
-            result[key] = property;
-        }
+/**
+ * Layers `next` over `config`.
+ *
+ * @param next - A later config. Omitted repeats `config`.
+ * @throws {@link TypeError} When `next` is present and is not a plain object.
+ */
+function mergeConfig({
+    config,
+    next,
+}: {
+    config: ObjectConfigType | undefined;
+    next: ObjectConfigType | undefined;
+}): ObjectConfigType | undefined {
+    if (next === undefined) return config;
+    if (!isPlainObjectValue(next)) {
+        throw new TypeError(
+            formatExpectedError(
+                "createObject",
+                "config",
+                "a plain object",
+                next,
+            ),
+        );
     }
 
-    return result;
-}
-
-/**
- * Drops `undefined` fields so optional properties stay omitted.
- *
- * @returns The same fields, without `undefined`.
- */
-function pickDefined<Fields extends object>(value: Fields): Partial<Fields> {
-    return definedFields(value) as Partial<Fields>;
+    return { ...(config ?? {}), ...next };
 }
 
 /**
@@ -846,4 +833,17 @@ function readMaxDepth(value: unknown): number {
             value,
         ),
     );
+}
+
+/** Copies fields whose value is not `undefined`. */
+function definedFields(value: object): Record<string, unknown> {
+    const result: Record<string, unknown> = {};
+    for (const key of Object.keys(value)) {
+        const property = (value as Record<string, unknown>)[key];
+        if (property !== undefined) {
+            result[key] = property;
+        }
+    }
+
+    return result;
 }

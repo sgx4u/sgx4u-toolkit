@@ -92,19 +92,6 @@ function readSlugifyOptions(
     };
 }
 
-/** @returns The cap, or `undefined` when it was omitted. */
-function readOptionalMaximumLength(value: unknown): number | undefined {
-    if (value === undefined) return undefined;
-
-    return readInteger({
-        name: "maximumLength",
-        value,
-        minimum: 0,
-        maximum: undefined,
-        functionName: "slugify",
-    });
-}
-
 /** @returns The slug. */
 function buildSlug({
     value,
@@ -129,6 +116,19 @@ function buildSlug({
     }
 
     return slug;
+}
+
+/** @returns The cap, or `undefined` when it was omitted. */
+function readOptionalMaximumLength(value: unknown): number | undefined {
+    if (value === undefined) return undefined;
+
+    return readInteger({
+        name: "maximumLength",
+        value,
+        minimum: 0,
+        maximum: undefined,
+        functionName: "slugify",
+    });
 }
 
 /**
@@ -163,23 +163,6 @@ function joinLetterRuns({
 }
 
 /**
- * @param maximumLength - How many graphemes to keep.
- * @returns The leading slice. A short slug is returned unchanged.
- */
-function sliceGraphemes({
-    value,
-    maximumLength,
-}: {
-    value: string;
-    maximumLength: number;
-}): string {
-    const graphemes = splitIntoUnits({ value, unit: "grapheme" });
-    if (graphemes.length <= maximumLength) return value;
-
-    return graphemes.slice(0, maximumLength).join("");
-}
-
-/**
  * @param separator - The separator to remove from the end.
  * @returns `value` without trailing separators.
  */
@@ -196,4 +179,21 @@ function trimTrailingSeparator({
     }
 
     return trimmed;
+}
+
+/**
+ * @param maximumLength - How many graphemes to keep.
+ * @returns The leading slice. A short slug is returned unchanged.
+ */
+function sliceGraphemes({
+    value,
+    maximumLength,
+}: {
+    value: string;
+    maximumLength: number;
+}): string {
+    const graphemes = splitIntoUnits({ value, unit: "grapheme" });
+    if (graphemes.length <= maximumLength) return value;
+
+    return graphemes.slice(0, maximumLength).join("");
 }

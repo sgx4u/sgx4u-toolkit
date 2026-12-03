@@ -834,67 +834,6 @@ export function createString(config: StringConfigType = {}): StringLibraryType {
 }
 
 /**
- * @param defaults - Option names this function understands.
- * @returns The function with those defaults applied when the call omits them.
- */
-function bindFunction<FunctionType extends (argument: never) => unknown>({
-    implementation,
-    defaults,
-    keys,
-}: {
-    implementation: FunctionType;
-    defaults: Record<string, unknown>;
-    keys: readonly string[];
-}): FunctionType {
-    const present = Object.fromEntries(
-        keys
-            .filter((key) => defaults[key] !== undefined)
-            .map((key) => [key, defaults[key]]),
-    );
-    if (Object.keys(present).length === 0) return implementation;
-
-    return ((argument: unknown) => {
-        if (typeof argument === "string") {
-            return implementation({ value: argument, ...present } as never);
-        }
-
-        if (
-            argument !== null &&
-            typeof argument === "object" &&
-            !Array.isArray(argument)
-        ) {
-            return implementation({ ...present, ...argument } as never);
-        }
-
-        return implementation(argument as never);
-    }) as unknown as FunctionType;
-}
-
-/** @returns Option names used by the bound functions. */
-function boundDefaults(config: StringConfigType): Record<string, unknown> {
-    return {
-        locale: config.locale,
-        unit: config.unit,
-        keepConsecutiveUppercase: config.keepConsecutiveUppercase,
-        mergeAmbiguousCharacters: config.mergeAmbiguousCharacters,
-        style: config.titleCaseStyle,
-        smallWords: config.smallWords,
-        separator: config.slugifySeparator,
-        lowerCase: config.slugifyLowerCase,
-        omission: config.truncationOmission,
-        location: config.truncationLocation,
-        maskCharacter: config.maskCharacter,
-        unmaskedStartLength: config.unmaskedStartLength,
-        unmaskedEndLength: config.unmaskedEndLength,
-        wordsPerMinute: config.wordsPerMinute,
-        pattern: config.templatePattern,
-        form: config.normalizeForm,
-        sensitivity: config.collatorSensitivity,
-        numeric: config.numericCollation,
-    };
-}
-
-/**
  * @returns Nothing.
  * @throws {@link TypeError} When a value has the wrong type.
  * @throws {@link RangeError} When a number or enum is out of range.
@@ -930,4 +869,65 @@ function validateConfig(config: StringConfigType): void {
             ),
         );
     }
+}
+
+/** @returns Option names used by the bound functions. */
+function boundDefaults(config: StringConfigType): Record<string, unknown> {
+    return {
+        locale: config.locale,
+        unit: config.unit,
+        keepConsecutiveUppercase: config.keepConsecutiveUppercase,
+        mergeAmbiguousCharacters: config.mergeAmbiguousCharacters,
+        style: config.titleCaseStyle,
+        smallWords: config.smallWords,
+        separator: config.slugifySeparator,
+        lowerCase: config.slugifyLowerCase,
+        omission: config.truncationOmission,
+        location: config.truncationLocation,
+        maskCharacter: config.maskCharacter,
+        unmaskedStartLength: config.unmaskedStartLength,
+        unmaskedEndLength: config.unmaskedEndLength,
+        wordsPerMinute: config.wordsPerMinute,
+        pattern: config.templatePattern,
+        form: config.normalizeForm,
+        sensitivity: config.collatorSensitivity,
+        numeric: config.numericCollation,
+    };
+}
+
+/**
+ * @param defaults - Option names this function understands.
+ * @returns The function with those defaults applied when the call omits them.
+ */
+function bindFunction<FunctionType extends (argument: never) => unknown>({
+    implementation,
+    defaults,
+    keys,
+}: {
+    implementation: FunctionType;
+    defaults: Record<string, unknown>;
+    keys: readonly string[];
+}): FunctionType {
+    const present = Object.fromEntries(
+        keys
+            .filter((key) => defaults[key] !== undefined)
+            .map((key) => [key, defaults[key]]),
+    );
+    if (Object.keys(present).length === 0) return implementation;
+
+    return ((argument: unknown) => {
+        if (typeof argument === "string") {
+            return implementation({ value: argument, ...present } as never);
+        }
+
+        if (
+            argument !== null &&
+            typeof argument === "object" &&
+            !Array.isArray(argument)
+        ) {
+            return implementation({ ...present, ...argument } as never);
+        }
+
+        return implementation(argument as never);
+    }) as unknown as FunctionType;
 }

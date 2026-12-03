@@ -256,100 +256,6 @@ function mergePair({
 }
 
 /**
- * Merges two arrays.
- *
- * `"replace"` clones `source`. `"concat"` appends a clone of `source` after
- * `target`. `"index"` merges plain objects at the same index and appends
- * extra source elements. A hole in `source` keeps the target element.
- *
- * @returns A new array.
- */
-function mergeArrays({
-    target,
-    source,
-    options,
-    path,
-    seen,
-}: {
-    target: unknown[];
-    source: unknown[];
-    options: MergeOptionsType;
-    path: PathSegmentType[];
-    seen: WeakMap<object, unknown>;
-}): unknown[] {
-    if (options.arrayMerge === "replace") {
-        return cloneDeepValue({
-            value: source,
-            options: {
-                functionName: options.functionName,
-                circular: options.circular,
-                prototypeKeys: options.prototypeKeys,
-                prototypes: "strip",
-            },
-        }) as unknown[];
-    }
-
-    if (options.arrayMerge === "concat") {
-        const appended = cloneDeepValue({
-            value: source,
-            options: {
-                functionName: options.functionName,
-                circular: options.circular,
-                prototypeKeys: options.prototypeKeys,
-                prototypes: "strip",
-            },
-        });
-
-        return target.concat(appended as unknown[]);
-    }
-
-    const length = Math.max(target.length, source.length);
-    const merged: unknown[] = [];
-    for (let index = 0; index < length; index += 1) {
-        const hasTarget = index < target.length && Object.hasOwn(target, index);
-        const hasSource = index < source.length && Object.hasOwn(source, index);
-        if (!hasSource) {
-            if (hasTarget) {
-                merged[index] = target[index];
-            }
-            continue;
-        }
-
-        if (!hasTarget) {
-            merged[index] = cloneDeepValue({
-                value: source[index],
-                options: {
-                    functionName: options.functionName,
-                    circular: options.circular,
-                    prototypeKeys: options.prototypeKeys,
-                    prototypes: "strip",
-                },
-            });
-            continue;
-        }
-        merged[index] = mergePair({
-            target: target[index],
-            source: source[index],
-            options,
-            path: [...path, index],
-            seen,
-        });
-    }
-
-    return merged;
-}
-
-/** One `target`/`source` pair currently being filled, including its result. */
-type FillFrameType = {
-    target: object;
-    source: object;
-    filled: object;
-};
-
-/** Objects replaced by the shallow copy that `defaultsDeep` fills. */
-type ReplacedTargetsType = WeakMap<object, object>;
-
-/**
  * Fills `target` from `source` without overwriting defined values.
  *
  * Callers check `activeFill` before recursing, so a circular pair reuses the
@@ -484,82 +390,98 @@ function fillPair({
     return filled;
 }
 
-/**
- * The object a shallow-copied cycle still points at, or `value` itself.
- *
- * @param replaced - Input objects mapped to the copy that stands in for them.
- */
-function replacedTarget({
-    value,
-    replaced,
-}: {
-    value: unknown;
-    replaced: ReplacedTargetsType;
-}): unknown {
-    if (!isObjectLikeValue(value)) return value;
-
-    return replaced.get(value) ?? value;
-}
-
-/**
- * A target value stored on the copy.
- *
- * A back-edge to the input object becomes the copy being built. Every other
- * value stays shared.
- */
-function copiedTargetValue({
-    value,
-    target,
-    filled,
-    replaced,
-}: {
-    value: unknown;
-    target: object;
-    filled: object;
-    replaced: ReplacedTargetsType;
-}): unknown {
-    if (replacedTarget({ value, replaced }) === target) return filled;
-
-    return value;
-}
-
-/**
- * The in-progress fill for this pair, when `target` is an object already on the stack.
- *
- * @returns The copy being built, or `undefined` when this pair is new.
- */
-function activeFill({
-    stack,
-    target,
-    source,
-}: {
-    stack: readonly FillFrameType[];
-    target: unknown;
-    source: unknown;
-}): object | undefined {
-    if (!isObjectLikeValue(target) || !isObjectLikeValue(source)) {
-        return undefined;
-    }
-
-    return fillInProgress({ stack, target, source });
-}
-
-function fillInProgress({
-    stack,
-    target,
-    source,
-}: {
-    stack: readonly FillFrameType[];
+/** One `target`/`source` pair currently being filled, including its result. */
+type FillFrameType = {
     target: object;
     source: object;
-}): object | undefined {
-    for (const frame of stack) {
-        if (frame.target === target && frame.source === source) {
-            return frame.filled;
-        }
+    filled: object;
+};
+
+/** Objects replaced by the shallow copy that `defaultsDeep` fills. */
+type ReplacedTargetsType = WeakMap<object, object>;
+
+/**
+ * Merges two arrays.
+ *
+ * `"replace"` clones `source`. `"concat"` appends a clone of `source` after
+ * `target`. `"index"` merges plain objects at the same index and appends
+ * extra source elements. A hole in `source` keeps the target element.
+ *
+ * @returns A new array.
+ */
+function mergeArrays({
+    target,
+    source,
+    options,
+    path,
+    seen,
+}: {
+    target: unknown[];
+    source: unknown[];
+    options: MergeOptionsType;
+    path: PathSegmentType[];
+    seen: WeakMap<object, unknown>;
+}): unknown[] {
+    if (options.arrayMerge === "replace") {
+        return cloneDeepValue({
+            value: source,
+            options: {
+                functionName: options.functionName,
+                circular: options.circular,
+                prototypeKeys: options.prototypeKeys,
+                prototypes: "strip",
+            },
+        }) as unknown[];
     }
 
-    return undefined;
+    if (options.arrayMerge === "concat") {
+        const appended = cloneDeepValue({
+            value: source,
+            options: {
+                functionName: options.functionName,
+                circular: options.circular,
+                prototypeKeys: options.prototypeKeys,
+                prototypes: "strip",
+            },
+        });
+
+        return target.concat(appended as unknown[]);
+    }
+
+    const length = Math.max(target.length, source.length);
+    const merged: unknown[] = [];
+    for (let index = 0; index < length; index += 1) {
+        const hasTarget = index < target.length && Object.hasOwn(target, index);
+        const hasSource = index < source.length && Object.hasOwn(source, index);
+        if (!hasSource) {
+            if (hasTarget) {
+                merged[index] = target[index];
+            }
+            continue;
+        }
+
+        if (!hasTarget) {
+            merged[index] = cloneDeepValue({
+                value: source[index],
+                options: {
+                    functionName: options.functionName,
+                    circular: options.circular,
+                    prototypeKeys: options.prototypeKeys,
+                    prototypes: "strip",
+                },
+            });
+            continue;
+        }
+        merged[index] = mergePair({
+            target: target[index],
+            source: source[index],
+            options,
+            path: [...path, index],
+            seen,
+        });
+    }
+
+    return merged;
 }
 
 /**
@@ -669,4 +591,82 @@ function fillArrays({
 
     stack.pop();
     return filled;
+}
+
+/**
+ * A target value stored on the copy.
+ *
+ * A back-edge to the input object becomes the copy being built. Every other
+ * value stays shared.
+ */
+function copiedTargetValue({
+    value,
+    target,
+    filled,
+    replaced,
+}: {
+    value: unknown;
+    target: object;
+    filled: object;
+    replaced: ReplacedTargetsType;
+}): unknown {
+    if (replacedTarget({ value, replaced }) === target) return filled;
+
+    return value;
+}
+
+/**
+ * The object a shallow-copied cycle still points at, or `value` itself.
+ *
+ * @param replaced - Input objects mapped to the copy that stands in for them.
+ */
+function replacedTarget({
+    value,
+    replaced,
+}: {
+    value: unknown;
+    replaced: ReplacedTargetsType;
+}): unknown {
+    if (!isObjectLikeValue(value)) return value;
+
+    return replaced.get(value) ?? value;
+}
+
+/**
+ * The in-progress fill for this pair, when `target` is an object already on the stack.
+ *
+ * @returns The copy being built, or `undefined` when this pair is new.
+ */
+function activeFill({
+    stack,
+    target,
+    source,
+}: {
+    stack: readonly FillFrameType[];
+    target: unknown;
+    source: unknown;
+}): object | undefined {
+    if (!isObjectLikeValue(target) || !isObjectLikeValue(source)) {
+        return undefined;
+    }
+
+    return fillInProgress({ stack, target, source });
+}
+
+function fillInProgress({
+    stack,
+    target,
+    source,
+}: {
+    stack: readonly FillFrameType[];
+    target: object;
+    source: object;
+}): object | undefined {
+    for (const frame of stack) {
+        if (frame.target === target && frame.source === source) {
+            return frame.filled;
+        }
+    }
+
+    return undefined;
 }

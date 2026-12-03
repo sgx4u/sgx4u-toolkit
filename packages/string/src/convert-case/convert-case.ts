@@ -115,6 +115,59 @@ function readConvertCaseOptions(record: Record<string, unknown>): {
     };
 }
 
+/** Sends `value` to the converter named by `caseName`. */
+function dispatchCase({
+    value,
+    options,
+}: {
+    value: string;
+    options: {
+        caseName: CaseNameType;
+        locale: LocaleArgumentType | undefined;
+        keepConsecutiveUppercase: boolean;
+        mergeAmbiguousCharacters: boolean;
+        style: TitleCaseStyleType;
+        smallWords: readonly string[] | undefined;
+    };
+}): string | undefined {
+    const programming = programmingCaseOptions({
+        value,
+        locale: options.locale,
+        keepConsecutiveUppercase: options.keepConsecutiveUppercase,
+        mergeAmbiguousCharacters: options.mergeAmbiguousCharacters,
+    });
+    const withLocale = localeOptions({ value, locale: options.locale });
+    if (options.caseName === "camel") return toCamelCase(programming);
+    if (options.caseName === "pascal") return toPascalCase(programming);
+    if (options.caseName === "snake") return toSnakeCase(programming);
+    if (options.caseName === "kebab") return toKebabCase(programming);
+    if (options.caseName === "constant") return toConstantCase(programming);
+    if (options.caseName === "dot") return toDotCase(programming);
+    if (options.caseName === "path") return toPathCase(programming);
+    if (options.caseName === "train") return toTrainCase(programming);
+    if (options.caseName === "pascal-snake") {
+        return toPascalSnakeCase(programming);
+    }
+
+    if (options.caseName === "sentence") return toSentenceCase(withLocale);
+    if (options.caseName === "title") {
+        return toTitleCase(
+            titleOptions({
+                value,
+                locale: options.locale,
+                style: options.style,
+                smallWords: options.smallWords,
+            }),
+        );
+    }
+
+    if (options.caseName === "capital") return toCapitalCase(withLocale);
+    if (options.caseName === "no-case") return toNoCase(withLocale);
+    if (options.caseName === "lower") return toLowerCase(withLocale);
+
+    return toUpperCase(withLocale);
+}
+
 /**
  * Reads the required case name.
  *
@@ -254,57 +307,4 @@ function titleOptions({
     }
 
     return options;
-}
-
-/** Sends `value` to the converter named by `caseName`. */
-function dispatchCase({
-    value,
-    options,
-}: {
-    value: string;
-    options: {
-        caseName: CaseNameType;
-        locale: LocaleArgumentType | undefined;
-        keepConsecutiveUppercase: boolean;
-        mergeAmbiguousCharacters: boolean;
-        style: TitleCaseStyleType;
-        smallWords: readonly string[] | undefined;
-    };
-}): string | undefined {
-    const programming = programmingCaseOptions({
-        value,
-        locale: options.locale,
-        keepConsecutiveUppercase: options.keepConsecutiveUppercase,
-        mergeAmbiguousCharacters: options.mergeAmbiguousCharacters,
-    });
-    const withLocale = localeOptions({ value, locale: options.locale });
-    if (options.caseName === "camel") return toCamelCase(programming);
-    if (options.caseName === "pascal") return toPascalCase(programming);
-    if (options.caseName === "snake") return toSnakeCase(programming);
-    if (options.caseName === "kebab") return toKebabCase(programming);
-    if (options.caseName === "constant") return toConstantCase(programming);
-    if (options.caseName === "dot") return toDotCase(programming);
-    if (options.caseName === "path") return toPathCase(programming);
-    if (options.caseName === "train") return toTrainCase(programming);
-    if (options.caseName === "pascal-snake") {
-        return toPascalSnakeCase(programming);
-    }
-
-    if (options.caseName === "sentence") return toSentenceCase(withLocale);
-    if (options.caseName === "title") {
-        return toTitleCase(
-            titleOptions({
-                value,
-                locale: options.locale,
-                style: options.style,
-                smallWords: options.smallWords,
-            }),
-        );
-    }
-
-    if (options.caseName === "capital") return toCapitalCase(withLocale);
-    if (options.caseName === "no-case") return toNoCase(withLocale);
-    if (options.caseName === "lower") return toLowerCase(withLocale);
-
-    return toUpperCase(withLocale);
 }

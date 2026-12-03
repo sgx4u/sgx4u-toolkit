@@ -97,25 +97,6 @@ function resolveParse(
 }
 
 /**
- * Reads `reviver` from the options object.
- *
- * An omitted reviver is `undefined`. Any other non-function throws.
- *
- * @param reviver - The option value. It may be absent.
- * @throws {@link TypeError} When `reviver` is present and is not a function.
- */
-function readReviver(reviver: unknown): JSONReviverType | undefined {
-    if (reviver === undefined) return undefined;
-
-    assertFunction({
-        functionName: "parseJSON",
-        value: reviver,
-        name: "reviver",
-    });
-    return reviver as JSONReviverType;
-}
-
-/**
  * Calls the user's reviver, or returns `value` when there is none.
  *
  * @param key - The current key. The root key is `""`.
@@ -186,6 +167,25 @@ function dropDangerous({
     }
 
     return copy;
+}
+
+/**
+ * Reads `reviver` from the options object.
+ *
+ * An omitted reviver is `undefined`. Any other non-function throws.
+ *
+ * @param reviver - The option value. It may be absent.
+ * @throws {@link TypeError} When `reviver` is present and is not a function.
+ */
+function readReviver(reviver: unknown): JSONReviverType | undefined {
+    if (reviver === undefined) return undefined;
+
+    assertFunction({
+        functionName: "parseJSON",
+        value: reviver,
+        name: "reviver",
+    });
+    return reviver as JSONReviverType;
 }
 
 /**

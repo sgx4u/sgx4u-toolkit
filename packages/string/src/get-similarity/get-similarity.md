@@ -46,7 +46,7 @@ getSimilarity({ first: "abc", second: "abc" });
 
 ## Edge cases
 
-An unknown algorithm throws `RangeError`.
+An unknown algorithm throws `RangeError`. Throws `TypeError` when `algorithm` is present and is not a string.
 
 ## Related
 

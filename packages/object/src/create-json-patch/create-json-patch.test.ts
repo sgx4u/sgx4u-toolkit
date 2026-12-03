@@ -26,6 +26,26 @@ const roundTrips: readonly (readonly [unknown, unknown])[] = [
     [{ n: 1 }, ["n"]],
 ];
 
+/** A chain of `depth` diamonds ending in one leaf, and how often the leaf was read. */
+function countedDiamonds(depth: number): {
+    root: unknown;
+    leafReads: () => number;
+} {
+    let reads = 0;
+    const leaf = {
+        get value(): number {
+            reads += 1;
+            return 1;
+        },
+    };
+    let root: unknown = leaf;
+    for (let level = 0; level < depth; level += 1) {
+        root = { left: root, right: root };
+    }
+
+    return { root, leafReads: () => reads };
+}
+
 describe("createJSONPatch", () => {
     it("returns an empty patch when the values are equal", () => {
         expect(
@@ -133,5 +153,18 @@ describe("createJSONPatch", () => {
     it("throws when createJSONPatchArguments is not a plain object", () => {
         expect(() => createJSONPatch(null as never)).toThrow(TypeError);
         expect(() => createJSONPatch([] as never)).toThrow(TypeError);
+    });
+});
+
+describe("createJSONPatch shared subgraphs", () => {
+    it("checks a node shared by many paths for a cycle once", () => {
+        const { root, leafReads } = countedDiamonds(40);
+
+        expect(createJSONPatch({ first: root, second: { other: 1 } })).toEqual([
+            { op: "remove", path: "/left" },
+            { op: "remove", path: "/right" },
+            { op: "add", path: "/other", value: 1 },
+        ]);
+        expect(leafReads()).toBe(1);
     });
 });

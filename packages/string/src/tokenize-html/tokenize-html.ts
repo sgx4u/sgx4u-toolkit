@@ -161,6 +161,104 @@ function readMarkup({
     return readBogusComment({ html, start, dataStart: start + 2 });
 }
 
+/** A text token from the data state, with character references decoded. */
+function createDataText({
+    html,
+    start,
+    end,
+}: {
+    html: string;
+    start: number;
+    end: number;
+}): HTMLTokenType {
+    const text = decodeText({
+        text: html.slice(start, end),
+        isAttributeValue: false,
+    });
+
+    return { type: "text", text, start, end };
+}
+
+/**
+ * The content model a start tag switches the tokenizer to.
+ *
+ * @returns `undefined` for an element whose content is ordinary data.
+ */
+function readContentModel(name: string): ContentModelType | undefined {
+    contentModels ??= new Map<string, ContentModelType>([
+        ["title", "rcdata"],
+        ["textarea", "rcdata"],
+        ["style", "rawtext"],
+        ["xmp", "rawtext"],
+        ["iframe", "rawtext"],
+        ["noembed", "rawtext"],
+        ["noframes", "rawtext"],
+        ["noscript", "rawtext"],
+        ["script", "script"],
+        ["plaintext", "plaintext"],
+    ]);
+
+    return contentModels.get(name);
+}
+
+/**
+ * Index of the `<` that starts the element's appropriate end tag.
+ *
+ * @param start - Index just after the start tag.
+ * @returns The end of the input when no end tag closes the content.
+ */
+function findContentEnd({
+    html,
+    start,
+    name,
+    contentModel,
+}: {
+    html: string;
+    start: number;
+    name: string;
+    contentModel: ContentModelType;
+}): number {
+    if (contentModel === "plaintext") return html.length;
+    if (contentModel === "script") return findScriptDataEnd({ html, start });
+
+    for (let index = start; ; index += 2) {
+        index = html.indexOf("</", index);
+        if (index === -1) return html.length;
+        if (isAppropriateEndTag({ html, start: index, name })) return index;
+    }
+}
+
+/**
+ * A text token from RCDATA, RAWTEXT, script data, or PLAINTEXT.
+ *
+ * U+0000 becomes U+FFFD in these states.
+ *
+ * @param isDecoded - Whether character references are decoded, which only RCDATA does.
+ */
+function createRawText({
+    html,
+    start,
+    end,
+    isDecoded,
+}: {
+    html: string;
+    start: number;
+    end: number;
+    isDecoded: boolean;
+}): HTMLTokenType {
+    const raw = replaceNull(html.slice(start, end));
+    const text = isDecoded
+        ? decodeText({ text: raw, isAttributeValue: false })
+        : raw;
+
+    return { type: "text", text, start, end };
+}
+
+function isASCIIAlpha(code: number): boolean {
+    const lowercase = code | 0x20;
+    return lowercase >= 0x61 && lowercase <= 0x7a;
+}
+
 /**
  * Reads a start or end tag from the tag name state through the attribute
  * states to its `>`.
@@ -287,31 +385,6 @@ function readTag({
 }
 
 /**
- * Builds a start or end tag token.
- *
- * @param isEndTag - Drops the attributes and the self-closing flag.
- */
-function createTagToken({
-    name,
-    attributes,
-    selfClosing,
-    isEndTag,
-    start,
-    end,
-}: {
-    name: string;
-    attributes: HTMLAttributeType[];
-    selfClosing: boolean;
-    isEndTag: boolean;
-    start: number;
-    end: number;
-}): HTMLTokenType {
-    if (isEndTag) return { type: "end-tag", name, start, end };
-
-    return { type: "start-tag", name, attributes, selfClosing, start, end };
-}
-
-/**
  * Reads markup that starts with `<!` (the markup declaration open state).
  *
  * `<!--` opens a comment and `<!DOCTYPE` (any case) a doctype. Anything
@@ -336,6 +409,237 @@ function readMarkupDeclaration({
     const end = greaterThan === -1 ? html.length : greaterThan + 1;
 
     return { token: { type: "doctype", start, end }, end };
+}
+
+/**
+ * Reads a bogus comment, whose data runs to the next `>` or the end of the input.
+ *
+ * @param start - Index of the `<`.
+ * @param dataStart - Index of the first data character.
+ */
+function readBogusComment({
+    html,
+    start,
+    dataStart,
+}: {
+    html: string;
+    start: number;
+    dataStart: number;
+}): MarkupType {
+    const greaterThan = html.indexOf(">", dataStart);
+    if (greaterThan === -1) {
+        return createComment({
+            html,
+            start,
+            dataStart,
+            dataEnd: html.length,
+            end: html.length,
+        });
+    }
+
+    return createComment({
+        html,
+        start,
+        dataStart,
+        dataEnd: greaterThan,
+        end: greaterThan + 1,
+    });
+}
+
+/**
+ * Decodes character references with the HTML5 named-character table.
+ *
+ * @param isAttributeValue - Keeps a legacy name without `;` as text when
+ * `=` or an ASCII letter or digit follows it. Also replaces U+0000.
+ */
+function decodeText({
+    text,
+    isAttributeValue,
+}: {
+    text: string;
+    isAttributeValue: boolean;
+}): string {
+    const value = isAttributeValue ? replaceNull(text) : text;
+    if (!value.includes("&")) return value;
+
+    return unescapeHTMLText({ value, level: "html5", isAttributeValue });
+}
+
+/**
+ * Index of the `</script` that ends script data.
+ *
+ * Follows the escaped and double escaped states. After `<!--`, a
+ * `</script>` still ends the element, but a `<script>` enters the double
+ * escaped state, where `</script>` only returns to the escaped state.
+ * `-->` returns to plain script data from either.
+ *
+ * @param start - Index just after the `script` start tag.
+ */
+function findScriptDataEnd({
+    html,
+    start,
+}: {
+    html: string;
+    start: number;
+}): number {
+    let state: number = scriptState.data;
+    let index = start;
+    while (index < html.length) {
+        const code = html.charCodeAt(index);
+
+        if (state === scriptState.data) {
+            if (code === lessThanSign) {
+                if (
+                    isAppropriateEndTag({ html, start: index, name: "script" })
+                ) {
+                    return index;
+                }
+                if (html.startsWith("!--", index + 1)) {
+                    state = scriptState.escapedDashDash;
+                    index += 4;
+                    continue;
+                }
+            }
+            index += 1;
+            continue;
+        }
+
+        if (state <= scriptState.escapedDashDash) {
+            if (code === lessThanSign) {
+                if (
+                    isAppropriateEndTag({ html, start: index, name: "script" })
+                ) {
+                    return index;
+                }
+                const next = readEscapedLessThan({ html, start: index });
+                state = next.state;
+                index = next.index;
+                continue;
+            }
+            state = nextDashState({
+                code,
+                state,
+                plainState: scriptState.escaped,
+            });
+            index += 1;
+            continue;
+        }
+
+        if (code === lessThanSign) {
+            const next = readDoubleEscapedLessThan({ html, start: index });
+            state = next.state;
+            index = next.index;
+            continue;
+        }
+        state = nextDashState({
+            code,
+            state,
+            plainState: scriptState.doubleEscaped,
+        });
+        index += 1;
+    }
+
+    return html.length;
+}
+
+/**
+ * Whether an appropriate end tag for `name` starts at `start`.
+ *
+ * That is `</`, the name in any ASCII case, then whitespace, `/`, or `>`.
+ * A name that runs on, such as `</titles>`, does not match.
+ */
+function isAppropriateEndTag({
+    html,
+    start,
+    name,
+}: {
+    html: string;
+    start: number;
+    name: string;
+}): boolean {
+    return (
+        html.charCodeAt(start + 1) === solidus &&
+        matchesLowercaseWord({ html, start: start + 2, word: name }) &&
+        isTagNameEnd(html.charCodeAt(start + 2 + name.length))
+    );
+}
+
+function replaceNull(text: string): string {
+    return text.replaceAll("\0", "\uFFFD");
+}
+
+/** Whitespace, `/`, or `>`, which end a tag name. */
+function isTagNameEnd(code: number): boolean {
+    return isWhitespace(code) || code === solidus || code === greaterThanSign;
+}
+
+/** Lowercases ASCII letters and replaces U+0000 with U+FFFD, as tag and attribute names require. */
+function normalizeName(name: string): string {
+    return replaceNull(name).replace(/[A-Z]/gu, (letter) =>
+        letter.toLowerCase(),
+    );
+}
+
+/** Index of the first character at or after `start` that is not HTML whitespace. */
+function skipWhitespace({
+    html,
+    start,
+}: {
+    html: string;
+    start: number;
+}): number {
+    let index = start;
+    while (index < html.length && isWhitespace(html.charCodeAt(index))) {
+        index += 1;
+    }
+
+    return index;
+}
+
+/**
+ * Builds a start or end tag token.
+ *
+ * @param isEndTag - Drops the attributes and the self-closing flag.
+ */
+function createTagToken({
+    name,
+    attributes,
+    selfClosing,
+    isEndTag,
+    start,
+    end,
+}: {
+    name: string;
+    attributes: HTMLAttributeType[];
+    selfClosing: boolean;
+    isEndTag: boolean;
+    start: number;
+    end: number;
+}): HTMLTokenType {
+    if (isEndTag) return { type: "end-tag", name, start, end };
+
+    return { type: "start-tag", name, attributes, selfClosing, start, end };
+}
+
+/** Whitespace, `/`, `>`, or `=`, which end an attribute name after its first character. */
+function isAttributeNameEnd(code: number): boolean {
+    return isTagNameEnd(code) || code === equalsSign;
+}
+
+/**
+ * Tab, line feed, form feed, carriage return, or space.
+ *
+ * Carriage return is included because input preprocessing would have
+ * turned it into a line feed.
+ */
+function isWhitespace(code: number): boolean {
+    return (
+        code === 0x20 ||
+        code === 0x09 ||
+        code === 0x0a ||
+        code === 0x0c ||
+        code === 0x0d
+    );
 }
 
 /**
@@ -449,38 +753,32 @@ function readComment({
 }
 
 /**
- * Reads a bogus comment, whose data runs to the next `>` or the end of the input.
+ * Whether `html` has `word` at `start`, comparing ASCII letters without case.
  *
- * @param start - Index of the `<`.
- * @param dataStart - Index of the first data character.
+ * @param word - Lowercase ASCII letters only. Setting bit `0x20` maps
+ * only that letter's two cases onto it, so other characters never match.
  */
-function readBogusComment({
+function matchesLowercaseWord({
     html,
     start,
-    dataStart,
+    word,
 }: {
     html: string;
     start: number;
-    dataStart: number;
-}): MarkupType {
-    const greaterThan = html.indexOf(">", dataStart);
-    if (greaterThan === -1) {
-        return createComment({
-            html,
-            start,
-            dataStart,
-            dataEnd: html.length,
-            end: html.length,
-        });
+    word: string;
+}): boolean {
+    if (start + word.length > html.length) return false;
+
+    for (let offset = 0; offset < word.length; offset += 1) {
+        if (
+            (html.charCodeAt(start + offset) | 0x20) !==
+            word.charCodeAt(offset)
+        ) {
+            return false;
+        }
     }
 
-    return createComment({
-        html,
-        start,
-        dataStart,
-        dataEnd: greaterThan,
-        end: greaterThan + 1,
-    });
+    return true;
 }
 
 /** Builds a comment token with U+0000 in its data replaced by U+FFFD. */
@@ -500,159 +798,6 @@ function createComment({
     const data = replaceNull(html.slice(dataStart, dataEnd));
 
     return { token: { type: "comment", data, start, end }, end };
-}
-
-/**
- * The content model a start tag switches the tokenizer to.
- *
- * @returns `undefined` for an element whose content is ordinary data.
- */
-function readContentModel(name: string): ContentModelType | undefined {
-    contentModels ??= new Map<string, ContentModelType>([
-        ["title", "rcdata"],
-        ["textarea", "rcdata"],
-        ["style", "rawtext"],
-        ["xmp", "rawtext"],
-        ["iframe", "rawtext"],
-        ["noembed", "rawtext"],
-        ["noframes", "rawtext"],
-        ["noscript", "rawtext"],
-        ["script", "script"],
-        ["plaintext", "plaintext"],
-    ]);
-
-    return contentModels.get(name);
-}
-
-/**
- * Index of the `<` that starts the element's appropriate end tag.
- *
- * @param start - Index just after the start tag.
- * @returns The end of the input when no end tag closes the content.
- */
-function findContentEnd({
-    html,
-    start,
-    name,
-    contentModel,
-}: {
-    html: string;
-    start: number;
-    name: string;
-    contentModel: ContentModelType;
-}): number {
-    if (contentModel === "plaintext") return html.length;
-    if (contentModel === "script") return findScriptDataEnd({ html, start });
-
-    for (let index = start; ; index += 2) {
-        index = html.indexOf("</", index);
-        if (index === -1) return html.length;
-        if (isAppropriateEndTag({ html, start: index, name })) return index;
-    }
-}
-
-/**
- * Index of the `</script` that ends script data.
- *
- * Follows the escaped and double escaped states. After `<!--`, a
- * `</script>` still ends the element, but a `<script>` enters the double
- * escaped state, where `</script>` only returns to the escaped state.
- * `-->` returns to plain script data from either.
- *
- * @param start - Index just after the `script` start tag.
- */
-function findScriptDataEnd({
-    html,
-    start,
-}: {
-    html: string;
-    start: number;
-}): number {
-    let state: number = scriptState.data;
-    let index = start;
-    while (index < html.length) {
-        const code = html.charCodeAt(index);
-
-        if (state === scriptState.data) {
-            if (code === lessThanSign) {
-                if (
-                    isAppropriateEndTag({ html, start: index, name: "script" })
-                ) {
-                    return index;
-                }
-                if (html.startsWith("!--", index + 1)) {
-                    state = scriptState.escapedDashDash;
-                    index += 4;
-                    continue;
-                }
-            }
-            index += 1;
-            continue;
-        }
-
-        if (state <= scriptState.escapedDashDash) {
-            if (code === lessThanSign) {
-                if (
-                    isAppropriateEndTag({ html, start: index, name: "script" })
-                ) {
-                    return index;
-                }
-                const next = readEscapedLessThan({ html, start: index });
-                state = next.state;
-                index = next.index;
-                continue;
-            }
-            state = nextDashState({
-                code,
-                state,
-                plainState: scriptState.escaped,
-            });
-            index += 1;
-            continue;
-        }
-
-        if (code === lessThanSign) {
-            const next = readDoubleEscapedLessThan({ html, start: index });
-            state = next.state;
-            index = next.index;
-            continue;
-        }
-        state = nextDashState({
-            code,
-            state,
-            plainState: scriptState.doubleEscaped,
-        });
-        index += 1;
-    }
-
-    return html.length;
-}
-
-/**
- * The next escaped or double escaped state for a character that is not `<`.
- *
- * `-` moves from the plain state to dash and then to dash dash, `>` after
- * two dashes returns to script data, and any other character returns to
- * the plain state.
- *
- * @param plainState - `escaped` or `doubleEscaped`. The dash states follow it in `scriptState`.
- */
-function nextDashState({
-    code,
-    state,
-    plainState,
-}: {
-    code: number;
-    state: number;
-    plainState: number;
-}): number {
-    const dashDashState = plainState + 2;
-    if (code === hyphenMinus) return Math.min(state + 1, dashDashState);
-    if (code === greaterThanSign && state === dashDashState) {
-        return scriptState.data;
-    }
-
-    return plainState;
 }
 
 /**
@@ -690,6 +835,33 @@ function readEscapedLessThan({
 }
 
 /**
+ * The next escaped or double escaped state for a character that is not `<`.
+ *
+ * `-` moves from the plain state to dash and then to dash dash, `>` after
+ * two dashes returns to script data, and any other character returns to
+ * the plain state.
+ *
+ * @param plainState - `escaped` or `doubleEscaped`. The dash states follow it in `scriptState`.
+ */
+function nextDashState({
+    code,
+    state,
+    plainState,
+}: {
+    code: number;
+    state: number;
+    plainState: number;
+}): number {
+    const dashDashState = plainState + 2;
+    if (code === hyphenMinus) return Math.min(state + 1, dashDashState);
+    if (code === greaterThanSign && state === dashDashState) {
+        return scriptState.data;
+    }
+
+    return plainState;
+}
+
+/**
  * Reads a `<` in the script data double escaped states.
  *
  * `</script` followed by whitespace, `/`, or `>` returns to the escaped
@@ -720,163 +892,6 @@ function readDoubleEscapedLessThan({
     return { state: scriptState.doubleEscaped, index: lettersEnd };
 }
 
-/** Whether `html[start, end)` is `script` in any ASCII case. */
-function isScriptName({
-    html,
-    start,
-    end,
-}: {
-    html: string;
-    start: number;
-    end: number;
-}): boolean {
-    return (
-        end - start === 6 &&
-        matchesLowercaseWord({ html, start, word: "script" })
-    );
-}
-
-/**
- * Whether an appropriate end tag for `name` starts at `start`.
- *
- * That is `</`, the name in any ASCII case, then whitespace, `/`, or `>`.
- * A name that runs on, such as `</titles>`, does not match.
- */
-function isAppropriateEndTag({
-    html,
-    start,
-    name,
-}: {
-    html: string;
-    start: number;
-    name: string;
-}): boolean {
-    return (
-        html.charCodeAt(start + 1) === solidus &&
-        matchesLowercaseWord({ html, start: start + 2, word: name }) &&
-        isTagNameEnd(html.charCodeAt(start + 2 + name.length))
-    );
-}
-
-/**
- * Whether `html` has `word` at `start`, comparing ASCII letters without case.
- *
- * @param word - Lowercase ASCII letters only. Setting bit `0x20` maps
- * only that letter's two cases onto it, so other characters never match.
- */
-function matchesLowercaseWord({
-    html,
-    start,
-    word,
-}: {
-    html: string;
-    start: number;
-    word: string;
-}): boolean {
-    if (start + word.length > html.length) return false;
-
-    for (let offset = 0; offset < word.length; offset += 1) {
-        if (
-            (html.charCodeAt(start + offset) | 0x20) !==
-            word.charCodeAt(offset)
-        ) {
-            return false;
-        }
-    }
-
-    return true;
-}
-
-/** A text token from the data state, with character references decoded. */
-function createDataText({
-    html,
-    start,
-    end,
-}: {
-    html: string;
-    start: number;
-    end: number;
-}): HTMLTokenType {
-    const text = decodeText({
-        text: html.slice(start, end),
-        isAttributeValue: false,
-    });
-
-    return { type: "text", text, start, end };
-}
-
-/**
- * A text token from RCDATA, RAWTEXT, script data, or PLAINTEXT.
- *
- * U+0000 becomes U+FFFD in these states.
- *
- * @param isDecoded - Whether character references are decoded, which only RCDATA does.
- */
-function createRawText({
-    html,
-    start,
-    end,
-    isDecoded,
-}: {
-    html: string;
-    start: number;
-    end: number;
-    isDecoded: boolean;
-}): HTMLTokenType {
-    const raw = replaceNull(html.slice(start, end));
-    const text = isDecoded
-        ? decodeText({ text: raw, isAttributeValue: false })
-        : raw;
-
-    return { type: "text", text, start, end };
-}
-
-/**
- * Decodes character references with the HTML5 named-character table.
- *
- * @param isAttributeValue - Keeps a legacy name without `;` as text when
- * `=` or an ASCII letter or digit follows it. Also replaces U+0000.
- */
-function decodeText({
-    text,
-    isAttributeValue,
-}: {
-    text: string;
-    isAttributeValue: boolean;
-}): string {
-    const value = isAttributeValue ? replaceNull(text) : text;
-    if (!value.includes("&")) return value;
-
-    return unescapeHTMLText({ value, level: "html5", isAttributeValue });
-}
-
-/** Lowercases ASCII letters and replaces U+0000 with U+FFFD, as tag and attribute names require. */
-function normalizeName(name: string): string {
-    return replaceNull(name).replace(/[A-Z]/gu, (letter) =>
-        letter.toLowerCase(),
-    );
-}
-
-function replaceNull(text: string): string {
-    return text.replaceAll("\0", "\uFFFD");
-}
-
-/** Index of the first character at or after `start` that is not HTML whitespace. */
-function skipWhitespace({
-    html,
-    start,
-}: {
-    html: string;
-    start: number;
-}): number {
-    let index = start;
-    while (index < html.length && isWhitespace(html.charCodeAt(index))) {
-        index += 1;
-    }
-
-    return index;
-}
-
 /** Index of the first character at or after `start` that is not an ASCII letter. */
 function skipASCIIAlpha({
     html,
@@ -893,33 +908,18 @@ function skipASCIIAlpha({
     return index;
 }
 
-/**
- * Tab, line feed, form feed, carriage return, or space.
- *
- * Carriage return is included because input preprocessing would have
- * turned it into a line feed.
- */
-function isWhitespace(code: number): boolean {
+/** Whether `html[start, end)` is `script` in any ASCII case. */
+function isScriptName({
+    html,
+    start,
+    end,
+}: {
+    html: string;
+    start: number;
+    end: number;
+}): boolean {
     return (
-        code === 0x20 ||
-        code === 0x09 ||
-        code === 0x0a ||
-        code === 0x0c ||
-        code === 0x0d
+        end - start === 6 &&
+        matchesLowercaseWord({ html, start, word: "script" })
     );
-}
-
-function isASCIIAlpha(code: number): boolean {
-    const lowercase = code | 0x20;
-    return lowercase >= 0x61 && lowercase <= 0x7a;
-}
-
-/** Whitespace, `/`, or `>`, which end a tag name. */
-function isTagNameEnd(code: number): boolean {
-    return isWhitespace(code) || code === solidus || code === greaterThanSign;
-}
-
-/** Whitespace, `/`, `>`, or `=`, which end an attribute name after its first character. */
-function isAttributeNameEnd(code: number): boolean {
-    return isTagNameEnd(code) || code === equalsSign;
 }

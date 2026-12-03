@@ -1,6 +1,26 @@
 import { describe, expect, it } from "vitest";
 import { listCircularPaths } from "./list-circular-paths.js";
 
+/** A chain of `depth` diamonds ending in one leaf, and how often the leaf was read. */
+function countedDiamonds(depth: number): {
+    root: unknown;
+    leafReads: () => number;
+} {
+    let reads = 0;
+    const leaf = {
+        get value(): number {
+            reads += 1;
+            return 1;
+        },
+    };
+    let root: unknown = leaf;
+    for (let level = 0; level < depth; level += 1) {
+        root = { left: root, right: root };
+    }
+
+    return { root, leafReads: () => reads };
+}
+
 describe("listCircularPaths", () => {
     it("lists a self path", () => {
         const box: { self?: object } = {};
@@ -88,5 +108,34 @@ describe("listCircularPaths unusual map keys", () => {
         expect(
             listCircularPaths({ value: map, pathStyle: "json-pointer" }),
         ).toEqual(["/loop"]);
+    });
+});
+
+describe("listCircularPaths shared subgraphs", () => {
+    it("walks a cycle-free node shared by many paths once", () => {
+        const { root, leafReads } = countedDiamonds(40);
+
+        expect(listCircularPaths(root)).toEqual([]);
+        expect(leafReads()).toBe(1);
+    });
+
+    it("lists a cycle edge under every path that reaches it", () => {
+        const loop: { self?: unknown } = {};
+        loop.self = loop;
+        const shared = { loop };
+
+        expect(listCircularPaths({ left: shared, right: shared })).toEqual([
+            "left.loop.self",
+            "right.loop.self",
+        ]);
+    });
+
+    it("keeps a cycle edge that points above a shared node", () => {
+        const root: { left?: unknown; right?: unknown } = {};
+        const shared = { back: root };
+        root.left = shared;
+        root.right = shared;
+
+        expect(listCircularPaths(root)).toEqual(["left.back", "right.back"]);
     });
 });
