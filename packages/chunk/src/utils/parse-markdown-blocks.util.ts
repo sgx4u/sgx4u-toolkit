@@ -129,51 +129,6 @@ export function isProtectedMarkdownBlock(
     );
 }
 
-/**
- * Opening fence on `text`, or `undefined` when the line is not one.
- *
- * A backtick fence whose info string contains a backtick is not an opening.
- */
-export function readFenceOpening(
-    text: string,
-): { marker: string; remainder: string } | undefined {
-    const match = /^( {0,3})(`{3,}|~{3,})(.*)$/.exec(text);
-    if (match === null) return undefined;
-    const marker = match[2] as string;
-    const remainder = match[3] ?? "";
-    if (marker.startsWith("`") && remainder.includes("`")) return undefined;
-    return { marker, remainder };
-}
-
-/** True when `text` closes an opening fence of `marker`. */
-export function isFenceClosingLine(text: string, marker: string): boolean {
-    const match = /^( {0,3})([`~]+)[ \t]*$/.exec(text);
-    if (match === null) return false;
-    const closing = match[2];
-    const character = marker[0];
-    if (closing === undefined || character === undefined) return false;
-    if (closing.length < marker.length) return false;
-    for (const symbol of closing) {
-        if (symbol !== character) return false;
-    }
-    return true;
-}
-
-type MarkdownFenceBlockType = Extract<
-    MarkdownBlockType,
-    { kind: "code-fence" }
->;
-
-/**
- * The line break the fence's opening line ends with, so fence lines built
- * for a split use the document's own style. A fence is only split when
- * more lines follow the opening line, so that line always has a break.
- */
-function fenceLineBreak(markdown: string, fence: MarkdownFenceBlockType) {
-    const opening = fence.lineSpans[0] as MarkdownLineType;
-    return markdown.slice(opening.start + opening.text.length, opening.end);
-}
-
 /** The opening fence line to put at the start of a later part of `fence`. */
 export function fenceOpening(
     markdown: string,
@@ -192,6 +147,11 @@ export function closeFence(
     const separator = /[\r\n]$/.test(text) ? "" : lineBreak;
     return `${text}${separator}${fence.fenceMarker}${lineBreak}`;
 }
+
+type MarkdownFenceBlockType = Extract<
+    MarkdownBlockType,
+    { kind: "code-fence" }
+>;
 
 function splitPhysicalLines(markdown: string): MarkdownLineType[] {
     const lines: MarkdownLineType[] = [];
@@ -251,48 +211,18 @@ function readFence(
     };
 }
 
-/**
- * Reads an ATX heading with a linear scan.
- *
- * Regexes for the optional closing `#` run backtrack quadratically on long
- * runs of spaces or tabs, and this text is untrusted.
- */
-function readAtxHeading(
-    line: MarkdownLineType,
-): RawMarkdownBlockType | undefined {
-    const text = line.text;
-    let cursor = 0;
-    while (cursor < 3 && text[cursor] === " ") cursor += 1;
-
-    const marksStart = cursor;
-    while (text[cursor] === "#") cursor += 1;
-    const headingLevel = cursor - marksStart;
-    if (headingLevel < 1 || headingLevel > 6) return undefined;
-    if (cursor < text.length && !isSpaceOrTab(text[cursor])) return undefined;
-
-    return {
-        ...rawBlock("heading", [line]),
-        headingLevel,
-        headingText: stripClosingSequence(text.slice(cursor)),
-    };
-}
-
-/** Removes trailing whitespace and a closing `#` run that follows a space. */
-function stripClosingSequence(content: string): string {
-    let end = content.length;
-    while (end > 0 && isSpaceOrTab(content[end - 1])) end -= 1;
-
-    let hashStart = end;
-    while (hashStart > 0 && content[hashStart - 1] === "#") hashStart -= 1;
-    const closesHeading =
-        hashStart < end &&
-        (hashStart === 0 || isSpaceOrTab(content[hashStart - 1]));
-
-    return content.slice(0, closesHeading ? hashStart : end).trim();
-}
-
-function isSpaceOrTab(character: string | undefined): boolean {
-    return character === " " || character === "\t";
+/** True when `text` closes an opening fence of `marker`. */
+export function isFenceClosingLine(text: string, marker: string): boolean {
+    const match = /^( {0,3})([`~]+)[ \t]*$/.exec(text);
+    if (match === null) return false;
+    const closing = match[2];
+    const character = marker[0];
+    if (closing === undefined || character === undefined) return false;
+    if (closing.length < marker.length) return false;
+    for (const symbol of closing) {
+        if (symbol !== character) return false;
+    }
+    return true;
 }
 
 function readTable(
@@ -417,13 +347,6 @@ function readParagraph(
     };
 }
 
-/** Heading level a setext underline gives, or `undefined` for another line. */
-function setextUnderlineLevel(text: string): number | undefined {
-    const match = /^ {0,3}(=+|-+)[ \t]*$/.exec(text);
-    if (match === null) return undefined;
-    return match[1]?.startsWith("=") === true ? 1 : 2;
-}
-
 function placeBlocks(
     markdown: string,
     rawBlocks: readonly RawMarkdownBlockType[],
@@ -459,6 +382,169 @@ function placeBlocks(
     return placed;
 }
 
+/**
+ * The line break the fence's opening line ends with, so fence lines built
+ * for a split use the document's own style. A fence is only split when
+ * more lines follow the opening line, so that line always has a break.
+ */
+function fenceLineBreak(markdown: string, fence: MarkdownFenceBlockType) {
+    const opening = fence.lineSpans[0] as MarkdownLineType;
+    return markdown.slice(opening.start + opening.text.length, opening.end);
+}
+
+function nextContentLine(
+    lines: readonly MarkdownLineType[],
+    index: number,
+): number | undefined {
+    for (let cursor = index; cursor < lines.length; cursor++) {
+        const line = lines[cursor];
+        if (line !== undefined && !isBlankLine(line.text)) return cursor;
+    }
+    return undefined;
+}
+
+function endsListItem(
+    line: MarkdownLineType | undefined,
+    markerIndent: number,
+): boolean {
+    if (line === undefined) return true;
+    const indent = listMarkerIndent(line.text);
+    if (indent !== undefined && indent <= markerIndent) return true;
+    if (leadingWhitespaceLength(line.text) > markerIndent) return false;
+    if (readFenceOpening(line.text) !== undefined) return true;
+    if (readAtxHeading(line) !== undefined) return true;
+    if (isThematicBreak(line.text)) return true;
+    return false;
+}
+
+/** Heading level a setext underline gives, or `undefined` for another line. */
+function setextUnderlineLevel(text: string): number | undefined {
+    const match = /^ {0,3}(=+|-+)[ \t]*$/.exec(text);
+    if (match === null) return undefined;
+    return match[1]?.startsWith("=") === true ? 1 : 2;
+}
+
+function startsNewBlock(
+    lines: readonly MarkdownLineType[],
+    index: number,
+): boolean {
+    const line = lines[index];
+    if (line === undefined || isBlankLine(line.text)) return true;
+    if (readFenceOpening(line.text) !== undefined) return true;
+    if (readAtxHeading(line) !== undefined) return true;
+    if (isThematicBreak(line.text)) return true;
+    if (isBlockquoteLine(line.text)) return true;
+    if (listMarkerIndent(line.text) !== undefined) return true;
+    if (isTableStart(lines, index)) return true;
+    return false;
+}
+
+function isBlockquoteLine(text: string): boolean {
+    return /^ {0,3}>/.test(text);
+}
+
+function isTableStart(
+    lines: readonly MarkdownLineType[],
+    index: number,
+): boolean {
+    const header = lines[index];
+    const separator = lines[index + 1];
+    if (header === undefined || separator === undefined) return false;
+    if (!header.text.includes("|")) return false;
+    if (readFenceOpening(header.text) !== undefined) return false;
+    if (listMarkerIndent(header.text) !== undefined) return false;
+    return isTableSeparator(separator.text);
+}
+
+function listMarkerIndent(text: string): number | undefined {
+    const match = /^([ \t]{0,3})([-*+]|\d{1,9}[.)])[ \t]+/.exec(text);
+    if (match === null) return undefined;
+    return (match[1] ?? "").length;
+}
+
+function isThematicBreak(text: string): boolean {
+    return /^( {0,3})([-*_])(?:[ \t]*\2){2,}[ \t]*$/.test(text);
+}
+
+/**
+ * Reads an ATX heading with a linear scan.
+ *
+ * Regexes for the optional closing `#` run backtrack quadratically on long
+ * runs of spaces or tabs, and this text is untrusted.
+ */
+function readAtxHeading(
+    line: MarkdownLineType,
+): RawMarkdownBlockType | undefined {
+    const text = line.text;
+    let cursor = 0;
+    while (cursor < 3 && text[cursor] === " ") cursor += 1;
+
+    const marksStart = cursor;
+    while (text[cursor] === "#") cursor += 1;
+    const headingLevel = cursor - marksStart;
+    if (headingLevel < 1 || headingLevel > 6) return undefined;
+    if (cursor < text.length && !isSpaceOrTab(text[cursor])) return undefined;
+
+    return {
+        ...rawBlock("heading", [line]),
+        headingLevel,
+        headingText: stripClosingSequence(text.slice(cursor)),
+    };
+}
+
+/** Removes trailing whitespace and a closing `#` run that follows a space. */
+function stripClosingSequence(content: string): string {
+    let end = content.length;
+    while (end > 0 && isSpaceOrTab(content[end - 1])) end -= 1;
+
+    let hashStart = end;
+    while (hashStart > 0 && content[hashStart - 1] === "#") hashStart -= 1;
+    const closesHeading =
+        hashStart < end &&
+        (hashStart === 0 || isSpaceOrTab(content[hashStart - 1]));
+
+    return content.slice(0, closesHeading ? hashStart : end).trim();
+}
+
+function isSpaceOrTab(character: string | undefined): boolean {
+    return character === " " || character === "\t";
+}
+
+function rawBlock(
+    kind: MarkdownBlockType["kind"],
+    lineSpans: readonly MarkdownLineType[],
+): RawMarkdownBlockType {
+    return {
+        kind,
+        lineSpans,
+        headingLevel: 0,
+        headingText: "",
+        fenceMarker: "",
+        fenceRemainder: "",
+        hasClosingFence: false,
+    };
+}
+
+function isBlankLine(text: string): boolean {
+    return /^[ \t]*$/.test(text);
+}
+
+/**
+ * Opening fence on `text`, or `undefined` when the line is not one.
+ *
+ * A backtick fence whose info string contains a backtick is not an opening.
+ */
+export function readFenceOpening(
+    text: string,
+): { marker: string; remainder: string } | undefined {
+    const match = /^( {0,3})(`{3,}|~{3,})(.*)$/.exec(text);
+    if (match === null) return undefined;
+    const marker = match[2] as string;
+    const remainder = match[3] ?? "";
+    if (marker.startsWith("`") && remainder.includes("`")) return undefined;
+    return { marker, remainder };
+}
+
 function toPublicBlock(
     raw: RawMarkdownBlockType,
     start: number,
@@ -492,63 +578,6 @@ function toPublicBlock(
     return { ...base, kind: "paragraph" };
 }
 
-function rawBlock(
-    kind: MarkdownBlockType["kind"],
-    lineSpans: readonly MarkdownLineType[],
-): RawMarkdownBlockType {
-    return {
-        kind,
-        lineSpans,
-        headingLevel: 0,
-        headingText: "",
-        fenceMarker: "",
-        fenceRemainder: "",
-        hasClosingFence: false,
-    };
-}
-
-function startsNewBlock(
-    lines: readonly MarkdownLineType[],
-    index: number,
-): boolean {
-    const line = lines[index];
-    if (line === undefined || isBlankLine(line.text)) return true;
-    if (readFenceOpening(line.text) !== undefined) return true;
-    if (readAtxHeading(line) !== undefined) return true;
-    if (isThematicBreak(line.text)) return true;
-    if (isBlockquoteLine(line.text)) return true;
-    if (listMarkerIndent(line.text) !== undefined) return true;
-    if (isTableStart(lines, index)) return true;
-    return false;
-}
-
-function endsListItem(
-    line: MarkdownLineType | undefined,
-    markerIndent: number,
-): boolean {
-    if (line === undefined) return true;
-    const indent = listMarkerIndent(line.text);
-    if (indent !== undefined && indent <= markerIndent) return true;
-    if (leadingWhitespaceLength(line.text) > markerIndent) return false;
-    if (readFenceOpening(line.text) !== undefined) return true;
-    if (readAtxHeading(line) !== undefined) return true;
-    if (isThematicBreak(line.text)) return true;
-    return false;
-}
-
-function isTableStart(
-    lines: readonly MarkdownLineType[],
-    index: number,
-): boolean {
-    const header = lines[index];
-    const separator = lines[index + 1];
-    if (header === undefined || separator === undefined) return false;
-    if (!header.text.includes("|")) return false;
-    if (readFenceOpening(header.text) !== undefined) return false;
-    if (listMarkerIndent(header.text) !== undefined) return false;
-    return isTableSeparator(separator.text);
-}
-
 function isTableSeparator(text: string): boolean {
     const trimmed = text.trim();
     if (!trimmed.includes("|")) return false;
@@ -559,35 +588,6 @@ function isTableSeparator(text: string): boolean {
     );
 }
 
-function listMarkerIndent(text: string): number | undefined {
-    const match = /^([ \t]{0,3})([-*+]|\d{1,9}[.)])[ \t]+/.exec(text);
-    if (match === null) return undefined;
-    return (match[1] ?? "").length;
-}
-
-function isThematicBreak(text: string): boolean {
-    return /^( {0,3})([-*_])(?:[ \t]*\2){2,}[ \t]*$/.test(text);
-}
-
-function isBlockquoteLine(text: string): boolean {
-    return /^ {0,3}>/.test(text);
-}
-
-function isBlankLine(text: string): boolean {
-    return /^[ \t]*$/.test(text);
-}
-
 function leadingWhitespaceLength(text: string): number {
     return /^[ \t]*/.exec(text)?.[0].length ?? 0;
-}
-
-function nextContentLine(
-    lines: readonly MarkdownLineType[],
-    index: number,
-): number | undefined {
-    for (let cursor = index; cursor < lines.length; cursor++) {
-        const line = lines[cursor];
-        if (line !== undefined && !isBlankLine(line.text)) return cursor;
-    }
-    return undefined;
 }

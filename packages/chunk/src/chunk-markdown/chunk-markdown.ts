@@ -178,82 +178,165 @@ function expandBlock(
     );
 }
 
-function expandFence(
+function packPieces(
+    pieces: readonly MarkdownPieceType[],
     markdown: string,
-    block: Extract<MarkdownBlockType, { kind: "code-fence" }>,
     resolved: ResolvedChunkOptionsType,
     segmenters: TextSegmentersType,
-): MarkdownPieceType[] {
-    const interior = fenceInteriorLines(block);
-    if (interior.length === 0) {
-        return plainPieces(
-            markdown,
-            block,
-            block.start,
-            block.end,
-            block.kind,
-            resolved,
-            segmenters,
-        );
-    }
+): MarkdownPieceType[][] {
+    const pending = [...pieces];
+    const chunks: MarkdownPieceType[][] = [];
 
-    const pieces: MarkdownPieceType[] = [];
-    let lineIndex = 0;
-    while (lineIndex < interior.length) {
-        const fromLine = interior[lineIndex] as MarkdownLineType;
-        const isFirst = pieces.length === 0;
-        const fitCount = countLeadingFits(
-            interior.length - lineIndex,
-            (offset) => {
-                const endIndex = lineIndex + offset;
-                const toLine = interior[endIndex] as MarkdownLineType;
-                const candidate = buildFencePiece(
-                    markdown,
-                    block,
-                    fromLine,
-                    toLine,
-                    isFirst,
-                    endIndex === interior.length - 1,
-                );
-                return (
-                    resolved.countTokens(candidate.text) <= resolved.maxTokens
-                );
-            },
+    while (pending.length > 0) {
+        const current: MarkdownPieceType[] = [];
+        const budget = contentBudget(
+            chunks.length,
+            resolved.maxTokens,
+            resolved.overlapTokens,
         );
-        const bestIndex = lineIndex + fitCount - 1;
+        while (pending.length > 0) {
+            packFittingSafePieces(current, pending, resolved, budget);
+            if (pending.length === 0) break;
 
-        if (bestIndex < lineIndex) {
-            const isLast = lineIndex === interior.length - 1;
-            pieces.push(
-                ...plainPieces(
+            const next = pending[0] as MarkdownPieceType;
+            const leading = joinPieceText(current);
+            const fitsWhole =
+                current.length === 0 ||
+                resolved.countTokens(leading + next.text) <= budget;
+
+            if (
+                fitsWhole &&
+                next.kind === "heading" &&
+                current.some((piece) => piece.kind !== "heading")
+            ) {
+                const run = consecutiveHeadings(pending);
+                const content = pending[run.length];
+                const headingText = joinPieceText(run);
+                if (content === undefined) {
+                    if (resolved.countTokens(leading + headingText) <= budget) {
+                        current.push(...run);
+                        pending.splice(0, run.length);
+                    }
+                    break;
+                }
+                if (
+                    resolved.countTokens(
+                        leading + headingText + content.text,
+                    ) <= budget
+                ) {
+                    current.push(next);
+                    pending.shift();
+                    continue;
+                }
+                const prefix = takePrefix(
+                    content,
+                    leading + headingText,
                     markdown,
-                    block,
-                    isFirst ? block.start : fromLine.start,
-                    isLast ? block.end : fromLine.end,
-                    block.kind,
                     resolved,
                     segmenters,
-                ),
+                    budget,
+                );
+                if (prefix === undefined) break;
+                current.push(...run);
+                pending.splice(0, run.length);
+                current.push(prefix.prefix);
+                pending.shift();
+                if (prefix.rest !== undefined) pending.unshift(prefix.rest);
+                break;
+            }
+
+            const prefix = takePrefix(
+                next,
+                leading,
+                markdown,
+                resolved,
+                segmenters,
+                budget,
             );
-            lineIndex += 1;
-            continue;
+            if (prefix !== undefined) {
+                current.push(prefix.prefix);
+                pending.shift();
+                if (prefix.rest !== undefined) pending.unshift(prefix.rest);
+            }
+            break;
         }
 
-        const toLine = interior[bestIndex] as MarkdownLineType;
-        pieces.push(
-            buildFencePiece(
-                markdown,
-                block,
-                fromLine,
-                toLine,
-                isFirst,
-                bestIndex === interior.length - 1,
-            ),
-        );
-        lineIndex = bestIndex + 1;
+        if (current.length === 0) {
+            const forced = pending.shift() as MarkdownPieceType;
+            current.push(forced);
+        }
+        chunks.push(current);
     }
 
-    return pieces;
+    return chunks;
+}
+
+function materialize(
+    pieces: readonly MarkdownPieceType[],
+    markdown: string,
+): ChunkDraftType {
+    const first = pieces[0] as MarkdownPieceType;
+    const last = pieces[pieces.length - 1] as MarkdownPieceType;
+    const text = joinPieceText(pieces);
+    const source = markdown.slice(first.start, last.end);
+    return {
+        text,
+        start: first.start,
+        end: last.end,
+        headingPath: first.headingPath,
+        reconstructed:
+            pieces.some((piece) => piece.reconstructed) || text !== source,
+    };
+}
+
+function applyMarkdownOverlap(
+    markdown: string,
+    drafts: readonly ChunkDraftType[],
+    blocks: readonly MarkdownBlockType[],
+    resolved: ResolvedChunkOptionsType,
+    sentenceSegmenter: Intl.Segmenter,
+): ChunkDraftType[] {
+    const first = drafts[0];
+    if (
+        resolved.overlapTokens === 0 ||
+        drafts.length < 2 ||
+        first === undefined
+    ) {
+        return [...drafts];
+    }
+
+    const overlapped: ChunkDraftType[] = [first];
+    for (let index = 1; index < drafts.length; index++) {
+        const current = drafts[index] as ChunkDraftType;
+        const previous = drafts[index - 1] as ChunkDraftType;
+        if (current.reconstructed || previous.reconstructed) {
+            overlapped.push(current);
+            continue;
+        }
+        const start = sentenceOverlapStart({
+            text: markdown,
+            rangeStart: previous.start,
+            contentStart: current.start,
+            contentEnd: current.end,
+            overlapTokens: resolved.overlapTokens,
+            maxTokens: resolved.maxTokens,
+            countTokens: resolved.countTokens,
+            sentenceSegmenter,
+            acceptBoundary: (boundary) =>
+                !cutsProtectedBlock(boundary, current.start, blocks),
+        });
+        if (start === current.start) {
+            overlapped.push(current);
+            continue;
+        }
+        overlapped.push({
+            ...current,
+            start,
+            text: markdown.slice(start, current.end),
+            reconstructed: false,
+        });
+    }
+    return overlapped;
 }
 
 function expandTable(
@@ -387,6 +470,84 @@ function expandCarvedFences(
     return pieces;
 }
 
+function expandFence(
+    markdown: string,
+    block: Extract<MarkdownBlockType, { kind: "code-fence" }>,
+    resolved: ResolvedChunkOptionsType,
+    segmenters: TextSegmentersType,
+): MarkdownPieceType[] {
+    const interior = fenceInteriorLines(block);
+    if (interior.length === 0) {
+        return plainPieces(
+            markdown,
+            block,
+            block.start,
+            block.end,
+            block.kind,
+            resolved,
+            segmenters,
+        );
+    }
+
+    const pieces: MarkdownPieceType[] = [];
+    let lineIndex = 0;
+    while (lineIndex < interior.length) {
+        const fromLine = interior[lineIndex] as MarkdownLineType;
+        const isFirst = pieces.length === 0;
+        const fitCount = countLeadingFits(
+            interior.length - lineIndex,
+            (offset) => {
+                const endIndex = lineIndex + offset;
+                const toLine = interior[endIndex] as MarkdownLineType;
+                const candidate = buildFencePiece(
+                    markdown,
+                    block,
+                    fromLine,
+                    toLine,
+                    isFirst,
+                    endIndex === interior.length - 1,
+                );
+                return (
+                    resolved.countTokens(candidate.text) <= resolved.maxTokens
+                );
+            },
+        );
+        const bestIndex = lineIndex + fitCount - 1;
+
+        if (bestIndex < lineIndex) {
+            const isLast = lineIndex === interior.length - 1;
+            pieces.push(
+                ...plainPieces(
+                    markdown,
+                    block,
+                    isFirst ? block.start : fromLine.start,
+                    isLast ? block.end : fromLine.end,
+                    block.kind,
+                    resolved,
+                    segmenters,
+                ),
+            );
+            lineIndex += 1;
+            continue;
+        }
+
+        const toLine = interior[bestIndex] as MarkdownLineType;
+        pieces.push(
+            buildFencePiece(
+                markdown,
+                block,
+                fromLine,
+                toLine,
+                isFirst,
+                bestIndex === interior.length - 1,
+            ),
+        );
+        lineIndex = bestIndex + 1;
+    }
+
+    return pieces;
+}
+
 function plainPieces(
     markdown: string,
     block: MarkdownBlockType,
@@ -432,6 +593,121 @@ function exactPiece(
         kind,
         reconstructed: false,
     };
+}
+
+interface FenceRegionType {
+    kind: "fence";
+    start: number;
+    end: number;
+    marker: string;
+    remainder: string;
+    hasClosingFence: boolean;
+    lineSpans: MarkdownLineType[];
+}
+
+interface TextRegionType {
+    kind: "text";
+    start: number;
+    end: number;
+}
+
+/**
+ * Adds the longest prefix of pending pieces that can be packed without the
+ * heading-at-end rule, using a bisection so a large budget does not re-join
+ * and re-count a growing prefix once per piece.
+ *
+ * Headings that follow other content stay in `pending` for the heading rule.
+ */
+function packFittingSafePieces(
+    current: MarkdownPieceType[],
+    pending: MarkdownPieceType[],
+    resolved: ResolvedChunkOptionsType,
+    budget: number,
+): number {
+    const safeCount = countSafePackPieces(current, pending);
+    if (safeCount === 0) return 0;
+
+    const leading = joinPieceText(current);
+    const fitCount = countLeadingFits(safeCount, (index) => {
+        if (current.length === 0 && index === 0) return true;
+        return (
+            resolved.countTokens(
+                leading + joinPieceText(pending.slice(0, index + 1)),
+            ) <= budget
+        );
+    });
+    if (fitCount > 0) current.push(...pending.splice(0, fitCount));
+    return fitCount;
+}
+
+function joinPieceText(pieces: readonly MarkdownPieceType[]): string {
+    let text = "";
+    for (const piece of pieces) text += piece.text;
+    return text;
+}
+
+function consecutiveHeadings(
+    pending: readonly MarkdownPieceType[],
+): MarkdownPieceType[] {
+    const headings: MarkdownPieceType[] = [];
+    for (const piece of pending) {
+        if (piece.kind !== "heading") break;
+        headings.push(piece);
+    }
+    return headings;
+}
+
+function takePrefix(
+    piece: MarkdownPieceType,
+    leadingText: string,
+    markdown: string,
+    resolved: ResolvedChunkOptionsType,
+    segmenters: TextSegmentersType,
+    budget: number,
+): { prefix: MarkdownPieceType; rest?: MarkdownPieceType } | undefined {
+    // A protected piece already fits `maxTokens` on its own, so it waits for
+    // the next chunk instead of being cut as plain text to fill this one.
+    if (piece.reconstructed || isProtectedMarkdownBlock(piece)) {
+        return undefined;
+    }
+    const end = longestNaturalEnd({
+        text: markdown,
+        start: piece.start,
+        end: piece.end,
+        fits: (endOffset) =>
+            resolved.countTokens(
+                leadingText + markdown.slice(piece.start, endOffset),
+            ) <= budget,
+        segmenters,
+    });
+    if (end === undefined || end <= piece.start) return undefined;
+
+    const prefix: MarkdownPieceType = {
+        ...piece,
+        end,
+        text: markdown.slice(piece.start, end),
+        reconstructed: false,
+    };
+    if (end >= piece.end) return { prefix };
+    return {
+        prefix,
+        rest: {
+            ...piece,
+            start: end,
+            text: markdown.slice(end, piece.end),
+            kind: piece.kind === "heading" ? "paragraph" : piece.kind,
+            reconstructed: false,
+        },
+    };
+}
+
+function fenceInteriorLines(
+    block: Extract<MarkdownBlockType, { kind: "code-fence" }>,
+): MarkdownLineType[] {
+    const end = block.hasClosingFence
+        ? block.lineSpans.length - 1
+        : block.lineSpans.length;
+    return block.lineSpans.slice(1, end);
 }
 
 function buildFencePiece(
@@ -485,31 +761,6 @@ function buildTablePiece(
         kind: "table",
         reconstructed: text !== source,
     };
-}
-
-function fenceInteriorLines(
-    block: Extract<MarkdownBlockType, { kind: "code-fence" }>,
-): MarkdownLineType[] {
-    const end = block.hasClosingFence
-        ? block.lineSpans.length - 1
-        : block.lineSpans.length;
-    return block.lineSpans.slice(1, end);
-}
-
-interface FenceRegionType {
-    kind: "fence";
-    start: number;
-    end: number;
-    marker: string;
-    remainder: string;
-    hasClosingFence: boolean;
-    lineSpans: MarkdownLineType[];
-}
-
-interface TextRegionType {
-    kind: "text";
-    start: number;
-    end: number;
 }
 
 function carveFenceRegions(
@@ -569,128 +820,6 @@ function carveFenceRegions(
     return regions;
 }
 
-function packPieces(
-    pieces: readonly MarkdownPieceType[],
-    markdown: string,
-    resolved: ResolvedChunkOptionsType,
-    segmenters: TextSegmentersType,
-): MarkdownPieceType[][] {
-    const pending = [...pieces];
-    const chunks: MarkdownPieceType[][] = [];
-
-    while (pending.length > 0) {
-        const current: MarkdownPieceType[] = [];
-        const budget = contentBudget(
-            chunks.length,
-            resolved.maxTokens,
-            resolved.overlapTokens,
-        );
-        while (pending.length > 0) {
-            packFittingSafePieces(current, pending, resolved, budget);
-            if (pending.length === 0) break;
-
-            const next = pending[0] as MarkdownPieceType;
-            const leading = joinPieceText(current);
-            const fitsWhole =
-                current.length === 0 ||
-                resolved.countTokens(leading + next.text) <= budget;
-
-            if (
-                fitsWhole &&
-                next.kind === "heading" &&
-                current.some((piece) => piece.kind !== "heading")
-            ) {
-                const run = consecutiveHeadings(pending);
-                const content = pending[run.length];
-                const headingText = joinPieceText(run);
-                if (content === undefined) {
-                    if (resolved.countTokens(leading + headingText) <= budget) {
-                        current.push(...run);
-                        pending.splice(0, run.length);
-                    }
-                    break;
-                }
-                if (
-                    resolved.countTokens(
-                        leading + headingText + content.text,
-                    ) <= budget
-                ) {
-                    current.push(next);
-                    pending.shift();
-                    continue;
-                }
-                const prefix = takePrefix(
-                    content,
-                    leading + headingText,
-                    markdown,
-                    resolved,
-                    segmenters,
-                    budget,
-                );
-                if (prefix === undefined) break;
-                current.push(...run);
-                pending.splice(0, run.length);
-                current.push(prefix.prefix);
-                pending.shift();
-                if (prefix.rest !== undefined) pending.unshift(prefix.rest);
-                break;
-            }
-
-            const prefix = takePrefix(
-                next,
-                leading,
-                markdown,
-                resolved,
-                segmenters,
-                budget,
-            );
-            if (prefix !== undefined) {
-                current.push(prefix.prefix);
-                pending.shift();
-                if (prefix.rest !== undefined) pending.unshift(prefix.rest);
-            }
-            break;
-        }
-
-        if (current.length === 0) {
-            const forced = pending.shift() as MarkdownPieceType;
-            current.push(forced);
-        }
-        chunks.push(current);
-    }
-
-    return chunks;
-}
-
-/**
- * Adds the longest prefix of pending pieces that can be packed without the
- * heading-at-end rule, using a bisection so a large budget does not re-join
- * and re-count a growing prefix once per piece.
- *
- * Headings that follow other content stay in `pending` for the heading rule.
- */
-function packFittingSafePieces(
-    current: MarkdownPieceType[],
-    pending: MarkdownPieceType[],
-    resolved: ResolvedChunkOptionsType,
-    budget: number,
-): number {
-    const safeCount = countSafePackPieces(current, pending);
-    if (safeCount === 0) return 0;
-
-    const leading = joinPieceText(current);
-    const fitCount = countLeadingFits(safeCount, (index) => {
-        if (current.length === 0 && index === 0) return true;
-        return (
-            resolved.countTokens(
-                leading + joinPieceText(pending.slice(0, index + 1)),
-            ) <= budget
-        );
-    });
-    if (fitCount > 0) current.push(...pending.splice(0, fitCount));
-    return fitCount;
-}
-
 function countSafePackPieces(
     current: readonly MarkdownPieceType[],
     pending: readonly MarkdownPieceType[],
@@ -703,133 +832,4 @@ function countSafePackPieces(
         count += 1;
     }
     return count;
-}
-
-function consecutiveHeadings(
-    pending: readonly MarkdownPieceType[],
-): MarkdownPieceType[] {
-    const headings: MarkdownPieceType[] = [];
-    for (const piece of pending) {
-        if (piece.kind !== "heading") break;
-        headings.push(piece);
-    }
-    return headings;
-}
-
-function takePrefix(
-    piece: MarkdownPieceType,
-    leadingText: string,
-    markdown: string,
-    resolved: ResolvedChunkOptionsType,
-    segmenters: TextSegmentersType,
-    budget: number,
-): { prefix: MarkdownPieceType; rest?: MarkdownPieceType } | undefined {
-    // A protected piece already fits `maxTokens` on its own, so it waits for
-    // the next chunk instead of being cut as plain text to fill this one.
-    if (piece.reconstructed || isProtectedMarkdownBlock(piece)) {
-        return undefined;
-    }
-    const end = longestNaturalEnd({
-        text: markdown,
-        start: piece.start,
-        end: piece.end,
-        fits: (endOffset) =>
-            resolved.countTokens(
-                leadingText + markdown.slice(piece.start, endOffset),
-            ) <= budget,
-        segmenters,
-    });
-    if (end === undefined || end <= piece.start) return undefined;
-
-    const prefix: MarkdownPieceType = {
-        ...piece,
-        end,
-        text: markdown.slice(piece.start, end),
-        reconstructed: false,
-    };
-    if (end >= piece.end) return { prefix };
-    return {
-        prefix,
-        rest: {
-            ...piece,
-            start: end,
-            text: markdown.slice(end, piece.end),
-            kind: piece.kind === "heading" ? "paragraph" : piece.kind,
-            reconstructed: false,
-        },
-    };
-}
-
-function materialize(
-    pieces: readonly MarkdownPieceType[],
-    markdown: string,
-): ChunkDraftType {
-    const first = pieces[0] as MarkdownPieceType;
-    const last = pieces[pieces.length - 1] as MarkdownPieceType;
-    const text = joinPieceText(pieces);
-    const source = markdown.slice(first.start, last.end);
-    return {
-        text,
-        start: first.start,
-        end: last.end,
-        headingPath: first.headingPath,
-        reconstructed:
-            pieces.some((piece) => piece.reconstructed) || text !== source,
-    };
-}
-
-function applyMarkdownOverlap(
-    markdown: string,
-    drafts: readonly ChunkDraftType[],
-    blocks: readonly MarkdownBlockType[],
-    resolved: ResolvedChunkOptionsType,
-    sentenceSegmenter: Intl.Segmenter,
-): ChunkDraftType[] {
-    const first = drafts[0];
-    if (
-        resolved.overlapTokens === 0 ||
-        drafts.length < 2 ||
-        first === undefined
-    ) {
-        return [...drafts];
-    }
-
-    const overlapped: ChunkDraftType[] = [first];
-    for (let index = 1; index < drafts.length; index++) {
-        const current = drafts[index] as ChunkDraftType;
-        const previous = drafts[index - 1] as ChunkDraftType;
-        if (current.reconstructed || previous.reconstructed) {
-            overlapped.push(current);
-            continue;
-        }
-        const start = sentenceOverlapStart({
-            text: markdown,
-            rangeStart: previous.start,
-            contentStart: current.start,
-            contentEnd: current.end,
-            overlapTokens: resolved.overlapTokens,
-            maxTokens: resolved.maxTokens,
-            countTokens: resolved.countTokens,
-            sentenceSegmenter,
-            acceptBoundary: (boundary) =>
-                !cutsProtectedBlock(boundary, current.start, blocks),
-        });
-        if (start === current.start) {
-            overlapped.push(current);
-            continue;
-        }
-        overlapped.push({
-            ...current,
-            start,
-            text: markdown.slice(start, current.end),
-            reconstructed: false,
-        });
-    }
-    return overlapped;
-}
-
-function joinPieceText(pieces: readonly MarkdownPieceType[]): string {
-    let text = "";
-    for (const piece of pieces) text += piece.text;
-    return text;
 }
