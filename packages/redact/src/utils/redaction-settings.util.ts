@@ -68,14 +68,6 @@ export function readRedactionSettings(
     };
 }
 
-/** The default `<ENTITY_TYPE_N>` placeholder. */
-export function formatDefaultPlaceholder(
-    entityType: string,
-    index: number,
-): string {
-    return `<${entityType}_${String(index)}>`;
-}
-
 function readDetectors(
     value: unknown,
     functionName: string,
@@ -98,6 +90,43 @@ function readDetectors(
         }
     }
     return [...detectors];
+}
+
+function readStyle(value: unknown, functionName: string): RedactionStyleType {
+    if (value === undefined) return "placeholder";
+    if (value === "placeholder" || value === "mask") return value;
+    throw new RangeError(
+        formatExpectedError(
+            functionName,
+            "style",
+            '"placeholder" or "mask"',
+            value,
+        ),
+    );
+}
+
+function readFormatPlaceholder(
+    value: unknown,
+    functionName: string,
+): FormatPlaceholderType {
+    if (value === undefined) return formatDefaultPlaceholder;
+    if (typeof value === "function") return value as FormatPlaceholderType;
+    throw new TypeError(
+        formatExpectedError(
+            functionName,
+            "formatPlaceholder",
+            "a function",
+            value,
+        ),
+    );
+}
+
+/** The default `<ENTITY_TYPE_N>` placeholder. */
+export function formatDefaultPlaceholder(
+    entityType: string,
+    index: number,
+): string {
+    return `<${entityType}_${String(index)}>`;
 }
 
 function readDetector(
@@ -145,34 +174,5 @@ function isDetector(value: unknown): value is RedactionDetectorType {
         (candidate.maximumLength === undefined ||
             (Number.isSafeInteger(candidate.maximumLength) &&
                 candidate.maximumLength >= 0))
-    );
-}
-
-function readStyle(value: unknown, functionName: string): RedactionStyleType {
-    if (value === undefined) return "placeholder";
-    if (value === "placeholder" || value === "mask") return value;
-    throw new RangeError(
-        formatExpectedError(
-            functionName,
-            "style",
-            '"placeholder" or "mask"',
-            value,
-        ),
-    );
-}
-
-function readFormatPlaceholder(
-    value: unknown,
-    functionName: string,
-): FormatPlaceholderType {
-    if (value === undefined) return formatDefaultPlaceholder;
-    if (typeof value === "function") return value as FormatPlaceholderType;
-    throw new TypeError(
-        formatExpectedError(
-            functionName,
-            "formatPlaceholder",
-            "a function",
-            value,
-        ),
     );
 }
