@@ -70,4 +70,4 @@ highlightMatches({ value: "hello", query: "ell" });
 
 ## Edge cases
 
-The default prefix is `<mark>` and the default suffix is `</mark>`.
+The default prefix is `<mark>` and the default suffix is `</mark>`. Throws `TypeError` when an option has the wrong type.

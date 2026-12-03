@@ -46,7 +46,7 @@ soundsAlike({ first: "Smith", second: "Schmidt" });
 
 ## Edge cases
 
-A non-string returns `false`. Double Metaphone matches when any of the two codes overlap.
+A non-string returns `false`. Double Metaphone matches when any of the two codes overlap. Throws `RangeError` when `algorithm` is not a known algorithm. Throws `TypeError` when `algorithm` is present and is not a string.
 
 ## Related
 
