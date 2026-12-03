@@ -90,6 +90,9 @@ export function readPathSegments({
  * @param root - The value to copy. A primitive root is replaced when segments are non-empty.
  * @param segments - Segments from the root. An empty list returns `value`.
  * @param prototypeKeys - How dangerous keys are written.
+ * @param owned - Containers that an earlier call in the same batch copied or
+ * created. They are edited in place, so a batch of writes copies each
+ * ancestor once instead of once per write. Omit it for a single write.
  * @throws {@link RangeError} When `prototypeKeys` is `"throw"` and a segment is dangerous.
  */
 export function setPathSegments({
@@ -98,12 +101,14 @@ export function setPathSegments({
     value,
     prototypeKeys,
     functionName,
+    owned,
 }: {
     root: unknown;
     segments: readonly PathSegmentType[];
     value: unknown;
     prototypeKeys: PrototypeKeysType;
     functionName: string;
+    owned?: WeakSet<object>;
 }): PathEditType {
     return writeSegments({
         current: root,
@@ -113,6 +118,7 @@ export function setPathSegments({
         prototypeKeys,
         functionName,
         mode: "set",
+        owned,
         nullPrototype:
             isObjectLikeValue(root) && Object.getPrototypeOf(root) === null,
     });
@@ -148,6 +154,7 @@ export function unsetPathSegments({
         value: undefined,
         prototypeKeys,
         mode: "unset",
+        owned: undefined,
         nullPrototype:
             isObjectLikeValue(root) && Object.getPrototypeOf(root) === null,
     });
@@ -221,6 +228,7 @@ function writeSegments({
     prototypeKeys,
     functionName,
     mode,
+    owned,
     nullPrototype,
 }: {
     current: unknown;
@@ -230,6 +238,7 @@ function writeSegments({
     prototypeKeys: PrototypeKeysType;
     functionName: string;
     mode: "set" | "unset";
+    owned: WeakSet<object> | undefined;
     nullPrototype: boolean;
 }): PathEditType {
     if (index >= segments.length) {
@@ -261,6 +270,7 @@ function writeSegments({
             value,
             prototypeKeys,
             mode,
+            owned,
             isLast,
         });
     }
@@ -275,6 +285,7 @@ function writeSegments({
             prototypeKeys,
             functionName,
             mode,
+            owned,
             isLast,
         });
     }
@@ -283,6 +294,7 @@ function writeSegments({
 
     const created =
         numericIndex !== undefined ? [] : emptyRecord(nullPrototype);
+    owned?.add(created);
     return writeSegments({
         functionName,
         current: created,
@@ -291,6 +303,7 @@ function writeSegments({
         value,
         prototypeKeys,
         mode,
+        owned,
         nullPrototype,
     });
 }
@@ -325,6 +338,7 @@ function writeArrayIndex({
     prototypeKeys,
     functionName,
     mode,
+    owned,
     isLast,
 }: {
     current: unknown[];
@@ -335,6 +349,7 @@ function writeArrayIndex({
     prototypeKeys: PrototypeKeysType;
     functionName: string;
     mode: "set" | "unset";
+    owned: WeakSet<object> | undefined;
     isLast: boolean;
 }): PathEditType {
     if (mode === "unset" && isLast) {
@@ -363,11 +378,13 @@ function writeArrayIndex({
               value,
               prototypeKeys,
               mode,
+              owned,
               nullPrototype: Object.getPrototypeOf(current) === null,
           });
     if (!child.changed) return { result: current, changed: false };
 
-    const copy = current.slice();
+    const copy = owned?.has(current) ? current : current.slice();
+    owned?.add(copy);
     copy[numericIndex] = child.result;
     return { result: copy, changed: true };
 }
@@ -390,6 +407,7 @@ function writeObjectKey({
     prototypeKeys,
     functionName,
     mode,
+    owned,
     isLast,
 }: {
     current: object;
@@ -400,6 +418,7 @@ function writeObjectKey({
     prototypeKeys: PrototypeKeysType;
     functionName: string;
     mode: "set" | "unset";
+    owned: WeakSet<object> | undefined;
     isLast: boolean;
 }): PathEditType {
     const key = segment;
@@ -432,11 +451,13 @@ function writeObjectKey({
               value,
               prototypeKeys,
               mode,
+              owned,
               nullPrototype: Object.getPrototypeOf(current) === null,
           });
     if (!child.changed) return { result: current, changed: false };
     if (Array.isArray(current)) {
-        const copy = current.slice();
+        const copy = owned?.has(current) ? current : current.slice();
+        owned?.add(copy);
         writeOwnProperty({
             functionName,
             target: copy,
@@ -448,11 +469,10 @@ function writeObjectKey({
         return { result: copy, changed: true };
     }
 
-    const copy = copyPropertyRecord({
-        value: current,
-        prototypeKeys,
-        functionName,
-    });
+    const copy = owned?.has(current)
+        ? current
+        : copyPropertyRecord({ value: current, prototypeKeys, functionName });
+    owned?.add(copy);
     writeOwnProperty({
         functionName,
         target: copy,

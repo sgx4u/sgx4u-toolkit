@@ -89,6 +89,25 @@ export function sampleWeighted(input: unknown): unknown[] | undefined {
 }
 
 /**
+ * @returns A function that returns numbers in `[0, 1)`.
+ */
+function randomFrom(sampleWeightedArguments: {
+    random?: unknown;
+    seed?: unknown;
+}): () => number {
+    const options: { random?: unknown; seed?: unknown } = {};
+    if (sampleWeightedArguments.random !== undefined) {
+        options.random = sampleWeightedArguments.random;
+    }
+
+    if (sampleWeightedArguments.seed !== undefined) {
+        options.seed = sampleWeightedArguments.seed;
+    }
+
+    return resolveRandom({ functionName: "sampleWeighted", ...options });
+}
+
+/**
  * @param weight - A property key or a function. Already checked.
  * @throws {@link RangeError} When a weight is not finite or is negative.
  */
@@ -191,23 +210,4 @@ function pickWeightedIndex({
     }
 
     return lastPositive;
-}
-
-/**
- * @returns A function that returns numbers in `[0, 1)`.
- */
-function randomFrom(sampleWeightedArguments: {
-    random?: unknown;
-    seed?: unknown;
-}): () => number {
-    const options: { random?: unknown; seed?: unknown } = {};
-    if (sampleWeightedArguments.random !== undefined) {
-        options.random = sampleWeightedArguments.random;
-    }
-
-    if (sampleWeightedArguments.seed !== undefined) {
-        options.seed = sampleWeightedArguments.seed;
-    }
-
-    return resolveRandom({ functionName: "sampleWeighted", ...options });
 }

@@ -60,10 +60,6 @@ export function leastCommonMultipleOfBigInt(
         .reduce((left, right) => leastCommonMultiplePair({ left, right }));
 }
 
-function absoluteBigInt(value: bigint): bigint {
-    return value < 0n ? -value : value;
-}
-
 /** The absolute values as bigints, or `undefined` for fewer than two or any unsafe value. */
 function readAbsoluteSafeIntegers(
     values: readonly number[],
@@ -78,6 +74,18 @@ function readAbsoluteSafeIntegers(
     }
 
     return absolutes;
+}
+
+function leastCommonMultiplePair({
+    left,
+    right,
+}: {
+    left: bigint;
+    right: bigint;
+}): bigint {
+    if (left === 0n || right === 0n) return 0n;
+
+    return (left / greatestCommonDivisorPair({ left, right })) * right;
 }
 
 function greatestCommonDivisorPair({
@@ -99,14 +107,6 @@ function greatestCommonDivisorPair({
     return dividend;
 }
 
-function leastCommonMultiplePair({
-    left,
-    right,
-}: {
-    left: bigint;
-    right: bigint;
-}): bigint {
-    if (left === 0n || right === 0n) return 0n;
-
-    return (left / greatestCommonDivisorPair({ left, right })) * right;
+function absoluteBigInt(value: bigint): bigint {
+    return value < 0n ? -value : value;
 }

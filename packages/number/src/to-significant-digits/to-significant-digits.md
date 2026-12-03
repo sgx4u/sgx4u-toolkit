@@ -44,6 +44,9 @@ function toSignificantDigits(
 ```ts
 toSignificantDigits({ value: 12345, digits: 2 });
 // 12000
+
+toSignificantDigits({ value: 12345, digits: 4 });
+// 12350
 ```
 
 ## Edge cases

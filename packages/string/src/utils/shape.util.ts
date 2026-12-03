@@ -11,44 +11,6 @@ import { readOptionsCall } from "./read-call.util.js";
 import { readUnit, splitIntoUnits } from "./units.util.js";
 
 /**
- * Repeats `padString` until it covers `count` units, then slices it.
- *
- * @param padString - An empty string throws.
- * @param count - How many units to produce.
- * @throws {@link RangeError} When `padString` is empty.
- */
-export function repeatPad({
-    padString,
-    count,
-    unit,
-    functionName,
-}: {
-    padString: string;
-    count: number;
-    unit: StringUnitType;
-    functionName: string;
-}): string {
-    if (padString.length === 0) {
-        throw new RangeError(
-            formatExpectedError(
-                functionName,
-                "padString",
-                "a non-empty string",
-                padString,
-            ),
-        );
-    }
-
-    const padUnits = splitIntoUnits({ value: padString, unit });
-    const produced: string[] = [];
-    while (produced.length < count) {
-        produced.push(...padUnits);
-    }
-
-    return produced.slice(0, count).join("");
-}
-
-/**
  * Pads `value` out to `maximumLength` units.
  *
  * @param align - Where the original text sits.
@@ -156,8 +118,6 @@ export function readPadCall({
     return { value: resolved.record.value, ...resolved.options };
 }
 
-const locations = ["end", "start", "middle"] as const;
-
 /**
  * Truncates unit arrays without cutting a unit.
  *
@@ -201,6 +161,8 @@ export function truncateUnits({
     return units.slice(0, contentLength).join("") + omission.join("");
 }
 
+const locations = ["end", "start", "middle"] as const;
+
 /**
  * Trims a truncated prefix back to the last separator.
  *
@@ -228,39 +190,6 @@ export function trimToSeparator({
     }
 
     return lastIndex === -1 ? text : text.slice(0, lastIndex);
-}
-
-/**
- * Truncates by display columns.
- *
- * @param location - Which side keeps the original text.
- */
-/**
- * Takes graphemes from `graphemes` while the display width stays within `budget`.
- *
- * @param graphemes - Graphemes in the order they should be considered.
- */
-function graphemesThatFit({
-    graphemes,
-    budget,
-}: {
-    graphemes: readonly string[];
-    budget: number;
-}): string[] {
-    const fitting: string[] = [];
-    for (const grapheme of graphemes) {
-        const next = [...fitting, grapheme].join("");
-        if (
-            measureDisplayWidth({ value: next, countAnsiEscapeCodes: false }) >
-            budget
-        ) {
-            break;
-        }
-
-        fitting.push(grapheme);
-    }
-
-    return fitting;
 }
 
 export function truncateByWidth({
@@ -323,6 +252,77 @@ export function truncateByWidth({
     }
 
     return graphemesThatFit({ graphemes, budget }).join("") + omission;
+}
+
+/**
+ * Repeats `padString` until it covers `count` units, then slices it.
+ *
+ * @param padString - An empty string throws.
+ * @param count - How many units to produce.
+ * @throws {@link RangeError} When `padString` is empty.
+ */
+export function repeatPad({
+    padString,
+    count,
+    unit,
+    functionName,
+}: {
+    padString: string;
+    count: number;
+    unit: StringUnitType;
+    functionName: string;
+}): string {
+    if (padString.length === 0) {
+        throw new RangeError(
+            formatExpectedError(
+                functionName,
+                "padString",
+                "a non-empty string",
+                padString,
+            ),
+        );
+    }
+
+    const padUnits = splitIntoUnits({ value: padString, unit });
+    const produced: string[] = [];
+    while (produced.length < count) {
+        produced.push(...padUnits);
+    }
+
+    return produced.slice(0, count).join("");
+}
+
+/**
+ * Truncates by display columns.
+ *
+ * @param location - Which side keeps the original text.
+ */
+/**
+ * Takes graphemes from `graphemes` while the display width stays within `budget`.
+ *
+ * @param graphemes - Graphemes in the order they should be considered.
+ */
+function graphemesThatFit({
+    graphemes,
+    budget,
+}: {
+    graphemes: readonly string[];
+    budget: number;
+}): string[] {
+    const fitting: string[] = [];
+    for (const grapheme of graphemes) {
+        const next = [...fitting, grapheme].join("");
+        if (
+            measureDisplayWidth({ value: next, countAnsiEscapeCodes: false }) >
+            budget
+        ) {
+            break;
+        }
+
+        fitting.push(grapheme);
+    }
+
+    return fitting;
 }
 
 export { locations };

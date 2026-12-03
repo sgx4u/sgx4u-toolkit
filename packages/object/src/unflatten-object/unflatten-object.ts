@@ -107,26 +107,6 @@ function resolveUnflattenState(
 }
 
 /**
- * Reads `delimiter`.
- *
- * @returns A non-empty string.
- * @throws {@link RangeError} When `value` is present and is not a non-empty string.
- */
-function readDelimiter(value: unknown): string {
-    if (value === undefined) return defaultPathDelimiter;
-    if (typeof value === "string" && value.length > 0) return value;
-
-    throw new RangeError(
-        formatExpectedError(
-            "unflattenObject",
-            "delimiter",
-            "a non-empty string",
-            value,
-        ),
-    );
-}
-
-/**
  * A new null-prototype node marked as part of the path tree.
  *
  * Leaf objects are not marked, so a stored object value is not walked again.
@@ -177,6 +157,86 @@ function insertPath({
         value,
         prototypeKeys: "keep",
     });
+}
+
+/** Copies a trie node into an ordinary object or array. */
+function finalizeNode({
+    value,
+    state,
+}: {
+    value: unknown;
+    state: UnflattenStateType;
+}): unknown {
+    const trie = readTrie({ value, state });
+    if (trie === undefined) return value;
+
+    const keys = Object.keys(trie);
+    const record: Record<string, unknown> = {};
+    for (const key of keys) {
+        writeOwnProperty({
+            functionName: "unflattenObject",
+            target: record,
+            key,
+            value: finalizeNode({ value: trie[key], state }),
+            prototypeKeys: "keep",
+        });
+    }
+
+    return coerceArray({ record, keys, arrays: state.arrays });
+}
+
+/**
+ * Reads `delimiter`.
+ *
+ * @returns A non-empty string.
+ * @throws {@link RangeError} When `value` is present and is not a non-empty string.
+ */
+function readDelimiter(value: unknown): string {
+    if (value === undefined) return defaultPathDelimiter;
+    if (typeof value === "string" && value.length > 0) return value;
+
+    throw new RangeError(
+        formatExpectedError(
+            "unflattenObject",
+            "delimiter",
+            "a non-empty string",
+            value,
+        ),
+    );
+}
+
+/**
+ * Splits `key` on `delimiter`.
+ *
+ * A trailing delimiter produces an empty final segment.
+ *
+ * @returns The segments. A key with no separator is one segment.
+ */
+function splitFlatKey({
+    key,
+    delimiter,
+}: {
+    key: string;
+    delimiter: string;
+}): string[] {
+    const segments: string[] = [];
+    let start = 0;
+    while (start <= key.length) {
+        const found = key.indexOf(delimiter, start);
+        if (found === -1) {
+            segments.push(key.slice(start));
+            break;
+        }
+
+        segments.push(key.slice(start, found));
+        start = found + delimiter.length;
+        if (start === key.length) {
+            segments.push("");
+            break;
+        }
+    }
+
+    return segments;
 }
 
 /**
@@ -251,66 +311,6 @@ function readTrie({
     return state.trieNodes.has(value)
         ? (value as Record<string, unknown>)
         : undefined;
-}
-
-/**
- * Splits `key` on `delimiter`.
- *
- * A trailing delimiter produces an empty final segment.
- *
- * @returns The segments. A key with no separator is one segment.
- */
-function splitFlatKey({
-    key,
-    delimiter,
-}: {
-    key: string;
-    delimiter: string;
-}): string[] {
-    const segments: string[] = [];
-    let start = 0;
-    while (start <= key.length) {
-        const found = key.indexOf(delimiter, start);
-        if (found === -1) {
-            segments.push(key.slice(start));
-            break;
-        }
-
-        segments.push(key.slice(start, found));
-        start = found + delimiter.length;
-        if (start === key.length) {
-            segments.push("");
-            break;
-        }
-    }
-
-    return segments;
-}
-
-/** Copies a trie node into an ordinary object or array. */
-function finalizeNode({
-    value,
-    state,
-}: {
-    value: unknown;
-    state: UnflattenStateType;
-}): unknown {
-    const trie = readTrie({ value, state });
-    if (trie === undefined) return value;
-
-    const keys = Object.keys(trie);
-    const record: Record<string, unknown> = {};
-    for (const key of keys) {
-        writeOwnProperty({
-            functionName: "unflattenObject",
-            target: record,
-            key,
-            value: finalizeNode({ value: trie[key], state }),
-            prototypeKeys: "keep",
-        });
-    }
-
-    return coerceArray({ record, keys, arrays: state.arrays });
 }
 
 /**

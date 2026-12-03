@@ -34,16 +34,27 @@ export function getMetaphone(value: unknown): string | undefined {
     return code.length === 0 ? undefined : code;
 }
 
-/** @returns Uppercase ASCII letters. Other characters are ignored. */
-function asciiLetters(value: string): string[] {
-    const letters: string[] = [];
-    for (const character of value.toLocaleUpperCase("en")) {
-        if (character >= "A" && character <= "Z") {
-            letters.push(character);
-        }
+/**
+ * Drops the first letter of a leading `KN`, `GN`, `PN`, `AE`, or `WR`.
+ *
+ * @param letters - The array is not changed.
+ * @returns A new array.
+ */
+function dropLeadingPair(letters: readonly string[]): string[] {
+    const first = letters[0] ?? "";
+    const second = letters[1] ?? "";
+    const pair = `${first}${second}`;
+    if (
+        pair === "KN" ||
+        pair === "GN" ||
+        pair === "PN" ||
+        pair === "AE" ||
+        pair === "WR"
+    ) {
+        return letters.slice(1);
     }
 
-    return letters;
+    return [...letters];
 }
 
 /**
@@ -66,27 +77,16 @@ function dropAdjacentDuplicates(letters: readonly string[]): string[] {
     return kept;
 }
 
-/**
- * Drops the first letter of a leading `KN`, `GN`, `PN`, `AE`, or `WR`.
- *
- * @param letters - The array is not changed.
- * @returns A new array.
- */
-function dropLeadingPair(letters: readonly string[]): string[] {
-    const first = letters[0] ?? "";
-    const second = letters[1] ?? "";
-    const pair = `${first}${second}`;
-    if (
-        pair === "KN" ||
-        pair === "GN" ||
-        pair === "PN" ||
-        pair === "AE" ||
-        pair === "WR"
-    ) {
-        return letters.slice(1);
+/** @returns Uppercase ASCII letters. Other characters are ignored. */
+function asciiLetters(value: string): string[] {
+    const letters: string[] = [];
+    for (const character of value.toLocaleUpperCase("en")) {
+        if (character >= "A" && character <= "Z") {
+            letters.push(character);
+        }
     }
 
-    return [...letters];
+    return letters;
 }
 
 /** @returns The Metaphone code. It may be empty when every letter is dropped. */
@@ -255,6 +255,34 @@ function encodeG({
 }
 
 /**
+ * @param afterNext - An empty `afterNext` with `next === "N"` means `N` is final.
+ * @returns `true` when `G` is followed by a final `N`.
+ */
+function lettersEnd({
+    next,
+    afterNext,
+}: {
+    next: string;
+    afterNext: string;
+}): boolean {
+    return next === "N" && afterNext.length === 0;
+}
+
+/**
+ * @param letter - One letter, or `""` at the end of the word.
+ * @returns `true` for `A`, `E`, `I`, `O`, and `U`.
+ */
+function isVowel(letter: string): boolean {
+    return (
+        letter === "A" ||
+        letter === "E" ||
+        letter === "I" ||
+        letter === "O" ||
+        letter === "U"
+    );
+}
+
+/**
  * @param pair - `next` and `afterNext` joined.
  * @returns The encoding of `T`.
  */
@@ -289,32 +317,4 @@ function encodeW({
     if (!isVowel(next)) return { text: "", advance: 1 };
 
     return { text: "W", advance: 1 };
-}
-
-/**
- * @param afterNext - An empty `afterNext` with `next === "N"` means `N` is final.
- * @returns `true` when `G` is followed by a final `N`.
- */
-function lettersEnd({
-    next,
-    afterNext,
-}: {
-    next: string;
-    afterNext: string;
-}): boolean {
-    return next === "N" && afterNext.length === 0;
-}
-
-/**
- * @param letter - One letter, or `""` at the end of the word.
- * @returns `true` for `A`, `E`, `I`, `O`, and `U`.
- */
-function isVowel(letter: string): boolean {
-    return (
-        letter === "A" ||
-        letter === "E" ||
-        letter === "I" ||
-        letter === "O" ||
-        letter === "U"
-    );
 }
