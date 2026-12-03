@@ -105,6 +105,91 @@ export function truncateMarkdownToTokens(
     };
 }
 
+function readMarkdown(value: unknown, functionName: string): string {
+    if (typeof value !== "string") {
+        throw new TypeError(
+            formatExpectedError(
+                functionName,
+                "options.markdown",
+                "a string",
+                value,
+            ),
+        );
+    }
+    return value;
+}
+
+function readPositiveInteger(
+    value: unknown,
+    parameterName: string,
+    functionName: string,
+): number {
+    if (typeof value === "number" && Number.isInteger(value) && value > 0) {
+        return value;
+    }
+    throw new RangeError(
+        formatExpectedError(
+            functionName,
+            parameterName,
+            "a positive integer",
+            value,
+        ),
+    );
+}
+
+function readCountTokens(
+    value: unknown,
+    functionName: string,
+): CountTokensType {
+    if (value === undefined) return estimateTokenCount;
+    if (typeof value !== "function") {
+        throw new TypeError(
+            formatExpectedError(
+                functionName,
+                "options.countTokens",
+                "a function",
+                value,
+            ),
+        );
+    }
+    return value as CountTokensType;
+}
+
+function readLocale(value: unknown, functionName: string): string {
+    if (value === undefined) return defaultLocale;
+    if (typeof value !== "string") {
+        throw new TypeError(
+            formatExpectedError(
+                functionName,
+                "options.locale",
+                "a string",
+                value,
+            ),
+        );
+    }
+    assertLocale(value, functionName, "options.locale");
+    return value;
+}
+
+function readMarker(
+    value: unknown,
+    functionName: string,
+): TruncationMarkerType | null {
+    if (value === undefined) return defaultTruncationMarker;
+    if (value === null) return null;
+    if (typeof value !== "function") {
+        throw new TypeError(
+            formatExpectedError(
+                functionName,
+                "options.marker",
+                "a function or null",
+                value,
+            ),
+        );
+    }
+    return value as TruncationMarkerType;
+}
+
 /** Exported only so tests can compare `selectStop` with a slower reference. */
 export function buildStops(
     markdown: string,
@@ -142,93 +227,6 @@ export function buildStops(
     }
 
     return stops;
-}
-
-function pushSentenceStops(
-    stops: TruncationStopType[],
-    markdown: string,
-    block: MarkdownBlockType,
-    sentenceSegmenter: Intl.Segmenter,
-): void {
-    const slice = markdown.slice(block.start, block.end);
-    for (const segment of sentenceSegmenter.segment(slice)) {
-        const sourceEnd = block.start + segment.index + segment.segment.length;
-        if (sourceEnd <= block.start || sourceEnd >= block.end) continue;
-        pushStop(stops, {
-            sourceEnd,
-            body: markdown.slice(0, sourceEnd),
-            reconstructed: false,
-        });
-    }
-}
-
-function pushFenceStops(
-    stops: TruncationStopType[],
-    markdown: string,
-    block: Extract<MarkdownBlockType, { kind: "code-fence" }>,
-    minimumCodeLines: number,
-): void {
-    const interior = block.hasClosingFence
-        ? block.lineSpans.slice(1, -1)
-        : block.lineSpans.slice(1);
-    if (interior.length < minimumCodeLines) return;
-
-    for (let count = minimumCodeLines; count <= interior.length; count += 1) {
-        const lastLine = interior[count - 1];
-        if (lastLine === undefined) continue;
-        const sourceEnd = lastLine.end;
-        if (sourceEnd >= block.end) continue;
-        const prefix = markdown.slice(0, sourceEnd);
-        pushStop(stops, {
-            sourceEnd,
-            body: closeFence(markdown, block, prefix),
-            reconstructed: true,
-        });
-    }
-}
-
-function pushTableStops(
-    stops: TruncationStopType[],
-    markdown: string,
-    block: Extract<MarkdownBlockType, { kind: "table" }>,
-): void {
-    const bodyRows = block.lineSpans.slice(2);
-    for (let count = 1; count <= bodyRows.length; count += 1) {
-        const row = bodyRows[count - 1];
-        if (row === undefined) continue;
-        if (row.end >= block.end) continue;
-        pushStop(stops, {
-            sourceEnd: row.end,
-            body: markdown.slice(0, row.end),
-            reconstructed: false,
-        });
-    }
-}
-
-function pushGraphemeStops(
-    stops: TruncationStopType[],
-    markdown: string,
-    locale: string,
-): void {
-    const segmenter = new Intl.Segmenter(locale, { granularity: "grapheme" });
-    for (const segment of segmenter.segment(markdown)) {
-        const sourceEnd = segment.index + segment.segment.length;
-        if (sourceEnd <= 0 || sourceEnd >= markdown.length) continue;
-        pushStop(stops, {
-            sourceEnd,
-            body: markdown.slice(0, sourceEnd),
-            reconstructed: false,
-        });
-    }
-    pushStop(stops, {
-        sourceEnd: markdown.length,
-        body: markdown,
-        reconstructed: false,
-    });
-}
-
-function pushStop(stops: TruncationStopType[], stop: TruncationStopType): void {
-    stops.push(stop);
 }
 
 /** Exported only so tests can compare it with a slower reference. */
@@ -313,6 +311,97 @@ export function selectStop(selection: {
     );
 }
 
+function defaultTruncationMarker(omitted: TruncationOmittedType): string {
+    return `<!-- truncated: ${omitted.blocks} blocks, ~${omitted.tokens} tokens omitted -->`;
+}
+
+function pushGraphemeStops(
+    stops: TruncationStopType[],
+    markdown: string,
+    locale: string,
+): void {
+    const segmenter = new Intl.Segmenter(locale, { granularity: "grapheme" });
+    for (const segment of segmenter.segment(markdown)) {
+        const sourceEnd = segment.index + segment.segment.length;
+        if (sourceEnd <= 0 || sourceEnd >= markdown.length) continue;
+        pushStop(stops, {
+            sourceEnd,
+            body: markdown.slice(0, sourceEnd),
+            reconstructed: false,
+        });
+    }
+    pushStop(stops, {
+        sourceEnd: markdown.length,
+        body: markdown,
+        reconstructed: false,
+    });
+}
+
+function pushSentenceStops(
+    stops: TruncationStopType[],
+    markdown: string,
+    block: MarkdownBlockType,
+    sentenceSegmenter: Intl.Segmenter,
+): void {
+    const slice = markdown.slice(block.start, block.end);
+    for (const segment of sentenceSegmenter.segment(slice)) {
+        const sourceEnd = block.start + segment.index + segment.segment.length;
+        if (sourceEnd <= block.start || sourceEnd >= block.end) continue;
+        pushStop(stops, {
+            sourceEnd,
+            body: markdown.slice(0, sourceEnd),
+            reconstructed: false,
+        });
+    }
+}
+
+function pushFenceStops(
+    stops: TruncationStopType[],
+    markdown: string,
+    block: Extract<MarkdownBlockType, { kind: "code-fence" }>,
+    minimumCodeLines: number,
+): void {
+    const interior = block.hasClosingFence
+        ? block.lineSpans.slice(1, -1)
+        : block.lineSpans.slice(1);
+    if (interior.length < minimumCodeLines) return;
+
+    for (let count = minimumCodeLines; count <= interior.length; count += 1) {
+        const lastLine = interior[count - 1];
+        if (lastLine === undefined) continue;
+        const sourceEnd = lastLine.end;
+        if (sourceEnd >= block.end) continue;
+        const prefix = markdown.slice(0, sourceEnd);
+        pushStop(stops, {
+            sourceEnd,
+            body: closeFence(markdown, block, prefix),
+            reconstructed: true,
+        });
+    }
+}
+
+function pushTableStops(
+    stops: TruncationStopType[],
+    markdown: string,
+    block: Extract<MarkdownBlockType, { kind: "table" }>,
+): void {
+    const bodyRows = block.lineSpans.slice(2);
+    for (let count = 1; count <= bodyRows.length; count += 1) {
+        const row = bodyRows[count - 1];
+        if (row === undefined) continue;
+        if (row.end >= block.end) continue;
+        pushStop(stops, {
+            sourceEnd: row.end,
+            body: markdown.slice(0, row.end),
+            reconstructed: false,
+        });
+    }
+}
+
+function pushStop(stops: TruncationStopType[], stop: TruncationStopType): void {
+    stops.push(stop);
+}
+
 /**
  * Counts the leading items that match, by bisection. `matches` must hold for
  * some number of items from the start and fail for every item after them.
@@ -368,93 +457,4 @@ function joinBodyAndMarker(body: string, marker: string): string {
     if (body.length === 0) return marker;
     if (body.endsWith("\n")) return `${body}${marker}`;
     return `${body}\n${marker}`;
-}
-
-function defaultTruncationMarker(omitted: TruncationOmittedType): string {
-    return `<!-- truncated: ${omitted.blocks} blocks, ~${omitted.tokens} tokens omitted -->`;
-}
-
-function readMarkdown(value: unknown, functionName: string): string {
-    if (typeof value !== "string") {
-        throw new TypeError(
-            formatExpectedError(
-                functionName,
-                "options.markdown",
-                "a string",
-                value,
-            ),
-        );
-    }
-    return value;
-}
-
-function readPositiveInteger(
-    value: unknown,
-    parameterName: string,
-    functionName: string,
-): number {
-    if (typeof value === "number" && Number.isInteger(value) && value > 0) {
-        return value;
-    }
-    throw new RangeError(
-        formatExpectedError(
-            functionName,
-            parameterName,
-            "a positive integer",
-            value,
-        ),
-    );
-}
-
-function readLocale(value: unknown, functionName: string): string {
-    if (value === undefined) return defaultLocale;
-    if (typeof value !== "string") {
-        throw new TypeError(
-            formatExpectedError(
-                functionName,
-                "options.locale",
-                "a string",
-                value,
-            ),
-        );
-    }
-    assertLocale(value, functionName, "options.locale");
-    return value;
-}
-
-function readCountTokens(
-    value: unknown,
-    functionName: string,
-): CountTokensType {
-    if (value === undefined) return estimateTokenCount;
-    if (typeof value !== "function") {
-        throw new TypeError(
-            formatExpectedError(
-                functionName,
-                "options.countTokens",
-                "a function",
-                value,
-            ),
-        );
-    }
-    return value as CountTokensType;
-}
-
-function readMarker(
-    value: unknown,
-    functionName: string,
-): TruncationMarkerType | null {
-    if (value === undefined) return defaultTruncationMarker;
-    if (value === null) return null;
-    if (typeof value !== "function") {
-        throw new TypeError(
-            formatExpectedError(
-                functionName,
-                "options.marker",
-                "a function or null",
-                value,
-            ),
-        );
-    }
-    return value as TruncationMarkerType;
 }
