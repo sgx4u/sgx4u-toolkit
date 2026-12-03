@@ -9,6 +9,7 @@ import {
     assertText,
     validateWithSchema,
 } from "../utils/assert-json-options.util.js";
+import { isStrictJSON } from "../utils/is-strict-json.util.js";
 import { readJSONValue } from "../utils/read-json-value.util.js";
 import type {
     LLMJSONResult,
@@ -42,11 +43,15 @@ export async function parseLLMJSON<Output = unknown>(
     const repair = options.repair ?? true;
     const partial = options.partial ?? false;
 
-    // Text with no object or array is read whole, so a root primitive such
-    // as `42` or `True` is still a value.
-    const extracted = extractJSON(options.text) ?? options.text;
+    // Check the whole text before scanning for a bracket. A JSON string such
+    // as `"["` contains `[` but is already one value. Extraction would treat
+    // that bracket as the start of an array. Text with no object or array is
+    // still read whole, so a root primitive such as `42` or `True` is a value.
+    const source = isStrictJSON(options.text)
+        ? options.text
+        : (extractJSON(options.text) ?? options.text);
 
-    const read = readJSONValue(extracted, {
+    const read = readJSONValue(source, {
         mode: repair ? "repair" : "strict",
         maximumDepth,
         truncatedNumber: partial ? "drop" : "keep",
@@ -56,10 +61,8 @@ export async function parseLLMJSON<Output = unknown>(
     if (!repair && !partial && !read.complete) return undefined;
 
     // Depth was checked by the scan. Native parse is used only when the
-    // extracted slice is already strict JSON, so `__proto__` matches JSON.parse.
-    let value = read.complete
-        ? parseStrictOr(extracted, read.value)
-        : read.value;
+    // source is already strict JSON, so `__proto__` matches JSON.parse.
+    let value = read.complete ? parseStrictOr(source, read.value) : read.value;
 
     const issues = await schemaIssues(options.schema, value);
     if (issues !== undefined) {
