@@ -1,83 +1,4 @@
 /**
- * Levenshtein distance between two unit sequences.
- *
- * A substitution, insertion, or deletion costs 1. Equal sequences return 0.
- */
-export function levenshteinDistance({
-    left,
-    right,
-}: {
-    left: readonly string[];
-    right: readonly string[];
-}): number {
-    const differing = removeSharedEnds({ left, right });
-    if (differing.left.length === 0) return differing.right.length;
-    if (differing.right.length === 0) return differing.left.length;
-
-    let previous = Array.from(
-        { length: differing.right.length + 1 },
-        (_, index) => index,
-    );
-    for (let leftIndex = 0; leftIndex < differing.left.length; leftIndex += 1) {
-        const current = [leftIndex + 1];
-        const leftUnit = differing.left[leftIndex];
-        for (
-            let rightIndex = 0;
-            rightIndex < differing.right.length;
-            rightIndex += 1
-        ) {
-            const substitution =
-                (previous[rightIndex] as number) +
-                (leftUnit === differing.right[rightIndex] ? 0 : 1);
-            const deletion = (current[rightIndex] as number) + 1;
-            const insertion = (previous[rightIndex + 1] as number) + 1;
-            current.push(Math.min(substitution, deletion, insertion));
-        }
-        previous = current;
-    }
-
-    return previous[differing.right.length] as number;
-}
-
-/**
- * Removes the prefix and suffix both sequences share. Edits never need to
- * touch them, so the distance of what is left is the distance of the
- * whole, and equal or nearly equal inputs skip most of the table.
- */
-function removeSharedEnds({
-    left,
-    right,
-}: {
-    left: readonly string[];
-    right: readonly string[];
-}): { left: readonly string[]; right: readonly string[] } {
-    let start = 0;
-    while (
-        start < left.length &&
-        start < right.length &&
-        left[start] === right[start]
-    ) {
-        start += 1;
-    }
-
-    let leftEnd = left.length;
-    let rightEnd = right.length;
-    while (
-        leftEnd > start &&
-        rightEnd > start &&
-        left[leftEnd - 1] === right[rightEnd - 1]
-    ) {
-        leftEnd -= 1;
-        rightEnd -= 1;
-    }
-
-    return {
-        left: left.slice(start, leftEnd),
-        right: right.slice(start, rightEnd),
-    };
-}
-
-/**
  * Damerau-Levenshtein distance: insertions, deletions, substitutions, and
  * transpositions of two adjacent units each cost 1, and text may still be
  * edited between the swapped units, so `"ca"` to `"abc"` is 2.
@@ -375,4 +296,83 @@ function bigramCounts(units: readonly string[]): Map<string, number> {
     }
 
     return counts;
+}
+
+/**
+ * Levenshtein distance between two unit sequences.
+ *
+ * A substitution, insertion, or deletion costs 1. Equal sequences return 0.
+ */
+export function levenshteinDistance({
+    left,
+    right,
+}: {
+    left: readonly string[];
+    right: readonly string[];
+}): number {
+    const differing = removeSharedEnds({ left, right });
+    if (differing.left.length === 0) return differing.right.length;
+    if (differing.right.length === 0) return differing.left.length;
+
+    let previous = Array.from(
+        { length: differing.right.length + 1 },
+        (_, index) => index,
+    );
+    for (let leftIndex = 0; leftIndex < differing.left.length; leftIndex += 1) {
+        const current = [leftIndex + 1];
+        const leftUnit = differing.left[leftIndex];
+        for (
+            let rightIndex = 0;
+            rightIndex < differing.right.length;
+            rightIndex += 1
+        ) {
+            const substitution =
+                (previous[rightIndex] as number) +
+                (leftUnit === differing.right[rightIndex] ? 0 : 1);
+            const deletion = (current[rightIndex] as number) + 1;
+            const insertion = (previous[rightIndex + 1] as number) + 1;
+            current.push(Math.min(substitution, deletion, insertion));
+        }
+        previous = current;
+    }
+
+    return previous[differing.right.length] as number;
+}
+
+/**
+ * Removes the prefix and suffix both sequences share. Edits never need to
+ * touch them, so the distance of what is left is the distance of the
+ * whole, and equal or nearly equal inputs skip most of the table.
+ */
+function removeSharedEnds({
+    left,
+    right,
+}: {
+    left: readonly string[];
+    right: readonly string[];
+}): { left: readonly string[]; right: readonly string[] } {
+    let start = 0;
+    while (
+        start < left.length &&
+        start < right.length &&
+        left[start] === right[start]
+    ) {
+        start += 1;
+    }
+
+    let leftEnd = left.length;
+    let rightEnd = right.length;
+    while (
+        leftEnd > start &&
+        rightEnd > start &&
+        left[leftEnd - 1] === right[rightEnd - 1]
+    ) {
+        leftEnd -= 1;
+        rightEnd -= 1;
+    }
+
+    return {
+        left: left.slice(start, leftEnd),
+        right: right.slice(start, rightEnd),
+    };
 }

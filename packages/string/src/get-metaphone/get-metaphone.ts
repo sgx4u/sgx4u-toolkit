@@ -269,20 +269,6 @@ function lettersEnd({
 }
 
 /**
- * @param letter - One letter, or `""` at the end of the word.
- * @returns `true` for `A`, `E`, `I`, `O`, and `U`.
- */
-function isVowel(letter: string): boolean {
-    return (
-        letter === "A" ||
-        letter === "E" ||
-        letter === "I" ||
-        letter === "O" ||
-        letter === "U"
-    );
-}
-
-/**
  * @param pair - `next` and `afterNext` joined.
  * @returns The encoding of `T`.
  */
@@ -317,4 +303,18 @@ function encodeW({
     if (!isVowel(next)) return { text: "", advance: 1 };
 
     return { text: "W", advance: 1 };
+}
+
+/**
+ * @param letter - One letter, or `""` at the end of the word.
+ * @returns `true` for `A`, `E`, `I`, `O`, and `U`.
+ */
+function isVowel(letter: string): boolean {
+    return (
+        letter === "A" ||
+        letter === "E" ||
+        letter === "I" ||
+        letter === "O" ||
+        letter === "U"
+    );
 }

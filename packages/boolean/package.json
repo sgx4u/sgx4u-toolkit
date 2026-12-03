@@ -104,13 +104,13 @@
             "name": "createBoolean",
             "path": "dist/index.js",
             "import": "{ createBoolean }",
-            "limit": "4.25 kB",
+            "limit": "4.28 kB",
             "brotli": true
         },
         {
             "name": "root",
             "path": "dist/index.js",
-            "limit": "4.45 kB",
+            "limit": "4.53 kB",
             "brotli": true
         }
     ],

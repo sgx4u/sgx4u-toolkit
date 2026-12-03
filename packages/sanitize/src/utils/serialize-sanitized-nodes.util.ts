@@ -232,6 +232,47 @@ function serializeSanitizedNodes({
 const requiredRelTokens = ["noopener", "noreferrer"] as const;
 
 /**
+ * Maps U+0000 and lone surrogates to U+FFFD, then escapes markup.
+ *
+ * The HTML parser already does this in attributes and comments, but
+ * keeps a raw NUL in the data state (ordinary text). Writing every text
+ * and attribute value through this helper means the output never
+ * contains a NUL that would fail a PostgreSQL `text` insert, or a lone
+ * surrogate that a strict UTF-8 encoder would reject.
+ */
+function escapeText(value: string): string {
+    return escapeHTML(replaceInvalidScalarValues(value)) as string;
+}
+
+/**
+ * Reports whether comment data re-parses as the same single comment.
+ *
+ * These are the HTML standard's rules for comment text. Data that breaks
+ * them could end the comment early, so it is dropped instead.
+ */
+function isSerializableComment(data: string): boolean {
+    return !(
+        data.startsWith(">") ||
+        data.startsWith("->") ||
+        data.includes("<!--") ||
+        data.includes("-->") ||
+        data.includes("--!>") ||
+        data.endsWith("<!-")
+    );
+}
+
+/**
+ * Maps U+0000 and lone surrogates to U+FFFD.
+ *
+ * `toWellFormed` replaces lone surrogates, and NUL is replaced first
+ * because `toWellFormed` keeps it. Comment data uses this without HTML
+ * escaping, because a comment must keep its raw text.
+ */
+function replaceInvalidScalarValues(value: string): string {
+    return value.replaceAll("\0", "\uFFFD").toWellFormed();
+}
+
+/**
  * Returns the attributes that will be written on one element.
  *
  * When `target` is kept, `rel` always includes `noopener` and
@@ -255,35 +296,6 @@ function attributesToWrite(
         }
     }
     return withForcedRel(kept);
-}
-
-/** Adds or merges `noopener noreferrer` when `target` is present. */
-function withForcedRel(
-    attributes: readonly { name: string; value: string }[],
-): readonly { name: string; value: string }[] {
-    if (!attributes.some((attribute) => attribute.name === "target")) {
-        return attributes;
-    }
-
-    const rel = attributes.find((attribute) => attribute.name === "rel");
-    const tokens =
-        rel === undefined
-            ? []
-            : rel.value.split(asciiWhitespace).filter((token) => token !== "");
-    const seen = new Set(tokens.map(toASCIILowerCase));
-    const merged = [...tokens];
-    for (const required of requiredRelTokens) {
-        if (!seen.has(required)) {
-            merged.push(required);
-        }
-    }
-    const value = merged.join(" ");
-    if (rel === undefined) {
-        return [...attributes, { name: "rel", value }];
-    }
-    return attributes.map((attribute) =>
-        attribute.name === "rel" ? { name: "rel", value } : attribute,
-    );
 }
 
 /**
@@ -338,37 +350,33 @@ function writtenAttribute(
     return attribute;
 }
 
-/** Prefixes `value` unless it is empty or already starts with `prefix`. */
-function prefixedNamedValue(value: string, prefix: string | false): string {
-    if (prefix === false || value === "" || value.startsWith(prefix)) {
-        return value;
+/** Adds or merges `noopener noreferrer` when `target` is present. */
+function withForcedRel(
+    attributes: readonly { name: string; value: string }[],
+): readonly { name: string; value: string }[] {
+    if (!attributes.some((attribute) => attribute.name === "target")) {
+        return attributes;
     }
-    return prefix + value;
-}
 
-/**
- * Prefixes a same-document fragment (`#id`). Other URLs, `#` alone,
- * hash routes (`#/path`), and text fragments (`#:~:text=`) are left
- * unchanged.
- */
-function prefixedFragment(value: string, prefix: string): string {
-    if (value.length < 2 || !value.startsWith("#")) {
-        return value;
+    const rel = attributes.find((attribute) => attribute.name === "rel");
+    const tokens =
+        rel === undefined
+            ? []
+            : rel.value.split(asciiWhitespace).filter((token) => token !== "");
+    const seen = new Set(tokens.map(toASCIILowerCase));
+    const merged = [...tokens];
+    for (const required of requiredRelTokens) {
+        if (!seen.has(required)) {
+            merged.push(required);
+        }
     }
-    const fragment = value.slice(1);
-    if (fragment.startsWith("/") || fragment.startsWith(":~:")) {
-        return value;
+    const value = merged.join(" ");
+    if (rel === undefined) {
+        return [...attributes, { name: "rel", value }];
     }
-    return `#${prefixedNamedValue(fragment, prefix)}`;
-}
-
-/** Prefixes each whitespace-separated id in an IDREF list. */
-function prefixedNamedTokenList(value: string, prefix: string): string {
-    return value
-        .split(asciiWhitespace)
-        .filter((token) => token !== "")
-        .map((token) => prefixedNamedValue(token, prefix))
-        .join(" ");
+    return attributes.map((attribute) =>
+        attribute.name === "rel" ? { name: "rel", value } : attribute,
+    );
 }
 
 /** Checks the name, then the URL scheme, whichever the attribute needs. */
@@ -400,6 +408,39 @@ function isAllowedAttribute(
 }
 
 /**
+ * Prefixes a same-document fragment (`#id`). Other URLs, `#` alone,
+ * hash routes (`#/path`), and text fragments (`#:~:text=`) are left
+ * unchanged.
+ */
+function prefixedFragment(value: string, prefix: string): string {
+    if (value.length < 2 || !value.startsWith("#")) {
+        return value;
+    }
+    const fragment = value.slice(1);
+    if (fragment.startsWith("/") || fragment.startsWith(":~:")) {
+        return value;
+    }
+    return `#${prefixedNamedValue(fragment, prefix)}`;
+}
+
+/** Prefixes each whitespace-separated id in an IDREF list. */
+function prefixedNamedTokenList(value: string, prefix: string): string {
+    return value
+        .split(asciiWhitespace)
+        .filter((token) => token !== "")
+        .map((token) => prefixedNamedValue(token, prefix))
+        .join(" ");
+}
+
+/** Prefixes `value` unless it is empty or already starts with `prefix`. */
+function prefixedNamedValue(value: string, prefix: string | false): string {
+    if (prefix === false || value === "" || value.startsWith(prefix)) {
+        return value;
+    }
+    return prefix + value;
+}
+
+/**
  * Returns every URL-like piece of a URL attribute value.
  *
  * `srcset` and `imagesrcset` are split on ASCII whitespace and commas, as
@@ -416,45 +457,4 @@ function readURLAttributeValues(name: string, value: string): string[] {
         return value.split(asciiWhitespace).filter((token) => token !== "");
     }
     return [value];
-}
-
-/**
- * Reports whether comment data re-parses as the same single comment.
- *
- * These are the HTML standard's rules for comment text. Data that breaks
- * them could end the comment early, so it is dropped instead.
- */
-function isSerializableComment(data: string): boolean {
-    return !(
-        data.startsWith(">") ||
-        data.startsWith("->") ||
-        data.includes("<!--") ||
-        data.includes("-->") ||
-        data.includes("--!>") ||
-        data.endsWith("<!-")
-    );
-}
-
-/**
- * Maps U+0000 and lone surrogates to U+FFFD, then escapes markup.
- *
- * The HTML parser already does this in attributes and comments, but
- * keeps a raw NUL in the data state (ordinary text). Writing every text
- * and attribute value through this helper means the output never
- * contains a NUL that would fail a PostgreSQL `text` insert, or a lone
- * surrogate that a strict UTF-8 encoder would reject.
- */
-function escapeText(value: string): string {
-    return escapeHTML(replaceInvalidScalarValues(value)) as string;
-}
-
-/**
- * Maps U+0000 and lone surrogates to U+FFFD.
- *
- * `toWellFormed` replaces lone surrogates, and NUL is replaced first
- * because `toWellFormed` keeps it. Comment data uses this without HTML
- * escaping, because a comment must keep its raw text.
- */
-function replaceInvalidScalarValues(value: string): string {
-    return value.replaceAll("\0", "\uFFFD").toWellFormed();
 }
