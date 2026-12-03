@@ -15,3 +15,5 @@ Added: `E164PhoneNumberDetector`, `INPhoneNumberDetector`, `NANPPhoneNumberDetec
 Added: `privateKeyDetector`, `openAIAPIKeyDetector`, `anthropicAPIKeyDetector`, `AWSAccessKeyIDDetector`, `GitHubTokenDetector`, `stripeAPIKeyDetector`, `slackTokenDetector`, `slackWebhookURLDetector`, `googleAPIKeyDetector`, and `JWTDetector` find secrets with rules ported from gitleaks. AWS key IDs need a documented prefix and gitleaks' entropy threshold, and IDs containing `EXAMPLE` are skipped.
 
 Added: `createRedactionStream` and `createRestorationStream` on `@sgx4u/redact/stream` redact and restore text in a `TransformStream`, including values split across chunks. The redaction stream's memory is bounded: held text is capped by `maximumHeldLength` (32 768 by default), and the collision check keeps only text that could be a placeholder.
+
+Changed: `redact` now throws `redact: expected "detectors" to be an array, but received an object.` Other thrown errors in the package use the same shape, including paths such as `detectors[0]`, `holdBack`, and `formatPlaceholder`.

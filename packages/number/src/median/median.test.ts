@@ -39,3 +39,25 @@ describe("median edge cases", () => {
         expect(values).toEqual([3, 1, 2]);
     });
 });
+
+describe("median near the edge of the double range", () => {
+    it.each([
+        {
+            scenario: "two large values of one sign",
+            values: [Number.MAX_VALUE, Number.MAX_VALUE],
+            expected: Number.MAX_VALUE,
+        },
+        {
+            scenario: "two large values of one negative sign",
+            values: [-Number.MAX_VALUE, -Number.MAX_VALUE],
+            expected: -Number.MAX_VALUE,
+        },
+        {
+            scenario: "extremes of opposite sign",
+            values: [-Number.MAX_VALUE, Number.MAX_VALUE],
+            expected: 0,
+        },
+    ])("returns a finite midpoint for $scenario", ({ values, expected }) => {
+        expect(median(values)).toBe(expected);
+    });
+});

@@ -1,5 +1,10 @@
 import { formatExpectedError } from "@sgx4u/internal";
 const digitAlphabet = "0123456789abcdefghijklmnopqrstuvwxyz";
+const nativePrefixes: Readonly<Record<number, string>> = {
+    2: "0b",
+    8: "0o",
+    16: "0x",
+};
 const markerBases: Readonly<Record<string, number>> = { b: 2, o: 8, x: 16 };
 
 /**
@@ -43,15 +48,9 @@ export function digitsFromInteger({
         return undefined;
     }
 
-    let digits = integer === 0n ? "0" : "";
-    const baseInteger = BigInt(base);
-    let remaining = integer;
-    while (remaining > 0n) {
-        const index = Number(remaining % baseInteger);
-        digits = digitAlphabet.charAt(index) + digits;
-        remaining /= baseInteger;
-    }
-
+    // `BigInt#toString` writes the same lowercase digits and runs in
+    // near-linear time, where dividing once per digit grows with the square.
+    let digits = integer.toString(base);
     if (digits.length < minimumDigits) {
         digits = digits.padStart(minimumDigits, "0");
     }
@@ -83,20 +82,46 @@ export function integerFromDigits({
     const marker = markerText?.toLowerCase();
     if (marker !== undefined && markerBases[marker] !== base) return undefined;
 
-    let integer = 0n;
-    const baseInteger = BigInt(base);
     for (const character of digits) {
         const index = digitAlphabet.indexOf(character.toLowerCase());
         if (index < 0 || index >= base) return undefined;
-
-        integer = integer * baseInteger + BigInt(index);
     }
-    integer *= sign;
+
+    const integer = sign * bigIntFromDigits({ digits, base });
     if (
         integer >= BigInt(Number.MIN_SAFE_INTEGER) &&
         integer <= BigInt(Number.MAX_SAFE_INTEGER)
     ) {
         return Number(integer);
+    }
+
+    return integer;
+}
+
+/**
+ * Reads digits already checked against `base`.
+ *
+ * Bases 2, 8, 10, and 16 parse in linear time through `BigInt`. Another base
+ * multiplies once per digit, which is fast for the short text it usually is.
+ */
+function bigIntFromDigits({
+    digits,
+    base,
+}: {
+    digits: string;
+    base: number;
+}): bigint {
+    if (base === 10) return BigInt(digits);
+
+    const nativePrefix = nativePrefixes[base];
+    if (nativePrefix !== undefined) return BigInt(`${nativePrefix}${digits}`);
+
+    let integer = 0n;
+    const baseInteger = BigInt(base);
+    for (const character of digits) {
+        integer =
+            integer * baseInteger +
+            BigInt(digitAlphabet.indexOf(character.toLowerCase()));
     }
 
     return integer;

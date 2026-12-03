@@ -1,3 +1,5 @@
+import { midpointOf } from "../utils/quantile.util.js";
+
 /**
  * Returns the median of a copy of `values`. The input is not mutated. An empty list or a non-finite value returns `undefined`.
  */
@@ -13,5 +15,5 @@ export function median(values: readonly number[]): number | undefined {
 
     const lower = sorted[middle - 1] ?? upper;
 
-    return (lower + upper) / 2;
+    return midpointOf({ lower, upper });
 }

@@ -53,7 +53,7 @@ padEnd({ value: "a", maximumLength: 3 });
 
 ## Edge cases
 
-A string that is already long enough is unchanged.
+A string that is already long enough is unchanged. Throws `RangeError` when `maximumLength` is negative or not an integer.
 
 ## Related
 

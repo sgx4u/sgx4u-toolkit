@@ -7,8 +7,10 @@
  *
  *   node packages/unicode-guard/scripts/generate-unicode-data.mjs
  *
- * Node 22.12 and later ship ICU Unicode 17.0, which is the version these
- * tables target. Ideographic variation sequences come from the latest
+ * The tables target Unicode 17.0. The script, emoji, letter, and mark
+ * classes are read from the engine's own property escapes, which follow the
+ * engine's Unicode version (Node 22.12 ships Unicode 16), so the package skips
+ * a script the engine does not know. Ideographic variation sequences come from the latest
  * Ideographic Variation Database registered for that standard.
  */
 

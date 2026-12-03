@@ -1,4 +1,5 @@
 import type { DampArgumentsType } from "./damp.type.js";
+import { interpolateBetween } from "../utils/interpolation.util.js";
 /**
  * Frame-rate independent exponential smoothing. `smoothing` is the time constant in the same unit as `deltaTime`. After one time constant, about 37% of the gap remains. A smoothing of `0` snaps to `target`.
  */
@@ -18,5 +19,7 @@ export function damp(dampArguments: DampArgumentsType): number | undefined {
     if (smoothing === 0) return target;
 
     const blend = 1 - Math.exp(-deltaTime / smoothing);
-    return current + (target - current) * blend;
+
+    // The blend is in [0, 1], so the result stays between the two finite ends.
+    return interpolateBetween({ start: current, end: target, amount: blend });
 }

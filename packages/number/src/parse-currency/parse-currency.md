@@ -48,7 +48,7 @@ parseCurrency({ value: "₹1,00,000", locale: "en-IN", currency: "INR" });
 
 ## Edge cases
 
-A call throws a `RangeError` when `locale` or `currency` is passed and is not valid. Input the function cannot use returns `undefined`.
+A call throws a `RangeError` when `locale` or `currency` is passed and is not valid. Input the function cannot use returns `undefined`. A minus sign before or after the amount makes it negative, as does a pair of parentheses around it. A minus sign inside parentheses returns `undefined`.
 
 ## Related
 

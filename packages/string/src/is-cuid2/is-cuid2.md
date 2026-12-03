@@ -40,7 +40,7 @@ isCUID2("value");
 
 ## Edge cases
 
-A non-string returns `false`.
+A non-string returns `false`. Throws `TypeError` when `length` is present and is not a number. Throws `RangeError` when `length` is less than 1 or is not an integer.
 
 ## Related
 
