@@ -6,17 +6,23 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { ESLint } from "eslint";
 import { definePackageConfig, defineRootConfig } from "./index.js";
 
+/** @typedef {import("./types.d.ts").PackageRuntimeType} RuntimeType */
+
 const packageDirectory = path.dirname(fileURLToPath(import.meta.url));
 const repositoryRoot = path.resolve(packageDirectory, "../../..");
 
 /**
- * @param {"universal" | "edge" | "node"} runtime
+ * @param {RuntimeType} runtime
  * @param {string} sourceText
  */
 async function restrictedImportMessages(runtime, sourceText) {
     const eslint = new ESLint({
         cwd: packageDirectory,
         overrideConfigFile: true,
+        // typescript-eslint types its config objects without the index
+        // signature that ESLint's own config type declares. The objects are
+        // the same at run time, so only the types disagree.
+        // @ts-expect-error Incompatible declarations in two libraries.
         overrideConfig: configForRuntime(runtime),
     });
     const results = await eslint.lintText(sourceText, {
@@ -33,20 +39,21 @@ async function restrictedImportMessages(runtime, sourceText) {
 }
 
 /**
- * @param {import("eslint").Linter.Config[]} configs
+ * @param {import("typescript-eslint").ConfigArray} configs
  * @param {string} rootDirectory
  */
 function assertTsconfigRootDirectory(configs, rootDirectory) {
     const parserConfig = configs.find(
         (config) => config.languageOptions?.parser,
     );
-    assert.ok(parserConfig);
+    assert.ok(parserConfig?.languageOptions?.parserOptions);
     assert.equal(
         parserConfig.languageOptions.parserOptions.tsconfigRootDir,
         rootDirectory,
     );
 
     const lastConfig = configs.at(-1);
+    assert.ok(lastConfig?.languageOptions?.parserOptions);
     assert.equal(lastConfig.files, undefined);
     assert.equal(
         lastConfig.languageOptions.parserOptions.tsconfigRootDir,
@@ -177,7 +184,8 @@ test("universal rejects require, dynamic import, and import equals", async () =>
 });
 
 test("a template literal specifier without substitutions is checked like a string", async () => {
-    for (const [runtime, sourceText] of [
+    /** @type {[RuntimeType, string][]} */
+    const rejectedCases = [
         ["universal", "await import(`node:fs`);\n"],
         ["universal", "await import(`fs/promises`);\n"],
         ["universal", "require(`node:fs`);\n"],
@@ -185,19 +193,22 @@ test("a template literal specifier without substitutions is checked like a strin
         ["edge", "require(`vm`);\n"],
         ["node", "await import(`@sgx4u/example/src/feature.ts`);\n"],
         ["node", "require(`@sgx4u/example/dist/index.js`);\n"],
-    ]) {
+    ];
+    for (const [runtime, sourceText] of rejectedCases) {
         const messages = await restrictedImportMessages(runtime, sourceText);
         assert.equal(messages.length, 1, `${runtime}: ${sourceText}`);
     }
 });
 
 test("an allowed template literal specifier passes", async () => {
-    for (const [runtime, sourceText] of [
+    /** @type {[RuntimeType, string][]} */
+    const allowedCases = [
         ["universal", "await import(`@sgx4u/example`);\n"],
         ["edge", "await import(`node:fs`);\n"],
         ["node", "await import(`node:fs`);\n"],
         ["node", "require(`node:fs`);\n"],
-    ]) {
+    ];
+    for (const [runtime, sourceText] of allowedCases) {
         const messages = await restrictedImportMessages(runtime, sourceText);
         assert.equal(messages.length, 0, `${runtime}: ${sourceText}`);
     }
@@ -225,6 +236,7 @@ test("an unknown runtime throws instead of using the Node rules", () => {
     assert.throws(
         () =>
             definePackageConfig({
+                // @ts-expect-error The test passes a runtime the type rejects.
                 runtime: "web",
                 rootDir: packageDirectory,
             }),
@@ -241,6 +253,7 @@ test("an unknown runtime throws instead of using the Node rules", () => {
 
 test("rootDir is required and must be absolute", () => {
     assert.throws(
+        // @ts-expect-error The test omits the required rootDir.
         () => definePackageConfig({ runtime: "node" }),
         (error) => {
             assert.ok(error instanceof TypeError);
@@ -260,6 +273,7 @@ test("rootDir is required and must be absolute", () => {
         },
     );
     assert.throws(
+        // @ts-expect-error The test omits the required options.
         () => defineRootConfig(),
         (error) => {
             assert.ok(error instanceof TypeError);
@@ -380,10 +394,12 @@ test("the parser block parses tsdown.config.ts after several configs were loaded
         await import(pathToFileURL(path.join(repositoryRoot, configFile)).href);
     }
 
-    for (const [relativeDirectory, runtime] of [
+    /** @type {[string, RuntimeType][]} */
+    const typedPackages = [
         ["packages/config/tsdown-config", "node"],
         ["packages/config/vitest-config", "node"],
-    ]) {
+    ];
+    for (const [relativeDirectory, runtime] of typedPackages) {
         const directory = path.join(repositoryRoot, relativeDirectory);
         const configs = definePackageConfig({
             runtime,
@@ -393,17 +409,22 @@ test("the parser block parses tsdown.config.ts after several configs were loaded
             (config) => config.languageOptions?.parser,
         );
         const filePath = path.join(directory, "tsdown.config.ts");
+        const parser = parserConfig?.languageOptions?.parser;
+        assert.ok(
+            parser && "parseForESLint" in parser,
+            `${directory} has a parser with parseForESLint`,
+        );
+        assert.equal(typeof parser.parseForESLint, "function");
         try {
-            parserConfig.languageOptions.parser.parseForESLint(
-                readFileSync(filePath, "utf8"),
-                {
-                    ...parserConfig.languageOptions.parserOptions,
-                    filePath,
-                    sourceType: "module",
-                },
-            );
+            parser.parseForESLint(readFileSync(filePath, "utf8"), {
+                ...parserConfig?.languageOptions?.parserOptions,
+                filePath,
+                sourceType: "module",
+            });
         } catch (error) {
-            assert.fail(`${filePath}\n${error.message}`);
+            assert.fail(
+                `${filePath}\n${error instanceof Error ? error.message : String(error)}`,
+            );
         }
     }
 });
@@ -421,10 +442,14 @@ test("the root config ignores package directories and package configs do not", (
 });
 
 test("globals follow the runtime", () => {
+    /**
+     * @param {RuntimeType} runtime
+     */
     function globalsFor(runtime) {
         const configWithGlobals = configForRuntime(runtime).find(
             (config) => config.languageOptions?.globals,
         );
+        assert.ok(configWithGlobals?.languageOptions?.globals);
         return configWithGlobals.languageOptions.globals;
     }
 
@@ -489,7 +514,7 @@ function parsingErrors(results) {
 }
 
 /**
- * @param {"universal" | "edge" | "node"} runtime
+ * @param {RuntimeType} runtime
  */
 function configForRuntime(runtime) {
     return definePackageConfig({
