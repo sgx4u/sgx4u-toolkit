@@ -659,11 +659,11 @@ describe("toMarkdown", () => {
             expect(toMarkdown(links)).toBe("[y](/x) ".repeat(30_000).trim());
         });
 
-        it("resolves relative URLs against baseURL", () => {
+        it("resolves relative URLs against baseUrl", () => {
             expect(
                 toMarkdown({
                     html: '<a href="../p?q=1">x</a> <img src="i.png" alt="i">',
-                    baseURL: "https://example.com/a/b/",
+                    baseUrl: "https://example.com/a/b/",
                 }).markdown,
             ).toBe(
                 "[x](https://example.com/a/p?q=1) ![i](https://example.com/a/b/i.png)",
@@ -674,12 +674,12 @@ describe("toMarkdown", () => {
             expect(
                 toMarkdown({
                     html: '<a href="http://[bad">x</a>',
-                    baseURL: "https://example.com/",
+                    baseUrl: "https://example.com/",
                 }).markdown,
             ).toBe("[x](http://[bad)");
         });
 
-        it("keeps URLs as written without baseURL", () => {
+        it("keeps URLs as written without baseUrl", () => {
             expect(toMarkdown({ html: '<a href="../p">x</a>' }).markdown).toBe(
                 "[x](../p)",
             );
@@ -1538,7 +1538,7 @@ describe("toMarkdown", () => {
     });
 
     describe("the llm preset", () => {
-        const convertWithLLM = (html: string): string =>
+        const convertWithLlm = (html: string): string =>
             toMarkdown({ html, preset: "llm" }).markdown;
 
         it.each([
@@ -1760,7 +1760,7 @@ describe("toMarkdown", () => {
                 expected: "ab",
             },
         ])("converts $scenario", ({ html, expected }) => {
-            expect(convertWithLLM(html)).toBe(expected);
+            expect(convertWithLlm(html)).toBe(expected);
         });
 
         it("leaves everything in with the default preset", () => {
@@ -1781,13 +1781,13 @@ describe("toMarkdown", () => {
             ).toEqual(untrimmed(expected));
         });
 
-        it("adds dropElements and resolves baseURL on top of the preset", () => {
+        it("adds dropElements and resolves baseUrl on top of the preset", () => {
             expect(
                 toMarkdown({
                     html: "<nav>n</nav><section>s</section><p><a href='/a'>a</a></p>",
                     preset: "llm",
                     dropElements: ["SECTION"],
-                    baseURL: "https://example.com/",
+                    baseUrl: "https://example.com/",
                 }),
             ).toEqual(untrimmed("[a](https://example.com/a)"));
         });
@@ -1803,14 +1803,14 @@ describe("toMarkdown", () => {
         });
 
         it("returns an empty string when only chrome is left", () => {
-            expect(convertWithLLM("<nav>a</nav><footer>b</footer>")).toBe("");
+            expect(convertWithLlm("<nav>a</nav><footer>b</footer>")).toBe("");
         });
 
         it("handles a deep tree and many nodes", () => {
             const nested = `<nav>n</nav>${"<div>".repeat(2000)}x${"</div>".repeat(2000)}`;
-            expect(convertWithLLM(nested)).toBe("x");
+            expect(convertWithLlm(nested)).toBe("x");
             expect(
-                convertWithLLM(`${"<p hidden>h</p><p>k</p>".repeat(5000)}`),
+                convertWithLlm(`${"<p hidden>h</p><p>k</p>".repeat(5000)}`),
             ).toBe(Array.from({ length: 5000 }, () => "k").join("\n\n"));
         });
     });
@@ -1826,7 +1826,7 @@ describe("toMarkdown", () => {
             expect(
                 toMarkdown({
                     html: "x",
-                    baseURL: undefined,
+                    baseUrl: undefined,
                     dropElements: undefined,
                 } as unknown as Parameters<typeof toMarkdown>[0]),
             ).toEqual(untrimmed("x"));
@@ -1871,24 +1871,24 @@ describe("toMarkdown", () => {
             );
         });
 
-        it("throws TypeError when baseURL is not a string", () => {
+        it("throws TypeError when baseUrl is not a string", () => {
             expect(() =>
-                toMarkdown({ html: "", baseURL: 1 } as unknown as {
+                toMarkdown({ html: "", baseUrl: 1 } as unknown as {
                     html: string;
                 }),
             ).toThrow(
                 new TypeError(
-                    'toMarkdown: expected "options.baseURL" to be a string, but received 1.',
+                    'toMarkdown: expected "options.baseUrl" to be a string, but received 1.',
                 ),
             );
         });
 
         it.each(["", "/relative", "not a url"])(
-            "throws RangeError when baseURL is %j",
-            (baseURL) => {
-                expect(() => toMarkdown({ html: "", baseURL })).toThrow(
+            "throws RangeError when baseUrl is %j",
+            (baseUrl) => {
+                expect(() => toMarkdown({ html: "", baseUrl })).toThrow(
                     new RangeError(
-                        `toMarkdown: expected "options.baseURL" to be an absolute URL, but received ${JSON.stringify(baseURL)}.`,
+                        `toMarkdown: expected "options.baseUrl" to be an absolute URL, but received ${JSON.stringify(baseUrl)}.`,
                     ),
                 );
             },

@@ -8,13 +8,13 @@ import {
     longestRunLength,
     renderInlineContent,
     renderParagraph,
-    type HTMLElementNodeType,
+    type HtmlElementNodeType,
     type RenderOptionsType,
 } from "./render-inline.js";
 import { renderTable } from "./render-table.js";
 
 /** One finished Markdown block. */
-interface BlockType {
+type BlockType = {
     text: string;
     /**
      * The marker character when the block is a list. A list item joins a
@@ -22,7 +22,7 @@ interface BlockType {
      * another uses the other marker so the two do not merge.
      */
     listMarker?: ListMarkerType;
-}
+};
 
 type ListMarkerType = "-" | "*" | "." | ")";
 
@@ -82,7 +82,7 @@ function pushText(
 }
 
 function renderBlockElement(
-    node: HTMLElementNodeType,
+    node: HtmlElementNodeType,
     options: RenderOptionsType,
     previousBlock: BlockType | undefined,
 ): BlockType[] {
@@ -143,7 +143,7 @@ function renderBlockElement(
  * CommonMark would read it as an optional closing sequence.
  */
 function renderHeading(
-    node: HTMLElementNodeType,
+    node: HtmlElementNodeType,
     options: RenderOptionsType,
 ): string {
     const raw = renderInlineContent(node.children, options, initialInlineState);
@@ -167,7 +167,7 @@ function renderHeading(
  * in the code, so the code cannot close it.
  */
 function renderCodeBlock(
-    node: HTMLElementNodeType,
+    node: HtmlElementNodeType,
     options: RenderOptionsType,
 ): string {
     let code = collectText(node, options);
@@ -181,7 +181,7 @@ function renderCodeBlock(
     return `${fence}${language}\n${body}${fence}`;
 }
 
-function readCodeLanguage(node: HTMLElementNodeType): string {
+function readCodeLanguage(node: HtmlElementNodeType): string {
     const elementChildren = node.children.filter(
         (child) => child.type !== "text" || child.text.trim() !== "",
     );
@@ -200,7 +200,7 @@ function readCodeLanguage(node: HTMLElementNodeType): string {
 }
 
 function readLanguageClass(
-    node: HTMLElementNodeType | undefined,
+    node: HtmlElementNodeType | undefined,
 ): string | undefined {
     const className = node?.attributes.find(
         (attribute) => attribute.name === "class",
@@ -210,7 +210,7 @@ function readLanguageClass(
 }
 
 function renderBlockquote(
-    node: HTMLElementNodeType,
+    node: HtmlElementNodeType,
     options: RenderOptionsType,
 ): string {
     const content = joinBlocks(renderBlocks(node.children, options));
@@ -234,7 +234,7 @@ function renderBlockquote(
  * reads.
  */
 function renderList(
-    node: HTMLElementNodeType,
+    node: HtmlElementNodeType,
     options: RenderOptionsType,
     marker: ListMarkerType,
 ): string {
@@ -336,7 +336,7 @@ function joinListItemBlocks(blocks: readonly BlockType[]): {
  * CommonMark accepts at most nine digits and no sign, so any other value
  * falls back to 1.
  */
-function readListStart(node: HTMLElementNodeType): number {
+function readListStart(node: HtmlElementNodeType): number {
     const start = node.attributes.find(
         (attribute) => attribute.name === "start",
     )?.value;
@@ -372,7 +372,7 @@ function prefixBlock(text: string, marker: string): string {
  * A `div` that groups terms and descriptions is looked through.
  */
 function renderDefinitionList(
-    node: HTMLElementNodeType,
+    node: HtmlElementNodeType,
     options: RenderOptionsType,
 ): string {
     const groups: string[][] = [];
@@ -421,7 +421,7 @@ function readDefinitionEntries(nodes: readonly HTMLNodeType[]): HTMLNodeType[] {
 }
 
 function renderTerm(
-    node: HTMLElementNodeType,
+    node: HtmlElementNodeType,
     options: RenderOptionsType,
 ): string {
     const raw = renderInlineContent(node.children, options, {

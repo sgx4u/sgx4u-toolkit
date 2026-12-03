@@ -3,15 +3,15 @@ import type { HTMLNodeType } from "@sgx4u/string/html-parser";
 import { isInlineElementName } from "./element-names.js";
 import { escapeLineStart, escapeMarkdownText } from "./escape-markdown-text.js";
 
-export type HTMLElementNodeType = Extract<HTMLNodeType, { type: "element" }>;
+export type HtmlElementNodeType = Extract<HTMLNodeType, { type: "element" }>;
 
 /** Settings that every renderer reads. */
-export interface RenderOptionsType {
+export type RenderOptionsType = {
     /** Lowercase names of elements removed with their content. */
     droppedElementNames: ReadonlySet<string>;
     /** Absolute URL for relative `href` and `src`, or `undefined` to keep them. */
-    baseURL: string | undefined;
-}
+    baseUrl: string | undefined;
+};
 
 /**
  * Which delimiters are already open around the current node.
@@ -19,12 +19,12 @@ export interface RenderOptionsType {
  * Nested `<b><b>x</b></b>` would otherwise emit `****x****`, and a link
  * inside a link is not valid Markdown.
  */
-export interface InlineStateType {
+export type InlineStateType = {
     isInsideLink: boolean;
     isInsideStrong: boolean;
     isInsideEmphasis: boolean;
     isInsideStrikethrough: boolean;
-}
+};
 
 export const initialInlineState: InlineStateType = {
     isInsideLink: false,
@@ -115,7 +115,7 @@ function mergeAdjacentMarks(
             continue;
         }
 
-        const children = (node as HTMLElementNodeType).children;
+        const children = (node as HtmlElementNodeType).children;
         run ??= [...previous.children];
         for (const child of children) run.push(child);
         merged[merged.length - 1] = { ...previous, children: run };
@@ -150,7 +150,7 @@ function renderInlineNode(
     }
 
     // Comments and dropped elements are skipped in mergeAdjacentMarks.
-    const element = node as HTMLElementNodeType;
+    const element = node as HtmlElementNodeType;
     switch (element.name) {
         case "br":
             return "\n";
@@ -210,7 +210,7 @@ function renderInlineNode(
 }
 
 function renderDelimited(
-    node: HTMLElementNodeType,
+    node: HtmlElementNodeType,
     options: RenderOptionsType,
     state: InlineStateType,
     stateKey: Exclude<keyof InlineStateType, "isInsideLink">,
@@ -278,7 +278,7 @@ function hasLetterOrNumber(text: string): boolean {
 }
 
 function renderLink(
-    node: HTMLElementNodeType,
+    node: HtmlElementNodeType,
     options: RenderOptionsType,
     state: InlineStateType,
 ): string {
@@ -291,7 +291,7 @@ function renderLink(
         return content;
     }
 
-    const destination = formatDestination(resolveURL(href, options.baseURL));
+    const destination = formatDestination(resolveUrl(href, options.baseUrl));
     const title = formatTitle(readAttribute(node, "title"));
     const linkSuffix = `(${destination}${title})`;
     if (content.trim() === "") {
@@ -302,15 +302,15 @@ function renderLink(
 }
 
 function renderImage(
-    node: HTMLElementNodeType,
+    node: HtmlElementNodeType,
     options: RenderOptionsType,
 ): string {
     const alternativeText = escapeMarkdownText(
         collapseWhitespace(readAttribute(node, "alt") ?? "").trim(),
     );
-    const source = resolveURL(
+    const source = resolveUrl(
         readAttribute(node, "src") ?? "",
-        options.baseURL,
+        options.baseUrl,
     );
     if (source === "") {
         return alternativeText;
@@ -321,25 +321,25 @@ function renderImage(
 }
 
 export function readAttribute(
-    node: HTMLElementNodeType,
+    node: HtmlElementNodeType,
     name: string,
 ): string | undefined {
     return node.attributes.find((attribute) => attribute.name === name)?.value;
 }
 
 /**
- * Strips what the URL parser strips, then resolves against `baseURL`.
+ * Strips what the URL parser strips, then resolves against `baseUrl`.
  *
  * A value the URL parser rejects is kept as written.
  */
-function resolveURL(value: string, baseURL: string | undefined): string {
+function resolveUrl(value: string, baseUrl: string | undefined): string {
     const stripped = trimControlsAndSpaces(value.replace(/[\t\n\r]/g, ""));
-    if (baseURL === undefined || stripped === "") {
+    if (baseUrl === undefined || stripped === "") {
         return stripped;
     }
 
     try {
-        return new URL(stripped, baseURL).href;
+        return new URL(stripped, baseUrl).href;
     } catch {
         return stripped;
     }
@@ -430,7 +430,7 @@ export function longestRunLength(text: string, character: string): number {
  * Dropped elements and comments add nothing.
  */
 export function collectText(
-    node: HTMLElementNodeType,
+    node: HtmlElementNodeType,
     options: RenderOptionsType,
 ): string {
     let text = "";

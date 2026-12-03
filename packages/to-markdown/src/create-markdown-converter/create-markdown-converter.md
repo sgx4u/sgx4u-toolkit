@@ -25,24 +25,24 @@ function createMarkdownConverter(
 - **Type:** `Omit<ToMarkdownArgumentsType, "html">`
 - **Required:** no
 - **Default:** `{}`
-- **Meaning:** The defaults for every call: `preset`, `baseURL`, `dropElements`, `maxTokens`, `countTokens`, `truncationMarker`, and `minimumCodeLines`, each as documented for [`toMarkdown`](../to-markdown/to-markdown.md). A value that is not an object throws `TypeError`. A bad option throws when the converter is created, with a path such as `config.maxTokens`, not on the first call.
+- **Meaning:** The defaults for every call: `preset`, `baseUrl`, `dropElements`, `maxTokens`, `countTokens`, `truncationMarker`, and `minimumCodeLines`, each as documented for [`toMarkdown`](../to-markdown/to-markdown.md). A value that is not an object throws `TypeError`. A bad option throws when the converter is created, with a path such as `config.maxTokens`, not on the first call.
 
 ## Examples
 
 ```ts
 const toPrompt = createMarkdownConverter({
     preset: "llm",
-    baseURL: "https://example.com/",
+    baseUrl: "https://example.com/",
     maxTokens: 2000,
 });
 
 toPrompt.toMarkdown('<nav>Menu</nav><p><a href="/a">A</a></p>');
 // "[A](https://example.com/a)"
 
-toPrompt.toMarkdown({ html: pageHTML, maxTokens: 500 }).truncated;
+toPrompt.toMarkdown({ html: pageHtml, maxTokens: 500 }).truncated;
 // true when the page needs more than 500 tokens
 
-toPrompt.toMarkdown({ html: pageHTML, truncationMarker: null }).markdown;
+toPrompt.toMarkdown({ html: pageHtml, truncationMarker: null }).markdown;
 // the page cut to 2000 tokens, with no marker
 ```
 
