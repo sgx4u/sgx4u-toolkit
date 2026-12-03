@@ -22,7 +22,7 @@ export function defineOwnProperty(
  * Shallow-copies a container without walking through `Object.assign` or
  * spread, both of which copy `"__proto__"` by assignment.
  */
-export function cloneJSONContainer(value: object): object {
+export function cloneJsonContainer(value: object): object {
     if (Array.isArray(value)) return value.slice();
 
     const clone: object = {};

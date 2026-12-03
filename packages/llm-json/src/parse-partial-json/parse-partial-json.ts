@@ -4,10 +4,10 @@ import {
     assertText,
     assertTruncatedNumber,
 } from "../utils/assert-json-options.util.js";
-import { readJSONValue } from "../utils/read-json-value.util.js";
+import { readJsonValue } from "../utils/read-json-value.util.js";
 import type {
-    ParsePartialJSONOptions,
-    ParsePartialJSONResult,
+    ParsePartialJsonOptions,
+    ParsePartialJsonResult,
 } from "./parse-partial-json.type.js";
 
 /**
@@ -19,27 +19,27 @@ import type {
  * @throws {TypeError} When `text` is not a string, `options` is not an object, or `truncatedNumber` is not `"drop"` or `"keep"`.
  * @throws {RangeError} When `maximumDepth` is not an integer greater than or equal to 1.
  * @example
- * parsePartialJSON('{"a": 12'); // { value: {}, complete: false, truncatedAt: "/a" }
+ * parsePartialJson('{"a": 12'); // { value: {}, complete: false, truncatedAt: "/a" }
  */
-export function parsePartialJSON(
+export function parsePartialJson(
     text: string,
-    options?: ParsePartialJSONOptions,
-): ParsePartialJSONResult | undefined {
-    assertText(text, "parsePartialJSON", "text");
-    assertOptionsObject(options, "parsePartialJSON", "options");
+    options?: ParsePartialJsonOptions,
+): ParsePartialJsonResult | undefined {
+    assertText(text, "parsePartialJson", "text");
+    assertOptionsObject(options, "parsePartialJson", "options");
     const optionRecord = options ?? {};
     const maximumDepth = assertMaximumDepth(
         optionRecord.maximumDepth,
-        "parsePartialJSON",
+        "parsePartialJson",
         "options.maximumDepth",
     );
     const truncatedNumber = assertTruncatedNumber(
         optionRecord.truncatedNumber,
-        "parsePartialJSON",
+        "parsePartialJson",
         "options.truncatedNumber",
     );
 
-    const read = readJSONValue(text, {
+    const read = readJsonValue(text, {
         mode: "strict",
         maximumDepth,
         truncatedNumber,

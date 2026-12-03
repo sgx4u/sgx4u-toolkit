@@ -1,7 +1,7 @@
 import { describeReceived, formatExpectedError } from "@sgx4u/internal";
 
 /** One chunk from a JSON byte or text stream. */
-export type JSONStreamChunk = string | Uint8Array;
+export type JsonStreamChunk = string | Uint8Array;
 
 /**
  * A web `ReadableStream` of text or bytes.
@@ -9,24 +9,24 @@ export type JSONStreamChunk = string | Uint8Array;
  * The shape is structural so a host stream is accepted without importing a
  * runtime.
  */
-export interface JSONReadableStream {
+export type JsonReadableStream = {
     getReader(): {
-        read(): Promise<{ done: boolean; value?: JSONStreamChunk }>;
+        read(): Promise<{ done: boolean; value?: JsonStreamChunk }>;
         cancel(): Promise<void>;
         releaseLock(): void;
     };
-}
+};
 
 /** Text or bytes, as a stream or any async iterable. */
-export type JSONStreamSource =
-    JSONReadableStream | AsyncIterable<JSONStreamChunk>;
+export type JsonStreamSource =
+    JsonReadableStream | AsyncIterable<JsonStreamChunk>;
 
 /** Throws when `source` cannot produce chunks. */
-export function assertJSONStreamSource(
+export function assertJsonStreamSource(
     source: unknown,
     functionName: string,
     parameterPath: string,
-): asserts source is JSONStreamSource {
+): asserts source is JsonStreamSource {
     if (typeof source !== "object" || source === null) {
         throw new TypeError(
             formatExpectedError(
@@ -54,11 +54,11 @@ export function assertJSONStreamSource(
  * A `ReadableStream` reader is cancelled when the iterator is closed, which
  * releases its lock. An async iterable's own `return` is called instead.
  */
-export function openJSONSource(
-    source: JSONStreamSource,
+export function openJsonSource(
+    source: JsonStreamSource,
     functionName: string,
     parameterPath: string,
-): AsyncIterator<JSONStreamChunk> {
+): AsyncIterator<JsonStreamChunk> {
     if (isReadableStream(source)) {
         return readerIterator(source, functionName, parameterPath);
     }
@@ -72,7 +72,7 @@ export function openJSONSource(
  * through unchanged.
  */
 export function createStreamDecoder(): {
-    decode: (chunk: JSONStreamChunk) => string;
+    decode: (chunk: JsonStreamChunk) => string;
     flush: () => string;
 } {
     const decoder = new TextDecoder("utf-8", { fatal: false });
@@ -90,7 +90,7 @@ export function createStreamDecoder(): {
     };
 }
 
-function isReadableStream(source: object): source is JSONReadableStream {
+function isReadableStream(source: object): source is JsonReadableStream {
     return (
         "getReader" in source &&
         typeof (source as { getReader?: unknown }).getReader === "function"
@@ -99,7 +99,7 @@ function isReadableStream(source: object): source is JSONReadableStream {
 
 function isAsyncIterable(
     source: object,
-): source is AsyncIterable<JSONStreamChunk> {
+): source is AsyncIterable<JsonStreamChunk> {
     return (
         typeof (source as { [Symbol.asyncIterator]?: unknown })[
             Symbol.asyncIterator
@@ -108,10 +108,10 @@ function isAsyncIterable(
 }
 
 function readerIterator(
-    source: JSONReadableStream,
+    source: JsonReadableStream,
     functionName: string,
     parameterPath: string,
-): AsyncIterator<JSONStreamChunk> {
+): AsyncIterator<JsonStreamChunk> {
     const reader = source.getReader();
     let released = false;
 
@@ -130,7 +130,7 @@ function readerIterator(
     return {
         async next() {
             if (released) return { done: true, value: undefined };
-            let result: { done: boolean; value?: JSONStreamChunk };
+            let result: { done: boolean; value?: JsonStreamChunk };
             try {
                 result = await reader.read();
             } catch (error) {
@@ -157,6 +157,6 @@ function readerIterator(
     };
 }
 
-function isChunk(value: unknown): value is JSONStreamChunk {
+function isChunk(value: unknown): value is JsonStreamChunk {
     return typeof value === "string" || value instanceof Uint8Array;
 }

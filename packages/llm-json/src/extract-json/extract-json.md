@@ -1,17 +1,17 @@
-# `extractJSON`
+# `extractJson`
 
 Returns the first JSON object or array in `text`, including a truncated one.
 
 ## Import
 
 ```ts
-import { extractJSON } from "@sgx4u/llm-json";
+import { extractJson } from "@sgx4u/llm-json";
 ```
 
 ## Signature
 
 ```ts
-function extractJSON(text: string): string | undefined;
+function extractJson(text: string): string | undefined;
 ```
 
 ## Parameters
@@ -26,10 +26,10 @@ function extractJSON(text: string): string | undefined;
 ## Examples
 
 ```ts
-extractJSON('Sure {"a": 1} thanks');
+extractJson('Sure {"a": 1} thanks');
 // '{"a": 1}'
 
-extractJSON("here [1, 2");
+extractJson("here [1, 2");
 // "[1, 2"
 ```
 
@@ -39,5 +39,5 @@ A ` ```json ` fence is used before an untagged fence, and either fence is used b
 
 ## Related
 
-- [`repairJSON`](../repair-json/repair-json.md) turns this slice into strict JSON text.
-- [`parsePartialJSON`](../parse-partial-json/parse-partial-json.md) parses strict JSON and does not search through prose.
+- [`repairJson`](../repair-json/repair-json.md) turns this slice into strict JSON text.
+- [`parsePartialJson`](../parse-partial-json/parse-partial-json.md) parses strict JSON and does not search through prose.

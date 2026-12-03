@@ -9,23 +9,23 @@ import {
 import { formatExpectedError } from "@sgx4u/internal";
 
 import {
-    assertJSONStreamSource,
+    assertJsonStreamSource,
     createStreamDecoder,
-    openJSONSource,
-    type JSONStreamSource,
+    openJsonSource,
+    type JsonStreamSource,
 } from "../utils/open-json-source.util.js";
 import {
-    createJSONReader,
-    finishJSONReader,
-    publishJSONSnapshot,
-    pushJSONText,
+    createJsonReader,
+    finishJsonReader,
+    publishJsonSnapshot,
+    pushJsonText,
     type ReaderState,
 } from "../utils/read-json-value.util.js";
 import type {
-    CreateJSONStreamOptions,
-    JSONStream,
-    JSONStreamEmitMode,
-    JSONStreamUpdate,
+    CreateJsonStreamOptions,
+    JsonStream,
+    JsonStreamEmitMode,
+    JsonStreamUpdate,
 } from "./create-json-stream.type.js";
 
 /**
@@ -42,31 +42,31 @@ import type {
  * @throws {RangeError} When `maximumDepth` is not an integer greater than or equal to 1.
  * @example
  * const updates = [];
- * for await (const update of createJSONStream().read(stream)) updates.push(update);
+ * for await (const update of createJsonStream().read(stream)) updates.push(update);
  */
-export function createJSONStream<Output = unknown>(
-    options?: CreateJSONStreamOptions<Output>,
-): JSONStream<Output> {
-    assertOptionsObject(options, "createJSONStream", "options");
+export function createJsonStream<Output = unknown>(
+    options?: CreateJsonStreamOptions<Output>,
+): JsonStream<Output> {
+    assertOptionsObject(options, "createJsonStream", "options");
     const source = options ?? {};
-    assertSchema(source.schema, "createJSONStream", "options.schema");
+    assertSchema(source.schema, "createJsonStream", "options.schema");
     const emit = assertEmit(source.emit);
     const maximumDepth = assertMaximumDepth(
         source.maximumDepth,
-        "createJSONStream",
+        "createJsonStream",
         "options.maximumDepth",
     );
     const schema = source.schema;
 
     return {
-        read(streamSource: JSONStreamSource) {
-            assertJSONStreamSource(streamSource, "createJSONStream", "source");
-            const chunks = openJSONSource(
+        read(streamSource: JsonStreamSource) {
+            assertJsonStreamSource(streamSource, "createJsonStream", "source");
+            const chunks = openJsonSource(
                 streamSource,
-                "createJSONStream",
+                "createJsonStream",
                 "source",
             );
-            const updates = readJSONStream({
+            const updates = readJsonStream({
                 chunks,
                 emit,
                 maximumDepth,
@@ -78,7 +78,7 @@ export function createJSONStream<Output = unknown>(
                         next: () => updates.next(),
                         async return(
                             value: undefined,
-                        ): Promise<IteratorResult<JSONStreamUpdate<Output>>> {
+                        ): Promise<IteratorResult<JsonStreamUpdate<Output>>> {
                             // Cancel the source before closing the generator, so a
                             // read that is still waiting can finish.
                             await chunks.return?.();
@@ -91,12 +91,12 @@ export function createJSONStream<Output = unknown>(
     };
 }
 
-function assertEmit(emit: unknown): JSONStreamEmitMode {
+function assertEmit(emit: unknown): JsonStreamEmitMode {
     if (emit === undefined) return "changes";
     if (emit !== "changes" && emit !== "every-chunk") {
         throw new TypeError(
             formatExpectedError(
-                "createJSONStream",
+                "createJsonStream",
                 "options.emit",
                 '"changes" or "every-chunk"',
                 emit,
@@ -106,17 +106,17 @@ function assertEmit(emit: unknown): JSONStreamEmitMode {
     return emit;
 }
 
-async function* readJSONStream<Output>(input: {
+async function* readJsonStream<Output>(input: {
     chunks: AsyncIterator<
-        import("../utils/open-json-source.util.js").JSONStreamChunk
+        import("../utils/open-json-source.util.js").JsonStreamChunk
     >;
-    emit: JSONStreamEmitMode;
+    emit: JsonStreamEmitMode;
     maximumDepth: number;
-    schema: CreateJSONStreamOptions<Output>["schema"];
-}): AsyncGenerator<JSONStreamUpdate<Output>> {
+    schema: CreateJsonStreamOptions<Output>["schema"];
+}): AsyncGenerator<JsonStreamUpdate<Output>> {
     const iterator = input.chunks;
     const decoder = createStreamDecoder();
-    const state = createJSONReader({
+    const state = createJsonReader({
         mode: "strict",
         maximumDepth: input.maximumDepth,
         truncatedNumber: "drop",
@@ -132,7 +132,7 @@ async function* readJSONStream<Output>(input: {
             const step = await iterator.next();
             if (step.done) break;
             const text = decoder.decode(step.value);
-            if (text.length > 0) pushJSONText(state, text);
+            if (text.length > 0) pushJsonText(state, text);
             if (state.failed) return;
             const update = seen.take(state, input.emit === "every-chunk");
             // With a schema, the complete update waits for the end of the
@@ -149,9 +149,9 @@ async function* readJSONStream<Output>(input: {
         }
 
         const flushed = decoder.flush();
-        if (flushed.length > 0) pushJSONText(state, flushed);
+        if (flushed.length > 0) pushJsonText(state, flushed);
         if (state.failed) return;
-        finishJSONReader(state);
+        finishJsonReader(state);
         if (state.failed || !state.rootSet) return;
 
         const finalUpdate = seen.take(state, false);
@@ -174,7 +174,7 @@ async function validatedUpdate<Output>(
     schema: StandardSchemaV1<unknown, Output>,
     value: unknown,
     complete: boolean,
-): Promise<JSONStreamUpdate<Output>> {
+): Promise<JsonStreamUpdate<Output>> {
     const validated = await validateWithSchema(schema, value);
     if (validated.ok) {
         return {
@@ -200,7 +200,7 @@ class SeenUpdate {
         state: ReaderState,
         force: boolean,
     ): { value: DeepPartial<unknown>; complete: boolean } | undefined {
-        const snapshot = publishJSONSnapshot(state);
+        const snapshot = publishJsonSnapshot(state);
         if (!snapshot.hasValue || snapshot.failed) return undefined;
         const changed =
             !this.hasValue ||

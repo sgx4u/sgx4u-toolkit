@@ -1,8 +1,8 @@
 import { defaultMaximumDepth } from "../constants/default-maximum-depth.constants.js";
-import { extractJSON } from "../extract-json/extract-json.js";
+import { extractJson } from "../extract-json/extract-json.js";
 import { assertText } from "../utils/assert-json-options.util.js";
-import { isStrictJSON } from "../utils/is-strict-json.util.js";
-import { readJSONValue } from "../utils/read-json-value.util.js";
+import { isStrictJson } from "../utils/is-strict-json.util.js";
+import { readJsonValue } from "../utils/read-json-value.util.js";
 
 /**
  * Returns strict JSON text for model output, or `undefined` when it cannot.
@@ -15,22 +15,22 @@ import { readJSONValue } from "../utils/read-json-value.util.js";
  * @returns Strict JSON text, or `undefined` when no value can be repaired.
  * @throws {TypeError} When `text` is not a string.
  * @example
- * repairJSON('{a: 1,}'); // '{"a":1}'
+ * repairJson('{a: 1,}'); // '{"a":1}'
  */
-export function repairJSON(text: string): string | undefined {
-    assertText(text, "repairJSON", "text");
+export function repairJson(text: string): string | undefined {
+    assertText(text, "repairJson", "text");
     // Check the whole text before scanning for a bracket. A JSON string such
     // as `"["` contains `[` but is already one value. Extraction would treat
     // that bracket as the start of an array.
     const trimmedText = trimOuterWhitespace(text);
     if (trimmedText.length === 0) return undefined;
-    if (isStrictJSON(trimmedText)) return trimmedText;
+    if (isStrictJson(trimmedText)) return trimmedText;
 
     // With no object or array to extract, the whole text may still be one
     // repairable primitive, such as `True` or `'hello'`.
-    const source = extractJSON(text) ?? trimmedText;
+    const source = extractJson(text) ?? trimmedText;
 
-    const read = readJSONValue(source, {
+    const read = readJsonValue(source, {
         mode: "repair",
         maximumDepth: defaultMaximumDepth,
         truncatedNumber: "keep",
@@ -43,12 +43,12 @@ export function repairJSON(text: string): string | undefined {
 function trimOuterWhitespace(text: string): string {
     let start = 0;
     let end = text.length;
-    while (start < end && isJSONWhitespace(text[start])) start += 1;
-    while (end > start && isJSONWhitespace(text[end - 1])) end -= 1;
+    while (start < end && isJsonWhitespace(text[start])) start += 1;
+    while (end > start && isJsonWhitespace(text[end - 1])) end -= 1;
     return text.slice(start, end);
 }
 
-function isJSONWhitespace(character: string | undefined): boolean {
+function isJsonWhitespace(character: string | undefined): boolean {
     return (
         character === " " ||
         character === "\n" ||

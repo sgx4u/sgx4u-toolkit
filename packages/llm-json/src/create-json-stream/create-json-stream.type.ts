@@ -1,14 +1,14 @@
 import type { DeepPartial } from "../types/deep-partial.type.js";
 import type { StandardSchemaV1 } from "../types/standard-schema.type.js";
-import type { JSONStreamSource } from "../utils/open-json-source.util.js";
+import type { JsonStreamSource } from "../utils/open-json-source.util.js";
 
 /** When a stream read yields an update. */
-export type JSONStreamEmitMode = "changes" | "every-chunk";
+export type JsonStreamEmitMode = "changes" | "every-chunk";
 
 /**
- * Options for `createJSONStream`.
+ * Options for `createJsonStream`.
  */
-export interface CreateJSONStreamOptions<Output> {
+export type CreateJsonStreamOptions<Output> = {
     /**
      * Standard Schema checked once, when the value is complete.
      *
@@ -26,7 +26,7 @@ export interface CreateJSONStreamOptions<Output> {
      *
      * @defaultValue "changes"
      */
-    emit?: JSONStreamEmitMode;
+    emit?: JsonStreamEmitMode;
 
     /**
      * Deepest container nesting that is still parsed.
@@ -34,7 +34,7 @@ export interface CreateJSONStreamOptions<Output> {
      * @defaultValue 512
      */
     maximumDepth?: number;
-}
+};
 
 /**
  * One update from a JSON stream.
@@ -42,7 +42,7 @@ export interface CreateJSONStreamOptions<Output> {
  * `issues` is present on the last update when a schema was given and the
  * value is complete.
  */
-export interface JSONStreamUpdate<Output> {
+export type JsonStreamUpdate<Output> = {
     /** The value so far. A pending number is not included. */
     value: DeepPartial<Output>;
 
@@ -51,14 +51,14 @@ export interface JSONStreamUpdate<Output> {
 
     /** Schema issues. Present only on the final complete update. */
     issues?: readonly StandardSchemaV1.Issue[];
-}
+};
 
-/** A reader bound to the options from `createJSONStream`. */
-export interface JSONStream<Output> {
+/** A reader bound to the options from `createJsonStream`. */
+export type JsonStream<Output> = {
     /**
      * Reads `source` and yields parsed updates.
      *
      * Cancelling the iteration releases the reader.
      */
-    read(source: JSONStreamSource): AsyncIterable<JSONStreamUpdate<Output>>;
-}
+    read(source: JsonStreamSource): AsyncIterable<JsonStreamUpdate<Output>>;
+};

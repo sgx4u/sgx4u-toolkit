@@ -1,18 +1,18 @@
 import type {
-    LLMJSONResult,
-    ParseLLMJSONOptions,
+    LlmJsonResult,
+    ParseLlmJsonOptions,
 } from "../parse-llm-json/parse-llm-json.type.js";
 import type { StandardSchemaV1 } from "../types/standard-schema.type.js";
 
 /**
- * Defaults stored by `createLLMJSON`.
+ * Defaults stored by `createLlmJson`.
  *
  * A defined field on a later call replaces the stored default for that
  * call. An omitted field, or one set to `undefined`, keeps the stored
  * default. Instances do not share objects, and nothing is written to
  * module state.
  */
-export interface CreateLLMJSONOptions<Output> {
+export type CreateLlmJsonOptions<Output> = {
     /**
      * Standard Schema checked after a value is read.
      *
@@ -44,11 +44,11 @@ export interface CreateLLMJSONOptions<Output> {
      * @defaultValue 512
      */
     maximumDepth?: number;
-}
+};
 
-/** `parseLLMJSON` with the defaults from `createLLMJSON` already applied. */
-export interface LLMJSONInstance<Output> {
-    parseLLMJSON: (
-        options: ParseLLMJSONOptions<Output>,
-    ) => Promise<LLMJSONResult<Output> | undefined>;
-}
+/** `parseLlmJson` with the defaults from `createLlmJson` already applied. */
+export type LlmJsonInstance<Output> = {
+    parseLlmJson: (
+        options: ParseLlmJsonOptions<Output>,
+    ) => Promise<LlmJsonResult<Output> | undefined>;
+};

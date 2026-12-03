@@ -1,19 +1,19 @@
-# `parseLLMJSON`
+# `parseLlmJson`
 
 Extracts JSON from model output, repairs it, and validates it.
 
 ## Import
 
 ```ts
-import { parseLLMJSON } from "@sgx4u/llm-json";
+import { parseLlmJson } from "@sgx4u/llm-json";
 ```
 
 ## Signature
 
 ```ts
-function parseLLMJSON<Output = unknown>(
-    options: ParseLLMJSONOptions<Output>,
-): Promise<LLMJSONResult<Output> | undefined>;
+function parseLlmJson<Output = unknown>(
+    options: ParseLlmJsonOptions<Output>,
+): Promise<LlmJsonResult<Output> | undefined>;
 ```
 
 ## Parameters
@@ -56,10 +56,10 @@ function parseLLMJSON<Output = unknown>(
 ## Examples
 
 ````ts
-await parseLLMJSON({ text: '```json\n{"a":1}\n```' });
+await parseLlmJson({ text: '```json\n{"a":1}\n```' });
 // { value: { a: 1 }, complete: true, issues: [] }
 
-await parseLLMJSON({ text: '{"a": 12', partial: true });
+await parseLlmJson({ text: '{"a": 12', partial: true });
 // { value: {}, complete: false, issues: [] }
 ````
 
@@ -69,5 +69,5 @@ A complete JSON string that contains `{` or `[`, such as `"{"`, is kept as that 
 
 ## Related
 
-- [`createLLMJSON`](../create-llm-json/create-llm-json.md) binds these options as defaults.
-- [`parsePartialJSON`](../parse-partial-json/parse-partial-json.md) parses one strict JSON text and does not validate.
+- [`createLlmJson`](../create-llm-json/create-llm-json.md) binds these options as defaults.
+- [`parsePartialJson`](../parse-partial-json/parse-partial-json.md) parses one strict JSON text and does not validate.

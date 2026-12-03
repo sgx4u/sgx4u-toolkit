@@ -1,20 +1,20 @@
-# `parsePartialJSON`
+# `parsePartialJson`
 
 Parses JSON that may be cut off at any point.
 
 ## Import
 
 ```ts
-import { parsePartialJSON } from "@sgx4u/llm-json";
+import { parsePartialJson } from "@sgx4u/llm-json";
 ```
 
 ## Signature
 
 ```ts
-function parsePartialJSON(
+function parsePartialJson(
     text: string,
-    options?: ParsePartialJSONOptions,
-): ParsePartialJSONResult | undefined;
+    options?: ParsePartialJsonOptions,
+): ParsePartialJsonResult | undefined;
 ```
 
 ## Parameters
@@ -43,13 +43,13 @@ function parsePartialJSON(
 ## Examples
 
 ```ts
-parsePartialJSON('{"a": 12');
+parsePartialJson('{"a": 12');
 // { value: {}, complete: false, truncatedAt: "/a" }
 
-parsePartialJSON('{"a": 12', { truncatedNumber: "keep" });
+parsePartialJson('{"a": 12', { truncatedNumber: "keep" });
 // { value: { a: 12 }, complete: false, truncatedAt: "/a" }
 
-parsePartialJSON("[1, 2, 3");
+parsePartialJson("[1, 2, 3");
 // { value: [1, 2], complete: false, truncatedAt: "/2" }
 ```
 
@@ -59,5 +59,5 @@ parsePartialJSON("[1, 2, 3");
 
 ## Related
 
-- [`repairJSON`](../repair-json/repair-json.md) fixes model syntax before a strict parse.
-- [`parseLLMJSON`](../parse-llm-json/parse-llm-json.md) extracts, repairs, and validates in one call.
+- [`repairJson`](../repair-json/repair-json.md) fixes model syntax before a strict parse.
+- [`parseLlmJson`](../parse-llm-json/parse-llm-json.md) extracts, repairs, and validates in one call.

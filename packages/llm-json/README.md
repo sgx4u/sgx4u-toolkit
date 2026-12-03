@@ -50,29 +50,29 @@ Requires Node `>=22.12`. The package publishes ESM (`import`) and CommonJS (`req
 <h2 id="usage">💡 Usage</h2>
 
 ````ts
-import { createLLMJSON, parseLLMJSON, repairJSON } from "@sgx4u/llm-json";
+import { createLlmJson, parseLlmJson, repairJson } from "@sgx4u/llm-json";
 
-repairJSON("{a: 1,}");
+repairJson("{a: 1,}");
 // '{"a":1}'
 
-await parseLLMJSON({ text: '```json\n{"amount": 2}\n```' });
+await parseLlmJson({ text: '```json\n{"amount": 2}\n```' });
 // { value: { amount: 2 }, complete: true, issues: [] }
 
-const parser = createLLMJSON({ partial: true });
-await parser.parseLLMJSON({ text: '{"amount": 12' });
+const parser = createLlmJson({ partial: true });
+await parser.parseLlmJson({ text: '{"amount": 12' });
 // { value: {}, complete: false, issues: [] }
 ````
 
 Streaming lives on a separate entry so a one-shot import does not include it:
 
 ```ts
-import { createJSONStream, parseNDJSONStream } from "@sgx4u/llm-json/stream";
+import { createJsonStream, parseNdjsonStream } from "@sgx4u/llm-json/stream";
 
-for await (const update of createJSONStream().read(byteStream)) {
+for await (const update of createJsonStream().read(byteStream)) {
     update.value;
 }
 
-for await (const item of parseNDJSONStream({ source: lineStream })) {
+for await (const item of parseNdjsonStream({ source: lineStream })) {
     item.line;
     item.value;
 }
@@ -84,7 +84,7 @@ for await (const item of parseNDJSONStream({ source: lineStream })) {
 
 <h2 id="partial-values">🔎 Partial values</h2>
 
-`parsePartialJSON` accepts strict JSON and may stop in the middle. A partial string is kept. A partial literal (`tru`) and a key with no value are dropped. A number that touches the end of the text is pending: `"drop"` (the default) leaves it out, and `"keep"` includes it only when it is already a complete JSON number. `-`, `1.`, and `1e` are never completed.
+`parsePartialJson` accepts strict JSON and may stop in the middle. A partial string is kept. A partial literal (`tru`) and a key with no value are dropped. A number that touches the end of the text is pending: `"drop"` (the default) leaves it out, and `"keep"` includes it only when it is already a complete JSON number. `-`, `1.`, and `1e` are never completed.
 
 | Input      | `"drop"` | `"keep"`    |
 | ---------- | -------- | ----------- |
@@ -94,9 +94,9 @@ for await (const item of parseNDJSONStream({ source: lineStream })) {
 | `{"a": 1e` | `{}`     | `{}`        |
 | `[1, 2, 3` | `[1, 2]` | `[1, 2, 3]` |
 
-`complete` is true only when the text was one whole JSON value. Otherwise `truncatedAt` is a JSON Pointer to the place the text ended. Malformed text, such as `{"a" 1}` or `[1,,2]`, returns `undefined`. Pass that text through `repairJSON` first when repair is wanted.
+`complete` is true only when the text was one whole JSON value. Otherwise `truncatedAt` is a JSON Pointer to the place the text ended. Malformed text, such as `{"a" 1}` or `[1,,2]`, returns `undefined`. Pass that text through `repairJson` first when repair is wanted.
 
-`repairJSON` also strips a code fence and the surrounding prose, trailing commas, missing commas, single quotes, unquoted keys, `//` and `/* */` comments, and the literals `True`, `False`, `None`, `undefined`, `NaN`, and `Infinity`. A string that ends in a lone backslash is closed. A bare word is read only as a key: `[todo]` is prose, not `["todo"]`, so `extractJSON` skips it and `repairJSON("[hello]")` returns `undefined`.
+`repairJson` also strips a code fence and the surrounding prose, trailing commas, missing commas, single quotes, unquoted keys, `//` and `/* */` comments, and the literals `True`, `False`, `None`, `undefined`, `NaN`, and `Infinity`. A string that ends in a lone backslash is closed. A bare word is read only as a key: `[todo]` is prose, not `["todo"]`, so `extractJson` skips it and `repairJson("[hello]")` returns `undefined`.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -114,19 +114,19 @@ for await (const item of parseNDJSONStream({ source: lineStream })) {
 
 ### Text
 
-- [`extractJSON`](./src/extract-json/extract-json.md) returns the first JSON object or array, including a truncated one.
-- [`repairJSON`](./src/repair-json/repair-json.md) returns strict JSON text.
-- [`parsePartialJSON`](./src/parse-partial-json/parse-partial-json.md) parses JSON that may be cut off.
-- [`parseLLMJSON`](./src/parse-llm-json/parse-llm-json.md) extracts, repairs, parses, and validates.
+- [`extractJson`](./src/extract-json/extract-json.md) returns the first JSON object or array, including a truncated one.
+- [`repairJson`](./src/repair-json/repair-json.md) returns strict JSON text.
+- [`parsePartialJson`](./src/parse-partial-json/parse-partial-json.md) parses JSON that may be cut off.
+- [`parseLlmJson`](./src/parse-llm-json/parse-llm-json.md) extracts, repairs, parses, and validates.
 
 ### Factory
 
-- [`createLLMJSON`](./src/create-llm-json/create-llm-json.md) binds defaults for `parseLLMJSON`.
+- [`createLlmJson`](./src/create-llm-json/create-llm-json.md) binds defaults for `parseLlmJson`.
 
 ### `@sgx4u/llm-json/stream`
 
-- [`createJSONStream`](./src/create-json-stream/create-json-stream.md) parses one value from a stream of chunks.
-- [`parseNDJSONStream`](./src/parse-ndjson-stream/parse-ndjson-stream.md) parses JSON Lines, including a last incomplete line.
+- [`createJsonStream`](./src/create-json-stream/create-json-stream.md) parses one value from a stream of chunks.
+- [`parseNdjsonStream`](./src/parse-ndjson-stream/parse-ndjson-stream.md) parses JSON Lines, including a last incomplete line.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -138,12 +138,12 @@ Invalid model text returns `undefined`, or a partial value when the text is only
 
 | Function                                                                                     | Error        | Why                                                                                                   |
 | -------------------------------------------------------------------------------------------- | ------------ | ----------------------------------------------------------------------------------------------------- |
-| `extractJSON`, `repairJSON`                                                                  | `TypeError`  | `text` is not a string.                                                                               |
-| `parsePartialJSON`                                                                           | `TypeError`  | `text` is not a string, `options` is not an object, or `truncatedNumber` is not `"drop"` or `"keep"`. |
-| `parsePartialJSON`, `parseLLMJSON`, `createLLMJSON`, `createJSONStream`, `parseNDJSONStream` | `RangeError` | `maximumDepth` is not an integer greater than or equal to 1.                                          |
-| `parseLLMJSON`, `createLLMJSON`                                                              | `TypeError`  | An option has the wrong type, or `schema` is not a Standard Schema.                                   |
-| `createJSONStream`                                                                           | `TypeError`  | `emit` is not `"changes"` or `"every-chunk"`, or `source` is not a stream.                            |
-| `parseNDJSONStream`                                                                          | `TypeError`  | `source` is not a stream or an async iterable.                                                        |
+| `extractJson`, `repairJson`                                                                  | `TypeError`  | `text` is not a string.                                                                               |
+| `parsePartialJson`                                                                           | `TypeError`  | `text` is not a string, `options` is not an object, or `truncatedNumber` is not `"drop"` or `"keep"`. |
+| `parsePartialJson`, `parseLlmJson`, `createLlmJson`, `createJsonStream`, `parseNdjsonStream` | `RangeError` | `maximumDepth` is not an integer greater than or equal to 1.                                          |
+| `parseLlmJson`, `createLlmJson`                                                              | `TypeError`  | An option has the wrong type, or `schema` is not a Standard Schema.                                   |
+| `createJsonStream`                                                                           | `TypeError`  | `emit` is not `"changes"` or `"every-chunk"`, or `source` is not a stream.                            |
+| `parseNdjsonStream`                                                                          | `TypeError`  | `source` is not a stream or an async iterable.                                                        |
 
 A Standard Schema `validate` function that throws does so on its own. The parser does not catch it.
 
@@ -153,7 +153,7 @@ A Standard Schema `validate` function that throws does so on its own. The parser
 
 <h2 id="configuration">⚙️ Configuration</h2>
 
-`createLLMJSON(options)` returns `{ parseLLMJSON }`. A field on a single call replaces the stored one. Instances do not share objects.
+`createLlmJson(options)` returns `{ parseLlmJson }`. A field on a single call replaces the stored one. Instances do not share objects.
 
 ### `schema`
 
@@ -171,7 +171,7 @@ A Standard Schema `validate` function that throws does so on its own. The parser
 
 - **Default:** `512`
 
-`createJSONStream` uses the same `schema` and `maximumDepth` defaults. Its `emit` default is `"changes"`.
+`createJsonStream` uses the same `schema` and `maximumDepth` defaults. Its `emit` default is `"changes"`.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 

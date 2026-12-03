@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parsePartialJSON } from "../index.js";
+import { parsePartialJson } from "../index.js";
 
 /** A function whose `name` is empty, so error text says `a function`. */
 function createAnonymousFunction(): () => undefined {
@@ -55,22 +55,22 @@ function createObjectWithThrowingTag(): object {
     return value;
 }
 
-describe("parsePartialJSON", () => {
+describe("parsePartialJson", () => {
     it("parses a whole JSON value and reports it complete", () => {
-        expect(parsePartialJSON('{"a":1,"b":[true,null,"x"]}')).toEqual({
+        expect(parsePartialJson('{"a":1,"b":[true,null,"x"]}')).toEqual({
             value: { a: 1, b: [true, null, "x"] },
             complete: true,
         });
-        expect(parsePartialJSON("  [1, 2]  ")).toEqual({
+        expect(parsePartialJson("  [1, 2]  ")).toEqual({
             value: [1, 2],
             complete: true,
         });
-        expect(parsePartialJSON("12")).toEqual({ value: 12, complete: true });
-        expect(parsePartialJSON("true")).toEqual({
+        expect(parsePartialJson("12")).toEqual({ value: 12, complete: true });
+        expect(parsePartialJson("true")).toEqual({
             value: true,
             complete: true,
         });
-        expect(parsePartialJSON("null")).toEqual({
+        expect(parsePartialJson("null")).toEqual({
             value: null,
             complete: true,
         });
@@ -134,7 +134,7 @@ describe("parsePartialJSON", () => {
             truncatedAt: "/2",
         },
     ])("parses $scenario", ({ text, truncatedNumber, value, truncatedAt }) => {
-        expect(parsePartialJSON(text, { truncatedNumber })).toEqual({
+        expect(parsePartialJson(text, { truncatedNumber })).toEqual({
             value,
             complete: false,
             truncatedAt,
@@ -142,39 +142,39 @@ describe("parsePartialJSON", () => {
     });
 
     it("keeps a partial string and drops a partial literal or a key with no value", () => {
-        expect(parsePartialJSON('{"a": "hel')).toEqual({
+        expect(parsePartialJson('{"a": "hel')).toEqual({
             value: { a: "hel" },
             complete: false,
             truncatedAt: "/a",
         });
-        expect(parsePartialJSON('{"a": tru')).toEqual({
+        expect(parsePartialJson('{"a": tru')).toEqual({
             value: {},
             complete: false,
             truncatedAt: "/a",
         });
-        expect(parsePartialJSON('{"a":')).toEqual({
+        expect(parsePartialJson('{"a":')).toEqual({
             value: {},
             complete: false,
             truncatedAt: "/a",
         });
-        expect(parsePartialJSON("tru")).toBeUndefined();
-        expect(parsePartialJSON("-")).toBeUndefined();
-        expect(parsePartialJSON("1.")).toBeUndefined();
-        expect(parsePartialJSON("1e")).toBeUndefined();
+        expect(parsePartialJson("tru")).toBeUndefined();
+        expect(parsePartialJson("-")).toBeUndefined();
+        expect(parsePartialJson("1.")).toBeUndefined();
+        expect(parsePartialJson("1e")).toBeUndefined();
     });
 
     it("returns undefined for malformed JSON and for empty text", () => {
-        expect(parsePartialJSON('{"a" 1}')).toBeUndefined();
-        expect(parsePartialJSON("[1,,2]")).toBeUndefined();
-        expect(parsePartialJSON("[1,]")).toBeUndefined();
-        expect(parsePartialJSON("[1 2]")).toBeUndefined();
-        expect(parsePartialJSON("")).toBeUndefined();
-        expect(parsePartialJSON("   ")).toBeUndefined();
-        expect(parsePartialJSON("[1, 2] trailing")).toBeUndefined();
+        expect(parsePartialJson('{"a" 1}')).toBeUndefined();
+        expect(parsePartialJson("[1,,2]")).toBeUndefined();
+        expect(parsePartialJson("[1,]")).toBeUndefined();
+        expect(parsePartialJson("[1 2]")).toBeUndefined();
+        expect(parsePartialJson("")).toBeUndefined();
+        expect(parsePartialJson("   ")).toBeUndefined();
+        expect(parsePartialJson("[1, 2] trailing")).toBeUndefined();
     });
 
     it("keeps __proto__ as an own data property", () => {
-        const parsed = parsePartialJSON(
+        const parsed = parsePartialJson(
             '{"__proto__":{"polluted":1},"constructor":1,"prototype":2}',
         );
         expect(parsed?.complete).toBe(true);
@@ -188,24 +188,24 @@ describe("parsePartialJSON", () => {
     });
 
     it("returns undefined past maximumDepth and throws for a bad option", () => {
-        expect(parsePartialJSON("[[1]]", { maximumDepth: 1 })).toBeUndefined();
-        expect(parsePartialJSON("[1]", { maximumDepth: 1 })).toEqual({
+        expect(parsePartialJson("[[1]]", { maximumDepth: 1 })).toBeUndefined();
+        expect(parsePartialJson("[1]", { maximumDepth: 1 })).toEqual({
             value: [1],
             complete: true,
         });
-        expect(() => parsePartialJSON(1 as unknown as string)).toThrow(
+        expect(() => parsePartialJson(1 as unknown as string)).toThrow(
             TypeError,
         );
-        expect(() => parsePartialJSON("[]", { maximumDepth: 0 })).toThrow(
+        expect(() => parsePartialJson("[]", { maximumDepth: 0 })).toThrow(
             RangeError,
         );
-        expect(() => parsePartialJSON("[]", { maximumDepth: 1.5 })).toThrow(
+        expect(() => parsePartialJson("[]", { maximumDepth: 1.5 })).toThrow(
             RangeError,
         );
         expect(() =>
-            parsePartialJSON("[]", { truncatedNumber: "nope" as "drop" }),
+            parsePartialJson("[]", { truncatedNumber: "nope" as "drop" }),
         ).toThrow(TypeError);
-        expect(() => parsePartialJSON("[]", [] as unknown as object)).toThrow(
+        expect(() => parsePartialJson("[]", [] as unknown as object)).toThrow(
             TypeError,
         );
     });
@@ -227,9 +227,9 @@ describe("parsePartialJSON", () => {
         { text: {}, received: "an object", scenario: "a plain object" },
         { text: new Date(), received: "a Date", scenario: "a Date" },
     ])("names $scenario as the received text", ({ text, received }) => {
-        expect(() => parsePartialJSON(text as never)).toThrow(
+        expect(() => parsePartialJson(text as never)).toThrow(
             new TypeError(
-                `parsePartialJSON: expected "text" to be a string, but received ${received}.`,
+                `parsePartialJson: expected "text" to be a string, but received ${received}.`,
             ),
         );
     });
@@ -249,49 +249,49 @@ describe("parsePartialJSON", () => {
         },
         { options: 1, received: "1", scenario: "a number" },
     ])("names $scenario as the received options", ({ options, received }) => {
-        expect(() => parsePartialJSON("[]", options as never)).toThrow(
+        expect(() => parsePartialJson("[]", options as never)).toThrow(
             new TypeError(
-                `parsePartialJSON: expected "options" to be an object, but received ${received}.`,
+                `parsePartialJson: expected "options" to be an object, but received ${received}.`,
             ),
         );
     });
 
     it("matches JSON.parse for escapes, -0, and duplicate keys", () => {
         const text = '{"z":"\\u0041\\n\\t","n":-0,"z":2}';
-        const parsed = parsePartialJSON(text);
+        const parsed = parsePartialJson(text);
         expect(parsed).toEqual({ value: JSON.parse(text), complete: true });
         expect(Object.is((parsed?.value as { n: number }).n, -0)).toBe(true);
     });
 
     it("closes open containers and records a nested pointer", () => {
-        expect(parsePartialJSON('{"n":{"a":1')).toEqual({
+        expect(parsePartialJson('{"n":{"a":1')).toEqual({
             value: { n: {} },
             complete: false,
             truncatedAt: "/n/a",
         });
         expect(
-            parsePartialJSON('{"n":{"a":1', { truncatedNumber: "keep" }),
+            parsePartialJson('{"n":{"a":1', { truncatedNumber: "keep" }),
         ).toEqual({
             value: { n: { a: 1 } },
             complete: false,
             truncatedAt: "/n/a",
         });
-        expect(parsePartialJSON('{"n":{"a":"x')).toEqual({
+        expect(parsePartialJson('{"n":{"a":"x')).toEqual({
             value: { n: { a: "x" } },
             complete: false,
             truncatedAt: "/n/a",
         });
-        expect(parsePartialJSON("[")).toEqual({
+        expect(parsePartialJson("[")).toEqual({
             value: [],
             complete: false,
             truncatedAt: "/0",
         });
-        expect(parsePartialJSON("{")).toEqual({
+        expect(parsePartialJson("{")).toEqual({
             value: {},
             complete: false,
             truncatedAt: "",
         });
-        expect(parsePartialJSON('{"a/b":')).toEqual({
+        expect(parsePartialJson('{"a/b":')).toEqual({
             value: {},
             complete: false,
             truncatedAt: "/a~1b",
@@ -299,7 +299,7 @@ describe("parsePartialJSON", () => {
     });
 
     it("drops a dangling escape instead of looping", () => {
-        expect(parsePartialJSON('{"a":"hello\\')).toEqual({
+        expect(parsePartialJson('{"a":"hello\\')).toEqual({
             value: { a: "hello" },
             complete: false,
             truncatedAt: "/a",
@@ -307,7 +307,7 @@ describe("parsePartialJSON", () => {
     });
 });
 
-describe("parsePartialJSON received-value wording", () => {
+describe("parsePartialJson received-value wording", () => {
     it.each([
         {
             value: new Uint8Array(2),
@@ -345,9 +345,9 @@ describe("parsePartialJSON received-value wording", () => {
             scenario: "an object whose tag throws",
         },
     ])("names $scenario in the error message", ({ value, received }) => {
-        expect(() => parsePartialJSON(value as never)).toThrow(
+        expect(() => parsePartialJson(value as never)).toThrow(
             new TypeError(
-                `parsePartialJSON: expected "text" to be a string, but received ${received}.`,
+                `parsePartialJson: expected "text" to be a string, but received ${received}.`,
             ),
         );
     });

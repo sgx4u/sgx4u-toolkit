@@ -1,6 +1,6 @@
 import { extractMaximumDepth } from "../constants/default-maximum-depth.constants.js";
 import { assertText } from "../utils/assert-json-options.util.js";
-import { readJSONValue } from "../utils/read-json-value.util.js";
+import { readJsonValue } from "../utils/read-json-value.util.js";
 
 /**
  * Returns the first JSON object or array in `text`, including a truncated one.
@@ -13,10 +13,10 @@ import { readJSONValue } from "../utils/read-json-value.util.js";
  * @returns The slice, or `undefined` when no object or array starts.
  * @throws {TypeError} When `text` is not a string.
  * @example
- * extractJSON('Sure ```json\\n{"a":1}\\n```'); // '{"a":1}'
+ * extractJson('Sure ```json\\n{"a":1}\\n```'); // '{"a":1}'
  */
-export function extractJSON(text: string): string | undefined {
-    assertText(text, "extractJSON", "text");
+export function extractJson(text: string): string | undefined {
+    assertText(text, "extractJson", "text");
     const fenced = extractFromCodeFence(text);
     if (fenced !== undefined) return fenced;
     return extractFirstSpan(text);
@@ -69,7 +69,7 @@ function extractFirstSpan(text: string): string | undefined {
         const start = findBracket(text, searchFrom);
         if (start < 0) return undefined;
 
-        const read = readJSONValue(
+        const read = readJsonValue(
             text,
             {
                 mode: "repair",
