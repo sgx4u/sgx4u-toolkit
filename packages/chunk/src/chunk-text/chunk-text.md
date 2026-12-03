@@ -42,7 +42,7 @@ function chunkText(chunkTextArguments: ChunkArgumentsType): ChunkType[];
 - **Type:** `(text: string) => number`
 - **Required:** no
 - **Default:** `estimateTokenCount`
-- **Meaning:** Counts tokens for the ceiling, the overlap, and `ChunkType.tokenCount`. The return value must be a non-negative finite number. A longer text must never count fewer tokens than a text it starts with; packing uses a bisection that relies on that. Pass a real tokenizer when you have one.
+- **Meaning:** Counts tokens for the ceiling, the overlap, and `ChunkType.tokenCount`. The return value must be a non-negative finite number. A longer text must never count fewer tokens than a text it starts with; packing uses a doubling search and a bisection that rely on that. Pass a real tokenizer when you have one.
 
 ### `locale`
 

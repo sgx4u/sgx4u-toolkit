@@ -157,7 +157,11 @@ function restrictedImportsForRuntime(runtime) {
  *
  * `no-restricted-imports` only sees static `import` and `export`
  * declarations. Dynamic import and `require()` are a different AST, so the
- * same patterns are applied here. Slashes in the pattern are escaped because
+ * same patterns are applied here. The specifier may be a string or a
+ * template literal with no substitutions. Both load the same module, and a
+ * selector on a string `Literal` does not match a `TemplateLiteral`. A
+ * specifier built with `${}` or concatenation is not known until run time,
+ * so no selector can match it. Slashes in the pattern are escaped because
  * the selector stores the expression between `/` delimiters.
  *
  * @param {import("./index.js").PackageRuntimeType} runtime
@@ -167,13 +171,23 @@ function restrictedSyntaxForRuntime(runtime) {
     const selectors = importBansForRuntime(runtime).flatMap(
         ({ pattern, message }) => {
             const expression = pattern.replaceAll("/", "\\/");
+            const templateLiteralWithoutSubstitutions = (specifier) =>
+                `[${specifier}.type='TemplateLiteral'][${specifier}.expressions.length=0][${specifier}.quasis.0.value.cooked=/${expression}/]`;
             return [
                 {
                     selector: `ImportExpression[source.value=/${expression}/]`,
                     message,
                 },
                 {
+                    selector: `ImportExpression${templateLiteralWithoutSubstitutions("source")}`,
+                    message,
+                },
+                {
                     selector: `CallExpression[callee.name='require'][arguments.0.value=/${expression}/]`,
+                    message,
+                },
+                {
+                    selector: `CallExpression[callee.name='require']${templateLiteralWithoutSubstitutions("arguments.0")}`,
                     message,
                 },
             ];
@@ -267,7 +281,9 @@ function applyTsconfigRootDirectory(configs, rootDirectory) {
  * Files under `src` use the import bans for `options.runtime`. Other
  * `js`, `mjs`, `cjs`, and `ts` files, plus `scripts` and `turbo`, use the
  * Node bans. The bans cover a static `import` or `export`, `import()`,
- * `require()`, and `import name = require(...)`.
+ * `require()`, and `import name = require(...)`. A dynamic specifier is
+ * checked when it is a string or a template literal with no `${}`. One
+ * built at run time cannot be checked.
  *
  * @param {import("./index.js").PackageLintOptionsType} options - `runtime` selects the globals and import bans. `rootDir` is the absolute directory of the calling config file.
  * @returns {import("eslint").Linter.Config[]} A new array of config objects.

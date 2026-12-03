@@ -20,11 +20,6 @@ const emojiModifierBasePattern = /\p{Emoji_Modifier_Base}/u;
 const emojiModifierPattern = /\p{Emoji_Modifier}/u;
 const regionalIndicatorPattern = /\p{Regional_Indicator}/u;
 
-function matchesProperty(pattern: RegExp, codePoint: number): boolean {
-    if (codePoint >= 0xd800 && codePoint <= 0xdfff) return false;
-    return pattern.test(String.fromCodePoint(codePoint));
-}
-
 export function isLetter(codePoint: number): boolean {
     return matchesProperty(letterPattern, codePoint);
 }
@@ -94,4 +89,9 @@ export function isTransparentJoining(codePoint: number): boolean {
         matchesProperty(enclosingMarkPattern, codePoint) ||
         matchesProperty(formatPattern, codePoint)
     );
+}
+
+function matchesProperty(pattern: RegExp, codePoint: number): boolean {
+    if (codePoint >= 0xd800 && codePoint <= 0xdfff) return false;
+    return pattern.test(String.fromCodePoint(codePoint));
 }

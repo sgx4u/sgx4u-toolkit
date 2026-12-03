@@ -341,7 +341,10 @@ describe("XSS property fuzzing", () => {
                                 ? { name, attributes: perElement }
                                 : name,
                         ),
-                    removeElements: removed,
+                    // A name cannot be both removed and unwrapped.
+                    removeElements: removed.filter(
+                        (name) => !unwrap.includes(name),
+                    ),
                     replaceWithChildrenElements: unwrap,
                     attributes: global,
                     removeAttributes: removedAttributes,

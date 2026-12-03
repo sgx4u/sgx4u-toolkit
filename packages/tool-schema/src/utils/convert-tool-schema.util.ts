@@ -2,7 +2,7 @@ import { isPlainObject } from "@sgx4u/object";
 import type { JsonSchemaObjectType } from "../types/json-schema-object.type.js";
 import type { ProviderRulesType } from "../types/provider-rules.type.js";
 import type { ToolSchemaWarningType } from "../types/tool-schema-warning.type.js";
-import { cloneJsonValue } from "./json-document.util.js";
+import { cloneJsonValue, isNestedDeeperThan } from "./json-document.util.js";
 import { measureSchemaLimits } from "./schema-limits.util.js";
 import { readSchemaDocument } from "./read-schema-document.util.js";
 import type { ToolSchemaSettingsType } from "./read-tool-schema-settings.util.js";
@@ -10,6 +10,15 @@ import {
     isObjectSchemaNode,
     transformSchemaDocument,
 } from "./transform-schema.util.js";
+
+/**
+ * Deepest nesting of objects and arrays that is converted.
+ *
+ * The conversion recurses once per level, and a schema about 2000 levels
+ * deep overflows the stack. No provider accepts anything near this depth:
+ * the strictest published limit is 10 levels.
+ */
+const maximumNestingDepth = 500;
 
 /** A converted schema, or `undefined` when `schema` is not a schema. */
 export interface ConvertedToolSchemaType {
@@ -42,6 +51,21 @@ export function convertToolSchema(
                     provider: rules.provider,
                     action: "warned",
                     message: read.message,
+                },
+            ],
+        };
+    }
+
+    if (isNestedDeeperThan(read.document, maximumNestingDepth)) {
+        return {
+            jsonSchema: undefined,
+            warnings: [
+                {
+                    path: "",
+                    keyword: "schema",
+                    provider: rules.provider,
+                    action: "warned",
+                    message: `The schema nests objects or arrays more than ${maximumNestingDepth} levels deep, so it was not converted.`,
                 },
             ],
         };

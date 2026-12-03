@@ -162,6 +162,167 @@ describe("secret detectors", () => {
         expect(findValues(detector, `secret: "${value}"\n`)).toEqual([value]);
     });
 
+    // gitleaks ends these rules at a quote, backtick, whitespace, semicolon,
+    // escaped newline, or the end of the text, so a key in a URL query, in
+    // parentheses, in markup, or at the end of a sentence was missed.
+    const terminatedSecrets = [
+        {
+            detector: openAIAPIKeyDetector,
+            value: fakeSecrets.openAIProject,
+            scenario: "an OpenAI project key",
+        },
+        {
+            detector: openAIAPIKeyDetector,
+            value: fakeSecrets.openAILegacy,
+            scenario: "a legacy OpenAI key",
+        },
+        {
+            detector: anthropicAPIKeyDetector,
+            value: fakeSecrets.anthropic,
+            scenario: "an Anthropic key",
+        },
+        {
+            detector: stripeAPIKeyDetector,
+            value: fakeSecrets.stripe,
+            scenario: "a Stripe key",
+        },
+        {
+            detector: googleAPIKeyDetector,
+            value: fakeSecrets.google,
+            scenario: "a Google API key",
+        },
+        { detector: JWTDetector, value: fakeSecrets.JWT, scenario: "a JWT" },
+    ];
+    const surroundings = [
+        {
+            before: "https://x.test/?key=",
+            after: "&cb=1",
+            place: "a URL query",
+        },
+        { before: "(", after: ")", place: "parentheses" },
+        { before: "<td>", after: "</td>", place: "markup" },
+        { before: "key ", after: ".", place: "a sentence" },
+        { before: "[", after: "]", place: "a list" },
+        { before: "{k:", after: "}", place: "an unquoted object" },
+        { before: "key ", after: ", next", place: "a comma list" },
+        { before: "key ", after: "!", place: "an exclamation" },
+    ];
+    it.each(
+        terminatedSecrets.flatMap((secret) =>
+            surroundings.map((surrounding) => ({ ...secret, ...surrounding })),
+        ),
+    )("finds $scenario in $place", ({ detector, value, before, after }) => {
+        expect(findValues(detector, `${before}${value}${after}`)).toEqual([
+            value,
+        ]);
+    });
+
+    it.each([
+        ...terminatedSecrets,
+        {
+            detector: AWSAccessKeyIDDetector,
+            value: fakeSecrets.AWS,
+            scenario: "an AWS access key ID",
+        },
+        {
+            detector: slackWebhookURLDetector,
+            value: fakeSecrets.slackWebhook,
+            scenario: "a Slack webhook URL",
+        },
+    ])(
+        "finds $scenario right after an escaped newline in a JSON string",
+        ({ detector, value }) => {
+            // The text holds a backslash and an n, as JSON writes a newline.
+            const text = `{"log":"key:\\n${value}\\nnext"}`;
+            expect(findValues(detector, text)).toEqual([value]);
+        },
+    );
+
+    it.each([
+        { last: "-", scenario: "a hyphen" },
+        { last: "_", scenario: "an underscore" },
+    ])("finds an OpenAI project key that ends with $scenario", ({ last }) => {
+        const value = join(
+            "sk-",
+            "proj-",
+            "a".repeat(74),
+            openAIMarker,
+            "b".repeat(73),
+            last,
+        );
+        expect(findValues(openAIAPIKeyDetector, `key: ${value}\n`)).toEqual([
+            value,
+        ]);
+    });
+
+    it.each([
+        {
+            detector: GitHubTokenDetector,
+            value: join("ghr", "_", "a".repeat(36)),
+            scenario: "a GitHub refresh token",
+        },
+        {
+            detector: slackTokenDetector,
+            value: join("xox", "b-", "1".repeat(10), "-", "a".repeat(24)),
+            scenario: "a legacy Slack bot token",
+        },
+        {
+            detector: slackTokenDetector,
+            value: join("xoxe", ".xoxp-1-", "A".repeat(164)),
+            scenario: "a Slack configuration access token",
+        },
+        {
+            detector: slackTokenDetector,
+            value: join("xoxe", "-1-", "A".repeat(146)),
+            scenario: "a Slack configuration refresh token",
+        },
+        {
+            detector: slackTokenDetector,
+            value: join("xox", "s-", "1234-5678-9012-", "abcdef0123456789"),
+            scenario: "a legacy Slack token",
+        },
+        {
+            detector: slackTokenDetector,
+            value: join("xox", "a-2-", "a".repeat(32)),
+            scenario: "a legacy Slack workspace token",
+        },
+    ])(
+        "finds $scenario, a gitleaks rule that was not ported",
+        ({ detector, value }) => {
+            expect(findValues(detector, `token: ${value}\n`)).toEqual([value]);
+        },
+    );
+
+    it.each([
+        {
+            detector: googleAPIKeyDetector,
+            value: join(fakeSecrets.google, "a"),
+            scenario: "a Google key that runs on into a longer token",
+        },
+        {
+            detector: googleAPIKeyDetector,
+            value: join(fakeSecrets.google, "-x"),
+            scenario: "a Google key followed by a hyphenated word",
+        },
+        {
+            detector: stripeAPIKeyDetector,
+            value: join(fakeSecrets.stripe, "_backup"),
+            scenario: "a Stripe key inside a longer identifier",
+        },
+        {
+            detector: anthropicAPIKeyDetector,
+            value: join(fakeSecrets.anthropic, "A"),
+            scenario: "an Anthropic key that runs on",
+        },
+        {
+            detector: openAIAPIKeyDetector,
+            value: join(fakeSecrets.openAIProject, "b"),
+            scenario: "an OpenAI key that runs on",
+        },
+    ])("still ignores $scenario", ({ detector, value }) => {
+        expect(findValues(detector, ` ${value}, `)).toEqual([]);
+    });
+
     it.each([
         {
             detector: openAIAPIKeyDetector,
@@ -218,12 +379,25 @@ describe("secret detectors", () => {
     });
 
     it("ignores a JWT-shaped value that fails isJWT", () => {
-        const withSlash = [
+        // A base64url part can never leave 1 over a multiple of 4.
+        const badSignature = [
             join("ey", "JhbGciOiJIUzI1NiJ9"),
             join("ey", "JzdWIiOiIxMjM0NTY3ODkwIn0"),
-            `${"a".repeat(20)}/${"a".repeat(20)}`,
+            "a".repeat(41),
         ].join(".");
-        expect(findValues(JWTDetector, ` ${withSlash} `)).toEqual([]);
+        expect(findValues(JWTDetector, ` ${badSignature} `)).toEqual([]);
+    });
+
+    it.each([
+        { after: "/path", scenario: "a path" },
+        { after: "==", scenario: "base64 padding" },
+        { after: "\\u0022", scenario: "an escaped quote" },
+    ])("ends a JWT before $scenario", ({ after }) => {
+        // gitleaks took these characters into the signature, and the
+        // whole match then failed isJWT, so the token leaked.
+        expect(findValues(JWTDetector, ` ${fakeSecrets.JWT}${after} `)).toEqual(
+            [fakeSecrets.JWT],
+        );
     });
 
     it("ignores a PEM header with no footer or a body under 64 characters", () => {
