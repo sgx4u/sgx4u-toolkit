@@ -1,12 +1,12 @@
 /** Known placeholders arranged for lookups that stay fast as the vault grows. */
-export interface PlaceholderIndexType {
+export type PlaceholderIndexType = {
     placeholders: ReadonlySet<string>;
     /** Distinct placeholder lengths per first character, longest first. */
     lengthsByFirstCharacter: ReadonlyMap<string, readonly number[]>;
     /** Sorted by code unit, for prefix searches. */
     sortedPlaceholders: readonly string[];
     longestPlaceholderLength: number;
-}
+};
 
 /** Indexes placeholders so a scan never compares against every one of them. */
 export function indexPlaceholders(

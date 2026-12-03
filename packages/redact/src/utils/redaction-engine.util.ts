@@ -7,13 +7,13 @@ import type { RedactionSettingsType } from "./redaction-settings.util.js";
 import { assignPlaceholder, type VaultStateType } from "./vault.util.js";
 
 /** One detector match, before overlaps are resolved. */
-export interface CandidateType {
+export type CandidateType = {
     start: number;
     end: number;
     /** Position of the detector in the settings, the tie-break. */
     detectorIndex: number;
     detector: RedactionDetectorType;
-}
+};
 
 /**
  * Runs every detector over `text`.

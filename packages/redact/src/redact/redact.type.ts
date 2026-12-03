@@ -10,7 +10,7 @@ import type {
 import type { RedactionVaultType } from "../types/redaction-vault.type.js";
 
 /** Arguments of `redact`. */
-export interface RedactArgumentsType {
+export type RedactArgumentsType = {
     /** Text to scan. It is not changed. */
     text: string;
     /**
@@ -40,14 +40,14 @@ export interface RedactArgumentsType {
      * @defaultValue `<ENTITY_TYPE_N>`, for example `<EMAIL_ADDRESS_1>`
      */
     formatPlaceholder?: FormatPlaceholderType;
-}
+};
 
 /** Result of `redact`. */
-export interface RedactResultType {
+export type RedactResultType = {
     /** The text with every finding replaced. */
     text: string;
     /** A new vault: the one passed in plus the placeholders this call added. */
     vault: RedactionVaultType;
     /** Every replaced value, in text order. */
     findings: RedactionFindingType[];
-}
+};

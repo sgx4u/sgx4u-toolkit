@@ -4,10 +4,10 @@ import { describeReceived, formatExpectedError } from "@sgx4u/internal";
 import type { RedactionSettingsType } from "./redaction-settings.util.js";
 
 /** A vault being filled, with the reverse lookup that keeps one placeholder per value. */
-export interface VaultStateType {
+export type VaultStateType = {
     vault: RedactionVaultType;
     placeholderByValue: Map<string, string>;
-}
+};
 
 /**
  * Starts from a copy of `vault`, or an empty vault. The caller's vault is

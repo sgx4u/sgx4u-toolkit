@@ -11,21 +11,21 @@ import { formatExpectedError } from "@sgx4u/internal";
 import { assertArgumentsObject } from "./assert-arguments-object.util.js";
 
 /** Options after defaults and checks. */
-export interface RedactionSettingsType {
+export type RedactionSettingsType = {
     /** Public function the settings belong to, for error messages. */
     functionName: string;
     /** Deduplicated, in tie-break order. */
     detectors: readonly RedactionDetectorType[];
     style: RedactionStyleType;
     formatPlaceholder: FormatPlaceholderType;
-}
+};
 
 /** The options every redacting function shares. */
-export interface RedactionOptionsType {
+export type RedactionOptionsType = {
     detectors?: readonly (RedactionDetectorNameType | RedactionDetectorType)[];
     style?: RedactionStyleType;
     formatPlaceholder?: FormatPlaceholderType;
-}
+};
 
 const defaultDetectorNames: readonly RedactionDetectorNameType[] = [
     "secrets",

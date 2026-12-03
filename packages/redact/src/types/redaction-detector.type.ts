@@ -1,10 +1,10 @@
 /** One match a detector found, as UTF-16 offsets into the scanned text. */
-export interface RedactionMatchType {
+export type RedactionMatchType = {
     /** Offset of the first character of the match. */
     start: number;
     /** Offset just past the last character of the match. */
     end: number;
-}
+};
 
 /**
  * Finds one kind of value in text.
@@ -13,7 +13,7 @@ export interface RedactionMatchType {
  * example one backed by a model or a domain list, plugs in with the same
  * shape.
  */
-export interface RedactionDetectorType {
+export type RedactionDetectorType = {
     /** Entity type used in placeholders and findings, such as `EMAIL_ADDRESS`. */
     entityType: string;
     /**
@@ -35,7 +35,7 @@ export interface RedactionDetectorType {
      * @defaultValue 256
      */
     maximumLength?: number;
-}
+};
 
 /**
  * Name of a built-in detector group. `"phone"` is every phone region and
