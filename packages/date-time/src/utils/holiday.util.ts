@@ -17,6 +17,32 @@ import { formatCalendarText } from "./iso.util.js";
 const defaultWeekend: readonly WeekdayType[] = [6, 7];
 
 /**
+ * Holiday rules expanded to `{ date, name }` for `createDateTime`.
+ *
+ * `date` is the observed calendar day, as `YYYY-MM-DD`.
+ *
+ * @returns The list, or `undefined` when `year` is not an integer.
+ */
+export function configuredHolidaysInYear({
+    year,
+    rules,
+}: {
+    year: number;
+    rules: readonly HolidayRuleType[];
+}): ConfiguredHolidayType[] | undefined {
+    if (typeof year !== "number" || !Number.isInteger(year)) return undefined;
+
+    return holidaysInYear({ year, rules }).map((holiday) => ({
+        date: formatCalendarText({
+            year: holiday.observedDate.year,
+            month: holiday.observedDate.month,
+            day: holiday.observedDate.day,
+        }),
+        name: holiday.name,
+    }));
+}
+
+/**
  * Holidays produced by a list of rules in one year, sorted by observed date.
  *
  * A year missing from a `"year-table"` rule produces nothing for that rule.
@@ -77,92 +103,6 @@ export function holidaysInYear({
         return byDate === 0 ? first.name.localeCompare(second.name) : byDate;
     });
     return placed;
-}
-
-/**
- * Holiday rules expanded to `{ date, name }` for `createDateTime`.
- *
- * `date` is the observed calendar day, as `YYYY-MM-DD`.
- *
- * @returns The list, or `undefined` when `year` is not an integer.
- */
-export function configuredHolidaysInYear({
-    year,
-    rules,
-}: {
-    year: number;
-    rules: readonly HolidayRuleType[];
-}): ConfiguredHolidayType[] | undefined {
-    if (typeof year !== "number" || !Number.isInteger(year)) return undefined;
-
-    return holidaysInYear({ year, rules }).map((holiday) => ({
-        date: formatCalendarText({
-            year: holiday.observedDate.year,
-            month: holiday.observedDate.month,
-            day: holiday.observedDate.day,
-        }),
-        name: holiday.name,
-    }));
-}
-
-/**
- * Moves a holiday off a weekend according to a policy.
- *
- * @param weekendDays - Days treated as the weekend.
- * @returns The substitute date. `"none"` returns `date`.
- */
-export function observeDate({
-    date,
-    policy,
-    weekendDays = defaultWeekend,
-}: {
-    date: CalendarDateType;
-    policy: ObservancePolicyType;
-    weekendDays?: readonly WeekdayType[] | undefined;
-}): CalendarDateType {
-    if (policy === "none" || !isWeekend({ date, weekendDays })) return date;
-    if (policy === "nearest-weekday") {
-        const weekday = ISOWeekdayNumber({
-            year: date.year,
-            month: date.month,
-            day: date.day,
-        });
-        const direction = weekday === 7 ? 1 : -1;
-
-        return addGregorianDays({
-            year: date.year,
-            month: date.month,
-            day: date.day,
-            dayCount: direction,
-        });
-    }
-
-    if (policy === "next-monday") {
-        const weekday = ISOWeekdayNumber({
-            year: date.year,
-            month: date.month,
-            day: date.day,
-        });
-        const daysUntilMonday = weekday === 7 ? 1 : 8 - weekday;
-
-        return addGregorianDays({
-            year: date.year,
-            month: date.month,
-            day: date.day,
-            dayCount: daysUntilMonday,
-        });
-    }
-
-    let cursor = date;
-    do {
-        cursor = addGregorianDays({
-            year: cursor.year,
-            month: cursor.month,
-            day: cursor.day,
-            dayCount: 1,
-        });
-    } while (isWeekend({ date: cursor, weekendDays }));
-    return cursor;
 }
 
 function ruleIsActive({
@@ -235,6 +175,83 @@ function datesForRule({
         month: ruleDate.month,
         day: ruleDate.day,
     });
+}
+
+/**
+ * Moves a holiday off a weekend according to a policy.
+ *
+ * @param weekendDays - Days treated as the weekend.
+ * @returns The substitute date. `"none"` returns `date`.
+ */
+export function observeDate({
+    date,
+    policy,
+    weekendDays = defaultWeekend,
+}: {
+    date: CalendarDateType;
+    policy: ObservancePolicyType;
+    weekendDays?: readonly WeekdayType[] | undefined;
+}): CalendarDateType {
+    if (policy === "none" || !isWeekend({ date, weekendDays })) return date;
+    if (policy === "nearest-weekday") {
+        const weekday = ISOWeekdayNumber({
+            year: date.year,
+            month: date.month,
+            day: date.day,
+        });
+        const direction = weekday === 7 ? 1 : -1;
+
+        return addGregorianDays({
+            year: date.year,
+            month: date.month,
+            day: date.day,
+            dayCount: direction,
+        });
+    }
+
+    if (policy === "next-monday") {
+        const weekday = ISOWeekdayNumber({
+            year: date.year,
+            month: date.month,
+            day: date.day,
+        });
+        const daysUntilMonday = weekday === 7 ? 1 : 8 - weekday;
+
+        return addGregorianDays({
+            year: date.year,
+            month: date.month,
+            day: date.day,
+            dayCount: daysUntilMonday,
+        });
+    }
+
+    let cursor = date;
+    do {
+        cursor = addGregorianDays({
+            year: cursor.year,
+            month: cursor.month,
+            day: cursor.day,
+            dayCount: 1,
+        });
+    } while (isWeekend({ date: cursor, weekendDays }));
+    return cursor;
+}
+
+function dateKey(date: CalendarDateType): string {
+    return `${date.year}-${String(date.month).padStart(2, "0")}-${String(date.day).padStart(2, "0")}`;
+}
+
+/** @param weekendDays - Days treated as the weekend. */
+function isWeekend({
+    date,
+    weekendDays,
+}: {
+    date: CalendarDateType;
+    weekendDays: readonly WeekdayType[];
+}): boolean {
+    return weekendDays.includes(
+        ISOWeekdayNumber({ year: date.year, month: date.month, day: date.day }),
+    );
 }
 
 /**
@@ -350,21 +367,4 @@ function intlCalendarDates({
     }
 
     return matches;
-}
-
-/** @param weekendDays - Days treated as the weekend. */
-function isWeekend({
-    date,
-    weekendDays,
-}: {
-    date: CalendarDateType;
-    weekendDays: readonly WeekdayType[];
-}): boolean {
-    return weekendDays.includes(
-        ISOWeekdayNumber({ year: date.year, month: date.month, day: date.day }),
-    );
-}
-
-function dateKey(date: CalendarDateType): string {
-    return `${date.year}-${String(date.month).padStart(2, "0")}-${String(date.day).padStart(2, "0")}`;
 }

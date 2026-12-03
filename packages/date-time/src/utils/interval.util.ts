@@ -3,57 +3,6 @@ import { resolveDateInput } from "./date-input.util.js";
 import { rangeError, typeError } from "./error.util.js";
 
 /**
- * Checks an interval and returns new dates for both ends.
- *
- * @param argumentName - The parameter name used in an error.
- * @returns A new interval with the same instants.
- * @throws {@link TypeError} When `value` is not an object with start and end.
- * @throws {@link RangeError} When an end is before its start or a side is not a real date.
- */
-export function readInterval({
-    functionName,
-    value,
-    argumentName = "interval",
-}: {
-    value: unknown;
-    argumentName?: string | undefined;
-    functionName: string;
-}): IntervalType {
-    if (value === null || typeof value !== "object") {
-        throw typeError({
-            functionName,
-
-            argumentName,
-            requirement: "an interval",
-            value,
-        });
-    }
-
-    const record = value as { start?: unknown; end?: unknown };
-    const start = resolveDateInput({
-        functionName,
-        value: record.start,
-        argumentName: `${argumentName}.start`,
-    });
-    const end = resolveDateInput({
-        functionName,
-        value: record.end,
-        argumentName: `${argumentName}.end`,
-    });
-    if (end.getTime() < start.getTime()) {
-        throw rangeError({
-            functionName,
-
-            argumentName,
-            requirement: "an interval whose end is not before its start",
-            value,
-        });
-    }
-
-    return { start, end };
-}
-
-/**
  * Whether a value is a valid half-open interval.
  *
  * @returns `true` when both sides are real dates and end is not before start.
@@ -78,54 +27,6 @@ export function isIntervalValue(value: unknown): value is IntervalType {
     } catch {
         return false;
     }
-}
-
-/**
- * Sorts intervals by start and joins overlaps.
- *
- * @param intervals - The intervals to combine. The array is not changed.
- * @param mergeTouching - Whether `[a, b)` and `[b, c)` become one interval.
- */
-export function mergeIntervalList({
-    functionName,
-    intervals,
-    mergeTouching,
-}: {
-    intervals: readonly IntervalType[];
-    mergeTouching: boolean;
-    functionName: string;
-}): IntervalType[] {
-    const sorted = intervals
-        .map((interval, index) =>
-            readInterval({
-                functionName,
-                value: interval,
-                argumentName: `intervals[${String(index)}]`,
-            }),
-        )
-        .sort((left, right) => left.start.getTime() - right.start.getTime());
-    const merged: IntervalType[] = [];
-    for (const interval of sorted) {
-        const last = merged[merged.length - 1];
-        if (last === undefined) {
-            merged.push(interval);
-            continue;
-        }
-
-        const overlaps = mergeTouching
-            ? interval.start.getTime() <= last.end.getTime()
-            : interval.start.getTime() < last.end.getTime();
-        if (overlaps) {
-            if (interval.end.getTime() > last.end.getTime()) {
-                last.end = interval.end;
-            }
-            continue;
-        }
-
-        merged.push(interval);
-    }
-
-    return merged;
 }
 
 /**
@@ -210,4 +111,103 @@ export function subtractIntervalList({
     }
 
     return pieces;
+}
+
+/**
+ * Sorts intervals by start and joins overlaps.
+ *
+ * @param intervals - The intervals to combine. The array is not changed.
+ * @param mergeTouching - Whether `[a, b)` and `[b, c)` become one interval.
+ */
+export function mergeIntervalList({
+    functionName,
+    intervals,
+    mergeTouching,
+}: {
+    intervals: readonly IntervalType[];
+    mergeTouching: boolean;
+    functionName: string;
+}): IntervalType[] {
+    const sorted = intervals
+        .map((interval, index) =>
+            readInterval({
+                functionName,
+                value: interval,
+                argumentName: `intervals[${String(index)}]`,
+            }),
+        )
+        .sort((left, right) => left.start.getTime() - right.start.getTime());
+    const merged: IntervalType[] = [];
+    for (const interval of sorted) {
+        const last = merged[merged.length - 1];
+        if (last === undefined) {
+            merged.push(interval);
+            continue;
+        }
+
+        const overlaps = mergeTouching
+            ? interval.start.getTime() <= last.end.getTime()
+            : interval.start.getTime() < last.end.getTime();
+        if (overlaps) {
+            if (interval.end.getTime() > last.end.getTime()) {
+                last.end = interval.end;
+            }
+            continue;
+        }
+
+        merged.push(interval);
+    }
+
+    return merged;
+}
+
+/**
+ * Checks an interval and returns new dates for both ends.
+ *
+ * @param argumentName - The parameter name used in an error.
+ * @returns A new interval with the same instants.
+ * @throws {@link TypeError} When `value` is not an object with start and end.
+ * @throws {@link RangeError} When an end is before its start or a side is not a real date.
+ */
+export function readInterval({
+    functionName,
+    value,
+    argumentName = "interval",
+}: {
+    value: unknown;
+    argumentName?: string | undefined;
+    functionName: string;
+}): IntervalType {
+    if (value === null || typeof value !== "object") {
+        throw typeError({
+            functionName,
+
+            argumentName,
+            requirement: "an interval",
+            value,
+        });
+    }
+
+    const record = value as { start?: unknown; end?: unknown };
+    const start = resolveDateInput({
+        functionName,
+        value: record.start,
+        argumentName: `${argumentName}.start`,
+    });
+    const end = resolveDateInput({
+        functionName,
+        value: record.end,
+        argumentName: `${argumentName}.end`,
+    });
+    if (end.getTime() < start.getTime()) {
+        throw rangeError({
+            functionName,
+
+            argumentName,
+            requirement: "an interval whose end is not before its start",
+            value,
+        });
+    }
+
+    return { start, end };
 }

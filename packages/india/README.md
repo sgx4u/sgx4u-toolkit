@@ -80,7 +80,7 @@ aadhaarSchema["~standard"].validate("2341 2341 2346");
 
 <h2 id="identifiers">🪪 Identifiers</h2>
 
-Every input is trimmed. A non-string makes `is*` return `false` and every other function return `undefined`. Nothing in this package throws for a bad value.
+Every input is trimmed. PAN, GSTIN, and IFSC accept either letter case and return uppercase, but only for ASCII letters: a letter that Unicode uppercases to an ASCII one, such as `ſ` or `ı`, is rejected and not folded. A non-string makes `is*` return `false` and every other function return `undefined`. Nothing in this package throws for a bad value.
 
 `isAadhaar` accepts 12 digits, or groups of four separated by single spaces or single hyphens. The first digit is 2 to 9. The last digit is a Verhoeff check.
 

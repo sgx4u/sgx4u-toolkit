@@ -40,3 +40,18 @@ it("throws when the argument or either predicate is not a function", () => {
         /expected "antecedent" to be a function/,
     );
 });
+
+it("returns a boolean when the consequent returns a truthy or falsy value", () => {
+    const antecedent = (): boolean => true;
+    const withResult = (result: unknown): ((value: number) => unknown) =>
+        impliesPass<number>({
+            antecedent,
+            consequent: (() => result) as never,
+        });
+
+    expect(withResult("yes")(1)).toBe(true);
+    expect(withResult(1)(1)).toBe(true);
+    expect(withResult(0)(1)).toBe(false);
+    expect(withResult("")(1)).toBe(false);
+    expect(withResult(undefined)(1)).toBe(false);
+});

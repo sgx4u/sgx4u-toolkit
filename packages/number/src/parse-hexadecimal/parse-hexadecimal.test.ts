@@ -19,3 +19,15 @@ describe("parseHexadecimal", () => {
         expect(parseHexadecimal("0b11")).toBeUndefined();
     });
 });
+
+describe("parseHexadecimal with very long text", () => {
+    it("reads 200,000 digits in linear time", () => {
+        expect(parseHexadecimal("f".repeat(200_000))).toBe(
+            (1n << 800_000n) - 1n,
+        );
+    });
+
+    it("still rejects one bad digit in long text", () => {
+        expect(parseHexadecimal(`${"f".repeat(100_000)}g`)).toBeUndefined();
+    });
+});

@@ -55,7 +55,7 @@ getSubstringBetween({ value: "a[b]c", start: "[", end: "]" });
 
 ## Edge cases
 
-A missing marker returns `""` or the whole string.
+A missing marker returns `""` or the whole string. Throws `TypeError` when `start` or `end` is not a string. Throws `RangeError` when `missing` is not `"empty"` or `"whole"`.
 
 ## Related
 

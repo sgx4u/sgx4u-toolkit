@@ -40,4 +40,4 @@ isHash("value");
 
 ## Edge cases
 
-A non-string returns `false`.
+A non-string returns `false`. Throws `TypeError` when `algorithm` is present and is not a string. Throws `RangeError` when `algorithm` is missing or is not a known name.

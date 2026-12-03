@@ -342,3 +342,27 @@ describe("getNextCronRuns with both a day of the month and a weekday", () => {
         ]);
     });
 });
+
+describe("getNextCronRuns when now has a fractional second", () => {
+    it("includes a run exactly at now", () => {
+        expect(
+            getNextCronRuns({
+                schedule: "*/15 * * * *",
+                now: "2026-11-20T21:00:00.000Z",
+                count: 2,
+                timeZone: "UTC",
+            })?.map((date) => date.toISOString()),
+        ).toEqual(["2026-11-20T21:00:00.000Z", "2026-11-20T21:15:00.000Z"]);
+    });
+
+    it("starts at the next run when the run of this second already passed", () => {
+        expect(
+            getNextCronRuns({
+                schedule: "*/15 * * * *",
+                now: "2026-11-20T21:00:00.344Z",
+                count: 2,
+                timeZone: "UTC",
+            })?.map((date) => date.toISOString()),
+        ).toEqual(["2026-11-20T21:15:00.000Z", "2026-11-20T21:30:00.000Z"]);
+    });
+});

@@ -38,8 +38,6 @@ type ResolvedStringifyType = {
  * unit order. A cycle throws `RangeError` unless `circular` says otherwise.
  *
  * @returns JSON text, or `undefined` when the root has no JSON form.
- */
-/**
  * @throws {@link RangeError} When `circular` is not `"throw"`, `"skip"`, or `"replace"`, or when a cycle is rejected.
  * @throws {@link TypeError} When a nested bigint is serialized.
  */

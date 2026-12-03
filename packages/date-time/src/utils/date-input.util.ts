@@ -154,89 +154,6 @@ function readTimeValue(date: Date): number {
 }
 
 /**
- * @param argumentName - The parameter name used when the instant cannot be stored.
- * @throws {@link RangeError} When `timeValue` is not a finite instant `Date` can store.
- */
-/** @returns A new `Date`, or `undefined` when the instant cannot be stored. */
-function storedDate(timeValue: number): Date | undefined {
-    if (!Number.isFinite(timeValue) || Math.abs(timeValue) > maximumTimeValue) {
-        return undefined;
-    }
-
-    return new Date(timeValue);
-}
-
-/**
- * @returns The instant the string names, or `undefined` when it is not a real date.
- * @throws {@link RangeError} When `timeZone` is not usable.
- */
-function dateFromStrictStringOrUndefined({
-    value,
-    timeZone,
-    functionName,
-}: {
-    value: string;
-    timeZone: string | undefined;
-    functionName: string;
-}): Date | undefined {
-    const parsed = parseStrictDateString(value);
-    if (parsed === undefined) return undefined;
-    if (parsed.offsetMinutes !== undefined) {
-        const epochMilliseconds = UTCEpochMilliseconds({
-            year: parsed.year,
-            monthIndex: parsed.month - 1,
-            day: parsed.day,
-            hour: parsed.hour,
-            minute: parsed.minute,
-            second: parsed.second,
-            millisecond: parsed.millisecond,
-        });
-
-        return storedDate(epochMilliseconds - parsed.offsetMinutes * 60_000);
-    }
-
-    const zone = resolveTimeZone({ functionName, timeZone });
-    return new Date(
-        instantFromWallTime({
-            functionName: functionName,
-            parts: {
-                year: parsed.year,
-                month: parsed.month,
-                day: parsed.day,
-                hour: 0,
-                minute: 0,
-                second: 0,
-                millisecond: 0,
-            },
-            timeZone: zone,
-            disambiguation: "compatible",
-        }),
-    );
-}
-
-function dateFromTimeValue({
-    timeValue,
-    argumentName,
-    functionName,
-}: {
-    timeValue: number;
-    argumentName: string;
-    functionName: string;
-}): Date {
-    if (!Number.isFinite(timeValue) || Math.abs(timeValue) > maximumTimeValue) {
-        throw rangeError({
-            functionName,
-
-            argumentName,
-            requirement: "a valid date",
-            value: timeValue,
-        });
-    }
-
-    return new Date(timeValue);
-}
-
-/**
  * @param argumentName - The parameter name used when the text is not a real date.
  * @throws {@link RangeError} When the text is not a real date.
  */
@@ -297,4 +214,87 @@ function dateFromStrictString({
             disambiguation: "compatible",
         }),
     );
+}
+
+function dateFromTimeValue({
+    timeValue,
+    argumentName,
+    functionName,
+}: {
+    timeValue: number;
+    argumentName: string;
+    functionName: string;
+}): Date {
+    if (!Number.isFinite(timeValue) || Math.abs(timeValue) > maximumTimeValue) {
+        throw rangeError({
+            functionName,
+
+            argumentName,
+            requirement: "a valid date",
+            value: timeValue,
+        });
+    }
+
+    return new Date(timeValue);
+}
+
+/**
+ * @returns The instant the string names, or `undefined` when it is not a real date.
+ * @throws {@link RangeError} When `timeZone` is not usable.
+ */
+function dateFromStrictStringOrUndefined({
+    value,
+    timeZone,
+    functionName,
+}: {
+    value: string;
+    timeZone: string | undefined;
+    functionName: string;
+}): Date | undefined {
+    const parsed = parseStrictDateString(value);
+    if (parsed === undefined) return undefined;
+    if (parsed.offsetMinutes !== undefined) {
+        const epochMilliseconds = UTCEpochMilliseconds({
+            year: parsed.year,
+            monthIndex: parsed.month - 1,
+            day: parsed.day,
+            hour: parsed.hour,
+            minute: parsed.minute,
+            second: parsed.second,
+            millisecond: parsed.millisecond,
+        });
+
+        return storedDate(epochMilliseconds - parsed.offsetMinutes * 60_000);
+    }
+
+    const zone = resolveTimeZone({ functionName, timeZone });
+    return new Date(
+        instantFromWallTime({
+            functionName: functionName,
+            parts: {
+                year: parsed.year,
+                month: parsed.month,
+                day: parsed.day,
+                hour: 0,
+                minute: 0,
+                second: 0,
+                millisecond: 0,
+            },
+            timeZone: zone,
+            disambiguation: "compatible",
+        }),
+    );
+}
+
+/**
+ * @param argumentName - The parameter name used when the instant cannot be stored.
+ * @throws {@link RangeError} When `timeValue` is not a finite instant `Date` can store.
+ */
+/** @returns A new `Date`, or `undefined` when the instant cannot be stored. */
+function storedDate(timeValue: number): Date | undefined {
+    if (!Number.isFinite(timeValue) || Math.abs(timeValue) > maximumTimeValue) {
+        return undefined;
+    }
+
+    return new Date(timeValue);
 }

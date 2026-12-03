@@ -21,7 +21,8 @@ import type { CreateLLMRetryOptionsType } from "./create-llm-retry.type.js";
  * when a provider reset is longer than 30 seconds. A Gemini per-day quota,
  * or an Anthropic 429 whose body (an object or a string) is a spend cap
  * and whose headers give no delay, is not retried. Pass `readBody` to
- * enable those body checks.
+ * enable those body checks. It runs once per failed response, never for
+ * a 2xx, and a body it cannot read counts as no body.
  * `preset` is always `"llm"`. A caller `shouldRetry` replaces the default
  * decision.
  *
@@ -90,12 +91,18 @@ export function createLLMRetry(
     const bodies = new WeakMap<Response, Promise<unknown>>();
 
     function readCachedBody(response: Response): Promise<unknown> | undefined {
-        if (readBody === undefined) return undefined;
+        // A success body is the caller's result, often a stream. Neither
+        // check applies to it, so it is never handed to `readBody`.
+        if (readBody === undefined || response.ok) return undefined;
 
         const cached = bodies.get(response);
         if (cached !== undefined) return cached;
 
-        const pending = Promise.resolve().then(() => readBody(response));
+        // A body that cannot be read, such as an HTML error page given to
+        // a JSON reader, counts as no body. It must not end the retries.
+        const pending = Promise.resolve()
+            .then(() => readBody(response))
+            .catch(() => undefined);
         bodies.set(response, pending);
         return pending;
     }

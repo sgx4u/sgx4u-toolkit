@@ -1,33 +1,4 @@
 /**
- * `toLocaleLowerCase` throws `RangeError` when `locale` is structurally
- * invalid, such as `""` or `fr_FR`. That tag is ordinary data, so the
- * result falls back to `toLowerCase()`.
- */
-export function localeLowerCase({
-    text,
-    locale,
-}: {
-    text: string;
-    locale: string;
-}): string {
-    try {
-        return text.toLocaleLowerCase(locale);
-    } catch {
-        return text.toLowerCase();
-    }
-}
-
-/**
- * NFC form of `text`.
- *
- * `sí` and `s` plus a combining acute are the same word. Hangul syllables
- * and their jamo spellings are too. Comparison uses this form on both sides.
- */
-export function toCanonicalComposition(text: string): string {
-    return text.normalize("NFC");
-}
-
-/**
  * Folds an English token the way the default lists are stored.
  *
  * `İ` is replaced before `toLowerCase()`. Turkish and Azeri uppercase turns
@@ -76,4 +47,33 @@ export function foldLocaleToken({
             : localeLowerCase({ text: canonical, locale });
 
     return toCanonicalComposition(lowered);
+}
+
+/**
+ * NFC form of `text`.
+ *
+ * `sí` and `s` plus a combining acute are the same word. Hangul syllables
+ * and their jamo spellings are too. Comparison uses this form on both sides.
+ */
+export function toCanonicalComposition(text: string): string {
+    return text.normalize("NFC");
+}
+
+/**
+ * `toLocaleLowerCase` throws `RangeError` when `locale` is structurally
+ * invalid, such as `""` or `fr_FR`. That tag is ordinary data, so the
+ * result falls back to `toLowerCase()`.
+ */
+export function localeLowerCase({
+    text,
+    locale,
+}: {
+    text: string;
+    locale: string;
+}): string {
+    try {
+        return text.toLocaleLowerCase(locale);
+    } catch {
+        return text.toLowerCase();
+    }
 }
