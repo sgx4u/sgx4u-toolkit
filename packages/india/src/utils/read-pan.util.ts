@@ -1,7 +1,7 @@
 import type {
-    PANHolderType,
-    PANHolderTypeCode,
-    ParsedPANType,
+    PanHolderType,
+    PanHolderTypeCode,
+    ParsedPanType,
 } from "../parse-pan/parse-pan.type.js";
 import { readAsciiCode } from "./read-ascii-code.util.js";
 
@@ -20,26 +20,26 @@ const panHolderTypeByCode = {
     L: "local authority",
     P: "individual",
     T: "trust",
-} as const satisfies Record<PANHolderTypeCode, PANHolderType>;
+} as const satisfies Record<PanHolderTypeCode, PanHolderType>;
 
 /**
  * Returns the uppercase PAN and its holder class, or `undefined` when
  * `value` is not `AAAAA9999A` with a known fourth character.
  */
-export function readPAN(value: unknown): ParsedPANType | undefined {
+export function readPan(value: unknown): ParsedPanType | undefined {
     const pan = readAsciiCode(value, panPattern);
     if (pan === undefined) return undefined;
 
     const holderTypeCode = pan.charAt(3);
-    if (!isPANHolderTypeCode(holderTypeCode)) return undefined;
+    if (!isPanHolderTypeCode(holderTypeCode)) return undefined;
 
     return {
-        PAN: pan,
+        pan: pan,
         holderType: panHolderTypeByCode[holderTypeCode],
         holderTypeCode,
     };
 }
 
-function isPANHolderTypeCode(code: string): code is PANHolderTypeCode {
+function isPanHolderTypeCode(code: string): code is PanHolderTypeCode {
     return Object.hasOwn(panHolderTypeByCode, code);
 }

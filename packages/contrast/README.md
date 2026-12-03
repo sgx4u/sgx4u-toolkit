@@ -57,13 +57,13 @@ Requires Node `>=22.12`. The package publishes ESM (`import`) and CommonJS (`req
 import {
     getContrastRatio,
     getNearestPassingColor,
-    meetsWCAGContrast,
+    meetsWcagContrast,
 } from "@sgx4u/contrast";
 
 getContrastRatio({ foreground: "black", background: "white" }); // 21
 
-meetsWCAGContrast({ foreground: "red", background: "white" }); // false
-meetsWCAGContrast({
+meetsWcagContrast({ foreground: "red", background: "white" }); // false
+meetsWcagContrast({
     foreground: "red",
     background: "white",
     usage: "large-text",
@@ -123,8 +123,8 @@ Large text is at least 18pt, or at least 14pt and bold. The caller passes `usage
 
 ### WCAG checks
 
-- [`meetsWCAGContrast`](./src/meets-wcag-contrast/meets-wcag-contrast.md) reports whether the pair meets a threshold.
-- [`getWCAGContrastLevel`](./src/get-wcag-contrast-level/get-wcag-contrast-level.md) returns the strongest level the pair meets.
+- [`meetsWcagContrast`](./src/meets-wcag-contrast/meets-wcag-contrast.md) reports whether the pair meets a threshold.
+- [`getWcagContrastLevel`](./src/get-wcag-contrast-level/get-wcag-contrast-level.md) returns the strongest level the pair meets.
 - [`getNearestPassingColor`](./src/get-nearest-passing-color/get-nearest-passing-color.md) returns the nearest foreground that passes.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
@@ -133,7 +133,7 @@ Large text is at least 18pt, or at least 14pt and bold. The caller passes `usage
 
 <h2 id="errors">🚧 Errors</h2>
 
-An unrecognized color returns `undefined`. `meetsWCAGContrast` returns `undefined` in that case too, not `false`.
+An unrecognized color returns `undefined`. `meetsWcagContrast` returns `undefined` in that case too, not `false`.
 
 These functions throw. The message names the argument and the value received.
 
@@ -142,9 +142,9 @@ These functions throw. The message names the argument and the value received.
 | `parseColor`             | `TypeError` | `value` is not a string.                                                                                        |
 | `getRelativeLuminance`   | `TypeError` | `color` is not a string or an RGB color, or a channel or `alpha` is not a number.                               |
 | `getContrastRatio`       | `TypeError` | The argument is not a non-array object, or a color has the wrong type.                                          |
-| `meetsWCAGContrast`      | `TypeError` | The argument is not a non-array object, a color has the wrong type, or `level` or `usage` is not a known value. |
+| `meetsWcagContrast`      | `TypeError` | The argument is not a non-array object, a color has the wrong type, or `level` or `usage` is not a known value. |
 | `getNearestPassingColor` | `TypeError` | The argument is not a non-array object, a color has the wrong type, or `level` or `usage` is not a known value. |
-| `getWCAGContrastLevel`   | `TypeError` | The argument is not a non-array object, a color has the wrong type, or `usage` is not a known value.            |
+| `getWcagContrastLevel`   | `TypeError` | The argument is not a non-array object, a color has the wrong type, or `usage` is not a known value.            |
 
 A string never throws. A channel outside 0 to 255, or an alpha outside 0 to 1, on a color object returns `undefined` rather than throwing. CSS strings outside that range are clamped.
 

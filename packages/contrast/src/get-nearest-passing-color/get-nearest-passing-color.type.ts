@@ -1,13 +1,13 @@
-import type { RGBColor } from "../parse-color/parse-color.type.js";
+import type { RgbColor } from "../parse-color/parse-color.type.js";
 import type {
-    WCAGContrastLevelType,
-    WCAGContrastUsageType,
+    WcagContrastLevelType,
+    WcagContrastUsageType,
 } from "../types/wcag-contrast.type.js";
 
 /** The foreground `getNearestPassingColor` moves until the contrast passes. */
 export type GetNearestPassingColorArgumentsType = {
     /** The color to adjust. A translucent foreground is composited first. */
-    foreground: string | RGBColor;
+    foreground: string | RgbColor;
 
     /**
      * The color that stays put.
@@ -15,14 +15,14 @@ export type GetNearestPassingColorArgumentsType = {
      * A translucent background returns `undefined`, because the backdrop
      * behind it is unknown.
      */
-    background: string | RGBColor;
+    background: string | RgbColor;
 
     /**
      * WCAG 2.2 level the result must meet.
      *
      * @defaultValue "AA"
      */
-    level?: WCAGContrastLevelType;
+    level?: WcagContrastLevelType;
 
     /**
      * How the contrast is used. Large text is at least 18pt, or 14pt and bold.
@@ -31,5 +31,5 @@ export type GetNearestPassingColorArgumentsType = {
      *
      * @defaultValue "normal-text"
      */
-    usage?: WCAGContrastUsageType;
+    usage?: WcagContrastUsageType;
 };

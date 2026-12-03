@@ -1,4 +1,4 @@
-import type { RGBColor } from "../parse-color/parse-color.type.js";
+import type { RgbColor } from "../parse-color/parse-color.type.js";
 import { relativeLuminance } from "./relative-luminance.util.js";
 
 /** WCAG adds 0.05 so the ratio stays defined when one luminance is 0. */
@@ -12,8 +12,8 @@ const contrastOffset = 0.05;
  * it is unknown. The ratio is not rounded.
  */
 export function contrastRatio(
-    foreground: RGBColor & { alpha: number },
-    background: RGBColor & { alpha: number },
+    foreground: RgbColor & { alpha: number },
+    background: RgbColor & { alpha: number },
 ): number | undefined {
     if (background.alpha < 1) return undefined;
 
@@ -32,9 +32,9 @@ export function contrastRatio(
  * The result is a new opaque color. Neither argument is modified.
  */
 export function compositeForeground(
-    foreground: RGBColor & { alpha: number },
-    background: RGBColor & { alpha: number },
-): RGBColor & { alpha: number } {
+    foreground: RgbColor & { alpha: number },
+    background: RgbColor & { alpha: number },
+): RgbColor & { alpha: number } {
     const alpha = foreground.alpha;
     if (alpha >= 1) {
         return {

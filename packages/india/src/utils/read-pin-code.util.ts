@@ -8,7 +8,7 @@ const spacedPinCodePattern = /^(\d{3}) (\d{3})$/;
  * One space in the `NNN NNN` position is removed here. The digit pattern,
  * including a first digit of 1 to 9, is `isPostalCode` for India.
  */
-export function readPINCode(value: unknown): string | undefined {
+export function readPinCode(value: unknown): string | undefined {
     if (typeof value !== "string") return undefined;
 
     const trimmed = value.trim();

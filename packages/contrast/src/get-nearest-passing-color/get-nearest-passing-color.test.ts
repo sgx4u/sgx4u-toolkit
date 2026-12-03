@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import fc from "fast-check";
 import {
     getNearestPassingColor,
-    meetsWCAGContrast,
+    meetsWcagContrast,
     parseColor,
 } from "../index.js";
 
@@ -65,7 +65,7 @@ describe("getNearestPassingColor", () => {
         expect(parsed?.red).toBe(parsed?.green);
         expect(parsed?.green).toBe(parsed?.blue);
         expect(
-            meetsWCAGContrast({
+            meetsWcagContrast({
                 foreground: result ?? "",
                 background: "white",
             }),
@@ -87,10 +87,10 @@ describe("getNearestPassingColor", () => {
         expect(darkerParsed?.red).toBeLessThan(90);
         expect(lighterParsed?.red).toBeGreaterThan(200);
         expect(
-            meetsWCAGContrast({ foreground: darker ?? "", background }),
+            meetsWcagContrast({ foreground: darker ?? "", background }),
         ).toBe(true);
         expect(
-            meetsWCAGContrast({ foreground: lighter ?? "", background }),
+            meetsWcagContrast({ foreground: lighter ?? "", background }),
         ).toBe(true);
     });
 
@@ -121,7 +121,7 @@ describe("getNearestPassingColor", () => {
         const parsed = parseColor(result ?? "");
         expect(parsed?.blue).toBeGreaterThan(parsed?.red ?? 0);
         expect(
-            meetsWCAGContrast({
+            meetsWcagContrast({
                 foreground: result ?? "",
                 background: "white",
             }),
@@ -137,7 +137,7 @@ describe("getNearestPassingColor", () => {
         expect(parsed).toBeDefined();
         expect((parsed?.red ?? 0) > 0x20).toBe(true);
         expect(
-            meetsWCAGContrast({
+            meetsWcagContrast({
                 foreground: result ?? "",
                 background: "black",
             }),
@@ -164,7 +164,7 @@ describe("getNearestPassingColor", () => {
         ).toBe("#0d0d0d");
     });
 
-    it("passes meetsWCAGContrast whenever it returns a color", () => {
+    it("passes meetsWcagContrast whenever it returns a color", () => {
         const cases = [
             { foreground: "orange", background: "white" },
             { foreground: "#0080ff", background: "black" },
@@ -185,7 +185,7 @@ describe("getNearestPassingColor", () => {
             const result = getNearestPassingColor(options);
             expect(result).toMatch(/^#[0-9a-f]{6}$/);
             expect(
-                meetsWCAGContrast({ ...options, foreground: result ?? "" }),
+                meetsWcagContrast({ ...options, foreground: result ?? "" }),
             ).toBe(true);
             const parsed = parseColor(result ?? "");
             const roundTrip = `#${[parsed?.red, parsed?.green, parsed?.blue]
@@ -310,7 +310,7 @@ describe("getNearestPassingColor properties", () => {
                     return (
                         /^#[0-9a-f]{6}$/.test(result) &&
                         roundTrip === result &&
-                        meetsWCAGContrast({
+                        meetsWcagContrast({
                             foreground: result,
                             background,
                             level,

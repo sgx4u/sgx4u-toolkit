@@ -11,10 +11,10 @@ import { parseColor } from "@sgx4u/contrast";
 ## Signature
 
 ```ts
-function parseColor(value: string): (RGBColor & { alpha: number }) | undefined;
+function parseColor(value: string): (RgbColor & { alpha: number }) | undefined;
 ```
 
-`RGBColor` is `{ red: number; green: number; blue: number; alpha?: number }`. Channels are not rounded. `alpha` on the returned color is always present.
+`RgbColor` is `{ red: number; green: number; blue: number; alpha?: number }`. Channels are not rounded. `alpha` on the returned color is always present.
 
 ## Parameters
 

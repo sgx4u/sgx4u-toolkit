@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { isAadhaar, isPAN, isUPIID } from "../index.js";
+import { isAadhaar, isPan, isUpiId } from "../index.js";
 import {
-    GSTINSchema,
-    IFSCSchema,
-    PANSchema,
-    PINCodeSchema,
-    UPIIDSchema,
+    GstinSchema,
+    IfscSchema,
+    PanSchema,
+    PinCodeSchema,
+    UpiIdSchema,
     aadhaarSchema,
     indianMobileNumberSchema,
 } from "../schema/index.js";
@@ -29,19 +29,19 @@ describe("identifier schemas", () => {
         expect(validate(aadhaarSchema, "2341 2341 2346")).toEqual({
             value: "234123412346",
         });
-        expect(validate(PANSchema, "abcpd1234f")).toEqual({
+        expect(validate(PanSchema, "abcpd1234f")).toEqual({
             value: "ABCPD1234F",
         });
-        expect(validate(GSTINSchema, "27abcpd1234f1zc")).toEqual({
+        expect(validate(GstinSchema, "27abcpd1234f1zc")).toEqual({
             value: "27ABCPD1234F1ZC",
         });
-        expect(validate(IFSCSchema, "abcd0123456")).toEqual({
+        expect(validate(IfscSchema, "abcd0123456")).toEqual({
             value: "ABCD0123456",
         });
-        expect(validate(UPIIDSchema, " sample.user@oksbi ")).toEqual({
+        expect(validate(UpiIdSchema, " sample.user@oksbi ")).toEqual({
             value: "sample.user@oksbi",
         });
-        expect(validate(PINCodeSchema, "700 001")).toEqual({
+        expect(validate(PinCodeSchema, "700 001")).toEqual({
             value: "700001",
         });
         expect(validate(indianMobileNumberSchema, "09876543210")).toEqual({
@@ -53,19 +53,19 @@ describe("identifier schemas", () => {
         expect(validate(aadhaarSchema, "234123412347")).toEqual({
             issues: [{ message: "Expected a valid Aadhaar number." }],
         });
-        expect(validate(PANSchema, "ABCDD1234F")).toEqual({
+        expect(validate(PanSchema, "ABCDD1234F")).toEqual({
             issues: [{ message: "Expected a valid PAN." }],
         });
-        expect(validate(GSTINSchema, "99ABCPD1234F1ZC")).toEqual({
+        expect(validate(GstinSchema, "99ABCPD1234F1ZC")).toEqual({
             issues: [{ message: "Expected a valid GSTIN." }],
         });
-        expect(validate(IFSCSchema, "ABCDO123456")).toEqual({
+        expect(validate(IfscSchema, "ABCDO123456")).toEqual({
             issues: [{ message: "Expected a valid IFSC." }],
         });
-        expect(validate(UPIIDSchema, "user@gmail.com")).toEqual({
+        expect(validate(UpiIdSchema, "user@gmail.com")).toEqual({
             issues: [{ message: "Expected a valid UPI ID." }],
         });
-        expect(validate(PINCodeSchema, "070001")).toEqual({
+        expect(validate(PinCodeSchema, "070001")).toEqual({
             issues: [{ message: "Expected a valid PIN code." }],
         });
         expect(validate(indianMobileNumberSchema, "5876543210")).toEqual({
@@ -74,11 +74,11 @@ describe("identifier schemas", () => {
         expect("value" in validate(aadhaarSchema, "234123412346")).toBe(
             isAadhaar("234123412346"),
         );
-        expect("value" in validate(PANSchema, "ABCDD1234F")).toBe(
-            isPAN("ABCDD1234F"),
+        expect("value" in validate(PanSchema, "ABCDD1234F")).toBe(
+            isPan("ABCDD1234F"),
         );
-        expect("value" in validate(UPIIDSchema, "user@gmail.com")).toBe(
-            isUPIID("user@gmail.com"),
+        expect("value" in validate(UpiIdSchema, "user@gmail.com")).toBe(
+            isUpiId("user@gmail.com"),
         );
     });
 
@@ -89,19 +89,19 @@ describe("identifier schemas", () => {
     });
 
     it("returns one issue for a non-string on every schema", () => {
-        expect(validate(PANSchema, 123)).toEqual({
+        expect(validate(PanSchema, 123)).toEqual({
             issues: [{ message: "Expected a valid PAN." }],
         });
-        expect(validate(GSTINSchema, undefined)).toEqual({
+        expect(validate(GstinSchema, undefined)).toEqual({
             issues: [{ message: "Expected a valid GSTIN." }],
         });
-        expect(validate(IFSCSchema, {})).toEqual({
+        expect(validate(IfscSchema, {})).toEqual({
             issues: [{ message: "Expected a valid IFSC." }],
         });
-        expect(validate(UPIIDSchema, true)).toEqual({
+        expect(validate(UpiIdSchema, true)).toEqual({
             issues: [{ message: "Expected a valid UPI ID." }],
         });
-        expect(validate(PINCodeSchema, 700001)).toEqual({
+        expect(validate(PinCodeSchema, 700001)).toEqual({
             issues: [{ message: "Expected a valid PIN code." }],
         });
         expect(validate(indianMobileNumberSchema, ["9876543210"])).toEqual({

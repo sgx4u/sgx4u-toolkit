@@ -1,17 +1,17 @@
-# `getPINCodeRegion`
+# `getPinCodeRegion`
 
 Reads the India Post region and postal circle of a PIN code.
 
 ## Import
 
 ```ts
-import { getPINCodeRegion } from "@sgx4u/india";
+import { getPinCodeRegion } from "@sgx4u/india";
 ```
 
 ## Signature
 
 ```ts
-function getPINCodeRegion(value: unknown): PINCodeRegionType | undefined;
+function getPinCodeRegion(value: unknown): PinCodeRegionType | undefined;
 ```
 
 ## Parameters
@@ -21,18 +21,18 @@ function getPINCodeRegion(value: unknown): PINCodeRegionType | undefined;
 - **Type:** `unknown`
 - **Required:** yes
 - **Default:**
-- **Meaning:** A candidate PIN. The same shapes as `isPINCode`.
+- **Meaning:** A candidate PIN. The same shapes as `isPinCode`.
 
 ## Examples
 
 ```ts
-getPINCodeRegion("110001");
+getPinCodeRegion("110001");
 // { region: "Northern", circle: "Delhi" }
 
-getPINCodeRegion("100000");
+getPinCodeRegion("100000");
 // { region: "Northern", circle: undefined }
 
-getPINCodeRegion("070001");
+getPinCodeRegion("070001");
 // undefined
 ```
 
@@ -44,8 +44,8 @@ The circle names are the two-digit table on India Post's PIN page, https://uat.i
 
 The table does not split later boundaries that need a third digit. Telangana stays inside `50` to `53` (Andhra Pradesh on the page). Goa stays inside `40` to `44` (Maharashtra). Chandigarh stays inside `14` to `16` (Punjab). The North Eastern states other than Assam stay inside `79`. There is no per-office or district data.
 
-`getPINCodeRegion` does not throw.
+`getPinCodeRegion` does not throw.
 
 ## Related
 
-- [`isPINCode`](../is-pin-code/is-pin-code.md) is the check that runs before the region is read.
+- [`isPinCode`](../is-pin-code/is-pin-code.md) is the check that runs before the region is read.

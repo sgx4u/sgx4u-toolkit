@@ -1,6 +1,6 @@
 import { readColorArgument } from "../utils/read-color.util.js";
 import { relativeLuminance } from "../utils/relative-luminance.util.js";
-import type { RGBColor } from "../parse-color/parse-color.type.js";
+import type { RgbColor } from "../parse-color/parse-color.type.js";
 
 /**
  * Returns the WCAG 2.2 relative luminance of an sRGB color.
@@ -14,7 +14,7 @@ import type { RGBColor } from "../parse-color/parse-color.type.js";
  * getRelativeLuminance("#ffffff"); // 1
  */
 export function getRelativeLuminance(
-    color: string | RGBColor,
+    color: string | RgbColor,
 ): number | undefined {
     const resolved = readColorArgument({
         value: color,

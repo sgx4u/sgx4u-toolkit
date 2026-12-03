@@ -3,8 +3,8 @@ import fc from "fast-check";
 import { getContrastRatio } from "./get-contrast-ratio/get-contrast-ratio.js";
 import { getNearestPassingColor } from "./get-nearest-passing-color/get-nearest-passing-color.js";
 import { getRelativeLuminance } from "./get-relative-luminance/get-relative-luminance.js";
-import { getWCAGContrastLevel } from "./get-wcag-contrast-level/get-wcag-contrast-level.js";
-import { meetsWCAGContrast } from "./meets-wcag-contrast/meets-wcag-contrast.js";
+import { getWcagContrastLevel } from "./get-wcag-contrast-level/get-wcag-contrast-level.js";
+import { meetsWcagContrast } from "./meets-wcag-contrast/meets-wcag-contrast.js";
 
 const optionsFunctions: ReadonlyArray<{
     name: string;
@@ -12,8 +12,8 @@ const optionsFunctions: ReadonlyArray<{
 }> = [
     { name: "getContrastRatio", fn: getContrastRatio },
     { name: "getNearestPassingColor", fn: getNearestPassingColor },
-    { name: "getWCAGContrastLevel", fn: getWCAGContrastLevel },
-    { name: "meetsWCAGContrast", fn: meetsWCAGContrast },
+    { name: "getWcagContrastLevel", fn: getWcagContrastLevel },
+    { name: "meetsWcagContrast", fn: meetsWcagContrast },
 ];
 
 describe("options-object array rejection", () => {

@@ -20,14 +20,14 @@ function getContrastRatio(
 
 ### `foreground`
 
-- **Type:** `string | RGBColor`
+- **Type:** `string | RgbColor`
 - **Required:** yes
 - **Default:**
 - **Meaning:** The color drawn on top. A translucent foreground is composited over the background before the ratio is calculated.
 
 ### `background`
 
-- **Type:** `string | RGBColor`
+- **Type:** `string | RgbColor`
 - **Required:** yes
 - **Default:**
 - **Meaning:** The color behind the foreground. A translucent background returns `undefined`, because the backdrop behind it is unknown.
@@ -52,4 +52,4 @@ The ratio is `(lighter + 0.05) / (darker + 0.05)`. It is not rounded, so a value
 ## Related
 
 - [`getRelativeLuminance`](../get-relative-luminance/get-relative-luminance.md) is the luminance of one color, before two colors are compared.
-- [`meetsWCAGContrast`](../meets-wcag-contrast/meets-wcag-contrast.md) reports whether this ratio meets an AA or AAA threshold.
+- [`meetsWcagContrast`](../meets-wcag-contrast/meets-wcag-contrast.md) reports whether this ratio meets an AA or AAA threshold.
