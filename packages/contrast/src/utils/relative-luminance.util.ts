@@ -12,6 +12,15 @@ const redCoefficient = 0.2126;
 const greenCoefficient = 0.7152;
 const blueCoefficient = 0.0722;
 
+/** WCAG 2.2 relative luminance. Alpha is ignored. */
+export function relativeLuminance(color: RGBColor): number {
+    return (
+        redCoefficient * linearizeSrgbChannel(color.red) +
+        greenCoefficient * linearizeSrgbChannel(color.green) +
+        blueCoefficient * linearizeSrgbChannel(color.blue)
+    );
+}
+
 /**
  * Converts one encoded sRGB channel, 0 to 255, to linear light, 0 to 1.
  *
@@ -23,13 +32,4 @@ export function linearizeSrgbChannel(channel: number): number {
     if (encoded <= srgbLinearThreshold) return encoded / srgbLinearSlope;
 
     return ((encoded + srgbOffset) / srgbScale) ** srgbGamma;
-}
-
-/** WCAG 2.2 relative luminance. Alpha is ignored. */
-export function relativeLuminance(color: RGBColor): number {
-    return (
-        redCoefficient * linearizeSrgbChannel(color.red) +
-        greenCoefficient * linearizeSrgbChannel(color.green) +
-        blueCoefficient * linearizeSrgbChannel(color.blue)
-    );
 }

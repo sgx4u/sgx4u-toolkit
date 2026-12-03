@@ -37,21 +37,6 @@ export type EqualVisitType = {
 };
 
 /**
- * SameValueZero.
- *
- * `NaN` equals `NaN`. `+0` equals `-0`.
- */
-export function sameValueZero({
-    first,
-    second,
-}: {
-    first: unknown;
-    second: unknown;
-}): boolean {
-    return first === second || (first !== first && second !== second);
-}
-
-/**
  * Deep equality.
  *
  * Property order does not matter. Array order does. Cycles are compared by
@@ -215,6 +200,128 @@ function equalNode({
 }
 
 /**
+ * SameValueZero.
+ *
+ * `NaN` equals `NaN`. `+0` equals `-0`.
+ */
+export function sameValueZero({
+    first,
+    second,
+}: {
+    first: unknown;
+    second: unknown;
+}): boolean {
+    return first === second || (first !== first && second !== second);
+}
+
+/**
+ * Byte equality, including length.
+ *
+ * @returns `true` when the bytes match.
+ */
+function bytesEqual({
+    first,
+    second,
+}: {
+    first: ArrayLike<number>;
+    second: ArrayLike<number>;
+}): boolean {
+    if (first.length !== second.length) return false;
+
+    for (let index = 0; index < first.length; index += 1) {
+        if (first[index] !== second[index]) return false;
+    }
+
+    return true;
+}
+
+/**
+ * The bytes a view exposes.
+ *
+ * @param value - A view or typed array.
+ */
+function viewBytes(value: ArrayBufferView): Uint8Array {
+    return new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
+}
+
+/** Whether two lists of pairs match under SameValueZero, order ignored. */
+function shallowEntriesEqual({
+    first,
+    second,
+}: {
+    first: readonly (readonly [unknown, unknown])[];
+    second: readonly (readonly [unknown, unknown])[];
+}): boolean {
+    if (first.length !== second.length) return false;
+
+    const unused = [...second];
+    for (const [key, value] of first) {
+        const matchIndex = unused.findIndex(
+            ([otherKey, otherValue]) =>
+                sameValueZero({ first: key, second: otherKey }) &&
+                sameValueZero({ first: value, second: otherValue }),
+        );
+        if (matchIndex < 0) return false;
+
+        unused.splice(matchIndex, 1);
+    }
+
+    return true;
+}
+
+/**
+ * Whether two boxed primitives wrap the same value.
+ *
+ * A pair that is not boxed returns `true` so the caller can keep comparing
+ * keys. `Object(1)` and `Object(2)` have no own keys, so key comparison
+ * alone would call them equal.
+ */
+function boxedPrimitivesMatch({
+    first,
+    second,
+}: {
+    first: object;
+    second: object;
+}): boolean {
+    const firstBoxed = readBoxedPrimitive(first);
+    const secondBoxed = readBoxedPrimitive(second);
+    if (firstBoxed === undefined || secondBoxed === undefined) return true;
+
+    return sameValueZero({
+        first: firstBoxed.value,
+        second: secondBoxed.value,
+    });
+}
+
+/** Whether two objects have the same selected keys and matching values. */
+function keysMatch({
+    first,
+    second,
+    options,
+    valuesMatch,
+}: {
+    first: object;
+    second: object;
+    options: EqualOptionsType;
+    valuesMatch: (left: unknown, right: unknown, key: PropertyKey) => boolean;
+}): boolean {
+    const firstKeys = selectedKeys({ value: first, options });
+    const secondKeys = selectedKeys({ value: second, options });
+    if (firstKeys.length !== secondKeys.length) return false;
+
+    const secondKeySet = new Set(secondKeys);
+    for (const key of firstKeys) {
+        if (!secondKeySet.has(key)) return false;
+
+        const left = (first as Record<PropertyKey, unknown>)[key];
+        const right = (second as Record<PropertyKey, unknown>)[key];
+        if (!valuesMatch(left, right, key)) return false;
+    }
+
+    return true;
+}
+
+/**
  * Compares one pair, asking `comparator` first.
  *
  * @param comparator - Returns a boolean to override the default, or `undefined` to continue.
@@ -361,54 +468,23 @@ function equalNodeWith({
     });
 }
 
-/** Records a pair and reports whether it was already being compared. */
-function pairAlreadySeen({
-    seen,
-    first,
-    second,
-}: {
-    seen: WeakMap<object, WeakMap<object, true>>;
-    first: object;
-    second: object;
-}): boolean {
-    let partners = seen.get(first);
-    if (partners === undefined) {
-        partners = new WeakMap();
-        seen.set(first, partners);
+/**
+ * The primitive inside a boxed boolean, number, string, or bigint.
+ *
+ * @returns The wrapped value, or `undefined` when `value` is not boxed.
+ */
+function readBoxedPrimitive(value: object): { value: unknown } | undefined {
+    const tag = valueTag(value);
+    if (
+        tag !== "[object Boolean]" &&
+        tag !== "[object Number]" &&
+        tag !== "[object String]" &&
+        tag !== "[object BigInt]"
+    ) {
+        return undefined;
     }
 
-    if (partners.has(second)) return true;
-
-    partners.set(second, true);
-    return false;
-}
-
-/** Whether two objects have the same selected keys and matching values. */
-function keysMatch({
-    first,
-    second,
-    options,
-    valuesMatch,
-}: {
-    first: object;
-    second: object;
-    options: EqualOptionsType;
-    valuesMatch: (left: unknown, right: unknown, key: PropertyKey) => boolean;
-}): boolean {
-    const firstKeys = selectedKeys({ value: first, options });
-    const secondKeys = selectedKeys({ value: second, options });
-    if (firstKeys.length !== secondKeys.length) return false;
-
-    const secondKeySet = new Set(secondKeys);
-    for (const key of firstKeys) {
-        if (!secondKeySet.has(key)) return false;
-
-        const left = (first as Record<PropertyKey, unknown>)[key];
-        const right = (second as Record<PropertyKey, unknown>)[key];
-        if (!valuesMatch(left, right, key)) return false;
-    }
-
-    return true;
+    return { value: (value as { valueOf: () => unknown }).valueOf() };
 }
 
 /**
@@ -436,6 +512,28 @@ function selectedKeys({
     }
 
     return keys;
+}
+
+/** Records a pair and reports whether it was already being compared. */
+function pairAlreadySeen({
+    seen,
+    first,
+    second,
+}: {
+    seen: WeakMap<object, WeakMap<object, true>>;
+    first: object;
+    second: object;
+}): boolean {
+    let partners = seen.get(first);
+    if (partners === undefined) {
+        partners = new WeakMap();
+        seen.set(first, partners);
+    }
+
+    if (partners.has(second)) return true;
+
+    partners.set(second, true);
+    return false;
 }
 
 /**
@@ -555,102 +653,4 @@ function locationForKey({
     if (typeof key === "symbol") return { key, path };
 
     return { key: undefined, path };
-}
-
-/**
- * Whether two boxed primitives wrap the same value.
- *
- * A pair that is not boxed returns `true` so the caller can keep comparing
- * keys. `Object(1)` and `Object(2)` have no own keys, so key comparison
- * alone would call them equal.
- */
-function boxedPrimitivesMatch({
-    first,
-    second,
-}: {
-    first: object;
-    second: object;
-}): boolean {
-    const firstBoxed = readBoxedPrimitive(first);
-    const secondBoxed = readBoxedPrimitive(second);
-    if (firstBoxed === undefined || secondBoxed === undefined) return true;
-
-    return sameValueZero({
-        first: firstBoxed.value,
-        second: secondBoxed.value,
-    });
-}
-
-/**
- * The primitive inside a boxed boolean, number, string, or bigint.
- *
- * @returns The wrapped value, or `undefined` when `value` is not boxed.
- */
-function readBoxedPrimitive(value: object): { value: unknown } | undefined {
-    const tag = valueTag(value);
-    if (
-        tag !== "[object Boolean]" &&
-        tag !== "[object Number]" &&
-        tag !== "[object String]" &&
-        tag !== "[object BigInt]"
-    ) {
-        return undefined;
-    }
-
-    return { value: (value as { valueOf: () => unknown }).valueOf() };
-}
-
-/** Whether two lists of pairs match under SameValueZero, order ignored. */
-function shallowEntriesEqual({
-    first,
-    second,
-}: {
-    first: readonly (readonly [unknown, unknown])[];
-    second: readonly (readonly [unknown, unknown])[];
-}): boolean {
-    if (first.length !== second.length) return false;
-
-    const unused = [...second];
-    for (const [key, value] of first) {
-        const matchIndex = unused.findIndex(
-            ([otherKey, otherValue]) =>
-                sameValueZero({ first: key, second: otherKey }) &&
-                sameValueZero({ first: value, second: otherValue }),
-        );
-        if (matchIndex < 0) return false;
-
-        unused.splice(matchIndex, 1);
-    }
-
-    return true;
-}
-
-/**
- * Byte equality, including length.
- *
- * @returns `true` when the bytes match.
- */
-function bytesEqual({
-    first,
-    second,
-}: {
-    first: ArrayLike<number>;
-    second: ArrayLike<number>;
-}): boolean {
-    if (first.length !== second.length) return false;
-
-    for (let index = 0; index < first.length; index += 1) {
-        if (first[index] !== second[index]) return false;
-    }
-
-    return true;
-}
-
-/**
- * The bytes a view exposes.
- *
- * @param value - A view or typed array.
- */
-function viewBytes(value: ArrayBufferView): Uint8Array {
-    return new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
 }

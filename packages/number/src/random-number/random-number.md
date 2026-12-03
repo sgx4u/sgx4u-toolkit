@@ -53,7 +53,7 @@ randomNumber({ lower: 0, upper: 10, random: () => 0.5 });
 
 ## Edge cases
 
-A call throws a `RangeError` when a bound is not finite, `lower` is greater than `upper`, the half-open range is empty, or `random` is outside `[0, 1)`.
+A call throws a `RangeError` when a bound is not finite, `lower` is greater than `upper`, the half-open range is empty, or `random` is outside `[0, 1)`. A span wider than the largest double is sampled without overflow.
 
 ## Related
 

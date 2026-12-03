@@ -1,6 +1,6 @@
 # `createMarkdownConverter`
 
-Returns `toMarkdown` with a set of defaults bound in.
+Returns `toMarkdown` with `config` bound in as the defaults.
 
 ## Import
 

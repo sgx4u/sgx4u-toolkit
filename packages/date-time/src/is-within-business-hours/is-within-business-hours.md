@@ -73,7 +73,7 @@ isWithinBusinessHours({ date: "2026-11-28T12:00:00Z", timeZone: "UTC" });
 
 ## Edge cases
 
-The default window is 09:00–17:00. The start is included and the end is excluded. Weekends and holidays are closed even during those clock hours. A value that is not a real date returns `false`.
+The default window is 09:00–17:00. The start is included and the end is excluded. Weekends and holidays are closed even during those clock hours. A value that is not a real date returns `false`. A window is read on the wall clock. A boundary that a clock change skips moves to the end of the gap, so a window inside the gap is empty. A boundary in a repeated hour is its earlier occurrence.
 
 ## Related
 

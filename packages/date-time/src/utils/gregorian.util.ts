@@ -24,37 +24,6 @@ export type GregorianPartsType = {
 };
 
 /**
- * Whether `year` has a February 29 in the proleptic Gregorian calendar.
- *
- * Year 0 is a leap year. A century year is a leap year only when it is
- * also divisible by 400. Negative years use the same rule.
- *
- * @param year - A Gregorian year. It is not range-checked.
- */
-export function isGregorianLeapYear(year: number): boolean {
-    if (year % 400 === 0) return true;
-    if (year % 100 === 0) return false;
-
-    return year % 4 === 0;
-}
-
-/**
- * @param month - Month number from 1 through 12.
- * @returns The number of days in that month, or `0` when `month` is outside 1 through 12.
- */
-export function daysInGregorianMonth({
-    year,
-    month,
-}: {
-    year: number;
-    month: number;
-}): number {
-    if (month === 2 && isGregorianLeapYear(year)) return 29;
-
-    return daysInCommonMonth[month] as number;
-}
-
-/**
  * Whether the calendar day exists.
  *
  * @param day - Day of the month, starting at 1.
@@ -71,64 +40,6 @@ export function isRealGregorianDay({
     if (month < 1 || month > 12 || day < 1) return false;
 
     return day <= daysInGregorianMonth({ year, month });
-}
-
-/**
- * Unix milliseconds for a UTC wall time.
- *
- * Years 0 through 99 are kept as written. `Date.UTC` would otherwise
- * treat them as 1900 through 1999.
- *
- * @param monthIndex - Month index from 0 through 11.
- * @param hour - Hour from 0 through 23.
- * @param minute - Minute from 0 through 59.
- * @param second - Second from 0 through 59.
- * @param millisecond - Millisecond from 0 through 999.
- */
-export function UTCEpochMilliseconds({
-    year,
-    monthIndex,
-    day,
-    hour,
-    minute,
-    second,
-    millisecond,
-}: {
-    year: number;
-    monthIndex: number;
-    day: number;
-    hour: number;
-    minute: number;
-    second: number;
-    millisecond: number;
-}): number {
-    const date = new Date(
-        Date.UTC(year, monthIndex, day, hour, minute, second, millisecond),
-    );
-    if (year >= 0 && year < 100) {
-        date.setUTCFullYear(year, monthIndex, day);
-        date.setUTCHours(hour, minute, second, millisecond);
-    }
-
-    return date.getTime();
-}
-
-/**
- * UTC wall-clock fields of an instant.
- *
- * @returns The proleptic Gregorian fields in UTC.
- */
-export function readUTCParts(epochMilliseconds: number): GregorianPartsType {
-    const date = new Date(epochMilliseconds);
-    return {
-        year: date.getUTCFullYear(),
-        month: date.getUTCMonth() + 1,
-        day: date.getUTCDate(),
-        hour: date.getUTCHours(),
-        minute: date.getUTCMinutes(),
-        second: date.getUTCSeconds(),
-        millisecond: date.getUTCMilliseconds(),
-    };
 }
 
 /**
@@ -238,4 +149,93 @@ export function addGregorianMonths({
     }
 
     return { year: nextYear, month: nextMonth, day };
+}
+
+/**
+ * @param month - Month number from 1 through 12.
+ * @returns The number of days in that month, or `0` when `month` is outside 1 through 12.
+ */
+export function daysInGregorianMonth({
+    year,
+    month,
+}: {
+    year: number;
+    month: number;
+}): number {
+    if (month === 2 && isGregorianLeapYear(year)) return 29;
+
+    return daysInCommonMonth[month] as number;
+}
+
+/**
+ * Unix milliseconds for a UTC wall time.
+ *
+ * Years 0 through 99 are kept as written. `Date.UTC` would otherwise
+ * treat them as 1900 through 1999.
+ *
+ * @param monthIndex - Month index from 0 through 11.
+ * @param hour - Hour from 0 through 23.
+ * @param minute - Minute from 0 through 59.
+ * @param second - Second from 0 through 59.
+ * @param millisecond - Millisecond from 0 through 999.
+ */
+export function UTCEpochMilliseconds({
+    year,
+    monthIndex,
+    day,
+    hour,
+    minute,
+    second,
+    millisecond,
+}: {
+    year: number;
+    monthIndex: number;
+    day: number;
+    hour: number;
+    minute: number;
+    second: number;
+    millisecond: number;
+}): number {
+    const date = new Date(
+        Date.UTC(year, monthIndex, day, hour, minute, second, millisecond),
+    );
+    if (year >= 0 && year < 100) {
+        date.setUTCFullYear(year, monthIndex, day);
+        date.setUTCHours(hour, minute, second, millisecond);
+    }
+
+    return date.getTime();
+}
+
+/**
+ * UTC wall-clock fields of an instant.
+ *
+ * @returns The proleptic Gregorian fields in UTC.
+ */
+export function readUTCParts(epochMilliseconds: number): GregorianPartsType {
+    const date = new Date(epochMilliseconds);
+    return {
+        year: date.getUTCFullYear(),
+        month: date.getUTCMonth() + 1,
+        day: date.getUTCDate(),
+        hour: date.getUTCHours(),
+        minute: date.getUTCMinutes(),
+        second: date.getUTCSeconds(),
+        millisecond: date.getUTCMilliseconds(),
+    };
+}
+
+/**
+ * Whether `year` has a February 29 in the proleptic Gregorian calendar.
+ *
+ * Year 0 is a leap year. A century year is a leap year only when it is
+ * also divisible by 400. Negative years use the same rule.
+ *
+ * @param year - A Gregorian year. It is not range-checked.
+ */
+export function isGregorianLeapYear(year: number): boolean {
+    if (year % 400 === 0) return true;
+    if (year % 100 === 0) return false;
+
+    return year % 4 === 0;
 }

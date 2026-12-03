@@ -32,7 +32,7 @@ toConfusableSkeleton("\u0430");
 
 ## Edge cases
 
-The skeleton is NFD, then each character replaced by its prototype, then NFD again. Characters that are not in the table stay. Applying the skeleton again returns the same string. The bidi skeleton is not used. A lone surrogate does not throw. A non-string `text` throws `TypeError`.
+The skeleton is NFD, then every default-ignorable character removed (U+200B, U+00AD, U+034F, variation selectors, tag characters, and the rest of `Default_Ignorable_Code_Point`), then each remaining character replaced by its prototype, then NFD again. Characters that are not in the table stay. The skeleton is for comparing. Applying it again returns the same string for almost every input, but not for a few characters such as U+01C4 whose prototype has a prototype of its own. The bidi skeleton is not used. A lone surrogate does not throw. A non-string `text` throws `TypeError`.
 
 ## Related
 

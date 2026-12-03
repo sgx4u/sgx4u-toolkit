@@ -23,3 +23,5 @@ Fixed: `openAIAPIKeyDetector`, `anthropicAPIKeyDetector`, `AWSAccessKeyIDDetecto
 Fixed: `GitHubTokenDetector` finds `ghr_` refresh tokens, and `slackTokenDetector` finds legacy bot, configuration, legacy, and legacy workspace tokens, completing the gitleaks GitHub and Slack rules.
 
 Added: `createRedactionStream` and `createRestorationStream` on `@sgx4u/redact/stream` redact and restore text in a `TransformStream`, including values split across chunks. The redaction stream's memory is bounded: held text is capped by `maximumHeldLength` (32 768 by default), and the collision check keeps only text that could be a placeholder.
+
+Changed: `redact` now throws `redact: expected "detectors" to be an array, but received an object.` Other thrown errors in the package use the same shape, including paths such as `detectors[0]`, `holdBack`, and `formatPlaceholder`.

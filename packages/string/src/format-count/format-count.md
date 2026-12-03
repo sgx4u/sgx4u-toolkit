@@ -46,4 +46,4 @@ formatCount({ value: "apple", count: 2 });
 
 ## Edge cases
 
-The number is formatted with `Intl.NumberFormat`.
+The number is formatted with `Intl.NumberFormat`. Throws `TypeError` when `count` is missing or is not a number, or the argument is not an object. Throws `RangeError` when `count` is not finite, or `locale` is not English.

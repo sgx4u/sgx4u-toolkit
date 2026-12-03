@@ -1,22 +1,7 @@
-/** The same `DOMException` `AbortSignal.timeout` rejects with. */
-export function createTimeoutError(): DOMException {
-    return new DOMException(
-        "The operation was aborted due to timeout",
-        "TimeoutError",
-    );
-}
-
 /** Reports whether `error` is the timeout `DOMException`. */
 export function isTimeoutError(error: unknown): boolean {
     return error instanceof DOMException && error.name === "TimeoutError";
 }
-
-export type AbortScopeType = {
-    /** Aborted when an input signal aborts or the timeout fires. */
-    signal: AbortSignal;
-    /** Clears the timeout and the abort listeners. Safe to call more than once. */
-    clear: () => void;
-};
 
 /**
  * One `AbortSignal` that follows the input signals and an optional timeout.
@@ -79,6 +64,13 @@ export function createAbortScope({
         },
     };
 }
+
+export type AbortScopeType = {
+    /** Aborted when an input signal aborts or the timeout fires. */
+    signal: AbortSignal;
+    /** Clears the timeout and the abort listeners. Safe to call more than once. */
+    clear: () => void;
+};
 
 /**
  * Runs `run` and rejects when `signal` aborts, without waiting for `run`.
@@ -149,4 +141,12 @@ export function runWithAbort<Value>(
             },
         );
     });
+}
+
+/** The same `DOMException` `AbortSignal.timeout` rejects with. */
+export function createTimeoutError(): DOMException {
+    return new DOMException(
+        "The operation was aborted due to timeout",
+        "TimeoutError",
+    );
 }

@@ -40,7 +40,7 @@ toUpperCase("Hello");
 
 ## Edge cases
 
-A non-string returns `undefined`. An empty locale throws `RangeError`.
+A non-string returns `undefined`. An empty locale throws `RangeError`. Throws `TypeError` when `locale` is not a string or a list of strings.
 
 ## Related
 

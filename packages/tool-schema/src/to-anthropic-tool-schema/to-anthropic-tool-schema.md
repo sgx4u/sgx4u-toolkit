@@ -50,7 +50,7 @@ toAnthropicToolSchema({
     },
     lossy: "describe",
 });
-// jsonSchema.properties.city.description === "Must be at least 1 characters."
+// jsonSchema.properties.city.description === "Must be at least 1 character."
 ```
 
 ## Edge cases

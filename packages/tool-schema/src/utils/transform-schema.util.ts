@@ -76,7 +76,8 @@ const numericKeywords = new Set([
 /**
  * Annotations that do not change what the schema accepts.
  *
- * Dropping one does not withhold the schema in `"error"` mode.
+ * Dropping one does not withhold the schema in `"error"` mode, and
+ * `"describe"` mode adds no sentence for it.
  */
 const annotationKeywords = new Set([
     "$schema",
@@ -236,13 +237,26 @@ function transformSchemaObject(
                 continue;
             }
             if (!rules.keptKeywords.has(key)) {
-                removeKeyword(
-                    state,
-                    sentences,
-                    key,
-                    describeDroppedKeyword(key, value),
-                    !annotationKeywords.has(key),
-                );
+                if (annotationKeywords.has(key)) {
+                    // Nothing the model must follow is lost, so no sentence
+                    // is written, even in "describe" mode.
+                    recordWarning(
+                        state,
+                        state.path,
+                        key,
+                        "dropped",
+                        `Dropped the ${key} annotation.`,
+                        false,
+                    );
+                } else {
+                    removeKeyword(
+                        state,
+                        sentences,
+                        key,
+                        describeDroppedKeyword(key, value),
+                        true,
+                    );
+                }
                 continue;
             }
             copyKeptKeyword(output, key, value, state, sentences);
@@ -827,12 +841,10 @@ function addNullToSchema(node: JsonSchemaObjectType): string | undefined {
         if (typeof title === "string") setOwn(node, "title", title);
         return "anyOf";
     }
-    if (typeof node.type === "string") {
-        setOwn(node, "type", [node.type, "null"]);
-        return "type";
-    }
-    if (Array.isArray(node.type)) {
-        setOwn(node, "type", [...node.type, "null"]);
+    if (typeof node.type === "string" || Array.isArray(node.type)) {
+        const types = Array.isArray(node.type) ? node.type : [node.type];
+        setOwn(node, "type", [...types, "null"]);
+        allowNullValue(node);
         return "type";
     }
     if (Array.isArray(node.enum)) {
@@ -863,6 +875,30 @@ function addNullToSchema(node: JsonSchemaObjectType): string | undefined {
     setOwn(nullBranch, "type", "null");
     setOwn(node, "anyOf", [rest, nullBranch]);
     return "anyOf";
+}
+
+/**
+ * Lets `enum`, `const`, and `anyOf` accept null once `type` does.
+ *
+ * Widening `type` alone leaves a value list or a union that a JSON Schema
+ * validator still rejects null for. OpenAI's own optional-field example
+ * widens only `type`, so this is not something its decoder is known to need.
+ * It makes the schema consistent, and it is valid either way. A `const`
+ * becomes a two-value enum, and a union gets a null branch.
+ */
+function allowNullValue(node: JsonSchemaObjectType): void {
+    if (Array.isArray(node.enum)) {
+        setOwn(node, "enum", [...node.enum, null]);
+    } else if (Object.hasOwn(node, "const")) {
+        const value = node.const;
+        delete node.const;
+        setOwn(node, "enum", [value, null]);
+    }
+    if (Array.isArray(node.anyOf)) {
+        const nullBranch: JsonSchemaObjectType = {};
+        setOwn(nullBranch, "type", "null");
+        setOwn(node, "anyOf", [...node.anyOf, nullBranch]);
+    }
 }
 
 function allowsNull(node: JsonSchemaObjectType): boolean {

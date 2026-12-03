@@ -86,7 +86,7 @@ describe("toToolSchema", () => {
                     minLength: 1,
                     format: "email",
                 },
-                unit: { type: ["string", "null"], enum: ["c", "f"] },
+                unit: { type: ["string", "null"], enum: ["c", "f", null] },
             },
             additionalProperties: false,
             required: ["city", "unit"],

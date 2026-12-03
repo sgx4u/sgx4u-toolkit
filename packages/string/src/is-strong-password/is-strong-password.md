@@ -68,4 +68,4 @@ isStrongPassword("value");
 
 ## Edge cases
 
-A non-string returns `false`.
+A non-string returns `false`. Throws `TypeError` when an option has the wrong type. Throws `RangeError` when `minimumLength` is less than 1 or is not an integer.
