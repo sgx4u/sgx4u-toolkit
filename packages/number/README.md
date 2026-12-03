@@ -391,7 +391,7 @@ Ordinal text in the root formatter is first-class for English (`st`, `nd`, `rd`,
 - [`parseHexadecimal`](./src/parse-hexadecimal/parse-hexadecimal.md) Parses a hexadecimal integer, with an optional `0x` prefix.
 - [`parseOctal`](./src/parse-octal/parse-octal.md) Parses an octal integer, with an optional `0o` prefix.
 - [`toRomanNumeral`](./src/to-roman-numeral/to-roman-numeral.md) Converts an integer to a Roman numeral. Standard numerals cover 1 to 3999. `style: "extended"` covers 1 to 3999999 using parentheses for thousands, so 4000 is `(IV)`.
-- [`fromRomanNumeral`](./src/from-roman-numeral/from-roman-numeral.md) Parses a case-insensitive Roman numeral. Standard subtractive forms are accepted. Empty text and invalid sequences such as `IIX` return `undefined`. The extended parenthetical form is accepted.
+- [`fromRomanNumeral`](./src/from-roman-numeral/from-roman-numeral.md) Parses a case-insensitive Roman numeral. Standard subtractive forms are accepted. Empty text and invalid sequences such as `IIX` return `undefined`. The extended parenthetical form is accepted for `4000` and above.
 
 ### BigInt
 

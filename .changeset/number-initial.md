@@ -32,6 +32,14 @@ Fixed: `parseCurrency` keeps the sign of an amount when no currency is passed. `
 
 Fixed: `randomInteger` can return every integer in a span wider than `2^52`. Multiplying one sample by that span had dropped about half of the integers next to the safe-integer limit. A span that wide may read `random` more than once. A narrower span still uses one sample. `createSeededRandom` uses the same draw.
 
+Fixed: `randomNumber` and `randomNumberSecure` sample across a range wider than the largest double, and so does the `randomNumber` of `createSeededRandom`. They returned the upper bound for almost every sample and `NaN` for a sample of `0`.
+
+Fixed: `median`, `getQuantile`, `getPercentile`, `getQuartiles`, and `getInterquartileRange` return a finite value for two values near the largest double. They returned `Infinity`.
+
+Fixed: `fromRomanNumeral` accepts an extended numeral only in the spelling `toRomanNumeral` writes. `"(IV)MMM"`, `"(III)"`, and `"(I)"` are now `undefined`. They were read as `7000`, `3000`, and `1000`.
+
+Fixed: `toBase`, `fromBase`, `parseBinary`, `parseOctal`, and `parseHexadecimal` run in near-linear time on very large integers. A 400,000-bit integer took about 12 seconds in `toBase`.
+
 Breaking: `formatCompactNumber` no longer accepts `notation`.
 
 ```js
