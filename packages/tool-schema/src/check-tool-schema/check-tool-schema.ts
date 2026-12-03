@@ -1,5 +1,6 @@
 import { isPlainObject } from "@sgx4u/object";
 import { anthropicMaximumStrictTools } from "../data/anthropic-rules.data.js";
+import { readToolSchemaSettings } from "../utils/read-tool-schema-settings.util.js";
 import { toToolSchema } from "../to-tool-schema/to-tool-schema.js";
 import type { ToolSchemaWarningType } from "../types/tool-schema-warning.type.js";
 import { formatExpectedError } from "@sgx4u/internal";
@@ -26,7 +27,8 @@ import type { CheckToolSchemaOptionsType } from "./check-tool-schema.type.js";
 export function checkToolSchema(
     options: CheckToolSchemaOptionsType,
 ): ToolSchemaWarningType[] | undefined {
-    const converted = toToolSchema(options);
+    const settings = readToolSchemaSettings(options, "checkToolSchema");
+    const converted = toToolSchema(settings);
     if (converted === undefined) return undefined;
 
     const warnings = [...converted.warnings];
@@ -52,21 +54,17 @@ export function checkToolSchema(
 
     for (let index = 0; index < options.schemas.length; index += 1) {
         const extra = options.schemas[index];
-        const extraConverted = toToolSchema({
-            schema: extra,
-            provider: options.provider,
-            ...(options.io !== undefined ? { io: options.io } : {}),
-            ...(options.lossy !== undefined ? { lossy: options.lossy } : {}),
-            ...(options.fineTuned !== undefined
-                ? { fineTuned: options.fineTuned }
-                : {}),
-        });
+        // `undefined` is not a schema either. `toToolSchema` would throw for it.
+        const extraConverted =
+            extra === undefined
+                ? undefined
+                : toToolSchema({ ...settings, schema: extra });
         const prefix = schemaPointer(["schemas", index]);
         if (extraConverted === undefined) {
             warnings.push({
                 path: prefix,
                 keyword: "schema",
-                provider: options.provider,
+                provider: settings.provider,
                 action: "warned",
                 message:
                     "This value is not a Standard JSON Schema or a plain JSON Schema object.",
@@ -85,7 +83,7 @@ export function checkToolSchema(
         }
     }
 
-    if (options.provider === "anthropic") {
+    if (settings.provider === "anthropic") {
         warnings.push(
             ...anthropicRequestWarnings(acceptedTools, schemasForLimits),
         );

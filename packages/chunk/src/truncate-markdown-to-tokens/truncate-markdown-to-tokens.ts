@@ -5,6 +5,7 @@ import {
 import { estimateTokenCount } from "../estimate-token-count/estimate-token-count.js";
 import type { CountTokensType } from "../chunk-text/chunk-text.type.js";
 import {
+    closeFence,
     parseMarkdownBlocks,
     type MarkdownBlockType,
 } from "../utils/parse-markdown-blocks.util.js";
@@ -178,12 +179,9 @@ function pushFenceStops(
         const sourceEnd = lastLine.end;
         if (sourceEnd >= block.end) continue;
         const prefix = markdown.slice(0, sourceEnd);
-        const closer = prefix.endsWith("\n")
-            ? `${block.fenceMarker}\n`
-            : `\n${block.fenceMarker}\n`;
         pushStop(stops, {
             sourceEnd,
-            body: `${prefix}${closer}`,
+            body: closeFence(markdown, block, prefix),
             reconstructed: true,
         });
     }

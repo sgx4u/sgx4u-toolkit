@@ -159,6 +159,40 @@ export function isFenceClosingLine(text: string, marker: string): boolean {
     return true;
 }
 
+type MarkdownFenceBlockType = Extract<
+    MarkdownBlockType,
+    { kind: "code-fence" }
+>;
+
+/**
+ * The line break the fence's opening line ends with, so fence lines built
+ * for a split use the document's own style. A fence is only split when
+ * more lines follow the opening line, so that line always has a break.
+ */
+function fenceLineBreak(markdown: string, fence: MarkdownFenceBlockType) {
+    const opening = fence.lineSpans[0] as MarkdownLineType;
+    return markdown.slice(opening.start + opening.text.length, opening.end);
+}
+
+/** The opening fence line to put at the start of a later part of `fence`. */
+export function fenceOpening(
+    markdown: string,
+    fence: MarkdownFenceBlockType,
+): string {
+    return `${fence.fenceMarker}${fence.fenceRemainder}${fenceLineBreak(markdown, fence)}`;
+}
+
+/** `text` followed by the closing fence line, on a line of its own. */
+export function closeFence(
+    markdown: string,
+    fence: MarkdownFenceBlockType,
+    text: string,
+): string {
+    const lineBreak = fenceLineBreak(markdown, fence);
+    const separator = /[\r\n]$/.test(text) ? "" : lineBreak;
+    return `${text}${separator}${fence.fenceMarker}${lineBreak}`;
+}
+
 function splitPhysicalLines(markdown: string): MarkdownLineType[] {
     const lines: MarkdownLineType[] = [];
     let start = 0;

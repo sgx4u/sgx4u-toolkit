@@ -44,7 +44,7 @@ function toToolSchema(
 - **Type:** `"drop" | "describe" | "error"`
 - **Required:** no
 - **Default:** `"describe"`
-- **Meaning:** `"drop"` removes an unsupported keyword. `"describe"` removes it and appends a plain sentence to `description`. `"error"` returns `jsonSchema: undefined` and the warnings, without throwing.
+- **Meaning:** `"drop"` removes an unsupported keyword. `"describe"` removes it and appends a plain sentence to `description`, except for a pure annotation such as `$schema` or `examples`, which is dropped without a sentence. `"error"` returns `jsonSchema: undefined` and the warnings, without throwing.
 
 ### `fineTuned`
 
@@ -76,7 +76,7 @@ toToolSchema({
 
 ## Edge cases
 
-A value that is neither a Standard JSON Schema nor a plain object returns `undefined`. Boolean schemas (`true` and `false`) are not objects, so they return `undefined`. The input object is not mutated. OpenAI withholds the schema when the root is not an object or the root uses `anyOf`. `"error"` withholds the schema when a keyword would be dropped or a lossy rewrite would run, and still returns the warnings. A missing `schema`, a bad `provider`, `lossy`, `io`, or `fineTuned`, or a non-object `options` throws `TypeError`. The message names the argument and the received value.
+A value that is neither a Standard JSON Schema nor a plain object returns `undefined`. Boolean schemas (`true` and `false`) are not objects, so they return `undefined`. The input object is not mutated. OpenAI withholds the schema when the root is not an object or the root uses `anyOf`. `"error"` withholds the schema when a keyword would be dropped or a lossy rewrite would run, and still returns the warnings. A schema whose objects and arrays nest more than 500 levels deep is not converted: the result is `{ jsonSchema: undefined, warnings }` with one `"schema"` warning. A callable Standard JSON Schema, such as an ArkType type, is read like an object one. A missing `schema`, a bad `provider`, `lossy`, `io`, or `fineTuned`, or a non-object `options` throws `TypeError`. The message names the argument and the received value.
 
 ## Related
 

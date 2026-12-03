@@ -1,8 +1,9 @@
 import { gstinStateNameByCode } from "../data/gstin-state-names.data.js";
 import type { ParsedGSTINType } from "../parse-gstin/parse-gstin.type.js";
+import { readAsciiCode } from "./read-ascii-code.util.js";
 import { readPAN } from "./read-pan.util.js";
 
-const gstinPattern = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
+const gstinPattern = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/i;
 
 const base36Alphabet = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
@@ -13,10 +14,8 @@ const base36Alphabet = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
  * are accepted, because that shape has no separate marker for them.
  */
 export function readGSTIN(value: unknown): ParsedGSTINType | undefined {
-    if (typeof value !== "string") return undefined;
-
-    const gstin = value.trim().toUpperCase();
-    if (!gstinPattern.test(gstin)) return undefined;
+    const gstin = readAsciiCode(value, gstinPattern);
+    if (gstin === undefined) return undefined;
 
     const stateCode = gstin.slice(0, 2);
     const stateName = gstinStateNameByCode[stateCode];

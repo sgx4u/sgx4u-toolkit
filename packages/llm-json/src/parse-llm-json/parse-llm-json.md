@@ -30,7 +30,7 @@ function parseLLMJSON<Output = unknown>(
 - **Type:** `StandardSchemaV1<unknown, Output>`
 - **Required:** no
 - **Default:** omitted. The value is not validated and `issues` is empty.
-- **Meaning:** Checked with `await schema["~standard"].validate(value)` after a value is read. A thrown error from `validate` propagates.
+- **Meaning:** Checked with `await schema["~standard"].validate(value)` after a value is read. A thrown error from `validate` propagates. A callable schema, such as an ArkType type, is accepted.
 
 ### `repair`
 

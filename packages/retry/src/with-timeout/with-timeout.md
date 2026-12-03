@@ -30,7 +30,7 @@ function withTimeout<Value>(
 - **Type:** `number`
 - **Required:** yes
 - **Default:**
-- **Meaning:** Milliseconds before the attempt is aborted. `0` aborts before `run` can succeed.
+- **Meaning:** Milliseconds before the attempt is aborted. `0` aborts before `run` can succeed. At most `2147483647` (about 24.8 days), the longest delay a timer accepts; a larger value throws `RangeError`.
 
 ### `signal`
 

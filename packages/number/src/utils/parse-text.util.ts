@@ -32,33 +32,6 @@ export function parsePlainNumber(value: unknown): number | undefined {
 }
 
 /**
- * Parses a locale-formatted number. An invalid `locale` throws `RangeError`.
- */
-export function parseLocaleNumberText({
-    value,
-    locale,
-    functionName,
-}: {
-    value: string;
-    locale?: string | readonly string[] | undefined;
-    functionName: string;
-}): number | undefined {
-    if (locale !== undefined) {
-        assertLocale({ locale, functionName });
-    }
-
-    const normalized = normalizeLocaleNumber({
-        value,
-        locale,
-        allowPercent: false,
-    });
-    if (normalized === undefined) return undefined;
-
-    const parsed = Number(normalized);
-    return Number.isFinite(parsed) ? parsed : undefined;
-}
-
-/**
  * Parses a percentage. A finite number is divided by 100. A string may include
  * the locale percent sign. `"25%"`, `"25 %"`, and `25` are all `0.25`.
  */
@@ -178,6 +151,97 @@ export function parseBytesText({
     return multiplyDecimal({ first: magnitude, second: factor });
 }
 
+function currencyTokens({
+    currency,
+    locale,
+}: {
+    currency: string;
+    locale: string | readonly string[] | undefined;
+}): readonly string[] {
+    const displays = ["symbol", "narrowSymbol", "code", "name"] as const;
+    const tokens = new Set<string>([
+        currency,
+        currency.toUpperCase(),
+        currency.toLowerCase(),
+    ]);
+    for (const currencyDisplay of displays) {
+        const parts = getNumberFormatter({
+            locale,
+            options: {
+                style: "currency",
+                currency,
+                currencyDisplay,
+            },
+        }).formatToParts(1);
+        for (const part of parts) {
+            if (part.type === "currency") {
+                tokens.add(part.value);
+            }
+        }
+    }
+
+    return [...tokens].sort((left, right) => right.length - left.length);
+}
+
+/**
+ * Removes one leading run and one trailing non-digit run, keeping only the
+ * signs from them, so `-$5`, `$5-`, and `5 USD-` keep their sign.
+ *
+ * Used when no currency code was passed, so a mark such as `₹` can be
+ * dropped before locale parsing. The scan is linear. Digits include
+ * non-Latin decimal digits. The Unicode minus sign counts as `-`. Two signs
+ * stay in the text, so the locale parser rejects it.
+ */
+function stripLooseAffixes(text: string): string {
+    const normalized = text.replaceAll("\u2212", "-");
+    let start = 0;
+    while (
+        start < normalized.length &&
+        isAffixCharacter(normalized.charAt(start))
+    ) {
+        start += 1;
+    }
+
+    let end = normalized.length;
+    while (end > start && !isDecimalDigit(normalized.charAt(end - 1))) {
+        end -= 1;
+    }
+
+    const signs = (normalized.slice(0, start) + normalized.slice(end)).replace(
+        /[^+-]/g,
+        "",
+    );
+
+    return `${signs}${normalized.slice(start, end)}`;
+}
+
+/**
+ * Parses a locale-formatted number. An invalid `locale` throws `RangeError`.
+ */
+export function parseLocaleNumberText({
+    value,
+    locale,
+    functionName,
+}: {
+    value: string;
+    locale?: string | readonly string[] | undefined;
+    functionName: string;
+}): number | undefined {
+    if (locale !== undefined) {
+        assertLocale({ locale, functionName });
+    }
+
+    const normalized = normalizeLocaleNumber({
+        value,
+        locale,
+        allowPercent: false,
+    });
+    if (normalized === undefined) return undefined;
+
+    const parsed = Number(normalized);
+    return Number.isFinite(parsed) ? parsed : undefined;
+}
+
 function normalizeLocaleNumber({
     value,
     locale,
@@ -256,6 +320,35 @@ function normalizeLocaleNumber({
     return candidate;
 }
 
+function byteFactor({
+    unit,
+    standard,
+}: {
+    unit: string;
+    standard: ByteStandardSettingType;
+}): number | undefined {
+    const structural = /^(?:([kmgtpe])(i)?)?(byte|bit|b)s?$/i.exec(unit);
+    if (structural === null) return undefined;
+
+    const [, prefix, iecMarker, kind = ""] = structural;
+    const power =
+        prefix === undefined ? 0 : "kmgtpe".indexOf(prefix.toLowerCase()) + 1;
+    let base = 1000;
+    if (iecMarker !== undefined) {
+        base = 1024;
+    } else if (prefix === "k") {
+        base = 1000;
+    } else if (prefix === "K") {
+        base = standard === "SI" ? 1000 : 1024;
+    } else if (prefix !== undefined) {
+        base = standard === "IEC" ? 1024 : 1000;
+    }
+
+    const bits = kind.toLowerCase() === "bit";
+    const scaled = base ** power;
+    return bits ? scaled / 8 : scaled;
+}
+
 /** The first candidate that `text` starts or ends with. The locale form comes first. */
 function findAffix({
     text,
@@ -301,38 +394,6 @@ function stripGroup({ text, group }: { text: string; group: string }): string {
     return stripped;
 }
 
-/**
- * Removes one leading run and one trailing non-digit run, keeping only the
- * signs from them, so `-$5`, `$5-`, and `5 USD-` keep their sign.
- *
- * Used when no currency code was passed, so a mark such as `₹` can be
- * dropped before locale parsing. The scan is linear. Digits include
- * non-Latin decimal digits. The Unicode minus sign counts as `-`. Two signs
- * stay in the text, so the locale parser rejects it.
- */
-function stripLooseAffixes(text: string): string {
-    const normalized = text.replaceAll("\u2212", "-");
-    let start = 0;
-    while (
-        start < normalized.length &&
-        isAffixCharacter(normalized.charAt(start))
-    ) {
-        start += 1;
-    }
-
-    let end = normalized.length;
-    while (end > start && !isDecimalDigit(normalized.charAt(end - 1))) {
-        end -= 1;
-    }
-
-    const signs = (normalized.slice(0, start) + normalized.slice(end)).replace(
-        /[^+-]/g,
-        "",
-    );
-
-    return `${signs}${normalized.slice(start, end)}`;
-}
-
 /** Whether `character` can sit before the number: a mark, sign, or space. */
 function isAffixCharacter(character: string): boolean {
     return !isDecimalDigit(character) && character !== "." && character !== ",";
@@ -340,65 +401,4 @@ function isAffixCharacter(character: string): boolean {
 
 function isDecimalDigit(character: string): boolean {
     return /^\p{Nd}$/u.test(character);
-}
-
-function currencyTokens({
-    currency,
-    locale,
-}: {
-    currency: string;
-    locale: string | readonly string[] | undefined;
-}): readonly string[] {
-    const displays = ["symbol", "narrowSymbol", "code", "name"] as const;
-    const tokens = new Set<string>([
-        currency,
-        currency.toUpperCase(),
-        currency.toLowerCase(),
-    ]);
-    for (const currencyDisplay of displays) {
-        const parts = getNumberFormatter({
-            locale,
-            options: {
-                style: "currency",
-                currency,
-                currencyDisplay,
-            },
-        }).formatToParts(1);
-        for (const part of parts) {
-            if (part.type === "currency") {
-                tokens.add(part.value);
-            }
-        }
-    }
-
-    return [...tokens].sort((left, right) => right.length - left.length);
-}
-
-function byteFactor({
-    unit,
-    standard,
-}: {
-    unit: string;
-    standard: ByteStandardSettingType;
-}): number | undefined {
-    const structural = /^(?:([kmgtpe])(i)?)?(byte|bit|b)s?$/i.exec(unit);
-    if (structural === null) return undefined;
-
-    const [, prefix, iecMarker, kind = ""] = structural;
-    const power =
-        prefix === undefined ? 0 : "kmgtpe".indexOf(prefix.toLowerCase()) + 1;
-    let base = 1000;
-    if (iecMarker !== undefined) {
-        base = 1024;
-    } else if (prefix === "k") {
-        base = 1000;
-    } else if (prefix === "K") {
-        base = standard === "SI" ? 1000 : 1024;
-    } else if (prefix !== undefined) {
-        base = standard === "IEC" ? 1024 : 1000;
-    }
-
-    const bits = kind.toLowerCase() === "bit";
-    const scaled = base ** power;
-    return bits ? scaled / 8 : scaled;
 }

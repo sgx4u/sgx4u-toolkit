@@ -261,6 +261,92 @@ describe("toMarkdown invariants", () => {
         );
     });
 
+    it("never writes a line of dashes or equals signs that would underline a heading", () => {
+        fc.assert(
+            fc.property(
+                fc.array(
+                    fc.constantFrom(
+                        "-",
+                        "--",
+                        "---",
+                        "=",
+                        "==",
+                        "- -",
+                        "a",
+                        "*",
+                    ),
+                    { minLength: 1, maxLength: 6 },
+                ),
+                fc.constantFrom("p", "li", "blockquote"),
+                (pieces, container) => {
+                    const html = `<${container}>${pieces.join("<br>")}</${container}>`;
+                    const lines = toMarkdown(html).split("\n");
+                    for (const line of lines) {
+                        const text = line.replace(/^(?:> ?)*(?:- )?/, "");
+                        expect(text).not.toMatch(/^(?:-+|=+) *$/);
+                        // A line of three or more dashes, with the list
+                        // marker counted, is a thematic break.
+                        expect(line).not.toMatch(/^(?:- ?){3,}$/);
+                    }
+                },
+            ),
+            propertyParameters,
+        );
+    });
+
+    it("keeps spaces outside the formatting that wraps the words next to them", () => {
+        const space = fc.constantFrom(" ", "&nbsp;", "&#x3000;", "&#x2003;");
+        const mark = fc.constantFrom(
+            ["b", "**"],
+            ["strong", "**"],
+            ["i", "*"],
+            ["em", "*"],
+            ["del", "~~"],
+        );
+        const decode = (value: string): string =>
+            value
+                .replace("&nbsp;", "\u00A0")
+                .replace("&#x3000;", "\u3000")
+                .replace("&#x2003;", "\u2003");
+        fc.assert(
+            fc.property(
+                space,
+                space,
+                mark,
+                (before, after, [name, delimiter]) => {
+                    const markdown = toMarkdown(
+                        `<p>a<${name}>${before}x${after}</${name}>b</p>`,
+                    );
+                    // A plain space is one space between words, and any other
+                    // space stays as it is. Both sit outside the delimiters.
+                    expect(markdown).toBe(
+                        `a${decode(before)}${delimiter}x${delimiter}${decode(after)}b`,
+                    );
+                },
+            ),
+            propertyParameters,
+        );
+    });
+
+    it("writes neighbouring marks of one kind as one run", () => {
+        fc.assert(
+            fc.property(
+                fc.array(fc.constantFrom("b", "strong"), {
+                    minLength: 1,
+                    maxLength: 8,
+                }),
+                (names) => {
+                    const html = names
+                        .map((name, index) => `<${name}>${index}</${name}>`)
+                        .join("");
+                    const digits = names.map((_, index) => index).join("");
+                    expect(toMarkdown(html)).toBe(`**${digits}**`);
+                },
+            ),
+            propertyParameters,
+        );
+    });
+
     it("writes every table row on one line with the header's cell count", () => {
         const cellText = fc
             .array(

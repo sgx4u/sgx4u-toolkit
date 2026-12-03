@@ -50,7 +50,7 @@ for await (const item of parseNDJSONStream({ source })) {
 
 ## Edge cases
 
-Blank lines are counted in `line` and do not yield an item. A malformed line yields `value: undefined`, `complete: false`, and one issue, and the iterator continues. The last line may have no trailing newline. While that line is incomplete, earlier items for the same line have `complete: false`. A bad option or `source` throws `TypeError`. A bad `maximumDepth` throws `RangeError`.
+Blank lines are counted in `line` and do not yield an item. A malformed line yields `value: undefined`, `complete: false`, and one issue, and the iterator continues. The last line may have no trailing newline. While that line is incomplete, its items have `complete: false`, and a partial item is yielded only when the value changed. When the stream ends on that line, the last item is the latest partial item and is not repeated. A line with text after its value, such as `{"a":1} junk`, is malformed like any other bad line. A bad option or `source` throws `TypeError`. A bad `maximumDepth` throws `RangeError`.
 
 ## Related
 

@@ -168,63 +168,6 @@ const urlAttributes = new Set([
 ]);
 
 /**
- * Reads a URL scheme the way a browser does.
- *
- * This is written separately from `getHTMLAttributeURLScheme`, so the
- * oracle does not check the sanitizer with its own code.
- */
-export function readOracleScheme(url: string): string | undefined {
-    let start = 0;
-    while (start < url.length && url.charCodeAt(start) <= 0x20) {
-        start += 1;
-    }
-    const match = /^([a-z][a-z0-9+.-]*):/iu.exec(
-        url.slice(start).replaceAll(/[\t\n\r]/gu, ""),
-    );
-    return match?.[1]?.toLowerCase();
-}
-
-/**
- * Returns every non-empty piece of a `srcset` value after splitting on
- * ASCII whitespace and commas.
- *
- * This matches the sanitizer's fail-closed split, and stays independent
- * of it: a comma with no space after it, such as `1x,javascript:x`, is
- * two pieces, and a vertical tab stays attached so `readOracleScheme`
- * can strip it as a leading control and still see the scheme.
- */
-function readOracleSrcsetTokens(value: string): string[] {
-    return value.split(/[\t\n\f\r ,]+/u).filter((token) => token !== "");
-}
-
-/**
- * Returns every URL-like piece of a URL attribute, independently of the
- * sanitizer's own splitter: `srcset` and `imagesrcset` on whitespace and
- * commas, `ping`, `archive`, and `itemtype` on whitespace, everything
- * else as one value.
- */
-function readOracleURLAttributeValues(name: string, value: string): string[] {
-    if (name === "srcset" || name === "imagesrcset") {
-        return readOracleSrcsetTokens(value);
-    }
-    if (name === "archive" || name === "itemtype" || name === "ping") {
-        return value.split(/[\t\n\f\r ]+/u).filter((token) => token !== "");
-    }
-    return [value];
-}
-
-/** Whether `rel` includes both tokens the sanitizer forces when `target` is kept. */
-function relHasNoopenerAndNoreferrer(value: string): boolean {
-    const tokens = new Set(
-        value
-            .split(/[\t\n\f\r ]+/u)
-            .filter((token) => token !== "")
-            .map((token) => token.toLowerCase()),
-    );
-    return tokens.has("noopener") && tokens.has("noreferrer");
-}
-
-/**
  * Describes the first unsafe thing in sanitized `output`, or returns
  * undefined when it holds none.
  *
@@ -349,4 +292,61 @@ function findUnsafeNode(
         }
     }
     return undefined;
+}
+
+/**
+ * Reads a URL scheme the way a browser does.
+ *
+ * This is written separately from `getHTMLAttributeURLScheme`, so the
+ * oracle does not check the sanitizer with its own code.
+ */
+export function readOracleScheme(url: string): string | undefined {
+    let start = 0;
+    while (start < url.length && url.charCodeAt(start) <= 0x20) {
+        start += 1;
+    }
+    const match = /^([a-z][a-z0-9+.-]*):/iu.exec(
+        url.slice(start).replaceAll(/[\t\n\r]/gu, ""),
+    );
+    return match?.[1]?.toLowerCase();
+}
+
+/** Whether `rel` includes both tokens the sanitizer forces when `target` is kept. */
+function relHasNoopenerAndNoreferrer(value: string): boolean {
+    const tokens = new Set(
+        value
+            .split(/[\t\n\f\r ]+/u)
+            .filter((token) => token !== "")
+            .map((token) => token.toLowerCase()),
+    );
+    return tokens.has("noopener") && tokens.has("noreferrer");
+}
+
+/**
+ * Returns every URL-like piece of a URL attribute, independently of the
+ * sanitizer's own splitter: `srcset` and `imagesrcset` on whitespace and
+ * commas, `ping`, `archive`, and `itemtype` on whitespace, everything
+ * else as one value.
+ */
+function readOracleURLAttributeValues(name: string, value: string): string[] {
+    if (name === "srcset" || name === "imagesrcset") {
+        return readOracleSrcsetTokens(value);
+    }
+    if (name === "archive" || name === "itemtype" || name === "ping") {
+        return value.split(/[\t\n\f\r ]+/u).filter((token) => token !== "");
+    }
+    return [value];
+}
+
+/**
+ * Returns every non-empty piece of a `srcset` value after splitting on
+ * ASCII whitespace and commas.
+ *
+ * This matches the sanitizer's fail-closed split, and stays independent
+ * of it: a comma with no space after it, such as `1x,javascript:x`, is
+ * two pieces, and a vertical tab stays attached so `readOracleScheme`
+ * can strip it as a leading control and still see the scheme.
+ */
+function readOracleSrcsetTokens(value: string): string[] {
+    return value.split(/[\t\n\f\r ,]+/u).filter((token) => token !== "");
 }
