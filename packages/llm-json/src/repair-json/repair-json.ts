@@ -39,6 +39,14 @@ export function repairJSON(text: string): string | undefined {
     return JSON.stringify(read.value);
 }
 
+function trimOuterWhitespace(text: string): string {
+    let start = 0;
+    let end = text.length;
+    while (start < end && isJSONWhitespace(text[start])) start += 1;
+    while (end > start && isJSONWhitespace(text[end - 1])) end -= 1;
+    return text.slice(start, end);
+}
+
 function isStrictJSON(text: string): boolean {
     try {
         JSON.parse(text);
@@ -46,14 +54,6 @@ function isStrictJSON(text: string): boolean {
     } catch {
         return false;
     }
-}
-
-function trimOuterWhitespace(text: string): string {
-    let start = 0;
-    let end = text.length;
-    while (start < end && isJSONWhitespace(text[start])) start += 1;
-    while (end > start && isJSONWhitespace(text[end - 1])) end -= 1;
-    return text.slice(start, end);
 }
 
 function isJSONWhitespace(character: string | undefined): boolean {

@@ -87,14 +87,6 @@ function extractFirstSpan(text: string): string | undefined {
     return undefined;
 }
 
-function findBracket(text: string, fromIndex: number): number {
-    for (let index = fromIndex; index < text.length; index += 1) {
-        const character = text[index];
-        if (character === "{" || character === "[") return index;
-    }
-    return -1;
-}
-
 function isLanguageCharacter(character: string): boolean {
     const code = character.charCodeAt(0);
     return (
@@ -106,4 +98,12 @@ function isLanguageCharacter(character: string): boolean {
         character === "#" ||
         character === "."
     );
+}
+
+function findBracket(text: string, fromIndex: number): number {
+    for (let index = fromIndex; index < text.length; index += 1) {
+        const character = text[index];
+        if (character === "{" || character === "[") return index;
+    }
+    return -1;
 }

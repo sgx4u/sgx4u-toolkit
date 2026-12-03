@@ -65,6 +65,48 @@ export function openJSONSource(
     return source[Symbol.asyncIterator]();
 }
 
+/**
+ * Decodes UTF-8 across chunks.
+ *
+ * `stream: true` keeps a split code unit for the next chunk. Strings pass
+ * through unchanged.
+ */
+export function createStreamDecoder(): {
+    decode: (chunk: JSONStreamChunk) => string;
+    flush: () => string;
+} {
+    const decoder = new TextDecoder("utf-8", { fatal: false });
+    let sawBytes = false;
+    return {
+        decode(chunk) {
+            if (typeof chunk === "string") return chunk;
+            sawBytes = true;
+            return decoder.decode(chunk, { stream: true });
+        },
+        flush() {
+            if (!sawBytes) return "";
+            return decoder.decode();
+        },
+    };
+}
+
+function isReadableStream(source: object): source is JSONReadableStream {
+    return (
+        "getReader" in source &&
+        typeof (source as { getReader?: unknown }).getReader === "function"
+    );
+}
+
+function isAsyncIterable(
+    source: object,
+): source is AsyncIterable<JSONStreamChunk> {
+    return (
+        typeof (source as { [Symbol.asyncIterator]?: unknown })[
+            Symbol.asyncIterator
+        ] === "function"
+    );
+}
+
 function readerIterator(
     source: JSONReadableStream,
     functionName: string,
@@ -113,48 +155,6 @@ function readerIterator(
             return { done: true, value: undefined };
         },
     };
-}
-
-/**
- * Decodes UTF-8 across chunks.
- *
- * `stream: true` keeps a split code unit for the next chunk. Strings pass
- * through unchanged.
- */
-export function createStreamDecoder(): {
-    decode: (chunk: JSONStreamChunk) => string;
-    flush: () => string;
-} {
-    const decoder = new TextDecoder("utf-8", { fatal: false });
-    let sawBytes = false;
-    return {
-        decode(chunk) {
-            if (typeof chunk === "string") return chunk;
-            sawBytes = true;
-            return decoder.decode(chunk, { stream: true });
-        },
-        flush() {
-            if (!sawBytes) return "";
-            return decoder.decode();
-        },
-    };
-}
-
-function isReadableStream(source: object): source is JSONReadableStream {
-    return (
-        "getReader" in source &&
-        typeof (source as { getReader?: unknown }).getReader === "function"
-    );
-}
-
-function isAsyncIterable(
-    source: object,
-): source is AsyncIterable<JSONStreamChunk> {
-    return (
-        typeof (source as { [Symbol.asyncIterator]?: unknown })[
-            Symbol.asyncIterator
-        ] === "function"
-    );
 }
 
 function isChunk(value: unknown): value is JSONStreamChunk {

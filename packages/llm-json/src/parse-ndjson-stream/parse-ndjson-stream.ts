@@ -161,43 +161,6 @@ function pushLine(line: OpenLine, text: string): void {
     pushJSONText(line.reader, text);
 }
 
-function partialItem<Output>(
-    line: OpenLine,
-    lineNumber: number,
-): NDJSONStreamItem<Output> | undefined {
-    if (line.blank || line.reader.failed) return undefined;
-    const snapshot = publishJSONSnapshot(line.reader);
-    if (!snapshot.hasValue || snapshot.failed || snapshot.complete) {
-        return undefined;
-    }
-    if (line.hasValue && snapshot.value === line.value) return undefined;
-    line.hasValue = true;
-    line.value = snapshot.value;
-    return {
-        value: snapshot.value as DeepPartial<Output>,
-        complete: false,
-        line: lineNumber,
-        issues: [],
-    };
-}
-
-/**
- * True when the settled item for an unfinished last line says what the last
- * partial item already said. The consumer has that value, so repeating it
- * would only add a second identical item at the end of the stream.
- */
-function repeatsPartialItem<Output>(
-    line: OpenLine,
-    settled: NDJSONStreamItem<Output>,
-): boolean {
-    return (
-        line.hasValue &&
-        !settled.complete &&
-        settled.issues.length === 0 &&
-        settled.value === line.value
-    );
-}
-
 async function settleLine<Output>(input: {
     line: OpenLine;
     lineNumber: number;
@@ -236,6 +199,43 @@ async function settleLine<Output>(input: {
         line: input.lineNumber,
         issues,
     };
+}
+
+function partialItem<Output>(
+    line: OpenLine,
+    lineNumber: number,
+): NDJSONStreamItem<Output> | undefined {
+    if (line.blank || line.reader.failed) return undefined;
+    const snapshot = publishJSONSnapshot(line.reader);
+    if (!snapshot.hasValue || snapshot.failed || snapshot.complete) {
+        return undefined;
+    }
+    if (line.hasValue && snapshot.value === line.value) return undefined;
+    line.hasValue = true;
+    line.value = snapshot.value;
+    return {
+        value: snapshot.value as DeepPartial<Output>,
+        complete: false,
+        line: lineNumber,
+        issues: [],
+    };
+}
+
+/**
+ * True when the settled item for an unfinished last line says what the last
+ * partial item already said. The consumer has that value, so repeating it
+ * would only add a second identical item at the end of the stream.
+ */
+function repeatsPartialItem<Output>(
+    line: OpenLine,
+    settled: NDJSONStreamItem<Output>,
+): boolean {
+    return (
+        line.hasValue &&
+        !settled.complete &&
+        settled.issues.length === 0 &&
+        settled.value === line.value
+    );
 }
 
 function hasNonWhitespace(text: string): boolean {
