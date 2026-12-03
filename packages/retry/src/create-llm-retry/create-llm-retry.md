@@ -23,7 +23,7 @@ The fields of `createRetry` apply. `preset` is always `"llm"`, even when the cal
 - **Type:** `(response: Response) => Promise<unknown>`
 - **Required:** no
 - **Default:**
-- **Meaning:** Reads a response body once per `Response` object. Used for a Gemini `RetryInfo` delay and for an Anthropic spend-cap 429, which sends no reset header. The spend-cap check accepts an object or a string body, including text/plain or HTML. Omit it to decide from headers only.
+- **Meaning:** Reads a failed response body once per `Response` object. It is never called for a 2xx response, so a successful body, which is often a stream, is left unread. A reader that throws or rejects, such as `response.json()` on an HTML error page, counts as no body: the headers still decide, and the retries go on. Read `response.clone()`, because the last failed response is returned to the caller when the attempts run out. Used for a Gemini `RetryInfo` delay and for an Anthropic spend-cap 429, which sends no reset header. The spend-cap check accepts an object or a string body, including text/plain or HTML. Omit it to decide from headers only.
 
 ### `respectRetryAfter`
 

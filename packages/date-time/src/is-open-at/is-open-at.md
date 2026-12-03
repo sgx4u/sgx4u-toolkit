@@ -66,7 +66,7 @@ isOpenAt({
 
 ## Edge cases
 
-The end of a range is excluded. A range whose end is not after its start continues past midnight. A closure removes that calendar day and the overnight range that starts on it. WeekdayType `4` is Thursday. A value that is not a real date returns `false`.
+The end of a range is excluded. A range whose end is not after its start continues past midnight. A closure removes that calendar day and the overnight range that starts on it. WeekdayType `4` is Thursday. A value that is not a real date returns `false`. A window is read on the wall clock. A boundary that a clock change skips moves to the end of the gap, so a window inside the gap is empty. A boundary in a repeated hour is its earlier occurrence.
 
 ## Related
 

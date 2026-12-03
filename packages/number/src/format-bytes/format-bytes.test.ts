@@ -177,3 +177,92 @@ describe("formatBytes signs, standards, and fallbacks", () => {
         ).toBeUndefined();
     });
 });
+
+describe("formatBytes when rounding reaches the next unit", () => {
+    it.each([
+        {
+            scenario: "a size that prints as 1,000 kB",
+            value: 999_999,
+            options: {},
+            expected: "1 MB",
+        },
+        {
+            scenario: "a negative size",
+            value: -999_999,
+            options: {},
+            expected: "-1 MB",
+        },
+        {
+            scenario: "a binary size",
+            value: 1024 ** 2 - 1,
+            options: { standard: "IEC" as const },
+            expected: "1 MiB",
+        },
+        {
+            scenario: "a binary size in bits",
+            value: 1024 ** 2 - 1,
+            options: { standard: "IEC" as const, bits: true },
+            expected: "1 Mibit",
+        },
+        {
+            scenario: "a size that rounds up from bytes",
+            value: 999.995,
+            options: {},
+            expected: "1 kB",
+        },
+        {
+            scenario: "a size that rounds up with no fraction digits",
+            value: 999.5,
+            options: { maximumFractionDigits: 0 },
+            expected: "1 kB",
+        },
+        {
+            scenario: "two steps in a row",
+            value: 999_999_999_999,
+            options: {},
+            expected: "1 TB",
+        },
+    ])(
+        "writes $scenario in the larger unit",
+        ({ value, options, expected }) => {
+            expect(formatBytes({ value, locale: "en-US", ...options })).toBe(
+                expected,
+            );
+        },
+    );
+
+    it.each([
+        {
+            scenario: "a size that stays below the rounding edge",
+            value: 999_949,
+            expected: "999.95 kB",
+        },
+        {
+            scenario: "a size that stays in bytes",
+            value: 999.4,
+            expected: "999.4 byte",
+        },
+        {
+            scenario: "a size that rounds down at the edge",
+            value: 999_994,
+            expected: "999.99 kB",
+        },
+    ])("keeps $scenario in its unit", ({ value, expected }) => {
+        expect(formatBytes({ value, locale: "en-US" })).toBe(expected);
+    });
+
+    it("keeps the largest unit when there is no larger one", () => {
+        expect(formatBytes({ value: 999.999e18, locale: "en-US" })).toBe(
+            "1,000 EB",
+        );
+    });
+
+    it.each([-1, 101])(
+        "still reports maximumFractionDigits %s as invalid",
+        (maximumFractionDigits) => {
+            expect(() =>
+                formatBytes({ value: 1500, maximumFractionDigits }),
+            ).toThrow(RangeError);
+        },
+    );
+});

@@ -68,7 +68,7 @@ getNextClosingTime({
 
 ## Edge cases
 
-WeekdayType keys are ISO numbers, so `4` is Thursday. When the instant is open, the result is the end of the current open interval. When it is closed, the result is the end of the next open interval. The search stops after 400 days and returns `undefined` when the schedule does not close. A range whose end is not after its start continues past midnight.
+WeekdayType keys are ISO numbers, so `4` is Thursday. When the instant is open, the result is the end of the current open interval. When it is closed, the result is the end of the next open interval. The search stops after 400 days and returns `undefined` when the schedule does not close. A range whose end is not after its start continues past midnight. A window is read on the wall clock. A boundary that a clock change skips moves to the end of the gap, so a window inside the gap is empty. A boundary in a repeated hour is its earlier occurrence.
 
 ## Related
 

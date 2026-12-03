@@ -36,25 +36,67 @@ export interface ChunkOptionLayerType {
 }
 
 /**
- * Wraps `countTokens` so a bad return fails at the call that produced it.
+ * Resolves a call, optionally starting from factory defaults.
+ *
+ * `bound` is applied first. Fields on `call` then replace it, and a `preset`
+ * on `call` resets both sizes before the call's explicit sizes apply.
  */
-export function guardCountTokens(
-    countTokens: CountTokensType,
+export function resolveChunkOptions(
+    bound: ChunkOptionLayerType | undefined,
+    call: ChunkArgumentsType | ChunkOptionLayerType,
     functionName: string,
-    countTokensPath: string,
-): CountTokensType {
-    return (text: string): number => {
-        const tokenCount = countTokens(text);
-        if (
-            typeof tokenCount !== "number" ||
-            !Number.isFinite(tokenCount) ||
-            tokenCount < 0
-        ) {
-            throw new RangeError(
-                `${functionName}: expected "${countTokensPath}" to return a non-negative finite number, but received ${describeReceived(tokenCount)}.`,
-            );
-        }
-        return tokenCount;
+    optionPrefix: string,
+): ResolvedChunkOptionsType {
+    let resolved = defaultChunkOptions();
+    if (bound !== undefined) {
+        resolved = applyChunkOptionLayer(
+            resolved,
+            bound,
+            functionName,
+            optionPrefix,
+        );
+    }
+    resolved = applyChunkOptionLayer(
+        resolved,
+        call,
+        functionName,
+        optionPrefix,
+    );
+    return finalizeChunkOptions(resolved, functionName, optionPrefix);
+}
+
+/**
+ * Reads `value` as a plain options object.
+ *
+ * @throws {TypeError} When `value` is not a non-null, non-array object.
+ */
+export function assertOptionsRecord(
+    value: unknown,
+    parameterName: string,
+    functionName: string,
+): void {
+    if (typeof value !== "object" || value === null || Array.isArray(value)) {
+        throw new TypeError(
+            formatExpectedError(
+                functionName,
+                parameterName,
+                "an object",
+                value,
+            ),
+        );
+    }
+}
+
+/** The built-in 800 / 120 pair, the estimate, and locale `"en"`. */
+export function defaultChunkOptions(): ResolvedChunkOptionsType {
+    return {
+        maxTokens: defaultMaxTokens,
+        overlapTokens: defaultOverlapTokens,
+        countTokens: estimateTokenCount,
+        locale: defaultLocale,
+        preset: "default",
+        functionName: "",
+        optionPrefix: "",
     };
 }
 
@@ -141,19 +183,6 @@ export function applyChunkOptionLayer(
     };
 }
 
-/** The built-in 800 / 120 pair, the estimate, and locale `"en"`. */
-export function defaultChunkOptions(): ResolvedChunkOptionsType {
-    return {
-        maxTokens: defaultMaxTokens,
-        overlapTokens: defaultOverlapTokens,
-        countTokens: estimateTokenCount,
-        locale: defaultLocale,
-        preset: "default",
-        functionName: "",
-        optionPrefix: "",
-    };
-}
-
 /**
  * Checks sizes and wraps `countTokens`.
  *
@@ -205,58 +234,6 @@ export function finalizeChunkOptions(
     };
 }
 
-/**
- * Resolves a call, optionally starting from factory defaults.
- *
- * `bound` is applied first. Fields on `call` then replace it, and a `preset`
- * on `call` resets both sizes before the call's explicit sizes apply.
- */
-export function resolveChunkOptions(
-    bound: ChunkOptionLayerType | undefined,
-    call: ChunkArgumentsType | ChunkOptionLayerType,
-    functionName: string,
-    optionPrefix: string,
-): ResolvedChunkOptionsType {
-    let resolved = defaultChunkOptions();
-    if (bound !== undefined) {
-        resolved = applyChunkOptionLayer(
-            resolved,
-            bound,
-            functionName,
-            optionPrefix,
-        );
-    }
-    resolved = applyChunkOptionLayer(
-        resolved,
-        call,
-        functionName,
-        optionPrefix,
-    );
-    return finalizeChunkOptions(resolved, functionName, optionPrefix);
-}
-
-/**
- * Reads `value` as a plain options object.
- *
- * @throws {TypeError} When `value` is not a non-null, non-array object.
- */
-export function assertOptionsRecord(
-    value: unknown,
-    parameterName: string,
-    functionName: string,
-): void {
-    if (typeof value !== "object" || value === null || Array.isArray(value)) {
-        throw new TypeError(
-            formatExpectedError(
-                functionName,
-                parameterName,
-                "an object",
-                value,
-            ),
-        );
-    }
-}
-
 function isPositiveInteger(value: number): boolean {
     return Number.isInteger(value) && value > 0;
 }
@@ -279,4 +256,27 @@ export function assertLocale(
             { cause: error },
         );
     }
+}
+
+/**
+ * Wraps `countTokens` so a bad return fails at the call that produced it.
+ */
+export function guardCountTokens(
+    countTokens: CountTokensType,
+    functionName: string,
+    countTokensPath: string,
+): CountTokensType {
+    return (text: string): number => {
+        const tokenCount = countTokens(text);
+        if (
+            typeof tokenCount !== "number" ||
+            !Number.isFinite(tokenCount) ||
+            tokenCount < 0
+        ) {
+            throw new RangeError(
+                `${functionName}: expected "${countTokensPath}" to return a non-negative finite number, but received ${describeReceived(tokenCount)}.`,
+            );
+        }
+        return tokenCount;
+    };
 }

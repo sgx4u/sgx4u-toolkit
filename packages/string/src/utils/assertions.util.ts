@@ -7,21 +7,6 @@ export function isOptionsRecord(
     return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-/** Lists allowed strings in error-message order. */
-function formatAllowedList(allowed: readonly string[]): string {
-    if (allowed.length === 1) return JSON.stringify(allowed[0]);
-    if (allowed.length === 2) {
-        return `${JSON.stringify(allowed[0])} or ${JSON.stringify(allowed[1])}`;
-    }
-
-    const last = allowed[allowed.length - 1];
-    const head = allowed
-        .slice(0, -1)
-        .map((value) => JSON.stringify(value))
-        .join(", ");
-    return `${head}, or ${JSON.stringify(last)}`;
-}
-
 /**
  * Reads an optional string option.
  *
@@ -67,50 +52,6 @@ export function readRequiredString({
     if (typeof value !== "string") {
         throw new TypeError(
             formatExpectedError(functionName, name, "a string", value),
-        );
-    }
-
-    return value;
-}
-
-/**
- * Reads a finite number option.
- *
- * @param name - Argument name used in the error.
- * @param fallback - Value used when `value` is omitted.
- * @throws {@link TypeError} When `value` is present and is not a number.
- * @throws {@link RangeError} When the number is not finite.
- */
-export function readFiniteNumber({
-    name,
-    value,
-    fallback,
-    functionName,
-}: {
-    name: string;
-    value: unknown;
-    fallback?: number | undefined;
-    functionName: string;
-}): number {
-    if (value === undefined) {
-        if (fallback === undefined) {
-            throw new TypeError(
-                formatExpectedError(functionName, name, "a number", undefined),
-            );
-        }
-
-        return fallback;
-    }
-
-    if (typeof value !== "number") {
-        throw new TypeError(
-            formatExpectedError(functionName, name, "a number", value),
-        );
-    }
-
-    if (!Number.isFinite(value)) {
-        throw new RangeError(
-            formatExpectedError(functionName, name, "a finite number", value),
         );
     }
 
@@ -232,4 +173,63 @@ export function readBoolean({
     }
 
     return value;
+}
+
+/**
+ * Reads a finite number option.
+ *
+ * @param name - Argument name used in the error.
+ * @param fallback - Value used when `value` is omitted.
+ * @throws {@link TypeError} When `value` is present and is not a number.
+ * @throws {@link RangeError} When the number is not finite.
+ */
+export function readFiniteNumber({
+    name,
+    value,
+    fallback,
+    functionName,
+}: {
+    name: string;
+    value: unknown;
+    fallback?: number | undefined;
+    functionName: string;
+}): number {
+    if (value === undefined) {
+        if (fallback === undefined) {
+            throw new TypeError(
+                formatExpectedError(functionName, name, "a number", undefined),
+            );
+        }
+
+        return fallback;
+    }
+
+    if (typeof value !== "number") {
+        throw new TypeError(
+            formatExpectedError(functionName, name, "a number", value),
+        );
+    }
+
+    if (!Number.isFinite(value)) {
+        throw new RangeError(
+            formatExpectedError(functionName, name, "a finite number", value),
+        );
+    }
+
+    return value;
+}
+
+/** Lists allowed strings in error-message order. */
+function formatAllowedList(allowed: readonly string[]): string {
+    if (allowed.length === 1) return JSON.stringify(allowed[0]);
+    if (allowed.length === 2) {
+        return `${JSON.stringify(allowed[0])} or ${JSON.stringify(allowed[1])}`;
+    }
+
+    const last = allowed[allowed.length - 1];
+    const head = allowed
+        .slice(0, -1)
+        .map((value) => JSON.stringify(value))
+        .join(", ");
+    return `${head}, or ${JSON.stringify(last)}`;
 }

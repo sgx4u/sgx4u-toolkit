@@ -55,7 +55,7 @@ parsePartialJSON("[1, 2, 3");
 
 ## Edge cases
 
-`complete` is true only when `text` is one whole JSON value, and `truncatedAt` is then omitted. A partial string is kept. A partial literal such as `tru`, and a key with no value, are dropped. Malformed text, such as `{"a" 1}` or `[1,,2]`, returns `undefined` rather than a partial value. Empty text returns `undefined`. `"__proto__"` is an own data property, the same way `JSON.parse` stores it. A non-string `text`, a non-object `options`, or a bad `truncatedNumber` throws `TypeError`. A `maximumDepth` that is not an integer greater than or equal to 1 throws `RangeError`.
+`complete` is true only when `text` is one whole JSON value, and `truncatedAt` is then omitted. `truncatedAt` names the element or key being read, so it is `/1/0` for `[[1],[`, and the next index when no value has started, as in `/2` for `[1, 2,`. A partial string is kept. A partial literal such as `tru`, and a key with no value, are dropped. Malformed text, such as `{"a" 1}` or `[1,,2]`, returns `undefined` rather than a partial value. Empty text returns `undefined`. `"__proto__"` is an own data property, the same way `JSON.parse` stores it. A non-string `text`, a non-object `options`, or a bad `truncatedNumber` throws `TypeError`. A `maximumDepth` that is not an integer greater than or equal to 1 throws `RangeError`.
 
 ## Related
 
