@@ -52,61 +52,6 @@ const casePatterns: Record<
 };
 
 /**
- * Whether `word` is an acronym that can stay in uppercase.
- *
- * An acronym has at least two uppercase letters and no lowercase letter.
- * `ID` and `XML` qualify. `Http` does not.
- */
-function isAcronym(word: string): boolean {
-    let uppercaseCount = 0;
-    for (const character of word) {
-        if (lowerLetterExpression.test(character)) return false;
-        if (upperLetterExpression.test(character)) {
-            uppercaseCount += 1;
-        }
-    }
-
-    return uppercaseCount >= 2;
-}
-
-/**
- * Writes one word in `wordCase`.
- *
- * @param wordCase - Lower, capital, or upper.
- * @param locale - Locale passed to the casing methods.
- * @param preserveAcronym - When `true` and the word is an acronym, keep it uppercase.
- */
-function writeWord({
-    word,
-    wordCase,
-    locale,
-    preserveAcronym,
-}: {
-    word: string;
-    wordCase: "lower" | "capital" | "upper";
-    locale: LocaleArgumentType | undefined;
-    preserveAcronym: boolean;
-}): string {
-    const locales = localeForIntl(locale);
-    if (preserveAcronym && isAcronym(word)) {
-        return word.toLocaleUpperCase(locales);
-    }
-
-    const lower = word.toLocaleLowerCase(locales);
-    if (wordCase === "lower") return lower;
-    if (wordCase === "upper") return lower.toLocaleUpperCase(locales);
-
-    const graphemes = splitIntoUnits({
-        value: lower,
-        unit: "grapheme",
-        locale,
-    });
-    const first = graphemes[0] as string;
-
-    return first.toLocaleUpperCase(locales) + graphemes.slice(1).join("");
-}
-
-/**
  * Joins words in a programming case.
  *
  * `keepConsecutiveUppercase` only changes camel, pascal, train, and
@@ -176,16 +121,6 @@ export function joinSentenceCase({
     return first.toLocaleUpperCase(locales) + graphemes.slice(1).join("");
 }
 
-/** Small words for a title-case style. */
-export function smallWordsForStyle(
-    style: TitleCaseStyleType,
-): readonly string[] {
-    if (style === "apa") return apaSmallWords;
-    if (style === "chicago") return chicagoSmallWords;
-
-    return [];
-}
-
 /**
  * Joins words in title case.
  *
@@ -228,4 +163,69 @@ export function joinTitleCase({
             });
         })
         .join(" ");
+}
+
+/**
+ * Writes one word in `wordCase`.
+ *
+ * @param wordCase - Lower, capital, or upper.
+ * @param locale - Locale passed to the casing methods.
+ * @param preserveAcronym - When `true` and the word is an acronym, keep it uppercase.
+ */
+function writeWord({
+    word,
+    wordCase,
+    locale,
+    preserveAcronym,
+}: {
+    word: string;
+    wordCase: "lower" | "capital" | "upper";
+    locale: LocaleArgumentType | undefined;
+    preserveAcronym: boolean;
+}): string {
+    const locales = localeForIntl(locale);
+    if (preserveAcronym && isAcronym(word)) {
+        return word.toLocaleUpperCase(locales);
+    }
+
+    const lower = word.toLocaleLowerCase(locales);
+    if (wordCase === "lower") return lower;
+    if (wordCase === "upper") return lower.toLocaleUpperCase(locales);
+
+    const graphemes = splitIntoUnits({
+        value: lower,
+        unit: "grapheme",
+        locale,
+    });
+    const first = graphemes[0] as string;
+
+    return first.toLocaleUpperCase(locales) + graphemes.slice(1).join("");
+}
+
+/** Small words for a title-case style. */
+export function smallWordsForStyle(
+    style: TitleCaseStyleType,
+): readonly string[] {
+    if (style === "apa") return apaSmallWords;
+    if (style === "chicago") return chicagoSmallWords;
+
+    return [];
+}
+
+/**
+ * Whether `word` is an acronym that can stay in uppercase.
+ *
+ * An acronym has at least two uppercase letters and no lowercase letter.
+ * `ID` and `XML` qualify. `Http` does not.
+ */
+function isAcronym(word: string): boolean {
+    let uppercaseCount = 0;
+    for (const character of word) {
+        if (lowerLetterExpression.test(character)) return false;
+        if (upperLetterExpression.test(character)) {
+            uppercaseCount += 1;
+        }
+    }
+
+    return uppercaseCount >= 2;
 }

@@ -48,7 +48,7 @@ getSubstringBeforeLast({ value: "a-b", separator: "-" });
 
 ## Edge cases
 
-`missing: "whole"` returns the original string when the separator is absent.
+`missing: "whole"` returns the original string when the separator is absent. Throws `TypeError` when `separator` is not a string. Throws `RangeError` when `missing` is not `"empty"` or `"whole"`.
 
 ## Related
 

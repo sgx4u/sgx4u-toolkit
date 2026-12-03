@@ -193,36 +193,6 @@ export function spellCurrency({
     return negative ? `minus ${body}` : body;
 }
 
-function currencyNames({
-    currency,
-    language,
-    functionName,
-}: {
-    currency: string;
-    language: WordLanguageType;
-    functionName: string;
-}): CurrencyUnitNamesType {
-    const known = language.currencies[currency];
-    if (known !== undefined) return known;
-    if (!/^[A-Z]{3}$/.test(currency)) {
-        throw new RangeError(
-            formatExpectedError(
-                functionName,
-                "currency",
-                "a known currency code",
-                currency,
-            ),
-        );
-    }
-
-    return {
-        major: currency,
-        majorPlural: currency,
-        minor: "minor",
-        minorPlural: "minors",
-    };
-}
-
 /** Whether `value` is below the top scale times one thousand, the largest spellable number. */
 function isSpellable({
     value,
@@ -234,12 +204,6 @@ function isSpellable({
     const [topScale = { value: 1n }] = scalesLargestFirst(language);
 
     return (value < 0n ? -value : value) < topScale.value * 1000n;
-}
-
-function scalesLargestFirst(language: WordLanguageType): WordScaleType[] {
-    return [...language.scales].sort((left, right) =>
-        Number(right.value - left.value),
-    );
 }
 
 /** Spells an integer that `isSpellable` accepts. */
@@ -285,6 +249,76 @@ function spellBigInteger({
     return negative ? `minus ${text}` : text;
 }
 
+function readGroups({
+    tokens,
+    language,
+}: {
+    tokens: readonly string[];
+    language: WordLanguageType;
+}): number | undefined {
+    let total = 0;
+    let current = 0;
+    for (const token of tokens) {
+        const value = tokenValue({ token, language });
+        if (value === undefined) return undefined;
+        if (value.kind === "scale") {
+            current = (current === 0 ? 1 : current) * value.amount;
+            total += current;
+            current = 0;
+            continue;
+        }
+
+        if (value.kind === "hundred") {
+            current = (current === 0 ? 1 : current) * 100;
+            continue;
+        }
+        current += value.amount;
+    }
+
+    const sum = total + current;
+    return Number.isSafeInteger(sum) ? sum : undefined;
+}
+
+function currencyNames({
+    currency,
+    language,
+    functionName,
+}: {
+    currency: string;
+    language: WordLanguageType;
+    functionName: string;
+}): CurrencyUnitNamesType {
+    const known = language.currencies[currency];
+    if (known !== undefined) return known;
+    if (!/^[A-Z]{3}$/.test(currency)) {
+        throw new RangeError(
+            formatExpectedError(
+                functionName,
+                "currency",
+                "a known currency code",
+                currency,
+            ),
+        );
+    }
+
+    return {
+        major: currency,
+        majorPlural: currency,
+        minor: "minor",
+        minorPlural: "minors",
+    };
+}
+
+function titleCase(text: string): string {
+    return text.replace(/\b[a-z]/g, (letter) => letter.toUpperCase());
+}
+
+function scalesLargestFirst(language: WordLanguageType): WordScaleType[] {
+    return [...language.scales].sort((left, right) =>
+        Number(right.value - left.value),
+    );
+}
+
 /** Spells an integer below one thousand. */
 function spellBelowScale({
     value,
@@ -310,6 +344,48 @@ function spellBelowScale({
     return parts.join(" ");
 }
 
+function ordinalizeLast({
+    text,
+    language,
+}: {
+    text: string;
+    language: WordLanguageType;
+}): string {
+    const lastStart = text.lastIndexOf(" ") + 1;
+
+    return `${text.slice(0, lastStart)}${ordinalToken({ token: text.slice(lastStart), language })}`;
+}
+
+function tokenValue({
+    token,
+    language,
+}: {
+    token: string;
+    language: WordLanguageType;
+}): { kind: "unit" | "hundred" | "scale"; amount: number } | undefined {
+    const ordinalOne = language.ordinalOnes.indexOf(token);
+    if (ordinalOne >= 0) return { kind: "unit", amount: ordinalOne };
+
+    const one = language.ones.indexOf(token);
+    if (one >= 0) return { kind: "unit", amount: one };
+
+    const ordinalTen = language.ordinalTens.indexOf(token);
+    if (ordinalTen >= 0) return { kind: "unit", amount: ordinalTen * 10 };
+
+    const ten = language.tens.indexOf(token);
+    if (ten >= 0) return { kind: "unit", amount: ten * 10 };
+    if (token === language.hundred || token === language.hundredOrdinal) {
+        return { kind: "hundred", amount: 100 };
+    }
+    const scale = language.scales.find(
+        (entry) => entry.name === token || entry.ordinal === token,
+    );
+    if (scale !== undefined) {
+        return { kind: "scale", amount: Number(scale.value) };
+    }
+    return undefined;
+}
+
 function spellBelowHundred({
     value,
     language,
@@ -325,31 +401,6 @@ function spellBelowHundred({
     if (one === 0) return tenName;
 
     return `${tenName}-${wordAt({ words: language.ones, index: one })}`;
-}
-
-/** The word at `index` in a list that holds every index the caller can ask for. */
-function wordAt({
-    words,
-    index,
-}: {
-    words: readonly string[];
-    index: number;
-}): string {
-    const [word = ""] = words.slice(index, index + 1);
-
-    return word;
-}
-
-function ordinalizeLast({
-    text,
-    language,
-}: {
-    text: string;
-    language: WordLanguageType;
-}): string {
-    const lastStart = text.lastIndexOf(" ") + 1;
-
-    return `${text.slice(0, lastStart)}${ordinalToken({ token: text.slice(lastStart), language })}`;
 }
 
 function ordinalToken({
@@ -384,66 +435,15 @@ function ordinalToken({
     return scaleOrdinal;
 }
 
-function readGroups({
-    tokens,
-    language,
+/** The word at `index` in a list that holds every index the caller can ask for. */
+function wordAt({
+    words,
+    index,
 }: {
-    tokens: readonly string[];
-    language: WordLanguageType;
-}): number | undefined {
-    let total = 0;
-    let current = 0;
-    for (const token of tokens) {
-        const value = tokenValue({ token, language });
-        if (value === undefined) return undefined;
-        if (value.kind === "scale") {
-            current = (current === 0 ? 1 : current) * value.amount;
-            total += current;
-            current = 0;
-            continue;
-        }
+    words: readonly string[];
+    index: number;
+}): string {
+    const [word = ""] = words.slice(index, index + 1);
 
-        if (value.kind === "hundred") {
-            current = (current === 0 ? 1 : current) * 100;
-            continue;
-        }
-        current += value.amount;
-    }
-
-    const sum = total + current;
-    return Number.isSafeInteger(sum) ? sum : undefined;
-}
-
-function tokenValue({
-    token,
-    language,
-}: {
-    token: string;
-    language: WordLanguageType;
-}): { kind: "unit" | "hundred" | "scale"; amount: number } | undefined {
-    const ordinalOne = language.ordinalOnes.indexOf(token);
-    if (ordinalOne >= 0) return { kind: "unit", amount: ordinalOne };
-
-    const one = language.ones.indexOf(token);
-    if (one >= 0) return { kind: "unit", amount: one };
-
-    const ordinalTen = language.ordinalTens.indexOf(token);
-    if (ordinalTen >= 0) return { kind: "unit", amount: ordinalTen * 10 };
-
-    const ten = language.tens.indexOf(token);
-    if (ten >= 0) return { kind: "unit", amount: ten * 10 };
-    if (token === language.hundred || token === language.hundredOrdinal) {
-        return { kind: "hundred", amount: 100 };
-    }
-    const scale = language.scales.find(
-        (entry) => entry.name === token || entry.ordinal === token,
-    );
-    if (scale !== undefined) {
-        return { kind: "scale", amount: Number(scale.value) };
-    }
-    return undefined;
-}
-
-function titleCase(text: string): string {
-    return text.replace(/\b[a-z]/g, (letter) => letter.toUpperCase());
+    return word;
 }

@@ -124,60 +124,6 @@ export function createUnicodeGuard(
     };
 }
 
-function copyKeep(keep: KeepPolicy | undefined): KeepPolicy {
-    if (keep === undefined) return {};
-    const copy: KeepPolicy = {};
-    if (keep.emojiSequences !== undefined) {
-        copy.emojiSequences = keep.emojiSequences;
-    }
-    if (keep.joinersInScripts !== undefined) {
-        copy.joinersInScripts = keep.joinersInScripts;
-    }
-    if (keep.directionalMarksInRightToLeftText !== undefined) {
-        copy.directionalMarksInRightToLeftText =
-            keep.directionalMarksInRightToLeftText;
-    }
-    if (keep.bidiControls !== undefined) copy.bidiControls = keep.bidiControls;
-    return copy;
-}
-
-function mergeKeep(
-    bound: KeepPolicy,
-    call: KeepPolicy | undefined,
-): KeepPolicy {
-    const merged = copyKeep(bound);
-    if (call === undefined) return merged;
-    if (call.emojiSequences !== undefined) {
-        merged.emojiSequences = call.emojiSequences;
-    }
-    if (call.joinersInScripts !== undefined) {
-        merged.joinersInScripts = call.joinersInScripts;
-    }
-    if (call.directionalMarksInRightToLeftText !== undefined) {
-        merged.directionalMarksInRightToLeftText =
-            call.directionalMarksInRightToLeftText;
-    }
-    if (call.bidiControls !== undefined)
-        merged.bidiControls = call.bidiControls;
-    return merged;
-}
-
-function mergeKeepOptions(
-    boundKeep: KeepPolicy,
-    callOptions: { keep?: KeepPolicy } | undefined,
-): { keep?: KeepPolicy } {
-    const keep = mergeKeep(boundKeep, callOptions?.keep);
-    if (
-        keep.emojiSequences === undefined &&
-        keep.joinersInScripts === undefined &&
-        keep.directionalMarksInRightToLeftText === undefined &&
-        keep.bidiControls === undefined
-    ) {
-        return {};
-    }
-    return { keep };
-}
-
 function mergeGuardOptions({
     boundMode,
     boundNormalize,
@@ -204,4 +150,58 @@ function mergeGuardOptions({
         merged.keep = keep;
     }
     return merged;
+}
+
+function mergeKeepOptions(
+    boundKeep: KeepPolicy,
+    callOptions: { keep?: KeepPolicy } | undefined,
+): { keep?: KeepPolicy } {
+    const keep = mergeKeep(boundKeep, callOptions?.keep);
+    if (
+        keep.emojiSequences === undefined &&
+        keep.joinersInScripts === undefined &&
+        keep.directionalMarksInRightToLeftText === undefined &&
+        keep.bidiControls === undefined
+    ) {
+        return {};
+    }
+    return { keep };
+}
+
+function mergeKeep(
+    bound: KeepPolicy,
+    call: KeepPolicy | undefined,
+): KeepPolicy {
+    const merged = copyKeep(bound);
+    if (call === undefined) return merged;
+    if (call.emojiSequences !== undefined) {
+        merged.emojiSequences = call.emojiSequences;
+    }
+    if (call.joinersInScripts !== undefined) {
+        merged.joinersInScripts = call.joinersInScripts;
+    }
+    if (call.directionalMarksInRightToLeftText !== undefined) {
+        merged.directionalMarksInRightToLeftText =
+            call.directionalMarksInRightToLeftText;
+    }
+    if (call.bidiControls !== undefined)
+        merged.bidiControls = call.bidiControls;
+    return merged;
+}
+
+function copyKeep(keep: KeepPolicy | undefined): KeepPolicy {
+    if (keep === undefined) return {};
+    const copy: KeepPolicy = {};
+    if (keep.emojiSequences !== undefined) {
+        copy.emojiSequences = keep.emojiSequences;
+    }
+    if (keep.joinersInScripts !== undefined) {
+        copy.joinersInScripts = keep.joinersInScripts;
+    }
+    if (keep.directionalMarksInRightToLeftText !== undefined) {
+        copy.directionalMarksInRightToLeftText =
+            keep.directionalMarksInRightToLeftText;
+    }
+    if (keep.bidiControls !== undefined) copy.bidiControls = keep.bidiControls;
+    return copy;
 }

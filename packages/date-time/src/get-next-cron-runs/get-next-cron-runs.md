@@ -91,7 +91,7 @@ getNextCronRuns({
 
 ## Edge cases
 
-Runs are oldest first. A wall time skipped by daylight saving does not run, and a repeated wall time runs once, at the earlier instant. The search stops at `endDate` and after 366 days. A run at `now` is included. An expression that does not parse, including `@reboot`, returns `[]`. A `now` or `endDate` that is not a date returns `undefined`. `count` outside 1 through 1000 throws a `RangeError`.
+Runs are oldest first. A wall time skipped by daylight saving does not run, and a repeated wall time runs once, at the earlier instant. The search stops at `endDate` and after 366 days. A run at `now` is included. A `now` that has a fractional second is past the run of that second, so `09:00:00.344` does not return the 09:00:00 run. An expression that does not parse, including `@reboot`, returns `[]`. A `now` or `endDate` that is not a date returns `undefined`. `count` outside 1 through 1000 throws a `RangeError`.
 
 ## Related
 

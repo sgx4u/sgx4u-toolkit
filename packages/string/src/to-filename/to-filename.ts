@@ -137,17 +137,6 @@ function buildFilename({
     });
 }
 
-/** @returns `true` for a Windows reserved character or a control character. */
-function isReservedOrControl(character: string): boolean {
-    if (reservedCharacters.has(character)) return true;
-
-    const codePoint = character.codePointAt(0) as number;
-    return (
-        (codePoint >= 0 && codePoint <= 0x1f) ||
-        (codePoint >= 0x7f && codePoint <= 0x9f)
-    );
-}
-
 /** Removes reserved and control characters from a replacement. */
 function sanitizeReplacement(replacement: string): string {
     let sanitized = "";
@@ -158,6 +147,20 @@ function sanitizeReplacement(replacement: string): string {
     }
 
     return sanitized;
+}
+
+/** @returns `value` without trailing ASCII spaces or periods. */
+function trimTrailingDotsAndSpaces(value: string): string {
+    let end = value.length;
+    while (end > 0) {
+        const character = value[end - 1];
+        if (character !== "." && character !== " ") {
+            break;
+        }
+        end -= 1;
+    }
+
+    return value.slice(0, end);
 }
 
 /**
@@ -198,20 +201,6 @@ function replaceReservedRuns({
     return result;
 }
 
-/** @returns `value` without trailing ASCII spaces or periods. */
-function trimTrailingDotsAndSpaces(value: string): string {
-    let end = value.length;
-    while (end > 0) {
-        const character = value[end - 1];
-        if (character !== "." && character !== " ") {
-            break;
-        }
-        end -= 1;
-    }
-
-    return value.slice(0, end);
-}
-
 /** @returns The name, with `_` inserted after a reserved stem. */
 function suffixReservedDeviceName(value: string): string {
     const dotIndex = value.indexOf(".");
@@ -220,11 +209,6 @@ function suffixReservedDeviceName(value: string): string {
 
     const extension = dotIndex === -1 ? "" : value.slice(dotIndex);
     return `${stem}_${extension}`;
-}
-
-/** @returns `true` when Windows reserves that device name. */
-function isReservedDeviceStem(stem: string): boolean {
-    return reservedDeviceNames.has(stem.toLocaleUpperCase("en"));
 }
 
 /**
@@ -258,4 +242,20 @@ function limitFilenameLength({
         .slice(0, -1)
         .join("");
     return `${head}_`;
+}
+
+/** @returns `true` for a Windows reserved character or a control character. */
+function isReservedOrControl(character: string): boolean {
+    if (reservedCharacters.has(character)) return true;
+
+    const codePoint = character.codePointAt(0) as number;
+    return (
+        (codePoint >= 0 && codePoint <= 0x1f) ||
+        (codePoint >= 0x7f && codePoint <= 0x9f)
+    );
+}
+
+/** @returns `true` when Windows reserves that device name. */
+function isReservedDeviceStem(stem: string): boolean {
+    return reservedDeviceNames.has(stem.toLocaleUpperCase("en"));
 }

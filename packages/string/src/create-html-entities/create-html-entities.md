@@ -159,7 +159,7 @@ createHTMLEntities({ level: "xml" }).escapeHTMLEntities("'"); // "&apos;"
 
 ## Edge cases
 
-An unknown config key throws `RangeError`.
+An unknown config key throws `RangeError`. Throws `TypeError` when `config` is not an object, or `level` is not a string.
 
 ## Related
 

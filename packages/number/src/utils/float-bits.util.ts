@@ -32,6 +32,60 @@ function readFloatComponents(value: number): FloatComponentsType {
 }
 
 /**
+ * Builds the double nearest to `sign * magnitude * 2^exponent / denominator`.
+ *
+ * Ties round to even. `magnitude` and `denominator` must be positive and
+ * `exponent` at least -1074, as for `numberFromScaledInteger`. The quotient
+ * keeps 55 bits plus a sticky bit for the remainder, so one rounding step
+ * decides the result. A quotient below the smallest normal number is rounded
+ * to a multiple of `2^-1074` directly, because the sticky bit would fall
+ * below the last bit a subnormal keeps.
+ */
+function numberFromRatio({
+    sign,
+    magnitude,
+    exponent,
+    denominator,
+}: {
+    sign: 1 | -1;
+    magnitude: bigint;
+    exponent: number;
+    denominator: bigint;
+}): number {
+    const shift = Math.max(
+        0,
+        55 + denominator.toString(2).length - magnitude.toString(2).length,
+    );
+    const scaled = magnitude << BigInt(shift);
+    const quotient = scaled / denominator;
+    const highestBit = exponent - shift + quotient.toString(2).length - 1;
+    if (highestBit >= -1022) {
+        return numberFromScaledInteger({
+            sign,
+            magnitude:
+                (quotient << 1n) | (scaled % denominator === 0n ? 0n : 1n),
+            exponent: exponent - shift - 1,
+        });
+    }
+
+    const units = magnitude << BigInt(exponent + 1074);
+    const wholeUnits = units / denominator;
+    const twiceRemainder = (units % denominator) * 2n;
+    const roundedUnits =
+        twiceRemainder > denominator ||
+        (twiceRemainder === denominator && (wholeUnits & 1n) === 1n)
+            ? wholeUnits + 1n
+            : wholeUnits;
+    if (roundedUnits === 0n) return sign === -1 ? -0 : 0;
+
+    return numberFromScaledInteger({
+        sign,
+        magnitude: roundedUnits,
+        exponent: -1074,
+    });
+}
+
+/**
  * Builds a number from a sign and an integer multiple of a power of two.
  *
  * The result is the nearest double, with ties rounded to even. A magnitude
@@ -144,4 +198,4 @@ export function nextPowerOfTwoValue(value: number): number | undefined {
     return Number.isFinite(power) ? power : undefined;
 }
 
-export { numberFromScaledInteger, readFloatComponents };
+export { numberFromRatio, numberFromScaledInteger, readFloatComponents };

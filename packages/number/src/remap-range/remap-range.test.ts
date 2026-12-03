@@ -239,3 +239,53 @@ describe("remapRange edge cases", () => {
         expect(remapRange(parameters)).toBe(expected);
     });
 });
+
+describe("remapRange near the edge of the double range", () => {
+    it("maps from a source range wider than the largest double", () => {
+        expect(
+            remapRange({
+                value: 0,
+                fromStart: -Number.MAX_VALUE,
+                fromEnd: Number.MAX_VALUE,
+                toStart: 0,
+                toEnd: 10,
+            }),
+        ).toBe(5);
+    });
+
+    it("maps onto a target range wider than the largest double", () => {
+        expect(
+            remapRange({
+                value: 0.5,
+                fromStart: 0,
+                fromEnd: 1,
+                toStart: -Number.MAX_VALUE,
+                toEnd: Number.MAX_VALUE,
+            }),
+        ).toBe(0);
+    });
+
+    it("reaches the end of the target range exactly", () => {
+        expect(
+            remapRange({
+                value: 7,
+                fromStart: 3,
+                fromEnd: 7,
+                toStart: 1e16,
+                toEnd: 1,
+            }),
+        ).toBe(1);
+    });
+
+    it("returns undefined when the result leaves the double range", () => {
+        expect(
+            remapRange({
+                value: 10,
+                fromStart: 0,
+                fromEnd: 1,
+                toStart: 0,
+                toEnd: Number.MAX_VALUE,
+            }),
+        ).toBeUndefined();
+    });
+});

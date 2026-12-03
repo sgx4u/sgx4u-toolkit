@@ -40,7 +40,7 @@ trim("  hello  ");
 
 ## Edge cases
 
-A non-breaking space is whitespace. A non-string returns `undefined`.
+A non-breaking space is whitespace. A non-string returns `undefined`. Throws `TypeError` when `characters` is present and is not a string.
 
 ## Related
 
