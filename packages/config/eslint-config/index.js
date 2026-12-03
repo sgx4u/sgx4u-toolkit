@@ -43,16 +43,39 @@ const edgeStubModuleNames = [
 ];
 
 /**
- * Escapes a module name so it is literal text inside a regular expression.
+ * Returns a flat ESLint config for the repository root.
  *
- * Import bans interpolate names into a pattern. A name such as
- * `_stream_wrap` must not be read as a character class.
+ * Use this as the default export of the repository `eslint.config.js`.
+ * Uses the Node runtime, then adds `packages` to the ignore list so each
+ * package lints itself. `options.rootDir` is normalized and copied to
+ * `parserOptions.tsconfigRootDir` the same way as `definePackageConfig`.
+ * Does not modify `options`.
  *
- * @param {string} value
- * @returns {string}
+ * @param {import("./index.js").RootLintOptionsType} options - `rootDir` is the absolute repository directory. Pass `import.meta.dirname`.
+ * @returns {import("eslint").Linter.Config[]} A new array of config objects.
+ * @throws {TypeError} When `rootDir` is missing or not absolute.
+ * @example
+ * defineRootConfig({ rootDir: import.meta.dirname })
  */
-function escapeRegularExpression(value) {
-    return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+export function defineRootConfig(options) {
+    return definePackageConfig({
+        runtime: "node",
+        rootDir: options?.rootDir,
+    }).map((config) => {
+        // typescript-eslint names every config object. The global ignore
+        // entry is the one with no files, rules, or plugins. Matching it by
+        // shape keeps working if those objects are reordered. The array
+        // index is not the contract.
+        const keysBesidesName = Object.keys(config).filter(
+            (key) => key !== "name",
+        );
+        if (keysBesidesName.length !== 1 || keysBesidesName[0] !== "ignores")
+            return config;
+        return {
+            ...config,
+            ignores: [...(config.ignores ?? []), "packages/**"],
+        };
+    });
 }
 
 const bareBuiltinModuleNames = builtinModules.filter(
@@ -73,199 +96,6 @@ const edgeStubImportPattern = `^(?:node:)?(?:${edgeStubModuleNames
 const deepImportPattern = "^@sgx4u/[^/]+/(?:src|dist)(?:/.+)?$";
 
 const packageRuntimes = ["universal", "edge", "node"];
-
-/**
- * @param {string} runtime
- * @returns {asserts runtime is import("./index.js").PackageRuntimeType}
- */
-function assertPackageRuntime(runtime) {
-    if (!packageRuntimes.includes(runtime)) {
-        throw new TypeError(
-            `runtime must be "universal", "edge", or "node". Received ${JSON.stringify(runtime)}.`,
-        );
-    }
-}
-
-/**
- * typescript-eslint requires an absolute directory. `import.meta.dirname`
- * from the calling `eslint.config.js` is that directory on Node 20.11+.
- *
- * @param {unknown} rootDirectory
- * @returns {asserts rootDirectory is string}
- */
-function assertRootDirectory(rootDirectory) {
-    if (typeof rootDirectory !== "string" || !path.isAbsolute(rootDirectory)) {
-        throw new TypeError(
-            `rootDir must be an absolute path to the directory of the ESLint config file. Pass import.meta.dirname. Received ${JSON.stringify(rootDirectory)}.`,
-        );
-    }
-}
-
-/**
- * Import patterns rejected for `runtime`, each with the message ESLint shows.
- *
- * Every runtime rejects a deep `@sgx4u` import. Universal also rejects Node
- * built-ins. Edge also rejects Workers stub modules. The Node runtime uses
- * the deep-import ban on its own.
- *
- * @param {import("./index.js").PackageRuntimeType} runtime
- * @returns {{ pattern: string, message: string }[]}
- */
-function importBansForRuntime(runtime) {
-    const bans = [{ pattern: deepImportPattern, message: deepImportMessage }];
-
-    if (runtime === "universal") {
-        bans.push({
-            pattern: universalBuiltinImportPattern,
-            message: universalRuntimeMessage,
-        });
-    }
-
-    if (runtime === "edge") {
-        bans.push({
-            pattern: edgeStubImportPattern,
-            message: edgeRuntimeMessage,
-        });
-    }
-
-    return bans;
-}
-
-/**
- * `no-restricted-imports` entry for static `import` and `export` declarations,
- * including `import name = require(...)`.
- *
- * @param {import("./index.js").PackageRuntimeType} runtime
- * @returns {import("eslint").Linter.RuleEntry}
- */
-function restrictedImportsForRuntime(runtime) {
-    return [
-        "error",
-        {
-            patterns: importBansForRuntime(runtime).map(
-                ({ pattern, message }) => ({
-                    regex: pattern,
-                    message,
-                }),
-            ),
-        },
-    ];
-}
-
-/**
- * `no-restricted-syntax` entry for `import()` and `require()`.
- *
- * `no-restricted-imports` only sees static `import` and `export`
- * declarations. Dynamic import and `require()` are a different AST, so the
- * same patterns are applied here. The specifier may be a string or a
- * template literal with no substitutions. Both load the same module, and a
- * selector on a string `Literal` does not match a `TemplateLiteral`. A
- * specifier built with `${}` or concatenation is not known until run time,
- * so no selector can match it. Slashes in the pattern are escaped because
- * the selector stores the expression between `/` delimiters.
- *
- * @param {import("./index.js").PackageRuntimeType} runtime
- * @returns {import("eslint").Linter.RuleEntry}
- */
-function restrictedSyntaxForRuntime(runtime) {
-    const selectors = importBansForRuntime(runtime).flatMap(
-        ({ pattern, message }) => {
-            const expression = pattern.replaceAll("/", "\\/");
-            const templateLiteralWithoutSubstitutions = (specifier) =>
-                `[${specifier}.type='TemplateLiteral'][${specifier}.expressions.length=0][${specifier}.quasis.0.value.cooked=/${expression}/]`;
-            return [
-                {
-                    selector: `ImportExpression[source.value=/${expression}/]`,
-                    message,
-                },
-                {
-                    selector: `ImportExpression${templateLiteralWithoutSubstitutions("source")}`,
-                    message,
-                },
-                {
-                    selector: `CallExpression[callee.name='require'][arguments.0.value=/${expression}/]`,
-                    message,
-                },
-                {
-                    selector: `CallExpression[callee.name='require']${templateLiteralWithoutSubstitutions("arguments.0")}`,
-                    message,
-                },
-            ];
-        },
-    );
-
-    return ["error", ...selectors];
-}
-
-/**
- * Universal globals are the web standards Node and browsers share.
- * Edge adds worker globals plus the Node globals Workers actually provide
- * under nodejs_compat. Node keeps the full Node global set.
- *
- * @param {import("./index.js").PackageRuntimeType} runtime
- */
-function globalsForRuntime(runtime) {
-    if (runtime === "universal") return globals["shared-node-browser"];
-    if (runtime === "edge") {
-        return {
-            ...globals.worker,
-            process: globals.node.process,
-            Buffer: globals.node.Buffer,
-            global: globals.node.global,
-            setImmediate: globals.node.setImmediate,
-            clearImmediate: globals.node.clearImmediate,
-        };
-    }
-    return globals.node;
-}
-
-/**
- * Writes `rootDirectory` into `parserOptions.tsconfigRootDir` on every
- * returned config object that has `languageOptions`, then appends one more
- * object that sets only that option.
- *
- * typescript-eslint enables its parser on `typescript-eslint/base` and
- * records a candidate directory each time `tseslint.configs` is read from
- * an `eslint.config.js`. The parser requires `tsconfigRootDir` once more
- * than one candidate is recorded. The directory sits on the base object,
- * because that object is what enables the parser, and on every other
- * `languageOptions` object, because an object that sets `project` or
- * `projectService` carries its own `parserOptions`. The final object is
- * last, so the merged options for every file, including `tsdown.config.ts`
- * outside `src`, contain the directory. Does not mutate `configs` or the
- * shared typescript-eslint objects.
- *
- * @param {import("eslint").Linter.Config[]} configs
- * @param {string} rootDirectory Absolute directory already passed through `path.resolve`.
- * @returns {import("eslint").Linter.Config[]}
- */
-function applyTsconfigRootDirectory(configs, rootDirectory) {
-    const configsWithRootDirectory = configs.map((config) => {
-        if (config.languageOptions == null) return config;
-
-        return {
-            ...config,
-            languageOptions: {
-                ...config.languageOptions,
-                parserOptions: {
-                    ...config.languageOptions.parserOptions,
-                    tsconfigRootDir: rootDirectory,
-                },
-            },
-        };
-    });
-
-    return [
-        ...configsWithRootDirectory,
-        {
-            languageOptions: {
-                parserOptions: {
-                    tsconfigRootDir: rootDirectory,
-                },
-            },
-        },
-    ];
-}
 
 /**
  * Returns a flat ESLint config for one package.
@@ -352,37 +182,207 @@ export function definePackageConfig(options) {
 }
 
 /**
- * Returns a flat ESLint config for the repository root.
- *
- * Use this as the default export of the repository `eslint.config.js`.
- * Uses the Node runtime, then adds `packages` to the ignore list so each
- * package lints itself. `options.rootDir` is normalized and copied to
- * `parserOptions.tsconfigRootDir` the same way as `definePackageConfig`.
- * Does not modify `options`.
- *
- * @param {import("./index.js").RootLintOptionsType} options - `rootDir` is the absolute repository directory. Pass `import.meta.dirname`.
- * @returns {import("eslint").Linter.Config[]} A new array of config objects.
- * @throws {TypeError} When `rootDir` is missing or not absolute.
- * @example
- * defineRootConfig({ rootDir: import.meta.dirname })
+ * @param {string} runtime
+ * @returns {asserts runtime is import("./index.js").PackageRuntimeType}
  */
-export function defineRootConfig(options) {
-    return definePackageConfig({
-        runtime: "node",
-        rootDir: options?.rootDir,
-    }).map((config) => {
-        // typescript-eslint names every config object. The global ignore
-        // entry is the one with no files, rules, or plugins. Matching it by
-        // shape keeps working if those objects are reordered. The array
-        // index is not the contract.
-        const keysBesidesName = Object.keys(config).filter(
-            (key) => key !== "name",
+function assertPackageRuntime(runtime) {
+    if (!packageRuntimes.includes(runtime)) {
+        throw new TypeError(
+            `runtime must be "universal", "edge", or "node". Received ${JSON.stringify(runtime)}.`,
         );
-        if (keysBesidesName.length !== 1 || keysBesidesName[0] !== "ignores")
-            return config;
+    }
+}
+
+/**
+ * typescript-eslint requires an absolute directory. `import.meta.dirname`
+ * from the calling `eslint.config.js` is that directory on Node 20.11+.
+ *
+ * @param {unknown} rootDirectory
+ * @returns {asserts rootDirectory is string}
+ */
+function assertRootDirectory(rootDirectory) {
+    if (typeof rootDirectory !== "string" || !path.isAbsolute(rootDirectory)) {
+        throw new TypeError(
+            `rootDir must be an absolute path to the directory of the ESLint config file. Pass import.meta.dirname. Received ${JSON.stringify(rootDirectory)}.`,
+        );
+    }
+}
+
+/**
+ * Writes `rootDirectory` into `parserOptions.tsconfigRootDir` on every
+ * returned config object that has `languageOptions`, then appends one more
+ * object that sets only that option.
+ *
+ * typescript-eslint enables its parser on `typescript-eslint/base` and
+ * records a candidate directory each time `tseslint.configs` is read from
+ * an `eslint.config.js`. The parser requires `tsconfigRootDir` once more
+ * than one candidate is recorded. The directory sits on the base object,
+ * because that object is what enables the parser, and on every other
+ * `languageOptions` object, because an object that sets `project` or
+ * `projectService` carries its own `parserOptions`. The final object is
+ * last, so the merged options for every file, including `tsdown.config.ts`
+ * outside `src`, contain the directory. Does not mutate `configs` or the
+ * shared typescript-eslint objects.
+ *
+ * @param {import("eslint").Linter.Config[]} configs
+ * @param {string} rootDirectory Absolute directory already passed through `path.resolve`.
+ * @returns {import("eslint").Linter.Config[]}
+ */
+function applyTsconfigRootDirectory(configs, rootDirectory) {
+    const configsWithRootDirectory = configs.map((config) => {
+        if (config.languageOptions == null) return config;
+
         return {
             ...config,
-            ignores: [...(config.ignores ?? []), "packages/**"],
+            languageOptions: {
+                ...config.languageOptions,
+                parserOptions: {
+                    ...config.languageOptions.parserOptions,
+                    tsconfigRootDir: rootDirectory,
+                },
+            },
         };
     });
+
+    return [
+        ...configsWithRootDirectory,
+        {
+            languageOptions: {
+                parserOptions: {
+                    tsconfigRootDir: rootDirectory,
+                },
+            },
+        },
+    ];
+}
+
+/**
+ * Universal globals are the web standards Node and browsers share.
+ * Edge adds worker globals plus the Node globals Workers actually provide
+ * under nodejs_compat. Node keeps the full Node global set.
+ *
+ * @param {import("./index.js").PackageRuntimeType} runtime
+ */
+function globalsForRuntime(runtime) {
+    if (runtime === "universal") return globals["shared-node-browser"];
+    if (runtime === "edge") {
+        return {
+            ...globals.worker,
+            process: globals.node.process,
+            Buffer: globals.node.Buffer,
+            global: globals.node.global,
+            setImmediate: globals.node.setImmediate,
+            clearImmediate: globals.node.clearImmediate,
+        };
+    }
+    return globals.node;
+}
+
+/**
+ * `no-restricted-imports` entry for static `import` and `export` declarations,
+ * including `import name = require(...)`.
+ *
+ * @param {import("./index.js").PackageRuntimeType} runtime
+ * @returns {import("eslint").Linter.RuleEntry}
+ */
+function restrictedImportsForRuntime(runtime) {
+    return [
+        "error",
+        {
+            patterns: importBansForRuntime(runtime).map(
+                ({ pattern, message }) => ({
+                    regex: pattern,
+                    message,
+                }),
+            ),
+        },
+    ];
+}
+
+/**
+ * `no-restricted-syntax` entry for `import()` and `require()`.
+ *
+ * `no-restricted-imports` only sees static `import` and `export`
+ * declarations. Dynamic import and `require()` are a different AST, so the
+ * same patterns are applied here. The specifier may be a string or a
+ * template literal with no substitutions. Both load the same module, and a
+ * selector on a string `Literal` does not match a `TemplateLiteral`. A
+ * specifier built with `${}` or concatenation is not known until run time,
+ * so no selector can match it. Slashes in the pattern are escaped because
+ * the selector stores the expression between `/` delimiters.
+ *
+ * @param {import("./index.js").PackageRuntimeType} runtime
+ * @returns {import("eslint").Linter.RuleEntry}
+ */
+function restrictedSyntaxForRuntime(runtime) {
+    const selectors = importBansForRuntime(runtime).flatMap(
+        ({ pattern, message }) => {
+            const expression = pattern.replaceAll("/", "\\/");
+            const templateLiteralWithoutSubstitutions = (specifier) =>
+                `[${specifier}.type='TemplateLiteral'][${specifier}.expressions.length=0][${specifier}.quasis.0.value.cooked=/${expression}/]`;
+            return [
+                {
+                    selector: `ImportExpression[source.value=/${expression}/]`,
+                    message,
+                },
+                {
+                    selector: `ImportExpression${templateLiteralWithoutSubstitutions("source")}`,
+                    message,
+                },
+                {
+                    selector: `CallExpression[callee.name='require'][arguments.0.value=/${expression}/]`,
+                    message,
+                },
+                {
+                    selector: `CallExpression[callee.name='require']${templateLiteralWithoutSubstitutions("arguments.0")}`,
+                    message,
+                },
+            ];
+        },
+    );
+
+    return ["error", ...selectors];
+}
+
+/**
+ * Import patterns rejected for `runtime`, each with the message ESLint shows.
+ *
+ * Every runtime rejects a deep `@sgx4u` import. Universal also rejects Node
+ * built-ins. Edge also rejects Workers stub modules. The Node runtime uses
+ * the deep-import ban on its own.
+ *
+ * @param {import("./index.js").PackageRuntimeType} runtime
+ * @returns {{ pattern: string, message: string }[]}
+ */
+function importBansForRuntime(runtime) {
+    const bans = [{ pattern: deepImportPattern, message: deepImportMessage }];
+
+    if (runtime === "universal") {
+        bans.push({
+            pattern: universalBuiltinImportPattern,
+            message: universalRuntimeMessage,
+        });
+    }
+
+    if (runtime === "edge") {
+        bans.push({
+            pattern: edgeStubImportPattern,
+            message: edgeRuntimeMessage,
+        });
+    }
+
+    return bans;
+}
+
+/**
+ * Escapes a module name so it is literal text inside a regular expression.
+ *
+ * Import bans interpolate names into a pattern. A name such as
+ * `_stream_wrap` must not be read as a character class.
+ *
+ * @param {string} value
+ * @returns {string}
+ */
+function escapeRegularExpression(value) {
+    return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
