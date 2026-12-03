@@ -91,22 +91,6 @@ function readFindClosestMatchesOptions(
     };
 }
 
-/** @returns The same array. It is not copied and not changed. */
-function readCandidates(value: unknown): readonly unknown[] {
-    if (!Array.isArray(value)) {
-        throw new TypeError(
-            formatExpectedError(
-                "findClosestMatches",
-                "candidates",
-                "an array",
-                value,
-            ),
-        );
-    }
-
-    return value;
-}
-
 /**
  * @param candidates - It is not changed.
  * @param limit - How many matches to keep.
@@ -150,4 +134,20 @@ function selectClosest({
         return left.index - right.index;
     });
     return matches.slice(0, limit);
+}
+
+/** @returns The same array. It is not copied and not changed. */
+function readCandidates(value: unknown): readonly unknown[] {
+    if (!Array.isArray(value)) {
+        throw new TypeError(
+            formatExpectedError(
+                "findClosestMatches",
+                "candidates",
+                "an array",
+                value,
+            ),
+        );
+    }
+
+    return value;
 }

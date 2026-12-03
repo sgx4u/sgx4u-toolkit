@@ -123,28 +123,6 @@ function intersectionByKey<Item>({
     return result;
 }
 
-/** Builds a key set for every array after the first. */
-function keySets<Item>({
-    arrays,
-    read,
-}: {
-    arrays: readonly (readonly Item[])[];
-    read: (item: Item, index: number, array: readonly Item[]) => unknown;
-}): Set<unknown>[] {
-    const sets: Set<unknown>[] = [];
-    for (let arrayIndex = 1; arrayIndex < arrays.length; arrayIndex += 1) {
-        const array = arrays[arrayIndex] as readonly Item[];
-        const keys = new Set<unknown>();
-        for (let index = 0; index < array.length; index += 1) {
-            keys.add(read(array[index] as Item, index, array));
-        }
-
-        sets.push(keys);
-    }
-
-    return sets;
-}
-
 /**
  * @param arrays - Arrays of items. The first array supplies the result.
  */
@@ -188,4 +166,26 @@ function intersectionByEquals<Item>({
     }
 
     return result;
+}
+
+/** Builds a key set for every array after the first. */
+function keySets<Item>({
+    arrays,
+    read,
+}: {
+    arrays: readonly (readonly Item[])[];
+    read: (item: Item, index: number, array: readonly Item[]) => unknown;
+}): Set<unknown>[] {
+    const sets: Set<unknown>[] = [];
+    for (let arrayIndex = 1; arrayIndex < arrays.length; arrayIndex += 1) {
+        const array = arrays[arrayIndex] as readonly Item[];
+        const keys = new Set<unknown>();
+        for (let index = 0; index < array.length; index += 1) {
+            keys.add(read(array[index] as Item, index, array));
+        }
+
+        sets.push(keys);
+    }
+
+    return sets;
 }
