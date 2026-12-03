@@ -8,8 +8,10 @@ import type { GetDamerauLevenshteinDistanceOptionsType } from "./get-damerau-lev
  * Returns the Damerau-Levenshtein distance between two strings.
  *
  * Insertions, deletions, and substitutions cost 1. Swapping two adjacent
- * units also costs 1, so `"ab"` and `"ba"` have distance 1. A non-string
- * input returns `undefined`. The inputs are not changed.
+ * units also costs 1, so `"ab"` and `"ba"` have distance 1, and text may
+ * still be inserted between the swapped units, so `"ca"` and `"abc"` have
+ * distance 2. A non-string input returns `undefined`. The inputs are not
+ * changed.
  *
  * @throws {@link RangeError} When `unit` is not a known unit.
  * @throws {@link TypeError} When `unit` is present and is not a string.
