@@ -6,12 +6,13 @@ import { createPatternDetector } from "../utils/pattern-detector.util.js";
  * gitleaks `slack-webhook-url` rule.
  *
  * The dots in `hooks.slack.com` are literal here; gitleaks lets them match
- * any character.
+ * any character. A URL may also start right after an escaped `\n`, `\r`,
+ * or `\t`, as in a JSON string.
  */
 export const slackWebhookURLDetector: RedactionDetectorType =
     createPatternDetector({
         entityType: "SLACK_WEBHOOK_URL",
         pattern:
-            /(?<![\w/.-])(?:https?:\/\/)?hooks\.slack\.com\/(?:services|workflows|triggers)\/[A-Za-z0-9+/]{43,56}/g,
+            /(?:(?<=\\[nrt])|(?<![\w/.-]))(?:https?:\/\/)?hooks\.slack\.com\/(?:services|workflows|triggers)\/[A-Za-z0-9+/]{43,56}/g,
         maximumLength: 90,
     });

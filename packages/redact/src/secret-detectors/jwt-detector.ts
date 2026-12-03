@@ -2,16 +2,26 @@ import { isJWT } from "@sgx4u/string";
 import type { RedactionMatchType } from "../types/redaction-detector.type.js";
 import type { PendingMatchDetectorType } from "../utils/pending-match.util.js";
 import { createPatternDetector } from "../utils/pattern-detector.util.js";
-import { secretTerminator } from "../utils/secret-pattern.util.js";
+import { secretEnd, secretStart } from "../utils/secret-pattern.util.js";
 
 // gitleaks rule `jwt`, with each open-ended part capped so the longest
-// match is 16 392 characters.
+// match is 16 390 characters, and with the start and end of
+// `secret-pattern.util.ts`. gitleaks also lets the payload and signature
+// hold `/` and `\`, and pads the signature with `=`, but `isJWT` rejects
+// all three, so such a match was dropped whole: a token followed by
+// `/path`, `==`, or an escaped `\n` leaked. The parts here are base64url,
+// so any other character ends the token.
 const JWTPattern = new RegExp(
-    String.raw`\bey[a-zA-Z0-9]{17,2048}\.ey[a-zA-Z0-9\/\\_-]{17,12288}\.(?:[a-zA-Z0-9\/\\_-]{10,2048}={0,2})?` +
-        secretTerminator,
+    secretStart +
+        String.raw`ey[a-zA-Z0-9]{17,2048}\.ey[\w-]{17,12288}\.(?:[\w-]{10,2048})?` +
+        secretEnd,
     "g",
 );
-const longestJWTLength = 16_392;
+
+const longestJWTLength = 16_390;
+// The pending-start search keeps gitleaks' wider alphabet. It is a superset
+// of the base64url parts, so it can hold back more text than needed, but
+// never less.
 const JWTCharacter = /[A-Za-z0-9/\\_.=-]/;
 // Text that more characters could still turn into a JWT match: a token
 // cut off anywhere, with the minimum lengths applied only to parts that
@@ -35,8 +45,9 @@ const JWTPatternDetector = createPatternDetector({
  * Finds JSON Web Tokens with the gitleaks `jwt` rule and confirms each with
  * `isJWT` from `@sgx4u/string`.
  *
- * The signature is not verified. A token with a `/`, `\`, or `=` in it
- * matches the rule but fails `isJWT`, so it is not redacted.
+ * The signature is not verified. Each part is base64url, so a `/`, `\`,
+ * `=`, or any other character ends the token, and a part whose length
+ * leaves 1 over a multiple of 4 fails `isJWT`.
  */
 export const JWTDetector: PendingMatchDetectorType = {
     entityType: "JWT",
