@@ -1,18 +1,8 @@
 {
     "$schema": "https://json.schemastore.org/tsconfig",
+    "extends": "@sgx4u/tsconfig/node.json",
     "compilerOptions": {
-        "customConditions": ["@sgx4u/source"],
-        "forceConsistentCasingInFileNames": true,
-        "lib": ["ES2022"],
-        "module": "NodeNext",
-        "moduleResolution": "NodeNext",
-        "noEmit": true,
-        "noImplicitAny": true,
-        "noUncheckedIndexedAccess": true,
-        "skipLibCheck": true,
-        "strict": true,
-        "target": "ES2022",
-        "types": ["node"]
+        "noEmit": true
     },
     "include": ["turbo/generators/**/*.ts"]
 }
