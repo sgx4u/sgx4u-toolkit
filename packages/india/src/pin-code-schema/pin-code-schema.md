@@ -1,17 +1,17 @@
-# `PINCodeSchema`
+# `PinCodeSchema`
 
 Standard Schema v1 validator for an Indian PIN code.
 
 ## Import
 
 ```ts
-import { PINCodeSchema } from "@sgx4u/india/schema";
+import { PinCodeSchema } from "@sgx4u/india/schema";
 ```
 
 ## Signature
 
 ```ts
-const PINCodeSchema: StandardSchemaV1<unknown, string>;
+const PinCodeSchema: StandardSchemaV1<unknown, string>;
 ```
 
 ## Parameters
@@ -21,23 +21,23 @@ const PINCodeSchema: StandardSchemaV1<unknown, string>;
 - **Type:** `unknown`
 - **Required:** yes
 - **Default:**
-- **Meaning:** The value passed to `"~standard".validate`. The same shapes as `isPINCode`.
+- **Meaning:** The value passed to `"~standard".validate`. The same shapes as `isPinCode`.
 
 ## Examples
 
 ```ts
-PINCodeSchema["~standard"].validate("700 001");
+PinCodeSchema["~standard"].validate("700 001");
 // { value: "700001" }
 
-PINCodeSchema["~standard"].validate("070001");
+PinCodeSchema["~standard"].validate("070001");
 // { issues: [{ message: "Expected a valid PIN code." }] }
 ```
 
 ## Edge cases
 
-`validate` is synchronous and returns the six digits with the optional space removed. It does not throw. The result agrees with `isPINCode`. The digit check is `isPostalCode` for India.
+`validate` is synchronous and returns the six digits with the optional space removed. It does not throw. The result agrees with `isPinCode`. The digit check is `isPostalCode` for India.
 
 ## Related
 
-- [`isPINCode`](../is-pin-code/is-pin-code.md) is the check this schema uses.
-- [`getPINCodeRegion`](../get-pin-code-region/get-pin-code-region.md) names the region and circle.
+- [`isPinCode`](../is-pin-code/is-pin-code.md) is the check this schema uses.
+- [`getPinCodeRegion`](../get-pin-code-region/get-pin-code-region.md) names the region and circle.

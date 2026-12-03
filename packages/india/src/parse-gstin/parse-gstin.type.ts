@@ -1,7 +1,7 @@
 /** A GSTIN parsed into its state, PAN, entity number, and check character. */
-export type ParsedGSTINType = {
+export type ParsedGstinType = {
     /** Uppercase 15-character GSTIN. */
-    GSTIN: string;
+    gstin: string;
 
     /** Two-digit state code, including legacy `25`. */
     stateCode: string;
@@ -16,7 +16,7 @@ export type ParsedGSTINType = {
     stateName: string | undefined;
 
     /** Uppercase PAN in characters 3 to 12. */
-    PAN: string;
+    pan: string;
 
     /** Character 13. `1` to `9` or `A` to `Z`. */
     entityNumber: string;

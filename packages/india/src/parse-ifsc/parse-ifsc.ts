@@ -1,5 +1,5 @@
-import type { ParsedIFSCType } from "./parse-ifsc.type.js";
-import { readIFSC } from "../utils/read-ifsc.util.js";
+import type { ParsedIfscType } from "./parse-ifsc.type.js";
+import { readIfsc } from "../utils/read-ifsc.util.js";
 
 /**
  * Reads an IFSC into its bank code and branch code.
@@ -9,8 +9,8 @@ import { readIFSC } from "../utils/read-ifsc.util.js";
  *
  * @returns `undefined` when `value` is not an IFSC.
  * @example
- * parseIFSC("abcd0123456")?.bankCode; // "ABCD"
+ * parseIfsc("abcd0123456")?.bankCode; // "ABCD"
  */
-export function parseIFSC(value: unknown): ParsedIFSCType | undefined {
-    return readIFSC(value);
+export function parseIfsc(value: unknown): ParsedIfscType | undefined {
+    return readIfsc(value);
 }
