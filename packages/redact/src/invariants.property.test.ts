@@ -3,14 +3,14 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
     aadhaarDetector,
-    AWSAccessKeyIDDetector,
+    AwsAccessKeyIdDetector,
     creditCardDetector,
     createRedactor,
     emailDetector,
-    INPhoneNumberDetector,
-    IPAddressDetector,
-    JWTDetector,
-    PANDetector,
+    InPhoneNumberDetector,
+    IpAddressDetector,
+    JwtDetector,
+    PanDetector,
     redact,
     restore,
 } from "./index.js";
@@ -41,9 +41,9 @@ function withAadhaarCheckDigit(firstElevenDigits: string): string {
 }
 
 const validAadhaar = withAadhaarCheckDigit("23412341234");
-const JWTHeader = join("ey", "JhbGciOiJIUzI1NiJ9");
-const fakeJWT = [
-    JWTHeader,
+const JwtHeader = join("ey", "JhbGciOiJIUzI1NiJ9");
+const fakeJwt = [
+    JwtHeader,
     join("ey", "JzdWIiOiIxMjM0NTY3ODkwIn0"),
     "a".repeat(43),
 ].join(".");
@@ -75,7 +75,7 @@ const sensitiveFragments = [
     join("ghp", "_", "a".repeat(36)),
     join("sk", "_test_", "b".repeat(24)),
     join("AI", "za", "c".repeat(35)),
-    fakeJWT,
+    fakeJwt,
     [
         join("-----", "BEGIN PRIVATE KEY-----"),
         "A".repeat(70),
@@ -280,7 +280,7 @@ describe("invariants", () => {
     it("streams to the same text as redact with a small holdBack for single-character chunks of short values", async () => {
         await fc.assert(
             fc.asyncProperty(textWithoutLookalikes, async (text) => {
-                const detectors = [emailDetector, PANDetector];
+                const detectors = [emailDetector, PanDetector];
                 const expected = redact({ text, detectors });
                 const streamed = await redactThroughStream([...text], {
                     detectors,
@@ -353,24 +353,24 @@ describe("invariants", () => {
         ],
         [
             "a PAN with an unknown holder type",
-            PANDetector,
+            PanDetector,
             fc.constantFrom("ABCDD1234F", "ABCXZ9999Q"),
         ],
         [
             "an IPv4 address with an octet over 255",
-            IPAddressDetector,
+            IpAddressDetector,
             fc
                 .integer({ min: 256, max: 999 })
                 .map((octet) => `192.0.2.${String(octet)}`),
         ],
         [
             "a JWT-shaped token with a character a JWT never has",
-            JWTDetector,
+            JwtDetector,
             fc
                 .constantFrom("/", "\\", "=")
                 .map((character) =>
                     [
-                        JWTHeader,
+                        JwtHeader,
                         join("ey", "JzdWIiOiIx", character, "MjM0NTY3ODkwIn0"),
                         "a".repeat(43),
                     ].join("."),
@@ -378,7 +378,7 @@ describe("invariants", () => {
         ],
         [
             "an AWS example or low-entropy key ID",
-            AWSAccessKeyIDDetector,
+            AwsAccessKeyIdDetector,
             fc.constantFrom(
                 join("AKIA", "IOSFODNN7", "EXAMPLE"),
                 join("ASIA", "EXAMPLE", "Q3MZ7TBXW"),
@@ -388,7 +388,7 @@ describe("invariants", () => {
         ],
         [
             "an Indian mobile number that starts with 5",
-            INPhoneNumberDetector,
+            InPhoneNumberDetector,
             fc.constantFrom("5876543210", "+91 58765 43210"),
         ],
     ])("never redacts %s", (_label, detector, invalidValue) => {

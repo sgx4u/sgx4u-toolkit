@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { PANDetector, redact } from "../index.js";
+import { PanDetector, redact } from "../index.js";
 
 function findValues(text: string): string[] {
-    return [...PANDetector.find(text)].map(({ start, end }) =>
+    return [...PanDetector.find(text)].map(({ start, end }) =>
         text.slice(start, end),
     );
 }
 
-describe("PANDetector", () => {
+describe("PanDetector", () => {
     it("finds an uppercase PAN with a known holder type", () => {
         expect(findValues("PAN: ABCPD1234F.")).toEqual(["ABCPD1234F"]);
     });
@@ -23,7 +23,7 @@ describe("PANDetector", () => {
 
     it("masks all but the last four characters", () => {
         expect(
-            redact({ text: "ABCPD1234F", detectors: ["PAN"], style: "mask" })
+            redact({ text: "ABCPD1234F", detectors: ["pan"], style: "mask" })
                 .text,
         ).toBe("XXXXXX234F");
     });

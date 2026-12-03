@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { IPAddressDetector } from "../index.js";
+import { IpAddressDetector } from "../index.js";
 
 function findValues(text: string): string[] {
-    return [...IPAddressDetector.find(text)].map(({ start, end }) =>
+    return [...IpAddressDetector.find(text)].map(({ start, end }) =>
         text.slice(start, end),
     );
 }
 
-describe("IPAddressDetector", () => {
+describe("IpAddressDetector", () => {
     it.each([
         {
             text: "Host 192.0.2.1 is down.",

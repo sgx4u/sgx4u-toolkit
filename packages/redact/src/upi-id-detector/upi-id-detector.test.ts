@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { redact, UPIIDDetector } from "../index.js";
+import { redact, UpiIdDetector } from "../index.js";
 
 function findValues(text: string): string[] {
-    return [...UPIIDDetector.find(text)].map(({ start, end }) =>
+    return [...UpiIdDetector.find(text)].map(({ start, end }) =>
         text.slice(start, end),
     );
 }
 
-describe("UPIIDDetector", () => {
+describe("UpiIdDetector", () => {
     it.each([
         {
             text: "Pay jane.doe@okaxis.",
@@ -33,7 +33,7 @@ describe("UPIIDDetector", () => {
 
     it("loses to the email detector for an email address", () => {
         expect(
-            redact({ text: "jane@example.com", detectors: ["UPIID", "email"] })
+            redact({ text: "jane@example.com", detectors: ["upiId", "email"] })
                 .findings,
         ).toEqual([
             {

@@ -32,8 +32,8 @@ const defaultDetectorNames: readonly RedactionDetectorNameType[] = [
     "email",
     "creditCard",
     "aadhaar",
-    "PAN",
-    "UPIID",
+    "pan",
+    "upiId",
     "phone",
     "ipAddress",
 ];

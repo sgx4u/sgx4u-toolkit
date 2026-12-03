@@ -46,7 +46,7 @@ export type RedactionDetectorNameType =
     | "email"
     | "creditCard"
     | "aadhaar"
-    | "PAN"
-    | "UPIID"
+    | "pan"
+    | "upiId"
     | "phone"
     | "ipAddress";

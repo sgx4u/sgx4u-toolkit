@@ -6,23 +6,23 @@ import type {
 import { createPatternDetector } from "../utils/pattern-detector.util.js";
 
 // A sentence-ending dot after an address is not part of it.
-const IPv4Pattern =
+const Ipv4Pattern =
     /(?<![A-Za-z0-9.])\d{1,3}(?:\.\d{1,3}){3}(?![A-Za-z0-9]|\.\d)/g;
 // A run of hex digits, colons, and dots with two colons, at most 45
 // characters, the longest IPv6 text with an IPv4 tail.
-const IPv6Pattern =
+const Ipv6Pattern =
     /(?<![A-Za-z0-9:.])(?=[0-9A-Fa-f.]{0,44}:[0-9A-Fa-f.]{0,44}:)[0-9A-Fa-f:.]{1,44}[0-9A-Fa-f:](?![A-Za-z0-9:]|\.[A-Za-z0-9])/g;
 
-const IPv4Detector = createPatternDetector({
+const Ipv4Detector = createPatternDetector({
     entityType: "IP_ADDRESS",
-    pattern: IPv4Pattern,
+    pattern: Ipv4Pattern,
     maximumLength: 15,
     isValidMatch: isIPv4,
 });
 
-const IPv6Detector = createPatternDetector({
+const Ipv6Detector = createPatternDetector({
     entityType: "IP_ADDRESS",
-    pattern: IPv6Pattern,
+    pattern: Ipv6Pattern,
     maximumLength: 45,
     isValidMatch: isIPv6,
 });
@@ -34,12 +34,12 @@ const IPv6Detector = createPatternDetector({
  * An IPv4 octet with a leading zero, an IPv6 zone such as `%eth0`, and a
  * CIDR suffix are not part of a match.
  */
-export const IPAddressDetector: RedactionDetectorType = {
+export const IpAddressDetector: RedactionDetectorType = {
     entityType: "IP_ADDRESS",
     maximumLength: 45,
-    find: (text) => findIPAddresses(text),
+    find: (text) => findIpAddresses(text),
 };
 
-function findIPAddresses(text: string): RedactionMatchType[] {
-    return [...IPv4Detector.find(text), ...IPv6Detector.find(text)];
+function findIpAddresses(text: string): RedactionMatchType[] {
+    return [...Ipv4Detector.find(text), ...Ipv6Detector.find(text)];
 }

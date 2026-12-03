@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { emailDetector, PANDetector, redact } from "../index.js";
+import { emailDetector, PanDetector, redact } from "../index.js";
 import type { RedactionDetectorType, RedactionVaultType } from "../index.js";
 
 /** A custom detector that matches every occurrence of `word`. */
@@ -145,7 +145,7 @@ describe("redact", () => {
 
     it("uses only the named detectors", () => {
         expect(
-            redact({ text: "jane@example.com ABCPD1234F", detectors: ["PAN"] })
+            redact({ text: "jane@example.com ABCPD1234F", detectors: ["pan"] })
                 .text,
         ).toBe("jane@example.com <IN_PAN_1>");
         expect(redact({ text: "jane@example.com", detectors: [] }).text).toBe(
@@ -193,7 +193,7 @@ describe("redact", () => {
     it("stores a placeholder named __proto__ as data", () => {
         const result = redact({
             text: "ABCPD1234F",
-            detectors: [PANDetector],
+            detectors: [PanDetector],
             formatPlaceholder: () => "__proto__",
         });
         expect(

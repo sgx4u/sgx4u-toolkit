@@ -27,7 +27,7 @@ function redact(argumentsObject: RedactArgumentsType): RedactResultType;
 
 - **Type:** `readonly (RedactionDetectorNameType | RedactionDetectorType)[]`
 - **Required:** no
-- **Default:** `["secrets", "email", "creditCard", "aadhaar", "PAN", "UPIID", "phone", "ipAddress"]`
+- **Default:** `["secrets", "email", "creditCard", "aadhaar", "pan", "upiId", "phone", "ipAddress"]`
 - **Meaning:** Built-in detector names, detector constants such as `emailDetector`, and custom detectors. The order breaks ties between overlapping matches of the same length. A name pulls in every detector it stands for, so pass detector constants to keep a bundle small.
 
 ### `style`

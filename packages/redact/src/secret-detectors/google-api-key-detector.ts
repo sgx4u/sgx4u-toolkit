@@ -3,7 +3,7 @@ import { createPatternDetector } from "../utils/pattern-detector.util.js";
 import { secretEnd, secretStart } from "../utils/secret-pattern.util.js";
 
 /** Finds Google API keys (`AIza...`), using the gitleaks `gcp-api-key` rule. */
-export const googleAPIKeyDetector: RedactionDetectorType =
+export const googleApiKeyDetector: RedactionDetectorType =
     createPatternDetector({
         entityType: "GOOGLE_API_KEY",
         pattern: new RegExp(

@@ -106,8 +106,8 @@ The redaction stream holds back only as much text as a value split across chunks
 | `"email"`      | `EMAIL_ADDRESS`                                                                                                                                                          |
 | `"creditCard"` | `CREDIT_CARD`                                                                                                                                                            |
 | `"aadhaar"`    | `IN_AADHAAR`                                                                                                                                                             |
-| `"PAN"`        | `IN_PAN` (uppercase only, so a lowercase word such as `hello1234w` is not taken for a PAN)                                                                               |
-| `"UPIID"`      | `IN_UPI_ID`                                                                                                                                                              |
+| `"pan"`        | `IN_PAN` (uppercase only, so a lowercase word such as `hello1234w` is not taken for a PAN)                                                                               |
+| `"upiId"`      | `IN_UPI_ID`                                                                                                                                                              |
 | `"phone"`      | `PHONE_NUMBER`: E.164, India, North America, UK, Germany, France, Australia, Singapore, UAE                                                                              |
 | `"ipAddress"`  | `IP_ADDRESS`                                                                                                                                                             |
 

@@ -1,7 +1,7 @@
 import type { RedactionDetectorType } from "../types/redaction-detector.type.js";
 import { createPatternDetector } from "../utils/pattern-detector.util.js";
 
-const NANPPattern =
+const NanpPattern =
     /(?<![\w+])(?<!\d[ .-])(?:\+?1[ .-]?)?(?:\([2-9]\d\d\)[ .-]?|[2-9]\d\d[ .-])[2-9]\d\d[ .-]\d{4}(?![ .-]?\d)(?!\w)/g;
 
 /**
@@ -12,15 +12,15 @@ const NANPPattern =
  * `N11` service code. A bare run of ten digits is not matched; compact
  * `+12025550143` is found by `E164PhoneNumberDetector`.
  */
-export const NANPPhoneNumberDetector: RedactionDetectorType =
+export const NanpPhoneNumberDetector: RedactionDetectorType =
     createPatternDetector({
         entityType: "PHONE_NUMBER",
-        pattern: NANPPattern,
+        pattern: NanpPattern,
         maximumLength: 17,
-        isValidMatch: isNANPNumber,
+        isValidMatch: isNanpNumber,
     });
 
-function isNANPNumber(value: string): boolean {
+function isNanpNumber(value: string): boolean {
     const digits = value.replace(/\D/g, "");
     const nationalNumber = digits.length === 11 ? digits.slice(1) : digits;
     return (

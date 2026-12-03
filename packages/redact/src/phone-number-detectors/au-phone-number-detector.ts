@@ -9,7 +9,7 @@ import { createPatternDetector } from "../utils/pattern-detector.util.js";
  * Follows the ACMA Telecommunications Numbering Plan: nine digits after the
  * trunk `0`, starting 2, 3, 7, or 8 for landlines and 4 for mobiles.
  */
-export const AUPhoneNumberDetector: RedactionDetectorType =
+export const AuPhoneNumberDetector: RedactionDetectorType =
     createPatternDetector({
         entityType: "PHONE_NUMBER",
         pattern:

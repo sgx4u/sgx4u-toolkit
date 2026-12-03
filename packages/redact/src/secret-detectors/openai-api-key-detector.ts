@@ -6,7 +6,7 @@ import { secretEnd, secretStart } from "../utils/secret-pattern.util.js";
 // and the legacy `sk-` key, all with the `T3BlbkFJ` marker. gitleaks also
 // puts `\b` after the project-key tail, which never holds after a final
 // `-`, so one key in 64 was missed; `secretEnd` already ends the key.
-const openAIAPIKeyPattern = new RegExp(
+const openAiApiKeyPattern = new RegExp(
     secretStart +
         String.raw`(?:sk-(?:proj|svcacct|admin)-(?:[A-Za-z0-9_-]{74}|[A-Za-z0-9_-]{58})T3BlbkFJ(?:[A-Za-z0-9_-]{74}|[A-Za-z0-9_-]{58})|sk-[a-zA-Z0-9]{20}T3BlbkFJ[a-zA-Z0-9]{20})` +
         secretEnd,
@@ -14,9 +14,9 @@ const openAIAPIKeyPattern = new RegExp(
 );
 
 /** Finds OpenAI API keys, using the gitleaks `openai-api-key` rule. */
-export const openAIAPIKeyDetector: RedactionDetectorType =
+export const openAiApiKeyDetector: RedactionDetectorType =
     createPatternDetector({
         entityType: "OPENAI_API_KEY",
-        pattern: openAIAPIKeyPattern,
+        pattern: openAiApiKeyPattern,
         maximumLength: 167,
     });

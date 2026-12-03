@@ -8,7 +8,7 @@ import { measureShannonEntropy } from "../utils/shannon-entropy.util.js";
 // token), and ACCA (context-specific credential), then 16 base-32
 // characters, 20 in all.
 // The start also allows an escaped newline, as in `secret-pattern.util.ts`.
-const AWSAccessKeyIDPattern = new RegExp(
+const AwsAccessKeyIdPattern = new RegExp(
     secretStart + String.raw`(?:AKIA|ASIA|ABIA|ACCA)[A-Z2-7]{16}\b`,
     "g",
 );
@@ -25,15 +25,15 @@ const minimumEntropy = 3;
  * IDs containing `EXAMPLE`, such as AWS's documented example ID, are
  * skipped.
  */
-export const AWSAccessKeyIDDetector: RedactionDetectorType =
+export const AwsAccessKeyIdDetector: RedactionDetectorType =
     createPatternDetector({
         entityType: "AWS_ACCESS_KEY_ID",
-        pattern: AWSAccessKeyIDPattern,
+        pattern: AwsAccessKeyIdPattern,
         maximumLength: 20,
-        isValidMatch: isLikelyAWSAccessKeyID,
+        isValidMatch: isLikelyAwsAccessKeyId,
     });
 
-function isLikelyAWSAccessKeyID(value: string): boolean {
+function isLikelyAwsAccessKeyId(value: string): boolean {
     return (
         !value.includes("EXAMPLE") &&
         measureShannonEntropy(value) >= minimumEntropy

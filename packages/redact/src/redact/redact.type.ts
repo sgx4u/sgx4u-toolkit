@@ -16,7 +16,7 @@ export type RedactArgumentsType = {
     /**
      * Built-in detector names and custom detectors, in tie-break order.
      *
-     * @defaultValue ["secrets", "email", "creditCard", "aadhaar", "PAN", "UPIID", "phone", "ipAddress"]
+     * @defaultValue ["secrets", "email", "creditCard", "aadhaar", "pan", "upiId", "phone", "ipAddress"]
      */
     detectors?: readonly (RedactionDetectorNameType | RedactionDetectorType)[];
     /**

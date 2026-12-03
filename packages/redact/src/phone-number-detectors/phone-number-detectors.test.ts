@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
-    AEPhoneNumberDetector,
-    AUPhoneNumberDetector,
-    DEPhoneNumberDetector,
+    AePhoneNumberDetector,
+    AuPhoneNumberDetector,
+    DePhoneNumberDetector,
     E164PhoneNumberDetector,
-    FRPhoneNumberDetector,
-    GBPhoneNumberDetector,
-    INPhoneNumberDetector,
-    NANPPhoneNumberDetector,
+    FrPhoneNumberDetector,
+    GbPhoneNumberDetector,
+    InPhoneNumberDetector,
+    NanpPhoneNumberDetector,
     redact,
-    SGPhoneNumberDetector,
+    SgPhoneNumberDetector,
 } from "../index.js";
 import type { RedactionDetectorType } from "../index.js";
 
@@ -31,117 +31,117 @@ const foundCases = [
         scenario: "E.164 compact",
     },
     {
-        detector: INPhoneNumberDetector,
+        detector: InPhoneNumberDetector,
         value: "+91 98765 43210",
         scenario: "IN with +91 and a space",
     },
     {
-        detector: INPhoneNumberDetector,
+        detector: InPhoneNumberDetector,
         value: "098765-43210",
         scenario: "IN with a trunk 0 and a hyphen",
     },
     {
-        detector: INPhoneNumberDetector,
+        detector: InPhoneNumberDetector,
         value: "9876543210",
         scenario: "IN ten digits",
     },
     {
-        detector: NANPPhoneNumberDetector,
+        detector: NanpPhoneNumberDetector,
         value: "(202) 555-0143",
         scenario: "NANP with parentheses",
     },
     {
-        detector: NANPPhoneNumberDetector,
+        detector: NanpPhoneNumberDetector,
         value: "+1 202-555-0143",
         scenario: "NANP with +1",
     },
     {
-        detector: NANPPhoneNumberDetector,
+        detector: NanpPhoneNumberDetector,
         value: "202.555.0143",
         scenario: "NANP with dots",
     },
     {
-        detector: GBPhoneNumberDetector,
+        detector: GbPhoneNumberDetector,
         value: "020 7946 0958",
         scenario: "GB London",
     },
     {
-        detector: GBPhoneNumberDetector,
+        detector: GbPhoneNumberDetector,
         value: "+44 7700 900123",
         scenario: "GB mobile with +44",
     },
     {
-        detector: GBPhoneNumberDetector,
+        detector: GbPhoneNumberDetector,
         value: "+44 (0)20 7946 0958",
         scenario: "GB with (0)",
     },
     {
-        detector: GBPhoneNumberDetector,
+        detector: GbPhoneNumberDetector,
         value: "(020) 7946 0958",
         scenario: "GB with the area code in parentheses",
     },
     {
-        detector: DEPhoneNumberDetector,
+        detector: DePhoneNumberDetector,
         value: "030 23125000",
         scenario: "DE Berlin",
     },
     {
-        detector: DEPhoneNumberDetector,
+        detector: DePhoneNumberDetector,
         value: "+49 152 28817386",
         scenario: "DE mobile with +49",
     },
     {
-        detector: DEPhoneNumberDetector,
+        detector: DePhoneNumberDetector,
         value: "030/23125999",
         scenario: "DE with a slash",
     },
     {
-        detector: FRPhoneNumberDetector,
+        detector: FrPhoneNumberDetector,
         value: "01 99 00 12 34",
         scenario: "FR in pairs",
     },
     {
-        detector: FRPhoneNumberDetector,
+        detector: FrPhoneNumberDetector,
         value: "+33 6 39 98 12 34",
         scenario: "FR mobile with +33",
     },
     {
-        detector: FRPhoneNumberDetector,
+        detector: FrPhoneNumberDetector,
         value: "06.39.98.12.34",
         scenario: "FR with dots",
     },
     {
-        detector: AUPhoneNumberDetector,
+        detector: AuPhoneNumberDetector,
         value: "0491 570 156",
         scenario: "AU mobile",
     },
     {
-        detector: AUPhoneNumberDetector,
+        detector: AuPhoneNumberDetector,
         value: "(02) 5550 1234",
         scenario: "AU landline with parentheses",
     },
     {
-        detector: AUPhoneNumberDetector,
+        detector: AuPhoneNumberDetector,
         value: "+61 491 570 156",
         scenario: "AU with +61",
     },
     {
-        detector: SGPhoneNumberDetector,
+        detector: SgPhoneNumberDetector,
         value: "+65 6123 4567",
         scenario: "SG with +65",
     },
     {
-        detector: SGPhoneNumberDetector,
+        detector: SgPhoneNumberDetector,
         value: "9123 4567",
         scenario: "SG written 4-4",
     },
     {
-        detector: AEPhoneNumberDetector,
+        detector: AePhoneNumberDetector,
         value: "050 123 4567",
         scenario: "AE mobile",
     },
     {
-        detector: AEPhoneNumberDetector,
+        detector: AePhoneNumberDetector,
         value: "+971 4 123 4567",
         scenario: "AE Dubai landline with +971",
     },
@@ -159,77 +159,77 @@ const ignoredCases = [
         scenario: "E.164 starting with 0",
     },
     {
-        detector: INPhoneNumberDetector,
+        detector: InPhoneNumberDetector,
         value: "5876543210",
         scenario: "IN starting with 5",
     },
     {
-        detector: INPhoneNumberDetector,
+        detector: InPhoneNumberDetector,
         value: "98765432101",
         scenario: "IN with an extra digit",
     },
     {
-        detector: NANPPhoneNumberDetector,
+        detector: NanpPhoneNumberDetector,
         value: "2025550143",
         scenario: "NANP without separators",
     },
     {
-        detector: NANPPhoneNumberDetector,
+        detector: NanpPhoneNumberDetector,
         value: "(202) 411-0143",
         scenario: "NANP with an N11 exchange",
     },
     {
-        detector: NANPPhoneNumberDetector,
+        detector: NanpPhoneNumberDetector,
         value: "(911) 555-0143",
         scenario: "NANP with an N11 area code",
     },
     {
-        detector: NANPPhoneNumberDetector,
+        detector: NanpPhoneNumberDetector,
         value: "(102) 555-0143",
         scenario: "NANP area code starting with 1",
     },
     {
-        detector: GBPhoneNumberDetector,
+        detector: GbPhoneNumberDetector,
         value: "040 7946 0958",
         scenario: "GB starting 04",
     },
     {
-        detector: GBPhoneNumberDetector,
+        detector: GbPhoneNumberDetector,
         value: "020 7946 09",
         scenario: "GB too short",
     },
     {
-        detector: DEPhoneNumberDetector,
+        detector: DePhoneNumberDetector,
         value: "0152 288173",
         scenario: "DE mobile too short",
     },
     {
-        detector: DEPhoneNumberDetector,
+        detector: DePhoneNumberDetector,
         value: "030 123",
         scenario: "DE too short",
     },
     {
-        detector: FRPhoneNumberDetector,
+        detector: FrPhoneNumberDetector,
         value: "00 99 00 12 34",
         scenario: "FR starting 00",
     },
     {
-        detector: AUPhoneNumberDetector,
+        detector: AuPhoneNumberDetector,
         value: "0591 570 156",
         scenario: "AU starting 05",
     },
     {
-        detector: SGPhoneNumberDetector,
+        detector: SgPhoneNumberDetector,
         value: "91234567",
         scenario: "SG without + or a space",
     },
     {
-        detector: SGPhoneNumberDetector,
+        detector: SgPhoneNumberDetector,
         value: "5123 4567",
         scenario: "SG starting 5",
     },
     {
-        detector: AEPhoneNumberDetector,
+        detector: AePhoneNumberDetector,
         value: "051 123 4567",
         scenario: "AE mobile with an unused operator code",
     },
@@ -245,8 +245,8 @@ describe("phone number detectors", () => {
     });
 
     it.each([
-        { detector: GBPhoneNumberDetector, value: "(020 7946 0958" },
-        { detector: DEPhoneNumberDetector, value: "(030 23125000" },
+        { detector: GbPhoneNumberDetector, value: "(020 7946 0958" },
+        { detector: DePhoneNumberDetector, value: "(030 23125000" },
     ])(
         "ignores a number with an unclosed parenthesis for $detector.entityType",
         ({ detector, value }) => {
@@ -258,10 +258,10 @@ describe("phone number detectors", () => {
     );
 
     it("does not match digits inside a longer number", () => {
-        expect(findValues(GBPhoneNumberDetector, "1 020 7946 0958")).toEqual(
+        expect(findValues(GbPhoneNumberDetector, "1 020 7946 0958")).toEqual(
             [],
         );
-        expect(findValues(INPhoneNumberDetector, "98765432101234")).toEqual([]);
+        expect(findValues(InPhoneNumberDetector, "98765432101234")).toEqual([]);
     });
 
     it("gives every region the PHONE_NUMBER entity type", () => {

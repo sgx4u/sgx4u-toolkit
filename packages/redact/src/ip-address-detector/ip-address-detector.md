@@ -1,17 +1,17 @@
-# `IPAddressDetector`
+# `IpAddressDetector`
 
 Finds IPv4 and IPv6 addresses and confirms each with `isIPv4` or `isIPv6` from `@sgx4u/string`.
 
 ## Import
 
 ```ts
-import { IPAddressDetector } from "@sgx4u/redact";
+import { IpAddressDetector } from "@sgx4u/redact";
 ```
 
 ## Signature
 
 ```ts
-const IPAddressDetector: RedactionDetectorType;
+const IpAddressDetector: RedactionDetectorType;
 ```
 
 ## Parameters
@@ -28,7 +28,7 @@ const IPAddressDetector: RedactionDetectorType;
 ```ts
 redact({
     text: "Host 192.0.2.1 and 2001:db8::1.",
-    detectors: [IPAddressDetector],
+    detectors: [IpAddressDetector],
 }).text;
 // "Host <IP_ADDRESS_1> and <IP_ADDRESS_2>."
 ```

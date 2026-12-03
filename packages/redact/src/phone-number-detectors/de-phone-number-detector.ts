@@ -5,7 +5,7 @@ import {
     readNationalSignificantNumber,
 } from "../utils/national-number.util.js";
 
-const DEPattern =
+const DePattern =
     /(?<![\w+(])(?<!\d[ /-])(?:\+49[ -]?(?:\(0\)[ -]?)?|\(?0)[1-9](?:\)?[ /-]?\d){6,10}(?![ /-]?\d)(?!\w)/g;
 
 /**
@@ -15,15 +15,15 @@ const DEPattern =
  * Follows the Bundesnetzagentur numbering plan: seven to eleven digits after
  * the trunk `0`, and ten or eleven for mobile numbers starting 15, 16, or 17.
  */
-export const DEPhoneNumberDetector: RedactionDetectorType =
+export const DePhoneNumberDetector: RedactionDetectorType =
     createPatternDetector({
         entityType: "PHONE_NUMBER",
-        pattern: DEPattern,
+        pattern: DePattern,
         maximumLength: 39,
-        isValidMatch: isDENumber,
+        isValidMatch: isDeNumber,
     });
 
-function isDENumber(value: string): boolean {
+function isDeNumber(value: string): boolean {
     if (!hasBalancedParentheses(value)) return false;
 
     const nationalNumber = readNationalSignificantNumber({
