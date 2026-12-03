@@ -1,3 +1,4 @@
+import { maximumTimerDelayMilliseconds } from "../constants/retry-defaults.constants.js";
 import { assertNonNegativeNumber } from "../utils/assert-number.util.js";
 import { createAbortScope, runWithAbort } from "../utils/abort-scope.util.js";
 import { typeError } from "../utils/errors.util.js";
@@ -41,6 +42,7 @@ export function withTimeout<Value>(
         functionName: "withTimeout",
         name: "options.timeout",
         value: options.timeout,
+        maximum: maximumTimerDelayMilliseconds,
     });
 
     if (

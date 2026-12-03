@@ -40,6 +40,15 @@ describe("definePackageVitestConfig", () => {
         expect(config.test?.include).toEqual(["src/**/*.test.ts"]);
     });
 
+    it("returns its own include array on every call", () => {
+        const first = definePackageVitestConfig();
+        first.test?.include?.push("extra.test.ts");
+
+        expect(definePackageVitestConfig().test?.include).toEqual([
+            "src/**/*.test.ts",
+        ]);
+    });
+
     it("does not change the options object", () => {
         const options = {
             logLevel: "silent" as const,
@@ -52,12 +61,15 @@ describe("definePackageVitestConfig", () => {
         });
     });
 
-    it("rejects a function, promise, array, or null", () => {
+    it("rejects a function, promise, array, null, or primitive", () => {
         const rejectedValues: unknown[] = [
             () => ({}),
             Promise.resolve({}),
             [],
             null,
+            "node",
+            42,
+            true,
         ];
         for (const options of rejectedValues) {
             expect(() =>

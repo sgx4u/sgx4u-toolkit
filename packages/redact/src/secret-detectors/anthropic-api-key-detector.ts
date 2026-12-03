@@ -1,11 +1,13 @@
 import type { RedactionDetectorType } from "../types/redaction-detector.type.js";
 import { createPatternDetector } from "../utils/pattern-detector.util.js";
-import { secretTerminator } from "../utils/secret-pattern.util.js";
+import { secretEnd, secretStart } from "../utils/secret-pattern.util.js";
 
-// gitleaks rules `anthropic-api-key` and `anthropic-admin-api-key`.
+// gitleaks rules `anthropic-api-key` and `anthropic-admin-api-key`, with
+// the start and end of `secret-pattern.util.ts`.
 const anthropicAPIKeyPattern = new RegExp(
-    String.raw`\bsk-ant-(?:api03|admin01)-[a-zA-Z0-9_\-]{93}AA` +
-        secretTerminator,
+    secretStart +
+        String.raw`sk-ant-(?:api03|admin01)-[a-zA-Z0-9_\-]{93}AA` +
+        secretEnd,
     "g",
 );
 

@@ -18,4 +18,6 @@ Added: `isPINCode` reports whether a value is a six-digit Indian PIN, using `isP
 
 Added: `isIndianMobileNumber` reports whether a value is an Indian mobile number. `normalizeIndianMobileNumber` returns `+91` and ten digits.
 
+Fixed: `isPAN`, `parsePAN`, `maskPAN`, `isGSTIN`, `parseGSTIN`, `isIFSC`, `parseIFSC`, `PANSchema`, `GSTINSchema`, and `IFSCSchema` match ASCII letters only. A letter that Unicode uppercases to an ASCII one, such as the long s `ſ` or the dotless i `ı`, was folded to `S` or `I` and accepted, so `isIFSC("ıCIC0000001")` was `true`. It is now `false`.
+
 Added: `aadhaarSchema`, `PANSchema`, `GSTINSchema`, `IFSCSchema`, `UPIIDSchema`, `PINCodeSchema`, and `indianMobileNumberSchema` on `@sgx4u/india/schema` are Standard Schema v1 validators. `validate` returns the normalized string or one issue.

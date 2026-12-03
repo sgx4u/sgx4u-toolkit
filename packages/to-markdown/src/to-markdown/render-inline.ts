@@ -55,12 +55,90 @@ export function renderInlineContent(
     state: InlineStateType,
 ): string {
     let markdown = "";
-    for (const node of nodes) {
-        markdown += renderInlineNode(node, options, state);
+    let endsWithBang = false;
+    for (const node of mergeAdjacentMarks(nodes, options)) {
+        const piece = renderInlineNode(node, options, state);
+        if (piece === "") continue;
+
+        // A `!` right before a link would turn it into an image. Text never
+        // escapes `!` itself, so a trailing one here is always bare. The
+        // last character is tracked instead of read back from `markdown`,
+        // which would flatten the concatenated string on every node.
+        if (endsWithBang && piece.startsWith("[")) {
+            markdown = `${markdown.slice(0, -1)}\\!`;
+        }
+        markdown += piece;
+        endsWithBang = piece.endsWith("!");
     }
 
     return markdown;
 }
+
+/**
+ * Joins neighbouring elements of the same mark into one.
+ *
+ * `<b>a</b><b>b</b>` is one bold run in a browser. Written as `**a****b**`
+ * it is not: CommonMark reads the middle `****` as text. Comments and
+ * removed elements between the two render nothing, so they do not separate
+ * them, and text does. A code mark joins the same way, because `` `a``b` ``
+ * would read as one span with a literal backtick pair.
+ */
+function mergeAdjacentMarks(
+    nodes: readonly HTMLNodeType[],
+    options: RenderOptionsType,
+): readonly HTMLNodeType[] {
+    const merged: HTMLNodeType[] = [];
+    // The children of the run being built, copied on the first join so the
+    // input tree is never changed. Pushing keeps a long run linear.
+    let run: HTMLNodeType[] | undefined;
+    let runMark: string | undefined;
+    for (const node of nodes) {
+        if (
+            node.type === "comment" ||
+            (node.type === "element" &&
+                options.droppedElementNames.has(node.name))
+        ) {
+            continue;
+        }
+
+        const mark =
+            node.type === "element" ? markKinds.get(node.name) : undefined;
+        const previous = merged.at(-1);
+        if (
+            mark === undefined ||
+            mark !== runMark ||
+            previous?.type !== "element"
+        ) {
+            merged.push(node);
+            runMark = mark;
+            run = undefined;
+            continue;
+        }
+
+        const children = (node as HTMLElementNodeType).children;
+        run ??= [...previous.children];
+        for (const child of children) run.push(child);
+        merged[merged.length - 1] = { ...previous, children: run };
+    }
+
+    return merged;
+}
+
+/** Elements that render the same Markdown mark, by the mark they share. */
+const markKinds: ReadonlyMap<string, string> = new Map([
+    ["strong", "strong"],
+    ["b", "strong"],
+    ["em", "emphasis"],
+    ["i", "emphasis"],
+    ["del", "strikethrough"],
+    ["s", "strikethrough"],
+    ["strike", "strikethrough"],
+    ["code", "code"],
+    ["kbd", "code"],
+    ["samp", "code"],
+    ["tt", "code"],
+    ["pre", "code"],
+]);
 
 function renderInlineNode(
     node: HTMLNodeType,
@@ -139,7 +217,10 @@ function renderDelimited(
         ...state,
         [stateKey]: true,
     });
-    if (state[stateKey]) {
+    // A delimiter that touches a letter outside and punctuation inside
+    // cannot open or close, as in `Price**:** 5`, and emphasis on a run
+    // without a letter or digit carries nothing.
+    if (state[stateKey] || !hasLetterOrNumber(content)) {
         return content;
     }
 
@@ -150,14 +231,24 @@ function renderDelimited(
  * Wraps the text between leading and trailing whitespace.
  *
  * A delimiter next to whitespace cannot open or close emphasis, so
- * `<b> x </b>` must become ` **x** `, not `** x **`. Content that is only
- * whitespace is returned without markup.
+ * `<b> x </b>` must become ` **x** `, not `** x **`. That holds for every
+ * Unicode space, so `<b>Note:&nbsp;</b>` keeps the no-break space outside.
+ * Content that is only whitespace is returned without markup. Emphasis and
+ * links cannot span a paragraph break either, so each paragraph of the
+ * content is wrapped by itself.
  */
 function wrapCore(content: string, wrap: (core: string) => string): string {
+    return content
+        .split(/(\n(?: *\n)+)/)
+        .map((part, index) => (index % 2 === 1 ? part : wrapLine(part, wrap)))
+        .join("");
+}
+
+function wrapLine(content: string, wrap: (core: string) => string): string {
     let start = 0;
     let end = content.length;
-    while (start < end && isInlineWhitespace(content[start])) start += 1;
-    while (end > start && isInlineWhitespace(content[end - 1])) end -= 1;
+    while (start < end && isEdgeWhitespace(content[start])) start += 1;
+    while (end > start && isEdgeWhitespace(content[end - 1])) end -= 1;
 
     if (start === end) {
         return content;
@@ -172,6 +263,15 @@ function wrapCore(content: string, wrap: (core: string) => string): string {
 
 function isInlineWhitespace(character: string | undefined): boolean {
     return character === " " || character === "\n";
+}
+
+/** Whether `character` is a space as CommonMark counts it next to a delimiter. */
+function isEdgeWhitespace(character: string | undefined): boolean {
+    return character !== undefined && /\s/u.test(character);
+}
+
+function hasLetterOrNumber(text: string): boolean {
+    return /[\p{L}\p{N}]/u.test(text);
 }
 
 function renderLink(
@@ -362,7 +462,7 @@ export function finalizeInlineText(raw: string): string {
     const text = trimSpacesAndNewlines(
         raw.replace(/ {2,}/g, " ").replace(/ ?\n ?/g, "\n"),
     );
-    if (text === "") {
+    if (!hasVisibleCharacter(text)) {
         return "";
     }
 
@@ -372,6 +472,14 @@ export function finalizeInlineText(raw: string): string {
             paragraph.split("\n").map(escapeLineStart).join("\\\n"),
         )
         .join("\n\n");
+}
+
+/**
+ * Whether `text` holds a character that shows something. Spaces, no-break
+ * spaces, and zero-width characters do not, so `<p>&nbsp;</p>` is empty.
+ */
+export function hasVisibleCharacter(text: string): boolean {
+    return /[^\s\u200B-\u200D\u2060\uFEFF]/u.test(text);
 }
 
 /** Trims with index loops, because an anchored regex can backtrack on long runs. */

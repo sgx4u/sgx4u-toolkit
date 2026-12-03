@@ -51,5 +51,3 @@ function defineLibraryConfig(options?: UserConfig): UserConfig;
 The preset leaves `deps` unset, so tsdown leaves `dependencies`, `peerDependencies`, and `optionalDependencies` external. It writes a new config object and leaves `options` unchanged. It writes the build config, and the caller writes the package `exports` map.
 
 Pass a plain object. Each field replaces that preset field. Arrays and nested objects are replaced as a whole. `fixedExtension` stays false unless the caller sets it, including when the caller sets `platform`. A function, a promise, an array, or `null` throws `TypeError`. The message names `options` and the received value. Spreading those values would drop the caller's overrides and return the preset alone.
-
-The preset `platform` is `"neutral"` for universal and edge libraries. Node libraries pass `{ platform: "node" }`.

@@ -26,6 +26,8 @@ This preset is a workspace dev dependency. It is not published.
 | `@sgx4u/tsconfig/edge.json`    | Edge runtime. `lib` is `ES2022` and `WebWorker`.                                                                                      |
 | `@sgx4u/tsconfig/node.json`    | Node runtime. `types` is `["node"]`. Add `@types/node` in the package that extends it.                                                |
 
+Besides `strict`, `base.json` turns on `noUncheckedIndexedAccess`, `noImplicitOverride`, `noImplicitReturns`, `noFallthroughCasesInSwitch`, `verbatimModuleSyntax`, and `isolatedModules`.
+
 `library.json`, `edge.json`, and `node.json` each extend `base.json`. An edge or Node library extends both, library first:
 
 ```json

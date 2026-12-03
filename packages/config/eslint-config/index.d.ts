@@ -48,7 +48,9 @@ export type RootLintOptionsType = {
  * Files under `src` use the import bans for `options.runtime`. Other
  * `js`, `mjs`, `cjs`, and `ts` files, plus `scripts` and `turbo`, use the
  * Node bans. The bans cover a static `import` or `export`, `import()`,
- * `require()`, and `import name = require(...)`.
+ * `require()`, and `import name = require(...)`. A dynamic specifier is
+ * checked when it is a string or a template literal with no `${}`. One
+ * built at run time cannot be checked.
  *
  * @throws {@link TypeError} When `runtime` is not `"universal"`, `"edge"`, or `"node"`, or when `rootDir` is missing or not absolute.
  * @example

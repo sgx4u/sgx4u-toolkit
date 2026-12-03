@@ -5,6 +5,10 @@ import { createProviderRules } from "../utils/create-provider-rules.util.js";
  * Gemini structured output and function-calling JSON Schema.
  *
  * Checked 2026-11-30.
+ * Rechecked 2026-12-03 against the structured-output guide, the
+ *   function-calling guide, and the API reference: the supported keywords,
+ *   the unenforced length, count, and uniqueness keywords, and the
+ *   function-name rule are unchanged.
  * https://ai.google.dev/gemini-api/docs/structured-output
  * https://ai.google.dev/api/generate-content
  * https://googleapis.github.io/js-genai/release_docs/interfaces/types.FunctionDeclaration.html

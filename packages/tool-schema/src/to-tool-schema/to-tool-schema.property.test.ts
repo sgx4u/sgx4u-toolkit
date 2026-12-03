@@ -39,10 +39,17 @@ function schemaArbitrary(): fc.Arbitrary<Record<string, unknown>> {
                 pattern: fc.constantFrom("^[a-z]+$", "\\d+"),
                 format: fc.constantFrom("email", "uri", "uuid"),
                 nullable: fc.boolean(),
+                valueList: fc.constantFrom(
+                    undefined,
+                    { enum: ["a", "b"] },
+                    { enum: [1, 2, 3] },
+                    { const: "a" },
+                    { const: 1 },
+                ),
             },
             { requiredKeys: ["type"] },
         )
-        .map((value) => value);
+        .map(({ valueList, ...keywords }) => ({ ...keywords, ...valueList }));
 
     return fc.letrec<{ schema: Record<string, unknown> }>((tie) => ({
         schema: fc.oneof(
@@ -106,7 +113,56 @@ function containsKeyword(value: unknown, keyword: string): boolean {
     );
 }
 
+/** Whether a JSON value `null` passes this schema, for the keywords the generator uses. */
+function acceptsNull(schema: unknown): boolean {
+    if (schema === true) return true;
+    if (schema === null || typeof schema !== "object") return false;
+    const node = schema as Record<string, unknown>;
+    if (Array.isArray(node.anyOf)) return node.anyOf.some(acceptsNull);
+
+    const type = node.type;
+    const typeAllows =
+        type === undefined ||
+        type === "null" ||
+        (Array.isArray(type) && type.includes("null"));
+    const enumAllows = !Array.isArray(node.enum) || node.enum.includes(null);
+    const constAllows = !Object.hasOwn(node, "const") || node.const === null;
+    return typeAllows && enumAllows && constAllows;
+}
+
+/** Every property schema of every object in `schema`. */
+function propertySchemas(schema: unknown): unknown[] {
+    if (Array.isArray(schema)) return schema.flatMap(propertySchemas);
+    if (schema === null || typeof schema !== "object") return [];
+    const record = schema as Record<string, unknown>;
+    const own =
+        record.properties !== null && typeof record.properties === "object"
+            ? Object.values(record.properties)
+            : [];
+    return [...own, ...Object.values(record).flatMap(propertySchemas)];
+}
+
 describe("toToolSchema properties", () => {
+    it("lets every OpenAI property accept null when no property was required", () => {
+        // The generator never sets `required`, so OpenAI lists every property
+        // as required and must let each one be null, enum and const included.
+        fc.assert(
+            fc.property(schemaArbitrary(), (schema) => {
+                const result = toToolSchema({
+                    schema,
+                    provider: "openai",
+                    lossy: "drop",
+                });
+                if (result?.jsonSchema === undefined) return true;
+                for (const property of propertySchemas(result.jsonSchema)) {
+                    expect(acceptsNull(property)).toBe(true);
+                }
+                return true;
+            }),
+            { seed: 20_261_203, numRuns: 100 },
+        );
+    });
+
     it("drops Anthropic and Gemini unsupported keywords without mutating the input", () => {
         fc.assert(
             fc.property(schemaArbitrary(), (schema) => {
@@ -146,7 +202,7 @@ describe("toToolSchema properties", () => {
                 expect(JSON.stringify(schema)).toBe(before);
                 return true;
             }),
-            { numRuns: 25 },
+            { seed: 20_261_203, numRuns: 25 },
         );
     });
 
@@ -182,7 +238,7 @@ describe("toToolSchema properties", () => {
                 expect(again?.jsonSchema).toEqual(first.jsonSchema);
                 return true;
             }),
-            { numRuns: 40 },
+            { seed: 20_261_203, numRuns: 40 },
         );
     });
 });

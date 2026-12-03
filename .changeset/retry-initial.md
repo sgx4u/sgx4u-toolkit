@@ -22,6 +22,14 @@ Added: `getRateLimitReset`, from `@sgx4u/retry/rate-limit-headers`, returns the 
 
 Added: `getGeminiRetryDelay` reads a Gemini `RetryInfo` duration. A per-day quota returns `undefined`.
 
+Fixed: `retry` cancels the body of a `Response` it retries once the next attempt starts, or when an abort or error ends the call, so the connection is freed. The response it returns is never cancelled.
+
+Fixed: `retry`, `withTimeout`, and `createLimiter` throw `RangeError` for a `timeout`, `maximumDelay`, or `interval` above 2147483647 milliseconds. A timer fires that delay after 1 millisecond, so a long timeout aborted at once and a long wait did not wait.
+
+Fixed: `createLimiter` starts the oldest waiting task and drops an aborted one in constant time. A queue of 40,000 tasks no longer takes quadratic time to drain.
+
+Fixed: `createLLMRetry` no longer calls `readBody` for a 2xx response, so a success body stays unread, and a `readBody` that throws, such as `response.json()` on an HTML 429, counts as no body instead of ending the retries with its error.
+
 Added: `createLLMRetry` binds the `llm` preset and a delay taken from `Retry-After`, rate-limit headers, and, when `readBody` is set, a Gemini body.
 
 Fixed: `createLLMRetry` treats a spend-cap or billing-cap error as non-retryable when `readBody` returns a string that mentions the cap, not only when it returns an object. A generic rate-limit string is still retried.
