@@ -11,12 +11,13 @@ import { describeReceived, formatExpectedError } from "@sgx4u/internal";
 export function readColorPair(
     value: unknown,
     functionName: string,
-): { foreground: RGBColor; background: RGBColor } | undefined {
-    if (typeof value !== "object" || value === null) {
-        throw new TypeError(
-            formatExpectedError(functionName, "options", "an object", value),
-        );
-    }
+):
+    | {
+          foreground: RGBColor & { alpha: number };
+          background: RGBColor & { alpha: number };
+      }
+    | undefined {
+    assertOptionsObject(value, functionName);
 
     const record = value as Record<string, unknown>;
     const foreground = readColorArgument({
@@ -35,6 +36,20 @@ export function readColorPair(
 }
 
 /**
+ * Throws when `value` is not a non-array object.
+ */
+export function assertOptionsObject(
+    value: unknown,
+    functionName: string,
+): asserts value is Record<string, unknown> {
+    if (typeof value !== "object" || value === null || Array.isArray(value)) {
+        throw new TypeError(
+            formatExpectedError(functionName, "options", "an object", value),
+        );
+    }
+}
+
+/**
  * Reads a CSS color string or an RGB color object.
  *
  * A string that is not a supported color returns `undefined`. A value of
@@ -50,10 +65,10 @@ export function readColorArgument({
     value: unknown;
     argumentName: string;
     functionName: string;
-}): RGBColor | undefined {
+}): (RGBColor & { alpha: number }) | undefined {
     if (typeof value === "string") return parseColor(value);
 
-    if (typeof value !== "object" || value === null) {
+    if (typeof value !== "object" || value === null || Array.isArray(value)) {
         throw new TypeError(
             formatExpectedError(
                 functionName,

@@ -53,6 +53,11 @@ describe("getWCAGContrastLevel", () => {
 
     it("throws TypeError when usage is not a known value", () => {
         expect(() => getWCAGContrastLevel(null as never)).toThrow(TypeError);
+        expect(() => getWCAGContrastLevel([] as never)).toThrow(
+            new TypeError(
+                'getWCAGContrastLevel: expected "options" to be an object, but received an array of length 0.',
+            ),
+        );
         expect(() =>
             getWCAGContrastLevel({
                 foreground: "black",

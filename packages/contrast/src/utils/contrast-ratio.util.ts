@@ -12,10 +12,10 @@ const contrastOffset = 0.05;
  * it is unknown. The ratio is not rounded.
  */
 export function contrastRatio(
-    foreground: RGBColor,
-    background: RGBColor,
+    foreground: RGBColor & { alpha: number },
+    background: RGBColor & { alpha: number },
 ): number | undefined {
-    if ((background.alpha ?? 1) < 1) return undefined;
+    if (background.alpha < 1) return undefined;
 
     const visibleForeground = compositeForeground(foreground, background);
     const foregroundLuminance = relativeLuminance(visibleForeground);
@@ -32,10 +32,10 @@ export function contrastRatio(
  * The result is a new opaque color. Neither argument is modified.
  */
 export function compositeForeground(
-    foreground: RGBColor,
-    background: RGBColor,
-): RGBColor {
-    const alpha = foreground.alpha ?? 1;
+    foreground: RGBColor & { alpha: number },
+    background: RGBColor & { alpha: number },
+): RGBColor & { alpha: number } {
+    const alpha = foreground.alpha;
     if (alpha >= 1) {
         return {
             red: foreground.red,

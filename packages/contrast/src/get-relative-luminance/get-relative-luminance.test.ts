@@ -113,6 +113,11 @@ describe("getRelativeLuminance", () => {
         expect(() => getRelativeLuminance(null as never)).toThrow(
             /received null/,
         );
+        expect(() => getRelativeLuminance([] as never)).toThrow(
+            new TypeError(
+                'getRelativeLuminance: expected "color" to be a string or an RGB color, but received an array of length 0.',
+            ),
+        );
         expect(() => getRelativeLuminance({ red: "255" } as never)).toThrow(
             /expected "color.red", "color.green", and "color.blue" to be numbers/,
         );

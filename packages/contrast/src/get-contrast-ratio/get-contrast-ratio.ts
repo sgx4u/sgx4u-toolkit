@@ -9,7 +9,7 @@ import { contrastRatio } from "../utils/contrast-ratio.util.js";
  * the background first. For opaque colors the ratio is symmetric.
  *
  * @returns `undefined` when a color is unrecognized or the background is translucent.
- * @throws {TypeError} When the argument is not an object, or a color has the wrong type.
+ * @throws {TypeError} When the argument is not a non-array object, or a color has the wrong type.
  * @example
  * getContrastRatio({ foreground: "black", background: "white" }); // 21
  */

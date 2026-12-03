@@ -38,7 +38,7 @@ getRelativeLuminance({ red: 255, green: 0, blue: 0, alpha: 1 });
 
 ## Edge cases
 
-Black is 0 and white is 1. The result is not rounded. Each channel is divided by 255, then linearized with the sRGB threshold 0.04045: at or below that, divide by 12.92, otherwise apply `((channel + 0.055) / 1.055) ** 2.4`. The luminance is `0.2126 R + 0.7152 G + 0.0722 B`. An unrecognized string, or a channel outside 0 to 255, or a non-finite channel, returns `undefined`. A non-string, non-object throws `TypeError`. The message names `color` and the received value. Alpha is ignored, so `transparent` has luminance 0. The color object is not modified.
+Black is 0 and white is 1. The result is not rounded. Each channel is divided by 255, then linearized with the sRGB threshold 0.04045: at or below that, divide by 12.92, otherwise apply `((channel + 0.055) / 1.055) ** 2.4`. The luminance is `0.2126 R + 0.7152 G + 0.0722 B`. An unrecognized string, or a channel outside 0 to 255, or a non-finite channel, returns `undefined`. A value that is not a string or a non-array RGB color object throws `TypeError`. The message names `color` and the received value. Alpha is ignored, so `transparent` has luminance 0. The color object is not modified.
 
 ## Related
 

@@ -137,14 +137,14 @@ An unrecognized color returns `undefined`. `meetsWCAGContrast` returns `undefine
 
 These functions throw. The message names the argument and the value received.
 
-| Function                 | Error       | Why                                                                                                    |
-| ------------------------ | ----------- | ------------------------------------------------------------------------------------------------------ |
-| `parseColor`             | `TypeError` | `value` is not a string.                                                                               |
-| `getRelativeLuminance`   | `TypeError` | `color` is not a string or an RGB color, or a channel or `alpha` is not a number.                      |
-| `getContrastRatio`       | `TypeError` | The argument is not an object, or a color has the wrong type.                                          |
-| `meetsWCAGContrast`      | `TypeError` | The argument is not an object, a color has the wrong type, or `level` or `usage` is not a known value. |
-| `getNearestPassingColor` | `TypeError` | The argument is not an object, a color has the wrong type, or `level` or `usage` is not a known value. |
-| `getWCAGContrastLevel`   | `TypeError` | The argument is not an object, a color has the wrong type, or `usage` is not a known value.            |
+| Function                 | Error       | Why                                                                                                             |
+| ------------------------ | ----------- | --------------------------------------------------------------------------------------------------------------- |
+| `parseColor`             | `TypeError` | `value` is not a string.                                                                                        |
+| `getRelativeLuminance`   | `TypeError` | `color` is not a string or an RGB color, or a channel or `alpha` is not a number.                               |
+| `getContrastRatio`       | `TypeError` | The argument is not a non-array object, or a color has the wrong type.                                          |
+| `meetsWCAGContrast`      | `TypeError` | The argument is not a non-array object, a color has the wrong type, or `level` or `usage` is not a known value. |
+| `getNearestPassingColor` | `TypeError` | The argument is not a non-array object, a color has the wrong type, or `level` or `usage` is not a known value. |
+| `getWCAGContrastLevel`   | `TypeError` | The argument is not a non-array object, a color has the wrong type, or `usage` is not a known value.            |
 
 A string never throws. A channel outside 0 to 255, or an alpha outside 0 to 1, on a color object returns `undefined` rather than throwing. CSS strings outside that range are clamped.
 

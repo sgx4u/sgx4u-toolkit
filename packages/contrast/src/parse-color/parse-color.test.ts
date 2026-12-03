@@ -702,6 +702,8 @@ describe("parseColor", () => {
         expect(parseColor("hsl(120 nope 50)")).toBeUndefined();
         expect(parseColor("hsl(1e309, 100%, 50%)")).toBeUndefined();
         expect(parseColor("rgb(0 0 0 / nope)")).toBeUndefined();
+        expect(parseColor("hsl(120 100% 50% / nope)")).toBeUndefined();
+        expect(parseColor("hsla(0, 100%, 50%, nope)")).toBeUndefined();
         expect(parseColor("hsl(120 100% 50% / )")).toBeUndefined();
         expect(parseColor("hsl(nope, 100%, 50%)")).toBeUndefined();
         expect(parseColor("lab(50% 0 0)")).toBeUndefined();

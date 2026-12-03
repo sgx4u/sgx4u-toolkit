@@ -74,6 +74,20 @@ function parseHexColor(text: string): ParsedColor | undefined {
     return { red, green, blue, alpha };
 }
 
+function parseFunctionalColor(text: string): ParsedColor | undefined {
+    const match = colorFunctionPattern.exec(text);
+    if (match === null) return undefined;
+
+    const name = (match[1] as string).toLowerCase();
+    const body = match[2] as string;
+
+    const parts = splitColorFunctionBody(body);
+    if (parts === undefined) return undefined;
+    if (name === "rgb" || name === "rgba") return parseRgbFunction(parts);
+
+    return parseHslFunction(parts);
+}
+
 function parseNamedColor(text: string): ParsedColor | undefined {
     const name = text.toLowerCase();
     if (!/^[a-z]+$/u.test(name)) return undefined;
@@ -90,21 +104,6 @@ function parseNamedColor(text: string): ParsedColor | undefined {
         blue: hexValue & 255,
         alpha: 1,
     };
-}
-
-function parseFunctionalColor(text: string): ParsedColor | undefined {
-    const match = colorFunctionPattern.exec(text);
-    if (match === null) return undefined;
-
-    const name = match[1]?.toLowerCase();
-    const body = match[2];
-    if (name === undefined || body === undefined) return undefined;
-
-    const parts = splitColorFunctionBody(body);
-    if (parts === undefined) return undefined;
-    if (name === "rgb" || name === "rgba") return parseRgbFunction(parts);
-
-    return parseHslFunction(parts);
 }
 
 function splitColorFunctionBody(body: string): ColorFunctionParts | undefined {
@@ -141,8 +140,7 @@ function splitColorFunctionBody(body: string): ColorFunctionParts | undefined {
     const slashPieces = trimmed.split("/");
     if (slashPieces.length > 2) return undefined;
 
-    const channelText = slashPieces[0];
-    if (channelText === undefined) return undefined;
+    const channelText = slashPieces[0] as string;
 
     const channels = channelText
         .trim()
@@ -168,8 +166,7 @@ function splitColorFunctionBody(body: string): ColorFunctionParts | undefined {
         };
     }
 
-    const alphaText = slashPieces[1];
-    if (alphaText === undefined) return undefined;
+    const alphaText = slashPieces[1] as string;
 
     const alpha = alphaText.trim();
     if (alpha.length === 0 || /\s/u.test(alpha)) return undefined;
@@ -236,6 +233,32 @@ function readRgbChannel(text: string): RgbChannel | undefined {
     };
 }
 
+function readAlpha(text: string): number | undefined {
+    const percentage = text.endsWith("%");
+    const amount = readCssNumber(percentage ? text.slice(0, -1) : text);
+    if (amount === undefined) return undefined;
+
+    const scaled = percentage ? amount / 100 : amount;
+    return clampToRange(scaled, 0, 1);
+}
+
+function readHueDegrees(text: string): number | undefined {
+    const match = huePattern.exec(text);
+    if (match === null) return undefined;
+
+    const amountText = match[1] as string;
+
+    const amount = Number(amountText);
+    if (!Number.isFinite(amount)) return undefined;
+
+    const unit = (match[2] ?? "deg").toLowerCase();
+    if (unit === "turn") return amount * 360;
+    if (unit === "rad") return (amount * 180) / Math.PI;
+    if (unit === "grad") return amount * 0.9;
+
+    return amount;
+}
+
 /**
  * Saturation and lightness use the 0 to 100 scale.
  *
@@ -253,42 +276,6 @@ function readSaturationOrLightness(
     if (amount === undefined) return undefined;
 
     return clampToRange(amount, 0, 100) / 100;
-}
-
-function readHueDegrees(text: string): number | undefined {
-    const match = huePattern.exec(text);
-    if (match === null) return undefined;
-
-    const amountText = match[1];
-    if (amountText === undefined) return undefined;
-
-    const amount = Number(amountText);
-    if (!Number.isFinite(amount)) return undefined;
-
-    const unit = (match[2] ?? "deg").toLowerCase();
-    if (unit === "turn") return amount * 360;
-    if (unit === "rad") return (amount * 180) / Math.PI;
-    if (unit === "grad") return amount * 0.9;
-
-    return amount;
-}
-
-function readAlpha(text: string): number | undefined {
-    const percentage = text.endsWith("%");
-    const amount = readCssNumber(percentage ? text.slice(0, -1) : text);
-    if (amount === undefined) return undefined;
-
-    const scaled = percentage ? amount / 100 : amount;
-    return clampToRange(scaled, 0, 1);
-}
-
-function readCssNumber(text: string): number | undefined {
-    if (!cssNumberPattern.test(text)) return undefined;
-
-    const amount = Number(text);
-    if (!Number.isFinite(amount)) return undefined;
-
-    return amount;
 }
 
 function hslToSrgbChannels(
@@ -332,14 +319,23 @@ function hslToSrgbChannels(
     };
 }
 
-function wrapHueDegrees(degrees: number): number {
-    const wrapped = degrees % 360;
-    if (wrapped < 0) return wrapped + 360;
-    return wrapped + 0;
+function readCssNumber(text: string): number | undefined {
+    if (!cssNumberPattern.test(text)) return undefined;
+
+    const amount = Number(text);
+    if (!Number.isFinite(amount)) return undefined;
+
+    return amount;
 }
 
 function clampToRange(value: number, lower: number, upper: number): number {
     if (value < lower) return lower;
     if (value > upper) return upper;
     return value;
+}
+
+function wrapHueDegrees(degrees: number): number {
+    const wrapped = degrees % 360;
+    if (wrapped < 0) return wrapped + 360;
+    return wrapped + 0;
 }

@@ -161,6 +161,11 @@ describe("meetsWCAGContrast", () => {
         expect(() => meetsWCAGContrast("AA" as never)).toThrow(
             /meetsWCAGContrast: expected "options" to be an object/,
         );
+        expect(() => meetsWCAGContrast([] as never)).toThrow(
+            new TypeError(
+                'meetsWCAGContrast: expected "options" to be an object, but received an array of length 0.',
+            ),
+        );
         expect(() =>
             meetsWCAGContrast({
                 foreground: "black",
