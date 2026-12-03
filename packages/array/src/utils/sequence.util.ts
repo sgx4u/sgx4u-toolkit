@@ -2,58 +2,6 @@ import type { ArrayPatchType } from "../types/patch.type.js";
 import type { EqualsType } from "../types/equals.type.js";
 
 /**
- * LCS lengths of every remaining suffix pair from `start` onward.
- *
- * `table[row][column]` is the length of an LCS of `first` from `row` onward
- * and `second` from `column` onward. The extra last row and column are zero.
- * Rows and columns before `start` are never read, so they stay empty.
- */
-function suffixLengths<Item>({
-    first,
-    second,
-    equals,
-    start,
-}: {
-    first: readonly Item[];
-    second: readonly Item[];
-    equals: EqualsType<Item>;
-    start: number;
-}): number[][] {
-    const rowCount = first.length + 1;
-    const columnCount = second.length + 1;
-    const table: number[][] = [];
-    for (let row = 0; row < rowCount; row += 1) {
-        table.push(row < start ? [] : new Array<number>(columnCount).fill(0));
-    }
-
-    for (let row = first.length - 1; row >= start; row -= 1) {
-        for (let column = second.length - 1; column >= start; column -= 1) {
-            const currentRow = table[row] as number[];
-            if (
-                equals({
-                    left: first[row] as Item,
-                    right: second[column] as Item,
-                })
-            ) {
-                const diagonal = (table[row + 1] as number[])[
-                    column + 1
-                ] as number;
-                currentRow[column] = diagonal + 1;
-            } else {
-                const skipFirst = (table[row + 1] as number[])[
-                    column
-                ] as number;
-                const skipSecond = currentRow[column + 1] as number;
-                currentRow[column] =
-                    skipFirst > skipSecond ? skipFirst : skipSecond;
-            }
-        }
-    }
-
-    return table;
-}
-
-/**
  * One LCS, preferring earlier items of `first` when several exist.
  *
  * The walk takes a match when the items are equal. When they differ and
@@ -166,54 +114,6 @@ export function sequencePatch<Item>({
     return coalesceOperations(operations);
 }
 
-/** Groups a flat list of operations into runs. */
-function coalesceOperations<Item>(
-    operations: readonly { type: ArrayPatchType<Item>["type"]; item: Item }[],
-): ArrayPatchType<Item>[] {
-    const runs: ArrayPatchType<Item>[] = [];
-    for (const operation of operations) {
-        const previous = runs[runs.length - 1];
-        if (previous !== undefined && previous.type === operation.type) {
-            previous.items.push(operation.item);
-            continue;
-        }
-
-        if (operation.type === "keep") {
-            runs.push({ type: "keep", items: [operation.item] });
-        } else if (operation.type === "insert") {
-            runs.push({ type: "insert", items: [operation.item] });
-        } else {
-            runs.push({ type: "remove", items: [operation.item] });
-        }
-    }
-
-    return runs;
-}
-
-/** Shared leading items. */
-export function commonPrefix<Item>({
-    first,
-    second,
-    equals,
-}: {
-    first: readonly Item[];
-    second: readonly Item[];
-    equals: EqualsType<Item>;
-}): Item[] {
-    const result: Item[] = [];
-    const limit = first.length < second.length ? first.length : second.length;
-    for (let index = 0; index < limit; index += 1) {
-        const left = first[index] as Item;
-        if (!equals({ left, right: second[index] as Item })) {
-            break;
-        }
-
-        result.push(left);
-    }
-
-    return result;
-}
-
 /** Shared trailing items, in forward order. */
 export function commonSuffix<Item>({
     first,
@@ -240,4 +140,104 @@ export function commonSuffix<Item>({
 
     reversed.reverse();
     return reversed;
+}
+
+/** Shared leading items. */
+export function commonPrefix<Item>({
+    first,
+    second,
+    equals,
+}: {
+    first: readonly Item[];
+    second: readonly Item[];
+    equals: EqualsType<Item>;
+}): Item[] {
+    const result: Item[] = [];
+    const limit = first.length < second.length ? first.length : second.length;
+    for (let index = 0; index < limit; index += 1) {
+        const left = first[index] as Item;
+        if (!equals({ left, right: second[index] as Item })) {
+            break;
+        }
+
+        result.push(left);
+    }
+
+    return result;
+}
+
+/**
+ * LCS lengths of every remaining suffix pair from `start` onward.
+ *
+ * `table[row][column]` is the length of an LCS of `first` from `row` onward
+ * and `second` from `column` onward. The extra last row and column are zero.
+ * Rows and columns before `start` are never read, so they stay empty.
+ */
+function suffixLengths<Item>({
+    first,
+    second,
+    equals,
+    start,
+}: {
+    first: readonly Item[];
+    second: readonly Item[];
+    equals: EqualsType<Item>;
+    start: number;
+}): number[][] {
+    const rowCount = first.length + 1;
+    const columnCount = second.length + 1;
+    const table: number[][] = [];
+    for (let row = 0; row < rowCount; row += 1) {
+        table.push(row < start ? [] : new Array<number>(columnCount).fill(0));
+    }
+
+    for (let row = first.length - 1; row >= start; row -= 1) {
+        for (let column = second.length - 1; column >= start; column -= 1) {
+            const currentRow = table[row] as number[];
+            if (
+                equals({
+                    left: first[row] as Item,
+                    right: second[column] as Item,
+                })
+            ) {
+                const diagonal = (table[row + 1] as number[])[
+                    column + 1
+                ] as number;
+                currentRow[column] = diagonal + 1;
+            } else {
+                const skipFirst = (table[row + 1] as number[])[
+                    column
+                ] as number;
+                const skipSecond = currentRow[column + 1] as number;
+                currentRow[column] =
+                    skipFirst > skipSecond ? skipFirst : skipSecond;
+            }
+        }
+    }
+
+    return table;
+}
+
+/** Groups a flat list of operations into runs. */
+function coalesceOperations<Item>(
+    operations: readonly { type: ArrayPatchType<Item>["type"]; item: Item }[],
+): ArrayPatchType<Item>[] {
+    const runs: ArrayPatchType<Item>[] = [];
+    for (const operation of operations) {
+        const previous = runs[runs.length - 1];
+        if (previous !== undefined && previous.type === operation.type) {
+            previous.items.push(operation.item);
+            continue;
+        }
+
+        if (operation.type === "keep") {
+            runs.push({ type: "keep", items: [operation.item] });
+        } else if (operation.type === "insert") {
+            runs.push({ type: "insert", items: [operation.item] });
+        } else {
+            runs.push({ type: "remove", items: [operation.item] });
+        }
+    }
+
+    return runs;
 }

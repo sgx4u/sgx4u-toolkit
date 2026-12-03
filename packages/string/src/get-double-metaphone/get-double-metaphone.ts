@@ -190,31 +190,6 @@ function appendSymbol({
     return `${code}${symbol}`.slice(0, maximumCodeLength);
 }
 
-/** @returns `true` for `A`, `E`, `I`, `O`, and `U`. */
-function isVowel(letter: string): boolean {
-    return (
-        letter === "A" ||
-        letter === "E" ||
-        letter === "I" ||
-        letter === "O" ||
-        letter === "U"
-    );
-}
-
-/**
- * @param advance - How many source letters this step consumes.
- * @returns A step with the same symbol on both sides.
- */
-function both({
-    symbol,
-    advance,
-}: {
-    symbol: string;
-    advance: number;
-}): DualStepType {
-    return { primary: symbol, secondary: symbol, advance };
-}
-
 /** @returns The encoding of `C`. `SCH` is handled when the `S` is seen. */
 function encodeDualC({
     next,
@@ -324,4 +299,29 @@ function encodeDualW({
     if (isVowel(next)) return both({ symbol: "W", advance: 1 });
 
     return { primary: "", secondary: "", advance: 1 };
+}
+
+/**
+ * @param advance - How many source letters this step consumes.
+ * @returns A step with the same symbol on both sides.
+ */
+function both({
+    symbol,
+    advance,
+}: {
+    symbol: string;
+    advance: number;
+}): DualStepType {
+    return { primary: symbol, secondary: symbol, advance };
+}
+
+/** @returns `true` for `A`, `E`, `I`, `O`, and `U`. */
+function isVowel(letter: string): boolean {
+    return (
+        letter === "A" ||
+        letter === "E" ||
+        letter === "I" ||
+        letter === "O" ||
+        letter === "U"
+    );
 }

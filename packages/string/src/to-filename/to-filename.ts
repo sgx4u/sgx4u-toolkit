@@ -149,20 +149,6 @@ function sanitizeReplacement(replacement: string): string {
     return sanitized;
 }
 
-/** @returns `value` without trailing ASCII spaces or periods. */
-function trimTrailingDotsAndSpaces(value: string): string {
-    let end = value.length;
-    while (end > 0) {
-        const character = value[end - 1];
-        if (character !== "." && character !== " ") {
-            break;
-        }
-        end -= 1;
-    }
-
-    return value.slice(0, end);
-}
-
 /**
  * Replaces each run of reserved or control characters with one replacement.
  *
@@ -242,6 +228,20 @@ function limitFilenameLength({
         .slice(0, -1)
         .join("");
     return `${head}_`;
+}
+
+/** @returns `value` without trailing ASCII spaces or periods. */
+function trimTrailingDotsAndSpaces(value: string): string {
+    let end = value.length;
+    while (end > 0) {
+        const character = value[end - 1];
+        if (character !== "." && character !== " ") {
+            break;
+        }
+        end -= 1;
+    }
+
+    return value.slice(0, end);
 }
 
 /** @returns `true` for a Windows reserved character or a control character. */

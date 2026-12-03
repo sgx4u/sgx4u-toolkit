@@ -5,22 +5,6 @@ import type {
 } from "../types/path.type.js";
 
 /**
- * A canonical array index written as text.
- *
- * `"0"` and `"12"` qualify. `"01"`, `"-1"`, and `""` do not.
- *
- * @returns The index, or `undefined` when the text is not a canonical index.
- */
-export function canonicalInteger(text: string): number | undefined {
-    if (!/^(0|[1-9]\d*)$/.test(text)) return undefined;
-
-    const value = Number(text);
-    if (!Number.isSafeInteger(value)) return undefined;
-
-    return value;
-}
-
-/**
  * The array index named by `segment`, when it is a canonical index.
  *
  * @returns The index, or `undefined` when the segment does not address an array index.
@@ -35,110 +19,6 @@ export function arrayIndexFromSegment(
     }
 
     return canonicalInteger(segment);
-}
-
-/**
- * Parses a dot path.
- *
- * A backslash escapes the delimiter, `\`, `[`, and `]`. Bracket text is one
- * segment. Canonical integers become numbers. An illegal escape or an empty
- * dotted segment returns `undefined`. An empty string is the empty path.
- *
- * @param delimiter - The separator. It must be non-empty.
- */
-export function parseDotPathText({
-    path,
-    delimiter,
-}: {
-    path: string;
-    delimiter: string;
-}): PathSegmentType[] | undefined {
-    if (path.length === 0) return [];
-
-    const segments: PathSegmentType[] = [];
-    let buffer = "";
-    for (let index = 0; index < path.length; index += 1) {
-        const character = path.charAt(index);
-        if (character === "\\") {
-            const escaped = path[index + 1];
-            if (escaped === undefined) return undefined;
-
-            buffer += escaped;
-            index += 1;
-            continue;
-        }
-
-        if (character === "[") {
-            if (buffer.length > 0) {
-                segments.push(normalizeSegment(buffer));
-                buffer = "";
-            }
-
-            const bracket = readBracket({ path, openingIndex: index });
-            if (bracket === undefined) return undefined;
-
-            segments.push(bracket.segment);
-            index = bracket.nextIndex;
-            continue;
-        }
-
-        if (character === "]") return undefined;
-        if (path.startsWith(delimiter, index)) {
-            if (buffer.length === 0) {
-                // `a[0].b` has an empty buffer after the bracket. A leading
-                // delimiter, or a delimiter that does not follow `]`, is empty.
-                if (segments.length === 0 || path[index - 1] !== "]") {
-                    return undefined;
-                }
-            } else {
-                segments.push(normalizeSegment(buffer));
-                buffer = "";
-            }
-            index += delimiter.length - 1;
-            continue;
-        }
-        buffer += character;
-    }
-
-    if (buffer.length === 0) {
-        if (segments.length > 0 && path.endsWith("]")) return segments;
-
-        return undefined;
-    }
-
-    segments.push(normalizeSegment(buffer));
-    return segments;
-}
-
-/**
- * Parses an RFC 6901 JSON Pointer.
- *
- * `""` is the whole document. Any other pointer starts with `/`. `~1` is `/`
- * and `~0` is `~`. An illegal escape returns `undefined`. The `-` token stays
- * a string. Canonical integers become numbers.
- *
- * @returns The segments, or `undefined` when the text is not a pointer.
- */
-export function parseJSONPointerText(
-    pointer: string,
-): PathSegmentType[] | undefined {
-    if (pointer.length === 0) return [];
-    if (!pointer.startsWith("/")) return undefined;
-
-    const tokens = pointer.split("/");
-    const segments: PathSegmentType[] = [];
-    for (const token of tokens.slice(1)) {
-        const decoded = decodePointerToken(token);
-        if (decoded === undefined) return undefined;
-        if (decoded === "-") {
-            segments.push(decoded);
-            continue;
-        }
-
-        segments.push(normalizeSegment(decoded));
-    }
-
-    return segments;
 }
 
 /**
@@ -247,28 +127,102 @@ export function resolvePathSegments({
 }
 
 /**
- * Canonicalizes an integer segment and leaves every other string as text.
+ * Escapes a dot-path segment.
  *
- * @returns A number when `text` is a canonical index, otherwise `text`.
+ * Every character that starts the delimiter is escaped on its own. The
+ * check reads `segment` followed by `delimiter`, so a segment that ends in the
+ * start of a multi-character delimiter cannot merge with the delimiter that
+ * follows it. `\`, `[`, and `]` are escaped too.
+ *
+ * @returns Escaped key text.
  */
-function normalizeSegment(text: string): PathSegmentType {
-    return canonicalInteger(text) ?? text;
+function escapeDotSegment({
+    segment,
+    delimiter,
+}: {
+    segment: string;
+    delimiter: string;
+}): string {
+    const extended = segment + delimiter;
+    let result = "";
+    for (let index = 0; index < segment.length; index += 1) {
+        const character = segment.charAt(index);
+        if (
+            extended.startsWith(delimiter, index) ||
+            character === "\\" ||
+            character === "[" ||
+            character === "]"
+        ) {
+            result += `\\${character}`;
+            continue;
+        }
+        result += character;
+    }
+
+    return result;
 }
 
 /**
- * Reads `[...]` starting at `openingIndex`.
+ * Escapes `~` and `/` in a pointer token.
  *
- * @returns The segment and the index of `]`, or `undefined` when the bracket is unfinished.
+ * `~` is escaped first so an escaped slash is not escaped again.
  */
-function readBracket({
+function escapePointerToken(token: string): string {
+    return token.replaceAll("~", "~0").replaceAll("/", "~1");
+}
+
+/**
+ * Parses an RFC 6901 JSON Pointer.
+ *
+ * `""` is the whole document. Any other pointer starts with `/`. `~1` is `/`
+ * and `~0` is `~`. An illegal escape returns `undefined`. The `-` token stays
+ * a string. Canonical integers become numbers.
+ *
+ * @returns The segments, or `undefined` when the text is not a pointer.
+ */
+export function parseJSONPointerText(
+    pointer: string,
+): PathSegmentType[] | undefined {
+    if (pointer.length === 0) return [];
+    if (!pointer.startsWith("/")) return undefined;
+
+    const tokens = pointer.split("/");
+    const segments: PathSegmentType[] = [];
+    for (const token of tokens.slice(1)) {
+        const decoded = decodePointerToken(token);
+        if (decoded === undefined) return undefined;
+        if (decoded === "-") {
+            segments.push(decoded);
+            continue;
+        }
+
+        segments.push(normalizeSegment(decoded));
+    }
+
+    return segments;
+}
+
+/**
+ * Parses a dot path.
+ *
+ * A backslash escapes the delimiter, `\`, `[`, and `]`. Bracket text is one
+ * segment. Canonical integers become numbers. An illegal escape or an empty
+ * dotted segment returns `undefined`. An empty string is the empty path.
+ *
+ * @param delimiter - The separator. It must be non-empty.
+ */
+export function parseDotPathText({
     path,
-    openingIndex,
+    delimiter,
 }: {
     path: string;
-    openingIndex: number;
-}): { segment: PathSegmentType; nextIndex: number } | undefined {
+    delimiter: string;
+}): PathSegmentType[] | undefined {
+    if (path.length === 0) return [];
+
+    const segments: PathSegmentType[] = [];
     let buffer = "";
-    for (let index = openingIndex + 1; index < path.length; index += 1) {
+    for (let index = 0; index < path.length; index += 1) {
         const character = path.charAt(index);
         if (character === "\\") {
             const escaped = path[index + 1];
@@ -279,13 +233,46 @@ function readBracket({
             continue;
         }
 
-        if (character === "]") {
-            return { segment: normalizeSegment(buffer), nextIndex: index };
+        if (character === "[") {
+            if (buffer.length > 0) {
+                segments.push(normalizeSegment(buffer));
+                buffer = "";
+            }
+
+            const bracket = readBracket({ path, openingIndex: index });
+            if (bracket === undefined) return undefined;
+
+            segments.push(bracket.segment);
+            index = bracket.nextIndex;
+            continue;
+        }
+
+        if (character === "]") return undefined;
+        if (path.startsWith(delimiter, index)) {
+            if (buffer.length === 0) {
+                // `a[0].b` has an empty buffer after the bracket. A leading
+                // delimiter, or a delimiter that does not follow `]`, is empty.
+                if (segments.length === 0 || path[index - 1] !== "]") {
+                    return undefined;
+                }
+            } else {
+                segments.push(normalizeSegment(buffer));
+                buffer = "";
+            }
+            index += delimiter.length - 1;
+            continue;
         }
         buffer += character;
     }
 
-    return undefined;
+    if (buffer.length === 0) {
+        if (segments.length > 0 && path.endsWith("]")) return segments;
+
+        return undefined;
+    }
+
+    segments.push(normalizeSegment(buffer));
+    return segments;
 }
 
 /**
@@ -322,46 +309,59 @@ function decodePointerToken(token: string): string | undefined {
 }
 
 /**
- * Escapes `~` and `/` in a pointer token.
+ * Reads `[...]` starting at `openingIndex`.
  *
- * `~` is escaped first so an escaped slash is not escaped again.
+ * @returns The segment and the index of `]`, or `undefined` when the bracket is unfinished.
  */
-function escapePointerToken(token: string): string {
-    return token.replaceAll("~", "~0").replaceAll("/", "~1");
+function readBracket({
+    path,
+    openingIndex,
+}: {
+    path: string;
+    openingIndex: number;
+}): { segment: PathSegmentType; nextIndex: number } | undefined {
+    let buffer = "";
+    for (let index = openingIndex + 1; index < path.length; index += 1) {
+        const character = path.charAt(index);
+        if (character === "\\") {
+            const escaped = path[index + 1];
+            if (escaped === undefined) return undefined;
+
+            buffer += escaped;
+            index += 1;
+            continue;
+        }
+
+        if (character === "]") {
+            return { segment: normalizeSegment(buffer), nextIndex: index };
+        }
+        buffer += character;
+    }
+
+    return undefined;
 }
 
 /**
- * Escapes a dot-path segment.
+ * Canonicalizes an integer segment and leaves every other string as text.
  *
- * Every character that starts the delimiter is escaped on its own. The
- * check reads `segment` followed by `delimiter`, so a segment that ends in the
- * start of a multi-character delimiter cannot merge with the delimiter that
- * follows it. `\`, `[`, and `]` are escaped too.
- *
- * @returns Escaped key text.
+ * @returns A number when `text` is a canonical index, otherwise `text`.
  */
-function escapeDotSegment({
-    segment,
-    delimiter,
-}: {
-    segment: string;
-    delimiter: string;
-}): string {
-    const extended = segment + delimiter;
-    let result = "";
-    for (let index = 0; index < segment.length; index += 1) {
-        const character = segment.charAt(index);
-        if (
-            extended.startsWith(delimiter, index) ||
-            character === "\\" ||
-            character === "[" ||
-            character === "]"
-        ) {
-            result += `\\${character}`;
-            continue;
-        }
-        result += character;
-    }
+function normalizeSegment(text: string): PathSegmentType {
+    return canonicalInteger(text) ?? text;
+}
 
-    return result;
+/**
+ * A canonical array index written as text.
+ *
+ * `"0"` and `"12"` qualify. `"01"`, `"-1"`, and `""` do not.
+ *
+ * @returns The index, or `undefined` when the text is not a canonical index.
+ */
+export function canonicalInteger(text: string): number | undefined {
+    if (!/^(0|[1-9]\d*)$/.test(text)) return undefined;
+
+    const value = Number(text);
+    if (!Number.isSafeInteger(value)) return undefined;
+
+    return value;
 }

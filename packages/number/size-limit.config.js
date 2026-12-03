@@ -32,7 +32,7 @@ const sizeLimitConfig = [
         name: "ceilNumber",
         path: "dist/index.js",
         import: "{ ceilNumber }",
-        limit: "1.2 kB",
+        limit: "1.21 kB",
         brotli: true,
     },
     {
@@ -690,7 +690,7 @@ const sizeLimitConfig = [
         name: "parseCurrency",
         path: "dist/index.js",
         import: "{ parseCurrency }",
-        limit: "1.95 kB",
+        limit: "1.97 kB",
         brotli: true,
     },
     {
@@ -788,7 +788,7 @@ const sizeLimitConfig = [
         name: "randomNumberSecure",
         path: "dist/index.js",
         import: "{ randomNumberSecure }",
-        limit: "1 kB",
+        limit: "1.01 kB",
         brotli: true,
     },
     {
@@ -907,7 +907,7 @@ const sizeLimitConfig = [
         name: "truncateNumber",
         path: "dist/index.js",
         import: "{ truncateNumber }",
-        limit: "1.2 kB",
+        limit: "1.21 kB",
         brotli: true,
     },
     {

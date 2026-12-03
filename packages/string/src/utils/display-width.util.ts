@@ -111,6 +111,21 @@ function graphemeWidth(grapheme: string): number {
 }
 
 /**
+ * Column width of one code point that is not part of an emoji grapheme.
+ *
+ * Combining marks, format characters, and controls add 0. Wide and
+ * fullwidth characters add 2. Everything else, including ambiguous
+ * characters, adds 1.
+ */
+function codePointWidth(codePoint: number): number {
+    const character = String.fromCodePoint(codePoint);
+    if (ignorableExpression.test(character)) return 0;
+    if (isInRanges({ codePoint, ranges: wideCodePointRanges })) return 2;
+
+    return 1;
+}
+
+/**
  * Whether `codePoint` falls inside an inclusive range table.
  *
  * @param ranges - Inclusive ranges, sorted by the first column.
@@ -137,19 +152,4 @@ function isInRanges({
     }
 
     return false;
-}
-
-/**
- * Column width of one code point that is not part of an emoji grapheme.
- *
- * Combining marks, format characters, and controls add 0. Wide and
- * fullwidth characters add 2. Everything else, including ambiguous
- * characters, adds 1.
- */
-function codePointWidth(codePoint: number): number {
-    const character = String.fromCodePoint(codePoint);
-    if (ignorableExpression.test(character)) return 0;
-    if (isInRanges({ codePoint, ranges: wideCodePointRanges })) return 2;
-
-    return 1;
 }
