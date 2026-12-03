@@ -4,7 +4,7 @@
  * Channels are not rounded. `parseColor` always sets `alpha`. Callers of
  * the contrast functions may omit it.
  */
-export type RGBColor = {
+export type RgbColor = {
     /** Red channel, from 0 to 255. */
     red: number;
 

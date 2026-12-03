@@ -4,7 +4,7 @@ import {
     srgbFromOklch,
     type OklchColor,
 } from "./convert-oklch.js";
-import type { RGBColor } from "../parse-color/parse-color.type.js";
+import type { RgbColor } from "../parse-color/parse-color.type.js";
 import {
     contrastRatio,
     compositeForeground,
@@ -27,7 +27,7 @@ type PassingCandidate = {
     lightnessDelta: number;
 };
 
-type ResolvedRgbColor = RGBColor & { alpha: number };
+type ResolvedRgbColor = RgbColor & { alpha: number };
 
 /**
  * Returns the nearest sRGB color whose contrast against the background meets the WCAG threshold.
@@ -79,7 +79,7 @@ export function getNearestPassingColor(
     return chooseNearerCandidate(towardBlack, towardWhite);
 }
 
-function roundToOpaqueSrgb(color: RGBColor): ResolvedRgbColor {
+function roundToOpaqueSrgb(color: RgbColor): ResolvedRgbColor {
     return {
         red: Math.round(color.red),
         green: Math.round(color.green),

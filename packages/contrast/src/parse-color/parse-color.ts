@@ -1,4 +1,4 @@
-import type { RGBColor } from "./parse-color.type.js";
+import type { RgbColor } from "./parse-color.type.js";
 import { namedColorByName } from "./named-colors.js";
 import { formatExpectedError } from "@sgx4u/internal";
 
@@ -15,7 +15,7 @@ const huePattern =
  */
 const nonCssWhitespacePattern = /[^\S \t\n\r\f]/u;
 
-type ParsedColor = RGBColor & { alpha: number };
+type ParsedColor = RgbColor & { alpha: number };
 
 type ColorFunctionParts = {
     channels: readonly [string, string, string];
@@ -282,7 +282,7 @@ function hslToSrgbChannels(
     hueDegrees: number,
     saturation: number,
     lightness: number,
-): Pick<RGBColor, "red" | "green" | "blue"> {
+): Pick<RgbColor, "red" | "green" | "blue"> {
     const hue = wrapHueDegrees(hueDegrees);
     const chroma = (1 - Math.abs(2 * lightness - 1)) * saturation;
     const hueSector = hue / 60;

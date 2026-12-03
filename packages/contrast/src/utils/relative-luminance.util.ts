@@ -1,4 +1,4 @@
-import type { RGBColor } from "../parse-color/parse-color.type.js";
+import type { RgbColor } from "../parse-color/parse-color.type.js";
 
 /** sRGB encoded breakpoint from IEC 61966-2-1. WCAG 2.2 Note 2. */
 const srgbLinearThreshold = 0.04045;
@@ -13,7 +13,7 @@ const greenCoefficient = 0.7152;
 const blueCoefficient = 0.0722;
 
 /** WCAG 2.2 relative luminance. Alpha is ignored. */
-export function relativeLuminance(color: RGBColor): number {
+export function relativeLuminance(color: RgbColor): number {
     return (
         redCoefficient * linearizeSrgbChannel(color.red) +
         greenCoefficient * linearizeSrgbChannel(color.green) +

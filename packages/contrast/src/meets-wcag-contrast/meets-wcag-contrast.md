@@ -1,18 +1,18 @@
-# `meetsWCAGContrast`
+# `meetsWcagContrast`
 
 Reports whether a foreground and background meet a WCAG 2.2 contrast threshold.
 
 ## Import
 
 ```ts
-import { meetsWCAGContrast } from "@sgx4u/contrast";
+import { meetsWcagContrast } from "@sgx4u/contrast";
 ```
 
 ## Signature
 
 ```ts
-function meetsWCAGContrast(
-    options: MeetsWCAGContrastArgumentsType,
+function meetsWcagContrast(
+    options: MeetsWcagContrastArgumentsType,
 ): boolean | undefined;
 ```
 
@@ -20,14 +20,14 @@ function meetsWCAGContrast(
 
 ### `foreground`
 
-- **Type:** `string | RGBColor`
+- **Type:** `string | RgbColor`
 - **Required:** yes
 - **Default:**
 - **Meaning:** The color drawn on top. A translucent foreground is composited over the background first.
 
 ### `background`
 
-- **Type:** `string | RGBColor`
+- **Type:** `string | RgbColor`
 - **Required:** yes
 - **Default:**
 - **Meaning:** The color behind the foreground. A translucent background returns `undefined`.
@@ -49,10 +49,10 @@ function meetsWCAGContrast(
 ## Examples
 
 ```ts
-meetsWCAGContrast({ foreground: "black", background: "white" });
+meetsWcagContrast({ foreground: "black", background: "white" });
 // true
 
-meetsWCAGContrast({
+meetsWcagContrast({
     foreground: "red",
     background: "white",
     level: "AA",
@@ -60,7 +60,7 @@ meetsWCAGContrast({
 });
 // false
 
-meetsWCAGContrast({
+meetsWcagContrast({
     foreground: "red",
     background: "white",
     level: "AA",
@@ -76,4 +76,4 @@ The thresholds are AA normal text 4.5:1, AA large text 3:1, AA non-text 3:1, AAA
 ## Related
 
 - [`getContrastRatio`](../get-contrast-ratio/get-contrast-ratio.md) returns the ratio this function compares with the threshold.
-- [`getWCAGContrastLevel`](../get-wcag-contrast-level/get-wcag-contrast-level.md) reports the strongest level the same pair meets.
+- [`getWcagContrastLevel`](../get-wcag-contrast-level/get-wcag-contrast-level.md) reports the strongest level the same pair meets.
