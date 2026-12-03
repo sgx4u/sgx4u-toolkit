@@ -17,7 +17,12 @@ import type {
  *
  * A defined field on a later call replaces the stored default for that
  * call. An omitted field, or one set to `undefined`, keeps the stored
- * default. Two chunkers do not share option objects, and nothing is
+ * default. The token budget is `maxTokens` on the call, then a
+ * `maxTokens` stored here, then the call's `preset`, then the stored
+ * `preset`, then 800. `overlapTokens` uses the same order, so a preset
+ * still supplies the size that was not set explicitly. A later `preset`
+ * does not replace a `maxTokens` or `overlapTokens` that was set
+ * explicitly. Two chunkers do not share option objects, and nothing is
  * written to module state. The package functions stay on their own
  * defaults. Validation runs now: a bad size or locale throws before the
  * chunker is returned.
@@ -36,9 +41,10 @@ export function createChunker(
     if (config !== undefined) {
         assertOptionsRecord(config, "config", "createChunker");
     }
+    const stored = config === undefined ? {} : { ...config };
     const bound = resolveChunkOptions(
         undefined,
-        config ?? {},
+        stored,
         "createChunker",
         "config",
     );
@@ -49,7 +55,7 @@ export function createChunker(
             return chunkTextWithOptions(
                 chunkTextArguments.text,
                 resolveChunkOptions(
-                    bound,
+                    stored,
                     chunkTextArguments,
                     "chunkText",
                     "options",
@@ -65,7 +71,7 @@ export function createChunker(
             return chunkMarkdownWithOptions(
                 chunkMarkdownArguments.text,
                 resolveChunkOptions(
-                    bound,
+                    stored,
                     chunkMarkdownArguments,
                     "chunkMarkdown",
                     "options",

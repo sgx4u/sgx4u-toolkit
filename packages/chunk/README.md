@@ -94,7 +94,7 @@ chunker.chunkText({ text: "hello" });
 
 `chunkMarkdown` uses the same options. It keeps an ATX or setext heading with the content that follows it. It does not split a fenced code block, a GFM table, or a list item unless that block alone exceeds `maxTokens`. A fence then splits on lines and each part is reopened with the same fence and info string and the document's own line break. Prose is cut at a sentence or a word, and inside a word only when the word alone is longer than a chunk. A table splits on rows and repeats the header and separator. Those parts set `start` and `end` to the original span, so `text` is longer than the slice. `headingPath` is the outline at the start of the chunk.
 
-`preset: "openai"` selects 800 and 400, the OpenAI file search `auto` pair. `"default"` is 800 and 120. An explicit size on the same call replaces the preset number.
+`preset: "openai"` selects 800 and 400, the OpenAI file search `auto` pair. `"default"` is 800 and 120. An explicit size on the same call replaces the preset number. On a chunker, the token budget is `maxTokens` on the call, then a `maxTokens` stored at creation, then the call's `preset`, then the stored `preset`, then 800. `overlapTokens` uses the same order, so a later `preset` does not replace a size that was set explicitly.
 
 `estimateTokenCount` is `Math.ceil(asciiCharacters / 4 + nonAsciiCodePoints)`. It counts code points, not UTF-16 units, and it is at least 1 for any non-empty string. It over-estimates English and source code so the ceiling stays safe, including for Hindi and Bengali on older tokenizers. It is an estimate. Pass `countTokens` when you have a real tokenizer.
 
@@ -145,7 +145,7 @@ These functions throw. The message names the argument and the value received.
 
 <h2 id="configuration">⚙️ Configuration</h2>
 
-`createChunker(config)` returns a `ChunkerType`. A value on a single call replaces the stored one. Instances do not share option objects, and creating one does not change the package functions.
+`createChunker(config)` returns a `ChunkerType`. A value on a single call replaces the stored one. A later `preset` does not replace a `maxTokens` or `overlapTokens` that was set explicitly on the chunker; it still supplies the size that was not set explicitly. Instances do not share option objects, and creating one does not change the package functions.
 
 ### `maxTokens`
 

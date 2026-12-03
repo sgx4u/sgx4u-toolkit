@@ -31,3 +31,5 @@ Added: `truncateMarkdownToTokens` takes an optional `locale` for sentence and gr
 Changed: `estimateTokenCount` now writes a received function as `a function` or `a function named parse`, an array as `an array of length 3`, a plain object as `an object`, and other objects from their constructor name, such as `a Date`, instead of `Object.prototype.toString` tags. Other thrown errors that name a received value use the same labels.
 
 Changed: `chunkText` now throws `chunkText: expected "options.maxTokens" to be a positive integer, but received a function named parse.` Other thrown errors in the package use the same shape, including option paths such as `config.maxTokens` on `createChunker` and `options.marker`.
+
+Fixed: `createChunker` no longer lets a later `preset` replace a `maxTokens` or `overlapTokens` that was set explicitly. The token budget is `maxTokens` on the call, then a `maxTokens` stored on the chunker, then the call's `preset`, then the stored `preset`, then 800. `overlapTokens` uses the same order, so a preset still supplies the size that was not set explicitly.

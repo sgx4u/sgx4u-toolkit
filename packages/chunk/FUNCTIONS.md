@@ -64,4 +64,4 @@ Returns chunking functions with `config` bound in as the defaults.
 - **Type:** `ChunkPresetType`
 - **Default:** `"default"`
 
-A defined field on a later call replaces the stored default. An omitted field, or one set to `undefined`, keeps the stored default. `ChunkerType.truncateMarkdownToTokens` may omit `maxTokens`. The stored ceiling is used. A defined `locale` on that call replaces the stored locale.
+A defined field on a later call replaces the stored default. An omitted field, or one set to `undefined`, keeps the stored default. The token budget is `maxTokens` on the call, then a `maxTokens` stored here, then the call's `preset`, then the stored `preset`, then 800. `overlapTokens` uses the same order. A later `preset` does not replace a `maxTokens` or `overlapTokens` that was set explicitly. `ChunkerType.truncateMarkdownToTokens` may omit `maxTokens`. The stored ceiling is used. A defined `locale` on that call replaces the stored locale.

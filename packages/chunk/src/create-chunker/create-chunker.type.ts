@@ -14,7 +14,9 @@ import type {
  *
  * A defined field on a later call replaces the stored default for that
  * call. An omitted field, or one set to `undefined`, keeps the stored
- * default. There is no module-level copy of this object.
+ * default. A later `preset` does not replace a `maxTokens` or
+ * `overlapTokens` that was set explicitly here. There is no
+ * module-level copy of this object.
  */
 export interface CreateChunkerArgumentsType {
     /**
@@ -51,6 +53,8 @@ export interface CreateChunkerArgumentsType {
 
     /**
      * Default size pair. Explicit sizes on this object replace it.
+     * A later call's `preset` does not replace a `maxTokens` or
+     * `overlapTokens` that was set explicitly here.
      *
      * @defaultValue "default"
      */
