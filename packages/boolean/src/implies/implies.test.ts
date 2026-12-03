@@ -46,7 +46,6 @@ it("returns undefined when either value is not a primitive boolean", () => {
     expect(implies({ antecedent: true, consequent: 1 })).toBeUndefined();
     expect(implies({ antecedent: "true", consequent: false })).toBeUndefined();
     expect(implies({ antecedent: true } as never)).toBeUndefined();
-    expect(implies([] as never)).toBeUndefined();
 });
 
 it("throws when the argument is not an object", () => {
@@ -55,6 +54,9 @@ it("throws when the argument is not an object", () => {
         /implies: expected "input" to be an object/,
     );
     expect(() => implies(true as never)).toThrow(TypeError);
+    expect(() => implies([] as never)).toThrow(
+        'implies: expected "input" to be an object, but received an array of length 0.',
+    );
 });
 
 it.each([
