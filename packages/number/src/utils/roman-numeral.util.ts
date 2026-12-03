@@ -65,7 +65,12 @@ export function integerFromRoman(value: string): number | undefined {
         const low = lowText.length === 0 ? 0 : standardValue(lowText);
         if (high === undefined || low === undefined) return undefined;
 
-        return high * 1000 + low;
+        // One spelling per value: a thousand or more in the tail, or a total
+        // below 4000, has a plain form such as `MMM`, so it is not accepted.
+        const total = high * 1000 + low;
+        if (low >= 1000 || total < 4000) return undefined;
+
+        return total;
     }
 
     return standardValue(upper);

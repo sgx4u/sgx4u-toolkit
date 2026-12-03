@@ -31,3 +31,11 @@ Fixed: `createLimiter` starts the oldest waiting task and drops an aborted one i
 Fixed: `createLLMRetry` no longer calls `readBody` for a 2xx response, so a success body stays unread, and a `readBody` that throws, such as `response.json()` on an HTML 429, counts as no body instead of ending the retries with its error.
 
 Added: `createLLMRetry` binds the `llm` preset and a delay taken from `Retry-After`, rate-limit headers, and, when `readBody` is set, a Gemini body.
+
+Fixed: `createLLMRetry` treats a spend-cap or billing-cap error as non-retryable when `readBody` returns a string that mentions the cap, not only when it returns an object. A generic rate-limit string is still retried.
+
+Changed: `getBackoffDelay` now writes a received function as `a function` or `a function named parse`, an array as `an array of length 3`, a plain object as `an object`, and other objects from their constructor name, such as `a Date` or `an Error`. Other thrown errors that name a received value use the same labels. A bigint is still written as `1n`.
+
+Changed: `retry` now throws `retry: expected "options.minimumDelay" to be less than or equal to \`options.maximumDelay\` (500), but received 600.`Other option fields use the same path shape. Positional parameters such as`isRetryableStatus`'s `preset`and`createLimiter.schedule`'s `task` stay unprefixed.
+
+Changed: `getBackoffDelay` and `retry` now throw `getBackoffDelay: expected "attempt" to be a finite integer greater than or equal to 1, but received 0.` Other thrown errors in the package use the same shape. `createRetry` names `createRetry` when a bound option is invalid at creation.

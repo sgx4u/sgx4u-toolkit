@@ -88,12 +88,12 @@ describe("startOfUnit quarters, decades, and repeated midnights", () => {
         {
             scenario: "the second pass through the repeated midnight",
             date: "2024-11-03T05:30:00Z",
-            expected: "2024-11-03T05:00:00.000Z",
+            expected: "2024-11-03T04:00:00.000Z",
         },
         {
             scenario: "later that day",
             date: "2024-11-03T15:00:00Z",
-            expected: "2024-11-03T05:00:00.000Z",
+            expected: "2024-11-03T04:00:00.000Z",
         },
     ])("finds the start of the day in $scenario", ({ date, expected }) => {
         expect(

@@ -73,6 +73,22 @@ function readMaskEmailOptions(
     };
 }
 
+/** @returns The masked address, or `undefined` when there is no `@`. */
+function maskAddress({
+    value,
+    settings,
+}: {
+    value: string;
+    settings: MaskEmailSettingsType;
+}): string | undefined {
+    const atIndex = value.indexOf("@");
+    if (atIndex === -1) return undefined;
+
+    const local = value.slice(0, atIndex);
+    const domain = value.slice(atIndex + 1);
+    return `${maskLocal({ local, settings })}@${maskDomain({ domain, settings })}`;
+}
+
 /** @returns The first grapheme of the mask. */
 function readMaskGrapheme(value: unknown): string {
     const maskCharacter =
@@ -96,22 +112,6 @@ function readMaskGrapheme(value: unknown): string {
         value: maskCharacter,
         unit: "grapheme",
     })[0] as string;
-}
-
-/** @returns The masked address, or `undefined` when there is no `@`. */
-function maskAddress({
-    value,
-    settings,
-}: {
-    value: string;
-    settings: MaskEmailSettingsType;
-}): string | undefined {
-    const atIndex = value.indexOf("@");
-    if (atIndex === -1) return undefined;
-
-    const local = value.slice(0, atIndex);
-    const domain = value.slice(atIndex + 1);
-    return `${maskLocal({ local, settings })}@${maskDomain({ domain, settings })}`;
 }
 
 /** @returns The local part, masked when it is long enough. */

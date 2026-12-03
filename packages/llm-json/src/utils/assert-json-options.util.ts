@@ -114,7 +114,11 @@ export function assertSchema(
     parameterPath: string,
 ): void {
     if (schema === undefined) return;
-    if (typeof schema !== "object" || schema === null) {
+    // ArkType schemas are callable, so a function can carry `~standard` too.
+    if (
+        (typeof schema !== "object" && typeof schema !== "function") ||
+        schema === null
+    ) {
         throw new TypeError(
             formatExpectedError(
                 functionName,

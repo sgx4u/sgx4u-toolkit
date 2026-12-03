@@ -9,10 +9,12 @@ import {
     countTrue,
     exactlyOne,
     exactlyOnePass,
+    impliesPass,
     isFalsy,
     isMajorityTrue,
     isTruthy,
     nand,
+    negate,
     none,
     nonePass,
     nor,
@@ -97,6 +99,37 @@ describe("boolean invariants", () => {
                     exactlyOne(values),
                 );
             }),
+            propertyParameters,
+        );
+    });
+
+    it("returns a boolean from every predicate combinator, whatever the predicates return", () => {
+        fc.assert(
+            fc.property(
+                fc.array(fc.anything(), { maxLength: 6 }),
+                fc.anything(),
+                (results, antecedentResult) => {
+                    const predicates = results.map(
+                        (result) => (() => result) as never,
+                    );
+                    const outcomes = [
+                        allPass(predicates)(undefined),
+                        anyPass(predicates)(undefined),
+                        nonePass(predicates)(undefined),
+                        exactlyOnePass(predicates)(undefined),
+                        negate(predicates[0] ?? (() => false))(undefined),
+                        impliesPass({
+                            antecedent: (() => antecedentResult) as never,
+                            consequent: (predicates[0] ??
+                                (() => false)) as never,
+                        })(undefined),
+                    ];
+
+                    for (const outcome of outcomes) {
+                        expect(typeof outcome).toBe("boolean");
+                    }
+                },
+            ),
             propertyParameters,
         );
     });

@@ -35,7 +35,7 @@ parseIFSC("ABCDO123456");
 
 ## Edge cases
 
-The value is trimmed and uppercased. The fifth character must be the digit `0`, not the letter `O`. `bankCode` is the first four letters. `branchCode` is the last six characters and does not include that `0`. There is no branch directory in this package, so a well-shaped code is accepted even when the branch is not a real office. A non-string returns `undefined`. `parseIFSC` does not throw.
+The value is trimmed and uppercased. Only ASCII letters match, so a letter that Unicode uppercases to an ASCII one, such as the long s `ſ` or the dotless i `ı`, is rejected and not folded. The fifth character must be the digit `0`, not the letter `O`. `bankCode` is the first four letters. `branchCode` is the last six characters and does not include that `0`. There is no branch directory in this package, so a well-shaped code is accepted even when the branch is not a real office. A non-string returns `undefined`. `parseIFSC` does not throw.
 
 ## Related
 
