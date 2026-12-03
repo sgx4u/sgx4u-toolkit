@@ -45,7 +45,7 @@ npm install @sgx4u/unicode-guard    # npm
 yarn add @sgx4u/unicode-guard       # yarn
 ```
 
-Requires Node `>=22.12`. The package publishes ESM (`import`) and CommonJS (`require`). It has no runtime dependencies.
+Requires Node `>=22.12`. The package publishes ESM (`import`) and CommonJS (`require`). It has no runtime dependencies. Script, letter, mark, and emoji classes come from the engine's own Unicode property escapes. On an engine older than Unicode 17.0, such as Node 22.12 with Unicode 16, characters from scripts added since are unassigned to the engine and have no script. The generated tables (confusables, joining types, emoji sequences, ideographic variation) are Unicode 17.0.0 on every engine.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -121,7 +121,7 @@ import {
 } from "@sgx4u/unicode-guard/confusables";
 ```
 
-`toConfusableSkeleton` is NFD, then the Unicode 17.0.0 confusable prototype for each character, then NFD again. It is not the bidi skeleton. `areConfusable` is true when the skeletons are equal and the strings differ.
+`toConfusableSkeleton` is NFD, then removal of every default-ignorable character, then the Unicode 17.0.0 confusable prototype for each character, then NFD again, as UTS #39 defines it. So `paypal` and `pay\u200Bpal` have the same skeleton. It is not the bidi skeleton. `areConfusable` is true when the skeletons are equal and the strings differ.
 
 `getScripts` returns the resolved script set from `Script_Extensions`, ignoring characters whose extensions are only Common or Inherited. Names are the Unicode Script long names, sorted. `isMixedScript` is false for a single script and for the UTS #39 highly restrictive sets: Latin with Han, Hiragana, and Katakana; Latin with Han and Bopomofo; Latin with Han and Hangul. Whole-script confusable detection is not in this version.
 

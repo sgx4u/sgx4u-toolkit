@@ -3,6 +3,38 @@ import { parseColor } from "../parse-color/parse-color.js";
 import { describeReceived, formatExpectedError } from "@sgx4u/internal";
 
 /**
+ * Reads the foreground and background of a contrast call.
+ *
+ * Both colors are type-checked even when one string is not a color. The
+ * argument object is not modified.
+ */
+export function readColorPair(
+    value: unknown,
+    functionName: string,
+): { foreground: RGBColor; background: RGBColor } | undefined {
+    if (typeof value !== "object" || value === null) {
+        throw new TypeError(
+            formatExpectedError(functionName, "options", "an object", value),
+        );
+    }
+
+    const record = value as Record<string, unknown>;
+    const foreground = readColorArgument({
+        value: record.foreground,
+        argumentName: "foreground",
+        functionName,
+    });
+    const background = readColorArgument({
+        value: record.background,
+        argumentName: "background",
+        functionName,
+    });
+    if (foreground === undefined || background === undefined) return undefined;
+
+    return { foreground, background };
+}
+
+/**
  * Reads a CSS color string or an RGB color object.
  *
  * A string that is not a supported color returns `undefined`. A value of
@@ -70,38 +102,6 @@ export function readColorArgument({
         blue: record.blue,
         alpha,
     };
-}
-
-/**
- * Reads the foreground and background of a contrast call.
- *
- * Both colors are type-checked even when one string is not a color. The
- * argument object is not modified.
- */
-export function readColorPair(
-    value: unknown,
-    functionName: string,
-): { foreground: RGBColor; background: RGBColor } | undefined {
-    if (typeof value !== "object" || value === null) {
-        throw new TypeError(
-            formatExpectedError(functionName, "options", "an object", value),
-        );
-    }
-
-    const record = value as Record<string, unknown>;
-    const foreground = readColorArgument({
-        value: record.foreground,
-        argumentName: "foreground",
-        functionName,
-    });
-    const background = readColorArgument({
-        value: record.background,
-        argumentName: "background",
-        functionName,
-    });
-    if (foreground === undefined || background === undefined) return undefined;
-
-    return { foreground, background };
 }
 
 function isSrgbChannel(value: number): boolean {

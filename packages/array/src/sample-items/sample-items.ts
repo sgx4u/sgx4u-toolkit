@@ -54,6 +54,25 @@ export function sampleItems(input: unknown): unknown[] | undefined {
 }
 
 /**
+ * @returns A function that returns numbers in `[0, 1)`.
+ */
+function randomFrom(sampleItemsArguments: {
+    random?: unknown;
+    seed?: unknown;
+}): () => number {
+    const options: { random?: unknown; seed?: unknown } = {};
+    if (sampleItemsArguments.random !== undefined) {
+        options.random = sampleItemsArguments.random;
+    }
+
+    if (sampleItemsArguments.seed !== undefined) {
+        options.seed = sampleItemsArguments.seed;
+    }
+
+    return resolveRandom({ functionName: "sampleItems", ...options });
+}
+
+/**
  * Partial Fisher–Yates. The returned prefix has length `count`.
  *
  * @param array - The source array. It is not mutated.
@@ -81,23 +100,4 @@ function samplePrefix<Item>({
     }
 
     return copy.slice(0, count);
-}
-
-/**
- * @returns A function that returns numbers in `[0, 1)`.
- */
-function randomFrom(sampleItemsArguments: {
-    random?: unknown;
-    seed?: unknown;
-}): () => number {
-    const options: { random?: unknown; seed?: unknown } = {};
-    if (sampleItemsArguments.random !== undefined) {
-        options.random = sampleItemsArguments.random;
-    }
-
-    if (sampleItemsArguments.seed !== undefined) {
-        options.seed = sampleItemsArguments.seed;
-    }
-
-    return resolveRandom({ functionName: "sampleItems", ...options });
 }

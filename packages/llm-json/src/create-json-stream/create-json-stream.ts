@@ -32,7 +32,9 @@ import type {
  * Returns a reader that parses a JSON value as chunks arrive.
  *
  * Each chunk is scanned once. A number is not emitted until `,`, `}`, `]`,
- * or whitespace follows it, so an emitted value only grows.
+ * or whitespace follows it, so an emitted value only grows. Text after the
+ * first complete value is ignored: the complete update is yielded and the
+ * iterator ends.
  *
  * @param options - `schema`, `emit`, and `maximumDepth`. Every field is optional.
  * @returns `{ read }`. `read` accepts a `ReadableStream` or an async iterable.
@@ -118,7 +120,10 @@ async function* readJSONStream<Output>(input: {
         mode: "strict",
         maximumDepth: input.maximumDepth,
         truncatedNumber: "drop",
-        stopAfterValue: false,
+        // Text after the first complete value ends the read instead of
+        // failing it. Where a chunk boundary falls then cannot decide
+        // whether the complete value is yielded.
+        stopAfterValue: true,
     });
     const seen = new SeenUpdate();
 
@@ -140,6 +145,7 @@ async function* readJSONStream<Output>(input: {
                     complete: update.complete,
                 };
             }
+            if (state.stopped) break;
         }
 
         const flushed = decoder.flush();

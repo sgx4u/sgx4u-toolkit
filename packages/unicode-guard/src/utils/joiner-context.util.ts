@@ -86,22 +86,6 @@ export function matchesJoinerRuleB(text: string, joinerIndex: number): boolean {
     return isSingleExplicitScript(before);
 }
 
-function skipBackward(
-    text: string,
-    index: number,
-    accept: (codePoint: number) => boolean,
-): { index: number; codePoints: number[] } {
-    const codePoints: number[] = [];
-    let cursor = index;
-    while (cursor > 0) {
-        const previous = readCodePointBefore(text, cursor);
-        if (previous === undefined || !accept(previous.codePoint)) break;
-        codePoints.push(previous.codePoint);
-        cursor = previous.index;
-    }
-    return { index: cursor, codePoints };
-}
-
 function viramaContextBefore(
     text: string,
     joinerIndex: number,
@@ -125,6 +109,22 @@ function viramaContextBefore(
         virama.codePoint,
         ...afterVirama.codePoints,
     ];
+}
+
+function skipBackward(
+    text: string,
+    index: number,
+    accept: (codePoint: number) => boolean,
+): { index: number; codePoints: number[] } {
+    const codePoints: number[] = [];
+    let cursor = index;
+    while (cursor > 0) {
+        const previous = readCodePointBefore(text, cursor);
+        if (previous === undefined || !accept(previous.codePoint)) break;
+        codePoints.push(previous.codePoint);
+        cursor = previous.index;
+    }
+    return { index: cursor, codePoints };
 }
 
 function skipForwardMarks(

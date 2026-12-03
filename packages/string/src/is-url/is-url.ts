@@ -95,6 +95,37 @@ function readURLOptions(record: Record<string, unknown>): URLCheckOptionsType {
 }
 
 /**
+ * Whether `value` parses as an allowed URL.
+ *
+ * @param options - Flags with defaults applied.
+ */
+function matchesURL({
+    value,
+    options,
+}: {
+    value: string;
+    options: URLCheckOptionsType;
+}): boolean {
+    const parsed = parseURL({
+        value,
+        requireProtocol: options.requireProtocol,
+    });
+    if (parsed === undefined) return false;
+    if (!options.protocols.includes(protocolName(parsed.protocol))) {
+        return false;
+    }
+
+    if (
+        !options.allowCredentials &&
+        (parsed.username.length > 0 || parsed.password.length > 0)
+    ) {
+        return false;
+    }
+
+    return matchesURLHost({ hostname: parsed.hostname, options });
+}
+
+/**
  * Reads the protocol allow-list.
  *
  * @throws {@link TypeError} When `value` is present and is not an array of strings.
@@ -146,47 +177,6 @@ function readProtocols(value: unknown): readonly string[] {
 }
 
 /**
- * Lowercases a protocol and removes one trailing colon.
- *
- * @param protocol - A protocol name, with or without a colon.
- */
-function protocolName(protocol: string): string {
-    const lower = protocol.toLowerCase();
-    return lower.endsWith(":") ? lower.slice(0, -1) : lower;
-}
-
-/**
- * Whether `value` parses as an allowed URL.
- *
- * @param options - Flags with defaults applied.
- */
-function matchesURL({
-    value,
-    options,
-}: {
-    value: string;
-    options: URLCheckOptionsType;
-}): boolean {
-    const parsed = parseURL({
-        value,
-        requireProtocol: options.requireProtocol,
-    });
-    if (parsed === undefined) return false;
-    if (!options.protocols.includes(protocolName(parsed.protocol))) {
-        return false;
-    }
-
-    if (
-        !options.allowCredentials &&
-        (parsed.username.length > 0 || parsed.password.length > 0)
-    ) {
-        return false;
-    }
-
-    return matchesURLHost({ hostname: parsed.hostname, options });
-}
-
-/**
  * Parses `value`, optionally retrying with an `https://` prefix.
  *
  * @param requireProtocol - When `true`, the `https://` retry is skipped.
@@ -205,6 +195,16 @@ function parseURL({
     }
 
     return undefined;
+}
+
+/**
+ * Lowercases a protocol and removes one trailing colon.
+ *
+ * @param protocol - A protocol name, with or without a colon.
+ */
+function protocolName(protocol: string): string {
+    const lower = protocol.toLowerCase();
+    return lower.endsWith(":") ? lower.slice(0, -1) : lower;
 }
 
 /**

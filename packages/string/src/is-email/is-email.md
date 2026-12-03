@@ -61,7 +61,7 @@ isEmail("user@example.com");
 
 ## Edge cases
 
-`user@localhost` is rejected until `requireTopLevelDomain` is false.
+`user@localhost` is rejected until `requireTopLevelDomain` is false. Throws `TypeError` when an option is present and has the wrong type.
 
 ## Related
 

@@ -32,7 +32,7 @@ median(values);
 
 ## Edge cases
 
-The function does not throw for the inputs described above.
+The function does not throw for the inputs described above. The midpoint of two large values of one sign does not overflow.
 
 ## Related
 

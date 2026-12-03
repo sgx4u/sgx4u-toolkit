@@ -35,3 +35,25 @@ describe("interpolateInverse invalid and degenerate input", () => {
         expect(interpolateInverse({ start: 2, end: 2, value: 2 })).toBe(0);
     });
 });
+
+describe("interpolateInverse near the edge of the double range", () => {
+    it("finds the middle of a segment wider than the largest double", () => {
+        expect(
+            interpolateInverse({
+                start: -Number.MAX_VALUE,
+                end: Number.MAX_VALUE,
+                value: 0,
+            }),
+        ).toBe(0.5);
+    });
+
+    it("returns undefined when the amount is not a finite number", () => {
+        expect(
+            interpolateInverse({
+                start: 0,
+                end: Number.MIN_VALUE,
+                value: 1e300,
+            }),
+        ).toBeUndefined();
+    });
+});

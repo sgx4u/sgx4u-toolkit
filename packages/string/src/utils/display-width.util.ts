@@ -9,82 +9,6 @@ const emojiExpression = /\p{Extended_Pictographic}|\p{Regional_Indicator}/u;
 const ignorableExpression = /\p{Mn}|\p{Me}|\p{Cf}|\p{Cc}/u;
 
 /**
- * Whether `codePoint` falls inside an inclusive range table.
- *
- * @param ranges - Inclusive ranges, sorted by the first column.
- */
-function isInRanges({
-    codePoint,
-    ranges,
-}: {
-    codePoint: number;
-    ranges: readonly (readonly [number, number])[];
-}): boolean {
-    let low = 0;
-    let high = ranges.length - 1;
-    while (low <= high) {
-        const middle = Math.floor((low + high) / 2);
-        const range = ranges[middle] as readonly [number, number];
-        if (codePoint < range[0]) {
-            high = middle - 1;
-        } else if (codePoint > range[1]) {
-            low = middle + 1;
-        } else {
-            return true;
-        }
-    }
-
-    return false;
-}
-
-/**
- * Column width of one code point that is not part of an emoji grapheme.
- *
- * Combining marks, format characters, and controls add 0. Wide and
- * fullwidth characters add 2. Everything else, including ambiguous
- * characters, adds 1.
- */
-function codePointWidth(codePoint: number): number {
-    const character = String.fromCodePoint(codePoint);
-    if (ignorableExpression.test(character)) return 0;
-    if (isInRanges({ codePoint, ranges: wideCodePointRanges })) return 2;
-
-    return 1;
-}
-
-/**
- * Column width of one grapheme.
- *
- * An emoji grapheme, including a ZWJ sequence or a flag pair, is 2 columns
- * as a whole. Any other grapheme sums the widths of its code points, so a
- * combining mark does not add a column.
- */
-function graphemeWidth(grapheme: string): number {
-    if (emojiExpression.test(grapheme)) return 2;
-
-    let width = 0;
-    for (const character of grapheme) {
-        width += codePointWidth(character.codePointAt(0) as number);
-    }
-
-    return width;
-}
-
-/**
- * Column width of plain text, with ANSI escapes already removed.
- *
- * @param value - Text without ANSI escapes.
- */
-function plainDisplayWidth(value: string): number {
-    let width = 0;
-    for (const grapheme of splitIntoUnits({ value, unit: "grapheme" })) {
-        width += graphemeWidth(grapheme);
-    }
-
-    return width;
-}
-
-/**
  * Returns the monospaced columns `value` occupies.
  *
  * ANSI escapes are ignored unless `countAnsiEscapeCodes` is true, in which
@@ -152,4 +76,80 @@ export function containsHalfWidth(value: string): boolean {
     }
 
     return false;
+}
+
+/**
+ * Column width of plain text, with ANSI escapes already removed.
+ *
+ * @param value - Text without ANSI escapes.
+ */
+function plainDisplayWidth(value: string): number {
+    let width = 0;
+    for (const grapheme of splitIntoUnits({ value, unit: "grapheme" })) {
+        width += graphemeWidth(grapheme);
+    }
+
+    return width;
+}
+
+/**
+ * Column width of one grapheme.
+ *
+ * An emoji grapheme, including a ZWJ sequence or a flag pair, is 2 columns
+ * as a whole. Any other grapheme sums the widths of its code points, so a
+ * combining mark does not add a column.
+ */
+function graphemeWidth(grapheme: string): number {
+    if (emojiExpression.test(grapheme)) return 2;
+
+    let width = 0;
+    for (const character of grapheme) {
+        width += codePointWidth(character.codePointAt(0) as number);
+    }
+
+    return width;
+}
+
+/**
+ * Whether `codePoint` falls inside an inclusive range table.
+ *
+ * @param ranges - Inclusive ranges, sorted by the first column.
+ */
+function isInRanges({
+    codePoint,
+    ranges,
+}: {
+    codePoint: number;
+    ranges: readonly (readonly [number, number])[];
+}): boolean {
+    let low = 0;
+    let high = ranges.length - 1;
+    while (low <= high) {
+        const middle = Math.floor((low + high) / 2);
+        const range = ranges[middle] as readonly [number, number];
+        if (codePoint < range[0]) {
+            high = middle - 1;
+        } else if (codePoint > range[1]) {
+            low = middle + 1;
+        } else {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/**
+ * Column width of one code point that is not part of an emoji grapheme.
+ *
+ * Combining marks, format characters, and controls add 0. Wide and
+ * fullwidth characters add 2. Everything else, including ambiguous
+ * characters, adds 1.
+ */
+function codePointWidth(codePoint: number): number {
+    const character = String.fromCodePoint(codePoint);
+    if (ignorableExpression.test(character)) return 0;
+    if (isInRanges({ codePoint, ranges: wideCodePointRanges })) return 2;
+
+    return 1;
 }
