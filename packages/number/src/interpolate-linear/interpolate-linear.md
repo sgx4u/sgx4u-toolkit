@@ -48,7 +48,7 @@ interpolateLinear({ start: 0, end: 10, amount: 0 });
 
 ## Edge cases
 
-Input the function cannot use returns `undefined`.
+Input the function cannot use returns `undefined`. `1` returns `end` exactly. A result outside the double range returns `undefined`.
 
 ## Related
 

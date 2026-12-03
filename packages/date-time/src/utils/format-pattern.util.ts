@@ -69,6 +69,51 @@ type PatternPieceType =
     { kind: "literal"; text: string } | { kind: "field"; token: string };
 
 /**
+ * Formats wall-clock fields with a pattern.
+ *
+ * Numeric fields use Latin digits. Names come from `Intl` for `locale`.
+ *
+ * @param parts - Wall-clock fields, including the weekday and offset.
+ * @param locale - A BCP 47 tag or a list of tags.
+ * @param instant - The instant, used when a token needs `Intl`.
+ * @throws {@link RangeError} When the pattern contains an unknown token.
+ */
+export function formatWithPattern({
+    parts,
+    pattern,
+    locale,
+    timeZone,
+    instant,
+    functionName,
+}: {
+    functionName: string;
+    parts: DatePartsType;
+    pattern: string;
+    locale: string | readonly string[] | undefined;
+    timeZone: string;
+    instant: number;
+}): string {
+    let text = "";
+    for (const piece of readPattern({
+        pattern: pattern,
+        functionName: functionName,
+    })) {
+        text +=
+            piece.kind === "literal"
+                ? piece.text
+                : formatToken({
+                      token: piece.token,
+                      parts,
+                      locale,
+                      timeZone,
+                      instant,
+                  });
+    }
+
+    return text;
+}
+
+/**
  * Splits a pattern into literals and field tokens.
  *
  * Text inside single quotes is literal. `''` is one quote. A run of the
@@ -126,81 +171,6 @@ export function readPattern({
     }
 
     return pieces;
-}
-
-/**
- * Formats wall-clock fields with a pattern.
- *
- * Numeric fields use Latin digits. Names come from `Intl` for `locale`.
- *
- * @param parts - Wall-clock fields, including the weekday and offset.
- * @param locale - A BCP 47 tag or a list of tags.
- * @param instant - The instant, used when a token needs `Intl`.
- * @throws {@link RangeError} When the pattern contains an unknown token.
- */
-export function formatWithPattern({
-    parts,
-    pattern,
-    locale,
-    timeZone,
-    instant,
-    functionName,
-}: {
-    functionName: string;
-    parts: DatePartsType;
-    pattern: string;
-    locale: string | readonly string[] | undefined;
-    timeZone: string;
-    instant: number;
-}): string {
-    let text = "";
-    for (const piece of readPattern({
-        pattern: pattern,
-        functionName: functionName,
-    })) {
-        text +=
-            piece.kind === "literal"
-                ? piece.text
-                : formatToken({
-                      token: piece.token,
-                      parts,
-                      locale,
-                      timeZone,
-                      instant,
-                  });
-    }
-
-    return text;
-}
-
-function readLiteral({ pattern, index }: { pattern: string; index: number }): {
-    text: string;
-    nextIndex: number;
-} {
-    let text = "";
-    let cursor = index + 1;
-    while (cursor < pattern.length) {
-        if (pattern[cursor] === "'") {
-            if (pattern[cursor + 1] === "'") {
-                text += "'";
-                cursor += 2;
-                continue;
-            }
-
-            return { text, nextIndex: cursor + 1 };
-        }
-        text += pattern[cursor];
-        cursor += 1;
-    }
-
-    return { text, nextIndex: cursor };
-}
-
-function isAsciiLetter(character: string): boolean {
-    return (
-        (character >= "A" && character <= "Z") ||
-        (character >= "a" && character <= "z")
-    );
 }
 
 /** @param instant - The instant passed to `Intl`. */
@@ -454,13 +424,73 @@ function formatToken({
     }
 }
 
+function readLiteral({ pattern, index }: { pattern: string; index: number }): {
+    text: string;
+    nextIndex: number;
+} {
+    let text = "";
+    let cursor = index + 1;
+    while (cursor < pattern.length) {
+        if (pattern[cursor] === "'") {
+            if (pattern[cursor + 1] === "'") {
+                text += "'";
+                cursor += 2;
+                continue;
+            }
+
+            return { text, nextIndex: cursor + 1 };
+        }
+        text += pattern[cursor];
+        cursor += 1;
+    }
+
+    return { text, nextIndex: cursor };
+}
+
+function isAsciiLetter(character: string): boolean {
+    return (
+        (character >= "A" && character <= "Z") ||
+        (character >= "a" && character <= "z")
+    );
+}
+
 /**
- * @param hour - An hour from 0 through 23.
- * @returns The 1 through 12 hour used by `h`.
+ * @param locale - The locale, or the runtime default.
+ * @param fields - `Intl` field options.
+ * @param partType - The `formatToParts` type to keep.
+ * @returns The localized text of the requested part.
  */
-function hour12(hour: number): number {
-    const remainder = hour % 12;
-    return remainder === 0 ? 12 : remainder;
+function intlPart({
+    instant,
+    locale,
+    timeZone,
+    fields,
+    partType,
+}: {
+    instant: number;
+    locale: string | readonly string[] | undefined;
+    timeZone: string;
+    fields: Intl.DateTimeFormatOptions;
+    partType: Intl.DateTimeFormatPartTypes;
+}): string {
+    const formatter = new Intl.DateTimeFormat(locale, { ...fields, timeZone });
+    return (
+        formatter
+            .formatToParts(instant)
+            .find((item) => item.type === partType) as Intl.DateTimeFormatPart
+    ).value;
+}
+
+function localWeekday({
+    parts,
+    locale,
+}: {
+    parts: DatePartsType;
+    locale: string | readonly string[] | undefined;
+}): number {
+    const tag = typeof locale === "string" ? locale : locale?.[0];
+    const firstDay = localeWeekInfo(tag).firstDay;
+    return ((parts.weekday - firstDay + 7) % 7) + 1;
 }
 
 /**
@@ -478,6 +508,15 @@ function clock({ value, width }: { value: number; width: number }): string {
 function pad({ value, width }: { value: number; width: number }): string {
     const text = String(Math.abs(Math.trunc(value))).padStart(width, "0");
     return value < 0 ? `-${text}` : text;
+}
+
+/**
+ * @param hour - An hour from 0 through 23.
+ * @returns The 1 through 12 hour used by `h`.
+ */
+function hour12(hour: number): number {
+    const remainder = hour % 12;
+    return remainder === 0 ? 12 : remainder;
 }
 
 /**
@@ -506,43 +545,4 @@ function offsetToken({
     }
 
     return `${sign}${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
-}
-
-function localWeekday({
-    parts,
-    locale,
-}: {
-    parts: DatePartsType;
-    locale: string | readonly string[] | undefined;
-}): number {
-    const tag = typeof locale === "string" ? locale : locale?.[0];
-    const firstDay = localeWeekInfo(tag).firstDay;
-    return ((parts.weekday - firstDay + 7) % 7) + 1;
-}
-
-/**
- * @param locale - The locale, or the runtime default.
- * @param fields - `Intl` field options.
- * @param partType - The `formatToParts` type to keep.
- * @returns The localized text of the requested part.
- */
-function intlPart({
-    instant,
-    locale,
-    timeZone,
-    fields,
-    partType,
-}: {
-    instant: number;
-    locale: string | readonly string[] | undefined;
-    timeZone: string;
-    fields: Intl.DateTimeFormatOptions;
-    partType: Intl.DateTimeFormatPartTypes;
-}): string {
-    const formatter = new Intl.DateTimeFormat(locale, { ...fields, timeZone });
-    return (
-        formatter
-            .formatToParts(instant)
-            .find((item) => item.type === partType) as Intl.DateTimeFormatPart
-    ).value;
 }

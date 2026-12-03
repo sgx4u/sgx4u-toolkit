@@ -66,4 +66,4 @@ The array is assumed sorted ascending, with nullish keys and `NaN` last. `NaN` m
 
 The search is a bisect-left followed by an equality check. A missing value returns `undefined`. Duplicate matches prefer the leftmost index.
 
-A missing value returns `undefined`. A non-array `array` also returns `undefined`. `null`, `{}`, a string, a `Uint8Array`, a `Set`, and a generator return `undefined`. An invalid `by`, `numeric`, or `locale` throws before `array` is checked. An empty array returns `undefined`. Holes are read as `undefined`. The direction is ascending and `nulls` is `"last"`.
+A missing value returns `undefined`. A non-array `array` also returns `undefined`. `null`, `{}`, a string, a `Uint8Array`, a `Set`, and a generator return `undefined`. An invalid `by`, `numeric`, or `locale` throws before `array` is checked. An empty array returns `undefined`. Holes are read as `undefined`. The direction is ascending and `nulls` is `"last"`. Throws `TypeError` when `by` is not an iteratee, `numeric` is not a boolean, or `locale` has the wrong type. Throws `RangeError` when `locale` is not a valid BCP 47 tag.

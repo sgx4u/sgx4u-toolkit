@@ -147,8 +147,11 @@ export function setPartsOnInstant({
 /**
  * First millisecond of the unit that contains an instant.
  *
- * A skipped boundary, such as a midnight that daylight saving removes,
- * moves forward to the first instant that exists.
+ * A day, week, month, quarter, year, or decade starts at the first instant
+ * of its first civil day. A midnight that repeats starts at the earlier
+ * occurrence, and a midnight that daylight saving removes moves forward to
+ * the first instant that exists. An hour, minute, or second starts at the
+ * occurrence of that wall time the instant sits in.
  *
  * @param weekStartsOn - ISO weekday that starts a week.
  */
@@ -169,16 +172,27 @@ export function startOfInstant({
 
     const parts = readDateParts({ epochMilliseconds, timeZone });
     const aligned = alignPartsToUnitStart({ parts, unit, weekStartsOn });
-    return wallInstantContaining({
+    if (isClockUnit(unit)) {
+        return wallInstantContaining({
+            functionName: functionName,
+            parts: aligned,
+            timeZone,
+            epochMilliseconds,
+        });
+    }
+
+    return startOfCivilDay({
         functionName: functionName,
-        parts: aligned,
+        date: aligned,
         timeZone,
-        epochMilliseconds,
     });
 }
 
 /**
  * Last millisecond of the unit that contains an instant.
+ *
+ * The unit ends one millisecond before the next unit starts, so a day that
+ * begins late because midnight was skipped still ends at the next midnight.
  *
  * @param weekStartsOn - ISO weekday that starts a week.
  */
@@ -195,19 +209,28 @@ export function endOfInstant({
     timeZone: string;
     weekStartsOn: WeekdayType;
 }): number {
-    const start = startOfInstant({
-        functionName: functionName,
-        epochMilliseconds,
-        unit,
-        timeZone,
-        weekStartsOn,
-    });
+    if (unit === "millisecond") return epochMilliseconds;
 
+    if (isClockUnit(unit)) {
+        return (
+            startOfInstant({
+                functionName: functionName,
+                epochMilliseconds,
+                unit,
+                timeZone,
+                weekStartsOn,
+            }) +
+            MILLISECONDS_PER_CLOCK_UNIT[unit] -
+            1
+        );
+    }
+
+    const parts = readDateParts({ epochMilliseconds, timeZone });
+    const aligned = alignPartsToUnitStart({ parts, unit, weekStartsOn });
     return (
-        nextUnitStart({
+        startOfCivilDay({
             functionName: functionName,
-            startEpoch: start,
-            unit,
+            date: addCivilUnits({ date: aligned, unit, amount: 1 }),
             timeZone,
         }) - 1
     );
@@ -520,7 +543,7 @@ function alignPartsToUnitStart({
     };
     unit: TimeUnitType | "decade";
     weekStartsOn: WeekdayType;
-}): Required<DatePartsInputType> {
+}): Record<keyof DatePartsInputType, number> {
     let year = parts.year;
     let month = parts.month;
     let day = parts.day;
@@ -577,45 +600,98 @@ function alignPartsToUnitStart({
     return { year, month, day, hour, minute, second, millisecond: 0 };
 }
 
-/** @param weekStartsOn - ISO weekday that starts a week. */
-function nextUnitStart({
-    startEpoch,
-    unit,
+/** Whether `unit` is an hour, minute, or second, which sit inside one day. */
+function isClockUnit(
+    unit: TimeUnitType | "decade",
+): unit is "hour" | "minute" | "second" {
+    return unit === "hour" || unit === "minute" || unit === "second";
+}
+
+type CivilDateType = { year: number; month: number; day: number };
+
+/**
+ * The first instant of a civil day.
+ *
+ * A midnight that repeats uses the earlier occurrence. A midnight that
+ * daylight saving skips uses the first instant that exists.
+ */
+function startOfCivilDay({
+    date,
     timeZone,
     functionName,
 }: {
     functionName: string;
-    startEpoch: number;
-    unit: TimeUnitType | "decade";
+    date: CivilDateType;
     timeZone: string;
 }): number {
-    if (unit === "millisecond") return startEpoch + 1;
-
-    const duration = oneUnitDuration(unit);
-    return addDurationToInstant({
+    const parts = {
+        year: date.year,
+        month: date.month,
+        day: date.day,
+        hour: 0,
+        minute: 0,
+        second: 0,
+        millisecond: 0,
+    };
+    const earlier = instantFromWallTime({
         functionName: functionName,
-        epochMilliseconds: startEpoch,
-        duration,
+        parts,
         timeZone,
-        disambiguation: "compatible",
-        overflow: "constrain",
+        disambiguation: "earlier",
+    });
+    const wall = readDateParts({ epochMilliseconds: earlier, timeZone });
+    if (wall.day === date.day && wall.hour === 0 && wall.minute === 0) {
+        return earlier;
+    }
+
+    return instantFromWallTime({
+        functionName: functionName,
+        parts,
+        timeZone,
+        disambiguation: "later",
     });
 }
 
-function oneUnitDuration(unit: TimeUnitType | "decade"): DurationType {
-    if (unit === "decade") return { years: 10 };
-    if (unit === "quarter") return { months: 3 };
-    if (unit === "year") return { years: 1 };
-    if (unit === "month") return { months: 1 };
-    if (unit === "week") return { weeks: 1 };
-    if (unit === "day") return { days: 1 };
-    if (unit === "hour") return { hours: 1 };
-    if (unit === "minute") return { minutes: 1 };
+/**
+ * Moves a civil date by whole calendar units.
+ *
+ * @param date - The first day of a unit, so a month move keeps day 1.
+ * @param amount - Units to add. Negative values move backward.
+ */
+function addCivilUnits({
+    date,
+    unit,
+    amount,
+}: {
+    date: CivilDateType;
+    unit: CalendarUnitType | "decade";
+    amount: number;
+}): CivilDateType {
+    if (unit === "week" || unit === "day") {
+        return addGregorianDays({
+            ...date,
+            dayCount: amount * (unit === "week" ? 7 : 1),
+        });
+    }
 
-    return { seconds: 1 };
+    const months = { decade: 120, year: 12, quarter: 3, month: 1 }[unit];
+    return addGregorianMonths({
+        ...date,
+        monthCount: amount * months,
+        overflow: "constrain",
+        functionName: "addCivilUnits",
+    });
 }
 
 /**
+ * Rounds on the wall clock and returns the instant that shows that time.
+ *
+ * The rounded wall time is reached by moving the instant by the same number
+ * of milliseconds, which keeps the occurrence of a repeated hour. When a
+ * clock change lies between the instant and the rounded time, the moved
+ * instant shows a different wall time, so the rounded wall time is resolved
+ * in the zone instead.
+ *
  * @param epochMilliseconds - The instant to round.
  * @param unit - A clock unit.
  * @returns The rounded instant.
@@ -636,29 +712,52 @@ function roundClockInstant({
     mode: RoundModeType;
 }): number {
     const parts = readDateParts({ epochMilliseconds, timeZone });
-    const unitMilliseconds = MILLISECONDS_PER_CLOCK_UNIT[unit];
     const position = clockPosition({ parts, unit });
-    const step = unitMilliseconds * increment;
-    const rounded = roundToStep({ value: position, step, mode });
-    const parent = parentUnit(unit);
-    const parentStart = startOfInstant({
-        functionName: functionName,
-        epochMilliseconds,
-        unit: parent,
-        timeZone,
-        weekStartsOn: 1,
+    const rounded = roundToStep({
+        value: position,
+        step: MILLISECONDS_PER_CLOCK_UNIT[unit] * increment,
+        mode,
     });
-    const parentLength = CLOCK_UNIT_DIVISOR[unit] * unitMilliseconds;
-    if (rounded >= parentLength) {
-        return nextUnitStart({
-            functionName: functionName,
-            startEpoch: parentStart,
-            unit: parent,
-            timeZone,
-        });
+    const candidate = epochMilliseconds + rounded - position;
+    const target = wallMilliseconds(parts) + rounded - position;
+    const dayShift = Math.floor(target / MILLISECONDS_PER_DAY);
+    const date = addGregorianDays({ ...parts, dayCount: dayShift });
+    const targetInDay = target - dayShift * MILLISECONDS_PER_DAY;
+    const shown = readDateParts({ epochMilliseconds: candidate, timeZone });
+    if (
+        shown.year === date.year &&
+        shown.month === date.month &&
+        shown.day === date.day &&
+        wallMilliseconds(shown) === targetInDay
+    ) {
+        return candidate;
     }
 
-    return parentStart + rounded;
+    return instantFromWallTime({
+        functionName: functionName,
+        parts: {
+            ...date,
+            hour: Math.floor(targetInDay / 3_600_000),
+            minute: Math.floor(targetInDay / 60_000) % 60,
+            second: Math.floor(targetInDay / 1_000) % 60,
+            millisecond: targetInDay % 1_000,
+        },
+        timeZone,
+        disambiguation: "compatible",
+    });
+}
+
+/** @returns Milliseconds since the wall-clock midnight of `parts`. */
+function wallMilliseconds(parts: {
+    hour: number;
+    minute: number;
+    second: number;
+    millisecond: number;
+}): number {
+    return (
+        ((parts.hour * 60 + parts.minute) * 60 + parts.second) * 1_000 +
+        parts.millisecond
+    );
 }
 
 /** @param unit - The clock unit being rounded. */
@@ -691,20 +790,12 @@ function clockPosition({
 }
 
 /**
- * @param unit - A clock unit.
- * @returns The unit that contains it.
- */
-function parentUnit(
-    unit: "hour" | "minute" | "second" | "millisecond",
-): TimeUnitType {
-    if (unit === "hour") return "day";
-    if (unit === "minute") return "hour";
-    if (unit === "second") return "minute";
-
-    return "second";
-}
-
-/**
+ * Rounds to a grid of whole calendar units counted from the start of the
+ * year, or from the unit itself for a week or a day.
+ *
+ * Each grid line is the first instant of a civil day, so a midnight that
+ * daylight saving moves does not move the grid with it.
+ *
  * @param epochMilliseconds - The instant to round.
  * @param unit - A calendar unit.
  * @param weekStartsOn - ISO weekday that starts a week.
@@ -727,40 +818,30 @@ function roundCalendarInstant({
     increment: number;
     mode: RoundModeType;
 }): number {
-    const currentStart = startOfInstant({
-        functionName: functionName,
-        epochMilliseconds,
-        unit,
-        timeZone,
-        weekStartsOn,
-    });
-    const origin = calendarGridOrigin({
-        functionName: functionName,
-        epochMilliseconds,
-        unit,
-        timeZone,
-        weekStartsOn,
-    });
-    const index = largestFittingUnits({
-        functionName: functionName,
-        earlierEpoch: origin,
-        laterEpoch: currentStart,
-        unit,
-        timeZone,
-    });
+    const parts = readDateParts({ epochMilliseconds, timeZone });
+    const aligned = alignPartsToUnitStart({ parts, unit, weekStartsOn });
+    const fromYearStart =
+        unit === "year" || unit === "month" || unit === "quarter";
+    const origin = fromYearStart ? { ...aligned, month: 1, day: 1 } : aligned;
+    const index =
+        unit === "month"
+            ? aligned.month - 1
+            : unit === "quarter"
+              ? Math.floor((aligned.month - 1) / 3)
+              : 0;
     const gridIndex = Math.floor(index / increment) * increment;
-    const lower = addWholeUnits({
+    const lower = startOfCivilDay({
         functionName: functionName,
-        epochMilliseconds: origin,
-        unit,
-        amount: gridIndex,
+        date: addCivilUnits({ date: origin, unit, amount: gridIndex }),
         timeZone,
     });
-    const upper = addWholeUnits({
+    const upper = startOfCivilDay({
         functionName: functionName,
-        epochMilliseconds: origin,
-        unit,
-        amount: gridIndex + increment,
+        date: addCivilUnits({
+            date: origin,
+            unit,
+            amount: gridIndex + increment,
+        }),
         timeZone,
     });
     if (mode === "down") return lower;
@@ -768,60 +849,6 @@ function roundCalendarInstant({
 
     const halfway = lower + (upper - lower) / 2;
     return epochMilliseconds < halfway ? lower : upper;
-}
-
-/**
- * @param unit - A calendar unit.
- * @param weekStartsOn - ISO weekday that starts a week.
- */
-function calendarGridOrigin({
-    epochMilliseconds,
-    unit,
-    timeZone,
-    weekStartsOn,
-    functionName,
-}: {
-    functionName: string;
-    epochMilliseconds: number;
-    unit: CalendarUnitType;
-    timeZone: string;
-    weekStartsOn: WeekdayType;
-}): number {
-    if (unit === "week") {
-        return startOfInstant({
-            functionName: functionName,
-            epochMilliseconds,
-            unit: "week",
-            timeZone,
-            weekStartsOn,
-        });
-    }
-
-    const parts = readDateParts({ epochMilliseconds, timeZone });
-    if (unit === "year" || unit === "month" || unit === "quarter") {
-        return instantFromWallTime({
-            functionName: functionName,
-            parts: {
-                year: parts.year,
-                month: 1,
-                day: 1,
-                hour: 0,
-                minute: 0,
-                second: 0,
-                millisecond: 0,
-            },
-            timeZone,
-            disambiguation: "compatible",
-        });
-    }
-
-    return startOfInstant({
-        functionName: functionName,
-        epochMilliseconds,
-        unit: "day",
-        timeZone,
-        weekStartsOn,
-    });
 }
 
 /**
@@ -1074,4 +1101,37 @@ function applyRounding({
     if (absolute - whole < 0.5) return sign * whole;
 
     return sign * (whole + 1);
+}
+
+/**
+ * First instant of the civil day before or after the day that contains
+ * `dayStart`.
+ *
+ * Adding a day to a day start that daylight saving moved to 01:00 would
+ * keep the 01:00 and skip the real midnight of the next day.
+ *
+ * @param dayStart - Any instant of the day, usually its first.
+ * @param direction - `1` for the next day, `-1` for the previous day.
+ */
+export function adjacentDayStart({
+    dayStart,
+    direction,
+    timeZone,
+    functionName,
+}: {
+    functionName: string;
+    dayStart: number;
+    direction: 1 | -1;
+    timeZone: string;
+}): number {
+    const { year, month, day } = readDateParts({
+        epochMilliseconds: dayStart,
+        timeZone,
+    });
+
+    return startOfCivilDay({
+        functionName: functionName,
+        date: addGregorianDays({ year, month, day, dayCount: direction }),
+        timeZone,
+    });
 }
