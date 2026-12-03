@@ -4,89 +4,6 @@ type DecimalPartsType = {
     scale: number;
 };
 
-/**
- * Reads the shortest decimal JavaScript prints for `value`.
- *
- * Returns `undefined` when `value` is not finite.
- */
-function readDecimal(value: number): DecimalPartsType | undefined {
-    if (!Number.isFinite(value)) return undefined;
-
-    const [mantissa = "", exponentText = "0"] = Math.abs(value)
-        .toString()
-        .split("e");
-    const [whole = "", fraction = ""] = mantissa.split(".");
-
-    return {
-        digits: (value < 0 ? -1n : 1n) * BigInt(`${whole}${fraction}`),
-        scale: fraction.length - Number(exponentText),
-    };
-}
-
-/**
- * Turns decimal digits back into a number.
- *
- * Returns `undefined` when the digits are not a finite double.
- */
-function decimalToNumber({
-    digits,
-    scale,
-}: {
-    digits: bigint;
-    scale: number;
-}): number | undefined {
-    const negative = digits < 0n;
-    const text = (negative ? -digits : digits).toString();
-    let body: string;
-    if (scale > 0) {
-        const padded = text.padStart(scale + 1, "0");
-        const pointIndex = padded.length - scale;
-        body = `${padded.slice(0, pointIndex)}.${padded.slice(pointIndex)}`;
-    } else if (scale < 0) {
-        body = `${text}${"0".repeat(-scale)}`;
-    } else {
-        body = text;
-    }
-
-    const parsed = Number(`${negative ? "-" : ""}${body}`);
-    if (!Number.isFinite(parsed)) return undefined;
-
-    return parsed;
-}
-
-/**
- * Adds the decimal forms of two finite numbers.
- *
- * `0.1 + 0.2` is `0.3`. Returns `undefined` when either value is not finite
- * or the sum is not a finite double.
- */
-export function addDecimal({
-    first,
-    second,
-}: {
-    first: number;
-    second: number;
-}): number | undefined {
-    const left = readDecimal(first);
-    const right = readDecimal(second);
-    if (left === undefined || right === undefined) return undefined;
-
-    return decimalToNumber({
-        digits:
-            align({
-                digits: left.digits,
-                scale: left.scale,
-                otherScale: right.scale,
-            }) +
-            align({
-                digits: right.digits,
-                scale: right.scale,
-                otherScale: left.scale,
-            }),
-        scale: Math.max(left.scale, right.scale),
-    });
-}
-
 export function subtractDecimal({
     first,
     second,
@@ -148,6 +65,89 @@ export function divideDecimal({
 
     const scale = extraPlaces + left.scale - right.scale;
     return decimalToNumber({ digits: negative ? -quotient : quotient, scale });
+}
+
+/**
+ * Adds the decimal forms of two finite numbers.
+ *
+ * `0.1 + 0.2` is `0.3`. Returns `undefined` when either value is not finite
+ * or the sum is not a finite double.
+ */
+export function addDecimal({
+    first,
+    second,
+}: {
+    first: number;
+    second: number;
+}): number | undefined {
+    const left = readDecimal(first);
+    const right = readDecimal(second);
+    if (left === undefined || right === undefined) return undefined;
+
+    return decimalToNumber({
+        digits:
+            align({
+                digits: left.digits,
+                scale: left.scale,
+                otherScale: right.scale,
+            }) +
+            align({
+                digits: right.digits,
+                scale: right.scale,
+                otherScale: left.scale,
+            }),
+        scale: Math.max(left.scale, right.scale),
+    });
+}
+
+/**
+ * Reads the shortest decimal JavaScript prints for `value`.
+ *
+ * Returns `undefined` when `value` is not finite.
+ */
+function readDecimal(value: number): DecimalPartsType | undefined {
+    if (!Number.isFinite(value)) return undefined;
+
+    const [mantissa = "", exponentText = "0"] = Math.abs(value)
+        .toString()
+        .split("e");
+    const [whole = "", fraction = ""] = mantissa.split(".");
+
+    return {
+        digits: (value < 0 ? -1n : 1n) * BigInt(`${whole}${fraction}`),
+        scale: fraction.length - Number(exponentText),
+    };
+}
+
+/**
+ * Turns decimal digits back into a number.
+ *
+ * Returns `undefined` when the digits are not a finite double.
+ */
+function decimalToNumber({
+    digits,
+    scale,
+}: {
+    digits: bigint;
+    scale: number;
+}): number | undefined {
+    const negative = digits < 0n;
+    const text = (negative ? -digits : digits).toString();
+    let body: string;
+    if (scale > 0) {
+        const padded = text.padStart(scale + 1, "0");
+        const pointIndex = padded.length - scale;
+        body = `${padded.slice(0, pointIndex)}.${padded.slice(pointIndex)}`;
+    } else if (scale < 0) {
+        body = `${text}${"0".repeat(-scale)}`;
+    } else {
+        body = text;
+    }
+
+    const parsed = Number(`${negative ? "-" : ""}${body}`);
+    if (!Number.isFinite(parsed)) return undefined;
+
+    return parsed;
 }
 
 function align({

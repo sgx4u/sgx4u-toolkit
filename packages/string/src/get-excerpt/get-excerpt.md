@@ -54,7 +54,7 @@ getExcerpt({ value: "hello world", maximumLength: 8 });
 
 ## Edge cases
 
-The default omission is the ellipsis.
+The default omission is the ellipsis. Throws `TypeError` when an option has the wrong type. Throws `RangeError` when `maximumLength` is not an integer of at least 1.
 
 ## Related
 

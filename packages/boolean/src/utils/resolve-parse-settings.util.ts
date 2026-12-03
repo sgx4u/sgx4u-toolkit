@@ -6,6 +6,7 @@ import { localeWordsByLanguage } from "../data/locale-words.data.js";
 import type { WordListModeType } from "../parse-boolean/parse-boolean.type.js";
 import { formatExpectedError } from "@sgx4u/internal";
 
+import type { NormalizedParseRequestType } from "./normalize-parse-request.util.js";
 import { languageSubtag } from "./language-subtag.util.js";
 import { foldEnglishToken, foldLocaleToken } from "./locale-case.util.js";
 
@@ -44,21 +45,43 @@ export type ResolvedParseSettingsType = {
     customFalsy: ReadonlySet<string>;
 };
 
+let defaultSettings: ResolvedParseSettingsType | undefined;
+
+/**
+ * Settings for one parse call, built only when the caller set an option.
+ *
+ * A call with no options always resolves to the same word sets, so they are
+ * built once and shared. The sets are never written to after they are built.
+ * A call that sets any option builds its own, so no setting can leak from
+ * one call into the next.
+ *
+ * @param request - The call, split into its value and the options it set.
+ * @throws {@link TypeError} When a provided option has the wrong type.
+ * @throws {@link RangeError} When a folded word would be both truthy and falsy.
+ */
+export function resolveRequestSettings(
+    request: NormalizedParseRequestType,
+    functionName: string,
+): ResolvedParseSettingsType {
+    if (request.providedKeys.size > 0) {
+        return resolveParseSettings(request.options, functionName, "");
+    }
+
+    defaultSettings ??= resolveParseSettings({}, functionName, "");
+    return defaultSettings;
+}
+
 /**
  * Validates parse options and builds the word sets they imply.
  *
- * Call this at `createBoolean` time as well as on each parse, so a bad
- * config fails before the first value arrives. The same word on both sides,
+ * `createBoolean` calls this once so a bad config fails before the first
+ * value arrives, and keeps the result for calls that set no option. The same word on both sides,
  * after trim and case-folding, throws. An empty word is skipped so it cannot
  * match an empty string.
  *
  * @throws {@link TypeError} When a provided option has the wrong type, or `wordListMode` is not `"extend"` or `"replace"`.
  * @throws {@link RangeError} When a folded word would be both truthy and falsy.
  */
-function optionPath(pathPrefix: string, name: string): string {
-    return pathPrefix === "" ? name : `${pathPrefix}.${name}`;
-}
-
 export function resolveParseSettings(
     options: RawParseOptionsType,
     functionName: string,
@@ -249,6 +272,11 @@ function addWord({
 
     sameSide.add(word);
     bucket.add(word);
+}
+
+/** The dotted path of option `name` under `pathPrefix`, for error messages. */
+function optionPath(pathPrefix: string, name: string): string {
+    return pathPrefix === "" ? name : `${pathPrefix}.${name}`;
 }
 
 /**

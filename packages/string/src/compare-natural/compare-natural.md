@@ -62,7 +62,7 @@ compareNatural({ first: "a2", second: "a10" });
 
 ## Edge cases
 
-A non-string returns `undefined`.
+A non-string returns `undefined`. Throws `RangeError` when `sensitivity` is unknown. Throws `TypeError` when `locale` or `sensitivity` has the wrong type.
 
 ## Related
 

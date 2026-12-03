@@ -40,7 +40,7 @@ unquoteString('"a"');
 
 ## Edge cases
 
-A string that is not wrapped is returned unchanged. A non-string returns `undefined`.
+A string that is not wrapped is returned unchanged. A non-string returns `undefined`. Throws `RangeError` when `style` is unknown. Throws `TypeError` when `style` is present and is not a string.
 
 ## Related
 

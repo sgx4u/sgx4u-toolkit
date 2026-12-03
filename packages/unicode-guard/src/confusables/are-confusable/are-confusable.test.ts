@@ -10,6 +10,19 @@ describe("areConfusable", () => {
         ).toBe(true);
     });
 
+    it("sees through default-ignorable characters", () => {
+        expect(areConfusable({ first: "paypal", second: "pay\u200Bpal" })).toBe(
+            true,
+        );
+        expect(
+            areConfusable({ first: "paypal", second: "p\u0430y\u00ADpal" }),
+        ).toBe(true);
+        expect(areConfusable({ first: "a", second: "a\u200B" })).toBe(true);
+        expect(areConfusable({ first: "a\u200B", second: "a\u2060" })).toBe(
+            true,
+        );
+    });
+
     it("is false for identical strings", () => {
         expect(areConfusable({ first: "paypal", second: "paypal" })).toBe(
             false,

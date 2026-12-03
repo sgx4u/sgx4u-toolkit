@@ -1,16 +1,15 @@
 import type { ParsedIFSCType } from "../parse-ifsc/parse-ifsc.type.js";
+import { readAsciiCode } from "./read-ascii-code.util.js";
 
-const ifscPattern = /^[A-Z]{4}0[A-Z0-9]{6}$/;
+const ifscPattern = /^[A-Z]{4}0[A-Z0-9]{6}$/i;
 
 /**
  * Returns the uppercase IFSC parts, or `undefined` when `value` is not
  * four letters, the digit `0`, and six alphanumerics.
  */
 export function readIFSC(value: unknown): ParsedIFSCType | undefined {
-    if (typeof value !== "string") return undefined;
-
-    const ifsc = value.trim().toUpperCase();
-    if (!ifscPattern.test(ifsc)) return undefined;
+    const ifsc = readAsciiCode(value, ifscPattern);
+    if (ifsc === undefined) return undefined;
 
     return {
         IFSC: ifsc,

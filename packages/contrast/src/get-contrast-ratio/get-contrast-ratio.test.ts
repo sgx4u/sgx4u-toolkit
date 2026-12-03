@@ -25,6 +25,28 @@ describe("getContrastRatio", () => {
         ).toBe(1);
     });
 
+    it("matches ratios from an independent WCAG 2.2 implementation", () => {
+        // Reference values from culori's wcagContrast, which uses the same
+        // 0.04045 sRGB threshold. #767676 on white is the known smallest
+        // gray that passes AA for normal text.
+        const references: ReadonlyArray<readonly [string, string, number]> = [
+            ["#767676", "#ffffff", 4.542224959605253],
+            ["#777777", "#ffffff", 4.478089453577214],
+            ["#ff0000", "#ffffff", 3.9984767707539985],
+            ["#0000ff", "#ffffff", 8.592471358428805],
+            ["#808080", "#000000", 5.317210002277984],
+            ["#595959", "#ffffff", 7.004729208035935],
+            ["#949494", "#ffffff", 3.0334698257384747],
+            ["#959595", "#ffffff", 2.9953461357088114],
+        ];
+        for (const [foreground, background, expected] of references) {
+            expect(getContrastRatio({ foreground, background })).toBeCloseTo(
+                expected,
+                10,
+            );
+        }
+    });
+
     it("does not round the ratio", () => {
         const ratio = getContrastRatio({
             foreground: "red",

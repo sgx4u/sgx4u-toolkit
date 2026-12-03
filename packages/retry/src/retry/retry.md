@@ -42,7 +42,7 @@ function retry<Value>(options: RetryOptionsType<Value>): Promise<Value>;
 - **Type:** `number`
 - **Required:** no
 - **Default:** `30000`
-- **Meaning:** Longest wait between attempts, in milliseconds. A server-given delay longer than this is shortened to it.
+- **Meaning:** Longest wait between attempts, in milliseconds. A server-given delay longer than this is shortened to it. At most `2147483647` (about 24.8 days), the longest delay a timer accepts.
 
 ### `factor`
 
@@ -63,7 +63,7 @@ function retry<Value>(options: RetryOptionsType<Value>): Promise<Value>;
 - **Type:** `number`
 - **Required:** no
 - **Default:** no per-attempt limit
-- **Meaning:** Milliseconds before the attempt signal aborts with a `TimeoutError` `DOMException`. That error is retried unless `shouldRetry` says otherwise.
+- **Meaning:** Milliseconds before the attempt signal aborts with a `TimeoutError` `DOMException`. That error is retried unless `shouldRetry` says otherwise. At most `2147483647`, the longest delay a timer accepts.
 
 ### `maximumElapsedTime`
 
@@ -138,7 +138,9 @@ await retry({
 
 ## Edge cases
 
-`retries` of 0 calls `run` once. When the attempts run out, the last error is rethrown, or the last `Response` is returned. The promise is never fulfilled with `undefined` for that reason. A caller abort rejects with `signal.reason` and is not retried. A negative or non-integer `retries`, a non-finite delay, a `factor` that is not greater than 0, a `minimumDelay` greater than `maximumDelay`, an array or other non-object `options`, or an option of the wrong type throws `TypeError` or `RangeError`. The message names the argument and the received value. `getRetryDelay` returning a negative number or `NaN` throws `RangeError`. `shouldRetry` returning a non-boolean throws `TypeError`.
+`retries` of 0 calls `run` once. When the attempts run out, the last error is rethrown, or the last `Response` is returned. The promise is never fulfilled with `undefined` for that reason. A caller abort rejects with `signal.reason` and is not retried. A negative or non-integer `retries`, a non-finite delay, a `factor` that is not greater than 0, a `minimumDelay` greater than `maximumDelay`, an array or other non-object `options`, or an option of the wrong type throws `TypeError` or `RangeError`. The message names the argument and the received value. `getRetryDelay` returning a negative number or `NaN` throws `RangeError`. `shouldRetry` returning a non-boolean throws `TypeError`. A `timeout` or `maximumDelay` above `2147483647` throws `RangeError`, because a timer would fire it after 1 millisecond instead.
+
+When `run` returns a `Response` that is retried, the body of that response is cancelled as the next attempt starts, so its connection is freed. The `Response` that `retry` returns is never cancelled. That is the last one when the attempts run out, the successful one, or the failure that ends the retries. Read a body you need inside `shouldRetry` or `getRetryDelay` (clone it first if you also need it afterwards).
 
 ## Related
 

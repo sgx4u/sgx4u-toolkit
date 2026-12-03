@@ -116,16 +116,16 @@ function isBooleanFormatStyle(value: unknown): value is BooleanFormatStyleType {
     return booleanFormatStyles.some((style) => style === value);
 }
 
+function quotedList(values: readonly string[]): string {
+    const quoted = values.map((value) => JSON.stringify(value));
+
+    return `${quoted.slice(0, -1).join(", ")}, or ${quoted.slice(-1).join("")}`;
+}
+
 function isBooleanCapitalization(
     value: unknown,
 ): value is BooleanCapitalizationType {
     return booleanCapitalizations.some(
         (capitalization) => capitalization === value,
     );
-}
-
-function quotedList(values: readonly string[]): string {
-    const quoted = values.map((value) => JSON.stringify(value));
-
-    return `${quoted.slice(0, -1).join(", ")}, or ${quoted.slice(-1).join("")}`;
 }

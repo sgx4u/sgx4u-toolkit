@@ -65,6 +65,37 @@ function readCombine(combine: unknown): (...items: unknown[]) => unknown {
 }
 
 /**
+ * @param fillValue - Value used when an array has no item at that index.
+ */
+function combineRows({
+    arrays,
+    width,
+    fillValue,
+    combine,
+}: {
+    arrays: readonly (readonly unknown[])[];
+    width: number;
+    fillValue: unknown;
+    combine: (...items: unknown[]) => unknown;
+}): unknown[] {
+    const result: unknown[] = [];
+    for (let column = 0; column < width; column += 1) {
+        const row: unknown[] = [];
+        for (const array of arrays) {
+            row.push(
+                column < array.length
+                    ? readItem({ array, index: column })
+                    : fillValue,
+            );
+        }
+
+        result.push(combine(...row));
+    }
+
+    return result;
+}
+
+/**
  * @throws {@link RangeError} When `mode` is `"strict"` and the lengths differ.
  */
 function tupleCount({
@@ -99,35 +130,4 @@ function tupleCount({
     }
 
     return width;
-}
-
-/**
- * @param fillValue - Value used when an array has no item at that index.
- */
-function combineRows({
-    arrays,
-    width,
-    fillValue,
-    combine,
-}: {
-    arrays: readonly (readonly unknown[])[];
-    width: number;
-    fillValue: unknown;
-    combine: (...items: unknown[]) => unknown;
-}): unknown[] {
-    const result: unknown[] = [];
-    for (let column = 0; column < width; column += 1) {
-        const row: unknown[] = [];
-        for (const array of arrays) {
-            row.push(
-                column < array.length
-                    ? readItem({ array, index: column })
-                    : fillValue,
-            );
-        }
-
-        result.push(combine(...row));
-    }
-
-    return result;
 }
