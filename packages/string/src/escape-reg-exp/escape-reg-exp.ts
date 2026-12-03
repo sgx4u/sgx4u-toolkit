@@ -127,21 +127,6 @@ function isASCIILetter(codePoint: number): boolean {
     );
 }
 
-/**
- * @param width - `2` for `\x`, `4` for `\u`.
- * @returns A lowercase hexadecimal escape.
- */
-function formatHexadecimalEscape({
-    codePoint,
-    width,
-}: {
-    codePoint: number;
-    width: number;
-}): string {
-    const digits = codePoint.toString(16).padStart(width, "0");
-    return width === 2 ? `\\x${digits}` : `\\u${digits}`;
-}
-
 /** @returns `true` when the code point uses a hexadecimal escape. */
 function needsHexadecimalEscape(codePoint: number): boolean {
     return (
@@ -172,6 +157,21 @@ function encodeForRegExpEscape({
     }
 
     return encoded;
+}
+
+/**
+ * @param width - `2` for `\x`, `4` for `\u`.
+ * @returns A lowercase hexadecimal escape.
+ */
+function formatHexadecimalEscape({
+    codePoint,
+    width,
+}: {
+    codePoint: number;
+    width: number;
+}): string {
+    const digits = codePoint.toString(16).padStart(width, "0");
+    return width === 2 ? `\\x${digits}` : `\\u${digits}`;
 }
 
 /** White space and line terminators that are not already control escapes. */
