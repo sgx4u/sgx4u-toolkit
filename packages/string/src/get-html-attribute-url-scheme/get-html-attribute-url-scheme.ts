@@ -71,14 +71,14 @@ export function getHTMLAttributeURLScheme(value: string): string | undefined {
     return undefined;
 }
 
-/** Drops the tabs and line breaks inside the scheme and lowercases it. */
-function readScheme(rawScheme: string): string {
-    return rawScheme.replace(/[\t\n\r]/g, "").toLowerCase();
-}
-
 /** Whether a URL parser drops the character wherever it appears. */
 function isTabOrLineBreak(character: string): boolean {
     return character === "\t" || character === "\n" || character === "\r";
+}
+
+/** Drops the tabs and line breaks inside the scheme and lowercases it. */
+function readScheme(rawScheme: string): string {
+    return rawScheme.replace(/[\t\n\r]/g, "").toLowerCase();
 }
 
 /**

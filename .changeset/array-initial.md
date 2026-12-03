@@ -14,6 +14,8 @@ Fixed: `groupByKeys` stores a `__proto__` key as an own property.
 Fixed: `countBy` stores a `__proto__` key as an own property.
 Fixed: `indexBy` stores a `__proto__` key as an own property.
 Fixed: `zipToObject` stores a `__proto__` key as an own property.
+Fixed: `diffArraySequence` and `getLongestCommonSubsequence` compare a shared leading run once instead of building table rows for it, so two equal arrays, or an array with items appended, take time and memory proportional to their length. The returned patch and subsequence are unchanged, including which items they hold.
+
 Fixed: `updateWhere` passes the source array to `predicate`.
 Fixed: `getWindowAggregates` throws `RangeError` when `aggregate` is omitted.
 Fixed: `sortNatural` uses a call or `createArray` collator `sensitivity` instead of always comparing with `"variant"`.

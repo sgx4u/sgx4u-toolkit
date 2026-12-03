@@ -46,6 +46,28 @@ export function omit(
     return resolved.object;
 }
 
+/**
+ * Collects string names from a key list.
+ *
+ * Numbers are converted with `String`. Symbols are ignored because `omit`
+ * walks enumerable string keys.
+ */
+function namesFromKeys(keys: readonly unknown[]): Set<string> {
+    const names: Set<string> = new Set();
+    for (const key of keys) {
+        if (typeof key === "string") {
+            names.add(key);
+            continue;
+        }
+
+        if (typeof key === "number") {
+            names.add(String(key));
+        }
+    }
+
+    return names;
+}
+
 /** Copies enumerable string keys that are not excluded. */
 function copyRemainingKeys({
     source,
@@ -70,26 +92,4 @@ function copyRemainingKeys({
     }
 
     return result;
-}
-
-/**
- * Collects string names from a key list.
- *
- * Numbers are converted with `String`. Symbols are ignored because `omit`
- * walks enumerable string keys.
- */
-function namesFromKeys(keys: readonly unknown[]): Set<string> {
-    const names: Set<string> = new Set();
-    for (const key of keys) {
-        if (typeof key === "string") {
-            names.add(key);
-            continue;
-        }
-
-        if (typeof key === "number") {
-            names.add(String(key));
-        }
-    }
-
-    return names;
 }

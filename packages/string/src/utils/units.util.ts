@@ -71,26 +71,6 @@ export function splitIntoUnits({
 }
 
 /**
- * Resolves a possibly negative index the way `String.prototype.slice` does.
- *
- * @param index - Negative counts from the end.
- * @returns An index from 0 through `length`.
- */
-export function clampIndex({
-    index,
-    length,
-}: {
-    index: number;
-    length: number;
-}): number {
-    const resolved = index < 0 ? length + index : index;
-    if (resolved < 0) return 0;
-    if (resolved > length) return length;
-
-    return resolved;
-}
-
-/**
  * Slices units the way `String.prototype.slice` slices code units.
  *
  * @param units - Units from `splitIntoUnits`.
@@ -138,4 +118,24 @@ export function readLocaleOption({
         functionName,
         parameterPath,
     });
+}
+
+/**
+ * Resolves a possibly negative index the way `String.prototype.slice` does.
+ *
+ * @param index - Negative counts from the end.
+ * @returns An index from 0 through `length`.
+ */
+export function clampIndex({
+    index,
+    length,
+}: {
+    index: number;
+    length: number;
+}): number {
+    const resolved = index < 0 ? length + index : index;
+    if (resolved < 0) return 0;
+    if (resolved > length) return length;
+
+    return resolved;
 }
