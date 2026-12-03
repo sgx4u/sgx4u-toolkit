@@ -253,29 +253,6 @@ function readBoundParse({
 }
 
 /**
- * Copies the stored options and lets keys on this call replace them.
- *
- * The stored object and its word arrays are not written to. A key whose
- * value is `undefined` is omitted, so a hole keeps the stored default.
- */
-function mergeParseOptions({
-    request,
-    boundOptions,
-}: {
-    request: NormalizedParseRequestType;
-    boundOptions: RawParseOptionsType;
-}): RawParseOptionsType {
-    const merged: RawParseOptionsType = { ...boundOptions };
-
-    for (const key of request.providedKeys) {
-        const value = request.options[key];
-        if (value !== undefined) merged[key] = value;
-    }
-
-    return merged;
-}
-
-/**
  * Uses the stored format default unless this call set the field.
  *
  * `undefined` is treated as omitted so a hole does not clear the default.
@@ -296,4 +273,27 @@ function pickFormatOption<Value>({
     if (value === undefined) return boundValue;
 
     return value as Value;
+}
+
+/**
+ * Copies the stored options and lets keys on this call replace them.
+ *
+ * The stored object and its word arrays are not written to. A key whose
+ * value is `undefined` is omitted, so a hole keeps the stored default.
+ */
+function mergeParseOptions({
+    request,
+    boundOptions,
+}: {
+    request: NormalizedParseRequestType;
+    boundOptions: RawParseOptionsType;
+}): RawParseOptionsType {
+    const merged: RawParseOptionsType = { ...boundOptions };
+
+    for (const key of request.providedKeys) {
+        const value = request.options[key];
+        if (value !== undefined) merged[key] = value;
+    }
+
+    return merged;
 }
