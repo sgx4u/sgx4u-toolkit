@@ -62,6 +62,83 @@ export function isObjectDiff(value: unknown): value is ObjectDiffType {
 }
 
 /**
+ * Copies a plain object and applies each property diff.
+ *
+ * @param object - The current value. A non-plain value starts from `{}`.
+ * @param properties - Property diffs. Unchanged entries are ignored.
+ */
+function applyProperties({
+    object,
+    properties,
+    replacements,
+    functionName,
+}: {
+    object: unknown;
+    properties: Record<string, ObjectDiffType>;
+    replacements: Map<object, object>;
+    functionName: string;
+}): Record<string, unknown> {
+    const copy = copyPlain(object, functionName);
+    if (isPlainObjectValue(object)) replacements.set(object, copy);
+
+    for (const [key, diff] of Object.entries(properties)) {
+        applyProperty({ target: copy, key, diff, replacements, functionName });
+    }
+
+    rebindCopy({ copy, replacements, functionName });
+    return copy;
+}
+
+/**
+ * Rebuilds an array from original indexes.
+ *
+ * An added diff at an existing index inserts the new value and keeps the
+ * original element after it. A removed diff omits that index. Later elements
+ * shift with those edits.
+ *
+ * @param object - The current value. A non-array is treated as empty.
+ * @param items - Index diffs. The last diff for an index wins.
+ */
+function applyItems({
+    object,
+    items,
+    replacements,
+    functionName,
+}: {
+    object: unknown;
+    items: Array<{ index: number; diff: ObjectDiffType }>;
+    replacements: Map<object, object>;
+    functionName: string;
+}): unknown[] {
+    const source = Array.isArray(object) ? object : [];
+    const byIndex = new Map<number, ObjectDiffType>();
+    let maxIndex = source.length - 1;
+    for (const item of items) {
+        byIndex.set(item.index, item.diff);
+        if (item.index > maxIndex) {
+            maxIndex = item.index;
+        }
+    }
+
+    const result: unknown[] = [];
+    if (Array.isArray(object)) replacements.set(object, result);
+
+    for (let index = 0; index <= maxIndex; index += 1) {
+        appendIndex({
+            result,
+            source,
+            index,
+            diff: byIndex.get(index),
+            replacements,
+            functionName,
+        });
+    }
+
+    rebindCopy({ copy: result, replacements, functionName });
+    return result;
+}
+
+/**
  * Validates one diff node.
  *
  * @param value - The candidate.
@@ -92,132 +169,41 @@ function isDiffNode({
 }
 
 /**
- * Checks the discriminator and the fields that belong to it.
+ * Copies own enumerable keys onto a new dictionary.
  *
- * @param stack - Diff objects currently being validated.
- * @param done - Diff objects that already passed validation.
- * @returns `true` when the shape matches `ObjectDiffType`.
+ * A null prototype stays null. A value that is not a plain object yields `{}`.
  */
-function hasDiffShape({
-    value,
-    stack,
-    done,
-}: {
-    value: Record<string, unknown>;
-    stack: Set<object>;
-    done: Set<object>;
-}): boolean {
-    const kind = value.kind;
-    if (kind === "unchanged") return true;
-    if (kind === "added" || kind === "removed") {
-        return Object.hasOwn(value, "value");
+function copyPlain(
+    object: unknown,
+    functionName: string,
+): Record<string, unknown> {
+    if (!isPlainObjectValue(object)) return {};
+
+    const target = createDictionary(object);
+    for (const key of Object.keys(object)) {
+        writeOwnProperty({
+            functionName,
+            target,
+            key,
+            value: readOwnProperty({ value: object, key }),
+            prototypeKeys: "keep",
+        });
     }
 
-    if (kind === "changed") {
-        return Object.hasOwn(value, "from") && Object.hasOwn(value, "to");
+    for (const symbol of Object.getOwnPropertySymbols(object)) {
+        const descriptor = Object.getOwnPropertyDescriptor(object, symbol);
+        if (descriptor?.enumerable === true && "value" in descriptor) {
+            writeOwnProperty({
+                functionName,
+                target,
+                key: symbol,
+                value: descriptor.value,
+                prototypeKeys: "keep",
+            });
+        }
     }
 
-    if (kind === "object") {
-        return isPropertyMap({ value: value.properties, stack, done });
-    }
-
-    if (kind === "array") {
-        return isItemList({ value: value.items, stack, done });
-    }
-
-    return false;
-}
-
-/**
- * Whether `value` is a map of valid diffs.
- *
- * @param value - The `properties` field.
- * @param stack - Diff objects currently being validated.
- * @param done - Diff objects that already passed validation.
- */
-function isPropertyMap({
-    value,
-    stack,
-    done,
-}: {
-    value: unknown;
-    stack: Set<object>;
-    done: Set<object>;
-}): boolean {
-    if (!isPlainObjectValue(value)) return false;
-
-    for (const key of Object.keys(value)) {
-        if (!isDiffNode({ value: value[key], stack, done })) return false;
-    }
-
-    return true;
-}
-
-/**
- * Whether `value` is a list of `{ index, diff }` entries.
- *
- * @param value - The `items` field.
- * @param stack - Diff objects currently being validated.
- * @param done - Diff objects that already passed validation.
- * @returns `true` when every entry is valid.
- */
-function isItemList({
-    value,
-    stack,
-    done,
-}: {
-    value: unknown;
-    stack: Set<object>;
-    done: Set<object>;
-}): boolean {
-    if (!Array.isArray(value)) return false;
-
-    for (const item of value) {
-        if (!isPlainObjectValue(item)) return false;
-
-        const index = item.index;
-        if (typeof index !== "number" || !isSafeIndex(index)) return false;
-        if (!isDiffNode({ value: item.diff, stack, done })) return false;
-    }
-
-    return true;
-}
-
-/**
- * Whether `index` can address an array slot.
- *
- * @returns `true` for a safe integer that is not negative.
- */
-function isSafeIndex(index: number): boolean {
-    return Number.isSafeInteger(index) && index >= 0;
-}
-
-/**
- * Copies a plain object and applies each property diff.
- *
- * @param object - The current value. A non-plain value starts from `{}`.
- * @param properties - Property diffs. Unchanged entries are ignored.
- */
-function applyProperties({
-    object,
-    properties,
-    replacements,
-    functionName,
-}: {
-    object: unknown;
-    properties: Record<string, ObjectDiffType>;
-    replacements: Map<object, object>;
-    functionName: string;
-}): Record<string, unknown> {
-    const copy = copyPlain(object, functionName);
-    if (isPlainObjectValue(object)) replacements.set(object, copy);
-
-    for (const [key, diff] of Object.entries(properties)) {
-        applyProperty({ target: copy, key, diff, replacements, functionName });
-    }
-
-    rebindCopy({ copy, replacements, functionName });
-    return copy;
+    return target;
 }
 
 /**
@@ -286,52 +272,41 @@ function applyProperty({
 }
 
 /**
- * Rebuilds an array from original indexes.
+ * Points copied properties at the new containers instead of the inputs.
  *
- * An added diff at an existing index inserts the new value and keeps the
- * original element after it. A removed diff omits that index. Later elements
- * shift with those edits.
- *
- * @param object - The current value. A non-array is treated as empty.
- * @param items - Index diffs. The last diff for an index wins.
+ * The diff records a cycle as unchanged, so the shallow copy still holds the
+ * original object. Replacing that reference keeps the cycle on the result.
  */
-function applyItems({
-    object,
-    items,
+function rebindCopy({
+    copy,
     replacements,
     functionName,
 }: {
-    object: unknown;
-    items: Array<{ index: number; diff: ObjectDiffType }>;
+    copy: object;
     replacements: Map<object, object>;
     functionName: string;
-}): unknown[] {
-    const source = Array.isArray(object) ? object : [];
-    const byIndex = new Map<number, ObjectDiffType>();
-    let maxIndex = source.length - 1;
-    for (const item of items) {
-        byIndex.set(item.index, item.diff);
-        if (item.index > maxIndex) {
-            maxIndex = item.index;
-        }
-    }
+}): void {
+    // copyPlain only copies enumerable data symbols; a rebuilt array has none.
+    const keys: PropertyKey[] = [
+        ...Object.keys(copy),
+        ...Object.getOwnPropertySymbols(copy),
+    ];
 
-    const result: unknown[] = [];
-    if (Array.isArray(object)) replacements.set(object, result);
+    for (const key of keys) {
+        const value = readOwnProperty({ value: copy, key });
+        if (typeof value !== "object" || value === null) continue;
 
-    for (let index = 0; index <= maxIndex; index += 1) {
-        appendIndex({
-            result,
-            source,
-            index,
-            diff: byIndex.get(index),
-            replacements,
+        const replacement = replacements.get(value);
+        if (replacement === undefined) continue;
+
+        writeOwnProperty({
             functionName,
+            target: copy,
+            key,
+            value: replacement,
+            prototypeKeys: "keep",
         });
     }
-
-    rebindCopy({ copy: result, replacements, functionName });
-    return result;
 }
 
 /**
@@ -381,6 +356,43 @@ function appendIndex({
 }
 
 /**
+ * Checks the discriminator and the fields that belong to it.
+ *
+ * @param stack - Diff objects currently being validated.
+ * @param done - Diff objects that already passed validation.
+ * @returns `true` when the shape matches `ObjectDiffType`.
+ */
+function hasDiffShape({
+    value,
+    stack,
+    done,
+}: {
+    value: Record<string, unknown>;
+    stack: Set<object>;
+    done: Set<object>;
+}): boolean {
+    const kind = value.kind;
+    if (kind === "unchanged") return true;
+    if (kind === "added" || kind === "removed") {
+        return Object.hasOwn(value, "value");
+    }
+
+    if (kind === "changed") {
+        return Object.hasOwn(value, "from") && Object.hasOwn(value, "to");
+    }
+
+    if (kind === "object") {
+        return isPropertyMap({ value: value.properties, stack, done });
+    }
+
+    if (kind === "array") {
+        return isItemList({ value: value.items, stack, done });
+    }
+
+    return false;
+}
+
+/**
  * Copies one source element, leaving a hole when the index is missing.
  *
  * `push(undefined)` would store an own `undefined` and stop matching the hole.
@@ -403,77 +415,65 @@ function appendSourceElement({
 }
 
 /**
- * Points copied properties at the new containers instead of the inputs.
+ * Whether `value` is a map of valid diffs.
  *
- * The diff records a cycle as unchanged, so the shallow copy still holds the
- * original object. Replacing that reference keeps the cycle on the result.
+ * @param value - The `properties` field.
+ * @param stack - Diff objects currently being validated.
+ * @param done - Diff objects that already passed validation.
  */
-function rebindCopy({
-    copy,
-    replacements,
-    functionName,
+function isPropertyMap({
+    value,
+    stack,
+    done,
 }: {
-    copy: object;
-    replacements: Map<object, object>;
-    functionName: string;
-}): void {
-    // copyPlain only copies enumerable data symbols; a rebuilt array has none.
-    const keys: PropertyKey[] = [
-        ...Object.keys(copy),
-        ...Object.getOwnPropertySymbols(copy),
-    ];
+    value: unknown;
+    stack: Set<object>;
+    done: Set<object>;
+}): boolean {
+    if (!isPlainObjectValue(value)) return false;
 
-    for (const key of keys) {
-        const value = readOwnProperty({ value: copy, key });
-        if (typeof value !== "object" || value === null) continue;
-
-        const replacement = replacements.get(value);
-        if (replacement === undefined) continue;
-
-        writeOwnProperty({
-            functionName,
-            target: copy,
-            key,
-            value: replacement,
-            prototypeKeys: "keep",
-        });
+    for (const key of Object.keys(value)) {
+        if (!isDiffNode({ value: value[key], stack, done })) return false;
     }
+
+    return true;
 }
 
 /**
- * Copies own enumerable keys onto a new dictionary.
+ * Whether `value` is a list of `{ index, diff }` entries.
  *
- * A null prototype stays null. A value that is not a plain object yields `{}`.
+ * @param value - The `items` field.
+ * @param stack - Diff objects currently being validated.
+ * @param done - Diff objects that already passed validation.
+ * @returns `true` when every entry is valid.
  */
-function copyPlain(
-    object: unknown,
-    functionName: string,
-): Record<string, unknown> {
-    if (!isPlainObjectValue(object)) return {};
+function isItemList({
+    value,
+    stack,
+    done,
+}: {
+    value: unknown;
+    stack: Set<object>;
+    done: Set<object>;
+}): boolean {
+    if (!Array.isArray(value)) return false;
 
-    const target = createDictionary(object);
-    for (const key of Object.keys(object)) {
-        writeOwnProperty({
-            functionName,
-            target,
-            key,
-            value: readOwnProperty({ value: object, key }),
-            prototypeKeys: "keep",
-        });
+    for (const item of value) {
+        if (!isPlainObjectValue(item)) return false;
+
+        const index = item.index;
+        if (typeof index !== "number" || !isSafeIndex(index)) return false;
+        if (!isDiffNode({ value: item.diff, stack, done })) return false;
     }
 
-    for (const symbol of Object.getOwnPropertySymbols(object)) {
-        const descriptor = Object.getOwnPropertyDescriptor(object, symbol);
-        if (descriptor?.enumerable === true && "value" in descriptor) {
-            writeOwnProperty({
-                functionName,
-                target,
-                key: symbol,
-                value: descriptor.value,
-                prototypeKeys: "keep",
-            });
-        }
-    }
+    return true;
+}
 
-    return target;
+/**
+ * Whether `index` can address an array slot.
+ *
+ * @returns `true` for a safe integer that is not negative.
+ */
+function isSafeIndex(index: number): boolean {
+    return Number.isSafeInteger(index) && index >= 0;
 }

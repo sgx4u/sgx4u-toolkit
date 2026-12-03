@@ -68,40 +68,6 @@ function readUUIDOptions(
 }
 
 /**
- * Reads the `version` option.
- *
- * @throws {@link TypeError} When `value` is present and is not a number or a string.
- * @throws {@link RangeError} When the version is not supported. `0` and `9` throw.
- */
-function readUUIDVersion(value: unknown): UUIDVersionType {
-    if (value === undefined || value === "any") return "any";
-    if (value === "nil" || value === "max") return value;
-    if (
-        typeof value === "number" &&
-        Number.isInteger(value) &&
-        value >= 1 &&
-        value <= 8
-    ) {
-        return value as UUIDVersionType;
-    }
-
-    if (typeof value === "number" || typeof value === "string") {
-        throw new RangeError(
-            formatExpectedError(
-                "isUUID",
-                "version",
-                '1 through 8, "any", "nil", or "max"',
-                value,
-            ),
-        );
-    }
-
-    throw new TypeError(
-        formatExpectedError("isUUID", "version", "a number or a string", value),
-    );
-}
-
-/**
  * Whether `value` is a UUID for `options`.
  *
  * @param options - Version and URN flag.
@@ -132,6 +98,40 @@ function matchesUUID({
     return (
         hasVersion({ identifier: normalized, version: options.version }) &&
         hasVariant(normalized)
+    );
+}
+
+/**
+ * Reads the `version` option.
+ *
+ * @throws {@link TypeError} When `value` is present and is not a number or a string.
+ * @throws {@link RangeError} When the version is not supported. `0` and `9` throw.
+ */
+function readUUIDVersion(value: unknown): UUIDVersionType {
+    if (value === undefined || value === "any") return "any";
+    if (value === "nil" || value === "max") return value;
+    if (
+        typeof value === "number" &&
+        Number.isInteger(value) &&
+        value >= 1 &&
+        value <= 8
+    ) {
+        return value as UUIDVersionType;
+    }
+
+    if (typeof value === "number" || typeof value === "string") {
+        throw new RangeError(
+            formatExpectedError(
+                "isUUID",
+                "version",
+                '1 through 8, "any", "nil", or "max"',
+                value,
+            ),
+        );
+    }
+
+    throw new TypeError(
+        formatExpectedError("isUUID", "version", "a number or a string", value),
     );
 }
 

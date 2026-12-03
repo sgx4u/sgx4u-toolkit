@@ -45,6 +45,7 @@ export function listCircularPaths(valueOrArguments: unknown): string[] {
         value: resolved.value,
         path: [],
         ancestors: new Set(),
+        cleared: new Set(),
         paths,
         pathStyle: resolved.pathStyle,
         pathDelimiter: resolved.pathDelimiter,
@@ -104,12 +105,15 @@ function readDelimiter(value: unknown): string {
  * without being treated as a cycle. A child that is an ancestor is recorded
  * and not entered.
  *
+ * @param cleared - Nodes whose whole subtree has no cycle edge, so a shared
+ * node is walked once instead of once per path that reaches it.
  * @param paths - Formatted cycle paths. This array is mutated.
  */
 function collectCycles({
     value,
     path,
     ancestors,
+    cleared,
     paths,
     pathStyle,
     pathDelimiter,
@@ -117,12 +121,20 @@ function collectCycles({
     value: unknown;
     path: readonly PathSegmentType[];
     ancestors: Set<object>;
+    cleared: Set<object>;
     paths: string[];
     pathStyle: PathStyleType;
     pathDelimiter: string;
 }): void {
-    if (!isObjectLikeValue(value) || ancestors.has(value)) return;
+    if (
+        !isObjectLikeValue(value) ||
+        ancestors.has(value) ||
+        cleared.has(value)
+    ) {
+        return;
+    }
 
+    const recorded = paths.length;
     ancestors.add(value);
     forEachChild({
         value,
@@ -142,6 +154,7 @@ function collectCycles({
                 value: child,
                 path: edge,
                 ancestors,
+                cleared,
                 paths,
                 pathStyle,
                 pathDelimiter,
@@ -149,6 +162,7 @@ function collectCycles({
         },
     });
     ancestors.delete(value);
+    if (paths.length === recorded) cleared.add(value);
 }
 
 /** Turns a child key into a path segment. */

@@ -146,6 +146,20 @@ function buildRange({
     return values;
 }
 
+function finiteRangeError(end: number): RangeError {
+    return new RangeError(
+        `\`end\` must produce a finite range; received ${end}.`,
+    );
+}
+
+/**
+ * @returns `true` when the two numbers are within a small relative tolerance.
+ */
+function isNear({ left, right }: { left: number; right: number }): boolean {
+    const scale = Math.max(1, Math.abs(left), Math.abs(right));
+    return Math.abs(left - right) <= 1e-9 * scale;
+}
+
 /**
  * @returns `true` when `value` has not reached `end`.
  */
@@ -161,18 +175,4 @@ function isStrictlyBefore({
     if (step > 0) return value < end;
 
     return value > end;
-}
-
-/**
- * @returns `true` when the two numbers are within a small relative tolerance.
- */
-function isNear({ left, right }: { left: number; right: number }): boolean {
-    const scale = Math.max(1, Math.abs(left), Math.abs(right));
-    return Math.abs(left - right) <= 1e-9 * scale;
-}
-
-function finiteRangeError(end: number): RangeError {
-    return new RangeError(
-        `\`end\` must produce a finite range; received ${end}.`,
-    );
 }

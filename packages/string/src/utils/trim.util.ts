@@ -41,25 +41,6 @@ export function readTrimCall({
 }
 
 /**
- * Whether `grapheme` should be trimmed.
- *
- * @param charactersToTrim - Graphemes to remove, or `undefined` for whitespace.
- */
-function isTrimGrapheme({
-    grapheme,
-    charactersToTrim,
-}: {
-    grapheme: string;
-    charactersToTrim: ReadonlySet<string> | undefined;
-}): boolean {
-    if (charactersToTrim === undefined) {
-        return /^\p{White_Space}+$/u.test(grapheme);
-    }
-
-    return charactersToTrim.has(grapheme);
-}
-
-/**
  * Trims matching graphemes from the chosen ends.
  *
  * @param characters - Graphemes to remove, or `undefined` for whitespace.
@@ -109,4 +90,23 @@ export function trimUnits({
     }
 
     return graphemes.slice(start, end).join("");
+}
+
+/**
+ * Whether `grapheme` should be trimmed.
+ *
+ * @param charactersToTrim - Graphemes to remove, or `undefined` for whitespace.
+ */
+function isTrimGrapheme({
+    grapheme,
+    charactersToTrim,
+}: {
+    grapheme: string;
+    charactersToTrim: ReadonlySet<string> | undefined;
+}): boolean {
+    if (charactersToTrim === undefined) {
+        return /^\p{White_Space}+$/u.test(grapheme);
+    }
+
+    return charactersToTrim.has(grapheme);
 }

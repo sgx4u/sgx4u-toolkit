@@ -493,61 +493,6 @@ export function createNumber<
     return Object.freeze(instance) as NumberInstanceType<Config>;
 }
 
-function formatDefaults(bound: BoundConfigType): {
-    locale?: string | readonly string[];
-    roundingMode: RoundingModeType;
-    useGrouping: UseGroupingType;
-    numberingSystem?: string;
-    compactDisplay: CompactDisplayType;
-    signDisplay: SignDisplayType;
-    trailingZeroDisplay: TrailingZeroDisplayType;
-} {
-    return {
-        roundingMode: bound.roundingMode,
-        useGrouping: bound.useGrouping,
-        compactDisplay: bound.compactDisplay,
-        signDisplay: bound.signDisplay,
-        trailingZeroDisplay: bound.trailingZeroDisplay,
-        ...(bound.locale === undefined ? {} : { locale: bound.locale }),
-        ...(bound.numberingSystem === undefined
-            ? {}
-            : { numberingSystem: bound.numberingSystem }),
-    };
-}
-
-function withDefaults<ArgumentRecord extends object, Result>(
-    targetFunction: (callArguments: ArgumentRecord) => Result,
-    defaults: {
-        [Key in keyof ArgumentRecord]?: ArgumentRecord[Key] | undefined;
-    },
-): (callArguments: ArgumentRecord) => Result {
-    return (callArguments) =>
-        targetFunction(merge({ callArguments, defaults }));
-}
-
-function merge<ArgumentRecord extends object>({
-    callArguments,
-    defaults,
-}: {
-    callArguments: ArgumentRecord;
-    defaults: Partial<ArgumentRecord>;
-}): ArgumentRecord {
-    const merged: Record<string, unknown> = {};
-    for (const [key, value] of Object.entries(defaults)) {
-        if (value !== undefined) {
-            merged[key] = value;
-        }
-    }
-
-    for (const [key, value] of Object.entries(callArguments)) {
-        if (value !== undefined) {
-            merged[key] = value;
-        }
-    }
-
-    return merged as ArgumentRecord;
-}
-
 function validateConfig(config: NumberConfigType): void {
     if (config.locale !== undefined) {
         assertLocale({
@@ -643,6 +588,61 @@ function validateConfig(config: NumberConfigType): void {
         value: config.relativeTolerance,
         argumentName: "config.relativeTolerance",
     });
+}
+
+function withDefaults<ArgumentRecord extends object, Result>(
+    targetFunction: (callArguments: ArgumentRecord) => Result,
+    defaults: {
+        [Key in keyof ArgumentRecord]?: ArgumentRecord[Key] | undefined;
+    },
+): (callArguments: ArgumentRecord) => Result {
+    return (callArguments) =>
+        targetFunction(merge({ callArguments, defaults }));
+}
+
+function formatDefaults(bound: BoundConfigType): {
+    locale?: string | readonly string[];
+    roundingMode: RoundingModeType;
+    useGrouping: UseGroupingType;
+    numberingSystem?: string;
+    compactDisplay: CompactDisplayType;
+    signDisplay: SignDisplayType;
+    trailingZeroDisplay: TrailingZeroDisplayType;
+} {
+    return {
+        roundingMode: bound.roundingMode,
+        useGrouping: bound.useGrouping,
+        compactDisplay: bound.compactDisplay,
+        signDisplay: bound.signDisplay,
+        trailingZeroDisplay: bound.trailingZeroDisplay,
+        ...(bound.locale === undefined ? {} : { locale: bound.locale }),
+        ...(bound.numberingSystem === undefined
+            ? {}
+            : { numberingSystem: bound.numberingSystem }),
+    };
+}
+
+function merge<ArgumentRecord extends object>({
+    callArguments,
+    defaults,
+}: {
+    callArguments: ArgumentRecord;
+    defaults: Partial<ArgumentRecord>;
+}): ArgumentRecord {
+    const merged: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(defaults)) {
+        if (value !== undefined) {
+            merged[key] = value;
+        }
+    }
+
+    for (const [key, value] of Object.entries(callArguments)) {
+        if (value !== undefined) {
+            merged[key] = value;
+        }
+    }
+
+    return merged as ArgumentRecord;
 }
 
 function assertMember({

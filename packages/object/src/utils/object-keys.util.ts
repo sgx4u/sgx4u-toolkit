@@ -49,6 +49,29 @@ export function resolveKeyList(
 }
 
 /**
+ * Lists keys when `value` is object-like.
+ *
+ * @returns The keys, or `undefined` when `value` is not object-like.
+ */
+export function keysOf({
+    value,
+    includeSymbols,
+    includeNonEnumerable,
+}: {
+    value: unknown;
+    includeSymbols: boolean;
+    includeNonEnumerable: boolean;
+}): PropertyKey[] | undefined {
+    if (!isObjectLikeValue(value)) return undefined;
+
+    return listObjectKeys({
+        object: value,
+        includeSymbols,
+        includeNonEnumerable,
+    });
+}
+
+/**
  * Lists the selected keys of an object.
  *
  * @param object - An object-like value.
@@ -76,27 +99,4 @@ export function listObjectKeys({
     }
 
     return keys;
-}
-
-/**
- * Lists keys when `value` is object-like.
- *
- * @returns The keys, or `undefined` when `value` is not object-like.
- */
-export function keysOf({
-    value,
-    includeSymbols,
-    includeNonEnumerable,
-}: {
-    value: unknown;
-    includeSymbols: boolean;
-    includeNonEnumerable: boolean;
-}): PropertyKey[] | undefined {
-    if (!isObjectLikeValue(value)) return undefined;
-
-    return listObjectKeys({
-        object: value,
-        includeSymbols,
-        includeNonEnumerable,
-    });
 }

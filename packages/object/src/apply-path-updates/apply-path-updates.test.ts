@@ -203,3 +203,82 @@ describe("applyPathUpdates update entries", () => {
         ).toEqual({ a: 2 });
     });
 });
+
+describe("applyPathUpdates batches", () => {
+    it("copies a shared parent once and leaves the input alone", () => {
+        const object = { a: { b: 1, c: 2 }, z: { keep: true } };
+        const result = applyPathUpdates({
+            object,
+            updates: { "a.b": 10, "a.c": 20, "a.d": 30 },
+        }) as typeof object & { a: { d: number } };
+
+        expect(result).toEqual({
+            a: { b: 10, c: 20, d: 30 },
+            z: { keep: true },
+        });
+        expect(result.a).not.toBe(object.a);
+        expect(result.z).toBe(object.z);
+        expect(object).toEqual({ a: { b: 1, c: 2 }, z: { keep: true } });
+    });
+
+    it("does not edit an inserted value when a later update goes inside it", () => {
+        const inserted = { y: 0 };
+        const result = applyPathUpdates({
+            object: {},
+            updates: [
+                { path: "x", value: inserted },
+                { path: "x.y", value: 1 },
+            ],
+        }) as { x: { y: number } };
+
+        expect(result.x).toEqual({ y: 1 });
+        expect(inserted).toEqual({ y: 0 });
+    });
+
+    it("does not edit the input array when several indexes change", () => {
+        const list = [1, 2, 3];
+        const object = { list };
+        const result = applyPathUpdates({
+            object,
+            updates: { "list[0]": 10, "list[2]": 30 },
+        }) as { list: number[] };
+
+        expect(result.list).toEqual([10, 2, 30]);
+        expect(list).toEqual([1, 2, 3]);
+    });
+
+    it("applies many updates to one object without copying it once per update", () => {
+        const count = 12_000;
+        const object = Object.fromEntries(
+            Array.from({ length: count }, (_, index) => [
+                `key${index}`,
+                { value: index },
+            ]),
+        );
+        const updates = Object.fromEntries(
+            Object.keys(object).map((key) => [`${key}.value`, -1]),
+        );
+        const result = applyPathUpdates({ object, updates }) as typeof object;
+
+        expect(result.key0).toEqual({ value: -1 });
+        expect(result.key11999).toEqual({ value: -1 });
+        expect(object.key0).toEqual({ value: 0 });
+    });
+});
+
+describe("applyPathUpdates named properties on arrays", () => {
+    it("writes several named properties onto one copy of an array", () => {
+        const list = Object.assign([1], { first: "a" });
+        const object = { list };
+        const result = applyPathUpdates({
+            object,
+            updates: { "list.first": "b", "list.second": "c" },
+        }) as { list: number[] & { first?: string; second?: string } };
+
+        expect(result.list.first).toBe("b");
+        expect(result.list.second).toBe("c");
+        expect(result.list).not.toBe(list);
+        expect(list.first).toBe("a");
+        expect(Object.hasOwn(list, "second")).toBe(false);
+    });
+});

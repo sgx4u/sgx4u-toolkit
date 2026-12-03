@@ -46,29 +46,6 @@ export function encodeBase64Bytes({
     return encoded;
 }
 
-/**
- * Decodes standard or URL-safe Base64 into bytes.
- *
- * Padding is optional. A bad alphabet, a bad padding length, or leftover
- * bits that are not zero returns `undefined`.
- *
- * @param value - The encoded text, without surrounding whitespace.
- * @param urlSafe - When `true`, accept `-` and `_` instead of `+` and `/`.
- */
-/**
- * Drops `=` characters from the end of `value`.
- *
- * @param value - Encoded text.
- */
-function stripTrailingEquals(value: string): string {
-    let end = value.length;
-    while (end > 0 && value[end - 1] === "=") {
-        end -= 1;
-    }
-
-    return value.slice(0, end);
-}
-
 export function decodeBase64Bytes({
     value,
     urlSafe,
@@ -153,6 +130,89 @@ export function encodeUtf8(value: string): Uint8Array {
 }
 
 /**
+ * Converts a domain or label to its ASCII punycode form.
+ *
+ * Each label is mapped, then encoded directly. An input that is not a
+ * domain or label, or that is too long once encoded, returns `undefined`.
+ */
+export function domainToPunycode(value: string): string | undefined {
+    const mapped = mapDomainInput(value);
+    if (mapped.length === 0 || mapped.includes("..")) {
+        return undefined;
+    }
+
+    const encoded: string[] = [];
+    for (const label of mapped.split(".")) {
+        if (!isDomainLabel(label)) return undefined;
+        if (label.startsWith("xn--") && !isValidPunycodeLabel(label)) {
+            return undefined;
+        }
+
+        encoded.push(encodeDomainLabel(label));
+    }
+
+    return isValidEncodedDomain(encoded) ? encoded.join(".") : undefined;
+}
+
+/**
+ * Converts a punycode domain or label to Unicode.
+ *
+ * The input is mapped the same way as {@link domainToPunycode}. Labels
+ * that start with `xn--` are decoded. Other labels are kept. An input
+ * that is not a domain or label, or that is too long once encoded,
+ * returns `undefined`.
+ */
+export function domainFromPunycode(value: string): string | undefined {
+    const mapped = mapDomainInput(value);
+    if (mapped.length === 0 || mapped.includes("..")) {
+        return undefined;
+    }
+
+    const decoded: string[] = [];
+    const encoded: string[] = [];
+    for (const label of mapped.split(".")) {
+        if (!isDomainLabel(label)) return undefined;
+        if (label.startsWith("xn--")) {
+            const unicode = decodePunycodeBody(label.slice(4));
+            if (unicode === undefined || unicode.length === 0) {
+                return undefined;
+            }
+
+            decoded.push(unicode);
+            encoded.push(label);
+        } else {
+            decoded.push(label);
+            encoded.push(encodeDomainLabel(label));
+        }
+    }
+
+    return isValidEncodedDomain(encoded) ? decoded.join(".") : undefined;
+}
+
+/**
+ * Decodes standard or URL-safe Base64 into bytes.
+ *
+ * Padding is optional. A bad alphabet, a bad padding length, or leftover
+ * bits that are not zero returns `undefined`.
+ *
+ * @param value - The encoded text, without surrounding whitespace.
+ * @param urlSafe - When `true`, accept `-` and `_` instead of `+` and `/`.
+ */
+/**
+ * Drops `=` characters from the end of `value`.
+ *
+ * @param value - Encoded text.
+ */
+function stripTrailingEquals(value: string): string {
+    let end = value.length;
+    while (end > 0 && value[end - 1] === "=") {
+        end -= 1;
+    }
+
+    return value.slice(0, end);
+}
+
+/**
  * Decodes UTF-8 bytes.
  *
  * @param bytes - Bytes to decode. A `Buffer` is a `Uint8Array`.
@@ -167,60 +227,82 @@ export function decodeUtf8(bytes: Uint8Array): string | undefined {
 }
 
 /**
- * Adapts the punycode bias the way RFC 3492 specifies.
+ * Maps a domain the way UTS #46 does, as closely as a small helper can.
  *
- * @param pointCount - The number of code points produced so far.
- * @param firstTime - Whether this is the first delta.
+ * NFKC plus English lowercasing composes NFD input and folds compatibility
+ * characters such as fullwidth letters. It does not strip default-ignorable
+ * characters or treat U+3002 as a dot; those inputs fail validation. It
+ * also does not apply the Bidi Rule. `ß` and `ς` stay as themselves, which
+ * matches the URL parser's non-transitional processing.
  */
-function adaptPunycodeBias({
-    delta,
-    pointCount,
-    firstTime,
-}: {
-    delta: number;
-    pointCount: number;
-    firstTime: boolean;
-}): number {
-    let current = firstTime ? Math.floor(delta / punycodeDamp) : delta >> 1;
-    current += Math.floor(current / pointCount);
-    let threshold = 0;
-    while (
-        current > Math.floor(((punycodeBase - punycodeTmin) * punycodeTmax) / 2)
-    ) {
-        current = Math.floor(current / (punycodeBase - punycodeTmin));
-        threshold += punycodeBase;
-    }
+function mapDomainInput(value: string): string {
+    return value.normalize("NFKC").toLocaleLowerCase("en").normalize("NFKC");
+}
 
+/**
+ * Whether one mapped label has the letters, marks, numbers, and hyphens
+ * of a domain label.
+ *
+ * Numeric labels are allowed, so they are not treated as IPv4 the way a
+ * URL hostname would be. Encoded length is checked separately.
+ */
+function isDomainLabel(label: string): boolean {
     return (
-        threshold +
-        Math.floor(
-            ((punycodeBase - punycodeTmin + 1) * current) /
-                (current + punycodeSkew),
-        )
+        label.length > 0 &&
+        !label.startsWith("-") &&
+        !label.endsWith("-") &&
+        domainLabelExpression.test(label)
     );
 }
 
-/**
- * Decodes one punycode digit.
- *
- * @returns The digit from 0 through 35, or `undefined` when it is not a digit.
- */
-function punycodeDigit(character: string): number | undefined {
-    const code = character.charCodeAt(0);
-    if (code >= 48 && code <= 57) return code - 22;
-    if (code >= 97 && code <= 122) return code - 97;
+/** Whether an `xn--` label decodes to at least one character. */
+function isValidPunycodeLabel(label: string): boolean {
+    const decoded = decodePunycodeBody(label.slice(4));
 
-    return undefined;
+    return decoded !== undefined && decoded.length > 0;
 }
 
 /**
- * Encodes one punycode digit as `a`–`z` or `0`–`9`.
+ * Lowercases one domain label and encodes it when it is not already ASCII.
  *
- * @param digit - A value from 0 through 35.
+ * An `xn--` label is left as lowercase ASCII. The caller has already
+ * rejected an invalid punycode body.
  */
-function punycodeCharacter(digit: number): string {
-    return String.fromCharCode(digit + 22 + (digit < 26 ? 75 : 0));
+function encodeDomainLabel(label: string): string {
+    const lower = label.toLocaleLowerCase("en");
+    if (lower.startsWith("xn--") || isBasicAscii(lower)) {
+        return lower;
+    }
+
+    return `xn--${encodePunycodeBody(lower)}`;
 }
+
+/** Whether the ASCII labels stay within the DNS length limits. */
+function isValidEncodedDomain(labels: readonly string[]): boolean {
+    let total = labels.length - 1;
+    if (total > maxAsciiDomainLength) {
+        return false;
+    }
+
+    for (const label of labels) {
+        if (label.length > maxAsciiLabelLength) {
+            return false;
+        }
+
+        total += label.length;
+        if (total > maxAsciiDomainLength) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+const domainLabelExpression =
+    /^[\p{L}\p{N}](?:[\p{L}\p{N}\p{M}-]*[\p{L}\p{N}\p{M}])?$/u;
+
+const maxAsciiLabelLength = 63;
+const maxAsciiDomainLength = 253;
 
 /**
  * Decodes one punycode label body, without the `xn--` prefix.
@@ -281,6 +363,17 @@ function decodePunycodeBody(value: string): string | undefined {
     }
 
     return String.fromCodePoint(...output);
+}
+
+/** Whether every character in `value` is a basic ASCII code point. */
+function isBasicAscii(value: string): boolean {
+    for (let index = 0; index < value.length; index += 1) {
+        if (value.charCodeAt(index) > 127) {
+            return false;
+        }
+    }
+
+    return true;
 }
 
 /**
@@ -366,151 +459,58 @@ function encodePunycodeBody(value: string): string {
     return output;
 }
 
-/** Whether every character in `value` is a basic ASCII code point. */
-function isBasicAscii(value: string): boolean {
-    for (let index = 0; index < value.length; index += 1) {
-        if (value.charCodeAt(index) > 127) {
-            return false;
-        }
+/**
+ * Decodes one punycode digit.
+ *
+ * @returns The digit from 0 through 35, or `undefined` when it is not a digit.
+ */
+function punycodeDigit(character: string): number | undefined {
+    const code = character.charCodeAt(0);
+    if (code >= 48 && code <= 57) return code - 22;
+    if (code >= 97 && code <= 122) return code - 97;
+
+    return undefined;
+}
+
+/**
+ * Adapts the punycode bias the way RFC 3492 specifies.
+ *
+ * @param pointCount - The number of code points produced so far.
+ * @param firstTime - Whether this is the first delta.
+ */
+function adaptPunycodeBias({
+    delta,
+    pointCount,
+    firstTime,
+}: {
+    delta: number;
+    pointCount: number;
+    firstTime: boolean;
+}): number {
+    let current = firstTime ? Math.floor(delta / punycodeDamp) : delta >> 1;
+    current += Math.floor(current / pointCount);
+    let threshold = 0;
+    while (
+        current > Math.floor(((punycodeBase - punycodeTmin) * punycodeTmax) / 2)
+    ) {
+        current = Math.floor(current / (punycodeBase - punycodeTmin));
+        threshold += punycodeBase;
     }
 
-    return true;
-}
-
-/**
- * Lowercases one domain label and encodes it when it is not already ASCII.
- *
- * An `xn--` label is left as lowercase ASCII. The caller has already
- * rejected an invalid punycode body.
- */
-function encodeDomainLabel(label: string): string {
-    const lower = label.toLocaleLowerCase("en");
-    if (lower.startsWith("xn--") || isBasicAscii(lower)) {
-        return lower;
-    }
-
-    return `xn--${encodePunycodeBody(lower)}`;
-}
-
-const domainLabelExpression =
-    /^[\p{L}\p{N}](?:[\p{L}\p{N}\p{M}-]*[\p{L}\p{N}\p{M}])?$/u;
-
-const maxAsciiLabelLength = 63;
-const maxAsciiDomainLength = 253;
-
-/**
- * Maps a domain the way UTS #46 does, as closely as a small helper can.
- *
- * NFKC plus English lowercasing composes NFD input and folds compatibility
- * characters such as fullwidth letters. It does not strip default-ignorable
- * characters or treat U+3002 as a dot; those inputs fail validation. It
- * also does not apply the Bidi Rule. `ß` and `ς` stay as themselves, which
- * matches the URL parser's non-transitional processing.
- */
-function mapDomainInput(value: string): string {
-    return value.normalize("NFKC").toLocaleLowerCase("en").normalize("NFKC");
-}
-
-/**
- * Whether one mapped label has the letters, marks, numbers, and hyphens
- * of a domain label.
- *
- * Numeric labels are allowed, so they are not treated as IPv4 the way a
- * URL hostname would be. Encoded length is checked separately.
- */
-function isDomainLabel(label: string): boolean {
     return (
-        label.length > 0 &&
-        !label.startsWith("-") &&
-        !label.endsWith("-") &&
-        domainLabelExpression.test(label)
+        threshold +
+        Math.floor(
+            ((punycodeBase - punycodeTmin + 1) * current) /
+                (current + punycodeSkew),
+        )
     );
 }
 
-/** Whether the ASCII labels stay within the DNS length limits. */
-function isValidEncodedDomain(labels: readonly string[]): boolean {
-    let total = labels.length - 1;
-    if (total > maxAsciiDomainLength) {
-        return false;
-    }
-
-    for (const label of labels) {
-        if (label.length > maxAsciiLabelLength) {
-            return false;
-        }
-
-        total += label.length;
-        if (total > maxAsciiDomainLength) {
-            return false;
-        }
-    }
-
-    return true;
-}
-
 /**
- * Converts a domain or label to its ASCII punycode form.
+ * Encodes one punycode digit as `a`–`z` or `0`–`9`.
  *
- * Each label is mapped, then encoded directly. An input that is not a
- * domain or label, or that is too long once encoded, returns `undefined`.
+ * @param digit - A value from 0 through 35.
  */
-export function domainToPunycode(value: string): string | undefined {
-    const mapped = mapDomainInput(value);
-    if (mapped.length === 0 || mapped.includes("..")) {
-        return undefined;
-    }
-
-    const encoded: string[] = [];
-    for (const label of mapped.split(".")) {
-        if (!isDomainLabel(label)) return undefined;
-        if (label.startsWith("xn--") && !isValidPunycodeLabel(label)) {
-            return undefined;
-        }
-
-        encoded.push(encodeDomainLabel(label));
-    }
-
-    return isValidEncodedDomain(encoded) ? encoded.join(".") : undefined;
-}
-
-/** Whether an `xn--` label decodes to at least one character. */
-function isValidPunycodeLabel(label: string): boolean {
-    const decoded = decodePunycodeBody(label.slice(4));
-
-    return decoded !== undefined && decoded.length > 0;
-}
-
-/**
- * Converts a punycode domain or label to Unicode.
- *
- * The input is mapped the same way as {@link domainToPunycode}. Labels
- * that start with `xn--` are decoded. Other labels are kept. An input
- * that is not a domain or label, or that is too long once encoded,
- * returns `undefined`.
- */
-export function domainFromPunycode(value: string): string | undefined {
-    const mapped = mapDomainInput(value);
-    if (mapped.length === 0 || mapped.includes("..")) {
-        return undefined;
-    }
-
-    const decoded: string[] = [];
-    const encoded: string[] = [];
-    for (const label of mapped.split(".")) {
-        if (!isDomainLabel(label)) return undefined;
-        if (label.startsWith("xn--")) {
-            const unicode = decodePunycodeBody(label.slice(4));
-            if (unicode === undefined || unicode.length === 0) {
-                return undefined;
-            }
-
-            decoded.push(unicode);
-            encoded.push(label);
-        } else {
-            decoded.push(label);
-            encoded.push(encodeDomainLabel(label));
-        }
-    }
-
-    return isValidEncodedDomain(encoded) ? decoded.join(".") : undefined;
+function punycodeCharacter(digit: number): string {
+    return String.fromCharCode(digit + 22 + (digit < 26 ? 75 : 0));
 }
