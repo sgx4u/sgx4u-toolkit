@@ -76,27 +76,6 @@ function readComparison<Item>({
 }
 
 /**
- * @returns `true` when a key occurs more than once.
- */
-function hasRepeatedKey<Item>({
-    array,
-    read,
-}: {
-    array: readonly Item[];
-    read: (item: Item, index: number, array: readonly Item[]) => unknown;
-}): boolean {
-    const seen = new Set<unknown>();
-    for (let index = 0; index < array.length; index += 1) {
-        const key = read(array[index] as Item, index, array);
-        if (seen.has(key)) return true;
-
-        seen.add(key);
-    }
-
-    return false;
-}
-
-/**
  * @returns `true` when an item occurs more than once.
  */
 function hasRepeatedItem<Item>({
@@ -120,6 +99,27 @@ function hasRepeatedItem<Item>({
         }
 
         seen.push(item);
+    }
+
+    return false;
+}
+
+/**
+ * @returns `true` when a key occurs more than once.
+ */
+function hasRepeatedKey<Item>({
+    array,
+    read,
+}: {
+    array: readonly Item[];
+    read: (item: Item, index: number, array: readonly Item[]) => unknown;
+}): boolean {
+    const seen = new Set<unknown>();
+    for (let index = 0; index < array.length; index += 1) {
+        const key = read(array[index] as Item, index, array);
+        if (seen.has(key)) return true;
+
+        seen.add(key);
     }
 
     return false;
