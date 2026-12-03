@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 // Node loads this test by its `.ts` path and does not map a `.js` specifier
-// back to `.ts`, so the import names the implementation file. `src/index.ts`
-// re-exports that file, and `tsc` checks the re-export. This package's
-// `tsconfig.json` excludes `src/**/*.test.ts`, so that `.ts` specifier stays
-// out of the declaration build.
+// back to `.ts`, so the import names the implementation file. `tsconfig.json`
+// sets `allowImportingTsExtensions` (it is a `noEmit` project), so `tsc`
+// checks this file too, and `src/index.ts` re-exports the same function.
+// The build starts at `src/index.ts`, so this test stays out of `dist`.
 import { defineLibraryConfig } from "./define-library-config.ts";
 
 test("builds ESM and CommonJS with a neutral platform", () => {
@@ -45,14 +45,32 @@ test("a field set to undefined replaces the preset", () => {
     assert.deepEqual(config.format, ["esm", "cjs"]);
 });
 
+test("each call returns its own arrays", () => {
+    const first = defineLibraryConfig();
+    (first.entry as string[]).push("src/extra.ts");
+    (first.format as string[]).length = 0;
+
+    const second = defineLibraryConfig();
+    assert.deepEqual(second.entry, ["src/index.ts"]);
+    assert.deepEqual(second.format, ["esm", "cjs"]);
+});
+
 test("does not change the options object", () => {
     const options = { platform: "node" as const };
     defineLibraryConfig(options);
     assert.deepEqual(options, { platform: "node" });
 });
 
-test("a function, promise, array, or null throws", () => {
-    const rejectedValues = [() => ({}), Promise.resolve({}), [], null] as const;
+test("a function, promise, array, null, or primitive throws", () => {
+    const rejectedValues = [
+        () => ({}),
+        Promise.resolve({}),
+        [],
+        null,
+        "platform",
+        42,
+        true,
+    ] as const;
     for (const options of rejectedValues) {
         assert.throws(
             () =>
