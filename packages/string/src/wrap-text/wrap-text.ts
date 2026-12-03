@@ -71,6 +71,10 @@ export function wrapText(options: WrapTextOptionsType): string | undefined {
         .join(resolved.options.newline);
 }
 
+function measureColumns(value: string): number {
+    return measureDisplayWidth({ value, countAnsiEscapeCodes: false });
+}
+
 /** Wraps one paragraph, keeping the whitespace between words that fit. */
 function wrapParagraph({
     paragraph,
@@ -140,8 +144,4 @@ function breakWordIntoPieces({
     pieces.push(piece);
 
     return pieces;
-}
-
-function measureColumns(value: string): number {
-    return measureDisplayWidth({ value, countAnsiEscapeCodes: false });
 }

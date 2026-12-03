@@ -108,3 +108,101 @@ describe("pickPaths", () => {
         expect(({} as { polluted?: unknown }).polluted).toBeUndefined();
     });
 });
+
+describe("pickPaths containers follow the input", () => {
+    it("keeps an object whose key looks like an index as an object", () => {
+        const object = { users: { "42": { name: "Ada", age: 36 } } };
+        const result = pickPaths({ object, paths: ["users.42.name"] });
+
+        expect(result).toEqual({ users: { "42": { name: "Ada" } } });
+        expect(Array.isArray((result as typeof object).users)).toBe(false);
+    });
+
+    it("keeps an array as an array and leaves other indexes as holes", () => {
+        const result = pickPaths({
+            object: { list: [{ id: 1 }, { id: 2 }, { id: 3 }] },
+            paths: ["list[2].id"],
+        }) as { list: unknown[] };
+
+        expect(Array.isArray(result.list)).toBe(true);
+        expect(result.list.length).toBe(3);
+        expect(Object.hasOwn(result.list, 0)).toBe(false);
+        expect(result.list[2]).toEqual({ id: 3 });
+    });
+
+    it("builds one container for paths that share a parent", () => {
+        const object = { a: { b: 1, c: 2, d: 3 } };
+        const result = pickPaths({ object, paths: ["a.b", "a.c"] }) as {
+            a: object;
+        };
+
+        expect(result).toEqual({ a: { b: 1, c: 2 } });
+        expect(result.a).not.toBe(object.a);
+    });
+
+    it("keeps a value picked whole when a deeper path follows", () => {
+        const object = { a: { b: 1, c: 2 } };
+        const result = pickPaths({ object, paths: ["a", "a.b"] }) as {
+            a: unknown;
+        };
+
+        expect(result.a).toBe(object.a);
+        expect(object).toEqual({ a: { b: 1, c: 2 } });
+    });
+
+    it("replaces a partial copy when a shallower path follows", () => {
+        const object = { a: { b: 1, c: 2 } };
+        const result = pickPaths({ object, paths: ["a.b", "a"] }) as {
+            a: unknown;
+        };
+
+        expect(result.a).toBe(object.a);
+    });
+
+    it("keeps a null-prototype container null-prototype", () => {
+        const inner = Object.assign(Object.create(null) as object, {
+            b: 1,
+            c: 2,
+        });
+        const result = pickPaths({
+            object: { a: inner },
+            paths: ["a.b"],
+        }) as { a: object };
+
+        expect(Object.getPrototypeOf(result.a)).toBeNull();
+        expect(result.a).toEqual(Object.assign(Object.create(null), { b: 1 }));
+    });
+
+    it("picks many paths from one object without copying it once per path", () => {
+        const count = 12_000;
+        const object = Object.fromEntries(
+            Array.from({ length: count }, (_, index) => [
+                `key${index}`,
+                { value: index },
+            ]),
+        );
+        const paths = Object.keys(object).map((key) => `${key}.value`);
+        const result = pickPaths({ object, paths }) as Record<
+            string,
+            { value: number }
+        >;
+
+        expect(Object.keys(result)).toHaveLength(count);
+        expect(result.key11999).toEqual({ value: 11_999 });
+    });
+});
+
+describe("pickPaths named properties on arrays", () => {
+    it("copies a non-index property of an array into a new array", () => {
+        const tagged = Object.assign([1, 2], { tag: "x", other: "y" });
+        const result = pickPaths({
+            object: { list: tagged },
+            paths: ["list.tag"],
+        }) as { list: unknown[] & { tag?: string; other?: string } };
+
+        expect(Array.isArray(result.list)).toBe(true);
+        expect(result.list.tag).toBe("x");
+        expect(result.list.other).toBeUndefined();
+        expect(result.list).toHaveLength(0);
+    });
+});

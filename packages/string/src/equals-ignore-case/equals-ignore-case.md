@@ -46,7 +46,7 @@ equalsIgnoreCase({ first: "A", second: "a" });
 
 ## Edge cases
 
-`é` and `e` are not equal. Case is ignored and accents still matter, because the collator sensitivity is `"accent"`. `Café` equals `café`. `café` does not equal `cafe`. A non-string returns `false`. Accents still matter, because the collator sensitivity is `accent`.
+`é` and `e` are not equal. Case is ignored and accents still matter, because the collator sensitivity is `"accent"`. `Café` equals `café`. `café` does not equal `cafe`. A non-string returns `false`. Accents still matter, because the collator sensitivity is `accent`. Throws `TypeError` when `locale` is not a string or a list of strings. Throws `RangeError` when `locale` is empty.
 
 ## Related
 
