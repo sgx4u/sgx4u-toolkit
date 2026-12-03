@@ -10,10 +10,10 @@ export function describeDroppedKeyword(
 ): string {
     const amount = finiteNumber(value);
     if (keyword === "minLength" && amount !== undefined) {
-        return `Must be at least ${amount} characters.`;
+        return `Must be at least ${amount} ${noun(amount, "character")}.`;
     }
     if (keyword === "maxLength" && amount !== undefined) {
-        return `Must be at most ${amount} characters.`;
+        return `Must be at most ${amount} ${noun(amount, "character")}.`;
     }
     if (keyword === "minimum" && amount !== undefined) {
         return `Must be at least ${amount}.`;
@@ -31,22 +31,22 @@ export function describeDroppedKeyword(
         return `Must be a multiple of ${amount}.`;
     }
     if (keyword === "minItems" && amount !== undefined) {
-        return `Must have at least ${amount} items.`;
+        return `Must have at least ${amount} ${noun(amount, "item")}.`;
     }
     if (keyword === "maxItems" && amount !== undefined) {
-        return `Must have at most ${amount} items.`;
+        return `Must have at most ${amount} ${noun(amount, "item")}.`;
     }
     if (keyword === "minProperties" && amount !== undefined) {
-        return `Must have at least ${amount} properties.`;
+        return `Must have at least ${amount} ${noun(amount, "property", "properties")}.`;
     }
     if (keyword === "maxProperties" && amount !== undefined) {
-        return `Must have at most ${amount} properties.`;
+        return `Must have at most ${amount} ${noun(amount, "property", "properties")}.`;
     }
     if (keyword === "minContains" && amount !== undefined) {
-        return `Must contain at least ${amount} matching items.`;
+        return `Must contain at least ${amount} matching ${noun(amount, "item")}.`;
     }
     if (keyword === "maxContains" && amount !== undefined) {
-        return `Must contain at most ${amount} matching items.`;
+        return `Must contain at most ${amount} matching ${noun(amount, "item")}.`;
     }
     if (keyword === "pattern" && typeof value === "string") {
         return `Must match the pattern ${value}.`;
@@ -76,6 +76,15 @@ export function describeDroppedKeyword(
     }
 
     return `Dropped unsupported keyword ${keyword}.`;
+}
+
+/** `singular` for an amount of exactly 1, otherwise the plural. */
+function noun(
+    amount: string,
+    singular: string,
+    plural = `${singular}s`,
+): string {
+    return amount === "1" ? singular : plural;
 }
 
 function finiteNumber(value: unknown): string | undefined {

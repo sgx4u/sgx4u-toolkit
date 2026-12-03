@@ -2,6 +2,75 @@ const escapeCharacter = "\u001B";
 const bellCharacter = "\u0007";
 
 /**
+ * Removes ANSI escape sequences from `value`.
+ *
+ * CSI, OSC, and single-character ESC sequences are removed. The input is
+ * not changed. This is a display helper, not a security filter.
+ *
+ * @param value - Text that may contain terminal escapes.
+ * @returns A new string without those sequences.
+ */
+export function stripAnsiEscapes(value: string): string {
+    let result = "";
+    let cursor = 0;
+    while (cursor < value.length) {
+        const escapeIndex = value.indexOf(escapeCharacter, cursor);
+        if (escapeIndex === -1) {
+            result += value.slice(cursor);
+            break;
+        }
+
+        const end = readAnsiEscape({ value, index: escapeIndex });
+        result += value.slice(cursor, escapeIndex);
+        cursor = end ?? escapeIndex + 1;
+    }
+
+    return result;
+}
+
+/**
+ * Splits `value` into plain text and ANSI escape sequences, in order.
+ *
+ * @param value - Text that may contain terminal escapes.
+ * @returns A new array of parts. Adjacent plain text stays one part.
+ */
+export function splitAnsiParts(value: string): AnsiPartType[] {
+    const parts: AnsiPartType[] = [];
+    let cursor = 0;
+    while (cursor < value.length) {
+        const escapeIndex = value.indexOf(escapeCharacter, cursor);
+        if (escapeIndex === -1) {
+            break;
+        }
+
+        const end = readAnsiEscape({ value, index: escapeIndex });
+        if (end === undefined) {
+            cursor = escapeIndex + 1;
+            continue;
+        }
+
+        if (escapeIndex > cursor) {
+            parts.push({
+                text: value.slice(cursor, escapeIndex),
+                isEscape: false,
+            });
+        }
+
+        parts.push({
+            text: value.slice(escapeIndex, end),
+            isEscape: true,
+        });
+        cursor = end;
+    }
+
+    if (cursor < value.length) {
+        parts.push({ text: value.slice(cursor), isEscape: false });
+    }
+
+    return parts;
+}
+
+/**
  * Reads one ANSI escape that starts at `index`.
  *
  * CSI, OSC, and the single-character ESC Fe sequences are recognized.
@@ -26,12 +95,6 @@ function readAnsiEscape({
     if (isFeCharacter(next)) return index + 2;
 
     return undefined;
-}
-
-/** @returns `true` for `@` through `_`. */
-function isFeCharacter(character: string): boolean {
-    const code = character.charCodeAt(0);
-    return code >= 0x40 && code <= 0x5f;
 }
 
 /** @returns The index after the final CSI byte. */
@@ -77,33 +140,6 @@ function readOperatingSystemCommand({
     return undefined;
 }
 
-/**
- * Removes ANSI escape sequences from `value`.
- *
- * CSI, OSC, and single-character ESC sequences are removed. The input is
- * not changed. This is a display helper, not a security filter.
- *
- * @param value - Text that may contain terminal escapes.
- * @returns A new string without those sequences.
- */
-export function stripAnsiEscapes(value: string): string {
-    let result = "";
-    let cursor = 0;
-    while (cursor < value.length) {
-        const escapeIndex = value.indexOf(escapeCharacter, cursor);
-        if (escapeIndex === -1) {
-            result += value.slice(cursor);
-            break;
-        }
-
-        const end = readAnsiEscape({ value, index: escapeIndex });
-        result += value.slice(cursor, escapeIndex);
-        cursor = end ?? escapeIndex + 1;
-    }
-
-    return result;
-}
-
 /** One slice of a string that is either plain text or one escape sequence. */
 export type AnsiPartType = {
     text: string;
@@ -111,44 +147,8 @@ export type AnsiPartType = {
     isEscape: boolean;
 };
 
-/**
- * Splits `value` into plain text and ANSI escape sequences, in order.
- *
- * @param value - Text that may contain terminal escapes.
- * @returns A new array of parts. Adjacent plain text stays one part.
- */
-export function splitAnsiParts(value: string): AnsiPartType[] {
-    const parts: AnsiPartType[] = [];
-    let cursor = 0;
-    while (cursor < value.length) {
-        const escapeIndex = value.indexOf(escapeCharacter, cursor);
-        if (escapeIndex === -1) {
-            break;
-        }
-
-        const end = readAnsiEscape({ value, index: escapeIndex });
-        if (end === undefined) {
-            cursor = escapeIndex + 1;
-            continue;
-        }
-
-        if (escapeIndex > cursor) {
-            parts.push({
-                text: value.slice(cursor, escapeIndex),
-                isEscape: false,
-            });
-        }
-
-        parts.push({
-            text: value.slice(escapeIndex, end),
-            isEscape: true,
-        });
-        cursor = end;
-    }
-
-    if (cursor < value.length) {
-        parts.push({ text: value.slice(cursor), isEscape: false });
-    }
-
-    return parts;
+/** @returns `true` for `@` through `_`. */
+function isFeCharacter(character: string): boolean {
+    const code = character.charCodeAt(0);
+    return code >= 0x40 && code <= 0x5f;
 }

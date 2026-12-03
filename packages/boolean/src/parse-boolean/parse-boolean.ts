@@ -1,7 +1,7 @@
 import type { ParseBooleanInputType } from "./parse-boolean.type.js";
 import { normalizeParseRequest } from "../utils/normalize-parse-request.util.js";
 import { readBooleanToken } from "../utils/read-boolean-token.util.js";
-import { resolveParseSettings } from "../utils/resolve-parse-settings.util.js";
+import { resolveRequestSettings } from "../utils/resolve-parse-settings.util.js";
 
 /**
  * Turns a recognized token into `true` or `false`.
@@ -50,7 +50,7 @@ export function parseBoolean(input: ParseBooleanInputType): boolean | undefined;
 export function parseBoolean(value: unknown): boolean | undefined;
 export function parseBoolean(valueOrInput: unknown): boolean | undefined {
     const request = normalizeParseRequest(valueOrInput);
-    const settings = resolveParseSettings(request.options, "parseBoolean", "");
+    const settings = resolveRequestSettings(request, "parseBoolean");
     const parsed = readBooleanToken({ value: request.value, settings });
     if (parsed !== undefined) return parsed;
     return settings.fallback;

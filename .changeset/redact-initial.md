@@ -14,4 +14,14 @@ Added: `E164PhoneNumberDetector`, `INPhoneNumberDetector`, `NANPPhoneNumberDetec
 
 Added: `privateKeyDetector`, `openAIAPIKeyDetector`, `anthropicAPIKeyDetector`, `AWSAccessKeyIDDetector`, `GitHubTokenDetector`, `stripeAPIKeyDetector`, `slackTokenDetector`, `slackWebhookURLDetector`, `googleAPIKeyDetector`, and `JWTDetector` find secrets with rules ported from gitleaks. AWS key IDs need a documented prefix and gitleaks' entropy threshold, and IDs containing `EXAMPLE` are skipped.
 
+Fixed: `openAIAPIKeyDetector`, `anthropicAPIKeyDetector`, `stripeAPIKeyDetector`, `googleAPIKeyDetector`, and `JWTDetector` find a secret followed by any character that cannot continue it. gitleaks' terminator accepted only a quote, backtick, whitespace, semicolon, or escaped newline, so `?key=AIza…&cb=1`, `(sk_live_…)`, `<td>…</td>`, and a key at the end of a sentence were missed, as was every OpenAI project key ending in `-`.
+
+Fixed: `JWTDetector` reads each part as base64url, so a token followed by `/path`, `==`, or an escaped newline is redacted. gitleaks took those characters into the signature, and the whole match then failed `isJWT`.
+
+Fixed: `openAIAPIKeyDetector`, `anthropicAPIKeyDetector`, `AWSAccessKeyIDDetector`, `stripeAPIKeyDetector`, `googleAPIKeyDetector`, `JWTDetector`, and `slackWebhookURLDetector` find a secret right after an escaped `\n`, `\r`, or `\t`, as in a JSON string's second line.
+
+Fixed: `GitHubTokenDetector` finds `ghr_` refresh tokens, and `slackTokenDetector` finds legacy bot, configuration, legacy, and legacy workspace tokens, completing the gitleaks GitHub and Slack rules.
+
 Added: `createRedactionStream` and `createRestorationStream` on `@sgx4u/redact/stream` redact and restore text in a `TransformStream`, including values split across chunks. The redaction stream's memory is bounded: held text is capped by `maximumHeldLength` (32 768 by default), and the collision check keeps only text that could be a placeholder.
+
+Changed: `redact` now throws `redact: expected "detectors" to be an array, but received an object.` Other thrown errors in the package use the same shape, including paths such as `detectors[0]`, `holdBack`, and `formatPlaceholder`.

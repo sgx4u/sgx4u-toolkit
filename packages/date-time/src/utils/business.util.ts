@@ -9,7 +9,11 @@ import type {
 import { compareTimesOfDay } from "../compare-times-of-day/compare-times-of-day.js";
 import { isTimeOfDayInRange } from "../is-time-of-day-in-range/is-time-of-day-in-range.js";
 import { parseTimeOfDay } from "../parse-time-of-day/parse-time-of-day.js";
-import { addDurationToInstant, startOfInstant } from "./arithmetic.util.js";
+import {
+    addDurationToInstant,
+    adjacentDayStart,
+    startOfInstant,
+} from "./arithmetic.util.js";
 import {
     assertBusinessHours,
     assertWorkingDays,
@@ -17,11 +21,8 @@ import {
 import { resolveDateInput } from "./date-input.util.js";
 import { isDateValue } from "./date-value.util.js";
 import { typeError } from "./error.util.js";
-import {
-    instantFromWallTime,
-    readDateParts,
-    resolveTimeZone,
-} from "./time-zone.util.js";
+import { readDateParts, resolveTimeZone } from "./time-zone.util.js";
+import { instantOfWallTimeOnDay } from "./wall-time.util.js";
 
 const defaultWorkingDays: readonly WeekdayType[] = [1, 2, 3, 4, 5];
 const defaultWorkingHours: readonly TimeRangeType[] = [
@@ -241,13 +242,11 @@ export function adjacentBusinessDayStart({
     });
     let closedRun = 0;
     while (closedRun <= maximumClosedDays) {
-        cursor = addDurationToInstant({
+        cursor = adjacentDayStart({
             functionName: functionName,
-            epochMilliseconds: cursor,
-            duration: { days: direction },
+            dayStart: cursor,
+            direction: direction,
             timeZone: calendar.timeZone,
-            disambiguation: "compatible",
-            overflow: "constrain",
         });
         if (
             isBusinessInstant({
@@ -314,13 +313,11 @@ export function businessDaysBetween({
                 throw closedCalendarError(functionName);
             }
         }
-        cursor = addDurationToInstant({
+        cursor = adjacentDayStart({
             functionName: functionName,
-            epochMilliseconds: cursor,
-            duration: { days: 1 },
+            dayStart: cursor,
+            direction: 1,
             timeZone: calendar.timeZone,
-            disambiguation: "compatible",
-            overflow: "constrain",
         });
     }
 
@@ -389,13 +386,11 @@ export function nextBusinessOpening({
             });
             if (opening !== undefined) return opening;
         }
-        day = addDurationToInstant({
+        day = adjacentDayStart({
             functionName: functionName,
-            epochMilliseconds: day,
-            duration: { days: 1 },
+            dayStart: day,
+            direction: 1,
             timeZone: calendar.timeZone,
-            disambiguation: "compatible",
-            overflow: "constrain",
         });
     }
 
@@ -617,13 +612,11 @@ function previousWorkingSegment({
 
         if (best !== undefined) return best;
 
-        day = addDurationToInstant({
+        day = adjacentDayStart({
             functionName: functionName,
-            epochMilliseconds: day,
-            duration: { days: -1 },
+            dayStart: day,
+            direction: -1,
             timeZone: calendar.timeZone,
-            disambiguation: "compatible",
-            overflow: "constrain",
         });
     }
 
@@ -643,13 +636,11 @@ function segmentsTouchingDay({
     dayStart: number;
     calendar: ResolvedBusinessCalendarType;
 }): { start: number; end: number }[] {
-    const nextDay = addDurationToInstant({
+    const nextDay = adjacentDayStart({
         functionName: functionName,
-        epochMilliseconds: dayStart,
-        duration: { days: 1 },
+        dayStart: dayStart,
+        direction: 1,
         timeZone: calendar.timeZone,
-        disambiguation: "compatible",
-        overflow: "constrain",
     });
     const segments: { start: number; end: number }[] = [];
     if (calendar.workingHours.length === 0) {
@@ -676,40 +667,38 @@ function segmentsTouchingDay({
         for (const range of readRanges(calendar)) {
             if (range.overnight) {
                 segments.push({
-                    start: timeOnDay({
+                    start: instantOfWallTimeOnDay({
                         functionName: functionName,
                         dayStart,
                         time: range.start,
-                        calendar,
+                        timeZone: calendar.timeZone,
                     }),
                     end: nextDay,
                 });
             } else {
                 segments.push({
-                    start: timeOnDay({
+                    start: instantOfWallTimeOnDay({
                         functionName: functionName,
                         dayStart,
                         time: range.start,
-                        calendar,
+                        timeZone: calendar.timeZone,
                     }),
-                    end: timeOnDay({
+                    end: instantOfWallTimeOnDay({
                         functionName: functionName,
                         dayStart,
                         time: range.end,
-                        calendar,
+                        timeZone: calendar.timeZone,
                     }),
                 });
             }
         }
     }
 
-    const previousDay = addDurationToInstant({
+    const previousDay = adjacentDayStart({
         functionName: functionName,
-        epochMilliseconds: dayStart,
-        duration: { days: -1 },
+        dayStart: dayStart,
+        direction: -1,
         timeZone: calendar.timeZone,
-        disambiguation: "compatible",
-        overflow: "constrain",
     });
     if (
         isBusinessInstant({
@@ -722,11 +711,11 @@ function segmentsTouchingDay({
             if (range.overnight) {
                 segments.push({
                     start: dayStart,
-                    end: timeOnDay({
+                    end: instantOfWallTimeOnDay({
                         functionName: functionName,
                         dayStart,
                         time: range.end,
-                        calendar,
+                        timeZone: calendar.timeZone,
                     }),
                 });
             }
@@ -781,13 +770,11 @@ function workingSegment({
         timeZone: calendar.timeZone,
         weekStartsOn: 1,
     });
-    const nextDay = addDurationToInstant({
+    const nextDay = adjacentDayStart({
         functionName: functionName,
-        epochMilliseconds: day,
-        duration: { days: 1 },
+        dayStart: day,
+        direction: 1,
         timeZone: calendar.timeZone,
-        disambiguation: "compatible",
-        overflow: "constrain",
     });
     if (calendar.workingHours.length === 0) {
         return isBusinessInstant({ epochMilliseconds, calendar, functionName })
@@ -800,17 +787,17 @@ function workingSegment({
         for (const range of readRanges(calendar)) {
             if (!range.overnight && containsDaytime({ time, range })) {
                 return {
-                    start: timeOnDay({
+                    start: instantOfWallTimeOnDay({
                         functionName: functionName,
                         dayStart: day,
                         time: range.start,
-                        calendar,
+                        timeZone: calendar.timeZone,
                     }),
-                    end: timeOnDay({
+                    end: instantOfWallTimeOnDay({
                         functionName: functionName,
                         dayStart: day,
                         time: range.end,
-                        calendar,
+                        timeZone: calendar.timeZone,
                     }),
                 };
             }
@@ -820,11 +807,11 @@ function workingSegment({
                 compareTimesOfDay({ first: time, second: range.start })! >= 0
             ) {
                 return {
-                    start: timeOnDay({
+                    start: instantOfWallTimeOnDay({
                         functionName: functionName,
                         dayStart: day,
                         time: range.start,
-                        calendar,
+                        timeZone: calendar.timeZone,
                     }),
                     end: nextDay,
                 };
@@ -832,13 +819,11 @@ function workingSegment({
         }
     }
 
-    const previousDay = addDurationToInstant({
+    const previousDay = adjacentDayStart({
         functionName: functionName,
-        epochMilliseconds: day,
-        duration: { days: -1 },
+        dayStart: day,
+        direction: -1,
         timeZone: calendar.timeZone,
-        disambiguation: "compatible",
-        overflow: "constrain",
     });
     if (
         isBusinessInstant({
@@ -854,11 +839,11 @@ function workingSegment({
             ) {
                 return {
                     start: day,
-                    end: timeOnDay({
+                    end: instantOfWallTimeOnDay({
                         functionName: functionName,
                         dayStart: day,
                         time: range.end,
-                        calendar,
+                        timeZone: calendar.timeZone,
                     }),
                 };
             }
@@ -884,14 +869,21 @@ function earliestOpeningOnOrAfter({
 
     let earliestOpening: number | undefined;
     for (const range of readRanges(calendar)) {
-        const opening = timeOnDay({
+        const opening = instantOfWallTimeOnDay({
             functionName: functionName,
             dayStart,
             time: range.start,
-            calendar,
+            timeZone: calendar.timeZone,
         });
         if (
             opening >= earliest &&
+            !isEmptyRange({
+                functionName: functionName,
+                dayStart,
+                range,
+                opening,
+                calendar,
+            }) &&
             (earliestOpening === undefined || opening < earliestOpening)
         ) {
             earliestOpening = opening;
@@ -899,6 +891,31 @@ function earliestOpeningOnOrAfter({
     }
 
     return earliestOpening;
+}
+
+/** Whether a daylight-saving gap removes every instant of a same-day window. */
+function isEmptyRange({
+    dayStart,
+    range,
+    opening,
+    calendar,
+    functionName,
+}: {
+    functionName: string;
+    dayStart: number;
+    range: ParsedWorkingRangeType;
+    opening: number;
+    calendar: ResolvedBusinessCalendarType;
+}): boolean {
+    return (
+        !range.overnight &&
+        instantOfWallTimeOnDay({
+            functionName: functionName,
+            dayStart,
+            time: range.end,
+            timeZone: calendar.timeZone,
+        }) <= opening
+    );
 }
 
 /** A working window with its bounds parsed. */
@@ -959,38 +976,6 @@ function timeOn({
         second: parts.second,
         millisecond: parts.millisecond,
     };
-}
-
-function timeOnDay({
-    dayStart,
-    time,
-    calendar,
-    functionName,
-}: {
-    functionName: string;
-    dayStart: number;
-    time: TimeOfDayType;
-    calendar: ResolvedBusinessCalendarType;
-}): number {
-    const parts = readDateParts({
-        epochMilliseconds: dayStart,
-        timeZone: calendar.timeZone,
-    });
-
-    return instantFromWallTime({
-        functionName: functionName,
-        parts: {
-            year: parts.year,
-            month: parts.month,
-            day: parts.day,
-            hour: time.hour,
-            minute: time.minute,
-            second: time.second,
-            millisecond: time.millisecond,
-        },
-        timeZone: calendar.timeZone,
-        disambiguation: "compatible",
-    });
 }
 
 function containsDaytime({

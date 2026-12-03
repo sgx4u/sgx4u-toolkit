@@ -83,4 +83,4 @@ combinatorics.getPairs([1, 2, 3]);
 
 Returns the combinatorics helpers. Import it from `@sgx4u/array/combinatorics`.
 
-`createCombinatorics({ concurrency: 0 })` throws `RangeError`. The returned object is frozen.
+`createCombinatorics({ concurrency: 0 })` throws `RangeError`. The returned object is frozen. Throws `TypeError` when `config` is not an object, or a field has the wrong type.

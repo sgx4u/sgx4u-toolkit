@@ -112,27 +112,6 @@ export function assertUnit({
     }
 }
 
-/**
- * Returns a cached number formatter for `locale` and `options`.
- *
- * The cache is filled on first use. It is not user-visible state.
- */
-export function getNumberFormatter({
-    locale,
-    options,
-}: {
-    locale: string | readonly string[] | undefined;
-    options: Intl.NumberFormatOptions;
-}): Intl.NumberFormat {
-    const key = `${localeKey(locale)}|${stableOptionKey(options)}`;
-    const cached = formatterCache.get(key);
-    if (cached !== undefined) return cached;
-
-    const formatter = new Intl.NumberFormat(localeArgument(locale), options);
-    formatterCache.set(key, formatter);
-    return formatter;
-}
-
 /** Returns cached ordinal or cardinal plural rules for `locale`. */
 export function getPluralRules({
     locale,
@@ -222,37 +201,6 @@ export function languageOf(locale?: string | readonly string[]): string {
     return new Intl.Locale(resolved).language;
 }
 
-/** Copies a readonly locale list into the array shape `Intl` accepts. */
-export function localeArgument(
-    locale: string | readonly string[] | undefined,
-): string | string[] | undefined {
-    if (locale === undefined) return undefined;
-    if (typeof locale === "string") return locale;
-
-    return [...locale];
-}
-
-function localeKey(locale: string | readonly string[] | undefined): string {
-    if (locale === undefined) return "";
-
-    return typeof locale === "string" ? locale : locale.join("\u0000");
-}
-
-function stableOptionKey(options: Intl.NumberFormatOptions): string {
-    const keys = Object.keys(options).sort();
-    return JSON.stringify(options, keys);
-}
-
-function partValue({
-    parts,
-    type,
-}: {
-    parts: Intl.NumberFormatPart[];
-    type: string;
-}): string | undefined {
-    return parts.find((part) => part.type === type)?.value;
-}
-
 function readDigits(
     locale: string | readonly string[] | undefined,
 ): readonly string[] {
@@ -269,4 +217,56 @@ function readDigits(
     }
 
     return digits;
+}
+
+/**
+ * Returns a cached number formatter for `locale` and `options`.
+ *
+ * The cache is filled on first use. It is not user-visible state.
+ */
+export function getNumberFormatter({
+    locale,
+    options,
+}: {
+    locale: string | readonly string[] | undefined;
+    options: Intl.NumberFormatOptions;
+}): Intl.NumberFormat {
+    const key = `${localeKey(locale)}|${stableOptionKey(options)}`;
+    const cached = formatterCache.get(key);
+    if (cached !== undefined) return cached;
+
+    const formatter = new Intl.NumberFormat(localeArgument(locale), options);
+    formatterCache.set(key, formatter);
+    return formatter;
+}
+
+function localeKey(locale: string | readonly string[] | undefined): string {
+    if (locale === undefined) return "";
+
+    return typeof locale === "string" ? locale : locale.join("\u0000");
+}
+
+/** Copies a readonly locale list into the array shape `Intl` accepts. */
+export function localeArgument(
+    locale: string | readonly string[] | undefined,
+): string | string[] | undefined {
+    if (locale === undefined) return undefined;
+    if (typeof locale === "string") return locale;
+
+    return [...locale];
+}
+
+function partValue({
+    parts,
+    type,
+}: {
+    parts: Intl.NumberFormatPart[];
+    type: string;
+}): string | undefined {
+    return parts.find((part) => part.type === type)?.value;
+}
+
+function stableOptionKey(options: Intl.NumberFormatOptions): string {
+    const keys = Object.keys(options).sort();
+    return JSON.stringify(options, keys);
 }

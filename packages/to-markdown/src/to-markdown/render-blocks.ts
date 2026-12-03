@@ -268,11 +268,24 @@ function renderList(
     return renderedItems
         .map((item, index) =>
             prefixBlock(
-                item.text,
+                markerSafeText(item.text, marker),
                 isOrdered ? `${start + index}${marker}` : marker,
             ),
         )
         .join(isLoose ? "\n\n" : "\n");
+}
+
+/**
+ * Keeps an item that starts with a rule from reading as one after `- `.
+ *
+ * `- ---` is a thematic break of its own, not an item holding a rule, so
+ * a `-` list writes the rule with asterisks. The other markers do not mix
+ * with dashes into a break.
+ */
+function markerSafeText(text: string, marker: ListMarkerType): string {
+    return marker === "-" && /^---(?:\n|$)/.test(text)
+        ? `***${text.slice(3)}`
+        : text;
 }
 
 /**

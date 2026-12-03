@@ -41,4 +41,4 @@ getDisplayWidth({ value: "あ" });
 
 ## Edge cases
 
-A tab is 0 columns. A halfwidth katakana character is 1.
+A tab is 0 columns. A halfwidth katakana character is 1. Throws `TypeError` when `countAnsiEscapeCodes` is not a boolean.

@@ -1,5 +1,6 @@
 import { formatExpectedError } from "@sgx4u/internal";
 import type { ByteStandardSettingType } from "../types/byte-standard.type.js";
+import { multiplyDecimal } from "./decimal-arithmetic.util.js";
 import {
     assertCurrency,
     assertLocale,
@@ -113,7 +114,12 @@ export function parseCurrencyText({
         assertCurrency({ currency, locale, functionName });
     }
 
-    let text = value.replace(formatCharacterPattern, "");
+    let text = value.replace(formatCharacterPattern, "").trim();
+    const accounting = /^\(.*\)$/s.test(text);
+    if (accounting) {
+        text = text.slice(1, -1).trim();
+    }
+
     if (currency !== undefined) {
         for (const token of currencyTokens({ currency, locale })) {
             text = text.split(token).join("");
@@ -122,7 +128,13 @@ export function parseCurrencyText({
         text = stripLooseAffixes(text);
     }
 
-    return parseLocaleNumberText({ value: text, locale, functionName });
+    const parsed = parseLocaleNumberText({ value: text, locale, functionName });
+    if (!accounting || parsed === undefined) return parsed;
+
+    // Parentheses mean negative. A minus sign inside them contradicts that.
+    if (parsed < 0 || Object.is(parsed, -0)) return undefined;
+
+    return 0 - parsed;
 }
 
 /**
@@ -162,8 +174,8 @@ export function parseBytesText({
     const factor = byteFactor({ unit: unitText, standard });
     if (!Number.isFinite(magnitude) || factor === undefined) return undefined;
 
-    const bytes = magnitude * factor;
-    return Number.isFinite(bytes) ? bytes : undefined;
+    // A decimal product keeps `16.15 MB` at `16150000`; `16.15 * 1e6` is not.
+    return multiplyDecimal({ first: magnitude, second: factor });
 }
 
 function normalizeLocaleNumber({
@@ -290,42 +302,42 @@ function stripGroup({ text, group }: { text: string; group: string }): string {
 }
 
 /**
- * Removes one leading symbol run and one trailing non-digit run.
+ * Removes one leading run and one trailing non-digit run, keeping only the
+ * signs from them, so `-$5`, `$5-`, and `5 USD-` keep their sign.
  *
  * Used when no currency code was passed, so a mark such as `₹` can be
  * dropped before locale parsing. The scan is linear. Digits include
- * non-Latin decimal digits.
+ * non-Latin decimal digits. The Unicode minus sign counts as `-`. Two signs
+ * stay in the text, so the locale parser rejects it.
  */
 function stripLooseAffixes(text: string): string {
+    const normalized = text.replaceAll("\u2212", "-");
     let start = 0;
-    while (start < text.length && isLeadingSymbol(text.charAt(start))) {
+    while (
+        start < normalized.length &&
+        isAffixCharacter(normalized.charAt(start))
+    ) {
         start += 1;
     }
 
-    let end = text.length;
-    while (end > start && !isDecimalDigit(text.charAt(end - 1))) {
+    let end = normalized.length;
+    while (end > start && !isDecimalDigit(normalized.charAt(end - 1))) {
         end -= 1;
     }
 
-    return text.slice(start, end);
+    const signs = (normalized.slice(0, start) + normalized.slice(end)).replace(
+        /[^+-]/g,
+        "",
+    );
+
+    return `${signs}${normalized.slice(start, end)}`;
 }
 
-/** Whether `character` is a currency mark rather than part of the number. */
-function isLeadingSymbol(character: string): boolean {
-    if (isDecimalDigit(character)) return false;
-    if (
-        character === "+" ||
-        character === "-" ||
-        character === "." ||
-        character === ","
-    ) {
-        return false;
-    }
-
-    return character.trim().length > 0;
+/** Whether `character` can sit before the number: a mark, sign, or space. */
+function isAffixCharacter(character: string): boolean {
+    return !isDecimalDigit(character) && character !== "." && character !== ",";
 }
 
-/** Whether `character` is a decimal digit in any numbering system. */
 function isDecimalDigit(character: string): boolean {
     return /^\p{Nd}$/u.test(character);
 }

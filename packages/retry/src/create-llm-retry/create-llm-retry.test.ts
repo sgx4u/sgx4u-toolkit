@@ -483,4 +483,80 @@ describe("createLLMRetry", () => {
         );
         expect(() => createLLMRetry({ retries: -1 })).toThrow(RangeError);
     });
+
+    describe("readBody", () => {
+        it("is not called for a success response, whose body stays unread", async () => {
+            const readStatuses: number[] = [];
+            const client = createLLMRetry({
+                retries: 1,
+                minimumDelay: 0,
+                jitter: "none",
+                readBody: async (response) => {
+                    readStatuses.push(response.status);
+                    return response.json();
+                },
+            });
+
+            const response = (await client.retry({
+                run: () => new Response('{"ok":true}', { status: 200 }),
+            })) as Response;
+
+            expect(readStatuses).toEqual([]);
+            expect(response.bodyUsed).toBe(false);
+            await expect(response.json()).resolves.toEqual({ ok: true });
+        });
+
+        it("keeps retrying when the body cannot be read", async () => {
+            let calls = 0;
+            const client = createLLMRetry({
+                retries: 2,
+                minimumDelay: 0,
+                jitter: "none",
+                readBody: (response) => response.clone().json(),
+            });
+
+            const response = (await client.retry({
+                run: () => {
+                    calls += 1;
+                    return new Response("<html>busy</html>", { status: 429 });
+                },
+            })) as Response;
+
+            expect(calls).toBe(3);
+            expect(response.status).toBe(429);
+        });
+
+        it("keeps the header delay when the body reader throws", async () => {
+            vi.useFakeTimers();
+            try {
+                let calls = 0;
+                const client = createLLMRetry({
+                    retries: 1,
+                    minimumDelay: 0,
+                    jitter: "none",
+                    readBody: () => {
+                        throw new Error("boom");
+                    },
+                });
+                const pending = client.retry({
+                    run: () => {
+                        calls += 1;
+                        return calls === 1
+                            ? new Response(null, {
+                                  status: 429,
+                                  headers: { "retry-after": "2" },
+                              })
+                            : "done";
+                    },
+                });
+
+                await vi.advanceTimersByTimeAsync(1_999);
+                expect(calls).toBe(1);
+                await vi.advanceTimersByTimeAsync(1);
+                await expect(pending).resolves.toBe("done");
+            } finally {
+                vi.useRealTimers();
+            }
+        });
+    });
 });

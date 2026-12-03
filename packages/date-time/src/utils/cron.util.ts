@@ -1,7 +1,11 @@
 import type { CronScheduleType } from "../types/cron.type.js";
 import type { DatePartsInputType, DatePartsType } from "../types/time.type.js";
 import { MILLISECONDS_PER_DAY } from "../constants/time.constant.js";
-import { addDurationToInstant, startOfInstant } from "./arithmetic.util.js";
+import {
+    addDurationToInstant,
+    adjacentDayStart,
+    startOfInstant,
+} from "./arithmetic.util.js";
 import { daysInGregorianMonth } from "./gregorian.util.js";
 import { instantFromWallTime, readDateParts } from "./time-zone.util.js";
 
@@ -256,6 +260,7 @@ export function upcomingCronRuns({
 }): Date[] {
     const runs: Date[] = [];
     if (
+        start % 1_000 === 0 &&
         cronMatches({ schedule, epochMilliseconds: start, timeZone }) &&
         !isLaterRepeatedInstant({
             functionName: functionName,
@@ -1019,6 +1024,10 @@ function firstOfNextListedMonth({
     });
 }
 
+/**
+ * @returns The first instant of the civil day after the one that contains
+ * `epochMilliseconds`, even when midnight of either day does not exist.
+ */
 function nextDayStart({
     epochMilliseconds,
     timeZone,
@@ -1028,21 +1037,11 @@ function nextDayStart({
     epochMilliseconds: number;
     timeZone: string;
 }): number {
-    const start = startOfInstant({
+    return adjacentDayStart({
         functionName: functionName,
-        epochMilliseconds,
-        unit: "day",
+        dayStart: epochMilliseconds,
+        direction: 1,
         timeZone,
-        weekStartsOn: 1,
-    });
-
-    return addDurationToInstant({
-        functionName: functionName,
-        epochMilliseconds: start,
-        duration: { days: 1 },
-        timeZone,
-        disambiguation: "compatible",
-        overflow: "constrain",
     });
 }
 
