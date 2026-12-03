@@ -14,10 +14,10 @@ const shortestBodyLength = 64;
 const longestBlockLength = 16_384;
 const longestHeaderLength = 132;
 
-interface TextRangeType {
+type TextRangeType = {
     start: number;
     end: number;
-}
+};
 
 /**
  * Finds PEM private key blocks (`BEGIN ... PRIVATE KEY`), using the

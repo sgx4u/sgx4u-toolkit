@@ -8,7 +8,7 @@ import { createPatternDetector } from "../utils/pattern-detector.util.js";
  * Follows the IMDA National Numbering Plan: eight digits starting 3, 6, 8,
  * or 9, with no trunk prefix. A bare run of eight digits is not matched.
  */
-export const SGPhoneNumberDetector: RedactionDetectorType =
+export const SgPhoneNumberDetector: RedactionDetectorType =
     createPatternDetector({
         entityType: "PHONE_NUMBER",
         pattern:

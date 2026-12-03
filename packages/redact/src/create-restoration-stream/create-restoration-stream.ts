@@ -1,4 +1,5 @@
 import { formatExpectedError } from "@sgx4u/internal";
+import { assertArgumentsObject } from "../utils/assert-arguments-object.util.js";
 import {
     findPlaceholderAt,
     indexPlaceholders,
@@ -15,7 +16,7 @@ import type { CreateRestorationStreamArgumentsType } from "./create-restoration-
  * Only a tail that could be the start of a placeholder is held back. The
  * joined output equals `restore` on the whole text.
  *
- * @throws {@link TypeError} When `vault` is not a vault.
+ * @throws {@link TypeError} When the argument is not an object or `vault` is not a vault.
  * @example
  * const restored = modelReply.pipeThrough(createRestorationStream({ vault }));
  * // "Hello <EMA" + "IL_ADDRESS_1>!" comes out as "Hello jane@example.com!".
@@ -23,16 +24,7 @@ import type { CreateRestorationStreamArgumentsType } from "./create-restoration-
 export function createRestorationStream(
     argumentsObject: CreateRestorationStreamArgumentsType,
 ): TransformStream<string, string> {
-    if (typeof argumentsObject !== "object" || argumentsObject === null) {
-        throw new TypeError(
-            formatExpectedError(
-                "createRestorationStream",
-                "argumentsObject",
-                "an object",
-                argumentsObject,
-            ),
-        );
-    }
+    assertArgumentsObject(argumentsObject, "createRestorationStream");
     const vault = readVault(argumentsObject.vault, "createRestorationStream");
     const restorer = new StreamRestorer(vault);
 

@@ -8,7 +8,7 @@ import { createPatternDetector } from "../utils/pattern-detector.util.js";
  * Follows the TDRA numbering plan: mobile `5X` with seven more digits, or a
  * landline area code 2, 3, 4, 6, 7, or 9 with seven more digits.
  */
-export const AEPhoneNumberDetector: RedactionDetectorType =
+export const AePhoneNumberDetector: RedactionDetectorType =
     createPatternDetector({
         entityType: "PHONE_NUMBER",
         pattern:

@@ -1,32 +1,32 @@
 import { describe, expect, it } from "vitest";
 import {
-    anthropicAPIKeyDetector,
-    AWSAccessKeyIDDetector,
+    anthropicApiKeyDetector,
+    AwsAccessKeyIdDetector,
     GitHubTokenDetector,
-    googleAPIKeyDetector,
-    JWTDetector,
-    openAIAPIKeyDetector,
+    googleApiKeyDetector,
+    JwtDetector,
+    openAiApiKeyDetector,
     privateKeyDetector,
     redact,
     slackTokenDetector,
-    slackWebhookURLDetector,
-    stripeAPIKeyDetector,
+    slackWebhookUrlDetector,
+    stripeApiKeyDetector,
 } from "../index.js";
 import type { RedactionDetectorType } from "../index.js";
 
 // Every fake secret is assembled at run time, so the repository never
 // holds a string that a secret scanner would flag.
 const join = (...parts: string[]): string => parts.join("");
-const openAIMarker = join("T3Blbk", "FJ");
+const openAiMarker = join("T3Blbk", "FJ");
 const fakeSecrets = {
-    openAIProject: join(
+    openAiProject: join(
         "sk-",
         "proj-",
         "a".repeat(74),
-        openAIMarker,
+        openAiMarker,
         "b".repeat(74),
     ),
-    openAILegacy: join("sk-", "A".repeat(20), openAIMarker, "B".repeat(20)),
+    openAiLegacy: join("sk-", "A".repeat(20), openAiMarker, "B".repeat(20)),
     anthropic: join("sk-ant-", "api03-", "a".repeat(93), "AA"),
     anthropicAdmin: join("sk-ant-", "admin01-", "a".repeat(93), "AA"),
     // Made up, base 32, and above the entropy threshold.
@@ -88,27 +88,27 @@ function findValues(detector: RedactionDetectorType, text: string): string[] {
 describe("secret detectors", () => {
     it.each([
         {
-            detector: openAIAPIKeyDetector,
-            value: fakeSecrets.openAIProject,
+            detector: openAiApiKeyDetector,
+            value: fakeSecrets.openAiProject,
             scenario: "an OpenAI project key",
         },
         {
-            detector: openAIAPIKeyDetector,
-            value: fakeSecrets.openAILegacy,
+            detector: openAiApiKeyDetector,
+            value: fakeSecrets.openAiLegacy,
             scenario: "a legacy OpenAI key",
         },
         {
-            detector: anthropicAPIKeyDetector,
+            detector: anthropicApiKeyDetector,
             value: fakeSecrets.anthropic,
             scenario: "an Anthropic API key",
         },
         {
-            detector: anthropicAPIKeyDetector,
+            detector: anthropicApiKeyDetector,
             value: fakeSecrets.anthropicAdmin,
             scenario: "an Anthropic admin key",
         },
         {
-            detector: AWSAccessKeyIDDetector,
+            detector: AwsAccessKeyIdDetector,
             value: fakeSecrets.AWS,
             scenario: "an AWS access key ID",
         },
@@ -123,7 +123,7 @@ describe("secret detectors", () => {
             scenario: "a fine-grained GitHub token",
         },
         {
-            detector: stripeAPIKeyDetector,
+            detector: stripeApiKeyDetector,
             value: fakeSecrets.stripe,
             scenario: "a Stripe test key",
         },
@@ -143,16 +143,16 @@ describe("secret detectors", () => {
             scenario: "a Slack app token",
         },
         {
-            detector: slackWebhookURLDetector,
+            detector: slackWebhookUrlDetector,
             value: fakeSecrets.slackWebhook,
             scenario: "a Slack webhook URL",
         },
         {
-            detector: googleAPIKeyDetector,
+            detector: googleApiKeyDetector,
             value: fakeSecrets.google,
             scenario: "a Google API key",
         },
-        { detector: JWTDetector, value: fakeSecrets.JWT, scenario: "a JWT" },
+        { detector: JwtDetector, value: fakeSecrets.JWT, scenario: "a JWT" },
         {
             detector: privateKeyDetector,
             value: fakeSecrets.privateKey,
@@ -167,31 +167,31 @@ describe("secret detectors", () => {
     // parentheses, in markup, or at the end of a sentence was missed.
     const terminatedSecrets = [
         {
-            detector: openAIAPIKeyDetector,
-            value: fakeSecrets.openAIProject,
+            detector: openAiApiKeyDetector,
+            value: fakeSecrets.openAiProject,
             scenario: "an OpenAI project key",
         },
         {
-            detector: openAIAPIKeyDetector,
-            value: fakeSecrets.openAILegacy,
+            detector: openAiApiKeyDetector,
+            value: fakeSecrets.openAiLegacy,
             scenario: "a legacy OpenAI key",
         },
         {
-            detector: anthropicAPIKeyDetector,
+            detector: anthropicApiKeyDetector,
             value: fakeSecrets.anthropic,
             scenario: "an Anthropic key",
         },
         {
-            detector: stripeAPIKeyDetector,
+            detector: stripeApiKeyDetector,
             value: fakeSecrets.stripe,
             scenario: "a Stripe key",
         },
         {
-            detector: googleAPIKeyDetector,
+            detector: googleApiKeyDetector,
             value: fakeSecrets.google,
             scenario: "a Google API key",
         },
-        { detector: JWTDetector, value: fakeSecrets.JWT, scenario: "a JWT" },
+        { detector: JwtDetector, value: fakeSecrets.JWT, scenario: "a JWT" },
     ];
     const surroundings = [
         {
@@ -220,12 +220,12 @@ describe("secret detectors", () => {
     it.each([
         ...terminatedSecrets,
         {
-            detector: AWSAccessKeyIDDetector,
+            detector: AwsAccessKeyIdDetector,
             value: fakeSecrets.AWS,
             scenario: "an AWS access key ID",
         },
         {
-            detector: slackWebhookURLDetector,
+            detector: slackWebhookUrlDetector,
             value: fakeSecrets.slackWebhook,
             scenario: "a Slack webhook URL",
         },
@@ -246,11 +246,11 @@ describe("secret detectors", () => {
             "sk-",
             "proj-",
             "a".repeat(74),
-            openAIMarker,
+            openAiMarker,
             "b".repeat(73),
             last,
         );
-        expect(findValues(openAIAPIKeyDetector, `key: ${value}\n`)).toEqual([
+        expect(findValues(openAiApiKeyDetector, `key: ${value}\n`)).toEqual([
             value,
         ]);
     });
@@ -295,28 +295,28 @@ describe("secret detectors", () => {
 
     it.each([
         {
-            detector: googleAPIKeyDetector,
+            detector: googleApiKeyDetector,
             value: join(fakeSecrets.google, "a"),
             scenario: "a Google key that runs on into a longer token",
         },
         {
-            detector: googleAPIKeyDetector,
+            detector: googleApiKeyDetector,
             value: join(fakeSecrets.google, "-x"),
             scenario: "a Google key followed by a hyphenated word",
         },
         {
-            detector: stripeAPIKeyDetector,
+            detector: stripeApiKeyDetector,
             value: join(fakeSecrets.stripe, "_backup"),
             scenario: "a Stripe key inside a longer identifier",
         },
         {
-            detector: anthropicAPIKeyDetector,
+            detector: anthropicApiKeyDetector,
             value: join(fakeSecrets.anthropic, "A"),
             scenario: "an Anthropic key that runs on",
         },
         {
-            detector: openAIAPIKeyDetector,
-            value: join(fakeSecrets.openAIProject, "b"),
+            detector: openAiApiKeyDetector,
+            value: join(fakeSecrets.openAiProject, "b"),
             scenario: "an OpenAI key that runs on",
         },
     ])("still ignores $scenario", ({ detector, value }) => {
@@ -325,22 +325,22 @@ describe("secret detectors", () => {
 
     it.each([
         {
-            detector: openAIAPIKeyDetector,
+            detector: openAiApiKeyDetector,
             value: join("sk-", "A".repeat(20), "T3BlbkFX", "B".repeat(20)),
             scenario: "an OpenAI key without the marker",
         },
         {
-            detector: anthropicAPIKeyDetector,
+            detector: anthropicApiKeyDetector,
             value: join("sk-ant-", "api03-", "a".repeat(93), "AB"),
             scenario: "an Anthropic key without the AA end",
         },
         {
-            detector: AWSAccessKeyIDDetector,
+            detector: AwsAccessKeyIdDetector,
             value: join("AKIA", "IOSFODNN7", "EXAMPL"),
             scenario: "a short AWS key ID",
         },
         {
-            detector: AWSAccessKeyIDDetector,
+            detector: AwsAccessKeyIdDetector,
             value: join("AKIA", "IOSFODNN7", "EXAMPLE1"),
             scenario: "an AWS key ID with a digit outside base 32",
         },
@@ -350,22 +350,22 @@ describe("secret detectors", () => {
             scenario: "an unknown GitHub prefix",
         },
         {
-            detector: stripeAPIKeyDetector,
+            detector: stripeApiKeyDetector,
             value: join("pk", "_test_", "a".repeat(24)),
             scenario: "a Stripe publishable key",
         },
         {
-            detector: stripeAPIKeyDetector,
+            detector: stripeApiKeyDetector,
             value: join("sk", "_test_", "a".repeat(9)),
             scenario: "a Stripe key that is too short",
         },
         {
-            detector: googleAPIKeyDetector,
+            detector: googleApiKeyDetector,
             value: join("AI", "za", "a".repeat(34)),
             scenario: "a short Google key",
         },
         {
-            detector: slackWebhookURLDetector,
+            detector: slackWebhookUrlDetector,
             value: join(
                 "https://",
                 "hooksXslack",
@@ -385,7 +385,7 @@ describe("secret detectors", () => {
             join("ey", "JzdWIiOiIxMjM0NTY3ODkwIn0"),
             "a".repeat(41),
         ].join(".");
-        expect(findValues(JWTDetector, ` ${badSignature} `)).toEqual([]);
+        expect(findValues(JwtDetector, ` ${badSignature} `)).toEqual([]);
     });
 
     it.each([
@@ -395,7 +395,7 @@ describe("secret detectors", () => {
     ])("ends a JWT before $scenario", ({ after }) => {
         // gitleaks took these characters into the signature, and the
         // whole match then failed isJWT, so the token leaked.
-        expect(findValues(JWTDetector, ` ${fakeSecrets.JWT}${after} `)).toEqual(
+        expect(findValues(JwtDetector, ` ${fakeSecrets.JWT}${after} `)).toEqual(
             [fakeSecrets.JWT],
         );
     });
@@ -431,7 +431,7 @@ describe("secret detectors", () => {
         expect(findValues(privateKeyDetector, block)).toEqual([]);
     });
 
-    describe("AWSAccessKeyIDDetector", () => {
+    describe("AwsAccessKeyIdDetector", () => {
         it.each([
             {
                 scenario: "a long-term key (AKIA)",
@@ -450,7 +450,7 @@ describe("secret detectors", () => {
                 value: join("ACCA", "X2KV7MRQ", "B5TZ3WNP"),
             },
         ])("finds $scenario", ({ value }) => {
-            expect(findValues(AWSAccessKeyIDDetector, `key=${value};`)).toEqual(
+            expect(findValues(AwsAccessKeyIdDetector, `key=${value};`)).toEqual(
                 [value],
             );
         });
@@ -493,7 +493,7 @@ describe("secret detectors", () => {
                 value: join("AKIA", "Q3MZ7TBX", "WK2RNV5DQ"),
             },
         ])("ignores $scenario", ({ value }) => {
-            expect(findValues(AWSAccessKeyIDDetector, `key=${value};`)).toEqual(
+            expect(findValues(AwsAccessKeyIdDetector, `key=${value};`)).toEqual(
                 [],
             );
         });

@@ -9,7 +9,7 @@ import type {
 import type { RedactionVaultType } from "../types/redaction-vault.type.js";
 
 /** Arguments of `createRedactionStream`. */
-export interface CreateRedactionStreamArgumentsType {
+export type CreateRedactionStreamArgumentsType = {
     /**
      * Built-in detector names and custom detectors, in tie-break order.
      *
@@ -53,12 +53,12 @@ export interface CreateRedactionStreamArgumentsType {
      * @defaultValue 32 768, twice the longest built-in match, so only a chain of overlapping matches or a custom detector reaches it.
      */
     maximumHeldLength?: number;
-}
+};
 
 /** What `createRedactionStream` returns. */
-export interface RedactionStreamType {
+export type RedactionStreamType = {
     /** Redacts the text written to it. Each chunk must be a string. */
     stream: TransformStream<string, string>;
     /** The stream's vault. It gains placeholders as text flows through. */
     vault: RedactionVaultType;
-}
+};

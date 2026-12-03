@@ -66,5 +66,20 @@ describe("restore", () => {
         expect(() => restore({ text: "", vault: undefined as never })).toThrow(
             TypeError,
         );
+        expect(() => restore(null as never)).toThrow(
+            new TypeError(
+                'restore: expected "argumentsObject" to be an object, but received null.',
+            ),
+        );
+        expect(() => restore(1 as never)).toThrow(
+            new TypeError(
+                'restore: expected "argumentsObject" to be an object, but received 1.',
+            ),
+        );
+        expect(() => restore([] as never)).toThrow(
+            new TypeError(
+                'restore: expected "argumentsObject" to be an object, but received an array of length 0.',
+            ),
+        );
     });
 });

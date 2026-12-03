@@ -4,7 +4,7 @@ import type {
 } from "../types/redaction-detector.type.js";
 
 /** What a built-in detector is made of. */
-interface PatternDetectorPartsType {
+type PatternDetectorPartsType = {
     entityType: string;
     /** A global expression whose matches are candidates. */
     pattern: RegExp;
@@ -13,7 +13,7 @@ interface PatternDetectorPartsType {
     /** Decides whether a candidate counts. Every candidate counts when omitted. */
     isValidMatch?: (value: string) => boolean;
     mask?: (value: string) => string;
-}
+};
 
 /**
  * Builds a detector from an anchored expression and a validator.

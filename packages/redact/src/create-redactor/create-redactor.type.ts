@@ -13,7 +13,7 @@ import type {
 } from "../types/redaction-finding.type.js";
 
 /** Defaults stored by `createRedactor`. A field passed to a later call wins. */
-export interface CreateRedactorArgumentsType {
+export type CreateRedactorArgumentsType = {
     /**
      * Default detectors, in tie-break order.
      *
@@ -32,12 +32,12 @@ export interface CreateRedactorArgumentsType {
      * @defaultValue `<ENTITY_TYPE_N>`
      */
     formatPlaceholder?: FormatPlaceholderType;
-}
+};
 
 /** `redact` and `restore` with a redactor's defaults applied. */
-export interface RedactorType {
+export type RedactorType = {
     /** `redact` with the stored defaults. A new vault is used unless one is passed. */
     redact: (argumentsObject: RedactArgumentsType) => RedactResultType;
     /** `restore`, unchanged. */
     restore: (argumentsObject: RestoreArgumentsType) => string;
-}
+};

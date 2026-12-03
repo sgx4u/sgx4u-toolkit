@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { emailDetector, PANDetector, redact } from "../index.js";
+import { emailDetector, PanDetector, redact } from "../index.js";
 import type { RedactionDetectorType, RedactionVaultType } from "../index.js";
 
 /** A custom detector that matches every occurrence of `word`. */
@@ -58,6 +58,22 @@ describe("redact", () => {
         ).toBe("<EMAIL_ADDRESS_1>, <EMAIL_ADDRESS_1>");
     });
 
+    it("does not leave a standalone secret in the redacted text", () => {
+        const secrets = [
+            "jane@example.com",
+            "4111 1111 1111 1111",
+            "ABCPD1234F",
+            "jane.doe@okaxis",
+            "192.0.2.1",
+            "2001:db8::1",
+        ];
+        for (const secret of secrets) {
+            const result = redact({ text: ` ${secret} ` });
+            expect(result.findings.length).toBeGreaterThan(0);
+            expect(result.text.includes(secret)).toBe(false);
+        }
+    });
+
     it("numbers each entity type on its own", () => {
         expect(
             redact({ text: "jane@example.com ABCPD1234F john@example.com" })
@@ -85,6 +101,26 @@ describe("redact", () => {
         expect(second.vault).not.toBe(first.vault);
     });
 
+    it("reuses the first placeholder when a vault maps one value twice", () => {
+        const first = redact({ text: "jane@example.com" });
+        const vault = {
+            originalValuesByPlaceholder: {
+                ...first.vault.originalValuesByPlaceholder,
+                "<EMAIL_ADDRESS_99>": "jane@example.com",
+            },
+            lastIndexByEntityType: {
+                ...first.vault.lastIndexByEntityType,
+                EMAIL_ADDRESS: 99,
+            },
+        };
+        const second = redact({
+            text: "Also jane@example.com",
+            vault,
+            detectors: ["email"],
+        });
+        expect(second.text).toBe("Also <EMAIL_ADDRESS_1>");
+    });
+
     it("accepts a vault that went through JSON", () => {
         const first = redact({ text: "jane@example.com" });
         const stored = JSON.parse(
@@ -109,7 +145,7 @@ describe("redact", () => {
 
     it("uses only the named detectors", () => {
         expect(
-            redact({ text: "jane@example.com ABCPD1234F", detectors: ["PAN"] })
+            redact({ text: "jane@example.com ABCPD1234F", detectors: ["pan"] })
                 .text,
         ).toBe("jane@example.com <IN_PAN_1>");
         expect(redact({ text: "jane@example.com", detectors: [] }).text).toBe(
@@ -157,7 +193,7 @@ describe("redact", () => {
     it("stores a placeholder named __proto__ as data", () => {
         const result = redact({
             text: "ABCPD1234F",
-            detectors: [PANDetector],
+            detectors: [PanDetector],
             formatPlaceholder: () => "__proto__",
         });
         expect(
@@ -217,6 +253,12 @@ describe("redact", () => {
                 call: () => redact(null as never),
                 message:
                     'redact: expected "argumentsObject" to be an object, but received null.',
+            },
+            {
+                scenario: "an array as the arguments object",
+                call: () => redact([] as never),
+                message:
+                    'redact: expected "argumentsObject" to be an object, but received an array of length 0.',
             },
             {
                 scenario: "an array for detectors",

@@ -8,7 +8,7 @@ import { createPatternDetector } from "../utils/pattern-detector.util.js";
  * Follows the ARCEP national numbering plan: nine digits after the trunk
  * `0`, the first one 1 to 9.
  */
-export const FRPhoneNumberDetector: RedactionDetectorType =
+export const FrPhoneNumberDetector: RedactionDetectorType =
     createPatternDetector({
         entityType: "PHONE_NUMBER",
         pattern:

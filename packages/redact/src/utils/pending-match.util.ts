@@ -5,9 +5,9 @@ import type { RedactionDetectorType } from "../types/redaction-detector.type.js"
  * window. Instead of `maximumLength` it reports where the earliest match
  * that more text could still change may begin.
  */
-export interface PendingMatchDetectorType extends RedactionDetectorType {
+export type PendingMatchDetectorType = RedactionDetectorType & {
     findPendingStart: (text: string) => number;
-}
+};
 
 /** Whether `detector` reports its own pending start. */
 export function hasPendingStart(

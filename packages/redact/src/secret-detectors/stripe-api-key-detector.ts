@@ -4,7 +4,7 @@ import { secretEnd, secretStart } from "../utils/secret-pattern.util.js";
 
 // gitleaks rule `stripe-access-token`: secret and restricted keys, with the
 // start and end of `secret-pattern.util.ts`.
-const stripeAPIKeyPattern = new RegExp(
+const stripeApiKeyPattern = new RegExp(
     secretStart +
         String.raw`(?:sk|rk)_(?:test|live|prod)_[a-zA-Z0-9]{10,99}` +
         secretEnd,
@@ -12,9 +12,9 @@ const stripeAPIKeyPattern = new RegExp(
 );
 
 /** Finds Stripe secret and restricted keys, using the gitleaks `stripe-access-token` rule. */
-export const stripeAPIKeyDetector: RedactionDetectorType =
+export const stripeApiKeyDetector: RedactionDetectorType =
     createPatternDetector({
         entityType: "STRIPE_API_KEY",
-        pattern: stripeAPIKeyPattern,
+        pattern: stripeApiKeyPattern,
         maximumLength: 107,
     });

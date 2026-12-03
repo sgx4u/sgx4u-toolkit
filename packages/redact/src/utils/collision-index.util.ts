@@ -1,17 +1,17 @@
 /** Windows of one length that start with one character, and where reading resumes. */
-interface WindowSetType {
+type WindowSetType = {
     firstCharacter: string;
     length: number;
     /** Position in the whole text of the next window start to read. */
     nextStart: number;
     windows: Set<string>;
-}
+};
 
 /** Tells whether a placeholder already appears in the text received so far. */
-export interface CollisionCheckType {
+export type CollisionCheckType = {
     append: (chunk: string) => void;
     includes: (placeholder: string) => boolean;
-}
+};
 
 /**
  * Answers "does the text contain this placeholder" without searching the

@@ -5,7 +5,7 @@ import {
     readNationalSignificantNumber,
 } from "../utils/national-number.util.js";
 
-const GBPattern =
+const GbPattern =
     /(?<![\w+(])(?<!\d[ -])(?:\+44[ -]?(?:\(0\)[ -]?)?|\(?0)[1-9](?:\)?[ -]?\d){8,9}(?![ -]?\d)(?!\w)/g;
 
 /**
@@ -16,15 +16,15 @@ const GBPattern =
  * trunk `0`, starting 1, 2, 3, 5, 7, 8, or 9, or nine digits for some `01`
  * and `08` numbers.
  */
-export const GBPhoneNumberDetector: RedactionDetectorType =
+export const GbPhoneNumberDetector: RedactionDetectorType =
     createPatternDetector({
         entityType: "PHONE_NUMBER",
-        pattern: GBPattern,
+        pattern: GbPattern,
         maximumLength: 36,
-        isValidMatch: isGBNumber,
+        isValidMatch: isGbNumber,
     });
 
-function isGBNumber(value: string): boolean {
+function isGbNumber(value: string): boolean {
     if (!hasBalancedParentheses(value)) return false;
 
     const nationalNumber = readNationalSignificantNumber({

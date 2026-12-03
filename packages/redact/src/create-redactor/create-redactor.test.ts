@@ -21,7 +21,7 @@ describe("createRedactor", () => {
             style: "mask",
         });
         expect(
-            redactor.redact({ text: "ABCPD1234F", detectors: ["PAN"] }).text,
+            redactor.redact({ text: "ABCPD1234F", detectors: ["pan"] }).text,
         ).toBe("XXXXXX234F");
         expect(
             redactor.redact({ text: "jane@example.com", style: "placeholder" })
@@ -42,9 +42,9 @@ describe("createRedactor", () => {
     });
 
     it("keeps its defaults when the caller's detector array changes", () => {
-        const detectors: ("email" | "PAN")[] = ["email"];
+        const detectors: ("email" | "pan")[] = ["email"];
         const redactor = createRedactor({ detectors });
-        detectors.push("PAN");
+        detectors.push("pan");
         expect(redactor.redact({ text: "ABCPD1234F" }).text).toBe("ABCPD1234F");
     });
 
@@ -54,6 +54,11 @@ describe("createRedactor", () => {
         );
         expect(() => createRedactor({ detectors: ["names" as never] })).toThrow(
             RangeError,
+        );
+        expect(() => createRedactor([] as never)).toThrow(
+            new TypeError(
+                'createRedactor: expected "argumentsObject" to be an object, but received an array of length 0.',
+            ),
         );
     });
 });

@@ -40,4 +40,4 @@ The entity type is `EMAIL_ADDRESS`. The local part is ASCII, up to 64 characters
 
 ## Related
 
-- [`UPIIDDetector`](../upi-id-detector/upi-id-detector.md) matches `name@handle` without a dot in the handle.
+- [`UpiIdDetector`](../upi-id-detector/upi-id-detector.md) matches `name@handle` without a dot in the handle.

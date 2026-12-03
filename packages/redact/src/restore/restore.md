@@ -43,7 +43,7 @@ restore({ text: "<EMAIL_ADDRESS_9>", vault });
 
 ## Edge cases
 
-A placeholder the vault does not know stays as it is. The text is scanned once, so a restored value that itself looks like a placeholder is not replaced again. When two placeholders start the same way, the longer one wins. Placeholders are matched as plain text, never as a pattern. An empty vault returns the text unchanged. `restore` throws `TypeError` when its argument is not an object, `text` is not a string or `vault` is not a vault.
+A placeholder the vault does not know stays as it is. The text is scanned once, so a restored value that itself looks like a placeholder is not replaced again. When two placeholders start the same way, the longer one wins. Placeholders are matched as plain text, never as a pattern. An empty vault returns the text unchanged. `restore` throws `TypeError` when its argument is not an object, including an array, `text` is not a string, or `vault` is not a vault.
 
 ## Related
 

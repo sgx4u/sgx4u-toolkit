@@ -11,5 +11,6 @@ const visibleEndLength = 4;
 export function maskValue(value: string): string {
     const unmaskedEndLength =
         value.length >= shortestValueWithVisibleEnd ? visibleEndLength : 0;
-    return maskString({ value, unmaskedEndLength }) ?? "*".repeat(value.length);
+    // `maskString` returns undefined only when `value` is not a string.
+    return maskString({ value, unmaskedEndLength }) as string;
 }

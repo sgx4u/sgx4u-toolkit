@@ -34,7 +34,7 @@ const restored = modelReply.pipeThrough(createRestorationStream({ vault }));
 
 ## Edge cases
 
-Only a tail that could be the start of a known placeholder is held back, so ordinary text passes through at once. The joined output equals `restore` on the whole text. A placeholder the vault does not know stays as it is. A chunk that is not a string errors the stream with `TypeError`, and the function throws `TypeError` when `vault` is not a vault.
+Only a tail that could be the start of a known placeholder is held back, so ordinary text passes through at once. The joined output equals `restore` on the whole text. A placeholder the vault does not know stays as it is. A chunk that is not a string errors the stream with `TypeError`, and the function throws `TypeError` when its argument is not an object, including an array, or when `vault` is not a vault.
 
 ## Related
 

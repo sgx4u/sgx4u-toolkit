@@ -3,7 +3,7 @@
  *
  * It carries no original value, so findings are safe to log.
  */
-export interface RedactionFindingType {
+export type RedactionFindingType = {
     /** Entity type of the detector that won the match. */
     entityType: string;
     /** Offset of the first character in the original text. */
@@ -12,7 +12,7 @@ export interface RedactionFindingType {
     end: number;
     /** Text that replaced the value: the placeholder, or the mask with `style: "mask"`. */
     placeholder: string;
-}
+};
 
 /**
  * How a found value is replaced.

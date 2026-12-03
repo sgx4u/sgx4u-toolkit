@@ -1,17 +1,17 @@
-# `UPIIDDetector`
+# `UpiIdDetector`
 
 Finds UPI IDs such as `name@okaxis` and confirms each with `isUPIID` from `@sgx4u/india`.
 
 ## Import
 
 ```ts
-import { UPIIDDetector } from "@sgx4u/redact";
+import { UpiIdDetector } from "@sgx4u/redact";
 ```
 
 ## Signature
 
 ```ts
-const UPIIDDetector: RedactionDetectorType;
+const UpiIdDetector: RedactionDetectorType;
 ```
 
 ## Parameters
@@ -26,7 +26,7 @@ const UPIIDDetector: RedactionDetectorType;
 ## Examples
 
 ```ts
-redact({ text: "Pay jane.doe@okaxis.", detectors: [UPIIDDetector] }).text;
+redact({ text: "Pay jane.doe@okaxis.", detectors: [UpiIdDetector] }).text;
 // "Pay <IN_UPI_ID_1>."
 ```
 

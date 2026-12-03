@@ -1,17 +1,17 @@
-# `PANDetector`
+# `PanDetector`
 
 Finds uppercase PANs and confirms each with `isPAN` from `@sgx4u/india` (known holder type).
 
 ## Import
 
 ```ts
-import { PANDetector } from "@sgx4u/redact";
+import { PanDetector } from "@sgx4u/redact";
 ```
 
 ## Signature
 
 ```ts
-const PANDetector: RedactionDetectorType;
+const PanDetector: RedactionDetectorType;
 ```
 
 ## Parameters
@@ -26,10 +26,10 @@ const PANDetector: RedactionDetectorType;
 ## Examples
 
 ```ts
-redact({ text: "PAN ABCPD1234F", detectors: [PANDetector] }).text;
+redact({ text: "PAN ABCPD1234F", detectors: [PanDetector] }).text;
 // "PAN <IN_PAN_1>"
 
-redact({ text: "ABCPD1234F", detectors: [PANDetector], style: "mask" }).text;
+redact({ text: "ABCPD1234F", detectors: [PanDetector], style: "mask" }).text;
 // "XXXXXX234F"
 ```
 

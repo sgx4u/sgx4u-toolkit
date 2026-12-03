@@ -50,7 +50,7 @@ redactor.restore({ text, vault });
 
 ## Edge cases
 
-The defaults are checked when the redactor is created, so a bad name or style throws there: `TypeError` for a wrong type and `RangeError` for an unknown detector name or style. A field passed to the bound `redact` replaces the stored default for that call. Each call starts a new vault unless one is passed, and two redactors share no state.
+The defaults are checked when the redactor is created, so a bad name or style throws there: `TypeError` for a wrong type, including an array as the arguments object, and `RangeError` for an unknown detector name or style. A field passed to the bound `redact` replaces the stored default for that call. Each call starts a new vault unless one is passed, and two redactors share no state.
 
 ## Related
 

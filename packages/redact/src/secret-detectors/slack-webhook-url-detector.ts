@@ -9,7 +9,7 @@ import { createPatternDetector } from "../utils/pattern-detector.util.js";
  * any character. A URL may also start right after an escaped `\n`, `\r`,
  * or `\t`, as in a JSON string.
  */
-export const slackWebhookURLDetector: RedactionDetectorType =
+export const slackWebhookUrlDetector: RedactionDetectorType =
     createPatternDetector({
         entityType: "SLACK_WEBHOOK_URL",
         pattern:

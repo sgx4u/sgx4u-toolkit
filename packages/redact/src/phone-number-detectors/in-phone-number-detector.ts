@@ -9,7 +9,7 @@ import { createPatternDetector } from "../utils/pattern-detector.util.js";
  * Ten digits starting 6 to 9, with an optional `+91` or trunk `0`, written
  * together or as 5-5, as in `+91 98765 43210` and `098765-43210`.
  */
-export const INPhoneNumberDetector: RedactionDetectorType =
+export const InPhoneNumberDetector: RedactionDetectorType =
     createPatternDetector({
         entityType: "PHONE_NUMBER",
         pattern:

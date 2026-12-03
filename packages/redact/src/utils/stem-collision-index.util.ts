@@ -4,12 +4,12 @@ import type { CollisionCheckType } from "./collision-index.util.js";
 const longestSuffixLength = 32;
 
 /** Windows that start with one stem, and where reading resumes. */
-interface StemWindowsType {
+type StemWindowsType = {
     stem: string;
     /** Position in the whole text of the next stem occurrence to read. */
     nextStart: number;
     windows: Set<string>;
-}
+};
 
 /**
  * Answers "has the stream received this placeholder" with memory that

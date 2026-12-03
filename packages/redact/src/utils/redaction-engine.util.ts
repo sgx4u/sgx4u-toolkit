@@ -7,13 +7,13 @@ import type { RedactionSettingsType } from "./redaction-settings.util.js";
 import { assignPlaceholder, type VaultStateType } from "./vault.util.js";
 
 /** One detector match, before overlaps are resolved. */
-export interface CandidateType {
+export type CandidateType = {
     start: number;
     end: number;
     /** Position of the detector in the settings, the tie-break. */
     detectorIndex: number;
     detector: RedactionDetectorType;
-}
+};
 
 /**
  * Runs every detector over `text`.
@@ -149,22 +149,6 @@ export function replaceFindings({
     return { text: output, findings: replaced };
 }
 
-function maskFinding({
-    detector,
-    value,
-    functionName,
-}: {
-    detector: RedactionDetectorType;
-    value: string;
-    functionName: string;
-}): string {
-    const masked: unknown = (detector.mask ?? maskValue)(value);
-    if (typeof masked === "string") return masked;
-    throw new TypeError(
-        `${functionName}: expected the ${detector.entityType} detector "mask" to return a string, but received ${describeReceived(masked)}.`,
-    );
-}
-
 function isRange({
     start,
     end,
@@ -180,5 +164,21 @@ function isRange({
         (start as number) >= 0 &&
         (start as number) < (end as number) &&
         (end as number) <= length
+    );
+}
+
+function maskFinding({
+    detector,
+    value,
+    functionName,
+}: {
+    detector: RedactionDetectorType;
+    value: string;
+    functionName: string;
+}): string {
+    const masked: unknown = (detector.mask ?? maskValue)(value);
+    if (typeof masked === "string") return masked;
+    throw new TypeError(
+        `${functionName}: expected the ${detector.entityType} detector "mask" to return a string, but received ${describeReceived(masked)}.`,
     );
 }
