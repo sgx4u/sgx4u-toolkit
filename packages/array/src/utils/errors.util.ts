@@ -3,25 +3,6 @@ import { formatExpectedError } from "@sgx4u/internal";
 /**
  * @param requirement - What the argument must be, without a leading "to be".
  */
-export function rangeError({
-    functionName,
-    name,
-    requirement,
-    received,
-}: {
-    functionName: string;
-    name: string;
-    requirement: string;
-    received: unknown;
-}): RangeError {
-    return new RangeError(
-        formatExpectedError(functionName, name, requirement, received),
-    );
-}
-
-/**
- * @param requirement - What the argument must be, without a leading "to be".
- */
 export function typeError({
     functionName,
     name,
@@ -36,15 +17,6 @@ export function typeError({
     return new TypeError(
         formatExpectedError(functionName, name, requirement, received),
     );
-}
-
-/** Joins quoted option names for an error message. */
-export function choiceList(choices: readonly string[]): string {
-    const quoted = choices.map((choice) => `"${choice}"`);
-    if (quoted.length === 2) return `${quoted[0]} or ${quoted[1]}`;
-
-    const lastChoice = quoted[quoted.length - 1];
-    return `${quoted.slice(0, -1).join(", ")}, or ${lastChoice}`;
 }
 
 /**
@@ -74,4 +46,32 @@ export function assertChoice({
             received: value,
         });
     }
+}
+
+/**
+ * @param requirement - What the argument must be, without a leading "to be".
+ */
+export function rangeError({
+    functionName,
+    name,
+    requirement,
+    received,
+}: {
+    functionName: string;
+    name: string;
+    requirement: string;
+    received: unknown;
+}): RangeError {
+    return new RangeError(
+        formatExpectedError(functionName, name, requirement, received),
+    );
+}
+
+/** Joins quoted option names for an error message. */
+export function choiceList(choices: readonly string[]): string {
+    const quoted = choices.map((choice) => `"${choice}"`);
+    if (quoted.length === 2) return `${quoted[0]} or ${quoted[1]}`;
+
+    const lastChoice = quoted[quoted.length - 1];
+    return `${quoted.slice(0, -1).join(", ")}, or ${lastChoice}`;
 }

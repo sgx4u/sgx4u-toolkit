@@ -1,20 +1,6 @@
 import { formatExpectedError } from "@sgx4u/internal";
 
 /**
- * Formats allowed string values the way option errors list them.
- *
- * @param allowed - Legal values, already in display order. Every option list has at least two.
- * @returns A phrase such as `"dot" or "json-pointer"`.
- */
-export function formatAllowedList(allowed: readonly string[]): string {
-    const quoted = allowed.map((value) => `"${value}"`);
-    if (quoted.length === 2) return `${quoted[0]} or ${quoted[1]}`;
-
-    const leading = quoted.slice(0, -1).join(", ");
-    return `${leading}, or ${quoted[quoted.length - 1]}`;
-}
-
-/**
  * Throws when `value` is not a function.
  *
  * @param name - The parameter name, without backticks.
@@ -140,4 +126,18 @@ function findChoice<Choice extends string>({
     value: string;
 }): Choice | undefined {
     return allowed.find((candidate) => candidate === value);
+}
+
+/**
+ * Formats allowed string values the way option errors list them.
+ *
+ * @param allowed - Legal values, already in display order. Every option list has at least two.
+ * @returns A phrase such as `"dot" or "json-pointer"`.
+ */
+export function formatAllowedList(allowed: readonly string[]): string {
+    const quoted = allowed.map((value) => `"${value}"`);
+    if (quoted.length === 2) return `${quoted[0]} or ${quoted[1]}`;
+
+    const leading = quoted.slice(0, -1).join(", ");
+    return `${leading}, or ${quoted[quoted.length - 1]}`;
 }

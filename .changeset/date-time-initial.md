@@ -34,6 +34,12 @@ Fixed: `differenceInBusinessHours` rejects a calendar with no working day withou
 
 Fixed: `listBusinessDaysInInterval` rejects an interval of more than 100000 business days without visiting each day.
 
+Fixed: `startOfUnit`, `endOfUnit`, `roundToUnit`, and `isSameUnit` keep their boundaries right on a day with a clock change. Rounding to an hour, minute, or second after the change no longer shifts by the change. The end of a day, week, month, quarter, or year no longer lands late when the zone skips midnight. A day that begins at a repeated midnight starts at the first one, so every instant of it is in the same day.
+
+Fixed: `getNextCronRuns` runs at midnight on the day after a day whose midnight the zone skips. A `now` with a fractional second no longer returns the run of that second, which is before `now`.
+
+Fixed: `differenceInBusinessHours`, `addBusinessHours`, `getNextBusinessHoursStart`, `isWithinBusinessHours`, `getNextOpeningTime`, `getNextClosingTime`, and `isOpenAt` count a day that starts at 01:00 as 23 hours. A window that starts or ends inside a skipped hour starts or ends where the gap ends, and a window inside the gap is empty. `differenceInBusinessHours` and `getNextBusinessHoursStart` no longer throw a `TypeError` for such a window.
+
 Breaking: `IsBetweenOptions` and the other option aliases are now exported as `<Name>ArgumentsType`.
 
 ```ts
@@ -71,3 +77,9 @@ findClosestDateIndex({
 ```
 
 Validate `target` and every candidate before the call, or catch `RangeError` and `TypeError`. `findClosestDate` already used this contract, so the two helpers now agree.
+
+Fixed: `fromJulianDate` rounds to the nearest millisecond so `fromJulianDate(toJulianDate(date))` returns the same instant. Floating-point conversion could previously drift by 1 ms, for example `1961-04-14T03:24:52.508Z` came back as `...52.509Z`.
+
+Changed: `clampDate` now throws `clampDate: expected "start" to be at or before "end", but received a start after the end.` Other thrown errors in the package use the same shape, including element paths such as `locale[0]`, config paths such as `config.locale` on `createDateTime`, and an Invalid Date received as `Invalid Date` rather than `a Date`.
+
+Fixed: `listRecurrenceOccurrences` expands `FREQ=YEARLY;BYYEARDAY` to the named days of the year, including negative values that count from 31 December. Day 100 of 2026 is 10 April, and a day that does not exist in that year is skipped. `getNextRecurrenceOccurrence` and `getPreviousRecurrenceOccurrence` use the same expansion. `byMonth` still limits the expanded days to those months.

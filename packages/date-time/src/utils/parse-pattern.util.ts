@@ -195,6 +195,33 @@ function readNumericToken({
 }
 
 /**
+ * @param token - A name token such as `MMMM`, `EEEE`, `G`, or `a`.
+ * @returns The fields and the next index, or `undefined` when the token is not a name here.
+ */
+function readNameToken({
+    token,
+    value,
+    index,
+    locale,
+}: {
+    token: string;
+    value: string;
+    index: number;
+    locale: string | readonly string[] | undefined;
+}): { fields: ParsedFieldsType; nextIndex: number } | undefined {
+    const labels = nameLabels({ token, locale });
+    const rest = value.slice(index);
+    const match = labels
+        .filter((label) =>
+            rest.toLowerCase().startsWith(label.text.toLowerCase()),
+        )
+        .sort((first, second) => second.text.length - first.text.length)[0];
+    if (match === undefined) return undefined;
+
+    return { fields: match.fields, nextIndex: index + match.text.length };
+}
+
+/**
  * @returns The fixed digit width, or `undefined` when the token is unpadded.
  */
 function paddedWidth(token: string): number | undefined {
@@ -232,44 +259,6 @@ function readDigits({
 
     return { text: value.slice(index, end), nextIndex: end };
 }
-
-/** @returns `true` when it is `0` through `9`. */
-function isDigit(character: string): boolean {
-    return character >= "0" && character <= "9";
-}
-
-/**
- * @param token - A name token such as `MMMM`, `EEEE`, `G`, or `a`.
- * @returns The fields and the next index, or `undefined` when the token is not a name here.
- */
-function readNameToken({
-    token,
-    value,
-    index,
-    locale,
-}: {
-    token: string;
-    value: string;
-    index: number;
-    locale: string | readonly string[] | undefined;
-}): { fields: ParsedFieldsType; nextIndex: number } | undefined {
-    const labels = nameLabels({ token, locale });
-    const rest = value.slice(index);
-    const match = labels
-        .filter((label) =>
-            rest.toLowerCase().startsWith(label.text.toLowerCase()),
-        )
-        .sort((first, second) => second.text.length - first.text.length)[0];
-    if (match === undefined) return undefined;
-
-    return { fields: match.fields, nextIndex: index + match.text.length };
-}
-
-/** A name and the fields it sets. */
-type NameLabelType = {
-    text: string;
-    fields: ParsedFieldsType;
-};
 
 function nameLabels({
     token,
@@ -380,6 +369,17 @@ function nameLabels({
     return [];
 }
 
+/** A name and the fields it sets. */
+type NameLabelType = {
+    text: string;
+    fields: ParsedFieldsType;
+};
+
+/** @returns `true` when it is `0` through `9`. */
+function isDigit(character: string): boolean {
+    return character >= "0" && character <= "9";
+}
+
 /** @param count - How many labels to build, starting at 1. */
 function numberedLabels({
     count,
@@ -396,22 +396,6 @@ function numberedLabels({
     }
 
     return labels;
-}
-
-function partText({
-    formatter,
-    epochMilliseconds,
-    type,
-}: {
-    formatter: Intl.DateTimeFormat;
-    epochMilliseconds: number;
-    type: Intl.DateTimeFormatPartTypes;
-}): string {
-    return (
-        formatter
-            .formatToParts(new Date(epochMilliseconds))
-            .find((part) => part.type === type) as Intl.DateTimeFormatPart
-    ).value;
 }
 
 function formatPart({
@@ -433,4 +417,20 @@ function formatPart({
         epochMilliseconds,
         type,
     });
+}
+
+function partText({
+    formatter,
+    epochMilliseconds,
+    type,
+}: {
+    formatter: Intl.DateTimeFormat;
+    epochMilliseconds: number;
+    type: Intl.DateTimeFormatPartTypes;
+}): string {
+    return (
+        formatter
+            .formatToParts(new Date(epochMilliseconds))
+            .find((part) => part.type === type) as Intl.DateTimeFormatPart
+    ).value;
 }

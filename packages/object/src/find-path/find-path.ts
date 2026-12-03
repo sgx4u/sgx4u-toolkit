@@ -125,6 +125,26 @@ function searchPath({
 }
 
 /**
+ * Formats a path that a predicate accepted.
+ *
+ * @param pathStyle - `"dot"` or `"json-pointer"`.
+ * @returns The path text, or `undefined` when it cannot be formatted.
+ */
+function formatSearchPath({
+    path,
+    pathStyle,
+    pathDelimiter,
+}: {
+    path: readonly PathSegmentType[];
+    pathStyle: PathStyleType;
+    pathDelimiter: string;
+}): string | undefined {
+    if (pathStyle === "json-pointer") return formatJSONPointerText(path);
+
+    return formatDotPathText({ segments: path, delimiter: pathDelimiter });
+}
+
+/**
  * Searches the children of a plain object or an array.
  *
  * @param value - The parent container.
@@ -182,24 +202,4 @@ function searchChildren({
     }
 
     return undefined;
-}
-
-/**
- * Formats a path that a predicate accepted.
- *
- * @param pathStyle - `"dot"` or `"json-pointer"`.
- * @returns The path text, or `undefined` when it cannot be formatted.
- */
-function formatSearchPath({
-    path,
-    pathStyle,
-    pathDelimiter,
-}: {
-    path: readonly PathSegmentType[];
-    pathStyle: PathStyleType;
-    pathDelimiter: string;
-}): string | undefined {
-    if (pathStyle === "json-pointer") return formatJSONPointerText(path);
-
-    return formatDotPathText({ segments: path, delimiter: pathDelimiter });
 }

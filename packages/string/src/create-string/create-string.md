@@ -151,7 +151,7 @@ strings.toLowerCase("I"); // "ı"
 
 ## Edge cases
 
-An unknown config key throws `RangeError`.
+An unknown config key throws `RangeError`. Throws `TypeError` when a known option has the wrong type.
 
 ## Related
 

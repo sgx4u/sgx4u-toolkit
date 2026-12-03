@@ -69,7 +69,7 @@ remapRange({ value: 5, fromStart: 0, fromEnd: 10, toStart: 0, toEnd: 100 });
 
 ## Edge cases
 
-Input the function cannot use returns `undefined`.
+Input the function cannot use returns `undefined`. A range wider than the largest double still maps correctly. A result outside the double range returns `undefined`.
 
 ## Related
 

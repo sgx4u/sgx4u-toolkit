@@ -47,4 +47,4 @@ isHexColor("value");
 
 ## Edge cases
 
-A non-string returns `false`.
+A non-string returns `false`. Throws `TypeError` when a flag is present and is not a boolean.

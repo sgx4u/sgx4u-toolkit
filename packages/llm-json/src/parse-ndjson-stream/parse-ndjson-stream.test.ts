@@ -32,6 +32,61 @@ describe("parseNDJSONStream", () => {
         });
     });
 
+    it("ends an unfinished last line with its latest partial item, not a copy", async () => {
+        const run = async (chunks: string[]) => {
+            async function* source() {
+                for (const chunk of chunks) yield chunk;
+            }
+            return collect(parseNDJSONStream({ source: source() }));
+        };
+        await expect(run(['{"a":1}\n{"b":'])).resolves.toEqual([
+            { value: { a: 1 }, complete: true, line: 1, issues: [] },
+            { value: {}, complete: false, line: 2, issues: [] },
+        ]);
+        await expect(run(["[1,2"])).resolves.toEqual([
+            { value: [1], complete: false, line: 1, issues: [] },
+        ]);
+        await expect(run(['{"a":"x', "y"])).resolves.toEqual([
+            { value: { a: "x" }, complete: false, line: 1, issues: [] },
+            { value: { a: "xy" }, complete: false, line: 1, issues: [] },
+        ]);
+    });
+
+    it("still yields the settled item when flushing the decoder changes the value", async () => {
+        async function* source() {
+            yield new TextEncoder().encode('["a');
+            // A lone lead byte becomes U+FFFD only when the stream ends.
+            yield new Uint8Array([0xe2]);
+        }
+        const items = await collect(parseNDJSONStream({ source: source() }));
+        expect(items.map((item) => item.value)).toEqual([["a"], ["a\uFFFD"]]);
+    });
+
+    it("does not repeat a partial item after a chunk that only names a key", async () => {
+        async function* source() {
+            yield "[";
+            yield "{";
+            yield '""';
+            yield ":null}]\n[";
+        }
+        const items = await collect(parseNDJSONStream({ source: source() }));
+        expect(items.map((item) => [item.line, item.value])).toEqual([
+            [1, []],
+            [1, [{}]],
+            [1, [{ "": null }]],
+            [2, []],
+        ]);
+    });
+
+    it("reports a line with text after its value as malformed", async () => {
+        async function* source() {
+            yield '{"a":1} junk\n{"b":2}\n';
+        }
+        const items = await collect(parseNDJSONStream({ source: source() }));
+        expect(items[0]).toMatchObject({ value: undefined, line: 1 });
+        expect(items[1]).toMatchObject({ value: { b: 2 }, complete: true });
+    });
+
     it("yields an issue for a malformed line and continues", async () => {
         async function* chunks() {
             yield "{bad}\n";

@@ -66,7 +66,7 @@ endOfUnit({
 
 ## Edge cases
 
-The result is one millisecond before the next unit starts. `unit` may be a time unit or `"decade"`. An unknown unit throws `RangeError`. A date that is not usable returns `undefined`. The end is wall time in the zone, so the length of the unit in elapsed milliseconds changes across a daylight-saving transition. February's end is the 28th, or the 29th in a leap year.
+The result is one millisecond before the next unit starts. `unit` may be a time unit or `"decade"`. An unknown unit throws `RangeError`. A date that is not usable returns `undefined`. The end is wall time in the zone, so the length of the unit in elapsed milliseconds changes across a daylight-saving transition. February's end is the 28th, or the 29th in a leap year. A day that begins late because daylight saving skipped its midnight still ends one millisecond before the next midnight, so `1991-10-20` in `America/Sao_Paulo` ends at `1991-10-21T01:59:59.999Z`.
 
 ## Related
 

@@ -93,6 +93,29 @@ function isOperation(value: unknown): boolean {
 }
 
 /**
+ * Copies one validated operation.
+ *
+ * @param value - A well-formed operation object.
+ * @returns The operation, without extra fields.
+ */
+function toOperation(value: unknown): JSONPatchOperationType {
+    const source = value as Record<string, unknown>;
+    const operation: JSONPatchOperationType = {
+        op: source.op as JSONPatchOperationType["op"],
+        path: source.path as string,
+    };
+    if (typeof source.from === "string") {
+        operation.from = source.from;
+    }
+
+    if (Object.hasOwn(source, "value")) {
+        operation.value = source.value;
+    }
+
+    return operation;
+}
+
+/**
  * Whether `value` is one of the six operation names.
  *
  * @param value - The `op` field.
@@ -115,27 +138,4 @@ function isPointer(value: unknown): value is string {
     return (
         typeof value === "string" && parseJSONPointerText(value) !== undefined
     );
-}
-
-/**
- * Copies one validated operation.
- *
- * @param value - A well-formed operation object.
- * @returns The operation, without extra fields.
- */
-function toOperation(value: unknown): JSONPatchOperationType {
-    const source = value as Record<string, unknown>;
-    const operation: JSONPatchOperationType = {
-        op: source.op as JSONPatchOperationType["op"],
-        path: source.path as string,
-    };
-    if (typeof source.from === "string") {
-        operation.from = source.from;
-    }
-
-    if (Object.hasOwn(source, "value")) {
-        operation.value = source.value;
-    }
-
-    return operation;
 }

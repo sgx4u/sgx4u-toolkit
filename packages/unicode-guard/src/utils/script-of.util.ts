@@ -1,16 +1,7 @@
 import { unicodeScriptNames } from "../data/script-names.data.js";
+import { scriptPattern } from "./script-pattern.util.js";
 
-const scriptPatternByName = new Map<string, RegExp>();
 const scriptByCodePoint = new Map<number, string | undefined>();
-
-function scriptPattern(scriptName: string): RegExp {
-    const cached = scriptPatternByName.get(scriptName);
-    if (cached !== undefined) return cached;
-
-    const pattern = new RegExp(`\\p{Script=${scriptName}}`, "u");
-    scriptPatternByName.set(scriptName, pattern);
-    return pattern;
-}
 
 /**
  * The Script property of `codePoint`, ignoring Common, Inherited, and Unknown.
@@ -30,7 +21,7 @@ export function explicitScript(codePoint: number): string | undefined {
     const character = String.fromCodePoint(codePoint);
     let found: string | undefined;
     for (const scriptName of unicodeScriptNames) {
-        if (scriptPattern(scriptName).test(character)) {
+        if (scriptPattern("Script", scriptName)?.test(character)) {
             found = scriptName;
             break;
         }

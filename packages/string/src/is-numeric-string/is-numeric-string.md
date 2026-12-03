@@ -47,4 +47,4 @@ isNumericString("42");
 
 ## Edge cases
 
-A sign or decimal is rejected unless the matching flag is true.
+A sign or decimal is rejected unless the matching flag is true. Throws `TypeError` when a flag is present and is not a boolean.
