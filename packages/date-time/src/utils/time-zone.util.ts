@@ -42,24 +42,6 @@ const probeHourOffsets: readonly number[] = [
 ];
 
 /**
- * Whether `timeZone` is an IANA name or a fixed offset the runtime accepts.
- *
- * Fixed offsets are checked from their text. Every other string is offered
- * to `Intl`, which is what decides the IANA names on this runtime.
- */
-export function isAcceptedTimeZone(timeZone: unknown): boolean {
-    if (typeof timeZone !== "string" || timeZone.length === 0) return false;
-    if (parseFixedOffsetMinutes(timeZone) !== undefined) return true;
-
-    try {
-        formatterFor(timeZone);
-        return true;
-    } catch {
-        return false;
-    }
-}
-
-/**
  * The zone a function should use.
  *
  * An omitted zone is the system zone, read on this call. A provided zone
@@ -216,44 +198,6 @@ export function instantFromWallTime({
 }
 
 /**
- * @param argumentName - The parameter name used in the error.
- * @returns The same string when it is a usable zone.
- * @throws {@link TypeError} When `timeZone` is not a string.
- * @throws {@link RangeError} When `timeZone` is not a known zone or offset.
- */
-export function assertTimeZoneName({
-    functionName,
-    timeZone,
-    argumentName = "timeZone",
-}: {
-    timeZone: unknown;
-    argumentName?: string | undefined;
-    functionName: string;
-}): string {
-    if (typeof timeZone !== "string") {
-        throw typeError({
-            functionName,
-
-            argumentName,
-            requirement: "an IANA time zone or ±HH:mm offset",
-            value: timeZone,
-        });
-    }
-
-    if (!isAcceptedTimeZone(timeZone)) {
-        throw rangeError({
-            functionName,
-
-            argumentName,
-            requirement: "an IANA time zone or ±HH:mm offset",
-            value: timeZone,
-        });
-    }
-
-    return timeZone;
-}
-
-/**
  * @returns `"compatible"` when `value` is omitted.
  * @throws {@link TypeError} When `value` is not a string.
  * @throws {@link RangeError} When `value` is not one of the four modes.
@@ -296,123 +240,91 @@ export function resolveDisambiguation({
     return value;
 }
 
+/**
+ * Guards a weekday number used as a week start.
+ *
+ * @returns `1` when the option is omitted.
+ * @throws {@link TypeError} When the value is not a number.
+ * @throws {@link RangeError} When the value is not an ISO weekday.
+ */
+export function resolveWeekStartsOn({
+    weekStartsOn,
+    functionName,
+    parameterPath = "weekStartsOn",
+}: {
+    weekStartsOn: WeekdayType | undefined;
+    functionName: string;
+    parameterPath?: string | undefined;
+}): WeekdayType {
+    if (weekStartsOn === undefined) return 1;
+    if (typeof weekStartsOn !== "number") {
+        throw typeError({
+            functionName,
+
+            argumentName: parameterPath,
+            requirement: "an ISO weekday from 1 to 7",
+            value: weekStartsOn,
+        });
+    }
+
+    if (
+        !Number.isInteger(weekStartsOn) ||
+        weekStartsOn < 1 ||
+        weekStartsOn > 7
+    ) {
+        throw rangeError({
+            functionName,
+
+            argumentName: parameterPath,
+            requirement: "an ISO weekday from 1 to 7",
+            value: weekStartsOn,
+        });
+    }
+
+    return weekStartsOn;
+}
+
 /** The system's IANA time zone, read on this call. */
 export function readSystemTimeZone(): string {
     return new Intl.DateTimeFormat().resolvedOptions().timeZone;
 }
 
 /**
- * Offset of a fixed-offset string, in minutes.
- *
- * @returns The offset, or `undefined` when the text is not that shape or is out of range.
+ * @param argumentName - The parameter name used in the error.
+ * @returns The same string when it is a usable zone.
+ * @throws {@link TypeError} When `timeZone` is not a string.
+ * @throws {@link RangeError} When `timeZone` is not a known zone or offset.
  */
-export function parseFixedOffsetMinutes(timeZone: string): number | undefined {
-    const groups = fixedOffsetExpression.exec(timeZone)?.groups;
-    if (groups === undefined) return undefined;
-
-    const hours = Number(groups.hours);
-    const minuteText = groups.colonMinutes ?? groups.basicMinutes;
-    const minutes = minuteText === undefined ? 0 : Number(minuteText);
-    if (hours > 23 || minutes > 59) return undefined;
-
-    const magnitude = hours * 60 + minutes;
-    return groups.sign === "-" ? -magnitude : magnitude;
-}
-
-/**
- * @param timeZone - An IANA name or a fixed offset.
- * @returns The zone's offset from UTC in milliseconds. A fraction of a minute is kept.
- */
-function offsetMillisecondsAt({
-    epochMilliseconds,
+export function assertTimeZoneName({
+    functionName,
     timeZone,
+    argumentName = "timeZone",
 }: {
-    epochMilliseconds: number;
-    timeZone: string;
-}): number {
-    const fixedOffsetMinutes = parseFixedOffsetMinutes(timeZone);
-    if (fixedOffsetMinutes !== undefined) {
-        return fixedOffsetMinutes * millisecondsPerMinute;
+    timeZone: unknown;
+    argumentName?: string | undefined;
+    functionName: string;
+}): string {
+    if (typeof timeZone !== "string") {
+        throw typeError({
+            functionName,
+
+            argumentName,
+            requirement: "an IANA time zone or ±HH:mm offset",
+            value: timeZone,
+        });
     }
 
-    const wallClock = readWallClock({ epochMilliseconds, timeZone });
-    const wallAsUTC = UTCEpochMilliseconds({
-        year: wallClock.year,
-        monthIndex: wallClock.month - 1,
-        day: wallClock.day,
-        hour: wallClock.hour,
-        minute: wallClock.minute,
-        second: wallClock.second,
-        millisecond: wallClock.millisecond,
-    });
+    if (!isAcceptedTimeZone(timeZone)) {
+        throw rangeError({
+            functionName,
 
-    return wallAsUTC - epochMilliseconds;
-}
-
-/** @param timeZone - An IANA name or a fixed offset. */
-function readWallClock({
-    epochMilliseconds,
-    timeZone,
-}: {
-    epochMilliseconds: number;
-    timeZone: string;
-}): GregorianPartsType {
-    const fixedOffsetMinutes = parseFixedOffsetMinutes(timeZone);
-    if (fixedOffsetMinutes !== undefined) {
-        return readUTCParts(
-            epochMilliseconds + fixedOffsetMinutes * millisecondsPerMinute,
-        );
+            argumentName,
+            requirement: "an IANA time zone or ±HH:mm offset",
+            value: timeZone,
+        });
     }
 
-    return readIntlWallClock({ epochMilliseconds, timeZone });
-}
-
-/**
- * @param timeZone - An IANA name `Intl` accepts.
- * @returns Wall-clock fields. A year shown with era `BC` is converted to the astronomical year.
- */
-function readIntlWallClock({
-    epochMilliseconds,
-    timeZone,
-}: {
-    epochMilliseconds: number;
-    timeZone: string;
-}): GregorianPartsType {
-    const partValues = new Map<string, string>();
-    for (const part of formatterFor(timeZone).formatToParts(
-        epochMilliseconds,
-    )) {
-        if (part.type !== "literal") {
-            partValues.set(part.type, part.value);
-        }
-    }
-
-    let year = Number(partValues.get("year"));
-    const era = partValues.get("era");
-    if (era === "BC" || era === "BCE") {
-        year = 1 - year;
-    }
-
-    let month = Number(partValues.get("month"));
-    let day = Number(partValues.get("day"));
-    let hour = Number(partValues.get("hour"));
-    if (hour === 24) {
-        hour = 0;
-        const nextDay = addGregorianDays({ year, month, day, dayCount: 1 });
-        year = nextDay.year;
-        month = nextDay.month;
-        day = nextDay.day;
-    }
-
-    return {
-        year,
-        month,
-        day,
-        hour,
-        minute: Number(partValues.get("minute")),
-        second: Number(partValues.get("second")),
-        millisecond: Number(partValues.get("fractionalSecond")),
-    };
+    return timeZone;
 }
 
 function wallClockMatches({
@@ -434,31 +346,6 @@ function wallClockMatches({
         wallClock.second === parts.second &&
         wallClock.millisecond === parts.millisecond
     );
-}
-
-/** @param timeZone - An IANA name. */
-function nearbyOffsets({
-    epochMilliseconds,
-    timeZone,
-}: {
-    epochMilliseconds: number;
-    timeZone: string;
-}): number[] {
-    const offsets: number[] = [];
-    const seen = new Set<number>();
-    for (const hourOffset of probeHourOffsets) {
-        const offset = offsetMillisecondsAt({
-            epochMilliseconds:
-                epochMilliseconds + hourOffset * millisecondsPerHour,
-            timeZone,
-        });
-        if (!seen.has(offset)) {
-            seen.add(offset);
-            offsets.push(offset);
-        }
-    }
-
-    return offsets;
 }
 
 /**
@@ -532,6 +419,163 @@ function chooseInstant({
     return later;
 }
 
+/** @param timeZone - An IANA name. */
+function nearbyOffsets({
+    epochMilliseconds,
+    timeZone,
+}: {
+    epochMilliseconds: number;
+    timeZone: string;
+}): number[] {
+    const offsets: number[] = [];
+    const seen = new Set<number>();
+    for (const hourOffset of probeHourOffsets) {
+        const offset = offsetMillisecondsAt({
+            epochMilliseconds:
+                epochMilliseconds + hourOffset * millisecondsPerHour,
+            timeZone,
+        });
+        if (!seen.has(offset)) {
+            seen.add(offset);
+            offsets.push(offset);
+        }
+    }
+
+    return offsets;
+}
+
+/**
+ * @param timeZone - An IANA name or a fixed offset.
+ * @returns The zone's offset from UTC in milliseconds. A fraction of a minute is kept.
+ */
+function offsetMillisecondsAt({
+    epochMilliseconds,
+    timeZone,
+}: {
+    epochMilliseconds: number;
+    timeZone: string;
+}): number {
+    const fixedOffsetMinutes = parseFixedOffsetMinutes(timeZone);
+    if (fixedOffsetMinutes !== undefined) {
+        return fixedOffsetMinutes * millisecondsPerMinute;
+    }
+
+    const wallClock = readWallClock({ epochMilliseconds, timeZone });
+    const wallAsUTC = UTCEpochMilliseconds({
+        year: wallClock.year,
+        monthIndex: wallClock.month - 1,
+        day: wallClock.day,
+        hour: wallClock.hour,
+        minute: wallClock.minute,
+        second: wallClock.second,
+        millisecond: wallClock.millisecond,
+    });
+
+    return wallAsUTC - epochMilliseconds;
+}
+
+/** @param timeZone - An IANA name or a fixed offset. */
+function readWallClock({
+    epochMilliseconds,
+    timeZone,
+}: {
+    epochMilliseconds: number;
+    timeZone: string;
+}): GregorianPartsType {
+    const fixedOffsetMinutes = parseFixedOffsetMinutes(timeZone);
+    if (fixedOffsetMinutes !== undefined) {
+        return readUTCParts(
+            epochMilliseconds + fixedOffsetMinutes * millisecondsPerMinute,
+        );
+    }
+
+    return readIntlWallClock({ epochMilliseconds, timeZone });
+}
+
+/**
+ * Whether `timeZone` is an IANA name or a fixed offset the runtime accepts.
+ *
+ * Fixed offsets are checked from their text. Every other string is offered
+ * to `Intl`, which is what decides the IANA names on this runtime.
+ */
+export function isAcceptedTimeZone(timeZone: unknown): boolean {
+    if (typeof timeZone !== "string" || timeZone.length === 0) return false;
+    if (parseFixedOffsetMinutes(timeZone) !== undefined) return true;
+
+    try {
+        formatterFor(timeZone);
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+/**
+ * Offset of a fixed-offset string, in minutes.
+ *
+ * @returns The offset, or `undefined` when the text is not that shape or is out of range.
+ */
+export function parseFixedOffsetMinutes(timeZone: string): number | undefined {
+    const groups = fixedOffsetExpression.exec(timeZone)?.groups;
+    if (groups === undefined) return undefined;
+
+    const hours = Number(groups.hours);
+    const minuteText = groups.colonMinutes ?? groups.basicMinutes;
+    const minutes = minuteText === undefined ? 0 : Number(minuteText);
+    if (hours > 23 || minutes > 59) return undefined;
+
+    const magnitude = hours * 60 + minutes;
+    return groups.sign === "-" ? -magnitude : magnitude;
+}
+
+/**
+ * @param timeZone - An IANA name `Intl` accepts.
+ * @returns Wall-clock fields. A year shown with era `BC` is converted to the astronomical year.
+ */
+function readIntlWallClock({
+    epochMilliseconds,
+    timeZone,
+}: {
+    epochMilliseconds: number;
+    timeZone: string;
+}): GregorianPartsType {
+    const partValues = new Map<string, string>();
+    for (const part of formatterFor(timeZone).formatToParts(
+        epochMilliseconds,
+    )) {
+        if (part.type !== "literal") {
+            partValues.set(part.type, part.value);
+        }
+    }
+
+    let year = Number(partValues.get("year"));
+    const era = partValues.get("era");
+    if (era === "BC" || era === "BCE") {
+        year = 1 - year;
+    }
+
+    let month = Number(partValues.get("month"));
+    let day = Number(partValues.get("day"));
+    let hour = Number(partValues.get("hour"));
+    if (hour === 24) {
+        hour = 0;
+        const nextDay = addGregorianDays({ year, month, day, dayCount: 1 });
+        year = nextDay.year;
+        month = nextDay.month;
+        day = nextDay.day;
+    }
+
+    return {
+        year,
+        month,
+        day,
+        hour,
+        minute: Number(partValues.get("minute")),
+        second: Number(partValues.get("second")),
+        millisecond: Number(partValues.get("fractionalSecond")),
+    };
+}
+
 /**
  * @param values - Distinct instants.
  * @returns The same instants, oldest first.
@@ -590,48 +634,4 @@ function formatterFor(timeZone: string): Intl.DateTimeFormat {
             value: timeZone,
         });
     }
-}
-
-/**
- * Guards a weekday number used as a week start.
- *
- * @returns `1` when the option is omitted.
- * @throws {@link TypeError} When the value is not a number.
- * @throws {@link RangeError} When the value is not an ISO weekday.
- */
-export function resolveWeekStartsOn({
-    weekStartsOn,
-    functionName,
-    parameterPath = "weekStartsOn",
-}: {
-    weekStartsOn: WeekdayType | undefined;
-    functionName: string;
-    parameterPath?: string | undefined;
-}): WeekdayType {
-    if (weekStartsOn === undefined) return 1;
-    if (typeof weekStartsOn !== "number") {
-        throw typeError({
-            functionName,
-
-            argumentName: parameterPath,
-            requirement: "an ISO weekday from 1 to 7",
-            value: weekStartsOn,
-        });
-    }
-
-    if (
-        !Number.isInteger(weekStartsOn) ||
-        weekStartsOn < 1 ||
-        weekStartsOn > 7
-    ) {
-        throw rangeError({
-            functionName,
-
-            argumentName: parameterPath,
-            requirement: "an ISO weekday from 1 to 7",
-            value: weekStartsOn,
-        });
-    }
-
-    return weekStartsOn;
 }

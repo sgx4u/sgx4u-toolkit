@@ -57,6 +57,13 @@ const verhoeffInverse = [0, 4, 3, 2, 1, 5, 6, 7, 8, 9];
 
 const base36Alphabet = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
+// Letters outside ASCII whose uppercase form is an ASCII letter: the long s
+// and the dotless i.
+const uppercasesFrom: Readonly<Record<string, string | undefined>> = {
+    S: "\u017f",
+    I: "\u0131",
+};
+
 const acceptedStateCodes = [
     "01",
     "02",
@@ -204,6 +211,19 @@ describe("invariants", () => {
                     const withSpace =
                         gstin.slice(0, index) + " " + gstin.slice(index + 1);
                     if (isGSTIN(withSpace)) return false;
+                    // A letter that Unicode uppercases to `S` or `I` is not that
+                    // letter.
+                    const lookalike = uppercasesFrom[gstin.charAt(index)];
+                    if (
+                        lookalike !== undefined &&
+                        isGSTIN(
+                            gstin.slice(0, index) +
+                                lookalike +
+                                gstin.slice(index + 1),
+                        )
+                    ) {
+                        return false;
+                    }
                 }
 
                 return true;

@@ -10,12 +10,15 @@ import {
 import {
     isProtectedMarkdownBlock,
     isFenceClosingLine,
+    closeFence,
+    fenceOpening,
     parseMarkdownBlocks,
     readFenceOpening,
     type MarkdownBlockType,
     type MarkdownLineType,
 } from "../utils/parse-markdown-blocks.util.js";
 import { countLeadingFits } from "../utils/count-leading-fits.util.js";
+import { cutsProtectedBlock } from "../utils/cuts-protected-block.util.js";
 import {
     contentBudget,
     longestNaturalEnd,
@@ -442,14 +445,9 @@ function buildFencePiece(
     const start = isFirst ? block.start : fromLine.start;
     const end = isLast ? block.end : toLine.end;
     const source = markdown.slice(start, end);
-    let text = "";
-    if (!isFirst) text += `${block.fenceMarker}${block.fenceRemainder}\n`;
+    let text = isFirst ? "" : fenceOpening(markdown, block);
     text += source;
-    if (!isLast) {
-        text += source.endsWith("\n")
-            ? `${block.fenceMarker}\n`
-            : `\n${block.fenceMarker}\n`;
-    }
+    if (!isLast) text = closeFence(markdown, block, text);
     return {
         text,
         start,
@@ -828,22 +826,6 @@ function applyMarkdownOverlap(
         });
     }
     return overlapped;
-}
-
-function cutsProtectedBlock(
-    boundary: number,
-    contentStart: number,
-    blocks: readonly MarkdownBlockType[],
-): boolean {
-    for (const block of blocks) {
-        if (!isProtectedMarkdownBlock(block)) continue;
-        const overlaps = boundary < block.end && contentStart > block.start;
-        if (!overlaps) continue;
-        const coversBlock =
-            boundary <= block.start && contentStart >= block.end;
-        if (!coversBlock) return true;
-    }
-    return false;
 }
 
 function joinPieceText(pieces: readonly MarkdownPieceType[]): string {

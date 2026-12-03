@@ -2,39 +2,40 @@ import { rangeError, typeError } from "./error.util.js";
 
 /**
  * @param argumentName - The parameter name, without backticks.
+ * @param minimum - The smallest allowed integer.
+ * @param maximum - The largest allowed integer.
  * @throws {@link TypeError} When `value` is not a number.
- * @throws {@link RangeError} When `value` is `NaN` or an infinity.
+ * @throws {@link RangeError} When `value` is outside the range or not an integer.
  */
-export function assertFiniteNumber({
+export function assertIntegerInRange({
     functionName,
     value,
     argumentName,
+    minimum,
+    maximum,
 }: {
     value: unknown;
     argumentName: string;
+    minimum: number;
+    maximum: number;
     functionName: string;
 }): number {
-    if (typeof value !== "number") {
-        throw typeError({
-            functionName,
-
-            argumentName,
-            requirement: "a number",
-            value,
-        });
-    }
-
-    if (!Number.isFinite(value)) {
+    const integerValue = assertInteger({
+        functionName,
+        value,
+        argumentName,
+    });
+    if (integerValue < minimum || integerValue > maximum) {
         throw rangeError({
             functionName,
 
             argumentName,
-            requirement: "a finite number",
-            value,
+            requirement: `an integer from ${String(minimum)} to ${String(maximum)}`,
+            value: integerValue,
         });
     }
 
-    return value;
+    return integerValue;
 }
 
 /**
@@ -71,38 +72,37 @@ export function assertInteger({
 
 /**
  * @param argumentName - The parameter name, without backticks.
- * @param minimum - The smallest allowed integer.
- * @param maximum - The largest allowed integer.
  * @throws {@link TypeError} When `value` is not a number.
- * @throws {@link RangeError} When `value` is outside the range or not an integer.
+ * @throws {@link RangeError} When `value` is `NaN` or an infinity.
  */
-export function assertIntegerInRange({
+export function assertFiniteNumber({
     functionName,
     value,
     argumentName,
-    minimum,
-    maximum,
 }: {
     value: unknown;
     argumentName: string;
-    minimum: number;
-    maximum: number;
     functionName: string;
 }): number {
-    const integerValue = assertInteger({
-        functionName,
-        value,
-        argumentName,
-    });
-    if (integerValue < minimum || integerValue > maximum) {
+    if (typeof value !== "number") {
+        throw typeError({
+            functionName,
+
+            argumentName,
+            requirement: "a number",
+            value,
+        });
+    }
+
+    if (!Number.isFinite(value)) {
         throw rangeError({
             functionName,
 
             argumentName,
-            requirement: `an integer from ${String(minimum)} to ${String(maximum)}`,
-            value: integerValue,
+            requirement: "a finite number",
+            value,
         });
     }
 
-    return integerValue;
+    return value;
 }

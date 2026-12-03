@@ -1,4 +1,5 @@
 import type { InterpolateInverseArgumentsType } from "./interpolate-inverse.type.js";
+import { readAmountBetween } from "../utils/interpolation.util.js";
 /**
  * Returns the amount that maps `start` to `end` through `value`. When all three are equal the result is `0`.
  */
@@ -16,5 +17,7 @@ export function interpolateInverse(
 
     if (start === end) return value === start ? 0 : undefined;
 
-    return (value - start) / (end - start);
+    const amount = readAmountBetween({ start, end, value });
+
+    return Number.isFinite(amount) ? amount : undefined;
 }

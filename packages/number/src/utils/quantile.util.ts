@@ -1,6 +1,7 @@
 import { formatExpectedError } from "@sgx4u/internal";
 import { quantileMethods } from "../constants/quantile-methods.constants.js";
 import type { QuantileMethodType } from "../types/quantile-method.type.js";
+import { interpolateBetween } from "./interpolation.util.js";
 
 const quantileMethodSet: ReadonlySet<string> = new Set(quantileMethods);
 
@@ -107,7 +108,7 @@ export function quantileOf({
         const lower = valueAt({ sorted, index: Math.floor(position) });
         const upper = valueAt({ sorted, index: Math.ceil(position) });
 
-        return (lower + upper) / 2;
+        return midpointOf({ lower, upper });
     }
 
     return interpolateSorted({ sorted, position });
@@ -123,7 +124,11 @@ function interpolateSorted({
     const lower = valueAt({ sorted, index: Math.floor(position) });
     const upper = valueAt({ sorted, index: Math.ceil(position) });
 
-    return lower + (upper - lower) * (position - Math.floor(position));
+    return interpolateBetween({
+        start: lower,
+        end: upper,
+        amount: position - Math.floor(position),
+    });
 }
 
 /** The sorted value at an index the caller has already kept inside the list. */
@@ -135,4 +140,22 @@ function valueAt({
     index: number;
 }): number {
     return sorted[index] ?? Number.NaN;
+}
+
+/**
+ * Number halfway between two finite numbers.
+ *
+ * The sum overflows for two large numbers of the same sign, so each is
+ * halved first then. Halving is exact for numbers that large.
+ */
+export function midpointOf({
+    lower,
+    upper,
+}: {
+    lower: number;
+    upper: number;
+}): number {
+    const total = lower + upper;
+
+    return Number.isFinite(total) ? total / 2 : lower / 2 + upper / 2;
 }

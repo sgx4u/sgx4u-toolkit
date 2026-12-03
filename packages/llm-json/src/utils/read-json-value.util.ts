@@ -432,10 +432,11 @@ function consumeUnicode(
 ): Action {
     if (!isHexDigit(character)) {
         if (state.mode === "repair") {
+            // The short escape is dropped, and the character that ended it is
+            // read as any other string character. It may be the closing
+            // quote or the start of the next escape.
             token.escape = "none";
-            token.text += character;
-            if (!isKeyPosition(state)) writePartialString(state, token);
-            return "ok";
+            return consumeString(state, token, character);
         }
         return "fail";
     }
@@ -789,19 +790,21 @@ function commitPrimitive(state: ReaderState, value: unknown): Action {
         return "ok";
     }
 
-    prepareMutation(state);
     const frame = topFrame(state);
     if (frame === undefined) return "fail";
+    if (frame.kind === "object" && frame.phase === "key") {
+        // A key only names the next property. It leaves the value as it was,
+        // so a published snapshot must stay the same object.
+        if (typeof value !== "string") return "fail";
+        frame.key = value;
+        frame.phase = "colon";
+        return "ok";
+    }
+    prepareMutation(state);
     if (frame.kind === "array") {
         if (frame.phase !== "value") return "fail";
         frame.value.push(value);
         frame.phase = "comma";
-        return "ok";
-    }
-    if (frame.phase === "key") {
-        if (typeof value !== "string") return "fail";
-        frame.key = value;
-        frame.phase = "colon";
         return "ok";
     }
     if (frame.phase !== "value" || frame.key === undefined) return "fail";
@@ -915,9 +918,12 @@ function truncationPointer(state: ReaderState): string {
                 state.token.kind !== "none" ||
                 frame.phase === "value";
             if (valueStarted) {
-                const elementIndex = partialString
-                    ? frame.value.length - 1
-                    : frame.value.length;
+                // A child container is already the last element. A value
+                // that has not started yet is the next one.
+                const elementIndex =
+                    partialString || !isLast
+                        ? frame.value.length - 1
+                        : frame.value.length;
                 segments.push(String(elementIndex));
             }
             continue;
