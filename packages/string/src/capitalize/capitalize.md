@@ -47,7 +47,7 @@ capitalize("hello");
 
 ## Edge cases
 
-An empty string stays empty. The first grapheme of an emoji string is the emoji.
+An empty string stays empty. The first grapheme of an emoji string is the emoji. Throws `TypeError` when an option has the wrong type. Throws `RangeError` when `locale` is empty.
 
 ## Related
 
