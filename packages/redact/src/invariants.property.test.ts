@@ -100,6 +100,13 @@ const separatorFragments = [
     "'",
     '"',
     "\t",
+    // Ends that gitleaks' terminator did not accept, and an escaped
+    // newline as JSON writes it, which a secret may now start after.
+    "&",
+    "/",
+    "=",
+    "\\n",
+    "\\",
 ];
 const placeholderLookalikes = [
     "<EMAIL_ADDRESS_1>",

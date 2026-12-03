@@ -1,5 +1,5 @@
 import fc from "fast-check";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
     alwaysRejectedSchemes,
     alwaysRemovedElements,
@@ -422,11 +422,39 @@ describe("createSanitizer", () => {
         { value: [], scenario: "an array" },
         { value: "p", scenario: "a string" },
         { value: 1, scenario: "a number" },
+        { value: () => ({}), scenario: "a function" },
+        { value: new Map([["elements", []]]), scenario: "a Map" },
+        { value: new Date(0), scenario: "a Date" },
+        {
+            value: new (class {
+                elements = ["p"];
+            })(),
+            scenario: "a class instance",
+        },
     ])("throws a TypeError for $scenario", ({ value }) => {
         expect(() => createSanitizer(value as never)).toThrow(TypeError);
         expect(() => createSanitizer(value as never)).toThrow(
-            /createSanitizer.*config.*an object/s,
+            /createSanitizer.*config.*a plain object/s,
         );
+    });
+
+    it("accepts a plain object without a prototype or from another realm", () => {
+        const bare = Object.assign(Object.create(null) as object, {
+            elements: ["p"],
+        });
+        // Another realm has its own Object.prototype, which also ends
+        // the chain. A null-prototype object stands in for it here.
+        const foreign = Object.assign(
+            Object.create(Object.create(null) as object) as object,
+            { elements: ["p"] },
+        );
+        for (const config of [bare, foreign]) {
+            expect(
+                createSanitizer(config).config.elements.map(
+                    (element) => element.name,
+                ),
+            ).toEqual(["p"]);
+        }
     });
 
     it("throws a TypeError for an unknown config key", () => {
@@ -478,6 +506,24 @@ describe("createSanitizer", () => {
                 elements: [{ name: "a", href: true }] as never,
             }),
         ).toThrow(/config\.elements\[0\]\.href.*a known option/s);
+        expect(() =>
+            createSanitizer({ elements: [new Map([["name", "p"]])] as never }),
+        ).toThrow(/config\.elements\[0\].*a string or an object with a name/s);
+    });
+
+    it.each([
+        { field: "elements" },
+        { field: "removeElements" },
+        { field: "replaceWithChildrenElements" },
+        { field: "attributes" },
+        { field: "allowedURLSchemes" },
+    ])("throws a TypeError for a hole in $field", ({ field }) => {
+        // eslint-disable-next-line no-sparse-arrays -- the hole is the input under test
+        const config = { [field]: [, "p"] } as never;
+        expect(() => createSanitizer(config)).toThrow(TypeError);
+        expect(() => createSanitizer(config)).toThrow(
+            new RegExp(`createSanitizer.*config\\.${field}\\[0\\]`, "s"),
+        );
     });
 
     it("throws a TypeError when a remove or unwrap entry carries attribute lists", () => {
@@ -534,6 +580,43 @@ describe("createSanitizer", () => {
                 replaceWithChildrenElements: ["span"],
             }),
         ).toThrow(/not also in config\.elements/s);
+    });
+
+    it("throws a RangeError when an element is both removed and unwrapped", () => {
+        // The HTML Sanitizer API treats this config as invalid, and
+        // honouring either list would silently ignore the other.
+        const config = {
+            removeElements: ["span"],
+            replaceWithChildrenElements: ["SPAN"],
+        };
+        expect(() => createSanitizer(config)).toThrow(RangeError);
+        expect(() => createSanitizer(config)).toThrow(
+            /config\.replaceWithChildrenElements.*not also in config\.removeElements.*span/s,
+        );
+    });
+
+    it("sorts kept elements by code unit, whatever the default locale", () => {
+        // In Danish, "aa" sorts after "z", so a locale-aware sort would
+        // make the resolved order depend on the machine.
+        const localeCompare = vi
+            .spyOn(String.prototype, "localeCompare")
+            .mockImplementation(function (this: string, other: string) {
+                return new Intl.Collator("da").compare(this, other);
+            });
+        try {
+            const { config } = createSanitizer({
+                elements: ["ab", "aa-x", "a1", "a-b", "z"],
+            });
+            expect(config.elements.map((element) => element.name)).toEqual([
+                "a-b",
+                "a1",
+                "aa-x",
+                "ab",
+                "z",
+            ]);
+        } finally {
+            localeCompare.mockRestore();
+        }
     });
 
     it.each([

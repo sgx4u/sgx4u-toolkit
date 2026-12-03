@@ -9,18 +9,6 @@ let listFormatCache: Map<string, Intl.ListFormat> | undefined;
 let numberFormatCache: Map<string, Intl.NumberFormat> | undefined;
 
 /**
- * Stable cache key for a locale argument.
- *
- * @param locale - Locale already validated, or `undefined` for the runtime default.
- */
-function localeKey(locale: LocaleArgumentType | undefined): string {
-    if (locale === undefined) return "*";
-    if (typeof locale === "string") return locale;
-
-    return locale.join("\u0000");
-}
-
-/**
  * Returns a segmenter for `granularity` and `locale`, creating it on first use.
  *
  * The cache is the only segmenter cache in this package. It is not filled
@@ -140,4 +128,16 @@ export function getNumberFormat(
     const created = new Intl.NumberFormat(localeForIntl(locale));
     cache.set(key, created);
     return created;
+}
+
+/**
+ * Stable cache key for a locale argument.
+ *
+ * @param locale - Locale already validated, or `undefined` for the runtime default.
+ */
+function localeKey(locale: LocaleArgumentType | undefined): string {
+    if (locale === undefined) return "*";
+    if (typeof locale === "string") return locale;
+
+    return locale.join("\u0000");
 }

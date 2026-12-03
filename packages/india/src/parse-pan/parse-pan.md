@@ -35,7 +35,7 @@ parsePAN("ABCDD1234F");
 
 ## Edge cases
 
-The value is trimmed and uppercased. Lowercase input is accepted and the returned `PAN` is uppercase. The fourth character must be `P` individual, `C` company, `H` Hindu undivided family, `F` firm, `A` association of persons, `T` trust, `B` body of individuals, `L` local authority, `J` artificial juridical person, or `G` government. Any other fourth character returns `undefined`. There is no public PAN check digit, so the last letter is not verified: `ABCPD1234F` and `ABCPD1234Z` are both read when the rest of the shape matches. A non-string returns `undefined`. `parsePAN` does not throw.
+The value is trimmed and uppercased. Lowercase input is accepted and the returned `PAN` is uppercase. Only ASCII letters match, so a letter that Unicode uppercases to an ASCII one, such as the long s `ſ`, is rejected and not folded. The fourth character must be `P` individual, `C` company, `H` Hindu undivided family, `F` firm, `A` association of persons, `T` trust, `B` body of individuals, `L` local authority, `J` artificial juridical person, or `G` government. Any other fourth character returns `undefined`. There is no public PAN check digit, so the last letter is not verified: `ABCPD1234F` and `ABCPD1234Z` are both read when the rest of the shape matches. A non-string returns `undefined`. `parsePAN` does not throw.
 
 ## Related
 

@@ -42,7 +42,7 @@ areConfusable({ first: "a", second: "a" });
 
 ## Edge cases
 
-Identical strings return `false` even though their skeletons match. The comparison is symmetric. A non-object argument, or a non-string field, throws `TypeError`. The message names the argument and the received value.
+Identical strings return `false` even though their skeletons match. Default-ignorable characters do not count toward the skeleton, so `paypal` and `pay\u200Bpal` are confusable. The comparison is symmetric. A non-object argument, or a non-string field, throws `TypeError`. The message names the argument and the received value.
 
 ## Related
 

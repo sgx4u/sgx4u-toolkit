@@ -3,13 +3,13 @@ import type { AsyncWorkOptionsType } from "../utils/async-pool.util.js";
 import { prepareAsyncWork, runInPool } from "../utils/async-pool.util.js";
 
 /**
- * Visits every item. The promise resolves to `undefined`.
+ * Visits every item.
  *
- * The returned promise rejects when `array` is not an array, when `visitor`
- * is not a function, when `concurrency` is unusable, or when `signal` aborts
- * before every item settles. An abort rejects with `signal.reason`.
- * `stopOnError` defaults to true, so the first visitor failure rejects the
- * promise with that failure.
+ * The promise resolves to `undefined`. It rejects when `array` is not an
+ * array, when `visitor` is not a function, when `concurrency` is unusable,
+ * or when `signal` aborts before every item settles. An abort rejects with
+ * `signal.reason`. `stopOnError` defaults to true, so the first visitor
+ * failure rejects the promise with that failure.
  *
  * @throws {@link TypeError} When `array` is not an array, `visitor` is not a function, `concurrency` is not a number, or `stopOnError` is not a boolean.
  * @throws {@link RangeError} When `concurrency` is not a positive integer or `Infinity`.

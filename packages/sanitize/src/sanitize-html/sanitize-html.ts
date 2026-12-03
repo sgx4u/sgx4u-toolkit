@@ -5,7 +5,7 @@ import type { SanitizerType } from "../create-sanitizer/create-sanitizer.type.js
 let defaultSanitizer: SanitizerType | undefined;
 
 /**
- * Returns `html` with everything outside the default allowlist removed.
+ * Returns HTML with everything outside the default allowlist removed.
  *
  * The input is parsed with `parseHTMLFragment` and written back from the
  * tree, never echoed. Disallowed elements are dropped with their subtree,

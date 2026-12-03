@@ -48,7 +48,7 @@ getLevenshteinDistance({ first: "kitten", second: "sitting" });
 
 ## Edge cases
 
-A non-string returns `undefined`.
+A non-string returns `undefined`. Throws `RangeError` when `unit` is not a known unit. Throws `TypeError` when `unit` is present and is not a string.
 
 ## Related
 

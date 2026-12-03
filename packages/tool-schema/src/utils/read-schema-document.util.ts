@@ -13,7 +13,8 @@ const schemaTargets = ["draft-2020-12", "draft-07"] as const;
 /**
  * Reads a Standard JSON Schema or a plain JSON Schema object.
  *
- * Standard JSON Schema is tried first, including class instances. The
+ * Standard JSON Schema is tried first, including class instances and
+ * callable schemas such as ArkType types. The
  * converter is called with `"draft-2020-12"`, then `"draft-07"` when the
  * first call throws or returns a non-object. A plain object that does not
  * implement the standard is the document itself. Anything else is not a
@@ -53,8 +54,9 @@ function isStandardJsonSchema(value: unknown): value is {
         };
     };
 } {
-    if (typeof value !== "object" || value === null) return false;
-    if (!("~standard" in value)) return false;
+    // ArkType schemas are callable, so a function can carry `~standard` too.
+    if (typeof value !== "object" && typeof value !== "function") return false;
+    if (value === null || !("~standard" in value)) return false;
     const standard = value["~standard"];
     if (typeof standard !== "object" || standard === null) return false;
     if (!("jsonSchema" in standard)) return false;

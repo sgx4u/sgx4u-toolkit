@@ -16,25 +16,6 @@ const typedArrayTags: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * The `Object.prototype.toString` tag of `value`.
- *
- * The tag follows the value's internal slot, including values created in
- * another realm.
- */
-export function valueTag(value: unknown): string {
-    return Object.prototype.toString.call(value);
-}
-
-/**
- * Whether `value` is a non-null object.
- *
- * Functions are not object-like. Arrays and dates are.
- */
-export function isObjectLikeValue(value: unknown): value is object {
-    return typeof value === "object" && value !== null;
-}
-
-/**
  * Whether `value` is a plain object in this realm or another.
  *
  * A plain object was created by `Object` or `Object.create(null)`. The check
@@ -108,6 +89,41 @@ export function isURLSearchParamsValue(
     );
 }
 
+/**
+ * Whether `value` stores object children this package walks.
+ *
+ * Typed arrays, buffers, and views are leaves. Their bytes are not objects.
+ *
+ * @param value - A non-null object.
+ * @returns `true` when the value should be treated as a leaf container.
+ */
+export function isBinaryContainer(value: object): boolean {
+    return (
+        isArrayBufferValue(value) ||
+        isDataViewValue(value) ||
+        isTypedArrayValue(value)
+    );
+}
+
+/**
+ * Whether `value` is a non-null object.
+ *
+ * Functions are not object-like. Arrays and dates are.
+ */
+export function isObjectLikeValue(value: unknown): value is object {
+    return typeof value === "object" && value !== null;
+}
+
+/**
+ * The `Object.prototype.toString` tag of `value`.
+ *
+ * The tag follows the value's internal slot, including values created in
+ * another realm.
+ */
+export function valueTag(value: unknown): string {
+    return Object.prototype.toString.call(value);
+}
+
 /** Whether `value` is an `ArrayBuffer`. */
 export function isArrayBufferValue(value: unknown): value is ArrayBuffer {
     return (
@@ -130,20 +146,4 @@ export function isTypedArrayValue(
     value: unknown,
 ): value is Exclude<ArrayBufferView, DataView> {
     return isObjectLikeValue(value) && typedArrayTags.has(valueTag(value));
-}
-
-/**
- * Whether `value` stores object children this package walks.
- *
- * Typed arrays, buffers, and views are leaves. Their bytes are not objects.
- *
- * @param value - A non-null object.
- * @returns `true` when the value should be treated as a leaf container.
- */
-export function isBinaryContainer(value: object): boolean {
-    return (
-        isArrayBufferValue(value) ||
-        isDataViewValue(value) ||
-        isTypedArrayValue(value)
-    );
 }

@@ -1,8 +1,10 @@
 import { formatExpectedError } from "@sgx4u/internal";
 import type { ToSignificantDigitsArgumentsType } from "./to-significant-digits.type.js";
 import { defaultRoundingMode } from "../constants/number-defaults.constants.js";
-import { assertRoundingMode } from "../utils/round-decimal.util.js";
-import { roundNumber } from "../round-number/round-number.js";
+import {
+    assertRoundingMode,
+    roundDecimal,
+} from "../utils/round-decimal.util.js";
 
 /**
  * Rounds `value` to `digits` significant digits. More than 17 digits returns the finite value unchanged.
@@ -35,28 +37,15 @@ export function toSignificantDigits(
 
     if (!Number.isFinite(value)) return undefined;
     if (value === 0) return value;
-    // A double has no further decimal digits past this point.
     if (digits > 17) return value;
 
-    const absolute = Math.abs(value);
-    let exponent = Math.floor(Math.log10(absolute));
-    let magnitude = absolute / 10 ** exponent;
-    if (!Number.isFinite(magnitude) || magnitude === 0) return value;
-    if (magnitude >= 10) {
-        magnitude /= 10;
-        exponent += 1;
-    } else if (magnitude < 1) {
-        magnitude *= 10;
-        exponent -= 1;
-    }
+    // The decimal exponent comes from the printed form, so the digit count
+    // matches what a reader sees. Rounding then runs on the exact value.
+    const exponent = Number(Math.abs(value).toExponential().split("e")[1]);
 
-    const rounded = roundNumber({
-        value: value < 0 ? -magnitude : magnitude,
-        precision: digits - 1,
+    return roundDecimal({
+        value,
+        precision: digits - 1 - exponent,
         mode,
     });
-
-    // A finite magnitude always rounds to a finite number.
-    const result = Number(rounded) * 10 ** exponent;
-    return Number.isFinite(result) ? result : undefined;
 }

@@ -43,7 +43,8 @@ export interface SanitizerConfigType {
     /**
      * Elements to unwrap, keeping their children.
      *
-     * Names on the always-removed list cannot be unwrapped.
+     * Names on the always-removed list cannot be unwrapped, and a name
+     * cannot also be in `elements` or `removeElements`.
      *
      * @defaultValue []
      */
@@ -139,7 +140,7 @@ export interface ResolvedElementPolicyType {
  * object is the only public surface of the returned sanitizer until then.
  */
 export interface ResolvedSanitizerConfigType {
-    /** Kept elements, sorted by name. */
+    /** Kept elements, sorted by name in code-unit order. */
     readonly elements: readonly ResolvedElementPolicyType[];
     /** Elements to unwrap, sorted. Empty by default. */
     readonly replaceWithChildrenElements: readonly string[];

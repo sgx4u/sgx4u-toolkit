@@ -22,3 +22,27 @@ describe("damp", () => {
         ).toBeUndefined();
     });
 });
+
+describe("damp near the edge of the double range", () => {
+    it("reaches a target that is a full range away once the gap closes", () => {
+        expect(
+            damp({
+                current: -Number.MAX_VALUE,
+                target: Number.MAX_VALUE,
+                smoothing: 1,
+                deltaTime: 1000,
+            }),
+        ).toBe(Number.MAX_VALUE);
+    });
+
+    it("stays finite halfway across a range wider than the largest double", () => {
+        const result = damp({
+            current: -Number.MAX_VALUE,
+            target: Number.MAX_VALUE,
+            smoothing: 1,
+            deltaTime: Math.LN2,
+        });
+
+        expect(Number.isFinite(result)).toBe(true);
+    });
+});

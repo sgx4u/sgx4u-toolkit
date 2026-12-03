@@ -67,31 +67,6 @@ function readMaskCreditCardOptions(
     };
 }
 
-/** @returns The first grapheme of the mask. */
-function readMaskGrapheme(value: unknown): string {
-    const maskCharacter =
-        readOptionalString({
-            name: "maskCharacter",
-            value,
-            functionName: "maskCreditCard",
-        }) ?? "*";
-    if (maskCharacter.length === 0) {
-        throw new RangeError(
-            formatExpectedError(
-                "maskCreditCard",
-                "maskCharacter",
-                "a non-empty string",
-                maskCharacter,
-            ),
-        );
-    }
-
-    return splitIntoUnits({
-        value: maskCharacter,
-        unit: "grapheme",
-    })[0] as string;
-}
-
 /** @returns The masked text, or `undefined` when there are no digits. */
 function maskDigits({
     value,
@@ -126,4 +101,29 @@ function maskDigits({
     }
 
     return masked;
+}
+
+/** @returns The first grapheme of the mask. */
+function readMaskGrapheme(value: unknown): string {
+    const maskCharacter =
+        readOptionalString({
+            name: "maskCharacter",
+            value,
+            functionName: "maskCreditCard",
+        }) ?? "*";
+    if (maskCharacter.length === 0) {
+        throw new RangeError(
+            formatExpectedError(
+                "maskCreditCard",
+                "maskCharacter",
+                "a non-empty string",
+                maskCharacter,
+            ),
+        );
+    }
+
+    return splitIntoUnits({
+        value: maskCharacter,
+        unit: "grapheme",
+    })[0] as string;
 }

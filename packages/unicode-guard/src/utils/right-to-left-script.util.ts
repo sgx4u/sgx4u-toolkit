@@ -1,4 +1,5 @@
 import { rightToLeftScriptNames } from "../data/character-class.data.js";
+import { scriptPattern } from "./script-pattern.util.js";
 
 let rightToLeftLetterPattern: RegExp | undefined;
 
@@ -15,6 +16,10 @@ export function hasRightToLeftScript(text: string): boolean {
     // which older Safari versions do not parse.
     rightToLeftLetterPattern ??= new RegExp(
         `(?=\\p{L})(?:${rightToLeftScriptNames
+            .filter(
+                (scriptName) =>
+                    scriptPattern("Script", scriptName) !== undefined,
+            )
             .map((scriptName) => `\\p{Script=${scriptName}}`)
             .join("|")})`,
         "u",
