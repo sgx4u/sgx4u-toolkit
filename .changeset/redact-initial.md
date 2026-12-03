@@ -25,3 +25,5 @@ Fixed: `GitHubTokenDetector` finds `ghr_` refresh tokens, and `slackTokenDetecto
 Added: `createRedactionStream` and `createRestorationStream` on `@sgx4u/redact/stream` redact and restore text in a `TransformStream`, including values split across chunks. The redaction stream's memory is bounded: held text is capped by `maximumHeldLength` (32 768 by default), and the collision check keeps only text that could be a placeholder.
 
 Changed: `redact` now throws `redact: expected "detectors" to be an array, but received an object.` Other thrown errors in the package use the same shape, including paths such as `detectors[0]`, `holdBack`, and `formatPlaceholder`.
+
+Fixed: `redact`, `restore`, `createRedactor`, `createRedactionStream`, and `createRestorationStream` throw `TypeError` when the arguments object is an array, instead of reading array index properties as options.

@@ -176,6 +176,31 @@ describe("createRedactionStream", () => {
         expect(tooShort.text).toBe("xx SECRETCODE yy");
     });
 
+    it("holds overlapping matches that start together and cross the hold-back cut", async () => {
+        const value = "abcdefghij";
+        const longMatch: RedactionDetectorType = {
+            entityType: "LONG",
+            find: (text) => {
+                const index = text.indexOf(value);
+                return index === -1 ? [] : [{ start: index, end: index + 10 }];
+            },
+            maximumLength: 10,
+        };
+        const shortMatch: RedactionDetectorType = {
+            entityType: "SHORT",
+            find: (text) => {
+                const index = text.indexOf(value);
+                return index === -1 ? [] : [{ start: index, end: index + 6 }];
+            },
+            maximumLength: 10,
+        };
+        const result = await redactChunks([value, " and more"], {
+            detectors: [longMatch, shortMatch],
+            holdBack: 8,
+        });
+        expect(result.text).toBe("<LONG_1> and more");
+    });
+
     it("holds back 256 characters for a custom detector without maximumLength", async () => {
         const detector: RedactionDetectorType = {
             entityType: "LONG",
@@ -200,6 +225,12 @@ describe("createRedactionStream", () => {
         );
         expect(() => createRestorationStream(null as never)).toThrow(
             'createRestorationStream: expected "argumentsObject" to be an object, but received null.',
+        );
+        expect(() => createRedactionStream([] as never)).toThrow(
+            'createRedactionStream: expected "argumentsObject" to be an object, but received an array of length 0.',
+        );
+        expect(() => createRestorationStream([] as never)).toThrow(
+            'createRestorationStream: expected "argumentsObject" to be an object, but received an array of length 0.',
         );
         const { stream } = createRedactionStream();
         const writer = stream.writable.getWriter();
@@ -226,6 +257,34 @@ describe("createRedactionStream", () => {
         });
         expect(result.text).toBe(redact({ text, formatPlaceholder }).text);
         expect(result.text.endsWith("2-EMAIL_ADDRESS")).toBe(true);
+    });
+
+    it("still redacts when the formatter's first placeholders are not strings", async () => {
+        let calls = 0;
+        const formatPlaceholder = (entityType: string, index: number) => {
+            calls += 1;
+            if (calls <= 2) return 1 as never;
+            return `<${entityType}_${String(index)}>`;
+        };
+        const result = await redactChunks(["Mail jane@example.com"], {
+            detectors: ["email"],
+            formatPlaceholder,
+        });
+        expect(result.text).toBe("Mail <EMAIL_ADDRESS_1>");
+    });
+
+    it("still redacts when the formatter throws while the stream measures stems", async () => {
+        let calls = 0;
+        const formatPlaceholder = (entityType: string, index: number) => {
+            calls += 1;
+            if (calls <= 1) throw new Error("probe");
+            return `<${entityType}_${String(index)}>`;
+        };
+        const result = await redactChunks(["Mail jane@example.com"], {
+            detectors: ["email"],
+            formatPlaceholder,
+        });
+        expect(result.text).toBe("Mail <EMAIL_ADDRESS_1>");
     });
 
     describe("maximumHeldLength", () => {

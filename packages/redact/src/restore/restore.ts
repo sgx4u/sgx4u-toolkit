@@ -1,4 +1,5 @@
 import { formatExpectedError } from "@sgx4u/internal";
+import { assertArgumentsObject } from "../utils/assert-arguments-object.util.js";
 import {
     findPlaceholderAt,
     indexPlaceholders,
@@ -19,16 +20,7 @@ import type { RestoreArgumentsType } from "./restore.type.js";
  * restore({ text, vault }); // "Mail jane@example.com"
  */
 export function restore(argumentsObject: RestoreArgumentsType): string {
-    if (typeof argumentsObject !== "object" || argumentsObject === null) {
-        throw new TypeError(
-            formatExpectedError(
-                "restore",
-                "argumentsObject",
-                "an object",
-                argumentsObject,
-            ),
-        );
-    }
+    assertArgumentsObject(argumentsObject, "restore");
     const { text } = argumentsObject;
     if (typeof text !== "string") {
         throw new TypeError(

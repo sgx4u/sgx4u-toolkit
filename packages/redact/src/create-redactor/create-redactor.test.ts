@@ -55,5 +55,10 @@ describe("createRedactor", () => {
         expect(() => createRedactor({ detectors: ["names" as never] })).toThrow(
             RangeError,
         );
+        expect(() => createRedactor([] as never)).toThrow(
+            new TypeError(
+                'createRedactor: expected "argumentsObject" to be an object, but received an array of length 0.',
+            ),
+        );
     });
 });

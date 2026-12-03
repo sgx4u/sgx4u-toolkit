@@ -8,6 +8,7 @@ import type {
 } from "../types/redaction-finding.type.js";
 import { builtInDetectorsByName } from "./built-in-detectors.util.js";
 import { formatExpectedError } from "@sgx4u/internal";
+import { assertArgumentsObject } from "./assert-arguments-object.util.js";
 
 /** Options after defaults and checks. */
 export interface RedactionSettingsType {
@@ -42,16 +43,7 @@ export function readRedactionSettings(
     options: unknown,
     functionName: string,
 ): RedactionSettingsType {
-    if (typeof options !== "object" || options === null) {
-        throw new TypeError(
-            formatExpectedError(
-                functionName,
-                "argumentsObject",
-                "an object",
-                options,
-            ),
-        );
-    }
+    assertArgumentsObject(options, functionName);
     const { detectors, style, formatPlaceholder } =
         options as RedactionOptionsType;
     return {
