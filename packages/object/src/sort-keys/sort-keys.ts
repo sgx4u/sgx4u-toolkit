@@ -93,6 +93,31 @@ function resolveSortState(
 }
 
 /**
+ * Sorts one plain object or copies one array.
+ *
+ * @param clones - Containers already sorted during this call.
+ */
+function sortContainer({
+    source,
+    state,
+    clones,
+}: {
+    source: object;
+    state: SortStateType;
+    clones: WeakMap<object, object>;
+}): object {
+    const cached = clones.get(source);
+    if (cached !== undefined) return cached;
+    if (Array.isArray(source)) return sortArray({ source, state, clones });
+
+    return sortObject({
+        source: source as Record<string, unknown>,
+        state,
+        clones,
+    });
+}
+
+/**
  * Builds the compare function, including the direction.
  *
  * @param order - The validated direction.
@@ -118,111 +143,6 @@ function readCompare({
     }
 
     return base;
-}
-
-/**
- * Checks that a provided compare callback is a function.
- *
- * @throws {@link TypeError} When `value` is not a function.
- */
-function assertedCompare(value: unknown): KeyCompareType {
-    assertFunction({ functionName: "sortKeys", value, name: "compare" });
-    return value as KeyCompareType;
-}
-
-/**
- * Reads `locale`.
- *
- * @returns A string, a list of strings, or `undefined` when the option is omitted.
- * @throws {@link RangeError} When `value` is present and is not a string or a list of strings.
- */
-function readLocale(value: unknown): string | readonly string[] | undefined {
-    if (value === undefined) return undefined;
-    if (typeof value === "string") return value;
-    if (
-        Array.isArray(value) &&
-        value.every((item) => typeof item === "string")
-    ) {
-        return value as readonly string[];
-    }
-
-    throw new RangeError(
-        formatExpectedError(
-            "sortKeys",
-            "locale",
-            "a string or an array of strings",
-            value,
-        ),
-    );
-}
-
-/**
- * The default string ordering.
- *
- * @param locale - Locales for `localeCompare`, or `undefined` for the runtime locale.
- */
-function defaultCompare({
-    locale,
-    numeric,
-}: {
-    locale: string | readonly string[] | undefined;
-    numeric: boolean;
-}): KeyCompareType {
-    return (left: string, right: string) =>
-        compareLocale({ left, right, locale, numeric });
-}
-
-/**
- * Compares two keys with `localeCompare`.
- *
- * @param locale - Locales for `localeCompare`, or `undefined` for the runtime locale.
- * @returns A negative number, zero, or a positive number.
- */
-function compareLocale({
-    left,
-    right,
-    locale,
-    numeric,
-}: {
-    left: string;
-    right: string;
-    locale: string | readonly string[] | undefined;
-    numeric: boolean;
-}): number {
-    if (locale === undefined) {
-        return left.localeCompare(right, undefined, { numeric });
-    }
-
-    if (typeof locale === "string") {
-        return left.localeCompare(right, locale, { numeric });
-    }
-
-    return left.localeCompare(right, [...locale], { numeric });
-}
-
-/**
- * Sorts one plain object or copies one array.
- *
- * @param clones - Containers already sorted during this call.
- */
-function sortContainer({
-    source,
-    state,
-    clones,
-}: {
-    source: object;
-    state: SortStateType;
-    clones: WeakMap<object, object>;
-}): object {
-    const cached = clones.get(source);
-    if (cached !== undefined) return cached;
-    if (Array.isArray(source)) return sortArray({ source, state, clones });
-
-    return sortObject({
-        source: source as Record<string, unknown>,
-        state,
-        clones,
-    });
 }
 
 /**
@@ -286,6 +206,58 @@ function sortObject({
 }
 
 /**
+ * Checks that a provided compare callback is a function.
+ *
+ * @throws {@link TypeError} When `value` is not a function.
+ */
+function assertedCompare(value: unknown): KeyCompareType {
+    assertFunction({ functionName: "sortKeys", value, name: "compare" });
+    return value as KeyCompareType;
+}
+
+/**
+ * The default string ordering.
+ *
+ * @param locale - Locales for `localeCompare`, or `undefined` for the runtime locale.
+ */
+function defaultCompare({
+    locale,
+    numeric,
+}: {
+    locale: string | readonly string[] | undefined;
+    numeric: boolean;
+}): KeyCompareType {
+    return (left: string, right: string) =>
+        compareLocale({ left, right, locale, numeric });
+}
+
+/**
+ * Reads `locale`.
+ *
+ * @returns A string, a list of strings, or `undefined` when the option is omitted.
+ * @throws {@link RangeError} When `value` is present and is not a string or a list of strings.
+ */
+function readLocale(value: unknown): string | readonly string[] | undefined {
+    if (value === undefined) return undefined;
+    if (typeof value === "string") return value;
+    if (
+        Array.isArray(value) &&
+        value.every((item) => typeof item === "string")
+    ) {
+        return value as readonly string[];
+    }
+
+    throw new RangeError(
+        formatExpectedError(
+            "sortKeys",
+            "locale",
+            "a string or an array of strings",
+            value,
+        ),
+    );
+}
+
+/**
  * Sorts `value` when it is a nested container and `deep` is true.
  *
  * @param clones - Containers already sorted during this call.
@@ -305,4 +277,32 @@ function sortChild({
     }
 
     return value;
+}
+
+/**
+ * Compares two keys with `localeCompare`.
+ *
+ * @param locale - Locales for `localeCompare`, or `undefined` for the runtime locale.
+ * @returns A negative number, zero, or a positive number.
+ */
+function compareLocale({
+    left,
+    right,
+    locale,
+    numeric,
+}: {
+    left: string;
+    right: string;
+    locale: string | readonly string[] | undefined;
+    numeric: boolean;
+}): number {
+    if (locale === undefined) {
+        return left.localeCompare(right, undefined, { numeric });
+    }
+
+    if (typeof locale === "string") {
+        return left.localeCompare(right, locale, { numeric });
+    }
+
+    return left.localeCompare(right, [...locale], { numeric });
 }
