@@ -50,4 +50,9 @@ describe("extractJSON", () => {
     it("throws when text is not a string", () => {
         expect(() => extractJSON(1 as unknown as string)).toThrow(TypeError);
     });
+
+    it("reads an unclosed untagged fence and a fenced language with a digit", () => {
+        expect(extractJSON('```\n{"a": 1}')).toBe('{"a": 1}');
+        expect(extractJSON('```json5\n{"a": 1}\n```')).toBe('{"a": 1}');
+    });
 });

@@ -81,8 +81,8 @@ function extractFirstSpan(text: string): string | undefined {
         );
         if (read.ok) return text.slice(start, read.endIndex);
 
-        const next = Math.max(start + 1, read.index);
-        searchFrom = next === searchFrom ? searchFrom + 1 : next;
+        // start + 1 is always ahead of searchFrom, so the scan always moves on.
+        searchFrom = Math.max(start + 1, read.index);
     }
     return undefined;
 }

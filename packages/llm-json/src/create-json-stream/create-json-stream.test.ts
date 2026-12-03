@@ -298,6 +298,24 @@ describe("createJSONStream", () => {
         expect(updates).toEqual([{ value: 1, complete: true }]);
     });
 
+    it("ignores leftover UTF-8 once a complete value has already stopped the read", async () => {
+        // "1 2" plus a cut-off UTF-8 byte. The 2 stops the read; flush must not run.
+        const bytes = new Uint8Array([0x31, 0x20, 0x32, 0xe2]);
+        const updates = await collect(
+            createJSONStream().read(textStream([bytes])),
+        );
+        expect(updates).toEqual([{ value: 1, complete: true }]);
+    });
+
+    it("ends the stream when flushed leftover bytes break an unfinished object", async () => {
+        const prefix = new TextEncoder().encode('{"a":1,');
+        const bytes = Uint8Array.from([...prefix, 0xe2]);
+        const updates = await collect(
+            createJSONStream().read(textStream([bytes])),
+        );
+        expect(updates).toEqual([{ value: { a: 1 }, complete: false }]);
+    });
+
     it("yields nothing when the stream holds only whitespace or bad JSON", async () => {
         await expect(
             collect(createJSONStream().read(textStream([" ", "\n"]))),

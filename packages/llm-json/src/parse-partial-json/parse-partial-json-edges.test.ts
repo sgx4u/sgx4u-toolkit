@@ -383,3 +383,75 @@ describe("NDJSON edges", () => {
         expect(items.map((item) => item.line)).toEqual([1, 3]);
     });
 });
+
+describe("reachable gaps in strict and repair scans", () => {
+    it("rejects a comment, a mismatched bracket, and a colon in the wrong place", () => {
+        expect(parsePartialJSON("[1]//x")).toBeUndefined();
+        expect(parsePartialJSON("{//x}")).toBeUndefined();
+        expect(parsePartialJSON("[//1]")).toBeUndefined();
+        expect(parsePartialJSON("{]")).toBeUndefined();
+        expect(parsePartialJSON("[}")).toBeUndefined();
+        expect(parsePartialJSON("]")).toBeUndefined();
+        expect(parsePartialJSON("}")).toBeUndefined();
+        expect(parsePartialJSON("[1:2]")).toBeUndefined();
+        expect(parsePartialJSON(":1")).toBeUndefined();
+        expect(parsePartialJSON(",")).toBeUndefined();
+    });
+
+    it("rejects a second value in a container without a comma", () => {
+        expect(parsePartialJSON('["a" "b"]')).toBeUndefined();
+        expect(parsePartialJSON("[true false]")).toBeUndefined();
+        expect(parsePartialJSON('{"a" "b":1}')).toBeUndefined();
+        expect(parsePartialJSON("{true:1}")).toBeUndefined();
+    });
+
+    it("rejects a number that continues with a non-digit after a dot or exponent sign", () => {
+        expect(parsePartialJSON("1.e2")).toBeUndefined();
+        expect(parsePartialJSON("[1.x]")).toBeUndefined();
+        expect(parsePartialJSON("[1e+x]")).toBeUndefined();
+    });
+
+    it("parses a lowercase unicode escape, including in a key", () => {
+        expect(parsePartialJSON('"\\u00ab"')).toEqual({
+            value: "\u00ab",
+            complete: true,
+        });
+        expect(parsePartialJSON('{"\\u0041":1}')).toEqual({
+            value: { A: 1 },
+            complete: true,
+        });
+        expect(parsePartialJSON('{"\\u0041":')).toEqual({
+            value: {},
+            complete: false,
+            truncatedAt: "/A",
+        });
+    });
+
+    it("repairs a missing comma before a string or a later property", () => {
+        expect(repairJSON('[1 "two"]')).toBe('[1,"two"]');
+        expect(repairJSON('{"a":1 "b":2}')).toBe('{"a":1,"b":2}');
+    });
+});
+
+describe("options objects", () => {
+    it("rejects an array in place of the options object", () => {
+        expect(() => parsePartialJSON("[]", [] as unknown as object)).toThrow(
+            'parsePartialJSON: expected "options" to be an object, but received an array of length 0.',
+        );
+        expect(() => createLLMJSON([] as unknown as object)).toThrow(
+            'createLLMJSON: expected "options" to be an object, but received an array of length 0.',
+        );
+        expect(() => createJSONStream([] as unknown as object)).toThrow(
+            'createJSONStream: expected "options" to be an object, but received an array of length 0.',
+        );
+        expect(() => parseNDJSONStream([] as never)).toThrow(
+            'parseNDJSONStream: expected "options" to be an object, but received an array of length 0.',
+        );
+    });
+
+    it("rejects an array passed to parseLLMJSON", async () => {
+        await expect(parseLLMJSON([] as never)).rejects.toThrow(
+            'parseLLMJSON: expected "options" to be an object, but received an array of length 0.',
+        );
+    });
+});
