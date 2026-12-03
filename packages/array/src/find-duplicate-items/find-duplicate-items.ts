@@ -101,35 +101,6 @@ function readComparison<Item>({
 /**
  * @returns First-seen items and their counts.
  */
-function groupsByKey<Item>({
-    array,
-    read,
-}: {
-    array: readonly Item[];
-    read: (item: Item, index: number, array: readonly Item[]) => unknown;
-}): ItemCountType<Item>[] {
-    const groups: ItemCountType<Item>[] = [];
-    const indexes = new Map<unknown, number>();
-    for (let index = 0; index < array.length; index += 1) {
-        const item = array[index] as Item;
-        const key = read(item, index, array);
-        const groupIndex = indexes.get(key);
-        if (groupIndex === undefined) {
-            indexes.set(key, groups.length);
-            groups.push({ item, count: 1 });
-            continue;
-        }
-
-        const group = groups[groupIndex] as ItemCountType<Item>;
-        group.count += 1;
-    }
-
-    return groups;
-}
-
-/**
- * @returns First-seen items and their counts.
- */
 function groupsByEquals<Item>({
     array,
     equals,
@@ -151,6 +122,35 @@ function groupsByEquals<Item>({
             groups.push({ item, count: 1 });
             continue;
         }
+        group.count += 1;
+    }
+
+    return groups;
+}
+
+/**
+ * @returns First-seen items and their counts.
+ */
+function groupsByKey<Item>({
+    array,
+    read,
+}: {
+    array: readonly Item[];
+    read: (item: Item, index: number, array: readonly Item[]) => unknown;
+}): ItemCountType<Item>[] {
+    const groups: ItemCountType<Item>[] = [];
+    const indexes = new Map<unknown, number>();
+    for (let index = 0; index < array.length; index += 1) {
+        const item = array[index] as Item;
+        const key = read(item, index, array);
+        const groupIndex = indexes.get(key);
+        if (groupIndex === undefined) {
+            indexes.set(key, groups.length);
+            groups.push({ item, count: 1 });
+            continue;
+        }
+
+        const group = groups[groupIndex] as ItemCountType<Item>;
         group.count += 1;
     }
 

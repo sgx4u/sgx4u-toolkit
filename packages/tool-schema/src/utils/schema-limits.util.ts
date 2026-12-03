@@ -41,6 +41,111 @@ export function measureSchemaLimits(
     return warnings;
 }
 
+/** Optional properties and union-typed properties in `document`. */
+export function countSchemaParameters(document: JsonSchemaObjectType): {
+    optionalParameters: number;
+    unionParameters: number;
+} {
+    const counts: SchemaLimitCounts = {
+        depth: 0,
+        properties: 0,
+        enumValues: 0,
+        nameCharacters: 0,
+        optionalParameters: 0,
+        unionParameters: 0,
+        enumTooLong: false,
+    };
+    walkSchemaLimits(document, 1, counts, parameterCountRules, new Set());
+    return {
+        optionalParameters: counts.optionalParameters,
+        unionParameters: counts.unionParameters,
+    };
+}
+
+function pushCountWarning(
+    warnings: ToolSchemaWarningType[],
+    rules: ProviderRulesType,
+    counts: SchemaLimitCounts,
+): void {
+    const provider = rules.provider;
+    if (
+        rules.maximumProperties !== undefined &&
+        counts.properties > rules.maximumProperties
+    ) {
+        warnings.push(
+            limitWarning(
+                provider,
+                "properties",
+                `This schema has ${counts.properties} properties. OpenAI strict mode allows ${rules.maximumProperties}.`,
+            ),
+        );
+    }
+    if (rules.maximumDepth !== undefined && counts.depth > rules.maximumDepth) {
+        const message =
+            provider === "gemini"
+                ? `This schema is nested ${counts.depth} levels. Gemini may reject it with 400 INVALID_ARGUMENT. Google does not publish a numeric depth limit; flatten the schema.`
+                : `This schema is nested ${counts.depth} levels. OpenAI strict mode allows ${rules.maximumDepth}.`;
+        warnings.push(limitWarning(provider, "nesting", message));
+    }
+    if (
+        rules.maximumEnumValues !== undefined &&
+        counts.enumValues > rules.maximumEnumValues
+    ) {
+        warnings.push(
+            limitWarning(
+                provider,
+                "enum",
+                `This schema has ${counts.enumValues} enum values. OpenAI strict mode allows ${rules.maximumEnumValues}.`,
+            ),
+        );
+    }
+    if (counts.enumTooLong && rules.maximumEnumCharacters !== undefined) {
+        warnings.push(
+            limitWarning(
+                provider,
+                "enum",
+                `One enum has more than ${rules.enumCharacterValueThreshold} values and more than ${rules.maximumEnumCharacters} characters. OpenAI strict mode allows ${rules.maximumEnumCharacters} characters for an enum that large.`,
+            ),
+        );
+    }
+    if (
+        rules.maximumNameAndEnumCharacters !== undefined &&
+        counts.nameCharacters > rules.maximumNameAndEnumCharacters
+    ) {
+        warnings.push(
+            limitWarning(
+                provider,
+                "const",
+                `Property names, definition names, enum values, and const values use ${counts.nameCharacters} characters. OpenAI strict mode allows ${rules.maximumNameAndEnumCharacters}.`,
+            ),
+        );
+    }
+    if (
+        rules.maximumOptionalParameters !== undefined &&
+        counts.optionalParameters > rules.maximumOptionalParameters
+    ) {
+        warnings.push(
+            limitWarning(
+                provider,
+                "required",
+                `This schema has ${counts.optionalParameters} optional parameters. Anthropic strict mode allows ${rules.maximumOptionalParameters} in one request.`,
+            ),
+        );
+    }
+    if (
+        rules.maximumUnionParameters !== undefined &&
+        counts.unionParameters > rules.maximumUnionParameters
+    ) {
+        warnings.push(
+            limitWarning(
+                provider,
+                "anyOf",
+                `This schema has ${counts.unionParameters} union-typed parameters. Anthropic strict mode allows ${rules.maximumUnionParameters} in one request.`,
+            ),
+        );
+    }
+}
+
 function walkSchemaLimits(
     value: unknown,
     depth: number,
@@ -135,6 +240,8 @@ function walkNamedSchemas(
     }
 }
 
+const parameterCountRules = createProviderRules({ provider: "anthropic" });
+
 function walkSchemaArray(
     value: unknown,
     depth: number,
@@ -148,111 +255,19 @@ function walkSchemaArray(
     }
 }
 
-function pushCountWarning(
-    warnings: ToolSchemaWarningType[],
-    rules: ProviderRulesType,
-    counts: SchemaLimitCounts,
-): void {
-    const provider = rules.provider;
-    if (
-        rules.maximumProperties !== undefined &&
-        counts.properties > rules.maximumProperties
-    ) {
-        warnings.push(
-            limitWarning(
-                provider,
-                "properties",
-                `This schema has ${counts.properties} properties. OpenAI strict mode allows ${rules.maximumProperties}.`,
-            ),
-        );
-    }
-    if (rules.maximumDepth !== undefined && counts.depth > rules.maximumDepth) {
-        const message =
-            provider === "gemini"
-                ? `This schema is nested ${counts.depth} levels. Gemini may reject it with 400 INVALID_ARGUMENT. Google does not publish a numeric depth limit; flatten the schema.`
-                : `This schema is nested ${counts.depth} levels. OpenAI strict mode allows ${rules.maximumDepth}.`;
-        warnings.push(limitWarning(provider, "nesting", message));
-    }
-    if (
-        rules.maximumEnumValues !== undefined &&
-        counts.enumValues > rules.maximumEnumValues
-    ) {
-        warnings.push(
-            limitWarning(
-                provider,
-                "enum",
-                `This schema has ${counts.enumValues} enum values. OpenAI strict mode allows ${rules.maximumEnumValues}.`,
-            ),
-        );
-    }
-    if (counts.enumTooLong && rules.maximumEnumCharacters !== undefined) {
-        warnings.push(
-            limitWarning(
-                provider,
-                "enum",
-                `One enum has more than ${rules.enumCharacterValueThreshold} values and more than ${rules.maximumEnumCharacters} characters. OpenAI strict mode allows ${rules.maximumEnumCharacters} characters for an enum that large.`,
-            ),
-        );
-    }
-    if (
-        rules.maximumNameAndEnumCharacters !== undefined &&
-        counts.nameCharacters > rules.maximumNameAndEnumCharacters
-    ) {
-        warnings.push(
-            limitWarning(
-                provider,
-                "const",
-                `Property names, definition names, enum values, and const values use ${counts.nameCharacters} characters. OpenAI strict mode allows ${rules.maximumNameAndEnumCharacters}.`,
-            ),
-        );
-    }
-    if (
-        rules.maximumOptionalParameters !== undefined &&
-        counts.optionalParameters > rules.maximumOptionalParameters
-    ) {
-        warnings.push(
-            limitWarning(
-                provider,
-                "required",
-                `This schema has ${counts.optionalParameters} optional parameters. Anthropic strict mode allows ${rules.maximumOptionalParameters} in one request.`,
-            ),
-        );
-    }
-    if (
-        rules.maximumUnionParameters !== undefined &&
-        counts.unionParameters > rules.maximumUnionParameters
-    ) {
-        warnings.push(
-            limitWarning(
-                provider,
-                "anyOf",
-                `This schema has ${counts.unionParameters} union-typed parameters. Anthropic strict mode allows ${rules.maximumUnionParameters} in one request.`,
-            ),
-        );
-    }
+function isUnionParameter(value: unknown): boolean {
+    if (!isPlainObject(value)) return false;
+    if (Array.isArray(value.anyOf)) return true;
+    return Array.isArray(value.type);
 }
 
-const parameterCountRules = createProviderRules({ provider: "anthropic" });
-
-/** Optional properties and union-typed properties in `document`. */
-export function countSchemaParameters(document: JsonSchemaObjectType): {
-    optionalParameters: number;
-    unionParameters: number;
-} {
-    const counts: SchemaLimitCounts = {
-        depth: 0,
-        properties: 0,
-        enumValues: 0,
-        nameCharacters: 0,
-        optionalParameters: 0,
-        unionParameters: 0,
-        enumTooLong: false,
-    };
-    walkSchemaLimits(document, 1, counts, parameterCountRules, new Set());
-    return {
-        optionalParameters: counts.optionalParameters,
-        unionParameters: counts.unionParameters,
-    };
+function stringItems(value: unknown): string[] {
+    if (!Array.isArray(value)) return [];
+    const names: string[] = [];
+    for (const item of value) {
+        if (typeof item === "string") names.push(item);
+    }
+    return names;
 }
 
 function limitWarning(
@@ -267,19 +282,4 @@ function limitWarning(
         action: "warned",
         message,
     };
-}
-
-function stringItems(value: unknown): string[] {
-    if (!Array.isArray(value)) return [];
-    const names: string[] = [];
-    for (const item of value) {
-        if (typeof item === "string") names.push(item);
-    }
-    return names;
-}
-
-function isUnionParameter(value: unknown): boolean {
-    if (!isPlainObject(value)) return false;
-    if (Array.isArray(value.anyOf)) return true;
-    return Array.isArray(value.type);
 }

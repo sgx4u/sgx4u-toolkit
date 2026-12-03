@@ -9,6 +9,10 @@
 # test, build, package-checks. They show as ci / <name> in the UI. Renaming
 # one of these jobs blocks every pull request until the ruleset is updated.
 # Optional: test-node-22, test-time-zones, dependency-review, pkg-pr-new.
+#
+# Pull request jobs that use turbo --affected set TURBO_SCM_BASE to the pull
+# request base SHA. Without it Turborepo could not resolve a base branch and
+# treated every file as changed.
 name: ci
 
 on:
@@ -28,10 +32,14 @@ on:
 # Each job adds only the permissions it needs. The default is none.
 permissions: {}
 
-# A newer commit on the same ref replaces the in-progress run.
+# A newer commit on a pull request replaces its in-progress run. Pushes to
+# develop, beta, production, and release branches are never cancelled, so the
+# full package checks below finish for the commit that was merged. A burst of
+# merges can still replace a run that has not started yet, but the newest one
+# always runs.
 concurrency:
     group: ci-${{ github.workflow }}-${{ github.ref }}
-    cancel-in-progress: true
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
     lint:
@@ -48,11 +56,15 @@ jobs:
                   filter: blob:none
                   persist-credentials: false
 
-            - name: Fetch the pull request base
+            - name: Fetch the pull request base and point Turborepo at it
               if: github.event_name == 'pull_request'
               env:
                   BASE_REF: ${{ github.base_ref }}
-              run: git fetch origin "${BASE_REF}" --filter=blob:none
+                  BASE_SHA: ${{ github.event.pull_request.base.sha }}
+              run: |
+                  git fetch origin "${BASE_REF}" --filter=blob:none
+                  git cat-file -e "${BASE_SHA}^{commit}"
+                  echo "TURBO_SCM_BASE=${BASE_SHA}" >> "${GITHUB_ENV}"
 
             - name: Set up the workspace
               uses: ./.github/actions/setup
@@ -93,11 +105,15 @@ jobs:
                   filter: blob:none
                   persist-credentials: false
 
-            - name: Fetch the pull request base
+            - name: Fetch the pull request base and point Turborepo at it
               if: github.event_name == 'pull_request'
               env:
                   BASE_REF: ${{ github.base_ref }}
-              run: git fetch origin "${BASE_REF}" --filter=blob:none
+                  BASE_SHA: ${{ github.event.pull_request.base.sha }}
+              run: |
+                  git fetch origin "${BASE_REF}" --filter=blob:none
+                  git cat-file -e "${BASE_SHA}^{commit}"
+                  echo "TURBO_SCM_BASE=${BASE_SHA}" >> "${GITHUB_ENV}"
 
             - name: Set up the workspace
               uses: ./.github/actions/setup
@@ -148,11 +164,15 @@ jobs:
                   filter: blob:none
                   persist-credentials: false
 
-            - name: Fetch the pull request base
+            - name: Fetch the pull request base and point Turborepo at it
               if: github.event_name == 'pull_request'
               env:
                   BASE_REF: ${{ github.base_ref }}
-              run: git fetch origin "${BASE_REF}" --filter=blob:none
+                  BASE_SHA: ${{ github.event.pull_request.base.sha }}
+              run: |
+                  git fetch origin "${BASE_REF}" --filter=blob:none
+                  git cat-file -e "${BASE_SHA}^{commit}"
+                  echo "TURBO_SCM_BASE=${BASE_SHA}" >> "${GITHUB_ENV}"
 
             # Published packages declare node >=22.12. The workspace engines range
             # includes the current Node 22 release, so this job installs with
@@ -205,11 +225,15 @@ jobs:
                   filter: blob:none
                   persist-credentials: false
 
-            - name: Fetch the pull request base
+            - name: Fetch the pull request base and point Turborepo at it
               if: github.event_name == 'pull_request'
               env:
                   BASE_REF: ${{ github.base_ref }}
-              run: git fetch origin "${BASE_REF}" --filter=blob:none
+                  BASE_SHA: ${{ github.event.pull_request.base.sha }}
+              run: |
+                  git fetch origin "${BASE_REF}" --filter=blob:none
+                  git cat-file -e "${BASE_SHA}^{commit}"
+                  echo "TURBO_SCM_BASE=${BASE_SHA}" >> "${GITHUB_ENV}"
 
             - name: Set up the workspace
               uses: ./.github/actions/setup
@@ -235,11 +259,15 @@ jobs:
                   filter: blob:none
                   persist-credentials: false
 
-            - name: Fetch the pull request base
+            - name: Fetch the pull request base and point Turborepo at it
               if: github.event_name == 'pull_request'
               env:
                   BASE_REF: ${{ github.base_ref }}
-              run: git fetch origin "${BASE_REF}" --filter=blob:none
+                  BASE_SHA: ${{ github.event.pull_request.base.sha }}
+              run: |
+                  git fetch origin "${BASE_REF}" --filter=blob:none
+                  git cat-file -e "${BASE_SHA}^{commit}"
+                  echo "TURBO_SCM_BASE=${BASE_SHA}" >> "${GITHUB_ENV}"
 
             - name: Set up the workspace
               uses: ./.github/actions/setup
@@ -248,9 +276,18 @@ jobs:
                   TURBO_TEAM_INPUT: ${{ vars.TURBO_TEAM }}
                   TURBO_SIGNATURE_INPUT: ${{ secrets.TURBO_REMOTE_CACHE_SIGNATURE_KEY }}
 
-            # check:package depends on build, so this task builds affected packages first.
-            - name: Run publint and attw
+            # check:package depends on build, so these tasks build first. Pull
+            # requests check the packages they affect, against the base commit
+            # that the step above gave Turborepo. Pushes check every package, so
+            # a size budget that two merged pull requests overflow together
+            # fails on the branch instead of passing unseen.
+            - name: Run publint, attw, and size limits on affected packages
+              if: github.event_name == 'pull_request'
               run: pnpm exec turbo run check:package --affected
+
+            - name: Run publint, attw, and size limits on every package
+              if: github.event_name != 'pull_request'
+              run: pnpm exec turbo run check:package
 
             - name: Review packed files
               run: node scripts/check-pack.mjs

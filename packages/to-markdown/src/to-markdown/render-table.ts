@@ -102,39 +102,6 @@ const delimiters = {
     center: ":-:",
 } as const;
 
-function formatRow(texts: readonly string[]): string {
-    return `| ${texts.join(" | ")} |`;
-}
-
-function padRow(texts: readonly string[], width: number): string[] {
-    return [
-        ...texts,
-        ...Array.from({ length: width - texts.length }, () => ""),
-    ];
-}
-
-/** A row may have fewer cells than the header, and GFM fills them in. */
-function trimEmptyEnd(texts: readonly string[]): string[] {
-    let end = texts.length;
-    while (end > 1 && texts[end - 1] === "") end -= 1;
-
-    return texts.slice(0, end);
-}
-
-/**
- * Renders a cell as one line.
- *
- * Block content, `br`, and newlines become spaces. Every `|` is escaped,
- * inside code spans and link destinations too, which is how GFM keeps a
- * pipe from ending the cell.
- */
-function renderCell(cell: CellType, options: RenderOptionsType): string {
-    return renderInlineContent(cell.nodes, options, initialInlineState)
-        .replace(/[ \n]+/g, " ")
-        .trim()
-        .replaceAll("|", "\\|");
-}
-
 /**
  * Reads the rows of a table in display order: `thead`, then the body, then
  * `tfoot`.
@@ -259,67 +226,6 @@ function collectRows(table: HTMLElementNodeType): {
     return { rows: [...headRows, ...bodyRows, ...footRows], outsideNodes };
 }
 
-function isCellName(name: string): boolean {
-    return name === "td" || name === "th";
-}
-
-function isTableStructureName(name: string): boolean {
-    return (
-        isCellName(name) ||
-        name === "tr" ||
-        name === "thead" ||
-        name === "tbody" ||
-        name === "tfoot" ||
-        name === "colgroup" ||
-        name === "col"
-    );
-}
-
-function readCell(node: HTMLElementNodeType): CellType {
-    return {
-        nodes: node.children,
-        columnSpan: readSpan(node, "colspan", maximumColumnSpan) || 1,
-        // A `rowspan` of 0 reaches the end of its section.
-        rowSpan: readSpan(node, "rowspan", maximumRowSpan) || maximumRowSpan,
-        alignment: readAlignment(node),
-    };
-}
-
-/**
- * Reads a span as HTML does: a leading `+` and trailing text are allowed,
- * and a missing or negative value is 1. Returns 0 for an explicit 0.
- */
-function readSpan(
-    node: HTMLElementNodeType,
-    name: string,
-    maximum: number,
-): number {
-    const match = readAttribute(node, name)?.match(/^[\t\n\f\r ]*\+?(\d+)/);
-
-    return match?.[1] === undefined ? 1 : Math.min(Number(match[1]), maximum);
-}
-
-/** Reads `text-align` from `style`, which wins over the `align` attribute. */
-function readAlignment(node: HTMLElementNodeType): AlignmentType | undefined {
-    let alignment: AlignmentType | undefined;
-    for (const match of (readAttribute(node, "style") ?? "").matchAll(
-        /(?:^|;)\s*text-align\s*:\s*([a-z]+)\s*(?:!\s*important\s*)?(?=;|$)/gi,
-    )) {
-        const value = match[1]?.toLowerCase();
-        if (value === "left" || value === "right" || value === "center") {
-            alignment = value;
-        }
-    }
-    if (alignment !== undefined) return alignment;
-
-    const legacy = readAttribute(node, "align")?.trim().toLowerCase();
-    if (legacy === "left" || legacy === "right" || legacy === "center") {
-        return legacy;
-    }
-
-    return legacy === "middle" ? "center" : undefined;
-}
-
 /**
  * Lays the cells on a grid, one array of slots per row.
  *
@@ -345,6 +251,65 @@ function placeCells(rows: readonly RowType[]): SlotType[][] {
         );
 
     return placed.filter((line) => line.length > 0);
+}
+
+/**
+ * Renders a cell as one line.
+ *
+ * Block content, `br`, and newlines become spaces. Every `|` is escaped,
+ * inside code spans and link destinations too, which is how GFM keeps a
+ * pipe from ending the cell.
+ */
+function renderCell(cell: CellType, options: RenderOptionsType): string {
+    return renderInlineContent(cell.nodes, options, initialInlineState)
+        .replace(/[ \n]+/g, " ")
+        .trim()
+        .replaceAll("|", "\\|");
+}
+
+function formatRow(texts: readonly string[]): string {
+    return `| ${texts.join(" | ")} |`;
+}
+
+function padRow(texts: readonly string[], width: number): string[] {
+    return [
+        ...texts,
+        ...Array.from({ length: width - texts.length }, () => ""),
+    ];
+}
+
+/** A row may have fewer cells than the header, and GFM fills them in. */
+function trimEmptyEnd(texts: readonly string[]): string[] {
+    let end = texts.length;
+    while (end > 1 && texts[end - 1] === "") end -= 1;
+
+    return texts.slice(0, end);
+}
+
+function readCell(node: HTMLElementNodeType): CellType {
+    return {
+        nodes: node.children,
+        columnSpan: readSpan(node, "colspan", maximumColumnSpan) || 1,
+        // A `rowspan` of 0 reaches the end of its section.
+        rowSpan: readSpan(node, "rowspan", maximumRowSpan) || maximumRowSpan,
+        alignment: readAlignment(node),
+    };
+}
+
+function isTableStructureName(name: string): boolean {
+    return (
+        isCellName(name) ||
+        name === "tr" ||
+        name === "thead" ||
+        name === "tbody" ||
+        name === "tfoot" ||
+        name === "colgroup" ||
+        name === "col"
+    );
+}
+
+function isCellName(name: string): boolean {
+    return name === "td" || name === "th";
 }
 
 function placeWithSpans(
@@ -383,4 +348,39 @@ function placeWithSpans(
     }
 
     return placed;
+}
+
+/**
+ * Reads a span as HTML does: a leading `+` and trailing text are allowed,
+ * and a missing or negative value is 1. Returns 0 for an explicit 0.
+ */
+function readSpan(
+    node: HTMLElementNodeType,
+    name: string,
+    maximum: number,
+): number {
+    const match = readAttribute(node, name)?.match(/^[\t\n\f\r ]*\+?(\d+)/);
+
+    return match?.[1] === undefined ? 1 : Math.min(Number(match[1]), maximum);
+}
+
+/** Reads `text-align` from `style`, which wins over the `align` attribute. */
+function readAlignment(node: HTMLElementNodeType): AlignmentType | undefined {
+    let alignment: AlignmentType | undefined;
+    for (const match of (readAttribute(node, "style") ?? "").matchAll(
+        /(?:^|;)\s*text-align\s*:\s*([a-z]+)\s*(?:!\s*important\s*)?(?=;|$)/gi,
+    )) {
+        const value = match[1]?.toLowerCase();
+        if (value === "left" || value === "right" || value === "center") {
+            alignment = value;
+        }
+    }
+    if (alignment !== undefined) return alignment;
+
+    const legacy = readAttribute(node, "align")?.trim().toLowerCase();
+    if (legacy === "left" || legacy === "right" || legacy === "center") {
+        return legacy;
+    }
+
+    return legacy === "middle" ? "center" : undefined;
 }

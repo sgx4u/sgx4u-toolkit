@@ -151,6 +151,51 @@ test("universal rejects require, dynamic import, and import equals", async () =>
     }
 });
 
+test("a template literal specifier without substitutions is checked like a string", async () => {
+    for (const [runtime, sourceText] of [
+        ["universal", "await import(`node:fs`);\n"],
+        ["universal", "await import(`fs/promises`);\n"],
+        ["universal", "require(`node:fs`);\n"],
+        ["edge", "await import(`node:child_process`);\n"],
+        ["edge", "require(`vm`);\n"],
+        ["node", "await import(`@sgx4u/example/src/feature.ts`);\n"],
+        ["node", "require(`@sgx4u/example/dist/index.js`);\n"],
+    ]) {
+        const messages = await restrictedImportMessages(runtime, sourceText);
+        assert.equal(messages.length, 1, `${runtime}: ${sourceText}`);
+    }
+});
+
+test("an allowed template literal specifier passes", async () => {
+    for (const [runtime, sourceText] of [
+        ["universal", "await import(`@sgx4u/example`);\n"],
+        ["edge", "await import(`node:fs`);\n"],
+        ["node", "await import(`node:fs`);\n"],
+        ["node", "require(`node:fs`);\n"],
+    ]) {
+        const messages = await restrictedImportMessages(runtime, sourceText);
+        assert.equal(messages.length, 0, `${runtime}: ${sourceText}`);
+    }
+});
+
+test("a specifier built at run time is not a known module name", async () => {
+    // No selector can know the value of `${}`, so this stays unchecked. The
+    // README says so. The test pins that limit and shows that a template
+    // whose first chunk looks like a banned name is not a false positive.
+    for (const sourceText of [
+        'const name = "fs";\nawait import(`node:${name}`);\n',
+        'const name = "fs";\nawait import(`fs${name}`);\n',
+        'const name = "fs";\nrequire(`${name}`);\n',
+        'await import("node:" + "fs");\n',
+    ]) {
+        const messages = await restrictedImportMessages(
+            "universal",
+            sourceText,
+        );
+        assert.equal(messages.length, 0, sourceText);
+    }
+});
+
 test("an unknown runtime throws instead of using the Node rules", () => {
     assert.throws(
         () =>

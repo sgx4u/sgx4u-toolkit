@@ -107,6 +107,22 @@ describe("parseLLMJSON", () => {
         });
     });
 
+    it("accepts a callable schema, the way ArkType exposes one", async () => {
+        const schema = Object.assign((value: unknown) => value, {
+            "~standard": numberSchema["~standard"],
+        });
+        await expect(
+            parseLLMJSON({ text: '{"amount": 4}', schema }),
+        ).resolves.toEqual({
+            value: { amount: 4 },
+            complete: true,
+            issues: [],
+        });
+        await expect(
+            createLLMJSON({ schema }).parseLLMJSON({ text: '{"amount": "x"}' }),
+        ).resolves.toMatchObject({ complete: true, issues: expect.any(Array) });
+    });
+
     it("returns undefined when the text holds no JSON value", async () => {
         await expect(
             parseLLMJSON({ text: "no json" }),

@@ -131,35 +131,6 @@ function delayFromEpochSeconds(value: string, now: number): number | undefined {
 }
 
 /**
- * GitHub tells clients to wait at least a minute when a 403 or 429 has
- * neither `Retry-After` nor a primary reset. The markers keep that floor
- * off providers that also use 403 or 429 for other errors.
- */
-function githubMinimumWait(
-    source: Response | Headers,
-    headers: Headers,
-): number | undefined {
-    const response = readResponse(source);
-    if (response === undefined) return undefined;
-    if (response.status !== 403 && response.status !== 429) return undefined;
-    if (!hasGitHubRateLimitMarker(headers)) return undefined;
-
-    return githubUnspecifiedLimitDelayMilliseconds;
-}
-
-function hasGitHubRateLimitMarker(headers: Headers): boolean {
-    return (
-        headers.has("x-github-request-id") ||
-        headers.has("x-github-media-type") ||
-        headers.has("x-ratelimit-resource") ||
-        headers.has("x-ratelimit-used") ||
-        headers.has("x-ratelimit-remaining") ||
-        headers.has("x-ratelimit-reset") ||
-        headers.has("x-ratelimit-limit")
-    );
-}
-
-/**
  * Waits the longer of `w` and `t` when `a` or `r` is 0.
  *
  * Draft 12 writes `RateLimit: "default";a=0;w=30`. Earlier drafts use
@@ -190,6 +161,23 @@ function delayFromRateLimitHeader(value: string | null): number | undefined {
     return Math.round(longestSeconds * millisecondsPerSecond);
 }
 
+/**
+ * GitHub tells clients to wait at least a minute when a 403 or 429 has
+ * neither `Retry-After` nor a primary reset. The markers keep that floor
+ * off providers that also use 403 or 429 for other errors.
+ */
+function githubMinimumWait(
+    source: Response | Headers,
+    headers: Headers,
+): number | undefined {
+    const response = readResponse(source);
+    if (response === undefined) return undefined;
+    if (response.status !== 403 && response.status !== 429) return undefined;
+    if (!hasGitHubRateLimitMarker(headers)) return undefined;
+
+    return githubUnspecifiedLimitDelayMilliseconds;
+}
+
 function readStructuredPolicies(value: string): Array<Map<string, number>> {
     const policies: Array<Map<string, number>> = [];
     let position = 0;
@@ -206,6 +194,27 @@ function readStructuredPolicies(value: string): Array<Map<string, number>> {
     }
 
     return policies;
+}
+
+function hasGitHubRateLimitMarker(headers: Headers): boolean {
+    return (
+        headers.has("x-github-request-id") ||
+        headers.has("x-github-media-type") ||
+        headers.has("x-ratelimit-resource") ||
+        headers.has("x-ratelimit-used") ||
+        headers.has("x-ratelimit-remaining") ||
+        headers.has("x-ratelimit-reset") ||
+        headers.has("x-ratelimit-limit")
+    );
+}
+
+function skipListSeparator(value: string, position: number): number {
+    let index = skipSpaces(value, position);
+    while (value[index] === ",") {
+        index = skipSpaces(value, index + 1);
+    }
+
+    return index;
 }
 
 function readStructuredItem(
@@ -256,6 +265,18 @@ function readStructuredItem(
     return { parameters, end: index };
 }
 
+function skipSpaces(value: string, position: number): number {
+    let index = position;
+    while (
+        index < value.length &&
+        (value[index] === " " || value[index] === "\t")
+    ) {
+        index += 1;
+    }
+
+    return index;
+}
+
 function readParameterValue(
     value: string,
     position: number,
@@ -282,22 +303,21 @@ function readParameterValue(
     return undefined;
 }
 
-function readQuotedString(
-    value: string,
-    position: number,
-): { end: number } | undefined {
-    let index = position + 1;
-    while (index < value.length) {
-        const character = value[index];
-        if (character === "\\") {
-            index += 2;
-            continue;
-        }
-        if (character === '"') return { end: index + 1 };
+function readTokenEnd(value: string, position: number): number {
+    let index = position;
+    while (index < value.length && isTokenCharacter(value[index] ?? "")) {
         index += 1;
     }
 
-    return undefined;
+    return index;
+}
+
+function isTokenCharacter(character: string): boolean {
+    if (isDigit(character)) return true;
+    if (character >= "A" && character <= "Z") return true;
+    if (character >= "a" && character <= "z") return true;
+
+    return "!#$%&'*+-.^_`|~".includes(character);
 }
 
 function readStructuredNumber(
@@ -324,48 +344,28 @@ function readStructuredNumber(
     return { value: parsed, end: index };
 }
 
-function readTokenEnd(value: string, position: number): number {
-    let index = position;
-    while (index < value.length && isTokenCharacter(value[index] ?? "")) {
-        index += 1;
-    }
-
-    return index;
-}
-
-function skipListSeparator(value: string, position: number): number {
-    let index = skipSpaces(value, position);
-    while (value[index] === ",") {
-        index = skipSpaces(value, index + 1);
-    }
-
-    return index;
-}
-
-function skipSpaces(value: string, position: number): number {
-    let index = position;
-    while (
-        index < value.length &&
-        (value[index] === " " || value[index] === "\t")
-    ) {
-        index += 1;
-    }
-
-    return index;
-}
-
 function isNumberStart(character: string): boolean {
     return character === "-" || isDigit(character);
 }
 
-function isDigit(character: string): boolean {
-    return character >= "0" && character <= "9";
+function readQuotedString(
+    value: string,
+    position: number,
+): { end: number } | undefined {
+    let index = position + 1;
+    while (index < value.length) {
+        const character = value[index];
+        if (character === "\\") {
+            index += 2;
+            continue;
+        }
+        if (character === '"') return { end: index + 1 };
+        index += 1;
+    }
+
+    return undefined;
 }
 
-function isTokenCharacter(character: string): boolean {
-    if (isDigit(character)) return true;
-    if (character >= "A" && character <= "Z") return true;
-    if (character >= "a" && character <= "z") return true;
-
-    return "!#$%&'*+-.^_`|~".includes(character);
+function isDigit(character: string): boolean {
+    return character >= "0" && character <= "9";
 }
