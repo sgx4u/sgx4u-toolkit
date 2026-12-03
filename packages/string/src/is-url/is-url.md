@@ -74,7 +74,7 @@ isURL("https://example.com");
 
 ## Edge cases
 
-Credentials are rejected unless `allowCredentials` is true. Localhost is rejected unless `allowLocalhost` is true.
+Credentials are rejected unless `allowCredentials` is true. Localhost is rejected unless `allowLocalhost` is true. Throws `TypeError` when an option has the wrong type, including a `protocols` value that is not an array of strings. Throws `RangeError` when a protocol name is empty.
 
 ## Related
 

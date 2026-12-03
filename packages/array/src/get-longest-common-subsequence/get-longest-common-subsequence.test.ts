@@ -65,3 +65,33 @@ describe("getLongestCommonSubsequence with a missing arguments object", () => {
         expect(getLongestCommonSubsequence(input as never)).toBeUndefined();
     });
 });
+
+describe("getLongestCommonSubsequence shared prefix", () => {
+    it("compares each item of two equal arrays once", () => {
+        const items = Array.from({ length: 1000 }, (_, index) => index);
+        let comparisons = 0;
+        const subsequence = getLongestCommonSubsequence({
+            first: items,
+            second: [...items],
+            equals: ({ left, right }) => {
+                comparisons += 1;
+                return left === right;
+            },
+        });
+        expect(subsequence).toEqual(items);
+        expect(comparisons).toBe(1000);
+    });
+
+    it("keeps the items from first after a shared prefix", () => {
+        const first = [{ id: 1 }, { id: 2 }, { id: 3 }];
+        const second = [{ id: 1 }, { id: 3 }];
+        const subsequence = getLongestCommonSubsequence({
+            first,
+            second,
+            equals: ({ left, right }) => left.id === right.id,
+        });
+        expect(subsequence).toEqual([{ id: 1 }, { id: 3 }]);
+        expect(subsequence?.[0]).toBe(first[0]);
+        expect(subsequence?.[1]).toBe(first[2]);
+    });
+});

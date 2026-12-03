@@ -40,7 +40,7 @@ trimEnd("  hello");
 
 ## Edge cases
 
-A non-string returns `undefined`.
+A non-string returns `undefined`. Throws `TypeError` when `characters` is present and is not a string.
 
 ## Related
 

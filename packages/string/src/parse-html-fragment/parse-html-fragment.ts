@@ -174,15 +174,6 @@ function readElementSets(): ElementSetsType {
     return elementSets;
 }
 
-function createNameSet(names: string): ReadonlySet<string> {
-    return new Set(names.split(" "));
-}
-
-/** The child list that new nodes are appended to. */
-function currentChildren(builder: TreeBuilderType): HTMLNodeType[] {
-    return builder.openElements.at(-1)?.children ?? builder.fragment.children;
-}
-
 /** Appends text, merging it into a text node that is already last. */
 function appendText({
     builder,
@@ -199,6 +190,11 @@ function appendText({
     }
 
     children.push({ type: "text", text });
+}
+
+/** The child list that new nodes are appended to. */
+function currentChildren(builder: TreeBuilderType): HTMLNodeType[] {
+    return builder.openElements.at(-1)?.children ?? builder.fragment.children;
 }
 
 /**
@@ -238,6 +234,40 @@ function insertElement({
 
     builder.openElements.push(element);
     builder.openElementCounts.set(name, countOpen({ builder, name }) + 1);
+}
+
+/**
+ * Handles an end tag.
+ *
+ * An end tag for a start tag dropped for depth is consumed by it. Otherwise
+ * the nearest open element with the name is closed with everything inside.
+ */
+function closeElement({
+    builder,
+    name,
+}: {
+    builder: TreeBuilderType;
+    name: string;
+}): void {
+    const droppedCount = builder.droppedElementCounts.get(name) ?? 0;
+    if (droppedCount > 0) {
+        builder.droppedElementCounts.set(name, droppedCount - 1);
+        return;
+    }
+
+    if (countOpen({ builder, name }) === 0) return;
+
+    const { openElements } = builder;
+    for (let index = openElements.length - 1; index >= 0; index -= 1) {
+        if ((openElements[index] as HTMLElementNodeType).name === name) {
+            closeTo({ builder, index });
+            return;
+        }
+    }
+}
+
+function createNameSet(names: string): ReadonlySet<string> {
+    return new Set(names.split(" "));
 }
 
 /** Closes the open elements that the specification ends before a `name` start tag. */
@@ -306,6 +336,44 @@ function closeImpliedElements({
     }
 }
 
+/** How many open elements are named `name`. */
+function countOpen({
+    builder,
+    name,
+}: {
+    builder: TreeBuilderType;
+    name: string;
+}): number {
+    return builder.openElementCounts.get(name) ?? 0;
+}
+
+/**
+ * Pops the open element at `index` and every element above it.
+ *
+ * The start tags dropped for depth were all inside the deepest open
+ * element, so they are forgotten once it closes.
+ */
+function closeTo({
+    builder,
+    index,
+}: {
+    builder: TreeBuilderType;
+    index: number;
+}): void {
+    const { openElements, openElementCounts } = builder;
+    for (
+        let openIndex = index;
+        openIndex < openElements.length;
+        openIndex += 1
+    ) {
+        const { name } = openElements[openIndex] as HTMLElementNodeType;
+        openElementCounts.set(name, countOpen({ builder, name }) - 1);
+    }
+
+    openElements.length = index;
+    builder.droppedElementCounts.clear();
+}
+
 /**
  * Closes the nearest open element named in `targets`, and everything
  * inside it, unless a boundary element is open nearer.
@@ -369,72 +437,4 @@ function hasOpenElement({
     }
 
     return true;
-}
-
-/**
- * Handles an end tag.
- *
- * An end tag for a start tag dropped for depth is consumed by it. Otherwise
- * the nearest open element with the name is closed with everything inside.
- */
-function closeElement({
-    builder,
-    name,
-}: {
-    builder: TreeBuilderType;
-    name: string;
-}): void {
-    const droppedCount = builder.droppedElementCounts.get(name) ?? 0;
-    if (droppedCount > 0) {
-        builder.droppedElementCounts.set(name, droppedCount - 1);
-        return;
-    }
-
-    if (countOpen({ builder, name }) === 0) return;
-
-    const { openElements } = builder;
-    for (let index = openElements.length - 1; index >= 0; index -= 1) {
-        if ((openElements[index] as HTMLElementNodeType).name === name) {
-            closeTo({ builder, index });
-            return;
-        }
-    }
-}
-
-/**
- * Pops the open element at `index` and every element above it.
- *
- * The start tags dropped for depth were all inside the deepest open
- * element, so they are forgotten once it closes.
- */
-function closeTo({
-    builder,
-    index,
-}: {
-    builder: TreeBuilderType;
-    index: number;
-}): void {
-    const { openElements, openElementCounts } = builder;
-    for (
-        let openIndex = index;
-        openIndex < openElements.length;
-        openIndex += 1
-    ) {
-        const { name } = openElements[openIndex] as HTMLElementNodeType;
-        openElementCounts.set(name, countOpen({ builder, name }) - 1);
-    }
-
-    openElements.length = index;
-    builder.droppedElementCounts.clear();
-}
-
-/** How many open elements are named `name`. */
-function countOpen({
-    builder,
-    name,
-}: {
-    builder: TreeBuilderType;
-    name: string;
-}): number {
-    return builder.openElementCounts.get(name) ?? 0;
 }

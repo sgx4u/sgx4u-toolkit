@@ -37,6 +37,18 @@ export function isPermutationOf(isPermutationOfArguments: unknown): boolean {
     return sameCountsWithEquals({ array, other, equals });
 }
 
+/**
+ * Reads `equals` without throwing.
+ *
+ * @returns The comparer, or `undefined` when it is not a function.
+ */
+function readEquals<Item>(equals: unknown): EqualsType<Item> | undefined {
+    if (equals === undefined) return sameValueZero;
+    if (typeof equals !== "function") return undefined;
+
+    return equals as EqualsType<Item>;
+}
+
 /** Compares multiplicities with a `Map`, which uses SameValueZero. */
 function sameCounts({
     array,
@@ -92,16 +104,4 @@ function sameCountsWithEquals({
     }
 
     return unmatched.length === 0;
-}
-
-/**
- * Reads `equals` without throwing.
- *
- * @returns The comparer, or `undefined` when it is not a function.
- */
-function readEquals<Item>(equals: unknown): EqualsType<Item> | undefined {
-    if (equals === undefined) return sameValueZero;
-    if (typeof equals !== "function") return undefined;
-
-    return equals as EqualsType<Item>;
 }

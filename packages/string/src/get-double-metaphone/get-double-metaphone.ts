@@ -173,6 +173,35 @@ function encodeDualLetter({
 }
 
 /**
+ * Appends `symbol` when the code has room and the symbol is not a repeat.
+ *
+ * @param symbol - An empty symbol appends nothing.
+ */
+function appendSymbol({
+    code,
+    symbol,
+}: {
+    code: string;
+    symbol: string;
+}): string {
+    if (symbol.length === 0 || code.length >= maximumCodeLength) return code;
+    if (code.endsWith(symbol)) return code;
+
+    return `${code}${symbol}`.slice(0, maximumCodeLength);
+}
+
+/** @returns `true` for `A`, `E`, `I`, `O`, and `U`. */
+function isVowel(letter: string): boolean {
+    return (
+        letter === "A" ||
+        letter === "E" ||
+        letter === "I" ||
+        letter === "O" ||
+        letter === "U"
+    );
+}
+
+/**
  * @param advance - How many source letters this step consumes.
  * @returns A step with the same symbol on both sides.
  */
@@ -295,33 +324,4 @@ function encodeDualW({
     if (isVowel(next)) return both({ symbol: "W", advance: 1 });
 
     return { primary: "", secondary: "", advance: 1 };
-}
-
-/**
- * Appends `symbol` when the code has room and the symbol is not a repeat.
- *
- * @param symbol - An empty symbol appends nothing.
- */
-function appendSymbol({
-    code,
-    symbol,
-}: {
-    code: string;
-    symbol: string;
-}): string {
-    if (symbol.length === 0 || code.length >= maximumCodeLength) return code;
-    if (code.endsWith(symbol)) return code;
-
-    return `${code}${symbol}`.slice(0, maximumCodeLength);
-}
-
-/** @returns `true` for `A`, `E`, `I`, `O`, and `U`. */
-function isVowel(letter: string): boolean {
-    return (
-        letter === "A" ||
-        letter === "E" ||
-        letter === "I" ||
-        letter === "O" ||
-        letter === "U"
-    );
 }

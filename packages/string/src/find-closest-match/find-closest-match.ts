@@ -77,22 +77,6 @@ function readFindClosestMatchOptions(
     };
 }
 
-/** @returns The same array. It is not copied and not changed. */
-function readCandidates(value: unknown): readonly unknown[] {
-    if (!Array.isArray(value)) {
-        throw new TypeError(
-            formatExpectedError(
-                "findClosestMatch",
-                "candidates",
-                "an array",
-                value,
-            ),
-        );
-    }
-
-    return value;
-}
-
 /**
  * @param candidates - The candidate list, including non-strings that will be skipped.
  * @returns The best qualifying candidate, or `undefined`.
@@ -130,4 +114,20 @@ function selectClosest({
     }
 
     return best;
+}
+
+/** @returns The same array. It is not copied and not changed. */
+function readCandidates(value: unknown): readonly unknown[] {
+    if (!Array.isArray(value)) {
+        throw new TypeError(
+            formatExpectedError(
+                "findClosestMatch",
+                "candidates",
+                "an array",
+                value,
+            ),
+        );
+    }
+
+    return value;
 }

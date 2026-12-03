@@ -39,7 +39,7 @@ isPostalCode({ value: "560001", country: "IN" }); // true
 
 ## Edge cases
 
-The patterns are practical shapes, not a complete official database.
+The patterns are practical shapes, not a complete official database. Throws `TypeError` when `country` is present and is not a string. Throws `RangeError` when `country` is missing, empty, or not in the pattern table.
 
 ## Related
 
