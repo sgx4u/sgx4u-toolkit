@@ -31,65 +31,6 @@ let optionalSemicolon: Set<string> | undefined;
 let longestOptionalNameLength: number | undefined;
 
 /**
- * Reads a `level` option.
- *
- * @param fallback - Level used when `value` is omitted.
- * @throws {@link TypeError} When `value` is present and is not a string.
- * @throws {@link RangeError} When `value` is not `xml`, `html4`, or `html5`.
- */
-export function readHtmlEntityLevel({
-    value,
-    fallback,
-    functionName,
-}: {
-    value: unknown;
-    fallback: HtmlEntityLevelType;
-    functionName: string;
-}): HtmlEntityLevelType {
-    return readEnum({
-        name: "level",
-        value,
-        allowed: htmlEntityLevels,
-        fallback,
-        functionName,
-    });
-}
-
-/**
- * Escapes `value` at `level`.
- *
- * Named characters come from the level's map, built on the first escape
- * that needs it. A character that must be escaped and has no name becomes
- * a decimal reference such as `&#39;`. Other characters are copied.
- */
-export function escapeHTMLText({
-    value,
-    level,
-}: {
-    value: string;
-    level: HtmlEntityLevelType;
-}): string {
-    const names = namesForLevel(level);
-    let escaped = "";
-    for (const character of value) {
-        const name = names.get(character);
-        if (name !== undefined) {
-            escaped += `&${name};`;
-            continue;
-        }
-
-        if (alwaysEscaped.has(character)) {
-            const codePoint = character.codePointAt(0) as number;
-            escaped += `&#${codePoint};`;
-            continue;
-        }
-        escaped += character;
-    }
-
-    return escaped;
-}
-
-/**
  * Escapes a string call at `fallback` unless the call sets `level`.
  *
  * A non-string returns `undefined`. Option checks still run.
@@ -158,6 +99,65 @@ export function unescapeHTMLCall({
         value: resolved.value,
         level: resolved.options.level,
     });
+}
+
+/**
+ * Reads a `level` option.
+ *
+ * @param fallback - Level used when `value` is omitted.
+ * @throws {@link TypeError} When `value` is present and is not a string.
+ * @throws {@link RangeError} When `value` is not `xml`, `html4`, or `html5`.
+ */
+export function readHtmlEntityLevel({
+    value,
+    fallback,
+    functionName,
+}: {
+    value: unknown;
+    fallback: HtmlEntityLevelType;
+    functionName: string;
+}): HtmlEntityLevelType {
+    return readEnum({
+        name: "level",
+        value,
+        allowed: htmlEntityLevels,
+        fallback,
+        functionName,
+    });
+}
+
+/**
+ * Escapes `value` at `level`.
+ *
+ * Named characters come from the level's map, built on the first escape
+ * that needs it. A character that must be escaped and has no name becomes
+ * a decimal reference such as `&#39;`. Other characters are copied.
+ */
+export function escapeHTMLText({
+    value,
+    level,
+}: {
+    value: string;
+    level: HtmlEntityLevelType;
+}): string {
+    const names = namesForLevel(level);
+    let escaped = "";
+    for (const character of value) {
+        const name = names.get(character);
+        if (name !== undefined) {
+            escaped += `&${name};`;
+            continue;
+        }
+
+        if (alwaysEscaped.has(character)) {
+            const codePoint = character.codePointAt(0) as number;
+            escaped += `&#${codePoint};`;
+            continue;
+        }
+        escaped += character;
+    }
+
+    return escaped;
 }
 
 /**
@@ -231,63 +231,6 @@ function namesForLevel(
 }
 
 /**
- * Builds a character-to-name map from `names`.
- *
- * Names that expand to more than one code point are skipped. When several
- * names share a character, the shortest name wins, then an all-lowercase
- * name, then the earlier name in code-point order.
- *
- * @param names - Entity names without the leading ampersand.
- */
-function buildReverseMap(names: readonly string[]): Map<string, string> {
-    const map = new Map<string, string>();
-    for (const name of names) {
-        const characters = html5NamedCharacters[name];
-        if (characters === undefined || Array.from(characters).length !== 1) {
-            continue;
-        }
-
-        const current = map.get(characters);
-        if (current === undefined || preferName({ candidate: name, current })) {
-            map.set(characters, name);
-        }
-    }
-
-    return map;
-}
-
-/**
- * Whether `candidate` should replace `current` as the name for a character.
- *
- * @param current - The name already stored.
- */
-function preferName({
-    candidate,
-    current,
-}: {
-    candidate: string;
-    current: string;
-}): boolean {
-    if (candidate.length !== current.length) {
-        return candidate.length < current.length;
-    }
-
-    const candidateLower = candidate === candidate.toLowerCase();
-    const currentLower = current === current.toLowerCase();
-    if (candidateLower !== currentLower) return candidateLower;
-
-    return candidate < current;
-}
-
-/** One decoded reference and the index just after it. */
-type DecodedReferenceType = {
-    /** The replacement text. It may be more than one character. */
-    text: string;
-    /** Index in the source at which scanning should resume. */
-    nextIndex: number;
-};
-
-/**
  * Reads one character reference that starts at `index`.
  *
  * @param level - Which names are recognized.
@@ -317,12 +260,38 @@ function readReference({
     return readNamedReference({ rest, index, level, isAttributeValue });
 }
 
-/** A numeric reference and how many characters of the body it consumed. */
-type NumericReferenceType = {
-    /** The decoded character. */
+/**
+ * Builds a character-to-name map from `names`.
+ *
+ * Names that expand to more than one code point are skipped. When several
+ * names share a character, the shortest name wins, then an all-lowercase
+ * name, then the earlier name in code-point order.
+ *
+ * @param names - Entity names without the leading ampersand.
+ */
+function buildReverseMap(names: readonly string[]): Map<string, string> {
+    const map = new Map<string, string>();
+    for (const name of names) {
+        const characters = html5NamedCharacters[name];
+        if (characters === undefined || Array.from(characters).length !== 1) {
+            continue;
+        }
+
+        const current = map.get(characters);
+        if (current === undefined || preferName({ candidate: name, current })) {
+            map.set(characters, name);
+        }
+    }
+
+    return map;
+}
+
+/** One decoded reference and the index just after it. */
+type DecodedReferenceType = {
+    /** The replacement text. It may be more than one character. */
     text: string;
-    /** Characters consumed after the ampersand, including a semicolon. */
-    consumed: number;
+    /** Index in the source at which scanning should resume. */
+    nextIndex: number;
 };
 
 /**
@@ -346,38 +315,13 @@ function readNumericReference(rest: string): NumericReferenceType | undefined {
     };
 }
 
-/**
- * Windows-1252 characters for the C1 code points `0x80` to `0x9F`, as the
- * HTML specification remaps them. A gap leaves the code point unchanged.
- */
-const windows1252Characters =
-    "\u20ac\u0081\u201a\u0192\u201e\u2026\u2020\u2021\u02c6\u2030\u0160\u2039\u0152\u008d\u017d\u008f" +
-    "\u0090\u2018\u2019\u201c\u201d\u2022\u2013\u2014\u02dc\u2122\u0161\u203a\u0153\u009d\u017e\u0178";
-
-/**
- * The character a numeric reference to `codePoint` stands for.
- *
- * Follows the numeric character reference end state of the HTML
- * specification: zero, a surrogate, or a value above `U+10FFFF` becomes
- * `U+FFFD`, and `0x80` to `0x9F` are read as Windows-1252. Noncharacters
- * and other controls are kept.
- *
- * @param codePoint - A non-negative integer, possibly past the safe range.
- */
-function numericCharacter(codePoint: number): string {
-    if (
-        codePoint === 0 ||
-        codePoint > 0x10ffff ||
-        (codePoint >= 0xd800 && codePoint <= 0xdfff)
-    ) {
-        return "\ufffd";
-    }
-    if (codePoint >= 0x80 && codePoint <= 0x9f) {
-        return windows1252Characters.charAt(codePoint - 0x80);
-    }
-
-    return String.fromCodePoint(codePoint);
-}
+/** A numeric reference and how many characters of the body it consumed. */
+type NumericReferenceType = {
+    /** The decoded character. */
+    text: string;
+    /** Characters consumed after the ampersand, including a semicolon. */
+    consumed: number;
+};
 
 /**
  * Reads a named character reference.
@@ -424,6 +368,81 @@ function readNamedReference({
 }
 
 /**
+ * Windows-1252 characters for the C1 code points `0x80` to `0x9F`, as the
+ * HTML specification remaps them. A gap leaves the code point unchanged.
+ */
+const windows1252Characters =
+    "\u20ac\u0081\u201a\u0192\u201e\u2026\u2020\u2021\u02c6\u2030\u0160\u2039\u0152\u008d\u017d\u008f" +
+    "\u0090\u2018\u2019\u201c\u201d\u2022\u2013\u2014\u02dc\u2122\u0161\u203a\u0153\u009d\u017e\u0178";
+
+/**
+ * Whether `candidate` should replace `current` as the name for a character.
+ *
+ * @param current - The name already stored.
+ */
+function preferName({
+    candidate,
+    current,
+}: {
+    candidate: string;
+    current: string;
+}): boolean {
+    if (candidate.length !== current.length) {
+        return candidate.length < current.length;
+    }
+
+    const candidateLower = candidate === candidate.toLowerCase();
+    const currentLower = current === current.toLowerCase();
+    if (candidateLower !== currentLower) return candidateLower;
+
+    return candidate < current;
+}
+
+/**
+ * The character a numeric reference to `codePoint` stands for.
+ *
+ * Follows the numeric character reference end state of the HTML
+ * specification: zero, a surrogate, or a value above `U+10FFFF` becomes
+ * `U+FFFD`, and `0x80` to `0x9F` are read as Windows-1252. Noncharacters
+ * and other controls are kept.
+ *
+ * @param codePoint - A non-negative integer, possibly past the safe range.
+ */
+function numericCharacter(codePoint: number): string {
+    if (
+        codePoint === 0 ||
+        codePoint > 0x10ffff ||
+        (codePoint >= 0xd800 && codePoint <= 0xdfff)
+    ) {
+        return "\ufffd";
+    }
+    if (codePoint >= 0x80 && codePoint <= 0x9f) {
+        return windows1252Characters.charAt(codePoint - 0x80);
+    }
+
+    return String.fromCodePoint(codePoint);
+}
+
+/**
+ * The replacement for `name` when `level` allows it.
+ *
+ * @param name - An entity name without the ampersand.
+ * @param level - Which names are recognized.
+ * @returns The replacement, or `undefined` when the name is not allowed.
+ */
+function replacementFor({
+    name,
+    level,
+}: {
+    name: string;
+    level: HtmlEntityLevelType;
+}): string | undefined {
+    if (!nameAllowed({ name, level })) return undefined;
+
+    return html5NamedCharacters[name];
+}
+
+/**
  * The longest prefix of `raw` that may omit its semicolon.
  *
  * @param level - Which names are recognized.
@@ -452,25 +471,6 @@ function longestOptionalReference({
     }
 
     return undefined;
-}
-
-/**
- * The replacement for `name` when `level` allows it.
- *
- * @param name - An entity name without the ampersand.
- * @param level - Which names are recognized.
- * @returns The replacement, or `undefined` when the name is not allowed.
- */
-function replacementFor({
-    name,
-    level,
-}: {
-    name: string;
-    level: HtmlEntityLevelType;
-}): string | undefined {
-    if (!nameAllowed({ name, level })) return undefined;
-
-    return html5NamedCharacters[name];
 }
 
 /**

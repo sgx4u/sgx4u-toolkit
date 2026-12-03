@@ -60,7 +60,7 @@ toCamelCase("version2Beta"); // "version2Beta"
 
 ## Edge cases
 
-A non-string returns `undefined`. An empty `locale` throws `RangeError`.
+A non-string returns `undefined`. An empty `locale` throws `RangeError`. Throws `TypeError` when an option has the wrong type.
 
 ## Related
 

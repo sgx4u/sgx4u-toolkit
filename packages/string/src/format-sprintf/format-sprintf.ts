@@ -155,11 +155,6 @@ function readSpecifier({
     };
 }
 
-/** @returns `true` for ASCII `0` through `9`. */
-function isDigit(character: string): boolean {
-    return character >= "0" && character <= "9";
-}
-
 /**
  * @param specifier - `s`, `d`, `i`, `f`, or `j`.
  * @param argument - It is not changed.
@@ -181,4 +176,9 @@ function formatArgument({
 
     const json = JSON.stringify(argument);
     return json === undefined ? "undefined" : json;
+}
+
+/** @returns `true` for ASCII `0` through `9`. */
+function isDigit(character: string): boolean {
+    return character >= "0" && character <= "9";
 }

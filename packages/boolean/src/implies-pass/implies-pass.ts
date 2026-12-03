@@ -6,9 +6,10 @@ import type { ImpliesPassInputType } from "./implies-pass.type.js";
 /**
  * Returns a predicate for `!antecedent(value) || consequent(value)`.
  *
- * `consequent` is not called when `antecedent` returns `false`. If either
- * predicate throws, that exception propagates. The call takes one flat
- * object.
+ * `consequent` is not called when `antecedent` returns `false`. A truthy
+ * result from either predicate counts as `true`, and the returned predicate
+ * always returns a boolean. If either predicate throws, that exception
+ * propagates. The call takes one flat object.
  *
  * @throws {@link TypeError} When `input` is not a non-null object, or either property is not a function.
  * @example
@@ -53,6 +54,6 @@ export function impliesPass<Value>(
 
     return (value: Value): boolean => {
         if (!antecedent(value)) return true;
-        return consequent(value);
+        return Boolean(consequent(value));
     };
 }
