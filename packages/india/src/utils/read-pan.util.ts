@@ -3,8 +3,9 @@ import type {
     PANHolderTypeCode,
     ParsedPANType,
 } from "../parse-pan/parse-pan.type.js";
+import { readAsciiCode } from "./read-ascii-code.util.js";
 
-const panPattern = /^[A-Z]{5}[0-9]{4}[A-Z]$/;
+const panPattern = /^[A-Z]{5}[0-9]{4}[A-Z]$/i;
 
 // The fourth character is the holder class. PAN has no public check digit,
 // so the last letter is not in this map.
@@ -26,10 +27,8 @@ const panHolderTypeByCode = {
  * `value` is not `AAAAA9999A` with a known fourth character.
  */
 export function readPAN(value: unknown): ParsedPANType | undefined {
-    if (typeof value !== "string") return undefined;
-
-    const pan = value.trim().toUpperCase();
-    if (!panPattern.test(pan)) return undefined;
+    const pan = readAsciiCode(value, panPattern);
+    if (pan === undefined) return undefined;
 
     const holderTypeCode = pan.charAt(3);
     if (!isPANHolderTypeCode(holderTypeCode)) return undefined;

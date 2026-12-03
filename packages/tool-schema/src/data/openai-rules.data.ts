@@ -5,6 +5,9 @@ import { createProviderRules } from "../utils/create-provider-rules.util.js";
  * OpenAI strict structured outputs and function calling.
  *
  * Checked 2026-11-30.
+ * Rechecked 2026-12-03 against the structured-outputs and function-calling
+ *   guides: the supported keywords, formats, limits, and the fine-tuned list
+ *   are unchanged.
  * https://platform.openai.com/docs/guides/structured-outputs
  * https://developers.openai.com/api/docs/guides/structured-outputs
  * https://platform.openai.com/docs/guides/function-calling

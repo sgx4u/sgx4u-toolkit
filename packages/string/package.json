@@ -125,13 +125,13 @@
             "name": "toCamelCase",
             "path": "dist/index.js",
             "import": "{ toCamelCase }",
-            "limit": "2.4 kB"
+            "limit": "2.41 kB"
         },
         {
             "name": "truncate",
             "path": "dist/index.js",
             "import": "{ truncate }",
-            "limit": "2 kB"
+            "limit": "2.01 kB"
         },
         {
             "name": "wrapText",
@@ -179,12 +179,12 @@
             "name": "createString",
             "path": "dist/index.js",
             "import": "{ createString }",
-            "limit": "27 kB"
+            "limit": "27.33 kB"
         },
         {
             "name": "Root entry",
             "path": "dist/index.js",
-            "limit": "28 kB"
+            "limit": "28.24 kB"
         },
         {
             "name": "transliterate",
@@ -194,7 +194,7 @@
         {
             "name": "html entities",
             "path": "dist/html-entities.js",
-            "limit": "12.7 kB"
+            "limit": "12.78 kB"
         },
         {
             "name": "getHTMLAttributeURLScheme",

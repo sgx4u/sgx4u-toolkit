@@ -116,9 +116,11 @@ When `respectRetryAfter` is true (the default), a `Retry-After` or `getRetryDela
 
 <h2 id="timeouts">⏱️ Timeouts and the time budget</h2>
 
-`timeout` aborts the attempt's signal with a `TimeoutError` `DOMException`, the same error `AbortSignal.timeout` produces. `withTimeout` is that behavior on its own, with the timer cleared on every path.
+`timeout` aborts the attempt's signal with a `TimeoutError` `DOMException`, the same error `AbortSignal.timeout` produces. `withTimeout` is that behavior on its own, with the timer cleared on every path. A `timeout`, `maximumDelay`, or limiter `interval` above `2147483647` milliseconds (about 24.8 days) throws `RangeError`, because a timer would fire it after 1 millisecond.
 
 `maximumElapsedTime` is the budget from the start of `retry`. A wait is shortened so it ends inside the budget. The sum of the waits does not exceed it. An attempt whose `timeout` would end after the budget does not start. An attempt with no `timeout` can still run past the budget, because its end is not known in advance. If the budget blocks the first attempt, `retry` rejects with `TimeoutError`.
+
+When `run` returns a `Response` that is retried, `retry` cancels that response's body as the next attempt starts, so a stalled connection is freed. The response `retry` returns is never cancelled.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -158,7 +160,7 @@ import {
 
 `getGeminiRetryDelay` reads a parsed Gemini 429 body. `error.details` with `@type` `type.googleapis.com/google.rpc.RetryInfo` carries `retryDelay` as a protobuf duration (`"14s"`, `"14.306944957s"`). A `QuotaFailure` whose `quotaId` contains `PerDay` returns `undefined`, meaning do not retry soon. Gemini sends no rate-limit headers.
 
-`createLLMRetry` is `createRetry` with `preset: "llm"` and a delay that is the longest of `Retry-After`, `getRateLimitReset`, a Gemini delay, and the caller's `getRetryDelay`. Pass `readBody` to enable the Gemini body and the Anthropic spend-cap check. A 429 with no header and a spend-cap error, in an object or a string body, is not retried. Without `readBody`, a headerless 429 is still retried, because the status alone cannot tell those cases apart.
+`createLLMRetry` is `createRetry` with `preset: "llm"` and a delay that is the longest of `Retry-After`, `getRateLimitReset`, a Gemini delay, and the caller's `getRetryDelay`. Pass `readBody` to enable the Gemini body and the Anthropic spend-cap check. It reads failed responses only, and a reader that throws counts as no body. A 429 with no header and a spend-cap error, in an object or a string body, is not retried. Without `readBody`, a headerless 429 is still retried, because the status alone cannot tell those cases apart.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 

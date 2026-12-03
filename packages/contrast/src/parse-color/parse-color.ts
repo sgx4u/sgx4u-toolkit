@@ -8,6 +8,13 @@ const cssNumberPattern = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/iu;
 const huePattern =
     /^([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)(deg|rad|grad|turn)?$/iu;
 
+/**
+ * Whitespace that `String.prototype.trim` and `\s` accept but CSS does not:
+ * U+00A0, U+FEFF, vertical tab, and the Unicode space separators. CSS
+ * whitespace is only space, tab, line feed, carriage return, and form feed.
+ */
+const nonCssWhitespacePattern = /[^\S \t\n\r\f]/u;
+
 type ParsedColor = RGBColor & { alpha: number };
 
 type ColorFunctionParts = {
@@ -21,7 +28,8 @@ type ColorFunctionParts = {
  * Parses a CSS sRGB color into channels from 0 to 255 and an alpha from 0 to 1.
  *
  * Channels are not rounded. A component past the sRGB range is clamped to
- * the color CSS displays. Hue wraps. `currentcolor`, system colors, and
+ * the color CSS displays. Hue wraps. Only CSS whitespace is ignored, so a
+ * string with U+00A0 is not a color. `currentcolor`, system colors, and
  * other color spaces are not sRGB colors.
  *
  * @returns `undefined` when `value` is not a supported sRGB color.
@@ -36,8 +44,9 @@ export function parseColor(value: string): ParsedColor | undefined {
         );
     }
 
+    if (nonCssWhitespacePattern.test(value)) return undefined;
+
     const text = value.trim();
-    if (text.length === 0) return undefined;
     if (text.startsWith("#")) return parseHexColor(text);
     if (text.endsWith(")") && text.includes("(")) {
         return parseFunctionalColor(text);

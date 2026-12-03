@@ -188,14 +188,6 @@ function readTag({
     return undefined;
 }
 
-/** @returns `true` for ASCII `A`–`Z` and `a`–`z`. */
-function isASCIILetter(character: string): boolean {
-    return (
-        (character >= "A" && character <= "Z") ||
-        (character >= "a" && character <= "z")
-    );
-}
-
 /** @returns `true` for a letter, digit, hyphen, or colon. */
 function isTagNameCharacter(character: string): boolean {
     return (
@@ -203,5 +195,13 @@ function isTagNameCharacter(character: string): boolean {
         (character >= "0" && character <= "9") ||
         character === "-" ||
         character === ":"
+    );
+}
+
+/** @returns `true` for ASCII `A`–`Z` and `a`–`z`. */
+function isASCIILetter(character: string): boolean {
+    return (
+        (character >= "A" && character <= "Z") ||
+        (character >= "a" && character <= "z")
     );
 }
