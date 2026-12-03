@@ -234,52 +234,6 @@ export function resolveParseSettings(
 }
 
 /**
- * Records `word` on one side, or ignores an empty or duplicate word.
- *
- * @param word - Already trimmed and folded.
- * @param bucket - The set that will be matched with this fold.
- * @throws {@link RangeError} When `word` is already on the other side.
- */
-function addWord({
-    side,
-    word,
-    bucket,
-    truthySeen,
-    falsySeen,
-    functionName,
-    pathPrefix,
-}: {
-    side: "truthy" | "falsy";
-    word: string;
-    bucket: Set<string>;
-    truthySeen: Set<string>;
-    falsySeen: Set<string>;
-    functionName: string;
-    pathPrefix: string;
-}): void {
-    if (word.length === 0) return;
-
-    const sameSide = side === "truthy" ? truthySeen : falsySeen;
-    const otherSide = side === "truthy" ? falsySeen : truthySeen;
-
-    if (sameSide.has(word)) return;
-
-    if (otherSide.has(word)) {
-        throw new RangeError(
-            `${functionName}: expected "${optionPath(pathPrefix, "truthyWords")}" and "${optionPath(pathPrefix, "falsyWords")}" not to overlap, but received ${JSON.stringify(word)}.`,
-        );
-    }
-
-    sameSide.add(word);
-    bucket.add(word);
-}
-
-/** The dotted path of option `name` under `pathPrefix`, for error messages. */
-function optionPath(pathPrefix: string, name: string): string {
-    return pathPrefix === "" ? name : `${pathPrefix}.${name}`;
-}
-
-/**
  * @returns A string locale, or `undefined` when the caller omitted it.
  * @throws {@link TypeError} When `locale` is provided and is not a string.
  */
@@ -415,4 +369,50 @@ function readStringArray({
     }
 
     return value;
+}
+
+/**
+ * Records `word` on one side, or ignores an empty or duplicate word.
+ *
+ * @param word - Already trimmed and folded.
+ * @param bucket - The set that will be matched with this fold.
+ * @throws {@link RangeError} When `word` is already on the other side.
+ */
+function addWord({
+    side,
+    word,
+    bucket,
+    truthySeen,
+    falsySeen,
+    functionName,
+    pathPrefix,
+}: {
+    side: "truthy" | "falsy";
+    word: string;
+    bucket: Set<string>;
+    truthySeen: Set<string>;
+    falsySeen: Set<string>;
+    functionName: string;
+    pathPrefix: string;
+}): void {
+    if (word.length === 0) return;
+
+    const sameSide = side === "truthy" ? truthySeen : falsySeen;
+    const otherSide = side === "truthy" ? falsySeen : truthySeen;
+
+    if (sameSide.has(word)) return;
+
+    if (otherSide.has(word)) {
+        throw new RangeError(
+            `${functionName}: expected "${optionPath(pathPrefix, "truthyWords")}" and "${optionPath(pathPrefix, "falsyWords")}" not to overlap, but received ${JSON.stringify(word)}.`,
+        );
+    }
+
+    sameSide.add(word);
+    bucket.add(word);
+}
+
+/** The dotted path of option `name` under `pathPrefix`, for error messages. */
+function optionPath(pathPrefix: string, name: string): string {
+    return pathPrefix === "" ? name : `${pathPrefix}.${name}`;
 }

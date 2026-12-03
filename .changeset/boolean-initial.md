@@ -20,6 +20,10 @@ Fixed: `parseBoolean` with `lenient` counts a key as neighboring only when the t
 
 Fixed: `impliesPass` returns a boolean. It returned the consequent's own result, so a predicate that returned a string or a number gave back that value. `allPass`, `anyPass`, `nonePass`, `exactlyOnePass`, and `negate` already returned a boolean.
 
+Fixed: `getBooleanWords` now lists an invalid `category` as `"truthy", "falsy", or "all"`, matching `formatBoolean` option errors. It previously omitted `or` before the last choice.
+
+Fixed: `implies` and `impliesPass` now throw `TypeError` when the argument is an array, matching `formatBoolean`. `implies([])` previously returned `undefined`, and `impliesPass([])` threw because `antecedent` was not a function.
+
 Added: `isParseableBoolean` reports whether `parseBoolean` would return a boolean for the same value, ignoring `fallback`.
 
 Added: `getBooleanWords` returns the built-in truthy and falsy words. `listBooleanLocales` lists the supported language subtags.

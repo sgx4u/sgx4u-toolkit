@@ -37,7 +37,7 @@ it("throws when the argument or either predicate is not a function", () => {
         impliesPass({ antecedent: () => true, consequent: false } as never),
     ).toThrow(/expected "consequent" to be a function/);
     expect(() => impliesPass([] as never)).toThrow(
-        /expected "antecedent" to be a function/,
+        'impliesPass: expected "input" to be an object, but received an array of length 0.',
     );
 });
 

@@ -11,7 +11,7 @@ import type { ImpliesPassInputType } from "./implies-pass.type.js";
  * always returns a boolean. If either predicate throws, that exception
  * propagates. The call takes one flat object.
  *
- * @throws {@link TypeError} When `input` is not a non-null object, or either property is not a function.
+ * @throws {@link TypeError} When `input` is not a non-array object, or either property is not a function.
  * @example
  * impliesPass({
  *     antecedent: (value: number) => value > 0,
@@ -21,7 +21,7 @@ import type { ImpliesPassInputType } from "./implies-pass.type.js";
 export function impliesPass<Value>(
     input: ImpliesPassInputType<Value>,
 ): PredicateType<Value> {
-    if (typeof input !== "object" || input === null) {
+    if (typeof input !== "object" || input === null || Array.isArray(input)) {
         throw new TypeError(
             formatExpectedError("impliesPass", "input", "an object", input),
         );

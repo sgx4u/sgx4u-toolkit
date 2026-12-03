@@ -6,6 +6,7 @@ import { localeWordsByLanguage } from "../data/locale-words.data.js";
 import { formatExpectedError } from "@sgx4u/internal";
 
 import { languageSubtag } from "../utils/language-subtag.util.js";
+import { quotedList } from "../utils/quoted-list.util.js";
 import type {
     BooleanWordCategoryType,
     BooleanWordsType,
@@ -87,9 +88,7 @@ function readCategory(category: unknown): BooleanWordCategoryType {
         formatExpectedError(
             "getBooleanWords",
             "category",
-            `one of ${booleanWordCategories
-                .map((name) => JSON.stringify(name))
-                .join(", ")}`,
+            `one of ${quotedList(booleanWordCategories)}`,
             category,
         ),
     );

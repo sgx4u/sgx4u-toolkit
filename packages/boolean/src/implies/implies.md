@@ -42,7 +42,7 @@ implies({ antecedent: true, consequent: false });
 
 ## Edge cases
 
-The result is `!antecedent || consequent` when both values are primitive booleans. A false antecedent makes the result `true` for either boolean consequent. A missing field, or a value such as `1`, returns `undefined`. `implies` throws `TypeError` when the argument is not a non-null object, including `null` and a primitive. An array is an object whose fields are missing, so `implies([])` returns `undefined` instead of throwing.
+The result is `!antecedent || consequent` when both values are primitive booleans. A false antecedent makes the result `true` for either boolean consequent. A missing field, or a value such as `1`, returns `undefined`. `implies` throws `TypeError` when the argument is not a non-array object, including `null`, a primitive, and an array.
 
 ## Related
 
