@@ -42,4 +42,4 @@ getReadingTime("one two");
 
 ## Edge cases
 
-A non-positive rate throws `RangeError`.
+A non-positive rate throws `RangeError`. Throws `TypeError` when `wordsPerMinute` is present and is not a number.

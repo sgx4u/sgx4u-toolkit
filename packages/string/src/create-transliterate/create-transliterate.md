@@ -153,7 +153,7 @@ text.slugifyTransliterated("Über"); // "ueber"
 
 ## Edge cases
 
-An unknown config key throws `RangeError`.
+An unknown config key throws `RangeError`. Throws `TypeError` when `config` is not an object or a used option has the wrong type.
 
 ## Related
 

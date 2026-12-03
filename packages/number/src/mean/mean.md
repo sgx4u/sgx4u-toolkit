@@ -1,6 +1,6 @@
 # `mean`
 
-Returns the arithmetic mean. An empty list returns `undefined`.
+Returns the arithmetic mean, rounded once from the exact values. An empty list, a non-finite value, or a sum that overflows a double returns `undefined`.
 
 ## Import
 
@@ -28,6 +28,9 @@ function mean(values: readonly number[]): number | undefined;
 ```ts
 mean([1, 2, 3]);
 // 2
+
+mean([1, 2, 2]);
+// 1.6666666666666667
 ```
 
 ## Edge cases

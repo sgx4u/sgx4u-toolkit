@@ -186,14 +186,16 @@ export function randomRealBetween({
     const sample = readUnitSample({ random, functionName });
     if (lower === upper) return lower;
 
-    const result = lower + sample * (upper - lower);
+    // A span that overflows is blended instead, which stays between the bounds.
+    const span = upper - lower;
+    const result = Number.isFinite(span)
+        ? lower + sample * span
+        : lower * (1 - sample) + upper * sample;
     if (!includeUpper && result >= upper) {
         return nextLower(upper);
     }
 
-    if (includeUpper && result > upper) return upper;
-
-    return result;
+    return Math.min(result, upper);
 }
 
 /**

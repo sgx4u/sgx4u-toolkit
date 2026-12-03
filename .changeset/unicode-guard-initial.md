@@ -21,3 +21,7 @@ Added: `toConfusableSkeleton`, `areConfusable`, `getScripts`, and `isMixedScript
 Fixed: `toConfusableSkeleton` and `areConfusable` remove default-ignorable characters after NFD and before the confusable mapping, as UTS #39 specifies, so `paypal` and `pay\u200Bpal` have the same skeleton.
 
 Fixed: `guardText`, `findHiddenCharacters`, `stripHiddenCharacters`, `hasHiddenCharacters`, `createUnicodeGuard`, `getScripts`, and `isMixedScript` skip a script that the JavaScript engine's Unicode data does not know, and no longer throw `SyntaxError` on an engine older than Unicode 17.0, such as Node 22.12.
+
+Changed: `stripHiddenCharacters` now writes a received function as `a function` or `a function named parse`, a plain object as `an object`, and other objects from their constructor name, such as `a Date`, instead of `Object.prototype.toString` tags. Other thrown errors that name a received value use the same labels.
+
+Changed: `guardText` now throws `guardText: expected "options.mode" to be "strip", "detect", or "escape", but received a function named parse.` Other thrown errors in the package use the same shape, including paths such as `options.keep.emojiSequences`.

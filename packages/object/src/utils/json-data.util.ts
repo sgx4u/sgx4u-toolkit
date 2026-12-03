@@ -54,7 +54,7 @@ export function jsonDataAreEqual({
 
 /** Whether `value` points at one of its ancestors. */
 export function containsCycle(value: unknown): boolean {
-    return cycleNode({ value, ancestors: new Set() });
+    return cycleNode({ value, ancestors: new Set(), cleared: new Set() });
 }
 
 /**
@@ -235,23 +235,28 @@ function objectsEqual({
 /**
  * Walks `value` looking for a cycle.
  *
+ * @param cleared - Nodes whose whole subtree has no cycle, so a shared node
+ * is walked once instead of once per path that reaches it.
  * @returns `true` when `value` points at an ancestor.
  */
 function cycleNode({
     value,
     ancestors,
+    cleared,
 }: {
     value: unknown;
     ancestors: Set<object>;
+    cleared: Set<object>;
 }): boolean {
     if (!isObjectLikeValue(value)) return false;
     if (ancestors.has(value)) return true;
+    if (cleared.has(value)) return false;
 
     ancestors.add(value);
     let found = false;
     if (Array.isArray(value)) {
         for (let index = 0; index < value.length; index += 1) {
-            if (cycleNode({ value: value[index], ancestors })) {
+            if (cycleNode({ value: value[index], ancestors, cleared })) {
                 found = true;
                 break;
             }
@@ -259,7 +264,11 @@ function cycleNode({
     } else if (isPlainObjectValue(value)) {
         for (const key of Object.keys(value)) {
             if (
-                cycleNode({ value: readOwnProperty({ value, key }), ancestors })
+                cycleNode({
+                    value: readOwnProperty({ value, key }),
+                    ancestors,
+                    cleared,
+                })
             ) {
                 found = true;
                 break;
@@ -268,5 +277,6 @@ function cycleNode({
     }
 
     ancestors.delete(value);
+    if (!found) cleared.add(value);
     return found;
 }

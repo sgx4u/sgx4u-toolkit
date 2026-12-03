@@ -88,6 +88,9 @@ export function applyPathUpdates(
 /**
  * Writes each update onto a running copy.
  *
+ * Containers copied by an earlier update are edited in place, so each
+ * ancestor is copied once however many updates pass through it.
+ *
  * @param prototypeKeys - How dangerous keys are written.
  * @throws {@link RangeError} When a dangerous key is rejected.
  */
@@ -105,6 +108,7 @@ function applyUpdates({
     prototypeKeys: PrototypeKeysType;
 }): unknown {
     let current: unknown = object;
+    const owned = new WeakSet<object>();
     for (const update of updates) {
         const segments = resolvePathSegments({
             path: update.path,
@@ -120,6 +124,7 @@ function applyUpdates({
             segments,
             value: update.value,
             prototypeKeys,
+            owned,
         }).result;
     }
 
