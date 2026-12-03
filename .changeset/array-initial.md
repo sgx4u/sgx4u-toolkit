@@ -19,3 +19,7 @@ Fixed: `diffArraySequence` and `getLongestCommonSubsequence` compare a shared le
 Fixed: `updateWhere` passes the source array to `predicate`.
 Fixed: `getWindowAggregates` throws `RangeError` when `aggregate` is omitted.
 Fixed: `sortNatural` uses a call or `createArray` collator `sensitivity` instead of always comparing with `"variant"`.
+
+Changed: `take` now writes a received function as `a function` or `a function named parse`, an array as `an array of length 3`, a plain object as `an object`, and other objects from their constructor name, such as `a Date` or `an Error`. Other thrown errors that name a received value use the same labels. A bigint is still written as `1n`.
+
+Changed: `take` now throws `take: expected "count" to be a finite integer greater than or equal to 0, but received a function named parse.` Other thrown errors in the package use the same shape, including option paths such as `predicates[2]`.

@@ -21,3 +21,7 @@ Added: `toGeminiToolSchema`, `toGeminiTool`, and `checkGeminiToolSchema` from `@
 Added: `toMCPToolSchema`, `toMCPTool`, and `checkMCPToolSchema` from `@sgx4u/tool-schema/mcp`.
 
 Added: `rulesCheckedAt` is the ISO date the provider rules were last checked. The first value is `2026-11-30`.
+
+Changed: `toToolSchema` now writes a received function as `a function` or `a function named parse`, an array as `an array of length 3`, and other objects from their constructor name, such as `a Date` or `an Error`, instead of `Object.prototype.toString` tags. Other thrown errors that name a received value use the same labels.
+
+Changed: `toToolSchema` now throws `toToolSchema: expected "options" to be an object, but received a function named parse.` Other thrown errors in the package use the same shape, including option paths such as `options.provider` and `options.format`.

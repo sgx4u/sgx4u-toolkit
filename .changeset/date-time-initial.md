@@ -71,3 +71,9 @@ findClosestDateIndex({
 ```
 
 Validate `target` and every candidate before the call, or catch `RangeError` and `TypeError`. `findClosestDate` already used this contract, so the two helpers now agree.
+
+Fixed: `fromJulianDate` rounds to the nearest millisecond so `fromJulianDate(toJulianDate(date))` returns the same instant. Floating-point conversion could previously drift by 1 ms, for example `1961-04-14T03:24:52.508Z` came back as `...52.509Z`.
+
+Changed: `clampDate` now throws `clampDate: expected "start" to be at or before "end", but received a start after the end.` Other thrown errors in the package use the same shape, including element paths such as `locale[0]`, config paths such as `config.locale` on `createDateTime`, and an Invalid Date received as `Invalid Date` rather than `a Date`.
+
+Fixed: `listRecurrenceOccurrences` expands `FREQ=YEARLY;BYYEARDAY` to the named days of the year, including negative values that count from 31 December. Day 100 of 2026 is 10 April, and a day that does not exist in that year is skipped. `getNextRecurrenceOccurrence` and `getPreviousRecurrenceOccurrence` use the same expansion. `byMonth` still limits the expanded days to those months.
