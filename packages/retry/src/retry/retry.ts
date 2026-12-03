@@ -78,6 +78,24 @@ export function retry<Value>(options: RetryOptionsType<Value>): Promise<Value> {
     return executeRetry(settings);
 }
 
+/**
+ * Checks `options` the same way `retry` does, without calling `run`.
+ *
+ * `createRetry` uses this so a bad default throws at creation.
+ */
+export function validateRetryOptions(
+    options: CreateRetryOptionsType,
+    functionName: string,
+): void {
+    resolveRetrySettings(
+        {
+            ...options,
+            run: () => undefined,
+        },
+        functionName,
+    );
+}
+
 function resolveRetrySettings<Value>(
     options: RetryOptionsType<Value>,
     functionName: string,
@@ -229,24 +247,6 @@ function resolveRetrySettings<Value>(
     };
 }
 
-/**
- * Checks `options` the same way `retry` does, without calling `run`.
- *
- * `createRetry` uses this so a bad default throws at creation.
- */
-export function validateRetryOptions(
-    options: CreateRetryOptionsType,
-    functionName: string,
-): void {
-    resolveRetrySettings(
-        {
-            ...options,
-            run: () => undefined,
-        },
-        functionName,
-    );
-}
-
 async function executeRetry<Value>(
     settings: ResolvedRetrySettingsType<Value>,
 ): Promise<Value> {
@@ -296,12 +296,6 @@ async function executeRetry<Value>(
         discardResponse(lastFailure);
         throw error;
     }
-}
-
-function discardResponse(failure: AttemptFailureType | undefined): void {
-    // A body that is already read or locked rejects the cancel. That is
-    // fine: there is nothing left to free.
-    failure?.response?.body?.cancel().catch(() => undefined);
 }
 
 function readJitter(
@@ -380,6 +374,12 @@ function settleExhausted<Value>(
     }
 
     throw failure.error;
+}
+
+function discardResponse(failure: AttemptFailureType | undefined): void {
+    // A body that is already read or locked rejects the cancel. That is
+    // fine: there is nothing left to free.
+    failure?.response?.body?.cancel().catch(() => undefined);
 }
 
 type AttemptOutcome<Value> =
