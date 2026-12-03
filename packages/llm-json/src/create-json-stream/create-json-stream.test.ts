@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { parsePartialJSON } from "../index.js";
-import { createJSONStream } from "../stream.js";
+import { parsePartialJson } from "../index.js";
+import { createJsonStream } from "../stream.js";
 import type { StandardSchemaV1 } from "../stream.js";
 
 async function collect<Value>(source: AsyncIterable<Value>): Promise<Value[]> {
@@ -20,7 +20,7 @@ function textStream(
     });
 }
 
-describe("createJSONStream", () => {
+describe("createJsonStream", () => {
     it("yields the complete value when text follows it, wherever the chunks split", async () => {
         const cases: [string[], unknown][] = [
             [['{"a":1} junk'], { a: 1 }],
@@ -34,7 +34,7 @@ describe("createJSONStream", () => {
         ];
         for (const [chunks, value] of cases) {
             const updates = await collect(
-                createJSONStream().read(textStream(chunks)),
+                createJsonStream().read(textStream(chunks)),
             );
             expect(updates.at(-1)).toEqual({ value, complete: true });
         }
@@ -50,7 +50,7 @@ describe("createJSONStream", () => {
         };
         for (const chunks of [['{"a":1} junk'], ['{"a":1}', " junk"]]) {
             await expect(
-                collect(createJSONStream({ schema }).read(textStream(chunks))),
+                collect(createJsonStream({ schema }).read(textStream(chunks))),
             ).resolves.toEqual([
                 { value: { a: 1 }, complete: true, issues: [] },
             ]);
@@ -67,19 +67,19 @@ describe("createJSONStream", () => {
                 cancelled = true;
             },
         });
-        await collect(createJSONStream().read(source));
+        await collect(createJsonStream().read(source));
         expect(cancelled).toBe(true);
     });
 
     it("still ends without a value when the text is malformed inside the value", async () => {
         await expect(
-            collect(createJSONStream().read(textStream(["12x"]))),
+            collect(createJsonStream().read(textStream(["12x"]))),
         ).resolves.toEqual([]);
     });
 
     it("does not repeat an update after a chunk that only names a key", async () => {
         const updates = await collect(
-            createJSONStream().read(
+            createJsonStream().read(
                 textStream(['{"a":1,"b', '":', "[1,", "2]}"]),
             ),
         );
@@ -89,7 +89,7 @@ describe("createJSONStream", () => {
             { value: { a: 1, b: [1, 2] }, complete: true },
         ]);
         const nested = await collect(
-            createJSONStream().read(textStream(['{"a":{', '"b":', "1}}"])),
+            createJsonStream().read(textStream(['{"a":{', '"b":', "1}}"])),
         );
         expect(nested.map((update) => update.value)).toEqual([
             { a: {} },
@@ -99,18 +99,18 @@ describe("createJSONStream", () => {
 
     it("emits a value only when it grows and drops a pending number", async () => {
         const updates = await collect(
-            createJSONStream().read(textStream(['{"a": 1', "2", "}"])),
+            createJsonStream().read(textStream(['{"a": 1', "2", "}"])),
         );
         expect(updates.map((update) => update.value)).toEqual([{}, { a: 12 }]);
         expect(updates.at(-1)?.complete).toBe(true);
-        expect(parsePartialJSON('{"a": 12}')?.value).toEqual({ a: 12 });
+        expect(parsePartialJson('{"a": 12}')?.value).toEqual({ a: 12 });
     });
 
     it("matches one-shot parsing when the text is split", async () => {
         const text = '{"name":"Ada","tags":["a","b"]}';
         const chunks = [text.slice(0, 4), text.slice(4, 9), text.slice(9)];
         const updates = await collect(
-            createJSONStream().read(textStream(chunks)),
+            createJsonStream().read(textStream(chunks)),
         );
         expect(updates.at(-1)).toEqual({
             value: JSON.parse(text),
@@ -121,7 +121,7 @@ describe("createJSONStream", () => {
     it("decodes a UTF-8 sequence split across chunks", async () => {
         const bytes = new TextEncoder().encode('{"face":"😀"}');
         const updates = await collect(
-            createJSONStream().read(
+            createJsonStream().read(
                 textStream([bytes.slice(0, 12), bytes.slice(12)]),
             ),
         );
@@ -130,10 +130,10 @@ describe("createJSONStream", () => {
 
     it("yields after every chunk when emit is every-chunk", async () => {
         const changes = await collect(
-            createJSONStream().read(textStream(["{", " ", "}"])),
+            createJsonStream().read(textStream(["{", " ", "}"])),
         );
         const everyChunk = await collect(
-            createJSONStream({ emit: "every-chunk" }).read(
+            createJsonStream({ emit: "every-chunk" }).read(
                 textStream(["{", " ", "}"]),
             ),
         );
@@ -153,7 +153,7 @@ describe("createJSONStream", () => {
             },
         };
         const updates = await collect(
-            createJSONStream({ schema: failing }).read(textStream(['{"a":1}'])),
+            createJsonStream({ schema: failing }).read(textStream(['{"a":1}'])),
         );
         expect(updates.at(-1)?.issues).toEqual([
             { message: "no", path: ["a"] },
@@ -182,14 +182,14 @@ describe("createJSONStream", () => {
         };
 
         const failed = await collect(
-            createJSONStream({ schema: failing }).read(textStream(['{"a":1}'])),
+            createJsonStream({ schema: failing }).read(textStream(['{"a":1}'])),
         );
         expect(failed).toEqual([
             { value: { a: 1 }, complete: true, issues: [{ message: "no" }] },
         ]);
 
         const transformed = await collect(
-            createJSONStream({ schema: doubling, emit: "every-chunk" }).read(
+            createJsonStream({ schema: doubling, emit: "every-chunk" }).read(
                 textStream(['{"a":1}', " "]),
             ),
         );
@@ -209,7 +209,7 @@ describe("createJSONStream", () => {
             },
         };
         const updates = await collect(
-            createJSONStream({ schema: passing }).read(
+            createJsonStream({ schema: passing }).read(
                 textStream(['{"a":', "1}"]),
             ),
         );
@@ -229,7 +229,7 @@ describe("createJSONStream", () => {
                 cancelled = true;
             },
         });
-        const iterator = createJSONStream()
+        const iterator = createJsonStream()
             .read(source)
             [Symbol.asyncIterator]();
         await iterator.next();
@@ -244,7 +244,7 @@ describe("createJSONStream", () => {
             yield '{"a":';
             yield "1}";
         }
-        const updates = await collect(createJSONStream().read(chunks()));
+        const updates = await collect(createJsonStream().read(chunks()));
         expect(updates.at(-1)).toEqual({ value: { a: 1 }, complete: true });
     });
 
@@ -265,14 +265,14 @@ describe("createJSONStream", () => {
             },
         };
         await expect(
-            collect(createJSONStream().read(source as ReadableStream<string>)),
+            collect(createJsonStream().read(source as ReadableStream<string>)),
         ).rejects.toThrow("broken stream");
     });
 
     it("flushes a UTF-8 sequence cut off at the end into the open string", async () => {
         const bytes = new TextEncoder().encode('["ab€');
         const updates = await collect(
-            createJSONStream().read(textStream([bytes.slice(0, -1)])),
+            createJsonStream().read(textStream([bytes.slice(0, -1)])),
         );
         expect(updates.at(-1)).toEqual({
             value: ["ab\uFFFD"],
@@ -282,7 +282,7 @@ describe("createJSONStream", () => {
 
     it("skips an empty chunk without yielding a change", async () => {
         const updates = await collect(
-            createJSONStream().read(textStream(["[1", "", "]"])),
+            createJsonStream().read(textStream(["[1", "", "]"])),
         );
         expect(updates).toEqual([
             { value: [], complete: false },
@@ -293,7 +293,7 @@ describe("createJSONStream", () => {
     it("stops when the flushed bytes break a finished value", async () => {
         const bytes = new Uint8Array([0x31, 0x20, 0xe2]);
         const updates = await collect(
-            createJSONStream().read(textStream([bytes])),
+            createJsonStream().read(textStream([bytes])),
         );
         expect(updates).toEqual([{ value: 1, complete: true }]);
     });
@@ -302,7 +302,7 @@ describe("createJSONStream", () => {
         // "1 2" plus a cut-off UTF-8 byte. The 2 stops the read; flush must not run.
         const bytes = new Uint8Array([0x31, 0x20, 0x32, 0xe2]);
         const updates = await collect(
-            createJSONStream().read(textStream([bytes])),
+            createJsonStream().read(textStream([bytes])),
         );
         expect(updates).toEqual([{ value: 1, complete: true }]);
     });
@@ -311,26 +311,26 @@ describe("createJSONStream", () => {
         const prefix = new TextEncoder().encode('{"a":1,');
         const bytes = Uint8Array.from([...prefix, 0xe2]);
         const updates = await collect(
-            createJSONStream().read(textStream([bytes])),
+            createJsonStream().read(textStream([bytes])),
         );
         expect(updates).toEqual([{ value: { a: 1 }, complete: false }]);
     });
 
     it("yields nothing when the stream holds only whitespace or bad JSON", async () => {
         await expect(
-            collect(createJSONStream().read(textStream([" ", "\n"]))),
+            collect(createJsonStream().read(textStream([" ", "\n"]))),
         ).resolves.toEqual([]);
         await expect(
-            collect(createJSONStream().read(textStream(["{", "x"]))),
+            collect(createJsonStream().read(textStream(["{", "x"]))),
         ).resolves.toEqual([{ value: {}, complete: false }]);
     });
 
     it("throws when emit or the source is invalid", () => {
-        expect(() => createJSONStream({ emit: "always" as "changes" })).toThrow(
+        expect(() => createJsonStream({ emit: "always" as "changes" })).toThrow(
             TypeError,
         );
         expect(() =>
-            createJSONStream().read(null as unknown as ReadableStream<string>),
+            createJsonStream().read(null as unknown as ReadableStream<string>),
         ).toThrow(TypeError);
     });
 });

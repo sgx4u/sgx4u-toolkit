@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseNDJSONStream } from "../stream.js";
+import { parseNdjsonStream } from "../stream.js";
 import type { StandardSchemaV1 } from "../stream.js";
 
 async function collect<Value>(source: AsyncIterable<Value>): Promise<Value[]> {
@@ -8,14 +8,14 @@ async function collect<Value>(source: AsyncIterable<Value>): Promise<Value[]> {
     return values;
 }
 
-describe("parseNDJSONStream", () => {
+describe("parseNdjsonStream", () => {
     it("parses complete lines and a partial last line", async () => {
         async function* chunks() {
             yield '{"a":1}\r\n';
             yield "\n";
             yield '{"b":';
         }
-        const items = await collect(parseNDJSONStream({ source: chunks() }));
+        const items = await collect(parseNdjsonStream({ source: chunks() }));
         const settled = items.filter(
             (item) => item.complete || item.value === undefined,
         );
@@ -37,7 +37,7 @@ describe("parseNDJSONStream", () => {
             async function* source() {
                 for (const chunk of chunks) yield chunk;
             }
-            return collect(parseNDJSONStream({ source: source() }));
+            return collect(parseNdjsonStream({ source: source() }));
         };
         await expect(run(['{"a":1}\n{"b":'])).resolves.toEqual([
             { value: { a: 1 }, complete: true, line: 1, issues: [] },
@@ -58,7 +58,7 @@ describe("parseNDJSONStream", () => {
             // A lone lead byte becomes U+FFFD only when the stream ends.
             yield new Uint8Array([0xe2]);
         }
-        const items = await collect(parseNDJSONStream({ source: source() }));
+        const items = await collect(parseNdjsonStream({ source: source() }));
         expect(items.map((item) => item.value)).toEqual([["a"], ["a\uFFFD"]]);
     });
 
@@ -69,7 +69,7 @@ describe("parseNDJSONStream", () => {
             yield '""';
             yield ":null}]\n[";
         }
-        const items = await collect(parseNDJSONStream({ source: source() }));
+        const items = await collect(parseNdjsonStream({ source: source() }));
         expect(items.map((item) => [item.line, item.value])).toEqual([
             [1, []],
             [1, [{}]],
@@ -82,7 +82,7 @@ describe("parseNDJSONStream", () => {
         async function* source() {
             yield '{"a":1} junk\n{"b":2}\n';
         }
-        const items = await collect(parseNDJSONStream({ source: source() }));
+        const items = await collect(parseNdjsonStream({ source: source() }));
         expect(items[0]).toMatchObject({ value: undefined, line: 1 });
         expect(items[1]).toMatchObject({ value: { b: 2 }, complete: true });
     });
@@ -92,7 +92,7 @@ describe("parseNDJSONStream", () => {
             yield "{bad}\n";
             yield "[1,2]\n";
         }
-        const items = await collect(parseNDJSONStream({ source: chunks() }));
+        const items = await collect(parseNdjsonStream({ source: chunks() }));
         expect(items[0]).toMatchObject({
             value: undefined,
             complete: false,
@@ -129,7 +129,7 @@ describe("parseNDJSONStream", () => {
             yield '{"a":1}\n{"a":2}\n';
         }
         const items = await collect(
-            parseNDJSONStream({ source: chunks(), schema }),
+            parseNdjsonStream({ source: chunks(), schema }),
         );
         expect(items[0]).toMatchObject({ value: { a: 1 }, issues: [] });
         expect(items[1]?.issues).toEqual([{ message: "mismatch" }]);
@@ -139,7 +139,7 @@ describe("parseNDJSONStream", () => {
         async function* chunks() {
             yield '{"a":1}\r';
         }
-        const items = await collect(parseNDJSONStream({ source: chunks() }));
+        const items = await collect(parseNdjsonStream({ source: chunks() }));
         expect(items.at(-1)).toEqual({
             value: { a: 1 },
             complete: true,
@@ -153,7 +153,7 @@ describe("parseNDJSONStream", () => {
             yield "[1,\r";
             yield "2]\n";
         }
-        const items = await collect(parseNDJSONStream({ source: chunks() }));
+        const items = await collect(parseNdjsonStream({ source: chunks() }));
         expect(items.at(-1)).toEqual({
             value: [1, 2],
             complete: true,
@@ -167,7 +167,7 @@ describe("parseNDJSONStream", () => {
         async function* chunks() {
             yield bytes.slice(0, -1);
         }
-        const items = await collect(parseNDJSONStream({ source: chunks() }));
+        const items = await collect(parseNdjsonStream({ source: chunks() }));
         expect(items.at(-1)).toEqual({
             value: { a: "\uFFFD" },
             complete: false,
@@ -182,7 +182,7 @@ describe("parseNDJSONStream", () => {
             yield " more";
             yield "\n";
         }
-        const items = await collect(parseNDJSONStream({ source: chunks() }));
+        const items = await collect(parseNdjsonStream({ source: chunks() }));
         expect(items).toEqual([
             {
                 value: undefined,
@@ -204,7 +204,7 @@ describe("parseNDJSONStream", () => {
             },
         });
 
-        for await (const item of parseNDJSONStream({ source })) {
+        for await (const item of parseNdjsonStream({ source })) {
             expect(item).toMatchObject({ value: { a: 1 }, line: 1 });
             break;
         }
@@ -215,7 +215,7 @@ describe("parseNDJSONStream", () => {
 
     it("throws when source is missing", () => {
         expect(() =>
-            parseNDJSONStream({
+            parseNdjsonStream({
                 source: null as unknown as ReadableStream<string>,
             }),
         ).toThrow(TypeError);

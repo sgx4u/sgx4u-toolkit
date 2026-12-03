@@ -1,13 +1,13 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
-    createLLMJSON,
-    extractJSON,
-    parseLLMJSON,
-    parsePartialJSON,
-    repairJSON,
+    createLlmJson,
+    extractJson,
+    parseLlmJson,
+    parsePartialJson,
+    repairJson,
 } from "../index.js";
-import { createJSONStream, parseNDJSONStream } from "../stream.js";
+import { createJsonStream, parseNdjsonStream } from "../stream.js";
 
 /**
  * Fixed seed so a passing local run and CI see the same inputs. Raise the
@@ -146,14 +146,14 @@ describe("large JSON fuzz", () => {
                         const text = `${leading}${serialized}${trailing}`;
                         const expected = JSON.parse(text);
 
-                        const parsed = parsePartialJSON(text);
+                        const parsed = parsePartialJson(text);
                         expect(parsed?.complete).toBe(true);
                         expect(jsonDeepEqual(parsed?.value, expected)).toBe(
                             true,
                         );
                         expect(parsed).not.toHaveProperty("truncatedAt");
 
-                        const repaired = repairJSON(text);
+                        const repaired = repairJson(text);
                         expect(repaired).toBeDefined();
                         expect(
                             jsonDeepEqual(JSON.parse(repaired ?? ""), expected),
@@ -163,7 +163,7 @@ describe("large JSON fuzz", () => {
                             serialized.startsWith("{") ||
                             serialized.startsWith("[")
                         ) {
-                            const extracted = extractJSON(text);
+                            const extracted = extractJson(text);
                             expect(extracted).toBeDefined();
                             expect(
                                 jsonDeepEqual(
@@ -186,7 +186,7 @@ describe("large JSON fuzz", () => {
             fc.assert(
                 fc.property(jsonText, (text) => {
                     const expected = JSON.parse(text);
-                    const parsed = parsePartialJSON(text);
+                    const parsed = parsePartialJson(text);
                     expect(parsed?.complete).toBe(true);
                     expect(jsonDeepEqual(parsed?.value, expected)).toBe(true);
                     if (Array.isArray(parsed?.value)) {
@@ -208,16 +208,16 @@ describe("large JSON fuzz", () => {
     );
 
     it(
-        "agrees across parseLLMJSON and createLLMJSON for valid JSON",
+        "agrees across parseLlmJson and createLlmJson for valid JSON",
         { timeout: fuzzTimeout },
         async () => {
-            const parser = createLLMJSON();
+            const parser = createLlmJson();
             await fc.assert(
                 fc.asyncProperty(jsonValue, async (value) => {
                     const text = JSON.stringify(value);
                     const expected = JSON.parse(text);
-                    const direct = await parseLLMJSON({ text });
-                    const viaFactory = await parser.parseLLMJSON({ text });
+                    const direct = await parseLlmJson({ text });
+                    const viaFactory = await parser.parseLlmJson({ text });
                     expect(direct?.complete).toBe(true);
                     expect(viaFactory?.complete).toBe(true);
                     expect(jsonDeepEqual(direct?.value, expected)).toBe(true);
@@ -236,7 +236,7 @@ describe("large JSON fuzz", () => {
         "never throws an unexpected error for arbitrary, truncated, or mutated text",
         { timeout: fuzzTimeout },
         async () => {
-            const parser = createLLMJSON();
+            const parser = createLlmJson();
             await fc.assert(
                 fc.asyncProperty(
                     fc.oneof(
@@ -256,11 +256,11 @@ describe("large JSON fuzz", () => {
                         ),
                     ),
                     async (text) => {
-                        extractJSON(text);
-                        repairJSON(text);
-                        parsePartialJSON(text);
-                        await parseLLMJSON({ text });
-                        await parser.parseLLMJSON({ text });
+                        extractJson(text);
+                        repairJson(text);
+                        parsePartialJson(text);
+                        await parseLlmJson({ text });
+                        await parser.parseLlmJson({ text });
                     },
                 ),
                 { numRuns: fuzzRuns, seed: propertySeed },
@@ -269,7 +269,7 @@ describe("large JSON fuzz", () => {
     );
 
     it(
-        "returns valid JSON whenever repairJSON claims success",
+        "returns valid JSON whenever repairJson claims success",
         { timeout: fuzzTimeout },
         () => {
             fc.assert(
@@ -288,13 +288,13 @@ describe("large JSON fuzz", () => {
                             ),
                     ),
                     (text) => {
-                        const repaired = repairJSON(text);
+                        const repaired = repairJson(text);
                         if (repaired === undefined) return;
                         const parsed = JSON.parse(repaired);
-                        expect(parsePartialJSON(repaired)?.complete).toBe(true);
+                        expect(parsePartialJson(repaired)?.complete).toBe(true);
                         expect(
                             jsonDeepEqual(
-                                parsePartialJSON(repaired)?.value,
+                                parsePartialJson(repaired)?.value,
                                 parsed,
                             ),
                         ).toBe(true);
@@ -321,7 +321,7 @@ describe("large JSON fuzz", () => {
                                 ? 0
                                 : Math.abs(salt) % (text.length + 1);
                         const prefix = text.slice(0, end);
-                        const parsed = parsePartialJSON(prefix);
+                        const parsed = parsePartialJson(prefix);
                         if (prefix.trim().length === 0) {
                             expect(parsed).toBeUndefined();
                             return;
@@ -357,7 +357,7 @@ describe("large JSON fuzz", () => {
                     async (value, widths, asBytes) => {
                         const text = JSON.stringify(value);
                         const expected = JSON.parse(text);
-                        const parsed = parsePartialJSON(text);
+                        const parsed = parsePartialJson(text);
                         const source = asBytes
                             ? splitBytes(new TextEncoder().encode(text), widths)
                             : splitText(text, widths);
@@ -365,7 +365,7 @@ describe("large JSON fuzz", () => {
                             for (const chunk of source) yield chunk;
                         }
                         const updates = await collect(
-                            createJSONStream().read(chunks()),
+                            createJsonStream().read(chunks()),
                         );
                         expect(updates.at(-1)?.complete).toBe(true);
                         expect(
@@ -382,7 +382,7 @@ describe("large JSON fuzz", () => {
     );
 
     it(
-        "matches parsePartialJSON for a truncated stream, including mid-UTF-8 splits",
+        "matches parsePartialJson for a truncated stream, including mid-UTF-8 splits",
         { timeout: streamTimeout },
         async () => {
             await fc.assert(
@@ -397,7 +397,7 @@ describe("large JSON fuzz", () => {
                                 ? 0
                                 : 1 + (Math.abs(salt) % text.length);
                         const prefix = text.slice(0, end);
-                        const parsed = parsePartialJSON(prefix);
+                        const parsed = parsePartialJson(prefix);
                         const source = splitBytes(
                             new TextEncoder().encode(prefix),
                             widths,
@@ -406,7 +406,7 @@ describe("large JSON fuzz", () => {
                             for (const chunk of source) yield chunk;
                         }
                         const updates = await collect(
-                            createJSONStream().read(chunks()),
+                            createJsonStream().read(chunks()),
                         );
                         if (parsed === undefined) {
                             expect(updates.at(-1)?.complete ?? false).toBe(
@@ -457,7 +457,7 @@ describe("large JSON fuzz", () => {
                             for (const chunk of source) yield chunk;
                         }
                         const items = await collect(
-                            parseNDJSONStream({ source: chunks() }),
+                            parseNdjsonStream({ source: chunks() }),
                         );
                         const complete = items.filter((item) => item.complete);
                         expect(complete.length).toBe(values.length);

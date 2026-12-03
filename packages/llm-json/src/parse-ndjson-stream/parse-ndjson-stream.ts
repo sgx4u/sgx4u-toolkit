@@ -7,20 +7,20 @@ import {
     validateWithSchema,
 } from "../utils/assert-json-options.util.js";
 import {
-    assertJSONStreamSource,
+    assertJsonStreamSource,
     createStreamDecoder,
-    openJSONSource,
+    openJsonSource,
 } from "../utils/open-json-source.util.js";
 import {
-    createJSONReader,
-    finishJSONReader,
-    publishJSONSnapshot,
-    pushJSONText,
+    createJsonReader,
+    finishJsonReader,
+    publishJsonSnapshot,
+    pushJsonText,
     type ReaderState,
 } from "../utils/read-json-value.util.js";
 import type {
-    NDJSONStreamItem,
-    ParseNDJSONStreamOptions,
+    NdjsonStreamItem,
+    ParseNdjsonStreamOptions,
 } from "./parse-ndjson-stream.type.js";
 
 /**
@@ -35,42 +35,42 @@ import type {
  * @throws {TypeError} When `options` or `source` has the wrong type, or `schema` is not a Standard Schema.
  * @throws {RangeError} When `maximumDepth` is not an integer greater than or equal to 1.
  * @example
- * for await (const item of parseNDJSONStream({ source })) {
+ * for await (const item of parseNdjsonStream({ source })) {
  *   // item.value, item.line
  * }
  */
-export function parseNDJSONStream<Output = unknown>(
-    options: ParseNDJSONStreamOptions<Output>,
-): AsyncGenerator<NDJSONStreamItem<Output>> {
-    assertOptionsObject(options, "parseNDJSONStream", "options");
-    assertJSONStreamSource(
+export function parseNdjsonStream<Output = unknown>(
+    options: ParseNdjsonStreamOptions<Output>,
+): AsyncGenerator<NdjsonStreamItem<Output>> {
+    assertOptionsObject(options, "parseNdjsonStream", "options");
+    assertJsonStreamSource(
         options.source,
-        "parseNDJSONStream",
+        "parseNdjsonStream",
         "options.source",
     );
-    assertSchema(options.schema, "parseNDJSONStream", "options.schema");
+    assertSchema(options.schema, "parseNdjsonStream", "options.schema");
     const maximumDepth = assertMaximumDepth(
         options.maximumDepth,
-        "parseNDJSONStream",
+        "parseNdjsonStream",
         "options.maximumDepth",
     );
-    return iterateNDJSON({
+    return iterateNdjson({
         source: options.source,
         schema: options.schema,
         maximumDepth,
     });
 }
 
-async function* iterateNDJSON<Output>(input: {
-    source: ParseNDJSONStreamOptions<Output>["source"];
-    schema: ParseNDJSONStreamOptions<Output>["schema"];
+async function* iterateNdjson<Output>(input: {
+    source: ParseNdjsonStreamOptions<Output>["source"];
+    schema: ParseNdjsonStreamOptions<Output>["schema"];
     maximumDepth: number;
-}): AsyncGenerator<NDJSONStreamItem<Output>> {
+}): AsyncGenerator<NdjsonStreamItem<Output>> {
     const schema = input.schema;
     const maximumDepth = input.maximumDepth;
-    const iterator = openJSONSource(
+    const iterator = openJsonSource(
         input.source,
-        "parseNDJSONStream",
+        "parseNdjsonStream",
         "options.source",
     );
     const decoder = createStreamDecoder();
@@ -143,7 +143,7 @@ type OpenLine = {
 
 function createLine(maximumDepth: number): OpenLine {
     return {
-        reader: createJSONReader({
+        reader: createJsonReader({
             mode: "strict",
             maximumDepth,
             truncatedNumber: "drop",
@@ -158,19 +158,19 @@ function createLine(maximumDepth: number): OpenLine {
 function pushLine(line: OpenLine, text: string): void {
     if (text.length === 0 || line.reader.failed) return;
     if (hasNonWhitespace(text)) line.blank = false;
-    pushJSONText(line.reader, text);
+    pushJsonText(line.reader, text);
 }
 
 async function settleLine<Output>(input: {
     line: OpenLine;
     lineNumber: number;
-    schema: ParseNDJSONStreamOptions<Output>["schema"];
+    schema: ParseNdjsonStreamOptions<Output>["schema"];
     /** True for the last line, which may still be incomplete. */
     partial: boolean;
-}): Promise<NDJSONStreamItem<Output> | undefined> {
+}): Promise<NdjsonStreamItem<Output> | undefined> {
     if (input.line.blank) return undefined;
-    finishJSONReader(input.line.reader);
-    const snapshot = publishJSONSnapshot(input.line.reader);
+    finishJsonReader(input.line.reader);
+    const snapshot = publishJsonSnapshot(input.line.reader);
     const parsed = snapshot.hasValue && !input.line.reader.failed;
     if (!parsed || (!input.partial && !snapshot.complete)) {
         return {
@@ -204,9 +204,9 @@ async function settleLine<Output>(input: {
 function partialItem<Output>(
     line: OpenLine,
     lineNumber: number,
-): NDJSONStreamItem<Output> | undefined {
+): NdjsonStreamItem<Output> | undefined {
     if (line.blank || line.reader.failed) return undefined;
-    const snapshot = publishJSONSnapshot(line.reader);
+    const snapshot = publishJsonSnapshot(line.reader);
     if (!snapshot.hasValue || snapshot.failed || snapshot.complete) {
         return undefined;
     }
@@ -228,7 +228,7 @@ function partialItem<Output>(
  */
 function repeatsPartialItem<Output>(
     line: OpenLine,
-    settled: NDJSONStreamItem<Output>,
+    settled: NdjsonStreamItem<Output>,
 ): boolean {
     return (
         line.hasValue &&

@@ -1,17 +1,17 @@
-# `repairJSON`
+# `repairJson`
 
 Returns strict JSON text for model output, or `undefined` when it cannot.
 
 ## Import
 
 ```ts
-import { repairJSON } from "@sgx4u/llm-json";
+import { repairJson } from "@sgx4u/llm-json";
 ```
 
 ## Signature
 
 ```ts
-function repairJSON(text: string): string | undefined;
+function repairJson(text: string): string | undefined;
 ```
 
 ## Parameters
@@ -26,10 +26,10 @@ function repairJSON(text: string): string | undefined;
 ## Examples
 
 ```ts
-repairJSON("{a: 1,}");
+repairJson("{a: 1,}");
 // '{"a":1}'
 
-repairJSON('{"a": "hi');
+repairJson('{"a": "hi');
 // '{"a":"hi"}'
 ```
 
@@ -39,5 +39,5 @@ Already-valid JSON is returned with only the outer whitespace removed, so `JSON.
 
 ## Related
 
-- [`extractJSON`](../extract-json/extract-json.md) returns the slice this function repairs.
-- [`parseLLMJSON`](../parse-llm-json/parse-llm-json.md) repairs and then returns the value.
+- [`extractJson`](../extract-json/extract-json.md) returns the slice this function repairs.
+- [`parseLlmJson`](../parse-llm-json/parse-llm-json.md) repairs and then returns the value.

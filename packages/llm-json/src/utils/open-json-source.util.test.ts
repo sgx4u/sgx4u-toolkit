@@ -1,16 +1,16 @@
 import { describe, expect, it } from "vitest";
 import {
-    openJSONSource,
-    type JSONReadableStream,
+    openJsonSource,
+    type JsonReadableStream,
 } from "./open-json-source.util.js";
 
 /** A reader double that records lock calls and can fail on cancel. */
 function fakeStream(options: { cancelFails: boolean }): {
-    stream: JSONReadableStream;
+    stream: JsonReadableStream;
     calls: string[];
 } {
     const calls: string[] = [];
-    const stream: JSONReadableStream = {
+    const stream: JsonReadableStream = {
         getReader() {
             return {
                 async read() {
@@ -30,10 +30,10 @@ function fakeStream(options: { cancelFails: boolean }): {
     return { stream, calls };
 }
 
-describe("openJSONSource", () => {
+describe("openJsonSource", () => {
     it("ends without reading again once the reader was released", async () => {
         const { stream, calls } = fakeStream({ cancelFails: false });
-        const iterator = openJSONSource(stream, "createJSONStream", "source");
+        const iterator = openJsonSource(stream, "createJsonStream", "source");
 
         await expect(iterator.next()).resolves.toEqual({
             done: false,
@@ -50,7 +50,7 @@ describe("openJSONSource", () => {
 
     it("releases the lock even when cancel rejects", async () => {
         const { stream, calls } = fakeStream({ cancelFails: true });
-        const iterator = openJSONSource(stream, "createJSONStream", "source");
+        const iterator = openJsonSource(stream, "createJsonStream", "source");
 
         await expect(iterator.return?.()).rejects.toThrow("cancel failed");
         expect(calls).toEqual(["cancel", "releaseLock"]);
@@ -62,7 +62,7 @@ describe("openJSONSource", () => {
                 controller.enqueue("x");
             },
         });
-        const iterator = openJSONSource(source, "createJSONStream", "source");
+        const iterator = openJsonSource(source, "createJsonStream", "source");
 
         await iterator.next();
         expect(source.locked).toBe(true);

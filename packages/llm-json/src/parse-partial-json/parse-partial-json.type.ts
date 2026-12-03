@@ -2,9 +2,9 @@
 export type TruncatedNumberMode = "drop" | "keep";
 
 /**
- * Options for `parsePartialJSON`.
+ * Options for `parsePartialJson`.
  */
-export type ParsePartialJSONOptions = {
+export type ParsePartialJsonOptions = {
     /**
      * Deepest container nesting that is still parsed.
      *
@@ -29,7 +29,7 @@ export type ParsePartialJSONOptions = {
 /**
  * A JSON value that may still be incomplete.
  */
-export type ParsePartialJSONResult = {
+export type ParsePartialJsonResult = {
     /** The value read so far. Missing closers are filled in. */
     value: unknown;
 

@@ -1,26 +1,26 @@
-# `parseNDJSONStream`
+# `parseNdjsonStream`
 
 Parses JSON Lines, including a last line that is still incomplete.
 
 ## Import
 
 ```ts
-import { parseNDJSONStream } from "@sgx4u/llm-json/stream";
+import { parseNdjsonStream } from "@sgx4u/llm-json/stream";
 ```
 
 ## Signature
 
 ```ts
-function parseNDJSONStream<Output = unknown>(
-    options: ParseNDJSONStreamOptions<Output>,
-): AsyncIterable<NDJSONStreamItem<Output>>;
+function parseNdjsonStream<Output = unknown>(
+    options: ParseNdjsonStreamOptions<Output>,
+): AsyncIterable<NdjsonStreamItem<Output>>;
 ```
 
 ## Parameters
 
 ### `source`
 
-- **Type:** `JSONStreamSource`
+- **Type:** `JsonStreamSource`
 - **Required:** yes
 - **Default:**
 - **Meaning:** A `ReadableStream` or async iterable of strings or `Uint8Array` chunks. Lines end on `\n`. A preceding `\r` is not part of the line.
@@ -42,7 +42,7 @@ function parseNDJSONStream<Output = unknown>(
 ## Examples
 
 ```ts
-for await (const item of parseNDJSONStream({ source })) {
+for await (const item of parseNdjsonStream({ source })) {
     item.value;
     item.line;
 }
@@ -54,4 +54,4 @@ Blank lines are counted in `line` and do not yield an item. A malformed line yie
 
 ## Related
 
-- [`createJSONStream`](../create-json-stream/create-json-stream.md) reads one JSON value rather than one value per line.
+- [`createJsonStream`](../create-json-stream/create-json-stream.md) reads one JSON value rather than one value per line.

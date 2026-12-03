@@ -1,12 +1,12 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
-    extractJSON,
-    parseLLMJSON,
-    parsePartialJSON,
-    repairJSON,
+    extractJson,
+    parseLlmJson,
+    parsePartialJson,
+    repairJson,
 } from "../index.js";
-import { createJSONStream, parseNDJSONStream } from "../stream.js";
+import { createJsonStream, parseNdjsonStream } from "../stream.js";
 
 const jsonValue = fc.jsonValue({ maxDepth: 3 });
 
@@ -66,7 +66,7 @@ describe("JSON invariants", () => {
         fc.assert(
             fc.property(jsonValue, (value) => {
                 const text = JSON.stringify(value);
-                const parsed = parsePartialJSON(text);
+                const parsed = parsePartialJson(text);
                 expect(parsed?.complete).toBe(true);
                 // `JSON.stringify(-0)` is "0", so the text, not the generated
                 // value, is what a parse can reproduce.
@@ -99,7 +99,7 @@ describe("JSON invariants", () => {
                             length <= text.length;
                             length += 1
                         ) {
-                            const parsed = parsePartialJSON(
+                            const parsed = parsePartialJson(
                                 text.slice(0, length),
                             );
                             if (parsed?.complete !== (length === text.length)) {
@@ -138,7 +138,7 @@ describe("JSON invariants", () => {
                             length <= text.length;
                             length += 1
                         ) {
-                            const parsed = parsePartialJSON(
+                            const parsed = parsePartialJson(
                                 text.slice(0, length),
                                 {
                                     truncatedNumber: "drop",
@@ -171,7 +171,7 @@ describe("JSON invariants", () => {
                 fc.property(container, (value) => {
                     const text = JSON.stringify(value);
                     for (let end = 1; end < text.length; end += 1) {
-                        const parsed = parsePartialJSON(text.slice(0, end));
+                        const parsed = parsePartialJson(text.slice(0, end));
                         if (parsed === undefined || parsed.complete) continue;
                         const segments = (parsed.truncatedAt ?? "")
                             .split("/")
@@ -209,7 +209,7 @@ describe("JSON invariants", () => {
         fc.assert(
             fc.property(jsonValue, (value) => {
                 const text = JSON.stringify(value);
-                const repaired = repairJSON(text);
+                const repaired = repairJson(text);
                 expect(repaired).toBeDefined();
                 expect(JSON.parse(repaired ?? "")).toEqual(JSON.parse(text));
             }),
@@ -217,7 +217,7 @@ describe("JSON invariants", () => {
         );
         fc.assert(
             fc.property(fc.string({ maxLength: 40 }), (text) => {
-                const repaired = repairJSON(text);
+                const repaired = repairJson(text);
                 if (repaired === undefined) return;
                 expect(() => JSON.parse(repaired)).not.toThrow();
             }),
@@ -228,10 +228,10 @@ describe("JSON invariants", () => {
     it("does not throw for an arbitrary string", () => {
         fc.assert(
             fc.asyncProperty(fc.string({ maxLength: 48 }), async (text) => {
-                expect(() => extractJSON(text)).not.toThrow();
-                expect(() => repairJSON(text)).not.toThrow();
-                expect(() => parsePartialJSON(text)).not.toThrow();
-                await parseLLMJSON({ text });
+                expect(() => extractJson(text)).not.toThrow();
+                expect(() => repairJson(text)).not.toThrow();
+                expect(() => parsePartialJson(text)).not.toThrow();
+                await parseLlmJson({ text });
             }),
             { numRuns: 30, seed: propertySeed },
         );
@@ -256,9 +256,9 @@ describe("JSON invariants", () => {
                         for (const chunk of chunks) yield chunk;
                     }
                     const updates = await collect(
-                        createJSONStream().read(source()),
+                        createJsonStream().read(source()),
                     );
-                    const parsed = parsePartialJSON(text);
+                    const parsed = parsePartialJson(text);
                     expect(updates.at(-1)?.value).toEqual(parsed?.value);
                     expect(updates.at(-1)?.complete).toBe(true);
                 },
@@ -286,7 +286,7 @@ describe("JSON invariants", () => {
                         for (const chunk of chunks) yield chunk;
                     }
                     const updates = await collect(
-                        createJSONStream().read(source()),
+                        createJsonStream().read(source()),
                     );
                     for (let at = 1; at < updates.length; at += 1) {
                         expect(updates[at]).not.toEqual(updates[at - 1]);
@@ -317,7 +317,7 @@ describe("JSON invariants", () => {
                         for (const chunk of chunks) yield chunk;
                     }
                     const updates = await collect(
-                        createJSONStream().read(source()),
+                        createJsonStream().read(source()),
                     );
                     expect(updates.at(-1)?.value).toEqual(
                         JSON.parse(JSON.stringify(value)),
@@ -350,7 +350,7 @@ describe("JSON invariants", () => {
                         for (const chunk of chunks) yield chunk;
                     }
                     const items = await collect(
-                        parseNDJSONStream({ source: source() }),
+                        parseNdjsonStream({ source: source() }),
                     );
                     for (let at = 1; at < items.length; at += 1) {
                         expect(items[at]).not.toEqual(items[at - 1]);
@@ -364,7 +364,7 @@ describe("JSON invariants", () => {
     it("does not modify Object.prototype", () => {
         fc.assert(
             fc.property(jsonValue, (value) => {
-                const parsed = parsePartialJSON(
+                const parsed = parsePartialJson(
                     `{"__proto__":${JSON.stringify(value)}}`,
                 );
                 expect(Object.getPrototypeOf(parsed?.value)).toBe(

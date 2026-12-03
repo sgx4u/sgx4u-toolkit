@@ -1,4 +1,4 @@
-import { extractJSON } from "../extract-json/extract-json.js";
+import { extractJson } from "../extract-json/extract-json.js";
 import type { DeepPartial } from "../types/deep-partial.type.js";
 import type { StandardSchemaV1 } from "../types/standard-schema.type.js";
 import {
@@ -9,11 +9,11 @@ import {
     assertText,
     validateWithSchema,
 } from "../utils/assert-json-options.util.js";
-import { isStrictJSON } from "../utils/is-strict-json.util.js";
-import { readJSONValue } from "../utils/read-json-value.util.js";
+import { isStrictJson } from "../utils/is-strict-json.util.js";
+import { readJsonValue } from "../utils/read-json-value.util.js";
 import type {
-    LLMJSONResult,
-    ParseLLMJSONOptions,
+    LlmJsonResult,
+    ParseLlmJsonOptions,
 } from "./parse-llm-json.type.js";
 
 /**
@@ -24,20 +24,20 @@ import type {
  * @throws {TypeError} When `text` is not a string, an option has the wrong type, or `schema` is not a Standard Schema.
  * @throws {RangeError} When `maximumDepth` is not an integer greater than or equal to 1.
  * @example
- * await parseLLMJSON({ text: '```json\\n{"a":1}\\n```' });
+ * await parseLlmJson({ text: '```json\\n{"a":1}\\n```' });
  * // { value: { a: 1 }, complete: true, issues: [] }
  */
-export async function parseLLMJSON<Output = unknown>(
-    options: ParseLLMJSONOptions<Output>,
-): Promise<LLMJSONResult<Output> | undefined> {
-    assertOptionsObject(options, "parseLLMJSON", "options");
-    assertText(options.text, "parseLLMJSON", "options.text");
-    assertSchema(options.schema, "parseLLMJSON", "options.schema");
-    assertBooleanOption(options.repair, "parseLLMJSON", "options.repair");
-    assertBooleanOption(options.partial, "parseLLMJSON", "options.partial");
+export async function parseLlmJson<Output = unknown>(
+    options: ParseLlmJsonOptions<Output>,
+): Promise<LlmJsonResult<Output> | undefined> {
+    assertOptionsObject(options, "parseLlmJson", "options");
+    assertText(options.text, "parseLlmJson", "options.text");
+    assertSchema(options.schema, "parseLlmJson", "options.schema");
+    assertBooleanOption(options.repair, "parseLlmJson", "options.repair");
+    assertBooleanOption(options.partial, "parseLlmJson", "options.partial");
     const maximumDepth = assertMaximumDepth(
         options.maximumDepth,
-        "parseLLMJSON",
+        "parseLlmJson",
         "options.maximumDepth",
     );
     const repair = options.repair ?? true;
@@ -47,11 +47,11 @@ export async function parseLLMJSON<Output = unknown>(
     // as `"["` contains `[` but is already one value. Extraction would treat
     // that bracket as the start of an array. Text with no object or array is
     // still read whole, so a root primitive such as `42` or `True` is a value.
-    const source = isStrictJSON(options.text)
+    const source = isStrictJson(options.text)
         ? options.text
-        : (extractJSON(options.text) ?? options.text);
+        : (extractJson(options.text) ?? options.text);
 
-    const read = readJSONValue(source, {
+    const read = readJsonValue(source, {
         mode: repair ? "repair" : "strict",
         maximumDepth,
         truncatedNumber: partial ? "drop" : "keep",
@@ -96,7 +96,7 @@ function parseStrictOr(text: string, fallback: unknown): unknown {
 }
 
 async function schemaIssues<Output>(
-    schema: ParseLLMJSONOptions<Output>["schema"],
+    schema: ParseLlmJsonOptions<Output>["schema"],
     value: unknown,
 ): Promise<
     { value: unknown; issues: readonly StandardSchemaV1.Issue[] } | undefined

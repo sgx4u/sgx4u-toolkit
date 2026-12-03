@@ -1,13 +1,13 @@
 import type { DeepPartial } from "../types/deep-partial.type.js";
 import type { StandardSchemaV1 } from "../types/standard-schema.type.js";
-import type { JSONStreamSource } from "../utils/open-json-source.util.js";
+import type { JsonStreamSource } from "../utils/open-json-source.util.js";
 
 /**
- * Options for `parseNDJSONStream`.
+ * Options for `parseNdjsonStream`.
  */
-export type ParseNDJSONStreamOptions<Output> = {
+export type ParseNdjsonStreamOptions<Output> = {
     /** A `ReadableStream` or async iterable of JSON Lines text or bytes. */
-    source: JSONStreamSource;
+    source: JsonStreamSource;
 
     /**
      * Standard Schema checked for each complete line.
@@ -31,7 +31,7 @@ export type ParseNDJSONStreamOptions<Output> = {
  *
  * `value` is `undefined` when the line is malformed. The stream continues.
  */
-export type NDJSONStreamItem<Output> = {
+export type NdjsonStreamItem<Output> = {
     /** The line's value, a partial of the unfinished last line, or `undefined`. */
     value: Output | DeepPartial<Output> | undefined;
 

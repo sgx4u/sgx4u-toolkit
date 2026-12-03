@@ -1,30 +1,30 @@
 import {
-    cloneJSONContainer,
+    cloneJsonContainer,
     defineOwnProperty,
 } from "./define-own-property.util.js";
-import { joinJSONPointer } from "./json-pointer.util.js";
+import { joinJsonPointer } from "./json-pointer.util.js";
 
 /** How far the reader is willing to repair model text. */
-export type JSONReadMode = "strict" | "repair";
+export type JsonReadMode = "strict" | "repair";
 
 /** What to do with a lexically complete number that touches the end of input. */
 export type TruncatedNumberMode = "drop" | "keep";
 
 /** Options for one scan. Callers validate public options before this. */
-export type JSONReadOptions = {
-    mode: JSONReadMode;
+export type JsonReadOptions = {
+    mode: JsonReadMode;
     maximumDepth: number;
     truncatedNumber: TruncatedNumberMode;
     /**
      * When `true`, a finished root value followed by more text ends the scan
-     * instead of failing. `extractJSON` uses this so trailing prose is left
+     * instead of failing. `extractJson` uses this so trailing prose is left
      * out of the slice.
      */
     stopAfterValue: boolean;
 };
 
 /** A successful scan. `truncatedAt` is `""` when `complete` is true. */
-export type JSONReadSuccess = {
+export type JsonReadSuccess = {
     ok: true;
     value: unknown;
     complete: boolean;
@@ -34,12 +34,12 @@ export type JSONReadSuccess = {
 };
 
 /** The scan hit malformed text or ran out of value. `index` is where. */
-export type JSONReadFailure = {
+export type JsonReadFailure = {
     ok: false;
     index: number;
 };
 
-export type JSONReadResult = JSONReadSuccess | JSONReadFailure;
+export type JsonReadResult = JsonReadSuccess | JsonReadFailure;
 
 type NumberStage =
     | "minus"
@@ -115,7 +115,7 @@ type Frame = ArrayFrame | ObjectFrame;
 type Action = "ok" | "fail" | "stop" | "again";
 
 export type ReaderState = {
-    mode: JSONReadMode;
+    mode: JsonReadMode;
     maximumDepth: number;
     truncatedNumber: TruncatedNumberMode;
     stopAfterValue: boolean;
@@ -167,7 +167,7 @@ const repairLiterals = [
  * A number or literal that still touches the unscanned end is left out.
  * Setting `published` makes the next edit copy the spine first.
  */
-export function publishJSONSnapshot(state: ReaderState): {
+export function publishJsonSnapshot(state: ReaderState): {
     value: unknown;
     hasValue: boolean;
     complete: boolean;
@@ -186,19 +186,19 @@ export function publishJSONSnapshot(state: ReaderState): {
 }
 
 /** One-shot scan of `text`, optionally starting at `fromIndex`. */
-export function readJSONValue(
+export function readJsonValue(
     text: string,
-    options: JSONReadOptions,
+    options: JsonReadOptions,
     fromIndex = 0,
-): JSONReadResult {
-    const state = createJSONReader(options);
-    pushJSONText(state, text, fromIndex);
-    if (!state.failed && !state.stopped) finishJSONReader(state);
+): JsonReadResult {
+    const state = createJsonReader(options);
+    pushJsonText(state, text, fromIndex);
+    if (!state.failed && !state.stopped) finishJsonReader(state);
     return resultFromState(state);
 }
 
 /** Creates a reader. Nothing is scanned until text is pushed. */
-export function createJSONReader(options: JSONReadOptions): ReaderState {
+export function createJsonReader(options: JsonReadOptions): ReaderState {
     return {
         mode: options.mode,
         maximumDepth: options.maximumDepth,
@@ -225,7 +225,7 @@ export function createJSONReader(options: JSONReadOptions): ReaderState {
  * Scans `text` from `fromIndex` to its end, continuing any reader state.
  * Each character is visited once.
  */
-export function pushJSONText(
+export function pushJsonText(
     state: ReaderState,
     text: string,
     fromIndex = 0,
@@ -255,7 +255,7 @@ export function pushJSONText(
 }
 
 /** Applies end-of-input rules. Pending numbers stay out unless `keep` says so. */
-export function finishJSONReader(state: ReaderState): void {
+export function finishJsonReader(state: ReaderState): void {
     if (state.failed || state.stopped) return;
 
     // A document that is only `12` is complete JSON. The same digits at the
@@ -287,7 +287,7 @@ export function finishJSONReader(state: ReaderState): void {
     }
 }
 
-function resultFromState(state: ReaderState): JSONReadResult {
+function resultFromState(state: ReaderState): JsonReadResult {
     if (state.failed || !state.rootSet) {
         return { ok: false, index: state.failureIndex };
     }
@@ -335,7 +335,7 @@ function consumeCharacter(state: ReaderState, character: string): Action {
     }
 
     // A finished root value does not absorb the prose or comment after it.
-    // `extractJSON` stops so the slice ends on the value. A strict parse fails.
+    // `extractJson` stops so the slice ends on the value. A strict parse fails.
     if (state.phase === "after" && state.stack.length === 0) {
         if (isWhitespace(character)) return "ok";
         return state.stopAfterValue ? "stop" : "fail";
@@ -399,7 +399,7 @@ function truncationPointer(state: ReaderState): string {
             segments.push(frame.key);
         }
     }
-    return joinJSONPointer(segments);
+    return joinJsonPointer(segments);
 }
 
 function resolveTokenAtEnd(state: ReaderState): void {
@@ -630,7 +630,7 @@ function startLiteral(state: ReaderState, character: string): Action {
     return "ok";
 }
 
-function isProperLiteralPrefix(text: string, mode: JSONReadMode): boolean {
+function isProperLiteralPrefix(text: string, mode: JsonReadMode): boolean {
     const words = mode === "repair" ? repairLiterals : strictLiterals;
     for (const word of words) {
         if (word.startsWith(text) && word !== text) return true;
@@ -757,7 +757,7 @@ function writePartialString(state: ReaderState, token: StringToken): void {
     token.placed = true;
 }
 
-function isValueDelimiter(character: string, mode: JSONReadMode): boolean {
+function isValueDelimiter(character: string, mode: JsonReadMode): boolean {
     if (isWhitespace(character)) return true;
     if (
         character === "," ||
@@ -926,7 +926,7 @@ function isKeyPosition(state: ReaderState): boolean {
 
 function lookupLiteral(
     text: string,
-    mode: JSONReadMode,
+    mode: JsonReadMode,
 ): { known: true; value: unknown } | { known: false } {
     if (text === "true") return { known: true, value: true };
     if (text === "false") return { known: true, value: false };
@@ -970,13 +970,13 @@ function prepareMutation(state: ReaderState): void {
     if (!state.published || state.stack.length === 0) return;
 
     const rootFrame = heldFrameAt(state, 0);
-    replaceFrameValue(rootFrame, cloneJSONContainer(rootFrame.value));
+    replaceFrameValue(rootFrame, cloneJsonContainer(rootFrame.value));
     state.root = rootFrame.value;
 
     for (let index = 1; index < state.stack.length; index += 1) {
         const parent = heldFrameAt(state, index - 1);
         const child = heldFrameAt(state, index);
-        replaceFrameValue(child, cloneJSONContainer(child.value));
+        replaceFrameValue(child, cloneJsonContainer(child.value));
         if (parent.kind === "array") {
             parent.value[parent.value.length - 1] = child.value;
         } else {
@@ -1045,7 +1045,7 @@ function isStructural(character: string): boolean {
 
 function simpleEscape(
     character: string,
-    mode: JSONReadMode,
+    mode: JsonReadMode,
 ): string | undefined {
     if (character === '"') return '"';
     if (character === "\\") return "\\";

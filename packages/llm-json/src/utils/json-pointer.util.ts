@@ -1,14 +1,14 @@
 /** Joins pointer segments. An empty list is the root pointer `""`. */
-export function joinJSONPointer(segments: readonly string[]): string {
+export function joinJsonPointer(segments: readonly string[]): string {
     if (segments.length === 0) return "";
     let pointer = "";
     for (const segment of segments) {
-        pointer += `/${escapeJSONPointerSegment(segment)}`;
+        pointer += `/${escapeJsonPointerSegment(segment)}`;
     }
     return pointer;
 }
 
 /** Escapes one JSON Pointer segment the way RFC 6901 requires. */
-export function escapeJSONPointerSegment(segment: string): string {
+export function escapeJsonPointerSegment(segment: string): string {
     return segment.replaceAll("~", "~0").replaceAll("/", "~1");
 }

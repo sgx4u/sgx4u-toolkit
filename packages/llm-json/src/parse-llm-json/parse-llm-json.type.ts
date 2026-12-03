@@ -2,9 +2,9 @@ import type { DeepPartial } from "../types/deep-partial.type.js";
 import type { StandardSchemaV1 } from "../types/standard-schema.type.js";
 
 /**
- * Options for one `parseLLMJSON` call.
+ * Options for one `parseLlmJson` call.
  */
-export type ParseLLMJSONOptions<Output> = {
+export type ParseLlmJsonOptions<Output> = {
     /** Model output that may wrap JSON in prose or a code fence. */
     text: string;
 
@@ -49,7 +49,7 @@ export type ParseLLMJSONOptions<Output> = {
  * `value` is `Output` when `complete` is true and `issues` is empty.
  * Otherwise it is a deep partial of `Output`.
  */
-export type LLMJSONResult<Output> =
+export type LlmJsonResult<Output> =
     | {
           value: Output;
           complete: true;

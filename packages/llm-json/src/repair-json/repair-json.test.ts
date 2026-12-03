@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { parsePartialJSON, repairJSON } from "../index.js";
+import { parsePartialJson, repairJson } from "../index.js";
 
-describe("repairJSON", () => {
+describe("repairJson", () => {
     it("keeps a valid JSON primitive that has no object or array", () => {
-        expect(repairJSON('""')).toBe('""');
-        expect(repairJSON("null")).toBe("null");
-        expect(repairJSON("true")).toBe("true");
-        expect(repairJSON("  12  ")).toBe("12");
-        expect(repairJSON('"["')).toBe('"["');
-        expect(JSON.parse(repairJSON('"["') ?? "")).toBe("[");
+        expect(repairJson('""')).toBe('""');
+        expect(repairJson("null")).toBe("null");
+        expect(repairJson("true")).toBe("true");
+        expect(repairJson("  12  ")).toBe("12");
+        expect(repairJson('"["')).toBe('"["');
+        expect(JSON.parse(repairJson('"["') ?? "")).toBe("[");
     });
 
     it("reproduces the text JSON.stringify wrote for a negative zero", () => {
@@ -16,75 +16,75 @@ describe("repairJSON", () => {
         // `[0]`, so the parse must equal `JSON.parse(text)`, not `[-0]`.
         const text = JSON.stringify([-0]);
         expect(text).toBe("[0]");
-        expect(repairJSON(text)).toBe("[0]");
-        expect(JSON.parse(repairJSON(text) ?? "")).toEqual(JSON.parse(text));
-        expect(parsePartialJSON(text)).toEqual({ value: [0], complete: true });
+        expect(repairJson(text)).toBe("[0]");
+        expect(JSON.parse(repairJson(text) ?? "")).toEqual(JSON.parse(text));
+        expect(parsePartialJson(text)).toEqual({ value: [0], complete: true });
     });
 
     it("repairs a root primitive when there is no object or array", () => {
-        expect(repairJSON("True")).toBe("true");
-        expect(repairJSON("  False \n")).toBe("false");
-        expect(repairJSON("None")).toBe("null");
-        expect(repairJSON("NaN")).toBe("null");
-        expect(repairJSON("'hello'")).toBe('"hello"');
-        expect(repairJSON('"cut off')).toBe('"cut off"');
-        expect(repairJSON("hello world")).toBeUndefined();
-        expect(repairJSON("42 is the answer")).toBeUndefined();
+        expect(repairJson("True")).toBe("true");
+        expect(repairJson("  False \n")).toBe("false");
+        expect(repairJson("None")).toBe("null");
+        expect(repairJson("NaN")).toBe("null");
+        expect(repairJson("'hello'")).toBe('"hello"');
+        expect(repairJson('"cut off')).toBe('"cut off"');
+        expect(repairJson("hello world")).toBeUndefined();
+        expect(repairJson("42 is the answer")).toBeUndefined();
     });
 
     it("returns undefined instead of throwing past 512 levels of nesting", () => {
-        expect(repairJSON("[".repeat(512))).toBe(
+        expect(repairJson("[".repeat(512))).toBe(
             "[".repeat(512) + "]".repeat(512),
         );
-        expect(repairJSON("[".repeat(513))).toBeUndefined();
-        expect(() => repairJSON("[".repeat(20_000))).not.toThrow();
-        expect(repairJSON("[".repeat(20_000))).toBeUndefined();
+        expect(repairJson("[".repeat(513))).toBeUndefined();
+        expect(() => repairJson("[".repeat(20_000))).not.toThrow();
+        expect(repairJson("[".repeat(20_000))).toBeUndefined();
     });
 
     it("returns valid JSON unchanged aside from outer whitespace", () => {
-        expect(repairJSON('  {"a":1,"b":[true,null]}  ')).toBe(
+        expect(repairJson('  {"a":1,"b":[true,null]}  ')).toBe(
             '{"a":1,"b":[true,null]}',
         );
-        expect(JSON.parse(repairJSON('{"n":-0}') ?? "")).toEqual(
+        expect(JSON.parse(repairJson('{"n":-0}') ?? "")).toEqual(
             JSON.parse('{"n":-0}'),
         );
     });
 
     it("repairs fences, quotes, commas, comments, and literals", () => {
-        expect(repairJSON("```json\n{a: 1,}\n```")).toBe('{"a":1}');
-        expect(repairJSON("{'a': 'it\\'s'}")).toBe('{"a":"it\'s"}');
-        expect(repairJSON("[1 2 3]")).toBe("[1,2,3]");
-        expect(repairJSON('{"a": 1 "b": 2}')).toBe('{"a":1,"b":2}');
-        expect(repairJSON("{/* c */ a: 1}")).toBe('{"a":1}');
-        expect(repairJSON("{a: True, b: False, c: None}")).toBe(
+        expect(repairJson("```json\n{a: 1,}\n```")).toBe('{"a":1}');
+        expect(repairJson("{'a': 'it\\'s'}")).toBe('{"a":"it\'s"}');
+        expect(repairJson("[1 2 3]")).toBe("[1,2,3]");
+        expect(repairJson('{"a": 1 "b": 2}')).toBe('{"a":1,"b":2}');
+        expect(repairJson("{/* c */ a: 1}")).toBe('{"a":1}');
+        expect(repairJson("{a: True, b: False, c: None}")).toBe(
             '{"a":true,"b":false,"c":null}',
         );
-        expect(repairJSON("[undefined, NaN, Infinity, -Infinity]")).toBe(
+        expect(repairJson("[undefined, NaN, Infinity, -Infinity]")).toBe(
             "[null,null,null,null]",
         );
     });
 
     it("closes a truncated value and drops an incomplete number", () => {
-        expect(repairJSON('{"a": "hi')).toBe('{"a":"hi"}');
-        expect(repairJSON('{"a": 12')).toBe('{"a":12}');
-        expect(repairJSON('{"a": 1.')).toBe("{}");
-        expect(repairJSON('{"a": -')).toBe("{}");
-        expect(repairJSON('{"a": 1e')).toBe("{}");
+        expect(repairJson('{"a": "hi')).toBe('{"a":"hi"}');
+        expect(repairJson('{"a": 12')).toBe('{"a":12}');
+        expect(repairJson('{"a": 1.')).toBe("{}");
+        expect(repairJson('{"a": -')).toBe("{}");
+        expect(repairJson('{"a": 1e')).toBe("{}");
     });
 
     it("terminates a string that ends in a lone backslash", () => {
-        const repaired = repairJSON('{"a":"hello\\');
+        const repaired = repairJson('{"a":"hello\\');
         expect(repaired).toBe('{"a":"hello"}');
         expect(JSON.parse(repaired ?? "")).toEqual({ a: "hello" });
     });
 
     it("escapes raw control characters inside strings", () => {
-        const repaired = repairJSON('{"a": "line1\nline2"}');
+        const repaired = repairJson('{"a": "line1\nline2"}');
         expect(JSON.parse(repaired ?? "")).toEqual({ a: "line1\nline2" });
     });
 
     it("keeps __proto__ as data when it repairs", () => {
-        const repaired = repairJSON('{__proto__: {"polluted": 1}}');
+        const repaired = repairJson('{__proto__: {"polluted": 1}}');
         const value = JSON.parse(repaired ?? "") as object;
         expect(Object.getPrototypeOf(value)).toBe(Object.prototype);
         expect(Object.hasOwn(value, "__proto__")).toBe(true);
@@ -92,9 +92,9 @@ describe("repairJSON", () => {
     });
 
     it("returns undefined when nothing can be repaired", () => {
-        expect(repairJSON("hello")).toBeUndefined();
-        expect(repairJSON("[1,,2]")).toBeUndefined();
-        expect(repairJSON('{"a" 1}')).toBeUndefined();
-        expect(() => repairJSON(1 as unknown as string)).toThrow(TypeError);
+        expect(repairJson("hello")).toBeUndefined();
+        expect(repairJson("[1,,2]")).toBeUndefined();
+        expect(repairJson('{"a" 1}')).toBeUndefined();
+        expect(() => repairJson(1 as unknown as string)).toThrow(TypeError);
     });
 });
