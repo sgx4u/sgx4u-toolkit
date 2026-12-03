@@ -15,6 +15,14 @@ export const defaultMaximumDelayMilliseconds = 30_000;
 /** Multiplier applied to the delay before each attempt after the second. */
 export const defaultBackoffFactor = 2;
 
+/**
+ * Longest delay a timer accepts, in milliseconds (about 24.8 days).
+ *
+ * `setTimeout` treats a longer delay as 1 millisecond, so a `timeout`,
+ * `maximumDelay`, or `interval` above this would fire at once.
+ */
+export const maximumTimerDelayMilliseconds = 2_147_483_647;
+
 /** GitHub's floor when a 403 or 429 carries GitHub rate-limit headers and no reset. */
 export const githubUnspecifiedLimitDelayMilliseconds = 60_000;
 

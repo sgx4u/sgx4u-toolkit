@@ -75,34 +75,29 @@ export function assertPositiveInteger({
 /**
  * Requires a finite number greater than or equal to 0.
  *
+ * Pass `maximum` to also bound the value, such as a timer delay.
+ *
  * @throws {@link TypeError} When `value` is not a number.
- * @throws {@link RangeError} When `value` is negative or not finite.
+ * @throws {@link RangeError} When `value` is negative, not finite, or above `maximum`.
  */
 export function assertNonNegativeNumber({
     functionName,
     name,
     value,
+    maximum = Number.POSITIVE_INFINITY,
 }: {
     functionName: string;
     name: string;
     value: unknown;
+    maximum?: number;
 }): number {
+    const requirement = describeRange("greater than or equal to 0", maximum);
     if (typeof value !== "number") {
-        throw typeError({
-            functionName: functionName,
-            name,
-            requirement: "a finite number greater than or equal to 0",
-            received: value,
-        });
+        throw typeError({ functionName, name, requirement, received: value });
     }
 
-    if (!Number.isFinite(value) || value < 0) {
-        throw rangeError({
-            functionName: functionName,
-            name,
-            requirement: "a finite number greater than or equal to 0",
-            received: value,
-        });
+    if (!Number.isFinite(value) || value < 0 || value > maximum) {
+        throw rangeError({ functionName, name, requirement, received: value });
     }
 
     return value;
@@ -147,37 +142,39 @@ export function assertFiniteNumber({
 /**
  * Requires a finite number greater than 0.
  *
+ * Pass `maximum` to also bound the value, such as a timer delay.
+ *
  * @throws {@link TypeError} When `value` is not a number.
- * @throws {@link RangeError} When `value` is not finite or is less than or equal to 0.
+ * @throws {@link RangeError} When `value` is not finite, is less than or equal to 0, or is above `maximum`.
  */
 export function assertPositiveNumber({
     functionName,
     name,
     value,
+    maximum = Number.POSITIVE_INFINITY,
 }: {
     functionName: string;
     name: string;
     value: unknown;
+    maximum?: number;
 }): number {
+    const requirement = describeRange("greater than 0", maximum);
     if (typeof value !== "number") {
-        throw typeError({
-            functionName: functionName,
-            name,
-            requirement: "a finite number greater than 0",
-            received: value,
-        });
+        throw typeError({ functionName, name, requirement, received: value });
     }
 
-    if (!Number.isFinite(value) || value <= 0) {
-        throw rangeError({
-            functionName: functionName,
-            name,
-            requirement: "a finite number greater than 0",
-            received: value,
-        });
+    if (!Number.isFinite(value) || value <= 0 || value > maximum) {
+        throw rangeError({ functionName, name, requirement, received: value });
     }
 
     return value;
+}
+
+function describeRange(lowerBound: string, maximum: number): string {
+    const base = `a finite number ${lowerBound}`;
+    return maximum === Number.POSITIVE_INFINITY
+        ? base
+        : `${base} and less than or equal to ${maximum}`;
 }
 
 /**
