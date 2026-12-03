@@ -72,6 +72,31 @@ function resolveRemoveState(
 }
 
 /**
+ * Cleans one plain object or array.
+ *
+ * @param clones - Containers already cleaned during this call.
+ */
+function cleanContainer({
+    source,
+    state,
+    clones,
+}: {
+    source: object;
+    state: RemoveStateType;
+    clones: WeakMap<object, object>;
+}): object {
+    const cached = clones.get(source);
+    if (cached !== undefined) return cached;
+    if (Array.isArray(source)) return cleanArray({ source, state, clones });
+
+    return cleanObject({
+        source: source as Record<string, unknown>,
+        state,
+        clones,
+    });
+}
+
+/**
  * Reads `emptyValues`.
  *
  * @returns The selected kinds. An omitted option is `["undefined"]`.
@@ -96,58 +121,6 @@ function readEmptyValues(value: unknown): readonly EmptyValueType[] {
     }
 
     return selected;
-}
-
-/**
- * Reads one empty-value name.
- *
- * @throws {@link RangeError} When `value` is not a known name.
- */
-function readEmptyValue(value: unknown, index: number): EmptyValueType {
-    if (typeof value === "string" && isEmptyValueName(value)) return value;
-
-    throw new RangeError(
-        formatExpectedError(
-            "removeEmptyValues",
-            `emptyValues[${index}]`,
-            formatAllowedList(emptyValueNames),
-            value,
-        ),
-    );
-}
-
-/**
- * Whether `value` is one of {@link emptyValueNames}.
- *
- * @returns `true` when `value` names an empty kind.
- */
-function isEmptyValueName(value: string): value is EmptyValueType {
-    return emptyValueNames.some((name) => name === value);
-}
-
-/**
- * Cleans one plain object or array.
- *
- * @param clones - Containers already cleaned during this call.
- */
-function cleanContainer({
-    source,
-    state,
-    clones,
-}: {
-    source: object;
-    state: RemoveStateType;
-    clones: WeakMap<object, object>;
-}): object {
-    const cached = clones.get(source);
-    if (cached !== undefined) return cached;
-    if (Array.isArray(source)) return cleanArray({ source, state, clones });
-
-    return cleanObject({
-        source: source as Record<string, unknown>,
-        state,
-        clones,
-    });
 }
 
 /**
@@ -215,6 +188,24 @@ function cleanObject({
 }
 
 /**
+ * Reads one empty-value name.
+ *
+ * @throws {@link RangeError} When `value` is not a known name.
+ */
+function readEmptyValue(value: unknown, index: number): EmptyValueType {
+    if (typeof value === "string" && isEmptyValueName(value)) return value;
+
+    throw new RangeError(
+        formatExpectedError(
+            "removeEmptyValues",
+            `emptyValues[${index}]`,
+            formatAllowedList(emptyValueNames),
+            value,
+        ),
+    );
+}
+
+/**
  * Cleans `value` when deep cleaning is enabled and `value` is a container.
  *
  * @param clones - Containers already cleaned during this call.
@@ -265,4 +256,13 @@ function isEmptyItem({
         isPlainObjectValue(value) &&
         Object.keys(value).length === 0
     );
+}
+
+/**
+ * Whether `value` is one of {@link emptyValueNames}.
+ *
+ * @returns `true` when `value` names an empty kind.
+ */
+function isEmptyValueName(value: string): value is EmptyValueType {
+    return emptyValueNames.some((name) => name === value);
 }

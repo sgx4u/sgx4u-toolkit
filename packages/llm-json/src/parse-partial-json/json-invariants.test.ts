@@ -6,7 +6,7 @@ import {
     parsePartialJSON,
     repairJSON,
 } from "../index.js";
-import { createJSONStream } from "../stream.js";
+import { createJSONStream, parseNDJSONStream } from "../stream.js";
 
 const jsonValue = fc.jsonValue({ maxDepth: 3 });
 
@@ -161,6 +161,50 @@ describe("JSON invariants", () => {
         },
     );
 
+    it(
+        "reports a truncation pointer whose parent exists in the full document",
+        () => {
+            const container = jsonValue.filter(
+                (value) => typeof value === "object" && value !== null,
+            );
+            fc.assert(
+                fc.property(container, (value) => {
+                    const text = JSON.stringify(value);
+                    for (let end = 1; end < text.length; end += 1) {
+                        const parsed = parsePartialJSON(text.slice(0, end));
+                        if (parsed === undefined || parsed.complete) continue;
+                        const segments = (parsed.truncatedAt ?? "")
+                            .split("/")
+                            .slice(1)
+                            .map((segment) =>
+                                segment
+                                    .replaceAll("~1", "/")
+                                    .replaceAll("~0", "~"),
+                            );
+                        const last = segments.pop();
+                        let node: unknown = value;
+                        for (const segment of segments) {
+                            node = (node as Record<string, unknown>)[segment];
+                        }
+                        expect(typeof node).toBe("object");
+                        if (last === undefined) continue;
+                        if (Array.isArray(node)) {
+                            expect(Number(last)).toBeLessThanOrEqual(
+                                node.length,
+                            );
+                        } else {
+                            expect(Object.hasOwn(node as object, last)).toBe(
+                                true,
+                            );
+                        }
+                    }
+                }),
+                { numRuns: 25, seed: propertySeed },
+            );
+        },
+        prefixPropertyTimeout,
+    );
+
     it("repairs valid JSON to the same value and always returns parseable text", () => {
         fc.assert(
             fc.property(jsonValue, (value) => {
@@ -193,8 +237,8 @@ describe("JSON invariants", () => {
         );
     });
 
-    it("matches one-shot parsing when a document is split", () => {
-        fc.assert(
+    it("matches one-shot parsing when a document is split", async () => {
+        await fc.assert(
             fc.asyncProperty(
                 jsonValue,
                 fc.array(fc.integer({ min: 1, max: 5 }), { maxLength: 6 }),
@@ -220,6 +264,100 @@ describe("JSON invariants", () => {
                 },
             ),
             { numRuns: 25, seed: propertySeed },
+        );
+    });
+
+    it("does not yield the same update twice in a row, however the chunks split", async () => {
+        await fc.assert(
+            fc.asyncProperty(
+                fc.jsonValue({ maxDepth: 4 }),
+                fc.array(fc.integer({ min: 1, max: 7 }), { maxLength: 30 }),
+                async (value, widths) => {
+                    const text = JSON.stringify(value);
+                    const chunks: string[] = [];
+                    let index = 0;
+                    for (const width of widths) {
+                        if (index >= text.length) break;
+                        chunks.push(text.slice(index, index + width));
+                        index += width;
+                    }
+                    if (index < text.length) chunks.push(text.slice(index));
+                    async function* source() {
+                        for (const chunk of chunks) yield chunk;
+                    }
+                    const updates = await collect(
+                        createJSONStream().read(source()),
+                    );
+                    for (let at = 1; at < updates.length; at += 1) {
+                        expect(updates[at]).not.toEqual(updates[at - 1]);
+                    }
+                },
+            ),
+            { numRuns: 60, seed: propertySeed },
+        );
+    });
+
+    it("reads the same final value from a stream however text after it is split", async () => {
+        await fc.assert(
+            fc.asyncProperty(
+                fc.jsonValue({ maxDepth: 2 }),
+                fc.constantFrom(" junk", " ]", " {}", "\nx"),
+                fc.array(fc.integer({ min: 1, max: 6 }), { maxLength: 8 }),
+                async (value, trailing, widths) => {
+                    const text = JSON.stringify(value) + trailing;
+                    const chunks: string[] = [];
+                    let index = 0;
+                    for (const width of widths) {
+                        if (index >= text.length) break;
+                        chunks.push(text.slice(index, index + width));
+                        index += width;
+                    }
+                    if (index < text.length) chunks.push(text.slice(index));
+                    async function* source() {
+                        for (const chunk of chunks) yield chunk;
+                    }
+                    const updates = await collect(
+                        createJSONStream().read(source()),
+                    );
+                    expect(updates.at(-1)?.value).toEqual(
+                        JSON.parse(JSON.stringify(value)),
+                    );
+                    expect(updates.at(-1)?.complete).toBe(true);
+                },
+            ),
+            { numRuns: 40, seed: propertySeed },
+        );
+    });
+
+    it("never repeats an item when a JSON Lines stream ends mid-line", async () => {
+        await fc.assert(
+            fc.asyncProperty(
+                fc.jsonValue({ maxDepth: 3 }),
+                fc.integer({ min: 1, max: 60 }),
+                fc.array(fc.integer({ min: 1, max: 7 }), { maxLength: 30 }),
+                async (value, cut, widths) => {
+                    const line = JSON.stringify(value);
+                    const text = `${line}\n${line.slice(0, cut)}`;
+                    const chunks: string[] = [];
+                    let index = 0;
+                    for (const width of widths) {
+                        if (index >= text.length) break;
+                        chunks.push(text.slice(index, index + width));
+                        index += width;
+                    }
+                    if (index < text.length) chunks.push(text.slice(index));
+                    async function* source() {
+                        for (const chunk of chunks) yield chunk;
+                    }
+                    const items = await collect(
+                        parseNDJSONStream({ source: source() }),
+                    );
+                    for (let at = 1; at < items.length; at += 1) {
+                        expect(items[at]).not.toEqual(items[at - 1]);
+                    }
+                },
+            ),
+            { numRuns: 60, seed: propertySeed },
         );
     });
 

@@ -114,52 +114,6 @@ function resolveFlattenState(
 }
 
 /**
- * Reads `delimiter`.
- *
- * @returns A non-empty string.
- * @throws {@link RangeError} When `value` is present and is not a non-empty string.
- */
-function readDelimiter(value: unknown): string {
-    if (value === undefined) return defaultPathDelimiter;
-    if (typeof value === "string" && value.length > 0) return value;
-
-    throw new RangeError(
-        formatExpectedError(
-            "flattenObject",
-            "delimiter",
-            "a non-empty string",
-            value,
-        ),
-    );
-}
-
-/**
- * Reads `maxDepth`.
- *
- * @returns A non-negative finite number, or `Infinity`.
- * @throws {@link RangeError} When `value` is present and is not a non-negative number.
- */
-function readMaxDepth(value: unknown): number {
-    if (value === undefined) return Number.POSITIVE_INFINITY;
-    if (
-        typeof value === "number" &&
-        value >= 0 &&
-        (Number.isFinite(value) || value === Number.POSITIVE_INFINITY)
-    ) {
-        return value;
-    }
-
-    throw new RangeError(
-        formatExpectedError(
-            "flattenObject",
-            "maxDepth",
-            "a non-negative number",
-            value,
-        ),
-    );
-}
-
-/**
  * Reads `prefix`.
  *
  * @returns The prefix. An omitted option is `""`.
@@ -239,6 +193,52 @@ function walkFlat({
 }
 
 /**
+ * Reads `delimiter`.
+ *
+ * @returns A non-empty string.
+ * @throws {@link RangeError} When `value` is present and is not a non-empty string.
+ */
+function readDelimiter(value: unknown): string {
+    if (value === undefined) return defaultPathDelimiter;
+    if (typeof value === "string" && value.length > 0) return value;
+
+    throw new RangeError(
+        formatExpectedError(
+            "flattenObject",
+            "delimiter",
+            "a non-empty string",
+            value,
+        ),
+    );
+}
+
+/**
+ * Reads `maxDepth`.
+ *
+ * @returns A non-negative finite number, or `Infinity`.
+ * @throws {@link RangeError} When `value` is present and is not a non-negative number.
+ */
+function readMaxDepth(value: unknown): number {
+    if (value === undefined) return Number.POSITIVE_INFINITY;
+    if (
+        typeof value === "number" &&
+        value >= 0 &&
+        (Number.isFinite(value) || value === Number.POSITIVE_INFINITY)
+    ) {
+        return value;
+    }
+
+    throw new RangeError(
+        formatExpectedError(
+            "flattenObject",
+            "maxDepth",
+            "a non-negative number",
+            value,
+        ),
+    );
+}
+
+/**
  * Whether `value` is already on the path being flattened.
  *
  * @returns `true` when walking `value` would repeat an ancestor.
@@ -271,6 +271,31 @@ function readExpandable({
 }
 
 /**
+ * Stores one leaf when its key is safe.
+ *
+ * @param result - The flat record. It is mutated.
+ */
+function assignFlat({
+    result,
+    key,
+    value,
+}: {
+    result: Record<string, unknown>;
+    key: string;
+    value: unknown;
+}): void {
+    if (isDangerousKey(key)) return;
+
+    writeOwnProperty({
+        functionName: "flattenObject",
+        target: result,
+        key,
+        value,
+        prototypeKeys: "skip",
+    });
+}
+
+/**
  * Lists the entries that become the next path segment.
  *
  * @returns Key and value pairs. Array holes are omitted.
@@ -296,29 +321,4 @@ function childEntries(value: object): readonly (readonly [string, unknown])[] {
     }
 
     return entries;
-}
-
-/**
- * Stores one leaf when its key is safe.
- *
- * @param result - The flat record. It is mutated.
- */
-function assignFlat({
-    result,
-    key,
-    value,
-}: {
-    result: Record<string, unknown>;
-    key: string;
-    value: unknown;
-}): void {
-    if (isDangerousKey(key)) return;
-
-    writeOwnProperty({
-        functionName: "flattenObject",
-        target: result,
-        key,
-        value,
-        prototypeKeys: "skip",
-    });
 }

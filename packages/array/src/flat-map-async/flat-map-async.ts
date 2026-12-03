@@ -43,24 +43,6 @@ export async function flatMapAsync<Item, Result>(
     return flattenOne(fulfilledValues(outcomes));
 }
 
-function flattenOne<Result>(
-    values: readonly (Result | readonly Result[])[],
-): Result[] {
-    const flattened: Result[] = [];
-    for (const value of values) {
-        if (Array.isArray(value)) {
-            for (let index = 0; index < value.length; index += 1) {
-                flattened.push(value[index] as Result);
-            }
-            continue;
-        }
-
-        flattened.push(value as Result);
-    }
-
-    return flattened;
-}
-
 /**
  * @returns Options with the omitted fields left absent.
  */
@@ -90,4 +72,22 @@ function asyncOptions(
     }
 
     return options;
+}
+
+function flattenOne<Result>(
+    values: readonly (Result | readonly Result[])[],
+): Result[] {
+    const flattened: Result[] = [];
+    for (const value of values) {
+        if (Array.isArray(value)) {
+            for (let index = 0; index < value.length; index += 1) {
+                flattened.push(value[index] as Result);
+            }
+            continue;
+        }
+
+        flattened.push(value as Result);
+    }
+
+    return flattened;
 }

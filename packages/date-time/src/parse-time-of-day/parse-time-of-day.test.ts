@@ -60,7 +60,7 @@ describe("parseTimeOfDay range checks and twelve-hour clock", () => {
 });
 
 describe("parseTimeOfDay error message for the received value", () => {
-    const dateWithBrokenClock = {
+    const objectWithDateTag = {
         [Symbol.toStringTag]: "Date",
         getTime(): number {
             throw new Error("broken clock");
@@ -101,9 +101,9 @@ describe("parseTimeOfDay error message for the received value", () => {
             received: "Invalid Date",
         },
         {
-            scenario: "a date whose clock cannot be read",
-            value: dateWithBrokenClock,
-            received: "Invalid Date",
+            scenario: "an object that only fakes the Date tag",
+            value: objectWithDateTag,
+            received: "an object",
         },
         { scenario: "a plain object", value: {}, received: "an object" },
         { scenario: "an array", value: [], received: "an array of length 0" },

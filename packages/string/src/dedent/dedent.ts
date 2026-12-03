@@ -18,29 +18,6 @@ export function dedent(value: unknown): string | undefined {
 }
 
 /**
- * Removes one leading newline and one trailing newline.
- *
- * `\r\n` counts as one newline. A string that does not start or end with a
- * newline is returned unchanged.
- */
-function stripOneEdgeNewline(value: string): string {
-    let text = value;
-    if (text.startsWith("\r\n")) {
-        text = text.slice(2);
-    } else if (text.startsWith("\n") || text.startsWith("\r")) {
-        text = text.slice(1);
-    }
-
-    if (text.endsWith("\r\n")) {
-        text = text.slice(0, -2);
-    } else if (text.endsWith("\n") || text.endsWith("\r")) {
-        text = text.slice(0, -1);
-    }
-
-    return text;
-}
-
-/**
  * Removes the shared leading whitespace of the non-empty lines.
  *
  * @param keepUnindentedFirstLine - When true, a first line with no indent is left as it is and does not set the common indent to empty.
@@ -92,6 +69,29 @@ function removeCommonIndent({
             return line.slice(common.length);
         })
         .join("\n");
+}
+
+/**
+ * Removes one leading newline and one trailing newline.
+ *
+ * `\r\n` counts as one newline. A string that does not start or end with a
+ * newline is returned unchanged.
+ */
+function stripOneEdgeNewline(value: string): string {
+    let text = value;
+    if (text.startsWith("\r\n")) {
+        text = text.slice(2);
+    } else if (text.startsWith("\n") || text.startsWith("\r")) {
+        text = text.slice(1);
+    }
+
+    if (text.endsWith("\r\n")) {
+        text = text.slice(0, -2);
+    } else if (text.endsWith("\n") || text.endsWith("\r")) {
+        text = text.slice(0, -1);
+    }
+
+    return text;
 }
 
 export { removeCommonIndent };

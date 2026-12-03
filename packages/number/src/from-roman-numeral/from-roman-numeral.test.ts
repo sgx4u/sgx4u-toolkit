@@ -1,5 +1,13 @@
+import {
+    assert,
+    boolean,
+    constantFrom,
+    integer,
+    nat,
+    property,
+} from "fast-check";
 import { describe, expect, it } from "vitest";
-import { fromRomanNumeral } from "../index.js";
+import { fromRomanNumeral, toRomanNumeral } from "../index.js";
 
 describe("fromRomanNumeral", () => {
     it("covers the documented behavior", () => {
@@ -74,5 +82,52 @@ describe("fromRomanNumeral with malformed numerals", () => {
         },
     ])("returns undefined for $scenario", ({ text }) => {
         expect(fromRomanNumeral(text)).toBeUndefined();
+    });
+});
+
+describe("fromRomanNumeral accepts one spelling per value", () => {
+    it.each([
+        {
+            scenario: "a thousands group with a thousand in the tail",
+            value: "(IV)MMM",
+        },
+        { scenario: "a group below four thousand", value: "(III)" },
+        { scenario: "a one-thousand group", value: "(I)" },
+        {
+            scenario: "a group with a plain tail below four thousand",
+            value: "(III)DCC",
+        },
+        { scenario: "a group with a larger group in the tail", value: "(V)M" },
+    ])("rejects $scenario", ({ value }) => {
+        expect(fromRomanNumeral(value)).toBeUndefined();
+    });
+
+    it("still reads the smallest extended numeral", () => {
+        expect(fromRomanNumeral("(IV)")).toBe(4000);
+    });
+
+    it("reads an edited numeral only as the spelling toRomanNumeral writes", () => {
+        assert(
+            property(
+                integer({ min: 1, max: 3_999_999 }),
+                nat(20),
+                constantFrom(..."()IVXLCDM"),
+                boolean(),
+                (number, position, character, insert) => {
+                    const written =
+                        toRomanNumeral({ value: number, style: "extended" }) ??
+                        "";
+                    const index = position % (written.length + 1);
+                    const text = `${written.slice(0, index)}${character}${written.slice(index + (insert ? 0 : 1))}`;
+                    const value = fromRomanNumeral(text);
+                    if (value === undefined) return;
+
+                    expect(toRomanNumeral({ value, style: "extended" })).toBe(
+                        text,
+                    );
+                },
+            ),
+            { numRuns: 3000, seed: 20_261_203 },
+        );
     });
 });

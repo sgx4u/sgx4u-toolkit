@@ -41,7 +41,7 @@ escapeHTMLEntities("<"); // "&lt;"
 
 ## Edge cases
 
-`level` is `xml`, `html4`, or `html5`. An unknown level throws `RangeError`.
+`level` is `xml`, `html4`, or `html5`. An unknown level throws `RangeError`. Throws `TypeError` when `level` is present and is not a string.
 
 ## Related
 

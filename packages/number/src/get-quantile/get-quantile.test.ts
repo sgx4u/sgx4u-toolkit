@@ -81,3 +81,46 @@ describe("getQuantile methods and invalid values", () => {
         ).toBeUndefined();
     });
 });
+
+describe("getQuantile near the edge of the double range", () => {
+    it.each([
+        {
+            method: "linear" as const,
+            values: [-Number.MAX_VALUE, Number.MAX_VALUE],
+            probability: 0.5,
+            expected: 0,
+        },
+        {
+            method: "inclusive" as const,
+            values: [-Number.MAX_VALUE, Number.MAX_VALUE],
+            probability: 0.5,
+            expected: 0,
+        },
+        {
+            method: "midpoint" as const,
+            values: [Number.MAX_VALUE, Number.MAX_VALUE],
+            probability: 0.5,
+            expected: Number.MAX_VALUE,
+        },
+        {
+            method: "exclusive" as const,
+            values: [-Number.MAX_VALUE, 0, Number.MAX_VALUE],
+            probability: 0.5,
+            expected: 0,
+        },
+    ])(
+        "stays finite for the $method method",
+        ({ method, values, probability, expected }) => {
+            expect(getQuantile({ values, probability, method })).toBe(expected);
+        },
+    );
+
+    it("keeps a quarter of the way between the extremes finite", () => {
+        const result = getQuantile({
+            values: [-Number.MAX_VALUE, Number.MAX_VALUE],
+            probability: 0.75,
+        });
+
+        expect(result).toBeCloseTo(Number.MAX_VALUE / 2, -295);
+    });
+});
