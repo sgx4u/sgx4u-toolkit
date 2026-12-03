@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { getPath } from "../get-path/get-path.js";
 import { findPath } from "./find-path.js";
 import type { FindPathArgumentsType } from "./find-path.type.js";
 
@@ -128,5 +129,18 @@ describe("findPath traversal edges", () => {
         expect(
             findPath({ object: [1, 2], predicate: (value) => value === 3 }),
         ).toBeUndefined();
+    });
+});
+
+describe("findPath with empty keys", () => {
+    it("returns a path that getPath reads back for an empty key", () => {
+        const object = { "": { "": 1 }, a: { "": 2 } };
+        const first = findPath({ object, predicate: (value) => value === 1 });
+        const second = findPath({ object, predicate: (value) => value === 2 });
+
+        expect(first).toBe("[][]");
+        expect(second).toBe("a[]");
+        expect(getPath({ object, path: first ?? "" })).toBe(1);
+        expect(getPath({ object, path: second ?? "" })).toBe(2);
     });
 });

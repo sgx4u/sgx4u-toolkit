@@ -74,6 +74,25 @@ export function createJSONPatch(
     return operations;
 }
 
+/**
+ * A `"replace"` operation at `segments`.
+ *
+ * @param value - The replacement value. A clone is stored.
+ */
+function replaceOperation({
+    segments,
+    value,
+}: {
+    segments: readonly PathSegmentType[];
+    value: unknown;
+}): JSONPatchOperationType {
+    return {
+        op: "replace",
+        path: pointerFrom(segments),
+        value: cloneJSONData(value),
+    };
+}
+
 /** Appends the patch from `first` to `second` at `segments`. */
 function diffNode({
     first,
@@ -98,6 +117,16 @@ function diffNode({
     }
 
     operations.push(replaceOperation({ segments, value: second }));
+}
+
+/**
+ * Formats `segments` as a JSON Pointer.
+ *
+ * The segments this file builds are strings and safe indexes, which always
+ * format.
+ */
+function pointerFrom(segments: readonly PathSegmentType[]): string {
+    return formatJSONPointerText(segments) as string;
 }
 
 /**
@@ -187,23 +216,11 @@ function diffObject({
     }
 }
 
-/**
- * A `"replace"` operation at `segments`.
- *
- * @param value - The replacement value. A clone is stored.
- */
-function replaceOperation({
-    segments,
-    value,
-}: {
-    segments: readonly PathSegmentType[];
-    value: unknown;
-}): JSONPatchOperationType {
-    return {
-        op: "replace",
-        path: pointerFrom(segments),
-        value: cloneJSONData(value),
-    };
+/** A `"remove"` operation at `segments`. */
+function removeOperation(
+    segments: readonly PathSegmentType[],
+): JSONPatchOperationType {
+    return { op: "remove", path: pointerFrom(segments) };
 }
 
 /**
@@ -223,21 +240,4 @@ function addOperation({
         path: pointerFrom(segments),
         value: cloneJSONData(value),
     };
-}
-
-/** A `"remove"` operation at `segments`. */
-function removeOperation(
-    segments: readonly PathSegmentType[],
-): JSONPatchOperationType {
-    return { op: "remove", path: pointerFrom(segments) };
-}
-
-/**
- * Formats `segments` as a JSON Pointer.
- *
- * The segments this file builds are strings and safe indexes, which always
- * format.
- */
-function pointerFrom(segments: readonly PathSegmentType[]): string {
-    return formatJSONPointerText(segments) as string;
 }

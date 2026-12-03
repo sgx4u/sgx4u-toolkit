@@ -1,19 +1,4 @@
 /**
- * Reads a flat argument object.
- *
- * `null`, `undefined`, arrays, and other non-objects return `undefined` so
- * the caller can treat them as invalid input.
- */
-export function readArgumentRecord<ArgumentRecord extends object>(
-    input: unknown,
-): ArgumentRecord | undefined {
-    if (input === null || input === undefined) return undefined;
-    if (typeof input !== "object" || Array.isArray(input)) return undefined;
-
-    return input as ArgumentRecord;
-}
-
-/**
  * Reads either a bare array or an argument object.
  *
  * A bare array becomes `{ array }`. Any other non-object returns
@@ -54,4 +39,19 @@ export function readArrayList<Item>(
     }
 
     return arrays as readonly (readonly Item[])[];
+}
+
+/**
+ * Reads a flat argument object.
+ *
+ * `null`, `undefined`, arrays, and other non-objects return `undefined` so
+ * the caller can treat them as invalid input.
+ */
+export function readArgumentRecord<ArgumentRecord extends object>(
+    input: unknown,
+): ArgumentRecord | undefined {
+    if (input === null || input === undefined) return undefined;
+    if (typeof input !== "object" || Array.isArray(input)) return undefined;
+
+    return input as ArgumentRecord;
 }

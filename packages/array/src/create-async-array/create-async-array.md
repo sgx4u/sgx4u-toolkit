@@ -82,4 +82,4 @@ await arrays.mapAsync({
 
 Returns the async helpers with `concurrency` bound in. Import it from `@sgx4u/array/async`.
 
-`createAsyncArray({ concurrency: 0 })` throws `RangeError`. The returned object is frozen.
+`createAsyncArray({ concurrency: 0 })` throws `RangeError`. The returned object is frozen. Throws `TypeError` when `config` is not an object, or a field has the wrong type.

@@ -16,6 +16,12 @@ Added: `CloneVisitType`, `EqualVisitType`, `MatchVisitType`, and `MergeVisitType
 
 Changed: `applyJSONPatch`, `applyJSONMergePatch`, `createJSONPatch`, `createJSONMergePatch`, `parseJSON`, and `stringifyJSON` spell `JSON` in the arguments name used by a `TypeError`. The message for a non-object argument now says `applyJSONPatchArguments` (and the same pattern for the other functions).
 
+Fixed: `formatObjectPath`, `findPath`, and `listCircularPaths` write an empty-string key as `[]`, so the dot path parses back to the same segments instead of dropping the key or ending in a dot.
+Fixed: `formatObjectPath` with a multi-character `pathDelimiter` keeps a key that ends in the start of the delimiter apart from the delimiter that follows it.
+Fixed: `pickPaths` keeps an object as an object when its key looks like an index, so `users.42.name` no longer turns `users` into an array.
+Fixed: `pickPaths`, `applyPathUpdates`, and `maskValues` copy each ancestor once per call instead of once per path, so thousands of paths no longer take seconds.
+Fixed: `hasCircularReference`, `isJSONValue`, `isJSONObject`, `isJSONArray`, `listCircularPaths`, and `createJSONPatch` walk a node that many paths share once, so a chain of shared nodes no longer takes exponential time.
+
 Fixed: `isEqualWith` runs `comparator` on `Map` and `Set` entries.
 
 Fixed: `defaultsDeep` returns a new object when a plain object cycles, instead of overflowing the stack.

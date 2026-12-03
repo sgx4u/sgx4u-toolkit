@@ -51,3 +51,27 @@ describe("normalize in depth", () => {
         ).toBeUndefined();
     });
 });
+
+describe("normalize near the edge of the double range", () => {
+    it.each([
+        {
+            scenario: "a range wider than the largest double",
+            value: 0,
+            start: -Number.MAX_VALUE,
+            end: Number.MAX_VALUE,
+            expected: 0.5,
+        },
+        {
+            scenario: "an end that overflows when subtracted",
+            value: 1e308,
+            start: -1e308,
+            end: 1e308,
+            expected: 1,
+        },
+    ])(
+        "returns a number, not NaN, for $scenario",
+        ({ value, start, end, expected }) => {
+            expect(normalize({ value, start, end })).toBe(expected);
+        },
+    );
+});
