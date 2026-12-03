@@ -39,7 +39,7 @@ ensurePrefix({ value: "hello", prefix: "x" });
 
 ## Edge cases
 
-A non-string returns `undefined`.
+A non-string returns `undefined`. Throws `TypeError` when `prefix` is not a string.
 
 ## Related
 

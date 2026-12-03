@@ -127,6 +127,22 @@ async function sha256Hex(
 }
 
 /**
+ * UTF-8 bytes of `text`.
+ *
+ * `TextEncoder` is the platform encoder. Hashing uses these bytes, not
+ * UTF-16 code units.
+ */
+function utf8Bytes(text: string): Uint8Array {
+    const Encoder = (
+        globalThis as {
+            TextEncoder: new () => { encode(input: string): Uint8Array };
+        }
+    ).TextEncoder;
+
+    return new Encoder().encode(text);
+}
+
+/**
  * Reads Web Crypto when `digest` is a function.
  *
  * @returns The subtle interface, or `undefined` when it is missing.
@@ -141,20 +157,4 @@ function readSubtleDigest(): DigestSubtleType | undefined {
     }
 
     return subtle;
-}
-
-/**
- * UTF-8 bytes of `text`.
- *
- * `TextEncoder` is the platform encoder. Hashing uses these bytes, not
- * UTF-16 code units.
- */
-function utf8Bytes(text: string): Uint8Array {
-    const Encoder = (
-        globalThis as {
-            TextEncoder: new () => { encode(input: string): Uint8Array };
-        }
-    ).TextEncoder;
-
-    return new Encoder().encode(text);
 }

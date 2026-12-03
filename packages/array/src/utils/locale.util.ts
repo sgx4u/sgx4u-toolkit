@@ -10,35 +10,6 @@ export const sortSensitivities = ["base", "accent", "case", "variant"] as const;
 export const sortNullPlacements = ["first", "last"] as const;
 
 /**
- * Builds a collator, converting an `Intl` rejection into a range error.
- *
- * @param locale - Tags, or `undefined` for the runtime locale.
- */
-export function createCollator({
-    functionName,
-    locale,
-    numeric,
-    sensitivity,
-}: {
-    functionName: string;
-    locale: string | readonly string[] | undefined;
-    numeric: boolean;
-    sensitivity: "base" | "accent" | "case" | "variant";
-}): Intl.Collator {
-    const localeArgument = Array.isArray(locale) ? [...locale] : locale;
-    try {
-        return new Intl.Collator(localeArgument, { numeric, sensitivity });
-    } catch {
-        throw rangeError({
-            functionName: functionName,
-            name: "locale",
-            requirement: "a BCP 47 language tag or a list of tags",
-            received: locale,
-        });
-    }
-}
-
-/**
  * Checks a locale by asking `Intl.Collator` to construct it.
  *
  * @param locale - A BCP 47 tag or a list of tags.
@@ -78,4 +49,33 @@ export function assertLocale(
         numeric: false,
         sensitivity: "variant",
     });
+}
+
+/**
+ * Builds a collator, converting an `Intl` rejection into a range error.
+ *
+ * @param locale - Tags, or `undefined` for the runtime locale.
+ */
+export function createCollator({
+    functionName,
+    locale,
+    numeric,
+    sensitivity,
+}: {
+    functionName: string;
+    locale: string | readonly string[] | undefined;
+    numeric: boolean;
+    sensitivity: "base" | "accent" | "case" | "variant";
+}): Intl.Collator {
+    const localeArgument = Array.isArray(locale) ? [...locale] : locale;
+    try {
+        return new Intl.Collator(localeArgument, { numeric, sensitivity });
+    } catch {
+        throw rangeError({
+            functionName: functionName,
+            name: "locale",
+            requirement: "a BCP 47 language tag or a list of tags",
+            received: locale,
+        });
+    }
 }

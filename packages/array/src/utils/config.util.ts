@@ -118,6 +118,28 @@ export function resolveArrayConfig(
 }
 
 /**
+ * Copies config fields onto a callArguments object when the call omitted them.
+ *
+ * An explicit `undefined` counts as omitted, so it also receives the instance
+ * default. This matches how the other toolkit factories merge their options.
+ */
+export function assignConfigDefaults({
+    callArguments,
+    config,
+    fields,
+}: {
+    callArguments: Record<string, unknown>;
+    config: ResolvedArrayConfigType;
+    fields: readonly (keyof ResolvedArrayConfigType)[];
+}): void {
+    for (const field of fields) {
+        if (callArguments[field] === undefined && config[field] !== undefined) {
+            callArguments[field] = config[field];
+        }
+    }
+}
+
+/**
  * @returns The comparer, or `undefined` when it was omitted.
  */
 function readEquals(
@@ -195,26 +217,4 @@ function readRandom(
     }
 
     return random as () => number;
-}
-
-/**
- * Copies config fields onto a callArguments object when the call omitted them.
- *
- * An explicit `undefined` counts as omitted, so it also receives the instance
- * default. This matches how the other toolkit factories merge their options.
- */
-export function assignConfigDefaults({
-    callArguments,
-    config,
-    fields,
-}: {
-    callArguments: Record<string, unknown>;
-    config: ResolvedArrayConfigType;
-    fields: readonly (keyof ResolvedArrayConfigType)[];
-}): void {
-    for (const field of fields) {
-        if (callArguments[field] === undefined && config[field] !== undefined) {
-            callArguments[field] = config[field];
-        }
-    }
 }

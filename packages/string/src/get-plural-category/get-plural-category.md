@@ -48,7 +48,7 @@ getPluralCategory({ count: 1, locale: "en" });
 
 ## Edge cases
 
-`NaN` returns `undefined` and does not throw.
+`NaN` returns `undefined` and does not throw. Throws `RangeError` when `type` is not `"cardinal"` or `"ordinal"`, or a provided locale is empty. Throws `TypeError` when `type` or `locale` is present and has the wrong type.
 
 ## Related
 

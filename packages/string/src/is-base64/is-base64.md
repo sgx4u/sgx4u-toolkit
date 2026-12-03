@@ -47,7 +47,7 @@ isBase64("value");
 
 ## Edge cases
 
-A non-string returns `false`.
+A non-string returns `false`. Throws `TypeError` when an option has the wrong type. Throws `RangeError` when `padding` is not `"required"` or `"optional"`.
 
 ## Related
 

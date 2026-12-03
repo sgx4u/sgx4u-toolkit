@@ -144,7 +144,9 @@ export function parseJSONPointerText(
 /**
  * Formats segments as a dot path.
  *
- * Numbers are written as `[n]`. String segments escape the delimiter and brackets.
+ * Numbers are written as `[n]`. String segments escape the delimiter and
+ * brackets. An empty string segment is written as `[]`, because an empty
+ * dotted segment is not a legal path.
  *
  * @returns The path text, or `undefined` when a segment is not a string or finite number.
  */
@@ -166,11 +168,15 @@ export function formatDotPathText({
 
         if (typeof segment !== "string") return undefined;
 
-        const escaped = escapeDotSegment({ segment, delimiter });
+        if (segment.length === 0) {
+            result += "[]";
+            continue;
+        }
+
         if (result.length > 0) {
             result += delimiter;
         }
-        result += escaped;
+        result += escapeDotSegment({ segment, delimiter });
     }
 
     return result;
@@ -327,6 +333,11 @@ function escapePointerToken(token: string): string {
 /**
  * Escapes a dot-path segment.
  *
+ * Every character that starts the delimiter is escaped on its own. The
+ * check reads `segment` followed by `delimiter`, so a segment that ends in the
+ * start of a multi-character delimiter cannot merge with the delimiter that
+ * follows it. `\`, `[`, and `]` are escaped too.
+ *
  * @returns Escaped key text.
  */
 function escapeDotSegment({
@@ -336,22 +347,20 @@ function escapeDotSegment({
     segment: string;
     delimiter: string;
 }): string {
+    const extended = segment + delimiter;
     let result = "";
-    for (let index = 0; index < segment.length;) {
-        if (segment.startsWith(delimiter, index)) {
-            result += `\\${delimiter}`;
-            index += delimiter.length;
-            continue;
-        }
-
+    for (let index = 0; index < segment.length; index += 1) {
         const character = segment.charAt(index);
-        if (character === "\\" || character === "[" || character === "]") {
+        if (
+            extended.startsWith(delimiter, index) ||
+            character === "\\" ||
+            character === "[" ||
+            character === "]"
+        ) {
             result += `\\${character}`;
-            index += 1;
             continue;
         }
         result += character;
-        index += 1;
     }
 
     return result;
