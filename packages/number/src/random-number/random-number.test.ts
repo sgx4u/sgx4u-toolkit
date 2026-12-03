@@ -107,25 +107,42 @@ describe("randomNumber random source and range edges", () => {
         },
     );
 
-    it("clamps to the upper bound when the span overflows and the upper bound is included", () => {
-        expect(
-            randomNumber({
-                lower: -1.7e308,
-                upper: 1.7e308,
-                includeUpper: true,
-                random: () => 0.5,
-            }),
-        ).toBe(1.7e308);
+    it.each([
+        { random: 0, expected: -1.7e308 },
+        { random: 0.5, expected: 0 },
+    ])(
+        "samples exactly across a span wider than the largest double at $random",
+        ({ random, expected }) => {
+            expect(
+                randomNumber({
+                    lower: -1.7e308,
+                    upper: 1.7e308,
+                    includeUpper: true,
+                    random: () => random,
+                }),
+            ).toBe(expected);
+        },
+    );
+
+    it("samples a quarter of the way into a span wider than the largest double", () => {
+        const result = randomNumber({
+            lower: -1.7e308,
+            upper: 1.7e308,
+            random: () => 0.75,
+        });
+
+        expect(result / 8.5e307).toBeCloseTo(1, 12);
     });
 
-    it("stays just below the upper bound when the span overflows and the upper bound is excluded", () => {
-        expect(
-            randomNumber({
-                lower: -1.7e308,
-                upper: 1.7e308,
-                random: () => 0.5,
-            }),
-        ).toBe(1.6999999999999997e308);
+    it("stays below the upper bound for the highest sample when the span overflows", () => {
+        const result = randomNumber({
+            lower: -1.7e308,
+            upper: 1.7e308,
+            random: () => 1 - Number.EPSILON / 2,
+        });
+
+        expect(result).toBeLessThan(1.7e308);
+        expect(result).toBeGreaterThan(1.69e308);
     });
 });
 

@@ -126,6 +126,49 @@ export function cloneDeepValue({
 }
 
 /**
+ * Copies a built-in that does not contain object children.
+ *
+ * @param value - A non-null object.
+ * @returns The copy, or `undefined` when `value` is a record, array, map, set, or error.
+ */
+function cloneLeaf(value: object): unknown {
+    if (isDateValue(value)) return new Date(value.getTime());
+    if (isRegExpValue(value)) {
+        const cloned = new RegExp(value.source, value.flags);
+        cloned.lastIndex = value.lastIndex;
+        return cloned;
+    }
+
+    if (isArrayBufferValue(value)) return value.slice(0);
+    if (isDataViewValue(value)) {
+        const copy = new ArrayBuffer(value.byteLength);
+        new Uint8Array(copy).set(
+            new Uint8Array(value.buffer, value.byteOffset, value.byteLength),
+        );
+
+        return new DataView(copy);
+    }
+
+    if (isTypedArrayValue(value)) {
+        const constructor = value.constructor;
+        if (typeof constructor === "function") {
+            const TypedArray = constructor as new (
+                entries: ArrayBufferView,
+            ) => Exclude<ArrayBufferView, DataView>;
+
+            return new TypedArray(value);
+        }
+
+        return value;
+    }
+
+    if (isURLValue(value)) return new URL(value.href);
+    if (isURLSearchParamsValue(value)) return new URLSearchParams(value);
+
+    return undefined;
+}
+
+/**
  * Clones one node.
  *
  * @throws {@link RangeError} When a cycle is rejected.
@@ -181,49 +224,6 @@ function cloneNode({
 }
 
 /**
- * Copies a built-in that does not contain object children.
- *
- * @param value - A non-null object.
- * @returns The copy, or `undefined` when `value` is a record, array, map, set, or error.
- */
-function cloneLeaf(value: object): unknown {
-    if (isDateValue(value)) return new Date(value.getTime());
-    if (isRegExpValue(value)) {
-        const cloned = new RegExp(value.source, value.flags);
-        cloned.lastIndex = value.lastIndex;
-        return cloned;
-    }
-
-    if (isArrayBufferValue(value)) return value.slice(0);
-    if (isDataViewValue(value)) {
-        const copy = new ArrayBuffer(value.byteLength);
-        new Uint8Array(copy).set(
-            new Uint8Array(value.buffer, value.byteOffset, value.byteLength),
-        );
-
-        return new DataView(copy);
-    }
-
-    if (isTypedArrayValue(value)) {
-        const constructor = value.constructor;
-        if (typeof constructor === "function") {
-            const TypedArray = constructor as new (
-                entries: ArrayBufferView,
-            ) => Exclude<ArrayBufferView, DataView>;
-
-            return new TypedArray(value);
-        }
-
-        return value;
-    }
-
-    if (isURLValue(value)) return new URL(value.href);
-    if (isURLSearchParamsValue(value)) return new URLSearchParams(value);
-
-    return undefined;
-}
-
-/**
  * The clone to use when `value` points at an ancestor.
  *
  * `"preserve"` returns the clone already registered for that ancestor.
@@ -253,42 +253,6 @@ function cyclingValue({
     if (circular === "skip") return undefined;
 
     return frame.clones.get(value);
-}
-
-/**
- * Clones a child and extends the path when the key is a string or number.
- *
- * @param parent - The parent container.
- */
-function cloneChild({
-    child,
-    key,
-    parent,
-    options,
-    frame,
-}: {
-    child: unknown;
-    key: PropertyKey;
-    parent: object;
-    options: CloneDeepOptionsType;
-    frame: CloneFrameType;
-}): unknown {
-    const path =
-        typeof key === "string" || typeof key === "number"
-            ? [...frame.path, key]
-            : frame.path;
-
-    return cloneNode({
-        value: child,
-        options,
-        frame: {
-            ancestors: frame.ancestors,
-            clones: frame.clones,
-            key,
-            parent,
-            path,
-        },
-    });
 }
 
 /**
@@ -502,6 +466,42 @@ function cloneRecord({
 
     frame.ancestors.delete(value);
     return target;
+}
+
+/**
+ * Clones a child and extends the path when the key is a string or number.
+ *
+ * @param parent - The parent container.
+ */
+function cloneChild({
+    child,
+    key,
+    parent,
+    options,
+    frame,
+}: {
+    child: unknown;
+    key: PropertyKey;
+    parent: object;
+    options: CloneDeepOptionsType;
+    frame: CloneFrameType;
+}): unknown {
+    const path =
+        typeof key === "string" || typeof key === "number"
+            ? [...frame.path, key]
+            : frame.path;
+
+    return cloneNode({
+        value: child,
+        options,
+        frame: {
+            ancestors: frame.ancestors,
+            clones: frame.clones,
+            key,
+            parent,
+            path,
+        },
+    });
 }
 
 /**

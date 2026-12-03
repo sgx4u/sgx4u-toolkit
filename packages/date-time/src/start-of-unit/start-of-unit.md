@@ -75,7 +75,7 @@ startOfUnit({
 
 `unit` is a time unit or `"decade"`. A date that is not a real date returns `undefined`. An invalid unit, `weekStartsOn`, or zone throws `RangeError`. `weekStartsOn` applies to `"week"`.
 
-A boundary that daylight saving skips moves forward to the first instant that exists. Midnight on 2024-09-08 does not exist in `America/Santiago`, so the start of that day is `2024-09-08T04:00:00.000Z`.
+A boundary that daylight saving skips moves forward to the first instant that exists. Midnight on 2024-09-08 does not exist in `America/Santiago`, so the start of that day is `2024-09-08T04:00:00.000Z`. A day, week, month, quarter, year, or decade that begins at a midnight that repeats starts at the first occurrence, so every instant of 2024-11-03 in `America/Havana` has the day start `2024-11-03T04:00:00.000Z`. An hour, minute, or second inside a repeated hour starts at the occurrence the instant is in.
 
 ## Related
 

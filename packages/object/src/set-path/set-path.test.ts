@@ -1,3 +1,4 @@
+import fc from "fast-check";
 import { afterEach, describe, expect, it } from "vitest";
 import { getPath } from "../get-path/get-path.js";
 import type { SetPathArgumentsType } from "./set-path.type.js";
@@ -122,19 +123,13 @@ describe("setPath", () => {
         expect(({} as { polluted?: unknown }).polluted).toBeUndefined();
     });
 
-    it("returns the written value for a safe key without changing the input", async () => {
-        let fastCheck: typeof import("fast-check").default;
-        try {
-            fastCheck = (await import("fast-check")).default;
-        } catch {
-            return;
-        }
+    it("returns the written value for a safe key without changing the input", () => {
         const nested = Object.freeze({ name: "Ada" });
         const input = Object.freeze({ nested });
 
-        fastCheck.assert(
-            fastCheck.property(
-                fastCheck
+        fc.assert(
+            fc.property(
+                fc
                     .string()
                     .filter(
                         (key) =>
@@ -142,7 +137,7 @@ describe("setPath", () => {
                             key !== "prototype" &&
                             key !== "constructor",
                     ),
-                fastCheck.anything({ maxDepth: 2 }),
+                fc.anything({ maxDepth: 2 }),
                 (key, value) => {
                     const result = setPath({
                         object: input,
@@ -156,6 +151,7 @@ describe("setPath", () => {
                     expect(input.nested).toBe(nested);
                 },
             ),
+            { numRuns: 100, seed: 20_261_203 },
         );
     });
 });

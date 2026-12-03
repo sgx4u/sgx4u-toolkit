@@ -21,3 +21,7 @@ Added: `getWCAGContrastLevel` returns `"AAA"`, `"AA"`, or `"fail"` for the stron
 Added: `getNearestPassingColor` returns the nearest lowercase `#rrggbb` whose contrast meets the same threshold. It searches OKLCH lightness and reduces chroma to stay inside sRGB. When neither black nor white can reach the threshold, it returns `undefined`.
 
 Added: `RGBColor`, `WCAGContrastLevelType`, `WCAGContrastUsageType`, and `WCAGContrastRatingType` describe a color and the WCAG level, usage, and rating.
+
+Changed: `parseColor` now writes a received function as `a function` or `a function named parse`, an array as `an array of length 3`, a plain object as `an object`, and other objects from their constructor name, such as `a Date`, instead of `Object.prototype.toString` tags. Other thrown errors that name a received value use the same labels.
+
+Changed: `parseColor` now throws `parseColor: expected "value" to be a string, but received a function named parse.` Other thrown errors in the package use the same shape, including paths such as `foreground` and `color.alpha`.

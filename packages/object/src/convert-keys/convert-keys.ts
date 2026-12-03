@@ -118,6 +118,42 @@ function resolveConvertState(
 }
 
 /**
+ * Converts one plain object or copies one array.
+ *
+ * A stopped path returns the original container. The clone is registered
+ * before children are converted, so a cycle points at the new container.
+ *
+ * @param path - The original path of `source`.
+ * @param clones - Containers already converted during this call.
+ */
+function convertContainer({
+    source,
+    state,
+    path,
+    clones,
+}: {
+    source: object;
+    state: ConvertStateType;
+    path: readonly PathSegmentType[];
+    clones: WeakMap<object, object>;
+}): object {
+    if (isStopped({ state, path })) return source;
+
+    const cached = clones.get(source);
+    if (cached !== undefined) return cached;
+    if (Array.isArray(source)) {
+        return convertArray({ source, state, path, clones });
+    }
+
+    return convertPlain({
+        source: source as Record<string, unknown>,
+        state,
+        path,
+        clones,
+    });
+}
+
+/**
  * Reads `exclude`.
  *
  * @returns The patterns. An omitted option is an empty list.
@@ -207,39 +243,18 @@ function readStopPaths({
 }
 
 /**
- * Converts one plain object or copies one array.
+ * Whether `path` names a subtree whose keys stay unchanged.
  *
- * A stopped path returns the original container. The clone is registered
- * before children are converted, so a cycle points at the new container.
- *
- * @param path - The original path of `source`.
- * @param clones - Containers already converted during this call.
+ * @returns `true` when the path was listed in `stopPaths`.
  */
-function convertContainer({
-    source,
+function isStopped({
     state,
     path,
-    clones,
 }: {
-    source: object;
     state: ConvertStateType;
     path: readonly PathSegmentType[];
-    clones: WeakMap<object, object>;
-}): object {
-    if (isStopped({ state, path })) return source;
-
-    const cached = clones.get(source);
-    if (cached !== undefined) return cached;
-    if (Array.isArray(source)) {
-        return convertArray({ source, state, path, clones });
-    }
-
-    return convertPlain({
-        source: source as Record<string, unknown>,
-        state,
-        path,
-        clones,
-    });
+}): boolean {
+    return state.stopPaths.has(pathIdentity(path));
 }
 
 /**
@@ -316,6 +331,23 @@ function convertPlain({
 }
 
 /**
+ * A stable identity for a path.
+ *
+ * A number and a string stay distinct so a key `"0"` recorded as a canonical
+ * index matches `[0]` from a parsed stop path.
+ *
+ * @returns Text that compares equal for the same segments.
+ */
+function pathIdentity(segments: readonly PathSegmentType[]): string {
+    let identity = "";
+    for (const segment of segments) {
+        identity += `${typeof segment}:${String(segment)}\0`;
+    }
+
+    return identity;
+}
+
+/**
  * Converts `value` when deep conversion is still walking.
  *
  * @param path - The original path of `value`.
@@ -338,38 +370,6 @@ function convertChild({
     }
 
     return value;
-}
-
-/**
- * Whether `path` names a subtree whose keys stay unchanged.
- *
- * @returns `true` when the path was listed in `stopPaths`.
- */
-function isStopped({
-    state,
-    path,
-}: {
-    state: ConvertStateType;
-    path: readonly PathSegmentType[];
-}): boolean {
-    return state.stopPaths.has(pathIdentity(path));
-}
-
-/**
- * A stable identity for a path.
- *
- * A number and a string stay distinct so a key `"0"` recorded as a canonical
- * index matches `[0]` from a parsed stop path.
- *
- * @returns Text that compares equal for the same segments.
- */
-function pathIdentity(segments: readonly PathSegmentType[]): string {
-    let identity = "";
-    for (const segment of segments) {
-        identity += `${typeof segment}:${String(segment)}\0`;
-    }
-
-    return identity;
 }
 
 /**
@@ -520,49 +520,6 @@ function splitCaseWords(text: string): string[] {
 }
 
 /**
- * Whether `character` starts a word after `previous`.
- *
- * @param next - The character after `character`, when there is one.
- * @returns `true` when the current word should be closed first.
- */
-function startsNewCaseWord({
-    previous,
-    character,
-    next,
-}: {
-    previous: string;
-    character: string;
-    next: string | undefined;
-}): boolean {
-    const previousDigit = isAsciiDigit(previous);
-    const characterDigit = isAsciiDigit(character);
-    const previousLetter = isAsciiLetter(previous);
-    const characterLetter = isAsciiLetter(character);
-    if (
-        (previousDigit && characterLetter) ||
-        (previousLetter && characterDigit)
-    ) {
-        return true;
-    }
-
-    if (!isAsciiUpper(character)) return false;
-    if (isAsciiLower(previous)) return true;
-
-    return isAsciiUpper(previous) && next !== undefined && isAsciiLower(next);
-}
-
-/**
- * Appends a non-empty word.
- *
- * @param words - The collected words. It is mutated.
- */
-function pushWord({ words, word }: { words: string[]; word: string }): void {
-    if (word.length > 0) {
-        words.push(word);
-    }
-}
-
-/**
  * Joins words in the requested case.
  *
  * @param keyCase - The target case. `upper` and `lower` are handled before this call.
@@ -606,6 +563,63 @@ function joinWords({
 }
 
 /**
+ * Whether `character` separates case words.
+ *
+ * @returns `true` for `-`, `_`, `.`, or whitespace.
+ */
+function isCaseSeparator(character: string): boolean {
+    return (
+        character === "-" ||
+        character === "_" ||
+        character === "." ||
+        /\s/u.test(character)
+    );
+}
+
+/**
+ * Appends a non-empty word.
+ *
+ * @param words - The collected words. It is mutated.
+ */
+function pushWord({ words, word }: { words: string[]; word: string }): void {
+    if (word.length > 0) {
+        words.push(word);
+    }
+}
+
+/**
+ * Whether `character` starts a word after `previous`.
+ *
+ * @param next - The character after `character`, when there is one.
+ * @returns `true` when the current word should be closed first.
+ */
+function startsNewCaseWord({
+    previous,
+    character,
+    next,
+}: {
+    previous: string;
+    character: string;
+    next: string | undefined;
+}): boolean {
+    const previousDigit = isAsciiDigit(previous);
+    const characterDigit = isAsciiDigit(character);
+    const previousLetter = isAsciiLetter(previous);
+    const characterLetter = isAsciiLetter(character);
+    if (
+        (previousDigit && characterLetter) ||
+        (previousLetter && characterDigit)
+    ) {
+        return true;
+    }
+
+    if (!isAsciiUpper(character)) return false;
+    if (isAsciiLower(previous)) return true;
+
+    return isAsciiUpper(previous) && next !== undefined && isAsciiLower(next);
+}
+
+/**
  * Formats one word for camel or pascal case.
  *
  * @param index - The word index. The first camel word is lowercase.
@@ -632,32 +646,21 @@ function formatWord({
 }
 
 /**
- * Whether `word` is a run of two or more ASCII uppercase letters.
+ * Whether `character` is `0` through `9`.
  *
- * @returns `true` when every character is `A` through `Z` and there are at least two.
+ * @returns `true` for an ASCII digit.
  */
-function isUpperRun(word: string): boolean {
-    if (word.length < 2) return false;
-
-    for (const character of word) {
-        if (!isAsciiUpper(character)) return false;
-    }
-
-    return true;
+function isAsciiDigit(character: string): boolean {
+    return character >= "0" && character <= "9";
 }
 
 /**
- * Whether `character` separates case words.
+ * Whether `character` is an ASCII letter.
  *
- * @returns `true` for `-`, `_`, `.`, or whitespace.
+ * @returns `true` for `A` through `Z` or `a` through `z`.
  */
-function isCaseSeparator(character: string): boolean {
-    return (
-        character === "-" ||
-        character === "_" ||
-        character === "." ||
-        /\s/u.test(character)
-    );
+function isAsciiLetter(character: string): boolean {
+    return isAsciiUpper(character) || isAsciiLower(character);
 }
 
 /**
@@ -679,19 +682,16 @@ function isAsciiLower(character: string): boolean {
 }
 
 /**
- * Whether `character` is an ASCII letter.
+ * Whether `word` is a run of two or more ASCII uppercase letters.
  *
- * @returns `true` for `A` through `Z` or `a` through `z`.
+ * @returns `true` when every character is `A` through `Z` and there are at least two.
  */
-function isAsciiLetter(character: string): boolean {
-    return isAsciiUpper(character) || isAsciiLower(character);
-}
+function isUpperRun(word: string): boolean {
+    if (word.length < 2) return false;
 
-/**
- * Whether `character` is `0` through `9`.
- *
- * @returns `true` for an ASCII digit.
- */
-function isAsciiDigit(character: string): boolean {
-    return character >= "0" && character <= "9";
+    for (const character of word) {
+        if (!isAsciiUpper(character)) return false;
+    }
+
+    return true;
 }

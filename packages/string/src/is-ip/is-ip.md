@@ -40,7 +40,7 @@ isIP("127.0.0.1");
 
 ## Edge cases
 
-`isIPv4` and `isIPv6` are the shortcuts.
+`isIPv4` and `isIPv6` are the shortcuts. Throws `TypeError` when `version` is not a number or a string. Throws `RangeError` when `version` is not `4`, `6`, or `"any"`.
 
 ## Related
 

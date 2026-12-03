@@ -2,27 +2,6 @@ import type { IterateeType, PredicateType } from "../types/iteratee.type.js";
 import { typeError } from "./errors.util.js";
 
 /**
- * Whether `value` can be used as a property key.
- *
- * @returns `true` for a string, number, or symbol.
- */
-export function isPropertyKey(value: unknown): value is PropertyKey {
-    const valueType = typeof value;
-    return (
-        valueType === "string" ||
-        valueType === "number" ||
-        valueType === "symbol"
-    );
-}
-
-/** Whether `value` is a property key or a function. */
-export function isIterateeValue(
-    value: unknown,
-): value is IterateeType<unknown> {
-    return typeof value === "function" || isPropertyKey(value);
-}
-
-/**
  * Throws when `value` is not a property key or a function.
  *
  * @throws {@link TypeError} When `value` is not an iteratee.
@@ -41,30 +20,6 @@ export function assertIteratee({
             functionName: functionName,
             name,
             requirement: "a property key or a function",
-            received: value,
-        });
-    }
-}
-
-/**
- * Throws when `value` is not a function.
- *
- * @throws {@link TypeError} When `value` is not a function.
- */
-export function assertFunction({
-    functionName,
-    name,
-    value,
-}: {
-    functionName: string;
-    name: string;
-    value: unknown;
-}): void {
-    if (typeof value !== "function") {
-        throw typeError({
-            functionName: functionName,
-            name,
-            requirement: "a function",
             received: value,
         });
     }
@@ -104,4 +59,49 @@ export function assertPredicate<Item>({
 }): PredicateType<Item> {
     assertFunction({ functionName: functionName, name, value: predicate });
     return predicate as PredicateType<Item>;
+}
+
+/** Whether `value` is a property key or a function. */
+export function isIterateeValue(
+    value: unknown,
+): value is IterateeType<unknown> {
+    return typeof value === "function" || isPropertyKey(value);
+}
+
+/**
+ * Throws when `value` is not a function.
+ *
+ * @throws {@link TypeError} When `value` is not a function.
+ */
+export function assertFunction({
+    functionName,
+    name,
+    value,
+}: {
+    functionName: string;
+    name: string;
+    value: unknown;
+}): void {
+    if (typeof value !== "function") {
+        throw typeError({
+            functionName: functionName,
+            name,
+            requirement: "a function",
+            received: value,
+        });
+    }
+}
+
+/**
+ * Whether `value` can be used as a property key.
+ *
+ * @returns `true` for a string, number, or symbol.
+ */
+export function isPropertyKey(value: unknown): value is PropertyKey {
+    const valueType = typeof value;
+    return (
+        valueType === "string" ||
+        valueType === "number" ||
+        valueType === "symbol"
+    );
 }

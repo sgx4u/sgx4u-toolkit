@@ -44,11 +44,13 @@ function getDamerauLevenshteinDistance(
 ```ts
 getDamerauLevenshteinDistance({ first: "kitten", second: "sitting" });
 // 3
+getDamerauLevenshteinDistance({ first: "ca", second: "abc" });
+// 2
 ```
 
 ## Edge cases
 
-A non-string returns `undefined`.
+A non-string returns `undefined`. This is the unrestricted distance, not the optimal string alignment variant: a swapped pair can still have text inserted between it, so `"ca"` to `"abc"` is 2, not 3, and the distance obeys the triangle inequality. Shared leading and trailing units are skipped first. What is left uses a table of `(first + 2) * (second + 2)` 32-bit integers, so two very long, very different strings need a lot of memory. An unknown `unit` throws `RangeError`, and a `unit` that is not a string throws `TypeError`.
 
 ## Related
 
