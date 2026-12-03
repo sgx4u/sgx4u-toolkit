@@ -133,13 +133,6 @@ function visitNode({
 }
 
 /**
- * @returns `true` when `node` can take part in a cycle.
- */
-function isObjectNode(node: unknown): node is object {
-    return typeof node === "object" && node !== null;
-}
-
-/**
  * @param childrenKey - Property used when `getChildren` is omitted.
  * @param getChildren - Optional child reader. It wins over `childrenKey`.
  * @returns The child array, or `undefined` when the node is a leaf.
@@ -162,4 +155,11 @@ function readChildren({
 
     const children = (node as Record<string, unknown>)[childrenKey];
     return Array.isArray(children) ? children : undefined;
+}
+
+/**
+ * @returns `true` when `node` can take part in a cycle.
+ */
+function isObjectNode(node: unknown): node is object {
+    return typeof node === "object" && node !== null;
 }

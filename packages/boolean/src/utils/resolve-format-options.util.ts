@@ -41,33 +41,54 @@ export function resolveFormatOptions({
     capitalizationPath: string;
 }): ResolvedFormatOptionsType {
     return {
-        style: readStyle(style, functionName, stylePath),
-        locale: readFormatLocale(locale, functionName, localePath),
-        capitalization: readCapitalization(
-            capitalization,
+        style: readChoice({
+            value: style,
+            choices: booleanFormatStyles,
+            defaultChoice: "true-false",
             functionName,
-            capitalizationPath,
-        ),
+            path: stylePath,
+        }),
+        locale: readFormatLocale(locale, functionName, localePath),
+        capitalization: readChoice({
+            value: capitalization,
+            choices: booleanCapitalizations,
+            defaultChoice: "lower",
+            functionName,
+            path: capitalizationPath,
+        }),
     };
 }
 
 /**
- * @returns `"true-false"` when omitted.
- * @throws {@link TypeError} When `style` is not a known style.
+ * The member of `choices` that equals `value`, or `defaultChoice` when
+ * `value` is omitted.
+ *
+ * @throws {@link TypeError} When `value` is provided and is not in `choices`.
  */
-function readStyle(
-    style: unknown,
-    functionName: string,
-    stylePath: string,
-): BooleanFormatStyleType {
-    if (style === undefined) return "true-false";
-    if (isBooleanFormatStyle(style)) return style;
+function readChoice<Choice extends string>({
+    value,
+    choices,
+    defaultChoice,
+    functionName,
+    path,
+}: {
+    value: unknown;
+    choices: readonly Choice[];
+    defaultChoice: Choice;
+    functionName: string;
+    path: string;
+}): Choice {
+    if (value === undefined) return defaultChoice;
+
+    const choice = choices.find((candidate) => candidate === value);
+    if (choice !== undefined) return choice;
+
     throw new TypeError(
         formatExpectedError(
             functionName,
-            stylePath,
-            `one of ${quotedList(booleanFormatStyles)}`,
-            style,
+            path,
+            `one of ${quotedList(choices)}`,
+            value,
         ),
     );
 }
@@ -91,41 +112,8 @@ function readFormatLocale(
     return locale;
 }
 
-/**
- * @returns `"lower"` when omitted.
- * @throws {@link TypeError} When `capitalization` is not a known setting.
- */
-function readCapitalization(
-    capitalization: unknown,
-    functionName: string,
-    capitalizationPath: string,
-): BooleanCapitalizationType {
-    if (capitalization === undefined) return "lower";
-    if (isBooleanCapitalization(capitalization)) return capitalization;
-    throw new TypeError(
-        formatExpectedError(
-            functionName,
-            capitalizationPath,
-            `one of ${quotedList(booleanCapitalizations)}`,
-            capitalization,
-        ),
-    );
-}
-
-function isBooleanFormatStyle(value: unknown): value is BooleanFormatStyleType {
-    return booleanFormatStyles.some((style) => style === value);
-}
-
 function quotedList(values: readonly string[]): string {
     const quoted = values.map((value) => JSON.stringify(value));
 
     return `${quoted.slice(0, -1).join(", ")}, or ${quoted.slice(-1).join("")}`;
-}
-
-function isBooleanCapitalization(
-    value: unknown,
-): value is BooleanCapitalizationType {
-    return booleanCapitalizations.some(
-        (capitalization) => capitalization === value,
-    );
 }
