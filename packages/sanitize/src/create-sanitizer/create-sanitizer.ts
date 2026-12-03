@@ -6,6 +6,7 @@ import {
     urlAttributes,
 } from "../constants/sanitizer-policy.constants.js";
 import { defaultSanitizerConfig } from "../default-sanitizer-config.js";
+import { toASCIILowerCase } from "../utils/to-ascii-lower-case.util.js";
 import {
     createSanitizerPolicy,
     sanitizeWithPolicy,
@@ -40,16 +41,15 @@ const allowedElementEntryKeys = new Set([
 const allowedAttributeEntryKeys = new Set(["name"]);
 
 /**
- * Returns a sanitizer that holds a validated, frozen policy.
+ * Returns a sanitizer that holds a validated, frozen policy and a `sanitizeHTML` method that applies it.
  *
  * An omitted `config`, or one with no fields, uses {@link defaultSanitizerConfig}.
  * An empty array on a field is a narrowing: `elements: []` allows no
- * elements. The returned object has the frozen `config` and a
- * `sanitizeHTML` method that applies it.
+ * elements.
  *
  * @param config - A partial policy. Unknown keys and unsafe values throw.
  * @returns A sanitizer with a frozen `config` and a `sanitizeHTML` method.
- * @throws {@link TypeError} When `config` is not a plain object, a field has the wrong type, or a key is unknown.
+ * @throws {@link TypeError} When `config` or an entry is not a plain object, a field has the wrong type, or a key is unknown.
  * @throws {@link RangeError} When a name is malformed, `idPrefix` is invalid, a forbidden element, attribute, or scheme is requested, or two fields conflict.
  * @example
  * createSanitizer().sanitizeHTML('<a href="javascript:x()" onclick="y()">Hi</a>')
@@ -57,7 +57,7 @@ const allowedAttributeEntryKeys = new Set(["name"]);
  */
 export function createSanitizer(config?: SanitizerConfigType): SanitizerType {
     if (config !== undefined && !isPlainObject(config)) {
-        throwTypeError("config", "an object", config);
+        throwTypeError("config", "a plain object", config);
     }
 
     const record = (config ?? {}) as Record<string, unknown>;
@@ -117,6 +117,15 @@ export function createSanitizer(config?: SanitizerConfigType): SanitizerType {
             throwRangeError(
                 "config.replaceWithChildrenElements",
                 "an element that can be unwrapped",
+                name,
+            );
+        }
+        // The HTML Sanitizer API rejects this pair as well. Honouring
+        // either list would silently ignore the other.
+        if (removedNames.has(name)) {
+            throwRangeError(
+                "config.replaceWithChildrenElements",
+                "an element that is not also in config.removeElements",
                 name,
             );
         }
@@ -213,14 +222,18 @@ function buildElementPolicies({
         for (const name of removedAttributes) attributes.delete(name);
     }
 
-    return [...attributesByName.entries()]
-        .sort(([left], [right]) => left.localeCompare(right))
-        .map(([name, attributes]) =>
-            Object.freeze({
-                name,
-                attributes: Object.freeze([...attributes].sort()),
-            }),
-        );
+    return (
+        [...attributesByName.entries()]
+            // Code-unit order, as for the other sorted lists. `localeCompare`
+            // would make the order depend on the default locale.
+            .sort(([left], [right]) => (left < right ? -1 : 1))
+            .map(([name, attributes]) =>
+                Object.freeze({
+                    name,
+                    attributes: Object.freeze([...attributes].sort()),
+                }),
+            )
+    );
 }
 
 /** Reads element entries, or the default when the field is omitted. */
@@ -236,7 +249,9 @@ function readElementEntries({
     allowAttributeLists: boolean;
 }): { name: string; attributes: string[]; removeAttributes: string[] }[] {
     const entries = value === undefined ? fallback : asArray(value, path);
-    return entries.map((entry, index) =>
+    // `Array.from` visits holes as `undefined`, so a sparse array throws
+    // the usual TypeError instead of leaving a hole in the result.
+    return Array.from(entries, (entry, index) =>
         readElementEntry(entry, `${path}[${index}]`, allowAttributeLists),
     );
 }
@@ -375,10 +390,10 @@ function readBooleanField(
  * with a letter, use only ASCII letters, digits, hyphens, and
  * underscores, and end with a hyphen or underscore. Ending with a
  * hyphen or underscore stops a short prefix such as `"co"` from
- * leaving `id="config"` unprefixed. Rejecting NUL and lone surrogates
- * keeps `startsWith` in line with the values that are written after
- * invalid scalars become U+FFFD, so a second pass does not double a
- * rewritten prefix.
+ * leaving `id="config"` unprefixed. The ASCII-only pattern also rules
+ * out NUL and lone surrogates, which keeps `startsWith` in line with
+ * the values that are written after invalid scalars become U+FFFD, so
+ * a second pass does not double a rewritten prefix.
  */
 function readIdPrefix(value: unknown, path: string): string | false {
     if (value === undefined) {
@@ -390,37 +405,18 @@ function readIdPrefix(value: unknown, path: string): string | false {
     if (typeof value !== "string") {
         throwTypeError(path, "a string, or false", value);
     }
-    if (!isValidIdPrefix(value)) {
+    if (!allowedIdPrefixPattern.test(value)) {
         throwRangeError(path, validIdPrefixExpected, value);
     }
     return value;
 }
 
-/** The `idPrefix` rule described in {@link readIdPrefix}. */
+/** The `idPrefix` rule described in {@link readIdPrefix}, for errors. */
 const validIdPrefixExpected =
     "a well-formed prefix that starts with a letter, contains only ASCII letters, digits, hyphens, or underscores, and ends with a hyphen or underscore, or false";
 
+/** The `idPrefix` rule described in {@link readIdPrefix}. */
 const allowedIdPrefixPattern = /^[A-Za-z][A-Za-z0-9_-]*[-_]$/u;
-
-/** Reports whether `value` contains a C0 or DEL control character. */
-function containsControlCharacter(value: string): boolean {
-    for (const char of value) {
-        const code = char.charCodeAt(0);
-        if (code <= 0x1f || code === 0x7f) {
-            return true;
-        }
-    }
-    return false;
-}
-
-/** Reports whether `value` is a usable `idPrefix` string. */
-function isValidIdPrefix(value: string): boolean {
-    return (
-        value === value.toWellFormed() &&
-        !containsControlCharacter(value) &&
-        allowedIdPrefixPattern.test(value)
-    );
-}
 
 /** Ensures `value` is an array and returns it. */
 function asArray(value: unknown, path: string): readonly unknown[] {
@@ -465,9 +461,16 @@ function assertKnownKeys(
     }
 }
 
-/** A non-null object that is not an array. */
+/**
+ * An object whose prototype is `null` or ends the chain, as
+ * `Object.prototype` does in any realm. Arrays, maps, dates, and class
+ * instances are not plain, so their entries cannot be mistaken for an
+ * empty config.
+ */
 function isPlainObject(value: unknown): value is Record<string, unknown> {
-    return typeof value === "object" && value !== null && !Array.isArray(value);
+    if (typeof value !== "object" || value === null) return false;
+    const prototype: object | null = Object.getPrototypeOf(value);
+    return prototype === null || Object.getPrototypeOf(prototype) === null;
 }
 
 /** `style`, `srcdoc`, and any name that looks like an event handler. */
@@ -520,18 +523,6 @@ function isName({
         }
     }
     return true;
-}
-
-/** Lowercases A–Z only, leaving every other code unit unchanged. */
-function toASCIILowerCase(value: string): string {
-    let result = "";
-    for (const character of value) {
-        result +=
-            character >= "A" && character <= "Z"
-                ? String.fromCharCode(character.charCodeAt(0) + 32)
-                : character;
-    }
-    return result;
 }
 
 function throwTypeError(path: string, expected: string, value: unknown): never {

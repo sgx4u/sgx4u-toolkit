@@ -2,7 +2,7 @@
 
 ESLint flat config for `@sgx4u` packages. It turns on TypeScript recommended rules, Prettier compatibility, and the Turborepo undeclared-env check. Unused variables and arguments that start with `_` are allowed. Pass `runtime`. Import rules then match that runtime.
 
-The rule covers a static `import`, `import()`, `require()`, and `import name = require(...)`. In the toolkit repository, `turbo boundaries` is the separate check for which packages may depend on each other. See [the runtime notes](../../../README.md#runtimes).
+The rule covers a static `import`, `import()`, `require()`, and `import name = require(...)`. A dynamic specifier is checked when it is a string or a template literal with no `${}`. One built at run time cannot be checked. In the toolkit repository, `turbo boundaries` is the separate check for which packages may depend on each other. See [the runtime notes](../../../README.md#runtimes).
 
 `import` loads `index.js` with `index.d.ts`.
 
@@ -43,12 +43,12 @@ export default defineRootConfig({
 
 ### `definePackageConfig`
 
-### `runtime`
+#### `runtime`
 
 - **Required:** yes
 - **Meaning:** `universal`, `edge`, or `node`. Any other value throws `TypeError`. The message names `runtime` and the received value.
 
-### `rootDir`
+#### `rootDir`
 
 - **Required:** yes
 - **Meaning:** Absolute path to the directory of the calling `eslint.config.js`. Pass `import.meta.dirname`. A missing or relative value throws `TypeError`. The message names `rootDir` and the received value.
@@ -59,7 +59,7 @@ The ignore list is `dist`, `coverage`, and `node_modules`. Files under `src` use
 
 ### `defineRootConfig`
 
-### `rootDir`
+#### `rootDir`
 
 - **Required:** yes
 - **Meaning:** Absolute path of the root `eslint.config.js`. Pass `import.meta.dirname`. The same `TypeError` and `path.resolve` rules as `definePackageConfig`.

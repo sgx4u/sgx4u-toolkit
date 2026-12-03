@@ -414,6 +414,21 @@ describe("truncateMarkdownToTokens", () => {
         expect(greek.markdown).toBe("Πώς είσαι; ");
         expect(english.markdown).not.toBe(greek.markdown);
     });
+
+    it("closes a cut fence with the document's own line break", () => {
+        const markdown =
+            "```js\r\nconst a = 1;\r\nconst b = 2;\r\nconst c = 3;\r\n```\r\n";
+        const result = truncateMarkdownToTokens({
+            markdown,
+            maxTokens: 40,
+            countTokens: (text) => text.length,
+            marker: null,
+            minimumCodeLines: 1,
+        });
+        expect(result.markdown).toBe(
+            "```js\r\nconst a = 1;\r\nconst b = 2;\r\n```\r\n",
+        );
+    });
 });
 
 describe("truncateMarkdownToTokens cost", () => {

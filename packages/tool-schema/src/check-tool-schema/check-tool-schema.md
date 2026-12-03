@@ -75,7 +75,7 @@ checkToolSchema({
 
 ## Edge cases
 
-Returns `undefined` when `schema` is not a schema. An entry in `schemas` that is not a schema adds one warning and is skipped. `schemas` that is not an array throws `TypeError`. The other throws match `toToolSchema`.
+Returns `undefined` when `schema` is not a schema. An entry in `schemas` that is not a schema, including `undefined`, adds one warning and is skipped. `schemas` that is not an array throws `TypeError`. The other throws match `toToolSchema`, and the messages name `checkToolSchema`.
 
 ## Related
 

@@ -1,12 +1,17 @@
 import type { RedactionDetectorType } from "../types/redaction-detector.type.js";
 import { createPatternDetector } from "../utils/pattern-detector.util.js";
+import { secretStart } from "../utils/secret-pattern.util.js";
 import { measureShannonEntropy } from "../utils/shannon-entropy.util.js";
 
 // gitleaks rule `aws-access-token`, without its undocumented `A3T?` prefix:
 // AKIA (long-term key), ASIA (temporary STS key), ABIA (STS service bearer
 // token), and ACCA (context-specific credential), then 16 base-32
 // characters, 20 in all.
-const AWSAccessKeyIDPattern = /\b(?:AKIA|ASIA|ABIA|ACCA)[A-Z2-7]{16}\b/g;
+// The start also allows an escaped newline, as in `secret-pattern.util.ts`.
+const AWSAccessKeyIDPattern = new RegExp(
+    secretStart + String.raw`(?:AKIA|ASIA|ABIA|ACCA)[A-Z2-7]{16}\b`,
+    "g",
+);
 // gitleaks' threshold. Over 200 000 random IDs, 0.02 % scored below it,
 // while repeated or alternating lookalikes such as `AKIAAAAA...` score
 // under 2.4.

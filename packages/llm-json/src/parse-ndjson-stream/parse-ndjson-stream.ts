@@ -31,7 +31,7 @@ import type {
  * the stream continues.
  *
  * @param options - `source`, plus optional `schema` and `maximumDepth`.
- * @returns One item per non-blank line, and partial items while the current line is still open.
+ * @returns One item per non-blank line, and partial items while the current line is still open. An unfinished last line ends with its latest partial item, not a copy of it.
  * @throws {TypeError} When `options` or `source` has the wrong type, or `schema` is not a Standard Schema.
  * @throws {RangeError} When `maximumDepth` is not an integer greater than or equal to 1.
  * @example
@@ -127,7 +127,7 @@ async function* iterateNDJSON<Output>(input: {
                 schema,
                 partial: true,
             });
-            if (settled) yield settled;
+            if (settled && !repeatsPartialItem(line, settled)) yield settled;
         }
     } finally {
         await iterator.return?.();
@@ -179,6 +179,23 @@ function partialItem<Output>(
         line: lineNumber,
         issues: [],
     };
+}
+
+/**
+ * True when the settled item for an unfinished last line says what the last
+ * partial item already said. The consumer has that value, so repeating it
+ * would only add a second identical item at the end of the stream.
+ */
+function repeatsPartialItem<Output>(
+    line: OpenLine,
+    settled: NDJSONStreamItem<Output>,
+): boolean {
+    return (
+        line.hasValue &&
+        !settled.complete &&
+        settled.issues.length === 0 &&
+        settled.value === line.value
+    );
 }
 
 async function settleLine<Output>(input: {

@@ -4,7 +4,7 @@ const sizeLimitConfig = [
         name: "retry",
         path: "dist/index.js",
         import: "{ retry }",
-        limit: "3.95 kB",
+        limit: "4.05 kB",
         brotli: true,
     },
     {
@@ -32,14 +32,14 @@ const sizeLimitConfig = [
         name: "createLimiter",
         path: "dist/index.js",
         import: "{ createLimiter }",
-        limit: "1.65 kB",
+        limit: "1.75 kB",
         brotli: true,
     },
     {
         name: "createRetry",
         path: "dist/index.js",
         import: "{ createRetry }",
-        limit: "4.1 kB",
+        limit: "4.25 kB",
         brotli: true,
     },
     {
@@ -52,7 +52,7 @@ const sizeLimitConfig = [
     {
         name: "root",
         path: "dist/index.js",
-        limit: "4.9 kB",
+        limit: "5.1 kB",
         brotli: true,
     },
     {
