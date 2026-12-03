@@ -1,5 +1,6 @@
+import { assert, bigInt, integer, property } from "fast-check";
 import { describe, expect, it } from "vitest";
-import { toBase } from "../index.js";
+import { fromBase, toBase } from "../index.js";
 
 describe("toBase", () => {
     it("covers the documented behavior", () => {
@@ -83,4 +84,31 @@ describe("toBase digits, signs, and padding", () => {
             expect(() => toBase({ value: 5, base })).toThrow(RangeError);
         },
     );
+});
+
+describe("toBase with very large integers", () => {
+    it("writes a 400,000-bit integer in base 2 without a per-digit loop", () => {
+        const text = toBase({ value: 2n ** 400_000n, base: 2 });
+
+        expect(text).toBe(`1${"0".repeat(400_000)}`);
+    });
+
+    it("round-trips bigints through every base", () => {
+        assert(
+            property(
+                bigInt({ min: -(2n ** 200n), max: 2n ** 200n }),
+                integer({ min: 2, max: 36 }),
+                (value, base) => {
+                    const text = toBase({ value, base });
+
+                    expect(
+                        BigInt(
+                            fromBase({ value: text ?? "", base }) ?? Number.NaN,
+                        ),
+                    ).toBe(value);
+                },
+            ),
+            { numRuns: 300, seed: 20_261_203 },
+        );
+    });
 });

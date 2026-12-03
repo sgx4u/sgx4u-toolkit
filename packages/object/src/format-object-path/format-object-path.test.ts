@@ -1,3 +1,4 @@
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { parseObjectPath } from "../parse-object-path/parse-object-path.js";
 import type { FormatObjectPathArgumentsType } from "./format-object-path.type.js";
@@ -174,4 +175,106 @@ describe("formatObjectPath segments that cannot be written", () => {
             formatObjectPath({ segments, pathStyle: "dot" }),
         ).toBeUndefined();
     });
+});
+
+describe("formatObjectPath empty segments and delimiter-like endings", () => {
+    it.each([
+        { scenario: "only an empty key", segments: [""], expected: "[]" },
+        {
+            scenario: "a leading empty key",
+            segments: ["", "a"],
+            expected: "[].a",
+        },
+        {
+            scenario: "a trailing empty key",
+            segments: ["a", ""],
+            expected: "a[]",
+        },
+        {
+            scenario: "an empty key between keys",
+            segments: ["a", "", "b"],
+            expected: "a[].b",
+        },
+        {
+            scenario: "an empty key after an index",
+            segments: [0, ""],
+            expected: "[0][]",
+        },
+        {
+            scenario: "two empty keys",
+            segments: ["", ""],
+            expected: "[][]",
+        },
+    ])("writes $scenario as brackets", ({ segments, expected }) => {
+        expect(formatObjectPath({ segments })).toBe(expected);
+        expect(parseObjectPath(expected)).toEqual(segments);
+    });
+
+    it("writes an empty key in a JSON Pointer as an empty token", () => {
+        expect(
+            formatObjectPath({
+                segments: ["", "a"],
+                pathStyle: "json-pointer",
+            }),
+        ).toBe("//a");
+    });
+
+    it("keeps a key that ends in the start of the delimiter apart from the delimiter", () => {
+        const segments = ["a:", "b"];
+        const text = formatObjectPath({ segments, pathDelimiter: "::" });
+
+        expect(text).toBe("a\\:::b");
+        expect(
+            parseObjectPath({ path: text ?? "", pathDelimiter: "::" }),
+        ).toEqual(segments);
+    });
+
+    it("escapes each overlapping delimiter start in a key", () => {
+        const segments = ["a:::b"];
+        const text = formatObjectPath({ segments, pathDelimiter: "::" });
+
+        expect(text).toBe("a\\:\\::b");
+        expect(
+            parseObjectPath({ path: text ?? "", pathDelimiter: "::" }),
+        ).toEqual(segments);
+    });
+
+    it.each([".", "::", "->", "/", "|", " ", "x"])(
+        "parses back every list of keys and indexes it formats with the delimiter %j",
+        (pathDelimiter) => {
+            const characters = fc.constantFrom(
+                "a",
+                "0",
+                "1",
+                pathDelimiter.charAt(0),
+                pathDelimiter.charAt(pathDelimiter.length - 1),
+                "[",
+                "]",
+                "\\",
+                "~",
+                "",
+            );
+            const segment = fc.oneof(
+                fc.string({ maxLength: 4, unit: characters }),
+                fc.nat(20),
+            );
+
+            fc.assert(
+                fc.property(fc.array(segment, { maxLength: 5 }), (segments) => {
+                    const text = formatObjectPath({ segments, pathDelimiter });
+                    const expected = segments.map((entry) =>
+                        typeof entry === "string" &&
+                        /^(0|[1-9]\d*)$/.test(entry)
+                            ? Number(entry)
+                            : entry,
+                    );
+
+                    expect(
+                        parseObjectPath({ path: text ?? "", pathDelimiter }),
+                    ).toEqual(expected);
+                }),
+                { numRuns: 300, seed: 20_261_203 },
+            );
+        },
+    );
 });

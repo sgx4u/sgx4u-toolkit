@@ -48,7 +48,7 @@ getStringLength({ value: "a😀" });
 
 ## Edge cases
 
-A family emoji is one grapheme. An unknown `unit` throws `RangeError`.
+A family emoji is one grapheme. An unknown `unit` throws `RangeError`. Throws `TypeError` when `unit` is present and is not a string.
 
 ## Related
 

@@ -44,16 +44,16 @@ export function getInitials(valueOrOptions: unknown): string | undefined {
         locale === undefined
             ? splitIntoWords({ value: resolved.value })
             : splitIntoWords({ value: resolved.value, options: { locale } });
-    const initials = words.map(
-        (word) =>
-            splitIntoUnits({
-                value: word,
-                unit: "grapheme",
-                locale: resolved.options.locale,
-            })[0] as string,
-    );
-    return initials
+    return words
         .slice(0, resolved.options.maximumLength)
+        .map(
+            (word) =>
+                splitIntoUnits({
+                    value: word,
+                    unit: "grapheme",
+                    locale: resolved.options.locale,
+                })[0] as string,
+        )
         .join("")
         .toLocaleUpperCase(localeForIntl(resolved.options.locale));
 }

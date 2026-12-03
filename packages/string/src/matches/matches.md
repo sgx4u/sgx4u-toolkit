@@ -39,4 +39,4 @@ matches({ value: "hello", pattern: "ell" });
 
 ## Edge cases
 
-The caller's `RegExp` `lastIndex` is restored.
+The caller's `RegExp` `lastIndex` is restored. Throws `TypeError` when `pattern` is neither a string nor a `RegExp`.

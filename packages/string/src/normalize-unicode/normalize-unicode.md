@@ -42,4 +42,4 @@ normalizeUnicode("e\u0301");
 
 ## Edge cases
 
-An unknown `form` throws `RangeError`. A non-string returns `undefined`.
+An unknown `form` throws `RangeError`. A non-string returns `undefined`. Throws `TypeError` when `form` is present and is not a string.
