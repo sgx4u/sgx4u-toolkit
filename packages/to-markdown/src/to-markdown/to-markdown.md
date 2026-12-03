@@ -33,12 +33,12 @@ function toMarkdown(
 - **Default:** `"default"`
 - **Meaning:** Which elements to leave out. `"default"` keeps every readable element. `"llm"` also removes page chrome, hidden content, empty links, and tracking images, so a prompt holds what the page says; the rules are in Edge cases. Any other string throws `RangeError`, and a value that is not a string throws `TypeError`.
 
-### `baseURL`
+### `baseUrl`
 
 - **Type:** `string`
 - **Required:** no
 - **Default:** `undefined`, which keeps every URL as written
-- **Meaning:** Absolute URL that relative `href` and `src` values are resolved against with `new URL(value, baseURL)`. A value the URL parser rejects is kept as written.
+- **Meaning:** Absolute URL that relative `href` and `src` values are resolved against with `new URL(value, baseUrl)`. A value the URL parser rejects is kept as written.
 
 ### `dropElements`
 
@@ -99,7 +99,7 @@ toMarkdown(
 
 toMarkdown({
     html: '<nav>Menu</nav><a href="/docs">Docs</a>',
-    baseURL: "https://example.com/",
+    baseUrl: "https://example.com/",
     dropElements: ["nav"],
 });
 // { markdown: "[Docs](https://example.com/docs)", truncated: false, omittedBlocks: 0, estimatedTokens: 8 }
@@ -153,6 +153,6 @@ Spans are not representable in a pipe table, so they are laid out to keep every 
 
 The `llm` preset removes more, so that only what the page says reaches a prompt. It removes `nav`, `aside`, `form`, `button`, and `dialog` with their content, any element with the `hidden` attribute or `aria-hidden="true"`, and any element whose `role` includes `navigation`, `banner`, `contentinfo`, or `complementary`. A `header` or `footer` is removed only when it is not inside `article`, `aside`, `blockquote`, `figure`, `main`, `nav`, or `section`, because inside those it holds a title, a byline, or a quote's source, and removing it would delete content. A link with no visible text or image, such as an icon-only link whose icon was removed, is removed, and so is a list item that is left with nothing. A link whose `href` starts with `javascript:`, `vbscript:`, or `data:` keeps its text without the link; browsers ignore leading control characters and spaces and any tab or newline in a scheme, so `java<tab>script:` is caught too. An `img` that is 1×1 (or 0×0) by its `width` and `height` attributes, or by `width` and `height` in `style`, is removed as a tracking pixel, and an `img` with a `data:` source keeps only its alt text. The checks run after `dropElements`, so a link whose only content you dropped is removed as well. Whitespace is collapsed the same way in both presets.
 
-A first argument that is neither a string nor an options object throws `TypeError`. With an options object, a non-string `html`, a non-string `preset`, a non-string `baseURL`, a `dropElements` that is not an array, or an entry that is not a string throws `TypeError`, a `countTokens` that is not a function or a `truncationMarker` that is not a function or `null` also throws `TypeError`, and a `baseURL` that is not an absolute URL throws `RangeError`, as do a `maxTokens` or `minimumCodeLines` that is not a positive integer and a `countTokens` that returns anything but a non-negative finite number. Each message names the option path and the received value. An option set to `undefined` uses its default.
+A first argument that is neither a string nor an options object throws `TypeError`. With an options object, a non-string `html`, a non-string `preset`, a non-string `baseUrl`, a `dropElements` that is not an array, or an entry that is not a string throws `TypeError`, a `countTokens` that is not a function or a `truncationMarker` that is not a function or `null` also throws `TypeError`, and a `baseUrl` that is not an absolute URL throws `RangeError`, as do a `maxTokens` or `minimumCodeLines` that is not a positive integer and a `countTokens` that returns anything but a non-negative finite number. Each message names the option path and the received value. An option set to `undefined` uses its default.
 
 `maxTokens`, `countTokens`, `truncationMarker`, and `minimumCodeLines` are checked on every call, even when the HTML fits. Text cut by `maxTokens` has no trailing blank lines. When nothing fits and the marker is `null`, the result is `""` with `truncated` set. A custom `truncationMarker` that returns something other than a string throws `TypeError`.

@@ -13,7 +13,7 @@ import type {
  */
 export type ConversionSettingsType = {
     preset: ToMarkdownPresetType | undefined;
-    baseURL: string | undefined;
+    baseUrl: string | undefined;
     /** Lowercased element names. */
     dropElements: readonly string[] | undefined;
     maxTokens: number | undefined;
@@ -25,7 +25,7 @@ export type ConversionSettingsType = {
 
 export const emptySettings: ConversionSettingsType = {
     preset: undefined,
-    baseURL: undefined,
+    baseUrl: undefined,
     dropElements: undefined,
     maxTokens: undefined,
     countTokens: undefined,
@@ -62,7 +62,7 @@ export function readSettings(
 
     return {
         preset: readPreset(source.preset, fail),
-        baseURL: readBaseURL(source.baseURL, fail),
+        baseUrl: readBaseUrl(source.baseUrl, fail),
         dropElements: readDropElements(source.dropElements, fail),
         maxTokens: readPositiveInteger(source.maxTokens, "maxTokens", fail),
         countTokens: readFunction(source.countTokens, "countTokens", fail),
@@ -82,7 +82,7 @@ export function mergeSettings(
 ): ConversionSettingsType {
     return {
         preset: call.preset ?? stored.preset,
-        baseURL: call.baseURL ?? stored.baseURL,
+        baseUrl: call.baseUrl ?? stored.baseUrl,
         dropElements: call.dropElements ?? stored.dropElements,
         maxTokens: call.maxTokens ?? stored.maxTokens,
         countTokens: call.countTokens ?? stored.countTokens,
@@ -117,20 +117,20 @@ function readPreset(
     );
 }
 
-function readBaseURL(baseURL: unknown, fail: FailType): string | undefined {
-    if (baseURL === undefined) {
+function readBaseUrl(baseUrl: unknown, fail: FailType): string | undefined {
+    if (baseUrl === undefined) {
         return undefined;
     }
-    if (typeof baseURL !== "string") {
-        return fail(TypeError, "baseURL", "a string", baseURL);
+    if (typeof baseUrl !== "string") {
+        return fail(TypeError, "baseUrl", "a string", baseUrl);
     }
     try {
-        new URL(baseURL);
+        new URL(baseUrl);
     } catch {
-        return fail(RangeError, "baseURL", "an absolute URL", baseURL);
+        return fail(RangeError, "baseUrl", "an absolute URL", baseUrl);
     }
 
-    return baseURL;
+    return baseUrl;
 }
 
 function readDropElements(

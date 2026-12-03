@@ -4,7 +4,7 @@ import {
     initialInlineState,
     readAttribute,
     renderInlineContent,
-    type HTMLElementNodeType,
+    type HtmlElementNodeType,
     type RenderOptionsType,
 } from "./render-inline.js";
 
@@ -58,7 +58,7 @@ export type RenderedTableType = {
  * into it with spaces between the blocks.
  */
 export function renderTable(
-    table: HTMLElementNodeType,
+    table: HtmlElementNodeType,
     options: RenderOptionsType,
 ): RenderedTableType {
     const { rows, outsideNodes } = collectRows(table);
@@ -110,7 +110,7 @@ const delimiters = {
  * starts, so rows are also looked for inside them. Cells written directly
  * in a table or section, without a `tr`, form a row of their own.
  */
-function collectRows(table: HTMLElementNodeType): {
+function collectRows(table: HtmlElementNodeType): {
     rows: RowType[];
     outsideNodes: HTMLNodeType[];
 } {
@@ -286,7 +286,7 @@ function trimEmptyEnd(texts: readonly string[]): string[] {
     return texts.slice(0, end);
 }
 
-function readCell(node: HTMLElementNodeType): CellType {
+function readCell(node: HtmlElementNodeType): CellType {
     return {
         nodes: node.children,
         columnSpan: readSpan(node, "colspan", maximumColumnSpan) || 1,
@@ -355,7 +355,7 @@ function placeWithSpans(
  * and a missing or negative value is 1. Returns 0 for an explicit 0.
  */
 function readSpan(
-    node: HTMLElementNodeType,
+    node: HtmlElementNodeType,
     name: string,
     maximum: number,
 ): number {
@@ -365,7 +365,7 @@ function readSpan(
 }
 
 /** Reads `text-align` from `style`, which wins over the `align` attribute. */
-function readAlignment(node: HTMLElementNodeType): AlignmentType | undefined {
+function readAlignment(node: HtmlElementNodeType): AlignmentType | undefined {
     let alignment: AlignmentType | undefined;
     for (const match of (readAttribute(node, "style") ?? "").matchAll(
         /(?:^|;)\s*text-align\s*:\s*([a-z]+)\s*(?:!\s*important\s*)?(?=;|$)/gi,

@@ -15,3 +15,5 @@ Fixed: `toMarkdown` and `createMarkdownConverter` keep a no-break space or any o
 Fixed: `toMarkdown` and `createMarkdownConverter` escape a line of dashes of any length, and a backslash before whitespace. `<br>` followed by `--` turned the paragraph into a heading, a `--` list item read as a thematic break, a rule as the first thing in a `-` list item did too, and `Hi!<a href="/x">there</a>` became an image.
 
 Fixed: `toMarkdown` and `createMarkdownConverter` remove a paragraph, heading, or term that holds only no-break spaces or zero-width characters. `<p>&nbsp;</p>` left a block with an invisible character in it.
+
+Changed: `toMarkdown` and `createMarkdownConverter` now take `baseUrl` instead of `baseURL`. Internal identifiers such as `applyLlmPreset` follow the same ordinary-word rule. Names imported from `@sgx4u/string`, such as `parseHTMLFragment` and `HTMLNodeType`, are unchanged.

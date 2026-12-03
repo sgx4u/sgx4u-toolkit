@@ -20,8 +20,8 @@ import type {
  * converters share nothing, and the package function keeps its own
  * defaults.
  *
- * @throws {TypeError} When `config` is not an object, or `preset`, `baseURL`, `dropElements`, `countTokens`, or `truncationMarker` has the wrong type.
- * @throws {RangeError} When `baseURL` is not an absolute URL, `preset` is not `"default"` or `"llm"`, or `maxTokens` or `minimumCodeLines` is not a positive integer.
+ * @throws {TypeError} When `config` is not an object, or `preset`, `baseUrl`, `dropElements`, `countTokens`, or `truncationMarker` has the wrong type.
+ * @throws {RangeError} When `baseUrl` is not an absolute URL, `preset` is not `"default"` or `"llm"`, or `maxTokens` or `minimumCodeLines` is not a positive integer.
  * @example
  * createMarkdownConverter({ preset: "llm" }).toMarkdown(
  *     "<nav>Menu</nav><p>Hi</p>",

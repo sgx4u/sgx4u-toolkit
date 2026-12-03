@@ -27,7 +27,7 @@ export type ToMarkdownArgumentsType = {
      *
      * @defaultValue `undefined`, which keeps every URL as written
      */
-    baseURL?: string;
+    baseUrl?: string;
 
     /**
      * More element names to remove with their content, on top of the

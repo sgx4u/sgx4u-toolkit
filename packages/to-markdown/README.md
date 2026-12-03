@@ -61,7 +61,7 @@ toMarkdown("<h1>Hi</h1><p>A <b>bold</b> move.</p>");
 
 toMarkdown({
     html: '<nav>Menu</nav><p>See <a href="/docs">the docs</a>.</p>',
-    baseURL: "https://example.com/",
+    baseUrl: "https://example.com/",
     dropElements: ["nav"],
 }).markdown;
 // "See [the docs](https://example.com/docs)."
@@ -99,7 +99,7 @@ toPrompt.toMarkdown("<nav>Menu</nav><p>Hi</p>");
 
 <h2 id="conventions">📐 API conventions</h2>
 
-`toMarkdown` takes the HTML string directly, or one flat options object with an `html` field. It never throws for any HTML, including malformed HTML. It throws a built-in error only for a programming mistake, such as a first argument that is not a string or an object, a `baseURL` that is not an absolute URL, or a `maxTokens` that is not a positive integer. The same applies to the options in `createMarkdownConverter`, with paths such as `config.maxTokens`. The message names the argument and the received value. An option set to `undefined` uses its default.
+`toMarkdown` takes the HTML string directly, or one flat options object with an `html` field. It never throws for any HTML, including malformed HTML. It throws a built-in error only for a programming mistake, such as a first argument that is not a string or an object, a `baseUrl` that is not an absolute URL, or a `maxTokens` that is not a positive integer. The same applies to the options in `createMarkdownConverter`, with paths such as `config.maxTokens`. The message names the argument and the received value. An option set to `undefined` uses its default.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
