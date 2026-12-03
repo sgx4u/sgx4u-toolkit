@@ -189,6 +189,55 @@ jobs:
             - name: Test affected packages on Node.js 22
               run: pnpm exec turbo run test --affected
 
+    # The setup action pins Node.js 24, and pnpm 11 needs Node.js 22.13 or
+    # newer, so this job installs and builds on Node.js 24 and then runs the
+    # tests of the built packages on Node.js 22.12.0, the oldest version that
+    # published packages declare (node >=22.12). Only vitest runs on 22.12.0,
+    # so the workspace engineStrict setting never sees that version. The
+    # packages under packages/config are workspace tooling and are not
+    # published, so they are skipped. The newer 22.x test is test-node-22.
+    test-node-22-12:
+        name: test-node-22-12
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        permissions:
+            contents: read
+        steps:
+            - name: Check out repository
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+
+            - name: Set up the workspace
+              uses: ./.github/actions/setup
+              env:
+                  TURBO_TOKEN_INPUT: ${{ secrets.TURBO_TOKEN }}
+                  TURBO_TEAM_INPUT: ${{ vars.TURBO_TEAM }}
+                  TURBO_SIGNATURE_INPUT: ${{ secrets.TURBO_REMOTE_CACHE_SIGNATURE_KEY }}
+
+            - name: Build packages
+              run: pnpm exec turbo run build
+
+            - name: Install Node.js 22.12.0
+              uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+              with:
+                  node-version: "22.12.0"
+                  package-manager-cache: false
+
+            - name: Test the built packages on Node.js 22.12.0
+              run: |
+                  test "$(node --version)" = "v22.12.0"
+                  failed=0
+                  for package_directory in packages/*/; do
+                    if [ "${package_directory}" = "packages/config/" ]; then
+                      continue
+                    fi
+                    echo "::group::${package_directory}"
+                    (cd "${package_directory}" && ./node_modules/.bin/vitest run) || failed=1
+                    echo "::endgroup::"
+                  done
+                  exit "${failed}"
+
     test-time-zones:
         name: test-time-zones
         runs-on: ubuntu-latest
