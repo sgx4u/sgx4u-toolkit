@@ -62,7 +62,7 @@ findClosestMatches({ value: "cat", candidates: ["car", "dog"] });
 
 ## Edge cases
 
-A non-string `value` returns `undefined`.
+A non-string `value` returns `undefined`. Throws `TypeError` when `candidates` is not an array, or a number option has the wrong type. Throws `RangeError` when `algorithm` is unknown, `minimumScore` is not finite, or `limit` is negative or not an integer.
 
 ## Related
 

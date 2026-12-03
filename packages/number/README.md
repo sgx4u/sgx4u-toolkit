@@ -347,7 +347,7 @@ Ordinal text in the root formatter is first-class for English (`st`, `nd`, `rd`,
 
 - [`sum`](./src/sum/sum.md) Sums finite numbers with sumPrecise. An empty list is `0`.
 - [`product`](./src/product/product.md) Multiplies finite numbers. An empty list is `1`.
-- [`mean`](./src/mean/mean.md) Returns the arithmetic mean. An empty list returns `undefined`.
+- [`mean`](./src/mean/mean.md) Returns the arithmetic mean, rounded once from the exact values. An empty list, a non-finite value, or a sum that overflows a double returns `undefined`.
 - [`median`](./src/median/median.md) Returns the median of a copy of `values`. The input is not mutated. An empty list or a non-finite value returns `undefined`.
 - [`getMode`](./src/get-mode/get-mode.md) Returns the unique most frequent finite value. An empty list or a tie returns `undefined`.
 - [`getModes`](./src/get-modes/get-modes.md) Returns every finite value with the highest frequency, sorted ascending. An empty list or a non-finite value returns an empty list.
@@ -391,7 +391,7 @@ Ordinal text in the root formatter is first-class for English (`st`, `nd`, `rd`,
 - [`parseHexadecimal`](./src/parse-hexadecimal/parse-hexadecimal.md) Parses a hexadecimal integer, with an optional `0x` prefix.
 - [`parseOctal`](./src/parse-octal/parse-octal.md) Parses an octal integer, with an optional `0o` prefix.
 - [`toRomanNumeral`](./src/to-roman-numeral/to-roman-numeral.md) Converts an integer to a Roman numeral. Standard numerals cover 1 to 3999. `style: "extended"` covers 1 to 3999999 using parentheses for thousands, so 4000 is `(IV)`.
-- [`fromRomanNumeral`](./src/from-roman-numeral/from-roman-numeral.md) Parses a case-insensitive Roman numeral. Standard subtractive forms are accepted. Empty text and invalid sequences such as `IIX` return `undefined`. The extended parenthetical form is accepted.
+- [`fromRomanNumeral`](./src/from-roman-numeral/from-roman-numeral.md) Parses a case-insensitive Roman numeral. Standard subtractive forms are accepted. Empty text and invalid sequences such as `IIX` return `undefined`. The extended parenthetical form is accepted for `4000` and above.
 
 ### BigInt
 

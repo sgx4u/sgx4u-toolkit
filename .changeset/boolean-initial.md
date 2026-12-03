@@ -18,6 +18,8 @@ Fixed: `parseBoolean` accepts unaccented `οχι` for locale `el`. Greek upperca
 
 Fixed: `parseBoolean` with `lenient` counts a key as neighboring only when the two keys share an edge or a corner. `jes` and `go` do not match `yes` or `no`.
 
+Fixed: `impliesPass` returns a boolean. It returned the consequent's own result, so a predicate that returned a string or a number gave back that value. `allPass`, `anyPass`, `nonePass`, `exactlyOnePass`, and `negate` already returned a boolean.
+
 Added: `isParseableBoolean` reports whether `parseBoolean` would return a boolean for the same value, ignoring `fallback`.
 
 Added: `getBooleanWords` returns the built-in truthy and falsy words. `listBooleanLocales` lists the supported language subtags.

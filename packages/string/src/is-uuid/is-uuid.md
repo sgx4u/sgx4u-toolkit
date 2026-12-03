@@ -47,7 +47,7 @@ isUUID("00000000-0000-0000-0000-000000000000");
 
 ## Edge cases
 
-Braces are rejected. `urn:uuid:` is accepted only when `allowURN` is true. Version 9 throws `RangeError`.
+Braces are rejected. `urn:uuid:` is accepted only when `allowURN` is true. Version 9 throws `RangeError`. Throws `TypeError` when an option has the wrong type.
 
 ## Related
 
