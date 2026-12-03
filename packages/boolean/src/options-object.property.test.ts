@@ -10,13 +10,20 @@ import {
 
 const propertyParameters = { numRuns: 80, seed: 20_261_203 };
 
-const optionsObjectFunctions = [
+/** One callable type so the five option functions can be looped over. */
+type OptionsObjectFunction = {
+    name: string;
+    path: "input" | "config";
+    fn: (input: never) => unknown;
+};
+
+const optionsObjectFunctions: readonly OptionsObjectFunction[] = [
     { name: "formatBoolean", path: "input", fn: formatBoolean },
     { name: "getBooleanWords", path: "input", fn: getBooleanWords },
     { name: "implies", path: "input", fn: implies },
     { name: "impliesPass", path: "input", fn: impliesPass },
     { name: "createBoolean", path: "config", fn: createBoolean },
-] as const;
+];
 
 const arrayArbitrary = fc.oneof(
     fc.array(fc.jsonValue(), { maxLength: 8 }),
