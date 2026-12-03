@@ -27,6 +27,7 @@
         "@commitlint/config-conventional": "catalog:",
         "@sgx4u/eslint-config": "workspace:*",
         "@sgx4u/prettier-config": "workspace:*",
+        "@sgx4u/tsconfig": "workspace:*",
         "@turbo/gen": "catalog:",
         "@types/node": "catalog:",
         "eslint": "catalog:",

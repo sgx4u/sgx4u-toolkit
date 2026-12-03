@@ -107,6 +107,9 @@ importers:
       '@sgx4u/prettier-config':
         specifier: workspace:*
         version: link:packages/config/prettier-config
+      '@sgx4u/tsconfig':
+        specifier: workspace:*
+        version: link:packages/config/tsconfig
       '@turbo/gen':
         specifier: 'catalog:'
         version: 2.11.13(@types/node@26.6.8)
