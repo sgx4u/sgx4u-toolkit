@@ -279,6 +279,209 @@ export function adjacentOccurrence({
     return direction > 0 ? found[0] : found[found.length - 1];
 }
 
+/** @param line - A `DTSTART` line. */
+function parseStart({
+    line,
+    functionName,
+}: {
+    line: string;
+    functionName: string;
+}): { start: Date; timeZone?: string } | undefined {
+    const match = /^DTSTART(?:;TZID=([^:]+))?:(\d{8}(?:T\d{6}Z?)?)$/i.exec(
+        line.trim(),
+    );
+    if (match === null) return undefined;
+
+    const zone = match[1];
+    const stamp = parseStamp({
+        functionName: functionName,
+        stamp: match[2] as string,
+        timeZone: zone ?? "UTC",
+    });
+    if (stamp === undefined) return undefined;
+
+    return zone === undefined
+        ? { start: stamp }
+        : {
+              start: stamp,
+              timeZone: resolveTimeZone({ functionName, timeZone: zone }),
+          };
+}
+
+/** @returns `false` when the part is not valid. */
+function applyPart({
+    rule,
+    name,
+    raw,
+    functionName,
+}: {
+    functionName: string;
+    rule: Partial<RecurrenceRuleType>;
+    name: string;
+    raw: string;
+}): boolean {
+    const key = name.toUpperCase();
+    if (key === "FREQ") {
+        const frequency = raw.toLowerCase();
+        if (!(frequencies as readonly string[]).includes(frequency)) {
+            return false;
+        }
+        rule.frequency = frequency as RecurrenceFrequencyType;
+
+        return true;
+    }
+
+    if (key === "INTERVAL") {
+        const interval = Number(raw);
+        if (!Number.isInteger(interval) || interval < 1) return false;
+
+        rule.interval = interval;
+        return true;
+    }
+
+    if (key === "COUNT") {
+        const count = Number(raw);
+        if (!Number.isInteger(count) || count < 1) return false;
+
+        rule.count = count;
+        return true;
+    }
+
+    if (key === "UNTIL") {
+        const until = parseStamp({
+            functionName: functionName,
+            stamp: raw,
+            timeZone: "UTC",
+        });
+        if (until === undefined) return false;
+
+        rule.until = until;
+        return true;
+    }
+
+    if (key === "WKST") {
+        const weekday = weekdayToken(raw);
+        if (weekday === undefined) return false;
+
+        rule.weekStart = weekday;
+        return true;
+    }
+
+    if (key === "BYDAY") {
+        const weekdays = raw.split(",").map(parseWeekdayToken);
+        if (weekdays.some((weekday) => weekday === undefined)) return false;
+
+        rule.byWeekday = weekdays as RecurrenceWeekdayType[];
+        return true;
+    }
+
+    const numbers = raw.split(",").map(Number);
+    if (numbers.some((value) => !Number.isInteger(value))) return false;
+    if (key === "BYMONTH") {
+        rule.byMonth = numbers;
+    } else if (key === "BYWEEKNO") {
+        rule.byWeekNumber = numbers;
+    } else if (key === "BYYEARDAY") {
+        rule.byYearDay = numbers;
+    } else if (key === "BYMONTHDAY") {
+        rule.byMonthDay = numbers;
+    } else if (key === "BYHOUR") {
+        rule.byHour = numbers;
+    } else if (key === "BYMINUTE") {
+        rule.byMinute = numbers;
+    } else if (key === "BYSECOND") {
+        rule.bySecond = numbers;
+    } else if (key === "BYSETPOS") {
+        rule.bySetPosition = numbers;
+    } else {
+        return false;
+    }
+
+    return true;
+}
+
+/**
+ * @param line - An `RDATE` or `EXDATE` line.
+ * @param timeZone - The rule zone used when a stamp has none.
+ */
+function parseDateList({
+    functionName,
+    line,
+    timeZone,
+}: {
+    functionName: string;
+    line: string;
+    timeZone: string | undefined;
+}): Date[] | undefined {
+    const text = line.slice(line.indexOf(":") + 1);
+    const dates: Date[] = [];
+    for (const stamp of text.split(",")) {
+        const parsed = parseStamp({
+            functionName: functionName,
+            stamp: stamp.trim(),
+            timeZone: timeZone ?? "UTC",
+        });
+        if (parsed === undefined) return undefined;
+
+        dates.push(parsed);
+    }
+
+    return dates;
+}
+
+function formatStart({
+    date,
+    timeZone,
+}: {
+    date: Date;
+    timeZone: string | undefined;
+}): string {
+    if (timeZone === undefined) {
+        return `DTSTART:${formatStamp({ date, timeZone: "UTC" })}`;
+    }
+
+    return `DTSTART;TZID=${timeZone}:${formatStamp({ date, timeZone })}`;
+}
+
+/** @param timeZone - The zone, or UTC for a `Z` stamp. */
+function formatStamp({
+    date,
+    timeZone,
+}: {
+    date: Date;
+    timeZone: string;
+}): string {
+    const parts = readDateParts({
+        epochMilliseconds: date.getTime(),
+        timeZone,
+    });
+    const stamp = `${pad({ value: parts.year, width: 4 })}${pad({ value: parts.month, width: 2 })}${pad({ value: parts.day, width: 2 })}T${pad({ value: parts.hour, width: 2 })}${pad({ value: parts.minute, width: 2 })}${pad({ value: parts.second, width: 2 })}`;
+
+    return timeZone === "UTC" ? `${stamp}Z` : stamp;
+}
+
+/** @param values - The values, when the rule has them. */
+function pushList({
+    parts,
+    name,
+    values,
+}: {
+    parts: string[];
+    name: string;
+    values: readonly number[] | undefined;
+}): void {
+    if (values !== undefined && values.length > 0) {
+        parts.push(`${name}=${values.join(",")}`);
+    }
+}
+
+function formatWeekday(weekday: RecurrenceWeekdayType): string {
+    const token = weekdayTokens[weekday.weekday - 1] as string;
+    return weekday.occurrence === undefined
+        ? token
+        : `${weekday.occurrence}${token}`;
+}
+
 /** @returns Occurrences from the start through `until`, oldest first. */
 function generateOccurrences({
     rule,
@@ -376,6 +579,116 @@ function generateOccurrences({
         .map((instant) => new Date(instant));
 }
 
+/** @param stamp - `YYYYMMDD` or `YYYYMMDDTHHMMSS` with an optional `Z`. */
+function parseStamp({
+    stamp,
+    timeZone,
+    functionName,
+}: {
+    functionName: string;
+    stamp: string;
+    timeZone: string;
+}): Date | undefined {
+    const match = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z)?)?$/.exec(
+        stamp,
+    );
+    if (match === null) return undefined;
+
+    const zone = match[7] === "Z" ? "UTC" : timeZone;
+    try {
+        return new Date(
+            instantFromWallTime({
+                functionName: functionName,
+                parts: {
+                    year: Number(match[1]),
+                    month: Number(match[2]),
+                    day: Number(match[3]),
+                    hour: Number(match[4] ?? "0"),
+                    minute: Number(match[5] ?? "0"),
+                    second: Number(match[6] ?? "0"),
+                    millisecond: 0,
+                },
+                timeZone: zone,
+                disambiguation: "compatible",
+            }),
+        );
+    } catch {
+        return undefined;
+    }
+}
+
+/**
+ * @param token - `MO` or `2MO` or `-1FR`.
+ * @returns The weekday, or `undefined`.
+ */
+function parseWeekdayToken(token: string): RecurrenceWeekdayType | undefined {
+    const match = /^([+-]?\d+)?(MO|TU|WE|TH|FR|SA|SU)$/i.exec(token);
+    if (match === null) return undefined;
+
+    const weekday = weekdayToken(match[2] as string) as WeekdayType;
+
+    return match[1] === undefined
+        ? { weekday }
+        : { weekday, occurrence: Number(match[1]) };
+}
+
+/** @returns The ISO weekday, or `undefined`. */
+function weekdayToken(token: string): WeekdayType | undefined {
+    const index = weekdayTokens.indexOf(
+        token.toUpperCase() as (typeof weekdayTokens)[number],
+    );
+
+    return index < 0 ? undefined : ((index + 1) as WeekdayType);
+}
+
+/**
+ * @param width - How many digits to write.
+ * @returns The padded text.
+ */
+function pad({ value, width }: { value: number; width: number }): string {
+    return String(value).padStart(width, "0");
+}
+
+/** @param steps - How many intervals to move. Zero stays put. */
+function movePeriod({
+    epochMilliseconds,
+    frequency,
+    steps,
+    timeZone,
+    functionName,
+}: {
+    functionName: string;
+    epochMilliseconds: number;
+    frequency: RecurrenceFrequencyType;
+    steps: number;
+    timeZone: string;
+}): number {
+    if (steps === 0) return epochMilliseconds;
+
+    const duration =
+        frequency === "yearly"
+            ? { years: steps }
+            : frequency === "monthly"
+              ? { months: steps }
+              : frequency === "weekly"
+                ? { weeks: steps }
+                : frequency === "daily"
+                  ? { days: steps }
+                  : frequency === "hourly"
+                    ? { hours: steps }
+                    : frequency === "minutely"
+                      ? { minutes: steps }
+                      : { seconds: steps };
+    return addDurationToInstant({
+        functionName: functionName,
+        epochMilliseconds,
+        duration,
+        timeZone,
+        disambiguation: "compatible",
+        overflow: "constrain",
+    });
+}
+
 /** @returns Candidate instants in that period, oldest first. */
 function expandPeriod({
     periodStart,
@@ -415,6 +728,77 @@ function expandPeriod({
     }
 
     return [...new Set(instants)].sort((first, second) => first - second);
+}
+
+/**
+ * @param positions - 1-based positions. Negative positions count from the end.
+ */
+function applySetPosition({
+    candidates,
+    positions,
+}: {
+    candidates: readonly number[];
+    positions: readonly number[];
+}): number[] {
+    const selected = new Set<number>();
+    for (const position of positions) {
+        const index =
+            position > 0 ? position - 1 : candidates.length + position;
+        const value = candidates[index];
+        if (value !== undefined) {
+            selected.add(value);
+        }
+    }
+
+    return [...selected].sort((first, second) => first - second);
+}
+
+function daysInPeriod({
+    parts,
+    rule,
+}: {
+    parts: { year: number; month: number; day: number; weekday: WeekdayType };
+    rule: RecurrenceRuleType;
+}): { year: number; month: number; day: number }[] {
+    if (rule.frequency === "yearly" && rule.byWeekNumber !== undefined) {
+        return daysInWeekNumbers({ parts, rule });
+    }
+
+    // YEARLY + BYYEARDAY must expand the named days of the year. Using the
+    // start month, then filtering, would drop every day outside that month.
+    if (rule.frequency === "yearly" && rule.byYearDay !== undefined) {
+        return daysInYearDays({ year: parts.year, yearDays: rule.byYearDay });
+    }
+
+    if (rule.frequency === "yearly") {
+        const months = rule.byMonth ?? [parts.month];
+        const days: { year: number; month: number; day: number }[] = [];
+        for (const month of months) {
+            days.push(
+                ...daysInMonth({
+                    year: parts.year,
+                    month,
+                    fallbackDay: parts.day,
+                    rule,
+                }),
+            );
+        }
+
+        return days;
+    }
+
+    if (rule.frequency === "monthly") {
+        return daysInMonth({
+            year: parts.year,
+            month: parts.month,
+            fallbackDay: parts.day,
+            rule,
+        });
+    }
+
+    if (rule.frequency === "weekly") return daysInWeek({ parts, rule });
+
+    return [{ year: parts.year, month: parts.month, day: parts.day }];
 }
 
 /** Applies the month, year-day, and month-length filters of `rule`. */
@@ -488,104 +872,6 @@ function readWallTimeInstant({
     return undefined;
 }
 
-function daysInPeriod({
-    parts,
-    rule,
-}: {
-    parts: { year: number; month: number; day: number; weekday: WeekdayType };
-    rule: RecurrenceRuleType;
-}): { year: number; month: number; day: number }[] {
-    if (rule.frequency === "yearly" && rule.byWeekNumber !== undefined) {
-        return daysInWeekNumbers({ parts, rule });
-    }
-
-    // YEARLY + BYYEARDAY must expand the named days of the year. Using the
-    // start month, then filtering, would drop every day outside that month.
-    if (rule.frequency === "yearly" && rule.byYearDay !== undefined) {
-        return daysInYearDays({ year: parts.year, yearDays: rule.byYearDay });
-    }
-
-    if (rule.frequency === "yearly") {
-        const months = rule.byMonth ?? [parts.month];
-        const days: { year: number; month: number; day: number }[] = [];
-        for (const month of months) {
-            days.push(
-                ...daysInMonth({
-                    year: parts.year,
-                    month,
-                    fallbackDay: parts.day,
-                    rule,
-                }),
-            );
-        }
-
-        return days;
-    }
-
-    if (rule.frequency === "monthly") {
-        return daysInMonth({
-            year: parts.year,
-            month: parts.month,
-            fallbackDay: parts.day,
-            rule,
-        });
-    }
-
-    if (rule.frequency === "weekly") return daysInWeek({ parts, rule });
-
-    return [{ year: parts.year, month: parts.month, day: parts.day }];
-}
-
-/**
- * Days named by `BYYEARDAY` in one Gregorian year.
- *
- * A negative value counts from the end of the year, so `-1` is 31 December.
- * A day that does not exist in that year, such as 366 in a common year, is
- * omitted.
- */
-function daysInYearDays({
-    year,
-    yearDays,
-}: {
-    year: number;
-    yearDays: readonly number[];
-}): { year: number; month: number; day: number }[] {
-    const yearLength = isGregorianLeapYear(year) ? 366 : 365;
-    const days: { year: number; month: number; day: number }[] = [];
-    for (const yearDay of yearDays) {
-        const resolved = resolveYearDay({ yearDay, yearLength });
-        if (resolved === undefined) continue;
-
-        days.push(
-            addGregorianDays({
-                year,
-                month: 1,
-                day: 1,
-                dayCount: resolved - 1,
-            }),
-        );
-    }
-
-    return days;
-}
-
-/**
- * @returns The positive day of the year, or `undefined` when it does not
- * exist in a year of `yearLength` days.
- */
-function resolveYearDay({
-    yearDay,
-    yearLength,
-}: {
-    yearDay: number;
-    yearLength: number;
-}): number | undefined {
-    const resolved = yearDay > 0 ? yearDay : yearLength + yearDay + 1;
-    if (resolved < 1 || resolved > yearLength) return undefined;
-
-    return resolved;
-}
-
 /**
  * Days of the requested week numbers in a year.
  *
@@ -651,21 +937,37 @@ function daysInWeekNumbers({
     return days;
 }
 
-/** @param weekStartsOn - ISO weekday that starts the week. */
-function startOfWeekContaining({
+/**
+ * Days named by `BYYEARDAY` in one Gregorian year.
+ *
+ * A negative value counts from the end of the year, so `-1` is 31 December.
+ * A day that does not exist in that year, such as 366 in a common year, is
+ * omitted.
+ */
+function daysInYearDays({
     year,
-    month,
-    day,
-    weekStartsOn,
+    yearDays,
 }: {
     year: number;
-    month: number;
-    day: number;
-    weekStartsOn: WeekdayType;
-}): { year: number; month: number; day: number } {
-    const weekday = ISOWeekdayNumber({ year, month, day });
-    const daysBack = (weekday - weekStartsOn + 7) % 7;
-    return addGregorianDays({ year, month, day, dayCount: -daysBack });
+    yearDays: readonly number[];
+}): { year: number; month: number; day: number }[] {
+    const yearLength = isGregorianLeapYear(year) ? 366 : 365;
+    const days: { year: number; month: number; day: number }[] = [];
+    for (const yearDay of yearDays) {
+        const resolved = resolveYearDay({ yearDay, yearLength });
+        if (resolved === undefined) continue;
+
+        days.push(
+            addGregorianDays({
+                year,
+                month: 1,
+                day: 1,
+                dayCount: resolved - 1,
+            }),
+        );
+    }
+
+    return days;
 }
 
 /** @param fallbackDay - The day used when the rule does not name one. */
@@ -736,6 +1038,57 @@ function daysInWeek({
     });
 }
 
+function dayOfYear({
+    year,
+    month,
+    day,
+}: {
+    year: number;
+    month: number;
+    day: number;
+}): number {
+    let count = day;
+    for (let cursor = 1; cursor < month; cursor += 1) {
+        count += daysInGregorianMonth({ year, month: cursor });
+    }
+
+    return count;
+}
+
+/**
+ * @returns The positive day of the year, or `undefined` when it does not
+ * exist in a year of `yearLength` days.
+ */
+function resolveYearDay({
+    yearDay,
+    yearLength,
+}: {
+    yearDay: number;
+    yearLength: number;
+}): number | undefined {
+    const resolved = yearDay > 0 ? yearDay : yearLength + yearDay + 1;
+    if (resolved < 1 || resolved > yearLength) return undefined;
+
+    return resolved;
+}
+
+/** @param weekStartsOn - ISO weekday that starts the week. */
+function startOfWeekContaining({
+    year,
+    month,
+    day,
+    weekStartsOn,
+}: {
+    year: number;
+    month: number;
+    day: number;
+    weekStartsOn: WeekdayType;
+}): { year: number; month: number; day: number } {
+    const weekday = ISOWeekdayNumber({ year, month, day });
+    const daysBack = (weekday - weekStartsOn + 7) % 7;
+    return addGregorianDays({ year, month, day, dayCount: -daysBack });
+}
+
 function weekdayDaysInMonth({
     year,
     month,
@@ -761,357 +1114,4 @@ function weekdayDaysInMonth({
 
     const day = matches[matches.length + weekday.occurrence];
     return day === undefined ? [] : [day];
-}
-
-/**
- * @param positions - 1-based positions. Negative positions count from the end.
- */
-function applySetPosition({
-    candidates,
-    positions,
-}: {
-    candidates: readonly number[];
-    positions: readonly number[];
-}): number[] {
-    const selected = new Set<number>();
-    for (const position of positions) {
-        const index =
-            position > 0 ? position - 1 : candidates.length + position;
-        const value = candidates[index];
-        if (value !== undefined) {
-            selected.add(value);
-        }
-    }
-
-    return [...selected].sort((first, second) => first - second);
-}
-
-/** @param steps - How many intervals to move. Zero stays put. */
-function movePeriod({
-    epochMilliseconds,
-    frequency,
-    steps,
-    timeZone,
-    functionName,
-}: {
-    functionName: string;
-    epochMilliseconds: number;
-    frequency: RecurrenceFrequencyType;
-    steps: number;
-    timeZone: string;
-}): number {
-    if (steps === 0) return epochMilliseconds;
-
-    const duration =
-        frequency === "yearly"
-            ? { years: steps }
-            : frequency === "monthly"
-              ? { months: steps }
-              : frequency === "weekly"
-                ? { weeks: steps }
-                : frequency === "daily"
-                  ? { days: steps }
-                  : frequency === "hourly"
-                    ? { hours: steps }
-                    : frequency === "minutely"
-                      ? { minutes: steps }
-                      : { seconds: steps };
-    return addDurationToInstant({
-        functionName: functionName,
-        epochMilliseconds,
-        duration,
-        timeZone,
-        disambiguation: "compatible",
-        overflow: "constrain",
-    });
-}
-
-function dayOfYear({
-    year,
-    month,
-    day,
-}: {
-    year: number;
-    month: number;
-    day: number;
-}): number {
-    let count = day;
-    for (let cursor = 1; cursor < month; cursor += 1) {
-        count += daysInGregorianMonth({ year, month: cursor });
-    }
-
-    return count;
-}
-
-/** @param line - A `DTSTART` line. */
-function parseStart({
-    line,
-    functionName,
-}: {
-    line: string;
-    functionName: string;
-}): { start: Date; timeZone?: string } | undefined {
-    const match = /^DTSTART(?:;TZID=([^:]+))?:(\d{8}(?:T\d{6}Z?)?)$/i.exec(
-        line.trim(),
-    );
-    if (match === null) return undefined;
-
-    const zone = match[1];
-    const stamp = parseStamp({
-        functionName: functionName,
-        stamp: match[2] as string,
-        timeZone: zone ?? "UTC",
-    });
-    if (stamp === undefined) return undefined;
-
-    return zone === undefined
-        ? { start: stamp }
-        : {
-              start: stamp,
-              timeZone: resolveTimeZone({ functionName, timeZone: zone }),
-          };
-}
-
-/**
- * @param line - An `RDATE` or `EXDATE` line.
- * @param timeZone - The rule zone used when a stamp has none.
- */
-function parseDateList({
-    functionName,
-    line,
-    timeZone,
-}: {
-    functionName: string;
-    line: string;
-    timeZone: string | undefined;
-}): Date[] | undefined {
-    const text = line.slice(line.indexOf(":") + 1);
-    const dates: Date[] = [];
-    for (const stamp of text.split(",")) {
-        const parsed = parseStamp({
-            functionName: functionName,
-            stamp: stamp.trim(),
-            timeZone: timeZone ?? "UTC",
-        });
-        if (parsed === undefined) return undefined;
-
-        dates.push(parsed);
-    }
-
-    return dates;
-}
-
-/** @param stamp - `YYYYMMDD` or `YYYYMMDDTHHMMSS` with an optional `Z`. */
-function parseStamp({
-    stamp,
-    timeZone,
-    functionName,
-}: {
-    functionName: string;
-    stamp: string;
-    timeZone: string;
-}): Date | undefined {
-    const match = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z)?)?$/.exec(
-        stamp,
-    );
-    if (match === null) return undefined;
-
-    const zone = match[7] === "Z" ? "UTC" : timeZone;
-    try {
-        return new Date(
-            instantFromWallTime({
-                functionName: functionName,
-                parts: {
-                    year: Number(match[1]),
-                    month: Number(match[2]),
-                    day: Number(match[3]),
-                    hour: Number(match[4] ?? "0"),
-                    minute: Number(match[5] ?? "0"),
-                    second: Number(match[6] ?? "0"),
-                    millisecond: 0,
-                },
-                timeZone: zone,
-                disambiguation: "compatible",
-            }),
-        );
-    } catch {
-        return undefined;
-    }
-}
-
-/** @returns `false` when the part is not valid. */
-function applyPart({
-    rule,
-    name,
-    raw,
-    functionName,
-}: {
-    functionName: string;
-    rule: Partial<RecurrenceRuleType>;
-    name: string;
-    raw: string;
-}): boolean {
-    const key = name.toUpperCase();
-    if (key === "FREQ") {
-        const frequency = raw.toLowerCase();
-        if (!(frequencies as readonly string[]).includes(frequency)) {
-            return false;
-        }
-        rule.frequency = frequency as RecurrenceFrequencyType;
-
-        return true;
-    }
-
-    if (key === "INTERVAL") {
-        const interval = Number(raw);
-        if (!Number.isInteger(interval) || interval < 1) return false;
-
-        rule.interval = interval;
-        return true;
-    }
-
-    if (key === "COUNT") {
-        const count = Number(raw);
-        if (!Number.isInteger(count) || count < 1) return false;
-
-        rule.count = count;
-        return true;
-    }
-
-    if (key === "UNTIL") {
-        const until = parseStamp({
-            functionName: functionName,
-            stamp: raw,
-            timeZone: "UTC",
-        });
-        if (until === undefined) return false;
-
-        rule.until = until;
-        return true;
-    }
-
-    if (key === "WKST") {
-        const weekday = weekdayToken(raw);
-        if (weekday === undefined) return false;
-
-        rule.weekStart = weekday;
-        return true;
-    }
-
-    if (key === "BYDAY") {
-        const weekdays = raw.split(",").map(parseWeekdayToken);
-        if (weekdays.some((weekday) => weekday === undefined)) return false;
-
-        rule.byWeekday = weekdays as RecurrenceWeekdayType[];
-        return true;
-    }
-
-    const numbers = raw.split(",").map(Number);
-    if (numbers.some((value) => !Number.isInteger(value))) return false;
-    if (key === "BYMONTH") {
-        rule.byMonth = numbers;
-    } else if (key === "BYWEEKNO") {
-        rule.byWeekNumber = numbers;
-    } else if (key === "BYYEARDAY") {
-        rule.byYearDay = numbers;
-    } else if (key === "BYMONTHDAY") {
-        rule.byMonthDay = numbers;
-    } else if (key === "BYHOUR") {
-        rule.byHour = numbers;
-    } else if (key === "BYMINUTE") {
-        rule.byMinute = numbers;
-    } else if (key === "BYSECOND") {
-        rule.bySecond = numbers;
-    } else if (key === "BYSETPOS") {
-        rule.bySetPosition = numbers;
-    } else {
-        return false;
-    }
-
-    return true;
-}
-
-/**
- * @param token - `MO` or `2MO` or `-1FR`.
- * @returns The weekday, or `undefined`.
- */
-function parseWeekdayToken(token: string): RecurrenceWeekdayType | undefined {
-    const match = /^([+-]?\d+)?(MO|TU|WE|TH|FR|SA|SU)$/i.exec(token);
-    if (match === null) return undefined;
-
-    const weekday = weekdayToken(match[2] as string) as WeekdayType;
-
-    return match[1] === undefined
-        ? { weekday }
-        : { weekday, occurrence: Number(match[1]) };
-}
-
-/** @returns The ISO weekday, or `undefined`. */
-function weekdayToken(token: string): WeekdayType | undefined {
-    const index = weekdayTokens.indexOf(
-        token.toUpperCase() as (typeof weekdayTokens)[number],
-    );
-
-    return index < 0 ? undefined : ((index + 1) as WeekdayType);
-}
-
-function formatWeekday(weekday: RecurrenceWeekdayType): string {
-    const token = weekdayTokens[weekday.weekday - 1] as string;
-    return weekday.occurrence === undefined
-        ? token
-        : `${weekday.occurrence}${token}`;
-}
-
-/** @param values - The values, when the rule has them. */
-function pushList({
-    parts,
-    name,
-    values,
-}: {
-    parts: string[];
-    name: string;
-    values: readonly number[] | undefined;
-}): void {
-    if (values !== undefined && values.length > 0) {
-        parts.push(`${name}=${values.join(",")}`);
-    }
-}
-
-/** @param timeZone - The zone, or UTC for a `Z` stamp. */
-function formatStamp({
-    date,
-    timeZone,
-}: {
-    date: Date;
-    timeZone: string;
-}): string {
-    const parts = readDateParts({
-        epochMilliseconds: date.getTime(),
-        timeZone,
-    });
-    const stamp = `${pad({ value: parts.year, width: 4 })}${pad({ value: parts.month, width: 2 })}${pad({ value: parts.day, width: 2 })}T${pad({ value: parts.hour, width: 2 })}${pad({ value: parts.minute, width: 2 })}${pad({ value: parts.second, width: 2 })}`;
-
-    return timeZone === "UTC" ? `${stamp}Z` : stamp;
-}
-
-function formatStart({
-    date,
-    timeZone,
-}: {
-    date: Date;
-    timeZone: string | undefined;
-}): string {
-    if (timeZone === undefined) {
-        return `DTSTART:${formatStamp({ date, timeZone: "UTC" })}`;
-    }
-
-    return `DTSTART;TZID=${timeZone}:${formatStamp({ date, timeZone })}`;
-}
-
-/**
- * @param width - How many digits to write.
- * @returns The padded text.
- */
-function pad({ value, width }: { value: number; width: number }): string {
-    return String(value).padStart(width, "0");
 }

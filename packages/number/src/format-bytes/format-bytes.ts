@@ -114,7 +114,15 @@ function formatByteSize({
     const base = standard === "IEC" ? 1024 : 1000;
     let scaled = Math.abs(value);
     let index = 0;
-    while (index < internationalSystemSymbols.length - 1 && scaled >= base) {
+    while (
+        index < internationalSystemSymbols.length - 1 &&
+        (scaled >= base ||
+            roundsUpToBase({
+                scaled,
+                base,
+                maximumFractionDigits: maximumFractionDigits ?? 2,
+            }))
+    ) {
         scaled /= base;
         index += 1;
     }
@@ -159,6 +167,38 @@ function formatByteSize({
     });
     const sign = value < 0 ? "-" : signed && value > 0 ? "+" : "";
     return `${sign}${numberText} ${symbol}`;
+}
+
+/**
+ * Whether `scaled` prints as `base` or more at the requested precision.
+ *
+ * `999.999` with two fraction digits prints as `1,000`, which belongs to the
+ * next unit. The check uses the same `Intl` rounding as the final text. An
+ * option `Intl` would reject is left for the formatter to report.
+ */
+function roundsUpToBase({
+    scaled,
+    base,
+    maximumFractionDigits,
+}: {
+    scaled: number;
+    base: number;
+    maximumFractionDigits: number;
+}): boolean {
+    if (
+        !Number.isInteger(maximumFractionDigits) ||
+        maximumFractionDigits < 0 ||
+        maximumFractionDigits > 100
+    ) {
+        return false;
+    }
+
+    const printed = getNumberFormatter({
+        locale: "en-US",
+        options: { maximumFractionDigits, useGrouping: false },
+    }).format(scaled);
+
+    return Number(printed) >= base;
 }
 
 function tryUnitFormat({

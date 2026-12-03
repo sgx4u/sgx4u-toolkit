@@ -55,7 +55,7 @@ findClosestMatch({ value: "cat", candidates: ["car", "dog"] });
 
 ## Edge cases
 
-An empty candidate list returns `undefined`.
+An empty candidate list returns `undefined`. Throws `TypeError` when `candidates` is not an array, or `minimumScore` is not a number. Throws `RangeError` when `algorithm` is unknown, or `minimumScore` is not finite.
 
 ## Related
 

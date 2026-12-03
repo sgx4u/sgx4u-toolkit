@@ -39,7 +39,7 @@ removeSuffix({ value: "hello", suffix: "x" });
 
 ## Edge cases
 
-A non-string returns `undefined`.
+A non-string returns `undefined`. Throws `TypeError` when `suffix` is not a string.
 
 ## Related
 
