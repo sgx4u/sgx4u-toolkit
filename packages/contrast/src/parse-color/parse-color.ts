@@ -74,6 +74,21 @@ function parseHexColor(text: string): ParsedColor | undefined {
     return { red, green, blue, alpha };
 }
 
+function parseFunctionalColor(text: string): ParsedColor | undefined {
+    const match = colorFunctionPattern.exec(text);
+    if (match === null) return undefined;
+
+    const name = match[1]?.toLowerCase();
+    const body = match[2];
+    if (name === undefined || body === undefined) return undefined;
+
+    const parts = splitColorFunctionBody(body);
+    if (parts === undefined) return undefined;
+    if (name === "rgb" || name === "rgba") return parseRgbFunction(parts);
+
+    return parseHslFunction(parts);
+}
+
 function parseNamedColor(text: string): ParsedColor | undefined {
     const name = text.toLowerCase();
     if (!/^[a-z]+$/u.test(name)) return undefined;
@@ -90,21 +105,6 @@ function parseNamedColor(text: string): ParsedColor | undefined {
         blue: hexValue & 255,
         alpha: 1,
     };
-}
-
-function parseFunctionalColor(text: string): ParsedColor | undefined {
-    const match = colorFunctionPattern.exec(text);
-    if (match === null) return undefined;
-
-    const name = match[1]?.toLowerCase();
-    const body = match[2];
-    if (name === undefined || body === undefined) return undefined;
-
-    const parts = splitColorFunctionBody(body);
-    if (parts === undefined) return undefined;
-    if (name === "rgb" || name === "rgba") return parseRgbFunction(parts);
-
-    return parseHslFunction(parts);
 }
 
 function splitColorFunctionBody(body: string): ColorFunctionParts | undefined {
@@ -236,23 +236,13 @@ function readRgbChannel(text: string): RgbChannel | undefined {
     };
 }
 
-/**
- * Saturation and lightness use the 0 to 100 scale.
- *
- * A percentage and a bare number mean the same amount. Legacy comma syntax
- * accepts only percentages. The result is 0 to 1.
- */
-function readSaturationOrLightness(
-    text: string,
-    allowNumber: boolean,
-): number | undefined {
+function readAlpha(text: string): number | undefined {
     const percentage = text.endsWith("%");
-    if (!percentage && !allowNumber) return undefined;
-
     const amount = readCssNumber(percentage ? text.slice(0, -1) : text);
     if (amount === undefined) return undefined;
 
-    return clampToRange(amount, 0, 100) / 100;
+    const scaled = percentage ? amount / 100 : amount;
+    return clampToRange(scaled, 0, 1);
 }
 
 function readHueDegrees(text: string): number | undefined {
@@ -273,22 +263,23 @@ function readHueDegrees(text: string): number | undefined {
     return amount;
 }
 
-function readAlpha(text: string): number | undefined {
+/**
+ * Saturation and lightness use the 0 to 100 scale.
+ *
+ * A percentage and a bare number mean the same amount. Legacy comma syntax
+ * accepts only percentages. The result is 0 to 1.
+ */
+function readSaturationOrLightness(
+    text: string,
+    allowNumber: boolean,
+): number | undefined {
     const percentage = text.endsWith("%");
+    if (!percentage && !allowNumber) return undefined;
+
     const amount = readCssNumber(percentage ? text.slice(0, -1) : text);
     if (amount === undefined) return undefined;
 
-    const scaled = percentage ? amount / 100 : amount;
-    return clampToRange(scaled, 0, 1);
-}
-
-function readCssNumber(text: string): number | undefined {
-    if (!cssNumberPattern.test(text)) return undefined;
-
-    const amount = Number(text);
-    if (!Number.isFinite(amount)) return undefined;
-
-    return amount;
+    return clampToRange(amount, 0, 100) / 100;
 }
 
 function hslToSrgbChannels(
@@ -332,14 +323,23 @@ function hslToSrgbChannels(
     };
 }
 
-function wrapHueDegrees(degrees: number): number {
-    const wrapped = degrees % 360;
-    if (wrapped < 0) return wrapped + 360;
-    return wrapped + 0;
+function readCssNumber(text: string): number | undefined {
+    if (!cssNumberPattern.test(text)) return undefined;
+
+    const amount = Number(text);
+    if (!Number.isFinite(amount)) return undefined;
+
+    return amount;
 }
 
 function clampToRange(value: number, lower: number, upper: number): number {
     if (value < lower) return lower;
     if (value > upper) return upper;
     return value;
+}
+
+function wrapHueDegrees(degrees: number): number {
+    const wrapped = degrees % 360;
+    if (wrapped < 0) return wrapped + 360;
+    return wrapped + 0;
 }

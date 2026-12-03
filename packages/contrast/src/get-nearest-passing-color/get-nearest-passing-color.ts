@@ -77,6 +77,15 @@ export function getNearestPassingColor(
     return chooseNearerCandidate(towardBlack, towardWhite);
 }
 
+function roundToOpaqueSrgb(color: RGBColor): RGBColor {
+    return {
+        red: clampByte(Math.round(color.red)),
+        green: clampByte(Math.round(color.green)),
+        blue: clampByte(Math.round(color.blue)),
+        alpha: 1,
+    };
+}
+
 function searchLightness({
     origin,
     targetLightness,
@@ -117,6 +126,13 @@ function searchLightness({
     };
 }
 
+/** Lowercase `#rrggbb` for an 8-bit sRGB color. */
+function formatHexColor(color: RGBColor): string {
+    return `#${[color.red, color.green, color.blue]
+        .map((channel) => channel.toString(16).padStart(2, "0"))
+        .join("")}`;
+}
+
 function meetsThreshold(
     foreground: RGBColor,
     background: RGBColor,
@@ -141,22 +157,6 @@ function chooseNearerCandidate(
 
     // An equal lightness move prefers the lighter color so the choice is stable.
     return towardWhite.hex;
-}
-
-/** Lowercase `#rrggbb` for an 8-bit sRGB color. */
-function formatHexColor(color: RGBColor): string {
-    return `#${[color.red, color.green, color.blue]
-        .map((channel) => channel.toString(16).padStart(2, "0"))
-        .join("")}`;
-}
-
-function roundToOpaqueSrgb(color: RGBColor): RGBColor {
-    return {
-        red: clampByte(Math.round(color.red)),
-        green: clampByte(Math.round(color.green)),
-        blue: clampByte(Math.round(color.blue)),
-        alpha: 1,
-    };
 }
 
 function clampByte(value: number): number {

@@ -130,6 +130,23 @@ function chromaInsideGamut(color: OklchColor): number {
     return chosen;
 }
 
+function encodeSrgbChannel(linear: number): number {
+    const clamped = clampUnitInterval(linear);
+    const encoded =
+        clamped <= encodedSrgbThreshold
+            ? clamped * encodedSrgbSlope
+            : encodedSrgbScale * clamped ** encodedSrgbGamma -
+              encodedSrgbOffset;
+
+    return Math.round(encoded * 255);
+}
+
+function clampUnitInterval(value: number): number {
+    if (value < 0) return 0;
+    if (value > 1) return 1;
+    return value;
+}
+
 function isInsideSrgbGamut(color: OklchColor): boolean {
     const [red, green, blue] = linearSrgbFromOklch(color);
     return (
@@ -186,17 +203,6 @@ function linearSrgbFromOklch(
     ];
 }
 
-function encodeSrgbChannel(linear: number): number {
-    const clamped = clampUnitInterval(linear);
-    const encoded =
-        clamped <= encodedSrgbThreshold
-            ? clamped * encodedSrgbSlope
-            : encodedSrgbScale * clamped ** encodedSrgbGamma -
-              encodedSrgbOffset;
-
-    return Math.round(encoded * 255);
-}
-
 function dotProduct(
     coefficients: readonly [number, number, number],
     first: number,
@@ -208,10 +214,4 @@ function dotProduct(
         coefficients[1] * second +
         coefficients[2] * third
     );
-}
-
-function clampUnitInterval(value: number): number {
-    if (value < 0) return 0;
-    if (value > 1) return 1;
-    return value;
 }
