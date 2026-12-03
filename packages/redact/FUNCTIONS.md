@@ -31,8 +31,8 @@ Each detector is a `RedactionDetectorType` constant. Pass it in `detectors` to u
 | [`creditCardDetector`](./src/credit-card-detector/credit-card-detector.md) | `CREDIT_CARD`   | Finds payment card numbers and confirms each with `isCreditCard` from `@sgx4u/string` (Luhn check and issuer lengths). |
 | [`IpAddressDetector`](./src/ip-address-detector/ip-address-detector.md)    | `IP_ADDRESS`    | Finds IPv4 and IPv6 addresses and confirms each with `isIPv4` or `isIPv6` from `@sgx4u/string`.                        |
 | [`aadhaarDetector`](./src/aadhaar-detector/aadhaar-detector.md)            | `IN_AADHAAR`    | Finds Aadhaar numbers and confirms each with `isAadhaar` from `@sgx4u/india` (Verhoeff check digit).                   |
-| [`PanDetector`](./src/pan-detector/pan-detector.md)                        | `IN_PAN`        | Finds uppercase PANs and confirms each with `isPAN` from `@sgx4u/india` (known holder type).                           |
-| [`UpiIdDetector`](./src/upi-id-detector/upi-id-detector.md)                | `IN_UPI_ID`     | Finds UPI IDs such as `name@okaxis` and confirms each with `isUPIID` from `@sgx4u/india`.                              |
+| [`PanDetector`](./src/pan-detector/pan-detector.md)                        | `IN_PAN`        | Finds uppercase PANs and confirms each with `isPan` from `@sgx4u/india` (known holder type).                           |
+| [`UpiIdDetector`](./src/upi-id-detector/upi-id-detector.md)                | `IN_UPI_ID`     | Finds UPI IDs such as `name@okaxis` and confirms each with `isUpiId` from `@sgx4u/india`.                              |
 
 ### Phone numbers (`"phone"`)
 

@@ -1,6 +1,6 @@
 # `UpiIdDetector`
 
-Finds UPI IDs such as `name@okaxis` and confirms each with `isUPIID` from `@sgx4u/india`.
+Finds UPI IDs such as `name@okaxis` and confirms each with `isUpiId` from `@sgx4u/india`.
 
 ## Import
 
