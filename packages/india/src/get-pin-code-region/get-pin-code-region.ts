@@ -1,5 +1,5 @@
-import type { PINCodeRegionType } from "./get-pin-code-region.type.js";
-import { readPINCode } from "../utils/read-pin-code.util.js";
+import type { PinCodeRegionType } from "./get-pin-code-region.type.js";
+import { readPinCode } from "../utils/read-pin-code.util.js";
 
 // India Post's own PIN page, checked 30 Nov 2026:
 // https://uat.indiapost.gov.in/MBE/Pages/Content/Pincode.aspx
@@ -36,12 +36,12 @@ const pinCodeCircleRanges: readonly (readonly [number, number, string])[] = [
  *
  * @returns `undefined` when `value` is not a PIN code. `circle` is `undefined` when the first two digits are not in the circle table.
  * @example
- * getPINCodeRegion("110001"); // { region: "Northern", circle: "Delhi" }
+ * getPinCodeRegion("110001"); // { region: "Northern", circle: "Delhi" }
  */
-export function getPINCodeRegion(
+export function getPinCodeRegion(
     value: unknown,
-): PINCodeRegionType | undefined {
-    const pinCode = readPINCode(value);
+): PinCodeRegionType | undefined {
+    const pinCode = readPinCode(value);
     if (pinCode === undefined) return undefined;
 
     const prefix = Number(pinCode.slice(0, 2));
@@ -60,7 +60,7 @@ export function getPINCodeRegion(
 }
 
 /**
- * `readPINCode` has already rejected a first digit of `0`.
+ * `readPinCode` has already rejected a first digit of `0`.
  */
 function regionForFirstDigit(digit: string): string {
     if (digit === "1" || digit === "2") return "Northern";

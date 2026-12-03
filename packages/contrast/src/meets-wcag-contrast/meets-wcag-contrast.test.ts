@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 import fc from "fast-check";
-import { getContrastRatio, meetsWCAGContrast } from "../index.js";
+import { getContrastRatio, meetsWcagContrast } from "../index.js";
 
-describe("meetsWCAGContrast", () => {
+describe("meetsWcagContrast", () => {
     it("passes black on white for every level and usage", () => {
         expect(
-            meetsWCAGContrast({ foreground: "black", background: "white" }),
+            meetsWcagContrast({ foreground: "black", background: "white" }),
         ).toBe(true);
         expect(
-            meetsWCAGContrast({
+            meetsWcagContrast({
                 foreground: "black",
                 background: "white",
                 level: "AAA",
@@ -16,7 +16,7 @@ describe("meetsWCAGContrast", () => {
             }),
         ).toBe(true);
         expect(
-            meetsWCAGContrast({
+            meetsWcagContrast({
                 foreground: "black",
                 background: "white",
                 level: "AAA",
@@ -24,7 +24,7 @@ describe("meetsWCAGContrast", () => {
             }),
         ).toBe(true);
         expect(
-            meetsWCAGContrast({
+            meetsWcagContrast({
                 foreground: "black",
                 background: "white",
                 level: "AA",
@@ -35,10 +35,10 @@ describe("meetsWCAGContrast", () => {
 
     it("defaults to AA normal text, so red on white fails unless usage is large-text", () => {
         expect(
-            meetsWCAGContrast({ foreground: "red", background: "white" }),
+            meetsWcagContrast({ foreground: "red", background: "white" }),
         ).toBe(false);
         expect(
-            meetsWCAGContrast({
+            meetsWcagContrast({
                 foreground: "red",
                 background: "white",
                 usage: "large-text",
@@ -48,10 +48,10 @@ describe("meetsWCAGContrast", () => {
 
     it("fails a color on itself", () => {
         expect(
-            meetsWCAGContrast({ foreground: "#445566", background: "#445566" }),
+            meetsWcagContrast({ foreground: "#445566", background: "#445566" }),
         ).toBe(false);
         expect(
-            meetsWCAGContrast({
+            meetsWcagContrast({
                 foreground: "#445566",
                 background: "#445566",
                 level: "AA",
@@ -62,7 +62,7 @@ describe("meetsWCAGContrast", () => {
 
     it("uses 4.5 for normal text, 3 for large text, and does not round up", () => {
         expect(
-            meetsWCAGContrast({
+            meetsWcagContrast({
                 foreground: "red",
                 background: "white",
                 level: "AA",
@@ -70,7 +70,7 @@ describe("meetsWCAGContrast", () => {
             }),
         ).toBe(false);
         expect(
-            meetsWCAGContrast({
+            meetsWcagContrast({
                 foreground: "red",
                 background: "white",
                 level: "AA",
@@ -78,7 +78,7 @@ describe("meetsWCAGContrast", () => {
             }),
         ).toBe(true);
         expect(
-            meetsWCAGContrast({
+            meetsWcagContrast({
                 foreground: "red",
                 background: "white",
                 level: "AAA",
@@ -98,7 +98,7 @@ describe("meetsWCAGContrast", () => {
                 foreground,
                 background: "white",
             });
-            const passes = meetsWCAGContrast({
+            const passes = meetsWcagContrast({
                 foreground,
                 background: "white",
                 level: "AA",
@@ -117,10 +117,10 @@ describe("meetsWCAGContrast", () => {
             background: "white",
             usage: "non-text" as const,
         };
-        expect(meetsWCAGContrast({ ...options, level: "AA" })).toBe(true);
-        expect(meetsWCAGContrast({ ...options, level: "AAA" })).toBe(true);
+        expect(meetsWcagContrast({ ...options, level: "AA" })).toBe(true);
+        expect(meetsWcagContrast({ ...options, level: "AAA" })).toBe(true);
         expect(
-            meetsWCAGContrast({
+            meetsWcagContrast({
                 foreground: "#cccccc",
                 background: "white",
                 level: "AAA",
@@ -131,10 +131,10 @@ describe("meetsWCAGContrast", () => {
 
     it("returns undefined when a color is unrecognized or the background is translucent", () => {
         expect(
-            meetsWCAGContrast({ foreground: "nope", background: "white" }),
+            meetsWcagContrast({ foreground: "nope", background: "white" }),
         ).toBeUndefined();
         expect(
-            meetsWCAGContrast({
+            meetsWcagContrast({
                 foreground: "black",
                 background: "rgba(255, 255, 255, 0.5)",
             }),
@@ -147,7 +147,7 @@ describe("meetsWCAGContrast", () => {
             background: { red: 255, green: 255, blue: 255, alpha: 1 },
             level: "AA" as const,
         };
-        meetsWCAGContrast(options);
+        meetsWcagContrast(options);
         expect(options.foreground).toEqual({
             red: 0,
             green: 0,
@@ -157,24 +157,24 @@ describe("meetsWCAGContrast", () => {
     });
 
     it("throws TypeError for a bad argument, level, or usage", () => {
-        expect(() => meetsWCAGContrast(undefined as never)).toThrow(TypeError);
-        expect(() => meetsWCAGContrast("AA" as never)).toThrow(
-            /meetsWCAGContrast: expected "options" to be an object/,
+        expect(() => meetsWcagContrast(undefined as never)).toThrow(TypeError);
+        expect(() => meetsWcagContrast("AA" as never)).toThrow(
+            /meetsWcagContrast: expected "options" to be an object/,
         );
-        expect(() => meetsWCAGContrast([] as never)).toThrow(
+        expect(() => meetsWcagContrast([] as never)).toThrow(
             new TypeError(
-                'meetsWCAGContrast: expected "options" to be an object, but received an array of length 0.',
+                'meetsWcagContrast: expected "options" to be an object, but received an array of length 0.',
             ),
         );
         expect(() =>
-            meetsWCAGContrast({
+            meetsWcagContrast({
                 foreground: "black",
                 background: "white",
                 level: "A" as never,
             }),
         ).toThrow(/expected "level" to be "AA" or "AAA", but received "A"./);
         expect(() =>
-            meetsWCAGContrast({
+            meetsWcagContrast({
                 foreground: "black",
                 background: "white",
                 usage: "text" as never,
@@ -183,7 +183,7 @@ describe("meetsWCAGContrast", () => {
             /expected "usage" to be "normal-text", "large-text", or "non-text"/,
         );
         expect(() =>
-            meetsWCAGContrast({
+            meetsWcagContrast({
                 foreground: "nope",
                 background: "white",
                 level: 1 as never,
@@ -206,7 +206,7 @@ const contrastUsage = fc.constantFrom(
     "non-text" as const,
 );
 
-describe("meetsWCAGContrast properties", () => {
+describe("meetsWcagContrast properties", () => {
     it("agrees with the unrounded ratio and the threshold", () => {
         const thresholds = {
             "normal-text": { AA: 4.5, AAA: 7 },
@@ -221,7 +221,7 @@ describe("meetsWCAGContrast properties", () => {
                 contrastUsage,
                 (foreground, background, level, usage) => {
                     const ratio = getContrastRatio({ foreground, background });
-                    const passes = meetsWCAGContrast({
+                    const passes = meetsWcagContrast({
                         foreground,
                         background,
                         level,
@@ -241,7 +241,7 @@ describe("meetsWCAGContrast properties", () => {
                 fc.string({ maxLength: 24 }),
                 fc.string({ maxLength: 24 }),
                 (foreground, background) => {
-                    meetsWCAGContrast({ foreground, background });
+                    meetsWcagContrast({ foreground, background });
                     return true;
                 },
             ),

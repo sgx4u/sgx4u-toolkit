@@ -33,7 +33,7 @@ describe("createMarkdownConverter", () => {
     it("applies the stored defaults to the string and options forms", () => {
         const converter = createMarkdownConverter({
             preset: "llm",
-            baseURL: "https://example.com/",
+            baseUrl: "https://example.com/",
             dropElements: ["MARK"],
         });
 
@@ -58,7 +58,7 @@ describe("createMarkdownConverter", () => {
     it("lets a defined field on a call replace the stored one", () => {
         const converter = createMarkdownConverter({
             preset: "llm",
-            baseURL: "https://example.com/",
+            baseUrl: "https://example.com/",
             dropElements: ["mark"],
         });
 
@@ -70,7 +70,7 @@ describe("createMarkdownConverter", () => {
                 .markdown,
         ).toBe("[a](https://example.com/a)m");
         expect(
-            converter.toMarkdown({ html: page, baseURL: "https://other.org/" })
+            converter.toMarkdown({ html: page, baseUrl: "https://other.org/" })
                 .markdown,
         ).toBe("[a](https://other.org/a)s");
     });
@@ -161,7 +161,7 @@ describe("createMarkdownConverter", () => {
         const converter = createMarkdownConverter(
             asConfig({
                 preset: undefined,
-                baseURL: undefined,
+                baseUrl: undefined,
                 dropElements: undefined,
                 maxTokens: undefined,
                 countTokens: undefined,
@@ -230,15 +230,15 @@ describe("createMarkdownConverter", () => {
                 ),
             },
             {
-                config: { baseURL: 1 },
+                config: { baseUrl: 1 },
                 error: new TypeError(
-                    'createMarkdownConverter: expected "config.baseURL" to be a string, but received 1.',
+                    'createMarkdownConverter: expected "config.baseUrl" to be a string, but received 1.',
                 ),
             },
             {
-                config: { baseURL: "/relative" },
+                config: { baseUrl: "/relative" },
                 error: new RangeError(
-                    'createMarkdownConverter: expected "config.baseURL" to be an absolute URL, but received "/relative".',
+                    'createMarkdownConverter: expected "config.baseUrl" to be an absolute URL, but received "/relative".',
                 ),
             },
             {

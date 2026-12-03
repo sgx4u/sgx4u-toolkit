@@ -1,6 +1,6 @@
 import type {
-    WCAGContrastLevelType,
-    WCAGContrastUsageType,
+    WcagContrastLevelType,
+    WcagContrastUsageType,
 } from "../types/wcag-contrast.type.js";
 
 /**
@@ -10,8 +10,8 @@ import type {
  * AA non-text threshold of 3 so a passing non-text pair meets both levels.
  */
 const wcagContrastThresholds: Record<
-    WCAGContrastUsageType,
-    Record<WCAGContrastLevelType, number>
+    WcagContrastUsageType,
+    Record<WcagContrastLevelType, number>
 > = {
     "normal-text": { AA: 4.5, AAA: 7 },
     "large-text": { AA: 3, AAA: 4.5 },
@@ -20,8 +20,8 @@ const wcagContrastThresholds: Record<
 
 /** The minimum contrast ratio for `level` and `usage`. */
 export function wcagContrastThreshold(
-    level: WCAGContrastLevelType,
-    usage: WCAGContrastUsageType,
+    level: WcagContrastLevelType,
+    usage: WcagContrastUsageType,
 ): number {
     return wcagContrastThresholds[usage][level];
 }

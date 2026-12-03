@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 import fc from "fast-check";
-import { getWCAGContrastLevel, meetsWCAGContrast } from "../index.js";
+import { getWcagContrastLevel, meetsWcagContrast } from "../index.js";
 
-describe("getWCAGContrastLevel", () => {
+describe("getWcagContrastLevel", () => {
     it("reports AAA for black on white and fail for a color on itself", () => {
         expect(
-            getWCAGContrastLevel({ foreground: "black", background: "white" }),
+            getWcagContrastLevel({ foreground: "black", background: "white" }),
         ).toBe("AAA");
         expect(
-            getWCAGContrastLevel({
+            getWcagContrastLevel({
                 foreground: "#123456",
                 background: "#123456",
             }),
@@ -17,21 +17,21 @@ describe("getWCAGContrastLevel", () => {
 
     it("reports the strongest level for the usage", () => {
         expect(
-            getWCAGContrastLevel({
+            getWcagContrastLevel({
                 foreground: "red",
                 background: "white",
                 usage: "normal-text",
             }),
         ).toBe("fail");
         expect(
-            getWCAGContrastLevel({
+            getWcagContrastLevel({
                 foreground: "red",
                 background: "white",
                 usage: "large-text",
             }),
         ).toBe("AA");
         expect(
-            getWCAGContrastLevel({
+            getWcagContrastLevel({
                 foreground: "red",
                 background: "white",
                 usage: "non-text",
@@ -41,10 +41,10 @@ describe("getWCAGContrastLevel", () => {
 
     it("returns undefined for an unrecognized color or a translucent background", () => {
         expect(
-            getWCAGContrastLevel({ foreground: "black", background: "nope" }),
+            getWcagContrastLevel({ foreground: "black", background: "nope" }),
         ).toBeUndefined();
         expect(
-            getWCAGContrastLevel({
+            getWcagContrastLevel({
                 foreground: "black",
                 background: { red: 255, green: 255, blue: 255, alpha: 0.2 },
             }),
@@ -52,20 +52,20 @@ describe("getWCAGContrastLevel", () => {
     });
 
     it("throws TypeError when usage is not a known value", () => {
-        expect(() => getWCAGContrastLevel(null as never)).toThrow(TypeError);
-        expect(() => getWCAGContrastLevel([] as never)).toThrow(
+        expect(() => getWcagContrastLevel(null as never)).toThrow(TypeError);
+        expect(() => getWcagContrastLevel([] as never)).toThrow(
             new TypeError(
-                'getWCAGContrastLevel: expected "options" to be an object, but received an array of length 0.',
+                'getWcagContrastLevel: expected "options" to be an object, but received an array of length 0.',
             ),
         );
         expect(() =>
-            getWCAGContrastLevel({
+            getWcagContrastLevel({
                 foreground: "black",
                 background: "white",
                 usage: "body" as never,
             }),
         ).toThrow(
-            /getWCAGContrastLevel: expected "usage" to be "normal-text", "large-text", or "non-text", but received "body"./,
+            /getWcagContrastLevel: expected "usage" to be "normal-text", "large-text", or "non-text", but received "body"./,
         );
     });
 });
@@ -83,7 +83,7 @@ const contrastUsage = fc.constantFrom(
     "non-text" as const,
 );
 
-describe("getWCAGContrastLevel properties", () => {
+describe("getWcagContrastLevel properties", () => {
     it("matches the strongest threshold the ratio meets", () => {
         fc.assert(
             fc.property(
@@ -91,18 +91,18 @@ describe("getWCAGContrastLevel properties", () => {
                 opaqueColor,
                 contrastUsage,
                 (foreground, background, usage) => {
-                    const rating = getWCAGContrastLevel({
+                    const rating = getWcagContrastLevel({
                         foreground,
                         background,
                         usage,
                     });
-                    const meetsAaa = meetsWCAGContrast({
+                    const meetsAaa = meetsWcagContrast({
                         foreground,
                         background,
                         level: "AAA",
                         usage,
                     });
-                    const meetsAa = meetsWCAGContrast({
+                    const meetsAa = meetsWcagContrast({
                         foreground,
                         background,
                         level: "AA",
@@ -128,7 +128,7 @@ describe("getWCAGContrastLevel properties", () => {
                 fc.string({ maxLength: 24 }),
                 fc.string({ maxLength: 24 }),
                 (foreground, background) => {
-                    getWCAGContrastLevel({ foreground, background });
+                    getWcagContrastLevel({ foreground, background });
                     return true;
                 },
             ),

@@ -1,18 +1,18 @@
-# `getWCAGContrastLevel`
+# `getWcagContrastLevel`
 
 Returns the strongest WCAG 2.2 contrast level a foreground and background meet.
 
 ## Import
 
 ```ts
-import { getWCAGContrastLevel } from "@sgx4u/contrast";
+import { getWcagContrastLevel } from "@sgx4u/contrast";
 ```
 
 ## Signature
 
 ```ts
-function getWCAGContrastLevel(
-    options: GetWCAGContrastLevelArgumentsType,
+function getWcagContrastLevel(
+    options: GetWcagContrastLevelArgumentsType,
 ): "AAA" | "AA" | "fail" | undefined;
 ```
 
@@ -20,14 +20,14 @@ function getWCAGContrastLevel(
 
 ### `foreground`
 
-- **Type:** `string | RGBColor`
+- **Type:** `string | RgbColor`
 - **Required:** yes
 - **Default:**
 - **Meaning:** The color drawn on top. A translucent foreground is composited over the background first.
 
 ### `background`
 
-- **Type:** `string | RGBColor`
+- **Type:** `string | RgbColor`
 - **Required:** yes
 - **Default:**
 - **Meaning:** The color behind the foreground. A translucent background returns `undefined`.
@@ -42,13 +42,13 @@ function getWCAGContrastLevel(
 ## Examples
 
 ```ts
-getWCAGContrastLevel({ foreground: "black", background: "white" });
+getWcagContrastLevel({ foreground: "black", background: "white" });
 // "AAA"
 
-getWCAGContrastLevel({ foreground: "red", background: "white" });
+getWcagContrastLevel({ foreground: "red", background: "white" });
 // "fail"
 
-getWCAGContrastLevel({
+getWcagContrastLevel({
     foreground: "red",
     background: "white",
     usage: "large-text",
@@ -58,9 +58,9 @@ getWCAGContrastLevel({
 
 ## Edge cases
 
-`"AAA"` means the ratio meets the AAA threshold for the usage. `"AA"` means it meets AA and not AAA. `"fail"` means it is below AA. The thresholds match `meetsWCAGContrast`. Non-text uses 3:1 for both levels, so a non-text pass is `"AAA"`. An unrecognized color or a translucent background returns `undefined`. A value that is not a non-array object, or an unknown `usage`, throws `TypeError`. The message names the argument and the received value. The argument is not modified.
+`"AAA"` means the ratio meets the AAA threshold for the usage. `"AA"` means it meets AA and not AAA. `"fail"` means it is below AA. The thresholds match `meetsWcagContrast`. Non-text uses 3:1 for both levels, so a non-text pass is `"AAA"`. An unrecognized color or a translucent background returns `undefined`. A value that is not a non-array object, or an unknown `usage`, throws `TypeError`. The message names the argument and the received value. The argument is not modified.
 
 ## Related
 
-- [`meetsWCAGContrast`](../meets-wcag-contrast/meets-wcag-contrast.md) answers whether one chosen level passes.
+- [`meetsWcagContrast`](../meets-wcag-contrast/meets-wcag-contrast.md) answers whether one chosen level passes.
 - [`getNearestPassingColor`](../get-nearest-passing-color/get-nearest-passing-color.md) finds a foreground that reaches the threshold.

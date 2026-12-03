@@ -1,4 +1,4 @@
-import type { RGBColor } from "../parse-color/parse-color.type.js";
+import type { RgbColor } from "../parse-color/parse-color.type.js";
 import { parseColor } from "../parse-color/parse-color.js";
 import { describeReceived, formatExpectedError } from "@sgx4u/internal";
 
@@ -13,8 +13,8 @@ export function readColorPair(
     functionName: string,
 ):
     | {
-          foreground: RGBColor & { alpha: number };
-          background: RGBColor & { alpha: number };
+          foreground: RgbColor & { alpha: number };
+          background: RgbColor & { alpha: number };
       }
     | undefined {
     assertOptionsObject(value, functionName);
@@ -65,7 +65,7 @@ export function readColorArgument({
     value: unknown;
     argumentName: string;
     functionName: string;
-}): (RGBColor & { alpha: number }) | undefined {
+}): (RgbColor & { alpha: number }) | undefined {
     if (typeof value === "string") return parseColor(value);
 
     if (typeof value !== "object" || value === null || Array.isArray(value)) {

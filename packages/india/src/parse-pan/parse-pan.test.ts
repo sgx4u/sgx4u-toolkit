@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { isPAN, maskPAN, parsePAN } from "../index.js";
-import type { PANHolderType, PANHolderTypeCode } from "../index.js";
+import { isPan, maskPan, parsePan } from "../index.js";
+import type { PanHolderType, PanHolderTypeCode } from "../index.js";
 
 const holders: readonly {
-    code: PANHolderTypeCode;
-    holderType: PANHolderType;
+    code: PanHolderTypeCode;
+    holderType: PanHolderType;
 }[] = [
     { code: "A", holderType: "association of persons" },
     { code: "B", holderType: "body of individuals" },
@@ -18,52 +18,52 @@ const holders: readonly {
     { code: "T", holderType: "trust" },
 ];
 
-describe("parsePAN", () => {
+describe("parsePan", () => {
     it.each(holders)(
         "reads holder $code as $holderType",
         ({ code, holderType }) => {
             const pan = `ABC${code}D1234F`;
-            expect(parsePAN(pan.toLowerCase())).toEqual({
-                PAN: pan,
+            expect(parsePan(pan.toLowerCase())).toEqual({
+                pan: pan,
                 holderType,
                 holderTypeCode: code,
             });
-            expect(isPAN(` ${pan} `)).toBe(true);
+            expect(isPan(` ${pan} `)).toBe(true);
         },
     );
 
     it("returns undefined when the shape or holder code is wrong", () => {
-        expect(parsePAN("ABCDD1234F")).toBeUndefined();
-        expect(parsePAN("ABCPD1234")).toBeUndefined();
-        expect(parsePAN("ABCPD12345")).toBeUndefined();
-        expect(parsePAN("ABCPD123F")).toBeUndefined();
-        expect(parsePAN("1BCPD1234F")).toBeUndefined();
-        expect(parsePAN("")).toBeUndefined();
-        expect(isPAN("ABCDD1234F")).toBe(false);
+        expect(parsePan("ABCDD1234F")).toBeUndefined();
+        expect(parsePan("ABCPD1234")).toBeUndefined();
+        expect(parsePan("ABCPD12345")).toBeUndefined();
+        expect(parsePan("ABCPD123F")).toBeUndefined();
+        expect(parsePan("1BCPD1234F")).toBeUndefined();
+        expect(parsePan("")).toBeUndefined();
+        expect(isPan("ABCDD1234F")).toBe(false);
     });
 
     it("returns undefined for a non-string and does not throw", () => {
         for (const value of [null, undefined, 1, true, {}, [], 1n]) {
-            expect(parsePAN(value)).toBeUndefined();
-            expect(isPAN(value)).toBe(false);
+            expect(parsePan(value)).toBeUndefined();
+            expect(isPan(value)).toBe(false);
         }
     });
 
-    it("agrees with isPAN", () => {
+    it("agrees with isPan", () => {
         for (const value of ["ABCPD1234F", "abcpd1234f", "ABCDD1234F", ""]) {
-            expect(isPAN(value)).toBe(parsePAN(value) !== undefined);
+            expect(isPan(value)).toBe(parsePan(value) !== undefined);
         }
     });
 });
 
-describe("maskPAN", () => {
+describe("maskPan", () => {
     it("keeps the last four characters", () => {
-        expect(maskPAN("ABCPD1234F")).toBe("XXXXXX234F");
-        expect(maskPAN(" abchd1234f ")).toBe("XXXXXX234F");
+        expect(maskPan("ABCPD1234F")).toBe("XXXXXX234F");
+        expect(maskPan(" abchd1234f ")).toBe("XXXXXX234F");
     });
 
     it("returns undefined for an invalid PAN", () => {
-        expect(maskPAN("ABCDD1234F")).toBeUndefined();
-        expect(maskPAN(null)).toBeUndefined();
+        expect(maskPan("ABCDD1234F")).toBeUndefined();
+        expect(maskPan(null)).toBeUndefined();
     });
 });

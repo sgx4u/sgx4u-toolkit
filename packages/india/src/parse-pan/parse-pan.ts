@@ -1,5 +1,5 @@
-import type { ParsedPANType } from "./parse-pan.type.js";
-import { readPAN } from "../utils/read-pan.util.js";
+import type { ParsedPanType } from "./parse-pan.type.js";
+import { readPan } from "../utils/read-pan.util.js";
 
 /**
  * Reads a PAN into its uppercase form and holder type.
@@ -10,8 +10,8 @@ import { readPAN } from "../utils/read-pan.util.js";
  *
  * @returns `undefined` when `value` is not a PAN.
  * @example
- * parsePAN("abcpd1234f")?.PAN; // "ABCPD1234F"
+ * parsePan("abcpd1234f")?.pan; // "ABCPD1234F"
  */
-export function parsePAN(value: unknown): ParsedPANType | undefined {
-    return readPAN(value);
+export function parsePan(value: unknown): ParsedPanType | undefined {
+    return readPan(value);
 }

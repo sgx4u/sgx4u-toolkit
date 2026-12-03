@@ -6,7 +6,7 @@ import {
 import {
     hasVisibleCharacter,
     readAttribute,
-    type HTMLElementNodeType,
+    type HtmlElementNodeType,
 } from "./render-inline.js";
 
 /**
@@ -54,7 +54,7 @@ const contentScopeElementNames: ReadonlySet<string> = new Set([
  * anywhere, and keeps only the alt text of an inline `data:` image.
  * The result shares unchanged nodes with the input.
  */
-export function applyLLMPreset(
+export function applyLlmPreset(
     nodes: readonly HTMLNodeType[],
     droppedElementNames: ReadonlySet<string>,
 ): HTMLNodeType[] {
@@ -100,7 +100,7 @@ function pruneNodes(
 }
 
 function isDropped(
-    node: HTMLElementNodeType,
+    node: HtmlElementNodeType,
     droppedElementNames: ReadonlySet<string>,
     isInsideContentScope: boolean,
 ): boolean {
@@ -126,8 +126,8 @@ function isDropped(
 
 /** A tracking pixel is dropped, and a `data:` source is left out. */
 function pruneImage(
-    node: HTMLElementNodeType,
-): HTMLElementNodeType | undefined {
+    node: HtmlElementNodeType,
+): HtmlElementNodeType | undefined {
     if (
         readPixelSize(node, "width") <= 1 &&
         readPixelSize(node, "height") <= 1
@@ -135,18 +135,18 @@ function pruneImage(
         return undefined;
     }
 
-    return isUnreadableURL(readAttribute(node, "src"), unreadableImageSchemes)
+    return isUnreadableUrl(readAttribute(node, "src"), unreadableImageSchemes)
         ? withoutAttribute(node, "src")
         : node;
 }
 
 /** A link is dropped when it shows nothing, and unwrapped when it goes nowhere. */
-function pruneLink(node: HTMLElementNodeType): HTMLElementNodeType | undefined {
+function pruneLink(node: HtmlElementNodeType): HtmlElementNodeType | undefined {
     if (!hasVisibleContent(node.children)) {
         return undefined;
     }
 
-    return isUnreadableURL(readAttribute(node, "href"), unreadableLinkSchemes)
+    return isUnreadableUrl(readAttribute(node, "href"), unreadableLinkSchemes)
         ? withoutAttribute(node, "href")
         : node;
 }
@@ -186,7 +186,7 @@ function hasVisibleContent(nodes: readonly HTMLNodeType[]): boolean {
  * where `style` wins. Returns `Infinity` when the size is not given or not
  * a plain pixel count, so only an explicit 0 or 1 counts as a pixel.
  */
-function readPixelSize(node: HTMLElementNodeType, name: string): number {
+function readPixelSize(node: HtmlElementNodeType, name: string): number {
     let size: number | undefined;
     for (const match of (readAttribute(node, "style") ?? "").matchAll(
         new RegExp(
@@ -207,7 +207,7 @@ function readPixelSize(node: HTMLElementNodeType, name: string): number {
  * Whether the URL uses a scheme in `schemes`, read the way a browser
  * reads it, through {@link getHTMLAttributeURLScheme}.
  */
-function isUnreadableURL(
+function isUnreadableUrl(
     value: string | undefined,
     schemes: ReadonlySet<string>,
 ): boolean {
@@ -220,9 +220,9 @@ function isUnreadableURL(
 }
 
 function withoutAttribute(
-    node: HTMLElementNodeType,
+    node: HtmlElementNodeType,
     name: string,
-): HTMLElementNodeType {
+): HtmlElementNodeType {
     return {
         ...node,
         attributes: node.attributes.filter(

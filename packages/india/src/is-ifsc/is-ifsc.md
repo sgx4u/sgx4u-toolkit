@@ -1,17 +1,17 @@
-# `isIFSC`
+# `isIfsc`
 
 Reports whether `value` is an 11-character IFSC.
 
 ## Import
 
 ```ts
-import { isIFSC } from "@sgx4u/india";
+import { isIfsc } from "@sgx4u/india";
 ```
 
 ## Signature
 
 ```ts
-function isIFSC(value: unknown): boolean;
+function isIfsc(value: unknown): boolean;
 ```
 
 ## Parameters
@@ -21,22 +21,22 @@ function isIFSC(value: unknown): boolean;
 - **Type:** `unknown`
 - **Required:** yes
 - **Default:**
-- **Meaning:** A candidate IFSC. The same shape as `parseIFSC`.
+- **Meaning:** A candidate IFSC. The same shape as `parseIfsc`.
 
 ## Examples
 
 ```ts
-isIFSC("ABCD0123456");
+isIfsc("ABCD0123456");
 // true
 
-isIFSC("ABCDO123456");
+isIfsc("ABCDO123456");
 // false
 ```
 
 ## Edge cases
 
-`isIFSC(value)` is `parseIFSC(value) !== undefined`. A non-string returns `false`. `isIFSC` does not throw.
+`isIfsc(value)` is `parseIfsc(value) !== undefined`. A non-string returns `false`. `isIfsc` does not throw.
 
 ## Related
 
-- [`parseIFSC`](../parse-ifsc/parse-ifsc.md) returns the bank code and the branch code.
+- [`parseIfsc`](../parse-ifsc/parse-ifsc.md) returns the bank code and the branch code.

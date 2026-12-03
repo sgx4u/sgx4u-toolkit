@@ -71,7 +71,7 @@ function shouldEscapeCharacter(
             // the next character may be markup such as `]`.
             return (
                 next === undefined ||
-                isASCIIPunctuation(next) ||
+                isAsciiPunctuation(next) ||
                 isWhitespace(next)
             );
         case "*":
@@ -97,7 +97,7 @@ function shouldEscapeCharacter(
     }
 }
 
-function isASCIIPunctuation(character: string): boolean {
+function isAsciiPunctuation(character: string): boolean {
     return /[!-/:-@[-`{-~]/.test(character);
 }
 

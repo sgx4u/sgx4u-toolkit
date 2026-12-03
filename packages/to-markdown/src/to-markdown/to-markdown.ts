@@ -3,7 +3,7 @@ import { parseHTMLFragment } from "@sgx4u/string/html-parser";
 
 import { applyTokenBudget } from "./apply-token-budget.js";
 import { alwaysDroppedElementNames } from "./element-names.js";
-import { applyLLMPreset, llmDroppedElementNames } from "./llm-preset.js";
+import { applyLlmPreset, llmDroppedElementNames } from "./llm-preset.js";
 import {
     emptySettings,
     mergeSettings,
@@ -39,8 +39,8 @@ export function toMarkdown(html: string): string;
  * With `maxTokens` the Markdown is trimmed to the budget. The result
  * always has the same four fields.
  *
- * @throws {TypeError} When `html` is not a string, or `preset`, `baseURL`, `dropElements`, `countTokens`, or `truncationMarker` has the wrong type.
- * @throws {RangeError} When `baseURL` is not an absolute URL, `preset` is not `"default"` or `"llm"`, `maxTokens` or `minimumCodeLines` is not a positive integer, `countTokens` returns a bad number, or the marker does not fit in `maxTokens`.
+ * @throws {TypeError} When `html` is not a string, or `preset`, `baseUrl`, `dropElements`, `countTokens`, or `truncationMarker` has the wrong type.
+ * @throws {RangeError} When `baseUrl` is not an absolute URL, `preset` is not `"default"` or `"llm"`, `maxTokens` or `minimumCodeLines` is not a positive integer, `countTokens` returns a bad number, or the marker does not fit in `maxTokens`.
  */
 export function toMarkdown(
     toMarkdownArguments: ToMarkdownArgumentsType,
@@ -90,24 +90,24 @@ export function convertWithDefaults(
         readSettings(htmlOrArguments, functionName, "options"),
     );
 
-    return applyTokenBudget(renderHTML(html, settings), settings, functionName);
+    return applyTokenBudget(renderHtml(html, settings), settings, functionName);
 }
 
 function convertToString(
     html: string,
     settings: ConversionSettingsType,
 ): string {
-    const markdown = renderHTML(html, settings);
+    const markdown = renderHtml(html, settings);
 
     return settings.maxTokens === undefined
         ? markdown
         : applyTokenBudget(markdown, settings, functionName).markdown;
 }
 
-function renderHTML(html: string, settings: ConversionSettingsType): string {
+function renderHtml(html: string, settings: ConversionSettingsType): string {
     const preset = settings.preset ?? "default";
     const options: RenderOptionsType = {
-        baseURL: settings.baseURL,
+        baseUrl: settings.baseUrl,
         droppedElementNames: new Set([
             ...alwaysDroppedElementNames,
             ...(preset === "llm" ? llmDroppedElementNames : []),
@@ -118,7 +118,7 @@ function renderHTML(html: string, settings: ConversionSettingsType): string {
 
     return renderDocument(
         preset === "llm"
-            ? applyLLMPreset(nodes, options.droppedElementNames)
+            ? applyLlmPreset(nodes, options.droppedElementNames)
             : nodes,
         options,
     );

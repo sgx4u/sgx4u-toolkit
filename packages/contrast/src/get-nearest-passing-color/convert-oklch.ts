@@ -1,4 +1,4 @@
-import type { RGBColor } from "../parse-color/parse-color.type.js";
+import type { RgbColor } from "../parse-color/parse-color.type.js";
 import { linearizeSrgbChannel } from "../utils/relative-luminance.util.js";
 
 /**
@@ -56,7 +56,7 @@ export type OklchColor = {
 };
 
 /** Converts an sRGB color to OKLCH. Lightness is clamped to 0–1. */
-export function oklchFromSrgb(color: RGBColor): OklchColor {
+export function oklchFromSrgb(color: RgbColor): OklchColor {
     const red = linearizeSrgbChannel(color.red);
     const green = linearizeSrgbChannel(color.green);
     const blue = linearizeSrgbChannel(color.blue);
@@ -100,7 +100,7 @@ export function oklchFromSrgb(color: RGBColor): OklchColor {
  * Chroma is reduced at constant lightness and hue until the color is inside
  * the sRGB gamut, which is the CSS Color 4 gamut mapping.
  */
-export function srgbFromOklch(color: OklchColor): RGBColor & { alpha: number } {
+export function srgbFromOklch(color: OklchColor): RgbColor & { alpha: number } {
     const chroma = chromaInsideGamut(color);
     const [red, green, blue] = linearSrgbFromOklch({ ...color, chroma });
     return {

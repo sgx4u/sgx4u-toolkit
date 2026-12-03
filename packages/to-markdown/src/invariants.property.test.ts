@@ -95,7 +95,7 @@ const htmlLike = fc
 const marker = "ZZHIDDENZZ";
 
 /** Writes text as HTML that decodes back to the same text. */
-function toHTMLText(text: string): string {
+function toHtmlText(text: string): string {
     return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
 }
 
@@ -219,7 +219,7 @@ describe("toMarkdown invariants", () => {
     it("keeps every character of escaped text once escapes are removed", () => {
         fc.assert(
             fc.property(fc.string({ unit: "grapheme-ascii" }), (text) => {
-                const markdown = toMarkdown(`<p>${toHTMLText(text)}</p>`);
+                const markdown = toMarkdown(`<p>${toHtmlText(text)}</p>`);
                 const unescaped = markdown.replace(/\\([!-/:-@[-`{-~])/g, "$1");
                 expect(unescaped).toBe(
                     text.replace(/[\t\n\f\r ]+/g, " ").trim(),
@@ -369,7 +369,7 @@ describe("toMarkdown invariants", () => {
                                 `<tr>${cells
                                     .map(
                                         (text) =>
-                                            `<td>${toHTMLText(text)}</td>`,
+                                            `<td>${toHtmlText(text)}</td>`,
                                     )
                                     .join("")}</tr>`,
                         )
@@ -412,14 +412,14 @@ describe("toMarkdown token budget invariants", () => {
         sentence.map((text) => `<table><tr><th>${text}<tr><td>${text}</table>`),
         sentence.map((text) => `<dl><dt>${text}<dd>${text}</dl>`),
     );
-    const longHTML = fc
+    const longHtml = fc
         .array(block, { minLength: 1, maxLength: 30 })
         .map((blocks) => blocks.join(""));
 
     it("never exceeds the budget and reports a consistent result", () => {
         fc.assert(
             fc.property(
-                fc.oneof(longHTML, longHTML, htmlLike, fc.string()),
+                fc.oneof(longHtml, longHtml, htmlLike, fc.string()),
                 budget,
                 fc.constantFrom("llm", "default"),
                 (html, maxTokens, preset) => {
@@ -456,7 +456,7 @@ describe("toMarkdown token budget invariants", () => {
     it("never throws for a budget that fits the marker, even with no marker", () => {
         fc.assert(
             fc.property(
-                longHTML,
+                longHtml,
                 fc.integer({ min: 1, max: 50 }),
                 (html, maxTokens) => {
                     const result = toMarkdown({
@@ -477,7 +477,7 @@ describe("toMarkdown token budget invariants", () => {
 
     it("keeps a trimmed result a prefix of the full Markdown when there is no marker", () => {
         fc.assert(
-            fc.property(longHTML, budget, (html, maxTokens) => {
+            fc.property(longHtml, budget, (html, maxTokens) => {
                 const full = toMarkdown({ html }).markdown;
                 const { markdown } = toMarkdown({
                     html,

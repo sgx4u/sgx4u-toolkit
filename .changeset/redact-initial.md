@@ -29,3 +29,5 @@ Changed: `redact` now throws `redact: expected "detectors" to be an array, but r
 Fixed: `redact`, `restore`, `createRedactor`, `createRedactionStream`, and `createRestorationStream` throw `TypeError` when the arguments object is an array, instead of reading array index properties as options.
 
 Changed: `PanDetector`, `UpiIdDetector`, `IpAddressDetector`, `JwtDetector`, `AwsAccessKeyIdDetector`, `openAiApiKeyDetector`, and the other built-in detector exports, plus the detector names `"pan"` and `"upiId"`, now write abbreviations as ordinary words. Entity types such as `IN_PAN` and `JWT` are unchanged.
+
+Changed: `PanDetector` and `UpiIdDetector` confirm values with `isPan`, `maskPan`, and `isUpiId` from `@sgx4u/india`.

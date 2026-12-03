@@ -1,7 +1,7 @@
 /** An IFSC parsed into its bank code and branch code. */
-export type ParsedIFSCType = {
+export type ParsedIfscType = {
     /** Uppercase 11-character IFSC. */
-    IFSC: string;
+    ifsc: string;
 
     /** First four letters. */
     bankCode: string;
