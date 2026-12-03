@@ -7,9 +7,10 @@ import type {
 import { compareTimesOfDay } from "../compare-times-of-day/compare-times-of-day.js";
 import { MILLISECONDS_PER_DAY } from "../constants/time.constant.js";
 import { parseTimeOfDay } from "../parse-time-of-day/parse-time-of-day.js";
-import { addDurationToInstant, startOfInstant } from "./arithmetic.util.js";
+import { adjacentDayStart, startOfInstant } from "./arithmetic.util.js";
 import { rangeError } from "./error.util.js";
-import { instantFromWallTime, readDateParts } from "./time-zone.util.js";
+import { readDateParts } from "./time-zone.util.js";
+import { instantOfWallTimeOnDay } from "./wall-time.util.js";
 
 const searchDays = 400;
 
@@ -116,13 +117,11 @@ function segmentContaining({
         timeZone,
         weekStartsOn: 1,
     });
-    const previous = addDurationToInstant({
+    const previous = adjacentDayStart({
         functionName: functionName,
-        epochMilliseconds: day,
-        duration: { days: -1 },
+        dayStart: day,
+        direction: -1,
         timeZone,
-        disambiguation: "compatible",
-        overflow: "constrain",
     });
     for (const segment of segmentsStartingOn({
         functionName,
@@ -189,13 +188,11 @@ function nextSegment({
             earliest.start < day + MILLISECONDS_PER_DAY * 2
         )
             return earliest;
-        day = addDurationToInstant({
+        day = adjacentDayStart({
             functionName: functionName,
-            epochMilliseconds: day,
-            duration: { days: 1 },
+            dayStart: day,
+            direction: 1,
             timeZone,
-            disambiguation: "compatible",
-            overflow: "constrain",
         });
     }
 
@@ -223,18 +220,16 @@ function segmentsStartingOn({
     if (isClosure({ date: parts, closures: schedule.closures })) return [];
 
     const ranges = schedule.hours[parts.weekday] ?? [];
-    const nextDay = addDurationToInstant({
+    const nextDay = adjacentDayStart({
         functionName: functionName,
-        epochMilliseconds: dayStart,
-        duration: { days: 1 },
+        dayStart: dayStart,
+        direction: 1,
         timeZone,
-        disambiguation: "compatible",
-        overflow: "constrain",
     });
     const segments: OpenSegmentType[] = [];
     for (const range of ranges) {
         const bounds = readRange({ range, functionName });
-        const start = timeOnDay({
+        const start = instantOfWallTimeOnDay({
             functionName: functionName,
             dayStart,
             time: bounds.start,
@@ -245,15 +240,13 @@ function segmentsStartingOn({
             second: bounds.start,
         });
         if (compared !== undefined && compared > 0) {
-            segments.push({
-                start,
-                end: timeOnDay({
-                    functionName: functionName,
-                    dayStart,
-                    time: bounds.end,
-                    timeZone,
-                }),
+            const end = instantOfWallTimeOnDay({
+                functionName: functionName,
+                dayStart,
+                time: bounds.end,
+                timeZone,
             });
+            if (end > start) segments.push({ start, end });
         } else {
             const nextParts = readDateParts({
                 epochMilliseconds: nextDay,
@@ -264,7 +257,7 @@ function segmentsStartingOn({
             } else {
                 segments.push({
                     start,
-                    end: timeOnDay({
+                    end: instantOfWallTimeOnDay({
                         functionName: functionName,
                         dayStart: nextDay,
                         time: bounds.end,
@@ -322,34 +315,6 @@ function boundText(bound: TimeRangeType["start"]): string {
     if (typeof bound === "string") return bound;
 
     return `${String(bound.hour).padStart(2, "0")}:${String(bound.minute).padStart(2, "0")}:${String(bound.second).padStart(2, "0")}.${String(bound.millisecond).padStart(3, "0")}`;
-}
-
-function timeOnDay({
-    dayStart,
-    time,
-    timeZone,
-    functionName,
-}: {
-    functionName: string;
-    dayStart: number;
-    time: TimeOfDayType;
-    timeZone: string;
-}): number {
-    const parts = readDateParts({ epochMilliseconds: dayStart, timeZone });
-    return instantFromWallTime({
-        functionName: functionName,
-        parts: {
-            year: parts.year,
-            month: parts.month,
-            day: parts.day,
-            hour: time.hour,
-            minute: time.minute,
-            second: time.second,
-            millisecond: time.millisecond,
-        },
-        timeZone,
-        disambiguation: "compatible",
-    });
 }
 
 /** @param segments - Segments that may touch. */

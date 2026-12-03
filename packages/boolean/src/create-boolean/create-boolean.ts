@@ -33,7 +33,6 @@ import type {
     BooleanWordsType,
     GetBooleanWordsInputType,
 } from "../get-boolean-words/get-boolean-words.type.js";
-import type { WordListModeType } from "../parse-boolean/parse-boolean.type.js";
 import { resolveFormatOptions } from "../utils/resolve-format-options.util.js";
 import { formatExpectedError } from "@sgx4u/internal";
 
@@ -85,7 +84,7 @@ export function createBoolean<
 
     const source: BooleanConfigType = config ?? {};
     const locale = source.locale ?? "en";
-    resolveParseSettings(
+    const boundSettings = resolveParseSettings(
         {
             locale,
             truthyWords: source.truthyWords,
@@ -109,15 +108,6 @@ export function createBoolean<
         capitalizationPath: "config.formatCapitalization",
     });
 
-    const boundTruthyWords =
-        source.truthyWords === undefined ? [] : [...source.truthyWords];
-    const boundFalsyWords =
-        source.falsyWords === undefined ? [] : [...source.falsyWords];
-    const boundWordListMode: WordListModeType = source.wordListMode ?? "extend";
-    const boundCaseSensitive = source.caseSensitive ?? false;
-    const boundTrim = source.trim ?? true;
-    const boundLenient = source.lenient ?? false;
-    const boundFallback = source.fallback;
     const boundFormatStyle: BooleanFormatStyleType =
         source.formatStyle ?? "true-false";
     const boundCapitalization: BooleanCapitalizationType =
@@ -125,14 +115,14 @@ export function createBoolean<
 
     const boundOptions: RawParseOptionsType = {
         locale,
-        truthyWords: boundTruthyWords,
-        falsyWords: boundFalsyWords,
-        wordListMode: boundWordListMode,
-        caseSensitive: boundCaseSensitive,
-        trim: boundTrim,
-        lenient: boundLenient,
+        truthyWords: [...(source.truthyWords ?? [])],
+        falsyWords: [...(source.falsyWords ?? [])],
+        wordListMode: source.wordListMode ?? "extend",
+        caseSensitive: source.caseSensitive ?? false,
+        trim: source.trim ?? true,
+        lenient: source.lenient ?? false,
+        fallback: source.fallback,
     };
-    if (boundFallback !== undefined) boundOptions.fallback = boundFallback;
 
     // The instance signatures depend on `Config`. The functions below return
     // the runtime values those signatures describe.
@@ -144,6 +134,7 @@ export function createBoolean<
             const { parsed } = readBoundParse({
                 valueOrInput,
                 boundOptions,
+                boundSettings,
                 functionName: "isParseableBoolean",
             });
 
@@ -153,26 +144,24 @@ export function createBoolean<
             const { parsed, settings } = readBoundParse({
                 valueOrInput,
                 boundOptions,
+                boundSettings,
                 functionName: "parseBoolean",
             });
 
             return parsed ?? settings.fallback;
         },
         getBooleanWords(input?: GetBooleanWordsInputType): BooleanWordsType {
-            if (
-                input !== undefined &&
-                (typeof input !== "object" ||
-                    input === null ||
-                    Array.isArray(input))
-            ) {
-                return getBooleanWordsRoot(input);
-            }
+            const isOptions =
+                input === undefined ||
+                (typeof input === "object" &&
+                    input !== null &&
+                    !Array.isArray(input));
 
-            if (input?.locale !== undefined) return getBooleanWordsRoot(input);
-            return getBooleanWordsRoot({
-                ...input,
-                locale,
-            });
+            return getBooleanWordsRoot(
+                isOptions && input?.locale === undefined
+                    ? { ...input, locale }
+                    : input,
+            );
         },
         listBooleanLocales,
         formatBoolean(input: FormatBooleanInputType): string | undefined {
@@ -236,21 +225,26 @@ export function createBoolean<
 function readBoundParse({
     valueOrInput,
     boundOptions,
+    boundSettings,
     functionName,
 }: {
     valueOrInput: unknown;
     boundOptions: RawParseOptionsType;
+    boundSettings: ResolvedParseSettingsType;
     functionName: string;
 }): {
     parsed: boolean | undefined;
     settings: ResolvedParseSettingsType;
 } {
     const request = normalizeParseRequest(valueOrInput);
-    const settings = resolveParseSettings(
-        mergeParseOptions({ request, boundOptions }),
-        functionName,
-        "",
-    );
+    const settings =
+        request.providedKeys.size === 0
+            ? boundSettings
+            : resolveParseSettings(
+                  mergeParseOptions({ request, boundOptions }),
+                  functionName,
+                  "",
+              );
 
     return {
         parsed: readBooleanToken({ value: request.value, settings }),

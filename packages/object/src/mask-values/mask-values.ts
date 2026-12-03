@@ -52,6 +52,7 @@ export function maskValues(
             : resolved.replaceWith;
     const paths = Array.isArray(resolved.paths) ? resolved.paths : [];
     let current: unknown = resolved.object;
+    const owned = new WeakSet<object>();
     for (const path of paths) {
         const segments = resolvePathSegments({
             path,
@@ -61,7 +62,7 @@ export function maskValues(
         if (segments === undefined) {
             continue;
         }
-        current = maskFoundPath({ current, segments, replaceWith });
+        current = maskFoundPath({ current, segments, replaceWith, owned });
     }
 
     return current;
@@ -71,16 +72,19 @@ export function maskValues(
  * Replaces `segments` when that path exists.
  *
  * @param segments - A path that already parsed.
+ * @param owned - Containers this call already copied, which are edited in place.
  * @returns The edited value, or `current` when the path is missing.
  */
 function maskFoundPath({
     current,
     segments,
     replaceWith,
+    owned,
 }: {
     current: unknown;
     segments: readonly PathSegmentType[];
     replaceWith: unknown;
+    owned: WeakSet<object>;
 }): unknown {
     const lookup = readPathSegments({
         root: current,
@@ -96,5 +100,6 @@ function maskFoundPath({
         segments,
         value: replaceWith,
         prototypeKeys: "skip",
+        owned,
     }).result;
 }

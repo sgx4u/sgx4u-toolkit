@@ -169,6 +169,7 @@ describe("missing or non-object arguments", () => {
                 fc.property(nonObjectArbitrary, (value) => {
                     return call(value) === false;
                 }),
+                { numRuns: 100, seed: 20_261_203 },
             );
         });
     });
@@ -186,6 +187,7 @@ describe("missing or non-object arguments", () => {
                 fc.property(nonObjectArbitrary, (value) => {
                     return call(value) === undefined;
                 }),
+                { numRuns: 100, seed: 20_261_203 },
             );
         });
     });
@@ -218,6 +220,7 @@ describe("missing or non-object arguments", () => {
                         );
                     }
                 }),
+                { numRuns: 100, seed: 20_261_203 },
             );
         });
     });
@@ -238,6 +241,7 @@ describe("missing or non-object arguments", () => {
                     const diff = diffObjects(value as never);
                     return diff !== undefined && typeof diff.kind === "string";
                 }),
+                { numRuns: 100, seed: 20_261_203 },
             );
         });
     });

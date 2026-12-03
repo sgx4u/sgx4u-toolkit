@@ -189,6 +189,23 @@ function removeFromArray({
 }
 
 /**
+ * Whether `value` stores string keys that a path can remove.
+ *
+ * @returns `true` for a plain object, a class instance, or a date.
+ */
+function isPropertyContainer(value: unknown): value is object {
+    return (
+        isObjectLikeValue(value) &&
+        !Array.isArray(value) &&
+        !isMapValue(value) &&
+        !isSetValue(value) &&
+        !isWeakMapValue(value) &&
+        !isWeakSetValue(value) &&
+        !isBinaryContainer(value)
+    );
+}
+
+/**
  * Removes paths from a property record.
  *
  * @param value - The source object. It is not mutated.
@@ -221,23 +238,6 @@ function removeFromRecord({
         changed: true,
         drop: becameEmptyPlainObject({ source: value, target }),
     };
-}
-
-/**
- * Whether `value` stores string keys that a path can remove.
- *
- * @returns `true` for a plain object, a class instance, or a date.
- */
-function isPropertyContainer(value: unknown): value is object {
-    return (
-        isObjectLikeValue(value) &&
-        !Array.isArray(value) &&
-        !isMapValue(value) &&
-        !isSetValue(value) &&
-        !isWeakMapValue(value) &&
-        !isWeakSetValue(value) &&
-        !isBinaryContainer(value)
-    );
 }
 
 /** Groups array paths by an index or by a named property. */
@@ -332,6 +332,21 @@ function applyArrayExtras({
     return changed;
 }
 
+/** Groups object paths by the string form of the first segment. */
+function groupRecordPaths(
+    paths: readonly (readonly PathSegmentType[])[],
+): Map<string, PathSegmentType[][]> {
+    const grouped: Map<string, PathSegmentType[][]> = new Map();
+    for (const path of paths) {
+        // Every parsed path has at least one segment.
+        const head = path[0] as PathSegmentType;
+
+        pushGrouped({ grouped, key: String(head), rest: path.slice(1) });
+    }
+
+    return grouped;
+}
+
 /**
  * Copies one property of `source` onto `target` unless a path removes it.
  *
@@ -376,21 +391,6 @@ function copyPropertyWithRemovals({
     });
 
     return child.changed;
-}
-
-/** Groups object paths by the string form of the first segment. */
-function groupRecordPaths(
-    paths: readonly (readonly PathSegmentType[])[],
-): Map<string, PathSegmentType[][]> {
-    const grouped: Map<string, PathSegmentType[][]> = new Map();
-    for (const path of paths) {
-        // Every parsed path has at least one segment.
-        const head = path[0] as PathSegmentType;
-
-        pushGrouped({ grouped, key: String(head), rest: path.slice(1) });
-    }
-
-    return grouped;
 }
 
 /**

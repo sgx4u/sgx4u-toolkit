@@ -79,7 +79,7 @@ getNextBusinessHoursStart({
 
 ## Edge cases
 
-The default window is 09:00–17:00 and the end is excluded, so 17:00 is already closed. An instant inside the window is returned unchanged. Weekends and holidays are skipped. The search throws a `RangeError` when 3660 consecutive days have no business day.
+The default window is 09:00–17:00 and the end is excluded, so 17:00 is already closed. An instant inside the window is returned unchanged. Weekends and holidays are skipped. The search throws a `RangeError` when 3660 consecutive days have no business day. A window is read on the wall clock. A boundary that a clock change skips moves to the end of the gap, so a window inside the gap is empty. A boundary in a repeated hour is its earlier occurrence.
 
 ## Related
 
