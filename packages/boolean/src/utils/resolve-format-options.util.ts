@@ -7,6 +7,7 @@ import type {
     BooleanFormatStyleType,
 } from "../format-boolean/format-boolean.type.js";
 import { formatExpectedError } from "@sgx4u/internal";
+import { quotedList } from "./quoted-list.util.js";
 
 /** Style, locale, and capitalization after validation. */
 export type ResolvedFormatOptionsType = {
@@ -110,10 +111,4 @@ function readFormatLocale(
     }
 
     return locale;
-}
-
-function quotedList(values: readonly string[]): string {
-    const quoted = values.map((value) => JSON.stringify(value));
-
-    return `${quoted.slice(0, -1).join(", ")}, or ${quoted.slice(-1).join("")}`;
 }

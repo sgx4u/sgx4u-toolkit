@@ -68,6 +68,6 @@ it("throws when the argument or an option has the wrong type", () => {
     expect(() => getBooleanWords([] as never)).toThrow(TypeError);
     expect(() => getBooleanWords({ locale: 1 as never })).toThrow(/locale/);
     expect(() => getBooleanWords({ category: "both" as never })).toThrow(
-        /category/,
+        'getBooleanWords: expected "category" to be one of "truthy", "falsy", or "all", but received "both".',
     );
 });
