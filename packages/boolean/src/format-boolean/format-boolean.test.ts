@@ -187,6 +187,19 @@ describe("invalid input", () => {
     });
 });
 
+it("names every accepted style and capitalization when one is rejected", () => {
+    expect(() =>
+        formatBoolean({ value: true, style: "maybe" as never }),
+    ).toThrow(
+        'formatBoolean: expected "style" to be one of "true-false", "yes-no", "on-off", "enabled-disabled", "y-n", "t-f", or "1-0", but received "maybe".',
+    );
+    expect(() =>
+        formatBoolean({ value: true, capitalization: "title" as never }),
+    ).toThrow(
+        'formatBoolean: expected "capitalization" to be one of "lower", "sentence", or "upper", but received "title".',
+    );
+});
+
 it("round-trips locale y-n words through parseBoolean", () => {
     expect(
         parseBoolean({

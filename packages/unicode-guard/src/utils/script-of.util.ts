@@ -4,6 +4,24 @@ import { scriptPattern } from "./script-pattern.util.js";
 const scriptByCodePoint = new Map<number, string | undefined>();
 
 /**
+ * UTS #39 requires the joiner context to be a single script after Common and
+ * Inherited characters are ignored.
+ */
+export function isSingleExplicitScript(codePoints: readonly number[]): boolean {
+    let scriptName: string | undefined;
+    for (const codePoint of codePoints) {
+        const found = explicitScript(codePoint);
+        if (found === undefined) continue;
+        if (scriptName === undefined) {
+            scriptName = found;
+            continue;
+        }
+        if (scriptName !== found) return false;
+    }
+    return scriptName !== undefined;
+}
+
+/**
  * The Script property of `codePoint`, ignoring Common, Inherited, and Unknown.
  *
  * The result is cached. Joiner rules ask for this only for the few characters
@@ -28,22 +46,4 @@ export function explicitScript(codePoint: number): string | undefined {
     }
     scriptByCodePoint.set(codePoint, found);
     return found;
-}
-
-/**
- * UTS #39 requires the joiner context to be a single script after Common and
- * Inherited characters are ignored.
- */
-export function isSingleExplicitScript(codePoints: readonly number[]): boolean {
-    let scriptName: string | undefined;
-    for (const codePoint of codePoints) {
-        const found = explicitScript(codePoint);
-        if (found === undefined) continue;
-        if (scriptName === undefined) {
-            scriptName = found;
-            continue;
-        }
-        if (scriptName !== found) return false;
-    }
-    return scriptName !== undefined;
 }

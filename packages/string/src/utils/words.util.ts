@@ -164,32 +164,6 @@ function isAlphanumericClass(
 }
 
 /**
- * Whether two alphanumeric classes merge when `mergeAmbiguousCharacters` is set.
- *
- * At least one side must be a digit, so two plain words around a separator
- * stay two words. A digit followed by an uppercase letter stays a boundary so a camel-case
- * word such as `Beta` is not swallowed by the digits before it.
- *
- * @param previous - Class before a separator or at a run edge.
- * @param next - Class after that point.
- */
-function mergesAmbiguous({
-    previous,
-    next,
-}: {
-    previous: GraphemeClassType;
-    next: GraphemeClassType;
-}): boolean {
-    const previousIsDigit = previous === "digit";
-    const nextIsDigit = next === "digit";
-    if (!previousIsDigit && !nextIsDigit) return false;
-    if (previousIsDigit && nextIsDigit) return true;
-    if (previousIsDigit && next === "upper") return false;
-
-    return true;
-}
-
-/**
  * Whether a new word starts before the grapheme at `index`.
  *
  * @param previous - Class of the grapheme already in the current word.
@@ -225,4 +199,30 @@ function shouldStartWord({
     if (!mergeAmbiguousCharacters) return true;
 
     return !mergesAmbiguous({ previous, next });
+}
+
+/**
+ * Whether two alphanumeric classes merge when `mergeAmbiguousCharacters` is set.
+ *
+ * At least one side must be a digit, so two plain words around a separator
+ * stay two words. A digit followed by an uppercase letter stays a boundary so a camel-case
+ * word such as `Beta` is not swallowed by the digits before it.
+ *
+ * @param previous - Class before a separator or at a run edge.
+ * @param next - Class after that point.
+ */
+function mergesAmbiguous({
+    previous,
+    next,
+}: {
+    previous: GraphemeClassType;
+    next: GraphemeClassType;
+}): boolean {
+    const previousIsDigit = previous === "digit";
+    const nextIsDigit = next === "digit";
+    if (!previousIsDigit && !nextIsDigit) return false;
+    if (previousIsDigit && nextIsDigit) return true;
+    if (previousIsDigit && next === "upper") return false;
+
+    return true;
 }

@@ -199,18 +199,6 @@ function applyOperation({
 }
 
 /**
- * Parses a pointer that `jsonPatchIssue` already accepted.
- *
- * Every `path` is a valid pointer, and so is the `from` of `"move"` and
- * `"copy"`, so the parse always succeeds for the callers here.
- *
- * @returns The segments.
- */
-function pointerSegments(pointer: string | undefined): PathSegmentType[] {
-    return parseJSONPointerText(pointer as string) as PathSegmentType[];
-}
-
-/**
  * Turns a missing-target failure into a skipped success when `strict` is false.
  *
  * @returns `result`, or `current` when a non-strict edit missed.
@@ -227,77 +215,6 @@ function allowMissing({
     if (result.ok || strict) return result;
 
     return succeeded(current);
-}
-
-/**
- * Adds `value` at `segments`.
- *
- * An empty pointer replaces the document.
- *
- * @param value - The value to insert. It is cloned.
- * @param prototypeKeys - How a dangerous key is written.
- * @returns The edited document, or a failure when the parent is missing.
- */
-function applyAdd({
-    root,
-    segments,
-    value,
-    prototypeKeys,
-}: {
-    root: unknown;
-    segments: readonly PathSegmentType[];
-    value: unknown;
-    prototypeKeys: PrototypeKeysType;
-}): EditResultType {
-    if (segments.length === 0) return succeeded(cloneJSONData(value));
-
-    return descend({
-        current: root,
-        segments,
-        prototypeKeys,
-        leaf: (container, segment) =>
-            editChild({
-                container,
-                segment,
-                mode: "add",
-                value,
-                prototypeKeys,
-            }),
-    });
-}
-
-/**
- * Removes the value at `segments`.
- *
- * Removing the document itself fails. An array index is spliced out.
- *
- * @param prototypeKeys - How a dangerous key is treated.
- * @returns The edited document, or a failure when the target is missing.
- */
-function applyRemove({
-    root,
-    segments,
-    prototypeKeys,
-}: {
-    root: unknown;
-    segments: readonly PathSegmentType[];
-    prototypeKeys: PrototypeKeysType;
-}): EditResultType {
-    if (segments.length === 0) return failed();
-
-    return descend({
-        current: root,
-        segments,
-        prototypeKeys,
-        leaf: (container, segment) =>
-            editChild({
-                container,
-                segment,
-                mode: "remove",
-                value: undefined,
-                prototypeKeys,
-            }),
-    });
 }
 
 /**
@@ -381,6 +298,40 @@ function applyMove({
 }
 
 /**
+ * Removes the value at `segments`.
+ *
+ * Removing the document itself fails. An array index is spliced out.
+ *
+ * @param prototypeKeys - How a dangerous key is treated.
+ * @returns The edited document, or a failure when the target is missing.
+ */
+function applyRemove({
+    root,
+    segments,
+    prototypeKeys,
+}: {
+    root: unknown;
+    segments: readonly PathSegmentType[];
+    prototypeKeys: PrototypeKeysType;
+}): EditResultType {
+    if (segments.length === 0) return failed();
+
+    return descend({
+        current: root,
+        segments,
+        prototypeKeys,
+        leaf: (container, segment) =>
+            editChild({
+                container,
+                segment,
+                mode: "remove",
+                value: undefined,
+                prototypeKeys,
+            }),
+    });
+}
+
+/**
  * Copies `from` onto `path`.
  *
  * The source stays in place. The inserted value is a clone.
@@ -419,6 +370,55 @@ function applyCopy({
 }
 
 /**
+ * Adds `value` at `segments`.
+ *
+ * An empty pointer replaces the document.
+ *
+ * @param value - The value to insert. It is cloned.
+ * @param prototypeKeys - How a dangerous key is written.
+ * @returns The edited document, or a failure when the parent is missing.
+ */
+function applyAdd({
+    root,
+    segments,
+    value,
+    prototypeKeys,
+}: {
+    root: unknown;
+    segments: readonly PathSegmentType[];
+    value: unknown;
+    prototypeKeys: PrototypeKeysType;
+}): EditResultType {
+    if (segments.length === 0) return succeeded(cloneJSONData(value));
+
+    return descend({
+        current: root,
+        segments,
+        prototypeKeys,
+        leaf: (container, segment) =>
+            editChild({
+                container,
+                segment,
+                mode: "add",
+                value,
+                prototypeKeys,
+            }),
+    });
+}
+
+/**
+ * Parses a pointer that `jsonPatchIssue` already accepted.
+ *
+ * Every `path` is a valid pointer, and so is the `from` of `"move"` and
+ * `"copy"`, so the parse always succeeds for the callers here.
+ *
+ * @returns The segments.
+ */
+function pointerSegments(pointer: string | undefined): PathSegmentType[] {
+    return parseJSONPointerText(pointer as string) as PathSegmentType[];
+}
+
+/**
  * Checks the value at `segments` without editing.
  *
  * A missing path fails even when `strict` is `false`.
@@ -443,11 +443,6 @@ function applyTest({
     }
 
     return succeeded(root);
-}
-
-/** A successful edit. */
-function succeeded(value: unknown): EditSuccessType {
-    return { ok: true, value };
 }
 
 /**
@@ -523,13 +518,6 @@ function editChild({
         prototypeKeys,
     });
     return succeeded(copy);
-}
-
-/**
- * A failed edit. The caller discards any copy.
- */
-function failed(): EditFailureType {
-    return { ok: false };
 }
 
 /**
@@ -728,6 +716,13 @@ function readChild({
     return succeeded(readOwnProperty({ value: container, key: segment }));
 }
 
+/**
+ * A failed edit. The caller discards any copy.
+ */
+function failed(): EditFailureType {
+    return { ok: false };
+}
+
 /** Copies `container` and stores `childValue` at `segment`. */
 function assignChild({
     container,
@@ -757,4 +752,9 @@ function assignChild({
         prototypeKeys: "keep",
     });
     return succeeded(copy);
+}
+
+/** A successful edit. */
+function succeeded(value: unknown): EditSuccessType {
+    return { ok: true, value };
 }
