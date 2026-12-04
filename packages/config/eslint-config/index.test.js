@@ -498,6 +498,25 @@ function configDirectoryFor(filePath) {
 }
 
 /**
+ * The `tsconfigRootDir` ESLint resolves for a file. ESLint types
+ * `parserOptions` without parser-specific keys, so the value is read as a
+ * string.
+ *
+ * @param {import("eslint").ESLint} eslint
+ * @param {string} filePath
+ * @returns {Promise<string | undefined>}
+ */
+async function tsconfigRootDirFor(eslint, filePath) {
+    const calculatedConfig = await eslint.calculateConfigForFile(filePath);
+    assert.ok(calculatedConfig, `no eslint config for ${filePath}`);
+    const parserOptions =
+        /** @type {{ tsconfigRootDir?: string } | undefined} */ (
+            calculatedConfig.languageOptions?.parserOptions
+        );
+    return parserOptions?.tsconfigRootDir;
+}
+
+/**
  * @param {import("eslint").ESLint.LintResult[]} results
  */
 function parsingErrors(results) {
@@ -547,10 +566,8 @@ test("several configs in one process parse every file with that config's rootDir
     assert.deepEqual(parsingErrors(rootResults), []);
 
     for (const filePath of absoluteFiles) {
-        const calculatedConfig =
-            await rootEslint.calculateConfigForFile(filePath);
         assert.equal(
-            calculatedConfig.languageOptions?.parserOptions?.tsconfigRootDir,
+            await tsconfigRootDirFor(rootEslint, filePath),
             configDirectoryFor(filePath),
             filePath,
         );
@@ -574,11 +591,8 @@ test("several configs in one process parse every file with that config's rootDir
         assert.deepEqual(parsingErrors(directoryResults), []);
 
         for (const filePath of filesInDirectory) {
-            const calculatedConfig =
-                await directoryEslint.calculateConfigForFile(filePath);
             assert.equal(
-                calculatedConfig.languageOptions?.parserOptions
-                    ?.tsconfigRootDir,
+                await tsconfigRootDirFor(directoryEslint, filePath),
                 directory,
                 filePath,
             );
