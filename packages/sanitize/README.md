@@ -1,6 +1,6 @@
 <a id="readme-top"></a>
 
-> **Not yet audited. Do not use it to protect production systems until an outside security audit is complete.** The audit must also cover [`@sgx4u/string/html-parser`](../string/src/parse-html-fragment/parse-html-fragment.md), because the parser decides what is a tag, an attribute, and a URL. This package is marked `"private": true` and has no changeset, so promoting `develop` will not publish it.
+> **Not yet audited. Do not use it to protect production systems until an outside security audit is complete.** The audit must also cover [`@sgx4u/string/html-parser`](../string/src/parse-html-fragment/parse-html-fragment.md), because the parser decides what is a tag, an attribute, and a URL. This package is marked `"private": true`, so promoting `develop` will not publish it. Changesets start with the first public release.
 
 <div align="center">
     <a href="https://github.com/sgx4u/sgx4u-toolkit">
@@ -41,7 +41,7 @@ The parameter list for every export is in [FUNCTIONS.md](./FUNCTIONS.md).
 
 <h2 id="installation">📥 Installation</h2>
 
-The package is private and is not on npm. Import it from this workspace after an outside audit, when a later pull request marks it public and adds a changeset.
+The package is private and is not on npm. Import it from this workspace after an outside audit, when a later pull request marks it public. Changesets start with the first public release.
 
 Requires Node `>=22.12`. It ships ESM (`import`) and CommonJS (`require`). Its one runtime dependency is `@sgx4u/string`, for `parseHTMLFragment`, `escapeHTML`, and `getHTMLAttributeURLScheme`. The parser is most of the bundle size.
 

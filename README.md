@@ -158,7 +158,7 @@ pnpm check
 | `pnpm check`        | `turbo boundaries`, sherif, `scripts/check-links.mjs`, `turbo run typecheck`, `tsc --noEmit` for the generator, `turbo run check:package` (publint and attw), and `scripts/check-pack.mjs`. |
 | `pnpm format:check` | Prettier. `pnpm format` writes the same format.                                                                                                                                             |
 
-`pnpm changeset` adds a release note for a published package. The format is in [.changeset/README.md](./.changeset/README.md).
+Changesets start with the first public release. Until then, pull requests do not add a release note. The format remains in [.changeset/README.md](./.changeset/README.md).
 
 <br />
 
@@ -217,7 +217,7 @@ scripts              checks and publish scripts
 
 <h2 id="contributing">🤝 Contributing</h2>
 
-Contribution rules, the pull request checklist, and the package generator are in [CONTRIBUTING.md](./CONTRIBUTING.md). Changeset behavior is in [.changeset/README.md](./.changeset/README.md). Where to ask is in [SUPPORT.md](./SUPPORT.md).
+Contribution rules, the pull request checklist, and the package generator are in [CONTRIBUTING.md](./CONTRIBUTING.md). Changesets start with the first public release; the format remains in [.changeset/README.md](./.changeset/README.md). Where to ask is in [SUPPORT.md](./SUPPORT.md).
 
 <br />
 

@@ -4,7 +4,7 @@
 
 ## Checklist
 
-- [ ] Changeset added or updated when a published package's behavior, API, types, dependencies, engines, or published files changed. Docs, comments, tests, refactors, CI, and `packages/config` need none. Format is in `.changeset/README.md`
+- Changesets start with the first public release. Do not add or update a changeset on this pull request.
 - [ ] Tests cover the behavior
 - [ ] README updated when the public API changed
 - [ ] Targets `develop` for stable work, or `beta` for an experiment. A breaking change uses the `Breaking` category and a migration snippet. A patch or minor fix for an older major targets `release/**`
