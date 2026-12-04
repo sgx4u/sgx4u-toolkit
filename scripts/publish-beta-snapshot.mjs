@@ -8,6 +8,7 @@ import {
 } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { hasPendingChangesets } from "./pending-changesets.mjs";
 
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const repositoryRoot = path.resolve(scriptDirectory, "..");
@@ -226,6 +227,13 @@ function discardUncommittedSnapshotEdits(rootDirectory) {
 
 function main() {
     assertBetaSnapshotBranch(process.env.GITHUB_REF_NAME);
+    if (!hasPendingChangesets(repositoryRoot)) {
+        console.log(
+            "No pending changesets. Nothing published to the beta tag.",
+        );
+        return;
+    }
+
     const versionsBefore = readPackageVersions(repositoryRoot);
     if (versionsBefore.size === 0) {
         console.log(

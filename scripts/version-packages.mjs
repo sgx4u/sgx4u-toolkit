@@ -12,6 +12,7 @@ import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { rewriteChangelog } from "./changelog-format.mjs";
+import { hasPendingChangesets } from "./pending-changesets.mjs";
 
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const repositoryRoot = path.resolve(scriptDirectory, "..");
@@ -114,6 +115,11 @@ export function rewriteChangelogFiles(rootDirectory) {
 }
 
 function main() {
+    if (!hasPendingChangesets(repositoryRoot)) {
+        console.log("No pending changesets. Nothing to version.");
+        return;
+    }
+
     const versionResult = spawnSync(
         "pnpm",
         versionCommandArguments(process.argv.slice(2)),
