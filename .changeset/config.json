@@ -2,7 +2,7 @@
     "$schema": "https://unpkg.com/@changesets/config@3.0.3/schema.json",
     "changelog": [
         "../scripts/changelog-format.mjs",
-        { "repository": "sgx4u/sgx4u-toolkit" }
+        { "repository": "sgx4u/toolkit" }
     ],
     "commit": false,
     "fixed": [],

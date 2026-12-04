@@ -57,7 +57,7 @@ test("category sections stay in order and empty categories are omitted", () => {
         },
         "minor",
         {
-            repository: "sgx4u/sgx4u-toolkit",
+            repository: "sgx4u/toolkit",
             date: "2026-11-25",
             commitSubjects: {
                 abcdef1234567890abcdef1234567890abcdef12:
@@ -78,7 +78,7 @@ test("category sections stay in order and empty categories are omitted", () => {
     assert.doesNotMatch(rewritten, /### Changed/);
     assert.match(
         rewritten,
-        /\[#42\]\(https:\/\/github\.com\/sgx4u\/sgx4u-toolkit\/pull\/42\)/,
+        /\[#42\]\(https:\/\/github\.com\/sgx4u\/toolkit\/pull\/42\)/,
     );
     assert.equal(rewriteChangelog(rewritten), rewritten);
 });
@@ -110,7 +110,7 @@ test("a breaking entry indents the migration snippet and rejects a patch bump", 
         },
         "minor",
         {
-            repository: "sgx4u/sgx4u-toolkit",
+            repository: "sgx4u/toolkit",
             date: "2026-11-25",
             commitSubjects: {},
         },
@@ -178,7 +178,7 @@ test("a commit without a pull request number links to the commit", () => {
     assert.match(
         rewritten,
         new RegExp(
-            `\\[abc1234\\]\\(https://github.com/sgx4u/sgx4u-toolkit/commit/${commitHash}\\)`,
+            `\\[abc1234\\]\\(https://github.com/sgx4u/toolkit/commit/${commitHash}\\)`,
         ),
     );
     assert.equal(
@@ -296,7 +296,7 @@ test("changeset version output is rewritten into category sections", () => {
             {
                 changelog: [
                     "../scripts/changelog-format.mjs",
-                    { repository: "sgx4u/sgx4u-toolkit" },
+                    { repository: "sgx4u/toolkit" },
                 ],
                 commit: false,
                 access: "public",
@@ -342,7 +342,7 @@ test("changeset version output is rewritten into category sections", () => {
     const rewritten = rewriteChangelog(intermediate);
     assert.match(
         rewritten,
-        /^# @sgx4u\/example\n\n## 0\.1\.0 — \d{4}-\d{2}-\d{2}\n\nFirst release of the example package\.\n\n### Added\n\n- `formatLabel` returns the label callers display\. \(\[#12\]\(https:\/\/github\.com\/sgx4u\/sgx4u-toolkit\/pull\/12\)\)\n$/,
+        /^# @sgx4u\/example\n\n## 0\.1\.0 — \d{4}-\d{2}-\d{2}\n\nFirst release of the example package\.\n\n### Added\n\n- `formatLabel` returns the label callers display\. \(\[#12\]\(https:\/\/github\.com\/sgx4u\/toolkit\/pull\/12\)\)\n$/,
     );
     assert.equal(
         JSON.parse(

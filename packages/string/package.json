@@ -106,11 +106,11 @@
     },
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/sgx4u/sgx4u-toolkit.git",
+        "url": "git+https://github.com/sgx4u/toolkit.git",
         "directory": "packages/string"
     },
-    "homepage": "https://github.com/sgx4u/sgx4u-toolkit/tree/develop/packages/string",
-    "bugs": "https://github.com/sgx4u/sgx4u-toolkit/issues",
+    "homepage": "https://github.com/sgx4u/toolkit/tree/develop/packages/string",
+    "bugs": "https://github.com/sgx4u/toolkit/issues",
     "engines": {
         "node": ">=22.12"
     },

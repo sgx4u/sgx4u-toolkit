@@ -7,7 +7,7 @@ body:
       attributes:
           value: |
               Thank you for taking the time to fill out this bug report!
-              Report a security vulnerability through a [private advisory](https://github.com/sgx4u/sgx4u-toolkit/security/advisories/new).
+              Report a security vulnerability through a [private advisory](https://github.com/sgx4u/toolkit/security/advisories/new).
 
     - type: input
       id: summary
