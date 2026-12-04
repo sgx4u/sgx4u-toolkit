@@ -90,7 +90,7 @@ Order function declarations top-down: the exported function first, then the func
 From the app you are changing alongside a package:
 
 ```sh
-pnpm link --hard ../sgx4u-toolkit/packages/<name>
+pnpm link --hard ../toolkit/packages/<name>
 ```
 
 That writes a `link:` or `file:` entry. `pnpm unlink` removes it. Commit `workspace:` ranges.

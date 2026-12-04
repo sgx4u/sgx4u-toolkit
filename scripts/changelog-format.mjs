@@ -37,7 +37,7 @@ const categoryHeadings = {
 const categoryTagPattern =
     /^(Summary|Pull request|Breaking|Added|Changed|Deprecated|Removed|Fixed|Security):\s*(.*)$/;
 
-const defaultRepository = "sgx4u/sgx4u-toolkit";
+const defaultRepository = "sgx4u/toolkit";
 
 /**
  * Reads one changeset body into a summary, a pull request number, and entries.
@@ -375,14 +375,14 @@ function entryBodyWithLink(body, link) {
  *
  * @param {{ id?: string, summary: string, releases?: { name: string, type: string }[], commit?: string }} changeset Changeset Changesets passes. `summary` is the markdown body. `commit` is the hash that added the file, when Changesets knows it.
  * @param {string} _releaseType Bump Changesets computed (`major`, `minor`, or `patch`).
- * @param {Record<string, unknown> | null} [options] `repository` is `owner/name` and defaults to `sgx4u/sgx4u-toolkit`. `date` is `YYYY-MM-DD` and defaults to today in UTC. `commitSubjects` maps a hash to its subject. `workingDirectory` is the git directory for a subject lookup and defaults to the current directory.
+ * @param {Record<string, unknown> | null} [options] `repository` is `owner/name` and defaults to `sgx4u/toolkit`. `date` is `YYYY-MM-DD` and defaults to today in UTC. `commitSubjects` maps a hash to its subject. `workingDirectory` is the git directory for a subject lookup and defaults to the current directory.
  * @returns {string} A date tag, an optional summary tag, and one entry tag per category.
  * @throws {Error} When {@link parseChangesetNotes} rejects the summary. The message starts with the changeset id, or `(unknown)` when `id` is missing.
  * @example
  * getReleaseLine(
  *   { summary: "Summary: First release.\n\nAdded: `formatLabel` returns the label.", releases: [] },
  *   "minor",
- *   { date: "2026-11-25", repository: "sgx4u/sgx4u-toolkit" },
+ *   { date: "2026-11-25", repository: "sgx4u/toolkit" },
  * )
  */
 export function getReleaseLine(changeset, _releaseType, options) {

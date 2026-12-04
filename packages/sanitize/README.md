@@ -3,8 +3,8 @@
 > **Not yet audited. Do not use it to protect production systems until an outside security audit is complete.** The audit must also cover [`@sgx4u/string/html-parser`](../string/src/parse-html-fragment/parse-html-fragment.md), because the parser decides what is a tag, an attribute, and a URL. This package is marked `"private": true`, so promoting `develop` will not publish it. Changesets start with the first public release.
 
 <div align="center">
-    <a href="https://github.com/sgx4u/sgx4u-toolkit">
-        <img src="https://github.com/sgx4u/sgx4u-toolkit/blob/develop/logo.svg?raw=true" width="75" alt="SGX4U" />
+    <a href="https://github.com/sgx4u/toolkit">
+        <img src="https://github.com/sgx4u/toolkit/blob/develop/logo.svg?raw=true" width="75" alt="SGX4U" />
     </a>
 
 <h1 align="center">🌟 @sgx4u/sanitize 🌟</h1>
@@ -12,8 +12,8 @@
 <h3 align="center">Removes everything but an allowlist from untrusted HTML, without a DOM.</h3>
 
 <p align="center">
-    <a href="../../.github/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sgx4u/sgx4u-toolkit/ci.yml?branch=develop&style=for-the-badge&label=ci&labelColor=353535" alt="ci" /></a>
-    <a href="../../LICENSE"><img src="https://img.shields.io/github/license/sgx4u/sgx4u-toolkit?style=for-the-badge&labelColor=353535&color=4f46e5" alt="License: MIT" /></a>
+    <a href="../../.github/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sgx4u/toolkit/ci.yml?branch=develop&style=for-the-badge&label=ci&labelColor=353535" alt="ci" /></a>
+    <a href="../../LICENSE"><img src="https://img.shields.io/github/license/sgx4u/toolkit?style=for-the-badge&labelColor=353535&color=4f46e5" alt="License: MIT" /></a>
     <a href="./package.json"><img src="https://img.shields.io/badge/node-%3E%3D22.12-339933?style=for-the-badge&logo=nodedotjs&logoColor=white&labelColor=353535" alt="Node &gt;=22.12" /></a>
     <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
 </p>

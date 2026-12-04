@@ -36,7 +36,7 @@ concurrency:
 jobs:
     select-mode:
         name: select-mode
-        if: github.repository == 'sgx4u/sgx4u-toolkit' && (github.ref == 'refs/heads/production' || startsWith(github.ref, 'refs/heads/release/'))
+        if: github.repository == 'sgx4u/toolkit' && (github.ref == 'refs/heads/production' || startsWith(github.ref, 'refs/heads/release/'))
         runs-on: ubuntu-latest
         timeout-minutes: 15
         outputs:
@@ -61,7 +61,7 @@ jobs:
     version:
         name: version
         needs: select-mode
-        if: github.repository == 'sgx4u/sgx4u-toolkit' && needs.select-mode.outputs.mode == 'version'
+        if: github.repository == 'sgx4u/toolkit' && needs.select-mode.outputs.mode == 'version'
         runs-on: ubuntu-latest
         timeout-minutes: 20
         permissions:
@@ -101,7 +101,7 @@ jobs:
     publish:
         name: publish
         needs: select-mode
-        if: github.repository == 'sgx4u/sgx4u-toolkit' && needs.select-mode.outputs.mode == 'publish'
+        if: github.repository == 'sgx4u/toolkit' && needs.select-mode.outputs.mode == 'publish'
         runs-on: ubuntu-latest
         timeout-minutes: 20
         environment: release
@@ -144,7 +144,7 @@ jobs:
     sync-develop:
         name: sync-develop
         needs: publish
-        if: github.repository == 'sgx4u/sgx4u-toolkit' && github.ref == 'refs/heads/production' && needs.publish.result == 'success'
+        if: github.repository == 'sgx4u/toolkit' && github.ref == 'refs/heads/production' && needs.publish.result == 'success'
         runs-on: ubuntu-latest
         timeout-minutes: 10
         permissions:
@@ -218,7 +218,7 @@ jobs:
 
     snapshot-check:
         name: snapshot-check
-        if: github.repository == 'sgx4u/sgx4u-toolkit' && github.ref == 'refs/heads/beta'
+        if: github.repository == 'sgx4u/toolkit' && github.ref == 'refs/heads/beta'
         runs-on: ubuntu-latest
         timeout-minutes: 5
         outputs:
@@ -244,7 +244,7 @@ jobs:
     snapshot:
         name: snapshot
         needs: snapshot-check
-        if: github.repository == 'sgx4u/sgx4u-toolkit' && needs.snapshot-check.outputs.has_changesets == 'true'
+        if: github.repository == 'sgx4u/toolkit' && needs.snapshot-check.outputs.has_changesets == 'true'
         runs-on: ubuntu-latest
         timeout-minutes: 20
         environment: release
