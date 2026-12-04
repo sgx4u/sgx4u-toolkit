@@ -26,7 +26,7 @@ Pull requests are squash-merged. Promote `develop` into `production` with a reba
 Graduate an experiment from its feature branch:
 
 1. Squash-merge the feature branch into `beta` so the snapshot publish includes it.
-2. Rebase that branch onto `develop` and open the pull request into `develop`, with a changeset when published behavior changed.
+2. Rebase that branch onto `develop` and open the pull request into `develop`. Changesets start with the first public release.
 3. After it lands, merge `develop` into `beta` with a merge commit so the experimental line picks up the stable copy. Commands are in [Keeping beta in sync](./README.md#keeping-beta-in-sync).
 
 `beta` holds every experiment still in progress, so the graduation pull request comes from the feature branch. If that branch was deleted, recreate the change on a new branch from `develop`.
@@ -35,10 +35,10 @@ Graduate an experiment from its feature branch:
 
 Every pull request that changes published behavior includes:
 
-- a changeset (`pnpm changeset`), or an update to the pending one before the first publish. The format is in [.changeset/README.md](./.changeset/README.md). Docs, comments, tests, refactors, CI, and `packages/config` do not need one
 - tests for the behavior you changed
 - a README update when the public API changes
-- a `Breaking` entry and a migration snippet when the change is breaking
+
+Changesets start with the first public release. Do not add one on a pull request until then. The format remains in [.changeset/README.md](./.changeset/README.md).
 
 A security fix follows [SECURITY.md](./SECURITY.md).
 
@@ -46,13 +46,13 @@ A security fix follows [SECURITY.md](./SECURITY.md).
 
 Pull requests into `develop`, `beta`, `production`, and `release/**` run [`.github/workflows/ci.yml`](./.github/workflows/ci.yml).
 
-| Check                 | What it runs                                                                                                                                             |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ci / lint`           | Affected package lint, root ESLint, `turbo boundaries`, sherif, and `scripts/check-links.mjs`.                                                           |
-| `ci / typecheck`      | Affected package typecheck, then `tsc --noEmit` for the generator.                                                                                       |
-| `ci / test`           | `pnpm test`.                                                                                                                                             |
-| `ci / build`          | Affected `turbo run build`.                                                                                                                              |
-| `ci / package-checks` | Affected `check:package` (publint and attw; the task depends on `build`), `scripts/check-pack.mjs`, and on a pull request `scripts/check-changeset.mjs`. |
+| Check                 | What it runs                                                                                                                                                                      |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ci / lint`           | Affected package lint, root ESLint, `turbo boundaries`, sherif, and `scripts/check-links.mjs`.                                                                                    |
+| `ci / typecheck`      | Affected package typecheck, then `tsc --noEmit` for the generator.                                                                                                                |
+| `ci / test`           | `pnpm test`.                                                                                                                                                                      |
+| `ci / build`          | Affected `turbo run build`.                                                                                                                                                       |
+| `ci / package-checks` | Affected `check:package` (publint and attw; the task depends on `build`) and `scripts/check-pack.mjs`. The pull request changeset check is paused until the first public release. |
 
 `scripts/check-links.mjs` requires every `link:` and `file:` dependency to resolve inside this repository. See [Local linking](#local-linking). Keep package names and imports on the public `@sgx4u` scope.
 
@@ -66,14 +66,14 @@ pnpm exec turbo gen package
 
 The generator asks for the name, the kind, the runtime of a library, and the owner. Use lowercase kebab-case starting with a letter, and name the one job the package does. The generator reserves `config`, `toolkit`, `utils`, `common`, and `shared`. A library publishes as `@sgx4u/<name>`. A config preset stays in this repository and is not published.
 
-| Kind      | Folder                   | Runtime                                                                      |
-| --------- | ------------------------ | ---------------------------------------------------------------------------- |
-| `config`  | `packages/config/<name>` | `node`. Private workspace tooling. Not published, and no changeset.          |
-| `regular` | `packages/<name>`        | `universal`, `edge`, or `node`. Published. The generator writes a changeset. |
+| Kind      | Folder                   | Runtime                                                                                                                |
+| --------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| `config`  | `packages/config/<name>` | `node`. Private workspace tooling. Not published, and no changeset.                                                    |
+| `regular` | `packages/<name>`        | `universal`, `edge`, or `node`. Published. The generator's initial changeset is paused until the first public release. |
 
 `@sgx4u/internal` lives at `packages/internal`. It is private, is not published, and is not a config preset. Libraries import it as a `devDependency` with `workspace:*`. tsdown inlines it into `dist`, so a published install has no runtime dependency on it. The `@sgx4u/source` export condition is resolved only in this workspace; a published install uses `dist`.
 
-The generator writes the package files and puts the owner in the package README. A regular package also gets one initial changeset. A config package is `"private": true`, keeps version `0.0.0`, and does not get a changeset. It also omits the publish fields a library declares, including `sideEffects`, `files`, `engines`, and the registry metadata. The private flag is what keeps it off npm. `CODEOWNERS` already assigns every path to `@sgx4u`.
+The generator writes the package files and puts the owner in the package README. Changesets start with the first public release, so a regular package does not get an initial changeset yet. A config package is `"private": true`, keeps version `0.0.0`, and does not get a changeset. It also omits the publish fields a library declares, including `sideEffects`, `files`, `engines`, and the registry metadata. The private flag is what keeps it off npm. `CODEOWNERS` already assigns every path to `@sgx4u`.
 
 A runtime dependency on another toolkit package uses `workspace:^`. Presets and other dev tooling use `workspace:*`. Third-party versions use `catalog:`. Add a catalog entry when a package in this repository needs that dependency.
 

@@ -193,13 +193,14 @@ function repositoryRoot(): string {
  *
  * A config preset is written under `packages/config/<name>`, forced to the
  * Node runtime, and left private with no changeset. A regular package is
- * written under `packages/<name>` and receives
- * `.changeset/<name>-initial.md` with a minor bump. The directory action
- * runs before any file is written.
+ * written under `packages/<name>`. Writing `.changeset/<name>-initial.md`
+ * is paused until the first public release; the write stays in this file
+ * behind `writeInitialChangeset`. The directory action runs before any
+ * file is written.
  *
  * @param plop - The Plop API Turbo passes to a generator module.
  * @returns Nothing. The generator is registered on `plop`.
- * @throws {Error} The directory action throws when that folder already exists. The changeset action throws when `<name>-initial.md` already exists, or when the prompt answers are incomplete.
+ * @throws {Error} The directory action throws when that folder already exists. When initial changesets are enabled, the changeset action throws when `<name>-initial.md` already exists, or when the prompt answers are incomplete.
  * @example
  * // pnpm exec turbo gen package
  */
@@ -274,6 +275,12 @@ export default function generator(plop: PlopTypes.NodePlopAPI): void {
                 const packageAnswers = preparePackageAnswers(answers);
                 if (packageAnswers.packageKind === "config") {
                     return "Config packages are private workspace tooling. They stay in the repository and do not get a changeset.";
+                }
+                // Changesets start with the first public release. Set this
+                // back to true to restore the initial changeset file.
+                const writeInitialChangeset = false;
+                if (!writeInitialChangeset) {
+                    return "Skipped the initial changeset; changesets start with the first public release.";
                 }
                 const changesetDirectory = path.join(
                     repositoryRoot(),
