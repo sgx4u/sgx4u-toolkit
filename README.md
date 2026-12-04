@@ -1,5 +1,3 @@
-<a id="readme-top"></a>
-
 <div align="center">
     <a href="https://github.com/sgx4u/sgx4u-toolkit">
         <img src="https://github.com/sgx4u/sgx4u-toolkit/blob/develop/logo.svg?raw=true" width="75" alt="SGX4U" />
@@ -60,8 +58,6 @@ Inside this repo, a runtime dependency on another toolkit package uses `workspac
 
 The root workspace package is `@sgx4u/toolkit`. It is private and has no `version`, so it is never published.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="packages">📦 Packages</h2>
@@ -84,8 +80,6 @@ Libraries live in `packages/<name>`.
 - [`@sgx4u/unicode-guard`](./packages/unicode-guard/README.md) finds, reveals, and strips hidden Unicode characters, and detects confusable and mixed-script text.
 - [`@sgx4u/internal`](./packages/internal/README.md) is a private workspace package. It is not published. Libraries import it as a `devDependency`, and tsdown inlines it at build time.
 - 💠 Run `pnpm exec turbo gen package`. The generator asks for the package name, the kind, the runtime, and the owner. It writes the package files for that runtime, including the TypeScript, build, and test config. Each function is a folder under `src` with `<name>.ts`, `<name>.type.ts` when the function has a public type, `<name>.test.ts`, and `<name>.md`. The guide headings, in order, are Import, Signature, Parameters, Examples, and Edge cases. There is no per-function `index.ts`. `src/index.ts` re-exports the function and its public types, and `FUNCTIONS.md` lists every export. The generated Vitest config fails the test run below 90 percent lines or 84 percent branches. A published library also budgets the scaffold import with `size-limit`. Replace the scaffold, and describe the library in its README, before the first release.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -119,8 +113,6 @@ Each library picks one runtime.
 
 The presets are described in [`@sgx4u/tsconfig`](./packages/config/tsconfig/README.md). tsdown builds CommonJS with the `node` platform for every runtime, and tests run in Node for every runtime. [`@sgx4u/eslint-config`](./packages/config/eslint-config/README.md) decides which imports `src` may use for each runtime.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="installation">📥 Installation</h2>
@@ -135,15 +127,11 @@ yarn add @sgx4u/<name>       # yarn
 
 Node 22.12 or newer. `import` loads the ESM build. `require()` loads the CommonJS build.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="usage">💡 Usage</h2>
 
 Import the export you need from the package. The package README lists the exports and what each one does for a caller.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -171,8 +159,6 @@ pnpm check
 | `pnpm format:check` | Prettier. `pnpm format` writes the same format.                                                                                                                                             |
 
 `pnpm changeset` adds a release note for a published package. The format is in [.changeset/README.md](./.changeset/README.md).
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <br />
 
@@ -213,8 +199,6 @@ Security fixes are in [SECURITY.md](./SECURITY.md).
 
 Pull requests run the `pkg-pr-new` job, which publishes preview tarballs. Those previews are separate from npm releases.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="repository">📁 Repository</h2>
@@ -229,20 +213,14 @@ scripts              checks and publish scripts
 
 `layout:package` covers the libraries. The dependency rules are in [Runtimes](#runtimes).
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="contributing">🤝 Contributing</h2>
 
 Contribution rules, the pull request checklist, and the package generator are in [CONTRIBUTING.md](./CONTRIBUTING.md). Changeset behavior is in [.changeset/README.md](./.changeset/README.md). Where to ask is in [SUPPORT.md](./SUPPORT.md).
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <br />
 
 <h2 id="license">📄 License</h2>
 
 [MIT](./LICENSE) © 2026 Subhajit Ghosh
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
