@@ -186,23 +186,6 @@ export function registryHasVersion(result, version) {
 }
 
 /**
- * True when `version` is the unpublished placeholder this monorepo starts at.
- *
- * The first public release is `0.1.0`, published from a laptop so npm can
- * attach the trusted publisher. This workflow must not publish `0.0.0` just
- * because no changesets are pending and `changeset publish-plan` lists every
- * unpublished package.
- *
- * @param {string} version Package version from the manifest.
- * @returns {boolean}
- * @example
- * isPlaceholderVersion("0.0.0")
- */
-export function isPlaceholderVersion(version) {
-    return version === "0.0.0";
-}
-
-/**
  * @param {string} packageName
  * @param {string} version
  * @returns {boolean}
@@ -235,17 +218,7 @@ function main() {
         return;
     }
 
-    const publishable = packages.filter(
-        (packageInfo) => !isPlaceholderVersion(packageInfo.version),
-    );
-    if (publishable.length === 0) {
-        console.log(
-            "No package versions to publish. 0.0.0 stays unpublished until the first public release.",
-        );
-        return;
-    }
-
-    for (const packageInfo of publishable) {
+    for (const packageInfo of packages) {
         if (packageVersionIsOnRegistry(packageInfo.name, packageInfo.version)) {
             console.log(
                 `${packageInfo.name}@${packageInfo.version} is already on npm.`,
