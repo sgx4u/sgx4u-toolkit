@@ -341,8 +341,11 @@ jobs:
             - name: Review packed files
               run: node scripts/check-pack.mjs
 
+            # Changesets start with the first public release. Restore the
+            # condition to `github.event_name == 'pull_request'` to require
+            # a changeset again. Keep scripts/check-changeset.mjs and its tests.
             - name: Require a changeset when published behavior changes
-              if: github.event_name == 'pull_request'
+              if: false
               env:
                   BASE_REF: ${{ github.base_ref }}
                   PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
